@@ -143,3 +143,32 @@ dh:summer-degree-hours.at-the-limit	An hour exactly at the limit
 dh:window-opening.exactly-at-the-limit	A temperature exactly at the limit
 dh:window-opening.setpoint-in-th-b	Another calculation than Th-D
 dh:yesterdays-highest-temperature.day-below-zero	A room below 0 °C
+emitter-shares-with-a-stove.rooms-out-of-reach	Rooms that the heat of the stove does not reach
+equivalent-emitter-of-a-group.own-value-for-a-stove	A stove with a certified value of its own: this one has the values of the tables
+equivalent-emitter-of-a-group.stove-under-a-high-ceiling	A stove in a room of more than 4 m high
+equivalent-emitter-of-a-group.rooms-without-heating	A room without an emitter
+equivalent-emitter-of-a-group.ceiling-of-eight-metres	A ceiling of exactly 8 m
+equivalent-emitter-of-a-group.share-of-which-heat	An emitter that loses heat behind it, such as a heated floor
+heat-of-several-heaters.demand-in-a-restart	A cascade. The stove and the radiators are generations of their own, without one
+heat-of-several-heaters.highest-number-or-highest-priority	A cascade. The stove and the radiators are generations of their own, without one
+heat-of-several-heaters.only-heater-in-a-restart	A cascade. The stove and the radiators are generations of their own, without one
+air-around-the-generation.shared-solar-loop	Homes that share solar collectors
+solar-loop.loop-that-cools-the-tank	An hour in which the pump runs and the loop would cool the tank
+solar-loop.second-order-loss-of-a-cold-loop	An hour in which the pump runs with a loop colder than the outdoor air
+tank-thermostat-of-a-backup.forbidden-hour	An element that a clock switches off: this one may work at any hour
+tank-thermostat-of-a-backup.zone-of-the-backup	An element that warms another part than the upper half of the tank
+stove:tank-draw.energy-left-over	An hour in which the tank cannot give what is asked
+dh-stove:tank-draw.energy-left-over	An hour in which the tank cannot give what is asked
+solar-panels.default-above-the-minimum	Panels without data of the maker
+solar-panels.factor-on-the-noct	Panels with declared data that are not certified
+solar-panels.limits-of-the-maker-data	Data of the maker beyond the limits of Table 327
+solar-panels.peak-power-in-the-efficiency	Panels with declared data that are not certified
+solar-panels.very-hot-panels	Panels of hundreds of degrees
+solar-panels.least-irradiance	Hours with light of less than a watt per m²: a change of nothing that can be seen
+solar-inverter.beyond-the-last-point	A load above the last point of the curve of the inverter
+solar-inverter.off-or-limited	Panels with more power than the inverter can take
+own-electricity-of-a-building.nobody-uses-electricity	Panels on the plot
+own-electricity-of-a-building.panels-on-the-plot-twice	Panels on the plot
+own-electricity-of-a-building.solar-first	Another source of electricity beside the panels
+own-electricity-of-a-building.the-building-uses-nothing	An hour without any use of electricity
+temperature-of-a-generation.rest-with-air	A temperature that matters to the heaters: a stove and electric radiators do not use it

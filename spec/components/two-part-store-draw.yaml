@@ -1,6 +1,6 @@
 id: two-part-store-draw
 title: Hot water taken from a store in two parts
-version: 0.1.0
+version: 0.1.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -104,8 +104,8 @@ readings:
       After Nbiter draws of the smallest zone the store has given as much as its volume, less a part of one zone. The top is then nearly always too cool for a further draw, and the two give the same.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: outvoted
       would_choose: one-more
       against: 'The test drawn on p. 1571 is clear and can be calculated, and p. 1805 draws the same one.'
   water-that-comes-in:

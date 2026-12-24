@@ -1,0 +1,292 @@
+id: default-hot-water-of-a-building
+title: Water heaters assumed for an office, school or shop without hot water
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.24
+  sheet: 9.24 FA_Bâtiments non équipés de production d’eau chaude sanitaire
+summary: >
+  Some offices, schools and shops have no hot water. Their energy use is still calculated as if they had some. The method then assumes small electric water heaters of 15 litres: one in a small building, and in a larger one at least one on each floor.
+  This component counts them and gives the data that the ordinary calculation of hot water needs. It calculates no energy itself.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it once per building that has no hot water, or has none in some zones with one of the uses of the sheet, before the calculation of the year. The page leaves no choice: the data are fixed by convention. Then calculate the hot water as for any other electric water heater with a tank, and pass every result to the component named below:
+
+  1. hot-water-taps takes App_ecs. It takes part_melangeur, part_mitigeur and part_temporisateur too for a group without hot water taps in the project. If it has some, enter theirs. See the reading taps-of-the-project.
+  2. tank-losses takes V_tot, Statut_UA and position. Its UA_S has no effect then: pass 0. It has the formula of p. 1294 in Table 282 (p. 1091), and gives 0.585 kWh a day for each tank.
+  3. setpoint-of-a-tank takes id_fou_sto.
+  4. tank-thermostat takes type_prod_stockage, type_gest_base, Statut_dtheta and dtheta_base. The sheet does not say where its sensor is. See the reading zone-of-the-sensor there.
+  5. passes-of-a-tank takes type_prod_stockage.
+  6. tank-draw takes Nb_assembl.
+  7. tank-totals takes id_fou_sto, id_engen, Nb_assembl and Id_pos_gen.
+  8. air-around-the-generation takes position_gen as position.
+  9. joule-generator takes id_fougen. For its power see the reading power-of-the-heaters.
+
+  The highest temperature of the tank is the default (p. 1294). The sheet on tanks prints no number for it (p. 1088), and the only one elsewhere, 90 °C on p. 1280, is for heat pump water heaters. So tank-zones takes the value of its reading value-of-the-maximum. The heater aims at 55 °C, as in every tank for hot water only (Eq. 1948, p. 1156). Page 1294 also gives the height of the exchanger, 0.3 of the tank. It counts only for a heater whose efficiency depends on the temperature around its exchanger, such as a heat pump (pp. 1095 and 1096), so it has no effect here and is no result.
+  For the pipes see the reading pipes-to-the-taps. The amount of hot water of these uses is in Table 277 (pp. 1053 and 1054), by floor area. hot-water-needs-of-other-uses calculates with it.
+  Homes and all other uses have no such default. See the reading other-uses. An extension of an existing building has none either (p. 1294, and p. 70 for what counts as one).
+
+indexes:
+  level: a floor (niveau) of the building with rooms that count for the reference area
+
+constants:
+  S_slice: { unit: m**2, value: '750', section: 9.24.3.1, page: 1294, meaning: 'area up to which one heater serves the building, and size of the slices on each floor. The name is ours' }
+  V_heater: { unit: L, value: '15', section: 9.24.3.1, page: 1294, meaning: 'volume of each heater. The name is ours' }
+  hysteresis: { unit: K, value: '5', section: 9.24.3.1, page: 1294, meaning: 'how far the water cools before the thermostat reacts, printed 5 °C. The name is ours' }
+
+inputs:
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use, by its number in Table 4 (p. 57): 3 offices, 4 and 5 schools, 6 libraries, 7 universities, 17 shops, 22 airport terminals, 23 and 24 industry and crafts. With several listed uses enter one of them: the results are the same. See the reading several-uses' }
+  has_hot_water: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether the zones with a listed use have a production of hot water. If only some of them have, answer no and count those that have in S_other. The name is ours. See the reading several-uses' }
+  is_extension: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether it is an extension of an existing building (p. 70). The name is ours' }
+  S_level: { unit: m**2, per: level, meaning: 'reference area (SREF) on this floor of the zones with a listed use and without hot water. For these uses that is the useful area (Eq. 2376, p. 1359). The name is ours' }
+  S_other: { unit: m**2, meaning: 'reference area of all other zones of the building, 0 if there are none. See the reading area-for-the-limit. The name is ours' }
+
+equations:
+  is_listed: { unit: '1', basis: 'The list of §9.24.2, p. 1294. The name is ours', is: "1 if Usage_number == '3' or Usage_number == '4' or Usage_number == '5' or Usage_number == '6' or Usage_number == '7' or Usage_number == '17' or Usage_number == '22' or Usage_number == '23' or Usage_number == '24' else 0", meaning: 1 if the sheet covers this use }
+  S_ref: { unit: m**2, basis: 'Eq. 2378, p. 1359, over the floors', is: 'sum_over(level, S_level) + S_other', meaning: 'reference area of the building, printed SREF. See the reading area-for-the-limit' }
+  heaters_on_level: { unit: '1', per: level, basis: 'In words on p. 1294. The name is ours', is: -floor(-S_level / S_slice), meaning: 'heaters on this floor in a building of more than 750 m²: one for each slice of 750 m² on this floor, the last one counted in full. See the reading last-slice' }
+  Nb_assembl: { unit: '1', basis: 'In words on p. 1294', is: '1 if S_ref <= S_slice else sum_over(level, heaters_on_level)', meaning: 'number of water heaters. See the readings exactly-750 and how-they-share-the-water' }
+  V_tot: { unit: L, basis: p. 1294, is: V_heater, meaning: volume of each tank }
+  Statut_UA: { unit: choice, one_of: [default], basis: p. 1294, is: "'default'", meaning: 'the heat loss is the default' }
+  position: { unit: choice, one_of: [vertical], basis: p. 1294, is: "'vertical'", meaning: 'the tank stands upright. With 15 litres that is the row below 75 litres of Table 282 (p. 1091), with the formula that p. 1294 repeats' }
+  Statut_dtheta: { unit: choice, one_of: [entered], basis: 'p. 1294, with Table 284, p. 1102', is: "'entered'", meaning: 'the hysteresis is a given value and not the default of 2 K (p. 1110)' }
+  dtheta_base: { unit: K, basis: p. 1294, is: hysteresis, meaning: hysteresis of the thermostat }
+  type_gest_base: { unit: choice, one_of: [permanent], basis: 'p. 1294, with Table 284, p. 1101', is: "'permanent'", meaning: 'the heater may work at all hours (0)' }
+  type_prod_stockage: { unit: choice, one_of: [base-only], basis: 'Table 291, p. 1155', is: "'base-only'", meaning: 'a tank with one heater and no backup (0). Page 1294 names no backup' }
+  id_fou_sto: { unit: choice, one_of: [hot-water], basis: 'Table 290, p. 1153', is: "'hot-water'", meaning: 'the tank serves hot water only (3)' }
+  id_fougen: { unit: choice, one_of: [hot-water], basis: 'p. 692', is: "'hot-water'", meaning: 'so does its heater (3)' }
+  id_engen: { unit: choice, one_of: [electricity], basis: p. 1294, is: "'electricity'", meaning: energy of the heater }
+  Id_pos_gen: { unit: '1', basis: 'Ours. See the reading place-of-the-heaters', is: '1', meaning: '1: the tanks stand in the heated volume' }
+  position_gen: { unit: choice, one_of: [inside, outside], basis: 'Ours, as Id_pos_gen', is: "'inside' if Id_pos_gen == 1 else 'outside'", meaning: the same in the words of air-around-the-generation }
+  App_ecs: { unit: choice, one_of: [showers], basis: 'p. 1294, with Table 275, p. 1047', is: "'showers'", meaning: 'showers, and no bath. For offices half of the water is for them, for the other uses of the sheet none (Table 274, p. 1047)' }
+  part_melangeur: { unit: '1', basis: p. 1294, is: '0', meaning: 'share of the water through ordinary taps, if the project has no hot water taps' }
+  part_mitigeur: { unit: '1', basis: 'p. 1294, with Table 273, p. 1046', is: '1', meaning: 'the same for economical mixer taps, « mitigeur mécanique économe »: all of it' }
+  part_temporisateur: { unit: '1', basis: p. 1294, is: '0', meaning: the same for taps that close by themselves }
+
+outputs: [Nb_assembl, V_tot, Statut_UA, position, Statut_dtheta, dtheta_base, type_gest_base, type_prod_stockage, id_fou_sto, id_fougen, id_engen, Id_pos_gen, position_gen, App_ecs, part_melangeur, part_mitigeur, part_temporisateur]
+
+readings:
+  last-slice:
+    kind: gap
+    question: How many heaters has a floor whose area is no whole number of slices?
+    where: '« par tranche de 750m² à l’intérieur d’un niveau », p. 1294'
+    options:
+      begun-slices:
+        says: 'Every slice that is begun counts: 2 for a floor of 900 m², and 1 for a floor of 200 m².'
+      whole-slices:
+        says: 'Only whole slices count, with at least one heater on each floor: 1 for a floor of 900 m².'
+        sets:
+          heaters_on_level: '0 if S_level == 0 else max(1, floor(S_level / S_slice))'
+      one-and-whole-slices:
+        says: 'One for the floor and one more for each whole slice: 2 for a floor of 900 m², but also 2 for one of exactly 750 m².'
+        sets:
+          heaters_on_level: '0 if S_level == 0 else 1 + floor(S_level / S_slice)'
+    chosen: begun-slices
+    because: >
+      The sheet gives one heater per floor and per slice, and a floor below 750 m² must have one. So a part of a slice counts there, and counting it on larger floors too needs no second rule. A floor and a slice are not added, because the slices are those « à l’intérieur d’un niveau ». Against it, the page does not say « tranche entamée ».
+    status: No official answer known. Each heater more loses about 0.6 kWh a day.
+  area-of-a-floor:
+    kind: gap
+    question: Which area of a floor gives its number of heaters?
+    where: '« par niveau et par tranche de 750m² à l’intérieur d’un niveau », p. 1294'
+    options:
+      reference-area:
+        says: Its reference area. A floor without any, such as a car park or a floor with only plant, gets no heater.
+      floor-area:
+        says: Its whole floor area. Pass that, and take the reference area for the limit of 750 m² of the building only.
+        effect: not-calculated
+    chosen: reference-area
+    because: The two lines before it measure the building in reference area (SREF), and the slices have the same 750 m². The slice itself is printed as « 750m² » without SREF. People who need hot water are where the reference area is.
+    status: No official answer known.
+  fifteen-litres-each:
+    kind: wording
+    question: Has each heater 15 litres, or all of them together?
+    where: '« Capacité : 15L », p. 1294'
+    options:
+      each:
+        says: Each.
+      together:
+        says: All together, so each has a part of it.
+        sets:
+          V_tot: V_heater / Nb_assembl
+    chosen: each
+    because: 'The list gives the properties of the heaters, « dont les caractéristiques sont les suivantes », and a heater of 5 or 3 litres would be an odd thing to assume.'
+    status: The text settles it.
+  exactly-750:
+    kind: gap
+    question: How many heaters has a building of exactly 750 m²?
+    where: '« moins de 750m² » and « plus de 750m² », p. 1294'
+    options:
+      one:
+        says: One, as below 750 m².
+      by-floor:
+        says: One for each floor, as above 750 m².
+        sets:
+          Nb_assembl: '1 if S_ref < S_slice else sum_over(level, heaters_on_level)'
+    chosen: one
+    because: The page names less and more, and not exactly 750 m². It is one whole slice, for which one heater is meant. With one floor both options are the same.
+    status: No official answer known. It matters at exactly this area only.
+  several-uses:
+    kind: gap
+    question: Does the sheet hold for a part of a building that has no hot water, if the rest has some?
+    where: '§9.24.1 and §9.24.2, p. 1294, with p. 57'
+    options:
+      each-part-without:
+        says: Yes, for the zones with a listed use and without hot water, such as a shop under flats.
+      whole-building-without:
+        says: No. It holds only if no part of the building has a production of hot water. Enter yes for has_hot_water if any part has.
+        effect: elsewhere
+        in: caller
+    chosen: each-part-without
+    because: >
+      §9.24.2 gives the scope by use, and a use belongs to a zone (p. 57). Every group with these uses needs hot water (Table 277, p. 1054), and its emitters must serve its whole area (p. 1046), so a shop left without the sheet could not be calculated. Against it, the title, the introduction and §9.24.3 speak of buildings that are not equipped.
+    status: No official answer known. Uncertain.
+  area-for-the-limit:
+    kind: gap
+    question: Is the limit of 750 m² measured over the whole building if the sheet holds for a part of it only?
+    where: '« bâtiments de moins de 750m² SREF », p. 1294, with p. 57'
+    options:
+      whole-building:
+        says: Yes. A shop of 300 m² on two floors in a building of 2000 m² has two heaters.
+      listed-part:
+        says: No. Only the zones that the heaters serve count. That shop has one heater.
+        sets:
+          S_ref: 'sum_over(level, S_level)'
+    chosen: whole-building
+    because: The page measures the building, and SREF of a building adds up all its zones (Eq. 2378, p. 1359). Against it, the heaters serve only that part.
+    status: No official answer known.
+  other-uses:
+    kind: gap
+    question: What holds for a building without hot water whose use is not on the list, or for an extension?
+    where: '§9.24.2, p. 1294'
+    options:
+      refuse:
+        says: This sheet gives nothing for it. Describe its hot water.
+      none:
+        says: Its hot water uses no energy.
+        effect: not-calculated
+    chosen: refuse
+    because: The list holds nine of the 28 uses of Table 4 (p. 57), and the page says nothing of the others. All of them have a need for hot water in Table 277 (pp. 1053 and 1054), so a result without it would miss energy. For an extension the page only says that the sheet does not apply. Its hot water may come from the building that it extends.
+    status: No official answer known.
+  taps-of-the-project:
+    kind: gap
+    question: What counts as hot water taps of the project in a building that has no hot water?
+    where: '§9.24.3.2, p. 1294'
+    options:
+      hot-water-taps-by-group:
+        says: Taps that can give hot water, judged for each group. A group without any gets the economical mixer taps.
+      any-tap:
+        says: Every tap, also one with cold water only. Enter their shares in hot-water-taps.
+        effect: elsewhere
+        in: caller
+      one-answer-for-the-building:
+        says: Hot water taps, judged for the whole building. If one group has some, a group without any has no rule.
+        effect: elsewhere
+        in: caller
+    chosen: hot-water-taps-by-group
+    because: The page speaks of « émetteurs en eau chaude sanitaire », so a cold tap is none. It says « dans le projet » and names no group, but the taps are described for each group (p. 1045), and every group with a need must have some.
+    status: No official answer known. The largest difference is 5 % of the hot water before savings (Table 273, p. 1046).
+  bath-in-the-project:
+    kind: wording
+    question: Are showers assumed even if the project has a bath?
+    where: '§9.24.3.2, p. 1294'
+    options:
+      showers:
+        says: Yes. Only the taps can come from the project.
+      as-in-the-project:
+        says: No. Enter the bath in hot-water-taps.
+        effect: elsewhere
+        in: caller
+    chosen: showers
+    because: The page names showers without a condition. « s'il y en a » stands with the taps in the next line.
+    status: The text settles it. It matters for offices only, where half of the water is for showers and baths (Table 274, p. 1047).
+  how-they-share-the-water:
+    kind: gap
+    question: How do several heaters share the hot water of the building?
+    where: 'The number of heaters, p. 1294, with p. 1153'
+    options:
+      equal-parts:
+        says: Equally. They are one generation of identical tanks, and the method calculates one of them.
+      by-floor:
+        says: Each heater serves its own slice of its floor. Calculate one generation for each kind of slice.
+        effect: elsewhere
+        in: caller
+    chosen: equal-parts
+    because: >
+      The sheet describes the heaters together, with one set of data, and the number of identical tanks is a quantity of the method. Against it, one heater for each floor suggests that it serves that floor. With enough power the electricity differs only a little.
+    status: No official answer known.
+  power-of-the-heaters:
+    kind: gap
+    question: What power has each heater?
+    where: '§9.24.3.1, p. 1294, with the table of names on p. 690'
+    options:
+      enter-one:
+        says: The user enters it. Take one that can warm all 15 litres in an hour.
+      refuse:
+        says: Without a power the heaters cannot be calculated.
+        effect: not-calculated
+    chosen: enter-one
+    because: The page gives every other property of the heater and not this one, and the sheet on electric heaters has no default for it. With enough power the electricity hardly depends on it, because an electric heater has no losses of its own. More power does not give more water, because the four passes of an hour draw at most the 15 litres of the tank (Eq. 1950, p. 1157), and what is missing is asked again in the next hour.
+    status: No official answer known. Little effect as long as the power is enough.
+  place-of-the-heaters:
+    kind: gap
+    question: Do the heaters stand inside the heated volume?
+    where: '§9.24.3.1, p. 1294, with Table 290, p. 1153'
+    options:
+      inside:
+        says: Yes. The rooms get their heat losses.
+      outside:
+        says: No. The heat is lost, and the tanks may stand in colder air.
+        sets:
+          Id_pos_gen: '0'
+    chosen: inside
+    because: The page does not say it, and the method has no default. The heaters are counted by the reference area of the floors, so they are thought of as standing there, among the rooms. Against it, this is the favourable answer, because the rooms get the losses back.
+    status: No official answer known.
+  pipes-to-the-taps:
+    kind: gap
+    question: Which pipes run from these heaters to the taps?
+    where: 'p. 1294, with §9.7.3.1.1, p. 1070, and Eq. 1729, p. 1071'
+    options:
+      as-in-any-group:
+        says: Those of any group, with the default length inside the heated volume. The user enters the diameter, for which there is no default. No pipes are shared by several groups.
+      no-pipes:
+        says: None, or pipes without losses. Pass 0 for both lengths in hot-water-pipes-of-a-group.
+        effect: elsewhere
+        in: caller
+    chosen: as-in-any-group
+    because: >
+      The page fixes the generation and the emission and does not name the distribution. Page 1070 asks for a network for every emitter, so we take that of the ordinary sheet: 0.05 m of pipe per m² (Eq. 1729). Against it, a small heater mostly hangs beside its tap.
+    status: No official answer known. It changes no result here.
+
+domain:
+  - { require: is_listed == 1, because: 'the sheet names the uses that it covers. See the reading other-uses' }
+  - { require: "has_hot_water == 'no'", because: 'the sheet is for buildings without a production of hot water. Any other is calculated with its own' }
+  - { require: "is_extension == 'no'", because: 'the sheet does not hold for extensions (p. 1294)' }
+  - { require: S_level >= 0, per: level, because: an area is not negative }
+  - { require: S_other >= 0, because: an area is not negative }
+  - { require: 'sum_over(level, S_level) > 0', because: 'the sheet serves zones with a listed use, so there is at least one' }
+
+properties:
+  - name: whole heaters, and at least one
+    true: Nb_assembl >= 1 and Nb_assembl == floor(Nb_assembl)
+  - name: no heater has more than 750 m²
+    true: 'Nb_assembl * S_slice >= sum_over(level, S_level)'
+  - name: a small building has one heater, whatever its floors
+    when: S_ref < S_slice
+    true: Nb_assembl == 1
+  - name: a large building has a heater on every floor in use
+    when: S_ref > S_slice and min_over(level, S_level) > 0
+    true: Nb_assembl >= count(level)
+  - name: no floor has a heater more than its slices need
+    true: 'Nb_assembl <= count(level) + sum_over(level, S_level) / S_slice'
+  - name: more floor area never takes a heater away
+    rises: { by: '10', of: [S_level, S_other], outputs: [Nb_assembl] }
+  - name: the two ways to say where the heaters stand agree
+    true: "(Id_pos_gen == 1 and position_gen == 'inside') or (Id_pos_gen == 0 and position_gen == 'outside')"
+  - name: all water runs through some tap
+    zero: part_melangeur + part_mitigeur + part_temporisateur - 1
+
+accuracy:
+  absolute: '1e-9'
+  basis: Whole numbers, words and printed values.

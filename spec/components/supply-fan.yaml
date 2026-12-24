@@ -1,6 +1,6 @@
 id: supply-fan
 title: Fan that blows fresh air into dwellings, and the air it brings
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -23,7 +23,8 @@ how_to_use: >
   Table 64 (pp. 404 and 405) lists more results. The flow and the temperature of extracted air have equations for extraction only, and the season of the system has none, so they are not given here.
   H_vent serves no other component: we found no equation that takes it from this sheet.
   The sheet heats or cools the supplied air by nothing but the fan, the ducts and what stands before the fan. It has no coil.
-  A water loop in the ground can warm or cool the fresh air (Eqs. 628 to 635 and 659 to 661). coil-of-a-ground-water-loop and ground-water-loop calculate it. The electricity of its pump is not in Cvent_g: energy-use-of-a-zone-or-building says how to add it. Not covered: fans in buildings other than homes (Eqs. 636 to 639).
+  A water loop in the ground can warm or cool the fresh air (Eqs. 628 to 635 and 659 to 661). coil-of-a-ground-water-loop and ground-water-loop calculate it. The electricity of its pump is not in Cvent_g: energy-use-of-a-zone-or-building says how to add it.
+  In a building other than a home the flows and ducts come from the run supply of ventilation-flows-outside-homes. The fan has one power while the building is in use and another while it is empty (Eqs. 638 and 639, p. 407). Give the power of this hour as Pventbase, and 0 as Dugd. Whether the hour counts as occupied follows the reading partly-occupied of that component. In an hour in which the clock has stopped the system and stronger ventilation does not run, no air flows and this component cannot be run. Its fan then uses the power that the project gives for empty hours. No page says how to divide it over several groups.
   In an hour in which the fan runs faster to cool the rooms, extra-ventilation gives i_rafnoc_active = 1. The fan then has another power (Eq. 779, p. 469), and balanced-ventilation-flows gives the flows of that hour (Eq. 775, p. 468). Nothing else changes here.
 
 indexes:
@@ -50,11 +51,11 @@ inputs:
   P_vent_rafnoc_souf: { unit: W, meaning: 'electric power of the supply fan while that function runs (Table 75, p. 463), at the flow that then passes the fan. The project gives it. Without the function any number that is not negative will do, such as 0' }
   Cvent_pc: { unit: W, meaning: 'electric power of a separate fan that moves the air through a ground duct (Table 64, p. 401). 0 without such a duct, and 0 if the fan of the system moves that air too. See the reading fan-of-a-ground-duct' }
   Dugd: { unit: h, per: terminal, from: balanced-ventilation-flows, run: supply, meaning: 'hours per week at the high flow, for each inlet of the system, in all its groups (second Table 57, p. 336)' }
-  q_spec_souffle: { unit: m**3/h, per: group, from: balanced-ventilation-flows.q_spec, run: supply, meaning: 'air blown into the group, with the leaks of the ducts in the heated volume (Eq. 429, p. 341). 0 for a group without inlets' }
-  q_souffle_cond: { unit: m**3/h, per: group, from: balanced-ventilation-flows.q_cond, run: supply, meaning: 'the same with all leaks, as it passes the fan (Eq. 431, p. 341). Printed qsoufflé,cond' }
-  q_spec_souffle_systems: { unit: m**3/h, per: group, from: balanced-ventilation-flows.q_spec, run: supply, collect: { sum: system }, meaning: 'q_spec_souffle of all supply systems of the group added up. Only the printed form of Eq. 644 takes it. The chosen reading does not use it, so any number will do. The name is ours' }
-  A_cond_souffle: { unit: m**2, per: group, from: balanced-ventilation-flows.A_cond, run: supply, meaning: 'area of the supply ducts of the group, inside and outside the heated volume (Table 64, p. 402). Eq. 667 prints Acond,souf' }
-  Ratfuitevc: { unit: '1', per: group, from: balanced-ventilation-flows, run: supply, meaning: 'share of the ducts, and of their leaks, inside the heated volume, 0 to 1 (Table 64, p. 402). See the reading share-of-leaks-or-of-ducts of extract-fan' }
+  q_spec_souffle: { unit: m**3/h, per: group, from: [balanced-ventilation-flows.q_spec, ventilation-flows-outside-homes.q_spec], take: one, run: supply, meaning: 'air blown into the group, with the leaks of the ducts in the heated volume (Eq. 429, p. 341). 0 for a group without inlets' }
+  q_souffle_cond: { unit: m**3/h, per: group, from: [balanced-ventilation-flows.q_cond, ventilation-flows-outside-homes.q_cond], take: one, run: supply, meaning: 'the same with all leaks, as it passes the fan (Eq. 431, p. 341). Printed qsoufflé,cond' }
+  q_spec_souffle_systems: { unit: m**3/h, per: group, from: [balanced-ventilation-flows.q_spec, ventilation-flows-outside-homes.q_spec], take: one, run: supply, collect: { sum: system }, meaning: 'q_spec_souffle of all supply systems of the group added up. Only the printed form of Eq. 644 takes it. The chosen reading does not use it, so any number will do. The name is ours' }
+  A_cond_souffle: { unit: m**2, per: group, from: [balanced-ventilation-flows.A_cond, ventilation-flows-outside-homes.A_cond], take: one, run: supply, meaning: 'area of the supply ducts of the group, inside and outside the heated volume (Table 64, p. 402). Eq. 667 prints Acond,souf' }
+  Ratfuitevc: { unit: '1', per: group, from: [balanced-ventilation-flows, ventilation-flows-outside-homes], take: one, run: supply, meaning: 'share of the ducts, and of their leaks, inside the heated volume, 0 to 1 (Table 64, p. 402). See the reading share-of-leaks-or-of-ducts of extract-fan' }
   R_souf: { unit: m**2*K/W, per: group, meaning: 'thermal resistance of the ducts outside the heated volume (Table 64, p. 402). Eq. 666 prints Rsoufflé. The text gives no default value' }
   b: { unit: '1', per: group, meaning: 'how cold the surroundings of these ducts are: 0 as warm as the group, 1 as cold as outdoors (Table 64, p. 402)' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }

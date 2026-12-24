@@ -1,0 +1,357 @@
+id: ventilation-flows-outside-homes
+title: Volume of air on one side of the ventilation of an office, a school or another building that is not a home
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.2.3 for uses other than homes, Eqs. 383 to 386, 400 to 402, 412, 413, 419, 420, 424, 425 and 428 to 431, with Tables 57 to 60, 5.6.3.4.1, Eqs. 132 and 154, and 6.12.3.4, Eq. 775
+  sheet: 6.2 C_VEN_Bouche_conduit
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Outside homes, ventilation follows the clock: one flow while the building is in use and another while it is empty. A sensor of presence or of CO2 lowers the first one a little further. This component gives the air that a system draws out of one group,
+  or blows into it, in one hour. It adds the excess of a real installation and the leaks of the ducts. In an hour in which the system runs faster to cool the rooms, the extra flow takes the place of all but the leaks.
+how_often: { is: hour }
+how_to_use: >
+  Run it for every use of Table 4 (p. 57) except houses and collective housing, so also for hotels and hospitals. Run it for each group and each system: extract for the outlets, supply for the inlets. A fan that only draws air out needs the first run alone, one that only blows air in the second.
+  It also serves a balanced unit without recirculated air: see the reading section-for-balanced-units. An air handling unit with an active and a neutral flow has air-handling-unit-flows instead, and rooms aired by hand have airing-flow-outside-homes.
+  It is for the installed system, so for consumption and the summer indicator Th-D, not for the Bbio, which has bbio-ventilation-flows.
+  The clock is I_vent, which comes from the timetable of the use of the zone. The project cannot choose other hours.
+  Pass q_m_spec_repris to zone-air-balance only for a system that draws air out and blows none in. For any other system the component of the unit or the fan gives the masses.
+  With stronger ventilation against heat, first run ducts-for-extra-ventilation once and extra-ventilation in every hour. With default ducts then give Is_surf_cond_def = 0, A_cond from there as A_cond_projet, and 0.75 (Table 60, p. 340) as Ratfuitevc_projet. q_spec and q_cond hold the flow of the hour, whichever it is: do not add the extra flow anywhere else.
+  Two questions on that function belong to ducts-for-extra-ventilation: whether the extra flow is that of a terminal or of the system (flow-of-the-system-or-of-the-terminal), and what it does to an area that the project gives (ducts-given-by-the-project).
+  Page 328 calls Ratfuitevc the share of the leaks in the heated volume and Table 60 the share of the ducts: see share-of-leaks-or-of-ducts of extract-fan.
+  Leaks outside the heated volume are q_cond less q_spec, as in balanced-ventilation-of-a-dwelling.
+  An equation number is not enough to find a formula here: 402, 405 and 408 of p. 334 return on pp. 336 and 337, 383 to 385 of p. 331 on p. 341, all numbers from 386 to 439 in sheet 6.3 (pp. 359 to 369), and there are two Tables 57. Always look at the page as well.
+  These readings of extract-ventilation-of-a-dwelling hold here too, with the same choices: system-in-th-d, outlet-without-flow, own-share-with-default-area, class-D and components-that-are-certified.
+  Not covered: extraction at low pressure, natural and hybrid ventilation, for which Table 60 (p. 340) has no pressure outside homes.
+
+indexes:
+  terminal: { meaning: 'an outlet or an inlet of this side in the group, with its duct. Terminals with the same data can be taken together, with the sum of their flows' }
+
+constants:
+  s_per_h: { unit: s/h, value: '3600', eq: 154 and 419, page: '155, 339', meaning: seconds in an hour }
+  Ratdebcond: { unit: m**2/(m**3/h), value: '0.05', table: '60', page: 340, meaning: m² of duct per m³/h outside homes }
+  Ratfuitevc_defaut: { unit: '1', value: '0.75', table: '60', page: 340, meaning: 'default share of the ducts inside the heated volume, line « Bâtiment non-résidentiel ». The name is ours' }
+  dP_haute: { unit: Pa, value: '250', table: '60', page: 340, meaning: 'pressure in the ducts of a system with fans, the same line. The name is ours' }
+  rho_ref: { unit: kg/m**3, value: '1.2', table: '21', page: 141, meaning: reference density of air at 19 °C }
+  theta_ref: { unit: degC, value: '19', table: '21', page: 141, meaning: reference temperature }
+  T_0: { unit: K, value: '273', eq: '132', page: 142, meaning: the printed 273 that turns °C into kelvins }
+  M_a: { unit: g, value: '28.976', table: '21', page: 141, meaning: mass of one mole of air }
+  M_w: { unit: g, value: '18', table: '21', page: 141, meaning: mass of one mole of water }
+
+tables:
+  T57:
+    unit: '1'
+    by: [regulation]
+    table: '57, the first of that number'
+    page: 335
+    meaning: 'Crdbnr, reduction of the flow by a control, in the hours when the building is in use. The words are ours'
+    values: { none: '1', presence: '0.9', count-or-co2: '0.8' }
+  T58:
+    unit: '1'
+    by: [composants]
+    table: '58'
+    page: 338
+    meaning: 'Cdep, excess of the real flow over what is asked. The third line of the table refers to the assessment of the product: see Cdep_eval'
+    values: { default: '1.3', self-regulating: '1.15' }
+  T59:
+    unit: m**3/(s*m**2*Pa**(667/1000))
+    by: [Cletres]
+    table: '59'
+    page: 339
+    meaning: 'Kres, leak of 1 m² of duct at 1 Pa'
+    values: { A: '0.000027', B: '0.000009', C: '0.000003', DEF: '0.0000675' }
+
+inputs:
+  Isouf: { unit: choice, one_of: ['0', '1'], meaning: 'side of the system: 0 for the air drawn out, 1 for the air blown in (Table 56, p. 328)' }
+  q_spec_occ: { unit: m**3/h, per: terminal, meaning: 'flow of the terminal while the building is in use, not negative (Table 56, p. 327), printed qspec,rep,occ and qspec,soufflé,occ. The project gives it. See the reading flow-that-the-project-gives' }
+  q_spec_inocc: { unit: m**3/h, per: terminal, meaning: 'the same while the building is empty, printed with inocc. 0 if the clock stops the system' }
+  regulation: { unit: choice, per: terminal, one_of: [none, presence, count-or-co2, evaluation], meaning: 'control of the flow in the room of this terminal (first Table 57, p. 335): none, a detector of presence, a counter of people or a CO2 sensor, or a product with a value of its own in an Avis Technique or an equivalent procedure. A clock alone is none. See the reading rooms-with-and-without-control' }
+  Crdbnr_eval: { unit: '1', per: terminal, meaning: 'reduction in that document, 0 to 1 (Table 56, p. 328). Used with evaluation only' }
+  composants: { unit: choice, per: terminal, one_of: [default, self-regulating, evaluation], meaning: 'line of Table 58: default, certified self-regulating, or certified humidity-controlled with an assessment' }
+  Cdep_eval: { unit: '1', per: terminal, meaning: Cdep in the assessment. Used with evaluation only }
+  Cletres: { unit: choice, one_of: [A, B, C, DEF], meaning: 'airtightness class of the ducts, DEF if unknown' }
+  Is_surf_cond_def: { unit: choice, one_of: ['0', '1'], meaning: '1 if the ducts have the default values, 0 if the project gives A_cond_projet and Ratfuitevc_projet (p. 339)' }
+  A_cond_projet: { unit: m**2, from: ducts-for-extra-ventilation.A_cond, run: same, meaning: 'outer area of all ducts on this side. Used with 0 only. The project gives it, except in a building with stronger ventilation against heat: there it is the area from the component named here, in every hour. The name is ours' }
+  Ratfuitevc_projet: { unit: '1', meaning: 'share of these ducts inside the heated volume, 0 to 1. Used with 0 only. The name is ours' }
+  I_vent: { unit: '1', from: zone-schedules, meaning: '1 in an hour in which the zone counts as occupied for ventilation, otherwise 0 (p. 331). It can lie between. See the reading partly-occupied' }
+  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. 0 in a building without this function' }
+  q_rafnoc: { unit: m**3/h, from: ducts-for-extra-ventilation, run: same, meaning: 'flow of all terminals of this side while that function runs, without leaks: negative for the outlets, positive for the inlets (Eqs. 758 and 759, p. 465). 0 without the function' }
+
+state:
+  theta_i_fin: { unit: degC, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour (Table 21, p. 139, takes the density of the air from the previous hour)', initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance } }
+  omega_i_fin: { unit: '1', from: [water-balance-with-drying.omega_i_end, water-balance-of-a-group.omega_i_end], take: one, serves: {}, meaning: kg of water vapour per kg of dry air in the group at the end of the previous hour (Table 21), initial: { is: omega_i_first, because: Not stated in this sheet. The reading first-hour of water-balance-of-a-group chooses the outdoor air of the first hour } }
+
+runs:
+  extract: { page: 331, meaning: 'Isouf is 0, and the inputs describe the outlets and their ducts. The names of the runs are ours, as in balanced-ventilation-flows' }
+  supply: { page: 331, meaning: 'Isouf is 1, and the inputs describe the inlets and their ducts' }
+
+equations:
+  q_max: { unit: m**3/h, per: terminal, eq: 383 and 384, page: 331, is: "-q_spec_occ if Isouf == '0' else q_spec_occ", meaning: 'flow while the building is in use, printed qrep,max and qsoufflé,max. Negative if it leaves the group, as all flows below. The equations set the flow of the other side to 0' }
+  q_min: { unit: m**3/h, per: terminal, eq: 385 and 386, page: 331, is: "-q_spec_inocc if Isouf == '0' else q_spec_inocc", meaning: 'flow while it is empty, printed qrep,min and qsoufflé,min' }
+  occupied: { unit: '1', basis: 'p. 331. See the reading partly-occupied', is: 1 if I_vent > 0 else 0, meaning: 1 in an occupied hour }
+  Crdbnr: { unit: '1', per: terminal, basis: 'First Table 57, p. 335', is: "Crdbnr_eval if regulation == 'evaluation' else T57[regulation]", meaning: 'reduction of the flow by the control, in occupied hours' }
+  q_regul: { unit: m**3/h, per: terminal, eq: '400, 401 and 402', page: 336, is: Crdbnr * q_max if occupied == 1 else q_min, meaning: 'flow of this hour. In empty hours Eq. 402 has the factor Crdbnr too, and the sentence above it sets it to 1' }
+  Cdep: { unit: '1', per: terminal, basis: 'Table 58, p. 338', is: "Cdep_eval if composants == 'evaluation' else T58[composants]", meaning: excess of the real flow }
+  q_dep_bouche: { unit: m**3/h, per: terminal, eq: 412 and 413, page: 338, is: Cdep * q_regul, meaning: 'flow of the terminal with that excess, printed with the mark dep. The name is ours' }
+  q_dep: { unit: m**3/h, basis: 'Sum over the terminals. Page 331 defines the flows for each of them and for the group', is: 'sum_over(terminal, q_dep_bouche)', meaning: flow of all terminals }
+  A_cond: { unit: m**2, eq: 424 and 425, page: 340, is: "A_cond_projet if Is_surf_cond_def == '0' else sum_over(terminal, abs(q_max)) * Ratdebcond", meaning: 'outer area of the ducts on this side, Acond,rep or Acond,soufflé. The same in every hour' }
+  Ratfuitevc: { unit: '1', basis: 'p. 339 and Table 60, p. 340', is: "Ratfuitevc_projet if Is_surf_cond_def == '0' else Ratfuitevc_defaut", meaning: share of the ducts in the heated volume }
+  dP: { unit: Pa, basis: 'p. 339 and Table 60, p. 340', is: 0 if q_dep == 0 else dP_haute, meaning: 'pressure difference between the ducts and their surroundings in this hour. See the reading leaks-in-an-hour-without-flow' }
+  q_fuites: { unit: m**3/h, eq: 419 and 420, page: 339, is: "-s_per_h * T59[Cletres] * A_cond * dP**0.667 if Isouf == '0' else s_per_h * T59[Cletres] * A_cond * dP**0.667", meaning: air that leaks through the walls of all these ducts }
+  q_fuites_rafnoc: { unit: m**3/h, basis: 'The sentence below Eq. 775, p. 468', is: q_fuites, meaning: 'these leaks while stronger ventilation runs. The name is ours' }
+  q_spec: { unit: m**3/h, eq: '428, 429 and 775', page: '341, 468', is: q_rafnoc + Ratfuitevc * q_fuites_rafnoc if i_rafnoc_active == 1 else q_dep + Ratfuitevc * q_fuites, meaning: 'air drawn out of the group, negative, or blown into it, positive: through the terminals, and through leaks of the ducts in the heated volume. Printed qspec_repris and qspec_soufflé' }
+  q_cond: { unit: m**3/h, eq: '430, 431 and 775', page: '341, 468', is: q_rafnoc + q_fuites_rafnoc if i_rafnoc_active == 1 else q_dep + q_fuites, meaning: 'air that passes the fan, with all leaks. Printed qrepris,cond and qsoufflé,cond, and in sheet 6.3 qrep,cond and qsou,cond (Table 61, p. 343). The extra flow has no excess Cdep and no reduction Crdbnr (p. 468)' }
+  rho_int:
+    unit: kg/m**3
+    eq: '132'
+    page: 142
+    is: rho_ref * (T_0 + theta_ref) / (T_0 + theta_i_fin) * ((1 + omega_i_fin) / (1 + omega_i_fin * (M_a / M_w)))
+    meaning: 'density of the air of the group, as in zone-air-balance. That component needs the flow of this one first, so the density is calculated here too'
+  q_m_spec_repris: { unit: kg/s, eq: '154', page: 155, is: "rho_int * s_per_h**(-1) * q_spec if Isouf == '0' else 0", meaning: 'mass flow drawn out of the group, never positive. For a system that only draws air out. See the reading dry-or-moist-air of zone-air-balance' }
+
+outputs: [q_spec, q_cond, A_cond, Ratfuitevc, q_m_spec_repris]
+
+readings:
+  section-for-balanced-units:
+    kind: contradiction
+    question: Which part of sheet 6.2 gives the flows of a balanced unit without recirculated air?
+    where: 'The titles on pp. 331, 333, 336 to 338, 340 and 341, against Eqs. 420 and 443, pp. 365 and 369, Table 61, p. 343, and Eq. 941, p. 615'
+    options:
+      as-other-systems:
+        says: That for other systems, with a flow in use and a flow when empty. This component.
+      as-an-air-handling-unit:
+        says: 'The one titled « Cas des CTA et des VMC double flux », with an active flow CH and a neutral flow ZN. The project then gives one flow for both sides.'
+        effect: elsewhere
+        in: [air-handling-unit-flows]
+    chosen: as-other-systems
+    because: >
+      The titles name balanced ventilation (VMC double flux) with the air handling units, and p. 331 repeats it in a sentence. But every place that uses the flows says the opposite. For balanced units, type 1, Eqs. 420 and 443 take qsou,cond and qrep,cond, « fonction de l’occupation », which only Eqs. 430 and 431 give.
+      Table 61 marks these two « cas des systèmes double flux » and those with CH and ZN « cas des CTA » (pp. 343 and 344), and so does Table 56 for its inputs (p. 328). Equation 941 (p. 615) takes qsoufflé,max for balanced units and Eq. 942 (p. 616) qsoufflé,CH,max for the others.
+      Such a unit has two fan powers, in use and empty (p. 345), and no active mode (p. 353). balanced-ventilation-flows makes the same choice for homes.
+    in_2012: The titles on pp. 373 and 374 exclude only units with a variable air flow, so balanced ventilation fell under Eqs. 522 to 525 (p. 373), which are the equations used here.
+    status: Read in the sheets and in the previous official text. No official correction known.
+  partly-occupied:
+    kind: contradiction
+    question: Which flow belongs to an hour whose indicator lies between 0 and 1?
+    where: p. 331, p. 336 and Table 56, p. 327, with the schedules of the uses
+    options:
+      occupied-above-zero:
+        says: That of occupied hours.
+      only-one-is-occupied:
+        says: That of empty hours, unless the indicator is exactly 1.
+        sets:
+          occupied: 1 if I_vent == 1 else 0
+      weighted:
+        says: A mean of the two flows, weighted with the indicator.
+        sets:
+          q_regul: I_vent * Crdbnr * q_max + (1 - I_vent) * q_min
+    chosen: occupied-above-zero
+    because: >
+      The page knows only true and false, and the reading indicators-or-shares of zone-schedules found fractions for shops and two industrial uses. Page 331 calls the indicator true when the zone is occupied for ventilation, and an hour with a fraction still has people in it.
+      A weighted mean fits a fraction better, but no page gives that formula. bbio-ventilation-flows makes the same choice.
+    in_2012: Page 373 also has only true and false.
+    status: No official answer known.
+  flow-that-the-project-gives:
+    kind: wording
+    question: Is the flow that the project enters the one asked of the terminals, or the one that the installation really moves?
+    where: '« débits totaux soufflés ou extraits », p. 331, against « débit volumique spécifique conventionnel », Table 56, p. 327, and Eqs. 412 to 431'
+    options:
+      asked-of-the-terminals:
+        says: The one asked of the terminals, without the excess Cdep and without leaks.
+      really-moved:
+        says: The one that the fan moves. No formula changes. The caller then takes the excess and the leaks out of it first.
+        effect: elsewhere
+        in: caller
+    chosen: asked-of-the-terminals
+    because: >
+      The equations add the excess and the leaks to this flow, so it cannot hold them already. « Totaux » on p. 331 stands against the flow for hygiene of homes: it is all the air that the terminals blow in or draw out, also where that is more than hygiene asks.
+    in_2012: Page 373 has the same sentence.
+    status: The equations support the choice.
+  rooms-with-and-without-control:
+    kind: gap
+    question: Does the reduction hold for the terminals of the rooms with a sensor only, or for the whole system?
+    where: The first Table 57, p. 335, and Eqs. 400 and 401, p. 336
+    options:
+      each-terminal:
+        says: For each terminal by the control of its own room.
+      whole-system:
+        says: For the whole system. No formula changes. The caller then gives every terminal the same control.
+        effect: elsewhere
+        in: caller
+    chosen: each-terminal
+    because: >
+      Page 335 speaks of the control « des terminaux de soufflage et de reprise », and the second line of the table of « détection d’utilisation du local ». Page 331 defines the flows for each terminal. Against it, the sentence above the table multiplies « les débits nominaux des systèmes ». If all rooms have the same control, both agree.
+    status: The pages lead to the choice. No official answer known.
+  more-air-when-empty:
+    kind: gap
+    question: Which flow gives the default area of the ducts if more air flows when the building is empty?
+    where: Eqs. 424 and 425, p. 340, with Eqs. 383 to 386, p. 331
+    options:
+      flow-in-use:
+        says: The flow in use, printed max.
+      larger-of-the-two:
+        says: The larger of the two flows of each terminal.
+        sets:
+          A_cond: "A_cond_projet if Is_surf_cond_def == '0' else sum_over(terminal, max(abs(q_max), abs(q_min))) * Ratdebcond"
+    chosen: flow-in-use
+    because: >
+      Equations 383 and 384 define max as the flow in use and nothing else, and Eqs. 424 and 425 take that. Page 465 also calls it « débits d’occupation ». Against it, the words « débit maximal » and « débit minimal » (p. 331) expect that the flow in use is the larger one. Table 56-1 (p. 334) shows for the Bbio that it need not be: hotels with 3 to 5 stars, the part for the night, have 2 m³/h per m² in use and 2.2 when empty.
+    in_2012: Eqs. 522 to 525, 560 and 561 (pp. 373 and 381) are the same.
+    status: The equations are followed as printed.
+  leaks-in-an-hour-without-flow:
+    kind: gap
+    question: Do the ducts leak in hours in which the clock has stopped the system?
+    where: The condition qrep,dep = 0 or qsouf,dep = 0, p. 339
+    options:
+      not-in-that-hour:
+        says: No. The condition is asked in every hour.
+      all-hours:
+        says: Yes, if the system moves air in other hours.
+        sets:
+          dP: 0 if sum_over(terminal, q_max) == 0 and sum_over(terminal, q_min) == 0 else dP_haute
+    chosen: not-in-that-hour
+    because: >
+      qrep,dep is the flow of the hour, because Eqs. 400 to 402 give another one in empty hours, and the page sets the pressure to 0 when it is 0. A fan that stands still puts no pressure on its ducts.
+    in_2012: Page 380 has the same condition.
+    status: Read in the equations.
+  leaks-while-only-the-extra-flow-runs:
+    kind: gap
+    question: Do the ducts leak at the extra flow if the clock has stopped the ordinary flow?
+    where: Eq. 775 and the sentence below it, p. 468, against p. 339
+    options:
+      none:
+        says: No. The leaks are those of sheet 6.2 for this hour, which are 0.
+      at-the-usual-pressure:
+        says: Yes, at the pressure of Table 60. Only ducts with neither flow have no leaks.
+        with: { balanced-ventilation-flows: { leaks-of-a-side-used-for-extra-flow-only: at-the-usual-pressure } }
+        sets:
+          q_fuites_rafnoc: 0 * q_fuites if q_rafnoc == 0 and q_dep == 0 else (-1 if Isouf == '0' else 1) * s_per_h * T59[Cletres] * A_cond * dP_haute**0.667
+    chosen: none
+    because: >
+      Page 468 takes the leaks from sheet 6.2, and p. 339 sets the pressure to 0 if the ordinary flow is 0. Against it, these ducts are under pressure while the function runs, and an office that is cooled at night with a stopped ventilation is the ordinary case for it.
+      balanced-ventilation-flows makes the same choice for homes, where the question hardly arises. air-handling-unit-flows chooses the other answer, because the condition on p. 339 names no flow of such a unit: see its reading leaks-with-the-extra-flow.
+    status: The pages lead to the choice. No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: at-the-usual-pressure
+      against: 'Eq. 775 (p. 468) adds leaks to the extra flow without a condition, and the fan that moves this flow puts the ducts under pressure. Page 339 names the ordinary flow only, and probably means ducts through which no air flows.'
+  leaks-of-a-side-that-stands-still:
+    kind: gap
+    question: Do ducts without extra flow leak while stronger ventilation runs elsewhere in the system?
+    where: Eq. 775, p. 468, against p. 339
+    options:
+      as-in-other-hours:
+        says: Yes, if the ordinary flow of this hour is not 0.
+      none:
+        says: No. Ducts in which no air moves have no pressure.
+        with: { balanced-ventilation-flows: { leaks-of-a-side-that-stands-still: none } }
+        sets:
+          q_fuites_rafnoc: 0 * q_fuites if q_rafnoc == 0 else q_fuites
+    chosen: as-in-other-hours
+    because: >
+      Page 468 takes the leaks from sheet 6.2, which knows nothing of the extra flow. Against it, that sheet sets the pressure to 0 on a side without flow (p. 339). It matters if the project gives no extra flow for one side of a group.
+    status: No official answer known.
+  excess-on-the-extra-flow:
+    kind: contradiction
+    question: Does the excess Cdep of Table 58 come on top of the extra flow?
+    where: The sentence above Eq. 775, p. 468, against qm_sou_rafnoc_cond in Tables 61 and 64, pp. 348 and 404
+    options:
+      without:
+        says: No. The extra flow counts as given, and only the leaks are added.
+      with-excess:
+        says: Yes, as for the ordinary flow. No formula changes. The caller then gives the extra flow multiplied by Cdep.
+        effect: elsewhere
+        in: caller
+    chosen: without
+    because: >
+      Page 468 says in words that these flows leave out Cdep and Crdbnr, and Eq. 775 has no such factor. The two tables describe the mass flow in these hours as « incluant les débits de fuite réseau et le coefficient de dépassement des bouches ».
+      They repeat the words of the line above it for the ordinary flow, and mean the units on a water loop.
+    status: The equation and its sentence support the choice. No official answer known.
+  extra-flow-below-the-ordinary-flow:
+    kind: wording
+    question: Does an extra flow that is lower than the ordinary one replace it?
+    where: Eq. 775, p. 468, against p. 461
+    options:
+      replace:
+        says: Yes. The project gives the flow, and it counts as given.
+      larger-of-the-two:
+        says: No. The larger flow counts. The powers of the fans do not change with this option.
+        with: { balanced-ventilation-flows: { extra-flow-below-the-normal-flow: larger-of-the-two } }
+        sets:
+          q_spec: (q_dep + Ratfuitevc * q_fuites if i_rafnoc_active == 0 else (min(q_dep + Ratfuitevc * q_fuites, q_rafnoc + Ratfuitevc * q_fuites_rafnoc) if Isouf == '0' else max(q_dep + Ratfuitevc * q_fuites, q_rafnoc + Ratfuitevc * q_fuites_rafnoc)))
+          q_cond: (q_dep + q_fuites if i_rafnoc_active == 0 else (min(q_dep + q_fuites, q_rafnoc + q_fuites_rafnoc) if Isouf == '0' else max(q_dep + q_fuites, q_rafnoc + q_fuites_rafnoc)))
+    chosen: replace
+    because: >
+      Equation 775 has no comparison with the ordinary flow. Against it, p. 461 describes the function as raising the flows. The same sentence joins that to the bypass with "et/ou", so a function without a higher flow is possible too. The project should then give the flow that the fans really move.
+    status: The equation supports the choice.
+
+domain:
+  - { require: q_spec_occ >= 0 and q_spec_inocc >= 0, per: terminal, because: 'Table 56 (p. 327) has the lower bound 0. The equations add the sign' }
+  - { require: Crdbnr_eval >= 0 and Crdbnr_eval <= 1, per: terminal, because: 'Table 56 (p. 328) has these bounds' }
+  - { require: Cdep_eval >= 0, per: terminal, because: the excess does not turn the flow round }
+  - { require: A_cond_projet >= 0, because: an area is not negative }
+  - { require: Ratfuitevc_projet >= 0 and Ratfuitevc_projet <= 1, because: 'it is a share. Table 56 (p. 328) prints 0 and 1 for it' }
+  - { require: I_vent >= 0 and I_vent <= 1, because: 'zone-schedules gives 0, 1 or a share between' }
+  - { require: i_rafnoc_active == 0 or i_rafnoc_active == 1, because: it says yes or no }
+  - { require: "q_rafnoc <= 0 if Isouf == '0' else q_rafnoc >= 0", because: 'Table 75 (p. 463) gives these limits: air drawn out is negative and air blown in positive' }
+  - { require: theta_i_fin > -T_0, because: Eq. 132 divides by the temperature in kelvins }
+  - { require: omega_i_fin > -(M_w / M_a), because: 'Eq. 132 divides by 1 + ω × Ma/Mw. A value slightly below 0 is accepted, because the outdoor air can have one' }
+
+properties:
+  - name: air drawn out is negative, and the fan moves at least what leaves the group
+    when: Isouf == '0'
+    true: q_spec <= 0 and q_cond <= q_spec and q_m_spec_repris <= 0
+  - name: air blown in is positive, and the fan moves at least what reaches the group
+    when: Isouf == '1'
+    true: q_spec >= 0 and q_cond >= q_spec and q_m_spec_repris == 0
+  - name: in an empty hour a control or the flow in use changes no flow
+    when: I_vent == 0 and Is_surf_cond_def == '0'
+    scale: { by: '1/2', of: [q_spec_occ, Crdbnr_eval] }
+  - name: in an occupied hour the flow of empty hours does not count
+    when: I_vent == 1
+    scale: { by: '3', of: [q_spec_inocc] }
+  - name: the leaks outside the heated volume are the difference between the fan and the group
+    zero: (q_cond - q_spec) - (1 - Ratfuitevc) * q_fuites
+  - name: a side without flow in this hour has no leaks
+    when: q_dep == 0 and i_rafnoc_active == 0
+    true: q_cond == 0 and q_spec == 0
+  - name: while stronger ventilation runs, the fan moves that flow with all the leaks
+    when: i_rafnoc_active == 1
+    zero: q_cond - q_rafnoc - q_fuites
+  - name: and the group has it with the leaks in the heated volume
+    when: i_rafnoc_active == 1
+    zero: q_spec - q_rafnoc - Ratfuitevc * q_fuites
+  - name: in other hours the extra flow does not count
+    when: i_rafnoc_active == 0
+    scale: { by: '3', of: [q_rafnoc] }
+  - name: twice the terminals and ducts take twice the air
+    scale:
+      by: '2'
+      of: [A_cond_projet, q_spec_occ, q_spec_inocc, q_rafnoc]
+      grows: [q_spec, q_cond, A_cond, q_m_spec_repris]
+  - name: with default ducts the values of the project do not count
+    when: Is_surf_cond_def == '1'
+    scale: { by: '0.5', of: [A_cond_projet, Ratfuitevc_projet] }
+  - name: at the same pressure a volume holds as many moles of moist air as of dry air
+    when: Isouf == '0'
+    zero: >
+      q_m_spec_repris / (1 + omega_i_fin) * (1 / M_a + omega_i_fin / M_w) * (T_0 + theta_i_fin)
+      - q_spec / s_per_h * rho_ref / M_a * (T_0 + theta_ref)
+  - name: the excess of an assessed product counts as given
+    per: terminal
+    when: composants == 'evaluation'
+    zero: q_dep_bouche - Cdep_eval * q_regul
+  - name: and so does the reduction by an assessed control
+    per: terminal
+    when: regulation == 'evaluation' and I_vent > 0
+    zero: q_regul - Crdbnr_eval * q_max
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Sums, products, a few quotients and one power. Nothing is rounded.

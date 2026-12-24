@@ -37,8 +37,8 @@ inputs:
   theta_i_mean: { unit: degC, from: group-heat-balance, run: real-power, meaning: 'average temperature of the air in the group during this hour, printed θi,moy. See the reading temperature-of-the-room' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
   b_therm: { unit: '1', from: unglazed-buffer-space, meaning: 'reduction factor of the space through which the pipes outside the heated volume run. It is b_therm of unglazed-buffer-space, or 1 outdoors. Table 97 (p. 582) speaks of a space without solar gains, and the sheet says nothing of pipes through a glazed one. Without such pipes it has no effect. No limit is set here, because Eq. 111 (p. 124) can give more than 1. A value below 0 is allowed too: a space colder than the group, if it is warmer outdoors than in the group. See the reading several-spaces-outside' }
-  L_vc: { unit: m, meaning: 'length of the pipes inside the heated volume, supply and return together. It has no default. See the readings supply-and-return and pipes-in-a-cooled-floor' }
-  L_hvc: { unit: m, meaning: 'the same outside the heated volume. It has no default' }
+  L_vc: { unit: m, from: pipes-inside-or-outside.L_vc, run: cooling-of-the-group, meaning: 'length of the pipes inside the heated volume, supply and return together. It has no default. See the readings supply-and-return and pipes-in-a-cooled-floor' }
+  L_hvc: { unit: m, from: pipes-inside-or-outside.L_hvc, run: cooling-of-the-group, meaning: 'the same outside the heated volume. It has no default' }
   U_moyen_vc_fr: { unit: W/(m*K), meaning: 'average heat that these pipes take up per metre and per degree inside the heated volume. It has no default' }
   U_moyen_hvc_fr: { unit: W/(m*K), meaning: 'the same outside the heated volume. It has no default' }
   P_aux_fr: { unit: W, meaning: 'electric power of the pump of these pipes. A pump that belongs to the cooler or to shared pipes is counted there. No effect if Mod_circ is 0' }

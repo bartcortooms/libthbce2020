@@ -61,20 +61,20 @@ tables:
 
 inputs:
   Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, printed Usage_zone, by its number in Tables 4 (p. 57) and 279: 1 houses, 2 collective housing. It must agree with Usage_zone of hot-water-needs, which holds a word' }
-  Q_w_em: { unit: Wh, per: emitter, from: [grey-water-recovery, hot-water-needs], take: one, meaning: 'heat needed for the water drawn at the taps in this hour, printed Qw with the indexes gr and em-e. That component covers homes only. Any value but 0 counts as a draw, see the reading negative-need. For an emitter with heat recovery from its waste water, that of grey-water-recovery takes its place' }
-  A_gr_em: { unit: m**2, per: emitter, from: hot-water-needs, meaning: 'floor area of the group that the emitter serves: its share of the useful area, halls and stairs included. See the reading area-of-the-default-length' }
+  Q_w_em: { unit: Wh, per: emitter, from: [grey-water-recovery, hot-water-needs, hot-water-needs-of-other-uses], take: one, meaning: 'heat needed for the water drawn at the taps in this hour, printed Qw with the indexes gr and em-e. hot-water-needs is for homes, hot-water-needs-of-other-uses for all other uses. Any value but 0 counts as a draw, see the reading negative-need. For an emitter with heat recovery from its waste water, that of grey-water-recovery takes its place' }
+  A_gr_em: { unit: m**2, per: emitter, from: [hot-water-needs, hot-water-needs-of-other-uses], take: one, meaning: 'floor area of the group that the emitter serves: its share of the useful area, halls and stairs included. See the reading area-of-the-default-length' }
   theta_i: { unit: degC, from: group-heat-balance.theta_i_mean, run: real-power, meaning: average temperature of the air in the group during this hour }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
   b_therm: { unit: '1', per: emitter, from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction factor of the space through which the pipes outside the heated volume run. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors. Without such pipes it has no effect. No limit is set here: Eq. 126 (p. 127) keeps a glazed space between −15 and 1, but Eq. 111 (p. 124) can give an unglazed one more than 1. The text does not say what to do if the pipes cross several spaces' }
   theta_2nd_e: { unit: degC, per: emitter, meaning: 'temperature of the water in the pipes, the same along the whole length. The user enters it, and 53 if the project gives none. See the reading temperature-of-the-pipes' }
   D_int_2nd_e: { unit: m, per: emitter, meaning: 'inside diameter of the pipes, in metres (p. 1071). It has no default' }
   delta_lvc: { unit: '1', per: emitter, meaning: '1 if the length inside the heated volume is entered, 0 for the default length (Table 278, p. 1068)' }
-  L_vc_saisie: { unit: m, per: emitter, meaning: 'length entered for the pipes inside the heated volume, of one network (Table 278, p. 1068). No effect if delta_lvc is 0. The name is ours: the text calls both lengths Lvc_2nd-e' }
-  L_hvc_2nd_e: { unit: m, per: emitter, meaning: 'length of the pipes outside the heated volume, of one network. It has no default' }
+  L_vc_saisie: { unit: m, per: emitter, from: pipes-inside-or-outside.L_vc, run: hot-water-of-the-group, meaning: 'length entered for the pipes inside the heated volume, of one network (Table 278, p. 1068). No effect if delta_lvc is 0. The name is ours: the text calls both lengths Lvc_2nd-e' }
+  L_hvc_2nd_e: { unit: m, per: emitter, from: pipes-inside-or-outside.L_hvc, run: hot-water-of-the-group, meaning: 'length of the pipes outside the heated volume, of one network. It has no default' }
   nb_dist_2nd_e: { unit: '1', per: emitter, meaning: number of identical networks that serve the emitter }
 
 state:
-  Q_w_em_1: { unit: Wh, per: emitter, from: hot-water-needs.Q_w_em, meaning: 'Q_w_em of the hour before, printed with (h−1). Only whether it is 0 matters', initial: { is: 0, because: Not stated in this sheet. See the reading first-hour } }
+  Q_w_em_1: { unit: Wh, per: emitter, from: [hot-water-needs.Q_w_em, hot-water-needs-of-other-uses.Q_w_em], take: one, meaning: 'Q_w_em of the hour before, printed with (h−1). Only whether it is 0 matters', initial: { is: 0, because: Not stated in this sheet. See the reading first-hour } }
 
 equations:
   nb_bouchons: { unit: '1', basis: 'Table 279, p. 1072', is: 'T279[Usage_number]', meaning: 'cold plugs in an hour with a draw. See the reading number-of-plugs' }

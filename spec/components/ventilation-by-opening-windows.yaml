@@ -1,6 +1,6 @@
 id: ventilation-by-opening-windows
 title: Air of a group that is ventilated by opening its windows
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -15,7 +15,7 @@ summary: >
   It is not the opening of windows to cool a home in summer, which is in window-airflow.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per hour for each group that is ventilated in this way. The flow comes from sheet 6.2: see the reading where-the-flow-comes-from.
+  Run it once per hour for each group that is ventilated in this way. The flow comes from sheet 6.2: see the reading where-the-flow-comes-from. Outside homes airing-flow-outside-homes gives it. For a home the caller does.
   Pass q_m_spec_souffle and q_m_spec_repris to zone-air-balance, where they cancel, and q_m_aeration to window-airflow. That component takes the larger of this air and the air of summer cooling, so do not also give this air to air-entering-a-group: see its reading airing-by-windows. T_air_souffle is needed there if the air comes through a buffer space: see its reading airing-through-a-buffer-space.
 
 constants:
@@ -27,7 +27,7 @@ constants:
   M_w: { unit: g, value: '18', table: '21', page: 141, meaning: mass of one mole of water }
 
 inputs:
-  q_spec_souffle: { unit: m**3/h, meaning: 'air that enters through the windows of the group (Table 68, p. 430). Not negative. Give the flow of sheet 6.2, with its factor Cfenb and its hours without people. See the reading where-the-flow-comes-from' }
+  q_spec_souffle: { unit: m**3/h, from: airing-flow-outside-homes, meaning: 'air that enters through the windows of the group (Table 68, p. 430). Not negative. Give the flow of sheet 6.2, with its factor Cfenb and its hours without people. See the reading where-the-flow-comes-from' }
   I_climatique: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether this air first passes a buffer space, such as a glazed veranda (p. 431)' }
   T_air_out: { unit: degC, meaning: 'temperature of the air that leaves that buffer space (Table 68, p. 430). Used with yes only. The sheet does not say which result of which sheet it is' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }

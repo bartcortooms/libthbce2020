@@ -26,7 +26,7 @@ constants:
   theta_c_highest: { unit: degC, value: '110', table: '284', page: 1102, meaning: 'highest setpoint that can be entered. The name is ours' }
 
 inputs:
-  id_fou_sto: { unit: choice, one_of: [heating, hot-water, both], meaning: 'what the tank serves, printed idfousto (Table 290, p. 1153): 1 heating, 3 hot water, 4 both. A tank for hot water whose heater also warms the rooms directly is hot-water (p. 1156)' }
+  id_fou_sto: { unit: choice, one_of: [heating, hot-water, both], from: default-hot-water-of-a-building, only_with: hot-water-only, meaning: 'what the tank serves, printed idfousto (Table 290, p. 1153): 1 heating, 3 hot water, 4 both. A tank for hot water whose heater also warms the rooms directly is hot-water (p. 1156)' }
   theta_c_saisi: { unit: degC, meaning: 'setpoint that the user enters, from 0 to 110 °C. Table 284 (p. 1102) gives 55 °C as its conventional value, so take that if the project says nothing, also for the heating. The table does not separate the uses. No effect with hot-water, for example 55. The name is ours' }
   theta_max_ecs: { unit: degC, meaning: 'highest temperature at which hot water leaves for the pipes in the year, printed θmax,ECSgen: the highest theta_depart_prim_e of hot-water-pipes-between-groups. Without shared pipes 53. No effect with heating, for example 0' }
   theta_max_ch: { unit: degC, meaning: 'highest departure temperature of the heating networks behind the tank, printed θmax,CHgen: the highest theta_dep_dim_ch of pipes-between-groups. No effect with hot-water, for example 0. See the reading departure-or-mean' }

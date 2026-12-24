@@ -1,0 +1,39 @@
+title: Flats with pipes in the cellar, on the landings and in the floors
+about: 'A block of flats, calculated as one group with shared pipes from a boiler room. The heating pipes run through a cold cellar, up a duct on the heated landings, and in the flats partly in the floor above the cellar. The hot water has a loop with a pump. Which pipes are inside the heated volume follows from the rules of sheet 8.13.'
+
+things:
+  building:
+    is: 'the block as a whole, with the weather and the calendar'
+    words: [one-group, one-network, whole-year]
+    runs: { legal-time: all, outdoor-climate: all, season-of-the-day: all, season-of-a-network: all, light-of-common-parts: all, season-day-totals: all, season-running-sums: all }
+  cellar:
+    is: 'the cold cellar through which pipes run'
+    part_of: building
+    words: []
+    runs: { unglazed-buffer-space: all }
+  group:
+    is: 'the flats, with their pipes'
+    part_of: building
+    with: [cellar]
+    words: []
+    runs: { pipes-inside-or-outside: [heating-of-the-group, hot-water-of-the-group], losses-of-the-heating-pipes: all, hot-water-pipes-of-a-group: all, hot-water-needs: all, heating-and-cooling-need: all, demand-of-a-group-on-the-generators: all, temperatures-of-the-heating-pipes: all }
+  shared-pipes:
+    is: 'the pipes from the boiler room to the flats: one network for heating, and a loop for hot water'
+    part_of: building
+    with: [cellar, group]
+    words: []
+    runs: { pipes-inside-or-outside: [shared-heating, shared-hot-water], pipes-between-groups: all, losses-of-the-shared-heating-pipes: all, hot-water-pipes-between-groups: all }
+
+expected:
+  - { input: losses-of-the-heating-pipes@group.L_vc, from: pipes-inside-or-outside@group/heating-of-the-group.L_vc, page: '582', because: 'heating pipes of this network inside the heated volume by sheet 8.13 (p. 623)' }
+  - { input: losses-of-the-heating-pipes@group.L_hvc, from: pipes-inside-or-outside@group/heating-of-the-group.L_hvc, page: '582', because: 'heating pipes of this network outside the heated volume by sheet 8.13 (p. 623)' }
+  - { input: losses-of-the-shared-heating-pipes@shared-pipes.L_vc, from: pipes-inside-or-outside@shared-pipes/shared-heating.L_vc, page: '604', because: 'heating pipes of this network inside the heated volume by sheet 8.13 (p. 623)' }
+  - { input: losses-of-the-shared-heating-pipes@shared-pipes.L_hvc, from: pipes-inside-or-outside@shared-pipes/shared-heating.L_hvc, page: '604', because: 'heating pipes of this network outside the heated volume by sheet 8.13 (p. 623)' }
+  - { input: hot-water-pipes-of-a-group@group.L_vc_saisie, from: pipes-inside-or-outside@group/hot-water-of-the-group.L_vc, page: '1071', because: 'length entered when delta_lvc = 1; without that choice the default of Eq. 1729 counts; length of one network (p. 1068)' }
+  - { input: hot-water-pipes-of-a-group@group.L_hvc_2nd_e, from: pipes-inside-or-outside@group/hot-water-of-the-group.L_hvc, page: '1068', because: 'hot water pipes of the group outside the heated volume, length of one network' }
+  - { input: hot-water-pipes-between-groups@shared-pipes.L_vc_prim_bcl_e, from: pipes-inside-or-outside@shared-pipes/shared-hot-water.L_vc, page: '1080', because: 'Eq. 1745: the shared hot water network is a loop; part inside the heated volume' }
+  - { input: hot-water-pipes-between-groups@shared-pipes.L_vc_prim_trac_e, from: without-effect, page: '1084', because: 'there is no pipe with a wire, so 0; a loop does not read Eq. 1757 either' }
+  - { input: hot-water-pipes-between-groups@shared-pipes.L_hvc_prim_bcl_e, from: pipes-inside-or-outside@shared-pipes/shared-hot-water.L_hvc, page: '1080', because: 'Eq. 1745: the shared hot water network is a loop; part outside the heated volume' }
+  - { input: hot-water-pipes-between-groups@shared-pipes.L_hvc_prim_trac_e, from: without-effect, page: '1084', because: 'there is no pipe with a wire, so 0; a loop does not read Eq. 1757 either' }
+  - { input: pipes-between-groups@shared-pipes.Q_sys_ch_ds, from: losses-of-the-heating-pipes@group.Q_sys_ch_ds, page: '586', because: 'Eq. 880: heat asked by the heating pipes of the group, with their losses' }
+  - { input: unglazed-buffer-space@cellar.Phi_rejet_gnr_previous, from: nothing, page: '821', because: 'no heat pump gives its heat or cold to the cellar' }

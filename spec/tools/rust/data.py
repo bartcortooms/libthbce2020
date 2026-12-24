@@ -70,9 +70,13 @@ def write(spec, folder, run, house='base'):
             equations |= D['weather']['new_equation']
         equations[k] = D['weather']['changed_equations'].get(k, v) if summer else v
     HOUSES[house](H, D, equations)
-    new = {} if other is None or summer and not groups else other.get('replaced', {})      # some of them belong to each window
+    new = other.get('replaced', {}) if other else {}
+    if ('Th-D' if summer else 'Th-C') not in new.get('in', []):
+        new = {}
     for d in (H['house'], H['bbio'], H['every_wall'], H['every_bridge'], H['every_window'], H['without_effect']['values'], C['replaced'], D['replaced']):
-        d.update({k: v for k, v in new.items() if k in d and k != 'about'})
+        d.update({k: v for k, v in new.items() if k in d and k not in ('about', 'in')})
+    for part in ('every_wall', 'every_bridge', 'every_window'):
+        H[part].update(new.get(part, {}))
 
     def elements(kind, common, of):
         return [{**common, 'beta': x.get('beta_k', x.get('beta_b')), **({'alpha': x['alpha_b']} if 'alpha_b' in x else {}), **x} for x in ({**common, **e} for e in of[kind])]
@@ -110,7 +114,7 @@ def write(spec, folder, run, house='base'):
     text = lambda x: 'NaN' if x is None else repr(x) if isinstance(x, float) else str(x).replace(' ', '~')
     (out / 'house.txt').write_text(''.join(
         f'{scope} {k} {"L" if isinstance(v, list) else "S"} ' + ','.join(map(text, v if isinstance(v, list) else [v])) + '\n'
-        for scope, d in parts for k, v in d.items() if k not in ('about', 'name')))
+        for scope, d in parts for k, v in d.items() if k not in ('about', 'name', 'in')))
 
     table = lambda rows: ' '.join(','.join(map(str, r)) for r in rows)
     (out / 'tables.txt').write_text(''.join(f'{a}_s_{b} {table(t["week"])}\n{a}_a_{b} {table(t["year"])}\n' for (a, b), t in ((k.split('_'), t) for k, t in S['tables'].items())))

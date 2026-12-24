@@ -31,7 +31,7 @@ constants:
 inputs:
   SREF: { unit: m**2, from: reference-area, meaning: 'reference area of the group, the zone or the building. For a group it is its SREF_gr (Eqs. 2412 to 2415, p. 1371)' }
   poste: { unit: choice, per: amount, one_of: [ch, fr, ecs], meaning: 'heating, cooling or hot water' }
-  Q_req: { unit: Wh, per: amount, from: [heating-and-cooling-need.Q_sys_ch, heating-and-cooling-need.Q_sys_fr, hot-water-needs.Q_w_bruts_gr], take: all, meaning: 'the need of the hour. For heating and cooling it is what the emitters give to the group, Qreq-ch and Qreq-fr, the sum over its emitters (Eq. 2498, p. 1389). For cooling it is zero or negative, as Eq. 810 (p. 524) gives it, and only the result is a size: do not change the sign before. For hot water it is Qw_bruts. See the readings which-need and hot-water-before-the-correction' }
+  Q_req: { unit: Wh, per: amount, from: [heating-and-cooling-need.Q_sys_ch, heating-and-cooling-need.Q_sys_fr, hot-water-needs.Q_w_bruts_gr, hot-water-needs-of-other-uses.Q_w_bruts_gr], take: all, meaning: 'the need of the hour. For heating and cooling it is what the emitters give to the group, Qreq-ch and Qreq-fr, the sum over its emitters (Eq. 2498, p. 1389). For cooling it is zero or negative, as Eq. 810 (p. 524) gives it, and only the result is a size: do not change the sign before. For hot water it is Qw_bruts. See the readings which-need and hot-water-before-the-correction' }
 
 equations:
   Wh_par_unite: { unit: Wh/kWh, eq: '2418 to 2420', page: '1372', is: no_factor, meaning: 'watt-hours in the unit of the results. The name is ours' }

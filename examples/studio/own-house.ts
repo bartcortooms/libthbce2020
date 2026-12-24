@@ -1,14 +1,16 @@
 // The described house as a declaration: its shape, with the constructions and the equipment of the example house.
 import { describedBy, garageOf, siteOf, typicalBox, typicalDoor, typicalGlazing } from './own.ts'
+import { inWall, setBackM } from './own-glass.ts'
+import { wallM } from './plan-house.ts'
 import { fit } from './fitted.ts'
-import type { House, ShapedHouse } from '../../dist/index.js'
-import type { Described } from './own.ts'
+import type { House, ShapedHouse, ShapeOpening } from '../../dist/index.js'
+import type { Described, SideName } from './own.ts'
 import type { Inputs } from './types.ts'
 
 const note = (text: string) => 'Atelier described house — illustrative value — ' + text
 const without = <T extends object, K extends string>(value: T, ...keys: K[]) =>
   Object.fromEntries(Object.entries(value).filter(([key]) => !keys.includes(key as K))) as Omit<T, K>
-/** The coefficients of the junctions, in W/(m·K), with those of the example house for the ones it has. */
+/** The coefficients of the junctions, in W/(m·K): teaching values of our own, those of the example house where it has them. */
 function junctionsOf(house: House) {
   const [wallRoof, wallFloor, outsideCorner] = house.envelope.bridges.map(junction => without(junction, 'lengthM'))
   const more = (psiValue: number, sf: number, text: string) => ({ psiValue, sfC: sf, sfE: sf, source: note(text) })
@@ -25,18 +27,52 @@ function junctionsOf(house: House) {
   } as ShapedHouse['envelope']['junctions']
 }
 type WindowType = ShapedHouse['envelope']['windowTypes'][string]
-/** The glazing of the catalogues in the place of that of the lesson: Sw in winter and in summer, and TLw. */
-function glazed(clear: WindowType): WindowType {
+/**
+ * A window of the catalogues in its place in the wall. The large windows slide and the others are casements. Beside an inside
+ * corner the method wants the light of the whole product and the depth of the reveal.
+ */
+function placed(clear: WindowType, { sideId, typeId, widthM, heightM }: ShapeOpening, inputs: Inputs): WindowType {
   const { solar, light } = typicalGlazing,
+    { front } = describedBy(inputs).answers,
+    corner = typeId.endsWith('-corner'),
+    towards = front + turns[sideId.split('-')[0] as SideName],
+    kept = inWall({ widthM, heightM, towards, wallM, cooled: inputs.cooling, corner }),
     // One sixth of the sun that comes in is first absorbed by the window, as in the example.
-    parts = { sw1: (solar * 5) / 6, sw2: solar / 6, sw3: 0 },
-    { bareLight } = clear as { bareLight: { tliSp: number; tlidSp: number } }
+    parts = (left: number) => ({ sw1: (solar * left * 5) / 6, sw2: (solar * left) / 6, sw3: 0 }),
+    { bareLight } = clear as { bareLight: { tliSp: number; tlidSp: number } },
+    tliSp = light * kept.light
   return {
-    ...clear,
-    assembledSolarFactors: { c: parts, e: parts },
-    bareLight: { ...bareLight, tliSp: light, tlidSp: (bareLight.tlidSp * light) / bareLight.tliSp },
-    source: clear.source + ' · ' + note(`Sw = ${solar} and TLw = ${light}, the median of nine product lines`)
+    ...structuredClone(clear),
+    ...(typeId.startsWith('casement') ? { aouvMaxFraction: inputs.side / 100, openingType: 'française' } : {}),
+    assembledSolarFactors: { c: parts(kept.winter), e: parts(kept.summer) },
+    bareLight: { ...bareLight, tliSp, tlidSp: (bareLight.tlidSp * tliSp) / bareLight.tliSp },
+    ...(corner ? { besideCorner: { tlw: light, glazingPosition: 'OTHER', glazingToExteriorPlaneM: setBackM } } : {}),
+    source:
+      clear.source +
+      ' · ' +
+      note(
+        `Sw = ${solar} and TLw = ${light}, the median of nine product lines, in a wall of ${wallM} m with the glazing ` +
+          `${setBackM} m behind its face (Annexe IV, Formulas 173 to 176 and 210)`
+      ) +
+      (typeId.startsWith('casement')
+        ? ' · Studio assumption for casement windows: maximum opening fraction = ' + inputs.side / 100
+        : '')
   } as WindowType
+}
+const turns: Record<SideName, number> = { front: 0, left: 90, back: 180, right: 270 }
+/** The shape with one type for each size and orientation of window, and these types. */
+function glazed(shape: ShapedHouse['shape'], clear: WindowType, inputs: Inputs) {
+  const windowTypes: Record<string, WindowType> = {},
+    levels = shape.levels.map(level => ({
+      ...level,
+      openings: level.openings.map(opening => {
+        const { sideId, typeId, widthM, heightM } = opening,
+          own = [typeId, sideId.split('-')[0], Math.round(widthM * 100), Math.round(heightM * 100)].join('-')
+        windowTypes[own] ??= placed(clear, opening, inputs)
+        return { ...opening, typeId: own }
+      })
+    }))
+  return { shape: { ...shape, levels } as ShapedHouse['shape'], windowTypes }
 }
 /**
  * The entrance door and the boxes of the shutters. The shape has no place for them, so they are counted in the walls,
@@ -59,22 +95,6 @@ function withDoorAndBoxes(wall: House['envelope']['wall'], inputs: Inputs) {
         `wall U = ${uValue} averaged with a door of ${Number(doorM2.toFixed(2))} m² (Ud = ${typicalDoor.uValue}) and ` +
           `${boxM2.toFixed(1)} m² of shutter boxes (Uc = ${typicalBox.uValue.inWall})`
       )
-  }
-}
-/** The large windows slide and the others are casements. Beside an inside corner the method wants the light of the whole product. */
-function windowTypes(clear: WindowType, side: number) {
-  const casement: WindowType = {
-      ...structuredClone(clear),
-      aouvMaxFraction: side / 100,
-      openingType: 'française',
-      source: clear.source + ' · Studio assumption for casement windows: maximum opening fraction = ' + side / 100
-    },
-    besideCorner = { tlw: typicalGlazing.light, glazingPosition: 'OTHER', glazingToExteriorPlaneM: 0.1 } as const
-  return {
-    clear,
-    casement,
-    'clear-corner': { ...clear, besideCorner },
-    'casement-corner': { ...casement, besideCorner }
   }
 }
 type Roof = Extract<House['envelope'], { roof: { uValue: number } }>['roof']
@@ -113,8 +133,9 @@ const ventilated = {
 /** Takes the rectangular house of these settings apart, and builds the described one with it. */
 export function intoShape(house: House, inputs: Inputs): ShapedHouse {
   const described = describedBy(inputs),
-    { answers, shape, floors } = described,
+    { answers, floors } = described,
     { envelope, limits } = house,
+    { shape, windowTypes } = glazed(described.shape, envelope.windowTypes.clear as WindowType, inputs),
     rest = without(structuredClone(house), 'geometry', 'envelope', 'limits'),
     { wall, slab, roof } = envelope as Extract<House['envelope'], { roof: { uValue: number } }>,
     // The shape gives the height and the low floor itself.
@@ -136,7 +157,7 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
           }
         : { roof }),
       ...besideHouse(described, roof),
-      windowTypes: windowTypes(glazed(envelope.windowTypes.clear as WindowType), inputs.side),
+      windowTypes,
       junctions: junctionsOf(house)
     }
   } as unknown as ShapedHouse

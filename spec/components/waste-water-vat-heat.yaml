@@ -1,0 +1,255 @@
+id: waste-water-vat-heat
+title: Heat that a heat pump on waste water gets from its vat
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.13.5.3.3.2, Eqs. 3046 and 3047, and 16.13.5.3.4.1 to 16.13.5.3.4.3 (pp. 1629 to 1632)'
+  sheet: 16.13 C_GEN_PAC_sur_eaux_grises
+summary: >
+  Between the waste water vat and the heat pump of the ERS system stands a small buffer tank with clean water. A pump circulates its water through heat exchangers in the vat. It goes on when the heat pump stands still, as long as the vat is warmer.
+  This component gives the heat that the buffer tank gets from the vat in one hour, the temperature at which its water reaches the heat pump, and the greatest heat that the heat pump can take from it.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour and vat, after waste-water-vat-start and before the heat pump. waste-water-vat-end then takes Q_cuve out of the waste water.
+  theta_retour_amont is the temperature of the source for the machine in this hour, and P_max_source_amont the greatest heat that all machines together can take from the buffer tank. See the reading heat-taken-or-heat-given before using it. The heat that the machine takes in this hour is subtracted in the next one (Eq. 3047).
+  No formula of the sheet gives the electricity of the pump between the vat and the buffer tank, or a heat loss of the buffer tank. The remark on p. 1632 says that the older limit of 2 kW for each exchanger no longer holds.
+
+constants:
+  rho_w: { unit: kg/L, value: '1', page: 1623, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', page: 1624, meaning: 'specific heat of water. The table prints W/kg.K, which is no specific heat. The value is the one in Wh of the other sheets' }
+  dtheta_amont_PAC: { unit: K, value: '5', page: 1624, meaning: 'by how much the heat pump cools the water at full load, printed ΔamontPAC' }
+  premiere_heure: { unit: h, value: '1', eq: '3070', page: 1632, meaning: 'number of the first hour in the input h. The name is ours' }
+  one_hour: { unit: h, value: '1', eq: '3046, 3067', page: '1629, 1631', meaning: length of a time step }
+
+inputs:
+  h: { unit: h, meaning: 'number of the hour in the simulated year, a whole number: 1 for the first, 8760 for the last' }
+  theta_EGech_moy: { unit: degC, from: waste-water-vat-start, meaning: mean temperature of the waste water around the exchangers }
+  V_PR: { unit: L, from: waste-water-vat-start, meaning: old water that stays }
+  V_PS: { unit: L, from: waste-water-vat-start, meaning: old water that leaves }
+  V_NR: { unit: L, from: waste-water-vat-start, meaning: new water that stays }
+  V_NS: { unit: L, from: waste-water-vat-start, meaning: new water that leaves }
+  theta_PR: { unit: degC, from: waste-water-vat-start, meaning: temperature of the first of these four at the start }
+  theta_PS: { unit: degC, from: waste-water-vat-start, meaning: the same of the second }
+  theta_NR: { unit: degC, from: waste-water-vat-start, meaning: the same of the third }
+  theta_NS: { unit: degC, from: waste-water-vat-start, meaning: the same of the fourth }
+  S_ech: { unit: m**2, meaning: area of the exchangers in the vat }
+  UA_surface: { unit: W/(m**2*K), meaning: 'what a square metre of the exchangers passes on. 170 (p. 1623). See the reading coefficient-of-the-exchangers' }
+  theta_EGmin: { unit: degC, meaning: 'lowest temperature at which the waste water may leave. 6 by default (p. 1621)' }
+  theta_amont_min: { unit: degC, meaning: 'lowest temperature of the water between the vat and the heat pump. 1 by default (p. 1621)' }
+  V_ballon_amont: { unit: L, meaning: volume of the buffer tank }
+  R_dim: { unit: '1', meaning: 'number of equal heat pumps, printed as ratio de dimensionnement (pp. 1621 and 1634)' }
+
+state:
+  theta_ballon_1: { unit: degC, from: waste-water-vat-heat.theta_retour_amont, meaning: 'temperature of the buffer tank in the hour before, printed θamontBallonPAC(h−1)', initial: { is: theta_amb_first, because: 'Ours, so that Eq. 3070 holds. See the reading first-hour-of-the-buffer-tank' } }
+  phi_rejet_1: { unit: W, from: heat-pump-in-an-hour.phi_rejet, run: hot-water, meaning: 'what all machines gave to their source in the hour before. It is negative, because they took heat', initial: { is: 0, because: 'Ours. The machine did not run before the first hour' } }
+  T_charge_1: { unit: '1', from: heat-pump-in-an-hour.tau_charge, run: hot-water, meaning: 'load of the machine in the hour before. The table on p. 1621 prints it with (h), Eq. 3064 with (h−1)', initial: { is: 0, because: Ours. The same } }
+  P_max_PAC_1: { unit: W, from: heat-pump-at-full-load.Pfou_pc_brut, meaning: 'greatest heat that one machine can give, from the calculation that goes on to heat-pump-in-an-hour. See the readings greatest-power-of-which-hour and one-machine-or-all', initial: { is: P_max_PAC_first, because: 'Ours. What the machine gives at full load at the temperatures of the first hour, with the source at the temperature of the air around the vat' } }
+
+equations:
+  UA_echangeur: { unit: W/K, eq: '3059', page: 1630, is: UA_surface * S_ech, meaning: what all exchangers pass on }
+  C_ballon: { unit: Wh/K, basis: 'The product ρw cw VBallonAmont of Eqs. 3047, 3062, 3068 and 3069. The name is ours', is: rho_w * c_w * V_ballon_amont, meaning: heat that warms the buffer tank by one degree }
+  P_amont_PAC_1: { unit: W, basis: 'Eq. 3046, p. 1629, has the name without a formula. See the reading heat-of-one-machine', is: -phi_rejet_1 / R_dim, meaning: heat that one machine took in the hour before }
+  Q_amont_PAC_1: { unit: Wh, eq: '3046', page: 1629, is: P_amont_PAC_1 * one_hour, meaning: 'the same as an energy. The table on p. 1621 gives J. With cw in Wh it must be Wh' }
+  theta_ballon_prelev: { unit: degC, eq: '3047', page: 1629, is: theta_ballon_1 - Q_amont_PAC_1 * R_dim / C_ballon, meaning: 'temperature of the buffer tank after the machines have taken the heat of the hour before' }
+  P_cuve_max_echange: { unit: W, eq: '3058', page: 1630, is: UA_echangeur * (theta_EGech_moy - theta_amont_min), meaning: 'greatest heat that the exchangers can pass on, with water at its lowest temperature. The page points to an equation 24 for the temperature of the vat. It means Eq. 3023' }
+  P_cuve_max_potentielle:
+    unit: W
+    eq: '3060, 3061'
+    page: '1630, 1631'
+    is: rho_w * c_w * (V_PR * (theta_PR - theta_EGmin) + V_PS * (theta_PS - theta_EGmin) + V_NR * (theta_NR - theta_EGmin) + V_NS * (theta_NS - theta_EGmin)) / one_hour
+    meaning: 'greatest heat in the waste water of this hour, down to its lowest temperature. A part that is colder than that counts against the others'
+  P_cuve_max_stockable: { unit: W, eq: '3062', page: 1631, is: 'C_ballon * max(0, theta_EGech_moy - theta_ballon_prelev) / one_hour + P_max_PAC_1', meaning: greatest heat that the buffer tank can hold or all machines can use }
+  P_cuve_max: { unit: W, eq: '3063', page: 1631, is: 'min(P_cuve_max_potentielle, P_cuve_max_echange, P_cuve_max_stockable)', meaning: the smallest of the three }
+  theta_amont_PAC_cuve: { unit: degC, eq: '3064', page: 1631, is: theta_ballon_prelev - dtheta_amont_PAC * T_charge_1, meaning: temperature of the water that enters the exchangers of the vat }
+  P_cuve_brute: { unit: W, eq: '3024, 3065', page: '1626, 1631', is: UA_echangeur * (theta_EGech_moy - theta_amont_PAC_cuve), meaning: heat that the exchangers would pass on without any limit }
+  P_cuve: { unit: W, eq: '3066', page: 1631, is: 'max(0, min(P_cuve_max, P_cuve_brute))', meaning: heat that the vat gives in this hour }
+  Q_cuve: { unit: Wh, eq: '3067', page: 1631, is: P_cuve * one_hour, meaning: the same as an energy }
+  theta_retour_amont: { unit: degC, eq: '3068, 3070, 3071', page: '1631, 1632', is: theta_ballon_prelev + Q_cuve / C_ballon, meaning: 'temperature of the buffer tank with that heat, before the machines take theirs, printed θamontBallonPAC(h). It is the temperature of the source of the heat pump. See the reading buffer-tank-warmer-than-the-vat' }
+  P_max_source_amont: { unit: W, eq: '3069', page: 1631, is: 'C_ballon * max(0, theta_retour_amont - theta_amont_min) / one_hour', meaning: greatest heat that all machines together can take from the buffer tank in this hour }
+
+outputs: [theta_ballon_prelev, P_cuve_max, P_cuve_brute, Q_cuve, theta_retour_amont, P_max_source_amont]
+
+readings:
+  coefficient-of-the-exchangers:
+    kind: contradiction
+    question: Is the coefficient of the exchangers entered or fixed?
+    where: 'UAsurface among the parameters on p. 1621 and among the constants on p. 1623'
+    options:
+      fixed:
+        says: 'Fixed, 170 W/(m²·K).'
+      entered:
+        says: 'Entered by the user. Pass that value as UA_surface.'
+        effect: elsewhere
+        in: caller
+    chosen: fixed
+    because: 'The list of constants gives a value, and the list of parameters has none. Its descriptions say the same thing in other words. The remark on p. 1632 says that the vat differs by the number of exchangers, which is S_ech.'
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: entered
+      against: 'Page 1621 lists the coefficient among what the user enters.'
+  heat-of-one-machine:
+    kind: wording
+    question: Is the heat taken in the hour before that of one machine or of all?
+    where: 'Eqs. 3046 and 3047, p. 1629, with Eqs. 1332 to 1334, p. 820'
+    options:
+      of-one-machine:
+        says: 'Of one machine, because Eq. 3047 multiplies it by their number.'
+      of-all-machines:
+        says: 'Of all machines, and Eq. 3047 multiplies it once more.'
+        sets:
+          P_amont_PAC_1: -phi_rejet_1
+    chosen: of-one-machine
+    because: 'Each machine takes its heat once. The sheet on heat pumps gives the heat for all machines together (Eqs. 1332 to 1334), so we divide it by their number first. Multiplied twice, three machines would cool the buffer tank by three times what they took. Without the electricity at rest, see phi_rejet there.'
+    status: The balance of the buffer tank settles it.
+  greatest-power-of-which-hour:
+    kind: gap
+    question: Which power is the greatest power of the machine, PMaxPAC(h)?
+    where: 'Eq. 3062, p. 1631, with pp. 1621 and 1636'
+    options:
+      full-load-of-the-hour-before:
+        says: 'What it gives at full load at the temperatures of the hour before.'
+      full-load-of-this-hour:
+        says: 'The same at the temperatures of this hour.'
+        effect: not-calculated
+      heat-from-the-source:
+        says: 'What it can take from the buffer tank: that heat without the electricity of its compressor.'
+        effect: elsewhere
+        in: caller
+      full-load-after-the-draw:
+        says: 'What it gives at full load in this hour, with the source at the temperature of Eq. 3047, before the vat adds heat.'
+        effect: not-calculated
+      nominal:
+        says: 'A fixed number: what it gives at the pivot of its table.'
+        effect: elsewhere
+        in: caller
+    chosen: full-load-of-the-hour-before
+    because: 'The list of p. 1621 calls it the greatest power of the machine, without a formula. Page 1636 uses the same words for Pfoupc_brut(h), what the machine can give at the temperatures of the hour. But that of this hour depends on the temperature of the buffer tank that is being calculated here: a circle. The sheet takes what comes back from the machine from the hour before (Eqs. 3047 and 3064), and so do we. Two judges who saw only the pages chose the power of this hour, 50 and 52 % sure, and broke the circle with the temperature of Eq. 3047. No page says that either. Against it, only the heat that the machine takes leaves the buffer tank. With the heat that it gives, the limit is a little wide.'
+    status: No official answer known. The limit matters only in the hours in which it is the smallest of the three.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: full-load-after-the-draw
+      against: 'Eq. 3062 prints PMaxPAC(h), so the power of this hour. Both blind judges broke the circle within the hour.'
+  one-machine-or-all:
+    kind: wording
+    question: Is the power in the limit of the buffer tank that of one machine or of all?
+    where: Eq. 3062, p. 1631, against Eq. 3047, p. 1629
+    options:
+      all-machines:
+        says: 'Of all machines, R_dim times that of one.'
+        sets:
+          P_cuve_max_stockable: 'C_ballon * max(0, theta_EGech_moy - theta_ballon_prelev) / one_hour + R_dim * P_max_PAC_1'
+      one-machine:
+        says: 'Of one machine. The formula does not multiply it.'
+        effect: as-printed
+    chosen: all-machines
+    because: 'The sentence above the formula limits the heat to what is stored or used during the hour. One buffer tank feeds all machines, and Eq. 3047 takes off the heat of all of them. With the power of one, three machines would soon empty a small buffer tank next to a warm vat. Against it, Eq. 3062 prints no number of machines, while Eq. 3047 on an earlier page does. Two judges who saw only the pages chose this apart from each other, 57 and 65 % sure.'
+    status: No official answer known. Without effect with one machine.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: one-machine
+      against: 'Eq. 3062 (p. 1631) prints no number of machines, while Eq. 3047 (p. 1629) does.'
+  heat-taken-or-heat-given:
+    kind: gap
+    question: Is the greatest power of the source heat that the machine can take, or heat that it can give?
+    where: 'Eq. 3069, p. 1631, with PmaxSourceAmont, p. 1622, and Pfousource_amont_maxi, p. 1634'
+    options:
+      heat-taken:
+        says: 'Heat that the machines can take from the buffer tank. Before it limits what one machine gives, divide it by R_dim and turn it into heat given, as Eqs. 1453 to 1455 (p. 929) do for extracted air.'
+      heat-given:
+        says: 'Heat that they can give, as it stands. Divide it by R_dim only.'
+        effect: elsewhere
+        in: caller
+    chosen: heat-taken
+    because: 'Eq. 3069 is the heat of the water above its lowest temperature, so what can be taken out of it. Page 929 calls such a number Pech and makes Pfou from it with the electricity of the compressor, which also ends in the heat. Page 1634 uses that same name Pfou for the limit of this machine. Against it, pp. 1622 and 1634 describe the two in the same words, greatest power available, and print no step between them. Two judges who saw only the pages were divided: one chose this, 65 % sure, and the other the heat given, 55 % sure. Both divide by the number of machines.'
+    status: No official answer known. The formula here is the same for both.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: heat-given
+      against: 'Pages 1622 and 1634 describe the two numbers in the same words, and no page of this sheet converts one into the other.'
+  buffer-tank-warmer-than-the-vat:
+    kind: error
+    question: Can the buffer tank become warmer than the waste water that warms it?
+    where: Eqs. 3062 and 3068, p. 1631
+    options:
+      as-printed:
+        says: 'In the calculation yes. Its temperature includes the heat that the machine uses in the same hour, and that heat is subtracted only in the next.'
+      never-warmer:
+        says: 'No. The heat stops when the buffer tank is as warm as the vat.'
+        sets:
+          P_cuve_max_stockable: 'C_ballon * max(0, theta_EGech_moy - theta_ballon_prelev) / one_hour'
+    chosen: as-printed
+    because: >
+      The formulas are clear and keep the heat. A buffer tank of 500 L next to a machine of 30 kW can so reach 50 K above the waste water, which no exchanger can do. But the number stands for the heat that passes through it in the hour, not for a state. The next hour takes off what the machine used.
+      Without the second term the machine could use in an hour no more than the small buffer tank holds, and the sheet adds the term for that reason (p. 1631). Above 22 °C the COP no longer changes (Table 392, p. 1639, with p. 1641).
+      It goes wrong in an hour in which the machine stands still: the buffer tank then stays too warm until it runs again.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: never-warmer
+      against: 'Page 1631 says that heat goes from the vat to the buffer tank when the temperatures allow it.'
+  first-hour-of-the-buffer-tank:
+    kind: wording
+    question: Is the temperature of the air the state before the first hour, or the result of it?
+    where: Eq. 3070, p. 1632
+    options:
+      result-of-it:
+        says: 'The result, in place of Eq. 3068. The vat then gives no heat in that hour.'
+        sets:
+          P_cuve: 'max(0, min(P_cuve_max, P_cuve_brute)) if h > premiere_heure else 0 * P_cuve_brute'
+      before-it:
+        says: 'The state before it. The first hour then runs like every other.'
+        sets:
+          P_cuve: 'max(0, min(P_cuve_max, P_cuve_brute))'
+    chosen: result-of-it
+    because: 'Eq. 3070 gives θamontBallonPAC(h) in the first hour, the same symbol as the result of Eq. 3068. If the vat gave heat in that hour, it would be lost, so it gives none. Against it, the sheet starts the vat at the beginning of the hour in the same words (Eq. 3057). Two judges who saw only the pages chose this apart from each other, 56 and 60 % sure. The difference is one hour of the year.'
+    status: No official answer known.
+
+domain:
+  - { require: h >= premiere_heure and h / one_hour == floor(h / one_hour), because: 'it counts the hours of the year, from 1' }
+  - { require: V_ballon_amont > 0, because: 'the formulas divide by it' }
+  - { require: V_PR >= 0 and V_PS >= 0 and V_NR >= 0 and V_NS >= 0, because: volumes are not negative }
+  - { require: S_ech >= 0 and UA_surface > 0, because: an exchanger passes heat on }
+  - { require: R_dim >= 1 and R_dim == floor(R_dim), because: 'it counts machines (p. 1634)' }
+  - { require: phi_rejet_1 <= 0, because: a machine that makes hot water takes heat from its source }
+  - { require: T_charge_1 >= 0 and T_charge_1 <= 1, because: 'a load lies between 0 and 1 (p. 1637)' }
+  - { require: P_max_PAC_1 >= 0, because: the machine gives heat }
+
+properties:
+  - name: the buffer tank warms by the heat of the vat, less what the machines took
+    zero: C_ballon * (theta_retour_amont - theta_ballon_1) - Q_cuve - phi_rejet_1 * one_hour
+  - name: 'in the first hour the buffer tank has the temperature of the air (Eq. 3070)'
+    when: h == premiere_heure and phi_rejet_1 == 0
+    zero: theta_retour_amont - theta_ballon_1
+  - name: the vat gives heat and never takes any
+    true: Q_cuve >= 0
+  - name: a vat that is not warmer than the water that comes in gives nothing
+    when: theta_EGech_moy <= theta_amont_PAC_cuve
+    zero: Q_cuve
+  - name: the waste water never gives more than it has above its lowest temperature
+    when: Q_cuve > 0
+    true: P_cuve <= P_cuve_max_potentielle and P_cuve <= P_cuve_max_echange
+  - name: a machine that stood still and has no power left cannot make the buffer tank warmer than the vat
+    when: P_max_PAC_1 == 0 and theta_ballon_1 <= theta_EGech_moy
+    true: theta_retour_amont <= theta_EGech_moy
+  - name: a buffer tank at its lowest temperature has nothing to give
+    when: theta_retour_amont <= theta_amont_min
+    zero: P_max_source_amont
+  - name: what the machines can take cools the buffer tank to its lowest temperature
+    when: P_max_source_amont > 0
+    zero: theta_retour_amont - P_max_source_amont * one_hour / C_ballon - theta_amont_min
+  - name: a warmer vat never leaves the buffer tank colder
+    rises: { by: '1', of: [theta_EGech_moy, theta_PR, theta_PS, theta_NR, theta_NS], outputs: [Q_cuve, theta_retour_amont, P_max_source_amont] }
+  - name: only differences of temperature matter
+    shift: { by: '3', of: [theta_EGech_moy, theta_PR, theta_PS, theta_NR, theta_NS, theta_EGmin, theta_amont_min, theta_ballon_1], outputs: [theta_ballon_prelev, theta_retour_amont] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed

@@ -5,6 +5,7 @@
 
 heats-rooms: This heater, machine, tank or generation heats rooms.
 cools-rooms: This machine or generation cools rooms.
+cools-while-making-hot-water: 'This cooler stands for the cold side of a heat pump that takes heat out of the rooms to make hot water (sheet 16.11, p. 1582).'
 makes-hot-water: This heater, machine, tank or generation makes hot water.
 heats-or-cools: 'This heater, or the only heater of this generation, heats rooms and cools them, but never both in one hour (pp. 667 and 813). Not true of the machines of sheet 8.16, which bring heat from one room to another: a VRF system that does so (type 509) and a thermofrigopompe (type 508).'
 rooms-only: This tank serves the heating and nothing else.
@@ -32,6 +33,11 @@ burns-wood: The cogeneration unit burns wood.
 stands-for-a-flue-exchanger: 'The heater is the imaginary wood stove that stands for the heat exchanger in the flue of a real one (sheet 16.2). The real stove is not meant.'
 supply-air-through-a-flue-exchanger: 'The supply fan of this ventilation unit also moves the air through a heat exchanger in the flue of a wood stove (assembly ALLIANCE of sheet 16.2).'
 
+bridge-without-a-direction: 'This surface is one of the four parts of a thermal bridge that the project enters by its length only (p. 296).'
+draws-air-out-only: 'The ventilation system draws air out of the rooms and blows none in. The fresh air comes through air inlets and leaks. A unit that does both is not meant.'
+
+taps-by-default: 'The building has no hot water, and the project has no hot water taps in this group. So economical mixer taps are assumed (sheet 9.24, p. 1294).'
+
 heater-before-this-one: 'The generation is a cascade, or its heaters take turns, and this is not its first heater. The link then means the result of the heater just before this one, never that of this one.'
 other-heaters-beside-this-one: The generation has more heaters and is no cascade. The link then means their results.
 not-in-a-cascade: The generation has one heater for this service, or several that are no cascade.
@@ -40,6 +46,7 @@ one-network: The group has one network of pipes on this shared network.
 emitters-without-pipes: 'The emitters of the group give their heat without pipes with water, such as electric radiators. A group with several networks is not meant: add up its networks.'
 emitter-on-this-network: 'The emitter gives its heat or cold through this network. It is asked of each emitter: the link means those for which it is true, and no others. Emitters without pipes have a fictitious network, one for each generation. So a stove and electric radiators in one group have two (pp. 585, 588 and 603).'
 taps-on-this-system: 'The taps get their hot water from this tank, machine, network or set of tanks. It is asked of each emitter of hot water: the link means those for which it is true, and no others.'
+taps-draining-to-this-tank: 'The waste water of these taps runs to this tank or vat of a heat pump on waste water (sheet 16.13, Emetteur(s) d''ECS connecté(s), p. 1617). It is asked of each emitter of hot water: the link means those for which it is true, and no others. The heat pump may serve other taps than these.'
 networks-of-this-group: 'The network inside the groups, or the set of tanks, belongs to this group. It is asked of each: the link means those of this group, and no others.'
 one-group: The generation or ventilation unit serves one group.
 

@@ -1,0 +1,35 @@
+title: A small office that draws its stale air out and is cooled at night
+about: 'An office of one group with air inlets in the facades. Ducts and one fan draw the stale air out of the meeting room, the offices and the toilets, less when nobody is there. In summer the fan runs faster at night to cool the rooms. The ducts have default values. The rooms also have cooling. The machines for heating, cooling and hot water, and the need for them, are left out.'
+
+things:
+  building:
+    is: 'the office as a whole, with the weather and the calendar. It is one zone'
+    words: [one-group]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, zone-air-balance: all }
+  group:
+    is: 'the rooms'
+    part_of: building
+    with: [ventilation]
+    words: [heats-rooms, season-with-cooling]
+    runs: { air-entering-a-group: all, group-exchanges: all, group-heat-balance: all, water-balance-of-a-group: all }
+  ventilation:
+    is: 'the outlets, their ducts and the fan'
+    part_of: group
+    words: [draws-air-out-only, season-with-cooling]
+    runs: { extra-ventilation: all, ducts-for-extra-ventilation: [extract], ventilation-flows-outside-homes: [extract], extract-fan: all }
+
+has_none:
+  - { components: [emitter-cooled-by-the-ground], page: '971, 984, 986', because: 'no floors or ceilings here are cooled by the ground without a machine. The sheet is for groups without cooling, and this one has it' }
+
+left_out:
+  - { components: [group-windows], page: '307, 316', because: 'the windows with their blinds are not described, because the file is about the air. The sun and the cold sky through them would come on top (Eqs. 343, 346 and 348)' }
+  - { components: [opaque-walls, thermal-bridges], page: '307, 316', because: 'the walls and thermal bridges are not described. The sun and the cold sky on them would come on top (Eq. 345)' }
+  - { components: [group-gains], page: '316, 320', because: 'the heat of people, equipment and light, and where the heat of the emitters goes, are left out (Eqs. 346 to 348 and 372)' }
+  - { components: [heating-and-cooling-need], page: '320, 521', because: 'the need for heat and cold, and so the power of the emitters, is left out' }
+  - { components: [long-heat-storage], page: '312, 318', because: 'the slow storage of heat in the building is not described. It is 0 in the calculation of consumption, and counts for the summer comfort only' }
+  - { components: [season-running-sums], page: '87, 92', because: 'the sums of needs that end a season belong to the heating and cooling, which the file leaves out' }
+
+expected:
+  - { input: zone-air-balance@building.q_m_spec_repris, from: ventilation-flows-outside-homes@ventilation/extract.q_m_spec_repris, page: '154, 155, 341, 468', because: 'Eqs. 152 and 154 take the flow drawn out of the group, already negative and with only the leaks inside the heated volume (Eqs. 428 and 775); q_m_air_extrait of the fan also holds the leaks outside it (Eqs. 430 and 654).' }
+  - { input: air-entering-a-group@group.q_m, from: [zone-air-balance@building.q_m_neuf_def, zone-air-balance@building.q_m_neuf_EA], zero: [zone-air-balance@building.q_m_hall], page: '157, 159', because: 'the fresh air through the envelope is given in its two parts, leaks and inlets. The fan blows nothing in. With one group no air comes from a hall (Eqs. 167 and 168)' }
+  - { input: extra-ventilation@ventilation.Aut_fr_pro, from: season-of-the-day@building.Aut_fr_pro, page: '90, 462, 466', because: 'Eqs. 762 and 765 take the minimum, over the groups that the fan serves, of the cooling season of the group itself for the same day j; here there is one group.' }

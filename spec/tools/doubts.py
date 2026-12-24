@@ -26,7 +26,8 @@ SIGNS = {
     'other-document': ('medium', 'only the method of 2012 or the preparatory report of 2019 points to an answer, and to the other one'),
 }
 # The results in year/effects.json, in the order in which they are shown
-RESULTS = {'Bbio': 'Bbio', 'Cep-element': 'Cep', 'Cep-heat-pump': 'Cep with a heat pump for hot water', 'DH': 'DH'}
+RESULTS = {'Bbio': 'Bbio', 'Cep-element': 'Cep', 'Cep-heat-pump': 'Cep with a heat pump for hot water', 'DH': 'DH',
+           'Cep-stove': 'Cep with a stove and solar hot water', 'DH-stove': 'DH with a stove and solar hot water'}
 CLEAR = 0.01        # a change of a result by this share or more counts as clear
 
 

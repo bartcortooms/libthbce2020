@@ -1,0 +1,1591 @@
+{
+ "component": "thermal-bridge-without-a-direction",
+ "version": "0.1.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "uniform-sky-no-direct-sun-south",
+   "origin": "independent-reading",
+   "why": "uniform sky, no direct sun",
+   "given": {
+    "direction": "south",
+    "l_entered": 20
+   },
+   "expect": {
+    "alpha": 0,
+    "beta": 90,
+    "l_l": 5.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "uniform-sky-no-direct-sun-west",
+   "origin": "independent-reading",
+   "why": "uniform sky, no direct sun",
+   "given": {
+    "direction": "west",
+    "l_entered": 20
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 5.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "uniform-sky-no-direct-sun-north",
+   "origin": "independent-reading",
+   "why": "uniform sky, no direct sun",
+   "given": {
+    "direction": "north",
+    "l_entered": 20
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 5.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "uniform-sky-no-direct-sun-east",
+   "origin": "independent-reading",
+   "why": "uniform sky, no direct sun",
+   "given": {
+    "direction": "east",
+    "l_entered": 20
+   },
+   "expect": {
+    "alpha": 270,
+    "beta": 90,
+    "l_l": 5.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "made-up-irradiance-per-direction-south",
+   "origin": "independent-reading",
+   "why": "made-up irradiance per direction",
+   "given": {
+    "direction": "south",
+    "l_entered": 20
+   },
+   "expect": {
+    "alpha": 0,
+    "beta": 90,
+    "l_l": 5.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "made-up-irradiance-per-direction-west",
+   "origin": "independent-reading",
+   "why": "made-up irradiance per direction",
+   "given": {
+    "direction": "west",
+    "l_entered": 20
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 5.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "made-up-irradiance-per-direction-north",
+   "origin": "independent-reading",
+   "why": "made-up irradiance per direction",
+   "given": {
+    "direction": "north",
+    "l_entered": 20
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 5.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "made-up-irradiance-per-direction-east",
+   "origin": "independent-reading",
+   "why": "made-up irradiance per direction",
+   "given": {
+    "direction": "east",
+    "l_entered": 20
+   },
+   "expect": {
+    "alpha": 270,
+    "beta": 90,
+    "l_l": 5.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "same-asymmetric-check-order-south",
+   "origin": "independent-reading",
+   "why": "same, asymmetric, check order",
+   "given": {
+    "direction": "south",
+    "l_entered": 12.5
+   },
+   "expect": {
+    "alpha": 0,
+    "beta": 90,
+    "l_l": 3.125,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "same-asymmetric-check-order-west",
+   "origin": "independent-reading",
+   "why": "same, asymmetric, check order",
+   "given": {
+    "direction": "west",
+    "l_entered": 12.5
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 3.125,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "same-asymmetric-check-order-north",
+   "origin": "independent-reading",
+   "why": "same, asymmetric, check order",
+   "given": {
+    "direction": "north",
+    "l_entered": 12.5
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 3.125,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "same-asymmetric-check-order-east",
+   "origin": "independent-reading",
+   "why": "same, asymmetric, check order",
+   "given": {
+    "direction": "east",
+    "l_entered": 12.5
+   },
+   "expect": {
+    "alpha": 270,
+    "beta": 90,
+    "l_l": 3.125,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "from-sun-position-south",
+   "origin": "independent-reading",
+   "why": "from sun position",
+   "given": {
+    "direction": "south",
+    "l_entered": 40
+   },
+   "expect": {
+    "alpha": 0,
+    "beta": 90,
+    "l_l": 10.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "from-sun-position-west",
+   "origin": "independent-reading",
+   "why": "from sun position",
+   "given": {
+    "direction": "west",
+    "l_entered": 40
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 10.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "from-sun-position-north",
+   "origin": "independent-reading",
+   "why": "from sun position",
+   "given": {
+    "direction": "north",
+    "l_entered": 40
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 10.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "from-sun-position-east",
+   "origin": "independent-reading",
+   "why": "from sun position",
+   "given": {
+    "direction": "east",
+    "l_entered": 40
+   },
+   "expect": {
+    "alpha": 270,
+    "beta": 90,
+    "l_l": 10.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "night-cold-sky-south",
+   "origin": "independent-reading",
+   "why": "night, cold sky",
+   "given": {
+    "direction": "south",
+    "l_entered": 40
+   },
+   "expect": {
+    "alpha": 0,
+    "beta": 90,
+    "l_l": 10.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "night-cold-sky-west",
+   "origin": "independent-reading",
+   "why": "night, cold sky",
+   "given": {
+    "direction": "west",
+    "l_entered": 40
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 10.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "night-cold-sky-north",
+   "origin": "independent-reading",
+   "why": "night, cold sky",
+   "given": {
+    "direction": "north",
+    "l_entered": 40
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 10.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "night-cold-sky-east",
+   "origin": "independent-reading",
+   "why": "night, cold sky",
+   "given": {
+    "direction": "east",
+    "l_entered": 40
+   },
+   "expect": {
+    "alpha": 270,
+    "beta": 90,
+    "l_l": 10.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "sum-of-the-sky-exchange-only-test-value-south",
+   "origin": "independent-reading",
+   "why": "sum of the sky exchange only (test value)",
+   "given": {
+    "direction": "south",
+    "l_entered": 20
+   },
+   "expect": {
+    "alpha": 0,
+    "beta": 90,
+    "l_l": 5.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "sum-of-the-sky-exchange-only-test-value-west",
+   "origin": "independent-reading",
+   "why": "sum of the sky exchange only (test value)",
+   "given": {
+    "direction": "west",
+    "l_entered": 20
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 5.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "sum-of-the-sky-exchange-only-test-value-north",
+   "origin": "independent-reading",
+   "why": "sum of the sky exchange only (test value)",
+   "given": {
+    "direction": "north",
+    "l_entered": 20
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 5.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "sum-of-the-sky-exchange-only-test-value-east",
+   "origin": "independent-reading",
+   "why": "sum of the sky exchange only (test value)",
+   "given": {
+    "direction": "east",
+    "l_entered": 20
+   },
+   "expect": {
+    "alpha": 270,
+    "beta": 90,
+    "l_l": 5.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "length-0-south",
+   "origin": "independent-reading",
+   "why": "length 0",
+   "given": {
+    "direction": "south",
+    "l_entered": 0
+   },
+   "expect": {
+    "alpha": 0,
+    "beta": 90,
+    "l_l": 0.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "length-0-west",
+   "origin": "independent-reading",
+   "why": "length 0",
+   "given": {
+    "direction": "west",
+    "l_entered": 0
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 0.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "length-0-north",
+   "origin": "independent-reading",
+   "why": "length 0",
+   "given": {
+    "direction": "north",
+    "l_entered": 0
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 0.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "length-0-east",
+   "origin": "independent-reading",
+   "why": "length 0",
+   "given": {
+    "direction": "east",
+    "l_entered": 0
+   },
+   "expect": {
+    "alpha": 270,
+    "beta": 90,
+    "l_l": 0.0,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "psi-0-with-solar-factor-south",
+   "origin": "independent-reading",
+   "why": "psi 0 with solar factor",
+   "given": {
+    "direction": "south",
+    "l_entered": 10
+   },
+   "expect": {
+    "alpha": 0,
+    "beta": 90,
+    "l_l": 2.5,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "psi-0-with-solar-factor-west",
+   "origin": "independent-reading",
+   "why": "psi 0 with solar factor",
+   "given": {
+    "direction": "west",
+    "l_entered": 10
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 2.5,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "psi-0-with-solar-factor-north",
+   "origin": "independent-reading",
+   "why": "psi 0 with solar factor",
+   "given": {
+    "direction": "north",
+    "l_entered": 10
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 2.5,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "psi-0-with-solar-factor-east",
+   "origin": "independent-reading",
+   "why": "psi 0 with solar factor",
+   "given": {
+    "direction": "east",
+    "l_entered": 10
+   },
+   "expect": {
+    "alpha": 270,
+    "beta": 90,
+    "l_l": 2.5,
+    "b_therm_l": 1,
+    "b_solaire_l": 1
+   }
+  },
+  {
+   "id": "edge-of-a-floor-south",
+   "origin": "evaluator",
+   "given": {
+    "direction": "south",
+    "l_entered": 46
+   },
+   "expect": {
+    "alpha": 0,
+    "beta": 90,
+    "l_l": 11.5,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "edge-of-a-floor-west",
+   "origin": "evaluator",
+   "given": {
+    "direction": "west",
+    "l_entered": 46
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 11.5,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "edge-of-a-floor-north",
+   "origin": "evaluator",
+   "given": {
+    "direction": "north",
+    "l_entered": 46
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 11.5,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "edge-of-a-floor-east",
+   "origin": "evaluator",
+   "given": {
+    "direction": "east",
+    "l_entered": 46
+   },
+   "expect": {
+    "alpha": 270,
+    "beta": 90,
+    "l_l": 11.5,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "no-length",
+   "origin": "evaluator",
+   "given": {
+    "direction": "east",
+    "l_entered": 0
+   },
+   "expect": {
+    "alpha": 270,
+    "beta": 90,
+    "l_l": 0,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "length-that-leaves-decimals",
+   "origin": "evaluator",
+   "given": {
+    "direction": "west",
+    "l_entered": 0.1
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 0.025,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-negative-length",
+   "origin": "evaluator",
+   "given": {
+    "direction": "south",
+    "l_entered": -4
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-8",
+   "origin": "evaluator",
+   "given": {
+    "direction": "north",
+    "l_entered": 228.9
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 57.225,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-9",
+   "origin": "evaluator",
+   "given": {
+    "direction": "north",
+    "l_entered": 372.3
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 93.075,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-10",
+   "origin": "evaluator",
+   "given": {
+    "direction": "west",
+    "l_entered": 163.8
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 40.95,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-11",
+   "origin": "evaluator",
+   "given": {
+    "direction": "west",
+    "l_entered": 287.7
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 71.925,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "direction": "east",
+    "l_entered": 366.8
+   },
+   "expect": {
+    "alpha": 270,
+    "beta": 90,
+    "l_l": 91.7,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "direction": "north",
+    "l_entered": 229.7
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 57.425,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "direction": "east",
+    "l_entered": 85.7
+   },
+   "expect": {
+    "alpha": 270,
+    "beta": 90,
+    "l_l": 21.425,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "direction": "south",
+    "l_entered": 242.1
+   },
+   "expect": {
+    "alpha": 0,
+    "beta": 90,
+    "l_l": 60.525,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "direction": "south",
+    "l_entered": 138.1
+   },
+   "expect": {
+    "alpha": 0,
+    "beta": 90,
+    "l_l": 34.525,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "direction": "east",
+    "l_entered": 280.3
+   },
+   "expect": {
+    "alpha": 270,
+    "beta": 90,
+    "l_l": 70.075,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "direction": "north",
+    "l_entered": 150.2
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 37.55,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "direction": "north",
+    "l_entered": 301
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 75.25,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "direction": "north",
+    "l_entered": 129.9
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 32.475,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "direction": "east",
+    "l_entered": 222.5
+   },
+   "expect": {
+    "alpha": 270,
+    "beta": 90,
+    "l_l": 55.625,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "direction": "south",
+    "l_entered": 2.8
+   },
+   "expect": {
+    "alpha": 0,
+    "beta": 90,
+    "l_l": 0.7,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "direction": "west",
+    "l_entered": 329.4
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 82.35,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "direction": "west",
+    "l_entered": 221
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 55.25,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "direction": "north",
+    "l_entered": 262.5
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 65.625,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "direction": "west",
+    "l_entered": 382.1
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 95.525,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "direction": "east",
+    "l_entered": 271.4
+   },
+   "expect": {
+    "alpha": 270,
+    "beta": 90,
+    "l_l": 67.85,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "direction": "west",
+    "l_entered": 78.7
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 19.675,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "direction": "north",
+    "l_entered": 237.6
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 59.4,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "direction": "west",
+    "l_entered": 225.3
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 56.325,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "direction": "east",
+    "l_entered": 332.4
+   },
+   "expect": {
+    "alpha": 270,
+    "beta": 90,
+    "l_l": 83.1,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "direction": "east",
+    "l_entered": 83.9
+   },
+   "expect": {
+    "alpha": 270,
+    "beta": 90,
+    "l_l": 20.975,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "direction": "north",
+    "l_entered": 397.2
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 99.3,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "direction": "north",
+    "l_entered": 226.3
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 56.575,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "direction": "west",
+    "l_entered": 319.2
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 79.8,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "direction": "north",
+    "l_entered": 130.4
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 32.6,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "direction": "north",
+    "l_entered": 383.7
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 95.925,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "direction": "west",
+    "l_entered": 163.9
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 40.975,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "direction": "south",
+    "l_entered": 199.9
+   },
+   "expect": {
+    "alpha": 0,
+    "beta": 90,
+    "l_l": 49.975,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "direction": "east",
+    "l_entered": 105.7
+   },
+   "expect": {
+    "alpha": 270,
+    "beta": 90,
+    "l_l": 26.425,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "direction": "south",
+    "l_entered": 309.2
+   },
+   "expect": {
+    "alpha": 0,
+    "beta": 90,
+    "l_l": 77.3,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "direction": "west",
+    "l_entered": 88.6
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 22.15,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "direction": "west",
+    "l_entered": 217.7
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 54.425,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "direction": "west",
+    "l_entered": 251.7
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 62.925,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "direction": "south",
+    "l_entered": 37.8
+   },
+   "expect": {
+    "alpha": 0,
+    "beta": 90,
+    "l_l": 9.45,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "direction": "east",
+    "l_entered": 332.5
+   },
+   "expect": {
+    "alpha": 270,
+    "beta": 90,
+    "l_l": 83.125,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "direction": "west",
+    "l_entered": 328.5
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 82.125,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "direction": "south",
+    "l_entered": 116.1
+   },
+   "expect": {
+    "alpha": 0,
+    "beta": 90,
+    "l_l": 29.025,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "direction": "south",
+    "l_entered": 166.4
+   },
+   "expect": {
+    "alpha": 0,
+    "beta": 90,
+    "l_l": 41.6,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "direction": "north",
+    "l_entered": 138.2
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 34.55,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "direction": "east",
+    "l_entered": 197.1
+   },
+   "expect": {
+    "alpha": 270,
+    "beta": 90,
+    "l_l": 49.275,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "direction": "west",
+    "l_entered": 282.5
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 70.625,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "direction": "north",
+    "l_entered": 225.1
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 56.275,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "direction": "south",
+    "l_entered": 265.4
+   },
+   "expect": {
+    "alpha": 0,
+    "beta": 90,
+    "l_l": 66.35,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "direction": "west",
+    "l_entered": 236.2
+   },
+   "expect": {
+    "alpha": 90,
+    "beta": 90,
+    "l_l": 59.05,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "direction": "north",
+    "l_entered": 57.5
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 14.375,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "direction": "east",
+    "l_entered": 211.4
+   },
+   "expect": {
+    "alpha": 270,
+    "beta": 90,
+    "l_l": 52.85,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "direction": "north",
+    "l_entered": 26.5
+   },
+   "expect": {
+    "alpha": 180,
+    "beta": 90,
+    "l_l": 6.625,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "direction": "south",
+    "l_entered": 386.9
+   },
+   "expect": {
+    "alpha": 0,
+    "beta": 90,
+    "l_l": 96.725,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "direction": "south",
+    "l_entered": 282
+   },
+   "expect": {
+    "alpha": 0,
+    "beta": 90,
+    "l_l": 70.5,
+    "other_side": "outdoors",
+    "b_therm_l": 1,
+    "b_solaire_l": 1,
+    "mask": 0
+   },
+   "intermediate": {}
+  }
+ ]
+}

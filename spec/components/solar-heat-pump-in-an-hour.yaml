@@ -1,6 +1,6 @@
 id: solar-heat-pump-in-an-hour
 title: Heat and electricity of a heat pump on solar collectors in one hour
-version: 0.1.0
+version: 0.1.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -26,7 +26,7 @@ inputs:
   Fonct_systeme: { unit: choice, one_of: [one-use, both], meaning: 'whether the machine serves one use, or hot water and heating (printed 1). The sheet prints no number for the first. The words are ours' }
   Q_req: { unit: Wh, from: [demand-on-one-of-several-heaters, heater-that-takes-turns, exchanger-of-a-tank-heater], take: one, serves: { demand-on-one-of-several-heaters: heating, heater-that-takes-turns: heating }, run: { exchanger-of-a-tank-heater: base, demand-on-one-of-several-heaters: heating, heater-that-takes-turns: heating }, only_with: { demand-on-one-of-several-heaters: heater-without-a-tank, heater-that-takes-turns: heater-without-a-tank }, meaning: 'heat asked of all machines together in this hour. For hot water it is what the thermostat of the tank asks, up to 55 °C' }
   en_service: { unit: '1', from: [heater-that-takes-turns.appel, demand-on-one-of-several-heaters.appel, tank-thermostat], take: one, serves: { heater-that-takes-turns.appel: heating, demand-on-one-of-several-heaters.appel: heating, tank-thermostat: hot-water }, run: { heater-that-takes-turns: heating, demand-on-one-of-several-heaters: heating }, only_with: { heater-that-takes-turns.appel: heater-without-a-tank, demand-on-one-of-several-heaters.appel: heater-without-a-tank }, meaning: '1 if the machine is in service for this use in this hour, and 0 outside the heating season for the rooms. For hot water it is 1 in every hour. See the reading heating-outside-the-season' }
-  i_ecs_seule: { unit: '1', from: [demand-on-one-of-several-heaters, heater-that-takes-turns], take: one, serves: {}, run: heating, only_with: heats-rooms, meaning: '1 if the machine can only make hot water in this hour, because it is outside the heating season, printed idECS_seul. 0 in the season, also in an hour in which the rooms ask for nothing. No effect with one-use or in the run heating, for example 0. It is the opposite of Aut_ch of season-of-a-generation (p. 675)' }
+  i_ecs_seule: { unit: '1', meaning: '1 if the machine can only make hot water in this hour, because it is outside the heating season, printed idECS_seul. 0 in the season, also in an hour in which the rooms ask for nothing. No effect with one-use or in the run heating, for example 0. No result gives it, because this machine warms a tank: enter 1 while Aut_ch of season-of-a-generation is 0, and 0 otherwise (p. 675)' }
   R_puis_dispo: { unit: '1', from: solar-heat-pump-in-an-hour.R_puis_reste, run: hot-water, serves: { solar-heat-pump-in-an-hour.R_puis_reste: heating }, only_with: makes-hot-water, meaning: 'part of the hour that hot water leaves for the rooms, printed Rpuis_dispo. 1 for a machine that only heats rooms. No effect in the run hot-water, for example 1' }
   R_dim: { unit: '1', meaning: 'number of equal machines (Table 382, p. 1546)' }
   IMOIS: { unit: '1', from: legal-time, meaning: 'month of the calendar, 1 to 12. No effect for heating' }
@@ -265,7 +265,7 @@ readings:
       load-of-the-hour:
         says: 'Yes. The load is that of the whole hour, as printed.'
       load-of-the-free-part:
-        says: 'No. The load is that of the free part of the hour, as in the general sheet, and the starts count for that part.'
+        says: 'No. The load is that of the free part of the hour, as in the general sheet. That the starts then count for that part only is our addition: Eq. 1302 has no such factor.'
         sets:
           Pcompma_LR: part * Pcomp_pc * D_eq * (LR / part) * (1 - LR / part) / D_fou0 if part > 0 else 0 * Pcomp_pc
     chosen: load-of-the-hour

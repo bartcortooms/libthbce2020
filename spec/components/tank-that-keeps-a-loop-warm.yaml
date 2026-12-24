@@ -30,7 +30,7 @@ constants:
   limite_heures: { unit: '1', value: '12', section: 9.12.3.2.4.3, page: '1140, 1145', meaning: 'number of hours on end in which heat may be owed. The name is ours' }
 
 inputs:
-  Q_rechauf_boucle: { unit: Wh, from: hot-water-pipes-between-groups, meaning: 'heat that all the tanks together give to the loop in this hour, printed Qwrechauboucle (Table 286, p. 1125). It is what the loop loses, if no electric heater makes up for that. 0 without a loop' }
+  Q_rechauf_boucle: { unit: Wh, from: [loop-heater-with-computers, hot-water-pipes-between-groups], take: one, meaning: 'heat that all the tanks together give to the loop in this hour, printed Qwrechauboucle (Table 286, p. 1125). It is what the loop loses, if no electric heater makes up for that. 0 without a loop' }
   Q_req_ECS: { unit: Wh, from: generation-control.Q_req, run: hot-water, meaning: 'heat asked of all the tanks for hot water in this hour, with that for the loop and with what was left over. No effect with the readings that we follow' }
   Nb_assembl: { unit: '1', meaning: 'number of identical tanks, as in tank-draw' }
   Q_report_puisage: { unit: Wh, from: [tank-draw-through-an-exchanger-with-a-separate-backup.Q_w_sto_unit_report, tank-draw-through-a-coil-with-a-separate-backup.Q_reste, tank-draw-through-a-coil.Q_w_sto_unit_report, tank-draw-through-an-exchanger.Q_w_sto_unit_report], take: one, run: draw-4, meaning: 'heat that one tank could not give to the draws of this hour, printed Qw,sto,unit,report(i−1) in Eq. 1911. The name is ours' }

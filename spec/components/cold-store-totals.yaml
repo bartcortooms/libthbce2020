@@ -18,7 +18,7 @@ constants:
 
 inputs:
   Q_req_ECS: { unit: Wh, from: generation-control.Q_req_tot_sr, run: hot-water, meaning: 'heat asked for hot water in this hour alone, the same as in cold-store-draw' }
-  Q_req_CH: { unit: Wh, from: generation-control.Q_req, run: heating, meaning: 'heat asked for the rooms, the same as in cold-store-heat-for-the-rooms. 0 outside the season' }
+  Q_req_CH: { unit: Wh, from: generation-control.Q_req, run: heating, meaning: 'heat asked for the rooms, the same as in cold-store-heat-for-the-rooms. 0 outside the season, and in an hour of a restart in which this tank does not count' }
   Q_cons_eau_ecs: { unit: Wh, from: cold-store-water-heat-pump.Q_cons, run: hot-water, meaning: 'electricity of the water heat pump during hot water' }
   Q_cons_eau_ch: { unit: Wh, from: cold-store-water-heat-pump.Q_cons, run: heating, meaning: 'the same during the heating' }
   Q_cons_CO2_ecs: { unit: Wh, from: cold-store-co2-heat-pump.Q_cons, run: hot-water, meaning: 'electricity of the CO2 heat pump during hot water' }

@@ -41,7 +41,7 @@ tables:
 inputs:
   version_ballon: { unit: choice, one_of: ['51', '102', '136'], meaning: 'size of the water heater: litres of all its tanks together. The page speaks of 3 or 4 tanks of 17 or 34 L, so 51 L is three of 17 L, 102 L three of 34 L and 136 L four of 34 L. Four of 17 L would be 68 L, for which the page has no limits, so it is not covered' }
   Nb_ce: { unit: '1', meaning: 'number of these water heaters in the building, all with the same panels, the same as Nb_assembl of tank-totals. See the reading building-or-water-heater' }
-  Q_ecs: { unit: Wh, per: amount, from: hot-water-needs.Q_w_gr, meaning: 'heat of the hot water that the building draws, from all these water heaters together. Add up its groups. See the reading energy-of-the-hot-water' }
+  Q_ecs: { unit: Wh, per: amount, from: [hot-water-needs.Q_w_gr, hot-water-needs-of-other-uses.Q_w_gr], take: one, meaning: 'heat of the hot water that the building draws, from all these water heaters together. Add up its groups. See the reading energy-of-the-hot-water' }
   E_PV: { unit: Wh, per: amount, from: water-heater-on-solar-panels, meaning: 'electricity made by the panels of one water heater, also what its tank could not take. See the reading electricity-that-the-tank-refuses' }
 
 equations:

@@ -10,6 +10,7 @@
  },
  "replaced": {
   "about": "In place of the values of the Bbio in house.json.",
+  "in": ["Th-C"],
   "calculation": "Th-C",
   "i_clim": 0
  },

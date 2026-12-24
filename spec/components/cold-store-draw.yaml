@@ -1,6 +1,6 @@
 id: cold-store-draw
 title: Hot water taken from a tank with a cold reserve
-version: 0.1.0
+version: 0.1.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -12,7 +12,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   The order of one hour (pp. 1804 and 1811). First hot water, in every hour of the year:
-  (1) cold-store-losses. (2) Five times this component, each time followed by cold-store-zones in the run of the same name.
+  (1) cold-store-losses. (2) Four times this component, each time followed by cold-store-zones in the run of the same name.
   (3) cold-store-demand-on-the-water-heat-pump, run hot-water, then heat-pump-at-full-load for that machine and cold-store-water-heat-pump, run hot-water. (4) cold-store-zones, run hot-water.
   (5) cold-store-demand-on-the-co2-heat-pump, run hot-water, heat-pump-at-full-load for that machine and cold-store-co2-heat-pump, run hot-water. (6) cold-store-zones, run co2-hot-water.
   Then the rooms, with the same tank: (7) cold-store-heat-for-the-rooms and cold-store-zones, run rooms. (8) The water heat pump as in step 3, with the runs heating, and cold-store-zones, run heating. (9) The CO2 heat pump as in step 5, with the runs heating, and cold-store-zones, run co2-rooms.
@@ -26,7 +26,7 @@ constants:
   dtheta_ech: { unit: K, value: '2.5', table: '417', page: 1787, meaning: 'difference between the two sides of the exchanger, printed ΔTech. Page 1784 makes it the largest one allowed, and this value counts for every exchanger. Table 417 calls it the difference between the inlet and the outlet, but step E1 compares the tank with the hot water, and the water that comes back with the cold water' }
 
 inputs:
-  passage: { unit: choice, one_of: [first, later], meaning: 'whether this is the first pass of the hour or one of the next four. The name is ours' }
+  passage: { unit: choice, one_of: [first, later], meaning: 'whether this is the first pass of the hour or one of the next three. The name is ours' }
   Q_req_ECS: { unit: Wh, from: generation-control.Q_req_tot_sr, run: hot-water, meaning: 'heat asked for hot water in this hour alone, with the losses of the pipes and without what was left over, printed Qreq_ecs. No effect in a later pass. See the reading energy-left-over' }
   Q_report_before: { unit: Wh, from: cold-store-draw.Q_w_sto_unit_report, run: draw-1, step: run, meaning: 'heat still missing after the pass before, printed Qw_sto_unit(i). The link is that of draw-2. draw-3 takes it from draw-2, and so on. No effect in the first pass' }
   theta_cw: { unit: degC, from: outdoor-climate, meaning: 'temperature of the cold water from the mains, printed Teau (p. 1785)' }
@@ -37,8 +37,7 @@ runs:
   draw-1: { page: 1805, meaning: 'the first pass. passage is first, and the tank is as it was at the end of the hour before. The names of the runs are ours' }
   draw-2: { page: 1805, meaning: 'the second. passage is later, and the tank is as draw-1 of cold-store-zones left it' }
   draw-3: { page: 1805, meaning: the third in the same way }
-  draw-4: { page: 1805, meaning: the fourth in the same way }
-  draw-5: { page: 1805, meaning: 'the fifth and last. What is missing after it goes to the CO2 heat pump, which gives it at once if it can. See the reading number-of-passes' }
+  draw-4: { page: 1805, meaning: 'the fourth and last. What is missing after it goes to the CO2 heat pump, which gives it at once if it can. See the reading number-of-passes' }
 
 state:
   theta_b4_before: { unit: degC, from: cold-store-zones.theta_b4, run: co2-rooms, step: run, serves: { cold-store-zones.theta_b4: draw-1 }, meaning: 'temperature of the top zone before this pass, printed T4(i−1). The link holds for draw-1. The next passes take it from the pass before: draw-2 from the run draw-1, and so on', initial: { is: 65, because: 'Eq. 3320, p. 1795' } }
@@ -90,20 +89,20 @@ readings:
       Table 417 describes it with the words of Eq. 982, the maximum over the networks of a temperature θmax_ecs that we found defined nowhere. For other tanks that serve the hot water, Eqs. 1976 and 2071 set the same symbol to the temperature of the water in the pipes. For the heating the text does define one fixed value per network (Eq. 980). The two options differ only if the temperature of the pipes changes in the year.
     status: No official answer known.
   number-of-passes:
-    kind: wording
+    kind: contradiction
     question: How many passes can one hour have, four or five?
-    where: 'The test i ≤ Nbiter after the calculation of pass i, p. 1805, with Eq. 3316, p. 1795'
+    where: 'The test i ≤ Nbiter after the calculation of pass i, p. 1805, against Eq. 3316, p. 1795'
     options:
+      four:
+        says: 'Four, the number of zones, although the test as drawn lets a fifth follow if heat is missing.'
       five:
         says: Five. After the fourth pass the test still holds, so a fifth follows if heat is missing.
-      four:
-        says: 'Four, the number of zones. Leave out the run draw-5 and pass on what draw-4 left.'
-        effect: elsewhere
-        in: caller
-    chosen: five
+        effect: none
+    chosen: four
     because: >
-      Eq. 3316 gives 4. The counter starts at 1, and the test stands after the pass and before the counter rises: after pass 4 it asks whether 4 ≤ 4. So a fifth pass is made as printed. It never gives heat: after four full passes the whole tank holds the cold water that came back, and after a pass that was not full nothing is missing or the top is too cool. So both give the same.
-    status: The step itself settles it. No official answer known.
+      Eq. 3316 gives 4. The counter starts at 1, and the test stands after the pass and before the counter rises: after pass 4 it asks whether 4 ≤ 4. The store on p. 1571 has the same test, and there Table 383 (p. 1550) calls the number the greatest one. So both stores follow the number.
+      Here it makes no difference. After four full passes the whole tank holds the cold water that came back, and after a pass that was not full nothing is missing or the top is too cool. A fifth would give nothing. This holds because the tank starts each hour in layers with the warmest on top: steps E8 (p. 1808) and C7 (p. 1815) end with the mixing.
+    status: Shown from the step itself. No official answer known.
 
 domain:
   - { require: Q_req_ECS >= 0 and Q_report_before >= 0 and Q_report_hour_1 >= 0, because: a demand is not negative }

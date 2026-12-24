@@ -25,7 +25,7 @@ constants:
 inputs:
   passage: { unit: choice, one_of: [first, later], meaning: 'whether this is the first pass of the hour, as in tank-draw. The name is ours' }
   Q_req_ECS: { unit: Wh, from: generation-control.Q_req, run: hot-water, meaning: 'heat asked of all the tanks for hot water in this hour, with what was left over. No effect in a later pass. See energy-left-over of tank-draw' }
-  Q_rechauf_boucle: { unit: Wh, from: hot-water-pipes-between-groups, meaning: 'the part of it that the tanks give to a loop of hot water, printed Qwrechauboucle (Table 286, p. 1125). 0 without a loop. No effect in a later pass' }
+  Q_rechauf_boucle: { unit: Wh, from: [loop-heater-with-computers, hot-water-pipes-between-groups], take: one, serves: {}, meaning: 'the part of it that the tanks give to a loop of hot water, printed Qwrechauboucle (Table 286, p. 1125). 0 without a loop. No effect in a later pass' }
   Nb_assembl: { unit: '1', meaning: 'number of identical tanks, as in tank-draw. 1 in a house' }
   qv_aval: { unit: m**3/h, from: flow-of-hot-water-draws, meaning: flow of the hot water }
   theta_retour_aval: { unit: degC, from: flow-of-hot-water-draws, meaning: temperature at which it enters the exchanger }

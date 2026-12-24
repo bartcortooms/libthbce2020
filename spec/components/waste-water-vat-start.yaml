@@ -1,0 +1,131 @@
+id: waste-water-vat-start
+title: Waste water vat with heat exchangers at the start of an hour
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.13.5.3.1 to 16.13.5.3.3 (pp. 1620 to 1630)'
+  sheet: 16.13 C_GEN_PAC_sur_eaux_grises
+summary: >
+  One of the two heat pumps on waste water of this sheet, ERS, takes its heat from a vat that is always full. The waste water first runs into a settling zone and then into a zone with heat exchangers. As much water leaves as comes in.
+  In each hour the method sees four parts of the water in the second zone: old water that stays or leaves in this hour, and new water that stays or leaves. This component gives the volume and the temperature of each, and the mean temperature that the exchangers meet during the hour.
+how_often: { is: hour }
+how_to_use: >
+  Order in the hour: waste-water-of-dwellings; this component; waste-water-vat-heat, which takes heat out of the vat; waste-water-vat-end, which gives the temperatures that this component needs in the next hour; then the heat pump.
+  PR is the old water that stays (présente, restante), PS the old water that leaves (sortante), NR the new water that stays and NS the new water that leaves.
+  Eqs. 3015 to 3039 of the sheet derive the four shares of the exchanger and give the same as the short forms used here (Eqs. 3040 to 3044).
+
+inputs:
+  T_EG_hor: { unit: degC, from: waste-water-of-dwellings, meaning: temperature of the waste water of this hour }
+  V_EG_hor: { unit: L, from: waste-water-of-dwellings, meaning: its volume }
+  V_ech: { unit: L, meaning: volume of the zone with the exchangers }
+  V_dec: { unit: L, meaning: 'volume of the settling zone. 0 if there is none (Eq. 3079 provides for that)' }
+
+state:
+  theta_EGdec_finale_1: { unit: degC, from: waste-water-vat-end.theta_EGdec_finale, meaning: 'temperature of the settling zone at the end of the hour before', initial: { is: theta_amb_first, because: 'The temperature around the vat in the first hour. See the reading first-hour. The name is ours' } }
+  theta_EGech_1: { unit: degC, from: waste-water-vat-end.theta_EGech_finale, meaning: 'mean temperature of the exchanger zone at the end of the hour before, printed θEGéchRestantFinale(h−1)', initial: { is: theta_amb_first, because: 'Eq. 3057, p. 1630' } }
+  theta_PS_finale_1: { unit: degC, from: waste-water-vat-end.theta_PS_finale, meaning: 'temperature at which the old water left in the hour before. If no water came then, see the reading part-without-water of waste-water-vat-end', initial: { is: theta_amb_first, because: 'Ours, so that Eq. 3057 holds' } }
+  theta_NS_finale_1: { unit: degC, from: waste-water-vat-end.theta_NS_finale, meaning: the same for new water that left in the hour in which it came, initial: { is: theta_amb_first, because: 'Ours. Not used in the first hour' } }
+  V_NS_1: { unit: L, from: waste-water-vat-start.V_NS, meaning: volume of that new water in the hour before, initial: { is: 0, because: 'Ours. Nothing ran through before the first hour' } }
+
+equations:
+  theta_e: { unit: degC, eq: '3009', page: 1624, is: T_EG_hor, meaning: temperature of the water that enters the vat }
+  V_ERS: { unit: L, eq: '3010', page: 1624, is: V_EG_hor, meaning: volume of that water }
+  V_PR: { unit: L, eq: '3011', page: 1624, is: 'max(0, V_ech - V_ERS)', meaning: old water that stays }
+  V_PS: { unit: L, eq: '3012', page: 1624, is: 'min(V_ech, V_ERS)', meaning: old water that leaves }
+  V_NR: { unit: L, eq: '3013', page: 1624, is: V_PS, meaning: 'new water that stays. It takes the place of the old water that left' }
+  V_NS: { unit: L, eq: '3014', page: 1624, is: 'max(0, V_ERS - V_ech)', meaning: 'new water that leaves at once, if more comes than the zone holds' }
+  R: { unit: '1', eq: '3040', page: 1628, is: V_ERS / V_ech, meaning: how often the zone is filled in this hour }
+  Ctherm_PR: { unit: '1', eq: '3041', page: 1628, is: 'max(1 - R, 0)', meaning: 'share of the exchanger that this water covers, averaged over the hour' }
+  Ctherm_PS: { unit: '1', eq: '3042', page: 1628, is: '0 if R == 0 else 1 / 2 * min(R, 1) / max(R, 1)', meaning: the same for the old water that leaves }
+  Ctherm_NR: { unit: '1', eq: '3043', page: 1628, is: Ctherm_PS, meaning: the same for the new water that stays }
+  Ctherm_NS: { unit: '1', eq: '3044', page: 1628, is: '0 if R <= 1 else min(R - 1, 1) * (1 / 2 + abs(1 / 2 - 1 / (1 + 1 / (R - 1))))', meaning: the same for the new water that leaves }
+  theta_EGdec: { unit: degC, eq: '3048', page: 1629, is: (theta_EGdec_finale_1 * V_dec + theta_e * V_ERS) / (V_dec + V_ERS), meaning: 'temperature of the settling zone once the water of this hour has mixed in' }
+  theta_NR: { unit: degC, eq: '3049, 3050', page: 1629, is: theta_EGdec, meaning: 'temperature of the new water that stays. Eq. 3050 prints Eq. 3049 again where the sentence above it announces the mean of the old water. That formula stands below it without a number' }
+  theta_NS: { unit: degC, eq: '3049, 3050', page: 1629, is: theta_EGdec, meaning: the same for the new water that leaves }
+  theta_S_1: { unit: degC, eq: '3051, 3052', page: 1630, is: theta_PS_finale_1 if V_NS_1 == 0 else theta_NS_finale_1, meaning: 'temperature at which the last water left in the hour before' }
+  delta_strat: { unit: K, eq: '3053, 3054', page: 1630, is: 'min(theta_EGech_1 - theta_S_1, theta_EGdec - theta_EGech_1) if V_PR > 0 and V_PS > 0 else 0 * (theta_EGech_1 - theta_S_1)', meaning: 'how much warmer than its mean the old water is at the end where new water comes in, and how much colder at the other' }
+  theta_PR: { unit: degC, eq: '3055, 3057', page: 1630, is: theta_EGech_1 + delta_strat * (1 - V_PR / V_ech), meaning: temperature of the old water that stays }
+  theta_PS: { unit: degC, eq: '3056, 3057', page: 1630, is: theta_EGech_1 - delta_strat * (1 - V_PS / V_ech), meaning: temperature of the old water that leaves }
+  theta_EGech_moy: { unit: degC, eq: '3023', page: 1626, is: theta_PR * Ctherm_PR + theta_PS * Ctherm_PS + theta_NR * Ctherm_NR + theta_NS * Ctherm_NS, meaning: 'mean temperature of the water around the exchangers over the hour' }
+
+outputs: [V_PR, V_PS, V_NR, V_NS, theta_EGdec, theta_PR, theta_PS, theta_NR, theta_NS, theta_EGech_moy]
+
+readings:
+  first-hour:
+    kind: gap
+    question: Which temperatures has the vat when the calculation starts?
+    where: Eqs. 3048 and 3057, pp. 1629 and 1630
+    options:
+      all-at-the-air:
+        says: 'All water in the vat has the temperature of the air around it, also in the settling zone.'
+      settling-zone-with-waste-water:
+        says: 'The settling zone starts with the temperature of the first waste water.'
+        effect: elsewhere
+        in: caller
+    chosen: all-at-the-air
+    because: 'Eq. 3057 gives the temperature of the air to the two old parts of the exchanger zone. For the settling zone the sheet gives nothing, and Eq. 3048 needs a value. The buffer tank, too, has the temperature of the air in the first hour (Eq. 3070). With these starting values Eqs. 3051 to 3056 give what Eq. 3057 prints, as long as the waste water is not colder than the air. Two judges who saw only the pages chose this for the settling zone apart from each other, 80 and 85 % sure.'
+    status: Ours for the settling zone. No official answer known.
+  water-that-was-not-there:
+    kind: gap
+    question: Which temperature has the settling zone if there is none and no water comes?
+    where: Eq. 3048, p. 1629
+    options:
+      that-of-the-arriving-water:
+        says: 'That of the waste water of this hour.'
+        sets:
+          theta_EGdec: theta_e if V_dec + V_ERS == 0 else (theta_EGdec_finale_1 * V_dec + theta_e * V_ERS) / (V_dec + V_ERS)
+      as-printed:
+        says: None. The formula divides by 0.
+        effect: as-printed
+    chosen: that-of-the-arriving-water
+    because: 'Without new water no later result uses the value. The number only keeps the formulas going.'
+    status: No official answer known, and none is needed.
+  layers-the-wrong-way-round:
+    kind: gap
+    question: What if the water that leaves last was warmer than the mean, or the new water is colder?
+    where: Eq. 3053, p. 1630
+    options:
+      as-printed:
+        says: 'The difference is then below 0, and the water that stays is colder than the water that leaves.'
+      no-layers:
+        says: 'There are then no layers.'
+        sets:
+          delta_strat: 'max(0 * (theta_EGech_1 - theta_S_1), min(theta_EGech_1 - theta_S_1, theta_EGdec - theta_EGech_1)) if V_PR > 0 and V_PS > 0 else 0 * (theta_EGech_1 - theta_S_1)'
+    chosen: as-printed
+    because: 'The formula has no lower limit, can be calculated, and keeps the heat of the water in both cases. The heat pump cools the water that leaves first (Eq. 3072), so the case is rare: it needs an hour in which little heat was taken.'
+    status: No official answer known.
+
+domain:
+  - { require: V_ech > 0, because: the formulas divide by it }
+  - { require: V_dec >= 0 and V_EG_hor >= 0 and V_NS_1 >= 0, because: volumes are not negative }
+
+properties:
+  - name: the zone stays full
+    zero: V_PR + V_NR - V_ech
+  - name: all new water stays or leaves
+    zero: V_NR + V_NS - V_EG_hor
+  - name: the four shares of the exchanger add up to 1 (Eqs. 3022 and 3045)
+    zero: Ctherm_PR + Ctherm_PS + Ctherm_NR + Ctherm_NS - 1
+  - name: old water that stays and new water that leaves never go together (p. 1625)
+    true: V_PR == 0 or V_NS == 0
+  - name: the layers keep the heat of the old water
+    when: V_EG_hor > 0
+    zero: theta_PS * V_PS + theta_PR * V_PR - theta_EGech_1 * V_ech
+  - name: the settling zone keeps the heat of what is mixed in it
+    zero: (V_dec + V_EG_hor) * (theta_EGdec - T_EG_hor) - V_dec * (theta_EGdec_finale_1 - T_EG_hor)
+  - name: without waste water the exchangers meet the water of the hour before
+    when: V_EG_hor == 0
+    zero: theta_EGech_moy - theta_EGech_1
+  - name: the exchanger zone is a straight line from leaving to entering water, so the mean of a zone that is just filled once is the mean of old and new
+    when: V_EG_hor == V_ech
+    zero: 2 * theta_EGech_moy - theta_EGech_1 - theta_EGdec
+  - name: only differences of temperature matter
+    shift: { by: '3', of: [T_EG_hor, theta_EGdec_finale_1, theta_EGech_1, theta_PS_finale_1, theta_NS_finale_1], outputs: [theta_EGdec, theta_PR, theta_PS, theta_NR, theta_NS, theta_EGech_moy] }
+  - name: a vat twice as large with twice the water has the same temperatures
+    scale: { by: '2', of: [V_EG_hor, V_ech, V_dec, V_NS_1], grows: [V_PR, V_PS, V_NR, V_NS] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed

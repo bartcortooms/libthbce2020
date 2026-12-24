@@ -29,7 +29,7 @@ constants:
   one_hour: { unit: h, value: '1', table: '286', page: 1128, meaning: length of a time step }
 
 inputs:
-  V_uw: { unit: L, from: hot-water-needs.V_uw_em, collect: { sum: emitter }, only_with: taps-on-this-system, meaning: 'water at 40 °C drawn in this hour, over all emitters of all groups that the tank serves. The name is ours. See the reading which-volume' }
+  V_uw: { unit: L, from: [hot-water-needs.V_uw_em, hot-water-needs-of-other-uses.V_uw_em], take: one, collect: { sum: emitter }, only_with: taps-on-this-system, meaning: 'water at 40 °C drawn in this hour, over all emitters of all groups that the tank serves. The name is ours. See the reading which-volume' }
   theta_ef: { unit: degC, from: outdoor-climate.theta_cw, meaning: 'temperature of the cold water, printed θef' }
   theta_depart: { unit: degC, from: hot-water-pipes-between-groups.theta_depart_prim_e, meaning: 'temperature that the water must have when it leaves for the pipes, printed θdépart,aval. Without shared pipes pass the highest theta_2nd_e of hot-water-pipes-of-a-group, as in tank-draw. See the reading temperature-to-deliver there: the value matters more behind an exchanger' }
 

@@ -1,5 +1,5 @@
 """What each option that is not chosen does to the result of a year: effects.py SPEC PROGRAM FOLDER RUN [HOUSE ...]
-RUN is bbio, element, heat-pump, dh, dh-element or dh-heat-pump, HOUSE one of data.HOUSES (default: base). Writes FOLDER/effects-RUN.md. Two years are calculated at a time.
+RUN is bbio, element, heat-pump, stove, dh, or dh- and one of these homes, HOUSE one of data.HOUSES (default: base). Writes FOLDER/effects-RUN.md. Two years are calculated at a time.
 An option that gives no other result in its own component in any hour is not calculated again: it is not reached."""
 import subprocess
 import sys

@@ -1,0 +1,6530 @@
+{
+ "component": "heat-from-cold-rooms",
+ "version": "0.1.3",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-type-1",
+   "why": "machine type 1, working hour",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 6400,
+    "Rdim": 1,
+    "Q_req_ecs": 9100,
+    "theta_aval": 17.3,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 5760,
+    "Q_cons": 27.3050397877984,
+    "Q_fou": 5760,
+    "Q_rest": 3340,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 27.3050397877984
+   }
+  },
+  {
+   "id": "reader-type-2",
+   "why": "machine type 2, working hour",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 11800,
+    "Rdim": 1,
+    "Q_req_ecs": 7300,
+    "theta_aval": 41.5,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 7168.5,
+    "Q_cons": 32,
+    "Q_fou": 7168.5,
+    "Q_rest": 131.5,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 32
+   }
+  },
+  {
+   "id": "reader-type-3",
+   "why": "machine type 3, working hour",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 23700,
+    "Rdim": 1,
+    "Q_req_ecs": 26100,
+    "theta_aval": 22.6,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 21330,
+    "Q_cons": 46.1728395061728,
+    "Q_fou": 21330,
+    "Q_rest": 4770,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 46.1728395061728
+   }
+  },
+  {
+   "id": "reader-type-4",
+   "why": "machine type 4, working hour",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-45",
+    "P_condensation_constructeur": 51300,
+    "Rdim": 1,
+    "Q_req_ecs": 38200,
+    "theta_aval": 38.4,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 38200,
+    "Q_cons": 50,
+    "Q_fou": 38200,
+    "Q_rest": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 50
+   }
+  },
+  {
+   "id": "reader-type-5",
+   "why": "machine type 5, working hour",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-70",
+    "P_condensation_constructeur": 78900,
+    "Rdim": 1,
+    "Q_req_ecs": 81000,
+    "theta_aval": 12.7,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 71010,
+    "Q_cons": 44.7281323877069,
+    "Q_fou": 71010,
+    "Q_rest": 9990,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 44.7281323877069
+   }
+  },
+  {
+   "id": "reader-type-6",
+   "why": "machine type 6, working hour",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 113000,
+    "Rdim": 1,
+    "Q_req_ecs": 95700,
+    "theta_aval": 29.8,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 95700,
+    "Q_cons": 122.619047619048,
+    "Q_fou": 95700,
+    "Q_rest": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 122.619047619048
+   }
+  },
+  {
+   "id": "reader-pair-5-10kW-type-1",
+   "why": "types 1 and 2 give identical results",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 14300,
+    "Rdim": 1,
+    "Q_req_ecs": 15200,
+    "theta_aval": 27.1,
+    "Hleg_deb": 16
+   },
+   "expect": {
+    "P_max": 12870,
+    "Q_cons": 29.168458781362,
+    "Q_fou": 12870,
+    "Q_rest": 2330,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 29.168458781362
+   }
+  },
+  {
+   "id": "reader-pair-5-10kW-type-2",
+   "why": "types 1 and 2 give identical results",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 14300,
+    "Rdim": 1,
+    "Q_req_ecs": 15200,
+    "theta_aval": 27.1,
+    "Hleg_deb": 16
+   },
+   "expect": {
+    "P_max": 12870,
+    "Q_cons": 29.168458781362,
+    "Q_fou": 12870,
+    "Q_rest": 2330,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 29.168458781362
+   }
+  },
+  {
+   "id": "reader-group-20-45-70kW-type-3",
+   "why": "types 3, 4 and 5 give identical results",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 33100,
+    "Rdim": 1,
+    "Q_req_ecs": 31700,
+    "theta_aval": 31.9,
+    "Hleg_deb": 16
+   },
+   "expect": {
+    "P_max": 29790,
+    "Q_cons": 48.6580086580087,
+    "Q_fou": 29790,
+    "Q_rest": 1910,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 48.6580086580087
+   }
+  },
+  {
+   "id": "reader-group-20-45-70kW-type-4",
+   "why": "types 3, 4 and 5 give identical results",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-45",
+    "P_condensation_constructeur": 33100,
+    "Rdim": 1,
+    "Q_req_ecs": 31700,
+    "theta_aval": 31.9,
+    "Hleg_deb": 16
+   },
+   "expect": {
+    "P_max": 29790,
+    "Q_cons": 48.6580086580087,
+    "Q_fou": 29790,
+    "Q_rest": 1910,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 48.6580086580087
+   }
+  },
+  {
+   "id": "reader-group-20-45-70kW-type-5",
+   "why": "types 3, 4 and 5 give identical results",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-70",
+    "P_condensation_constructeur": 33100,
+    "Rdim": 1,
+    "Q_req_ecs": 31700,
+    "theta_aval": 31.9,
+    "Hleg_deb": 16
+   },
+   "expect": {
+    "P_max": 29790,
+    "Q_cons": 48.6580086580087,
+    "Q_fou": 29790,
+    "Q_rest": 1910,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 48.6580086580087
+   }
+  },
+  {
+   "id": "reader-hour-6",
+   "why": "limit of the working hours, start of the step",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 21000,
+    "Rdim": 1,
+    "Q_req_ecs": 17500,
+    "theta_aval": 33.2,
+    "Hleg_deb": 6
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 40,
+    "Q_fou": 0,
+    "Q_rest": 17500,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 40
+   }
+  },
+  {
+   "id": "reader-hour-6-closed-end",
+   "why": "reading of the hour that changes this hour",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 21000,
+    "Rdim": 1,
+    "Q_req_ecs": 17500,
+    "theta_aval": 33.2,
+    "Hleg_deb": 6
+   },
+   "readings": {
+    "hours-of-the-cold-rooms": "both-ends-count-by-the-end"
+   },
+   "expect": {
+    "P_max": 17500,
+    "Q_cons": 49.1743119266055,
+    "Q_fou": 17500,
+    "Q_rest": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 49.1743119266055
+   }
+  },
+  {
+   "id": "reader-hour-7",
+   "why": "limit of the working hours, start of the step",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 21000,
+    "Rdim": 1,
+    "Q_req_ecs": 17500,
+    "theta_aval": 33.2,
+    "Hleg_deb": 7
+   },
+   "expect": {
+    "P_max": 17500,
+    "Q_cons": 49.1743119266055,
+    "Q_fou": 17500,
+    "Q_rest": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 49.1743119266055
+   }
+  },
+  {
+   "id": "reader-hour-7-strict-start",
+   "why": "reading of the hour that changes this hour",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 21000,
+    "Rdim": 1,
+    "Q_req_ecs": 17500,
+    "theta_aval": 33.2,
+    "Hleg_deb": 7
+   },
+   "readings": {
+    "hours-of-the-cold-rooms": "no-end-counts"
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 40,
+    "Q_fou": 0,
+    "Q_rest": 17500,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 40
+   }
+  },
+  {
+   "id": "reader-hour-11",
+   "why": "limit of the working hours, start of the step",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 21000,
+    "Rdim": 1,
+    "Q_req_ecs": 17500,
+    "theta_aval": 33.2,
+    "Hleg_deb": 11
+   },
+   "expect": {
+    "P_max": 17500,
+    "Q_cons": 49.1743119266055,
+    "Q_fou": 17500,
+    "Q_rest": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 49.1743119266055
+   }
+  },
+  {
+   "id": "reader-hour-12",
+   "why": "limit of the working hours, start of the step",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 21000,
+    "Rdim": 1,
+    "Q_req_ecs": 17500,
+    "theta_aval": 33.2,
+    "Hleg_deb": 12
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 40,
+    "Q_fou": 0,
+    "Q_rest": 17500,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 40
+   }
+  },
+  {
+   "id": "reader-hour-12-closed-start",
+   "why": "reading of the hour that changes this hour",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 21000,
+    "Rdim": 1,
+    "Q_req_ecs": 17500,
+    "theta_aval": 33.2,
+    "Hleg_deb": 12
+   },
+   "readings": {
+    "hours-of-the-cold-rooms": "both-ends-count"
+   },
+   "expect": {
+    "P_max": 17500,
+    "Q_cons": 49.1743119266055,
+    "Q_fou": 17500,
+    "Q_rest": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 49.1743119266055
+   }
+  },
+  {
+   "id": "reader-hour-12-closed-start-20h",
+   "why": "reading of the hour that changes this hour",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 21000,
+    "Rdim": 1,
+    "Q_req_ecs": 17500,
+    "theta_aval": 33.2,
+    "Hleg_deb": 12
+   },
+   "readings": {
+    "hours-of-the-cold-rooms": "both-ends-count"
+   },
+   "expect": {
+    "P_max": 17500,
+    "Q_cons": 49.1743119266055,
+    "Q_fou": 17500,
+    "Q_rest": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 49.1743119266055
+   }
+  },
+  {
+   "id": "reader-hour-14",
+   "why": "limit of the working hours, start of the step",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 21000,
+    "Rdim": 1,
+    "Q_req_ecs": 17500,
+    "theta_aval": 33.2,
+    "Hleg_deb": 14
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 40,
+    "Q_fou": 0,
+    "Q_rest": 17500,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 40
+   }
+  },
+  {
+   "id": "reader-hour-14-closed-end",
+   "why": "reading of the hour that changes this hour",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 21000,
+    "Rdim": 1,
+    "Q_req_ecs": 17500,
+    "theta_aval": 33.2,
+    "Hleg_deb": 14
+   },
+   "readings": {
+    "hours-of-the-cold-rooms": "both-ends-count-by-the-end"
+   },
+   "expect": {
+    "P_max": 17500,
+    "Q_cons": 49.1743119266055,
+    "Q_fou": 17500,
+    "Q_rest": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 49.1743119266055
+   }
+  },
+  {
+   "id": "reader-hour-15",
+   "why": "limit of the working hours, start of the step",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 21000,
+    "Rdim": 1,
+    "Q_req_ecs": 17500,
+    "theta_aval": 33.2,
+    "Hleg_deb": 15
+   },
+   "expect": {
+    "P_max": 17500,
+    "Q_cons": 49.1743119266055,
+    "Q_fou": 17500,
+    "Q_rest": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 49.1743119266055
+   }
+  },
+  {
+   "id": "reader-hour-15-strict-start",
+   "why": "reading of the hour that changes this hour",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 21000,
+    "Rdim": 1,
+    "Q_req_ecs": 17500,
+    "theta_aval": 33.2,
+    "Hleg_deb": 15
+   },
+   "readings": {
+    "hours-of-the-cold-rooms": "no-end-counts"
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 40,
+    "Q_fou": 0,
+    "Q_rest": 17500,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 40
+   }
+  },
+  {
+   "id": "reader-hour-19",
+   "why": "limit of the working hours, start of the step",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 21000,
+    "Rdim": 1,
+    "Q_req_ecs": 17500,
+    "theta_aval": 33.2,
+    "Hleg_deb": 19
+   },
+   "expect": {
+    "P_max": 17500,
+    "Q_cons": 49.1743119266055,
+    "Q_fou": 17500,
+    "Q_rest": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 49.1743119266055
+   }
+  },
+  {
+   "id": "reader-hour-20",
+   "why": "limit of the working hours, start of the step",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 21000,
+    "Rdim": 1,
+    "Q_req_ecs": 17500,
+    "theta_aval": 33.2,
+    "Hleg_deb": 20
+   },
+   "expect": {
+    "P_max": 17500,
+    "Q_cons": 49.1743119266055,
+    "Q_fou": 17500,
+    "Q_rest": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 49.1743119266055
+   }
+  },
+  {
+   "id": "reader-hour-20-20h",
+   "why": "reading of the hour that changes this hour",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 21000,
+    "Rdim": 1,
+    "Q_req_ecs": 17500,
+    "theta_aval": 33.2,
+    "Hleg_deb": 20
+   },
+   "readings": {
+    "hours-of-the-cold-rooms": "until-20"
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 40,
+    "Q_fou": 0,
+    "Q_rest": 17500,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 40
+   }
+  },
+  {
+   "id": "reader-hour-21",
+   "why": "limit of the working hours, start of the step",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 21000,
+    "Rdim": 1,
+    "Q_req_ecs": 17500,
+    "theta_aval": 33.2,
+    "Hleg_deb": 21
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 40,
+    "Q_fou": 0,
+    "Q_rest": 17500,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 40
+   }
+  },
+  {
+   "id": "reader-hour-21-closed-start",
+   "why": "reading of the hour that changes this hour",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 21000,
+    "Rdim": 1,
+    "Q_req_ecs": 17500,
+    "theta_aval": 33.2,
+    "Hleg_deb": 21
+   },
+   "readings": {
+    "hours-of-the-cold-rooms": "both-ends-count"
+   },
+   "expect": {
+    "P_max": 17500,
+    "Q_cons": 49.1743119266055,
+    "Q_fou": 17500,
+    "Q_rest": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 49.1743119266055
+   }
+  },
+  {
+   "id": "reader-hour-22",
+   "why": "limit of the working hours, start of the step",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 21000,
+    "Rdim": 1,
+    "Q_req_ecs": 17500,
+    "theta_aval": 33.2,
+    "Hleg_deb": 22
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 40,
+    "Q_fou": 0,
+    "Q_rest": 17500,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 40
+   }
+  },
+  {
+   "id": "reader-theta-minus-1",
+   "why": "temperature limit (35: flow reaches the throttle; 55: stop)",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12600,
+    "Rdim": 1,
+    "Q_req_ecs": 13900,
+    "theta_aval": -1,
+    "Hleg_deb": 10
+   },
+   "expect": {
+    "P_max": 11340,
+    "Q_cons": 25.5714285714286,
+    "Q_fou": 11340,
+    "Q_rest": 2560,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 25.5714285714286
+   }
+  },
+  {
+   "id": "reader-theta-0",
+   "why": "temperature limit (35: flow reaches the throttle; 55: stop)",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12600,
+    "Rdim": 1,
+    "Q_req_ecs": 13900,
+    "theta_aval": 0,
+    "Hleg_deb": 10
+   },
+   "expect": {
+    "P_max": 11340,
+    "Q_cons": 25.6363636363636,
+    "Q_fou": 11340,
+    "Q_rest": 2560,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 25.6363636363636
+   }
+  },
+  {
+   "id": "reader-theta-10",
+   "why": "temperature limit (35: flow reaches the throttle; 55: stop)",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12600,
+    "Rdim": 1,
+    "Q_req_ecs": 13900,
+    "theta_aval": 10,
+    "Hleg_deb": 10
+   },
+   "expect": {
+    "P_max": 11340,
+    "Q_cons": 26.4444444444444,
+    "Q_fou": 11340,
+    "Q_rest": 2560,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 26.4444444444444
+   }
+  },
+  {
+   "id": "reader-theta-34-9",
+   "why": "temperature limit (35: flow reaches the throttle; 55: stop)",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12600,
+    "Rdim": 1,
+    "Q_req_ecs": 13900,
+    "theta_aval": 34.9,
+    "Hleg_deb": 10
+   },
+   "expect": {
+    "P_max": 11340,
+    "Q_cons": 31.9502487562189,
+    "Q_fou": 11340,
+    "Q_rest": 2560,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 31.9502487562189
+   }
+  },
+  {
+   "id": "reader-theta-35",
+   "why": "temperature limit (35: flow reaches the throttle; 55: stop)",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12600,
+    "Rdim": 1,
+    "Q_req_ecs": 13900,
+    "theta_aval": 35,
+    "Hleg_deb": 10
+   },
+   "expect": {
+    "P_max": 11340,
+    "Q_cons": 32,
+    "Q_fou": 11340,
+    "Q_rest": 2560,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 32
+   }
+  },
+  {
+   "id": "reader-theta-35-1",
+   "why": "temperature limit (35: flow reaches the throttle; 55: stop)",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12600,
+    "Rdim": 1,
+    "Q_req_ecs": 13900,
+    "theta_aval": 35.1,
+    "Hleg_deb": 10
+   },
+   "expect": {
+    "P_max": 11283.3,
+    "Q_cons": 32,
+    "Q_fou": 11283.3,
+    "Q_rest": 2616.7,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 32
+   }
+  },
+  {
+   "id": "reader-theta-45",
+   "why": "temperature limit (35: flow reaches the throttle; 55: stop)",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12600,
+    "Rdim": 1,
+    "Q_req_ecs": 13900,
+    "theta_aval": 45,
+    "Hleg_deb": 10
+   },
+   "expect": {
+    "P_max": 5670,
+    "Q_cons": 32,
+    "Q_fou": 5670,
+    "Q_rest": 8230,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 32
+   }
+  },
+  {
+   "id": "reader-theta-54-99",
+   "why": "temperature limit (35: flow reaches the throttle; 55: stop)",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12600,
+    "Rdim": 1,
+    "Q_req_ecs": 13900,
+    "theta_aval": 54.99,
+    "Hleg_deb": 10
+   },
+   "expect": {
+    "P_max": 5.67,
+    "Q_cons": 32,
+    "Q_fou": 5.67,
+    "Q_rest": 13894.33,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 32
+   }
+  },
+  {
+   "id": "reader-theta-55",
+   "why": "temperature limit (35: flow reaches the throttle; 55: stop)",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12600,
+    "Rdim": 1,
+    "Q_req_ecs": 13900,
+    "theta_aval": 55,
+    "Hleg_deb": 10
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 22,
+    "Q_fou": 0,
+    "Q_rest": 13900,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 22
+   }
+  },
+  {
+   "id": "reader-theta-55-01",
+   "why": "temperature limit (35: flow reaches the throttle; 55: stop)",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12600,
+    "Rdim": 1,
+    "Q_req_ecs": 13900,
+    "theta_aval": 55.01,
+    "Hleg_deb": 10
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 22,
+    "Q_fou": 0,
+    "Q_rest": 13900,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 22
+   }
+  },
+  {
+   "id": "reader-theta-70",
+   "why": "temperature limit (35: flow reaches the throttle; 55: stop)",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12600,
+    "Rdim": 1,
+    "Q_req_ecs": 13900,
+    "theta_aval": 70,
+    "Hleg_deb": 10
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 22,
+    "Q_fou": 0,
+    "Q_rest": 13900,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 22
+   }
+  },
+  {
+   "id": "reader-demand-0",
+   "why": "demand zero, tiny, at the available 8100 W, very large",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 9000,
+    "Rdim": 1,
+    "Q_req_ecs": 0,
+    "theta_aval": 20.5,
+    "Hleg_deb": 18
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 22,
+    "Q_fou": 0,
+    "Q_rest": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 22
+   }
+  },
+  {
+   "id": "reader-demand-0-001",
+   "why": "demand zero, tiny, at the available 8100 W, very large",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 9000,
+    "Rdim": 1,
+    "Q_req_ecs": 0.001,
+    "theta_aval": 20.5,
+    "Hleg_deb": 18
+   },
+   "expect": {
+    "P_max": 0.001,
+    "Q_cons": 27.7971014492754,
+    "Q_fou": 0.001,
+    "Q_rest": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 27.7971014492754
+   }
+  },
+  {
+   "id": "reader-demand-1",
+   "why": "demand zero, tiny, at the available 8100 W, very large",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 9000,
+    "Rdim": 1,
+    "Q_req_ecs": 1,
+    "theta_aval": 20.5,
+    "Hleg_deb": 18
+   },
+   "expect": {
+    "P_max": 1,
+    "Q_cons": 27.7971014492754,
+    "Q_fou": 1,
+    "Q_rest": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 27.7971014492754
+   }
+  },
+  {
+   "id": "reader-demand-8099-999",
+   "why": "demand zero, tiny, at the available 8100 W, very large",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 9000,
+    "Rdim": 1,
+    "Q_req_ecs": 8099.999,
+    "theta_aval": 20.5,
+    "Hleg_deb": 18
+   },
+   "expect": {
+    "P_max": 8099.999,
+    "Q_cons": 27.7971014492754,
+    "Q_fou": 8099.999,
+    "Q_rest": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 27.7971014492754
+   }
+  },
+  {
+   "id": "reader-demand-8100",
+   "why": "demand zero, tiny, at the available 8100 W, very large",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 9000,
+    "Rdim": 1,
+    "Q_req_ecs": 8100,
+    "theta_aval": 20.5,
+    "Hleg_deb": 18
+   },
+   "expect": {
+    "P_max": 8100,
+    "Q_cons": 27.7971014492754,
+    "Q_fou": 8100,
+    "Q_rest": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 27.7971014492754
+   }
+  },
+  {
+   "id": "reader-demand-8100-001",
+   "why": "demand zero, tiny, at the available 8100 W, very large",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 9000,
+    "Rdim": 1,
+    "Q_req_ecs": 8100.001,
+    "theta_aval": 20.5,
+    "Hleg_deb": 18
+   },
+   "expect": {
+    "P_max": 8100,
+    "Q_cons": 27.7971014492754,
+    "Q_fou": 8100,
+    "Q_rest": 0.001,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 27.7971014492754
+   }
+  },
+  {
+   "id": "reader-demand-250000",
+   "why": "demand zero, tiny, at the available 8100 W, very large",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 9000,
+    "Rdim": 1,
+    "Q_req_ecs": 250000,
+    "theta_aval": 20.5,
+    "Hleg_deb": 18
+   },
+   "expect": {
+    "P_max": 8100,
+    "Q_cons": 27.7971014492754,
+    "Q_fou": 8100,
+    "Q_rest": 241900,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 27.7971014492754
+   }
+  },
+  {
+   "id": "reader-size-zero-inner",
+   "why": "condensing power 0: brace holds only (3358)",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-45",
+    "P_condensation_constructeur": 0,
+    "Rdim": 1,
+    "Q_req_ecs": 5200,
+    "theta_aval": 24,
+    "Hleg_deb": 9
+   },
+   "readings": {
+    "condenser-without-power": "pump-at-rest"
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 40,
+    "Q_fou": 0,
+    "Q_rest": 5200,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 40
+   }
+  },
+  {
+   "id": "reader-size-zero-outer",
+   "why": "condensing power 0: brace holds everything",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-45",
+    "P_condensation_constructeur": 0,
+    "Rdim": 1,
+    "Q_req_ecs": 5200,
+    "theta_aval": 24,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_cons": 0,
+    "Q_rest": 5200
+   }
+  },
+  {
+   "id": "reader-size-tiny",
+   "why": "very small cold room",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 0.01,
+    "Rdim": 1,
+    "Q_req_ecs": 5200,
+    "theta_aval": 24,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 0.009,
+    "Q_cons": 113.709677419355,
+    "Q_fou": 0.009,
+    "Q_rest": 5199.991,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 113.709677419355
+   }
+  },
+  {
+   "id": "reader-size-huge",
+   "why": "very large cold room, maximum flow binds",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 5000000,
+    "Rdim": 1,
+    "Q_req_ecs": 2000000,
+    "theta_aval": 24,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 287680,
+    "Q_cons": 135,
+    "Q_fou": 287680,
+    "Q_rest": 1712320,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 135
+   }
+  },
+  {
+   "id": "reader-maxflow-type-1-below",
+   "why": "design flow just below, at or above the maximum flow; theta above 35",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 38576.6666666667,
+    "Rdim": 1,
+    "Q_req_ecs": 400000,
+    "theta_aval": 42.5,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 21699.375,
+    "Q_cons": 32,
+    "Q_fou": 21699.375,
+    "Q_rest": 378300.625,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 32
+   }
+  },
+  {
+   "id": "reader-maxflow-type-1-at",
+   "why": "design flow just below, at or above the maximum flow; theta above 35",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 38666.6666666667,
+    "Rdim": 1,
+    "Q_req_ecs": 400000,
+    "theta_aval": 42.5,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 21750,
+    "Q_cons": 32,
+    "Q_fou": 21750,
+    "Q_rest": 378250,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 32
+   }
+  },
+  {
+   "id": "reader-maxflow-type-1-above",
+   "why": "design flow just below, at or above the maximum flow; theta above 35",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 39566.6666666667,
+    "Rdim": 1,
+    "Q_req_ecs": 400000,
+    "theta_aval": 42.5,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 21750,
+    "Q_cons": 32,
+    "Q_fou": 21750,
+    "Q_rest": 378250,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 32
+   }
+  },
+  {
+   "id": "reader-maxflow-type-1-cold",
+   "why": "maximum flow binds only through the throttle, water cold",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 58000,
+    "Rdim": 1,
+    "Q_req_ecs": 400000,
+    "theta_aval": 13.5,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 52200,
+    "Q_cons": 29.2289156626506,
+    "Q_fou": 52200,
+    "Q_rest": 347800,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 29.2289156626506
+   }
+  },
+  {
+   "id": "reader-maxflow-type-1-1163",
+   "why": "the same with 1,163 instead of 1,16",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 58000,
+    "Rdim": 1,
+    "Q_req_ecs": 400000,
+    "theta_aval": 42.5,
+    "Hleg_deb": 9
+   },
+   "readings": {
+    "heat-that-water-holds": "general-value"
+   },
+   "expect": {
+    "P_max": 21806.25,
+    "Q_cons": 32,
+    "Q_fou": 21806.25,
+    "Q_rest": 378193.75,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 32
+   }
+  },
+  {
+   "id": "reader-maxflow-type-1-116",
+   "why": "the same with 1,16",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 58000,
+    "Rdim": 1,
+    "Q_req_ecs": 400000,
+    "theta_aval": 42.5,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 21750,
+    "Q_cons": 32,
+    "Q_fou": 21750,
+    "Q_rest": 378250,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 32
+   }
+  },
+  {
+   "id": "reader-maxflow-type-3-below",
+   "why": "design flow just below, at or above the maximum flow; theta above 35",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 84976.6666666667,
+    "Rdim": 1,
+    "Q_req_ecs": 400000,
+    "theta_aval": 42.5,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 47799.375,
+    "Q_cons": 50,
+    "Q_fou": 47799.375,
+    "Q_rest": 352200.625,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 50
+   }
+  },
+  {
+   "id": "reader-maxflow-type-3-at",
+   "why": "design flow just below, at or above the maximum flow; theta above 35",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 85066.6666666667,
+    "Rdim": 1,
+    "Q_req_ecs": 400000,
+    "theta_aval": 42.5,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 47850,
+    "Q_cons": 50,
+    "Q_fou": 47850,
+    "Q_rest": 352150,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 50
+   }
+  },
+  {
+   "id": "reader-maxflow-type-3-above",
+   "why": "design flow just below, at or above the maximum flow; theta above 35",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 85966.6666666667,
+    "Rdim": 1,
+    "Q_req_ecs": 400000,
+    "theta_aval": 42.5,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 47850,
+    "Q_cons": 50,
+    "Q_fou": 47850,
+    "Q_rest": 352150,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 50
+   }
+  },
+  {
+   "id": "reader-maxflow-type-3-cold",
+   "why": "maximum flow binds only through the throttle, water cold",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 127600,
+    "Rdim": 1,
+    "Q_req_ecs": 400000,
+    "theta_aval": 13.5,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 114840,
+    "Q_cons": 47.2289156626506,
+    "Q_fou": 114840,
+    "Q_rest": 285160,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 47.2289156626506
+   }
+  },
+  {
+   "id": "reader-maxflow-type-3-1163",
+   "why": "the same with 1,163 instead of 1,16",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 127600,
+    "Rdim": 1,
+    "Q_req_ecs": 400000,
+    "theta_aval": 42.5,
+    "Hleg_deb": 9
+   },
+   "readings": {
+    "heat-that-water-holds": "general-value"
+   },
+   "expect": {
+    "P_max": 47973.75,
+    "Q_cons": 50,
+    "Q_fou": 47973.75,
+    "Q_rest": 352026.25,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 50
+   }
+  },
+  {
+   "id": "reader-maxflow-type-3-116",
+   "why": "the same with 1,16",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 127600,
+    "Rdim": 1,
+    "Q_req_ecs": 400000,
+    "theta_aval": 42.5,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 47850,
+    "Q_cons": 50,
+    "Q_fou": 47850,
+    "Q_rest": 352150,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 50
+   }
+  },
+  {
+   "id": "reader-maxflow-type-6-below",
+   "why": "design flow just below, at or above the maximum flow; theta above 35",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 206132.222222222,
+    "Rdim": 1,
+    "Q_req_ecs": 400000,
+    "theta_aval": 42.5,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 115949.375,
+    "Q_cons": 135,
+    "Q_fou": 115949.375,
+    "Q_rest": 284050.625,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 135
+   }
+  },
+  {
+   "id": "reader-maxflow-type-6-at",
+   "why": "design flow just below, at or above the maximum flow; theta above 35",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 206222.222222222,
+    "Rdim": 1,
+    "Q_req_ecs": 400000,
+    "theta_aval": 42.5,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 116000,
+    "Q_cons": 135,
+    "Q_fou": 116000,
+    "Q_rest": 284000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 135
+   }
+  },
+  {
+   "id": "reader-maxflow-type-6-above",
+   "why": "design flow just below, at or above the maximum flow; theta above 35",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 207122.222222222,
+    "Rdim": 1,
+    "Q_req_ecs": 400000,
+    "theta_aval": 42.5,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 116000,
+    "Q_cons": 135,
+    "Q_fou": 116000,
+    "Q_rest": 284000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 135
+   }
+  },
+  {
+   "id": "reader-maxflow-type-6-cold",
+   "why": "maximum flow binds only through the throttle, water cold",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 309333.333333333,
+    "Rdim": 1,
+    "Q_req_ecs": 400000,
+    "theta_aval": 13.5,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 278400,
+    "Q_cons": 118.373493975904,
+    "Q_fou": 278400,
+    "Q_rest": 121600,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 118.373493975904
+   }
+  },
+  {
+   "id": "reader-maxflow-type-6-1163",
+   "why": "the same with 1,163 instead of 1,16",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 309333.333333333,
+    "Rdim": 1,
+    "Q_req_ecs": 400000,
+    "theta_aval": 42.5,
+    "Hleg_deb": 9
+   },
+   "readings": {
+    "heat-that-water-holds": "general-value"
+   },
+   "expect": {
+    "P_max": 116300,
+    "Q_cons": 135,
+    "Q_fou": 116300,
+    "Q_rest": 283700,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 135
+   }
+  },
+  {
+   "id": "reader-maxflow-type-6-116",
+   "why": "the same with 1,16",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 309333.333333333,
+    "Rdim": 1,
+    "Q_req_ecs": 400000,
+    "theta_aval": 42.5,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 116000,
+    "Q_cons": 135,
+    "Q_fou": 116000,
+    "Q_rest": 284000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 135
+   }
+  },
+  {
+   "id": "reader-util-base",
+   "why": "(3343): factor misplaced, same as (3365)-(3366)",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 10700,
+    "Rdim": 1,
+    "Q_req_ecs": 6900,
+    "theta_aval": 28.4,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 6900,
+    "Q_cons": 29.5187969924812,
+    "Q_fou": 6900,
+    "Q_rest": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 29.5187969924812
+   }
+  },
+  {
+   "id": "reader-curve-calculated-1-6400",
+   "why": "pump power on the calculated throttle",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 6400,
+    "Rdim": 1,
+    "Q_req_ecs": 9100,
+    "theta_aval": 17.3,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 5760,
+    "Q_cons": 27.3050397877984,
+    "Q_fou": 5760,
+    "Q_rest": 3340,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 27.3050397877984
+   }
+  },
+  {
+   "id": "reader-curve-figure-1-6400",
+   "why": "pump power on figure 235, kink at the constant",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 6400,
+    "Rdim": 1,
+    "Q_req_ecs": 9100,
+    "theta_aval": 17.3,
+    "Hleg_deb": 9
+   },
+   "readings": {
+    "flow-of-the-greatest-pump-power": "flow-of-the-table"
+   },
+   "expect": {
+    "P_max": 5760,
+    "Q_cons": 23.3171133266258,
+    "Q_fou": 5760,
+    "Q_rest": 3340,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 23.3171133266258
+   }
+  },
+  {
+   "id": "reader-curve-calculated-3-23700",
+   "why": "pump power on the calculated throttle",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 23700,
+    "Rdim": 1,
+    "Q_req_ecs": 26100,
+    "theta_aval": 22.6,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 21330,
+    "Q_cons": 46.1728395061728,
+    "Q_fou": 21330,
+    "Q_rest": 4770,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 46.1728395061728
+   }
+  },
+  {
+   "id": "reader-curve-figure-3-23700",
+   "why": "pump power on figure 235, kink at the constant",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 23700,
+    "Rdim": 1,
+    "Q_req_ecs": 26100,
+    "theta_aval": 22.6,
+    "Hleg_deb": 9
+   },
+   "readings": {
+    "flow-of-the-greatest-pump-power": "flow-of-the-table"
+   },
+   "expect": {
+    "P_max": 21330,
+    "Q_cons": 50,
+    "Q_fou": 21330,
+    "Q_rest": 4770,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 50
+   }
+  },
+  {
+   "id": "reader-curve-calculated-3-5000",
+   "why": "pump power on the calculated throttle",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 5000,
+    "Rdim": 1,
+    "Q_req_ecs": 9000,
+    "theta_aval": 22.6,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 4500,
+    "Q_cons": 46.1728395061728,
+    "Q_fou": 4500,
+    "Q_rest": 4500,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 46.1728395061728
+   }
+  },
+  {
+   "id": "reader-curve-figure-3-5000",
+   "why": "pump power on figure 235, kink at the constant",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 5000,
+    "Rdim": 1,
+    "Q_req_ecs": 9000,
+    "theta_aval": 22.6,
+    "Hleg_deb": 9
+   },
+   "readings": {
+    "flow-of-the-greatest-pump-power": "flow-of-the-table"
+   },
+   "expect": {
+    "P_max": 4500,
+    "Q_cons": 42.9932950191571,
+    "Q_fou": 4500,
+    "Q_rest": 4500,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 42.9932950191571
+   }
+  },
+  {
+   "id": "reader-curve-calculated-6-30000",
+   "why": "pump power on the calculated throttle",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 30000,
+    "Rdim": 1,
+    "Q_req_ecs": 41000,
+    "theta_aval": 44,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 14850,
+    "Q_cons": 135,
+    "Q_fou": 14850,
+    "Q_rest": 26150,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 135
+   }
+  },
+  {
+   "id": "reader-curve-figure-6-30000",
+   "why": "pump power on figure 235, kink at the constant",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 30000,
+    "Rdim": 1,
+    "Q_req_ecs": 41000,
+    "theta_aval": 44,
+    "Hleg_deb": 9
+   },
+   "readings": {
+    "flow-of-the-greatest-pump-power": "flow-of-the-table"
+   },
+   "expect": {
+    "P_max": 14850,
+    "Q_cons": 109.913793103448,
+    "Q_fou": 14850,
+    "Q_rest": 26150,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 109.913793103448
+   }
+  },
+  {
+   "id": "reader-curve-calculated-6-300000",
+   "why": "pump power on the calculated throttle",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 300000,
+    "Rdim": 1,
+    "Q_req_ecs": 410000,
+    "theta_aval": 44,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 102080,
+    "Q_cons": 135,
+    "Q_fou": 102080,
+    "Q_rest": 307920,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 135
+   }
+  },
+  {
+   "id": "reader-curve-figure-6-300000",
+   "why": "pump power on figure 235, kink at the constant",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 300000,
+    "Rdim": 1,
+    "Q_req_ecs": 410000,
+    "theta_aval": 44,
+    "Hleg_deb": 9
+   },
+   "readings": {
+    "flow-of-the-greatest-pump-power": "flow-of-the-table"
+   },
+   "expect": {
+    "P_max": 102080,
+    "Q_cons": 135,
+    "Q_fou": 102080,
+    "Q_rest": 307920,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 135
+   }
+  },
+  {
+   "id": "reader-idle-type-1",
+   "why": "night hour, flow zero",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 17000,
+    "Rdim": 1,
+    "Q_req_ecs": 8000,
+    "theta_aval": 26,
+    "Hleg_deb": 2
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 22,
+    "Q_fou": 0,
+    "Q_rest": 8000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 22
+   }
+  },
+  {
+   "id": "reader-idle-type-1-regulation",
+   "why": "night hour, only the 5 W",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 17000,
+    "Rdim": 1,
+    "Q_req_ecs": 8000,
+    "theta_aval": 26,
+    "Hleg_deb": 2
+   },
+   "readings": {
+    "pump-when-nothing-is-taken": "control-only"
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 5,
+    "Q_fou": 0,
+    "Q_rest": 8000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 5
+   }
+  },
+  {
+   "id": "reader-idle-type-1-nothing",
+   "why": "night hour, nothing used",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 17000,
+    "Rdim": 1,
+    "Q_req_ecs": 8000,
+    "theta_aval": 26,
+    "Hleg_deb": 2
+   },
+   "readings": {
+    "pump-when-nothing-is-taken": "nothing"
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 0,
+    "Q_fou": 0,
+    "Q_rest": 8000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 0
+   }
+  },
+  {
+   "id": "reader-idle-type-3",
+   "why": "night hour, flow zero",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 17000,
+    "Rdim": 1,
+    "Q_req_ecs": 8000,
+    "theta_aval": 26,
+    "Hleg_deb": 2
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 40,
+    "Q_fou": 0,
+    "Q_rest": 8000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 40
+   }
+  },
+  {
+   "id": "reader-idle-type-3-regulation",
+   "why": "night hour, only the 5 W",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 17000,
+    "Rdim": 1,
+    "Q_req_ecs": 8000,
+    "theta_aval": 26,
+    "Hleg_deb": 2
+   },
+   "readings": {
+    "pump-when-nothing-is-taken": "control-only"
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 5,
+    "Q_fou": 0,
+    "Q_rest": 8000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 5
+   }
+  },
+  {
+   "id": "reader-idle-type-3-nothing",
+   "why": "night hour, nothing used",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 17000,
+    "Rdim": 1,
+    "Q_req_ecs": 8000,
+    "theta_aval": 26,
+    "Hleg_deb": 2
+   },
+   "readings": {
+    "pump-when-nothing-is-taken": "nothing"
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 0,
+    "Q_fou": 0,
+    "Q_rest": 8000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 0
+   }
+  },
+  {
+   "id": "reader-idle-type-6",
+   "why": "night hour, flow zero",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 17000,
+    "Rdim": 1,
+    "Q_req_ecs": 8000,
+    "theta_aval": 26,
+    "Hleg_deb": 2
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 75,
+    "Q_fou": 0,
+    "Q_rest": 8000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 75
+   }
+  },
+  {
+   "id": "reader-idle-type-6-regulation",
+   "why": "night hour, only the 5 W",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 17000,
+    "Rdim": 1,
+    "Q_req_ecs": 8000,
+    "theta_aval": 26,
+    "Hleg_deb": 2
+   },
+   "readings": {
+    "pump-when-nothing-is-taken": "control-only"
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 5,
+    "Q_fou": 0,
+    "Q_rest": 8000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 5
+   }
+  },
+  {
+   "id": "reader-idle-type-6-nothing",
+   "why": "night hour, nothing used",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 17000,
+    "Rdim": 1,
+    "Q_req_ecs": 8000,
+    "theta_aval": 26,
+    "Hleg_deb": 2
+   },
+   "readings": {
+    "pump-when-nothing-is-taken": "nothing"
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 0,
+    "Q_fou": 0,
+    "Q_rest": 8000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 0
+   }
+  },
+  {
+   "id": "reader-tau-running-ratio",
+   "why": "load ratio reading",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 10700,
+    "Rdim": 1,
+    "Q_req_ecs": 6900,
+    "theta_aval": 28.4,
+    "Hleg_deb": 9
+   },
+   "readings": {
+    "time-that-it-works": "share-of-the-flow"
+   },
+   "expect": {
+    "P_max": 6900,
+    "Q_cons": 29.5187969924812,
+    "Q_fou": 6900,
+    "Q_rest": 0,
+    "R_fonctecs": 0.75187969924812,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 29.5187969924812
+   }
+  },
+  {
+   "id": "reader-tau-running-one-when-running",
+   "why": "load ratio reading",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 10700,
+    "Rdim": 1,
+    "Q_req_ecs": 6900,
+    "theta_aval": 28.4,
+    "Hleg_deb": 9
+   },
+   "readings": {
+    "time-that-it-works": "one-while-it-works"
+   },
+   "expect": {
+    "P_max": 6900,
+    "Q_cons": 29.5187969924812,
+    "Q_fou": 6900,
+    "Q_rest": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 29.5187969924812
+   }
+  },
+  {
+   "id": "reader-tau-idle-ratio",
+   "why": "load ratio reading",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 10700,
+    "Rdim": 1,
+    "Q_req_ecs": 6900,
+    "theta_aval": 28.4,
+    "Hleg_deb": 2
+   },
+   "readings": {
+    "time-that-it-works": "share-of-the-flow"
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 22,
+    "Q_fou": 0,
+    "Q_rest": 6900,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 22
+   }
+  },
+  {
+   "id": "reader-tau-idle-one-when-running",
+   "why": "load ratio reading",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 10700,
+    "Rdim": 1,
+    "Q_req_ecs": 6900,
+    "theta_aval": 28.4,
+    "Hleg_deb": 2
+   },
+   "readings": {
+    "time-that-it-works": "one-while-it-works"
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 22,
+    "Q_fou": 0,
+    "Q_rest": 6900,
+    "R_fonctecs": 0,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 22
+   }
+  },
+  {
+   "id": "reader-nominal-none",
+   "why": "5 kW module on a large cold room, no limit",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 30000,
+    "Rdim": 1,
+    "Q_req_ecs": 40000,
+    "theta_aval": 25,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 27000,
+    "Q_cons": 28.6666666666667,
+    "Q_fou": 27000,
+    "Q_rest": 13000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 28.6666666666667
+   }
+  },
+  {
+   "id": "reader-nominal-cap",
+   "why": "the same limited to 5 kW",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 30000,
+    "Rdim": 1,
+    "Q_req_ecs": 40000,
+    "theta_aval": 25,
+    "Hleg_deb": 9
+   },
+   "readings": {
+    "limit-of-the-machine": "power-in-the-name"
+   },
+   "expect": {
+    "P_max": 5000,
+    "Q_cons": 28.6666666666667,
+    "Q_fou": 5000,
+    "Q_rest": 35000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 28.6666666666667
+   }
+  },
+  {
+   "id": "reader-rdim3-ignored-18000",
+   "why": "three machines, Rdim ignored",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 10700,
+    "Rdim": 3,
+    "Q_req_ecs": 18000,
+    "theta_aval": 28.4,
+    "Hleg_deb": 9
+   },
+   "readings": {
+    "several-equal-exchangers": "no-effect"
+   },
+   "expect": {
+    "P_max": 9630,
+    "Q_cons": 29.5187969924812,
+    "Q_fou": 9630,
+    "Q_rest": 8370,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 29.5187969924812
+   }
+  },
+  {
+   "id": "reader-rdim3-divide-18000",
+   "why": "three machines, demand divided and outputs multiplied",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 10700,
+    "Rdim": 3,
+    "Q_req_ecs": 18000,
+    "theta_aval": 28.4,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 18000,
+    "Q_cons": 88.5563909774436,
+    "Q_fou": 18000,
+    "Q_rest": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 88.5563909774436
+   }
+  },
+  {
+   "id": "reader-rdim3-ignored-50000",
+   "why": "three machines, Rdim ignored",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 10700,
+    "Rdim": 3,
+    "Q_req_ecs": 50000,
+    "theta_aval": 28.4,
+    "Hleg_deb": 9
+   },
+   "readings": {
+    "several-equal-exchangers": "no-effect"
+   },
+   "expect": {
+    "P_max": 9630,
+    "Q_cons": 29.5187969924812,
+    "Q_fou": 9630,
+    "Q_rest": 40370,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 29.5187969924812
+   }
+  },
+  {
+   "id": "reader-rdim3-divide-50000",
+   "why": "three machines, demand divided and outputs multiplied",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 10700,
+    "Rdim": 3,
+    "Q_req_ecs": 50000,
+    "theta_aval": 28.4,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "P_max": 28890,
+    "Q_cons": 88.5563909774436,
+    "Q_fou": 28890,
+    "Q_rest": 21110,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 88.5563909774436
+   }
+  },
+  {
+   "id": "reader-rdim3-divide-idle",
+   "why": "three idle machines",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 10700,
+    "Rdim": 3,
+    "Q_req_ecs": 18000,
+    "theta_aval": 28.4,
+    "Hleg_deb": 2
+   },
+   "expect": {
+    "P_max": 0,
+    "Q_cons": 66,
+    "Q_fou": 0,
+    "Q_rest": 18000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0,
+    "Q_cef_ecs": 66
+   }
+  },
+  {
+   "id": "reader-day-hour-0",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 900,
+    "theta_aval": 14,
+    "Hleg_deb": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 900,
+    "Q_cons": 40
+   }
+  },
+  {
+   "id": "reader-day-hour-1",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 900,
+    "theta_aval": 21.1,
+    "Hleg_deb": 1
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 900,
+    "Q_cons": 40
+   }
+  },
+  {
+   "id": "reader-day-hour-2",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 900,
+    "theta_aval": 28.2,
+    "Hleg_deb": 2
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 900,
+    "Q_cons": 40
+   }
+  },
+  {
+   "id": "reader-day-hour-3",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 900,
+    "theta_aval": 35.3,
+    "Hleg_deb": 3
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 900,
+    "Q_cons": 40
+   }
+  },
+  {
+   "id": "reader-day-hour-4",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 900,
+    "theta_aval": 42.4,
+    "Hleg_deb": 4
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 900,
+    "Q_cons": 40
+   }
+  },
+  {
+   "id": "reader-day-hour-5",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 900,
+    "theta_aval": 49.5,
+    "Hleg_deb": 5
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 900,
+    "Q_cons": 40
+   }
+  },
+  {
+   "id": "reader-day-hour-6",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 2100,
+    "theta_aval": 56.6,
+    "Hleg_deb": 6
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 2100,
+    "Q_cons": 40
+   }
+  },
+  {
+   "id": "reader-day-hour-7",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 3300,
+    "theta_aval": 18.7,
+    "Hleg_deb": 7
+   },
+   "expect": {
+    "Q_fou": 3300,
+    "Q_rest": 0,
+    "Q_cons": 45.5096418732782
+   }
+  },
+  {
+   "id": "reader-day-hour-8",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 5200,
+    "theta_aval": 25.8,
+    "Hleg_deb": 8
+   },
+   "expect": {
+    "Q_fou": 5200,
+    "Q_rest": 0,
+    "Q_cons": 46.8493150684931
+   }
+  },
+  {
+   "id": "reader-day-hour-9",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 9400,
+    "theta_aval": 32.9,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "Q_fou": 9400,
+    "Q_rest": 0,
+    "Q_cons": 49.0497737556561
+   }
+  },
+  {
+   "id": "reader-day-hour-10",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 14800,
+    "theta_aval": 40,
+    "Hleg_deb": 10
+   },
+   "expect": {
+    "Q_fou": 10935,
+    "Q_rest": 3865,
+    "Q_cons": 50
+   }
+  },
+  {
+   "id": "reader-day-hour-11",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 21300,
+    "theta_aval": 47.1,
+    "Hleg_deb": 11
+   },
+   "expect": {
+    "Q_fou": 5759.1,
+    "Q_rest": 15540.9,
+    "Q_cons": 50
+   }
+  },
+  {
+   "id": "reader-day-hour-12",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 18700,
+    "theta_aval": 54.2,
+    "Hleg_deb": 12
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 18700,
+    "Q_cons": 40
+   }
+  },
+  {
+   "id": "reader-day-hour-13",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 12100,
+    "theta_aval": 16.3,
+    "Hleg_deb": 13
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 12100,
+    "Q_cons": 40
+   }
+  },
+  {
+   "id": "reader-day-hour-14",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 7600,
+    "theta_aval": 23.4,
+    "Hleg_deb": 14
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 7600,
+    "Q_cons": 40
+   }
+  },
+  {
+   "id": "reader-day-hour-15",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 0,
+    "theta_aval": 30.5,
+    "Hleg_deb": 15
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 0,
+    "Q_cons": 40
+   }
+  },
+  {
+   "id": "reader-day-hour-16",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 4100,
+    "theta_aval": 37.6,
+    "Hleg_deb": 16
+   },
+   "expect": {
+    "Q_fou": 4100,
+    "Q_rest": 0,
+    "Q_cons": 50
+   }
+  },
+  {
+   "id": "reader-day-hour-17",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 6050,
+    "theta_aval": 44.7,
+    "Hleg_deb": 17
+   },
+   "expect": {
+    "Q_fou": 6050,
+    "Q_rest": 0,
+    "Q_cons": 50
+   }
+  },
+  {
+   "id": "reader-day-hour-18",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 13400,
+    "theta_aval": 51.8,
+    "Hleg_deb": 18
+   },
+   "expect": {
+    "Q_fou": 2332.8,
+    "Q_rest": 11067.2,
+    "Q_cons": 50
+   }
+  },
+  {
+   "id": "reader-day-hour-19",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 19900,
+    "theta_aval": 58.9,
+    "Hleg_deb": 19
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 19900,
+    "Q_cons": 40
+   }
+  },
+  {
+   "id": "reader-day-hour-20",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 16300,
+    "theta_aval": 21,
+    "Hleg_deb": 20
+   },
+   "expect": {
+    "Q_fou": 14580,
+    "Q_rest": 1720,
+    "Q_cons": 45.8823529411765
+   }
+  },
+  {
+   "id": "reader-day-hour-21",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 8800,
+    "theta_aval": 28.1,
+    "Hleg_deb": 21
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 8800,
+    "Q_cons": 40
+   }
+  },
+  {
+   "id": "reader-day-hour-22",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 3700,
+    "theta_aval": 35.2,
+    "Hleg_deb": 22
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 3700,
+    "Q_cons": 40
+   }
+  },
+  {
+   "id": "reader-day-hour-23",
+   "why": "An hour of a day",
+   "origin": "independent-reading",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 16200,
+    "Rdim": 1,
+    "Q_req_ecs": 900,
+    "theta_aval": 42.3,
+    "Hleg_deb": 23
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 900,
+    "Q_cons": 40
+   }
+  },
+  {
+   "id": "morning-with-a-small-demand",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 1,
+    "Q_req_ecs": 6000,
+    "theta_aval": 20,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "Q_fou": 6000,
+    "Q_rest": 0,
+    "Q_cons": 27.714285714285715,
+    "Q_cef_ecs": 27.714285714285715,
+    "P_max": 6000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 6000,
+    "Puissance_condensation": 12000,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 10800,
+    "capacite": 1.16,
+    "debit_dimensionnement": 465.51724137931035,
+    "debit_bridage": 465.51724137931035,
+    "debit_pompe": 266.00985221674875,
+    "Puissance_dispo_fournie": 10800,
+    "P_fou": 6000,
+    "part_debit": 0.5714285714285714,
+    "P_pompe": 22.714285714285715,
+    "P_aux": 27.714285714285715,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "demand-that-is-too-large",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 1,
+    "Q_req_ecs": 30000,
+    "theta_aval": 20,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "Q_fou": 10800,
+    "Q_rest": 19200,
+    "Q_cons": 27.714285714285715,
+    "Q_cef_ecs": 27.714285714285715,
+    "P_max": 10800,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 30000,
+    "Puissance_condensation": 12000,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 10800,
+    "capacite": 1.16,
+    "debit_dimensionnement": 465.51724137931035,
+    "debit_bridage": 465.51724137931035,
+    "debit_pompe": 266.00985221674875,
+    "Puissance_dispo_fournie": 10800,
+    "P_fou": 10800,
+    "part_debit": 0.5714285714285714,
+    "P_pompe": 22.714285714285715,
+    "P_aux": 27.714285714285715,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "before-the-first-hour",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 1,
+    "Q_req_ecs": 6000,
+    "theta_aval": 20,
+    "Hleg_deb": 6
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 6000,
+    "Q_cons": 22,
+    "Q_cef_ecs": 22,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 6000,
+    "Puissance_condensation": 12000,
+    "heures": 0,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 10800,
+    "capacite": 1.16,
+    "debit_dimensionnement": 465.51724137931035,
+    "debit_bridage": 465.51724137931035,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 17,
+    "P_aux": 22,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "first-hour",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 1,
+    "Q_req_ecs": 6000,
+    "theta_aval": 20,
+    "Hleg_deb": 7
+   },
+   "expect": {
+    "Q_fou": 6000,
+    "Q_rest": 0,
+    "Q_cons": 27.714285714285715,
+    "Q_cef_ecs": 27.714285714285715,
+    "P_max": 6000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 6000,
+    "Puissance_condensation": 12000,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 10800,
+    "capacite": 1.16,
+    "debit_dimensionnement": 465.51724137931035,
+    "debit_bridage": 465.51724137931035,
+    "debit_pompe": 266.00985221674875,
+    "Puissance_dispo_fournie": 10800,
+    "P_fou": 6000,
+    "part_debit": 0.5714285714285714,
+    "P_pompe": 22.714285714285715,
+    "P_aux": 27.714285714285715,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "last-hour-of-the-morning",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 1,
+    "Q_req_ecs": 6000,
+    "theta_aval": 20,
+    "Hleg_deb": 11
+   },
+   "expect": {
+    "Q_fou": 6000,
+    "Q_rest": 0,
+    "Q_cons": 27.714285714285715,
+    "Q_cef_ecs": 27.714285714285715,
+    "P_max": 6000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 6000,
+    "Puissance_condensation": 12000,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 10800,
+    "capacite": 1.16,
+    "debit_dimensionnement": 465.51724137931035,
+    "debit_bridage": 465.51724137931035,
+    "debit_pompe": 266.00985221674875,
+    "Puissance_dispo_fournie": 10800,
+    "P_fou": 6000,
+    "part_debit": 0.5714285714285714,
+    "P_pompe": 22.714285714285715,
+    "P_aux": 27.714285714285715,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "noon",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 1,
+    "Q_req_ecs": 6000,
+    "theta_aval": 20,
+    "Hleg_deb": 12
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 6000,
+    "Q_cons": 22,
+    "Q_cef_ecs": 22,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 6000,
+    "Puissance_condensation": 12000,
+    "heures": 0,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 10800,
+    "capacite": 1.16,
+    "debit_dimensionnement": 465.51724137931035,
+    "debit_bridage": 465.51724137931035,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 17,
+    "P_aux": 22,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "before-the-afternoon",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 1,
+    "Q_req_ecs": 6000,
+    "theta_aval": 20,
+    "Hleg_deb": 14
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 6000,
+    "Q_cons": 22,
+    "Q_cef_ecs": 22,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 6000,
+    "Puissance_condensation": 12000,
+    "heures": 0,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 10800,
+    "capacite": 1.16,
+    "debit_dimensionnement": 465.51724137931035,
+    "debit_bridage": 465.51724137931035,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 17,
+    "P_aux": 22,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "first-hour-of-the-afternoon",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 1,
+    "Q_req_ecs": 6000,
+    "theta_aval": 20,
+    "Hleg_deb": 15
+   },
+   "expect": {
+    "Q_fou": 6000,
+    "Q_rest": 0,
+    "Q_cons": 27.714285714285715,
+    "Q_cef_ecs": 27.714285714285715,
+    "P_max": 6000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 6000,
+    "Puissance_condensation": 12000,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 10800,
+    "capacite": 1.16,
+    "debit_dimensionnement": 465.51724137931035,
+    "debit_bridage": 465.51724137931035,
+    "debit_pompe": 266.00985221674875,
+    "Puissance_dispo_fournie": 10800,
+    "P_fou": 6000,
+    "part_debit": 0.5714285714285714,
+    "P_pompe": 22.714285714285715,
+    "P_aux": 27.714285714285715,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "from-19-to-20",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 1,
+    "Q_req_ecs": 6000,
+    "theta_aval": 20,
+    "Hleg_deb": 19
+   },
+   "expect": {
+    "Q_fou": 6000,
+    "Q_rest": 0,
+    "Q_cons": 27.714285714285715,
+    "Q_cef_ecs": 27.714285714285715,
+    "P_max": 6000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 6000,
+    "Puissance_condensation": 12000,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 10800,
+    "capacite": 1.16,
+    "debit_dimensionnement": 465.51724137931035,
+    "debit_bridage": 465.51724137931035,
+    "debit_pompe": 266.00985221674875,
+    "Puissance_dispo_fournie": 10800,
+    "P_fou": 6000,
+    "part_debit": 0.5714285714285714,
+    "P_pompe": 22.714285714285715,
+    "P_aux": 27.714285714285715,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "from-20-to-21",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 1,
+    "Q_req_ecs": 6000,
+    "theta_aval": 20,
+    "Hleg_deb": 20
+   },
+   "expect": {
+    "Q_fou": 6000,
+    "Q_rest": 0,
+    "Q_cons": 27.714285714285715,
+    "Q_cef_ecs": 27.714285714285715,
+    "P_max": 6000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 6000,
+    "Puissance_condensation": 12000,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 10800,
+    "capacite": 1.16,
+    "debit_dimensionnement": 465.51724137931035,
+    "debit_bridage": 465.51724137931035,
+    "debit_pompe": 266.00985221674875,
+    "Puissance_dispo_fournie": 10800,
+    "P_fou": 6000,
+    "part_debit": 0.5714285714285714,
+    "P_pompe": 22.714285714285715,
+    "P_aux": 27.714285714285715,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "from-21-to-22",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 1,
+    "Q_req_ecs": 6000,
+    "theta_aval": 20,
+    "Hleg_deb": 21
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 6000,
+    "Q_cons": 22,
+    "Q_cef_ecs": 22,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 6000,
+    "Puissance_condensation": 12000,
+    "heures": 0,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 10800,
+    "capacite": 1.16,
+    "debit_dimensionnement": 465.51724137931035,
+    "debit_bridage": 465.51724137931035,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 17,
+    "P_aux": 22,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "midnight",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 1,
+    "Q_req_ecs": 6000,
+    "theta_aval": 20,
+    "Hleg_deb": 0
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 6000,
+    "Q_cons": 22,
+    "Q_cef_ecs": 22,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 6000,
+    "Puissance_condensation": 12000,
+    "heures": 0,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 10800,
+    "capacite": 1.16,
+    "debit_dimensionnement": 465.51724137931035,
+    "debit_bridage": 465.51724137931035,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 17,
+    "P_aux": 22,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "no-demand",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 1,
+    "Q_req_ecs": 0,
+    "theta_aval": 20,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 0,
+    "Q_cons": 22,
+    "Q_cef_ecs": 22,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 0,
+    "Puissance_condensation": 12000,
+    "heures": 1,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 10800,
+    "capacite": 1.16,
+    "debit_dimensionnement": 465.51724137931035,
+    "debit_bridage": 465.51724137931035,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 17,
+    "P_aux": 22,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "water-of-55-degrees",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 1,
+    "Q_req_ecs": 6000,
+    "theta_aval": 55,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 6000,
+    "Q_cons": 22,
+    "Q_cef_ecs": 22,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 6000,
+    "Puissance_condensation": 12000,
+    "heures": 1,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 10800,
+    "capacite": 1.16,
+    "debit_dimensionnement": 465.51724137931035,
+    "debit_bridage": 465.51724137931035,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 17,
+    "P_aux": 22,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "water-just-below-55-degrees",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 1,
+    "Q_req_ecs": 30000,
+    "theta_aval": 54.5,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "Q_fou": 270,
+    "Q_rest": 29730,
+    "Q_cons": 32,
+    "Q_cef_ecs": 32,
+    "P_max": 270,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 30000,
+    "Puissance_condensation": 12000,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 10800,
+    "capacite": 1.16,
+    "debit_dimensionnement": 465.51724137931035,
+    "debit_bridage": 465.51724137931035,
+    "debit_pompe": 465.51724137931035,
+    "Puissance_dispo_fournie": 270,
+    "P_fou": 270,
+    "part_debit": 1,
+    "P_pompe": 27,
+    "P_aux": 32,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "water-of-60-degrees",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 1,
+    "Q_req_ecs": 6000,
+    "theta_aval": 60,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 6000,
+    "Q_cons": 22,
+    "Q_cef_ecs": 22,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 6000,
+    "Puissance_condensation": 12000,
+    "heures": 1,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 10800,
+    "capacite": 1.16,
+    "debit_dimensionnement": 465.51724137931035,
+    "debit_bridage": 465.51724137931035,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 17,
+    "P_aux": 22,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "warming-of-exactly-20-kelvin",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 1,
+    "Q_req_ecs": 30000,
+    "theta_aval": 35,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "Q_fou": 10800,
+    "Q_rest": 19200,
+    "Q_cons": 32,
+    "Q_cef_ecs": 32,
+    "P_max": 10800,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 30000,
+    "Puissance_condensation": 12000,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 10800,
+    "capacite": 1.16,
+    "debit_dimensionnement": 465.51724137931035,
+    "debit_bridage": 465.51724137931035,
+    "debit_pompe": 465.51724137931035,
+    "Puissance_dispo_fournie": 10800,
+    "P_fou": 10800,
+    "part_debit": 1,
+    "P_pompe": 27,
+    "P_aux": 32,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "warm-water-with-the-flow-at-its-limit",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 1,
+    "Q_req_ecs": 30000,
+    "theta_aval": 45,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "Q_fou": 5400,
+    "Q_rest": 24600,
+    "Q_cons": 32,
+    "Q_cef_ecs": 32,
+    "P_max": 5400,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 30000,
+    "Puissance_condensation": 12000,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 10800,
+    "capacite": 1.16,
+    "debit_dimensionnement": 465.51724137931035,
+    "debit_bridage": 465.51724137931035,
+    "debit_pompe": 465.51724137931035,
+    "Puissance_dispo_fournie": 5400,
+    "P_fou": 5400,
+    "part_debit": 1,
+    "P_pompe": 27,
+    "P_aux": 32,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "no-condenser-power",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 0,
+    "Rdim": 1,
+    "Q_req_ecs": 6000,
+    "theta_aval": 20,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 6000,
+    "Q_cons": 0,
+    "Q_cef_ecs": 0,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 6000,
+    "Puissance_condensation": 0,
+    "heures": 1,
+    "marche": 0,
+    "appel": 0,
+    "Puissance_dispo": 0,
+    "capacite": 1.16,
+    "debit_dimensionnement": 0,
+    "debit_bridage": 0,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 17,
+    "P_aux": 0,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "small-pump-beyond-its-largest-flow",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 60000,
+    "Rdim": 1,
+    "Q_req_ecs": 100000,
+    "theta_aval": 25,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "Q_fou": 52200,
+    "Q_rest": 47800,
+    "Q_cons": 32,
+    "Q_cef_ecs": 32,
+    "P_max": 52200,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 100000,
+    "Puissance_condensation": 60000,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 54000,
+    "capacite": 1.16,
+    "debit_dimensionnement": 2327.5862068965516,
+    "debit_bridage": 1500,
+    "debit_pompe": 1500,
+    "Puissance_dispo_fournie": 52200,
+    "P_fou": 52200,
+    "part_debit": 1,
+    "P_pompe": 27,
+    "P_aux": 32,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "small-pump-above-1000-kg-h",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 60000,
+    "Rdim": 1,
+    "Q_req_ecs": 100000,
+    "theta_aval": 10,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "Q_fou": 54000,
+    "Q_rest": 46000,
+    "Q_cons": 28.896551724137932,
+    "Q_cef_ecs": 28.896551724137932,
+    "P_max": 54000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 100000,
+    "Puissance_condensation": 60000,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 54000,
+    "capacite": 1.16,
+    "debit_dimensionnement": 2327.5862068965516,
+    "debit_bridage": 1500,
+    "debit_pompe": 1034.4827586206898,
+    "Puissance_dispo_fournie": 54000,
+    "P_fou": 54000,
+    "part_debit": 0.6896551724137931,
+    "P_pompe": 23.896551724137932,
+    "P_aux": 28.896551724137932,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "middle-size",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 24000,
+    "Rdim": 1,
+    "Q_req_ecs": 20000,
+    "theta_aval": 15,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "Q_fou": 20000,
+    "Q_rest": 0,
+    "Q_cons": 45,
+    "Q_cef_ecs": 45,
+    "P_max": 20000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 20000,
+    "Puissance_condensation": 24000,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 21600,
+    "capacite": 1.16,
+    "debit_dimensionnement": 931.0344827586207,
+    "debit_bridage": 931.0344827586207,
+    "debit_pompe": 465.51724137931035,
+    "Puissance_dispo_fournie": 21600,
+    "P_fou": 20000,
+    "part_debit": 0.5,
+    "P_pompe": 40,
+    "P_aux": 45,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "middle-size-above-400-kg-h",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-45",
+    "P_condensation_constructeur": 50000,
+    "Rdim": 1,
+    "Q_req_ecs": 60000,
+    "theta_aval": 30,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "Q_fou": 45000,
+    "Q_rest": 15000,
+    "Q_cons": 48,
+    "Q_cef_ecs": 48,
+    "P_max": 45000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 60000,
+    "Puissance_condensation": 50000,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 45000,
+    "capacite": 1.16,
+    "debit_dimensionnement": 1939.655172413793,
+    "debit_bridage": 1939.655172413793,
+    "debit_pompe": 1551.7241379310344,
+    "Puissance_dispo_fournie": 45000,
+    "P_fou": 45000,
+    "part_debit": 0.8,
+    "P_pompe": 43,
+    "P_aux": 48,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "middle-size-beyond-its-largest-flow",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-70",
+    "P_condensation_constructeur": 120000,
+    "Rdim": 1,
+    "Q_req_ecs": 200000,
+    "theta_aval": 40,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "Q_fou": 57420,
+    "Q_rest": 142580,
+    "Q_cons": 50,
+    "Q_cef_ecs": 50,
+    "P_max": 57420,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 200000,
+    "Puissance_condensation": 120000,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 108000,
+    "capacite": 1.16,
+    "debit_dimensionnement": 4655.172413793103,
+    "debit_bridage": 3300,
+    "debit_pompe": 3300,
+    "Puissance_dispo_fournie": 57420,
+    "P_fou": 57420,
+    "part_debit": 1,
+    "P_pompe": 45,
+    "P_aux": 50,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "largest-size-with-a-small-flow",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 60000,
+    "Rdim": 1,
+    "Q_req_ecs": 90000,
+    "theta_aval": 12,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "Q_fou": 54000,
+    "Q_rest": 36000,
+    "Q_cons": 102.90697674418605,
+    "Q_cef_ecs": 102.90697674418605,
+    "P_max": 54000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 90000,
+    "Puissance_condensation": 60000,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 54000,
+    "capacite": 1.16,
+    "debit_dimensionnement": 2327.5862068965516,
+    "debit_bridage": 2327.5862068965516,
+    "debit_pompe": 1082.598235765838,
+    "Puissance_dispo_fournie": 54000,
+    "P_fou": 54000,
+    "part_debit": 0.46511627906976744,
+    "P_pompe": 97.90697674418605,
+    "P_aux": 102.90697674418605,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "largest-size-beyond-its-largest-flow",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 260000,
+    "Rdim": 1,
+    "Q_req_ecs": 300000,
+    "theta_aval": 38,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "Q_fou": 157760,
+    "Q_rest": 142240,
+    "Q_cons": 135,
+    "Q_cef_ecs": 135,
+    "P_max": 157760,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 300000,
+    "Puissance_condensation": 260000,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 234000,
+    "capacite": 1.16,
+    "debit_dimensionnement": 10086.206896551725,
+    "debit_bridage": 8000,
+    "debit_pompe": 8000,
+    "Puissance_dispo_fournie": 157760,
+    "P_fou": 157760,
+    "part_debit": 1,
+    "P_pompe": 130,
+    "P_aux": 135,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "three-machines",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 3,
+    "Q_req_ecs": 21000,
+    "theta_aval": 20,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "Q_fou": 21000,
+    "Q_rest": 0,
+    "Q_cons": 83.14285714285714,
+    "Q_cef_ecs": 83.14285714285714,
+    "P_max": 21000,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 3,
+    "Besoins_ECS": 7000,
+    "Puissance_condensation": 12000,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 10800,
+    "capacite": 1.16,
+    "debit_dimensionnement": 465.51724137931035,
+    "debit_bridage": 465.51724137931035,
+    "debit_pompe": 266.00985221674875,
+    "Puissance_dispo_fournie": 10800,
+    "P_fou": 7000,
+    "part_debit": 0.5714285714285714,
+    "P_pompe": 22.714285714285715,
+    "P_aux": 27.714285714285715,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "refused-no-machine",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 0,
+    "Q_req_ecs": 6000,
+    "theta_aval": 20,
+    "Hleg_deb": 9
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-machine",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 1.5,
+    "Q_req_ecs": 6000,
+    "theta_aval": 20,
+    "Hleg_deb": 9
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-demand",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 1,
+    "Q_req_ecs": -1,
+    "theta_aval": 20,
+    "Hleg_deb": 9
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-condenser",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": -1,
+    "Rdim": 1,
+    "Q_req_ecs": 6000,
+    "theta_aval": 20,
+    "Hleg_deb": 9
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-hour-24",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 1,
+    "Q_req_ecs": 6000,
+    "theta_aval": 20,
+    "Hleg_deb": 24
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-hour",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 12000,
+    "Rdim": 1,
+    "Q_req_ecs": 6000,
+    "theta_aval": 20,
+    "Hleg_deb": 7.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-45",
+    "P_condensation_constructeur": 117429,
+    "Rdim": 1,
+    "Q_req_ecs": 644.5,
+    "theta_aval": 11.6,
+    "Hleg_deb": 16
+   },
+   "expect": {
+    "Q_fou": 644.5,
+    "Q_rest": 0,
+    "Q_cons": 46.36145139621224,
+    "Q_cef_ecs": 46.36145139621224,
+    "P_max": 644.5,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 644.5,
+    "Puissance_condensation": 117429,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 105686.1,
+    "capacite": 1.16,
+    "debit_dimensionnement": 4555.435344827586,
+    "debit_bridage": 3300,
+    "debit_pompe": 2099.27896075004,
+    "Puissance_dispo_fournie": 105686.1,
+    "P_fou": 644.5,
+    "part_debit": 0.6361451396212242,
+    "P_pompe": 41.36145139621224,
+    "P_aux": 46.36145139621224,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 5486,
+    "Rdim": 1,
+    "Q_req_ecs": 29346,
+    "theta_aval": 24.5,
+    "Hleg_deb": 8
+   },
+   "expect": {
+    "Q_fou": 4937.4,
+    "Q_rest": 24408.6,
+    "Q_cons": 28.557377049180328,
+    "Q_cef_ecs": 28.557377049180328,
+    "P_max": 4937.4,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 29346,
+    "Puissance_condensation": 5486,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 4937.4,
+    "capacite": 1.16,
+    "debit_dimensionnement": 212.81896551724137,
+    "debit_bridage": 212.81896551724137,
+    "debit_pompe": 139.55342001130583,
+    "Puissance_dispo_fournie": 4937.4,
+    "P_fou": 4937.4,
+    "part_debit": 0.6557377049180327,
+    "P_pompe": 23.557377049180328,
+    "P_aux": 28.557377049180328,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 26931,
+    "Rdim": 3,
+    "Q_req_ecs": 0,
+    "theta_aval": 20.2,
+    "Hleg_deb": 14
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 0,
+    "Q_cons": 120,
+    "Q_cef_ecs": 120,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 3,
+    "Besoins_ECS": 0,
+    "Puissance_condensation": 26931,
+    "heures": 0,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 24237.9,
+    "capacite": 1.16,
+    "debit_dimensionnement": 1044.7370689655172,
+    "debit_bridage": 1044.7370689655172,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 35,
+    "P_aux": 40,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 166069,
+    "Rdim": 2,
+    "Q_req_ecs": 0,
+    "theta_aval": 52.4,
+    "Hleg_deb": 5
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 0,
+    "Q_cons": 150,
+    "Q_cef_ecs": 150,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 2,
+    "Besoins_ECS": 0,
+    "Puissance_condensation": 166069,
+    "heures": 0,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 149462.1,
+    "capacite": 1.16,
+    "debit_dimensionnement": 6442.331896551724,
+    "debit_bridage": 6442.331896551724,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 70,
+    "P_aux": 75,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 73039,
+    "Rdim": 1,
+    "Q_req_ecs": 36969,
+    "theta_aval": 32.6,
+    "Hleg_deb": 10
+   },
+   "expect": {
+    "Q_fou": 36969,
+    "Q_rest": 0,
+    "Q_cons": 128.57142857142858,
+    "Q_cef_ecs": 128.57142857142858,
+    "P_max": 36969,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 36969,
+    "Puissance_condensation": 73039,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 65735.1,
+    "capacite": 1.16,
+    "debit_dimensionnement": 2833.4094827586205,
+    "debit_bridage": 2833.4094827586205,
+    "debit_pompe": 2529.829895320197,
+    "Puissance_dispo_fournie": 65735.1,
+    "P_fou": 36969,
+    "part_debit": 0.8928571428571429,
+    "P_pompe": 123.57142857142857,
+    "P_aux": 128.57142857142858,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-70",
+    "P_condensation_constructeur": 124283,
+    "Rdim": 2,
+    "Q_req_ecs": 328.1,
+    "theta_aval": 33.5,
+    "Hleg_deb": 16
+   },
+   "expect": {
+    "Q_fou": 328.1,
+    "Q_rest": 0,
+    "Q_cons": 100,
+    "Q_cef_ecs": 100,
+    "P_max": 328.1,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 2,
+    "Besoins_ECS": 164.05,
+    "Puissance_condensation": 124283,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 111854.7,
+    "capacite": 1.16,
+    "debit_dimensionnement": 4821.323275862069,
+    "debit_bridage": 3300,
+    "debit_pompe": 3300,
+    "Puissance_dispo_fournie": 82302,
+    "P_fou": 164.05,
+    "part_debit": 1,
+    "P_pompe": 45,
+    "P_aux": 50,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 245021,
+    "Rdim": 1,
+    "Q_req_ecs": 48638,
+    "theta_aval": 14.5,
+    "Hleg_deb": 8
+   },
+   "expect": {
+    "Q_fou": 48638,
+    "Q_rest": 0,
+    "Q_cons": 110.20416666666667,
+    "Q_cef_ecs": 110.20416666666667,
+    "P_max": 48638,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 48638,
+    "Puissance_condensation": 245021,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 220518.9,
+    "capacite": 1.16,
+    "debit_dimensionnement": 9505.125,
+    "debit_bridage": 8000,
+    "debit_pompe": 4693.888888888889,
+    "Puissance_dispo_fournie": 220518.9,
+    "P_fou": 48638,
+    "part_debit": 0.5867361111111111,
+    "P_pompe": 105.20416666666667,
+    "P_aux": 110.20416666666667,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 2763,
+    "Rdim": 2,
+    "Q_req_ecs": 39811,
+    "theta_aval": 48.2,
+    "Hleg_deb": 8
+   },
+   "expect": {
+    "Q_fou": 1690.956,
+    "Q_rest": 38120.044,
+    "Q_cons": 64,
+    "Q_cef_ecs": 64,
+    "P_max": 1690.956,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 2,
+    "Besoins_ECS": 19905.5,
+    "Puissance_condensation": 2763,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 2486.7,
+    "capacite": 1.16,
+    "debit_dimensionnement": 107.1853448275862,
+    "debit_bridage": 107.1853448275862,
+    "debit_pompe": 107.1853448275862,
+    "Puissance_dispo_fournie": 845.478,
+    "P_fou": 845.478,
+    "part_debit": 1,
+    "P_pompe": 27,
+    "P_aux": 32,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 11152,
+    "Rdim": 1,
+    "Q_req_ecs": 1642.2,
+    "theta_aval": 48.6,
+    "Hleg_deb": 18
+   },
+   "expect": {
+    "Q_fou": 1642.2,
+    "Q_rest": 0,
+    "Q_cons": 50,
+    "Q_cef_ecs": 50,
+    "P_max": 1642.2,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 1642.2,
+    "Puissance_condensation": 11152,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 10036.8,
+    "capacite": 1.16,
+    "debit_dimensionnement": 432.62068965517244,
+    "debit_bridage": 432.62068965517244,
+    "debit_pompe": 432.62068965517244,
+    "Puissance_dispo_fournie": 3211.776,
+    "P_fou": 1642.2,
+    "part_debit": 1,
+    "P_pompe": 45,
+    "P_aux": 50,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 13256,
+    "Rdim": 3,
+    "Q_req_ecs": 86657,
+    "theta_aval": 46.2,
+    "Hleg_deb": 13
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 86657,
+    "Q_cons": 66,
+    "Q_cef_ecs": 66,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 3,
+    "Besoins_ECS": 28885.666666666668,
+    "Puissance_condensation": 13256,
+    "heures": 0,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 11930.4,
+    "capacite": 1.16,
+    "debit_dimensionnement": 514.2413793103449,
+    "debit_bridage": 514.2413793103449,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 17,
+    "P_aux": 22,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-70",
+    "P_condensation_constructeur": 58899,
+    "Rdim": 1,
+    "Q_req_ecs": 5494,
+    "theta_aval": 25.3,
+    "Hleg_deb": 8
+   },
+   "expect": {
+    "Q_fou": 5494,
+    "Q_rest": 0,
+    "Q_cons": 46.73400673400673,
+    "Q_cef_ecs": 46.73400673400673,
+    "P_max": 5494,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 5494,
+    "Puissance_condensation": 58899,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 53009.1,
+    "capacite": 1.16,
+    "debit_dimensionnement": 2284.875,
+    "debit_bridage": 2284.875,
+    "debit_pompe": 1538.6363636363637,
+    "Puissance_dispo_fournie": 53009.1,
+    "P_fou": 5494,
+    "part_debit": 0.6734006734006734,
+    "P_pompe": 41.73400673400673,
+    "P_aux": 46.73400673400673,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 11497,
+    "Rdim": 1,
+    "Q_req_ecs": 0,
+    "theta_aval": 34.9,
+    "Hleg_deb": 18
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 0,
+    "Q_cons": 22,
+    "Q_cef_ecs": 22,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 0,
+    "Puissance_condensation": 11497,
+    "heures": 1,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 10347.3,
+    "capacite": 1.16,
+    "debit_dimensionnement": 446.00431034482756,
+    "debit_bridage": 446.00431034482756,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 17,
+    "P_aux": 22,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 53958,
+    "Rdim": 1,
+    "Q_req_ecs": 503.3,
+    "theta_aval": 38,
+    "Hleg_deb": 10
+   },
+   "expect": {
+    "Q_fou": 503.3,
+    "Q_rest": 0,
+    "Q_cons": 135,
+    "Q_cef_ecs": 135,
+    "P_max": 503.3,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 503.3,
+    "Puissance_condensation": 53958,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 48562.2,
+    "capacite": 1.16,
+    "debit_dimensionnement": 2093.198275862069,
+    "debit_bridage": 2093.198275862069,
+    "debit_pompe": 2093.198275862069,
+    "Puissance_dispo_fournie": 41277.87,
+    "P_fou": 503.3,
+    "part_debit": 1,
+    "P_pompe": 130,
+    "P_aux": 135,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 36558,
+    "Rdim": 1,
+    "Q_req_ecs": 0,
+    "theta_aval": 15.2,
+    "Hleg_deb": 18
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 0,
+    "Q_cons": 40,
+    "Q_cef_ecs": 40,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 0,
+    "Puissance_condensation": 36558,
+    "heures": 1,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 32902.2,
+    "capacite": 1.16,
+    "debit_dimensionnement": 1418.198275862069,
+    "debit_bridage": 1418.198275862069,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 35,
+    "P_aux": 40,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 1516,
+    "Rdim": 1,
+    "Q_req_ecs": 849.8,
+    "theta_aval": 8.9,
+    "Hleg_deb": 3
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 849.8,
+    "Q_cons": 22,
+    "Q_cef_ecs": 22,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 849.8,
+    "Puissance_condensation": 1516,
+    "heures": 0,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 1364.4,
+    "capacite": 1.16,
+    "debit_dimensionnement": 58.810344827586206,
+    "debit_bridage": 58.810344827586206,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 17,
+    "P_aux": 22,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-70",
+    "P_condensation_constructeur": 201314,
+    "Rdim": 3,
+    "Q_req_ecs": 127688,
+    "theta_aval": 43.7,
+    "Hleg_deb": 18
+   },
+   "expect": {
+    "Q_fou": 127688,
+    "Q_rest": 0,
+    "Q_cons": 150,
+    "Q_cef_ecs": 150,
+    "P_max": 127688,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 3,
+    "Besoins_ECS": 42562.666666666664,
+    "Puissance_condensation": 201314,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 181182.6,
+    "capacite": 1.16,
+    "debit_dimensionnement": 7809.5948275862065,
+    "debit_bridage": 3300,
+    "debit_pompe": 3300,
+    "Puissance_dispo_fournie": 43256.4,
+    "P_fou": 42562.666666666664,
+    "part_debit": 1,
+    "P_pompe": 45,
+    "P_aux": 50,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 28390,
+    "Rdim": 1,
+    "Q_req_ecs": 20234,
+    "theta_aval": 45.9,
+    "Hleg_deb": 19
+   },
+   "expect": {
+    "Q_fou": 11625.705,
+    "Q_rest": 8608.295,
+    "Q_cons": 32,
+    "Q_cef_ecs": 32,
+    "P_max": 11625.705,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 20234,
+    "Puissance_condensation": 28390,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 25551,
+    "capacite": 1.16,
+    "debit_dimensionnement": 1101.3362068965516,
+    "debit_bridage": 1101.3362068965516,
+    "debit_pompe": 1101.3362068965516,
+    "Puissance_dispo_fournie": 11625.705,
+    "P_fou": 11625.705,
+    "part_debit": 1,
+    "P_pompe": 27,
+    "P_aux": 32,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-45",
+    "P_condensation_constructeur": 57569,
+    "Rdim": 3,
+    "Q_req_ecs": 1123.2,
+    "theta_aval": 46.1,
+    "Hleg_deb": 6
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 1123.2,
+    "Q_cons": 120,
+    "Q_cef_ecs": 120,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 3,
+    "Besoins_ECS": 374.4,
+    "Puissance_condensation": 57569,
+    "heures": 0,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 51812.1,
+    "capacite": 1.16,
+    "debit_dimensionnement": 2233.280172413793,
+    "debit_bridage": 2233.280172413793,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 35,
+    "P_aux": 40,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 11015,
+    "Rdim": 3,
+    "Q_req_ecs": 3699,
+    "theta_aval": 25.9,
+    "Hleg_deb": 22
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 3699,
+    "Q_cons": 120,
+    "Q_cef_ecs": 120,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 3,
+    "Besoins_ECS": 1233,
+    "Puissance_condensation": 11015,
+    "heures": 0,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 9913.5,
+    "capacite": 1.16,
+    "debit_dimensionnement": 427.3060344827586,
+    "debit_bridage": 427.3060344827586,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 35,
+    "P_aux": 40,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 14541,
+    "Rdim": 2,
+    "Q_req_ecs": 1014.3,
+    "theta_aval": 24.8,
+    "Hleg_deb": 16
+   },
+   "expect": {
+    "Q_fou": 1014.3,
+    "Q_rest": 0,
+    "Q_cons": 57.24503311258278,
+    "Q_cef_ecs": 57.24503311258278,
+    "P_max": 1014.3,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 2,
+    "Besoins_ECS": 507.15,
+    "Puissance_condensation": 14541,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 13086.9,
+    "capacite": 1.16,
+    "debit_dimensionnement": 564.0905172413793,
+    "debit_bridage": 564.0905172413793,
+    "debit_pompe": 373.5698789678009,
+    "Puissance_dispo_fournie": 13086.9,
+    "P_fou": 507.15,
+    "part_debit": 0.6622516556291391,
+    "P_pompe": 23.62251655629139,
+    "P_aux": 28.62251655629139,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-45",
+    "P_condensation_constructeur": 58442,
+    "Rdim": 3,
+    "Q_req_ecs": 0,
+    "theta_aval": 12.5,
+    "Hleg_deb": 17
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 0,
+    "Q_cons": 120,
+    "Q_cef_ecs": 120,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 3,
+    "Besoins_ECS": 0,
+    "Puissance_condensation": 58442,
+    "heures": 1,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 52597.8,
+    "capacite": 1.16,
+    "debit_dimensionnement": 2267.146551724138,
+    "debit_bridage": 2267.146551724138,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 35,
+    "P_aux": 40,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-45",
+    "P_condensation_constructeur": 37086,
+    "Rdim": 2,
+    "Q_req_ecs": 5328,
+    "theta_aval": 24.9,
+    "Hleg_deb": 16
+   },
+   "expect": {
+    "Q_fou": 5328,
+    "Q_rest": 0,
+    "Q_cons": 93.2890365448505,
+    "Q_cef_ecs": 93.2890365448505,
+    "P_max": 5328,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 2,
+    "Besoins_ECS": 2664,
+    "Puissance_condensation": 37086,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 33377.4,
+    "capacite": 1.16,
+    "debit_dimensionnement": 1438.6810344827586,
+    "debit_bridage": 1438.6810344827586,
+    "debit_pompe": 955.9342421812349,
+    "Puissance_dispo_fournie": 33377.4,
+    "P_fou": 2664,
+    "part_debit": 0.6644518272425249,
+    "P_pompe": 41.64451827242525,
+    "P_aux": 46.64451827242525,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 15411,
+    "Rdim": 1,
+    "Q_req_ecs": 244274,
+    "theta_aval": 19.3,
+    "Hleg_deb": 10
+   },
+   "expect": {
+    "Q_fou": 13869.9,
+    "Q_rest": 230404.1,
+    "Q_cons": 45.602240896358545,
+    "Q_cef_ecs": 45.602240896358545,
+    "P_max": 13869.9,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 244274,
+    "Puissance_condensation": 15411,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 13869.9,
+    "capacite": 1.16,
+    "debit_dimensionnement": 597.8405172413793,
+    "debit_bridage": 597.8405172413793,
+    "debit_pompe": 334.92465951898,
+    "Puissance_dispo_fournie": 13869.9,
+    "P_fou": 13869.9,
+    "part_debit": 0.5602240896358543,
+    "P_pompe": 40.602240896358545,
+    "P_aux": 45.602240896358545,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 71893,
+    "Rdim": 1,
+    "Q_req_ecs": 24234,
+    "theta_aval": 40.8,
+    "Hleg_deb": 6
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 24234,
+    "Q_cons": 75,
+    "Q_cef_ecs": 75,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 24234,
+    "Puissance_condensation": 71893,
+    "heures": 0,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 64703.7,
+    "capacite": 1.16,
+    "debit_dimensionnement": 2788.9525862068967,
+    "debit_bridage": 2788.9525862068967,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 70,
+    "P_aux": 75,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 213381,
+    "Rdim": 2,
+    "Q_req_ecs": 250.9,
+    "theta_aval": 9.8,
+    "Hleg_deb": 8
+   },
+   "expect": {
+    "Q_fou": 250.9,
+    "Q_rest": 0,
+    "Q_cons": 204.94056110772047,
+    "Q_cef_ecs": 204.94056110772047,
+    "P_max": 250.9,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 2,
+    "Besoins_ECS": 125.45,
+    "Puissance_condensation": 213381,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 192042.9,
+    "capacite": 1.16,
+    "debit_dimensionnement": 8277.711206896553,
+    "debit_bridage": 8000,
+    "debit_pompe": 3662.704073848032,
+    "Puissance_dispo_fournie": 192042.9,
+    "P_fou": 125.45,
+    "part_debit": 0.457838009231004,
+    "P_pompe": 97.47028055386023,
+    "P_aux": 102.47028055386023,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 56437,
+    "Rdim": 2,
+    "Q_req_ecs": 24287,
+    "theta_aval": 14.1,
+    "Hleg_deb": 18
+   },
+   "expect": {
+    "Q_fou": 24287,
+    "Q_rest": 0,
+    "Q_cons": 89.7799511002445,
+    "Q_cef_ecs": 89.7799511002445,
+    "P_max": 24287,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 2,
+    "Besoins_ECS": 12143.5,
+    "Puissance_condensation": 56437,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 50793.3,
+    "capacite": 1.16,
+    "debit_dimensionnement": 2189.3663793103447,
+    "debit_bridage": 2189.3663793103447,
+    "debit_pompe": 1070.5948065087262,
+    "Puissance_dispo_fournie": 50793.3,
+    "P_fou": 12143.5,
+    "part_debit": 0.4889975550122249,
+    "P_pompe": 39.88997555012225,
+    "P_aux": 44.88997555012225,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 57197,
+    "Rdim": 1,
+    "Q_req_ecs": 2504,
+    "theta_aval": 6.1,
+    "Hleg_deb": 18
+   },
+   "expect": {
+    "Q_fou": 2504,
+    "Q_rest": 0,
+    "Q_cons": 44.08997955010225,
+    "Q_cef_ecs": 44.08997955010225,
+    "P_max": 2504,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 2504,
+    "Puissance_condensation": 57197,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 51477.3,
+    "capacite": 1.16,
+    "debit_dimensionnement": 2218.8491379310344,
+    "debit_bridage": 2218.8491379310344,
+    "debit_pompe": 907.5047598899937,
+    "Puissance_dispo_fournie": 51477.3,
+    "P_fou": 2504,
+    "part_debit": 0.40899795501022496,
+    "P_pompe": 39.08997955010225,
+    "P_aux": 44.08997955010225,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-70",
+    "P_condensation_constructeur": 174084,
+    "Rdim": 2,
+    "Q_req_ecs": 1884.9,
+    "theta_aval": 24.2,
+    "Hleg_deb": 10
+   },
+   "expect": {
+    "Q_fou": 1884.9,
+    "Q_rest": 0,
+    "Q_cons": 100,
+    "Q_cef_ecs": 100,
+    "P_max": 1884.9,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 2,
+    "Besoins_ECS": 942.45,
+    "Puissance_condensation": 174084,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 156675.6,
+    "capacite": 1.16,
+    "debit_dimensionnement": 6753.258620689655,
+    "debit_bridage": 3300,
+    "debit_pompe": 3300,
+    "Puissance_dispo_fournie": 117902.4,
+    "P_fou": 942.45,
+    "part_debit": 1,
+    "P_pompe": 45,
+    "P_aux": 50,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 21878,
+    "Rdim": 3,
+    "Q_req_ecs": 19525,
+    "theta_aval": 7.4,
+    "Hleg_deb": 17
+   },
+   "expect": {
+    "Q_fou": 19525,
+    "Q_rest": 0,
+    "Q_cons": 132.60504201680672,
+    "Q_cef_ecs": 132.60504201680672,
+    "P_max": 19525,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 3,
+    "Besoins_ECS": 6508.333333333333,
+    "Puissance_condensation": 21878,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 19690.2,
+    "capacite": 1.16,
+    "debit_dimensionnement": 848.7155172413793,
+    "debit_bridage": 848.7155172413793,
+    "debit_pompe": 356.6031585047812,
+    "Puissance_dispo_fournie": 19690.2,
+    "P_fou": 6508.333333333333,
+    "part_debit": 0.42016806722689076,
+    "P_pompe": 39.20168067226891,
+    "P_aux": 44.20168067226891,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-70",
+    "P_condensation_constructeur": 0,
+    "Rdim": 2,
+    "Q_req_ecs": 0,
+    "theta_aval": 42.6,
+    "Hleg_deb": 10
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 0,
+    "Q_cons": 0,
+    "Q_cef_ecs": 0,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 2,
+    "Besoins_ECS": 0,
+    "Puissance_condensation": 0,
+    "heures": 1,
+    "marche": 0,
+    "appel": 0,
+    "Puissance_dispo": 0,
+    "capacite": 1.16,
+    "debit_dimensionnement": 0,
+    "debit_bridage": 0,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 35,
+    "P_aux": 0,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 291883,
+    "Rdim": 3,
+    "Q_req_ecs": 124235,
+    "theta_aval": 35.5,
+    "Hleg_deb": 16
+   },
+   "expect": {
+    "Q_fou": 124235,
+    "Q_rest": 0,
+    "Q_cons": 405,
+    "Q_cef_ecs": 405,
+    "P_max": 124235,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 3,
+    "Besoins_ECS": 41411.666666666664,
+    "Puissance_condensation": 291883,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 262694.7,
+    "capacite": 1.16,
+    "debit_dimensionnement": 11323.047413793103,
+    "debit_bridage": 8000,
+    "debit_pompe": 8000,
+    "Puissance_dispo_fournie": 180960,
+    "P_fou": 41411.666666666664,
+    "part_debit": 1,
+    "P_pompe": 130,
+    "P_aux": 135,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-70",
+    "P_condensation_constructeur": 114703,
+    "Rdim": 1,
+    "Q_req_ecs": 1945.5,
+    "theta_aval": 10.9,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "Q_fou": 1945.5,
+    "Q_rest": 0,
+    "Q_cons": 46.11514511760817,
+    "Q_cef_ecs": 46.11514511760817,
+    "P_max": 1945.5,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 1945.5,
+    "Puissance_condensation": 114703,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 103232.7,
+    "capacite": 1.16,
+    "debit_dimensionnement": 4449.685344827586,
+    "debit_bridage": 3300,
+    "debit_pompe": 2017.9978888106966,
+    "Puissance_dispo_fournie": 103232.7,
+    "P_fou": 1945.5,
+    "part_debit": 0.6115145117608172,
+    "P_pompe": 41.11514511760817,
+    "P_aux": 46.11514511760817,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-45",
+    "P_condensation_constructeur": 80321,
+    "Rdim": 2,
+    "Q_req_ecs": 1830.3,
+    "theta_aval": 39,
+    "Hleg_deb": 16
+   },
+   "expect": {
+    "Q_fou": 1830.3,
+    "Q_rest": 0,
+    "Q_cons": 100,
+    "Q_cef_ecs": 100,
+    "P_max": 1830.3,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 2,
+    "Besoins_ECS": 915.15,
+    "Puissance_condensation": 80321,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 72288.9,
+    "capacite": 1.16,
+    "debit_dimensionnement": 3115.9008620689656,
+    "debit_bridage": 3115.9008620689656,
+    "debit_pompe": 3115.9008620689656,
+    "Puissance_dispo_fournie": 57831.12,
+    "P_fou": 915.15,
+    "part_debit": 1,
+    "P_pompe": 45,
+    "P_aux": 50,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-45",
+    "P_condensation_constructeur": 122488,
+    "Rdim": 3,
+    "Q_req_ecs": 0,
+    "theta_aval": 32.3,
+    "Hleg_deb": 16
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 0,
+    "Q_cons": 120,
+    "Q_cef_ecs": 120,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 3,
+    "Besoins_ECS": 0,
+    "Puissance_condensation": 122488,
+    "heures": 1,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 110239.2,
+    "capacite": 1.16,
+    "debit_dimensionnement": 4751.689655172414,
+    "debit_bridage": 3300,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 35,
+    "P_aux": 40,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 11370,
+    "Rdim": 1,
+    "Q_req_ecs": 0,
+    "theta_aval": 17.5,
+    "Hleg_deb": 7
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 0,
+    "Q_cons": 22,
+    "Q_cef_ecs": 22,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 0,
+    "Puissance_condensation": 11370,
+    "heures": 1,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 10233,
+    "capacite": 1.16,
+    "debit_dimensionnement": 441.07758620689657,
+    "debit_bridage": 441.07758620689657,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 17,
+    "P_aux": 22,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 18788,
+    "Rdim": 2,
+    "Q_req_ecs": 38785,
+    "theta_aval": 35.3,
+    "Hleg_deb": 16
+   },
+   "expect": {
+    "Q_fou": 33311.124,
+    "Q_rest": 5473.876,
+    "Q_cons": 100,
+    "Q_cef_ecs": 100,
+    "P_max": 33311.124,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 2,
+    "Besoins_ECS": 19392.5,
+    "Puissance_condensation": 18788,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 16909.2,
+    "capacite": 1.16,
+    "debit_dimensionnement": 728.8448275862069,
+    "debit_bridage": 728.8448275862069,
+    "debit_pompe": 728.8448275862069,
+    "Puissance_dispo_fournie": 16655.562,
+    "P_fou": 16655.562,
+    "part_debit": 1,
+    "P_pompe": 45,
+    "P_aux": 50,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 299992,
+    "Rdim": 2,
+    "Q_req_ecs": 51976,
+    "theta_aval": 5.6,
+    "Hleg_deb": 18
+   },
+   "expect": {
+    "Q_fou": 51976,
+    "Q_rest": 0,
+    "Q_cons": 220.6738098562055,
+    "Q_cef_ecs": 220.6738098562055,
+    "P_max": 51976,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 2,
+    "Besoins_ECS": 25988,
+    "Puissance_condensation": 299992,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 269992.8,
+    "capacite": 1.16,
+    "debit_dimensionnement": 11637.620689655172,
+    "debit_bridage": 8000,
+    "debit_pompe": 4711.587323747033,
+    "Puissance_dispo_fournie": 269992.8,
+    "P_fou": 25988,
+    "part_debit": 0.5889484154683792,
+    "P_pompe": 105.33690492810275,
+    "P_aux": 110.33690492810275,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 17212,
+    "Rdim": 1,
+    "Q_req_ecs": 294944,
+    "theta_aval": 43.8,
+    "Hleg_deb": 2
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 294944,
+    "Q_cons": 40,
+    "Q_cef_ecs": 40,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 294944,
+    "Puissance_condensation": 17212,
+    "heures": 0,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 15490.8,
+    "capacite": 1.16,
+    "debit_dimensionnement": 667.7068965517242,
+    "debit_bridage": 667.7068965517242,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 35,
+    "P_aux": 40,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 3472,
+    "Rdim": 2,
+    "Q_req_ecs": 1099.3,
+    "theta_aval": 10.9,
+    "Hleg_deb": 19
+   },
+   "expect": {
+    "Q_fou": 1099.3,
+    "Q_rest": 0,
+    "Q_cons": 53.0702947845805,
+    "Q_cef_ecs": 53.0702947845805,
+    "P_max": 1099.3,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 2,
+    "Besoins_ECS": 549.65,
+    "Puissance_condensation": 3472,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 3124.8,
+    "capacite": 1.16,
+    "debit_dimensionnement": 134.68965517241378,
+    "debit_bridage": 134.68965517241378,
+    "debit_pompe": 61.083743842364534,
+    "Puissance_dispo_fournie": 3124.8,
+    "P_fou": 549.65,
+    "part_debit": 0.45351473922902497,
+    "P_pompe": 21.53514739229025,
+    "P_aux": 26.53514739229025,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-70",
+    "P_condensation_constructeur": 112821,
+    "Rdim": 1,
+    "Q_req_ecs": 984.2,
+    "theta_aval": 11,
+    "Hleg_deb": 16
+   },
+   "expect": {
+    "Q_fou": 984.2,
+    "Q_rest": 0,
+    "Q_cons": 46.02848033627814,
+    "Q_cef_ecs": 46.02848033627814,
+    "P_max": 984.2,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 984.2,
+    "Puissance_condensation": 112821,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 101538.9,
+    "capacite": 1.16,
+    "debit_dimensionnement": 4376.676724137931,
+    "debit_bridage": 3300,
+    "debit_pompe": 1989.398510971787,
+    "Puissance_dispo_fournie": 101538.9,
+    "P_fou": 984.2,
+    "part_debit": 0.6028480336278141,
+    "P_pompe": 41.02848033627814,
+    "P_aux": 46.02848033627814,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 213360,
+    "Rdim": 3,
+    "Q_req_ecs": 40017,
+    "theta_aval": 9.1,
+    "Hleg_deb": 9
+   },
+   "expect": {
+    "Q_fou": 40017,
+    "Q_rest": 0,
+    "Q_cons": 306.1460446247464,
+    "Q_cef_ecs": 306.1460446247464,
+    "P_max": 40017,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 3,
+    "Besoins_ECS": 13339,
+    "Puissance_condensation": 213360,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 192024,
+    "capacite": 1.16,
+    "debit_dimensionnement": 8276.896551724138,
+    "debit_bridage": 8000,
+    "debit_pompe": 3606.4908722109535,
+    "Puissance_dispo_fournie": 192024,
+    "P_fou": 13339,
+    "part_debit": 0.45081135902636915,
+    "P_pompe": 97.04868154158216,
+    "P_aux": 102.04868154158216,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-45",
+    "P_condensation_constructeur": 55591,
+    "Rdim": 3,
+    "Q_req_ecs": 13589,
+    "theta_aval": 6.6,
+    "Hleg_deb": 16
+   },
+   "expect": {
+    "Q_fou": 13589,
+    "Q_rest": 0,
+    "Q_cons": 132.39669421487602,
+    "Q_cef_ecs": 132.39669421487602,
+    "P_max": 13589,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 3,
+    "Besoins_ECS": 4529.666666666667,
+    "Puissance_condensation": 55591,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 50031.9,
+    "capacite": 1.16,
+    "debit_dimensionnement": 2156.5474137931033,
+    "debit_bridage": 2156.5474137931033,
+    "debit_pompe": 891.1352949558278,
+    "Puissance_dispo_fournie": 50031.9,
+    "P_fou": 4529.666666666667,
+    "part_debit": 0.4132231404958678,
+    "P_pompe": 39.13223140495868,
+    "P_aux": 44.13223140495868,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-45",
+    "P_condensation_constructeur": 74250,
+    "Rdim": 3,
+    "Q_req_ecs": 0,
+    "theta_aval": 11.7,
+    "Hleg_deb": 18
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 0,
+    "Q_cons": 120,
+    "Q_cef_ecs": 120,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 3,
+    "Besoins_ECS": 0,
+    "Puissance_condensation": 74250,
+    "heures": 1,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 66825,
+    "capacite": 1.16,
+    "debit_dimensionnement": 2880.387931034483,
+    "debit_bridage": 2880.387931034483,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 35,
+    "P_aux": 40,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 3669,
+    "Rdim": 1,
+    "Q_req_ecs": 48799,
+    "theta_aval": 23.5,
+    "Hleg_deb": 8
+   },
+   "expect": {
+    "Q_fou": 3302.1,
+    "Q_rest": 45496.9,
+    "Q_cons": 28.349206349206348,
+    "Q_cef_ecs": 28.349206349206348,
+    "P_max": 3302.1,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 48799,
+    "Puissance_condensation": 3669,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 3302.1,
+    "capacite": 1.16,
+    "debit_dimensionnement": 142.33189655172413,
+    "debit_bridage": 142.33189655172413,
+    "debit_pompe": 90.36945812807882,
+    "Puissance_dispo_fournie": 3302.1,
+    "P_fou": 3302.1,
+    "part_debit": 0.6349206349206349,
+    "P_pompe": 23.349206349206348,
+    "P_aux": 28.349206349206348,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-70",
+    "P_condensation_constructeur": 0,
+    "Rdim": 1,
+    "Q_req_ecs": 108095,
+    "theta_aval": 27.9,
+    "Hleg_deb": 7
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 108095,
+    "Q_cons": 0,
+    "Q_cef_ecs": 0,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 108095,
+    "Puissance_condensation": 0,
+    "heures": 1,
+    "marche": 0,
+    "appel": 0,
+    "Puissance_dispo": 0,
+    "capacite": 1.16,
+    "debit_dimensionnement": 0,
+    "debit_bridage": 0,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 35,
+    "P_aux": 0,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 22811,
+    "Rdim": 3,
+    "Q_req_ecs": 1584.1,
+    "theta_aval": 37.2,
+    "Hleg_deb": 16
+   },
+   "expect": {
+    "Q_fou": 1584.1,
+    "Q_rest": 0,
+    "Q_cons": 150,
+    "Q_cef_ecs": 150,
+    "P_max": 1584.1,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 3,
+    "Besoins_ECS": 528.0333333333333,
+    "Puissance_condensation": 22811,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 20529.9,
+    "capacite": 1.16,
+    "debit_dimensionnement": 884.9094827586207,
+    "debit_bridage": 884.9094827586207,
+    "debit_pompe": 884.9094827586207,
+    "Puissance_dispo_fournie": 18271.611,
+    "P_fou": 528.0333333333333,
+    "part_debit": 1,
+    "P_pompe": 45,
+    "P_aux": 50,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-70",
+    "P_condensation_constructeur": 68976,
+    "Rdim": 1,
+    "Q_req_ecs": 58833,
+    "theta_aval": 14.2,
+    "Hleg_deb": 2
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 58833,
+    "Q_cons": 40,
+    "Q_cef_ecs": 40,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 58833,
+    "Puissance_condensation": 68976,
+    "heures": 0,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 62078.4,
+    "capacite": 1.16,
+    "debit_dimensionnement": 2675.793103448276,
+    "debit_bridage": 2675.793103448276,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 35,
+    "P_aux": 40,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 0,
+    "Rdim": 3,
+    "Q_req_ecs": 15998,
+    "theta_aval": 31.3,
+    "Hleg_deb": 18
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 15998,
+    "Q_cons": 0,
+    "Q_cef_ecs": 0,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 3,
+    "Besoins_ECS": 5332.666666666667,
+    "Puissance_condensation": 0,
+    "heures": 1,
+    "marche": 0,
+    "appel": 0,
+    "Puissance_dispo": 0,
+    "capacite": 1.16,
+    "debit_dimensionnement": 0,
+    "debit_bridage": 0,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 70,
+    "P_aux": 0,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 39819,
+    "Rdim": 2,
+    "Q_req_ecs": 1649.8,
+    "theta_aval": 45.9,
+    "Hleg_deb": 19
+   },
+   "expect": {
+    "Q_fou": 1649.8,
+    "Q_rest": 0,
+    "Q_cons": 100,
+    "Q_cef_ecs": 100,
+    "P_max": 1649.8,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 2,
+    "Besoins_ECS": 824.9,
+    "Puissance_condensation": 39819,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 35837.1,
+    "capacite": 1.16,
+    "debit_dimensionnement": 1544.7025862068965,
+    "debit_bridage": 1544.7025862068965,
+    "debit_pompe": 1544.7025862068965,
+    "Puissance_dispo_fournie": 16305.8805,
+    "P_fou": 824.9,
+    "part_debit": 1,
+    "P_pompe": 45,
+    "P_aux": 50,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-5",
+    "P_condensation_constructeur": 14513,
+    "Rdim": 1,
+    "Q_req_ecs": 61432,
+    "theta_aval": 15.3,
+    "Hleg_deb": 12
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 61432,
+    "Q_cons": 22,
+    "Q_cef_ecs": 22,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 61432,
+    "Puissance_condensation": 14513,
+    "heures": 0,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 13061.7,
+    "capacite": 1.16,
+    "debit_dimensionnement": 563.0043103448276,
+    "debit_bridage": 563.0043103448276,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 17,
+    "P_aux": 22,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 0,
+    "Rdim": 3,
+    "Q_req_ecs": 46790,
+    "theta_aval": 14.5,
+    "Hleg_deb": 13
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 46790,
+    "Q_cons": 0,
+    "Q_cef_ecs": 0,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 3,
+    "Besoins_ECS": 15596.666666666666,
+    "Puissance_condensation": 0,
+    "heures": 0,
+    "marche": 0,
+    "appel": 0,
+    "Puissance_dispo": 0,
+    "capacite": 1.16,
+    "debit_dimensionnement": 0,
+    "debit_bridage": 0,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 35,
+    "P_aux": 0,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-45",
+    "P_condensation_constructeur": 118581,
+    "Rdim": 2,
+    "Q_req_ecs": 4787,
+    "theta_aval": 32,
+    "Hleg_deb": 21
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 4787,
+    "Q_cons": 80,
+    "Q_cef_ecs": 80,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 2,
+    "Besoins_ECS": 2393.5,
+    "Puissance_condensation": 118581,
+    "heures": 0,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 106722.9,
+    "capacite": 1.16,
+    "debit_dimensionnement": 4600.125,
+    "debit_bridage": 3300,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 35,
+    "P_aux": 40,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-100",
+    "P_condensation_constructeur": 146514,
+    "Rdim": 1,
+    "Q_req_ecs": 195916,
+    "theta_aval": 41.4,
+    "Hleg_deb": 10
+   },
+   "expect": {
+    "Q_fou": 89666.568,
+    "Q_rest": 106249.432,
+    "Q_cons": 135,
+    "Q_cef_ecs": 135,
+    "P_max": 89666.568,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 195916,
+    "Puissance_condensation": 146514,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 131862.6,
+    "capacite": 1.16,
+    "debit_dimensionnement": 5683.732758620689,
+    "debit_bridage": 5683.732758620689,
+    "debit_pompe": 5683.732758620689,
+    "Puissance_dispo_fournie": 89666.568,
+    "P_fou": 89666.568,
+    "part_debit": 1,
+    "P_pompe": 130,
+    "P_aux": 135,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-10",
+    "P_condensation_constructeur": 3506,
+    "Rdim": 1,
+    "Q_req_ecs": 352879,
+    "theta_aval": 50.5,
+    "Hleg_deb": 8
+   },
+   "expect": {
+    "Q_fou": 709.965,
+    "Q_rest": 352169.035,
+    "Q_cons": 32,
+    "Q_cef_ecs": 32,
+    "P_max": 709.965,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 352879,
+    "Puissance_condensation": 3506,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 3155.4,
+    "capacite": 1.16,
+    "debit_dimensionnement": 136.00862068965517,
+    "debit_bridage": 136.00862068965517,
+    "debit_pompe": 136.00862068965517,
+    "Puissance_dispo_fournie": 709.965,
+    "P_fou": 709.965,
+    "part_debit": 1,
+    "P_pompe": 27,
+    "P_aux": 32,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-45",
+    "P_condensation_constructeur": 62591,
+    "Rdim": 2,
+    "Q_req_ecs": 46044,
+    "theta_aval": 33.6,
+    "Hleg_deb": 10
+   },
+   "expect": {
+    "Q_fou": 46044,
+    "Q_rest": 0,
+    "Q_cons": 98.69158878504673,
+    "Q_cef_ecs": 98.69158878504673,
+    "P_max": 46044,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 2,
+    "Besoins_ECS": 23022,
+    "Puissance_condensation": 62591,
+    "heures": 1,
+    "marche": 1,
+    "appel": 1,
+    "Puissance_dispo": 56331.9,
+    "capacite": 1.16,
+    "debit_dimensionnement": 2428.0991379310344,
+    "debit_bridage": 2428.0991379310344,
+    "debit_pompe": 2269.2515307766676,
+    "Puissance_dispo_fournie": 56331.9,
+    "P_fou": 23022,
+    "part_debit": 0.9345794392523364,
+    "P_pompe": 44.345794392523366,
+    "P_aux": 49.345794392523366,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 57127,
+    "Rdim": 1,
+    "Q_req_ecs": 211977,
+    "theta_aval": 39.9,
+    "Hleg_deb": 2
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 211977,
+    "Q_cons": 40,
+    "Q_cef_ecs": 40,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 1,
+    "Besoins_ECS": 211977,
+    "Puissance_condensation": 57127,
+    "heures": 0,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 51414.3,
+    "capacite": 1.16,
+    "debit_dimensionnement": 2216.1336206896553,
+    "debit_bridage": 2216.1336206896553,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 35,
+    "P_aux": 40,
+    "Taux_charge": 1
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Type_recuperation": "kW-20",
+    "P_condensation_constructeur": 56698,
+    "Rdim": 2,
+    "Q_req_ecs": 0,
+    "theta_aval": 8,
+    "Hleg_deb": 16
+   },
+   "expect": {
+    "Q_fou": 0,
+    "Q_rest": 0,
+    "Q_cons": 80,
+    "Q_cef_ecs": 80,
+    "P_max": 0,
+    "R_fonctecs": 1,
+    "W_aux_pro": 0,
+    "Q_prelec": 0,
+    "phi_vc": 0
+   },
+   "intermediate": {
+    "nombre": 2,
+    "Besoins_ECS": 0,
+    "Puissance_condensation": 56698,
+    "heures": 1,
+    "marche": 0,
+    "appel": 1,
+    "Puissance_dispo": 51028.2,
+    "capacite": 1.16,
+    "debit_dimensionnement": 2199.4913793103447,
+    "debit_bridage": 2199.4913793103447,
+    "debit_pompe": 0,
+    "Puissance_dispo_fournie": 0,
+    "P_fou": 0,
+    "part_debit": 0,
+    "P_pompe": 35,
+    "P_aux": 40,
+    "Taux_charge": 1
+   }
+  }
+ ]
+}

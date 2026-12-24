@@ -18,3 +18,4 @@ if [ ! -x "$out/thbce" ] || [ "$(cat "$out/made-from" 2> /dev/null)" != "$made $
   echo "$made $(sha256sum < "$out/thbce")" > "$out/made-from"
 fi
 python3 "$here/check.py" "$spec" "$out/thbce" "$out/data"
+python3 "$spec/tools/order.py" --program "$out/thbce" "$out/data"

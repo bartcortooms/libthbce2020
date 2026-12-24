@@ -1,8 +1,9 @@
 """Follow the links between the components through buildings on paper, and compare them with the sources that the official pages give.
 
-    python3 spec/tools/follow.py                       every building in spec/buildings. Fails on a missing, wrong or double source
+    python3 spec/tools/follow.py                       every building in spec/buildings. Fails on a missing, wrong or double source, and on energy from nowhere
     python3 spec/tools/follow.py heat-pump             only the buildings with this in their name
     python3 spec/tools/follow.py heat-pump --open      also the links with a choice for which nobody has written the right source
+    python3 spec/tools/follow.py heat-pump --nothing   also the data that no component gives here. A person enters it. Energy without a source is a fault
     python3 spec/tools/follow.py heat-pump --all       every link and what it gives
     python3 spec/tools/follow.py heat-pump --questions the same inputs without their links, for someone who answers from the pages alone
 
@@ -30,7 +31,9 @@ ADDRESS = re.compile(r'(?P<component>[\w-]+)@(?P<thing>[\w-]+)(/(?P<run>[\w|-]+)
 # and these of the generation
 OF_THE_GENERATION = {'in-a-cascade', 'not-in-a-cascade'}
 # These hold for a pair, such as an emitter and its network, or a loop of collectors and its tank. `with` says which belong together. Of taps and of the networks of a group a building has no things
-OF_A_PAIR = {'emitter-on-this-network', 'loop-of-this-tank', 'taps-on-this-system', 'networks-of-this-group'}
+OF_A_PAIR = {'emitter-on-this-network', 'loop-of-this-tank', 'taps-on-this-system', 'taps-draining-to-this-tank', 'networks-of-this-group'}
+# In these units an input is energy, if a component calculates it during the year. What is found once, before the first hour, is data
+ENERGY = {'Wh', 'kWh', 'W', 'kW', 'Wh/m**2', 'kWh/m**2'}
 # In these the run is a step of the tank or a place for a heater, and no service
 OF_ONE_TANK = {'tank-zones', 'tank-losses', 'exchanger-of-a-tank-heater', 'tank-temperature-at-the-exchanger', 'tank-warmed-through-pipes'}
 
@@ -72,6 +75,8 @@ class Building:
     def __init__(self, name, data):
         self.name, self.data, self.things, self.unclear = name, data, data['things'], []
         self.expected = data.get('expected') or []
+        # What the building has not, and what it has but the file does not describe
+        self.absent = [*(data.get('has_none') or []), *(data.get('left_out') or [])]
         self.emitters = [thing for thing, item in self.things.items() if item.get('element') == 'emitter']
         # component -> [(thing, its runs)]. A component without runs has the run None, or the services if it is calculated once for each
         self.places = {}
@@ -113,6 +118,14 @@ class Building:
                 found.append(f'{label}: from is a list of sources, nothing or without-effect')
             if not item.get('page'):
                 found.append(f'{label}: no page')
+            if item.get('no_link') and (not item.get('because') or set(listed(item.get('from'))) & {'nothing', 'without-effect'}):
+                found.append(f'{label}: no_link: from is the source that the page gives, and because says why no link leads to it')
+        for item in self.absent:
+            names = listed(item.get('components'))
+            found += [f'{name}: has_none and left_out name it, and it runs here' for name in names if name in self.places]
+            found += [f'{name}: has_none and left_out name it, and there is no such component' for name in names if not (ROOT / 'components' / f'{name}.yaml').exists()]
+            if not names or not item.get('because') or not item.get('page'):
+                found.append(f'has_none and left_out: {", ".join(names) or "?"}: components, page and because')
         return found
 
     def each(self, thing, component, name):
@@ -216,7 +229,8 @@ class Building:
                 if not component_of(source).data.get('runs'):
                     # once in all, or once for each service: then that of this service, if the names say which
                     service = self.service(thing, component.id, run, output, name)
-                    meant = [(r, []) for r in ([service] if service in runs else runs)]
+                    named = [(r, more) for r, more in wanted if r in runs]
+                    meant = named or [(r, []) for r in ([service] if service in runs else runs)]
                 else:
                     meant = [(r, []) for r in runs] if (item.get('collect') or {}).get('sum') == 'run' else [(r, more) for r, more in wanted if r in runs]
                 for theirs, more in meant:
@@ -287,6 +301,9 @@ class Building:
                 faults.append(f'{item["input"]}: the input names no source, and p. {item["page"]} gives {" and ".join(listed(item["from"]))}')
                 continue
             found = [a for a in rows[item['input']][1] if a not in listed(item.get('zero'))]
+            if item.get('no_link'):
+                faults += [f'{item["input"]}: no_link, and the link gives {" and ".join(found)}'] if found else []
+                continue
             if sorted(found) == sorted(right[item['input']]):
                 continue
             kind = 'missing' if not set(found) - set(right[item['input']]) else 'double' if right[item['input']] and set(right[item['input']]) < set(found) else 'wrong'
@@ -296,6 +313,35 @@ class Building:
                    and not (item.get('per') or item.get('collect') or item.get('take') == 'all')]
         faults += [f'{label}: double source: {" and ".join(rows[label][1])}' for label in several]
         return faults, len(right), [label for label, (item, _) in rows.items() if label not in {*right, *idle} and self.choice(item)]
+
+    def without_source(self):
+        """{address: (declaration, what could give it and runs here)} for each input that takes nothing, if the file does not say why. Runs that lack the same are one address.
+
+        A value of the hour before counts too if it is energy: without a source it keeps its first value all year."""
+        said, runs, inputs = {one for item in self.expected for one in spread(item['input'])}, {}, {}
+        absent = {name for item in self.absent for name in listed(item['components'])}
+        for label, item, found in self.links():
+            if item.get('step') == 'run' and self.earlier_run(label, item):
+                continue
+            if not found and ('initial' not in item or is_energy(item)) and label not in said and not {link.partition('.')[0] for link in listed(item['from'])} <= absent:
+                at = ADDRESS.fullmatch(label)
+                runs.setdefault((at['component'], at['thing'], at['name']), (item, []))[1].append(at['run'])
+        for (component, thing, name), (item, those) in runs.items():
+            here = [link for link in listed(item['from']) if link.partition('.')[0] in self.places]
+            inputs[address(component, thing, '|'.join(filter(None, those)) or None, name)] = item, here
+        return inputs
+
+    def earlier_run(self, label, item):
+        """Whether an input with `step: run` has a run to take its value from: the last one made, whatever its name."""
+        at = ADDRESS.fullmatch(label)
+        links = [(link, *link.partition('.')[::2]) for link in listed(item['from'])]
+        return any(thing in self.near(at['thing']) for _, source, output in links if not at['run'] or serves(item, at['name'], source, output or at['name'], at['run'])
+                   for thing, _ in self.places.get(source, []))
+
+    def energy_from_nowhere(self):
+        """The energy among them, as faults."""
+        return [f'{label}: energy from nowhere\n      ' + (f'these run here, but the link, a word or `with` keeps them out: {", ".join(here)}' if here else f'not run here: {", ".join(listed(item["from"]))}')
+                for label, (item, here) in self.without_source().items() if is_energy(item)]
 
     def questions(self):
         """The inputs that leave a choice, and what the building calculates in the same unit. Nothing about the links."""
@@ -327,6 +373,11 @@ class Building:
         return '\n'.join(lines)
 
 
+def is_energy(item):
+    """Whether an input is energy or power that a component calculates during the year. The rest is data: tables, nominal powers, areas."""
+    return item['unit'] in ENERGY and any(component_of(link.partition('.')[0]).data['how_often']['is'] != 'once' for link in listed(item['from']))
+
+
 def plain(meaning):
     """The first sentence of a meaning, if it names no component and no link."""
     first = re.split(r'(?<!\bp)(?<!\bpp)(?<!\bEq)(?<!\bEqs)\. (?=[A-Z0-9])', meaning)[0]
@@ -340,7 +391,7 @@ def buildings(part=''):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('building', nargs='?', default='')
-    for flag in ('open', 'all', 'questions'):
+    for flag in ('open', 'nothing', 'all', 'questions'):
         parser.add_argument(f'--{flag}', action='store_true')
     asked = parser.parse_args()
     chosen, wrong = buildings(asked.building), 0
@@ -351,15 +402,20 @@ def main():
             print(building.questions())
             continue
         faults = building.faults()
-        checked, without = 0, []
+        checked, without, empty = 0, [], {}
         if not faults:
             if asked.all:
                 for label, _, found in building.links():
                     print(f'  {label}: {" and ".join(found) or "nothing"}')
             faults, checked, without = building.compare()
+            faults, empty = faults + building.energy_from_nowhere(), building.without_source()
         wrong += len(faults)
-        print(f'{building.name}: {checked} links checked, {len(faults)} wrong, {len(without)} with a choice and no written source')
+        data = {label: item for label, (item, _) in empty.items() if not is_energy(item)}
+        lacks = sum('no_link' in item for item in building.expected)
+        print(f'{building.name}: {checked} links checked, {len(faults)} wrong, {len(without)} with a choice and no written source, {len(data)} of data without a source' + (f', {lacks} known to lack a link' if lacks else ''))
         print(''.join(f'  {fault}\n' for fault in faults) + ''.join(f'  open: {label}\n' for label in without if asked.open), end='')
+        for label, item in data.items() if asked.nothing else []:
+            print(f'  nothing: {label} ({item["unit"]}): {", ".join(listed(item["from"]))}')
     sys.exit(bool(wrong))
 
 

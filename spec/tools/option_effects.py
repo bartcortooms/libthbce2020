@@ -1,7 +1,9 @@
 """What every option that we did not choose does to the yearly results of invented houses: writes year/effects.json, which doubts.py shows.
 
-    python3 spec/tools/option_effects.py                      all results, all options (half an hour)
+    python3 spec/tools/option_effects.py                      all results, all options (over an hour)
     python3 spec/tools/option_effects.py --only DH            one result, the others stay as they are
+    python3 spec/tools/option_effects.py --only DH --part FOLDER     the same in FOLDER/DH.json, also if components have changed since: to measure everything in turns
+    python3 spec/tools/option_effects.py --join FOLDER        effects.json from the parts of all results
     python3 spec/tools/option_effects.py --questions          the answers of questions.yaml only (ten minutes)
     python3 spec/tools/option_effects.py --compare 5 [component.reading=option ...]    calculate the Bbio of these options, or of 5 of the file, with year.py too
 
@@ -22,10 +24,11 @@ from doubts import load_components, load_questions
 SPEC = Path(__file__).resolve().parent.parent
 FILE = SPEC / 'year' / 'effects.json'
 # The name of a result: the run of the program, and the line that it prints
-RUNS = {'Bbio': ('bbio', 'Bbio_pts'), 'Cep-element': ('element', 'O_Cep_annuel'), 'Cep-heat-pump': ('heat-pump', 'O_Cep_annuel'), 'DH': ('dh', 'DH')}
+RUNS = {'Bbio': ('bbio', 'Bbio_pts'), 'Cep-element': ('element', 'O_Cep_annuel'), 'Cep-heat-pump': ('heat-pump', 'O_Cep_annuel'), 'DH': ('dh', 'DH'), 'Cep-stove': ('stove', 'O_Cep_annuel'), 'DH-stove': ('dh-stove', 'DH')}
 HOUSES = ('base', 'heavy', 'large-windows')
 ABOUT = ('three invented houses in invented weather. base is the house of YEAR.md, heavy the same with thick walls that store much heat, '
-         'large-windows the same with windows of twice the size.')
+         'large-windows the same with windows of twice the size. The results with a stove are those of the home of house-stove.json: '
+         'a pellet stove, electric radiators, sun for the hot water, and solar panels.')
 
 
 def lines(program, run, folder, *what):
@@ -94,11 +97,31 @@ def measure(program, data, result, components, questions, only_questions, folder
     return usual, dict(zip(singles, rows)), dict(zip(joint, rows[len(singles):]))
 
 
-def write(data):
+def whole(versions, results, options, joint):
+    return {'about': ABOUT, 'versions': versions, 'results': results, 'options': {k: v for k, v in sorted(options.items()) if v}, 'answers': {k: v for k, v in sorted(joint.items()) if v}}
+
+
+def join(folder):
+    """One file from the parts of all results, if they were measured from the same components as those of today."""
+    parts = {result: json.loads((folder / f'{result}.json').read_text(encoding='utf8')) for result in RUNS}
+    versions = {name: item['version'] for name, item in load_components().items()}
+    if old := [result for result, part in parts.items() if part['versions'] != versions]:
+        sys.exit(f'measured from other versions of the components: {", ".join(old)}')
+    results, options, joint = {}, {}, {}
+    for part in parts.values():
+        results |= part['results']
+        for all_of, found in ((options, part['options']), (joint, part['answers'])):
+            for name, changes in found.items():
+                all_of.setdefault(name, {}).update(changes)
+    write(whole(versions, results, options, joint))
+    return 0
+
+
+def write(data, file=FILE):
     """One option on each line, so that a change is easy to see."""
     def block(items):
         return '{\n' + ',\n'.join(f'  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' for k, v in items.items()) + '\n }'
-    FILE.write_text('{\n' + ',\n'.join(f' {json.dumps(k)}: ' + (block(v) if isinstance(v, dict) else json.dumps(v, ensure_ascii=False))
+    file.write_text('{\n' + ',\n'.join(f' {json.dumps(k)}: ' + (block(v) if isinstance(v, dict) else json.dumps(v, ensure_ascii=False))
                                        for k, v in data.items()) + '\n}\n', encoding='utf8')
 
 
@@ -122,26 +145,34 @@ def main():
     parser.add_argument('--rust', type=Path, default=SPEC / 'tools' / 'rust', help='another folder with data.py, which knows the houses')
     parser.add_argument('--program', type=Path, default=SPEC / 'tools' / 'rust' / 'build' / 'thbce')
     parser.add_argument('--only', choices=RUNS, action='append')
+    parser.add_argument('--part', type=Path, metavar='FOLDER')
+    parser.add_argument('--join', type=Path, metavar='FOLDER')
     parser.add_argument('--questions', action='store_true')
     parser.add_argument('--compare', type=int, metavar='HOW_MANY')
     parser.add_argument('options', nargs='*')
     asked = parser.parse_args()
     if asked.compare is not None:
         return 1 if compare(asked.options, asked.compare) else 0
+    if asked.join:
+        return join(asked.join)
+    if asked.part and asked.questions:
+        parser.error('--part has the options and the answers')
     if not asked.program.exists():
         parser.error(f'{asked.program} does not exist: run spec/tools/rust/run.sh first')
     sys.path.insert(0, str(asked.rust.resolve()))
     import data as houses
     components, questions = load_components(), load_questions()
-    data = json.loads(FILE.read_text(encoding='utf8')) if FILE.exists() else {}
+    data = json.loads(FILE.read_text(encoding='utf8')) if FILE.exists() and not asked.part else {}
     versions = {name: item['version'] for name, item in components.items()}
     wanted = asked.only or list(RUNS)
-    if (asked.questions or set(wanted) != set(RUNS)) and data.get('versions') != versions:
+    if not asked.part and (asked.questions or set(wanted) != set(RUNS)) and data.get('versions') != versions:
         parser.error('the components have changed since: measure everything again')
-    results, options, joint = data.get('results', {}), {} if set(wanted) == set(RUNS) and not asked.questions else data['options'], data.get('answers', {})
+    results, options, joint = data.get('results', {}), {} if set(wanted) == set(RUNS) and not asked.questions or asked.part else data['options'], data.get('answers', {})
     joint = {a: found for a, found in joint.items() if a in answers(questions, components)}
     with tempfile.TemporaryDirectory() as folder:
         for result in wanted:
+            if asked.part:
+                results, options, joint = {}, {}, {}
             usual, singles, both = measure(asked.program.resolve(), houses, result, components, questions, asked.questions, folder)
             results[result] = {house: round(v, 4) for house, v in usual.items()}
             for old, new, done in ((options, singles, not asked.questions), (joint, both, True)):
@@ -150,7 +181,12 @@ def main():
                 for name, houses_of in new.items():
                     old.setdefault(name, {})[result] = houses_of
             print(f'{result}: {results[result]}, {len(singles)} options, {len(both)} answers', flush=True)
-    write({'about': ABOUT, 'versions': versions, 'results': results, 'options': {k: v for k, v in sorted(options.items()) if v}, 'answers': {k: v for k, v in sorted(joint.items()) if v}})
+            if asked.part:
+                asked.part.mkdir(parents=True, exist_ok=True)
+                write(whole(versions, results, options, joint), asked.part / f'{result}.json')
+    if asked.part:
+        return 0
+    write(whole(versions, results, options, joint))
     return 0
 
 

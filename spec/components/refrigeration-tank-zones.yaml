@@ -1,0 +1,169 @@
+id: refrigeration-tank-zones
+title: Temperatures in a tank warmed by refrigeration after each step of the hour
+version: 0.1.3
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.24.4.3, steps E1, E5, C1 and C4, pp. 1847 to 1853'
+  sheet: 16.24 C_GEN_Récupération_de_chaleur_sur_installations_frigorifiques_RIDEL_Energy
+  previous:
+    text: Annex to the arrêté on this system for Th-BCE 2012 (NOR LOGL2026871A), 21 pages
+    edition: d9d262d4c70df0aaa02542127a655377b89670db1084ce14df7b9ffe5123f849
+    pages: pages of the PDF
+summary: >
+  A tall tank stays warm at the top and cool at the bottom. Here it is counted as four equal zones. The hot water takes water from the top and brings cooler water back into the bottom. The rooms take their heat from the top zone, and the heat of the refrigeration goes into the bottom one.
+  This component gives the temperatures of the four zones after each of these steps. If a zone has become warmer than the one above it, the two mix.
+how_often: { is: hour }
+how_to_use: >
+  Run it after each step of the hour, in the order of its runs. refrigeration-tank-draw describes the hour. In each run only the quantities of that step count, and all others are 0. Each run starts from the results of the one before.
+  Without heating the last two runs get only zeros and change nothing.
+
+constants:
+  rho_w: { unit: kg/L, value: '1', table: '423', page: 1840, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '423', page: 1840, meaning: specific heat of water }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step. The sheet adds powers in W and energies in Wh }
+
+inputs:
+  V_z: { unit: L, from: refrigeration-tank-losses, meaning: volume of each zone }
+  V_p: { unit: L, from: refrigeration-tank-draw, run: same, serves: { refrigeration-tank-draw: [draw-1, draw-2, draw-3, draw-4, draw-5] }, meaning: 'water that this draw takes from the top and brings back into the bottom. 0 in the other runs' }
+  theta_entrant: { unit: degC, from: refrigeration-tank-draw, run: same, serves: { refrigeration-tank-draw: [draw-1, draw-2, draw-3, draw-4, draw-5] }, meaning: 'temperature of the water that comes back. No effect in the other runs, for example 15' }
+  Q_fou_sto_recup: { unit: Wh, from: refrigeration-heat, run: same, serves: { refrigeration-heat: [hot-water, heating] }, meaning: 'heat from the refrigeration, which goes into zone 1. 0 in the runs other than hot-water and heating' }
+  Q_sto_fou_ch: { unit: Wh, from: refrigeration-tank-heat-for-the-rooms, serves: { refrigeration-tank-heat-for-the-rooms: rooms }, meaning: 'heat that the rooms take, from zone 4. 0 in the runs other than rooms' }
+  phi_pertes_1: { unit: W, from: refrigeration-tank-losses, serves: { refrigeration-tank-losses: hot-water }, meaning: 'heat that zone 1 loses in this hour. 0 in all runs but hot-water, so also in those for the rooms (p. 1853)' }
+  phi_pertes_2: { unit: W, from: refrigeration-tank-losses, serves: { refrigeration-tank-losses: hot-water }, meaning: 'the same for zone 2' }
+  phi_pertes_3: { unit: W, from: refrigeration-tank-losses, serves: { refrigeration-tank-losses: hot-water }, meaning: 'the same for zone 3' }
+  phi_pertes_4: { unit: W, from: refrigeration-tank-losses, serves: { refrigeration-tank-losses: hot-water }, meaning: 'the same for zone 4' }
+
+runs:
+  draw-1: { page: 1847, meaning: 'the first draw for the hot water tank, step E1. The names of the runs are ours' }
+  draw-2: { page: 1847, meaning: the second }
+  draw-3: { page: 1847, meaning: the third }
+  draw-4: { page: 1847, meaning: the fourth }
+  draw-5: { page: 1847, meaning: the fifth and last }
+  hot-water: { page: 1849, meaning: 'step E5: the heat from the refrigeration and the losses of the hour' }
+  rooms: { page: 1852, meaning: 'step C1: what the rooms take from zone 4' }
+  heating: { page: 1853, meaning: 'step C4: more heat from the refrigeration, after the rooms. Its results are those at the end of the hour, also in an hour without heating' }
+
+state:
+  theta_b1_before: { unit: degC, from: refrigeration-tank-zones.theta_b1, run: heating, step: run, serves: { refrigeration-tank-zones.theta_b1: draw-1 }, meaning: 'temperature of zone 1 before this run, printed T1(i−1). The link is that of draw-1, which starts from the end of the hour before. Every other run starts from the run above it in the list', initial: { is: 60, because: 'Eq. 3385, p. 1842, with Tcons_sto of Table 423, p. 1840. The 50 °C of p. 1092 is for the tanks of the general sheet' } }
+  theta_b2_before: { unit: degC, from: refrigeration-tank-zones.theta_b2, run: heating, step: run, serves: { refrigeration-tank-zones.theta_b2: draw-1 }, meaning: 'the same for zone 2', initial: { is: 60, because: 'Eq. 3385, p. 1842, with Tcons_sto of Table 423, p. 1840. The 50 °C of p. 1092 is for the tanks of the general sheet' } }
+  theta_b3_before: { unit: degC, from: refrigeration-tank-zones.theta_b3, run: heating, step: run, serves: { refrigeration-tank-zones.theta_b3: draw-1 }, meaning: 'the same for zone 3', initial: { is: 60, because: 'Eq. 3385, p. 1842, with Tcons_sto of Table 423, p. 1840. The 50 °C of p. 1092 is for the tanks of the general sheet' } }
+  theta_b4_before: { unit: degC, from: refrigeration-tank-zones.theta_b4, run: heating, step: run, serves: { refrigeration-tank-zones.theta_b4: draw-1 }, meaning: 'the same for zone 4, at the top', initial: { is: 60, because: 'Eq. 3385, p. 1842, with Tcons_sto of Table 423, p. 1840. The 50 °C of p. 1092 is for the tanks of the general sheet' } }
+
+functions:
+  replaced:
+    of: { theta: degC, theta_new: degC, v: L, V: L }
+    unit: degC
+    basis: 'Step E1, printed without a number'
+    page: 1847
+    is: (theta * (V - v) + theta_new * v) / V
+    meaning: 'temperature of a zone after the volume v left it and as much came in at theta_new. The name is ours'
+
+equations:
+  theta_d1: { unit: degC, page: 1847, basis: 'Step E1, printed without a number', is: 'replaced(theta_b1_before, theta_entrant, V_p, V_z)', meaning: 'zone 1 after the draw. The names with d and h are ours' }
+  theta_d2: { unit: degC, page: 1847, basis: 'Step E1, printed without a number', is: 'replaced(theta_b2_before, theta_b1_before, V_p, V_z)', meaning: 'zone 2, which takes water from zone 1' }
+  theta_d3: { unit: degC, page: 1847, basis: 'Step E1, printed without a number', is: 'replaced(theta_b3_before, theta_b2_before, V_p, V_z)', meaning: the same for zone 3 }
+  theta_d4: { unit: degC, page: 1847, basis: 'Step E1, printed without a number', is: 'replaced(theta_b4_before, theta_b3_before, V_p, V_z)', meaning: the same for zone 4 }
+  theta_h1: { unit: degC, page: '1849, 1853', basis: 'Steps E5 and C4, printed without a number', is: theta_d1 + (Q_fou_sto_recup - phi_pertes_1 * one_hour) / (rho_w * c_w * V_z), meaning: 'zone 1 after the heat from the refrigeration and its losses. No run has water and heat at the same time' }
+  theta_h2: { unit: degC, page: 1849, basis: 'Step E5, printed without a number', is: theta_d2 - phi_pertes_2 * one_hour / (rho_w * c_w * V_z), meaning: zone 2 after its losses }
+  theta_h3: { unit: degC, page: 1849, basis: 'Step E5, printed without a number', is: theta_d3 - phi_pertes_3 * one_hour / (rho_w * c_w * V_z), meaning: zone 3 after its losses }
+  theta_h4: { unit: degC, page: '1849, 1852', basis: 'Steps E5 and C1, printed without a number', is: theta_d4 - (Q_sto_fou_ch + phi_pertes_4 * one_hour) / (rho_w * c_w * V_z), meaning: 'zone 4 after its losses, or after what the rooms took. See the reading zone-that-warms-the-rooms. The mixing spreads it' }
+  m_12: { unit: degC, eq: '1778', page: '1094, 1095', is: (theta_h1 + theta_h2) / 2, meaning: 'temperature if zones 1 and 2 mix' }
+  m_23: { unit: degC, eq: '1778', page: '1094, 1095', is: (theta_h2 + theta_h3) / 2, meaning: the same for zones 2 and 3 }
+  m_34: { unit: degC, eq: '1778', page: '1094, 1095', is: (theta_h3 + theta_h4) / 2, meaning: the same for zones 3 and 4 }
+  m_123: { unit: degC, eq: '1778', page: '1094, 1095', is: (theta_h1 + theta_h2 + theta_h3) / 3, meaning: the same for the three lowest zones }
+  m_234: { unit: degC, eq: '1778', page: '1094, 1095', is: (theta_h2 + theta_h3 + theta_h4) / 3, meaning: the same for the three highest zones }
+  m_1234: { unit: degC, eq: '1778', page: 1095, is: (theta_h1 + theta_h2 + theta_h3 + theta_h4) / 4, meaning: the same for the whole tank }
+  theta_b1: { unit: degC, basis: 'Ours, as in tank-zones: the result of the procedure on pp. 1094 and 1095 for equal zones, in one formula', is: 'min(theta_h1, m_12, m_123, m_1234)', meaning: 'temperature of zone 1, at the bottom, after this run. See the reading mixing-of-the-zones' }
+  theta_b2: { unit: degC, basis: The same, is: 'max(min(m_12, m_123, m_1234), min(theta_h2, m_23, m_234))', meaning: the same for zone 2 }
+  theta_b3: { unit: degC, basis: The same, is: 'max(min(m_123, m_1234), min(m_23, m_234), min(theta_h3, m_34))', meaning: the same for zone 3 }
+  theta_b4: { unit: degC, basis: The same, is: 'max(m_1234, m_234, m_34, theta_h4)', meaning: 'the same for zone 4, at the top' }
+
+outputs: [theta_b1, theta_b2, theta_b3, theta_b4]
+
+readings:
+  mixing-of-the-zones:
+    kind: gap
+    question: How do the zones mix?
+    where: '“Calcul_melange_zones”, called on pp. 1847, 1849, 1852 and 1853'
+    options:
+      as-in-other-tanks:
+        says: 'As in sheet 9.9: a zone that is warmer than the one above mixes with it, and with the next ones, until no zone is warmer than the one above.'
+      no-mixing:
+        says: Not at all. A warm zone then stays below a cooler one.
+        sets:
+          theta_b1: theta_h1
+          theta_b2: theta_h2
+          theta_b3: theta_h3
+          theta_b4: theta_h4
+    chosen: as-in-other-tanks
+    because: >
+      The sheet calls the procedure and never describes it. Sheet 9.9 describes one for a tank of four zones (Eq. 1778, pp. 1094 and 1095). Without it all heat would stay in the bottom zone, which then becomes far too hot. Two judges who saw only the pages chose this apart from each other, 90 and 92 % sure.
+    in_2012: The annex for Th-BCE 2012 calls it and does not describe it either.
+    status: No official answer known.
+  zone-that-warms-the-rooms:
+    kind: wording
+    question: From which zones do the rooms take their heat?
+    where: 'Step C1, p. 1852'
+    options:
+      top-zone:
+        says: 'All of it from zone 4, although all zones that are warm enough count for how much there is. The mixing then evens out the zones.'
+      each-warm-zone:
+        says: 'From each zone the part that it has above the temperature of the heating.'
+        effect: not-calculated
+    chosen: top-zone
+    because: 'The step prints it so, and the heat of the whole tank is right. Zone 4 can become cooler than the heating for a moment. The mixing in the same step then warms it with the zones below.'
+    status: The text itself settles it.
+  end-of-the-hour:
+    kind: wording
+    question: Which temperatures does the tank have at the end of an hour in which the system could heat and the steps for the rooms are not done?
+    where: 'The last two lines of the box on p. 1846'
+    options:
+      those-after-the-hot-water:
+        says: 'Those that the steps for hot water gave. Here the runs rooms and heating are then done with zeros.'
+      those-of-the-hour-before:
+        says: 'Those of the hour before, because the line that keeps the new ones has a condition. The heat that was drawn and lost in this hour is then forgotten.'
+        effect: not-calculated
+    chosen: those-after-the-hot-water
+    because: >
+      The condition names the hours in which nothing follows. In the others the steps for the rooms go on from the same temperatures and keep the last ones (p. 1853). To forget the heat of an hour breaks the conservation of energy. Two judges who saw only the pages chose this apart from each other, 88 and 85 % sure.
+    in_2012: The annex for Th-BCE 2012 prints the same lines (p. 10).
+    status: No official answer known.
+  highest-temperature-of-the-tank:
+    kind: gap
+    question: Does a highest temperature limit the zones?
+    where: 'Steps E5 and C4, pp. 1849 and 1853'
+    options:
+      no-limit:
+        says: No. The demand on the refrigeration already ends where the whole tank has 60 °C.
+      limited:
+        says: 'Yes, as in Eq. 1779 (p. 1095) for ordinary tanks. A zone above it falls to it, and the heat is lost.'
+        effect: not-calculated
+    chosen: no-limit
+    because: 'The sheet has no such temperature. Steps E3 and C2 (pp. 1848 and 1853) ask for no more than the heat that brings the mean of the tank to 60 °C, and after the mixing no zone can be warmer than that, unless water that is warmer comes back from the hot water tank.'
+    status: No official answer known. The steps leave no other way.
+
+domain:
+  - { require: V_z > 0, because: a tank holds water }
+  - { require: V_p >= 0 and V_p <= V_z, because: refrigeration-tank-draw never gives more than one zone }
+  - { require: Q_fou_sto_recup >= 0, because: the refrigeration gives heat }
+  - { require: Q_sto_fou_ch >= 0, because: the rooms take heat }
+
+properties:
+  - name: the tank gains exactly the heat that goes in and loses what goes out
+    zero: rho_w * c_w * V_z * (theta_b1 + theta_b2 + theta_b3 + theta_b4 - theta_b1_before - theta_b2_before - theta_b3_before - theta_b4_before) - rho_w * c_w * V_p * (theta_entrant - theta_b4_before) - Q_fou_sto_recup + Q_sto_fou_ch + (phi_pertes_1 + phi_pertes_2 + phi_pertes_3 + phi_pertes_4) * one_hour
+  - name: no zone is warmer than the one above it
+    true: theta_b1 <= theta_b2 and theta_b2 <= theta_b3 and theta_b3 <= theta_b4
+  - name: a step in which nothing happens changes nothing
+    when: V_p == 0 and Q_fou_sto_recup == 0 and Q_sto_fou_ch == 0 and phi_pertes_1 == 0 and phi_pertes_2 == 0 and phi_pertes_3 == 0 and phi_pertes_4 == 0 and theta_b1_before <= theta_b2_before and theta_b2_before <= theta_b3_before and theta_b3_before <= theta_b4_before
+    true: theta_b1 == theta_b1_before and theta_b2 == theta_b2_before and theta_b3 == theta_b3_before and theta_b4 == theta_b4_before
+  - name: a draw of a whole zone moves every zone up by one
+    when: V_p == V_z and Q_fou_sto_recup == 0 and Q_sto_fou_ch == 0 and phi_pertes_1 == 0 and phi_pertes_2 == 0 and phi_pertes_3 == 0 and phi_pertes_4 == 0 and theta_entrant <= theta_b1_before and theta_b1_before <= theta_b2_before and theta_b2_before <= theta_b3_before
+    true: theta_b1 == theta_entrant and theta_b2 == theta_b1_before and theta_b3 == theta_b2_before and theta_b4 == theta_b3_before
+  - name: more heat from the refrigeration never cools a zone
+    rises: { by: '100', of: [Q_fou_sto_recup] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed
