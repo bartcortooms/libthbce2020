@@ -19,6 +19,7 @@ import { describedAs, nameOf, otherHouse } from './houses.ts'
 import { howFar, standsOf, type Stand } from './estimate.ts'
 import { describedBy } from './own.ts'
 import { undecided, yearsOf } from './own-range.ts'
+import { hoursOpen } from './own-water.ts'
 import { companions } from './side.ts'
 import type { Figure, Figures, Judged, Nearest, NeedRun, Run } from './types.ts'
 import type { Path } from './budget.ts'
@@ -105,6 +106,11 @@ function estimate(stands: NonNullable<ReturnType<typeof estimated>>, who: string
   if (open.length) {
     if (undecided(inputs).length)
       return L('trop de valeurs supposées pour conclure', 'too many assumed values to conclude')
+    if (hoursOpen(inputs))
+      return L(
+        'cela dépend des heures où le ballon chauffe, qui ne sont pas données',
+        'it depends on when the tank heats, which is not given'
+      )
     // Only the shutters are left, and their other year may still be on its way.
     return endsFor(inputs, files).includes(undefined)
       ? who + L(' se calcule à deux réglages de ses volets…', ' is being calculated at two shutter settings…')
@@ -308,7 +314,7 @@ function details(before: Run | undefined, run: Run | undefined) {
     room = guess
       ? {
           label: L('Précision de l’estimation', 'How close the estimate is'),
-          lines: [h('span', howFar(Boolean(describedBy(run.inputs).plan)))]
+          lines: [h('span', howFar(Boolean(describedBy(run.inputs).plan), hoursOpen(run.inputs)))]
         }
       : margins(run),
     moved = before && differences(before as NeedRun, run as NeedRun)

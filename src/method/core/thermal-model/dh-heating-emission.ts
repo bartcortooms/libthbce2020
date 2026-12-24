@@ -1024,6 +1024,7 @@ export function resolvePelletComplementaryEmission(declaration: PelletComplement
   for (const key of ['emitterId', 'generatorId', 'generationId'] as const) {
     if (new Set([input.stove[key], input.electricB[key], input.electricBath[key]]).size !== 3) throw new Error('Pellet and complementary electric heating require three distinct actual owners.');
   }
+  // AMB-096: rooms beyond the 100 m² of the stove are a part of their own, with a share of 1, over the area of the group.
   const ratios = { stove: (areas.A + .5 * areas.B) / input.groupAreaM2,
     electricB: (.5 * areas.B + (input.outsideElectric?.kind === 'COMMON_WITH_B' ? outsideArea : 0)) / input.groupAreaM2,
     electricBath: areas.bath / input.groupAreaM2 };

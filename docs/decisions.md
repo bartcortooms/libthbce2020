@@ -26,7 +26,7 @@ A check mark in a code comment marks a source rule, a clipboard a clarification,
 
 - [Envelope, heat balance, loads and windows](choices-envelope.md) covers AMB-004 through AMB-040, and AMB-083 through AMB-087.
 - [Controls, seasons and comfort](choices-comfort.md) covers AMB-042 through AMB-058, and AMB-088: [every group has a cooling season in Th-D](choices-comfort.md#every-group-has-a-cooling-season-in-th-d-amb-088), decided on 23 December 2026.
-- [Equipment, energy accounting and reporting](choices-equipment.md) covers AMB-059 through AMB-082, and AMB-089 through AMB-092.
+- [Equipment, energy accounting and reporting](choices-equipment.md) covers AMB-059 through AMB-082, AMB-089 through AMB-092, and AMB-096.
 
 ### Requirement index
 

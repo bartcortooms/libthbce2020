@@ -806,6 +806,12 @@ describe('The visitor’s own house', () => {
         // The part that was opened stays open, and the ✕ of the first answer is still there.
         expect(await page.locator('details.more[open]').count()).toBe(2)
         expect(await page.locator('[data-key="forget-storeys"]').count()).toBe(1)
+        await page.locator('[data-key="more-daily"]').click()
+        expect(await page.locator('.honest').innerText()).toMatch(/heures de chauffe|tank heating hours/)
+        await page.locator('#own-recharge').selectOption('night')
+        await calculated(page)
+        expect(await page.locator('[data-key="forget-recharge"]').count()).toBe(1)
+        expect(await page.locator('.honest').innerText()).not.toMatch(/heures de chauffe|tank heating hours/)
         await page.locator('[data-key="more-inside"]').click()
         await sound(page, 'every question')
         const wide = await page.evaluate(() => {
@@ -908,7 +914,7 @@ describe('The visitor’s own house', () => {
     await calculated(page)
     // How far it was from real studies is said where the figures are read.
     expect(await page.locator('.honest').innerText()).toMatch(
-      /Près d’un plafond.*30\s% trop bas.*le DH de 15\s% trop bas/
+      /Près d’un plafond.*30\s% trop bas.*le DH de 17\s% trop bas/
     )
     // What is chosen beside the questions is an answer, and no change to measure.
     await choose(page, 'roof', 3)
@@ -1051,6 +1057,31 @@ describe('The plan of the visitor’s house', () => {
     expect(errors).toEqual([])
     await close()
   })
+  it(
+    'asks of a drawn plan too when its tank heats, and keeps that open until it is said',
+    { timeout: 120000 },
+    async () => {
+      const { page, errors, close } = await visit(widths[2])
+      await drawIt(page, widths[2])
+      await page.locator('#plan-length-m0').fill('10,40')
+      await page.keyboard.press('Enter')
+      await calculated(page)
+      await page.locator('[data-key="plan-done"]').click()
+      if (!(await page.locator('.own').count())) await page.locator('[data-key="own"]').click()
+      const open = /heures de chauffe/
+      expect(await page.locator('.honest').innerText()).toMatch(open)
+      await page.locator('[data-key="more-daily"]').click()
+      expect(await page.locator('#own-recharge').inputValue()).toBe('any')
+      await page.locator('#own-recharge').selectOption('day')
+      await calculated(page)
+      expect(await page.locator('.honest').innerText()).not.toMatch(open)
+      // The answer leaves the plan alone.
+      expect(await page.locator('[data-key="draw-plan"]').count()).toBe(1)
+      expect(await page.locator('.plan').textContent()).toMatch(/10,4/)
+      expect(errors).toEqual([])
+      await close()
+    }
+  )
   it('pulls a wall by mouse and goes back when it is taken back', { timeout: 90000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
     await drawIt(page, widths[2])

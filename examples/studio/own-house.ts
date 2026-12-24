@@ -3,6 +3,7 @@ import { describedBy, garageOf, siteOf, typicalBox, typicalDoor, typicalGlazing 
 import { inWall, setBackM } from './own-glass.ts'
 import { wallM } from './plan-house.ts'
 import { junctionsOf, usual } from './own-junctions.ts'
+import { waterFor } from './own-water.ts'
 import { fit } from './fitted.ts'
 import type { House, ShapedHouse, ShapeOpening } from '../../dist/index.js'
 import type { Described, SideName } from './own.ts'
@@ -132,6 +133,7 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
     // The shape gives the height and the low floor itself.
     maxima = without(limits!.maxima!, 'finishedAtticFloorAreaBelow1p8', 'ceilingHeight')
   fit(rest, { rooms: answers.rooms, wet: answers.wet, floors }, answers.storeys === 'slopes')
+  waterFor(rest.installation, inputs)
   return {
     ...rest,
     site: { ...rest.site, ...siteOf(inputs) },

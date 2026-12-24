@@ -39,6 +39,7 @@ import { nearest, Refused } from './plan-house.ts'
 import { brought, partOf, withoutPlan, withPart } from './plan-own.ts'
 import { garageLine, guessesOf, lostWords, placesWindows, wallsLine, windowsLine } from './plan-summary.ts'
 import { rangeBox, undecided } from './own-range.ts'
+import { asksRecharge, hasTank, hoursOpen, rechargeable, rechargeHours } from './own-water.ts'
 import { phone } from './screen.ts'
 import type { WaterWord } from './equipment.ts'
 import type { Answer, Answers, Beside, Corner, Decision, Described, Own, SideName } from './own.ts'
@@ -557,8 +558,33 @@ function waterQuestion(own: Own, inputs: Inputs) {
       now === 'gas'
         ? L('sans ballon, supposé', 'no tank, assumed')
         : L('ballon de 200 L supposé', '200 L tank, assumed'),
+      hasTank(inputs) && !rechargeable(inputs)
+        ? L(
+            ', chauffé à toute heure : quelques heures par jour peuvent ne pas suffire à cette machine',
+            ', heated at any time: a few hours a day may not be enough for this machine'
+          )
+        : null,
       options.length < all.length ? L(' ; selon le chauffage décidé', '; as the decided heating allows') : null
     ]
+  )
+}
+function rechargeQuestion(own: Own, answers: Answers) {
+  const { night, day } = rechargeHours
+  return question(
+    L('Quand le ballon chauffe-t-il ?', 'When does the tank heat?'),
+    'own-recharge',
+    select('recharge', answers, [
+      ['any', L('à toute heure', 'at any time')],
+      ['night', L(`la nuit, de ${night[0]} h à ${night[1]} h`, `at night, from ${night[0]}:00 to ${night[1]}:00`)],
+      ['day', L(`l’après-midi, de ${day[0]} h à ${day[1]} h`, `in the afternoon, from ${day[0]}:00 to ${day[1]}:00`)]
+    ]),
+    mark(own, 'recharge'),
+    own.recharge === undefined
+      ? L(
+          'Les images montrent « à toute heure ». La fourchette compte aussi la nuit et l’après-midi.',
+          'The pictures show “at any time”. The range counts the night and the afternoon as well.'
+        )
+      : null
   )
 }
 /** What the form counts and does not ask, in words. */
@@ -586,6 +612,7 @@ export function assumed(inputs: Inputs) {
     if (side && key.endsWith('Glass')) return answers[`${side}Beside`] !== 'joined'
     if (key === 'cutWidth' || key === 'cutDepth') return answers.corner !== 'none'
     if (key === 'corner' || key === 'roof') return !slopes
+    if (key === 'recharge') return asksRecharge(inputs)
     return key !== 'pitch' || slopes || answers.roof === 'attic'
   })
   return (
@@ -625,14 +652,14 @@ const more = (key: string, title: string, body: Child) =>
     body
   )
 /** What it is not, said once where the figures are read. The comparison is in docs/any-shape.md. */
-const honest = (drawn: boolean) =>
+const honest = (drawn: boolean, hours: boolean) =>
   h(
     'p.honest',
     L(
       'Une estimation, pas un résultat certifié. Près d’un plafond, elle ne dit pas si la maison passe. ',
       'An estimate, not a certified result. Near a ceiling it does not say whether the house passes. '
     ),
-    howFar(drawn),
+    howFar(drawn, hours),
     L(
       ' Une maison ancienne est jugée ici selon les règles du neuf : ce n’est pas son DPE.',
       ' An older house is judged here by the rules for new ones: this is not its DPE.'
@@ -730,7 +757,8 @@ export function ownForm() {
       ]),
       more('daily', L('Volets et eau chaude', 'Shutters and hot water'), [
         shutterQuestion(own, inputs),
-        waterQuestion(own, inputs)
+        waterQuestion(own, inputs),
+        asksRecharge(inputs) ? rechargeQuestion(own, answers) : null
       ]),
       more('inside', L('Surface, pièces et altitude', 'Area, rooms and altitude'), insideQuestions(own, answers)),
       small
@@ -750,7 +778,7 @@ export function ownForm() {
             L(' : à droite, dans les réglages. ', ': on the right, in the settings. '),
             openSettings(inputs)
           ),
-      honest(Boolean(described.plan))
+      honest(Boolean(described.plan), hoursOpen(inputs))
     )
   )
   last = { name, node }

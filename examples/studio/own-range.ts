@@ -7,6 +7,7 @@ import { ceilingOn, digits, names } from './figures.ts'
 import { refusal } from './equipment.ts'
 import { bothEnds } from './ends.ts'
 import { possible } from './options.ts'
+import { atAllHours, hoursOpen } from './own-water.ts'
 import { decisions, describedBy, type Decision } from './own.ts'
 import { figuresFor } from './results.ts'
 import type { Effect, Home, Point } from './effects.ts'
@@ -24,23 +25,29 @@ const together = (inputs: Inputs, points: Point[]) =>
     const next = { ...house, ...patch }
     return refusal(next) ? house : next
   }, inputs)
+/**
+ * One house as every year it can be: both ends of its automatic shutters, and every heating time of its tank while nobody
+ * has given it. Bbio knows no hot water.
+ */
+const yearsIn = (inputs: Inputs, fig: Figure) => (fig === 'bbio' ? [inputs] : atAllHours(inputs)).flatMap(bothEnds)
 function endsOf(home: Home, fig: Figure) {
   const effects = undecided(home.inputs).map(key => effectOf(key, fig, home))
-  if (!effects.length || !effects.every(item => item?.whole)) return
-  const all = effects as Effect[]
+  if (!effects.every(item => item?.whole)) return
+  const all = effects as Effect[],
+    extremes = all.length ? (['best', 'worst'] as const) : []
   return {
     all,
-    // The other end of automatic shutters belongs to the house itself, and to both of its extremes.
+    // The hours and the other end of the shutters belong to the house itself, and to both of its extremes.
     ends: [
       home.inputs,
-      ...(['best', 'worst'] as const).map(end =>
+      ...extremes.map(end =>
         together(
           home.inputs,
           all.map(item => item[end])
         )
       )
     ]
-      .flatMap(bothEnds)
+      .flatMap(inputs => yearsIn(inputs, fig))
       .slice(1)
   }
 }
@@ -49,10 +56,18 @@ export const rangeProbes = (home: Home, fig: Figure): Probe[] =>
   (endsOf(home, fig)?.ends ?? []).map(inputs => ({ inputs, files: home.files, fig }))
 /** Every year calculated for what this house can still be, itself first, or nothing while some are missing. */
 export function yearsOf(home: Home, fig: Figure): Figures[] | undefined {
-  const found = undecided(home.inputs).length ? endsOf(home, fig) : { all: [], ends: bothEnds(home.inputs).slice(1) },
+  const found = endsOf(home, fig),
     years = [home.inputs, ...(found?.ends ?? [])].map(inputs => figuresFor(inputs, home.files, fig))
   if (!found || !years.every(item => item?.values[fig] !== undefined)) return
   return [...(years as Figures[]), ...found.all.flatMap(({ best, worst }) => [best.figures, worst.figures])]
+}
+/** How many years are missing. The two extremes are only known when every setting is. */
+function toCome(home: Home, fig: Figure) {
+  const open = undecided(home.inputs).length > 0,
+    probes = endsOf(home, fig) ? rangeProbes(home, fig) : undefined
+  return probes
+    ? probes.filter(({ inputs, files }) => !figuresFor(inputs, files, fig)).length
+    : lacking(home, fig) + yearsIn(home.inputs, fig).length * (open ? 3 : 1) - 1
 }
 /** The lowest and the highest figure of them. */
 function rangeOf(home: Home, fig: Figure) {
@@ -66,7 +81,7 @@ const waiting = (years: number) => L(`Encore ${years} années à calculer.`, `${
 export function rangeBox(home: Home, fig: Figure) {
   const open = undecided(home.inputs),
     { short, unit } = names()[fig]
-  if (!open.length)
+  if (!open.length && !hoursOpen(home.inputs))
     return h(
       'p.reach',
       L('Isolation et équipements sont décidés.', 'Insulation and equipment are decided.'),
@@ -84,7 +99,7 @@ export function rangeBox(home: Home, fig: Figure) {
       'div.reach',
       head,
       h('span.reachTrack', { 'aria-hidden': 'true' }),
-      h('small', { role: 'status' }, waiting(lacking(home, fig) + 2))
+      h('small', { role: 'status' }, waiting(toCome(home, fig)))
     )
   const { low, high, own } = range,
     { limit } = ceilingOn(own, fig),
