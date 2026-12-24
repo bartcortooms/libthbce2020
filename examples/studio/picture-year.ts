@@ -4,12 +4,12 @@ import { L, monthNames, n, upper } from './i18n.ts'
 import { go, shown, state } from './store.ts'
 import { gradient } from './band.ts'
 import { allowanceFrom, figuresOf } from './figures.ts'
-import { monthsIn, partOf, tally } from './budget.ts'
+import { lossNames, monthsIn, partOf, tally } from './budget.ts'
 import { heat } from './color.ts'
 import { tooHot } from './curves.ts'
 import { energyPicture, sizeOf } from './energy-flow.ts'
 import { annual, flowsOf } from './energy.ts'
-import { flowPicture, thickness } from './flow.ts'
+import { flowPicture, largestLoss, thickness } from './flow.ts'
 import { season } from './lanes.ts'
 import { massing } from './model.ts'
 import { choices } from './options.ts'
@@ -66,13 +66,15 @@ const tooWarmHours = (count: number) =>
 function seasonsTitle(run: NeedRun) {
   const { hot } = readNeed(run, monthsIn('winter')),
     { cool } = readNeed(run, monthsIn('summer')),
-    amount = (value: number, need: 'hot' | 'cold', unit: string) => h('b', { class: need }, n(value, 0) + unit)
+    amount = (value: number, need: 'hot' | 'cold', unit: string) => h('b', { class: need }, n(value, 0) + unit),
+    // The unit is said once, with the first amount: the title holds on one line beside the accounts.
+    unit = hot >= 1 ? '' : ' kWh'
   return [
     ...(hot >= 1
       ? [L('L’hiver, il manque ', 'In winter '), amount(hot, 'hot', ' kWh'), L('. ', ' are missing. ')]
       : [L('L’hiver, il ne manque rien. ', 'In winter nothing is missing. ')]),
     ...(cool >= 1
-      ? [L('L’été, il y en a ', 'In summer '), amount(cool, 'cold', L(' de trop', ' kWh')), L('.', ' are too many.')]
+      ? [L('L’été, il y en a ', 'In summer '), amount(cool, 'cold', unit + L(' de trop', '')), L('.', ' are too many.')]
       : [L('L’été, il n’y a rien de trop.', 'In summer nothing is too much.')])
   ]
 }
@@ -106,6 +108,29 @@ function seasonsLead(run: NeedRun) {
   )
 }
 
+/** Which loss is the largest, beside what the colour of the house says: a dark part can be a small one. */
+function largestWords(run: NeedRun, part: Part, when: string) {
+  const largest = largestLoss(run, part)
+  if (!largest) return []
+  const { id, value, share, densest } = largest,
+    names = lossNames(String(part) !== String(monthsIn('winter')))
+  return [
+    h(
+      'p.largest',
+      upper(when + L('la plus grosse perte : ', 'the largest loss: ')),
+      h('b', names[id] + ', ' + kwh(value)),
+      L(`, ${n(100 * share, 0)}\u00a0% de ce qui sort. `, `, ${n(100 * share, 0)}% of what goes out. `),
+      densest &&
+        (densest === id
+          ? L('Par m² aussi, c’est la plus forte.', 'It is also the strongest for each m².')
+          : L(
+              `Par m², la plus forte passe par ${names[densest]} : la couleur le montre.`,
+              `For each m², the strongest goes through ${names[densest]}: the colour shows it.`
+            ))
+    )
+  ]
+}
+
 export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: boolean, W: number) {
   const { period } = state,
     whole = period === 'year',
@@ -125,6 +150,9 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
   }
   const others =
       state.before && state.before !== state.run ? [(run === state.run ? state.before : state.run) as NeedRun] : [],
+    // On a computer a narrow column still has room for the two seasons side by side, or for one lying low: the year
+    // stays on the first screen.
+    low = narrow && !phone(),
     size = narrow ? Math.min(560, W) : W,
     // Whatever part of the year they show, the pictures of Bbio have one height: the year under them stays in its place.
     H = Math.round(roomFor(311, within(340, W * 0.335, 480))),
@@ -134,14 +162,14 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
     kept = {
       key,
       drawing: whole
-        ? seasonsPicture({ W: size, H, narrow, plain, onPick: choose, canPick })
+        ? seasonsPicture({ W: size, H, narrow: narrow && !low, plain, onPick: choose, canPick })
         : flowPicture({
             W: size,
-            H: narrow ? Math.round(362 + within(0, (size - 400) * 0.3, 50)) : H,
-            form: narrow ? 'upright' : 'wide',
+            H: narrow && !low ? Math.round(362 + within(0, (size - 400) * 0.3, 50)) : H,
+            form: low ? 'row' : narrow ? 'upright' : 'wide',
             narrow,
             plain,
-            full: narrow ? Math.min(210, size * 0.42) : thickness(H),
+            full: low ? H * 0.36 : narrow ? Math.min(210, size * 0.42) : thickness(H),
             name: span,
             onPick: choose,
             canPick
@@ -210,6 +238,7 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
             )
       )
     ),
+    ...largestWords(run, whole ? monthsIn('winter') : picked, whole ? L('l’hiver, ', 'in winter, ') : ''),
     total(run, before)
   ]
 }

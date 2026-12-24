@@ -59,7 +59,7 @@ import { curvesOf, tooHot } from '../examples/studio/curves.ts'
 import { ceilingOn, figuresOf, indicators, tightest } from '../examples/studio/figures.ts'
 import { statement, withResults, writeStudy } from '../examples/studio/rsee.ts'
 import { headlineOf, meaningOf, placeOf, pointsOf, printed, titleOf } from '../examples/studio/study-figures.ts'
-import { readPart } from '../examples/studio/flow.ts'
+import { largestLoss, lossOf, readPart } from '../examples/studio/flow.ts'
 import { meetingPoints } from '../examples/studio/house-symbol.ts'
 import { directionOf, unfold } from '../examples/studio/unfolded.ts'
 import { recognise, refuseBinary } from '../examples/studio/recognise.ts'
@@ -1735,6 +1735,28 @@ describe('The symbol that stands for a study', () => {
         expect(at[i] - at[i - 1]).toBeGreaterThan((sizes[i] + sizes[i - 1]) / 2 - 1e-6)
       expect(at.at(-1) + sizes.at(-1) / 2).toBeLessThanOrEqual(305)
     }
+  })
+})
+
+describe('The largest loss', () => {
+  it('is that of the budget, and is told apart from the largest one for each m²', async () => {
+    const house = declare(defaults),
+      report = await simulate(prepare(house, teachingClimate(siteOf(house))), { heatBudget: true }),
+      run = { house, inputs: defaults, report },
+      winter = monthsIn('winter'),
+      losses = tally(report.heatBudget, winter)
+        .filter(({ id }) => ['air', 'walls', 'roof', 'floor', 'windows', 'bridges'].includes(id))
+        .toSorted((a, b) => a.value - b.value),
+      largest = largestLoss(run, winter)
+    expect(largest.id).toBe(losses[0].id)
+    expect(largest.value).toBeCloseTo(-losses[0].value)
+    // Air takes the most out of this house, and a square metre of window more than one of wall.
+    expect([largest.id, largest.densest]).toEqual(['air', 'windows'])
+    const parts = losses.map(({ id }) => lossOf(run, id, winter))
+    expect(parts.filter(({ most }) => most)).toHaveLength(1)
+    expect(parts.reduce((acc, { share }) => acc + share, 0)).toBeLessThanOrEqual(1 + 1e-9)
+    // Air and junctions have no area to be divided by.
+    expect(lossOf(run, 'air', winter).each).toBeUndefined()
   })
 })
 

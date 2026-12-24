@@ -14,9 +14,12 @@ interface HouseView {
   azimuth: number
   /** Its room on the screen, in pixels. */
   size: [width: number, height: number]
+  /** How far the north stands from its corner, in pixels. */
+  dial?: [right: number, down: number]
   paint: (id: string) => Style
-  onHover: (id: string | undefined, event: PointerEvent) => void
-  onSelect: (id: string) => void
+  onHover?: (id: string | undefined, event: PointerEvent) => void
+  /** Without it the parts are only looked at: none is a button. */
+  onSelect?: (id: string) => void
   onTurn: (azimuth: number) => void
   label: string
 }
@@ -25,7 +28,10 @@ let instances = 0
 
 /** Keep the SVG itself mounted during a drag. Hour changes repaint the existing
  * groups, so the timeline also works while a keyboard user is on a window. */
-export function drawHouse(massing: Massing, { azimuth, size, paint, onHover, onSelect, onTurn, label }: HouseView) {
+export function drawHouse(
+  massing: Massing,
+  { azimuth, size, dial, paint, onHover = () => {}, onSelect, onTurn, label }: HouseView
+) {
   const uid = 'h3d' + ++instances
   const svg = s('svg.house3d', { role: 'group', 'aria-label': label, tabindex: 0 })
   let drag:
@@ -37,6 +43,7 @@ export function drawHouse(massing: Massing, { azimuth, size, paint, onHover, onS
     for (const node of svg.querySelectorAll<SVGElement>('.el')) {
       const style = paint(node.dataset.id!)
       node.style.setProperty('--element-colour', style.colour)
+      if (!onSelect) continue
       node.setAttribute('aria-label', style.label)
       node.setAttribute('aria-pressed', String(style.selected))
     }
@@ -46,9 +53,9 @@ export function drawHouse(massing: Massing, { azimuth, size, paint, onHover, onS
     const focused = svg.contains(active) && active.dataset.id
     azimuth = next
     if (!follows) onTurn(next)
-    const { viewBox, nodes, groups } = scene(massing, next, uid, size)
+    const { viewBox, nodes, groups } = scene(massing, next, uid, size, dial)
     svg.setAttribute('viewBox', viewBox)
-    for (const node of groups) {
+    for (const node of onSelect ? groups : []) {
       const id = node.dataset.id!
       node.setAttribute('role', 'button')
       node.setAttribute('tabindex', '0')
@@ -60,7 +67,7 @@ export function drawHouse(massing: Massing, { azimuth, size, paint, onHover, onS
       node.addEventListener('pointerleave', event => onHover(undefined, event))
       // Assistive technology may dispatch a click without a preceding pointer.
       node.addEventListener('click', event => {
-        if (event.detail === 0) onSelect(id)
+        if (event.detail === 0) onSelect!(id)
       })
     }
     svg.replaceChildren(...nodes)
@@ -104,7 +111,7 @@ export function drawHouse(massing: Massing, { azimuth, size, paint, onHover, onS
   })
   const stop = (event: PointerEvent) => {
     if (drag?.pointer !== event.pointerId) return
-    if (event.type === 'pointerup' && !drag!.moved && drag!.id) onSelect(drag!.id)
+    if (event.type === 'pointerup' && !drag!.moved && drag!.id) onSelect?.(drag!.id)
     drag = undefined
   }
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) svg.addEventListener(type, stop)
@@ -114,7 +121,7 @@ export function drawHouse(massing: Massing, { azimuth, size, paint, onHover, onS
       turnTo(target + (event.key === 'ArrowLeft' ? -15 : 15))
     } else if ((event.target as SVGElement).dataset.id && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault()
-      onSelect((event.target as SVGElement).dataset.id!)
+      onSelect?.((event.target as SVGElement).dataset.id!)
     }
   })
   rotate(azimuth)

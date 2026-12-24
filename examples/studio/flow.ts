@@ -62,6 +62,36 @@ const settings: Partial<Record<Path, Offered>> = {
   storage: 'inertia'
 }
 
+/** The ways heat leaves through the building or with its air. */
+const losses: readonly Path[] = ['air', 'walls', 'roof', 'floor', 'windows', 'bridges']
+/** The loss that takes the most heat, among signed kWh by path. */
+const mostOf = (values: Balance) =>
+  losses.reduce<Path | undefined>(
+    (most, id) => (-(values[id] ?? 0) > Math.max(0, most ? -(values[most] ?? 0) : 0) ? id : most),
+    undefined
+  )
+/** Where most heat leaves, its share of all that leaves, and the part that loses the most for each m². */
+export function largestLoss(run: NeedRun, part: Part) {
+  const values = balance(run, part),
+    id = mostOf(values)
+  if (!id) return
+  const out = Object.values(values).reduce<number>((acc, value) => acc + Math.max(0, -value!), 0),
+    [densest] = losses
+      .map(path => ({ path, each: lossOf(run, path, part).each ?? 0 }))
+      .filter(({ each }) => each > 0)
+      .toSorted((a, b) => b.each - a.each)
+  return { id, value: -values[id]!, share: -values[id]! / out, densest: densest?.path }
+}
+/** What one part of the house loses, its share of all that leaves, and its loss for each m² of all its surface. */
+export function lossOf(run: NeedRun, id: Path, part: Part) {
+  const values = balance(run, part),
+    value = -(values[id] ?? 0),
+    out = Object.values(values).reduce<number>((acc, item) => acc + Math.max(0, -item!), 0),
+    own = Object.entries(planOf(run)?.parts ?? {}).filter(([key]) => partOf(key) === id),
+    area = own.reduce((acc, [, item]) => acc + item.area, 0)
+  return { value, share: value / out, most: mostOf(values) === id, each: area ? value / area : undefined }
+}
+
 /** Signed kWh by path over a part of the year. */
 export const balance = (run: NeedRun, part: Part): Balance =>
   Object.fromEntries(tally(run.report.heatBudget, part).map(({ id, value }) => [id, value]))
@@ -98,6 +128,8 @@ export function readPart(run: NeedRun, id: Path, part: Part) {
 function readPlan(run: NeedRun): Plan | undefined {
   const shape = massing(run.house)
   if (!shape) return readStudy(run)
+  // The controls say so of every house but a declaration of the visitor.
+  if (run.inputs.example !== 'custom' && run.inputs.shutters) shape.shutters = true
   const lines = (...kinds: HeatBudgetLine['component'][]) =>
       run.report.heatBudget.lines.filter(line => kinds.includes(line.component)),
     parts: Plan['parts'] = {}
@@ -209,7 +241,7 @@ function houseBox(
   { from, to, mid }: { from: number; to: number; mid: number }
 ) {
   if (form === 'upright') {
-    const height = narrow ? H - 199 : (to - from) * 0.74
+    const height = narrow ? H - 199 : Math.min((to - from) * 0.88, W * 0.5)
     return { width: height * 1.518, height, x: (W - height * 1.518) / 2, y: mid - height / 2 }
   }
   const row = form === 'row',
@@ -328,6 +360,8 @@ export function flowPicture({
     const turning = drawHouse(plan.shape, {
       azimuth,
       size: [house.width, house.height],
+      // Where no band passes: beside the house, or between the bands that lie flat and the legend at the foot.
+      dial: upright ? [-house.x - 2, -house.height * 0.42] : [-24, H - house.y - house.height - 15],
       label: L(
         'La maison. Flèches gauche et droite pour la tourner, Entrée sur une paroi pour la changer.',
         'The house. Left and right arrows turn it, Enter on a part changes it.'
@@ -464,7 +498,7 @@ export function flowPicture({
   }
   const isNeed = ({ id }: Stream) => id === 'heating' || id === 'cooling'
   /** The band of a stream, from its name to the house or from the house to its name. */
-  function ribbon(item: Stream, left: boolean) {
+  function ribbon(item: Stream, left: boolean, most: boolean) {
     const w = item.size,
       c0 = item.at - w / 2,
       c1 = item.inner,
@@ -483,7 +517,7 @@ export function flowPicture({
       'g.stream' + (isNeed(item) ? '.strong' : '') + (act ? '.act' : ''),
       { 'data-part': item.id },
       s('path', {
-        fill: palette[tones[item.id] ?? 'flow-loss'],
+        fill: palette[tones[item.id] ?? (most ? 'flow-loss-most' : 'flow-loss')],
         d: `M${pt(a, y0)}C${pt(m, y0)} ${pt(m, y1)} ${pt(b, y1)}${end || inside}L${pt(b, y1 + w)}C${pt(m, y1 + w)} ${pt(m, y0 + w)} ${pt(a, y0 + w)}${left ? '' : inside}Z`
       })
     )
@@ -548,7 +582,8 @@ export function flowPicture({
   function paint(values: Balance) {
     const full = pathNames(false, open()),
       words = tight ? { ...full, ...briefNames(open()) } : pathNames(small, open()),
-      sides = streams(values)
+      sides = streams(values),
+      largest = mostOf(values)
     bands.replaceChildren()
     labels.replaceChildren()
     for (const [side, list] of Object.entries(sides)) {
@@ -558,11 +593,11 @@ export function flowPicture({
       list.forEach((item, rank) => {
         // A need that is not there is worth its zero. Nothing else is said of what does not cross the house.
         if (!item.size && !isNeed(item)) return
-        if (item.size) bands.append(ribbon(item, left))
+        if (item.size) bands.append(ribbon(item, left, !left && item.id === largest))
         const name = words[item.id]
         labels.append(
           s(
-            'g.name' + (isNeed(item) && item.size ? '.strong' : ''),
+            'g.name' + ((isNeed(item) && item.size) || (!left && item.id === largest) ? '.strong' : ''),
             { 'data-part': item.id },
             ...(upright ? nameAcross(item, left, name, close && rank % 2 === 1) : nameBeside(item, left, name))
           )

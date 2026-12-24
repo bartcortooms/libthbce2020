@@ -109,6 +109,7 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 #toast { position: fixed; left: 22px; bottom: 18px; z-index: 30; display: grid; gap: 8px; max-width: min(560px, calc(100vw - 24px)); }
 .toastNote { display: flex; align-items: center; gap: 4px 14px; padding: 6px 6px 6px 16px; font-size: 13.5px; background: var(--paper); border: 1px solid var(--edge); border-left: 3px solid var(--accent); border-radius: 5px; box-shadow: 0 6px 22px rgb(23 32 43 / .18); }
 .toastNote span { flex: 1; overflow-wrap: anywhere; } .toastNote .link { flex: none; }
+.largest { font-size: 13px; color: var(--soft); margin-top: 4px; } @media (min-width: 960px) and (max-height: 830px) { .largest { margin-top: 1px; line-height: 1.35; } } .largest b { color: var(--ink); font-weight: 600; }
 .caveat { font-size: 12.5px; color: var(--soft); margin-top: 5px; max-width: 900px; }
 .warning { margin-bottom: 6px; color: var(--over); font-size: 13.5px; }
 
@@ -177,7 +178,7 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 [data-stale="true"] :is(.strip > *, .stripFoot, #numbers) { opacity: .45; } [data-work="on"][data-stale="true"] #image { opacity: .65; }
 [data-stale="true"]:not([data-ahead="true"]) .tab > :not(.tabName), [data-stale="true"] .exactly { opacity: .45; }
 .stageHead { display: flex; justify-content: space-between; gap: 26px; align-items: flex-start; min-height: 66px; }
-.stageHead:not(:has(p)) { min-height: 0; }
+.stageHead:not(:has(p)) { min-height: 0; margin-bottom: 8px; }
 .stageHead h2, .absent h2 { font: 620 20px/1.2 var(--text); }
 .stageHead p, .flowLead { color: var(--soft); max-width: 960px; margin-top: 3px; line-height: 1.4; }
 .stageHead strong, .flowLead strong { color: var(--ink); }
@@ -208,7 +209,7 @@ svg text { font: 13px var(--ui); fill: var(--ink); }
 .halves.rows { grid-template-columns: 1fr; gap: 6px; }
 .rows figcaption { position: absolute; inset: 0 auto auto 0; gap: 7px; height: auto; padding: 3px 0 0 8px; font-size: 12px; line-height: 1.25; }
 .rows .compass { display: none; }
-.legend:is(.halves + *) { position: static; margin-top: 6px; }
+.legend:is(.halves + *) { position: static; margin-top: 6px; } @media (min-width: 960px) and (max-height: 830px) { .legend:is(.halves + *) { margin-top: 3px; } }
 .stageHead h2 b { font-weight: inherit; white-space: nowrap; } .stageHead h2 .hot { color: var(--heating); } .stageHead h2 .cold { color: var(--cooling); }
 .flow .faint .word { font-weight: 500; fill: var(--soft); font-size: 13px; }
 .flow .name.strong .word { font-weight: 700; }
@@ -236,6 +237,8 @@ svg .change { fill: var(--accent); font-weight: 600; }
 .house3d .glass { stroke: none; }
 .house3d .frame { fill: none; stroke: var(--paper); stroke-width: 1.8px; }
 .house3d .ring { fill: none; stroke: none; pointer-events: none; }
+.house3d .shutter { fill: var(--track); }
+.ownViews .house3d .el { cursor: grab; } .ownViews .house3d .ring { display: none; }
 .house3d .el { cursor: pointer; }
 .house3d .el:hover .ring, .house3d .el:focus-visible .ring { stroke: var(--accent); stroke-width: 2.5px; }
 .house3d .el:focus { outline: none; }
@@ -736,7 +739,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   [data-width="year"] .timeHead h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .short .grip[data-edge="end"] { margin-left: 5px; }
   .grip::after { inset: -8px -6px; } .short .grip[data-edge="start"]::after { inset: -8px 0 -8px -14px; } .short .grip[data-edge="end"]::after { inset: -8px -14px -8px 0; }
-  .stripFoot .peaks { margin: 0 0 6px; flex-wrap: wrap; } .stepper .round { width: 40px; }
+  .stripFoot .peaks { margin: 7px 0 6px; flex-wrap: wrap; } .stepper .round { width: 40px; }
   /* The operation leaves its column and stands under the name of its row. */
   .account .hideS, .steps tr > :nth-child(2):not(:last-child) { display: none; } .opS { display: block; } .account th, .account td { padding-left: 9px; } .account.monthly th, .account.monthly td { padding-left: 10px; }
 }

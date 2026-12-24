@@ -224,6 +224,8 @@ export interface Massing {
   floors?: number[]
   /** Rise of the slopes for each metre, for a roof over an L. */
   pitch?: number
+  /** Every window has a roller shutter. */
+  shutters?: boolean
   /** Edges against a heated neighbour: they lose no heat. */
   joined?: number[]
 }
@@ -265,7 +267,7 @@ export const describedInputs = (own: Own): Inputs => ({
   zone: zoneFor(own)
 })
 /** The massing of a house that is given by its shape. */
-function shapeMassing({
+export function shapeMassing({
   outline,
   sides,
   levels,

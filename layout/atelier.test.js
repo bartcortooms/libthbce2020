@@ -1472,6 +1472,63 @@ describe('The top of a phone', () => {
       expect(height).toBeGreaterThanOrEqual(44)
       await page.locator('#tab-bbio').click()
       await notice.click()
+describe('Beside the calculation', () => {
+  for (const language of ['fr', 'en'])
+    it('the whole year stays on the first screen at 1024 px, ' + language, { timeout: 90000 }, async () => {
+      const { page, errors, close } = await visit([1024, 768], language)
+      await beside(page, 'calc')
+      for (const figure of ['bbio', 'dh', 'cep']) {
+        await page.locator('#tab-' + figure).click()
+        for (const zoom of zooms[language].slice(0, 3)) {
+          await page.getByRole('button', { name: zoom, exact: true }).click()
+          await page.evaluate(() => scrollTo(0, 0))
+          const foot = await page.locator('.strip').evaluate(node => node.getBoundingClientRect().bottom)
+          expect(foot, figure + ', ' + zoom).toBeLessThanOrEqual(768)
+        }
+        await page.getByRole('button', { name: zooms[language][0], exact: true }).click()
+      }
+      // The names of a season stay apart in its narrower column.
+      await page.locator('#tab-bbio').click()
+      const touching = await page.locator('.half').evaluateAll(halves =>
+        halves.flatMap(half => {
+          const boxes = [...half.querySelectorAll('.name text')].map(node => node.getBoundingClientRect())
+          return boxes.filter((x, i) =>
+            boxes.some(
+              (y, j) => i < j && x.left < y.right && y.left < x.right && x.top < y.bottom - 5 && y.top < x.bottom - 5
+            )
+          )
+        })
+      )
+      expect(touching).toHaveLength(0)
+      expect(errors).toEqual([])
+      await close()
+    })
+})
+
+describe('The largest loss', () => {
+  for (const size of [widths[0], widths[2]])
+    it(`${size[0]} px: is named under the picture, and is the largest one in it`, { timeout: 90000 }, async () => {
+      const { page, close } = await visit(size)
+      const agrees = async where => {
+        const said = await page.locator('.largest').innerText(),
+          number = text => Number(text.replace(/\D/g, '')),
+          losses = await page
+            .locator('.half.winter .name')
+            .evaluateAll(names =>
+              names
+                .filter(({ dataset }) => ['roof', 'air', 'windows', 'walls', 'bridges', 'floor'].includes(dataset.part))
+                .map(name => [...name.querySelector('.val').childNodes].find(node => node.nodeType === 3).textContent)
+            )
+        expect(number(/, ([\d\s]+)kWh/.exec(said)[1]), where).toBe(Math.max(...losses.map(number)))
+      }
+      await agrees('on opening')
+      if (isPhone(size[0])) await openSettings(page)
+      await choose(page, 'wall', 0)
+      await agrees('with poor walls')
+      await close()
+    })
+})
+
       expect(await page.locator('#sheet').isVisible()).toBe(true)
       await close()
     })

@@ -1,18 +1,21 @@
 // One setting with its choices: what each gives, why some cannot be taken, and the exact value. A choice is tried at once.
 import { h } from './dom.ts'
 import { L, fixed, n, upper } from './i18n.ts'
-import { attempt, change, describe, go, startOf, state } from './store.ts'
+import { attempt, change, describe, go, shown, startOf, state } from './store.ts'
+import { lossNames, monthsIn } from './budget.ts'
+import { lossOf } from './flow.ts'
 import { sizeOffer, sizeRange } from './equipment.ts'
 import { choices, exacts, titles } from './options.ts'
-import { digits, mains, names, tightest } from './figures.ts'
+import { computed, digits, mains, names, tightest } from './figures.ts'
 import { between, endsFor } from './ends.ts'
 import { figuresFor } from './results.ts'
 import { ownEntry } from './houses.ts'
 import { isSection, largestBay } from './model.ts'
 import { decide, decisions, describedBy } from './own.ts'
+import type { Path } from './budget.ts'
 import type { Decision } from './own.ts'
 import type { Choice, Offered } from './options.ts'
-import type { Figure, Future, Inputs, Patch, Setting } from './types.ts'
+import type { Figure, Future, Inputs, NeedRun, Patch, Setting } from './types.ts'
 
 /** The visitor wants to say what the figure will do before it is shown. */
 /** The arrows go from choice to choice, and Enter or the space bar takes one: each is a year to calculate. */
@@ -113,6 +116,28 @@ function about(key: Offered, inputs: Inputs, exception: string) {
       )
   }
   return ''
+}
+/** The part of the picture behind a setting, and what it loses there. */
+const partBehind: Partial<Record<Offered, Path>> = { wall: 'walls', roof: 'roof', glass: 'windows', q4: 'air' }
+function lossHere(key: Offered) {
+  const run = shown(),
+    part = partBehind[key]
+  if (state.fig !== 'bbio' || !part || !run || !computed(run.report.bbio)) return null
+  const { value, share, most, each } = lossOf(run as NeedRun, part, monthsIn('winter'))
+  if (!(value >= 1)) return null
+  const name = lossNames(false)[part],
+    kwh = n(value, 0),
+    of = n(100 * share, 0),
+    perM2 = each && n(each, 0)
+  return h(
+    'p.lossHere',
+    L('Sur l’image, l’hiver : ', 'In the picture, in winter: '),
+    h('b', kwh + ' kWh'),
+    L(` partent par ${name}, ${of}\u00a0% de ce qui sort`, ` leave through ${name}, ${of}% of what goes out`),
+    perM2 ? L(`, ou ${perM2} kWh par m²`, `, or ${perM2} kWh per m²`) : '',
+    '.',
+    most ? L(' C’est la plus grosse perte.', ' It is the largest loss.') : ''
+  )
 }
 /** Two future years in a row where the warmer climate gives the lower DH, when the figures of this house show it. */
 function coolerWhenWarmer(list: Choice[], inputs: Inputs, dh: (i: number) => number | undefined) {
@@ -304,6 +329,7 @@ export function panel(key: Offered) {
     ),
     h('h2', name),
     intro ? h('p', intro) : null,
+    lossHere(key),
     knownHere(key),
     key === 'example' ? ownEntry() : null,
     list.length
