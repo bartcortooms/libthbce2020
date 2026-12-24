@@ -237,9 +237,9 @@ svg .change { fill: var(--accent); font-weight: 600; }
 .house3d .reveal { fill: var(--reveal); stroke: rgb(23 32 43 / .7); }
 .house3d .glass { stroke: none; }
 .house3d .frame { fill: none; stroke: var(--paper); stroke-width: 1.8px; }
-.house3d .ring { fill: none; stroke: none; pointer-events: none; }
 .house3d .shutter { fill: var(--track); }
 .ownViews .house3d .el { cursor: grab; } .ownViews .house3d .ring { display: none; }
+.house3d .ring { fill: none; stroke: none; pointer-events: none; }
 .house3d .el { cursor: pointer; }
 .house3d .el:hover .ring, .house3d .el:focus-visible .ring { stroke: var(--accent); stroke-width: 2.5px; }
 .house3d .el:focus { outline: none; }
@@ -558,7 +558,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .ownPlan { position: sticky; top: 10px; } .ownAsk h3 { font-size: 12.5px; font-weight: 600; color: var(--faint); margin: 8px 0 4px; }
 .decide { padding: 11px 0; border-top: 1px solid var(--hair); font-size: 13.5px; color: var(--soft); } .decide b { color: var(--ink); font-weight: 600; } .decide small { display: block; font-weight: 400; color: var(--faint); }
 .guessed { color: var(--faint); } .knownHere { font-size: 13px; }
-.plan { display: block; width: 100%; max-width: 640px; min-height: 230px; max-height: calc(100vh - 380px); margin: 10px auto 6px; } .plan text { font-size: 8.5px; fill: var(--soft); } .plan .size { font-size: 9.5px; font-weight: 600; fill: var(--ink); } .plan .needle { fill: var(--soft); }
+.plan { display: block; width: 100%; max-width: 640px; max-height: max(180px, calc(50vh - 190px)); margin: 6px auto 0; } .ownViews .house3d { display: block; width: 100%; height: max(180px, calc(50vh - 195px)); margin-top: 6px; } .ownViews .compass { display: none; } .plan text { font-size: 8.5px; fill: var(--soft); } .plan .size { font-size: 9.5px; font-weight: 600; fill: var(--ink); } .plan .needle { fill: var(--soft); }
 .plan .walls { fill: var(--shell); stroke: var(--ink); stroke-width: 2; stroke-linejoin: miter; } .plan .bay { stroke: var(--opening); stroke-width: 3.5; } .plan .neighbour { fill: var(--track); stroke: var(--edge); } .plan .tree { fill: var(--tint); stroke: var(--less); }
 .ask { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 0 10px; align-content: center; align-items: center; min-height: 48px; padding: 4px 0; border-top: 1px solid var(--hair); font-size: 13.5px; } .ask > label { font-weight: 600; line-height: 1.25; } .ask > .field { grid-column: 2; grid-row: 1 / span 2; }
 .ask .field { display: flex; align-items: center; gap: 5px; min-width: 0; white-space: nowrap; } .ask select { width: 100%; min-width: 0; flex: 1 1 0; text-overflow: ellipsis; } .ask input { width: 64px; border: 1px solid var(--edge); border-radius: 5px; padding: 6px 7px; background: var(--paper); font: inherit; } .ask [aria-invalid="true"] { border-color: var(--over); }

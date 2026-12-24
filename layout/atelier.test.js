@@ -777,7 +777,12 @@ describe('The visitor’s own house', () => {
         await describeIt(page, size)
         const first = await value(page)
         await sound(page, 'the first questions')
+        // On a computer the house stands beside its plan, and follows the answers.
+        const windows = () => page.locator('.ownViews .house3d .window').count(),
+          drawn = await windows()
+        expect(drawn > 0).toBe(!isPhone(size[0]))
         await page.locator('#own-storeys').selectOption('two')
+        if (!isPhone(size[0])) expect(await windows()).toBeGreaterThan(drawn)
         await page.locator('[data-key="more-shape"]').click()
         await page.locator('#own-corner').selectOption('front-right')
         await page.locator('#own-front').selectOption('45')
@@ -1467,28 +1472,6 @@ describe('The first screen of a laptop', () => {
       })
 })
 
-describe('The top of a phone', () => {
-  for (const language of ['fr', 'en'])
-    it('leaves the whole picture of the year in sight, ' + language, { timeout: 60000 }, async () => {
-      const { page, close } = await visit(widths[0], language)
-      for (const figure of ['bbio', 'dh', 'cep']) {
-        await page.locator('#tab-' + figure).click()
-        await page.evaluate(() => scrollTo(0, 0))
-        const { bottom, bar, strip } = await page.evaluate(() => ({
-          bottom: document.querySelector('#image .frame > :first-child').getBoundingClientRect().bottom,
-          bar: document.querySelector('#foot').getBoundingClientRect().top,
-          strip: document.querySelector('.strip').getBoundingClientRect().top
-        }))
-        expect(bottom, figure).toBeLessThanOrEqual(Math.min(bar, strip))
-      }
-      // That the tool is not official is said without a scroll, and leads to its limits.
-      const notice = page.locator('.unofficial'),
-        { y, height } = await notice.boundingBox()
-      expect(await notice.innerText()).toBe(language === 'fr' ? 'non officiel' : 'unofficial')
-      expect(y).toBeGreaterThanOrEqual(0)
-      expect(height).toBeGreaterThanOrEqual(44)
-      await page.locator('#tab-bbio').click()
-      await notice.click()
 describe('Beside the calculation', () => {
   for (const language of ['fr', 'en'])
     it('the whole year stays on the first screen at 1024 px, ' + language, { timeout: 90000 }, async () => {
@@ -1546,6 +1529,28 @@ describe('The largest loss', () => {
     })
 })
 
+describe('The top of a phone', () => {
+  for (const language of ['fr', 'en'])
+    it('leaves the whole picture of the year in sight, ' + language, { timeout: 60000 }, async () => {
+      const { page, close } = await visit(widths[0], language)
+      for (const figure of ['bbio', 'dh', 'cep']) {
+        await page.locator('#tab-' + figure).click()
+        await page.evaluate(() => scrollTo(0, 0))
+        const { bottom, bar, strip } = await page.evaluate(() => ({
+          bottom: document.querySelector('#image .frame > :first-child').getBoundingClientRect().bottom,
+          bar: document.querySelector('#foot').getBoundingClientRect().top,
+          strip: document.querySelector('.strip').getBoundingClientRect().top
+        }))
+        expect(bottom, figure).toBeLessThanOrEqual(Math.min(bar, strip))
+      }
+      // That the tool is not official is said without a scroll, and leads to its limits.
+      const notice = page.locator('.unofficial'),
+        { y, height } = await notice.boundingBox()
+      expect(await notice.innerText()).toBe(language === 'fr' ? 'non officiel' : 'unofficial')
+      expect(y).toBeGreaterThanOrEqual(0)
+      expect(height).toBeGreaterThanOrEqual(44)
+      await page.locator('#tab-bbio').click()
+      await notice.click()
       expect(await page.locator('#sheet').isVisible()).toBe(true)
       await close()
     })

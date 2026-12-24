@@ -3,9 +3,11 @@
 import { h } from './dom.ts'
 import { L, language, n, upper } from './i18n.ts'
 import { adopt, describe, draw, fromHere, go, state } from './store.ts'
+import { palette } from './color.ts'
 import { departments } from './departments.ts'
 import { allowed, equipmentKeys, equipmentWords, refusal, waterBy, waterWord } from './equipment.ts'
-import { defaults, describedInputs } from './model.ts'
+import { drawHouse } from './house3d.ts'
+import { defaults, describedInputs, shapeMassing } from './model.ts'
 import { titles } from './options.ts'
 import {
   answerKeys,
@@ -29,6 +31,7 @@ import {
 import { planOf, sideWords } from './own-plan.ts'
 import { rangeBox, undecided } from './own-range.ts'
 import { phone } from './screen.ts'
+import type { HouseShape } from '../../dist/index.js'
 import type { WaterWord } from './equipment.ts'
 import type { Answer, Answers, Beside, Corner, Decision, Own, SideName } from './own.ts'
 import type { Child } from './dom.ts'
@@ -385,7 +388,7 @@ const pick = <Value extends string | boolean>(
   )
 function shutterQuestion(own: Own, inputs: Inputs) {
   const { closesOften: often, closesSeldom: seldom } = controlRange,
-    klux = (lux: number) => n(lux / 1000, 0)
+    lux = (value: number) => n(value, 0)
   return question(
     L('Volets roulants', 'Roller shutters'),
     'own-shutters',
@@ -403,8 +406,8 @@ function shutterQuestion(own: Own, inputs: Inputs) {
     markSetting(own, 'shutters', { shutters: defaults.shutters }),
     inputs.shutters === 'auto'
       ? L(
-          `réglage inconnu : calculé de ${klux(often.eclimAutoLux)} à ${klux(seldom.eclimAutoLux)} klux et de ${often.tophLimHighC} à ${seldom.tophLimHighC}\u00a0°C`,
-          `setting unknown: calculated from ${klux(often.eclimAutoLux)} to ${klux(seldom.eclimAutoLux)} klux and ${often.tophLimHighC} to ${seldom.tophLimHighC}\u00a0°C`
+          `Tout dépend de leur réglage. Chaque chiffre est donc donné deux fois : s’ils se ferment souvent (${lux(often.eclimAutoLux)}\u00a0lux, ${often.tophLimHighC}\u00a0°C) et s’ils se ferment rarement (${lux(seldom.eclimAutoLux)}\u00a0lux, ${seldom.tophLimHighC}\u00a0°C).`,
+          `It all depends on their setting. So each figure is given twice: if they close often (${lux(often.eclimAutoLux)}\u00a0lux, ${often.tophLimHighC}\u00a0°C) and if they seldom close (${lux(seldom.eclimAutoLux)}\u00a0lux, ${seldom.tophLimHighC}\u00a0°C).`
         )
       : null
   )
@@ -499,6 +502,28 @@ const honest = () =>
       'An estimate, not a certified result. Near a ceiling it does not say whether the house passes: for 34 real new buildings described this way, the Bbio went from 37% too low to 13% too high, and the DH from 10% too low to 175% too high. An older house is judged here by the rules for new ones: this is not its DPE.'
     )
   )
+/** The described house standing up, drawn from the answers alone: its storeys, its roof and its windows. */
+let facing = -34
+function viewOf(shape: HouseShape, shutters: boolean) {
+  const { svg } = drawHouse(
+    { ...shapeMassing(shape), shutters },
+    {
+      azimuth: facing,
+      size: [330, 217],
+      label: L(
+        'La maison décrite, vue de l’extérieur. Flèches gauche et droite pour la tourner.',
+        'The described house, seen from outside. Left and right arrows turn it.'
+      ),
+      paint: id => ({
+        label: '',
+        colour: palette[id.startsWith('window') ? 'opening' : id.startsWith('wall') ? 'shell' : 'raised'],
+        selected: false
+      }),
+      onTurn: next => (facing = next)
+    }
+  )
+  return svg
+}
 let last: { name: string; node: HTMLElement } | undefined
 /**
  * The questions. New figures only draw the range again: a field that is being filled in, or a list that is open, stays.
@@ -540,7 +565,11 @@ export function ownForm() {
       ),
       done(L('Voir ses images', 'See its pictures'))
     ),
-    h('div.ownPlan', planOf(answers, shape), range),
+    h(
+      'div.ownPlan',
+      h('div.ownViews', planOf(answers, shape), small ? null : viewOf(shape, Boolean(inputs.shutters))),
+      range
+    ),
     h(
       'div.ownAsk',
       moved.length ? h('p.follows', { role: 'status' }, moved.join(' ')) : null,

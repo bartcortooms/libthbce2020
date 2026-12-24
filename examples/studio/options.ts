@@ -178,14 +178,17 @@ const inWords: Record<Exclude<Offered, EquipmentKey>, (inputs: Inputs) => Words>
     const { shutters, protectedU } = inputs,
       { closesOften: often, closesSeldom: seldom } = controlRange,
       end = ({ eclimAutoLux, tophLimHighC }: typeof often | typeof seldom) =>
-        n(eclimAutoLux, 0) + L(' lux et ', ' lux and ') + tophLimHighC + ' °C'
+        '(' + n(eclimAutoLux, 0) + '\u00a0lux, ' + tophLimHighC + '\u00a0°C)'
     return [
       shutterWords(inputs),
       !shutters
         ? L('fenêtres sans protection', 'windows without protection')
         : shutters === true || shutters === 'motor'
           ? L('Uw volet fermé = ', 'Uw shutter closed = ') + n(protectedU, 2) + U
-          : L(`réglage inconnu : de ${end(often)} à ${end(seldom)}`, `setting unknown: ${end(often)} to ${end(seldom)}`)
+          : L(
+              `calculés deux fois : fermés souvent ${end(often)} et rarement ${end(seldom)}`,
+              `calculated twice: closed often ${end(often)} and seldom ${end(seldom)}`
+            )
     ]
   },
   inertia: ({ inertia }) => [
