@@ -1,5 +1,6 @@
 // Beside the plan: what can be said of the part that is chosen, in fields. Everything that a pointer does can be typed.
 import { h, type Child } from './dom.ts'
+import { cross } from './controls.ts'
 import { fixed, L } from './i18n.ts'
 import { state } from './store.ts'
 import { backOf } from './own.ts'
@@ -98,18 +99,7 @@ export const head = (title: Child, note?: Child, close = true) =>
     'div.planHead',
     h('h3', title),
     note ? h('p', note) : null,
-    close
-      ? h(
-          'button.x',
-          {
-            type: 'button',
-            'data-key': 'plan-close',
-            'aria-label': L('Fermer', 'Close'),
-            onclick: () => goTo({ chosen: undefined })
-          },
-          '✕'
-        )
-      : null
+    close ? cross(() => goTo({ chosen: undefined }), 'plan-close') : null
   )
 
 // ---- A wall and what stands on it

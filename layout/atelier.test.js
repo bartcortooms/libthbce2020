@@ -2020,6 +2020,29 @@ describe('The first screen of a laptop', () => {
       })
 })
 
+it('is drawn once, and not again and again as its scrollbar comes and goes', { timeout: 90000 }, async () => {
+  // The browsers of these checks hide their scrollbars, and most visitors have one that takes room.
+  const own = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] })
+  for (const height of [900, 1380, 1460, 1500, 1540, 1609]) {
+    const page = await own.newPage({ viewport: { width: 1537, height } })
+    await page.goto(address)
+    await calculated(page)
+    await choose(page, 'wall', 0)
+    await calculated(page)
+    await page.waitForTimeout(500)
+    const drawings = await page.evaluate(
+      () =>
+        new Promise(done => {
+          let count = 0
+          new MutationObserver(() => count++).observe(document.querySelector('#image'), { childList: true })
+          setTimeout(() => done(count), 600)
+        })
+    )
+    expect(drawings, height + ' px').toBe(0)
+    await page.close()
+  }
+  await own.close()
+})
 describe('The figure as a picture or as its calculation', () => {
   it('changes nothing beside it, and a row leads to its part of the picture', { timeout: 90000 }, async () => {
     const { page, errors, close } = await visit([1440, 900])

@@ -1,6 +1,7 @@
 // The two houses in words: their names, what they are, the menu that leads from one to the other and to one's own, and the
 // notes in the corner when one was replaced, found again or cannot be kept.
 import { h, el } from './dom.ts'
+import { cross } from './controls.ts'
 import type { Child } from './dom.ts'
 import { L, n } from './i18n.ts'
 import { state, go, draw, hush, show, putBack, onScreen, openHouses } from './store.ts'
@@ -227,17 +228,13 @@ const note = (words: Child, close: () => void, act?: [words: string, act: () => 
     'div.toastNote',
     h('span', words),
     act ? h('button.link', { type: 'button', onclick: act[1] }, act[0]) : null,
-    h(
-      'button.x',
-      {
-        type: 'button',
-        'aria-label': L('Fermer ce message', 'Close this message'),
-        onclick: () => {
-          close()
-          draw()
-        }
+    cross(
+      () => {
+        close()
+        draw()
       },
-      '✕'
+      undefined,
+      L('Fermer ce message', 'Close this message')
     )
   )
 /** What was replaced, with the way back, or that a reload found the houses again. It stays until something else happens. */

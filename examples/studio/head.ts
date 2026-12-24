@@ -1,5 +1,6 @@
 // The top of the page: what the house achieves, and the three figures that open the pictures.
 import { h, el, fill } from './dom.ts'
+import { cross } from './controls.ts'
 import { L, n, signed, fixed, language, setLanguage } from './i18n.ts'
 import { state, ahead, go, shown, reference, draw, emit, onScreen, stale } from './store.ts'
 import { phone } from './screen.ts'
@@ -384,9 +385,8 @@ export function renderVerdict() {
     state.warning
       ? h(
           'p.warning',
-          state.warning,
-          ' ',
-          link(L('Fermer', 'Close'), () => {
+          h('span', state.warning),
+          cross(() => {
             state.warning = ''
             draw()
           })

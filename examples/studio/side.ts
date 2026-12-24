@@ -1,6 +1,7 @@
 // Beside the picture: the settings of the house, one of them with its choices, and the change on trial. On a phone they
 // open as a sheet from the bottom bar, under the picture.
 import { h, el, fill } from './dom.ts'
+import { cross } from './controls.ts'
 import { L } from './i18n.ts'
 import { state, go, change, startOf } from './store.ts'
 import { settingsOf } from './options.ts'
@@ -171,12 +172,7 @@ function place(small: boolean, open: boolean) {
   root.setAttribute('aria-label', settingsName())
   return root
 }
-const choice = (small: boolean) =>
-  h(
-    'div.sideHead',
-    h('h2', settingsName()),
-    small ? h('button.close', { type: 'button', onclick: shut }, L('Fermer', 'Close')) : null
-  )
+const choice = (small: boolean) => h('div.sideHead', h('h2', settingsName()), small ? cross(shut) : null)
 /** What was changed, over the list. On a phone it stands over the picture, which stays in sight. */
 const changesHere = (small: boolean, setting: string) => (small || setting ? null : changeBar())
 export function renderSide() {

@@ -451,14 +451,15 @@ function build() {
         'div.bandHead',
         h('b', item.name ?? L('Les 8 760 heures de l’année', 'The 8,760 hours of the year')),
         legend(key),
+        // On a computer a change adds no row under the year.
+        small ? null : view.foot,
         h(
           'span.how',
           L('Tirez les bords du cadre jusqu’aux jours voulus.', 'Drag the edges of the frame to the days you want.')
         )
       ),
       small ? h('div.peaks', peaks) : null,
-      view.foot,
-      small ? view.others : null,
+      small ? [view.foot, view.others] : null,
       h('p.bandNote', item.note ?? '')
     )
   }
