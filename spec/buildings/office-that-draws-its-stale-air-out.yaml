@@ -27,8 +27,7 @@ left_out:
   - { components: [group-gains], page: '316, 320', because: 'the heat of people, equipment and light, and where the heat of the emitters goes, are left out (Eqs. 346 to 348 and 372)' }
   - { components: [heating-and-cooling-need], page: '320, 521', because: 'the need for heat and cold, and so the power of the emitters, is left out' }
   - { components: [long-heat-storage], page: '312, 318', because: 'the slow storage of heat in the building is not described. It is 0 in the calculation of consumption, and counts for the summer comfort only' }
-  - { components: [season-running-sums], page: '87, 92', because: 'the sums of needs that end a season belong to the heating and cooling, which the file leaves out' }
-
+  - { components: [season-running-sums], page: '87, 90, 92', because: 'The file does not add up the needs and the hours of discomfort of the last four weeks. Without these sums the days on which the seasons start and end are not calculated' }
 expected:
   - { input: zone-air-balance@building.q_m_spec_repris, from: ventilation-flows-outside-homes@ventilation/extract.q_m_spec_repris, page: '154, 155, 341, 468', because: 'Eqs. 152 and 154 take the flow drawn out of the group, already negative and with only the leaks inside the heated volume (Eqs. 428 and 775); q_m_air_extrait of the fan also holds the leaks outside it (Eqs. 430 and 654).' }
   - { input: air-entering-a-group@group.q_m, from: [zone-air-balance@building.q_m_neuf_def, zone-air-balance@building.q_m_neuf_EA], zero: [zone-air-balance@building.q_m_hall], page: '157, 159', because: 'the fresh air through the envelope is given in its two parts, leaks and inlets. The fan blows nothing in. With one group no air comes from a hall (Eqs. 167 and 168)' }

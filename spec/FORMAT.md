@@ -194,6 +194,14 @@ Of a sum, or a list of all sources, without a word for what belongs, `tools/foll
 
 **Every energy has a source.** For each input in Wh or W, also per m², that a component calculates during the year, a building file runs one of its sources, or says with a page why there is none: a line with `from: nothing`, or a row in `has_none` or `left_out` that names all components of the link. `follow.py` fails on any other, because a forgotten component leaves a year without that heat and no number shows it.
 
+**A reason must hold by itself.** Somebody reads it with only its page and the description of the building. In one reading of all reasons, a third had a weak reason or a wrong page, nearly always by one of these:
+
+- The page has the formula or the sentence, not a page near it, and is of the same case: with or without a cascade, for a zone or a building, for pipes with water or a fictitious network.
+- It names what this building has, and says which case holds. “Each fuel, if there is any” or “no hot water, or it comes from a tank” says neither.
+- It does not lean on another line, as “the same for zone 2” does.
+- Where the page is silent, open or prints something else, it names our reading and the component that has it. An empty `because` is for a page that says it plainly.
+- In `left_out` it says what would come on top. What the building surely lacks goes in `has_none`.
+
 Use a line for a heater, because new kinds of heaters join the links, and a row for a thing that the building lacks altogether. What a person enters, such as areas and nominal powers, is only counted, and `--nothing` lists it. An input without any `from` is not checked.
 
 ### Buildings with data

@@ -30,7 +30,7 @@ things:
     runs: { cooling-tower-water: all, cooling-tower-on-a-water-loop: all }
 
 has_none:
-  - { components: [return-from-emitters-cooled-by-the-ground], page: '984, 986', because: 'no floors or ceilings here are cooled by the ground without a machine. The sheet is for groups without cooling' }
+  - { components: [return-from-emitters-cooled-by-the-ground], page: 971, because: 'In both buildings a machine cools the rooms. This sheet is only for groups without cooling, where the ground cools the emitters without a machine' }
   - { components: [exchanger-for-cooling-with-the-ground], page: '963', because: 'no exchanger here takes cold from the ground or from ground water beside a machine' }
   - { components: [tank-totals, tank-totals-with-a-backup, cold-store-totals, two-part-store-totals], page: '688', because: 'the loop has no tank, and the hot water is left out' }
   - { components: [heat-pump-extract-air-limit, waste-water-heat-pump-limit], page: '813', because: 'the machine takes its heat from the water loop. Eq. 1291 has this limit for extracted air only' }
@@ -42,8 +42,8 @@ expected:
   - { input: cooling-pipes-between-groups@building.Q_sys_fr_ds, from: cooling-need-with-drying@building.Q_sys_fr_tot_em, page: '759, 527, 529, 585', because: 'the machine cools the air of the rooms itself, so its coil dries it. The cold with that share (Eq. 828) passes a fictitious network (Eq. 872)' }
   - { input: demand-on-heat-pumps-of-a-water-loop@pump.Q_req_gr_ch, from: demand-shares-of-a-generation@generation/heating.Q_req_gr, page: '633, 639' }
   - { input: demand-on-heat-pumps-of-a-water-loop@pump.Q_req_gr_fr, from: demand-shares-of-a-generation@generation/cooling.Q_req_gr, page: '633, 638' }
-  - { input: demand-on-heat-pumps-of-a-water-loop@pump.Aut_ch, from: running-season-of-a-group@building.Aut_ch_eff, page: 638 }
-  - { input: demand-on-heat-pumps-of-a-water-loop@pump.Aut_fr, from: running-season-of-a-group@building.Aut_fr_eff, page: 638 }
+  - { input: demand-on-heat-pumps-of-a-water-loop@pump.Aut_ch, from: running-season-of-a-group@building.Aut_ch_eff, page: '633, 638', because: 'Page 638 decides by the seasons of the group, while the table on p. 633 names those of the generation. We take those of the group (reading season-of-whom of demand-on-heat-pumps-of-a-water-loop)' }
+  - { input: demand-on-heat-pumps-of-a-water-loop@pump.Aut_fr, from: running-season-of-a-group@building.Aut_fr_eff, page: '633, 638', because: 'Page 638 decides by the seasons of the group, while the table on p. 633 names those of the generation. We take those of the group (reading season-of-whom of demand-on-heat-pumps-of-a-water-loop)' }
   - { input: demand-on-heat-pumps-of-a-water-loop@pump.Q_rest_ch_1, from: heat-pump-in-an-hour@pump/heating.Q_rest, page: 640 }
   - { input: demand-on-heat-pumps-of-a-water-loop@pump.Q_rest_fr_1, from: heat-pump-in-an-hour@pump/cooling.Q_rest, page: 639 }
   - { input: heat-pump-in-an-hour@pump/heating.Q_req, from: demand-on-heat-pumps-of-a-water-loop@pump.Q_req_ch, page: 639 }
@@ -51,26 +51,26 @@ expected:
   - { input: heat-pump-in-an-hour@pump/heating.en_service, from: demand-on-heat-pumps-of-a-water-loop@pump.appel_ch, page: 639 }
   - { input: heat-pump-in-an-hour@pump/cooling.en_service, from: demand-on-heat-pumps-of-a-water-loop@pump.appel_fr, page: 638 }
   - { input: heat-pump-in-an-hour@pump/heating|cooling.theta_amont, from: heat-pump-water-source@generation.theta_amont, page: 925 }
-  - { input: heat-pump-in-an-hour@pump/heating.theta_aval, from: temperature-of-a-generation@generation.theta_aval_ch, page: '633, 663' }
-  - { input: heat-pump-in-an-hour@pump/cooling.theta_aval, from: demand-and-temperature-for-cooling@generation.theta_aval_fr, page: '633, 663' }
+  - { input: heat-pump-in-an-hour@pump/heating.theta_aval, from: temperature-of-a-generation@generation.theta_aval_ch, page: '633, 640', because: 'The heat pump of the loop is called for heating with θaval_ch, the temperature that the control of the generation gives' }
+  - { input: heat-pump-in-an-hour@pump/cooling.theta_aval, from: demand-and-temperature-for-cooling@generation.theta_aval_fr, page: '633, 639', because: 'The heat pump of the loop is called for cooling with θaval_fr, the temperature that the control of the generation gives' }
   - { input: balance-of-a-water-loop@generation.phi_rejet, from: [heat-pump-in-an-hour@pump/heating.phi_rejet, heat-pump-in-an-hour@pump/cooling.phi_rejet], page: 640 }
   - { input: balance-of-a-water-loop@generation.theta_be, from: ground-temperature-of-the-month@generation.theta_b, page: 925 }
-  - { input: balance-of-a-water-loop@generation.Aut_ch, from: season-of-a-generation@building.Aut_ch, page: 642 }
-  - { input: balance-of-a-water-loop@generation.Aut_fr, from: season-of-a-generation@building.Aut_fr, page: 643 }
+  - { input: balance-of-a-water-loop@generation.Aut_ch, from: season-of-a-generation@building.Aut_ch, page: '633, 642', because: 'The heater of the loop serves the whole generation. It follows the season of the generation, not that of one group' }
+  - { input: balance-of-a-water-loop@generation.Aut_fr, from: season-of-a-generation@building.Aut_fr, page: '633, 643', because: 'The tower cools the loop for all groups. It follows the cooling season of the generation, not that of one group' }
   - { input: balance-of-a-water-loop@generation.Q_rest_chaud_1, from: combustion-boiler@boiler.Q_rest_ch, page: 643 }
   - { input: balance-of-a-water-loop@generation.Q_rest_froid_1, from: cooling-tower-on-a-water-loop@tower.Q_rest, page: 644 }
   - { input: combustion-boiler@boiler.Q_req_ch, from: balance-of-a-water-loop@generation.Q_req_chaud, page: 642 }
   - { input: combustion-boiler@boiler.theta_aval_ch, from: balance-of-a-water-loop@generation.theta_aval_chaud, page: 642 }
-  - { input: combustion-boiler@boiler.Aut_ch, from: season-of-a-generation@building.Aut_ch, page: 642 }
+  - { input: combustion-boiler@boiler.Aut_ch, from: season-of-a-generation@building.Aut_ch, page: '633, 642', because: 'The boiler heats the loop for all groups. It is switched on in the season of the generation, not in that of one group' }
   - { input: cooling-tower-on-a-water-loop@tower.Q_req, from: balance-of-a-water-loop@generation.Q_req_froid, page: 643 }
   - { input: cooling-tower-on-a-water-loop@tower.theta_amont, from: heat-pump-water-source@generation.theta_amont, page: 643 }
   - { input: cooling-tower-on-a-water-loop@tower.theta_es_tour, from: cooling-tower-water@tower.theta_es_tour, page: 643 }
   - { input: generation-totals@generation.Q_cef_1_50, from: [heat-pump-in-an-hour@pump/heating.Q_cef_1_50, combustion-boiler@boiler.Q_cef_1_50], page: '640, 642' }
   - { input: generation-totals@generation.Q_cef_2_50, from: [heat-pump-in-an-hour@pump/cooling.Q_cef_2_50, cooling-tower-on-a-water-loop@tower.Q_cef_2_50], page: '639, 644' }
   - { input: temperature-of-a-generation@generation.Q_req_tot_ar_ch, from: without-effect, page: '664, 671 to 673', because: 'the networks of a water loop are fictitious and the heat pumps warm air (p. 664). Their temperature then comes from Eq. 1012 alone, which does not look at what was left over. Eq. 1014 would add the rest of the boiler (p. 643)' }
-  - { input: generation-totals@generation.Q_rep_ch, from: [combustion-boiler@boiler.Q_rest_ch, balance-of-a-water-loop@generation.Q_attente_chaud], page: '642, 643, 688', because: 'in a loop the heat still missing is what its boiler could not give, or what waits while the boiler is switched off' }
+  - { input: generation-totals@generation.Q_rep_ch, from: [combustion-boiler@boiler.Q_rest_ch, balance-of-a-water-loop@generation.Q_attente_chaud], page: '642, 643, 688', because: 'In the season it is what the boiler of the loop could not give. Outside it the boiler is off, and we let the heat wait (reading demand-outside-the-season of balance-of-a-water-loop). One of the two is always 0' }
   - { input: generation-totals@generation.Q_rep_ecs, from: nothing, page: '688', because: 'hot water is left out' }
-  - { input: generation-totals@generation.Q_cef_3_50, from: nothing, page: '637, 688', because: 'the loop makes no hot water: idfonction is 1 or 2' }
+  - { input: generation-totals@generation.Q_cef_3_50, from: nothing, page: '638, 639, 642, 688', because: 'The heat pumps of a loop are called for cooling or heating only (idfonction 2 or 1), and its boiler for heating only. So no electricity counts for hot water' }
   - { input: combustion-boiler@boiler.Q_req_ecs, from: nothing, page: '637', because: 'the boiler of a loop only heats (idfougen = 1)' }
   - { input: electricity-of-one-machine@pump.Q_cef_ecs, from: nothing, page: '657, 687', because: 'this machine makes no hot water, so it is never called for it' }
   - { input: electricity-of-one-machine@pump.W_aux_pro_ecs, from: nothing, page: '657, 687', because: 'this machine makes no hot water, so it is never called for it' }

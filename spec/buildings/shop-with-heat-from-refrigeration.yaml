@@ -45,15 +45,15 @@ has_none:
   - { components: [losses-of-the-pipes-to-an-air-handling-unit, pipes-to-an-air-handling-unit], page: '568, 610', because: 'no air handling unit here has coils that a generation supplies, so there are no pipes to one' }
   - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
   - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
-  - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground, pumps-of-cooling-with-the-ground], page: '984, 986', because: 'no floors or ceilings here are cooled by the ground without a machine. The sheet is for groups without cooling' }
+  - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground, pumps-of-cooling-with-the-ground], page: 971, because: 'No emitter in the rooms gets cold from the ground without a cooling machine, so there is no such network and no pump for it. The sheet is only for groups without cooling' }
   - { components: [exchanger-for-cooling-with-the-ground], page: '963', because: 'no exchanger here takes cold from the ground or from ground water beside a machine' }
   - { components: [solar-inverter], page: '1392, 1393', because: 'no solar panels with an inverter on the building or its plot' }
-  - { components: [electricity-of-a-generation-by-group, cogeneration-unit], page: '1392', because: 'no machine here makes heat and electricity together, so Eq. 2520 adds up nothing' }
+  - { components: [electricity-of-a-generation-by-group, cogeneration-unit], page: 1392, because: 'No cogeneration unit stands here, so Eq. 2520 adds up nothing. The electricity of solar panels is counted apart, in Eq. 2523' }
   - { components: [tank-draw-through-a-coil, tank-draw-through-a-coil-with-a-separate-backup], page: '1093, 1094', because: 'no coil in the tank takes heat out: the hot water itself is drawn, which Eq. 1773 counts by its volume' }
   - { components: [tank-warmed-through-pipes], page: '1097, 1156', because: 'the heater gives its heat inside the tank, in the lowest zone (Eq. 1947), and not through water that enters higher up' }
   - { components: [exchanger-for-hot-water-in-an-hour, tank-that-keeps-a-loop-warm], page: '1138', because: 'no exchanger for hot water stands beside the tank, so there is no pump for one' }
   - { components: [tank-draw-for-heating-through-an-exchanger], page: '1118, 1120', because: 'no exchanger for the heating stands beside the tank, so there is no pump for one' }
-  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity, waste-water-heat-pump-pump], page: '687', because: 'no heater here takes heat from outdoor air, water or the soil through a fan or pump of its own. The machines that cool food are not counted' }
+  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity, waste-water-heat-pump-pump], page: 687, because: 'No heater here is a heat pump with a source in outdoor air, water, soil or waste water. The machines that cool the food are not counted: see the readings electricity-of-the-cold-production of heat-from-cold-rooms and electricity-of-the-refrigeration of refrigeration-heat' }
   - { components: [light-of-common-parts], page: '502', because: 'no homes share halls and stairs here. The sheet is for those of a block of flats' }
   - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes], page: '595, 608, 609', because: 'one group with its own generation, so the shared network has length 0 and no pump: no losses and no electricity' }
 
@@ -93,7 +93,7 @@ expected:
   - { input: tank-totals@hot-water-tank.phi_vc_base, from: [refrigeration-tank-totals@refrigeration.phi_vc], page: '1846', because: "losses of the heating tank are the losses of the main heater" }
   - { input: tank-totals@hot-water-tank.Q_req_ECS, from: [generation-control@generation/hot-water.Q_req], page: '1163', because: "same demand as in the draws" }
   - { input: tank-totals@hot-water-tank.Q_cons, from: refrigeration-tank-totals@refrigeration.Q_cef_3_50, zero: [refrigeration-tank-totals@refrigeration.Q_cons], page: '1846, 1163', because: 'the pump is all the electricity of this heater. The sheet prints it as an auxiliary beside Qcons = 0. Here it counts once, as what a heater with electricity uses' }
-  - { input: tank-totals@hot-water-tank.W_aux_pro, from: nothing, page: '1846', because: 'the same pump, already in Q_cons' }
+  - { input: tank-totals@hot-water-tank.W_aux_pro, from: nothing, page: '1163, 1846', because: 'The sheet prints the pump between the two tanks as Waux_pro and also as Qcef(3;50). We pass it to this tank once, as Q_cons, so it must not come in again here. Eq. 1960 shares both in the same way' }
   - { input: tank-totals-with-a-backup@hot-water-tank.Q_req_CH, from: nothing, page: '1163', because: "the tank only makes hot water, so no use of it goes to heating" }
   - { input: tank-totals-with-a-backup@hot-water-tank.Q_req_ECS, from: [generation-control@generation/hot-water.Q_req], page: '1163', because: "same demand as in the draws" }
   - { input: tank-totals-with-a-backup@hot-water-tank.Q_cons_ap, from: [joule-generator@element/hot-water.Q_cons], page: '1163', because: "electricity of the element" }
@@ -167,5 +167,5 @@ expected:
   - { input: refrigeration-heat@refrigeration/heating.phi_pertes, from: nothing, page: '1853', because: 'step C2 has no losses: step E5 took them off' }
   - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_fr, from: nothing, page: '956, 959', because: 'a boiler does not cool' }
   - { input: demand-of-a-group-on-the-generators@group.Q_sys_gr, from: [losses-of-the-heating-pipes@group.Q_sys_ch_ds], page: '586, 593', because: 'what the group asks of the shared network' }
-  - { input: demand-of-a-group-on-the-generators@group.Q_sys_ds_req, from: [pipes-between-groups@group.Q_sys_ds_req_ch], page: '593, 594', because: 'the same for all groups, before the losses of the shared pipes' }
-  - { input: demand-of-a-group-on-the-generators@group.Q_sys_dp, from: [pipes-between-groups@group.Q_sys_ch], page: '607, 668', because: 'with the losses of the shared pipes' }
+  - { input: demand-of-a-group-on-the-generators@group.Q_sys_ds_req, from: [pipes-between-groups@group.Q_sys_ds_req_ch], page: '593, 594', because: 'Eq. 889 adds up what the networks behind the shared network ask for, before its own losses. There is one group here, so it is the demand of that group' }
+  - { input: demand-of-a-group-on-the-generators@group.Q_sys_dp, from: [pipes-between-groups@group.Q_sys_ch], page: '595, 608', because: 'All heating pipes belong to the one group, so the shared pipes have a length of 0 (note on p. 595) and Eq. 928 adds no losses' }

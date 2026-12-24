@@ -34,10 +34,10 @@ things:
 
 expected:
   - { input: equivalent-emitter-of-a-group@unit.Rat_s_ch, from: emitter-shares-with-an-air-unit@group.Rat_s_air, page: '531, 532', because: 'the rooms of both parts' }
-  - { input: equivalent-emitter-of-a-group@unit.Rat_t_ch, from: emitter-shares-with-an-air-unit@group.Rat_t_air, page: '531, 532' }
+  - { input: equivalent-emitter-of-a-group@unit.Rat_t_ch, from: emitter-shares-with-an-air-unit@group.Rat_t_air, page: '531, 532', because: 'By our reading unit-in-two-lines (one-line) of emitter-shares-with-an-air-unit the unit is one emitter, with the mean of its shares in parts A and B weighted by area. By our reading rooms-out-of-reach (as-a-fourth-part) of emitter-shares-with-an-air-unit the rooms that it does not heat are a part of their own' }
   - { input: equivalent-emitter-of-a-group@radiators-in-the-bedrooms.Rat_s_ch, from: emitter-shares-with-an-air-unit@group.Rat_s_B, page: 532 }
   - { input: equivalent-emitter-of-a-group@radiators-in-the-bedrooms.Rat_t_ch, from: emitter-shares-with-an-air-unit@group.Rat_t_autre_B, page: 532 }
   - { input: equivalent-emitter-of-a-group@radiator-in-the-bathroom.Rat_s_ch, from: emitter-shares-with-an-air-unit@group.Rat_s_SDB, page: 532 }
   - { input: equivalent-emitter-of-a-group@radiator-in-the-bathroom.Rat_t_ch, from: nothing, page: 532, because: '1, for it is alone in its rooms' }
-  - { input: equivalent-emitter-of-a-group@radiator-out-of-reach.Rat_s_ch, from: emitter-shares-with-an-air-unit@group.Rat_s_hors, page: '531, 532' }
+  - { input: equivalent-emitter-of-a-group@radiator-out-of-reach.Rat_s_ch, from: emitter-shares-with-an-air-unit@group.Rat_s_hors, page: '531, 532', because: 'By our reading unit-in-two-lines (one-line) of emitter-shares-with-an-air-unit the unit is one emitter, with the mean of its shares in parts A and B weighted by area. By our reading rooms-out-of-reach (as-a-fourth-part) of emitter-shares-with-an-air-unit the rooms that it does not heat are a part of their own' }
   - { input: equivalent-emitter-of-a-group@radiator-out-of-reach.Rat_t_ch, from: nothing, page: 532, because: '1, for it is alone in its rooms' }

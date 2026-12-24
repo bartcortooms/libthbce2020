@@ -42,9 +42,9 @@ has_none:
   - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
   - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
   - { components: [fans-of-the-emitters], page: '524', because: 'the emitters are radiators, without fans. The page speaks of fan coils and other emitters in ducts or cases' }
-  - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground], page: '984, 986', because: 'no floors or ceilings here are cooled by the ground without a machine. The sheet is for groups without cooling' }
+  - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground], page: 971, because: 'No emitter in the rooms gets cold from the ground without a cooling machine. The sheet is only for groups without cooling, so it is not for rooms that another system cools' }
   - { components: [solar-inverter], page: '1392, 1393', because: 'no solar panels with an inverter on the building or its plot' }
-  - { components: [electricity-of-a-generation-by-group], page: '1392', because: 'no machine here makes heat and electricity together, so Eq. 2520 adds up nothing' }
+  - { components: [electricity-of-a-generation-by-group], page: 1392, because: 'Eq. 2520 adds up the electricity of cogeneration only, and none of the machines described here is a cogeneration unit' }
   - { components: [tank-draw-through-a-coil, tank-draw-through-a-coil-with-a-separate-backup], page: '1093, 1094', because: 'no coil in the tank takes heat out: the hot water itself is drawn, which Eq. 1773 counts by its volume' }
   - { components: [tank-warmed-through-pipes], page: '1097, 1156', because: 'the heater gives its heat inside the tank, in the lowest zone (Eq. 1947), and not through water that enters higher up' }
   - { components: [exchanger-for-hot-water-in-an-hour, tank-that-keeps-a-loop-warm], page: '1138', because: 'no exchanger for hot water stands beside the tank, so there is no pump for one' }
@@ -97,7 +97,7 @@ expected:
   - { input: combustion-boiler@boiler.Q_req_ecs, from: nothing, page: '678, 704', because: '0. The boiler is not among the heaters for hot water.' }
   - { input: combustion-boiler@boiler.Q_req_ch, from: [demand-on-one-of-several-heaters@boiler/heating.Q_req], page: '680, 706', because: 'What the cascade asks of the second heater.' }
   - { input: heating-and-cooling-need@group.Aut_ch_pro, from: [running-season-of-a-group@group.Aut_ch_eff], page: '506, 524, 554-555', because: 'The need is computed with the effective season of the group, which can follow that of the generation (Eq. 840-841).' }
-  - { input: heating-and-cooling-need@group.Aut_fr_pro, from: [running-season-of-a-group@group.Aut_fr_eff], page: '506, 524, 554-555', because: 'The same for cooling, always 0 here.' }
+  - { input: heating-and-cooling-need@group.Aut_fr_pro, from: [running-season-of-a-group@group.Aut_fr_eff], page: '506, 524, 554-555', because: 'The cooling season of the group decides whether it may be cooled. It is 0 in every hour, because nothing cools here' }
   - { input: generation-control@generation/heating.id_encl, from: without-effect, page: '670, 680', because: 'Heating depends on the season of the generation; this indicator only switches hot water.' }
   - { input: generation-control@generation/hot-water.id_encl, from: [hot-water-pipes-between-groups@group.id_encl], page: '670, 1078', because: 'Eq. 1007 and 1736.' }
   - { input: generation-totals@generation.id_relance_ch, from: [temperature-of-a-generation@generation.id_relance_ch], page: '670, 688', because: 'Eq. 1005 and 1059: restart at the level of the generation.' }
@@ -105,7 +105,7 @@ expected:
   - { input: gas-absorption-heat-pump-in-an-hour@machine/hot-water.en_service, from: [tank-thermostat@tank.en_service], page: '667, 1109, 1160', because: 'For the tank the heater is driven by the tank and not by the heating season.' }
   - { input: gas-absorption-heat-pump-in-an-hour@machine/heating.R_puis_dispo, from: [demand-on-one-of-several-heaters@machine/heating.R_pui_dispo], page: '667, 680', because: 'One less the time that the machine needed for the tank.' }
   - { input: gas-absorption-heat-pump-in-an-hour@machine/hot-water.R_puis_dispo, from: nothing, page: '667, 678', because: '1: hot water comes first and has the whole hour.' }
-  - { input: gas-absorption-heat-pump-in-an-hour@machine/heating|hot-water.i_ecs_seule, from: nothing, page: '678, 687, 819', because: 'No result gives it for a machine that warms a tank. Enter 1 while Aut_ch of the season of the generation is 0, and 0 otherwise (p. 675). The power at rest then counts once' }
+  - { input: gas-absorption-heat-pump-in-an-hour@machine/heating|hot-water.i_ecs_seule, from: nothing, page: '678, 687', because: 'The pages set this mark to 1 while Aut_ch of the generation is 0, because the machine also heats the rooms (p. 678). Our links for it hold only for a heater without a tank, so here it is entered by hand: 1 less Aut_ch of season-of-a-generation, in every hour' }
   - { input: demand-on-one-of-several-heaters@machine/heating.R_fonctecs, from: [gas-absorption-heat-pump-in-an-hour@machine/hot-water.tau_charge], page: '667, 673, 886', because: 'Part of the hour at full power for the tank. With the whole hour free it is the load in the run for hot water (Eq. 1348).' }
   - { input: demand-on-one-of-several-heaters@boiler/heating.R_fonctecs, from: nothing, zero: [combustion-boiler@boiler.R_fonctecs], page: '680, 704', because: '0: the boiler makes no hot water (note under Eq. 1084).' }
   - { input: source-electricity-by-use@machine.Aut_fr, from: nothing, page: '554, 687', because: 'Nothing cools, so it is 0 all year (Eq. 839)' }
@@ -123,29 +123,29 @@ expected:
   - { input: tank-totals@tank.theta_c_base, from: [setpoint-of-a-tank@tank.theta_c_base], page: '1156, 1162', because: 'With one heater the setpoint of the base is the one to reach (Eq. 1959).' }
   - { input: gas-absorption-heat-pump-at-full-load@machine/heating.theta_aval, from: [temperature-of-a-generation@generation.theta_aval_ch], page: '671-672, 680', because: 'Eq. 1010: temperature of the generation for heating through water, the same for all heaters.' }
   - { input: gas-absorption-heat-pump-at-full-load@machine/hot-water.theta_aval, from: [exchanger-of-a-tank-heater@machine/base.theta_aval], page: '671, 1149-1150, 1161', because: 'A heater of a tank works at the temperature of the tank, raised by the exchanger.' }
-  - { input: gas-absorption-heat-pump-in-an-hour@machine/heating.theta_aval, from: [temperature-of-a-generation@generation.theta_aval_ch], page: '671-672, 680', because: 'The same as at full load (Eq. 1010).' }
-  - { input: gas-absorption-heat-pump-in-an-hour@machine/hot-water.theta_aval, from: [exchanger-of-a-tank-heater@machine/base.theta_aval], page: '671, 1149-1150, 1161', because: 'The same as at full load.' }
+  - { input: gas-absorption-heat-pump-in-an-hour@machine/heating.theta_aval, from: [temperature-of-a-generation@generation.theta_aval_ch], page: '671-672, 680', because: 'Eq. 1010 gives the temperature of the generation for heating through water, which holds for all its heaters' }
+  - { input: gas-absorption-heat-pump-in-an-hour@machine/hot-water.theta_aval, from: [exchanger-of-a-tank-heater@machine/base.theta_aval], page: '671, 1149-1150, 1161', because: 'The heater of a tank works at the temperature of the tank, raised for its exchanger' }
   - { input: exchanger-of-a-tank-heater@machine/base.theta_injecte_base, from: without-effect, page: '1088, 1097-1098', because: 'The machine heats through an exchanger low in the tank. This temperature is only used when the water enters through pipes at the top.' }
   - { input: tank-temperature-at-the-exchanger@machine/base.theta_b1_drawn, from: [tank-zones@tank/draw-4.theta_b1], page: '1097, 1157', because: 'Eq. 1785: after the last of the four draws, before heat is put in.' }
-  - { input: tank-temperature-at-the-exchanger@machine/base.theta_b2_drawn, from: [tank-zones@tank/draw-4.theta_b2], page: '1097, 1157', because: 'The same for zone 2.' }
-  - { input: tank-temperature-at-the-exchanger@machine/base.theta_b3_drawn, from: [tank-zones@tank/draw-4.theta_b3], page: '1097, 1157', because: 'The same for zone 3.' }
-  - { input: tank-temperature-at-the-exchanger@machine/base.theta_b4_drawn, from: [tank-zones@tank/draw-4.theta_b4], page: '1097, 1157', because: 'The same for zone 4.' }
+  - { input: tank-temperature-at-the-exchanger@machine/base.theta_b2_drawn, from: [tank-zones@tank/draw-4.theta_b2], page: '1097, 1157', because: 'Eq. 1785 takes zone 2 after the draws and before the heat goes in' }
+  - { input: tank-temperature-at-the-exchanger@machine/base.theta_b3_drawn, from: [tank-zones@tank/draw-4.theta_b3], page: '1097, 1157', because: 'Eq. 1785 takes zone 3 after the draws and before the heat goes in' }
+  - { input: tank-temperature-at-the-exchanger@machine/base.theta_b4_drawn, from: [tank-zones@tank/draw-4.theta_b4], page: '1097, 1157', because: 'Eq. 1785 takes zone 4 after the draws and before the heat goes in' }
   - { input: combustion-boiler@boiler.theta_aval_ecs, from: without-effect, page: '671, 704-707', because: 'It only matters for hot water, and this boiler makes none.' }
   - { input: combustion-boiler@boiler.theta_aval_ch, from: [temperature-of-a-generation@generation.theta_aval_ch], page: '671-672, 680', because: 'Eq. 1010: the same temperature for all heaters of the generation.' }
   - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.V_z, from: [passes-of-a-tank@tank.V_z_min], page: '1105, 1156-1157', because: 'One pass cannot draw more than the smallest zone (Eq. 1794, 1797).' }
   - { input: tank-temperature-at-the-exchanger@machine/base.V_1, from: [tank-losses@tank.V_z], page: '1091, 1096', because: 'With one heater the four zones are equal, a quarter of the tank each. V_z_bas of passes-of-a-tank should be the same number.' }
-  - { input: tank-temperature-at-the-exchanger@machine/base.V_2, from: [tank-losses@tank.V_z], page: '1091, 1096', because: 'The same for zone 2.' }
-  - { input: tank-temperature-at-the-exchanger@machine/base.V_3, from: [tank-losses@tank.V_z], page: '1091, 1096', because: 'The same for zone 3.' }
-  - { input: tank-temperature-at-the-exchanger@machine/base.V_4, from: [tank-losses@tank.V_z], page: '1091, 1096', because: 'The same for zone 4.' }
+  - { input: tank-temperature-at-the-exchanger@machine/base.V_2, from: [tank-losses@tank.V_z], page: '1091, 1096', because: 'The four zones are equal, so zone 2 is a quarter of the tank' }
+  - { input: tank-temperature-at-the-exchanger@machine/base.V_3, from: [tank-losses@tank.V_z], page: '1091, 1096', because: 'The four zones are equal, so zone 3 is a quarter of the tank' }
+  - { input: tank-temperature-at-the-exchanger@machine/base.V_4, from: [tank-losses@tank.V_z], page: '1091, 1096', because: 'The four zones are equal, so zone 4 is a quarter of the tank' }
   - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_1, from: nothing, page: '1104, 1159', because: '0. Losses are only counted after the last draw, once in the hour.' }
-  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_2, from: nothing, page: '1104, 1159', because: '0, as for zone 1.' }
-  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_3, from: nothing, page: '1104, 1159', because: '0, as for zone 1.' }
-  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_4, from: nothing, page: '1104, 1159', because: '0, as for zone 1.' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_2, from: nothing, page: '1104, 1159', because: 'The draws are calculated without the losses of zone 2, which count once, in a later step' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_3, from: nothing, page: '1104, 1159', because: 'The draws are calculated without the losses of zone 3, which count once, in a later step' }
+  - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_4, from: nothing, page: '1104, 1159', because: 'The draws are calculated without the losses of zone 4, which count once, in a later step' }
   - { input: tank-zones@tank/heating.phi_pertes_1, from: [tank-losses@tank.phi_pertes_1], page: '1092, 1097', because: 'Eq. 1770 and 1786.' }
   - { input: tank-zones@tank/heating.phi_pertes_2, from: [tank-losses@tank.phi_pertes_2], page: '1092, 1097', because: 'Eq. 1770 and 1786.' }
   - { input: tank-zones@tank/heating.phi_pertes_3, from: [tank-losses@tank.phi_pertes_3], page: '1092, 1097', because: 'Eq. 1770 and 1786.' }
   - { input: tank-zones@tank/heating.phi_pertes_4, from: [tank-losses@tank.phi_pertes_4], page: '1092, 1097', because: 'Eq. 1770 and 1786.' }
-  - { input: exchanger-of-a-tank-heater@machine/base.P_max, from: [gas-absorption-heat-pump-at-full-load@machine/hot-water.Pfou_pc_brut], page: '883, 1149', because: 'Heat at full load of one machine in the run for hot water. The edition gives no formula for this exchanger; the list points to the text of 2012.' }
+  - { input: exchanger-of-a-tank-heater@machine/base.P_max, from: [gas-absorption-heat-pump-at-full-load@machine/hot-water.Pfou_pc_brut], page: '837, 863, 1149', because: 'The pages give the exchanger no greatest power. By the readings rise-through-the-exchanger and temperature-of-the-greatest-power of exchanger-of-a-tank-heater it is the heat of one machine at full load, from a first run in the same hour at the temperature of the tank' }
   - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.Q_req_CH, from: nothing, page: '1159, 1160', because: 'the tank is for hot water only (Id_fousto = 3), so nothing is asked for the rooms' }
   - { input: tank-totals@tank.Q_w_sto_unit_report_ch, from: nothing, page: '1156, 1160', because: 'the tank is for hot water only (Id_fousto = 3), so the second step, for the rooms, is not done' }
   - { input: electricity-of-one-machine@machine.Q_cef_fr, from: nothing, page: '657, 687', because: 'this machine does not cool, so it is never called for cooling' }

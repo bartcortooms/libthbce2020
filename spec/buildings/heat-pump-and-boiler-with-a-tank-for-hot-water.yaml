@@ -1,5 +1,5 @@
 title: A heat pump and a boiler in cascade, both also warming one tank for hot water
-about: One home. For the rooms a heat pump comes first and a gas boiler adds what is missing, both without a tank. For hot water the heat pump is the main heater of a tank, and the boiler is the backup inside it.
+about: One home. For the rooms a heat pump on outdoor air comes first and a gas boiler adds what is missing, both without a tank. For hot water the heat pump is the main heater of a tank, and the boiler is the backup inside it.
 
 things:
   building:
@@ -38,7 +38,7 @@ has_none:
   - { components: [light-of-common-parts], page: '502', because: 'a single home. The sheet is for the halls and stairs that several homes share' }
   - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
   - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes], page: '595, 608, 609', because: 'the home has its own generation, so the shared network has length 0 and no pump: no losses and no electricity' }
-  - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground], page: '984, 986', because: 'no floors or ceilings here are cooled by the ground without a machine. The sheet is for groups without cooling' }
+  - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground], page: 971, because: 'No emitter in the rooms gets cold from the ground without a cooling machine. The sheet is only for groups without cooling, so it is not for rooms that another system cools' }
   - { components: [tank-draw-through-a-coil, tank-draw-through-a-coil-with-a-separate-backup], page: '1093, 1094', because: 'no coil in the tank takes heat out: the hot water itself is drawn, which Eq. 1773 counts by its volume' }
   - { components: [tank-warmed-through-pipes], page: '1097, 1156', because: 'the heater gives its heat inside the tank, in the lowest zone (Eq. 1947), and not through water that enters higher up' }
   - { components: [exchanger-for-hot-water-in-an-hour, tank-that-keeps-a-loop-warm], page: '1138', because: 'no exchanger for hot water stands beside the tank, so there is no pump for one' }
@@ -63,7 +63,7 @@ expected:
   - { input: generation-totals@generation.Q_rep_ch, from: heat-of-several-heaters@generation/heating.Q_rep, page: 681 }
   - { input: generation-totals@generation.Q_rep_ecs, from: nothing, page: 688, because: 'the hot water comes from a tank, which is judged apart' }
   - { input: generation-totals@generation.id_relance_ch, from: temperature-of-a-generation@generation.id_relance_ch, page: 670 }
-  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_3_50, heat-of-several-heaters@generation/heating.Q_cef_engen_compte, tank-totals-with-a-backup@tank.Q_cef_3_engen_ap], zero: [generation-totals@generation.Q_cef_gen_2_50, tank-totals@tank.Q_cef_3_engen], page: '688, 1389', because: 'one group, so the results are taken at once: the electricity of a generation as one sum, and beside it each fuel and the pump of a solar loop' }
+  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_3_50, heat-of-several-heaters@generation/heating.Q_cef_engen_compte, tank-totals-with-a-backup@tank.Q_cef_3_engen_ap], zero: [generation-totals@generation.Q_cef_gen_2_50, tank-totals@tank.Q_cef_3_engen], page: '688, 1389', because: 'There is one group, so all of the generation is its own: the electricity as one sum, and beside it the gas of the boiler, for the rooms and as the backup of the tank' }
   - { input: recovered-losses@generation.phi_dec_vc_sto, from: nothing, page: 1338, because: 'only for a central production with tanks or backup heaters in the groups; here the tank belongs to the generation' }
   - { input: recovered-losses@generation.phi_dec_vc_gnr, from: nothing, page: 1338, because: 'only for a central production with tanks or backup heaters in the groups; here the tank belongs to the generation' }
   - { input: heat-of-several-heaters@generation/heating.Q_fou, from: [heat-pump-in-an-hour@pump/heating.Q_fou, combustion-boiler@boiler.Q_fou_ch], page: 681 }
@@ -85,7 +85,7 @@ expected:
   - { input: heat-pump-in-an-hour@pump/heating.Q_req, from: demand-on-one-of-several-heaters@pump/heating.Q_req, page: 680 }
   - { input: heat-pump-hot-water-before-heating@pump/hot-water.Q_req, from: exchanger-of-a-tank-heater@pump/base.Q_req, page: 1149 }
   - { input: heat-pump-in-an-hour@pump/heating.en_service, from: demand-on-one-of-several-heaters@pump/heating.appel, page: 680 }
-  - { input: heat-pump-hot-water-before-heating@pump/hot-water.en_service, from: tank-thermostat@tank.en_service, page: 1109, because: 'the thermostat of the tank drives it, not the season' }
+  - { input: heat-pump-hot-water-before-heating@pump/hot-water.en_service, from: tank-thermostat@tank.en_service, page: 1109, because: 'The heater of a tank counts as in service in every hour of the year, also when the thermostat asks for nothing. This is our reading rest-hours-of-a-tank of heat-pump-in-an-hour' }
   - { input: heat-pump-in-an-hour@pump/heating.R_puis_dispo, from: demand-on-one-of-several-heaters@pump/heating.R_pui_dispo, page: '813, 818' }
   - { input: heat-pump-in-an-hour@pump/heating.theta_aval, from: temperature-of-a-generation@generation.theta_aval_ch, page: 680 }
   - { input: heat-pump-hot-water-before-heating@pump/hot-water.theta_aval, from: exchanger-of-a-tank-heater@pump/base.theta_aval, page: '1149, 1150' }
@@ -101,7 +101,7 @@ expected:
   - { input: exchanger-of-a-tank-heater@boiler/backup.theta_injecte_base, from: without-effect, page: 1098, because: 'without effect: heat enters through an exchanger; pipes are not allowed with a backup inside' }
   - { input: exchanger-of-a-tank-heater@pump/base.theta_b_moy_ech, from: tank-temperature-at-the-exchanger@pump/base.theta_b_moy_ech, page: 1149 }
   - { input: exchanger-of-a-tank-heater@boiler/backup.theta_b_moy_ech, from: tank-temperature-at-the-exchanger@boiler/backup.theta_b_moy_ech, page: 1149 }
-  - { input: exchanger-of-a-tank-heater@pump/base.P_max, from: heat-pump-at-full-load@pump/hot-water.Pfou_pc_brut, page: 813 }
+  - { input: exchanger-of-a-tank-heater@pump/base.P_max, from: heat-pump-at-full-load@pump/hot-water.Pfou_pc_brut, page: '813, 1149', because: 'The pages give the exchanger no greatest power. By the readings rise-through-the-exchanger and temperature-of-the-greatest-power of exchanger-of-a-tank-heater it is the heat of one machine at full load, from a first run in the same hour at the temperature of the tank' }
   - { input: demand-on-one-of-several-heaters@pump/heating.Q_rest_prec, from: nothing, page: 678, because: 'without effect: the first of the cascade takes the whole demand' }
   - { input: demand-on-one-of-several-heaters@boiler/heating.Q_rest_prec, from: heat-pump-in-an-hour@pump/heating.Q_rest, page: '679, 681' }
   - { input: demand-on-one-of-several-heaters@pump/heating.R_fonctecs, from: heat-pump-hot-water-before-heating@pump/hot-water.tau_charge, page: 818, because: 'for hot water the load is the part of the hour at full power' }
@@ -127,7 +127,7 @@ expected:
   - { input: tank-temperature-at-the-exchanger@boiler/backup.V_2, from: tank-losses@tank.V_z, page: 1091, because: 'the backup warms half of the tank, so the four zones are equal' }
   - { input: tank-temperature-at-the-exchanger@boiler/backup.V_3, from: tank-losses@tank.V_z, page: 1091, because: 'the backup warms half of the tank, so the four zones are equal' }
   - { input: tank-temperature-at-the-exchanger@boiler/backup.V_4, from: tank-losses@tank.V_z, page: 1091, because: 'the backup warms half of the tank, so the four zones are equal' }
-  - { input: tank-totals@tank.W_aux_pro, from: heat-pump-hot-water-before-heating@pump/hot-water.W_aux_pro, page: '1163, 820', because: 'Eq. 1960 adds Waux_pro of the main heater to the electricity, so this is the value it names (Eq. 1337). Its Qcons already contains Waux0 (Eq. 1303, 1327), so read literally the auxiliaries of an electric heat pump count twice' }
+  - { input: tank-totals@tank.W_aux_pro, from: heat-pump-hot-water-before-heating@pump/hot-water.W_aux_pro, page: '820, 1163', because: 'Eq. 1960 names Waux_pro of the main heater, here the heat pump (Eq. 1337). By the reading power-at-rest-of-a-heat-pump tank-totals does not add it to Q_cons' }
   - { input: tank-totals-with-a-backup@tank.phi_vc_ap, from: combustion-boiler@boiler.phi_vc, page: '1151, 1163, 708', because: 'the losses of the backup are those of its generator sheet; that sheet gives one value for both services' }
   - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.theta_entrant, from: hot-water-pipes-between-groups@building.theta_entrant_prim_e, page: '1093, 1159', because: 'mean by flow of cold water and return of the loop, Eq. 1951' }
   - { input: tank-zones@tank/base|heating.theta_entrant, from: without-effect, page: '1093, 1097', because: 'no water is drawn in these steps; Eq. 1786 does not use the entering temperature' }
@@ -150,12 +150,12 @@ expected:
   - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.V_z, from: passes-of-a-tank@tank.V_z_min, page: '1105, 1156, 1091', because: 'all four zones are equal here, f_aux = 0.5' }
   - { input: heat-pump-at-full-load@pump/heating.theta_aval, from: temperature-of-a-generation@generation.theta_aval_ch, page: '671, 672, 1156', because: 'for the rooms the pump works directly, so with the temperature of the generation' }
   - { input: heat-pump-at-full-load@pump/hot-water.theta_aval, from: exchanger-of-a-tank-heater@pump/base.theta_aval, page: '671, 1149, 1161', because: 'a heater of a tank sees the tank through the exchanger' }
-  - { input: generation-totals@generation.W_rechauffe, from: hot-water-pipes-between-groups@building.W_rechauffe, page: 688, because: 'Eq. 1057: the generation that supplies the loop' }
-  - { input: tank-thermostat-of-a-backup@tank.V_1, from: tank-losses@tank.V_z, page: 1091, because: 'V/4 for each zone without a backup, or with one that warms half of the tank' }
-  - { input: tank-thermostat-of-a-backup@tank.V_2, from: tank-losses@tank.V_z, page: 1091, because: 'V/4 for each zone without a backup, or with one that warms half of the tank' }
-  - { input: tank-thermostat-of-a-backup@tank.V_3, from: tank-losses@tank.V_z, page: 1091, because: 'V/4 for each zone without a backup, or with one that warms half of the tank' }
-  - { input: tank-thermostat-of-a-backup@tank.V_4, from: tank-losses@tank.V_z, page: 1091, because: 'V/4 for each zone without a backup, or with one that warms half of the tank' }
-  - { input: exchanger-of-a-tank-heater@boiler/backup.P_max, from: nothing, page: '707, 1149', because: 'entered: the nominal power for hot water. P_max of the boiler is averaged over both services, and the exchanger sees only one' }
+  - { input: generation-totals@generation.W_rechauffe, from: hot-water-pipes-between-groups@building.W_rechauffe, page: 688, because: 'Eq. 1057 adds the electricity of a heater in the shared hot water pipes to the generation that supplies them. This is the only generation that makes hot water here. Without a loop the result is 0' }
+  - { input: tank-thermostat-of-a-backup@tank.V_1, from: tank-losses@tank.V_z, page: 1091, because: 'The backup warms half of the tank (f_aux = 0.5), so each of the four zones is a quarter of it' }
+  - { input: tank-thermostat-of-a-backup@tank.V_2, from: tank-losses@tank.V_z, page: 1091, because: 'The backup warms half of the tank (f_aux = 0.5), so each of the four zones is a quarter of it' }
+  - { input: tank-thermostat-of-a-backup@tank.V_3, from: tank-losses@tank.V_z, page: 1091, because: 'The backup warms half of the tank (f_aux = 0.5), so each of the four zones is a quarter of it' }
+  - { input: tank-thermostat-of-a-backup@tank.V_4, from: tank-losses@tank.V_z, page: 1091, because: 'The backup warms half of the tank (f_aux = 0.5), so each of the four zones is a quarter of it' }
+  - { input: exchanger-of-a-tank-heater@boiler/backup.P_max, from: nothing, page: '704, 707, 1149', because: 'Eq. 1115 averages the greatest power over hot water and heating, so it does not fit an exchanger for hot water. That the power limits the rise is the reading rise-through-the-exchanger. We enter the nominal power of the boiler as project data, and so leave out the small correction of Eq. 1082 for the temperature' }
   - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.Q_req_CH, from: nothing, page: '1159, 1160', because: 'the tank is for hot water only (Id_fousto = 3), so nothing is asked for the rooms' }
   - { input: tank-totals@tank.Q_w_sto_unit_report_ch, from: nothing, page: '1156, 1160', because: 'the tank is for hot water only (Id_fousto = 3), so the second step, for the rooms, is not done' }
   - { input: electricity-of-one-machine@pump.Q_cef_fr, from: nothing, page: '657, 687', because: 'this machine does not cool, so it is never called for cooling' }
