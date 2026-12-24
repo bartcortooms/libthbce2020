@@ -1,6 +1,6 @@
 id: hot-water-pipes-between-groups
 title: Hot water pipes shared by several groups
-version: 0.2.0
+version: 0.3.0
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -27,6 +27,7 @@ how_to_use: >
   Solar tanks shared by a building, with a backup heater in each home (CESCAI): the loop leaves the tank as warm as the tank is (depart_ballon = 1). Eq. 2076 (p. 1205) then takes the two losses from the heat in the tank. It does so also if a heater in the loop
   makes up for them. The sheet of that system does not say whether that is meant: see the reading loop-with-a-heater of central-solar-tank.
   theta_entrant_prim_e goes to tank-draw and tank-zones for a tank behind the loop, in place of the cold water. See the reading flow-of-the-loop.
+  A tank of heating water that makes hot water (sheet 9.12) does not use it. It warms the loop in a pass of its own, with Q_rechauf_boucle and theta_retour_prim_e: see tank-that-keeps-a-loop-warm.
   Not here: networks that bring heating water to a small heat exchanger in each flat. They have sheets of their own (16.8, p. 1481, and 16.9, p. 1526). For the second see hot-water-substation-of-a-dwelling and pipes-to-the-hot-water-substations, for the first also heating-through-heat-modules, heat-modules-for-heating-and-hot-water and demand-of-the-heat-modules-by-service. A loop heater that is a digital boiler has one too (p. 1675).
   A single pipe that neither goes round nor has a wire cannot be described. Type_reseau none ignores its losses.
 
@@ -111,8 +112,9 @@ equations:
   part_froide: { unit: Wh/K, basis: 'Vsoutiré,ECS of Eq. 1951, times the heat that warms one litre by one kelvin. The name is ours', is: Q_2nd_total / (theta_depart_prim_e - theta_cw) if boucle_au_ballon == 1 else 0 * Q_2nd_total / dtheta_boucle, meaning: 'cold water that replaces what the homes drew. That heat stands on both sides of Eq. 1951 and cancels' }
   part_boucle: { unit: Wh/K, basis: 'qvboucleECS of Eq. 1951 in the same form. The name is ours', is: phi_pertes_prim_e / dtheta_boucle if boucle_au_ballon == 1 else 0 * phi_pertes_prim_e / dtheta_boucle, meaning: 'water that comes back from the loop: the flow that cools by 5 K when it loses the heat of Eq. 1744. See the reading flow-of-the-loop' }
   theta_entrant_prim_e: { unit: degC, eq: '1951', page: 1159, is: (part_froide * theta_cw + part_boucle * theta_retour_prim_e) / (part_froide + part_boucle) if boucle_au_ballon == 1 else theta_cw, meaning: 'temperature of the water that enters the tank, the mean of the two by their flows, printed θentrant,ECS' }
+  Q_rechauf_boucle: { unit: Wh, basis: 'Table 286, p. 1125, which prints no formula, with Eq. 1752, pp. 1081 and 1082', is: "phi_pertes_prim_e if Type_reseau == 'loop' and Is_rechauf_bcl_e == 0 else 0 * phi_pertes_prim_e", meaning: 'the part of Q_w_prim_e that the generation gives to the loop, printed Qwrechauboucle. The draws of a tank of heating water leave it out' }
 
-outputs: [id_encl, A_dess_e, Rat_surface_prim_e, Rat_besoins_prim_e, theta_depart_prim_e, theta_retour_prim_e, theta_moy_prim_e, phi_pertes_vc_prim_e, phi_pertes_hvc_prim_e, W_rechauffe, W_aux_dp_e, W_aux_prim_e, phi_aux_vc_dp_e, Q_w_prim_e, theta_entrant_prim_e]
+outputs: [id_encl, A_dess_e, Rat_surface_prim_e, Rat_besoins_prim_e, theta_depart_prim_e, theta_retour_prim_e, theta_moy_prim_e, phi_pertes_vc_prim_e, phi_pertes_hvc_prim_e, W_rechauffe, W_aux_dp_e, W_aux_prim_e, phi_aux_vc_dp_e, Q_w_prim_e, theta_entrant_prim_e, Q_rechauf_boucle]
 
 readings:
   flow-of-the-loop:
@@ -317,6 +319,11 @@ domain:
   - { require: P_circ_e >= 0, because: 'a pump uses electricity (Table 280, p. 1076)' }
 
 properties:
+  - name: what the generation gives beyond the demand of the groups goes to the loop
+    zero: Q_w_prim_e - sum_over(ds_e, Q_w_2nd_e) - Q_rechauf_boucle
+  - name: without a loop, or with a heater in it, the generation gives it nothing
+    when: Type_reseau != 'loop' or Is_rechauf_bcl_e == 1
+    true: Q_rechauf_boucle == 0
   - name: warming the water that enters to the temperature of departure takes the heat asked of the generation
     when: Type_reseau == 'loop' and Is_rechauf_bcl_e == 0 and phi_pertes_vc_prim_e + phi_pertes_hvc_prim_e > 0 and theta_depart_prim_e > theta_cw
     zero: (sum_over(ds_e, Q_w_2nd_e) / (theta_depart_prim_e - theta_cw) + (phi_pertes_vc_prim_e + phi_pertes_hvc_prim_e) / (theta_depart_prim_e - theta_retour_prim_e)) * (theta_depart_prim_e - theta_entrant_prim_e) - Q_w_prim_e
@@ -386,7 +393,7 @@ properties:
     scale:
       by: '2'
       of: [L_vc_prim_bcl_e, L_hvc_prim_bcl_e, L_vc_prim_trac_e, L_hvc_prim_trac_e, P_circ_e, Q_w_2nd_e]
-      grows: [phi_pertes_vc_prim_e, phi_pertes_hvc_prim_e, W_rechauffe, W_aux_dp_e, W_aux_prim_e, phi_aux_vc_dp_e, Q_w_prim_e]
+      grows: [phi_pertes_vc_prim_e, phi_pertes_hvc_prim_e, W_rechauffe, W_aux_dp_e, W_aux_prim_e, phi_aux_vc_dp_e, Q_w_prim_e, Q_rechauf_boucle]
   - name: only the proportions of the areas matter
     scale: { by: '3', of: [A_gr_em], grows: [A_dess_e] }
 

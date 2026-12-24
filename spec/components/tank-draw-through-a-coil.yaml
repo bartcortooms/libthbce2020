@@ -1,6 +1,6 @@
 id: tank-draw-through-a-coil
 title: Heat that a coil for hot water takes from a tank of heating water
-version: 0.1.0
+version: 0.2.0
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -12,10 +12,10 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   It takes the place of tank-draw for the hot water. The order of one hour: (1) generation-control and flow-of-hot-water-draws. (2) tank-losses. (3) Four times: this component, then tank-zones in the run of the same name, with Q_inj_1 to Q_inj_4 of this component, which are 0 or less, and with 0 for V_p. (4) If the tank also serves the heating, the runs rooms-1 to rooms-4 of tank-draw and tank-zones.
-  (5) tank-thermostat, the heater, the run heating of tank-zones, and tank-totals, as in how_to_use of tank-draw. tank-totals takes Q_w_sto_unit_report of draw-4.
+  (5) tank-thermostat, the heater, the run heating of tank-zones, and tank-totals, as in how_to_use of tank-draw. tank-totals takes Q_w_sto_unit_report of draw-4, or that of tank-that-keeps-a-loop-warm for a network with a loop.
   The passes can always all be done: one with nothing to draw takes nothing. Without hot water that is warm enough, the heat stays owed until the next hour.
-  Page 1145 stops the calculation if heat is owed for more than 12 hours on end. Page 1095 only warns for other tanks. nbh_report_e of tank-totals does not show it, because it counts all such hours of the year and never goes back to 0. A program must count the hours on end itself.
-  Left out: a separate heater that warms the water further (Eqs. 1941 to 1944, pp. 1145 and 1146), networks with a loop (p. 1145), and a backup heater inside that warms another part than half of the tank, which allows more passes (Eq. 1950, p. 1157).
+  Page 1145 stops the calculation if heat is owed for more than 12 hours on end. Page 1095 only warns for other tanks. tank-that-keeps-a-loop-warm counts them. It comes after the last pass and also takes the heat for a loop of hot water, if there is one: that is not in these passes (Eq. 1883).
+  Left out: a separate heater that warms the water further (Eqs. 1941 to 1944, pp. 1145 and 1146), and a backup heater inside that warms another part than half of the tank, which allows more passes (Eq. 1950, p. 1157).
 
 constants:
   rho_e: { unit: kg/m**3, value: '998', table: '286', page: 1128, meaning: 'density of water in this sheet. The equations print ρw. tank-zones uses 1 kg/L, which changes the temperatures by 0.2 % of their fall and loses no heat' }
@@ -28,6 +28,7 @@ constants:
 inputs:
   passage: { unit: choice, one_of: [first, later], meaning: 'whether this is the first pass of the hour, as in tank-draw. The name is ours' }
   Q_req_ECS: { unit: Wh, from: generation-control.Q_req, run: hot-water, meaning: 'heat asked of all the tanks for hot water in this hour, with what was left over. No effect in a later pass. See energy-left-over of tank-draw' }
+  Q_rechauf_boucle: { unit: Wh, from: hot-water-pipes-between-groups, meaning: 'the part of it that the tanks give to a loop of hot water, printed Qwrechauboucle (Table 286, p. 1125). 0 without a loop. No effect in a later pass' }
   Nb_assembl: { unit: '1', meaning: 'number of identical tanks, as in tank-draw. 1 in a house' }
   qv_aval: { unit: m**3/h, from: flow-of-hot-water-draws, meaning: flow of the hot water in the coil }
   theta_retour_aval: { unit: degC, from: flow-of-hot-water-draws, meaning: 'temperature at which the water enters the coil, at the bottom. Printed θentrant in Eqs. 1935 and 1937' }
@@ -58,7 +59,7 @@ functions:
     meaning: 'warming of the water in the part of the coil that lies in one zone. The two equations written once. The name is ours. See the reading water-warmer-than-the-tank'
 
 equations:
-  Q_w_sto_unit: { unit: Wh, eq: '1793, 1796', page: '1105, 1106', is: Q_req_ECS / Nb_assembl if passage == 'first' else Q_report_before, meaning: 'heat still to be given at the start of this pass, for one tank, printed Q_w-sto-unit(i)' }
+  Q_w_sto_unit: { unit: Wh, eq: '1793, 1796, 1883', page: '1105, 1106, 1135', is: (Q_req_ECS - Q_rechauf_boucle) / Nb_assembl if passage == 'first' else Q_report_before, meaning: 'heat still to be given at the start of this pass, for one tank, printed Q_w-sto-unit(i)' }
   NUT_ech_z: { unit: '1', eq: '1930', page: 1144, is: UA_ech_z / (qv_aval * rho_e * c_e), meaning: 'number of transfer units of the coil in one zone. All four are equal' }
   Q_iter: { unit: Wh, eq: '1931', page: 1144, is: N_zone * V_z / L_per_m3 * rho_e * c_e * baisse, meaning: 'greatest heat of one pass. The volume is that of the whole tank' }
   Q_w: { unit: Wh, eq: '1932', page: 1144, is: 'min(Q_w_sto_unit, Q_iter)', meaning: heat to give in this pass }
@@ -135,7 +136,7 @@ readings:
     status: The text settles it.
 
 domain:
-  - { require: Q_req_ECS >= 0 and Q_report_before >= 0, because: a tank is asked for heat and not for cold }
+  - { require: Q_rechauf_boucle >= 0 and Q_req_ECS >= Q_rechauf_boucle and Q_report_before >= 0, because: a tank is asked for heat and not for cold. The heat for a loop is a part of what is asked }
   - { require: Nb_assembl >= 1 and floor(Nb_assembl) == Nb_assembl, because: it is a number of tanks }
   - { require: qv_aval > 0, because: 'flow-of-hot-water-draws always gives at least one draw. Eq. 1930 divides by it' }
   - { require: UA_ech_z > 0 and V_z > 0, because: the tank holds water and a coil }
@@ -146,7 +147,7 @@ properties:
     zero: Q_w_sto_unit - Q_w_sto_unit_report - Q_prel_1 - Q_prel_2 - Q_prel_3 - Q_prel_4
   - name: the first pass starts with the heat asked, shared among the tanks
     when: passage == 'first'
-    zero: (Q_w_sto_unit_report + Q_prel_1 + Q_prel_2 + Q_prel_3 + Q_prel_4) * Nb_assembl - Q_req_ECS
+    zero: (Q_w_sto_unit_report + Q_prel_1 + Q_prel_2 + Q_prel_3 + Q_prel_4) * Nb_assembl - (Q_req_ECS - Q_rechauf_boucle)
   - name: a later pass starts with what the pass before it left
     when: passage == 'later'
     zero: Q_w_sto_unit_report + Q_prel_1 + Q_prel_2 + Q_prel_3 + Q_prel_4 - Q_report_before
@@ -172,7 +173,7 @@ properties:
   - name: only differences of temperature matter
     shift: { by: '-3', of: [theta_b1_before, theta_b2_before, theta_b3_before, theta_b4_before, theta_retour_aval, theta_depart_aval], outputs: [theta_sortie] }
   - name: twice the tank, the coil, the flow and the heat give the same temperature
-    scale: { by: '2', of: [V_z, UA_ech_z, qv_aval, Q_req_ECS, Q_report_before], grows: [Q_prel_1, Q_prel_2, Q_prel_3, Q_prel_4, Q_inj_1, Q_inj_2, Q_inj_3, Q_inj_4, Q_w_sto_unit_report, V_p_coil] }
+    scale: { by: '2', of: [V_z, UA_ech_z, qv_aval, Q_req_ECS, Q_rechauf_boucle, Q_report_before], grows: [Q_prel_1, Q_prel_2, Q_prel_3, Q_prel_4, Q_inj_1, Q_inj_2, Q_inj_3, Q_inj_4, Q_w_sto_unit_report, V_p_coil] }
 
 accuracy:
   absolute: '1e-9'

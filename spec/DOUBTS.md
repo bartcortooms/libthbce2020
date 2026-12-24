@@ -9,7 +9,7 @@ The official text of Th-BCE 2020 leaves questions open. We chose an answer to ea
 
 This file is written by `tools/doubts.py`. Change the component, [questions.yaml](questions.yaml) or the measurement, not this file. [FORMAT.md](FORMAT.md#doubt) has the rule for the levels.
 
-Of 1,842 readings 398 have a doubt: 87 high and 311 medium. Readings that rest on the same question count as one here, which leaves 352.
+Of 1,852 readings 398 have a doubt: 87 high and 311 medium. Readings that rest on the same question count as one here, which leaves 352.
 
 | Level | Sign | Meaning | Readings |
 | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ Of 1,842 readings 398 have a doubt: 87 high and 311 medium. Readings that rest o
 
 Measured: three invented houses in invented weather. base is the house of YEAR.md, heavy the same with thick walls that store much heat, large-windows the same with windows of twice the size.
 
-**4 components have changed since:** hot-water-pipes-between-groups 0.1.2, tank-draw-with-a-separate-backup 0.1.3, tank-thermostat 0.5.0, tank-thermostat-of-a-backup 0.1.3. Measure again with `tools/option_effects.py`.
+**6 components have changed since:** hot-water-pipes-between-groups 0.1.2, tank-draw-through-a-coil 0.1.0, tank-draw-through-an-exchanger 0.1.0, tank-draw-with-a-separate-backup 0.1.3, tank-thermostat 0.5.0, tank-thermostat-of-a-backup 0.1.3. Measure again with `tools/option_effects.py`.
 
 ## Strong evidence for another answer, and a clear effect
 

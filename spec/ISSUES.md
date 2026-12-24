@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 156 |
-| Contradictions | Two places in the text disagree | 573 |
-| Gaps | The text does not say what to do, or leaves something undefined | 762 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 351 |
+| Contradictions | Two places in the text disagree | 575 |
+| Gaps | The text does not say what to do, or leaves something undefined | 768 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 353 |
 
 ## Errors
 
@@ -6767,6 +6767,24 @@ Status: No official answer known.
 - `one-zone`: The temperature of zone z_base. Pass 0 as hrel_ech.
 
 Status: No official answer known.
+
+### How warm is the water that comes back into the tank after it has warmed the loop?
+
+[Heat that a tank of heating water gives to a hot water loop](components/tank-that-keeps-a-loop-warm.yaml), `water-that-comes-back` · Eq. 1910, p. 1139, against the words above it and Table 286 (p. 1125)
+
+- `as-the-loop` **(chosen)**: As warm as the water that comes back from the loop.
+- `as-printed`: As warm as the water that left the exchanger in the last pass of the draws, printed θsortie_ech(h).
+
+Status: No official answer known.
+
+### With several identical tanks, does each give the whole heat of the loop or its share?
+
+[Heat that a tank of heating water gives to a hot water loop](components/tank-that-keeps-a-loop-warm.yaml), `share-of-a-tank` · Eqs. 1883 and 1910, pp. 1135 and 1139, against Eq. 1952, p. 1159
+
+- `its-share` **(chosen)**: Its share.
+- `the-whole`: The whole, as the equations are printed.
+
+Status: No official answer known. With one tank both are the same.
 
 ### Does the thermostat look at the water before or after the draws of the hour?
 
@@ -14232,6 +14250,62 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### When does the upper zone hold too little to warm the loop, so that nothing is drawn?
+
+[Heat that a tank of heating water gives to a hot water loop](components/tank-that-keeps-a-loop-warm.yaml), `enough-in-the-upper-zone` · The sentence between Eqs. 1910 and 1911, p. 1139
+
+- `heat-of-the-zone` **(chosen)**: When the water of the top zone, cooled to the temperature of the return, gives less than the loop needs.
+- `any-warmer-water`: Only when it is not warmer than the return. The volume then has no limit.
+- `one-zone-at-most`: Never, as long as it is warmer. At most one zone is drawn, and the rest is left over.
+- `warm-enough-to-deliver`: When it is colder than the water that must leave for the loop, as for a draw (Eq. 1892).
+
+Status: No official answer known.
+
+### How long does the pump warm the loop in an hour in which nobody draws water?
+
+[Heat that a tank of heating water gives to a hot water loop](components/tank-that-keeps-a-loop-warm.yaml), `pump-in-an-hour-without-a-draw` · Eq. 1912, p. 1139, with Eqs. 1868 and 1872, p. 1131
+
+- `as-printed` **(chosen)**: The hour less the time of one draw, 0.74 h, because Eq. 1868 never counts less than one.
+- `the-whole-hour`: The whole hour. The pump does not work for draws that do not exist.
+
+Status: No official answer known.
+
+### Does Eq. 1912 count a pump when the hot water is made by a coil inside the tank?
+
+[Heat that a tank of heating water gives to a hot water loop](components/tank-that-keeps-a-loop-warm.yaml), `pump-with-a-coil` · p. 1145, against pp. 1126 and 1142
+
+- `no-pump` **(chosen)**: No. Pass 0 as Pw_circ_prim_RB.
+- `as-beside-the-tank`: Yes, if the project gives a power for it. Pass that power.
+
+Status: No official answer known.
+
+### Does the pump count for the loop if the tank gives it no heat, because an electric heater in the loop does?
+
+[Heat that a tank of heating water gives to a hot water loop](components/tank-that-keeps-a-loop-warm.yaml), `pump-without-heat-for-the-loop` · Eq. 1912, p. 1139, with Eq. 1746, p. 1080
+
+- `not-counted` **(chosen)**: No.
+- `counted`: Yes, in every hour of a network with a loop. The equation has no such condition.
+
+Status: No official answer known.
+
+### Does the pump also run when the tank is too cool to warm the loop?
+
+[Heat that a tank of heating water gives to a hot water loop](components/tank-that-keeps-a-loop-warm.yaml), `pump-of-a-tank-that-is-too-cool` · Eq. 1912, p. 1139, with p. 1137
+
+- `it-runs` **(chosen)**: Yes.
+- `it-stands-still`: No.
+
+Status: The text supports it. No official answer known.
+
+### Does the water that a tank gives to a loop of hot water switch the heater on, as a draw does?
+
+[Thermostat and permitted hours of a storage tank](components/tank-thermostat.yaml), `water-for-a-loop` · Eqs. 1799 and 1813, pp. 1106 and 1110, with p. 1139
+
+- `counts` **(chosen)**: Yes.
+- `does-not-count`: No. Leave V_p of tank-that-keeps-a-loop-warm out of V_p_h.
+
+Status: No official answer known. No effect without a loop.
+
 ### Does hot water that a coil in the tank makes switch the heater on, though no water leaves the tank?
 
 [Thermostat and permitted hours of a storage tank](components/tank-thermostat.yaml), `draw-through-a-coil` · Eq. 1813, p. 1110, with p. 1129
@@ -18641,6 +18715,24 @@ Status: The text itself settles it.
 - `of-the-zone`: Of the zone in which it starts. Multiply it by the share of that zone in the tank and pass the result.
 
 In 2012: The same formulas and drawing (p. 974).
+
+Status: The text itself settles it.
+
+### Does a tank with a coil give the heat for the loop as water that leaves and comes back, or as heat out of its upper zones?
+
+[Heat that a tank of heating water gives to a hot water loop](components/tank-that-keeps-a-loop-warm.yaml), `water-or-heat-from-a-tank-with-a-coil` · p. 1145, with p. 1139 and Table 286, p. 1127
+
+- `water` **(chosen)**: As water, like a tank with an exchanger beside it.
+- `heat`: As heat, like the draws through a coil. The zones that give it are not named.
+
+Status: The text itself settles it.
+
+### In the next hour, who takes the heat that the loop did not get?
+
+[Heat that a tank of heating water gives to a hot water loop](components/tank-that-keeps-a-loop-warm.yaml), `heat-left-over-for-the-loop` · Eqs. 1883 and 1911, pp. 1135 and 1139
+
+- `the-draws` **(chosen)**: The draws. It is a part of the demand like any other heat that was left over.
+- `the-loop`: The pass for the loop of that hour, with the heat that it needs then.
 
 Status: The text itself settles it.
 

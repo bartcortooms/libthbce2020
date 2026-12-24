@@ -13,7 +13,7 @@ how_to_use: >
   Run it once per hour, after flow-of-hot-water-draws and before the passes of tank-draw-through-an-exchanger, which take its results.
   W_circ_prim is electricity for hot water, for one tank. Give it to tank-totals, which counts it once for each tank.
   A tank for the hot water of one home is kept at 55 °C (Table 288, p. 1133). In the test of the exchanger that tank gives water of 50 °C at the nominal flow (Eq. 1877, p. 1134). So with 53 °C to deliver, theta_entree_ech rises above 55 °C in an hour in which much water runs, and nothing is then drawn. A program should warn the user. See the reading temperature-to-deliver of tank-draw.
-  Left out: the extra time of the pump for a network with a loop (Eq. 1912, p. 1139).
+  With a loop the pump also warms that for the rest of the hour (Eq. 1912, p. 1139): tank-that-keeps-a-loop-warm adds it.
 
 constants:
   rho_e: { unit: kg/m**3, value: '998', table: '286', page: 1128, meaning: density of water in this sheet }
