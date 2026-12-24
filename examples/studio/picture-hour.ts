@@ -51,14 +51,15 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
   function day(lanes: Lane[]) {
     const linked: { point?: (row: number | undefined) => void } = {}
     // On a low screen both take less, so that the model stands above the year.
-    const low = !narrow && innerHeight < 820
+    const low = !narrow && innerHeight < 820,
+      lower = low && innerHeight < 760
     const drawn = lanesChart({
       W: second,
       from: startOf(legal(hour)[0]),
       count: 24,
       hour,
       narrow: true,
-      lanes: low ? lanes.map(lane => ({ ...lane, height: Math.round(lane.height * 0.62) })) : lanes,
+      lanes: low ? lanes.map(lane => ({ ...lane, height: Math.round(lane.height * (lower ? 0.46 : 0.62)) })) : lanes,
       off: state.fig === 'dh' ? (r: number) => !s.summer.counted[r] : undefined,
       onPick: at => go({ hour: at }),
       onPoint: row => linked.point?.(row)
@@ -66,7 +67,7 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
     const model = heliodon({
       run,
       W: second,
-      H: Math.round(Math.min(low ? 140 : 280, second * 0.62)),
+      H: Math.round(Math.min(lower ? 124 : low ? 140 : 280, second * 0.62)),
       hour,
       warm: state.fig === 'dh',
       rows: dayRows(hour),

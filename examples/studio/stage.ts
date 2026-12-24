@@ -205,7 +205,11 @@ export function renderStage() {
     grown = more
     draw(grown)
   }
+  // The calculation pins the year to the foot of the screen. The picture behind it is fitted as it stands on its own, so
+  // that the words that give way are the same in both.
+  document.body.dataset.view = 'image'
   if (state.near || !fitFirstScreen(root)) steady(root)
+  document.body.dataset.view = state.view
   if (state.view === 'calc') showCalculation(root)
 }
 /** All that the page says and shows of a figure, from the switch down to what stands under the picture. */

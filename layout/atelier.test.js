@@ -2599,8 +2599,9 @@ describe('The year chooses the time', () => {
     await pull(page, 'start', 92, 71)
     await becomes(page, 'Du 13 mars au 3 juin')
     // Figures and words are those of these days.
-    await said(page, /^Du 13 mars au 3 juin d’une année type/)
+    // On a screen of this height the sentence of the picture gives way to the year, and stands over the calculation.
     await view(page, 'calc')
+    await said(page, /^Du 13 mars au 3 juin d’une année type/)
     expect(await page.locator('#numbers').innerText()).toMatch(/Du 13 mars au 3 juin, la maison fait/)
     // The bar says that it is that of the whole year, and what its points are is said once.
     await said(page, /Sur l’année entière/)
@@ -2612,6 +2613,7 @@ describe('The year chooses the time', () => {
         .locator('.peaks .jump')
         .evaluateAll(all => all.filter(chip => chip.scrollWidth > chip.clientWidth + 1).length)
     ).toBe(0)
+    await view(page, 'image')
     // The frame moves with its length: 83 days.
     await drag(page, await spot(page, 100), await spot(page, 130))
     await becomes(page, 'Du 12 avril au 3 juillet')
@@ -3081,6 +3083,10 @@ describe('A phone gives its height to the picture', () => {
   it('and every button a target of 44 px in height', { timeout: 60000 }, async () => {
     const { page, close } = await visit(widths[0])
     await pickSetting(page, true, 'wall', 0)
+    await openHouses(page)
+    for (const item of await page.locator('.houses .item').all())
+      expect((await item.boundingBox()).height, await item.innerText()).toBeGreaterThanOrEqual(44)
+    await page.keyboard.press('Escape')
     const small = await page.evaluate(() => {
       const tall = node => {
         node.scrollIntoView({ block: 'center' })
@@ -3099,7 +3105,11 @@ describe('A phone gives its height to the picture', () => {
         ...document.querySelectorAll('#top button, #verdict button, #verdict summary, #stage button, #foot button')
       ]
         .filter(
-          node => node.offsetWidth && !node.matches('.term, .skip, .unseen, .brand *, .readings *') && !tall(node)
+          node =>
+            node.checkVisibility() &&
+            node.offsetWidth &&
+            !node.matches('.term, .skip, .unseen, .brand *, .readings *') &&
+            !tall(node)
         )
         .map(node => node.className + ' ' + node.textContent)
     })

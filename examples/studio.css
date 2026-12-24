@@ -195,6 +195,8 @@ tr > :first-child { text-align: left; padding-left: 0; }
 /* In the narrow column of a computer the figures of the headline open under it, over its whole width. */
 @media (min-width: 960px) { .verdictLine { position: relative; } .pop.exactly { position: static; } .pop.exactly > .readings { left: 0; right: 0; width: auto; max-width: none; } }
 /* Which house the page is about. The menu lies over what is under it, on every screen. */
+/* A long name is cut with an ellipsis and never makes the page wider. */
+.houses { min-width: 0; max-width: 100%; }
 .houses > summary { font-weight: 600; font-size: 13.5px; color: var(--accent); list-style: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; } .houses > summary::after { content: "▾"; margin-left: 6px; } .houses > summary::before { content: none !important; }
 .houses > .menu { position: absolute; z-index: 13; top: calc(100% + 5px); left: 0; width: min(322px, calc(100vw - 28px)); background: var(--paper); border: 1px solid var(--edge); border-radius: 5px; padding: 5px; box-shadow: 0 6px 22px rgb(23 32 43 / .18); }
 .houses .item { display: block; width: 100%; text-align: left; padding: 7px 10px; border-radius: 4px; font-size: 13.5px; line-height: 1.35; } .houses .item:hover { background: var(--tint); } .houses .item b { font-weight: 600; } .houses .item small { display: block; font-size: 12.5px; color: var(--soft); }
