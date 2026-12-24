@@ -145,3 +145,5 @@ expected:
   - { input: heat-of-several-heaters@rooms-generation/heating.id_relance_ch, from: temperature-of-a-generation@rooms-generation.id_relance_ch, page: 670 }
   - { input: heat-of-several-heaters@rooms-generation/heating.Q_req_tot_ar, from: generation-control@rooms-generation/heating.Q_req_tot_ar, page: 677 }
   - { input: heat-of-several-heaters@rooms-generation/heating.Q_cef_engen, from: nothing, page: '670, 688', because: 'the fuel of the same heater' }
+  - { input: heat-pump-at-full-load@pump.theta_amont, from: heat-pump-air-source@pump.theta_amont, page: 919, because: 'Eqs. 1405 to 1407, the air before the machine' }
+  - { input: heat-pump-in-an-hour@pump/heating.theta_amont, from: heat-pump-air-source@pump.theta_amont, page: 919, because: 'Eqs. 1405 to 1407, the air before the machine' }

@@ -1,6 +1,6 @@
 id: demand-of-the-heat-modules-by-service
 title: Whether the heat for the modules in the flats counts as heating or as hot water
-version: 0.1.1
+version: 0.2.0
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -31,6 +31,7 @@ inputs:
   Q_ch_gr: { unit: Wh, per: group, from: losses-of-the-heating-pipes.Q_sys_ch_ds, collect: { sum: ds }, meaning: 'heat that the heating networks of the group ask of the modules in this hour. The sum of those on this shared network' }
   Q_w_gr: { unit: Wh, per: group, from: hot-water-pipes-of-a-group.Q_w_2nd_e, collect: { sum: emitter }, meaning: 'heat that its hot water networks ask for, the sum of those on this shared network' }
   A_gr: { unit: m**2, per: group, meaning: 'floor area of the group that this network serves. For a group that has other heating too, take the part of its useful area that Eq. 890 (p. 593) gives, with the shares Rat_eff_ch of its emitters on this network' }
+  i_relance_gr: { unit: '1', per: group, from: restart-of-heating.i_relance, meaning: '1 if a restart after an absence is running in the group (Eq. 848, p. 561). It is also 1 when only the cooling restarts: see the reading restart-of-cooling of pipes-between-groups. See the reading last-heater-in-a-restart' }
 
 equations:
   Q_ch_tot: { unit: Wh, eq: '2644, 2730', page: '1493, 1511', is: 'sum_over(group, Q_ch_gr)', meaning: 'heat for the rooms of all groups, Q_prim_CH of heating-through-heat-modules' }
@@ -40,8 +41,8 @@ equations:
   Q_sys_ch: { unit: Wh, section: 16.8.4.3.4, page: 1525, basis: 'The same sentence', is: chauffe * Q_sys, meaning: heat that the generation supplies as heating }
   Q_sys_ecs: { unit: Wh, section: 16.8.4.3.4, page: 1525, basis: 'The second sentence', is: (1 - chauffe) * Q_sys, meaning: heat that it supplies as hot water }
   theta_moy_ch: { unit: degC, section: 16.8.4.3.4, page: 1525, basis: 'The same two sentences. At rest the value of Table 99, p. 592, for a shared heating network', is: theta_moy if chauffe == 1 else theta_amb_ch, meaning: 'temperature of the water for the heating service. See the reading heating-at-rest' }
-  i_relance: { unit: '1', basis: 'Ours. The sheet has no restart. See the reading restart-after-an-absence', is: '0', meaning: '1 if a restart after an absence makes the heaters work at the design temperature' }
-  theta_max_ch: { unit: degC, basis: 'Ours. See the reading restart-after-an-absence', is: theta_moy_ch, meaning: 'average temperature of the water under design conditions' }
+  i_relance: { unit: '1', eq: '888', page: 593, basis: 'The sheet has no restart. See the reading last-heater-in-a-restart', is: 'max_over(group, i_relance_gr)', meaning: '1 if a restart after an absence is running in at least one of the groups' }
+  theta_max_ch: { unit: degC, basis: 'Ours. See the reading restart-after-an-absence', is: theta_moy if i_relance == 1 else theta_moy_ch, meaning: 'average temperature of the water in a restart, for Eqs. 1010 and 1012 (pp. 671 and 672). The pipes have no other temperature then' }
   A_dess: { unit: m**2, eq: '890', page: 593, is: 'sum_over(group, A_gr)', meaning: 'floor area that the shared network serves, for both services' }
   Rat_surf_gr: { unit: '1', per: group, eq: '891', page: 593, is: A_gr / A_dess, meaning: share of the group in that area }
   Rat_bes_gr: { unit: '1', per: group, basis: 'Ours, as Eq. 893 (p. 594) for a shared heating network', is: Q_gr / Q_gr_tot if Q_gr_tot > 0 else Rat_surf_gr, meaning: 'share of the group in the demand of the shared network. If nobody asks for anything, its share in the area' }
@@ -101,7 +102,7 @@ readings:
         effect: not-calculated
     chosen: constant-departure
     because: >
-      Pages 1493 and 1511 say that the departure temperature is constant while heating. A restart raises the temperature of heaters that follow the weather, and there is nothing to raise here. Against it, p. 670 makes the rule for the whole generation, and the average of the pipes does change with the return.
+      Pages 1493 and 1511 say that the departure temperature is constant while heating. A restart raises the temperature of heaters that follow the weather, and there is nothing to raise here. Against it, p. 670 makes the rule for the whole generation, and the average of the pipes does change with the return. The mark of the restart itself is passed on: see last-heater-in-a-restart.
     status: No official answer known.
   share-of-a-group:
     kind: gap
@@ -142,11 +143,34 @@ readings:
     because: >
       The page calls it auxiliaries of the generation and names no use. For a boiler that heats and makes hot water, p. 724 counts the electricity at rest as heating in the heating season and as hot water outside it. Following the heat of the hour comes closest. Against it, p. 724 speaks of the season and not of the hour. Cep has the same factor for both uses, so only the division over the uses changes. The shared pump is electricity for distribution, a use of its own, and is not divided.
     status: No official answer known.
+  last-heater-in-a-restart:
+    kind: gap
+    question: Does the rule that the last heater of a cascade does not count in a restart also hold for flats with heat modules?
+    where: Page 670, below Eq. 1006, with p. 669, Eq. 888, p. 593, and sheet 16.8, pp. 1488 and 1523
+    options:
+      mark-of-the-groups:
+        says: Yes. The network has a restart if one of its groups has one.
+      no-mark:
+        says: No. Sheet 16.8 has no mark of a restart, so it is 0 and all heaters count.
+        sets:
+          i_relance: '0'
+    chosen: mark-of-the-groups
+    because: >
+      Reason A. Page 669 says that a generation is in a restart when at least one of the groups connected to it is, and makes no exception for a kind of pipes. Page 1488 says that the shared network takes over the control of the networks of the groups. Eq. 888 only passes the mark on, and Eq. 1992 (p. 1181) takes it from the groups for another shared system.
+      Against it, sheet 16.8 has no such mark among its inputs and results, and never speaks of a restart. The rule leaves out all heat that the last heater gives as heating, so also the hot water that one-service-an-hour counts as heating in that hour. That heat is asked again in the next hour (Eq. 1014, p. 673).
+      Example: rooms ask for 22 kWh and hot water for 8, and the heat pump gives 20. A backup boiler would give the other 10. In a restart those 10 now wait for the next hour. Two judges who saw only the pages chose this apart from each other, 77 and 58 % sure.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: no-mark
+      against: 'Sheet 16.8 lists its results for the generation (p. 1523), and a restart is not among them. It never speaks of one, and its water has the same temperature in every hour. Read as it stands, no restart reaches the rule of p. 670.'
 
 domain:
   - { require: count(group) >= 1, because: 'a shared network supplies at least one network of a group (p. 1524)' }
   - { require: Q_ch_gr >= 0 and Q_w_gr >= 0, per: group, because: the groups ask for heat and give none back }
   - { require: A_gr > 0, per: group, because: a group has a floor area }
+  - { require: i_relance_gr == 0 or i_relance_gr == 1, per: group, because: it is an indicator }
   - { require: C_aux_gene >= 0, because: electronics use electricity }
 
 properties:
@@ -179,8 +203,14 @@ properties:
     per: group
     when: chauffe == 1
     zero: Rat_bes_gr * Q_sys_ds_req - Q_sys_gr
-  - name: a restart changes nothing
-    true: theta_max_ch == theta_moy_ch and i_relance == 0
+  - name: a restart in one group is a restart of the whole network
+    true: (i_relance == 1) == (sum_over(group, i_relance_gr) >= 1)
+  - name: with heating a restart does not change the temperature
+    when: chauffe == 1
+    true: theta_max_ch == theta_moy_ch
+  - name: in a restart the water has the temperature of the pipes
+    when: sum_over(group, i_relance_gr) >= 1
+    true: theta_max_ch == theta_moy
   - name: only the proportions of the areas matter
     scale: { by: '3', of: [A_gr], grows: [A_dess] }
   - name: twice the heat is twice the heat, with the same shares

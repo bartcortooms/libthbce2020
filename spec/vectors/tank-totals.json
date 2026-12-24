@@ -1,6 +1,6 @@
 {
  "component": "tank-totals",
- "version": "0.6.0",
+ "version": "0.6.1",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -10922,7 +10922,7 @@
    "expect": "refused"
   },
   {
-   "id": "refused-negative-losses-of-the-heater",
+   "id": "heater-that-takes-heat-from-the-rooms",
    "origin": "evaluator",
    "given": {
     "id_fou_sto": "heating",
@@ -10930,7 +10930,7 @@
     "theta_c_base": 45,
     "Q_req_CH": 4000,
     "Q_w_sto_unit_report_ch": 0,
-    "phi_vc_base": -1,
+    "phi_vc_base": -1500,
     "Q_req_ECS": 0,
     "Nb_assembl": 1,
     "Q_w_sto_unit_report": 0,
@@ -10944,7 +10944,28 @@
     "nbh_report_e_1": 3,
     "nbh_temp_sto_insuff_1": 5
    },
-   "expect": "refused"
+   "expect": {
+    "Q_rest_ECS": 0,
+    "Q_fou_ECS": 0,
+    "Q_rest_CH": 0,
+    "Q_fou_CH": 4000,
+    "Q_cef_1_50": 1300,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen": 0,
+    "Q_cef_3_engen": 0,
+    "phi_vc_sto": 56,
+    "phi_vc_gnr": -1500,
+    "nbh_report_e": 3,
+    "alerte_report": 0,
+    "nbh_temp_sto_insuff": 0,
+    "alerte_insuff": 0
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec": 1300,
+    "Q_autre": 0
+   }
   },
   {
    "id": "refused-negative-fuel",

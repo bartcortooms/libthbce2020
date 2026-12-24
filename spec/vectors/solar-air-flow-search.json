@@ -1,0 +1,8793 @@
+{
+ "component": "solar-air-flow-search",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-search-heating-step-0",
+   "why": "heating mode, a flow exists and all relaxed ways find it",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     900,
+     900,
+     900
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 200,
+    "dT_n1": 7.87281122833125,
+    "resultat": "goes-on",
+    "T_soufflage": 26.87281122833125
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-search-heating-step-1",
+   "why": "heating mode, a flow exists and all relaxed ways find it",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 1,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     900,
+     900,
+     900
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 200,
+    "dT_n": 7.87281122833125,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 158.606255268059,
+    "dT_n1": 8.90159125072601,
+    "resultat": "goes-on",
+    "T_soufflage": 27.90159125072601
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-search-heating-step-2",
+   "why": "heating mode, a flow exists and all relaxed ways find it",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 2,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     900,
+     900,
+     900
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 158.606255268059,
+    "dT_n": 8.90159125072601,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 146.161741851728,
+    "dT_n1": 9.77333930684748,
+    "resultat": "goes-on",
+    "T_soufflage": 28.773339306847483
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-search-heating-step-7",
+   "why": "heating mode, a flow exists and all relaxed ways find it",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 7,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     900,
+     900,
+     900
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 154.376617836283,
+    "dT_n": 10.2133513220391,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 154.569206547878,
+    "dT_n1": 10.1854276091815,
+    "resultat": "found",
+    "T_soufflage": 29.185427609181502,
+    "Q_soufflage": 154.569206547878
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-search-night-step-0",
+   "why": "G=0: the flow halves until the test passes at a flow above zero",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 200,
+    "dT_n1": -13.1935469155443,
+    "resultat": "goes-on",
+    "T_soufflage": 5.8064530844557005
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-search-night-step-1",
+   "why": "G=0: the flow halves until the test passes at a flow above zero",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 1,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 200,
+    "dT_n": -13.1935469155443,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 100,
+    "dT_n1": -12.5112569486775,
+    "resultat": "goes-on",
+    "T_soufflage": 6.4887430513224995
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-search-night-step-2",
+   "why": "G=0: the flow halves until the test passes at a flow above zero",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 2,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 100,
+    "dT_n": -12.5112569486775,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 50,
+    "dT_n1": -11.2633393382438,
+    "resultat": "goes-on",
+    "T_soufflage": 7.736660661756201
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-search-night-step-8",
+   "why": "G=0: the flow halves until the test passes at a flow above zero",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 8,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 1.5625,
+    "dT_n": -7.65195975119155,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 0.78125,
+    "dT_n1": -7.57597987559578,
+    "resultat": "found",
+    "T_soufflage": 11.424020124404219,
+    "Q_soufflage": 0
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-search-heating-cycle-step-0",
+   "why": "deltaT rises again when the flow falls: no end when only the flow is averaged",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     425,
+     425,
+     425
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 200,
+    "dT_n1": -3.23634072493552,
+    "resultat": "goes-on",
+    "T_soufflage": 15.76365927506448
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-search-heating-cycle-step-1",
+   "why": "deltaT rises again when the flow falls: no end when only the flow is averaged",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 1,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     425,
+     425,
+     425
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 200,
+    "dT_n": -3.23634072493552,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 100,
+    "dT_n1": -1.40933743618181,
+    "resultat": "goes-on",
+    "T_soufflage": 17.59066256381819
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-search-heating-cycle-step-2",
+   "why": "deltaT rises again when the flow falls: no end when only the flow is averaged",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 2,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     425,
+     425,
+     425
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 100,
+    "dT_n": -1.40933743618181,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 50,
+    "dT_n1": 0.1961092641411,
+    "resultat": "goes-on",
+    "T_soufflage": 19.1961092641411
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-search-heating-cycle-step-10",
+   "why": "deltaT rises again when the flow falls: no end when only the flow is averaged",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 10,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     425,
+     425,
+     425
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 0.390625,
+    "dT_n": -7.39561272229505,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 0.1953125,
+    "dT_n1": -7.44780636114753,
+    "resultat": "found",
+    "T_soufflage": 11.55219363885247,
+    "Q_soufflage": 0
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-memory-oui-step-0",
+   "why": "previous hour blowing; deltaT(200)<1, deltaT(100) between 3 and 6.8",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     575,
+     575,
+     575
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 200,
+    "dT_n1": 0.274783950561506,
+    "resultat": "goes-on",
+    "T_soufflage": 19.274783950561506
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-memory-oui-step-1",
+   "why": "previous hour blowing; deltaT(200)<1, deltaT(100) between 3 and 6.8",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 1,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     575,
+     575,
+     575
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 200,
+    "dT_n": 0.274783950561506,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 100,
+    "dT_n1": 2.4451730569711,
+    "resultat": "goes-on",
+    "T_soufflage": 21.4451730569711
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-memory-oui-step-2",
+   "why": "previous hour blowing; deltaT(200)<1, deltaT(100) between 3 and 6.8",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 2,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     575,
+     575,
+     575
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 100,
+    "dT_n": 2.4451730569711,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 100,
+    "dT_n1": 3.5303676101759,
+    "resultat": "goes-on",
+    "T_soufflage": 22.5303676101759
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-memory-oui-step-6",
+   "why": "previous hour blowing; deltaT(200)<1, deltaT(100) between 3 and 6.8",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 6,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     575,
+     575,
+     575
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 100,
+    "dT_n": 4.4799128442301,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 100,
+    "dT_n1": 4.5477375038054,
+    "resultat": "found",
+    "T_soufflage": 23.5477375038054,
+    "Q_soufflage": 100
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-memory-hysteresis-oui-step-0",
+   "why": "deltaT(100) between 1 and 3: only the memory decides",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     500,
+     500,
+     500
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 200,
+    "dT_n1": -1.48049515912315,
+    "resultat": "goes-on",
+    "T_soufflage": 17.51950484087685
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-memory-hysteresis-oui-step-1",
+   "why": "deltaT(100) between 1 and 3: only the memory decides",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 1,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     500,
+     500,
+     500
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 200,
+    "dT_n": -1.48049515912315,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 100,
+    "dT_n1": 0.522258211759177,
+    "resultat": "goes-on",
+    "T_soufflage": 19.522258211759176
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-memory-hysteresis-oui-step-2",
+   "why": "deltaT(100) between 1 and 3: only the memory decides",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 2,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     500,
+     500,
+     500
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 100,
+    "dT_n": 0.522258211759177,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 50,
+    "dT_n1": 2.07383128321292,
+    "resultat": "goes-on",
+    "T_soufflage": 21.073831283212918
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-memory-hysteresis-oui-step-8",
+   "why": "deltaT(100) between 1 and 3: only the memory decides",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 8,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     500,
+     500,
+     500
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 98.4375,
+    "dT_n": 2.70127779981128,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 99.21875,
+    "dT_n1": 2.63264079354589,
+    "resultat": "found",
+    "T_soufflage": 21.63264079354589,
+    "Q_soufflage": 99.21875
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-memory-hysteresis-non-step-0",
+   "why": "deltaT(100) between 1 and 3: only the memory decides",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     500,
+     500,
+     500
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 200,
+    "dT_n1": -1.48049515912315,
+    "resultat": "goes-on",
+    "T_soufflage": 17.51950484087685
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-memory-hysteresis-non-step-1",
+   "why": "deltaT(100) between 1 and 3: only the memory decides",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 1,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     500,
+     500,
+     500
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 200,
+    "dT_n": -1.48049515912315,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 100,
+    "dT_n1": 0.522258211759177,
+    "resultat": "goes-on",
+    "T_soufflage": 19.522258211759176
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-memory-hysteresis-non-step-2",
+   "why": "deltaT(100) between 1 and 3: only the memory decides",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 2,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     500,
+     500,
+     500
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 100,
+    "dT_n": 0.522258211759177,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 50,
+    "dT_n1": 2.07383128321292,
+    "resultat": "goes-on",
+    "T_soufflage": 21.073831283212918
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-memory-hysteresis-non-step-10",
+   "why": "deltaT(100) between 1 and 3: only the memory decides",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 10,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     500,
+     500,
+     500
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 0.390625,
+    "dT_n": -7.37723935153398,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 0.1953125,
+    "dT_n1": -7.43861967576699,
+    "resultat": "found",
+    "T_soufflage": 11.56138032423301,
+    "Q_soufflage": 0
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-search-ventilation-one-column-step-0",
+   "why": "one column of four PV collectors, warm enough",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 0,
+    "mode": "cools-the-panels",
+    "T_ext": 14,
+    "V_vent": 0.5,
+    "T_consigne": 19,
+    "G": [
+     1100
+    ],
+    "n_PV": [
+     4
+    ],
+    "n_th": [
+     0
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 200,
+    "dT_n1": 28.6325826255657,
+    "resultat": "goes-on",
+    "T_soufflage": 58.6325826255657
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-search-ventilation-one-column-step-1",
+   "why": "one column of four PV collectors, warm enough",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 1,
+    "mode": "cools-the-panels",
+    "T_ext": 14,
+    "V_vent": 0.5,
+    "T_consigne": 19,
+    "G": [
+     1100
+    ],
+    "n_PV": [
+     4
+    ],
+    "n_th": [
+     0
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 200,
+    "dT_n": 28.6325826255657,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 300,
+    "dT_n1": 26.1854577695213,
+    "resultat": "goes-on",
+    "T_soufflage": 56.1854577695213
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-search-ventilation-one-column-step-2",
+   "why": "one column of four PV collectors, warm enough",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 2,
+    "mode": "cools-the-panels",
+    "T_ext": 14,
+    "V_vent": 0.5,
+    "T_consigne": 19,
+    "G": [
+     1100
+    ],
+    "n_PV": [
+     4
+    ],
+    "n_th": [
+     0
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 300,
+    "dT_n": 26.1854577695213,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 350,
+    "dT_n1": 24.2677191116915,
+    "resultat": "goes-on",
+    "T_soufflage": 54.2677191116915
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-search-ventilation-one-column-step-7",
+   "why": "one column of four PV collectors, warm enough",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 7,
+    "mode": "cools-the-panels",
+    "T_ext": 14,
+    "V_vent": 0.5,
+    "T_consigne": 19,
+    "G": [
+     1100
+    ],
+    "n_PV": [
+     4
+    ],
+    "n_th": [
+     0
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 349.172296869879,
+    "dT_n": 22.2713753102292,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 348.690485485943,
+    "dT_n1": 22.3262954371167,
+    "resultat": "found",
+    "T_soufflage": 52.3262954371167,
+    "Q_soufflage": 348.690485485943
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-search-ventilation-400-step-0",
+   "why": "two PV columns, 5 and 3 in series",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 0,
+    "mode": "cools-the-panels",
+    "T_ext": 14,
+    "V_vent": 0.5,
+    "T_consigne": 19,
+    "G": [
+     1200,
+     1200
+    ],
+    "n_PV": [
+     5,
+     3
+    ],
+    "n_th": [
+     0,
+     0
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     3.56375955711779
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 200,
+    "dT_n1": 49.9599018238712,
+    "resultat": "goes-on",
+    "T_soufflage": 79.9599018238712
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-search-ventilation-400-step-1",
+   "why": "two PV columns, 5 and 3 in series",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 1,
+    "mode": "cools-the-panels",
+    "T_ext": 14,
+    "V_vent": 0.5,
+    "T_consigne": 19,
+    "G": [
+     1200,
+     1200
+    ],
+    "n_PV": [
+     5,
+     3
+    ],
+    "n_th": [
+     0,
+     0
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     3.56375955711779
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 200,
+    "dT_n": 49.9599018238712,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 300,
+    "dT_n1": 44.3343019575026,
+    "resultat": "goes-on",
+    "T_soufflage": 74.3343019575026
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-search-ventilation-400-step-2",
+   "why": "two PV columns, 5 and 3 in series",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 2,
+    "mode": "cools-the-panels",
+    "T_ext": 14,
+    "V_vent": 0.5,
+    "T_consigne": 19,
+    "G": [
+     1200,
+     1200
+    ],
+    "n_PV": [
+     5,
+     3
+    ],
+    "n_th": [
+     0,
+     0
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     3.56375955711779
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 300,
+    "dT_n": 44.3343019575026,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 350,
+    "dT_n1": 39.9412829161949,
+    "resultat": "goes-on",
+    "T_soufflage": 69.9412829161949
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-search-ventilation-400-step-9",
+   "why": "two PV columns, 5 and 3 in series",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 9,
+    "mode": "cools-the-panels",
+    "T_ext": 14,
+    "V_vent": 0.5,
+    "T_consigne": 19,
+    "G": [
+     1200,
+     1200
+    ],
+    "n_PV": [
+     5,
+     3
+    ],
+    "n_th": [
+     0,
+     0
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     3.56375955711779
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 399.21875,
+    "dT_n": 33.3974222668344,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 399.609375,
+    "dT_n1": 33.303533669264,
+    "resultat": "found",
+    "T_soufflage": 63.303533669264,
+    "Q_soufflage": 399.609375
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-search-ventilation-near-45-each-step-0",
+   "why": "T(200) just above 45: the flow of the rule brings it below 45",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 0,
+    "mode": "cools-the-panels",
+    "T_ext": 14,
+    "V_vent": 0.8,
+    "T_consigne": 19,
+    "G": [
+     820,
+     820,
+     820
+    ],
+    "n_PV": [
+     3,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 200,
+    "dT_n1": 15.6211738678646,
+    "resultat": "goes-on",
+    "T_soufflage": 45.6211738678646
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-search-ventilation-near-45-each-step-1",
+   "why": "T(200) just above 45: the flow of the rule brings it below 45",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 1,
+    "mode": "cools-the-panels",
+    "T_ext": 14,
+    "V_vent": 0.8,
+    "T_consigne": 19,
+    "G": [
+     820,
+     820,
+     820
+    ],
+    "n_PV": [
+     3,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 200,
+    "dT_n": 15.6211738678646,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 220.759746181076,
+    "dT_n1": 14.7650099389417,
+    "resultat": "goes-on",
+    "T_soufflage": 44.7650099389417
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-search-ventilation-near-45-each-step-2",
+   "why": "T(200) just above 45: the flow of the rule brings it below 45",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 2,
+    "mode": "cools-the-panels",
+    "T_ext": 14,
+    "V_vent": 0.8,
+    "T_consigne": 19,
+    "G": [
+     820,
+     820,
+     820
+    ],
+    "n_PV": [
+     3,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 220.759746181076,
+    "dT_n": 14.7650099389417,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 110.379873090538,
+    "dT_n1": 22.708894317131,
+    "resultat": "goes-on",
+    "T_soufflage": 52.708894317131
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-search-ventilation-near-45-each-step-3",
+   "why": "T(200) just above 45: the flow of the rule brings it below 45",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 3,
+    "mode": "cools-the-panels",
+    "T_ext": 14,
+    "V_vent": 0.8,
+    "T_consigne": 19,
+    "G": [
+     820,
+     820,
+     820
+    ],
+    "n_PV": [
+     3,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 110.379873090538,
+    "dT_n": 22.708894317131,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 232.803832310135,
+    "dT_n1": 17.8832488421342,
+    "resultat": "goes-on",
+    "T_soufflage": 47.8832488421342
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-hour-area-S-step-1",
+   "why": "one reading changed from hour-base",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 1,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     900,
+     900,
+     900
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 200,
+    "dT_n": 20.456387755635,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 259.545414381826,
+    "dT_n1": 18.8561456638773,
+    "resultat": "goes-on",
+    "T_soufflage": 37.8561456638773
+   },
+   "readings": {
+    "area-of-a-collector": "times-the-area",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-hour-area-S-step-7",
+   "why": "one reading changed from hour-base",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 7,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     900,
+     900,
+     900
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 264.655204423332,
+    "dT_n": 16.9825167598023,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 264.00736040042,
+    "dT_n1": 17.0182701269912,
+    "resultat": "found",
+    "T_soufflage": 36.0182701269912,
+    "Q_soufflage": 264.00736040042
+   },
+   "readings": {
+    "area-of-a-collector": "times-the-area",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-hour-literal-ducts-step-1",
+   "why": "ducts as printed",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 1,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     900,
+     900,
+     900
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     30.4649814529829,
+     50.6960010483499,
+     37.4368688972387
+    ],
+    "H_souf": 44.1767448216826,
+    "Q_n": 200,
+    "dT_n": -5.66314968234272,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 100,
+    "dT_n1": -6.44570147167971,
+    "resultat": "goes-on",
+    "T_soufflage": 12.55429852832029
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-hour-literal-ducts-step-8",
+   "why": "ducts as printed",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 8,
+    "mode": "heats-the-house",
+    "T_ext": 4,
+    "V_vent": 1.5,
+    "T_consigne": 19,
+    "G": [
+     900,
+     900,
+     900
+    ],
+    "n_PV": [
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     30.4649814529829,
+     50.6960010483499,
+     37.4368688972387
+    ],
+    "H_souf": 44.1767448216826,
+    "Q_n": 1.5625,
+    "dT_n": -7.48348192981352,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 0.78125,
+    "dT_n1": -7.49174096490676,
+    "resultat": "found",
+    "T_soufflage": 11.50825903509324,
+    "Q_soufflage": 0
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-very-hot-400-step-1",
+   "why": "deltaT above 25,5",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 1,
+    "mode": "heats-the-house",
+    "T_ext": 11,
+    "V_vent": 0.4,
+    "T_consigne": 19,
+    "G": [
+     1150,
+     1150
+    ],
+    "n_PV": [
+     6,
+     0
+    ],
+    "n_th": [
+     0,
+     6
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     2.67281966783834,
+     2.67281966783834
+    ],
+    "H_souf": 2.67281966783834,
+    "Q_n": 200,
+    "dT_n": 87.254315624496,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 300,
+    "dT_n1": 78.5283949801389,
+    "resultat": "goes-on",
+    "T_soufflage": 97.5283949801389
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-very-hot-400-step-10",
+   "why": "deltaT above 25,5",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 10,
+    "mode": "heats-the-house",
+    "T_ext": 11,
+    "V_vent": 0.4,
+    "T_consigne": 19,
+    "G": [
+     1150,
+     1150
+    ],
+    "n_PV": [
+     6,
+     0
+    ],
+    "n_th": [
+     0,
+     6
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     2.67281966783834,
+     2.67281966783834
+    ],
+    "H_souf": 2.67281966783834,
+    "Q_n": 399.609375,
+    "dT_n": 60.6964899076405,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 399.8046875,
+    "dT_n1": 60.6110420260044,
+    "resultat": "found",
+    "T_soufflage": 79.6110420260044,
+    "Q_soufflage": 399.8046875
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-ventilation-columns-all-mean-step-1",
+   "why": "ventilation: flow over all columns or only PV; mean or highest PV exit",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 1,
+    "mode": "cools-the-panels",
+    "T_ext": 14,
+    "V_vent": 0.8,
+    "T_consigne": 19,
+    "G": [
+     900,
+     900,
+     900
+    ],
+    "n_PV": [
+     3,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 200,
+    "dT_n": 18.8202200257859,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 246.420894936842,
+    "dT_n1": 16.9295830380361,
+    "resultat": "goes-on",
+    "T_soufflage": 46.9295830380361
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-ventilation-columns-all-mean-step-6",
+   "why": "ventilation: flow over all columns or only PV; mean or highest PV exit",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 6,
+    "mode": "cools-the-panels",
+    "T_ext": 14,
+    "V_vent": 0.8,
+    "T_consigne": 19,
+    "G": [
+     900,
+     900,
+     900
+    ],
+    "n_PV": [
+     3,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 239.488456266966,
+    "dT_n": 15.4034923577412,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 238.757842081104,
+    "dT_n1": 15.4818037527352,
+    "resultat": "found",
+    "T_soufflage": 45.4818037527352,
+    "Q_soufflage": 238.757842081104
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean"
+   }
+  },
+  {
+   "id": "reader-ventilation-columns-all-max-step-1",
+   "why": "ventilation: flow over all columns or only PV; mean or highest PV exit",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 1,
+    "mode": "cools-the-panels",
+    "T_ext": 14,
+    "V_vent": 0.8,
+    "T_consigne": 19,
+    "G": [
+     900,
+     900,
+     900
+    ],
+    "n_PV": [
+     3,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 200,
+    "dT_n": 26.1725204835998,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 300,
+    "dT_n1": 22.103474776817,
+    "resultat": "goes-on",
+    "T_soufflage": 52.103474776816995
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean",
+    "panels-in-several-columns": "hottest"
+   }
+  },
+  {
+   "id": "reader-ventilation-columns-all-max-step-7",
+   "why": "ventilation: flow over all columns or only PV; mean or highest PV exit",
+   "origin": "independent-reading",
+   "given": {
+    "passe": 7,
+    "mode": "cools-the-panels",
+    "T_ext": 14,
+    "V_vent": 0.8,
+    "T_consigne": 19,
+    "G": [
+     900,
+     900,
+     900
+    ],
+    "n_PV": [
+     3,
+     2,
+     0
+    ],
+    "n_th": [
+     0,
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.6,
+    "H_col": [
+     3.56375955711779,
+     6.23657922495613,
+     4.45469944639724
+    ],
+    "H_souf": 5.34563933567669,
+    "Q_n": 288.596644907375,
+    "dT_n": 18.5187177323434,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 288.30071674368,
+    "dT_n1": 18.604289179175,
+    "resultat": "found",
+    "T_soufflage": 48.604289179175,
+    "Q_soufflage": 288.30071674368
+   },
+   "readings": {
+    "area-of-a-collector": "as-printed",
+    "density-of-the-air": "air-at-each-place",
+    "temperature-at-the-end": "mean",
+    "panels-in-several-columns": "hottest"
+   }
+  },
+  {
+   "id": "first-step",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 200,
+    "dT_n1": 19.692592748242788,
+    "resultat": "goes-on",
+    "Q_soufflage": 200,
+    "T_soufflage": 38.69259274824279,
+    "T_PV_moy": 25.114942563051724,
+    "T_air_collecteur": 40.223183232433826
+   },
+   "intermediate": {
+    "rho_air": 1.260215053763441,
+    "n_col_PV": 2,
+    "Q_loi": 0,
+    "Q_colonne": 100,
+    "eta_PV": 0.3506,
+    "eta_th": 0.5283,
+    "dT_PV": [
+     9.557471281525862,
+     9.557471281525862
+    ],
+    "dT_th": [
+     18.002039639297323,
+     18.002039639297323
+    ],
+    "T_sortie_PV": [
+     25.114942563051724,
+     25.114942563051724
+    ],
+    "T_sortie_col": [
+     43.11698220234904,
+     43.11698220234904
+    ],
+    "T_LNC": 12.5,
+    "q_m_col": [
+     0.03500597371565114,
+     0.03500597371565114
+    ],
+    "T_sortie_gaine": [
+     40.61677297847315,
+     39.829593486394494
+    ],
+    "q_m_souf": 0.07001194743130228,
+    "T_air_souffle": 38.69259274824279,
+    "T_mode": 38.69259274824279,
+    "dT_h": 19.692592748242788,
+    "atteint": 0,
+    "Q_final": 306.83726546005903
+   }
+  },
+  {
+   "id": "first-step-with-hardly-a-difference",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": 19.05,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 200,
+    "dT_n1": 0.05,
+    "resultat": "goes-on",
+    "Q_soufflage": 0,
+    "T_soufflage": 19.05,
+    "T_PV_moy": 19.05,
+    "T_air_collecteur": 19.05
+   },
+   "intermediate": {
+    "rho_air": 1.2039034411915768,
+    "n_col_PV": 2,
+    "Q_loi": 0,
+    "Q_colonne": 100,
+    "eta_PV": 0.3506,
+    "eta_th": 0.5283,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     19.05,
+     19.05
+    ],
+    "T_sortie_col": [
+     19.05,
+     19.05
+    ],
+    "T_LNC": 19.025,
+    "q_m_col": [
+     0.033441762255321576,
+     0.033441762255321576
+    ],
+    "T_sortie_gaine": [
+     19.05,
+     19.05
+    ],
+    "q_m_souf": 0.06688352451064315,
+    "T_air_souffle": 19.05,
+    "T_mode": 19.05,
+    "dT_h": 0.05,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "second-step",
+   "origin": "evaluator",
+   "given": {
+    "passe": 1,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 16,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 223.7985,
+    "dT_n1": 17.143453761020798,
+    "resultat": "goes-on",
+    "Q_soufflage": 223.7985,
+    "T_soufflage": 37.286907522041595,
+    "T_PV_moy": 24.39023380133638,
+    "T_air_collecteur": 38.577391249630466
+   },
+   "intermediate": {
+    "rho_air": 1.260215053763441,
+    "n_col_PV": 2,
+    "Q_loi": 247.597,
+    "Q_colonne": 111.89925,
+    "eta_PV": 0.377444708,
+    "eta_th": 0.54535162525,
+    "dT_PV": [
+     9.19511690066819,
+     9.19511690066819
+    ],
+    "dT_th": [
+     16.60697527299528,
+     16.60697527299528
+    ],
+    "T_sortie_PV": [
+     24.39023380133638,
+     24.39023380133638
+    ],
+    "T_sortie_col": [
+     40.997209074331664,
+     40.997209074331664
+    ],
+    "T_LNC": 12.5,
+    "q_m_col": [
+     0.03917142204301075,
+     0.03917142204301075
+    ],
+    "T_sortie_gaine": [
+     38.90825068429773,
+     38.246531814963205
+    ],
+    "q_m_souf": 0.0783428440860215,
+    "T_air_souffle": 37.286907522041595,
+    "T_mode": 37.286907522041595,
+    "dT_h": 18.2869075220416,
+    "atteint": 0,
+    "Q_final": 265.9414286880567
+   }
+  },
+  {
+   "id": "later-step",
+   "origin": "evaluator",
+   "given": {
+    "passe": 4,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 263.5,
+    "dT_n": 14.8,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 245.9227,
+    "dT_n1": 15.994087443906457,
+    "resultat": "goes-on",
+    "Q_soufflage": 245.9227,
+    "T_soufflage": 36.18817488781291,
+    "T_PV_moy": 23.842319192029144,
+    "T_air_collecteur": 37.3079243078831
+   },
+   "intermediate": {
+    "rho_air": 1.260215053763441,
+    "n_col_PV": 2,
+    "Q_loi": 228.3454,
+    "Q_colonne": 122.96135,
+    "eta_PV": 0.4024008056,
+    "eta_th": 0.56120361455,
+    "dT_PV": [
+     8.921159596014572,
+     8.921159596014572
+    ],
+    "dT_th": [
+     15.55223965007886,
+     15.55223965007886
+    ],
+    "T_sortie_PV": [
+     23.842319192029144,
+     23.842319192029144
+    ],
+    "T_sortie_col": [
+     39.394558842108005,
+     39.394558842108005
+    ],
+    "T_LNC": 12.5,
+    "q_m_col": [
+     0.043043817861409796,
+     0.043043817861409796
+    ],
+    "T_sortie_gaine": [
+     37.59436345114414,
+     37.02148516462206
+    ],
+    "q_m_souf": 0.08608763572281959,
+    "T_air_souffle": 36.18817488781291,
+    "T_mode": 36.18817488781291,
+    "dT_h": 17.188174887812913,
+    "atteint": 0,
+    "Q_final": 247.50214486259128
+   }
+  },
+  {
+   "id": "last-step",
+   "origin": "evaluator",
+   "given": {
+    "passe": 8,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 241,
+    "dT_n": 15.6,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 241.0899,
+    "dT_n1": 16.50675310355661,
+    "resultat": "goes-on",
+    "Q_soufflage": 241.0899,
+    "T_soufflage": 36.413506207113215,
+    "T_PV_moy": 23.953421295615044,
+    "T_air_collecteur": 37.56710478816035
+   },
+   "intermediate": {
+    "rho_air": 1.260215053763441,
+    "n_col_PV": 2,
+    "Q_loi": 241.1798,
+    "Q_colonne": 120.54495,
+    "eta_PV": 0.3969494072,
+    "eta_th": 0.55774091335,
+    "dT_PV": [
+     8.976710647807522,
+     8.976710647807522
+    ],
+    "dT_th": [
+     15.766111199481713,
+     15.766111199481713
+    ],
+    "T_sortie_PV": [
+     23.953421295615044,
+     23.953421295615044
+    ],
+    "T_sortie_col": [
+     39.71953249509676,
+     39.71953249509676
+    ],
+    "T_LNC": 12.5,
+    "q_m_col": [
+     0.042197933512544805,
+     0.042197933512544805
+    ],
+    "T_sortie_gaine": [
+     37.86233781183181,
+     37.27187176448889
+    ],
+    "q_m_souf": 0.08439586702508961,
+    "T_air_souffle": 36.413506207113215,
+    "T_mode": 36.413506207113215,
+    "dT_h": 17.413506207113215,
+    "atteint": 0,
+    "Q_final": 255.72684004035864
+   }
+  },
+  {
+   "id": "night",
+   "origin": "evaluator",
+   "given": {
+    "passe": 9,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 1.5,
+    "dT_n": -13,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 0.75,
+    "dT_n1": -13,
+    "resultat": "found",
+    "Q_soufflage": 0,
+    "T_soufflage": 6,
+    "T_PV_moy": 6,
+    "T_air_collecteur": 6
+   },
+   "intermediate": {
+    "rho_air": 1.260215053763441,
+    "n_col_PV": 2,
+    "Q_loi": 0,
+    "Q_colonne": 0.375,
+    "eta_PV": 0.125846,
+    "eta_th": 0.385537375,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     6,
+     6
+    ],
+    "T_sortie_col": [
+     6,
+     6
+    ],
+    "T_LNC": 12.5,
+    "q_m_col": [
+     0.00013127240143369175,
+     0.00013127240143369175
+    ],
+    "T_sortie_gaine": [
+     6,
+     6
+    ],
+    "q_m_souf": 0.0002625448028673835,
+    "T_air_souffle": 6,
+    "T_mode": 6,
+    "dT_h": -13,
+    "atteint": 1,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "night-one-step-earlier",
+   "origin": "evaluator",
+   "given": {
+    "passe": 9,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 2,
+    "dT_n": -13,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 1,
+    "dT_n1": -13,
+    "resultat": "goes-on",
+    "Q_soufflage": 0,
+    "T_soufflage": 6,
+    "T_PV_moy": 6,
+    "T_air_collecteur": 6
+   },
+   "intermediate": {
+    "rho_air": 1.260215053763441,
+    "n_col_PV": 2,
+    "Q_loi": 0,
+    "Q_colonne": 0.5,
+    "eta_PV": 0.126128,
+    "eta_th": 0.3857165,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     6,
+     6
+    ],
+    "T_sortie_col": [
+     6,
+     6
+    ],
+    "T_LNC": 12.5,
+    "q_m_col": [
+     0.00017502986857825567,
+     0.00017502986857825567
+    ],
+    "T_sortie_gaine": [
+     6,
+     6
+    ],
+    "q_m_souf": 0.00035005973715651135,
+    "T_air_souffle": 6,
+    "T_mode": 6,
+    "dT_h": -13,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "difference-of-exactly-one-was-blowing",
+   "origin": "evaluator",
+   "given": {
+    "passe": 9,
+    "mode": "heats-the-house",
+    "T_ext": 20,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 100,
+    "dT_n": 1,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 100,
+    "dT_n1": 1,
+    "resultat": "found",
+    "Q_soufflage": 100,
+    "T_soufflage": 20,
+    "T_PV_moy": 20,
+    "T_air_collecteur": 20
+   },
+   "intermediate": {
+    "rho_air": 1.2,
+    "n_col_PV": 2,
+    "Q_loi": 100,
+    "Q_colonne": 50,
+    "eta_PV": 0.2378,
+    "eta_th": 0.45665,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     20,
+     20
+    ],
+    "T_sortie_col": [
+     20,
+     20
+    ],
+    "T_LNC": 19.5,
+    "q_m_col": [
+     0.016666666666666666,
+     0.016666666666666666
+    ],
+    "T_sortie_gaine": [
+     20,
+     20
+    ],
+    "q_m_souf": 0.03333333333333333,
+    "T_air_souffle": 20,
+    "T_mode": 20,
+    "dT_h": 1,
+    "atteint": 1,
+    "Q_final": 100
+   }
+  },
+  {
+   "id": "difference-of-exactly-one-was-off",
+   "origin": "evaluator",
+   "given": {
+    "passe": 9,
+    "mode": "heats-the-house",
+    "T_ext": 20,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 100,
+    "dT_n": 1,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 50,
+    "dT_n1": 1,
+    "resultat": "goes-on",
+    "Q_soufflage": 0,
+    "T_soufflage": 20,
+    "T_PV_moy": 20,
+    "T_air_collecteur": 20
+   },
+   "intermediate": {
+    "rho_air": 1.2,
+    "n_col_PV": 2,
+    "Q_loi": 0,
+    "Q_colonne": 25,
+    "eta_PV": 0.1814,
+    "eta_th": 0.420825,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     20,
+     20
+    ],
+    "T_sortie_col": [
+     20,
+     20
+    ],
+    "T_LNC": 19.5,
+    "q_m_col": [
+     0.008333333333333333,
+     0.008333333333333333
+    ],
+    "T_sortie_gaine": [
+     20,
+     20
+    ],
+    "q_m_souf": 0.016666666666666666,
+    "T_air_souffle": 20,
+    "T_mode": 20,
+    "dT_h": 1,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "just-below-one-was-blowing",
+   "origin": "evaluator",
+   "given": {
+    "passe": 9,
+    "mode": "heats-the-house",
+    "T_ext": 19.99,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 100,
+    "dT_n": 0.99,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 50,
+    "dT_n1": 0.99,
+    "resultat": "goes-on",
+    "Q_soufflage": 0,
+    "T_soufflage": 19.99,
+    "T_PV_moy": 19.99,
+    "T_air_collecteur": 19.99
+   },
+   "intermediate": {
+    "rho_air": 1.20004095702925,
+    "n_col_PV": 2,
+    "Q_loi": 0,
+    "Q_colonne": 25,
+    "eta_PV": 0.1814,
+    "eta_th": 0.420825,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     19.99,
+     19.99
+    ],
+    "T_sortie_col": [
+     19.99,
+     19.99
+    ],
+    "T_LNC": 19.495,
+    "q_m_col": [
+     0.00833361775714757,
+     0.00833361775714757
+    ],
+    "T_sortie_gaine": [
+     19.99,
+     19.99
+    ],
+    "q_m_souf": 0.01666723551429514,
+    "T_air_souffle": 19.99,
+    "T_mode": 19.99,
+    "dT_h": 0.99,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "difference-of-exactly-three",
+   "origin": "evaluator",
+   "given": {
+    "passe": 9,
+    "mode": "heats-the-house",
+    "T_ext": 22,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 100,
+    "dT_n": 3,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 100,
+    "dT_n1": 3,
+    "resultat": "found",
+    "Q_soufflage": 100,
+    "T_soufflage": 22,
+    "T_PV_moy": 22,
+    "T_air_collecteur": 22
+   },
+   "intermediate": {
+    "rho_air": 1.191864406779661,
+    "n_col_PV": 2,
+    "Q_loi": 100,
+    "Q_colonne": 50,
+    "eta_PV": 0.2378,
+    "eta_th": 0.45665,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     22,
+     22
+    ],
+    "T_sortie_col": [
+     22,
+     22
+    ],
+    "T_LNC": 20.5,
+    "q_m_col": [
+     0.01655367231638418,
+     0.01655367231638418
+    ],
+    "T_sortie_gaine": [
+     22,
+     22
+    ],
+    "q_m_souf": 0.03310734463276836,
+    "T_air_souffle": 22,
+    "T_mode": 22,
+    "dT_h": 3,
+    "atteint": 1,
+    "Q_final": 100
+   }
+  },
+  {
+   "id": "just-below-three",
+   "origin": "evaluator",
+   "given": {
+    "passe": 9,
+    "mode": "heats-the-house",
+    "T_ext": 21.99,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 100,
+    "dT_n": 2.99,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 50,
+    "dT_n1": 2.99,
+    "resultat": "goes-on",
+    "Q_soufflage": 0,
+    "T_soufflage": 21.99,
+    "T_PV_moy": 21.99,
+    "T_air_collecteur": 21.99
+   },
+   "intermediate": {
+    "rho_air": 1.1919048103325536,
+    "n_col_PV": 2,
+    "Q_loi": 0,
+    "Q_colonne": 25,
+    "eta_PV": 0.1814,
+    "eta_th": 0.420825,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     21.99,
+     21.99
+    ],
+    "T_sortie_col": [
+     21.99,
+     21.99
+    ],
+    "T_LNC": 20.495,
+    "q_m_col": [
+     0.008277116738420512,
+     0.008277116738420512
+    ],
+    "T_sortie_gaine": [
+     21.99,
+     21.99
+    ],
+    "q_m_souf": 0.016554233476841023,
+    "T_air_souffle": 21.99,
+    "T_mode": 21.99,
+    "dT_h": 2.99,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "difference-of-exactly-six-point-eight",
+   "origin": "evaluator",
+   "given": {
+    "passe": 9,
+    "mode": "heats-the-house",
+    "T_ext": 25.8,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 100,
+    "dT_n": 6.8,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 100.0007,
+    "dT_n1": 6.8,
+    "resultat": "found",
+    "Q_soufflage": 100.0007,
+    "T_soufflage": 25.8,
+    "T_PV_moy": 25.8,
+    "T_air_collecteur": 25.8
+   },
+   "intermediate": {
+    "rho_air": 1.176706827309237,
+    "n_col_PV": 2,
+    "Q_loi": 100.0014,
+    "Q_colonne": 50.00035,
+    "eta_PV": 0.2378007896,
+    "eta_th": 0.45665050155,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     25.8,
+     25.8
+    ],
+    "T_sortie_col": [
+     25.8,
+     25.8
+    ],
+    "T_LNC": 22.4,
+    "q_m_col": [
+     0.01634326478134761,
+     0.01634326478134761
+    ],
+    "T_sortie_gaine": [
+     25.8,
+     25.8
+    ],
+    "q_m_souf": 0.03268652956269522,
+    "T_air_souffle": 25.8,
+    "T_mode": 25.8,
+    "dT_h": 6.8,
+    "atteint": 1,
+    "Q_final": 100
+   }
+  },
+  {
+   "id": "difference-of-ten",
+   "origin": "evaluator",
+   "given": {
+    "passe": 9,
+    "mode": "heats-the-house",
+    "T_ext": 29,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 151.5,
+    "dT_n": 10,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 151.4195,
+    "dT_n1": 10,
+    "resultat": "found",
+    "Q_soufflage": 151.4195,
+    "T_soufflage": 29,
+    "T_PV_moy": 29,
+    "T_air_collecteur": 29
+   },
+   "intermediate": {
+    "rho_air": 1.1642384105960264,
+    "n_col_PV": 2,
+    "Q_loi": 151.339,
+    "Q_colonne": 75.70975,
+    "eta_PV": 0.295801196,
+    "eta_th": 0.49349207175,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     29,
+     29
+    ],
+    "T_sortie_col": [
+     29,
+     29
+    ],
+    "T_LNC": 24,
+    "q_m_col": [
+     0.02448449972406181,
+     0.02448449972406181
+    ],
+    "T_sortie_gaine": [
+     29,
+     29
+    ],
+    "q_m_souf": 0.04896899944812362,
+    "T_air_souffle": 29,
+    "T_mode": 29,
+    "dT_h": 10,
+    "atteint": 1,
+    "Q_final": 151.339
+   }
+  },
+  {
+   "id": "difference-of-exactly-twenty-five-and-a-half",
+   "origin": "evaluator",
+   "given": {
+    "passe": 9,
+    "mode": "heats-the-house",
+    "T_ext": 44.5,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 400,
+    "dT_n": 25.5,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 400,
+    "dT_n1": 25.5,
+    "resultat": "found",
+    "Q_soufflage": 400,
+    "T_soufflage": 44.5,
+    "T_PV_moy": 44.5,
+    "T_air_collecteur": 44.5
+   },
+   "intermediate": {
+    "rho_air": 1.1074015748031496,
+    "n_col_PV": 2,
+    "Q_loi": 400,
+    "Q_colonne": 200,
+    "eta_PV": 0.5762,
+    "eta_th": 0.6716,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     44.5,
+     44.5
+    ],
+    "T_sortie_col": [
+     44.5,
+     44.5
+    ],
+    "T_LNC": 31.75,
+    "q_m_col": [
+     0.06152230971128609,
+     0.06152230971128609
+    ],
+    "T_sortie_gaine": [
+     44.5,
+     44.5
+    ],
+    "q_m_souf": 0.12304461942257218,
+    "T_air_souffle": 44.5,
+    "T_mode": 44.5,
+    "dT_h": 25.5,
+    "atteint": 1,
+    "Q_final": 400
+   }
+  },
+  {
+   "id": "just-below-twenty-five-and-a-half",
+   "origin": "evaluator",
+   "given": {
+    "passe": 9,
+    "mode": "heats-the-house",
+    "T_ext": 44.49,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 399.9,
+    "dT_n": 25.49,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 399.872535,
+    "dT_n1": 25.49,
+    "resultat": "found",
+    "Q_soufflage": 399.872535,
+    "T_soufflage": 44.49,
+    "T_PV_moy": 44.49,
+    "T_air_collecteur": 44.49
+   },
+   "intermediate": {
+    "rho_air": 1.1074364546914863,
+    "n_col_PV": 2,
+    "Q_loi": 399.84507,
+    "Q_colonne": 199.9362675,
+    "eta_PV": 0.57605621948,
+    "eta_th": 0.6715086713275,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     44.49,
+     44.49
+    ],
+    "T_sortie_col": [
+     44.49,
+     44.49
+    ],
+    "T_LNC": 31.745,
+    "q_m_col": [
+     0.061504642012346844,
+     0.061504642012346844
+    ],
+    "T_sortie_gaine": [
+     44.49,
+     44.49
+    ],
+    "q_m_souf": 0.12300928402469369,
+    "T_air_souffle": 44.49,
+    "T_mode": 44.49,
+    "dT_h": 25.49,
+    "atteint": 1,
+    "Q_final": 399.84507
+   }
+  },
+  {
+   "id": "flow-changes-by-exactly-one",
+   "origin": "evaluator",
+   "given": {
+    "passe": 9,
+    "mode": "heats-the-house",
+    "T_ext": 24,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 102,
+    "dT_n": 5,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 101,
+    "dT_n1": 5,
+    "resultat": "goes-on",
+    "Q_soufflage": 101,
+    "T_soufflage": 24,
+    "T_PV_moy": 24,
+    "T_air_collecteur": 24
+   },
+   "intermediate": {
+    "rho_air": 1.183838383838384,
+    "n_col_PV": 2,
+    "Q_loi": 100,
+    "Q_colonne": 50.5,
+    "eta_PV": 0.238928,
+    "eta_th": 0.4573665,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     24,
+     24
+    ],
+    "T_sortie_col": [
+     24,
+     24
+    ],
+    "T_LNC": 21.5,
+    "q_m_col": [
+     0.01660662177328844,
+     0.01660662177328844
+    ],
+    "T_sortie_gaine": [
+     24,
+     24
+    ],
+    "q_m_souf": 0.03321324354657688,
+    "T_air_souffle": 24,
+    "T_mode": 24,
+    "dT_h": 5,
+    "atteint": 0,
+    "Q_final": 100
+   }
+  },
+  {
+   "id": "flow-changes-by-just-less-than-one",
+   "origin": "evaluator",
+   "given": {
+    "passe": 9,
+    "mode": "heats-the-house",
+    "T_ext": 24,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 101.9,
+    "dT_n": 5,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 100.95,
+    "dT_n1": 5,
+    "resultat": "found",
+    "Q_soufflage": 100.95,
+    "T_soufflage": 24,
+    "T_PV_moy": 24,
+    "T_air_collecteur": 24
+   },
+   "intermediate": {
+    "rho_air": 1.183838383838384,
+    "n_col_PV": 2,
+    "Q_loi": 100,
+    "Q_colonne": 50.475,
+    "eta_PV": 0.2388716,
+    "eta_th": 0.457330675,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     24,
+     24
+    ],
+    "T_sortie_col": [
+     24,
+     24
+    ],
+    "T_LNC": 21.5,
+    "q_m_col": [
+     0.016598400673400675,
+     0.016598400673400675
+    ],
+    "T_sortie_gaine": [
+     24,
+     24
+    ],
+    "q_m_souf": 0.03319680134680135,
+    "T_air_souffle": 24,
+    "T_mode": 24,
+    "dT_h": 5,
+    "atteint": 1,
+    "Q_final": 100
+   }
+  },
+  {
+   "id": "temperature-changes-by-just-less-than-a-tenth",
+   "origin": "evaluator",
+   "given": {
+    "passe": 9,
+    "mode": "heats-the-house",
+    "T_ext": 24,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 100,
+    "dT_n": 5.19,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 100,
+    "dT_n1": 5.095,
+    "resultat": "found",
+    "Q_soufflage": 100,
+    "T_soufflage": 24,
+    "T_PV_moy": 24,
+    "T_air_collecteur": 24
+   },
+   "intermediate": {
+    "rho_air": 1.183838383838384,
+    "n_col_PV": 2,
+    "Q_loi": 100,
+    "Q_colonne": 50,
+    "eta_PV": 0.2378,
+    "eta_th": 0.45665,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     24,
+     24
+    ],
+    "T_sortie_col": [
+     24,
+     24
+    ],
+    "T_LNC": 21.5,
+    "q_m_col": [
+     0.016442199775533108,
+     0.016442199775533108
+    ],
+    "T_sortie_gaine": [
+     24,
+     24
+    ],
+    "q_m_souf": 0.032884399551066215,
+    "T_air_souffle": 24,
+    "T_mode": 24,
+    "dT_h": 5,
+    "atteint": 1,
+    "Q_final": 100
+   }
+  },
+  {
+   "id": "cooling-down-by-just-less-than-a-tenth",
+   "origin": "evaluator",
+   "given": {
+    "passe": 9,
+    "mode": "heats-the-house",
+    "T_ext": 24,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 100,
+    "dT_n": 4.81,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 100,
+    "dT_n1": 4.905,
+    "resultat": "found",
+    "Q_soufflage": 100,
+    "T_soufflage": 24,
+    "T_PV_moy": 24,
+    "T_air_collecteur": 24
+   },
+   "intermediate": {
+    "rho_air": 1.183838383838384,
+    "n_col_PV": 2,
+    "Q_loi": 100,
+    "Q_colonne": 50,
+    "eta_PV": 0.2378,
+    "eta_th": 0.45665,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     24,
+     24
+    ],
+    "T_sortie_col": [
+     24,
+     24
+    ],
+    "T_LNC": 21.5,
+    "q_m_col": [
+     0.016442199775533108,
+     0.016442199775533108
+    ],
+    "T_sortie_gaine": [
+     24,
+     24
+    ],
+    "q_m_souf": 0.032884399551066215,
+    "T_air_souffle": 24,
+    "T_mode": 24,
+    "dT_h": 5,
+    "atteint": 1,
+    "Q_final": 100
+   }
+  },
+  {
+   "id": "step-ninety-nine-without-an-end",
+   "origin": "evaluator",
+   "given": {
+    "passe": 99,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 60,
+    "dT_n": 2.5,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 30,
+    "dT_n1": 23.457336684462177,
+    "resultat": "goes-on",
+    "Q_soufflage": 30,
+    "T_soufflage": 63.414673368924355,
+    "T_PV_moy": 63.73374171354128,
+    "T_air_collecteur": 86.84874835950724
+   },
+   "intermediate": {
+    "rho_air": 1.260215053763441,
+    "n_col_PV": 2,
+    "Q_loi": 0,
+    "Q_colonne": 15,
+    "eta_PV": 0.15884,
+    "eta_th": 0.406495,
+    "dT_PV": [
+     28.86687085677064,
+     28.86687085677064
+    ],
+    "dT_th": [
+     92.34322800398971,
+     92.34322800398971
+    ],
+    "T_sortie_PV": [
+     63.73374171354128,
+     63.73374171354128
+    ],
+    "T_sortie_col": [
+     156.076969717531,
+     156.076969717531
+    ],
+    "T_LNC": 12.5,
+    "q_m_col": [
+     0.005250896057347671,
+     0.005250896057347671
+    ],
+    "T_sortie_gaine": [
+     93.86520696914855,
+     79.83228974986594
+    ],
+    "q_m_souf": 0.010501792114695341,
+    "T_air_souffle": 63.414673368924355,
+    "T_mode": 63.414673368924355,
+    "dT_h": 44.414673368924355,
+    "atteint": 0,
+    "Q_final": 367.23505242882675
+   }
+  },
+  {
+   "id": "step-one-hundred-without-an-end",
+   "origin": "evaluator",
+   "given": {
+    "passe": 100,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 60,
+    "dT_n": 4,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 80,
+    "dT_n1": 19.24085385932378,
+    "resultat": "given-up",
+    "Q_soufflage": 0,
+    "T_soufflage": 53.48170771864756,
+    "T_PV_moy": 35.33756586759308,
+    "T_air_collecteur": 59.73365618115913
+   },
+   "intermediate": {
+    "rho_air": 1.260215053763441,
+    "n_col_PV": 2,
+    "Q_loi": 100,
+    "Q_colonne": 40,
+    "eta_PV": 0.21524,
+    "eta_th": 0.44232,
+    "dT_PV": [
+     14.668782933796539,
+     14.668782933796539
+    ],
+    "dT_th": [
+     37.680589500539426,
+     37.680589500539426
+    ],
+    "T_sortie_PV": [
+     35.33756586759308,
+     35.33756586759308
+    ],
+    "T_sortie_col": [
+     73.0181553681325,
+     73.0181553681325
+    ],
+    "T_LNC": 12.5,
+    "q_m_col": [
+     0.014002389486260454,
+     0.014002389486260454
+    ],
+    "T_sortie_gaine": [
+     61.40952143524501,
+     58.05779092707324
+    ],
+    "q_m_souf": 0.02800477897252091,
+    "T_air_souffle": 53.48170771864756,
+    "T_mode": 53.48170771864756,
+    "dT_h": 34.48170771864756,
+    "atteint": 0,
+    "Q_final": 299.59001846513144
+   }
+  },
+  {
+   "id": "step-one-hundred-that-ends",
+   "origin": "evaluator",
+   "given": {
+    "passe": 100,
+    "mode": "heats-the-house",
+    "T_ext": 24,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 100,
+    "dT_n": 5,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 100,
+    "dT_n1": 5,
+    "resultat": "found",
+    "Q_soufflage": 100,
+    "T_soufflage": 24,
+    "T_PV_moy": 24,
+    "T_air_collecteur": 24
+   },
+   "intermediate": {
+    "rho_air": 1.183838383838384,
+    "n_col_PV": 2,
+    "Q_loi": 100,
+    "Q_colonne": 50,
+    "eta_PV": 0.2378,
+    "eta_th": 0.45665,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     24,
+     24
+    ],
+    "T_sortie_col": [
+     24,
+     24
+    ],
+    "T_LNC": 21.5,
+    "q_m_col": [
+     0.016442199775533108,
+     0.016442199775533108
+    ],
+    "T_sortie_gaine": [
+     24,
+     24
+    ],
+    "q_m_souf": 0.032884399551066215,
+    "T_air_souffle": 24,
+    "T_mode": 24,
+    "dT_h": 5,
+    "atteint": 1,
+    "Q_final": 100
+   }
+  },
+  {
+   "id": "fan-off-although-the-flow-is-near-one-hundred",
+   "origin": "evaluator",
+   "given": {
+    "passe": 9,
+    "mode": "heats-the-house",
+    "T_ext": 21.98,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 100,
+    "dT_n": 3.02,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 100,
+    "dT_n1": 3,
+    "resultat": "found",
+    "Q_soufflage": 100,
+    "T_soufflage": 21.98,
+    "T_PV_moy": 21.98,
+    "T_air_collecteur": 21.98
+   },
+   "intermediate": {
+    "rho_air": 1.1919452166248559,
+    "n_col_PV": 2,
+    "Q_loi": 100,
+    "Q_colonne": 50,
+    "eta_PV": 0.2378,
+    "eta_th": 0.45665,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     21.98,
+     21.98
+    ],
+    "T_sortie_col": [
+     21.98,
+     21.98
+    ],
+    "T_LNC": 20.49,
+    "q_m_col": [
+     0.016554794675345222,
+     0.016554794675345222
+    ],
+    "T_sortie_gaine": [
+     21.98,
+     21.98
+    ],
+    "q_m_souf": 0.033109589350690444,
+    "T_air_souffle": 21.98,
+    "T_mode": 21.98,
+    "dT_h": 2.98,
+    "atteint": 1,
+    "Q_final": 100
+   }
+  },
+  {
+   "id": "strong-wind",
+   "origin": "evaluator",
+   "given": {
+    "passe": 1,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 9,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 16,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 223.7985,
+    "dT_n1": 9.145529765140179,
+    "resultat": "goes-on",
+    "Q_soufflage": 223.7985,
+    "T_soufflage": 21.291059530280357,
+    "T_PV_moy": 6,
+    "T_air_collecteur": 21.74874951286506
+   },
+   "intermediate": {
+    "rho_air": 1.260215053763441,
+    "n_col_PV": 2,
+    "Q_loi": 247.597,
+    "Q_colonne": 111.89925,
+    "eta_PV": 0,
+    "eta_th": 0.54535162525,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     16.60697527299528,
+     16.60697527299528
+    ],
+    "T_sortie_PV": [
+     6,
+     6
+    ],
+    "T_sortie_col": [
+     22.60697527299528,
+     22.60697527299528
+    ],
+    "T_LNC": 12.5,
+    "q_m_col": [
+     0.03917142204301075,
+     0.03917142204301075
+    ],
+    "T_sortie_gaine": [
+     21.866093920743626,
+     21.63140510498649
+    ],
+    "q_m_souf": 0.0783428440860215,
+    "T_air_souffle": 21.291059530280357,
+    "T_mode": 21.291059530280357,
+    "dT_h": 2.2910595302803567,
+    "atteint": 0,
+    "Q_final": 137.63073402214388
+   }
+  },
+  {
+   "id": "wind-that-stops-the-gain-exactly",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 8.4806,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 200,
+    "dT_n1": 3.3399064302015278,
+    "resultat": "goes-on",
+    "Q_soufflage": 200,
+    "T_soufflage": 22.339906430201527,
+    "T_PV_moy": 6,
+    "T_air_collecteur": 22.914911252830517
+   },
+   "intermediate": {
+    "rho_air": 1.260215053763441,
+    "n_col_PV": 2,
+    "Q_loi": 0,
+    "Q_colonne": 100,
+    "eta_PV": 0,
+    "eta_th": 0.5283,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     18.002039639297323,
+     18.002039639297323
+    ],
+    "T_sortie_PV": [
+     6,
+     6
+    ],
+    "T_sortie_col": [
+     24.002039639297323,
+     24.002039639297323
+    ],
+    "T_LNC": 12.5,
+    "q_m_col": [
+     0.03500597371565114,
+     0.03500597371565114
+    ],
+    "T_sortie_gaine": [
+     23.062773143027453,
+     22.76704936263358
+    ],
+    "q_m_souf": 0.07001194743130228,
+    "T_air_souffle": 22.339906430201527,
+    "T_mode": 22.339906430201527,
+    "dT_h": 3.3399064302015278,
+    "atteint": 0,
+    "Q_final": 100
+   }
+  },
+  {
+   "id": "columns-of-different-kinds",
+   "origin": "evaluator",
+   "given": {
+    "passe": 1,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     600,
+     550
+    ],
+    "n_PV": [
+     3,
+     0
+    ],
+    "n_th": [
+     0,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 16,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 223.7985,
+    "dT_n1": 14.53421480557785,
+    "resultat": "goes-on",
+    "Q_soufflage": 223.7985,
+    "T_soufflage": 32.0684296111557,
+    "T_PV_moy": 33.58535070200457,
+    "T_air_collecteur": 33.08722309982341
+   },
+   "intermediate": {
+    "rho_air": 1.260215053763441,
+    "n_col_PV": 1,
+    "Q_loi": 247.597,
+    "Q_colonne": 111.89925,
+    "eta_PV": 0.377444708,
+    "eta_th": 0.54535162525,
+    "dT_PV": [
+     9.19511690066819,
+     8.42885715894584
+    ],
+    "dT_th": [
+     16.60697527299528,
+     15.223060666912342
+    ],
+    "T_sortie_PV": [
+     33.58535070200457,
+     6
+    ],
+    "T_sortie_col": [
+     33.58535070200457,
+     36.446121333824685
+    ],
+    "T_LNC": 12.5,
+    "q_m_col": [
+     0.03917142204301075,
+     0.03917142204301075
+    ],
+    "T_sortie_gaine": [
+     32.03971091177563,
+     34.134735287871194
+    ],
+    "q_m_souf": 0.0783428440860215,
+    "T_air_souffle": 32.0684296111557,
+    "T_mode": 32.0684296111557,
+    "dT_h": 13.068429611155702,
+    "atteint": 0,
+    "Q_final": 224.08140812588547
+   }
+  },
+  {
+   "id": "many-collectors-in-a-row",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     900
+    ],
+    "n_PV": [
+     3
+    ],
+    "n_th": [
+     4
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3
+    ],
+    "H_souf": 4,
+    "Q_n": 400,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 200,
+    "dT_n1": 81.77287361213753,
+    "resultat": "goes-on",
+    "Q_soufflage": 200,
+    "T_soufflage": 100.77287361213753,
+    "T_PV_moy": 41.341653288460364,
+    "T_air_collecteur": 105.93118770733149
+   },
+   "intermediate": {
+    "rho_air": 1.260215053763441,
+    "n_col_PV": 1,
+    "Q_loi": 0,
+    "Q_colonne": 200,
+    "eta_PV": 0.5762,
+    "eta_th": 0.6716,
+    "dT_PV": [
+     11.780551096153454
+    ],
+    "dT_th": [
+     17.163784528324932
+    ],
+    "T_sortie_PV": [
+     41.341653288460364
+    ],
+    "T_sortie_col": [
+     109.99679140176009
+    ],
+    "T_LNC": 12.5,
+    "q_m_col": [
+     0.07001194743130228
+    ],
+    "T_sortie_gaine": [
+     105.93118770733149
+    ],
+    "q_m_souf": 0.07001194743130228,
+    "T_air_souffle": 100.77287361213753,
+    "T_mode": 100.77287361213753,
+    "dT_h": 81.77287361213753,
+    "atteint": 0,
+    "Q_final": 400
+   }
+  },
+  {
+   "id": "efficiency-above-one",
+   "origin": "evaluator",
+   "given": {
+    "passe": 1,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     900
+    ],
+    "n_PV": [
+     1
+    ],
+    "n_th": [
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3
+    ],
+    "H_souf": 4,
+    "Q_n": 900,
+    "dT_n": 30,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 650,
+    "dT_n1": 15.461934480539663,
+    "resultat": "goes-on",
+    "Q_soufflage": 650,
+    "T_soufflage": 19.923868961079325,
+    "T_PV_moy": 12.290845110486986,
+    "T_air_collecteur": 20.054737986854267
+   },
+   "intermediate": {
+    "rho_air": 1.260215053763441,
+    "n_col_PV": 1,
+    "Q_loi": 400,
+    "Q_colonne": 650,
+    "eta_PV": 1,
+    "eta_th": 1,
+    "dT_PV": [
+     6.290845110486986
+    ],
+    "dT_th": [
+     7.863556388108733
+    ],
+    "T_sortie_PV": [
+     12.290845110486986
+    ],
+    "T_sortie_col": [
+     20.154401498595718
+    ],
+    "T_LNC": 12.5,
+    "q_m_col": [
+     0.22753882915173237
+    ],
+    "T_sortie_gaine": [
+     20.054737986854267
+    ],
+    "q_m_souf": 0.22753882915173237,
+    "T_air_souffle": 19.923868961079325,
+    "T_mode": 19.923868961079325,
+    "dT_h": 0.9238689610793263,
+    "atteint": 0,
+    "Q_final": 238.96481487129782
+   }
+  },
+  {
+   "id": "summer-first-step",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0,
+    "mode": "cools-the-panels",
+    "T_ext": 30,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     900,
+     900
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 200,
+    "dT_n1": 31.138858046261678,
+    "resultat": "goes-on",
+    "Q_soufflage": 200,
+    "T_soufflage": 61.13885804626168,
+    "T_PV_moy": 61.13885804626168,
+    "T_air_collecteur": 83.72261938603157
+   },
+   "intermediate": {
+    "rho_air": 1.1603960396039603,
+    "n_col_PV": 2,
+    "Q_loi": 0,
+    "Q_colonne": 100,
+    "eta_PV": 0.3506,
+    "eta_th": 0.5283,
+    "dT_PV": [
+     15.569429023130839,
+     15.569429023130839
+    ],
+    "dT_th": [
+     29.325903283371442,
+     29.325903283371442
+    ],
+    "T_sortie_PV": [
+     61.13885804626168,
+     61.13885804626168
+    ],
+    "T_sortie_col": [
+     90.46476132963312,
+     90.46476132963312
+    ],
+    "T_LNC": 24.5,
+    "q_m_col": [
+     0.032233223322332236,
+     0.032233223322332236
+    ],
+    "T_sortie_gaine": [
+     84.63572598493835,
+     82.80951278712479
+    ],
+    "q_m_souf": 0.06446644664466447,
+    "T_air_souffle": 80.18026848033193,
+    "T_mode": 61.13885804626168,
+    "dT_h": 31.138858046261678,
+    "atteint": 0,
+    "Q_final": 400
+   }
+  },
+  {
+   "id": "summer-panels-hot",
+   "origin": "evaluator",
+   "given": {
+    "passe": 3,
+    "mode": "cools-the-panels",
+    "T_ext": 30,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     900,
+     900
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 250,
+    "dT_n": 18,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 264.8415,
+    "dT_n1": 23.21037161796742,
+    "resultat": "goes-on",
+    "Q_soufflage": 264.8415,
+    "T_soufflage": 58.42074323593484,
+    "T_PV_moy": 58.42074323593484,
+    "T_air_collecteur": 77.97675198803587
+   },
+   "intermediate": {
+    "rho_air": 1.1603960396039603,
+    "n_col_PV": 2,
+    "Q_loi": 279.683,
+    "Q_colonne": 132.42075,
+    "eta_PV": 0.423741212,
+    "eta_th": 0.57475893475,
+    "dT_PV": [
+     14.210371617967422,
+     14.210371617967422
+    ],
+    "dT_th": [
+     24.093532273492286,
+     24.093532273492286
+    ],
+    "T_sortie_PV": [
+     58.42074323593484,
+     58.42074323593484
+    ],
+    "T_sortie_col": [
+     82.51427550942714,
+     82.51427550942714
+    ],
+    "T_LNC": 24.5,
+    "q_m_col": [
+     0.04268347607260726,
+     0.04268347607260726
+    ],
+    "T_sortie_gaine": [
+     78.59942155059598,
+     77.35408242547578
+    ],
+    "q_m_souf": 0.08536695214521452,
+    "T_air_souffle": 75.54307784061282,
+    "T_mode": 58.42074323593484,
+    "dT_h": 28.420743235934843,
+    "atteint": 0,
+    "Q_final": 363.27299186705136
+   }
+  },
+  {
+   "id": "summer-panels-very-hot",
+   "origin": "evaluator",
+   "given": {
+    "passe": 3,
+    "mode": "cools-the-panels",
+    "T_ext": 30,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     900,
+     900
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 390,
+    "dT_n": 26,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 395,
+    "dT_n1": 25.82906471139895,
+    "resultat": "goes-on",
+    "Q_soufflage": 395,
+    "T_soufflage": 55.6581294227979,
+    "T_PV_moy": 55.6581294227979,
+    "T_air_collecteur": 71.7793706723608
+   },
+   "intermediate": {
+    "rho_air": 1.1603960396039603,
+    "n_col_PV": 2,
+    "Q_loi": 400,
+    "Q_colonne": 197.5,
+    "eta_PV": 0.57056,
+    "eta_th": 0.6680175,
+    "dT_PV": [
+     12.82906471139895,
+     12.82906471139895
+    ],
+    "dT_th": [
+     18.775500683203667,
+     18.775500683203667
+    ],
+    "T_sortie_PV": [
+     55.6581294227979,
+     55.6581294227979
+    ],
+    "T_sortie_col": [
+     74.43363010600157,
+     74.43363010600157
+    ],
+    "T_LNC": 24.5,
+    "q_m_col": [
+     0.06366061606160615,
+     0.06366061606160615
+    ],
+    "T_sortie_gaine": [
+     72.14848767429795,
+     71.41025367042366
+    ],
+    "q_m_souf": 0.1273212321232123,
+    "T_air_souffle": 70.32568947464132,
+    "T_mode": 55.6581294227979,
+    "dT_h": 25.6581294227979,
+    "atteint": 0,
+    "Q_final": 400
+   }
+  },
+  {
+   "id": "summer-exactly-forty-five-degrees",
+   "origin": "evaluator",
+   "given": {
+    "passe": 9,
+    "mode": "cools-the-panels",
+    "T_ext": 45,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 231,
+    "dT_n": 15,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 115.5,
+    "dT_n1": 15,
+    "resultat": "goes-on",
+    "Q_soufflage": 0,
+    "T_soufflage": 45,
+    "T_PV_moy": 45,
+    "T_air_collecteur": 45
+   },
+   "intermediate": {
+    "rho_air": 1.1056603773584905,
+    "n_col_PV": 2,
+    "Q_loi": 0,
+    "Q_colonne": 57.75,
+    "eta_PV": 0.255284,
+    "eta_th": 0.46775575,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     45,
+     45
+    ],
+    "T_sortie_col": [
+     45,
+     45
+    ],
+    "T_LNC": 32,
+    "q_m_col": [
+     0.017736635220125786,
+     0.017736635220125786
+    ],
+    "T_sortie_gaine": [
+     45,
+     45
+    ],
+    "q_m_souf": 0.03547327044025157,
+    "T_air_souffle": 45,
+    "T_mode": 45,
+    "dT_h": 15,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "summer-just-above-forty-five-degrees",
+   "origin": "evaluator",
+   "given": {
+    "passe": 9,
+    "mode": "cools-the-panels",
+    "T_ext": 45.1,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 233,
+    "dT_n": 15.1,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 233.07915,
+    "dT_n1": 15.1,
+    "resultat": "found",
+    "Q_soufflage": 233.07915,
+    "T_soufflage": 45.1,
+    "T_PV_moy": 45.1,
+    "T_air_collecteur": 45.1
+   },
+   "intermediate": {
+    "rho_air": 1.1053127947186419,
+    "n_col_PV": 2,
+    "Q_loi": 233.1583,
+    "Q_colonne": 116.539575,
+    "eta_PV": 0.3879132812,
+    "eta_th": 0.552001210975,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     45.1,
+     45.1
+    ],
+    "T_sortie_col": [
+     45.1,
+     45.1
+    ],
+    "T_LNC": 32.05,
+    "q_m_col": [
+     0.035781300927381327,
+     0.035781300927381327
+    ],
+    "T_sortie_gaine": [
+     45.1,
+     45.1
+    ],
+    "q_m_souf": 0.07156260185476265,
+    "T_air_souffle": 45.1,
+    "T_mode": 45.1,
+    "dT_h": 15.1,
+    "atteint": 1,
+    "Q_final": 233.1583
+   }
+  },
+  {
+   "id": "summer-at-twenty-five-and-a-half",
+   "origin": "evaluator",
+   "given": {
+    "passe": 9,
+    "mode": "cools-the-panels",
+    "T_ext": 55.5,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 400,
+    "dT_n": 25.5,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 400,
+    "dT_n1": 25.5,
+    "resultat": "found",
+    "Q_soufflage": 400,
+    "T_soufflage": 55.5,
+    "T_PV_moy": 55.5,
+    "T_air_collecteur": 55.5
+   },
+   "intermediate": {
+    "rho_air": 1.0703196347031962,
+    "n_col_PV": 2,
+    "Q_loi": 400,
+    "Q_colonne": 200,
+    "eta_PV": 0.5762,
+    "eta_th": 0.6716,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     55.5,
+     55.5
+    ],
+    "T_sortie_col": [
+     55.5,
+     55.5
+    ],
+    "T_LNC": 37.25,
+    "q_m_col": [
+     0.05946220192795535,
+     0.05946220192795535
+    ],
+    "T_sortie_gaine": [
+     55.5,
+     55.5
+    ],
+    "q_m_souf": 0.1189244038559107,
+    "T_air_souffle": 55.5,
+    "T_mode": 55.5,
+    "dT_h": 25.5,
+    "atteint": 1,
+    "Q_final": 400
+   }
+  },
+  {
+   "id": "summer-without-photovoltaic-panels",
+   "origin": "evaluator",
+   "given": {
+    "passe": 2,
+    "mode": "cools-the-panels",
+    "T_ext": 30,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     900,
+     900
+    ],
+    "n_PV": [
+     0,
+     0
+    ],
+    "n_th": [
+     2,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 30,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 100,
+    "dT_n1": 15,
+    "resultat": "goes-on",
+    "Q_soufflage": 0,
+    "T_soufflage": 30,
+    "T_PV_moy": 30,
+    "T_air_collecteur": 110.68063166341267
+   },
+   "intermediate": {
+    "rho_air": 1.1603960396039603,
+    "n_col_PV": 0,
+    "Q_loi": 0,
+    "Q_colonne": 50,
+    "eta_PV": 0.2378,
+    "eta_th": 0.45665,
+    "dT_PV": [
+     21.120423398177486,
+     21.120423398177486
+    ],
+    "dT_th": [
+     50.69723162730104,
+     50.69723162730104
+    ],
+    "T_sortie_PV": [
+     30,
+     30
+    ],
+    "T_sortie_col": [
+     131.39446325460207,
+     131.39446325460207
+    ],
+    "T_LNC": 24.5,
+    "q_m_col": [
+     0.016116611661166118,
+     0.016116611661166118
+    ],
+    "T_sortie_gaine": [
+     113.33750168900951,
+     108.02376163781584
+    ],
+    "q_m_souf": 0.032233223322332236,
+    "T_air_souffle": 100.67931972601289,
+    "T_mode": 30,
+    "dT_h": 0,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "summer-panels-in-one-of-two-columns",
+   "origin": "evaluator",
+   "given": {
+    "passe": 2,
+    "mode": "cools-the-panels",
+    "T_ext": 30,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     900,
+     900
+    ],
+    "n_PV": [
+     3,
+     0
+    ],
+    "n_th": [
+     1,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 17,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 231.82,
+    "dT_n1": 30.711235409767536,
+    "resultat": "goes-on",
+    "Q_soufflage": 231.82,
+    "T_soufflage": 74.42247081953508,
+    "T_PV_moy": 74.42247081953508,
+    "T_air_collecteur": 85.93052695999279
+   },
+   "intermediate": {
+    "rho_air": 1.1603960396039603,
+    "n_col_PV": 1,
+    "Q_loi": 263.64,
+    "Q_colonne": 115.91,
+    "eta_PV": 0.38649296,
+    "eta_th": 0.55109903,
+    "dT_PV": [
+     14.807490273178358,
+     14.807490273178358
+    ],
+    "dT_th": [
+     26.39243909605439,
+     26.39243909605439
+    ],
+    "T_sortie_PV": [
+     74.42247081953508,
+     30
+    ],
+    "T_sortie_col": [
+     100.81490991558947,
+     82.78487819210878
+    ],
+    "T_LNC": 24.5,
+    "q_m_col": [
+     0.03736152915291529,
+     0.03736152915291529
+    ],
+    "T_sortie_gaine": [
+     94.96039205977355,
+     76.90066186021203
+    ],
+    "q_m_souf": 0.07472305830583058,
+    "T_air_souffle": 82.74714999884131,
+    "T_mode": 74.42247081953508,
+    "dT_h": 44.42247081953507,
+    "atteint": 0,
+    "Q_final": 400
+   }
+  },
+  {
+   "id": "refused-half-a-step",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0.5,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-step-one-hundred-and-one",
+   "origin": "evaluator",
+   "given": {
+    "passe": 101,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 16,
+    "insufflation_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-step",
+   "origin": "evaluator",
+   "given": {
+    "passe": -1,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-columns",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [],
+    "n_PV": [],
+    "n_th": [],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-empty-column",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     0
+    ],
+    "n_th": [
+     1,
+     0
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-panel",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     1.5
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-collector",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1.5
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-panels",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     -1
+    ],
+    "n_th": [
+     1,
+     3
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-collectors",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     3
+    ],
+    "n_th": [
+     1,
+     -1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-sun",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     600,
+     -1
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-panel-without-area",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 0,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-collector-without-area",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 0,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-loss-of-a-column",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     -1
+    ],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-loss",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": -1,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-wind",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": -1,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-absolute-zero",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": -273,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 0,
+    "insufflation_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-flow-of-nothing",
+   "origin": "evaluator",
+   "given": {
+    "passe": 1,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 0,
+    "dT_n": 16,
+    "insufflation_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-blowing",
+   "origin": "evaluator",
+   "given": {
+    "passe": 1,
+    "mode": "heats-the-house",
+    "T_ext": 6,
+    "V_vent": 2,
+    "T_consigne": 19,
+    "G": [
+     600,
+     600
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.6,
+    "S_th": 2,
+    "H_col": [
+     3,
+     4
+    ],
+    "H_souf": 4,
+    "Q_n": 200,
+    "dT_n": 16,
+    "insufflation_1": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "passe": 5,
+    "mode": "heats-the-house",
+    "T_ext": -8.1,
+    "V_vent": 1.3,
+    "T_consigne": 16,
+    "G": [
+     96,
+     666
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     0
+    ],
+    "S_PV": 1.3,
+    "S_th": 2.1,
+    "H_col": [
+     7.6,
+     4.2
+    ],
+    "H_souf": 1,
+    "Q_n": 215.2,
+    "dT_n": -9.65,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 107.6,
+    "dT_n1": -8.791525326274165,
+    "resultat": "goes-on",
+    "Q_soufflage": 0,
+    "T_soufflage": 8.066949347451672,
+    "T_PV_moy": 6.010523700754227,
+    "T_air_collecteur": 8.133350104381647
+   },
+   "intermediate": {
+    "rho_air": 1.3272933182332955,
+    "n_col_PV": 2,
+    "Q_loi": 0,
+    "Q_colonne": 53.8,
+    "eta_PV": 0.2842428,
+    "eta_th": 0.4620954,
+    "dT_PV": [
+     1.7777037733233672,
+     12.33281992743086
+    ],
+    "dT_th": [
+     4.668501571549931,
+     32.38772965262765
+    ],
+    "T_sortie_PV": [
+     -4.544592453353266,
+     16.56563985486172
+    ],
+    "T_sortie_col": [
+     0.1239091181966652,
+     16.56563985486172
+    ],
+    "T_LNC": 5.45,
+    "q_m_col": [
+     0.019835661255819807,
+     0.019835661255819807
+    ],
+    "T_sortie_gaine": [
+     1.8108344013201878,
+     14.455865807443105
+    ],
+    "q_m_souf": 0.039671322511639615,
+    "T_air_souffle": 8.066949347451672,
+    "T_mode": 8.066949347451672,
+    "dT_h": -7.933050652548329,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": -2,
+    "V_vent": 3.1,
+    "T_consigne": 7,
+    "G": [
+     716,
+     498
+    ],
+    "n_PV": [
+     3,
+     1
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1,
+    "S_th": 0.9,
+    "H_col": [
+     0.8,
+     4.7
+    ],
+    "H_souf": 8.2,
+    "Q_n": 298.01,
+    "dT_n": -3.17,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 200,
+    "dT_n1": 8.559498449532748,
+    "resultat": "goes-on",
+    "Q_soufflage": 200,
+    "T_soufflage": 15.559498449532748,
+    "T_PV_moy": 8.622141312873612,
+    "T_air_collecteur": 16.40471958586412
+   },
+   "intermediate": {
+    "rho_air": 1.2974169741697417,
+    "n_col_PV": 2,
+    "Q_loi": 0,
+    "Q_colonne": 100,
+    "eta_PV": 0.29109,
+    "eta_th": 0.5283,
+    "dT_PV": [
+     5.748641859423663,
+     3.998357047476235
+    ],
+    "dT_th": [
+     9.389902589921224,
+     6.530965767850237
+    ],
+    "T_sortie_PV": [
+     15.245925578270988,
+     1.9983570474762347
+    ],
+    "T_sortie_col": [
+     24.635828168192212,
+     8.529322815326472
+    ],
+    "T_LNC": 8.5,
+    "q_m_col": [
+     0.036039360393603934,
+     0.036039360393603934
+    ],
+    "T_sortie_gaine": [
+     24.283681545827257,
+     8.525757625900983
+    ],
+    "q_m_souf": 0.07207872078720787,
+    "T_air_souffle": 15.559498449532748,
+    "T_mode": 15.559498449532748,
+    "dT_h": 8.559498449532748,
+    "atteint": 0,
+    "Q_final": 128.2290336258539
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "passe": 5,
+    "mode": "cools-the-panels",
+    "T_ext": 33.5,
+    "V_vent": 1.6,
+    "T_consigne": 16,
+    "G": [
+     451,
+     744,
+     109
+    ],
+    "n_PV": [
+     1,
+     3,
+     2
+    ],
+    "n_th": [
+     1,
+     0,
+     1
+    ],
+    "S_PV": 1.3,
+    "S_th": 1.4,
+    "H_col": [
+     0,
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 336.21,
+    "dT_n": 32.27,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 368.105,
+    "dT_n1": 24.65179041703919,
+    "resultat": "goes-on",
+    "Q_soufflage": 368.105,
+    "T_soufflage": 47.03358083407838,
+    "T_PV_moy": 47.03358083407838,
+    "T_air_collecteur": 50.75975257712068
+   },
+   "intermediate": {
+    "rho_air": 1.1471451876019576,
+    "n_col_PV": 3,
+    "Q_loi": 400,
+    "Q_colonne": 122.70166666666667,
+    "eta_PV": 0.42345496,
+    "eta_th": 0.5608314883333333,
+    "dT_PV": [
+     6.311938941229938,
+     10.412599938525663,
+     1.5255018727141092
+    ],
+    "dT_th": [
+     9.00269708631469,
+     14.85145594726858,
+     2.1758181428121977
+    ],
+    "T_sortie_PV": [
+     39.81193894122994,
+     64.73779981557699,
+     36.55100374542822
+    ],
+    "T_sortie_col": [
+     48.81463602754463,
+     64.73779981557699,
+     38.726821888240416
+    ],
+    "T_LNC": 26.25,
+    "q_m_col": [
+     0.039099062896501724,
+     0.039099062896501724,
+     0.039099062896501724
+    ],
+    "T_sortie_gaine": [
+     48.81463602754463,
+     64.73779981557699,
+     38.726821888240416
+    ],
+    "q_m_souf": 0.11729718868950517,
+    "T_air_souffle": 50.75975257712068,
+    "T_mode": 47.03358083407838,
+    "dT_h": 17.033580834078382,
+    "atteint": 0,
+    "Q_final": 386.39767366055975
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "passe": 99,
+    "mode": "heats-the-house",
+    "T_ext": -4.2,
+    "V_vent": 7.6,
+    "T_consigne": 7,
+    "G": [
+     522,
+     799
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     0,
+     0
+    ],
+    "S_PV": 1.9,
+    "S_th": 2.3,
+    "H_col": [
+     4.8,
+     6.5
+    ],
+    "H_souf": 9.9,
+    "Q_n": 232.7,
+    "dT_n": -9.08,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 116.35,
+    "dT_n1": -7.866017303731662,
+    "resultat": "goes-on",
+    "Q_soufflage": 0,
+    "T_soufflage": 0.347965392536675,
+    "T_PV_moy": -4.2,
+    "T_air_collecteur": -1.5004380334947003
+   },
+   "intermediate": {
+    "rho_air": 1.3080357142857142,
+    "n_col_PV": 2,
+    "Q_loi": 0,
+    "Q_colonne": 58.175,
+    "eta_PV": 0,
+    "eta_th": 0.468364775,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     26.444240003553862,
+     40.476911423064244
+    ],
+    "T_sortie_PV": [
+     -4.2,
+     -4.2
+    ],
+    "T_sortie_col": [
+     -4.2,
+     -4.2
+    ],
+    "T_LNC": 7.4,
+    "q_m_col": [
+     0.021137493799603176,
+     0.021137493799603176
+    ],
+    "T_sortie_gaine": [
+     -1.8560264515157507,
+     -1.14484961547365
+    ],
+    "q_m_souf": 0.04227498759920635,
+    "T_air_souffle": 0.347965392536675,
+    "T_mode": 0.347965392536675,
+    "dT_h": -6.652034607463325,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "passe": 100,
+    "mode": "cools-the-panels",
+    "T_ext": 14.5,
+    "V_vent": 8.7,
+    "T_consigne": 7,
+    "G": [
+     487,
+     431
+    ],
+    "n_PV": [
+     2,
+     1
+    ],
+    "n_th": [
+     2,
+     1
+    ],
+    "S_PV": 1.7,
+    "S_th": 2.3,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 159.28,
+    "dT_n": 10.5,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 79.64,
+    "dT_n1": -2.5,
+    "resultat": "given-up",
+    "Q_soufflage": 0,
+    "T_soufflage": 14.5,
+    "T_PV_moy": 14.5,
+    "T_air_collecteur": 66.98674671460752
+   },
+   "intermediate": {
+    "rho_air": 1.2229565217391305,
+    "n_col_PV": 2,
+    "Q_loi": 0,
+    "Q_colonne": 39.82,
+    "eta_PV": 0,
+    "eta_th": 0.44206206,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     36.38583010678129,
+     32.20183321565244
+    ],
+    "T_sortie_PV": [
+     14.5,
+     14.5
+    ],
+    "T_sortie_col": [
+     87.27166021356258,
+     46.70183321565244
+    ],
+    "T_LNC": 16.75,
+    "q_m_col": [
+     0.013527257971014492,
+     0.013527257971014492
+    ],
+    "T_sortie_gaine": [
+     87.27166021356258,
+     46.70183321565244
+    ],
+    "q_m_souf": 0.027054515942028984,
+    "T_air_souffle": 66.98674671460752,
+    "T_mode": 14.5,
+    "dT_h": -15.5,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "passe": 1,
+    "mode": "heats-the-house",
+    "T_ext": 10.1,
+    "V_vent": 4.7,
+    "T_consigne": 19,
+    "G": [
+     807,
+     773
+    ],
+    "n_PV": [
+     0,
+     3
+    ],
+    "n_th": [
+     2,
+     1
+    ],
+    "S_PV": 1.5,
+    "S_th": 1.9,
+    "H_col": [
+     5,
+     3.7
+    ],
+    "H_souf": 0.8,
+    "Q_n": 200,
+    "dT_n": 25.5,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 300,
+    "dT_n1": 25.268957979274276,
+    "resultat": "goes-on",
+    "Q_soufflage": 300,
+    "T_soufflage": 44.03791595854855,
+    "T_PV_moy": 31.30349261804599,
+    "T_air_collecteur": 44.26536173382428
+   },
+   "intermediate": {
+    "rho_air": 1.241963970328506,
+    "n_col_PV": 1,
+    "Q_loi": 400,
+    "Q_colonne": 150,
+    "eta_PV": 0.31733,
+    "eta_th": 0.59995,
+    "dT_PV": [
+     7.378705710548993,
+     7.067830872681997
+    ],
+    "dT_th": [
+     17.67040311974569,
+     16.925925169223568
+    ],
+    "T_sortie_PV": [
+     10.1,
+     31.30349261804599
+    ],
+    "T_sortie_col": [
+     45.44080623949138,
+     48.229417787269554
+    ],
+    "T_LNC": 14.55,
+    "q_m_col": [
+     0.05174849876368774,
+     0.05174849876368774
+    ],
+    "T_sortie_gaine": [
+     42.61192613795372,
+     45.91879732969483
+    ],
+    "q_m_souf": 0.10349699752737548,
+    "T_air_souffle": 44.03791595854855,
+    "T_mode": 44.03791595854855,
+    "dT_h": 25.037915958548552,
+    "atteint": 0,
+    "Q_final": 396.2988928614972
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "passe": 12,
+    "mode": "heats-the-house",
+    "T_ext": 5.1,
+    "V_vent": 6.1,
+    "T_consigne": 16,
+    "G": [
+     107,
+     917
+    ],
+    "n_PV": [
+     0,
+     0
+    ],
+    "n_th": [
+     1,
+     2
+    ],
+    "S_PV": 1.6,
+    "S_th": 1.8,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 231.2,
+    "dT_n": -8.96,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 115.6,
+    "dT_n1": 10.080249673985035,
+    "resultat": "goes-on",
+    "Q_soufflage": 115.6,
+    "T_soufflage": 45.12049934797007,
+    "T_PV_moy": 5.1,
+    "T_air_collecteur": 45.12049934797007
+   },
+   "intermediate": {
+    "rho_air": 1.2642934196332254,
+    "n_col_PV": 0,
+    "Q_loi": 0,
+    "Q_colonne": 57.8,
+    "eta_PV": 0.0335868,
+    "eta_th": 0.4678274,
+    "dT_PV": [
+     0.2815796032107132,
+     2.413163515366579
+    ],
+    "dT_th": [
+     4.412357990966304,
+     37.81432035248692
+    ],
+    "T_sortie_PV": [
+     5.1,
+     5.1
+    ],
+    "T_sortie_col": [
+     9.512357990966304,
+     80.72864070497384
+    ],
+    "T_LNC": 12.05,
+    "q_m_col": [
+     0.020298933237444566,
+     0.020298933237444566
+    ],
+    "T_sortie_gaine": [
+     9.512357990966304,
+     80.72864070497384
+    ],
+    "q_m_souf": 0.04059786647488913,
+    "T_air_souffle": 45.12049934797007,
+    "T_mode": 45.12049934797007,
+    "dT_h": 29.12049934797007,
+    "atteint": 0,
+    "Q_final": 152.6264455197419
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "passe": 5,
+    "mode": "heats-the-house",
+    "T_ext": -6.2,
+    "V_vent": 1.6,
+    "T_consigne": 19,
+    "G": [
+     0
+    ],
+    "n_PV": [
+     3
+    ],
+    "n_th": [
+     0
+    ],
+    "S_PV": 0.8,
+    "S_th": 1,
+    "H_col": [
+     5.9
+    ],
+    "H_souf": 3.5,
+    "Q_n": 89.7,
+    "dT_n": 25.31,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 243.328665,
+    "dT_n1": 0.6823890571061294,
+    "resultat": "goes-on",
+    "Q_soufflage": 0,
+    "T_soufflage": -4.945221885787741,
+    "T_PV_moy": -6.2,
+    "T_air_collecteur": -5.397117689659643
+   },
+   "intermediate": {
+    "rho_air": 1.31784107946027,
+    "n_col_PV": 1,
+    "Q_loi": 396.95733,
+    "Q_colonne": 243.328665,
+    "eta_PV": 0.69558946824,
+    "eta_th": 0.733689976945,
+    "dT_PV": [
+     0
+    ],
+    "dT_th": [
+     0
+    ],
+    "T_sortie_PV": [
+     -6.2
+    ],
+    "T_sortie_col": [
+     -6.2
+    ],
+    "T_LNC": 6.4,
+    "q_m_col": [
+     0.08907458626311844
+    ],
+    "T_sortie_gaine": [
+     -5.397117689659643
+    ],
+    "q_m_souf": 0.08907458626311844,
+    "T_air_souffle": -4.945221885787741,
+    "T_mode": -4.945221885787741,
+    "dT_h": -23.945221885787742,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "passe": 1,
+    "mode": "heats-the-house",
+    "T_ext": 0,
+    "V_vent": 3.3,
+    "T_consigne": 7,
+    "G": [
+     319,
+     222
+    ],
+    "n_PV": [
+     0,
+     2
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 0.9,
+    "S_th": 1.9,
+    "H_col": [
+     6.6,
+     2.8
+    ],
+    "H_souf": 7.2,
+    "Q_n": 258.27,
+    "dT_n": -10.9,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 129.135,
+    "dT_n1": -3.227772463827561,
+    "resultat": "goes-on",
+    "Q_soufflage": 0,
+    "T_soufflage": 11.444455072344878,
+    "T_PV_moy": 3.4449670989619854,
+    "T_air_collecteur": 11.770276282890123
+   },
+   "intermediate": {
+    "rho_air": 1.287912087912088,
+    "n_col_PV": 1,
+    "Q_loi": 0,
+    "Q_colonne": 64.5675,
+    "eta_PV": 0.20033428,
+    "eta_th": 0.4775252275,
+    "dT_PV": [
+     2.4751002355154808,
+     1.7224835494809927
+    ],
+    "dT_th": [
+     12.455034465365053,
+     8.667766932009535
+    ],
+    "T_sortie_PV": [
+     0,
+     3.4449670989619854
+    ],
+    "T_sortie_col": [
+     12.455034465365053,
+     12.11273403097152
+    ],
+    "T_LNC": 9.5,
+    "q_m_col": [
+     0.02309923992673993,
+     0.02309923992673993
+    ],
+    "T_sortie_gaine": [
+     11.724407848207017,
+     11.816144717573229
+    ],
+    "q_m_souf": 0.04619847985347986,
+    "T_air_souffle": 11.444455072344878,
+    "T_mode": 11.444455072344878,
+    "dT_h": 4.444455072344877,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "passe": 5,
+    "mode": "heats-the-house",
+    "T_ext": 5.2,
+    "V_vent": 7.6,
+    "T_consigne": 19,
+    "G": [
+     790,
+     311,
+     133,
+     303
+    ],
+    "n_PV": [
+     1,
+     0,
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     2,
+     0,
+     2
+    ],
+    "S_PV": 1.1,
+    "S_th": 1.4,
+    "H_col": [
+     5.9,
+     6.2,
+     6.4,
+     1.9
+    ],
+    "H_souf": 5.2,
+    "Q_n": 104.64,
+    "dT_n": 20.69,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 213.739335,
+    "dT_n1": 10.712241703459537,
+    "resultat": "goes-on",
+    "Q_soufflage": 213.739335,
+    "T_soufflage": 19.73448340691907,
+    "T_PV_moy": 5.2,
+    "T_air_collecteur": 20.278930419599604
+   },
+   "intermediate": {
+    "rho_air": 1.2638389647735442,
+    "n_col_PV": 3,
+    "Q_loi": 322.83867,
+    "Q_colonne": 53.43483375,
+    "eta_PV": 0,
+    "eta_th": 0.46157211676375,
+    "dT_PV": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "dT_th": [
+     27.05098037198239,
+     10.649183412261422,
+     4.554152391738808,
+     10.375249433810968
+    ],
+    "T_sortie_PV": [
+     5.2,
+     5.2,
+     5.2,
+     5.2
+    ],
+    "T_sortie_col": [
+     32.25098037198239,
+     26.498366824522844,
+     5.2,
+     25.950498867621935
+    ],
+    "T_LNC": 12.1,
+    "q_m_col": [
+     0.01875917360262401,
+     0.01875917360262401,
+     0.01875917360262401,
+     0.01875917360262401
+    ],
+    "T_sortie_gaine": [
+     26.840753047946915,
+     22.466516278904788,
+     7.184518143728821,
+     24.62393420781789
+    ],
+    "q_m_souf": 0.07503669441049604,
+    "T_air_souffle": 19.73448340691907,
+    "T_mode": 19.73448340691907,
+    "dT_h": 0.7344834069190723,
+    "atteint": 0,
+    "Q_final": 162.76549364860134
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "passe": 12,
+    "mode": "heats-the-house",
+    "T_ext": -8.3,
+    "V_vent": 6.6,
+    "T_consigne": 19,
+    "G": [
+     306
+    ],
+    "n_PV": [
+     1
+    ],
+    "n_th": [
+     0
+    ],
+    "S_PV": 1.2,
+    "S_th": 1.7,
+    "H_col": [
+     1
+    ],
+    "H_souf": 4.7,
+    "Q_n": 215.92,
+    "dT_n": 8.39,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 170.714885,
+    "dT_n1": -8.175983455918967,
+    "resultat": "goes-on",
+    "Q_soufflage": 0,
+    "T_soufflage": -5.7419669118379355,
+    "T_PV_moy": -6.785968033090201,
+    "T_air_collecteur": -6.595951974350071
+   },
+   "intermediate": {
+    "rho_air": 1.3282961843596524,
+    "n_col_PV": 1,
+    "Q_loi": 125.50977,
+    "Q_colonne": 170.714885,
+    "eta_PV": 0.26127278056,
+    "eta_th": 0.629634430205,
+    "dT_PV": [
+     1.5140319669097986
+    ],
+    "dT_th": [
+     5.168886803803605
+    ],
+    "T_sortie_PV": [
+     -6.785968033090201
+    ],
+    "T_sortie_col": [
+     -6.785968033090201
+    ],
+    "T_LNC": 5.35,
+    "q_m_col": [
+     0.06298886954413802
+    ],
+    "T_sortie_gaine": [
+     -6.595951974350071
+    ],
+    "q_m_souf": 0.06298886954413802,
+    "T_air_souffle": -5.7419669118379355,
+    "T_mode": -5.7419669118379355,
+    "dT_h": -24.741966911837935,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "passe": 100,
+    "mode": "heats-the-house",
+    "T_ext": -9.3,
+    "V_vent": 5.1,
+    "T_consigne": 19,
+    "G": [
+     622,
+     105,
+     502
+    ],
+    "n_PV": [
+     0,
+     2,
+     3
+    ],
+    "n_th": [
+     1,
+     0,
+     0
+    ],
+    "S_PV": 1.4,
+    "S_th": 1.4,
+    "H_col": [
+     7.3,
+     5.2,
+     2.3
+    ],
+    "H_souf": 6.8,
+    "Q_n": 394.33,
+    "dT_n": 7.65,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 253.983975,
+    "dT_n1": -5.561936242975211,
+    "resultat": "given-up",
+    "Q_soufflage": 0,
+    "T_soufflage": 0.22612751404957754,
+    "T_PV_moy": -3.653282677058927,
+    "T_air_collecteur": -0.11835817463807795
+   },
+   "intermediate": {
+    "rho_air": 1.3333333333333333,
+    "n_col_PV": 2,
+    "Q_loi": 113.63795,
+    "Q_colonne": 84.661325,
+    "eta_PV": 0.1482859492,
+    "eta_th": 0.506319678725,
+    "dT_PV": [
+     4.093540996351221,
+     0.6910318402200614,
+     3.3037903218140077
+    ],
+    "dT_th": [
+     13.977321339628087,
+     2.3595156602266063,
+     11.280732013654823
+    ],
+    "T_sortie_PV": [
+     -9.3,
+     -7.917936319559877,
+     0.6113709654420232
+    ],
+    "T_sortie_col": [
+     4.6773213396280875,
+     -7.917936319559877,
+     0.6113709654420232
+    ],
+    "T_LNC": 4.85,
+    "q_m_col": [
+     0.0313560462962963,
+     0.0313560462962963,
+     0.0313560462962963
+    ],
+    "T_sortie_gaine": [
+     4.712995882831213,
+     -5.977496898380955,
+     0.9094264916355075
+    ],
+    "q_m_souf": 0.09406813888888889,
+    "T_air_souffle": 0.22612751404957754,
+    "T_mode": 0.22612751404957754,
+    "dT_h": -18.773872485950424,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "passe": 1,
+    "mode": "cools-the-panels",
+    "T_ext": 27.3,
+    "V_vent": 2.9,
+    "T_consigne": 16,
+    "G": [
+     0,
+     0,
+     0
+    ],
+    "n_PV": [
+     1,
+     3,
+     2
+    ],
+    "n_th": [
+     2,
+     2,
+     2
+    ],
+    "S_PV": 0.9,
+    "S_th": 1.5,
+    "H_col": [
+     1.9,
+     4.1,
+     2.6
+    ],
+    "H_souf": 4.2,
+    "Q_n": 200,
+    "dT_n": 22.86,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 278.82599,
+    "dT_n1": 10.08,
+    "resultat": "goes-on",
+    "Q_soufflage": 0,
+    "T_soufflage": 27.3,
+    "T_PV_moy": 27.3,
+    "T_air_collecteur": 26.92836440640083
+   },
+   "intermediate": {
+    "rho_air": 1.170829170829171,
+    "n_col_PV": 3,
+    "Q_loi": 357.65198,
+    "Q_colonne": 92.94199666666667,
+    "eta_PV": 0.28598714448,
+    "eta_th": 0.5181858812233333,
+    "dT_PV": [
+     0,
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     27.3,
+     27.3,
+     27.3
+    ],
+    "T_sortie_col": [
+     27.3,
+     27.3,
+     27.3
+    ],
+    "T_LNC": 23.15,
+    "q_m_col": [
+     0.030227555803455805,
+     0.030227555803455805,
+     0.030227555803455805
+    ],
+    "T_sortie_gaine": [
+     27.048635694528276,
+     26.776541647115497,
+     26.95991587755872
+    ],
+    "q_m_souf": 0.09068266741036742,
+    "T_air_souffle": 26.75835539130016,
+    "T_mode": 27.3,
+    "dT_h": -2.7,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "passe": 99,
+    "mode": "cools-the-panels",
+    "T_ext": 22,
+    "V_vent": 6.1,
+    "T_consigne": 7,
+    "G": [
+     904,
+     558
+    ],
+    "n_PV": [
+     2,
+     3
+    ],
+    "n_th": [
+     1,
+     1
+    ],
+    "S_PV": 1.9,
+    "S_th": 1.9,
+    "H_col": [
+     6.5,
+     5.7
+    ],
+    "H_souf": 8.7,
+    "Q_n": 194.9,
+    "dT_n": 30.61,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 297.45,
+    "dT_n1": 19.2756406690156,
+    "resultat": "goes-on",
+    "Q_soufflage": 297.45,
+    "T_soufflage": 37.9412813380312,
+    "T_PV_moy": 37.9412813380312,
+    "T_air_collecteur": 50.71637071267366
+   },
+   "intermediate": {
+    "rho_air": 1.191864406779661,
+    "n_col_PV": 2,
+    "Q_loi": 400,
+    "Q_colonne": 148.725,
+    "eta_PV": 0.2387136,
+    "eta_th": 0.598122925,
+    "dT_PV": [
+     8.277379856163243,
+     5.109267654578639
+    ],
+    "dT_th": [
+     20.739876785002775,
+     12.80182659959242
+    ],
+    "T_sortie_PV": [
+     38.55475971232649,
+     37.32780296373592
+    ],
+    "T_sortie_col": [
+     59.29463649732926,
+     50.129629563328336
+    ],
+    "T_LNC": 20.5,
+    "q_m_col": [
+     0.049238898305084745,
+     0.049238898305084745
+    ],
+    "T_sortie_gaine": [
+     54.52378649587949,
+     46.90895492946783
+    ],
+    "q_m_souf": 0.09847779661016949,
+    "T_air_souffle": 48.17601002937133,
+    "T_mode": 37.9412813380312,
+    "dT_h": 7.941281338031201,
+    "atteint": 0,
+    "Q_final": 300.14810325301727
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "passe": 99,
+    "mode": "cools-the-panels",
+    "T_ext": 30.9,
+    "V_vent": 8.1,
+    "T_consigne": 7,
+    "G": [
+     868,
+     143,
+     23,
+     324
+    ],
+    "n_PV": [
+     2,
+     2,
+     2,
+     2
+    ],
+    "n_th": [
+     2,
+     1,
+     1,
+     2
+    ],
+    "S_PV": 1.4,
+    "S_th": 2,
+    "H_col": [
+     7.5,
+     2.5,
+     7.9,
+     1.5
+    ],
+    "H_souf": 5.2,
+    "Q_n": 224.79,
+    "dT_n": 23.32,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 294.91088,
+    "dT_n1": 12.11,
+    "resultat": "goes-on",
+    "Q_soufflage": 0,
+    "T_soufflage": 30.9,
+    "T_PV_moy": 30.9,
+    "T_air_collecteur": 50.641321482554964
+   },
+   "intermediate": {
+    "rho_air": 1.156959526159921,
+    "n_col_PV": 4,
+    "Q_loi": 365.03176,
+    "Q_colonne": 73.72772,
+    "eta_PV": 0,
+    "eta_th": 0.49065182276,
+    "dT_PV": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "dT_th": [
+     35.73375763054458,
+     5.887013065861607,
+     0.9468622413623564,
+     13.338407226147977
+    ],
+    "T_sortie_PV": [
+     30.9,
+     30.9,
+     30.9,
+     30.9
+    ],
+    "T_sortie_col": [
+     102.36751526108917,
+     36.78701306586161,
+     31.846862241362356,
+     57.576814452295956
+    ],
+    "T_LNC": 24.95,
+    "q_m_col": [
+     0.023694441110014258,
+     0.023694441110014258,
+     0.023694441110014258,
+     0.023694441110014258
+    ],
+    "T_sortie_gaine": [
+     81.46866648433888,
+     35.608424659490026,
+     29.901267293734936,
+     55.58692749265601
+    ],
+    "q_m_souf": 0.09477776444005703,
+    "T_air_souffle": 49.277691944544365,
+    "T_mode": 30.9,
+    "dT_h": 0.9,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0,
+    "mode": "cools-the-panels",
+    "T_ext": 30.9,
+    "V_vent": 6.4,
+    "T_consigne": 16,
+    "G": [
+     125,
+     94,
+     74
+    ],
+    "n_PV": [
+     3,
+     1,
+     0
+    ],
+    "n_th": [
+     2,
+     0,
+     1
+    ],
+    "S_PV": 1.8,
+    "S_th": 2.2,
+    "H_col": [
+     4.5,
+     6.2,
+     3.9
+    ],
+    "H_souf": 6.1,
+    "Q_n": 2,
+    "dT_n": -2.96,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 200,
+    "dT_n1": 1.631644028755793,
+    "resultat": "goes-on",
+    "Q_soufflage": 0,
+    "T_soufflage": 31.631644028755794,
+    "T_PV_moy": 31.631644028755794,
+    "T_air_collecteur": 34.41885359792543
+   },
+   "intermediate": {
+    "rho_air": 1.156959526159921,
+    "n_col_PV": 2,
+    "Q_loi": 0,
+    "Q_colonne": 66.66666666666667,
+    "eta_PV": 0.03736,
+    "eta_th": 0.4805333333333333,
+    "dT_PV": [
+     0.39000214752440987,
+     0.2932816149383562,
+     0.23088127133445063
+    ],
+    "dT_th": [
+     6.131035425671229,
+     4.610538640104764,
+     3.6295729719973675
+    ],
+    "T_sortie_PV": [
+     32.07000644257323,
+     31.193281614938357,
+     30.9
+    ],
+    "T_sortie_col": [
+     44.33207729391569,
+     31.193281614938357,
+     34.52957297199737
+    ],
+    "T_LNC": 24.95,
+    "q_m_col": [
+     0.02142517641036891,
+     0.02142517641036891,
+     0.02142517641036891
+    ],
+    "T_sortie_gaine": [
+     40.67997606310558,
+     29.632596120156762,
+     32.94398861051395
+    ],
+    "q_m_souf": 0.06427552923110673,
+    "T_air_souffle": 33.56642224863776,
+    "T_mode": 31.631644028755794,
+    "dT_h": 1.631644028755793,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "passe": 99,
+    "mode": "heats-the-house",
+    "T_ext": 12.9,
+    "V_vent": 0.2,
+    "T_consigne": 19,
+    "G": [
+     760,
+     219
+    ],
+    "n_PV": [
+     0,
+     1
+    ],
+    "n_th": [
+     2,
+     2
+    ],
+    "S_PV": 1.1,
+    "S_th": 0.9,
+    "H_col": [
+     6.9,
+     2.1
+    ],
+    "H_souf": 4.2,
+    "Q_n": 200,
+    "dT_n": -14.82,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 100,
+    "dT_n1": -1.6294720780502285,
+    "resultat": "goes-on",
+    "Q_soufflage": 0,
+    "T_soufflage": 30.561055843899542,
+    "T_PV_moy": 17.599100152491197,
+    "T_air_collecteur": 32.46042448769207
+   },
+   "intermediate": {
+    "rho_air": 1.229800629590766,
+    "n_col_PV": 1,
+    "Q_loi": 0,
+    "Q_colonne": 50,
+    "eta_PV": 0.33518,
+    "eta_th": 0.45665,
+    "dT_PV": [
+     16.30737952462698,
+     4.699100152491196
+    ],
+    "dT_th": [
+     18.177718278723564,
+     5.2380530303163955
+    ],
+    "T_sortie_PV": [
+     12.9,
+     17.599100152491197
+    ],
+    "T_sortie_col": [
+     49.255436557447126,
+     28.075206213123987
+    ],
+    "T_LNC": 15.95,
+    "q_m_col": [
+     0.01708056429987175,
+     0.01708056429987175
+    ],
+    "T_sortie_gaine": [
+     38.240533396228685,
+     26.680315579155472
+    ],
+    "q_m_souf": 0.0341611285997435,
+    "T_air_souffle": 30.561055843899542,
+    "T_mode": 30.561055843899542,
+    "dT_h": 11.561055843899544,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "passe": 1,
+    "mode": "heats-the-house",
+    "T_ext": -6.2,
+    "V_vent": 7.1,
+    "T_consigne": 16,
+    "G": [
+     0,
+     0,
+     0
+    ],
+    "n_PV": [
+     1,
+     3,
+     2
+    ],
+    "n_th": [
+     1,
+     1,
+     0
+    ],
+    "S_PV": 1.5,
+    "S_th": 2.4,
+    "H_col": [
+     1.6,
+     3.6,
+     6.2
+    ],
+    "H_souf": 4.6,
+    "Q_n": 175.48,
+    "dT_n": 11.36,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 174.31874,
+    "dT_n1": -4.049122640189193,
+    "resultat": "goes-on",
+    "Q_soufflage": 0,
+    "T_soufflage": -3.458245280378386,
+    "T_PV_moy": -6.2,
+    "T_air_collecteur": -4.19057685784113
+   },
+   "intermediate": {
+    "rho_air": 1.31784107946027,
+    "n_col_PV": 3,
+    "Q_loi": 173.15748,
+    "Q_colonne": 58.106246666666664,
+    "eta_PV": 0,
+    "eta_th": 0.46826625147333334,
+    "dT_PV": [
+     0,
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     -6.2,
+     -6.2,
+     -6.2
+    ],
+    "T_sortie_col": [
+     -6.2,
+     -6.2,
+     -6.2
+    ],
+    "T_LNC": 6.4,
+    "q_m_col": [
+     0.021270777452940197,
+     0.021270777452940197,
+     0.021270777452940197
+    ],
+    "T_sortie_gaine": [
+     -5.292234176059239,
+     -4.248935702063708,
+     -3.0305606954004416
+    ],
+    "q_m_souf": 0.06381233235882058,
+    "T_air_souffle": -3.458245280378386,
+    "T_mode": -3.458245280378386,
+    "dT_h": -19.458245280378385,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "passe": 99,
+    "mode": "heats-the-house",
+    "T_ext": -7.9,
+    "V_vent": 2.3,
+    "T_consigne": 7,
+    "G": [
+     507,
+     894
+    ],
+    "n_PV": [
+     0,
+     0
+    ],
+    "n_th": [
+     1,
+     2
+    ],
+    "S_PV": 1.8,
+    "S_th": 1.7,
+    "H_col": [
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 267.38,
+    "dT_n": 17.34,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 268.23731,
+    "dT_n1": 12.545780471547952,
+    "resultat": "goes-on",
+    "Q_soufflage": 268.23731,
+    "T_soufflage": 14.751560943095905,
+    "T_PV_moy": -7.9,
+    "T_air_collecteur": 14.751560943095905
+   },
+   "intermediate": {
+    "rho_air": 1.3262919652961147,
+    "n_col_PV": 0,
+    "Q_loi": 269.09462,
+    "Q_colonne": 134.118655,
+    "eta_PV": 0.41134168568,
+    "eta_th": 0.577192032615,
+    "dT_PV": [
+     7.551954762564613,
+     13.31646461091275
+    ],
+    "dT_th": [
+     10.008140651982243,
+     17.647490617104783
+    ],
+    "T_sortie_PV": [
+     -7.9,
+     -7.9
+    ],
+    "T_sortie_col": [
+     2.1081406519822425,
+     27.394981234209567
+    ],
+    "T_LNC": 5.55,
+    "q_m_col": [
+     0.04941124847856155,
+     0.04941124847856155
+    ],
+    "T_sortie_gaine": [
+     2.1081406519822425,
+     27.394981234209567
+    ],
+    "q_m_souf": 0.0988224969571231,
+    "T_air_souffle": 14.751560943095905,
+    "T_mode": 14.751560943095905,
+    "dT_h": 7.751560943095904,
+    "atteint": 0,
+    "Q_final": 192.1809561050438
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "passe": 100,
+    "mode": "heats-the-house",
+    "T_ext": 6.2,
+    "V_vent": 4.9,
+    "T_consigne": 7,
+    "G": [
+     737,
+     864,
+     705
+    ],
+    "n_PV": [
+     2,
+     2,
+     3
+    ],
+    "n_th": [
+     2,
+     2,
+     0
+    ],
+    "S_PV": 0.9,
+    "S_th": 1,
+    "H_col": [
+     0,
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 190.84,
+    "dT_n": 12.42,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 190.50153,
+    "dT_n1": 21.15230640546347,
+    "resultat": "given-up",
+    "Q_soufflage": 0,
+    "T_soufflage": 36.88461281092694,
+    "T_PV_moy": 14.14948285946914,
+    "T_air_collecteur": 36.88461281092694
+   },
+   "intermediate": {
+    "rho_air": 1.2593123209169055,
+    "n_col_PV": 3,
+    "Q_loi": 190.16306,
+    "Q_colonne": 63.50051,
+    "eta_PV": 0.11136715056,
+    "eta_th": 0.47599623083,
+    "dT_PV": [
+     3.3056811364089276,
+     3.875316827486178,
+     3.162150883539069
+    ],
+    "dT_th": [
+     15.69874213699975,
+     18.403952790186953,
+     15.017114255881715
+    ],
+    "T_sortie_PV": [
+     12.811362272817854,
+     13.950633654972357,
+     15.686452650617207
+    ],
+    "T_sortie_col": [
+     44.208846546817355,
+     50.75853923534626,
+     15.686452650617207
+    ],
+    "T_LNC": 12.6,
+    "q_m_col": [
+     0.02221304850764088,
+     0.02221304850764088,
+     0.02221304850764088
+    ],
+    "T_sortie_gaine": [
+     44.208846546817355,
+     50.75853923534626,
+     15.686452650617207
+    ],
+    "q_m_souf": 0.06663914552292263,
+    "T_air_souffle": 36.88461281092694,
+    "T_mode": 36.88461281092694,
+    "dT_h": 29.884612810926942,
+    "atteint": 0,
+    "Q_final": 330.2554516628505
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "passe": 12,
+    "mode": "heats-the-house",
+    "T_ext": -2.5,
+    "V_vent": 1.1,
+    "T_consigne": 7,
+    "G": [
+     650,
+     435,
+     314,
+     623
+    ],
+    "n_PV": [
+     2,
+     2,
+     1,
+     0
+    ],
+    "n_th": [
+     1,
+     2,
+     1,
+     2
+    ],
+    "S_PV": 1,
+    "S_th": 1.6,
+    "H_col": [
+     7.3,
+     6.4,
+     3.9,
+     3.9
+    ],
+    "H_souf": 6.1,
+    "Q_n": 340.15,
+    "dT_n": -10.29,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 170.075,
+    "dT_n1": 6.713563487117324,
+    "resultat": "goes-on",
+    "Q_soufflage": 170.075,
+    "T_soufflage": 30.717126974234645,
+    "T_PV_moy": 11.954812841145113,
+    "T_air_collecteur": 33.04885723224815
+   },
+   "intermediate": {
+    "rho_air": 1.2998151571164511,
+    "n_col_PV": 3,
+    "Q_loi": 0,
+    "Q_colonne": 42.51875,
+    "eta_PV": 0.2696123,
+    "eta_th": 0.44592936875,
+    "dT_PV": [
+     11.34737723036754,
+     7.594013992630585,
+     5.481656077439089,
+     10.876024637721505
+    ],
+    "dT_th": [
+     30.0290677557718,
+     20.09637611347805,
+     14.506349654326685,
+     28.781706479762818
+    ],
+    "T_sortie_PV": [
+     20.19475446073508,
+     12.68802798526117,
+     2.981656077439089,
+     -2.5
+    ],
+    "T_sortie_col": [
+     50.22382221650688,
+     52.880780212217275,
+     17.488005731765774,
+     55.063412959525635
+    ],
+    "T_LNC": 8.25,
+    "q_m_col": [
+     0.015351809919901416,
+     0.015351809919901416,
+     0.015351809919901416,
+     0.015351809919901416
+    ],
+    "T_sortie_gaine": [
+     34.41357682715915,
+     37.73911523529444,
+     15.42641162599784,
+     44.61632524054118
+    ],
+    "q_m_souf": 0.061407239679605666,
+    "T_air_souffle": 30.717126974234645,
+    "T_mode": 30.717126974234645,
+    "dT_h": 23.717126974234645,
+    "atteint": 0,
+    "Q_final": 100
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": -8.8,
+    "V_vent": 2.5,
+    "T_consigne": 19,
+    "G": [
+     167,
+     50,
+     785
+    ],
+    "n_PV": [
+     1,
+     0,
+     0
+    ],
+    "n_th": [
+     1,
+     2,
+     2
+    ],
+    "S_PV": 1.3,
+    "S_th": 1.8,
+    "H_col": [
+     6.3,
+     6.4,
+     1.3
+    ],
+    "H_souf": 7.7,
+    "Q_n": 72.8,
+    "dT_n": 27.3,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 200,
+    "dT_n1": -6.035093715070942,
+    "resultat": "goes-on",
+    "Q_soufflage": 0,
+    "T_soufflage": 12.964906284929059,
+    "T_PV_moy": -6.625278171025045,
+    "T_air_collecteur": 13.822767525091773
+   },
+   "intermediate": {
+    "rho_air": 1.3308099924299772,
+    "n_col_PV": 1,
+    "Q_loi": 400,
+    "Q_colonne": 66.66666666666667,
+    "eta_PV": 0.24835,
+    "eta_th": 0.4805333333333333,
+    "dT_PV": [
+     2.1747218289749557,
+     0.6511143200523819,
+     10.222494824822396
+    ],
+    "dT_th": [
+     5.826291657834562,
+     1.744398699950468,
+     27.387059589222346
+    ],
+    "T_sortie_PV": [
+     -6.625278171025045,
+     -8.8,
+     -8.8
+    ],
+    "T_sortie_col": [
+     -0.7989865131904816,
+     -5.311202600099064,
+     45.97411917844469
+    ],
+    "T_LNC": 5.1,
+    "q_m_col": [
+     0.024644629489444025,
+     0.024644629489444025,
+     0.024644629489444025
+    ],
+    "T_sortie_gaine": [
+     0.5247038670947667,
+     -2.9424984515190857,
+     43.88609715969964
+    ],
+    "q_m_souf": 0.07393388846833207,
+    "T_air_souffle": 12.964906284929059,
+    "T_mode": 12.964906284929059,
+    "dT_h": -6.035093715070942,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0,
+    "mode": "cools-the-panels",
+    "T_ext": 26,
+    "V_vent": 3.3,
+    "T_consigne": 16,
+    "G": [
+     94,
+     757
+    ],
+    "n_PV": [
+     3,
+     1
+    ],
+    "n_th": [
+     2,
+     0
+    ],
+    "S_PV": 2,
+    "S_th": 2.4,
+    "H_col": [
+     4.7,
+     2.7
+    ],
+    "H_souf": 6,
+    "Q_n": 361.4,
+    "dT_n": 4.96,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 200,
+    "dT_n1": 4.8617399836476025,
+    "resultat": "goes-on",
+    "Q_soufflage": 0,
+    "T_soufflage": 34.8617399836476,
+    "T_PV_moy": 34.8617399836476,
+    "T_air_collecteur": 36.80425130652836
+   },
+   "intermediate": {
+    "rho_air": 1.1759197324414716,
+    "n_col_PV": 2,
+    "Q_loi": 0,
+    "Q_colonne": 100,
+    "eta_PV": 0.28027,
+    "eta_th": 0.5283,
+    "dT_PV": [
+     1.6034717198515391,
+     12.913064807740588
+    ],
+    "dT_th": [
+     3.6269915849612224,
+     29.208857763996228
+    ],
+    "T_sortie_PV": [
+     30.81041515955462,
+     38.91306480774059
+    ],
+    "T_sortie_col": [
+     38.064398329477065,
+     38.91306480774059
+    ],
+    "T_LNC": 22.5,
+    "q_m_col": [
+     0.0326644370122631,
+     0.0326644370122631
+    ],
+    "T_sortie_gaine": [
+     35.99011170770044,
+     37.61839090535627
+    ],
+    "q_m_souf": 0.0653288740245262,
+    "T_air_souffle": 35.55617961266579,
+    "T_mode": 34.8617399836476,
+    "dT_h": 4.8617399836476025,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "passe": 12,
+    "mode": "heats-the-house",
+    "T_ext": 7.6,
+    "V_vent": 8.8,
+    "T_consigne": 16,
+    "G": [
+     897
+    ],
+    "n_PV": [
+     1
+    ],
+    "n_th": [
+     2
+    ],
+    "S_PV": 1.1,
+    "S_th": 1.4,
+    "H_col": [
+     6.1
+    ],
+    "H_souf": 5.3,
+    "Q_n": 286.18,
+    "dT_n": 3.48,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 193.09,
+    "dT_n1": 9.553671107574832,
+    "resultat": "goes-on",
+    "Q_soufflage": 193.09,
+    "T_soufflage": 31.627342215149664,
+    "T_PV_moy": 10.412680037780541,
+    "T_air_collecteur": 33.12182945246274
+   },
+   "intermediate": {
+    "rho_air": 1.2530292230933713,
+    "n_col_PV": 1,
+    "Q_loi": 100,
+    "Q_colonne": 193.09,
+    "eta_PV": 0.19273104,
+    "eta_th": 0.66169797,
+    "dT_PV": [
+     2.8126800377805417
+    ],
+    "dT_th": [
+     12.290337776427949
+    ],
+    "T_sortie_PV": [
+     10.412680037780541
+    ],
+    "T_sortie_col": [
+     34.99335559063644
+    ],
+    "T_LNC": 13.3,
+    "q_m_col": [
+     0.0672076146353053
+    ],
+    "T_sortie_gaine": [
+     33.12182945246274
+    ],
+    "q_m_souf": 0.0672076146353053,
+    "T_air_souffle": 31.627342215149664,
+    "T_mode": 31.627342215149664,
+    "dT_h": 15.627342215149666,
+    "atteint": 0,
+    "Q_final": 144.17854557882305
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "passe": 99,
+    "mode": "heats-the-house",
+    "T_ext": 8.1,
+    "V_vent": 8.7,
+    "T_consigne": 16,
+    "G": [
+     437,
+     813,
+     447,
+     182
+    ],
+    "n_PV": [
+     0,
+     3,
+     0,
+     1
+    ],
+    "n_th": [
+     2,
+     0,
+     1,
+     1
+    ],
+    "S_PV": 1.8,
+    "S_th": 0.9,
+    "H_col": [
+     7.2,
+     6.3,
+     3.9,
+     3.5
+    ],
+    "H_souf": 1,
+    "Q_n": 200,
+    "dT_n": 9.83,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 174.305845,
+    "dT_n1": 5.14406845092244,
+    "resultat": "goes-on",
+    "Q_soufflage": 174.305845,
+    "T_soufflage": 16.458136901844878,
+    "T_PV_moy": 8.1,
+    "T_air_collecteur": 16.506263863505474
+   },
+   "intermediate": {
+    "rho_air": 1.2508004268943436,
+    "n_col_PV": 2,
+    "Q_loi": 148.61169,
+    "Q_colonne": 43.57646125,
+    "eta_PV": 0,
+    "eta_th": 0.44744506897125,
+    "dT_PV": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "dT_th": [
+     11.553889582188512,
+     21.494993662057805,
+     11.818280648142483,
+     4.811917400362264
+    ],
+    "T_sortie_PV": [
+     8.1,
+     8.1,
+     8.1,
+     8.1
+    ],
+    "T_sortie_col": [
+     31.207779164377023,
+     8.1,
+     19.91828064814248,
+     12.911917400362263
+    ],
+    "T_LNC": 13.55,
+    "q_m_col": [
+     0.015140404537234673,
+     0.015140404537234673,
+     0.015140404537234673,
+     0.015140404537234673
+    ],
+    "T_sortie_gaine": [
+     24.556257631872448,
+     9.946187838647921,
+     18.479694135140477,
+     13.042915848361043
+    ],
+    "q_m_souf": 0.06056161814893869,
+    "T_air_souffle": 16.458136901844878,
+    "T_mode": 16.458136901844878,
+    "dT_h": 0.4581369018448792,
+    "atteint": 0,
+    "Q_final": 100
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "passe": 5,
+    "mode": "heats-the-house",
+    "T_ext": -4,
+    "V_vent": 5.6,
+    "T_consigne": 16,
+    "G": [
+     215
+    ],
+    "n_PV": [
+     3
+    ],
+    "n_th": [
+     2
+    ],
+    "S_PV": 1.2,
+    "S_th": 0.9,
+    "H_col": [
+     8
+    ],
+    "H_souf": 4.6,
+    "Q_n": 376.7,
+    "dT_n": 24.12,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 377.28308,
+    "dT_n1": 5.751301566571919,
+    "resultat": "goes-on",
+    "Q_soufflage": 377.28308,
+    "T_soufflage": 3.3826031331438373,
+    "T_PV_moy": 0.3888401545180517,
+    "T_air_collecteur": 3.2428408757503946
+   },
+   "intermediate": {
+    "rho_air": 1.3070631970260222,
+    "n_col_PV": 1,
+    "Q_loi": 377.86616,
+    "Q_colonne": 377.28308,
+    "eta_PV": 0.78139062848,
+    "eta_th": 0.92564665364,
+    "dT_PV": [
+     1.4629467181726838
+    ],
+    "dT_th": [
+     1.2997709002132205
+    ],
+    "T_sortie_PV": [
+     0.3888401545180517
+    ],
+    "T_sortie_col": [
+     2.9883819549444928
+    ],
+    "T_LNC": 7.5,
+    "q_m_col": [
+     0.1369813413135068
+    ],
+    "T_sortie_gaine": [
+     3.2428408757503946
+    ],
+    "q_m_souf": 0.1369813413135068,
+    "T_air_souffle": 3.3826031331438373,
+    "T_mode": 3.3826031331438373,
+    "dT_h": -12.617396866856163,
+    "atteint": 0,
+    "Q_final": 100
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "passe": 100,
+    "mode": "heats-the-house",
+    "T_ext": -5.8,
+    "V_vent": 0,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0
+    ],
+    "n_PV": [
+     3,
+     2
+    ],
+    "n_th": [
+     2,
+     0
+    ],
+    "S_PV": 1.1,
+    "S_th": 2.4,
+    "H_col": [
+     5.8,
+     3
+    ],
+    "H_souf": 5,
+    "Q_n": 205.6,
+    "dT_n": 32.04,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 302.8,
+    "dT_n1": 4.340990354825741,
+    "resultat": "given-up",
+    "Q_soufflage": 0,
+    "T_soufflage": -4.358019290348517,
+    "T_PV_moy": -5.8,
+    "T_air_collecteur": -4.861318267651096
+   },
+   "intermediate": {
+    "rho_air": 1.3158682634730539,
+    "n_col_PV": 2,
+    "Q_loi": 400,
+    "Q_colonne": 151.4,
+    "eta_PV": 0.5747584,
+    "eta_th": 0.6019562,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     -5.8,
+     -5.8
+    ],
+    "T_sortie_col": [
+     -5.8,
+     -5.8
+    ],
+    "T_LNC": 6.6,
+    "q_m_col": [
+     0.055339570858283435,
+     0.055339570858283435
+    ],
+    "T_sortie_gaine": [
+     -4.573155872376207,
+     -5.149480662925985
+    ],
+    "q_m_souf": 0.11067914171656687,
+    "T_air_souffle": -4.358019290348517,
+    "T_mode": -4.358019290348517,
+    "dT_h": -23.35801929034852,
+    "atteint": 0,
+    "Q_final": 100
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "passe": 99,
+    "mode": "heats-the-house",
+    "T_ext": -4.9,
+    "V_vent": 8.9,
+    "T_consigne": 7,
+    "G": [
+     939,
+     460,
+     462,
+     476
+    ],
+    "n_PV": [
+     0,
+     3,
+     0,
+     1
+    ],
+    "n_th": [
+     1,
+     1,
+     2,
+     1
+    ],
+    "S_PV": 1,
+    "S_th": 2.1,
+    "H_col": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "H_souf": 0,
+    "Q_n": 145.9,
+    "dT_n": 9.62,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 145.57133,
+    "dT_n1": 22.942425246258434,
+    "resultat": "goes-on",
+    "Q_soufflage": 145.57133,
+    "T_soufflage": 43.264850492516864,
+    "T_PV_moy": -4.9,
+    "T_air_collecteur": 43.264850492516864
+   },
+   "intermediate": {
+    "rho_air": 1.311450951137635,
+    "n_col_PV": 2,
+    "Q_loi": 145.24266,
+    "Q_colonne": 36.3928325,
+    "eta_PV": 0,
+    "eta_th": 0.4371509289725,
+    "dT_PV": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "dT_th": [
+     64.63278972843635,
+     31.662495500618448,
+     31.80015852453418,
+     32.76379969194431
+    ],
+    "T_sortie_PV": [
+     -4.9,
+     -4.9,
+     -4.9,
+     -4.9
+    ],
+    "T_sortie_col": [
+     59.73278972843635,
+     26.762495500618446,
+     58.70031704906836,
+     27.863799691944305
+    ],
+    "T_LNC": 7.05,
+    "q_m_col": [
+     0.013257615221310456,
+     0.013257615221310456,
+     0.013257615221310456,
+     0.013257615221310456
+    ],
+    "T_sortie_gaine": [
+     59.73278972843635,
+     26.762495500618446,
+     58.70031704906836,
+     27.863799691944305
+    ],
+    "q_m_souf": 0.053030460885241826,
+    "T_air_souffle": 43.264850492516864,
+    "T_mode": 43.264850492516864,
+    "dT_h": 36.264850492516864,
+    "atteint": 0,
+    "Q_final": 358.97432822572404
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "passe": 100,
+    "mode": "heats-the-house",
+    "T_ext": 11,
+    "V_vent": 2.6,
+    "T_consigne": 19,
+    "G": [
+     299,
+     759,
+     537,
+     578
+    ],
+    "n_PV": [
+     1,
+     2,
+     2,
+     0
+    ],
+    "n_th": [
+     2,
+     0,
+     1,
+     1
+    ],
+    "S_PV": 1.4,
+    "S_th": 1,
+    "H_col": [
+     5.9,
+     6.9,
+     2.7,
+     6.1
+    ],
+    "H_souf": 9.9,
+    "Q_n": 246.73,
+    "dT_n": 15.87,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 246.120705,
+    "dT_n1": 11.758334936881317,
+    "resultat": "given-up",
+    "Q_soufflage": 0,
+    "T_soufflage": 26.646669873762637,
+    "T_PV_moy": 25.662705476872055,
+    "T_air_collecteur": 28.08267080526229
+   },
+   "intermediate": {
+    "rho_air": 1.2380281690140844,
+    "n_col_PV": 3,
+    "Q_loi": 245.51141,
+    "Q_colonne": 61.53017625,
+    "eta_PV": 0.23135207762,
+    "eta_th": 0.47317274256625,
+    "dT_PV": [
+     4.549445455812602,
+     11.548592310908914,
+     8.170743176492868,
+     8.79458017879493
+    ],
+    "dT_th": [
+     6.646251047407055,
+     16.871252658802526,
+     11.93657796808558,
+     12.847936807362133
+    ],
+    "T_sortie_PV": [
+     15.549445455812602,
+     34.09718462181783,
+     27.341486352985736,
+     11
+    ],
+    "T_sortie_col": [
+     28.841947550626713,
+     34.09718462181783,
+     39.27806432107132,
+     23.84793680736213
+    ],
+    "T_LNC": 15,
+    "q_m_col": [
+     0.02116002540052817,
+     0.02116002540052817,
+     0.02116002540052817,
+     0.02116002540052817
+    ],
+    "T_sortie_gaine": [
+     25.49122301830753,
+     28.8100861742535,
+     36.3859716674562,
+     21.64340236103194
+    ],
+    "q_m_souf": 0.08464010160211267,
+    "T_air_souffle": 26.646669873762637,
+    "T_mode": 26.646669873762637,
+    "dT_h": 7.646669873762636,
+    "atteint": 0,
+    "Q_final": 179.547967392387
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "passe": 5,
+    "mode": "cools-the-panels",
+    "T_ext": 19.3,
+    "V_vent": 2.9,
+    "T_consigne": 7,
+    "G": [
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     2
+    ],
+    "n_th": [
+     1,
+     0
+    ],
+    "S_PV": 1,
+    "S_th": 1.4,
+    "H_col": [
+     4.4,
+     1.9
+    ],
+    "H_souf": 4.4,
+    "Q_n": 165.25,
+    "dT_n": 10.98,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 82.625,
+    "dT_n1": 0.14,
+    "resultat": "goes-on",
+    "Q_soufflage": 0,
+    "T_soufflage": 19.3,
+    "T_PV_moy": 19.3,
+    "T_air_collecteur": 19.270042318183478
+   },
+   "intermediate": {
+    "rho_air": 1.2028737598357853,
+    "n_col_PV": 2,
+    "Q_loi": 0,
+    "Q_colonne": 41.3125,
+    "eta_PV": 0.169511,
+    "eta_th": 0.4442008125,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     19.3,
+     19.3
+    ],
+    "T_sortie_col": [
+     19.3,
+     19.3
+    ],
+    "T_LNC": 19.15,
+    "q_m_col": [
+     0.01380381172311552,
+     0.01380381172311552
+    ],
+    "T_sortie_gaine": [
+     19.259265845916488,
+     19.280818790450464
+    ],
+    "q_m_souf": 0.02760762344623104,
+    "T_air_souffle": 19.252454481619285,
+    "T_mode": 19.3,
+    "dT_h": -10.7,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "passe": 12,
+    "mode": "cools-the-panels",
+    "T_ext": 25.6,
+    "V_vent": 6.3,
+    "T_consigne": 19,
+    "G": [
+     0,
+     0,
+     0
+    ],
+    "n_PV": [
+     2,
+     0,
+     3
+    ],
+    "n_th": [
+     2,
+     2,
+     2
+    ],
+    "S_PV": 1.3,
+    "S_th": 2,
+    "H_col": [
+     5.6,
+     2.7,
+     7.4
+    ],
+    "H_souf": 5.7,
+    "Q_n": 103.14,
+    "dT_n": 6.89,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 51.57,
+    "dT_n1": 1.245,
+    "resultat": "goes-on",
+    "Q_soufflage": 0,
+    "T_soufflage": 25.6,
+    "T_PV_moy": 25.6,
+    "T_air_collecteur": 23.68849650673266
+   },
+   "intermediate": {
+    "rho_air": 1.1774949765572673,
+    "n_col_PV": 2,
+    "Q_loi": 0,
+    "Q_colonne": 17.19,
+    "eta_PV": 0,
+    "eta_th": 0.40963327,
+    "dT_PV": [
+     0,
+     0,
+     0
+    ],
+    "dT_th": [
+     0,
+     0,
+     0
+    ],
+    "T_sortie_PV": [
+     25.6,
+     25.6,
+     25.6
+    ],
+    "T_sortie_col": [
+     25.6,
+     25.6,
+     25.6
+    ],
+    "T_LNC": 22.3,
+    "q_m_col": [
+     0.005622538513060951,
+     0.005622538513060951,
+     0.005622538513060951
+    ],
+    "T_sortie_gaine": [
+     23.52614043216287,
+     24.347411691715113,
+     23.19193739632
+    ],
+    "q_m_souf": 0.016867615539182854,
+    "T_air_souffle": 23.292340802091527,
+    "T_mode": 25.6,
+    "dT_h": -4.4,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "passe": 0,
+    "mode": "heats-the-house",
+    "T_ext": 9.8,
+    "V_vent": 0.8,
+    "T_consigne": 7,
+    "G": [
+     602,
+     900,
+     760
+    ],
+    "n_PV": [
+     0,
+     3,
+     2
+    ],
+    "n_th": [
+     2,
+     1,
+     2
+    ],
+    "S_PV": 2,
+    "S_th": 2.3,
+    "H_col": [
+     5.8,
+     5.8,
+     1.9
+    ],
+    "H_souf": 1.9,
+    "Q_n": 196.7,
+    "dT_n": -6.2,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 200,
+    "dT_n1": 84.10439993462575,
+    "resultat": "goes-on",
+    "Q_soufflage": 200,
+    "T_soufflage": 91.10439993462575,
+    "T_PV_moy": 71.80493282760773,
+    "T_air_collecteur": 93.23072715278492
+   },
+   "intermediate": {
+    "rho_air": 1.2432814710042432,
+    "n_col_PV": 2,
+    "Q_loi": 0,
+    "Q_colonne": 66.66666666666667,
+    "eta_PV": 0.34032,
+    "eta_th": 0.4805333333333333,
+    "dT_PV": [
+     17.690506901525996,
+     26.447601680022256,
+     22.33353030757435
+    ],
+    "dT_th": [
+     28.725934377082215,
+     42.945749068727565,
+     36.265299213592165
+    ],
+    "T_sortie_PV": [
+     9.8,
+     89.14280504006676,
+     54.4670606151487
+    ],
+    "T_sortie_col": [
+     67.25186875416443,
+     132.08855410879434,
+     126.99765904233303
+    ],
+    "T_LNC": 14.4,
+    "q_m_col": [
+     0.023023730944523025,
+     0.023023730944523025,
+     0.023023730944523025
+    ],
+    "T_sortie_gaine": [
+     55.5441414852205,
+     106.01822723745647,
+     118.12981273567782
+    ],
+    "q_m_souf": 0.06907119283356906,
+    "T_air_souffle": 91.10439993462575,
+    "T_mode": 91.10439993462575,
+    "dT_h": 84.10439993462575,
+    "atteint": 0,
+    "Q_final": 400
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "passe": 99,
+    "mode": "heats-the-house",
+    "T_ext": 10.6,
+    "V_vent": 2.8,
+    "T_consigne": 19,
+    "G": [
+     499,
+     174
+    ],
+    "n_PV": [
+     3,
+     2
+    ],
+    "n_th": [
+     2,
+     1
+    ],
+    "S_PV": 1.1,
+    "S_th": 2.1,
+    "H_col": [
+     7.4,
+     4
+    ],
+    "H_souf": 2.2,
+    "Q_n": 200,
+    "dT_n": 11.05,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 184.092075,
+    "dT_n1": 13.095150220529494,
+    "resultat": "goes-on",
+    "Q_soufflage": 184.092075,
+    "T_soufflage": 34.14030044105899,
+    "T_PV_moy": 19.808272075418984,
+    "T_air_collecteur": 34.81907349675601
+   },
+   "intermediate": {
+    "rho_air": 1.2397743300423132,
+    "n_col_PV": 2,
+    "Q_loi": 168.18415,
+    "Q_colonne": 92.0460375,
+    "eta_PV": 0.2893758606,
+    "eta_th": 0.5169019717375,
+    "dT_PV": [
+     4.98095150746241,
+     1.7368448142253694
+    ],
+    "dT_th": [
+     16.985753297381624,
+     5.922887923335477
+    ],
+    "T_sortie_PV": [
+     25.54285452238723,
+     14.073689628450738
+    ],
+    "T_sortie_col": [
+     59.51436111715048,
+     19.996577551786217
+    ],
+    "T_LNC": 14.8,
+    "q_m_col": [
+     0.03169897624294781,
+     0.03169897624294781
+    ],
+    "T_sortie_gaine": [
+     50.2541752655025,
+     19.383971728009538
+    ],
+    "q_m_souf": 0.06339795248589562,
+    "T_air_souffle": 34.14030044105899,
+    "T_mode": 34.14030044105899,
+    "dT_h": 15.140300441058988,
+    "atteint": 0,
+    "Q_final": 200.99449498795468
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "passe": 100,
+    "mode": "cools-the-panels",
+    "T_ext": 27.5,
+    "V_vent": 3.9,
+    "T_consigne": 19,
+    "G": [
+     0
+    ],
+    "n_PV": [
+     2
+    ],
+    "n_th": [
+     2
+    ],
+    "S_PV": 1.5,
+    "S_th": 1.9,
+    "H_col": [
+     5.9
+    ],
+    "H_souf": 1.9,
+    "Q_n": 384.24,
+    "dT_n": 24.65,
+    "insufflation_1": 0
+   },
+   "expect": {
+    "Q_n1": 385.304475,
+    "dT_n1": 11.075,
+    "resultat": "given-up",
+    "Q_soufflage": 0,
+    "T_soufflage": 27.5,
+    "T_PV_moy": 27.5,
+    "T_air_collecteur": 27.305550361004364
+   },
+   "intermediate": {
+    "rho_air": 1.1700499168053244,
+    "n_col_PV": 1,
+    "Q_loi": 386.36895,
+    "Q_colonne": 385.304475,
+    "eta_PV": 0.8914568956,
+    "eta_th": 0.937141312675,
+    "dT_PV": [
+     0
+    ],
+    "dT_th": [
+     0
+    ],
+    "T_sortie_PV": [
+     27.5
+    ],
+    "T_sortie_col": [
+     27.5
+    ],
+    "T_LNC": 23.25,
+    "q_m_col": [
+     0.12522929692179702
+    ],
+    "T_sortie_gaine": [
+     27.305550361004364
+    ],
+    "q_m_souf": 0.12522929692179702,
+    "T_air_souffle": 27.24484477612471,
+    "T_mode": 27.5,
+    "dT_h": -2.5,
+    "atteint": 0,
+    "Q_final": 0
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "passe": 100,
+    "mode": "heats-the-house",
+    "T_ext": 7.7,
+    "V_vent": 7.5,
+    "T_consigne": 7,
+    "G": [
+     657,
+     237
+    ],
+    "n_PV": [
+     0,
+     3
+    ],
+    "n_th": [
+     2,
+     2
+    ],
+    "S_PV": 1.3,
+    "S_th": 0.8,
+    "H_col": [
+     2.9,
+     0.6
+    ],
+    "H_souf": 5.2,
+    "Q_n": 108.5,
+    "dT_n": 12.46,
+    "insufflation_1": 1
+   },
+   "expect": {
+    "Q_n1": 149.65239,
+    "dT_n1": 12.590173796584343,
+    "resultat": "given-up",
+    "Q_soufflage": 0,
+    "T_soufflage": 19.720347593168686,
+    "T_PV_moy": 7.7,
+    "T_air_collecteur": 20.38518490510523
+   },
+   "intermediate": {
+    "rho_air": 1.252582828642679,
+    "n_col_PV": 1,
+    "Q_loi": 190.80478,
+    "Q_colonne": 74.826195,
+    "eta_PV": 0,
+    "eta_th": 0.492225937435,
+    "dT_PV": [
+     0,
+     0
+    ],
+    "dT_th": [
+     9.877891606462635,
+     3.563257702787891
+    ],
+    "T_sortie_PV": [
+     7.7,
+     7.7
+    ],
+    "T_sortie_col": [
+     27.45578321292527,
+     14.826515405575782
+    ],
+    "T_LNC": 13.35,
+    "q_m_col": [
+     0.026035001941574636,
+     0.026035001941574636
+    ],
+    "T_sortie_gaine": [
+     25.977294586311256,
+     14.793075223899208
+    ],
+    "q_m_souf": 0.05207000388314927,
+    "T_air_souffle": 19.720347593168686,
+    "T_mode": 19.720347593168686,
+    "dT_h": 12.720347593168686,
+    "atteint": 0,
+    "Q_final": 192.89315821860262
+   }
+  }
+ ]
+}

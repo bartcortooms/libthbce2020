@@ -1,0 +1,348 @@
+id: air-warming-window-flow
+title: Air that enters through one sash of windows that warm fresh air
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.1.3.1, Eqs. 2554 to 2562
+  sheet: 16.1 C_BAT_Fenetres parietodynamiques Ridoret
+summary: >
+  In these windows outdoor air enters at the top of the frame, passes the two gaps between three panes and then enters the room. On its way it takes up heat that the window loses and heat from the sun. This component finds how much air passes one sash, as one mean for the whole year: the air that the extract ventilation draws in, divided over the inlets in the windows, the other inlets and the leaks of the building.
+how_often: { is: once, because: 'Ours. The sheet has one mean flow for the year, and nothing in it changes from hour to hour' }
+how_to_use: >
+  Run it once for the building, before the calculation of the year. air-warming-window-factors turns Q_ouvrant into the U-value and the solar factors of each window. The air balance of the building does not use this flow.
+
+  The sheet is for windows of this make with three panes, at 60° or steeper, in a building with extract ventilation or hybrid ventilation (p. 1410). It is not for balanced ventilation.
+  Give zone-air-balance the inlets in these windows like all other inlets, in the module M of their group.
+  Table 343 (p. 1411) says how many slots a sash needs at least for the width of its glass. It is a rule for the product and enters no formula. From 681 to 720 mm it allows no slots of 354 × 12 mm.
+
+indexes:
+  network: { meaning: 'a duct network of the extract ventilation, with its fan' }
+
+constants:
+  dP_4: { unit: Pa, value: '4', eq: 2554 and 2555, page: 1411, meaning: 'the printed 4, pressure at which the inlets and the leaks are compared' }
+  dP_20: { unit: Pa, value: '20', eq: 2554 and 2555, page: 1411, meaning: 'the printed 20, pressure at which the module of an inlet is measured' }
+  s_per_h: { unit: s/h, value: '3600', eq: 2558 and 2559, page: 1412, meaning: seconds in an hour }
+  k_hybride: { unit: '1', value: '1.03', eq: '2561', page: 1412, meaning: 'the printed 1.03 for flats with hybrid ventilation. The name is ours. See the reading hours-at-the-high-flow' }
+  h_week: { unit: h, value: '168', eq: '403', page: 336, meaning: 'hours in a week, for one option of the reading hours-at-the-high-flow. The name is ours' }
+  dP_basse: { unit: Pa, value: '20', table: '60', page: 340, meaning: 'pressure in the ducts at low pressure, in houses and in flats' }
+
+tables:
+  T58:
+    unit: '1'
+    by: [composants]
+    table: '58'
+    page: 338
+    meaning: 'Cd, excess of the real flow over what is asked. Sheet 16.1 calls it Table 59, and Table 58 is the one with this title. For the third line of the table see Cd_eval'
+    values: { default: '1.3', self-regulating: '1.15' }
+  T59:
+    unit: m**3/(s*m**2*Pa**(667/1000))
+    by: [Cletres]
+    table: '59'
+    page: 339
+    meaning: 'Kres, leak of 1 m² of duct at 1 Pa'
+    values: { A: '0.000027', B: '0.000009', C: '0.000003', DEF: '0.0000675' }
+  T60_dP: { unit: Pa, by: [usage], table: '60', page: 340, meaning: pressure in the ducts of a high-pressure system, values: { house: '80', flats: '160', other: '250' } }
+
+inputs:
+  usage: { unit: choice, one_of: [house, flats, other], meaning: 'use of the building: house (also attached), flats (logement collectif) or any other use. The words are ours' }
+  ventilation: { unit: choice, one_of: [extract, low-pressure-extract, hybrid], meaning: 'extraction by a fan, mechanical extraction at low pressure (sheet 6.4, p. 396), or hybrid ventilation, in which a fan helps the natural draught. The words are ours. Page 1410 does not name the second. Sheet 6.4 describes it for flats only' }
+  SMEA_20Pa: { unit: m**3/h, meaning: 'sum of the modules, at 20 Pa, of the inlets in all these windows of the building. A sash can have several. See the reading sum-of-the-modules' }
+  SMEA_np20Pa: { unit: m**3/h, meaning: 'the same for all other air inlets of the building. 0 without any' }
+  N_vantaux: { unit: '1', meaning: number of sashes in the building through which air enters in this way }
+  Q_base: { unit: m**3/h, per: network, meaning: 'normal flow of all outlets of the network, not negative (Table 56, p. 327, printed qspec,rep,conv_base). For homes only, otherwise 0. With hybrid ventilation the flow while the fan helps (note 1, p. 332). For a system that follows humidity, q_spec_rep_conv_base of extract-ventilation-of-a-dwelling' }
+  Q_pointe: { unit: m**3/h, per: network, meaning: 'high flow of all outlets of the network, likewise (printed qspec,rep,conv_pointe)' }
+  Q_v_occ: { unit: m**3/h, per: network, meaning: 'flow while the building is in use, not negative (Table 56, printed qspec,rep,occ). Not for homes, where it is 0' }
+  Q_v_inocc: { unit: m**3/h, per: network, meaning: 'flow while it is not in use, likewise (printed qspec,rep,inocc)' }
+  composants: { unit: choice, per: network, one_of: [default, self-regulating, evaluation], meaning: 'line of Table 58: default, certified self-regulating, or certified humidity-controlled with an assessment' }
+  Cd_eval: { unit: '1', per: network, meaning: 'Cd in that assessment. Used with evaluation only' }
+  Cletres: { unit: choice, per: network, one_of: [A, B, C, DEF], meaning: 'airtightness class of the ducts, DEF if unknown' }
+  A_cond_rep: { unit: m**2, per: network, from: extract-ventilation-of-a-dwelling, meaning: 'outer area of the ducts of the network (Eqs. 421 to 424, pp. 339 and 340). If a network serves several groups, add up their results. In a building without homes, the area by Eq. 424 or that of the project' }
+  Dugd: { unit: h, per: network, meaning: 'hours per week at the high flow, by the second Table 57 (p. 336). Only one option of the reading hours-at-the-high-flow uses it. Otherwise give 14' }
+  Ratfuitevc: { unit: '1', per: network, meaning: 'share of the ducts inside the heated rooms (Table 60, p. 340). Only one option of the reading leaks-of-the-ducts uses it. Otherwise give 1' }
+  A_Tbat: { unit: m**2, from: envelope-of-a-zone.A_T_perm_zn, meaning: 'area of the envelope of the building, without the lowest floors. Run that component with the groups of the whole building. See the reading area-of-the-envelope' }
+  Q_4Pa_surf: { unit: m**3/(h*m**2), from: envelope-of-a-zone.Q4Pa_surf_zn, meaning: 'air that leaks through 1 m² of that area at 4 Pa, for the building (Eq. 2401, p. 1361): the value that the air balance uses, so with the additions of p. 153' }
+
+equations:
+  SMEA_4Pa: { unit: m**3/h, eq: '2554', page: 1411, is: SMEA_20Pa * (dP_4 / dP_20)**0.5, meaning: flow through all inlets in these windows at 4 Pa }
+  SMEA_np4Pa: { unit: m**3/h, eq: '2555', page: 1411, is: SMEA_np20Pa * (dP_4 / dP_20)**0.5, meaning: the same through the other inlets }
+  Q_conv: { unit: m**3/h, per: network, eq: 'bracket of 2556 and 2557', page: 1412, is: "1/3 * Q_v_occ + 2/3 * Q_v_inocc if usage == 'other' else 11/12 * Q_base + 1/12 * Q_pointe", meaning: 'mean flow that is asked. The name is ours' }
+  Cd: { unit: '1', per: network, basis: 'Table 58, p. 338', is: "Cd_eval if composants == 'evaluation' else T58[composants]", meaning: excess of the real flow }
+  dP: { unit: Pa, per: network, basis: 'p. 339, with Table 60 and the text below it, p. 340', is: "0 if Q_conv == 0 else (T60_dP[usage] if ventilation == 'extract' else dP_basse)", meaning: 'pressure in the ducts. 0 in a network that draws no air (p. 339). Hybrid ventilation has low pressure (p. 340). See the reading low-pressure-extraction' }
+  q_fuites: { unit: m**3/h, per: network, eq: 'numerator of 2558 and 2559', page: 1412, is: 's_per_h * T59[Cletres] * A_cond_rep * dP**0.667', meaning: 'air that leaks into the ducts, as in Eq. 419 (p. 339). The name is ours. See the reading leaks-of-the-ducts' }
+  Cfr: { unit: '1', per: network, eq: '2558, 2559', page: 1412, is: '1 if Q_conv == 0 else 1 + q_fuites / (Cd * Q_conv)', meaning: 'factor for these leaks. A network that draws no air has none' }
+  Q_extrait: { unit: m**3/h, eq: '2556, 2557', page: 1412, is: 'sum_over(network, Cd * Cfr * Q_conv)', meaning: 'air drawn out of the building. The page has one network. See the reading several-networks' }
+  Q_def_etanch: { unit: m**3/h, eq: '2560', page: 1412, is: A_Tbat * Q_4Pa_surf, meaning: flow through the leaks of the building at 4 Pa }
+  Q_ouvrant: { unit: m**3/h, eq: '2561, 2562', page: 1412, is: "(k_hybride if usage == 'flats' and ventilation == 'hybrid' else 1) * (Q_extrait / N_vantaux) * (SMEA_4Pa / (SMEA_4Pa + SMEA_np4Pa + Q_def_etanch))", meaning: 'air that passes one sash. Every sash gets this mean, also if its inlets differ from the others. See the reading sashes-with-different-inlets' }
+
+outputs: [Q_extrait, Q_def_etanch, Q_ouvrant]
+
+readings:
+  hours-at-the-high-flow:
+    kind: contradiction
+    question: How much of the time does the ventilation of a home run at its high flow?
+    where: Eqs. 2556 and 2558, p. 1412, against the second Table 57, p. 336
+    options:
+      a-twelfth:
+        says: 'A twelfth, 14 hours a week, in every home.'
+      table-57:
+        says: 'The hours of Table 57 and note 3 (p. 337): 14 or 7 for a control with extraction, added up if several controls work the same outlets, and 28 for hybrid ventilation in flats. The factor 1.03 stays.'
+        sets:
+          Q_conv: "1/3 * Q_v_occ + 2/3 * Q_v_inocc if usage == 'other' else ((h_week - Dugd) * Q_base + Dugd * Q_pointe) / h_week"
+      table-57-without-the-factor:
+        says: 'The same hours, without the 1.03.'
+        sets:
+          Q_conv: "1/3 * Q_v_occ + 2/3 * Q_v_inocc if usage == 'other' else ((h_week - Dugd) * Q_base + Dugd * Q_pointe) / h_week"
+          Q_ouvrant: (Q_extrait / N_vantaux) * (SMEA_4Pa / (SMEA_4Pa + SMEA_np4Pa + Q_def_etanch))
+    chosen: a-twelfth
+    because: >
+      The page prints the two shares. They are the 14 hours that Table 57 has for a home by default. For hybrid ventilation in flats that table has 28 hours, and there the page multiplies the flow by 1.03 (Eq. 2561). It does not explain that number, but it is what 28 hours in place of 14 give if the high flow is 1.4 times the normal flow. So the difference seems to be counted already, and with the hours of the table it would count twice.
+    status: No official answer known.
+  leaks-of-the-ducts:
+    kind: contradiction
+    question: Does all air that leaks into the ducts come in through the windows, or only what leaks inside the heated rooms?
+    where: Eqs. 2558 and 2559, p. 1412, against Eq. 428, p. 341
+    options:
+      all-leaks:
+        says: All of it, as the page prints it.
+      in-the-heated-rooms:
+        says: 'Only the part Ratfuitevc of the ducts that lies in the heated rooms.'
+        sets:
+          q_fuites: 'Ratfuitevc * s_per_h * T59[Cletres] * A_cond_rep * dP**0.667'
+    chosen: all-leaks
+    because: >
+      The page prints its own formula for the leaks, with the whole area of the ducts, and calls the result the air that is drawn out for the building. Against it, air that leaks into a duct outside the heated rooms does not come from those rooms, and Eq. 428 leaves it out of the air that a group loses.
+    status: No official answer known.
+  flow-in-the-bbio:
+    kind: gap
+    question: Do the windows get another flow in the calculation of the Bbio?
+    where: 16.1.3, pp. 1410 to 1416, with p. 338 (Eq. 414) and Table 59, p. 339
+    options:
+      same-flow:
+        says: No. One flow holds in every calculation.
+      bbio-flow:
+        says: 'Yes. In the Bbio Cd is 1 and the ducts do not leak. The caller runs this component again with evaluation, a Cd_eval of 1 and an A_cond_rep of 0. Homes take their hygiene flows (p. 331), and extract as ventilation, because the hours at the high flow are 14 there (p. 336) and the 1.03 is for 28. Other buildings take the flows of p. 334. No formula changes.'
+        effect: elsewhere
+        in: caller
+    chosen: same-flow
+    because: >
+      The sheet calculates one flow per sash. Its results are data of the window (p. 1415), and p. 1416 gives one set of solar factors for Th-B and Th-C together. Against it, pp. 338 and 339 have other values for the Bbio, in the very sections that the sheet cites for Cd and Cfr.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: bbio-flow
+      against: 'Page 338 sets Cdep to 1 for the Bbio, and Table 59 (p. 339) sets the leaks of the ducts to 0 there. The sheet takes both from these sections.'
+  low-pressure-extraction:
+    kind: contradiction
+    question: Which pressure do the ducts of mechanical extraction at low pressure have?
+    where: Table 60 and the text below it, p. 340, against sheet 6.4, p. 396
+    options:
+      low:
+        says: 20 Pa.
+      high:
+        says: 160 Pa in flats and 80 Pa in a house, as with every other fan.
+        sets:
+          dP: "0 if Q_conv == 0 else (dP_basse if ventilation == 'hybrid' else T60_dP[usage])"
+    chosen: low
+    because: >
+      The method calls this system mechanical ventilation at low pressure, and Table 60 has a column for low pressure. Against it, the text below the table counts mechanical extraction as high pressure and names only natural and hybrid ventilation as low. The reading low-pressure-fan of extract-ventilation-of-a-dwelling gives all the evidence. Take the same option here as there.
+    status: No official answer known. Medium confidence.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: high
+      against: 'The sentence below Table 60 (p. 340) counts mechanical systems with a single flow as high pressure, and lists only natural ventilation by duct and hybrid ventilation as low pressure.'
+  sashes-with-different-inlets:
+    kind: gap
+    question: How is the air divided over sashes whose inlets differ?
+    where: Eqs. 2561 and 2562, p. 1412
+    options:
+      equally:
+        says: Every sash gets the same.
+      by-module:
+        says: 'In proportion to the modules of their inlets. The caller multiplies Q_ouvrant for each sash by its module and divides by the mean module. No formula changes.'
+        effect: elsewhere
+        in: caller
+    chosen: equally
+    because: >
+      The equations divide by the number of sashes, and the page has no flow for one sash apart. Against it, an inlet with twice the module lets in twice the air at the same pressure.
+    status: No official answer known.
+  inlets-that-adapt:
+    kind: gap
+    question: Which flow at 4 Pa has an inlet that follows humidity or keeps its flow constant?
+    where: Eqs. 2554 and 2555, p. 1411, with the curves on pp. 147 and 148
+    options:
+      square-root:
+        says: That of a plain opening with the same module at 20 Pa.
+      own-curve:
+        says: That of its own curve. The sheet has no data for it.
+        effect: not-calculated
+    chosen: square-root
+    because: >
+      The page has one formula for all inlets, although it allows ventilation that follows humidity (p. 1410). It does not say which module such an inlet has. Against it, sheet 5.6 lets an inlet that regulates itself leave the square root above a pressure ΔP1 of its own (pp. 147 and 148). At 4 Pa that matters only if ΔP1 is below 4 Pa. The question then remains for inlets that follow humidity.
+    status: No official answer known.
+  hours-of-use:
+    kind: contradiction
+    question: How much of the time is a building other than a home in use here?
+    where: Eq. 2557, p. 1412, with Eqs. 400 and 402, p. 336
+    options:
+      a-third:
+        says: A third, in every building.
+      by-the-schedule:
+        says: 'As long as the schedule of its use says, as in the ventilation of the building.'
+        effect: not-calculated
+    chosen: a-third
+    because: >
+      The page prints one third and two thirds. Against it, elsewhere the flow changes with Ivent, which is true while the zone is in use (p. 331).
+    status: No official answer known.
+  sum-of-the-modules:
+    kind: wording
+    question: Is SMEA the sum over all these windows of the building or over one sash?
+    where: Eq. 2554 and the paragraph below Table 343, p. 1411
+    options:
+      building:
+        says: Over the building.
+      one-sash:
+        says: Over the inlets of one sash. The flow of that sash is then divided by the number of sashes once more.
+        effect: elsewhere
+        in: caller
+    chosen: building
+    because: >
+      Page 1410 speaks of all these inlets together (l'ensemble), and Eq. 2562 compares them with all leaks of the building and divides by the number of sashes. The later paragraph says that a sash with several inlets counts with all of them.
+    status: No official answer known.
+  whole-building:
+    kind: gap
+    question: Is the flow found for the whole building, or for each home?
+    where: 'p. 1411, "Le débit total extrait Qextrait pour le bâtiment étudié"'
+    options:
+      building:
+        says: For the whole building.
+      each-home:
+        says: 'For each home by itself. The caller gives the outlets, inlets, sashes and envelope of one home. No formula changes.'
+        effect: elsewhere
+        in: caller
+    chosen: building
+    because: >
+      The page names the building for the air drawn out, and the symbol of the area, ATbat, has it too. Against it, air hardly passes from one flat to another, so a flat with few of these windows draws more through each.
+    status: No official answer known.
+  hybrid-outside-homes:
+    kind: contradiction
+    question: Can a building without homes have these windows with hybrid ventilation?
+    where: p. 1410 against pp. 411 and 425
+    options:
+      homes-only:
+        says: No.
+      every-building:
+        says: 'Yes. The pages then give no pressure for its ducts.'
+        effect: not-calculated
+    chosen: homes-only
+    because: >
+      The sheets on ventilation keep hybrid systems to homes (pp. 411 and 425), and Table 60 (p. 340) has no low pressure for other buildings. Against it, p. 1410 lets every type of building combine the windows with extraction or with hybrid ventilation. It can be read as a list from which each building takes what it may have.
+    status: No official answer known.
+  homes-and-other-uses:
+    kind: gap
+    question: Which formula holds for a building with homes and other uses?
+    where: Eqs. 2556 and 2557, p. 1412
+    options:
+      each-part:
+        says: 'Each for its own part. The caller runs this component for the homes and for the rest, each with its own outlets, inlets, sashes and envelope.'
+      not-covered:
+        says: None. The sheet is for buildings of one kind of use.
+        effect: not-calculated
+    chosen: each-part
+    because: >
+      The page has one formula for homes and one for other uses, and does not say what to do with both. Parts with other uses have outlets and an envelope of their own, so each can be calculated by itself.
+    status: No official answer known.
+  one-flow-for-the-year:
+    kind: gap
+    question: Does the flow through the sash follow the hours?
+    where: 16.1.3.1, pp. 1410 to 1412, with the flows of sheet 5.6 (p. 139) and note 2, p. 337
+    options:
+      one-mean:
+        says: 'No. One mean flow holds in all hours, also while hybrid ventilation runs without its fan.'
+      hour-by-hour:
+        says: 'Yes. The air balance finds in every hour how much air enters through the inlets.'
+        effect: not-calculated
+    chosen: one-mean
+    because: >
+      The formulas take a mean over the day or the week and give one number, and its results are data of the window (p. 1415). Against it, the hourly flow is known, and with hybrid ventilation it is a result of the calculation whenever the fan rests (p. 337).
+    status: No official answer known.
+  area-of-the-envelope:
+    kind: gap
+    question: Do the lowest floors count in the area that leaks?
+    where: ATbat in Eq. 2560, p. 1412
+    options:
+      without-the-lowest-floors:
+        says: No.
+      whole-envelope:
+        says: 'Yes. The caller gives A_T_zn of envelope-of-a-zone. No formula changes.'
+        effect: elsewhere
+        in: caller
+    chosen: without-the-lowest-floors
+    because: >
+      The sheet does not explain ATbat. The leak per m² that it is multiplied by is defined for the envelope without the lowest floors (p. 1361).
+    status: No official answer known.
+  several-networks:
+    kind: gap
+    question: What is the flow of a building with several duct networks?
+    where: Eqs. 2556 to 2559, p. 1412
+    options:
+      added-up:
+        says: The flows of the networks, each with its own Cd and leaks, added up.
+      one-of-them:
+        says: The sheet is for a building with one network only.
+        effect: not-calculated
+    chosen: added-up
+    because: >
+      The page gives the air drawn out of the building and does not limit the number of networks. Flows add up, and Cfr only turns the leaks of a network into a factor. With one network nothing changes.
+    status: No official answer known.
+  controls-of-the-flow:
+    kind: gap
+    question: Is the flow lower in a building that adapts its ventilation to its use?
+    where: Eqs. 2557 and 2559, p. 1412, with the first Table 57, p. 335
+    options:
+      not-counted:
+        says: No.
+      counted:
+        says: 'Yes. While the building is in use, the flow is multiplied by the 0.9 or 0.8 of that table. The caller gives Q_v_occ so. No formula changes.'
+        effect: elsewhere
+        in: caller
+    chosen: not-counted
+    because: >
+      The equation has no such factor, and the page says that it takes the flow of Table 56, which is the one before controls. Against it, the ventilation of the building does have the factor (Eq. 400, p. 336).
+    status: No official answer known.
+
+domain:
+  - { require: SMEA_20Pa > 0 and SMEA_np20Pa >= 0, because: 'the windows have inlets, and a module is not negative' }
+  - { require: N_vantaux >= 1 and N_vantaux == floor(N_vantaux), because: it is a number of sashes }
+  - { require: count(network) >= 1, because: 'the sheet is for a building with extract or hybrid ventilation (p. 1410)' }
+  - { require: Q_base >= 0 and Q_pointe >= 0 and Q_v_occ >= 0 and Q_v_inocc >= 0, per: network, because: 'the sheet takes flows without a sign' }
+  - { require: Cd > 0, per: network, because: it is a factor on a flow }
+  - { require: A_cond_rep >= 0, per: network, because: it is an area }
+  - { require: Dugd >= 0 and Dugd <= h_week, per: network, because: a week has 168 hours }
+  - { require: 0 <= Ratfuitevc and Ratfuitevc <= 1, per: network, because: it is a share }
+  - { require: A_Tbat >= 0 and Q_4Pa_surf >= 0, because: an area and a leak are not negative }
+  - { require: usage != 'other' or ventilation == 'extract', because: 'hybrid ventilation is for homes only (pp. 411 and 425), and Table 60 (p. 340) has no low pressure for other buildings. Mechanical extraction at low pressure is made for flats (p. 396). See the reading hybrid-outside-homes' }
+
+properties:
+  - name: the sashes, the other inlets and the leaks together let in what is drawn out
+    when: usage != 'flats' or ventilation != 'hybrid'
+    zero: Q_ouvrant * N_vantaux * (SMEA_4Pa + SMEA_np4Pa + Q_def_etanch) - Q_extrait * SMEA_4Pa
+  - name: hybrid ventilation in flats draws 3 % more through the sashes
+    when: usage == 'flats' and ventilation == 'hybrid'
+    zero: Q_ouvrant * N_vantaux * (SMEA_4Pa + SMEA_np4Pa + Q_def_etanch) - 103/100 * Q_extrait * SMEA_4Pa
+  - name: the air drawn out is the flow with its excess, and the leaks of the ducts
+    zero: Q_extrait - sum_over(network, Cd * Q_conv + q_fuites)
+  - name: an inlet passes at 4 Pa the square root of a fifth of its module
+    zero: 5 * SMEA_4Pa**2 - SMEA_20Pa**2
+  - name: the other inlets follow the same rule
+    zero: 5 * SMEA_np4Pa**2 - SMEA_np20Pa**2
+  - name: without other inlets and leaks all air comes through the sashes
+    when: SMEA_np20Pa == 0 and Q_def_etanch == 0 and usage != 'flats'
+    zero: Q_ouvrant * N_vantaux - Q_extrait
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

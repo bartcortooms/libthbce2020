@@ -1,0 +1,78 @@
+id: cold-store-demand-on-the-co2-heat-pump
+title: What a tank with a cold reserve asks of its CO2 heat pump
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.21.4.4.1.2 and 16.21.4.4.2.2: steps E6 and C5, pp. 1807 and 1814, with the temperature of steps E7 and C6, pp. 1810 and 1817'
+  sheet: 16.21, heat pumps around a tank with a cold reserve
+summary: >
+  When the top of the tank has become too cool, the CO2 heat pump must fill one more quarter of it with water of 65 °C. This component says when that happens, how much heat it takes, and how warm the water is that enters the machine.
+how_often: { is: hour }
+how_to_use: >
+  Run it once for each service: for hot water in every hour of the year, after the run hot-water of cold-store-zones (step E6, p. 1807), and for heating in the heating season, after its run heating (step C5, p. 1814). cold-store-draw describes the hour. theta_aval goes to heat-pump-at-full-load for this machine.
+
+constants:
+  rho_w: { unit: kg/L, value: '1', table: '417', page: 1787, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '417', page: 1787, meaning: specific heat of water }
+  theta_cons_z34: { unit: degC, value: '65', table: '417', page: '1784, 1787', meaning: 'temperature of the water that the CO2 heat pump sends into the top, printed Tcons_ball_z34 and Tcons_ball_PAC_CO2. See the reading values-of-the-setpoints' }
+  dtheta_hyst: { unit: K, value: '2.5', table: '417', page: 1787, meaning: 'tolerance of the thermostat of this machine, printed ΔThyst_PAC_CO2. The thermostat has no memory: in each hour only the temperature counts. The name is ours' }
+
+inputs:
+  usage: { unit: choice, one_of: [hot-water, heating], meaning: 'the service for which it is calculated' }
+  Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of the generation, 0 outside it. Page 1190 makes this the opposite of idEcs_seul (p. 1785), which is 1 in an hour for hot water only' }
+  theta_b1: { unit: degC, from: cold-store-zones.theta_b1, run: hot-water, serves: { cold-store-zones.theta_b1: hot-water }, meaning: 'temperature of zone 1, at the bottom, before the machine works, printed T1(i). The link is that for hot water. For heating it comes from the run heating of cold-store-zones. The same holds for the next two' }
+  theta_b3: { unit: degC, from: cold-store-zones.theta_b3, run: hot-water, serves: { cold-store-zones.theta_b3: hot-water }, meaning: 'the same for zone 3, where the thermostat for the heating is. No effect for hot water' }
+  theta_b4: { unit: degC, from: cold-store-zones.theta_b4, run: hot-water, serves: { cold-store-zones.theta_b4: hot-water }, meaning: 'the same for zone 4, at the top, where the thermostat for hot water is. No effect for heating' }
+  V_z: { unit: L, from: cold-store-losses, meaning: volume of each zone }
+
+equations:
+  theta_sonde: { unit: degC, page: '1807, 1814', basis: 'Steps E6 and C5, printed without a number', is: "theta_b4 if usage == 'hot-water' else theta_b3", meaning: 'temperature that the thermostat sees: the top for hot water, zone 3 for heating. The name is ours' }
+  appel: { unit: '1', page: '1807, 1814', basis: 'Steps E6 and C5, printed without a number', is: "1 if theta_sonde < theta_cons_z34 - dtheta_hyst and (usage == 'hot-water' or Aut_ch == 1) else 0", meaning: '1 if the tank asks for heat. The heating exists only in its season (p. 1804). The name is ours' }
+  Q_req_ball: { unit: Wh, page: '1807, 1814', basis: 'Steps E6 and C5, printed without a number', is: 'max(rho_w * c_w * V_z * (theta_cons_z34 - theta_b1), 0 * rho_w * c_w * V_z * theta_cons_z34) if appel == 1 else 0 * rho_w * c_w * V_z * theta_cons_z34', meaning: 'heat that fills one zone with water of 65 °C, made from the water of zone 1, printed Qreq_ball_PAC_CO2' }
+  theta_aval: { unit: degC, page: '1810, 1817', basis: 'Steps E7 and C6, printed without a number', is: theta_b1, meaning: 'temperature of the water that enters the machine, that of zone 1 (p. 1800)' }
+
+outputs: [Q_req_ball, theta_aval]
+
+readings:
+  values-of-the-setpoints:
+    kind: error
+    question: How warm must the bottom and the top of the tank be?
+    where: 'Eqs. 3318 to 3320, p. 1795, and the steps on pp. 1806 to 1815, against Table 417, p. 1787'
+    options:
+      15-and-65:
+        says: '15 °C at the bottom and 65 °C at the top.'
+      entered:
+        says: 'As the project says. No list has them as something to enter.'
+        effect: not-calculated
+    chosen: 15-and-65
+    because: >
+      No list names the two setpoints. But in Table 417 the values 15 and 65 stand beside a heat for the rooms in Wh and a volume that is listed for the second time, just above the difference in the exchanger and the tolerances of the two thermostats. They make no sense there. Page 1784 says that the bottom is kept at 15 °C and that the water goes back into the top at 65 °C.
+    status: Page 1784 settles it. No official correction known.
+
+domain:
+  - { require: Aut_ch == 0 or Aut_ch == 1, because: it is an indicator }
+  - { require: V_z > 0, because: a tank holds water }
+
+properties:
+  - name: nothing is asked below 0
+    true: Q_req_ball >= 0
+  - name: outside the heating season nothing is asked for heating
+    when: usage == 'heating' and Aut_ch == 0
+    zero: Q_req_ball
+  - name: a top of 62.5 °C or more asks nothing for hot water
+    when: usage == 'hot-water' and theta_b4 >= theta_cons_z34 - dtheta_hyst
+    zero: Q_req_ball
+  - name: a cooler top asks for one zone of water at 65 °C, made from the coldest water
+    when: usage == 'hot-water' and theta_b4 < theta_cons_z34 - dtheta_hyst and theta_b1 <= theta_cons_z34
+    zero: Q_req_ball - rho_w * c_w * V_z * (theta_cons_z34 - theta_b1)
+  - name: for heating it is zone 3 that counts
+    when: usage == 'heating' and Aut_ch == 1 and theta_b3 < theta_cons_z34 - dtheta_hyst and theta_b1 <= theta_cons_z34
+    zero: Q_req_ball - rho_w * c_w * V_z * (theta_cons_z34 - theta_b1)
+  - name: twice the tank asks twice the heat
+    scale: { by: '2', of: [V_z], grows: [Q_req_ball] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: 'Rounding only. Every formula is closed'

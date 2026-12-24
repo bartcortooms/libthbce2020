@@ -1,0 +1,266 @@
+{
+ "about": "An invented house with equipment that many new houses in France have: a pellet stove with a thermostat, electric radiators in the rooms where the stove does not do everything, a solar water heater with an electric element in the upper half of its tank, and solar panels whose electricity the home uses itself. Everything is invented. The building, its people, its ventilation and the weather are those of the run element of house-cep.json. Only what differs stands here, and its values come in place of theirs. The house has no heating pipes: leave out the part heating of house-cep.json, which holds the heat pump, and its values for temperatures-of-the-heating-pipes and losses-of-the-heating-pipes. Three generations take the place of the two there: stove, radiators and hot-water. Where a list has one value for each generation, that is their order. The parts stove, radiators and hot-water hold what belongs to one generation, collectors and panels what belongs to the solar collectors and to the solar panels, house what is calculated once for the home.",
+ "arrangements": {
+  "about": "In place of the lists in house-cep.json. A word that is not here is not true. hot-water is for the generation for hot water, its tank and the element in it, and hot-water/base for the run base of its tank alone: the word there is not true of any other run.",
+  "house": ["one-group", "emitters-without-pipes", "panels-on-the-building", "not-in-the-homes", "not-on-a-shared-solar-loop", "not-behind-a-central-solar-tank"],
+  "stove": ["heats-rooms", "heater-without-a-tank", "not-in-a-cascade"],
+  "radiators": ["heats-rooms", "heater-without-a-tank", "not-in-a-cascade"],
+  "hot-water": ["makes-hot-water", "hot-water-only", "main-heater", "backup-in-the-tank", "four-equal-zones", "not-in-a-cascade"],
+  "hot-water/base": ["run-of-the-main-heater"],
+  "element": []
+ },
+ "emitters": {
+  "about": "The four emitters of the group, in the order of every list with one value for each emitter. rooms is their part of the house in emitter-shares-with-a-stove: A the day rooms where the stove stands, B the night rooms, SDB the bathroom. The two of a generation share one network without pipes, so there is one such network for the stove and one for the radiators.",
+  "name": ["stove in the day rooms", "stove for the night rooms", "radiators in the night rooms", "radiator in the bathroom"],
+  "rooms": ["A", "B", "B", "SDB"],
+  "generation": ["stove", "stove", "radiators", "radiators"]
+ },
+ "house": {
+  "emitter-shares-with-a-stove": {
+   "poele": "wood-with-thermostat",
+   "S_A": 45,
+   "S_B": 47,
+   "S_SDB": 8,
+   "S_hors": 0
+  },
+  "equivalent-emitter-of-a-group": {
+   "appliance": ["stove-or-insert", "stove-or-insert", "joule", "joule"],
+   "convection": ["floor-or-stove", "floor-or-stove", "radiant-on-wall", "radiant-on-wall"],
+   "spatial_source": ["class", "class", "class", "class"],
+   "class_em": ["C", "C", "B3", "B3"],
+   "h_sp": [2.5, 2.5, 2.5, 2.5],
+   "levels": ["1", "1", "1", "1"],
+   "delta_vs_own": [0, 0, 0, 0],
+   "temporal_source": ["default", "default", "certified", "certified"],
+   "full_stop": ["yes", "yes", "yes", "yes"],
+   "stove_control": ["room-thermostat", "room-thermostat", "room-thermostat", "room-thermostat"],
+   "delta_vt_own": [0, 0, 0.3, 0.3],
+   "Id_detection_presence": [0, 0, 0, 0],
+   "loses_behind": ["no", "no", "no", "no"],
+   "R_i": [0, 0, 0, 0],
+   "U_e": [0, 0, 0, 0]
+  },
+  "heating-and-cooling-need": {
+   "id_em_chaud": [1, 1, 1, 1],
+   "Rat_eff_fr": [1, 0, 0, 0]
+  },
+  "demand-of-a-group-on-the-generators": {
+   "id_fonction": ["heating", "heating"],
+   "Rat_surf_dess": [1, 1]
+  },
+  "running-season-of-a-group": {
+   "id_desservi_ch": [1, 1, 0],
+   "id_desservi_fr": [0, 0, 0],
+   "id_raccord_reseau": [0, 0, 0]
+  },
+  "recovered-losses": {
+   "Rat_surf_gen": [1, 1, 1]
+  },
+  "energy-use-of-a-zone-or-building": {
+   "poste": ["ch", "ch", "ecs", "ecs", "ch"],
+   "energie": ["elec", "elec", "elec", "elec", "bois"]
+  },
+  "cooling-lump-sum": {
+   "DH": [503.5]
+  },
+  "cep-of-a-building": {
+   "poste": ["ch", "fr", "ecs", "ecl", "auxvent", "auxdist", "deplacement", "mobilier", "ch"],
+   "energie": ["elec", "elec", "elec", "elec", "elec", "elec", "elec", "elec", "bois"]
+  },
+  "wood-by-heater-and-fuel": {
+   "poste": ["ch"],
+   "Is_Generateur_Poele": ["yes"],
+   "Type_Combustible_Bois": ["granules"]
+  }
+ },
+ "order_of_the_amounts": "Q_cef_gen_gr of energy-use-of-a-zone-or-building: the electricity of the stove, of the radiators, of the element in the tank and of the pump of the collectors, then the wood. Q_imp of cep-of-a-building: the eight uses of electricity, then the wood.",
+ "stove": {
+  "season-of-a-generation": {
+   "id_desservi_ch": [1],
+   "id_desservi_fr": [0]
+  },
+  "pipes-between-groups": {
+   "id_type": "air",
+   "A_gr": [100]
+  },
+  "generation-control": {
+   "id_fonction": "heating"
+  },
+  "temperature-of-a-generation": {
+   "id_type": "air",
+   "id_gestion_ch": "as-the-networks"
+  },
+  "wood-stove": {
+   "P_ngen": 7,
+   "eta_H_sys_n": 90,
+   "P_aux_vent": 40,
+   "R_dim": 1
+  },
+  "heat-of-several-heaters": {
+   "id_fonction": "heating",
+   "id_type_priorite": "without-priority",
+   "id_priorite": [1]
+  }
+ },
+ "radiators": {
+  "season-of-a-generation": {
+   "id_desservi_ch": [1],
+   "id_desservi_fr": [0]
+  },
+  "pipes-between-groups": {
+   "id_type": "air",
+   "A_gr": [100]
+  },
+  "generation-control": {
+   "id_fonction": "heating"
+  },
+  "temperature-of-a-generation": {
+   "id_type": "air",
+   "id_gestion_ch": "as-the-networks"
+  },
+  "joule-generator": {
+   "id_fougen": "heating",
+   "P_ngen": 4500
+  },
+  "heat-of-several-heaters": {
+   "id_fonction": "heating",
+   "id_type_priorite": "without-priority",
+   "id_priorite": [1]
+  }
+ },
+ "hot-water": {
+  "setpoint-of-a-backup": {
+   "id_fou_sto": "hot-water",
+   "theta_c_ap_saisi": 55,
+   "theta_c_base": 55,
+   "theta_max_ecs": 53
+  },
+  "passes-of-a-tank": {
+   "type_prod_stockage": "backup-inside",
+   "V_tot": 300,
+   "V_tot_secondaire": 0,
+   "f_aux": 0.5
+  },
+  "tank-losses": {
+   "V_tot": 300,
+   "Statut_UA": "certified",
+   "UA_S": 1.9,
+   "position": "other-tank"
+  },
+  "tank-draw": {
+   "theta_c_base": 55
+  },
+  "tank-zones": {
+   "z_ap": 3
+  },
+  "tank-temperature-at-the-exchanger": {
+   "z_ech": 1,
+   "hrel_ech": 0.25
+  },
+  "tank-thermostat-of-a-backup": {
+   "type_prod_stockage": "backup-inside",
+   "type_gest_ap": "permanent",
+   "Statut_dtheta": "default",
+   "dtheta_ap": 0,
+   "z_ap": 3,
+   "z_reg_ap": 3
+  },
+  "joule-generator": {
+   "id_fougen": "hot-water",
+   "P_ngen": 2000
+  }
+ },
+ "collectors": {
+  "about": "4 m² on a frame on the flat roof, facing south at 45 degrees. The first part belongs to the plane of the collectors: sun-and-sky-on-a-surface, shading-by-horizon and shading-by-masks.",
+  "plane": {
+   "alpha": 0,
+   "beta": 45,
+   "l_p": 2,
+   "h_p": 2,
+   "d_hm": 0,
+   "d_hp": 0
+  },
+  "solar-loop": {
+   "theta_max": 90,
+   "echangeur": "with",
+   "A": 4,
+   "type_capteur": "glazed",
+   "voie_capteur": "certified",
+   "eta_0_saisi": 0.78,
+   "a_1_saisi": 3.6,
+   "a_2_saisi": 0.014,
+   "K_theta": 0.94,
+   "UA_te": 1.5,
+   "UA_ti": 1.0,
+   "UA_hx": 400,
+   "P_np": 45,
+   "alpha_p": 0.5,
+   "type_regul_BS": "temperature",
+   "installation": "homes",
+   "I_sr_min": 200
+  }
+ },
+ "panels": {
+  "about": "Six panels of 400 W on a frame on the flat roof, facing south at 30 degrees, on one inverter.",
+  "plane": {
+   "alpha": 0,
+   "beta": 30,
+   "l_p": 6,
+   "h_p": 1.9,
+   "d_hm": 0,
+   "d_hp": 0
+  },
+  "solar-panels": {
+   "techno": "mono",
+   "face_arriere": "libre",
+   "voie_Pc": "certifie",
+   "voie_mu": "certifie",
+   "voie_NOCT": "certifie",
+   "Pc_saisie": 400,
+   "mu_saisie": 0.0035,
+   "NOCT_saisie": 45,
+   "S": 1.9,
+   "N": 6
+  },
+  "solar-inverter": {
+   "N": 6,
+   "P_ACNOM_connue": "yes",
+   "P_ACNOM_saisie": 2400,
+   "cas_rendement": "europeen",
+   "eta_EU": 0.96,
+   "X_i": [],
+   "eta_i": []
+  }
+ },
+ "not_there": {
+  "about": "What says that something is absent, and values without effect here.",
+  "house": {
+   "heating-and-cooling-need": {"id_em_froid": [0, 0, 0, 0]},
+   "energy-use-of-a-zone-or-building": {"W_aux_ds": []},
+   "recovered-losses": {"phi_pertes_vc_ds": [], "phi_aux_vc_ds": []},
+   "own-electricity-by-month": {"Cef_tot_comb": []}
+  },
+  "stove": {
+   "pipes-between-groups": {"delta_fonct_ds": [0], "q_eff_ds": [0], "theta_dep_ds": [0], "theta_ret_ds": [0], "q_resid_ds": [0], "theta_dep_dim_ch": [0], "theta_ret_dim_ch": [0], "dtheta_em_dim_ch": [0]},
+   "generation-control": {"i_a_refroidi": 0},
+   "temperature-of-a-generation": {"theta_wm_ch": 0, "theta_wm_ecs": 0},
+   "generation-totals": {"Q_cef_2_50": [0], "Q_cef_3_50": [0], "W_rechauffe": [], "W_aux_am_gnr": [0], "part_aux_ch": [0], "part_aux_ecs": [0], "part_aux_fr": [0], "phi_vc_sto": [], "Q_rep_ecs": 0}
+  },
+  "radiators": {
+   "pipes-between-groups": {"delta_fonct_ds": [0], "q_eff_ds": [0], "theta_dep_ds": [0], "theta_ret_ds": [0], "q_resid_ds": [0], "theta_dep_dim_ch": [0], "theta_ret_dim_ch": [0], "dtheta_em_dim_ch": [0]},
+   "generation-control": {"i_a_refroidi": 0},
+   "temperature-of-a-generation": {"theta_wm_ch": 0, "theta_wm_ecs": 0},
+   "heat-of-several-heaters": {"Q_cef_engen": [0]},
+   "generation-totals": {"Q_cef_2_50": [0], "Q_cef_3_50": [0], "W_rechauffe": [], "W_aux_am_gnr": [0], "part_aux_ch": [0], "part_aux_ecs": [0], "part_aux_fr": [0], "phi_vc_sto": [], "Q_rep_ecs": 0}
+  },
+  "hot-water": {
+   "about": "Two heaters in the lists of generation-totals: the element in the tank, then the collectors.",
+   "setpoint-of-a-backup": {"theta_max_ch": 0},
+   "generation-totals": {"Q_cef_1_50": [0, 0], "Q_cef_2_50": [0, 0], "W_aux_am_gnr": [0, 0], "part_aux_ch": [0, 0], "part_aux_ecs": [0, 0], "part_aux_fr": [0, 0]}
+  },
+  "collectors": {
+   "solar-loop": {"Q_req_ch": 0}
+  }
+ },
+ "given_by_a_link": ["own-electricity-of-a-building.P_ond"]
+}

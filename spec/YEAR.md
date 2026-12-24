@@ -1,6 +1,6 @@
 # How the components make a year
 
-A component is one calculation. This page joins them: what an hour does, what happens once a day, what the next hour receives, and how to test a whole year. It covers one house with one zone and one group: first its Bbio, then its [energy use](#the-year-of-energy-use-and-its-cep) (Th-C, the Cep) and its [summer comfort](#the-year-of-summer-comfort-and-its-dh) (Th-D, the DH). Last comes [what a builder still has to decide](#what-a-builder-still-has-to-decide). Cooling equipment, a tank for the heating and a second group come in [three more homes](#three-more-homes). Buffer spaces and automatic blinds are not in it.
+A component is one calculation. This page joins them: what an hour does, what happens once a day, what the next hour receives, and how to test a whole year. It covers one house with one zone and one group: first its Bbio, then its [energy use](#the-year-of-energy-use-and-its-cep) (Th-C, the Cep) and its [summer comfort](#the-year-of-summer-comfort-and-its-dh) (Th-D, the DH). Last comes [what a builder still has to decide](#what-a-builder-still-has-to-decide). Cooling equipment, a tank for the heating, a second group, a wood stove and the sun on the roof come in [four more homes](#four-more-homes). Buffer spaces and automatic blinds are not in it.
 
 [`tools/year.py`](tools/year.py) does what this page says for the Bbio. It reads the formulas from `components/` and holds none of its own, and takes about 12 seconds for a year:
 
@@ -200,7 +200,7 @@ We then planted 14 faults in the joining. `expected.json` notices 12:
 
 The same house with equipment, in the calculation Th-C: extract ventilation with air inlets, water radiators on an electric heat pump on outdoor air, and a tank for hot water. In run `element` an electric element heats the tank, in run `heat-pump` a second heat pump does. There is no cooling, no backup heater and no solar panel.
 
-This part and the next say only what differs from the Bbio above. The formulas, pages and first values are in the components. [`tools/rust/`](tools/rust) calculates both years, `year.py` does not. [Three more homes](#three-more-homes) follow below: one with cooling, one with a tank for the heating, and a small block of flats.
+This part and the next say only what differs from the Bbio above. The formulas, pages and first values are in the components. [`tools/rust/`](tools/rust) calculates both years, `year.py` does not. [Four more homes](#four-more-homes) follow below: one with cooling, one with a tank for the heating, a small block of flats, and a house with a pellet stove, a solar water heater and solar panels.
 
 ### Before the first hour
 
@@ -267,24 +267,26 @@ Two things look wrong and are not faults of a program:
 - **The rooms are warm before the heat is made.** heating-and-cooling-need knows no limit of the heat pump. After an absence it asks for 16.7 kW and the heat pump gives 5.7 kW. The rest is made in the hours after it.
 - **The tank sometimes gives nothing for an hour.** It may cool to just below 53 °C, and a draw needs more than that. The water is drawn later. This happens in 3 hours with the element and in 182 with the heat pump.
 
-### Three more homes
+### Four more homes
 
-`cooled` and `buffer` are the house of run `element`, each with one other piece of equipment. `flats` is a small block of flats with two groups of rooms. The three files hold only what differs from `house-cep.json`, in the same parts. `flats` also has a part for each group, and its `about` says how to read them. `cooling` holds the inputs of the heat pump in its run for cooling. [`expected-homes.json`](year/expected-homes.json) has the results, with the months and three or four days hour by hour.
+`cooled` and `buffer` are the house of run `element`, each with one other piece of equipment. `flats` is a small block of flats with two groups of rooms. `stove` is the house of run `element` with other equipment throughout, and without heating pipes. The four files hold only what differs from `house-cep.json`, in the same parts. `flats` also has a part for each group, and its `about` says how to read them. `cooling` holds the inputs of the heat pump in its run for cooling. [`expected-homes.json`](year/expected-homes.json) has the results, with the months and three or four days hour by hour. In `stove` the panels make part of the electricity. The table shows what is still imported.
 
-| | `element` | `cooled` | `buffer` | `flats` |
-| --- | --- | --- | --- | --- |
-| Data | `house-cep.json` | [`house-cooled.json`](year/house-cooled.json) | [`house-buffer.json`](year/house-buffer.json) | [`house-flats.json`](year/house-flats.json) |
-| What differs | | Fan coils, and the heat pump also cools | A tank of 200 L between the heat pump and the radiators, connected by pipes at its top and bottom | Four flats, 200 m². Two heat pumps for all, a loop for hot water with a tank of 400 L, one fan |
-| Heating | 13.846 | 12.677 | 18.382 | 17.461 |
-| Cooling | 0.646 (lump sum) | 2.992 | 0.701 (lump sum) | 1.512 (lump sum) |
-| Hot water | 16.978 | 16.979 | 16.979 | 14.342 |
-| Light | 2.088 | 2.113 | 2.088 | 2.254 |
-| Fans | 1.387 | 3.354 | 1.387 | 1.624 |
-| Pumps | 0.389 | 0.446 | 0.376 | 1.501 |
-| **Cep** | **81.268** | **88.692** | **91.800** | **88.996** |
-| `DH` of its own summer year | 485.042 | 485.045 | 496.597 | 508.866 and 902.025 |
+| | `element` | `cooled` | `buffer` | `flats` | `stove` |
+| --- | --- | --- | --- | --- | --- |
+| Data | `house-cep.json` | [`house-cooled.json`](year/house-cooled.json) | [`house-buffer.json`](year/house-buffer.json) | [`house-flats.json`](year/house-flats.json) | [`house-stove.json`](year/house-stove.json) |
+| What differs | | Fan coils, and the heat pump also cools | A tank of 200 L between the heat pump and the radiators, connected by pipes at its top and bottom | Four flats, 200 m². Two heat pumps for all, a loop for hot water with a tank of 400 L, one fan | Pellet stove, electric radiators, 4 m² of collectors and an element on a tank of 300 L, 2.4 kW of panels |
+| Heating | 13.846 | 12.677 | 18.382 | 17.461 | 54.165, of which wood 38.801 |
+| Cooling | 0.646 (lump sum) | 2.992 | 0.701 (lump sum) | 1.512 (lump sum) | 0.734 (lump sum) |
+| Hot water | 16.978 | 16.979 | 16.979 | 14.342 | 3.228 |
+| Light | 2.088 | 2.113 | 2.088 | 2.254 | 2.000 |
+| Fans | 1.387 | 3.354 | 1.387 | 1.624 | 0.930 |
+| Pumps | 0.389 | 0.446 | 0.376 | 1.501 | 0 |
+| **Cep** | **81.268** | **88.692** | **91.800** | **88.996** | **89.989** |
+| `DH` of its own summer year | 485.042 | 485.045 | 496.597 | 508.866 and 902.025 | 503.472 |
 
-**A link goes before a value in a house file.** `house-cep.json` gives 0 for what its house does not have, and in another home a component may calculate it. The value then counts only in the runs that no link serves. `given_by_a_link` in the three files lists the values that no longer count, and `run.sh` checks the list. With 0 for the heat of the fans in `phi_vent_loc_vc` the Cep of `cooled` would be 0.66 higher.
+Cep,nr is the Cep in the first four. In `stove` it is 51.188, because it leaves out the wood.
+
+**A link goes before a value in a house file.** `house-cep.json` gives 0 for what its house does not have, and in another home a component may calculate it. The value then counts only in the runs that no link serves. `given_by_a_link` in the four files lists the values that no longer count, and `run.sh` checks the list. With 0 for the heat of the fans in `phi_vent_loc_vc` the Cep of `cooled` would be 0.66 higher.
 
 **Arrangements.** `arrangements` in the house files lists the words of `only_with` ([FORMAT.md](FORMAT.md#links)) that are true of the house, of each generation and of the heater of the tank. A link whose word is not there is not followed, and the value comes from `not_there`. So recovered-losses takes no `phi_dec_vc_sto` here, although tank-totals calculates it: that is for tanks in the homes, and these losses are in `phi_vc_tot` already. Counted twice, they would give `buffer` a DH of 522.97 and a Cep of 90.003, not 496.60 and 91.800. In `flats` the two heat pumps have a list each, `heating` and `second`, and `generation` is for what they give together. The first heat pump heats rooms and also warms the tank, but `heats-rooms` is not in the list `hot-water`: there it would say that the tank heats rooms. A forgotten word does not always stop a program. Without `run-of-the-main-heater` the 0 of `not_there` takes the place of the heat of the heater and of the losses of the tank, and the Cep of `flats` is 168.24, not 88.996.
 
@@ -315,6 +317,16 @@ A link that names `draw-4` or the run `hot-water` stands for `rooms-4` and `heat
 
 In its summer year the generation has a season if either group has one (**ours**).
 
+**The hour of `stove`.** Before the year: emitter-shares-with-a-stove, then equivalent-emitter-of-a-group with four emitters: the stove in the day rooms and again in the night rooms, the radiators in the night rooms, and that of the bathroom. setpoint-of-a-backup and passes-of-a-tank take the place of setpoint-of-a-tank. There are three generations: stove, radiators and hot water. In the hour:
+
+1. After extract-fan: pipes-between-groups for the stove and for the radiators, each with the need of its own emitters. demand-of-a-group-on-the-generators once, with both.
+2. For the stove and then for the radiators: generation-control, temperature-of-a-generation, wood-stove or joule-generator, heat-of-several-heaters, generation-totals. Neither helps the other.
+3. The sun on the plane of the collectors and on that of the panels: sun-and-sky-on-a-surface, shading-by-horizon, shading-by-masks.
+4. The hot water as above, up to the four draws. Then tank-temperature-at-the-exchanger, solar-loop, tank-zones in the run `base` with the heat of the sun and the losses, tank-thermostat-of-a-backup, joule-generator, tank-zones in the run `heating` with the element, tank-totals, generation-totals. The sun comes first, so the element makes only what is still missing.
+5. recovered-losses, electricity-of-appliances, energy-use-of-a-zone-or-building, solar-panels, solar-inverter, own-electricity-of-a-building. The wood is not reduced by the electricity of the panels.
+
+After the year also wood-by-heater-and-fuel and own-electricity-by-month, and energy-by-use-and-kind a second time, for what the home uses with that of its panels. The rounding rule for 55 °C holds after the run `heating` only, not after `base`. In the summer year the stove and the radiators have the season of the group and the hot water has none, as in the other homes.
+
 **What looks odd, and why**
 
 | What | Where it comes from | The other choice gives |
@@ -331,8 +343,13 @@ In its summer year the generation has a season if either group has one (**ours**
 | `flats`: the first heat pump warms the tank in every hour of the year | The loop loses 1547 kWh, against 4360 kWh that the flats ask for. It always runs (p. 1080), and 5 K is all that its water cools (Eq. 1742) | |
 | `flats`: the two heat pumps use electricity in the season without giving heat to the rooms | A heater that is called without a demand draws its power at rest. Our choice: `heater-without-demand` of demand-on-one-of-several-heaters | Not calculated without a demand: Cep −1.251 |
 | `flats`: 40 % of the losses of the tank and of the loop indoors warm nobody | recovered-losses counts 60 % of them for the rooms, as in the other homes | |
+| `stove`: the radiators rest for two hours while the stove still owes heat | After an absence the rooms ask for 18.7 kW in one hour, and stove and radiators have 11.5 kW together. They are two generations, so each makes up only for its own share, 68.5 % and 31.5 % | |
+| `stove`: the fan and the losses of the stove warm nobody, though it stands in the room | The page prints 0 (Eq. 1235, p. 747). Our choice: `heat-of-the-fan` of wood-stove, doubt medium | The electricity warms the room: Cep −0.720. The losses too: −3.941 |
+| `stove`: the pipes of the collectors warm the house only while the pump runs | Our choice: `losses-while-the-pump-stands-still` of solar-loop | As printed, in every hour: Cep −0.900 with the same `DH`, and the `DH` +6.114 |
+| `stove`: the tank reaches 90 °C and sheds heat, 0.5 kWh in 3 hours, and 16 kWh in its summer year. In hot weather the pump then runs every second hour | The pump stops for an hour that starts at 90 °C, not in the middle of one. Our choice: `tank-at-its-highest-temperature` of solar-loop, doubt medium | The pump never stops for this: Cep +0.000, `DH` +1.296 |
+| `stove`: the inverter gives on average 0.89 of what the panels make, and not the 0.96 of its label | Below a fifth of its power its efficiency falls to 0 in a straight line. 19 % of the electricity of the panels comes in such hours | |
 
-The tank costs more than the heat that it loses: the heat pump works for water of 55 °C and not for the 25 to 50 °C of the radiators.
+The tank of `buffer` costs more than the heat that it loses: the heat pump works for water of 55 °C and not for the 25 to 50 °C of the radiators.
 
 **How far to trust them.** Each home was calculated by the Rust program and by an AI agent that had only this folder, without programs or results of the new home. For `cooled`, 536 results of each of the 8760 hours agree within 4e-11. For `buffer` the two first differed: the Rust program had left out the cascade, and the agent had read it in the components. Then 538 of 541 results agree within 2e-10, with one and the same Cep. The other three are what the thermostat of the tank asks in hours in which the tank is not called, where one program kept it and the other wrote 0. Without the cascade both had found 93.466 on their own. In both homes the heat of the year balances to less than 0.001 Wh. As before, this shows that the parts fit, not that a reading is right. The option for the switched-off tank (−1.764) was calculated by the agent alone, and those for the hour of the change by the Rust program alone.
 
@@ -341,6 +358,10 @@ For `flats` both programs were finished before either saw the other. They found 
 Over the year of `flats` the heat asked, lost, given and owed balances to less than 0.001 Wh, for the pipes of each group, the shared pipes, the loop and the tank. The shares of the groups add up to the whole, for the electricity too. The air of the hall is the exception: a group loses it at its mean temperature of the hour and the hall takes it at the end (p. 134), which makes 4 kWh in the year. The −0.034, the +1.824 and the summer rule were calculated by one program alone.
 
 The second group of `flats` has almost twice the `DH` of the first. Its windows all face west, and no air crosses its flats. The first has windows in the south and the north, and its flats are crossed. That fits, but we did not calculate how much each difference does.
+
+In `stove` the sun gives the tank 1499 kWh in the year and the element 324 kWh. Hot water takes 1317 kWh, the losses 507 kWh. The pump uses 92 kWh. The panels make 2222 kWh, of which the home uses 765 kWh itself. That lowers the Cep by 17.6. The Cep is still above that of `element`, whose rooms are warmed by a heat pump. The heating of `stove` counts for 74.1 of its Cep, and that of `element` for 31.8.
+
+For `stove` both programs were finished before either saw the other, and their first results were the same: one Cep and one `DH` to 13 digits, and more than 1150 results in each of the 8760 hours of both years within 1e-8. Nothing had to be explained. This is weaker than it sounds. The house file had told both which emitter belongs to which generation, which amounts are added in which order, that the generation for hot water has two heaters, and the 55 °C of the tank. Both also wrote down the same gaps in the texts, among them that no field gives the shares of the stove twice. The components say it now. With the need of all emitters for each network, a program gives a Cep of 188.80 and no error. The heat of the rooms balances to less than 0.001 Wh over the year, and that of the tank in every hour but the three in which it sheds heat. The four options of `stove` in the table were calculated by both programs.
 
 Not tested by these homes: heat and cold asked in the same hour, and cold that stays owed. Neither happens here. Groups in two zones and light in common parts are not tested either.
 

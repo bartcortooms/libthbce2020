@@ -36,7 +36,7 @@ inputs:
   id_priorite_fr: { unit: '1', meaning: 'place of this machine in the order for cooling, a whole number from 1 (p. 657). No effect without priority' }
   id_priorite_fr_autre: { unit: '1', per: autre, meaning: the same for each other machine }
   R_dim: { unit: '1', meaning: 'number of equal machines that count as this one (Table 110, p. 658). In a cascade it counts for Rat_pngen_fr alone' }
-  P_ngen_fr: { unit: W, meaning: 'nominal power of one of them for cooling (Table 110, p. 658). For an exchanger with the ground it is P_ngen_fr of exchanger-for-cooling-with-the-ground. In a cascade it counts for Rat_pngen_fr alone' }
+  P_ngen_fr: { unit: W, from: exchanger-for-cooling-with-the-ground, meaning: 'nominal power of one of them for cooling (Table 110, p. 658). For an exchanger with the ground it is P_ngen_fr of exchanger-for-cooling-with-the-ground. In a cascade it counts for Rat_pngen_fr alone' }
   R_dim_autre: { unit: '1', per: autre, meaning: number of equal machines that count as the other one }
   P_ngen_fr_autre: { unit: W, per: autre, meaning: nominal power for cooling of one of them }
   Aut_fr: { unit: '1', from: season-of-a-generation, meaning: '1 in the cooling season of the generation' }

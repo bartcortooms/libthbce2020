@@ -1,0 +1,104 @@
+id: cold-store-losses
+title: Heat that a tank with a cold reserve loses in one hour
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.21.4.1.1 (Eqs. 3314 to 3322) and step E2, p. 1806'
+  sheet: 16.21, heat pumps around a tank with a cold reserve
+summary: >
+  Two heat pumps stand around one tank of heating water: a CO2 heat pump that fills the top with water of 65 °C, and a small water heat pump that keeps the bottom at 15 °C. The tank is counted as four equal zones.
+  This component says how much heat each zone loses to the room around the tank. The cold bottom often gains heat instead.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour, in every hour of the year, before the first draw. The losses use the temperatures at the end of the hour before, and only the run hot-water of cold-store-zones takes them off, also in the heating season (pp. 1804 and 1811). cold-store-draw describes the order of the whole hour.
+  Everything is for one tank. The sheet has no number of tanks: enter the total volume and the total loss coefficient of tanks that work as one.
+
+constants:
+  N_zone: { unit: '1', value: '4', eq: '3314', page: 1795, meaning: number of zones. The names of the numbers in this list are ours }
+  f_justified: { unit: '1', value: '1.1', section: 16.21.4.1.1.2, page: 1795, meaning: factor on a value that was tested and not certified }
+  UA_1: { unit: W/K, value: '0.175', section: 16.21.4.1.1.2, page: 1795, meaning: 'default loss coefficient of a tank of one litre. The figure prints the number without a unit. With litres it gives the default of Eq. 1768 (p. 1092) for ordinary tanks' }
+  e_UA: { unit: '1', value: '0.55', section: 16.21.4.1.1.2, page: 1795, meaning: power of the volume in the default }
+  one_litre: { unit: L, value: '1', basis: The figure on p. 1795 raises the volume in litres to a power, meaning: turns the volume into a number }
+
+inputs:
+  V_tot: { unit: L, meaning: 'volume of the whole tank (Table 417, p. 1785)' }
+  Statut_UA: { unit: choice, one_of: [certified, justified, default], meaning: 'where the loss coefficient comes from (p. 1786): certified (0), justified by a test in an accredited laboratory (1) or default (2)' }
+  UA_S: { unit: W/K, meaning: 'loss coefficient of the whole tank, entered by the user, printed (UA)s. No effect if Statut_UA is default, but it must still be a number that is not negative, for example 0' }
+  theta_amb: { unit: degC, from: air-around-the-generation, meaning: 'temperature of the air around the tank in this hour, printed Tamb (p. 1785)' }
+
+state:
+  theta_b1_prev: { unit: degC, from: cold-store-zones.theta_b1, run: co2-rooms, meaning: 'temperature of zone 1, at the bottom, at the end of the hour before, printed T1(h−1)', initial: { is: 15, because: 'Eq. 3318, p. 1795' } }
+  theta_b2_prev: { unit: degC, from: cold-store-zones.theta_b2, run: co2-rooms, meaning: the same for zone 2, initial: { is: 40, because: 'Eq. 3319, p. 1795: halfway between 15 and 65 °C' } }
+  theta_b3_prev: { unit: degC, from: cold-store-zones.theta_b3, run: co2-rooms, meaning: the same for zone 3, initial: { is: 65, because: 'Eq. 3320, p. 1795' } }
+  theta_b4_prev: { unit: degC, from: cold-store-zones.theta_b4, run: co2-rooms, meaning: 'the same for zone 4, at the top', initial: { is: 65, because: 'Eq. 3320, p. 1795' } }
+
+equations:
+  V_z: { unit: L, eq: '3314, 3315', page: 1795, is: V_tot / N_zone, meaning: 'volume of each zone. All are equal, so it is also that of the smallest one, printed Vz_min' }
+  UA_S_util:
+    unit: W/K
+    page: 1795
+    basis: 'Figure in 16.21.4.1.1.2, without a number'
+    is: >
+      UA_S if Statut_UA == 'certified' else (f_justified * UA_S if Statut_UA == 'justified' else UA_1 * (V_tot / one_litre) ** e_UA)
+    meaning: 'loss coefficient that the calculation uses, printed UA_utile there and (UA)s_util on p. 1786'
+  U_z: { unit: W/K, eq: '3317', page: 1795, is: UA_S_util * (V_z / V_tot), meaning: the part of one zone }
+  phi_pertes_1: { unit: W, eq: '3321', page: '1796, 1806', is: U_z * (theta_b1_prev - theta_amb), meaning: 'heat that zone 1 loses, printed Pe1. Below 0 if the air is warmer' }
+  phi_pertes_2: { unit: W, eq: '3321', page: '1796, 1806', is: U_z * (theta_b2_prev - theta_amb), meaning: the same for zone 2 }
+  phi_pertes_3: { unit: W, eq: '3321', page: '1796, 1806', is: U_z * (theta_b3_prev - theta_amb), meaning: the same for zone 3 }
+  phi_pertes_4: { unit: W, eq: '3321', page: '1796, 1806', is: U_z * (theta_b4_prev - theta_amb), meaning: 'the same for zone 4. The loop of step E2 (p. 1806), read to the letter, ends before this zone. Eqs. 3321 and 3322 and step E5 have all four' }
+  phi_pertes: { unit: W, eq: '3322', page: '1796, 1806', is: phi_pertes_1 + phi_pertes_2 + phi_pertes_3 + phi_pertes_4, meaning: 'heat that the whole tank loses, printed Pe' }
+
+outputs: [V_z, UA_S_util, phi_pertes_1, phi_pertes_2, phi_pertes_3, phi_pertes_4, phi_pertes]
+
+readings:
+  time-of-the-losses:
+    kind: wording
+    question: Do the losses count with the temperatures at the start of the hour or after the draws?
+    where: 'Eq. 3321, p. 1796, against step E2, p. 1806'
+    options:
+      start-of-the-hour:
+        says: Those at the start, the end of the hour before.
+      after-the-draws:
+        says: 'Those after the draws of hot water. Pass the results of the run draw-5 of cold-store-zones.'
+        effect: elsewhere
+        in: caller
+    chosen: start-of-the-hour
+    because: 'Step E2 prints Tz(h−1) and lists it as its input, although it stands after the draws. Eq. 3321 prints Tz(h), but only for the first step, where both are the same (Eqs. 3318 to 3320).'
+    status: The step itself settles it. No official answer known.
+
+domain:
+  - { require: V_tot > 0, because: a tank holds water }
+  - { require: UA_S >= 0, because: 'a loss coefficient is not negative (p. 1786)' }
+
+properties:
+  - name: the zones fill the tank
+    zero: V_z + V_z + V_z + V_z - V_tot
+  - name: a tank at one temperature loses its coefficient times the difference
+    when: theta_b1_prev == theta_b2_prev and theta_b2_prev == theta_b3_prev and theta_b3_prev == theta_b4_prev
+    zero: phi_pertes - UA_S_util * (theta_b1_prev - theta_amb)
+  - name: the total follows the mean temperature of the water
+    zero: 4 * phi_pertes - UA_S_util * (theta_b1_prev + theta_b2_prev + theta_b3_prev + theta_b4_prev - 4 * theta_amb)
+  - name: two zones differ in loss as they differ in temperature
+    zero: 4 * (phi_pertes_4 - phi_pertes_1) - UA_S_util * (theta_b4_prev - theta_b1_prev)
+  - name: two neighbours too
+    zero: 4 * (phi_pertes_3 - phi_pertes_2) - UA_S_util * (theta_b3_prev - theta_b2_prev)
+  - name: a zone as warm as the air loses nothing
+    when: theta_b1_prev == theta_amb
+    zero: phi_pertes_1
+  - name: a certified value is used as it is
+    when: Statut_UA == 'certified'
+    zero: UA_S_util - UA_S
+  - name: a justified value is a tenth higher
+    when: Statut_UA == 'justified'
+    zero: 10 * (UA_S_util - UA_S) - UA_S
+  - name: the default grows as the volume to the power 11/20
+    when: Statut_UA == 'default'
+    zero: (UA_S_util / UA_1) ** 20 / (V_tot / one_litre) ** 11 - 1
+  - name: only differences of temperature matter
+    shift: { by: '7', of: [theta_b1_prev, theta_b2_prev, theta_b3_prev, theta_b4_prev, theta_amb], outputs: [] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed

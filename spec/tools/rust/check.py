@@ -1,6 +1,6 @@
 """Compares the program with everything the specification can compare: check.py SPEC PROGRAM FOLDER
-First the written cases of every component, with their own tolerances. Then the six years against expected.json, expected-cep.json, expected-dh.json and
-expected-homes.json, the DH that the energy use takes against five more summer years, and what the program gives itself in all twelve against given.json.
+First the written cases of every component, with their own tolerances. Then the eight years against expected.json, expected-cep.json, expected-dh.json and
+expected-homes.json, the DH that the energy use takes against six more summer years, and what the program gives itself in all fourteen against given.json.
 Last a smaller tank, from which a draw takes more than one zone."""
 import json
 import re
@@ -181,7 +181,7 @@ for run, whole in homes['runs'].items():
     if found != set(house['given_by_a_link']):
         fail(f'{run}: the values of house-cep.json that a link gives here are not those of given_by_a_link: {sorted(found ^ set(house["given_by_a_link"]))}')
 # the lump sum for cooling in the energy use takes the discomfort of that same house, which a summer year of its own gives
-for run, file in (('dh-element', 'cep'), ('dh-heat-pump', 'cep'), ('dh-cooled', 'cooled'), ('dh-buffer', 'buffer'), ('dh-flats', 'flats')):
+for run, file in (('dh-element', 'cep'), ('dh-heat-pump', 'cep'), ('dh-cooled', 'cooled'), ('dh-buffer', 'buffer'), ('dh-flats', 'flats'), ('dh-stove', 'stove')):
     given = json.loads((spec / 'year' / f'house-{file}.json').read_text())['house']['cooling-lump-sum']['DH']
     data.write(spec, folder / run, run)
     done = subprocess.run([program, 'year', run, folder / run, 'given'], capture_output=True, text=True)

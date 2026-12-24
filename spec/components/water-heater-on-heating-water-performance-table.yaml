@@ -1,0 +1,346 @@
+id: water-heater-on-heating-water-performance-table
+title: Performance at full load of a heat pump water heater on the return of the heating
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.12.5.3 and 16.12.5.3.1
+  sheet: 16.12, heat pump water heaters Edel Eau of AUER
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A heat pump gives more heat for the same electricity when its source is warm and the water that it heats is cool. This water heater is tested at one point: water of 25 °C from the heating, and 45 °C in the tank.
+  This component corrects the result for its proof and fills two tables from it with fixed factors: one for the COP, which is heat given divided by electricity used, and one for the electric power absorbed. Rows are temperatures in the tank, and columns temperatures of the water from the heating.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it once per water heater, before the first hour of the year. heat-pump-at-full-load takes both tables, N_amont and the temperatures of the columns, and finds the values of each hour. Give it the rows in the same order, with the temperatures of theta_aval. Its columns 5 and 6 have no effect.
+  COP and power come from the tool IdCET (p. 1591, sheet 9.22), which repeats the laboratory test. Enter there a machine on water and the results of the test as they are. The test must be made with water of 25 °C from the source and a reference temperature of the hot water above 52.5 °C (p. 1591).
+  The third result of the tool, the loss of the tank UA_S, goes to tank-losses with its status, as for any heat pump water heater (p. 1591).
+  The table differs from that of ground water in heat-pump-performance-table (dhw-ground-water) only by the temperatures of the columns. The factors are the same numbers as on p. 789.
+
+indexes:
+  row: 'rows of the printed table, one for each temperature in the tank, printed i'
+
+constants:
+  f_justified: { unit: '1', value: '0.9', eq: '1238', page: 763, meaning: 'factor on a COP that was tested and not certified. The names of the numbers in this list are ours' }
+  f_declared: { unit: '1', value: '0.8', eq: '1238', page: 763, meaning: 'factor on a COP that is only declared by the maker, and on the largest useful value to get the default' }
+  par_degre: { unit: 1/K, value: '1/100', section: 8.23.3.1, page: 758, meaning: 'change of the power absorbed for each degree, when nothing was measured. Only the reading power-with-water-at-35-degrees uses it' }
+  demi_ecart: { unit: K, value: '1.5', table: '388', page: 1599, meaning: 'half of the 3 K by which the water cools in the machine. Only the reading temperature-of-the-columns uses it' }
+  Val_util_max: { unit: '1', value: '3.7', section: 8.23.3.4.4, page: 788, meaning: 'largest useful COP at the pivot when nothing was measured, that of a machine on ground water. See the reading largest-useful-value' }
+
+tables:
+  T_amont:
+    unit: degC
+    by: [column]
+    table: '388'
+    page: 1599
+    meaning: 'temperature of the water that comes back from the heating, for each column, printed Θretour. See the reading temperature-of-the-columns'
+    values: { '1': '20', '2': '25', '3': '30', '4': '35' }
+  T_aval:
+    unit: '1'
+    by: [theta_aval]
+    table: '388'
+    page: '1599, 1600'
+    meaning: 'temperature in the tank as a number of °C. No formula uses it, only the properties'
+    values: { '5': '5', '15': '15', '25': '25', '35': '35', '45': '45', '55': '55', '65': '65' }
+  rang_aval:
+    unit: '1'
+    by: [theta_aval]
+    table: '388'
+    page: '1599, 1600'
+    meaning: 'printed priorité. 1 is the row of the pivot. Used only to find it and to check the list'
+    values: { '5': '7', '15': '5', '25': '3', '35': '2', '45': '1', '55': '4', '65': '6' }
+  Cnnav_COP:
+    unit: '1'
+    by: [theta_aval]
+    table: '389'
+    page: 1600
+    meaning: 'COP of a row divided by the COP at 45 °C. The 1 for 45 °C itself is ours'
+    values: { '5': '1.8', '15': '1.6', '25': '1.4', '35': '1.2', '45': '1', '55': '0.8', '65': '0.6' }
+  Cnnam_COP:
+    unit: '1'
+    by: [column]
+    table: '389'
+    page: 1600
+    meaning: 'COP of a column divided by the COP at 25 °C, printed Cnnam_ECS'
+    values: { '1': '0.9', '3': '1.1', '4': '1.2' }
+  Cnnav_Pabs:
+    unit: '1'
+    by: [theta_aval]
+    table: '390'
+    page: 1601
+    meaning: 'the same for the power absorbed, printed Cnnav_abs. The 1 for 45 °C is ours'
+    values: { '5': '1.4', '15': '1.3', '25': '1.2', '35': '1.1', '45': '1', '55': '0.9', '65': '0.8' }
+  Cnnam_Pabs:
+    unit: '1'
+    by: [column]
+    table: '390'
+    page: 1601
+    meaning: 'the same for the columns, printed Cnnam_ECS. See the reading power-with-water-at-35-degrees'
+    values: { '1': '0.95', '3': '1.05', '4': '0.9' }
+
+inputs:
+  theta_aval: { unit: choice, per: row, one_of: ['5', '15', '25', '35', '45', '55', '65'], meaning: 'downstream temperature of the row in °C. Give all seven, in any order' }
+  Statut_val_pivot: { unit: choice, one_of: [certified, justified, declared, default], meaning: 'proof of the values at the pivot, printed Statut_Val_Pivot_ECS. See the reading numbers-of-the-status' }
+  Val_COP: { unit: '1', meaning: 'COP at the pivot as the tool gives it, before any correction, printed Val_COP_ECS. No effect with default, for example 0' }
+  Val_Pabs: { unit: kW, meaning: 'electric power absorbed at the pivot, printed Val_Pabs_ecs (p. 1596). Page 1592 prints the name of the COP for it, a slip. It must always be given. See the reading power-at-the-pivot' }
+
+equations:
+  COP_pivot:
+    unit: '1'
+    eq: '1238'
+    page: 763
+    is: >
+      Val_COP if Statut_val_pivot == 'certified' else (f_justified * Val_COP if Statut_val_pivot == 'justified'
+      else (min(f_declared * Val_COP, Val_util_max) if Statut_val_pivot == 'declared' else f_declared * Val_util_max))
+    meaning: 'COP at the pivot that the calculation uses. See the reading correction-for-the-proof'
+  Pabs_pivot: { unit: kW, section: 8.23.3.1, basis: 'Page 758: the power is used without a correction', is: Val_Pabs, meaning: 'power absorbed at the pivot' }
+  COP_util_2: { unit: '1', per: row, eq: '2948', page: 1600, is: 'COP_pivot if rang_aval[theta_aval] == 1 else COP_pivot * Cnnav_COP[theta_aval]', meaning: 'COP at full load in each row of column 2, that of the pivot. See the reading names-of-the-factors' }
+  COP_util_1: { unit: '1', per: row, eq: '2949', page: 1601, is: "COP_util_2 * Cnnam_COP['1']", meaning: 'the same for column 1' }
+  COP_util_3: { unit: '1', per: row, eq: '2949', page: 1601, is: "COP_util_2 * Cnnam_COP['3']", meaning: 'the same for column 3' }
+  COP_util_4: { unit: '1', per: row, eq: '2949', page: 1601, is: "COP_util_2 * Cnnam_COP['4']", meaning: 'the same for column 4' }
+  Pabs_util_2: { unit: kW, per: row, eq: '2950', page: 1601, is: 'Pabs_pivot if rang_aval[theta_aval] == 1 else Pabs_pivot * Cnnav_Pabs[theta_aval]', meaning: 'power absorbed at full load in each row of column 2. See the reading power-at-55-degrees' }
+  Pabs_util_1: { unit: kW, per: row, eq: '2951', page: 1601, is: "Pabs_util_2 * Cnnam_Pabs['1']", meaning: 'the same for column 1' }
+  Pabs_util_3: { unit: kW, per: row, eq: '2951', page: 1601, is: "Pabs_util_2 * Cnnam_Pabs['3']", meaning: 'the same for column 3' }
+  Pabs_util_4: { unit: kW, per: row, eq: '2951', page: 1601, is: "Pabs_util_2 * Cnnam_Pabs['4']", meaning: 'the same for column 4' }
+  N_amont: { unit: '1', basis: 'Table 388, pp. 1599 and 1600', is: '4', meaning: number of columns }
+  Val_theta_amont_1: { unit: degC, basis: The same, is: "T_amont['1']", meaning: 'temperature of the water from the heating for column 1' }
+  Val_theta_amont_2: { unit: degC, basis: The same, is: "T_amont['2']", meaning: 'the same for column 2, that of the pivot' }
+  Val_theta_amont_3: { unit: degC, basis: The same, is: "T_amont['3']", meaning: 'the same for column 3' }
+  Val_theta_amont_4: { unit: degC, basis: The same, is: "T_amont['4']", meaning: 'the same for column 4' }
+
+outputs: [COP_pivot, Pabs_pivot, COP_util_1, COP_util_2, COP_util_3, COP_util_4, Pabs_util_1, Pabs_util_2, Pabs_util_3, Pabs_util_4, N_amont, Val_theta_amont_1, Val_theta_amont_2, Val_theta_amont_3, Val_theta_amont_4]
+
+readings:
+  temperature-of-the-columns:
+    kind: contradiction
+    question: Do the columns stand for the water that comes back from the heating, or for the mean of the water in and out of the machine?
+    where: The first row of Table 388 against its row Θamont, p. 1599
+    options:
+      water-that-arrives:
+        says: For the water that comes back, 20, 25, 30 and 35 °C.
+      mean-of-in-and-out:
+        says: For the mean, 18.5, 23.5, 28.5 and 33.5 °C. The temperature of the source is still that of the water that comes back.
+        sets:
+          Val_theta_amont_1: "T_amont['1'] - demi_ecart"
+          Val_theta_amont_2: "T_amont['2'] - demi_ecart"
+          Val_theta_amont_3: "T_amont['3'] - demi_ecart"
+          Val_theta_amont_4: "T_amont['4'] - demi_ecart"
+    chosen: water-that-arrives
+    because: >
+      Page 1600 puts the pivot at Θamont = 25 °C, and Tables 389 and 390 name all factors after 20, 25, 30 and 35 °C. The temperature of the source, too, is that of the return (Eq. 2941 and Eq. 2944, p. 1598), so like is compared with like.
+      Against it, the row with 18.5 to 33.5 °C has the symbol Θamont itself, and for ground water p. 788 has the same three rows with factors named after the means. There Eq. 1427 (p. 923) also gives a mean for the source. If the source were 1.5 K lower here too, the result would be the same as ours. This option alone raises the COP by 3 % with water at 25 °C. See also water-cooled-by-the-machine in water-heater-on-heating-water-source.
+    status: No official answer known. Page 1600 settles the place of the pivot.
+  power-with-water-at-35-degrees:
+    kind: contradiction
+    question: Does the machine absorb less or more power with water at 35 °C than at 25 °C?
+    where: Cnnam_ECS(35,25) in Table 390, p. 1601, against p. 758
+    options:
+      as-in-the-table:
+        says: Less, 0.90 times as much.
+        effect: as-printed
+      rule-of-one-percent:
+        says: More, 1.10 times as much, by the rule of 1 % for each degree.
+        sets:
+          Pabs_util_4: "Pabs_util_2 * (1 + par_degre * (T_amont['4'] - T_amont['2']))"
+    chosen: rule-of-one-percent
+    because: >
+      Page 758 says how powers that were not measured are found: the power changes by 1 % for each degree upstream or downstream, and falls when the two are further apart. Water that is 10 K warmer brings them closer, so 1.10 (reason A). All other factors of Table 390 follow that rule, with 0.95 at 20 °C and 1.05 at 30 °C. Equation 3324 (p. 1798) writes the rule out for another machine on water and calls it that of the method. Its table (p. 1799) is a copy of the one for ground water, and prints 1.10 for the column 10 K above the pivot. Page 1599 takes over the algorithms of that chapter and says that only the temperatures of the table were changed.
+      Against it, 0.90 is clearly printed in the table of this very machine, and it can be calculated. Table 188 (p. 789) prints it too, for ground water. Two judges who saw only the pages both chose 0.90 here, 87 and 60 % sure. For ground water two others had chosen the rule, 68 and 66 % sure: see power-with-a-warmer-source in heat-pump-performance-table. It is one question about one number that was copied, so both components give the same answer.
+    in_2012: The table for hot water from ground water prints 0.90 (p. 763).
+    status: No official answer known. It matters only in the months in which the water is above 30 °C, so with a constant return temperature above that.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: as-in-the-table
+      against: 'Table 390 (p. 1601) clearly prints 0.90 for this very machine, and it can be calculated. Table 188 (p. 789) prints it too. Both blind judges chose it.'
+  correction-for-the-proof:
+    kind: gap
+    question: Is a COP that is justified or only declared reduced, as in the general sheet?
+    where: Statut_Val_Pivot_ECS, pp. 1592, 1596 and 1599, for which sheet 16.12 prints no rule
+    options:
+      as-in-the-general-sheet:
+        says: Yes. 0.9 times a justified COP, 0.8 times a declared one, and 0.8 times the largest useful value without any.
+      no-correction:
+        says: No. An entered COP is used as it is. The default stays the same.
+        sets:
+          COP_pivot: "f_declared * Val_util_max if Statut_val_pivot == 'default' else Val_COP"
+    chosen: as-in-the-general-sheet
+    because: >
+      Page 1599 takes over the algorithms for hot water from ground water, section 8.23.3.4.4, and changes only the temperatures of the table. That section corrects the values by their status (p. 788, with Eq. 1238, p. 763). The status would have no use otherwise.
+      Against it, sheet 16.21 uses a justified value as entered (p. 1798). But it says so, and this sheet does not.
+      Page 1591 asks to enter the results of the test without a correction. That is about the tool, and p. 1288 says that the calculation of the year makes the reduction for justified values.
+    status: The reference on p. 1599 leads to the choice. No official answer known.
+  largest-useful-value:
+    kind: gap
+    question: What is the largest useful COP of this machine, which limits a declared COP and gives the default?
+    where: Page 1599 with Val_Util_Max on p. 788. Sheet 16.12 prints none
+    options:
+      as-ground-water:
+        says: 3.7, that of a machine on ground water.
+      no-limit:
+        says: There is none. A declared COP is reduced and not capped. The default is still 0.8 times 3.7, because nothing else is printed.
+        sets:
+          COP_pivot: >
+            Val_COP if Statut_val_pivot == 'certified' else (f_justified * Val_COP if Statut_val_pivot == 'justified'
+            else (f_declared * Val_COP if Statut_val_pivot == 'declared' else f_declared * Val_util_max))
+    chosen: as-ground-water
+    because: >
+      Page 1599 takes over section 8.23.3.4.4, which starts with this value. Against it, 3.7 belongs to ground water with a mean of 8.5 °C at the pivot, and here the water has 25 °C, with which any machine is better. The limit is thus severe, but only for a COP that nobody has proved.
+    status: No official answer known. No effect with a certified or justified COP.
+  power-at-the-pivot:
+    kind: gap
+    question: Which power counts if it is not certified, or not known?
+    where: Val_Pabs_ecs, p. 1596, with p. 758
+    options:
+      as-entered:
+        says: The entered one, without a correction. There is no default, so it must be given.
+      with-the-factor-of-the-cop:
+        says: The entered one, corrected like the COP. No page gives a factor.
+        effect: not-calculated
+    chosen: as-entered
+    because: The status on p. 1596 names the COP only. Page 758 says that the power is entered without a change, also if nothing was measured.
+    status: The general sheet settles it. No official answer known.
+  numbers-of-the-status:
+    kind: contradiction
+    question: Which number of Statut_Val_Pivot_ECS stands for which proof?
+    where: Pages 1592 and 1599 against p. 1596
+    options:
+      from-0:
+        says: 0 certified, 1 justified, 2 declared and 3 default.
+      from-1:
+        says: 1 certified, 2 justified, 3 declared and 4 default.
+        effect: elsewhere
+        in: caller
+    chosen: from-0
+    because: >
+      Two of the three lists count from 0, and one of them stands beside the calculation. This specification uses words, so no formula changes. A program that reads numbers must know which list they follow: with the wrong one a justified value becomes a certified one.
+      Two judges who saw only the pages chose this apart from each other, 70 and 66 % sure.
+    status: No official answer known.
+  other-measured-cells:
+    kind: contradiction
+    question: Can COP and power also be entered for other temperatures than those of the pivot?
+    where: Pages 1599 to 1601 against the lists of inputs, pp. 1592 and 1596
+    options:
+      only-the-pivot:
+        says: No. All other cells follow from the pivot with the printed factors.
+      any-cell:
+        says: Yes, in the printed order of priority. An entered cell then replaces the calculated one.
+        effect: not-calculated
+    chosen: only-the-pivot
+    because: >
+      Both lists have one COP and one power, and p. 1592 calls its list of entries exhaustive (p. 1591). The test is made with water at 25 °C only. Against it, Table 388 prints an order for rows and columns, the lines of Eqs. 2948 to 2951 test whether a cell is empty, and p. 1600 keeps values that were entered. All of this comes from the general sheet.
+    status: The lists of inputs settle it. No official answer known.
+  order-of-filling:
+    kind: contradiction
+    question: Does the table grow from the column or from the row of the pivot?
+    where: The sentence above Eq. 2948, p. 1600, against that equation
+    options:
+      column-first:
+        says: First the column of the pivot, and then every row from that column.
+      row-first:
+        says: First the row of the pivot, and then every column. Each cell is the pivot times the same two factors, and no other cell is entered, so the order changes nothing.
+        effect: none
+    chosen: column-first
+    because: >
+      The equations go this way. The sentence starts with the upstream temperatures, but its brackets say the same as the equations.
+      Two judges who saw only the pages chose this apart from each other, both 93 % sure.
+    status: No effect as long as only the pivot is entered.
+  names-of-the-factors:
+    kind: wording
+    question: Which factors do Eqs. 2948 and 2950 mean by Cnnam with two temperatures of the tank?
+    where: Cnnam_COP(5, 45) and the others in Eqs. 2948, p. 1600, and 2950, p. 1601, against Tables 389 and 390
+    options:
+      those-for-the-tank:
+        says: Cnnav of the same two temperatures in the tables. The names Cnnam_ECS and Cnnav_abs in the tables also mean those of the equations.
+      those-for-the-source:
+        says: Cnnam as printed. The tables have none for these temperatures, so nothing could be calculated.
+        effect: not-calculated
+    chosen: those-for-the-tank
+    because: The two temperatures in the brackets occur only in the left column of the tables, which holds Cnnav. The m in the equations is a slip.
+    status: The tables settle it.
+  power-at-55-degrees:
+    kind: error
+    question: Which cell does the line for 55 °C fill in the table of the powers?
+    where: The fifth line of Eq. 2950, p. 1601
+    options:
+      its-own-power:
+        says: The power at 55 °C, ValPabs(6,2).
+      a-cop:
+        says: The COP at 55 °C, as printed. It would become a power, and the power itself would stay 0.
+        effect: not-calculated
+    chosen: its-own-power
+    because: >
+      The line tests whether the power is empty, and then prints COP_util on the left side. That gives a COP in kW and leaves a hole in the table (reason C). All other lines fill the cell that they test. The formula above therefore holds the corrected line.
+    status: Shown from the equation. No official correction known.
+  cop-of-the-tool:
+    kind: gap
+    question: The tool looks for the COP of a machine on ground water, whose pivot is at 8.5 °C. Does its result hold for 25 °C here?
+    where: Page 1591 with pp. 788, 1271 and 1281
+    options:
+      as-the-pivot-of-this-table:
+        says: Yes. Enter it as it is.
+      converted-from-8.5-degrees:
+        says: No. Convert it from 8.5 to 25 °C first. No page gives a factor for that.
+        effect: not-calculated
+    chosen: as-the-pivot-of-this-table
+    because: >
+      Page 1591 says that the machine is tested with water at 25 °C, that the tool gives the COP at the pivot, and that this value is entered. Page 1281 explains why the temperature of the source does not matter in the tool: only the column of the pivot is used, with factors for the tank that are the same for every source.
+    status: The two pages settle it. No official answer known.
+  between-the-points:
+    kind: gap
+    question: How are COP and power found between the temperatures of the table?
+    where: Section 16.12.5.3.1, pp. 1599 to 1601, which prints no rule
+    options:
+      as-in-the-general-sheet:
+        says: By the linear interpolation of Eqs. 1283 to 1290 (pp. 811 to 813), in heat-pump-at-full-load. Below 5 °C and above 65 °C in the tank the value of the last row holds.
+      nearest-point:
+        says: By the nearest cell.
+        effect: not-calculated
+    chosen: as-in-the-general-sheet
+    because: Page 1599 takes over the algorithms of chapter 8.23. The temperature of the source changes from month to month between 20 and 35 °C, so nearly every hour lies between two columns.
+    status: The reference on p. 1599 settles it.
+
+domain:
+  - { require: count(row) == 7, because: 'the table has seven rows (p. 1600)' }
+  - { require: distinct(theta_aval), because: each row is there once }
+  - { require: Val_COP >= 0, because: 'the lower bound is 0 (p. 1596)' }
+  - { require: "Val_COP > 0 or Statut_val_pivot == 'default'", because: a machine gives heat }
+  - { require: Val_Pabs > 0, because: 'the power at the pivot has no default (p. 758), and a machine uses power' }
+
+properties:
+  - name: the values of the test stand in the row of 45 °C and the column of 25 °C
+    per: row
+    when: theta_aval == '45'
+    true: COP_util_2 == COP_pivot and Pabs_util_2 == Pabs_pivot
+  - name: the power falls by 1 % for each degree that the tank is warmer, the rule of p. 758
+    per: row
+    zero: 100 * Pabs_util_2 - Pabs_pivot * (145 - T_aval[theta_aval])
+  - name: it rises by 1 % for each degree that the water is warmer
+    per: row
+    zero: abs(20 * (Pabs_util_2 - Pabs_util_1) - Pabs_util_2) + abs(20 * (Pabs_util_3 - Pabs_util_2) - Pabs_util_2) + abs(10 * (Pabs_util_4 - Pabs_util_2) - Pabs_util_2)
+  - name: the COP falls by a fifth of its value at the pivot for each 10 degrees that the tank is warmer
+    per: row
+    zero: 50 * COP_util_2 - COP_pivot * (95 - T_aval[theta_aval])
+  - name: it rises by a tenth for each 5 degrees that the water is warmer
+    per: row
+    zero: abs(10 * (COP_util_2 - COP_util_1) - COP_util_2) + abs(10 * (COP_util_3 - COP_util_2) - COP_util_2) + abs(5 * (COP_util_4 - COP_util_2) - COP_util_2)
+  - name: only a certified COP counts in full
+    when: Statut_val_pivot != 'default'
+    true: COP_pivot <= Val_COP and (COP_pivot == Val_COP) == (Statut_val_pivot == 'certified')
+  - name: a COP without a test never exceeds the largest useful value
+    when: Statut_val_pivot == 'declared' or Statut_val_pivot == 'default'
+    true: COP_pivot <= Val_util_max
+  - name: twice the power at the pivot gives twice the power everywhere and the same COP
+    scale: { by: '2', of: [Val_Pabs], grows: [Pabs_pivot, Pabs_util_1, Pabs_util_2, Pabs_util_3, Pabs_util_4] }
+  - name: the last column stands as many steps of 5 degrees from the first as there are columns between them
+    zero: Val_theta_amont_4 - Val_theta_amont_1 - (N_amont - 1) * (Val_theta_amont_2 - Val_theta_amont_1)
+  - name: the columns stand at equal distances
+    zero: abs(Val_theta_amont_2 - Val_theta_amont_1 - (Val_theta_amont_3 - Val_theta_amont_2)) + abs(Val_theta_amont_4 - Val_theta_amont_3 - (Val_theta_amont_3 - Val_theta_amont_2))
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

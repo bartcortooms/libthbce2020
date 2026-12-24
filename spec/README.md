@@ -36,6 +36,7 @@ python3 spec/tools/mutate.py COMPONENT --jobs 4      # which planted errors woul
 python3 spec/tools/mutate.py COMPONENT --comparisons # only < for <= and > for >=, much faster
 python3 spec/tools/chain.py                          # the components of a group together
 python3 spec/tools/follow.py                         # which result each input takes, in buildings on paper
+python3 spec/tools/prose_links.py                    # results that nobody takes, and words that promise a link that is not there
 python3 spec/tools/year.py                           # the invented year, in about 12 seconds
 python3 spec/tools/doubts.py                         # writes DOUBTS.md: where a choice could change
 python3 -m unittest discover -s spec/tools

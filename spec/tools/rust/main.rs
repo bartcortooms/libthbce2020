@@ -1,5 +1,5 @@
 //! thbce case COMPONENT                      one written case per line of the input: name=value, and @reading=option
-//! thbce year RUN FOLDER [WHAT ...]          RUN is bbio, element, heat-pump, cooled, buffer, flats, dh, or dh- and one of the five homes with equipment. FOLDER is what data.py wrote. WHAT:
+//! thbce year RUN FOLDER [WHAT ...]          RUN is bbio, element, heat-pump, cooled, buffer, flats, stove, dh, or dh- and one of the six homes with equipment. FOLDER is what data.py wrote. WHAT:
 //!   component.reading=option                an option in place of the chosen one, as many as wanted
 //!   rows=ADDRESS,ADDRESS                    these results of every hour too
 //!   reached                                 how often each other option gives another result in its component, with the inputs of this year

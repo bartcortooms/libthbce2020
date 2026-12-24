@@ -350,3 +350,4 @@ expected:
   - heat-pump-hot-water-before-heating@pump/hot-water.phi_rejet
   - heat-pump-in-an-hour@pump/heating.phi_rejet
   page: 1472
+- { input: heat-pump-in-an-hour@pump/heating.theta_amont, from: extract-air-heat-pump-source@pump.theta_amont, page: '1478, 1479', because: 'Eqs. 2608 and 2609, the air before the machine' }

@@ -1,6 +1,6 @@
 {
  "component": "hot-water-needs",
- "version": "0.1.3",
+ "version": "0.2.0",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -11,6 +11,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 120,
+    "SHAB_gr": 120,
     "Rat_eme": [
      0.55,
      0.45
@@ -63,6 +64,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 200,
+    "SHAB_gr": 200,
     "Rat_eme": [
      0.1,
      0.9
@@ -115,6 +117,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 100,
+    "SHAB_gr": 100,
     "Rat_eme": [
      0.3,
      0.7
@@ -167,6 +170,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 20,
+    "SHAB_gr": 20,
     "Rat_eme": [
      0.36,
      0.64
@@ -219,6 +223,7 @@
    "given": {
     "Usage_zone": "collective",
     "A_gr": 320,
+    "SHAB_gr": 320,
     "Rat_eme": [
      0.225,
      0.775
@@ -271,6 +276,7 @@
    "given": {
     "Usage_zone": "collective",
     "A_gr": 250,
+    "SHAB_gr": 250,
     "Rat_eme": [
      0.2,
      0.8
@@ -323,6 +329,7 @@
    "given": {
     "Usage_zone": "collective",
     "A_gr": 160,
+    "SHAB_gr": 160,
     "Rat_eme": [
      0.25,
      0.75
@@ -375,6 +382,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 120,
+    "SHAB_gr": 120,
     "Rat_eme": [
      1
     ],
@@ -418,6 +426,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 120,
+    "SHAB_gr": 120,
     "Rat_eme": [
      0.5,
      0.5
@@ -470,6 +479,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 120,
+    "SHAB_gr": 120,
     "Rat_eme": [
      0.5,
      0.5
@@ -522,6 +532,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 180,
+    "SHAB_gr": 180,
     "Rat_eme": [
      1
     ],
@@ -552,6 +563,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 180,
+    "SHAB_gr": 180,
     "Rat_eme": [
      1
     ],
@@ -582,6 +594,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 180,
+    "SHAB_gr": 180,
     "Rat_eme": [
      1
     ],
@@ -610,6 +623,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 100,
+    "SHAB_gr": 100,
     "Rat_eme": [
      1
     ],
@@ -625,6 +639,9 @@
    },
    "expect": {
     "A_gr_em": [
+     100
+    ],
+    "A_hab_em": [
      100
     ],
     "N_adeq_em": [
@@ -673,6 +690,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 100,
+    "SHAB_gr": 100,
     "Rat_eme": [
      1
     ],
@@ -688,6 +706,9 @@
    },
    "expect": {
     "A_gr_em": [
+     100
+    ],
+    "A_hab_em": [
      100
     ],
     "N_adeq_em": [
@@ -736,6 +757,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 100,
+    "SHAB_gr": 100,
     "Rat_eme": [
      1
     ],
@@ -751,6 +773,9 @@
    },
    "expect": {
     "A_gr_em": [
+     100
+    ],
+    "A_hab_em": [
      100
     ],
     "N_adeq_em": [
@@ -799,6 +824,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 100,
+    "SHAB_gr": 100,
     "Rat_eme": [
      1
     ],
@@ -814,6 +840,9 @@
    },
    "expect": {
     "A_gr_em": [
+     100
+    ],
+    "A_hab_em": [
      100
     ],
     "N_adeq_em": [
@@ -862,6 +891,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 100,
+    "SHAB_gr": 100,
     "Rat_eme": [
      1
     ],
@@ -877,6 +907,9 @@
    },
    "expect": {
     "A_gr_em": [
+     100
+    ],
+    "A_hab_em": [
      100
     ],
     "N_adeq_em": [
@@ -925,6 +958,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 30,
+    "SHAB_gr": 30,
     "Rat_eme": [
      1
     ],
@@ -940,6 +974,9 @@
    },
    "expect": {
     "A_gr_em": [
+     30
+    ],
+    "A_hab_em": [
      30
     ],
     "N_adeq_em": [
@@ -988,6 +1025,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 50,
+    "SHAB_gr": 50,
     "Rat_eme": [
      1
     ],
@@ -1003,6 +1041,9 @@
    },
    "expect": {
     "A_gr_em": [
+     50
+    ],
+    "A_hab_em": [
      50
     ],
     "N_adeq_em": [
@@ -1051,6 +1092,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 70,
+    "SHAB_gr": 70,
     "Rat_eme": [
      1
     ],
@@ -1066,6 +1108,9 @@
    },
    "expect": {
     "A_gr_em": [
+     70
+    ],
+    "A_hab_em": [
      70
     ],
     "N_adeq_em": [
@@ -1114,6 +1159,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 20,
+    "SHAB_gr": 20,
     "Rat_eme": [
      1
     ],
@@ -1129,6 +1175,9 @@
    },
    "expect": {
     "A_gr_em": [
+     20
+    ],
+    "A_hab_em": [
      20
     ],
     "N_adeq_em": [
@@ -1177,6 +1226,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 8,
+    "SHAB_gr": 8,
     "Rat_eme": [
      1
     ],
@@ -1192,6 +1242,9 @@
    },
    "expect": {
     "A_gr_em": [
+     8
+    ],
+    "A_hab_em": [
      8
     ],
     "N_adeq_em": [
@@ -1240,6 +1293,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 255,
+    "SHAB_gr": 255,
     "Rat_eme": [
      1
     ],
@@ -1255,6 +1309,9 @@
    },
    "expect": {
     "A_gr_em": [
+     255
+    ],
+    "A_hab_em": [
      255
     ],
     "N_adeq_em": [
@@ -1303,6 +1360,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 100,
+    "SHAB_gr": 100,
     "Rat_eme": [
      0.5,
      0.5
@@ -1321,6 +1379,10 @@
    },
    "expect": {
     "A_gr_em": [
+     50,
+     50
+    ],
+    "A_hab_em": [
      50,
      50
     ],
@@ -1381,6 +1443,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 100,
+    "SHAB_gr": 100,
     "Rat_eme": [
      0.5,
      0.5
@@ -1399,6 +1462,10 @@
    },
    "expect": {
     "A_gr_em": [
+     50,
+     50
+    ],
+    "A_hab_em": [
      50,
      50
     ],
@@ -1459,6 +1526,7 @@
    "given": {
     "Usage_zone": "collective",
     "A_gr": 1200,
+    "SHAB_gr": 1200,
     "Rat_eme": [
      1
     ],
@@ -1474,6 +1542,9 @@
    },
    "expect": {
     "A_gr_em": [
+     1200
+    ],
+    "A_hab_em": [
      1200
     ],
     "N_adeq_em": [
@@ -1517,11 +1588,12 @@
    }
   },
   {
-   "id": "flats-of-exactly-10-m2",
+   "id": "flats-of-60-m2-with-halls-and-stairs",
    "origin": "evaluator",
    "given": {
     "Usage_zone": "collective",
-    "A_gr": 200,
+    "A_gr": 1320,
+    "SHAB_gr": 1200,
     "Rat_eme": [
      1
     ],
@@ -1537,6 +1609,165 @@
    },
    "expect": {
     "A_gr_em": [
+     1320
+    ],
+    "A_hab_em": [
+     1200
+    ],
+    "N_adeq_em": [
+     37.1
+    ],
+    "V_uw_hebdo": [
+     14543.2
+    ],
+    "V_uw_hebdo_corr": [
+     13961.472
+    ],
+    "V_uw_em": [
+     410.4672768
+    ],
+    "Q_w_em": [
+     15275.9501733888
+    ],
+    "Q_w_gr": 15275.9501733888,
+    "Q_w_bruts_gr": 15912.44809728
+   },
+   "intermediate": {
+    "A_lgt": [
+     60
+    ],
+    "N_max_house": [
+     1.5625
+    ],
+    "N_max_flat": [
+     2.1
+    ],
+    "N_max": [
+     2.1
+    ],
+    "Nu_em": [
+     37.1
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "house-with-rooms-that-are-not-living-area",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 115,
+    "SHAB_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     0.912
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     115
+    ],
+    "A_hab_em": [
+     100
+    ],
+    "N_adeq_em": [
+     1.975
+    ],
+    "V_uw_hebdo": [
+     774.2
+    ],
+    "V_uw_hebdo_corr": [
+     706.0704
+    ],
+    "V_uw_em": [
+     20.75846976
+    ],
+    "Q_w_em": [
+     772.54721058816
+    ],
+    "Q_w_gr": 772.54721058816,
+    "Q_w_bruts_gr": 847.09123968
+   },
+   "intermediate": {
+    "A_lgt": [
+     100
+    ],
+    "N_max_house": [
+     2.5
+    ],
+    "N_max_flat": [
+     3.5
+    ],
+    "N_max": [
+     2.5
+    ],
+    "Nu_em": [
+     1.975
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "refused-negative-living-area",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 100,
+    "SHAB_gr": -1,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     1
+    ],
+    "corr_e": [
+     0.912
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "flats-of-exactly-10-m2",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "A_gr": 200,
+    "SHAB_gr": 200,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     20
+    ],
+    "corr_e": [
+     0.96
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 8
+   },
+   "expect": {
+    "A_gr_em": [
+     200
+    ],
+    "A_hab_em": [
      200
     ],
     "N_adeq_em": [
@@ -1585,6 +1816,7 @@
    "given": {
     "Usage_zone": "collective",
     "A_gr": 1000,
+    "SHAB_gr": 1000,
     "Rat_eme": [
      1
     ],
@@ -1600,6 +1832,9 @@
    },
    "expect": {
     "A_gr_em": [
+     1000
+    ],
+    "A_hab_em": [
      1000
     ],
     "N_adeq_em": [
@@ -1648,6 +1883,7 @@
    "given": {
     "Usage_zone": "collective",
     "A_gr": 600,
+    "SHAB_gr": 600,
     "Rat_eme": [
      1
     ],
@@ -1663,6 +1899,9 @@
    },
    "expect": {
     "A_gr_em": [
+     600
+    ],
+    "A_hab_em": [
      600
     ],
     "N_adeq_em": [
@@ -1711,6 +1950,7 @@
    "given": {
     "Usage_zone": "collective",
     "A_gr": 1200,
+    "SHAB_gr": 1200,
     "Rat_eme": [
      0.25,
      0.75
@@ -1729,6 +1969,10 @@
    },
    "expect": {
     "A_gr_em": [
+     300,
+     900
+    ],
+    "A_hab_em": [
      300,
      900
     ],
@@ -1789,6 +2033,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 100,
+    "SHAB_gr": 100,
     "Rat_eme": [
      1
     ],
@@ -1804,6 +2049,9 @@
    },
    "expect": {
     "A_gr_em": [
+     100
+    ],
+    "A_hab_em": [
      100
     ],
     "N_adeq_em": [
@@ -1852,6 +2100,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 100,
+    "SHAB_gr": 100,
     "Rat_eme": [
      1
     ],
@@ -1867,6 +2116,9 @@
    },
    "expect": {
     "A_gr_em": [
+     100
+    ],
+    "A_hab_em": [
      100
     ],
     "N_adeq_em": [
@@ -1915,6 +2167,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 0,
+    "SHAB_gr": 0,
     "Rat_eme": [
      1
     ],
@@ -1930,6 +2183,9 @@
    },
    "expect": {
     "A_gr_em": [
+     0
+    ],
+    "A_hab_em": [
      0
     ],
     "N_adeq_em": [
@@ -1978,6 +2234,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 100,
+    "SHAB_gr": 100,
     "Rat_eme": [
      1,
      0
@@ -1996,6 +2253,10 @@
    },
    "expect": {
     "A_gr_em": [
+     100,
+     0
+    ],
+    "A_hab_em": [
      100,
      0
     ],
@@ -2056,6 +2317,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 100,
+    "SHAB_gr": 100,
     "Rat_eme": [
      0.5,
      0.4
@@ -2080,6 +2342,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 100,
+    "SHAB_gr": 100,
     "Rat_eme": [
      0.333,
      0.333,
@@ -2101,6 +2364,11 @@
    },
    "expect": {
     "A_gr_em": [
+     33.3,
+     33.3,
+     33.3
+    ],
+    "A_hab_em": [
      33.3,
      33.3,
      33.3
@@ -2173,6 +2441,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 100,
+    "SHAB_gr": 100,
     "Rat_eme": [
      0.333333,
      0.333333,
@@ -2194,6 +2463,11 @@
    },
    "expect": {
     "A_gr_em": [
+     33.3333,
+     33.3333,
+     33.3333
+    ],
+    "A_hab_em": [
      33.3333,
      33.3333,
      33.3333
@@ -2266,6 +2540,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 100,
+    "SHAB_gr": 100,
     "Rat_eme": [
      0.33,
      0.33,
@@ -2293,6 +2568,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 100,
+    "SHAB_gr": 100,
     "Rat_eme": [],
     "Nb_lgt_e": [],
     "corr_e": [],
@@ -2308,6 +2584,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 100,
+    "SHAB_gr": 100,
     "Rat_eme": [
      1
     ],
@@ -2329,6 +2606,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": -1,
+    "SHAB_gr": -1,
     "Rat_eme": [
      1
     ],
@@ -2350,6 +2628,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 100,
+    "SHAB_gr": 100,
     "Rat_eme": [
      1
     ],
@@ -2371,6 +2650,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 100,
+    "SHAB_gr": 100,
     "Rat_eme": [
      1
     ],
@@ -2392,6 +2672,7 @@
    "given": {
     "Usage_zone": "house",
     "A_gr": 100,
+    "SHAB_gr": 100,
     "Rat_eme": [
      1
     ],
@@ -2407,6 +2688,9 @@
    },
    "expect": {
     "A_gr_em": [
+     100
+    ],
+    "A_hab_em": [
      100
     ],
     "N_adeq_em": [
@@ -2450,11 +2734,12 @@
    }
   },
   {
-   "id": "random-33",
+   "id": "random-36",
    "origin": "evaluator",
    "given": {
     "Usage_zone": "collective",
-    "A_gr": 20.8,
+    "A_gr": 21.8,
+    "SHAB_gr": 20.8,
     "Rat_eme": [
      0.5,
      0.5
@@ -2464,15 +2749,19 @@
      12
     ],
     "corr_e": [
-     0.98,
+     1,
      0.93
     ],
-    "p_a_ECS": 1,
-    "p_s_ECS": 0.014,
-    "theta_cw": 10.3
+    "p_a_ECS": 0.95,
+    "p_s_ECS": 0.029,
+    "theta_cw": 19.7
    },
    "expect": {
     "A_gr_em": [
+     10.9,
+     10.9
+    ],
+    "A_hab_em": [
      10.4,
      10.4
     ],
@@ -2485,19 +2774,19 @@
      416
     ],
     "V_uw_hebdo_corr": [
-     387.0412,
+     394.94,
      386.88
     ],
     "V_uw_em": [
-     5.4185768,
-     5.41632
+     10.880597,
+     10.658544
     ],
     "Q_w_em": [
-     187.16360310648,
-     187.085650752
+     256.8789265133,
+     251.6364994416
     ],
-    "Q_w_gr": 374.24925385848,
-    "Q_w_bruts_gr": 392.150634876
+    "Q_w_gr": 508.5154259549,
+    "Q_w_bruts_gr": 527.4558076333
    },
    "intermediate": {
     "A_lgt": [
@@ -2524,45 +2813,136 @@
      392,
      34.666666666666664
     ],
-    "ah": 0.014
+    "ah": 0.02755
    }
   },
   {
-   "id": "random-34",
+   "id": "random-37",
    "origin": "evaluator",
    "given": {
-    "Usage_zone": "house",
-    "A_gr": 98.7,
+    "Usage_zone": "collective",
+    "A_gr": 241.2,
+    "SHAB_gr": 241.2,
     "Rat_eme": [
      1
     ],
     "Nb_lgt_e": [
-     3
+     4
     ],
     "corr_e": [
-     0.912
+     1
     ],
-    "p_a_ECS": 0,
-    "p_s_ECS": 0.029,
-    "theta_cw": 10.5
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.028,
+    "theta_cw": 20.8
    },
    "expect": {
     "A_gr_em": [
-     98.7
+     241.2
+    ],
+    "A_hab_em": [
+     241.2
     ],
     "N_adeq_em": [
-     3.163125
+     7.4326
     ],
     "V_uw_hebdo": [
-     1239.945
+     2913.5792
     ],
     "V_uw_hebdo_corr": [
-     1130.82984
+     2913.5792
     ],
     "V_uw_em": [
+     85.65922848
+    ],
+    "Q_w_em": [
+     1912.736308267008
+    ],
+    "Q_w_gr": 1912.736308267008,
+    "Q_w_bruts_gr": 1912.736308267008
+   },
+   "intermediate": {
+    "A_lgt": [
+     60.3
+    ],
+    "N_max_house": [
+     1.568125
+    ],
+    "N_max_flat": [
+     2.1105
+    ],
+    "N_max": [
+     2.1105
+    ],
+    "Nu_em": [
+     7.4326
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0.0294
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "A_gr": 117.6,
+    "SHAB_gr": 98,
+    "Rat_eme": [
+     0.2,
+     0.35,
+     0.45
+    ],
+    "Nb_lgt_e": [
+     12,
+     4,
+     4
+    ],
+    "corr_e": [
+     0.95,
+     0.98,
+     0.93
+    ],
+    "p_a_ECS": 1,
+    "p_s_ECS": 0,
+    "theta_cw": 40
+   },
+   "expect": {
+    "A_gr_em": [
+     23.52,
+     41.16,
+     52.92
+    ],
+    "A_hab_em": [
+     19.6,
+     34.3,
+     44.1
+    ],
+    "N_adeq_em": [
+     12,
+     4,
+     4.076875
+    ],
+    "V_uw_hebdo": [
+     784,
+     1372,
+     1598.135
+    ],
+    "V_uw_hebdo_corr": [
+     744.8,
+     1344.56,
+     1486.26555
+    ],
+    "V_uw_em": [
+     0,
+     0,
      0
     ],
     "Q_w_em": [
+     0,
+     0,
      0
     ],
     "Q_w_gr": 0,
@@ -2570,110 +2950,45 @@
    },
    "intermediate": {
     "A_lgt": [
-     32.9
+     1.6333333333333333,
+     8.575,
+     11.025
     ],
     "N_max_house": [
-     1.054375
+     1,
+     1,
+     1
     ],
     "N_max_flat": [
-     1.429375
+     1,
+     1,
+     1.01921875
     ],
     "N_max": [
-     1.054375
+     1,
+     1,
+     1.01921875
     ],
     "Nu_em": [
-     3.163125
+     12,
+     4,
+     4.076875
     ],
     "a_em": [
+     65.33333333333333,
+     343,
      392
     ],
     "ah": 0
    }
   },
   {
-   "id": "random-35",
-   "origin": "evaluator",
-   "given": {
-    "Usage_zone": "collective",
-    "A_gr": 88.4,
-    "Rat_eme": [
-     0,
-     1
-    ],
-    "Nb_lgt_e": [
-     1,
-     12
-    ],
-    "corr_e": [
-     1.02,
-     0.95
-    ],
-    "p_a_ECS": 0.95,
-    "p_s_ECS": 0.029,
-    "theta_cw": 12.3
-   },
-   "expect": {
-    "A_gr_em": [
-     0,
-     88.4
-    ],
-    "N_adeq_em": [
-     1,
-     12
-    ],
-    "V_uw_hebdo": [
-     0,
-     3536
-    ],
-    "V_uw_hebdo_corr": [
-     0,
-     3359.2
-    ],
-    "V_uw_em": [
-     0,
-     92.54596
-    ],
-    "Q_w_em": [
-     0,
-     2981.377355996
-    ],
-    "Q_w_gr": 2981.377355996,
-    "Q_w_bruts_gr": 3138.29195368
-   },
-   "intermediate": {
-    "A_lgt": [
-     0,
-     7.366666666666666
-    ],
-    "N_max_house": [
-     1,
-     1
-    ],
-    "N_max_flat": [
-     1,
-     1
-    ],
-    "N_max": [
-     1,
-     1
-    ],
-    "Nu_em": [
-     1,
-     12
-    ],
-    "a_em": [
-     0,
-     294.6666666666667
-    ],
-    "ah": 0.02755
-   }
-  },
-  {
-   "id": "random-36",
+   "id": "random-39",
    "origin": "evaluator",
    "given": {
     "Usage_zone": "collective",
     "A_gr": 2082,
+    "SHAB_gr": 2082,
     "Rat_eme": [
      1
     ],
@@ -2681,14 +2996,17 @@
      12
     ],
     "corr_e": [
-     0.98
+     0.95
     ],
-    "p_a_ECS": 0.95,
-    "p_s_ECS": 0.029,
-    "theta_cw": 3.8
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0,
+    "theta_cw": 19.2
    },
    "expect": {
     "A_gr_em": [
+     2082
+    ],
+    "A_hab_em": [
      2082
     ],
     "N_adeq_em": [
@@ -2698,16 +3016,16 @@
      14331.912
     ],
     "V_uw_hebdo_corr": [
-     14045.27376
+     13615.3164
     ],
     "V_uw_em": [
-     386.947292088
+     0
     ],
     "Q_w_em": [
-     16290.713165280053
+     0
     ],
-    "Q_w_gr": 16290.713165280053,
-    "Q_w_bruts_gr": 16623.17669926536
+    "Q_w_gr": 0,
+    "Q_w_bruts_gr": 0
    },
    "intermediate": {
     "A_lgt": [
@@ -2728,195 +3046,6 @@
     "a_em": [
      392
     ],
-    "ah": 0.02755
-   }
-  },
-  {
-   "id": "random-37",
-   "origin": "evaluator",
-   "given": {
-    "Usage_zone": "collective",
-    "A_gr": 2,
-    "Rat_eme": [
-     1
-    ],
-    "Nb_lgt_e": [
-     1
-    ],
-    "corr_e": [
-     1
-    ],
-    "p_a_ECS": 0.95,
-    "p_s_ECS": 0.029,
-    "theta_cw": 1.3
-   },
-   "expect": {
-    "A_gr_em": [
-     2
-    ],
-    "N_adeq_em": [
-     1
-    ],
-    "V_uw_hebdo": [
-     80
-    ],
-    "V_uw_hebdo_corr": [
-     80
-    ],
-    "V_uw_em": [
-     2.204
-    ],
-    "Q_w_em": [
-     99.1978524
-    ],
-    "Q_w_gr": 99.1978524,
-    "Q_w_bruts_gr": 99.1978524
-   },
-   "intermediate": {
-    "A_lgt": [
-     2
-    ],
-    "N_max_house": [
-     1
-    ],
-    "N_max_flat": [
-     1
-    ],
-    "N_max": [
-     1
-    ],
-    "Nu_em": [
-     1
-    ],
-    "a_em": [
-     80
-    ],
-    "ah": 0.02755
-   }
-  },
-  {
-   "id": "random-38",
-   "origin": "evaluator",
-   "given": {
-    "Usage_zone": "house",
-    "A_gr": 4.1,
-    "Rat_eme": [
-     1
-    ],
-    "Nb_lgt_e": [
-     1
-    ],
-    "corr_e": [
-     0.98
-    ],
-    "p_a_ECS": 0,
-    "p_s_ECS": 0,
-    "theta_cw": 2.1
-   },
-   "expect": {
-    "A_gr_em": [
-     4.1
-    ],
-    "N_adeq_em": [
-     1
-    ],
-    "V_uw_hebdo": [
-     164
-    ],
-    "V_uw_hebdo_corr": [
-     160.72
-    ],
-    "V_uw_em": [
-     0
-    ],
-    "Q_w_em": [
-     0
-    ],
-    "Q_w_gr": 0,
-    "Q_w_bruts_gr": 0
-   },
-   "intermediate": {
-    "A_lgt": [
-     4.1
-    ],
-    "N_max_house": [
-     1
-    ],
-    "N_max_flat": [
-     1
-    ],
-    "N_max": [
-     1
-    ],
-    "Nu_em": [
-     1
-    ],
-    "a_em": [
-     164
-    ],
-    "ah": 0
-   }
-  },
-  {
-   "id": "random-39",
-   "origin": "evaluator",
-   "given": {
-    "Usage_zone": "house",
-    "A_gr": 105.7,
-    "Rat_eme": [
-     1
-    ],
-    "Nb_lgt_e": [
-     1
-    ],
-    "corr_e": [
-     1.02
-    ],
-    "p_a_ECS": 0.95,
-    "p_s_ECS": 0,
-    "theta_cw": 9.7
-   },
-   "expect": {
-    "A_gr_em": [
-     105.7
-    ],
-    "N_adeq_em": [
-     2.01775
-    ],
-    "V_uw_hebdo": [
-     790.958
-    ],
-    "V_uw_hebdo_corr": [
-     806.77716
-    ],
-    "V_uw_em": [
-     0
-    ],
-    "Q_w_em": [
-     0
-    ],
-    "Q_w_gr": 0,
-    "Q_w_bruts_gr": 0
-   },
-   "intermediate": {
-    "A_lgt": [
-     105.7
-    ],
-    "N_max_house": [
-     2.6425
-    ],
-    "N_max_flat": [
-     3.6995
-    ],
-    "N_max": [
-     2.6425
-    ],
-    "Nu_em": [
-     2.01775
-    ],
-    "a_em": [
-     392
-    ],
     "ah": 0
    }
   },
@@ -2924,78 +3053,67 @@
    "id": "random-40",
    "origin": "evaluator",
    "given": {
-    "Usage_zone": "collective",
-    "A_gr": 110.4,
+    "Usage_zone": "house",
+    "A_gr": 146.2,
+    "SHAB_gr": 132.9,
     "Rat_eme": [
-     0.3,
-     0.7
+     1
     ],
     "Nb_lgt_e": [
-     12,
-     4
+     3
     ],
     "corr_e": [
-     1,
      0.8928
     ],
-    "p_a_ECS": 1.05,
-    "p_s_ECS": 0.0215,
-    "theta_cw": 19.3
+    "p_a_ECS": 0.95,
+    "p_s_ECS": 0.014,
+    "theta_cw": 2.3
    },
    "expect": {
     "A_gr_em": [
-     33.12,
-     77.28
+     146.2
+    ],
+    "A_hab_em": [
+     132.9
     ],
     "N_adeq_em": [
-     12,
-     4.699
+     3.804375
     ],
     "V_uw_hebdo": [
-     1324.8,
-     1842.008
+     1491.315
     ],
     "V_uw_hebdo_corr": [
-     1324.8,
-     1644.5447424
+     1331.446032
     ],
     "V_uw_em": [
-     29.90736,
-     37.12559755968
+     17.7082322256
     ],
     "Q_w_em": [
-     719.992775376,
-     893.7653482114923
+     776.4192127546546
     ],
-    "Q_w_gr": 1613.7581235874923,
-    "Q_w_bruts_gr": 1721.07403457346
+    "Q_w_gr": 776.4192127546546,
+    "Q_w_bruts_gr": 869.64517557645
    },
    "intermediate": {
     "A_lgt": [
-     2.76,
-     19.32
+     44.3
     ],
     "N_max_house": [
-     1,
-     1
+     1.268125
     ],
     "N_max_flat": [
-     1,
-     1.17475
+     1.643125
     ],
     "N_max": [
-     1,
-     1.17475
+     1.268125
     ],
     "Nu_em": [
-     12,
-     4.699
+     3.804375
     ],
     "a_em": [
-     110.4,
      392
     ],
-    "ah": 0.022575
+    "ah": 0.0133
    }
   },
   {
@@ -3003,39 +3121,127 @@
    "origin": "evaluator",
    "given": {
     "Usage_zone": "house",
-    "A_gr": 201.6,
+    "A_gr": 6,
+    "SHAB_gr": 5.7,
     "Rat_eme": [
      0.3,
      0.7
     ],
     "Nb_lgt_e": [
-     1,
-     2
+     2,
+     1
     ],
     "corr_e": [
-     0.98,
-     0.93
+     0.93,
+     0.96
     ],
-    "p_a_ECS": 1.05,
-    "p_s_ECS": 0,
-    "theta_cw": 12.7
+    "p_a_ECS": 0.95,
+    "p_s_ECS": 0.029,
+    "theta_cw": 9.3
    },
    "expect": {
     "A_gr_em": [
-     60.48,
-     141.12
+     1.8,
+     4.2
+    ],
+    "A_hab_em": [
+     1.71,
+     3.99
     ],
     "N_adeq_em": [
-     1.5715,
-     3.5084
+     2,
+     1
     ],
     "V_uw_hebdo": [
-     616.028,
-     1375.2928
+     68.4,
+     159.6
     ],
     "V_uw_hebdo_corr": [
-     603.70744,
-     1279.022304
+     63.612,
+     153.216
+    ],
+    "V_uw_em": [
+     1.7525106,
+     4.2211008
+    ],
+    "Q_w_em": [
+     62.57181371346,
+     150.71060507328
+    ],
+    "Q_w_gr": 213.28241878674,
+    "Q_w_bruts_gr": 224.27173374
+   },
+   "intermediate": {
+    "A_lgt": [
+     0.855,
+     3.99
+    ],
+    "N_max_house": [
+     1,
+     1
+    ],
+    "N_max_flat": [
+     1,
+     1
+    ],
+    "N_max": [
+     1,
+     1
+    ],
+    "Nu_em": [
+     2,
+     1
+    ],
+    "a_em": [
+     34.2,
+     159.6
+    ],
+    "ah": 0.02755
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 109.2,
+    "SHAB_gr": 104,
+    "Rat_eme": [
+     0.5,
+     0.5
+    ],
+    "Nb_lgt_e": [
+     3,
+     1
+    ],
+    "corr_e": [
+     1,
+     1
+    ],
+    "p_a_ECS": 0,
+    "p_s_ECS": 0.029,
+    "theta_cw": 19.5
+   },
+   "expect": {
+    "A_gr_em": [
+     54.6,
+     54.6
+    ],
+    "A_hab_em": [
+     52,
+     52
+    ],
+    "N_adeq_em": [
+     3,
+     1.4125
+    ],
+    "V_uw_hebdo": [
+     1176,
+     553.7
+    ],
+    "V_uw_hebdo_corr": [
+     1176,
+     553.7
     ],
     "V_uw_em": [
      0,
@@ -3050,24 +3256,24 @@
    },
    "intermediate": {
     "A_lgt": [
-     60.48,
-     70.56
+     17.333333333333332,
+     52
     ],
     "N_max_house": [
-     1.5715,
-     1.764
+     1,
+     1.4125
     ],
     "N_max_flat": [
-     2.1168,
-     2.4696
+     1.1375,
+     1.82
     ],
     "N_max": [
-     1.5715,
-     1.764
+     1,
+     1.4125
     ],
     "Nu_em": [
-     1.5715,
-     3.5084
+     3,
+     1.4125
     ],
     "a_em": [
      392,
@@ -3077,11 +3283,79 @@
    }
   },
   {
-   "id": "random-42",
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "house",
+    "A_gr": 523.1,
+    "SHAB_gr": 475.5,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     3
+    ],
+    "corr_e": [
+     0.93
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0,
+    "theta_cw": 12.7
+   },
+   "expect": {
+    "A_gr_em": [
+     523.1
+    ],
+    "A_hab_em": [
+     475.5
+    ],
+    "N_adeq_em": [
+     7.24125
+    ],
+    "V_uw_hebdo": [
+     2838.57
+    ],
+    "V_uw_hebdo_corr": [
+     2639.8701
+    ],
+    "V_uw_em": [
+     0
+    ],
+    "Q_w_em": [
+     0
+    ],
+    "Q_w_gr": 0,
+    "Q_w_bruts_gr": 0
+   },
+   "intermediate": {
+    "A_lgt": [
+     158.5
+    ],
+    "N_max_house": [
+     3.9625
+    ],
+    "N_max_flat": [
+     5.5475
+    ],
+    "N_max": [
+     3.9625
+    ],
+    "Nu_em": [
+     7.24125
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0
+   }
+  },
+  {
+   "id": "random-44",
    "origin": "evaluator",
    "given": {
     "Usage_zone": "collective",
     "A_gr": 1193.4,
+    "SHAB_gr": 1193.4,
     "Rat_eme": [
      0.5,
      0.5
@@ -3091,15 +3365,19 @@
      12
     ],
     "corr_e": [
-     0.96,
-     0.93
+     0.93,
+     0.96
     ],
-    "p_a_ECS": 1.05,
-    "p_s_ECS": 0.0215,
-    "theta_cw": 6.8
+    "p_a_ECS": 1,
+    "p_s_ECS": 0.022,
+    "theta_cw": 22.3
    },
    "expect": {
     "A_gr_em": [
+     596.7,
+     596.7
+    ],
+    "A_hab_em": [
      596.7,
      596.7
     ],
@@ -3112,19 +3390,19 @@
      8207.745
     ],
     "V_uw_hebdo_corr": [
-     2818.768512,
-     7633.20285
+     2730.681996,
+     7879.4352
     ],
     "V_uw_em": [
-     63.6336991584,
-     172.31955433875
+     60.075003912,
+     173.3475744
     ],
     "Q_w_em": [
-     2456.9989384244773,
-     6653.53370430608
+     1236.649963028911,
+     3568.37715378144
     ],
-    "Q_w_gr": 9110.532642730557,
-    "Q_w_bruts_gr": 9713.711210650314
+    "Q_w_gr": 4805.027116810351,
+    "Q_w_bruts_gr": 5046.79067823084
    },
    "intermediate": {
     "A_lgt": [
@@ -3151,58 +3429,63 @@
      392,
      392
     ],
-    "ah": 0.022575
+    "ah": 0.022
    }
   },
   {
-   "id": "random-43",
+   "id": "random-45",
    "origin": "evaluator",
    "given": {
-    "Usage_zone": "house",
-    "A_gr": 95.4,
+    "Usage_zone": "collective",
+    "A_gr": 381.6,
+    "SHAB_gr": 381.6,
     "Rat_eme": [
      0.5,
      0.5
     ],
     "Nb_lgt_e": [
-     1,
-     1
+     4,
+     4
     ],
     "corr_e": [
-     0.98,
-     1
+     1,
+     1.02
     ],
-    "p_a_ECS": 1,
+    "p_a_ECS": 0.95,
     "p_s_ECS": 0.0215,
-    "theta_cw": 23.6
+    "theta_cw": 3
    },
    "expect": {
     "A_gr_em": [
-     47.7,
-     47.7
+     190.8,
+     190.8
+    ],
+    "A_hab_em": [
+     190.8,
+     190.8
     ],
     "N_adeq_em": [
-     1.331875,
-     1.331875
+     6.8275,
+     6.8275
     ],
     "V_uw_hebdo": [
-     522.095,
-     522.095
+     2676.38,
+     2676.38
     ],
     "V_uw_hebdo_corr": [
-     511.6531,
-     522.095
+     2676.38,
+     2729.9076
     ],
     "V_uw_em": [
-     11.00054165,
-     11.2250425
+     54.6650615,
+     55.75836273
     ],
     "Q_w_em": [
-     209.81553099878,
-     214.097480611
+     2352.2922614065,
+     2399.33810663463
     ],
-    "Q_w_gr": 423.91301160978,
-    "Q_w_bruts_gr": 428.194961222
+    "Q_w_gr": 4751.63036804113,
+    "Q_w_bruts_gr": 4704.584522813
    },
    "intermediate": {
     "A_lgt": [
@@ -3218,90 +3501,12 @@
      1.706875
     ],
     "N_max": [
-     1.331875,
-     1.331875
+     1.706875,
+     1.706875
     ],
     "Nu_em": [
-     1.331875,
-     1.331875
-    ],
-    "a_em": [
-     392,
-     392
-    ],
-    "ah": 0.0215
-   }
-  },
-  {
-   "id": "random-44",
-   "origin": "evaluator",
-   "given": {
-    "Usage_zone": "collective",
-    "A_gr": 2767.2,
-    "Rat_eme": [
-     0.5,
-     0.5
-    ],
-    "Nb_lgt_e": [
-     12,
-     12
-    ],
-    "corr_e": [
-     0.95,
-     1.02
-    ],
-    "p_a_ECS": 0.95,
-    "p_s_ECS": 0.0215,
-    "theta_cw": 11.4
-   },
-   "expect": {
-    "A_gr_em": [
-     1383.6,
-     1383.6
-    ],
-    "N_adeq_em": [
-     29.2278,
-     29.2278
-    ],
-    "V_uw_hebdo": [
-     11457.2976,
-     11457.2976
-    ],
-    "V_uw_hebdo_corr": [
-     10884.43272,
-     11686.443552
-    ],
-    "V_uw_em": [
-     222.314538306,
-     238.6956095496
-    ],
-    "Q_w_em": [
-     7394.581710226511,
-     7939.445625716885
-    ],
-    "Q_w_gr": 15334.027335943396,
-    "Q_w_bruts_gr": 15567.540442582129
-   },
-   "intermediate": {
-    "A_lgt": [
-     115.3,
-     115.3
-    ],
-    "N_max_house": [
-     2.8825,
-     2.8825
-    ],
-    "N_max_flat": [
-     4.0355,
-     4.0355
-    ],
-    "N_max": [
-     4.0355,
-     4.0355
-    ],
-    "Nu_em": [
-     29.2278,
-     29.2278
+     6.8275,
+     6.8275
     ],
     "a_em": [
      392,
@@ -3311,45 +3516,116 @@
    }
   },
   {
-   "id": "random-45",
+   "id": "random-46",
    "origin": "evaluator",
    "given": {
-    "Usage_zone": "house",
-    "A_gr": 20.6,
+    "Usage_zone": "collective",
+    "A_gr": 1383.6,
+    "SHAB_gr": 1383.6,
     "Rat_eme": [
      1
     ],
     "Nb_lgt_e": [
-     2
+     12
     ],
     "corr_e": [
-     1
+     0.95
     ],
-    "p_a_ECS": 1,
-    "p_s_ECS": 0,
-    "theta_cw": 5.7
+    "p_a_ECS": 0.95,
+    "p_s_ECS": 0.014,
+    "theta_cw": 5.8
    },
    "expect": {
     "A_gr_em": [
-     20.6
+     1383.6
+    ],
+    "A_hab_em": [
+     1383.6
     ],
     "N_adeq_em": [
-     2
+     29.2278
     ],
     "V_uw_hebdo": [
-     784
+     11457.2976
     ],
     "V_uw_hebdo_corr": [
-     784
+     10884.43272
     ],
     "V_uw_em": [
-     0
+     144.762955176
     ],
     "Q_w_em": [
-     0
+     5757.888636943329
     ],
-    "Q_w_gr": 0,
-    "Q_w_bruts_gr": 0
+    "Q_w_gr": 5757.888636943329,
+    "Q_w_bruts_gr": 6060.935407308768
+   },
+   "intermediate": {
+    "A_lgt": [
+     115.3
+    ],
+    "N_max_house": [
+     2.8825
+    ],
+    "N_max_flat": [
+     4.0355
+    ],
+    "N_max": [
+     4.0355
+    ],
+    "Nu_em": [
+     29.2278
+    ],
+    "a_em": [
+     392
+    ],
+    "ah": 0.0133
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Usage_zone": "collective",
+    "A_gr": 123.6,
+    "SHAB_gr": 123.6,
+    "Rat_eme": [
+     1
+    ],
+    "Nb_lgt_e": [
+     12
+    ],
+    "corr_e": [
+     0.8928
+    ],
+    "p_a_ECS": 1.05,
+    "p_s_ECS": 0.0215,
+    "theta_cw": 15.1
+   },
+   "expect": {
+    "A_gr_em": [
+     123.6
+    ],
+    "A_hab_em": [
+     123.6
+    ],
+    "N_adeq_em": [
+     12.0675
+    ],
+    "V_uw_hebdo": [
+     4730.46
+    ],
+    "V_uw_hebdo_corr": [
+     4223.354688
+    ],
+    "V_uw_em": [
+     95.3422320816
+    ],
+    "Q_w_em": [
+     2760.98709618143
+    ],
+    "Q_w_gr": 2760.98709618143,
+    "Q_w_bruts_gr": 3092.50346794515
    },
    "intermediate": {
     "A_lgt": [
@@ -3362,121 +3638,96 @@
      1.005625
     ],
     "N_max": [
-     1
+     1.005625
     ],
     "Nu_em": [
-     2
+     12.0675
     ],
     "a_em": [
      392
     ],
-    "ah": 0
+    "ah": 0.022575
    }
   },
   {
-   "id": "random-46",
+   "id": "random-48",
    "origin": "evaluator",
    "given": {
     "Usage_zone": "collective",
-    "A_gr": 4459,
+    "A_gr": 233.6,
+    "SHAB_gr": 233.6,
     "Rat_eme": [
-     0.2,
-     0.35,
-     0.45
+     1
     ],
     "Nb_lgt_e": [
-     1,
-     30,
      4
     ],
     "corr_e": [
-     0.912,
-     1,
-     1.02
+     1
     ],
     "p_a_ECS": 1,
-    "p_s_ECS": 0.014,
-    "theta_cw": 7.8
+    "p_s_ECS": 0.022,
+    "theta_cw": 9.3
    },
    "expect": {
     "A_gr_em": [
-     891.8,
-     1560.65,
-     2006.55
+     233.6
+    ],
+    "A_hab_em": [
+     233.6
     ],
     "N_adeq_em": [
-     10.5889,
-     53.136825,
-     25.968775
+     7.3528
     ],
     "V_uw_hebdo": [
-     4150.8488,
-     20829.6354,
-     10179.7598
+     2882.2976
     ],
     "V_uw_hebdo_corr": [
-     3785.5741056,
-     20829.6354,
-     10383.354996
+     2882.2976
     ],
     "V_uw_em": [
-     52.9980374784,
-     291.6148956,
-     145.366969944
+     63.4105472
     ],
     "Q_w_em": [
-     1984.7023063136103,
-     10920.56957936616,
-     5443.789510644879
+     2264.01651828352
     ],
-    "Q_w_gr": 18349.061396324647,
-    "Q_w_bruts_gr": 18433.8267884176
+    "Q_w_gr": 2264.01651828352,
+    "Q_w_bruts_gr": 2264.01651828352
    },
    "intermediate": {
     "A_lgt": [
-     891.8,
-     52.02166666666667,
-     501.6375
+     58.4
     ],
     "N_max_house": [
-     22.295,
-     1.41290625,
-     12.5409375
+     1.5325
     ],
     "N_max_flat": [
-     31.213,
-     1.8207583333333333,
-     17.5573125
+     2.044
     ],
     "N_max": [
-     31.213,
-     1.8207583333333333,
-     17.5573125
+     2.044
     ],
     "Nu_em": [
-     10.5889,
-     53.136825,
-     25.968775
+     7.3528
     ],
     "a_em": [
-     392,
-     392,
      392
     ],
-    "ah": 0.014
+    "ah": 0.022
    }
   },
   {
-   "id": "random-47",
+   "id": "random-49",
    "origin": "evaluator",
    "given": {
-    "Usage_zone": "collective",
-    "A_gr": 64,
+    "Usage_zone": "house",
+    "A_gr": 19.2,
+    "SHAB_gr": 16,
     "Rat_eme": [
      1
     ],
     "Nb_lgt_e": [
-     4
+     1
     ],
     "corr_e": [
      0.912
@@ -3487,16 +3738,19 @@
    },
    "expect": {
     "A_gr_em": [
-     64
+     19.2
+    ],
+    "A_hab_em": [
+     16
     ],
     "N_adeq_em": [
-     4.45
+     1
     ],
     "V_uw_hebdo": [
-     1744.4
+     392
     ],
     "V_uw_hebdo_corr": [
-     1590.8928
+     357.504
     ],
     "V_uw_em": [
      0
@@ -3518,151 +3772,10 @@
      1.1125
     ],
     "N_max": [
-     1.1125
-    ],
-    "Nu_em": [
-     4.45
-    ],
-    "a_em": [
-     392
-    ],
-    "ah": 0
-   }
-  },
-  {
-   "id": "random-48",
-   "origin": "evaluator",
-   "given": {
-    "Usage_zone": "house",
-    "A_gr": 60,
-    "Rat_eme": [
-     0.3,
-     0.7
-    ],
-    "Nb_lgt_e": [
-     1,
      1
     ],
-    "corr_e": [
-     0.93,
-     0.95
-    ],
-    "p_a_ECS": 0.95,
-    "p_s_ECS": 0.014,
-    "theta_cw": 12.7
-   },
-   "expect": {
-    "A_gr_em": [
-     18,
-     42
-    ],
-    "N_adeq_em": [
-     1,
-     1.225
-    ],
-    "V_uw_hebdo": [
-     392,
-     480.2
-    ],
-    "V_uw_hebdo_corr": [
-     364.56,
-     456.19
-    ],
-    "V_uw_em": [
-     4.848648,
-     6.067327
-    ],
-    "Q_w_em": [
-     153.9440891352,
-     192.6370255173
-    ],
-    "Q_w_gr": 346.5811146525,
-    "Q_w_bruts_gr": 368.307094974
-   },
-   "intermediate": {
-    "A_lgt": [
-     18,
-     42
-    ],
-    "N_max_house": [
-     1,
-     1.225
-    ],
-    "N_max_flat": [
-     1.15,
-     1.6
-    ],
-    "N_max": [
-     1,
-     1.225
-    ],
     "Nu_em": [
-     1,
-     1.225
-    ],
-    "a_em": [
-     392,
-     392
-    ],
-    "ah": 0.0133
-   }
-  },
-  {
-   "id": "random-49",
-   "origin": "evaluator",
-   "given": {
-    "Usage_zone": "collective",
-    "A_gr": 678.4,
-    "Rat_eme": [
      1
-    ],
-    "Nb_lgt_e": [
-     4
-    ],
-    "corr_e": [
-     0.95
-    ],
-    "p_a_ECS": 1.05,
-    "p_s_ECS": 0,
-    "theta_cw": 14.7
-   },
-   "expect": {
-    "A_gr_em": [
-     678.4
-    ],
-    "N_adeq_em": [
-     12.0232
-    ],
-    "V_uw_hebdo": [
-     4713.0944
-    ],
-    "V_uw_hebdo_corr": [
-     4477.43968
-    ],
-    "V_uw_em": [
-     0
-    ],
-    "Q_w_em": [
-     0
-    ],
-    "Q_w_gr": 0,
-    "Q_w_bruts_gr": 0
-   },
-   "intermediate": {
-    "A_lgt": [
-     169.6
-    ],
-    "N_max_house": [
-     4.24
-    ],
-    "N_max_flat": [
-     5.936
-    ],
-    "N_max": [
-     5.936
-    ],
-    "Nu_em": [
-     12.0232
     ],
     "a_em": [
      392

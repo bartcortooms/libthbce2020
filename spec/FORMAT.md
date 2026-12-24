@@ -23,7 +23,7 @@ A component is one calculation of the method, small enough to be read, implement
 
 ## A formula is printed first, then read
 
-`is` holds the formula **as the official text prints it**, in the notation below. Where the text cannot be followed literally, a reading lists the options. Exactly one is `chosen`, with its reason and status. An option that has `sets` replaces the formulas it names. An option without `sets` that is not chosen says in `effect` what following it would mean:
+`is` holds the formula **as the official text prints it**, in the notation below. Where the text cannot be followed literally, a reading lists the options. Exactly one is `chosen`, with its reason and status. An option that has `sets` replaces the formulas it names. In an equation with `zero` and `between` (see below) a formula in `sets` replaces `zero`, and `between` stays. An option without `sets` that is not chosen says in `effect` what following it would mean:
 
 | `effect` | Meaning |
 | --- | --- |
@@ -140,7 +140,7 @@ An equation can have the unit `choice` too. Its formula then gives one of the wo
 - If a project does not run the source, the value comes from the building, the weather or the scenarios. `only_with` says when a link holds only for some of those that run it.
 - On an input, it is the result for the hour or day that is being calculated. On a state, it is the result of an earlier one, see [Time](#time). The component itself can be the source.
 - Lists of the same index are joined element by element. An input with `per` whose source gives a single value takes one run of the source for each element: of each wall, each group or each hour.
-- Otherwise `collect` says how: `{ own: group }` takes the element for which this component is calculated, `{ each: emitter }` all elements one after the other, and `{ sum: system }` their sum. The word after `sum` is an index of the source, or what the source is calculated for. `{ sum: run }` adds up its runs, and then `run` is left out. With two words, as in `{ sum: emitter, each: group }`, each source follows the word whose index is its own: one that gives a value for each emitter is added up, one that gives a value for each group gives an element for each.
+- Otherwise `collect` says how: `{ own: group }` takes the element for which this component is calculated, `{ each: emitter }` all elements one after the other, and `{ sum: system }` their sum. Only those count that belong to what is being calculated: a network adds up its own emitters, not all of the group. The word after `sum` is an index of the source, or what the source is calculated for. `{ sum: run }` adds up its runs, and then `run` is left out. With two words, as in `{ sum: emitter, each: group }`, each source follows the word whose index is its own: one that gives a value for each emitter is added up, one that gives a value for each group gives an element for each.
 
 An input without `from` comes from the building, the weather or the scenarios, or from several components. Its `meaning` says which.
 

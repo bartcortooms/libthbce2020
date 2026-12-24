@@ -1,0 +1,303 @@
+id: element-beside-a-backup-heat-pump
+title: Electric element that helps a heat pump warm the top of a tank
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.16.4.3
+  sheet: 16.16 C_GEN_Appoint thermodynamique (ECS et double service)
+summary: >
+  A tank for hot water can have three heaters. The sun or a boiler warms it first. A heat pump then adds what is missing. When the heat pump cannot give enough, for example in severe cold, an electric element in the top of the tank can help.
+  This component decides for one hour whether that element works, and adds its heat and its electricity to those of the heat pump. The element warms only the top, so it makes up for only a part of the heat that is missing.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per tank and per hour, right after the heat pump that is the backup of the tank (step 4, p. 1161). Run it too if there is no element (none): the results are then those of the heat pump. From here on use Q_fou, Q_cons and Q_rest of this component for the hot water, and no longer those of the heat pump.
+  The heat pump itself needs nothing new. The sheet repeats sheet 8.23 for it: heat-pump-performance-table has the largest COPs of Eqs. 3158 to 3163, and heat-pump-part-load-data has Figures 224 and 225 and Eqs. 3164 and 3165. For each hour take heat-pump-in-an-hour if the machine makes hot water only, and heat-pump-hot-water-before-heating if it also heats rooms. See the reading part-load-of-the-heat-pump.
+  The order of the hour: tank-thermostat-of-a-backup gives the demand, exchanger-of-a-tank-heater passes it on (its run backup), then the heat pump, then this component. Q_fou goes into the zone z_ap of the tank, as Q_inj_ap of tank-zones, and Q_cons to tank-totals-with-a-backup. Those are for one tank, and so is everything here: tank-totals-with-a-backup counts identical tanks. A tank that the sun warms has no other heater, so its Q_cons goes to tank-totals.
+  All conditions of the domain hold for an input without effect too.
+  The part of the hour that the hot water takes, the load, the efficiency and the heat from the source stay those of the heat pump, see the reading what-else-the-element-changes. If the machine then heats the rooms, that run has nothing to do with this component.
+  The numbers of Sys_thermo have another meaning here (p. 1682) than in sheet 8.23: compare the names and not the numbers. So have those of Statut_Taux, see numbers-of-the-status of heat-pump-part-load-data.
+  Three things need no input here. In an hour that the programme of the backup forbids, the tank asks nothing, so Q_rest_pac is 0. If too little extracted air limits the heat pump (Eq. 1291, p. 813), that is in Q_rest_pac already. And tank-zones, not this component, keeps the tank below its highest temperature.
+  Take the electricity once: Q_cef_3_50 is Q_cons under another name, and both contain the element.
+  Sheet 16.20 lists the same inputs and results for its element (pp. 1760 to 1764) and prints no equation for it. We do not say here that this calculation holds there.
+  Its use is for a heat pump that is a backup. A main heater that is a heat pump with an element inside the same tank is another arrangement: there the element itself is the backup, with a thermostat of its own (tank-thermostat-of-a-backup and joule-generator).
+
+constants:
+  h_night_from: { unit: h, value: '23', section: 16.16.4.3.2, page: 1691, meaning: 'the element works at night after this hour. Eq. 1811 (p. 1109) prints the same number. The names of both hours are ours' }
+  h_night_to: { unit: h, value: '5', section: 16.16.4.3.2, page: 1691, meaning: and before this hour }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. Eq. 3167 compares an energy in Wh with a power in W (Table 399, pp. 1682 and 1686), and leaves it out' }
+  one_day: { unit: h, value: '24', table: '399', page: 1681, meaning: 'highest legal time that the table allows' }
+
+inputs:
+  Is_RE: { unit: choice, one_of: [none, always, night], meaning: 'whether there is an element and when it may work, printed Is_RE (Table 399, p. 1682): 0 no element, 1 by day and at night, 2 at night only' }
+  hleg: { unit: h, from: legal-time.Hleg_deb, meaning: 'legal time at the start of the hour, a whole number from 0 to 23. 24 is accepted too and counts as 0. Table 399 says from 0 to 24 h (p. 1681). See the reading start-or-end-of-the-hour of tank-thermostat, which holds here too' }
+  Pnom_RE: { unit: W, meaning: 'nominal power of the element of one tank (Table 399, p. 1682). No effect with none, for example 0' }
+  f_aux_RE: { unit: '1', meaning: 'share of the volume of the tank that the element warms, at the top, from 0 to 1 (Table 399, p. 1682). It cannot be more than f_aux. No effect with none, for example 0' }
+  f_aux: { unit: '1', meaning: 'share of the volume of the tank that the heat pump warms, more than 0 and at most 1: the same as in passes-of-a-tank, 0.5 if none is entered (p. 1091). For a heat pump in a second tank that it warms from the bottom to the top it is 1, which is our rule. No effect with none, but it must still be above 0' }
+  R_dim: { unit: '1', meaning: 'number of equal heat pumps at this one tank (Table 399, p. 1685). No effect with the chosen reading, see element-beside-several-machines' }
+  Q_fou_pac: { unit: Wh, from: [heat-pump-in-an-hour.Q_fou, heat-pump-hot-water-before-heating.Q_fou], take: one, run: hot-water, meaning: 'heat that the heat pumps of this tank gave it in this hour, printed Qfou. The names with pac are ours' }
+  Q_rest_pac: { unit: Wh, from: [heat-pump-in-an-hour.Q_rest, heat-pump-hot-water-before-heating.Q_rest], take: one, run: hot-water, meaning: 'heat that the tank asked and they could not give, printed Qrest. It is all that was asked if the temperatures are past the limits of the machine' }
+  Q_cons_pac: { unit: Wh, from: [heat-pump-in-an-hour.Q_cons, heat-pump-hot-water-before-heating.Q_cons], take: one, run: hot-water, meaning: 'electricity that they used for it, printed Qcons, with their power at rest' }
+
+equations:
+  f_RE: { unit: '1', basis: 'The three cases of Is_RE, p. 1691, with Eq. 1811, p. 1109', is: "0 if Is_RE == 'none' else (1 if Is_RE == 'always' or (hleg > h_night_from and hleg < h_night_to) else 0)", meaning: '1 if the element may work in this hour. As printed, with “et”, an element for the night never works. We read “or”: from 0 to 5 h. See the readings limits-of-the-night and hour-from-23-to-24. The name is ours' }
+  Rat_faux: { unit: '1', basis: 'The words above Eq. 3166, p. 1692', is: f_aux_RE / f_aux, meaning: 'what the element warms of the water that the heat pump warms, from 0 to 1' }
+  Q_req_RE: { unit: Wh, eq: '3166', page: 1692, is: Rat_faux * Q_rest_pac if f_RE == 1 else 0 * Q_rest_pac, meaning: 'heat asked of the element. In an hour in which it may not work it is asked for nothing (p. 1691)' }
+  P_RE: { unit: W, basis: 'Pnom_RE in Eq. 3167, p. 1692. The name is ours', is: Pnom_RE, meaning: 'greatest power of the element. See the reading element-beside-several-machines' }
+  Q_fou_RE: { unit: Wh, eq: '3167', page: 1692, is: 'min(Q_req_RE, P_RE * one_hour)', meaning: 'heat that the element gives. It can work the whole hour, also if the heat pump ran for a part of it' }
+  Q_cons_RE: { unit: Wh, eq: '3168', page: 1692, is: Q_fou_RE, meaning: 'electricity that the element uses. All of it becomes heat' }
+  Q_fou: { unit: Wh, basis: 'The sentence under Eq. 3168, p. 1692', is: Q_fou_pac + Q_fou_RE, meaning: 'heat that the tank gets from the heat pump and the element together' }
+  Q_rest: { unit: Wh, basis: 'The sentence under Eq. 3168, p. 1692', is: Q_rest_pac - Q_fou_RE, meaning: 'heat that is still missing. A tank does not carry it over: its thermostat measures again in the next hour' }
+  Q_cons: { unit: Wh, basis: 'The last sentence of p. 1692', is: Q_cons_pac + Q_cons_RE, meaning: electricity of both together }
+  Q_cef_3_50: { unit: Wh, basis: 'The last sentence of p. 1692, with Eq. 1327, p. 820', is: Q_cons, meaning: 'the same under its place in the totals, printed Qcef(ECS ; électricité): 3 for hot water and 50 for electricity. For a tank take that of tank-totals-with-a-backup, see the reading element-of-a-tank-for-both' }
+
+outputs: [Q_fou, Q_cons, Q_rest, Q_fou_RE, Q_cons_RE, Q_cef_3_50]
+
+readings:
+  limits-of-the-night:
+    kind: error
+    question: May the element work after 23 h or before 5 h, or only if both are true at once?
+    where: The case Is_RE = 2, p. 1691, against Eq. 1811, p. 1109
+    options:
+      or:
+        says: After 23 h or before 5 h.
+        sets:
+          f_RE: "0 if Is_RE == 'none' else (1 if Is_RE == 'always' or hleg > h_night_from or hleg < h_night_to else 0)"
+      and:
+        says: Both at once, as printed. No hour is after 23 h and before 5 h, so the element never works.
+        effect: as-printed
+    chosen: or
+    because: >
+      The sentence says that it means the night of the method itself, and Eq. 1811 prints “ou” there, as do both conditions on p. 1111. With “et” the third choice of the table, an element that works at night, would be the same as no element.
+    in_2012: 'Eq. 1488 (p. 983) prints the night programme of a tank itself as “23h < hleg < 5h”, the same slip.'
+    status: Settled by the other passages. No official correction known.
+  hour-from-23-to-24:
+    kind: wording
+    question: May the element work from 23 to 24 h?
+    where: The case Is_RE = 2, p. 1691, with p. 1111
+    options:
+      'no':
+        says: No. 23 is not more than 23, as printed.
+        with: { tank-thermostat: { hour-from-23-to-24: 'no' } }
+      'yes':
+        says: Yes. The night then has six hours.
+        with: { tank-thermostat: { hour-from-23-to-24: 'yes' } }
+        sets:
+          f_RE: "0 if Is_RE == 'none' else (1 if Is_RE == 'always' or hleg >= h_night_from or hleg < h_night_to else 0)"
+    chosen: 'no'
+    because: The same as in the reading of this name of tank-thermostat. Page 1691 prints “more than” again, and p. 1111 says that the night lasts from 0 to 5 h.
+    status: No official answer known.
+  part-load-of-the-heat-pump:
+    kind: contradiction
+    question: Do starts and part load cost electricity when a heat pump that only makes hot water works as a backup?
+    where: The first sentence of §16.16.4.3.1 against its fourth dash, p. 1691
+    options:
+      as-in-sheet-8-23:
+        says: Yes for a machine that only makes hot water, and no for one that also heats rooms. That is what sheet 8.23 does.
+      never:
+        says: No, for neither. The machine makes hot water at full load, for a part of the hour.
+        effect: elsewhere
+        in: heat-pump-in-an-hour
+    chosen: as-in-sheet-8-23
+    because: >
+      The section begins by saying that the calculation is strictly identical to that of sheet 8.23, for machines that only make hot water, and names its part on part load. Figure 224 gives such a machine its own Dfou0 of 26 minutes, which only the cost of starts uses. The dashes are called reminders. The fourth says that the machine works at full load for hot water, and the fifth, on the time that is left for the heating, shows that these two describe a machine for both services. Sheet 8.23 has the same rule for that machine (pp. 809 and 818).
+    status: No official answer known.
+  element-beside-several-machines:
+    kind: gap
+    question: If several equal heat pumps warm one tank, is the power of the element that of one element, or does each machine have one?
+    where: Eq. 3167, p. 1692, with Rdim, p. 1685, and Qreqact and Qrestact, p. 1686
+    options:
+      one-element:
+        says: One element for the tank, with the power that is entered.
+      one-for-each-machine:
+        says: One for each machine.
+        sets:
+          P_RE: Pnom_RE * R_dim
+    chosen: one-element
+    because: >
+      The element is a third heater in the top of the tank (pp. 1679 and 1692), and not a part of the machine. Equation 3166 starts from Qrest, the result for all machines together, and not from Qrestact, that of one. Only a second factor would bring the machines back, and none is printed.
+    status: No official answer known.
+  correction-for-the-top:
+    kind: wording
+    question: Is the heat asked of the element always multiplied by the share of the tank, or only in some arrangements?
+    where: The words “dans certaines configurations”, p. 1692, with Eq. 3166
+    options:
+      always:
+        says: Always. The factor is 1 when both warm the same water.
+      only-if-chosen:
+        says: Only if the user says that the arrangement needs it. The formula here is for an arrangement without it.
+        sets:
+          Q_req_RE: Q_rest_pac if f_RE == 1 else 0 * Q_rest_pac
+    chosen: always
+    because: The equation has no condition, and no input says which arrangements are meant. With f_aux_RE equal to f_aux the factor is 1, so the equation holds for the others too.
+    status: Settled by the equation.
+  given-or-calculated-ratio:
+    kind: contradiction
+    question: Is the ratio of the two shares entered by the user, or calculated?
+    where: Rat_faux in the list of parameters, Table 399, p. 1682, against p. 1692
+    options:
+      calculated:
+        says: Calculated from the two shares.
+      entered:
+        says: Entered, whatever the two shares are.
+        effect: not-calculated
+    chosen: calculated
+    because: Page 1692 prints it as faux_RE divided by faux, and the table lists both of those too. An entered ratio could only repeat the result or contradict it.
+    status: Settled by p. 1692.
+  element-that-warms-more:
+    kind: gap
+    question: What if the element is said to warm more of the tank than the heat pump?
+    where: Rat_faux, p. 1692, with Table 399, p. 1682
+    options:
+      refused:
+        says: The data are refused.
+      not-more-than-one:
+        says: The factor is then 1.
+        effect: not-calculated
+      as-calculated:
+        says: The factor is then more than 1.
+        effect: not-calculated
+    chosen: refused
+    because: >
+      The table gives 1 as the highest value of Rat_faux, and both the figure and the words describe an element that warms a part of what the heat pump warms. With a factor above 1 the element could give more than is missing. Nothing is printed that would cut the factor off.
+    status: No official answer known.
+  only-while-the-heat-pump-stops:
+    kind: wording
+    question: Does the element also work in an hour in which the heat pump runs, but is too weak?
+    where: The last sentence of p. 1691, against the introduction, p. 1679
+    options:
+      whenever-heat-is-missing:
+        says: Yes. All that counts is that heat is missing and that the hour is permitted.
+      only-while-it-stops:
+        says: No. It only takes over while the heat pump is stopped.
+        sets:
+          Q_req_RE: Rat_faux * Q_rest_pac if f_RE == 1 and Q_fou_pac == 0 else 0 * Q_rest_pac
+    chosen: whenever-heat-is-missing
+    because: >
+      The introduction says that the element is there “essentiellement” for the time in which the other heaters stop. Page 1691 gives the rule: once the hours permit it, the element covers what the heat pump could not give. Equation 3166 has no other condition.
+    status: Settled by the page.
+  heat-in-the-tank:
+    kind: gap
+    question: Into which part of the tank does the heat of the element go?
+    where: The sentence under Eq. 3168 with Figure 226, p. 1692, and step 4, p. 1161
+    options:
+      with-the-heat-pump:
+        says: Into the zone of the backup, together with the heat of the heat pump.
+      top-of-the-tank:
+        says: Into the zones that the element itself warms.
+        effect: elsewhere
+        in: tank-zones
+    chosen: with-the-heat-pump
+    because: >
+      The page adds the heat to that of the heat pump, and gives the element no zone. The tank receives one amount from its backup, in one zone, however high its exchanger is (pp. 1095 and 1161). The factor of Eq. 3166 is how the sheet allows for the smaller part that the element warms.
+    status: No official answer known.
+  hour-forbidden-to-the-heat-pump:
+    kind: gap
+    question: May the element work in an hour in which the programme of the backup forbids heating, but its own allows it?
+    where: The last sentence of p. 1691, with f_p, p. 1109
+    options:
+      nothing-to-do:
+        says: No. The tank then asks its backup for nothing, so nothing is left for the element.
+      own-programme:
+        says: Yes. The element has a demand of its own in that hour.
+        effect: not-calculated
+    chosen: nothing-to-do
+    because: >
+      The element covers what the heat pump could not give (p. 1691), and that is the rest of a demand. In a forbidden hour the demand is 0 (p. 1109). The page also says that both heaters follow one sensor. So with a heat pump by day only and an element at night only, the element never works. Against it, p. 1679 says that the element mainly takes over while the other two heaters are stopped, but a stop by a limit of temperature or by the temperature of the sources is one too.
+    status: No official answer known.
+  element-and-the-heating:
+    kind: gap
+    question: If the machine also heats rooms, does the element cover heat that is missing for the rooms?
+    where: Eq. 3166, p. 1692, with Qrest,ch and Qrest,ecs, p. 1685
+    options:
+      hot-water-only:
+        says: No, only heat that is missing in the tank.
+      both:
+        says: Yes, the rest of both services.
+        effect: not-calculated
+    chosen: hot-water-only
+    because: The element stands in the tank, and p. 1692 counts its electricity under hot water. The machine gives its heat for the rooms without the tank.
+    status: Settled by the page.
+  heating-while-hot-water-is-missing:
+    kind: contradiction
+    question: May the machine heat the rooms in an hour in which it cannot make the hot water because of its limits of temperature?
+    where: The first dash of p. 1691, and p. 1462, against Eq. 1293, p. 813, with pp. 677 and 680
+    options:
+      time-that-is-left:
+        says: Yes, in the time that the hot water leaves, which is then the whole hour.
+      not-before-hot-water:
+        says: No. As long as the tank lacks heat, the machine gives none to the rooms.
+        effect: elsewhere
+        in: demand-on-one-of-several-heaters
+    chosen: time-that-is-left
+    because: >
+      Sheets 8.17 and 8.23 calculate only with time. A machine that a limit stops has worked for no part of the hour, so all of it is left for the rooms (pp. 677, 680, 813 and 818). Page 1691 calls its sentences reminders of that method, and its last dash builds the heating on the same time that is left. In every other hour the two agree: while hot water is missing, the machine works at full power for the whole hour. Two judges who saw only the pages chose this apart from each other, 68 and 76 % sure.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: not-before-hot-water
+      against: 'Page 1691 says clearly that the machine gives no heat to the rooms as long as the need for hot water is not covered entirely, and p. 1462 prints the same sentence for another machine.'
+  element-of-a-tank-for-both:
+    kind: contradiction
+    question: Under which use does the electricity of the element count, if the tank serves both hot water and heating?
+    where: The last sentence of p. 1692, against Eq. 1960 and its note, p. 1163
+    options:
+      by-the-demands:
+        says: Under both, by what was asked of the tank for each. That is what tank-totals-with-a-backup does.
+      hot-water:
+        says: Under hot water.
+        effect: elsewhere
+        in: tank-totals-with-a-backup
+    chosen: by-the-demands
+    because: >
+      The element belongs to the backup, and its electricity is added to Qcons of the backup. Equation 1960 divides that Qcons by the demands, and the note under it says that the result replaces the matrix of the heater itself. For a tank with hot water only both are the same.
+    status: No official answer known. The total does not change.
+  what-else-the-element-changes:
+    kind: gap
+    question: Do the efficiency, the load, the time of work and the heat from the source also change when the element works?
+    where: The last two sentences of p. 1692, with the outputs of Table 399, p. 1685
+    options:
+      nothing-else:
+        says: No. They stay those of the heat pump.
+      efficiency-of-both:
+        says: The efficiency becomes that of both together, Qfou divided by Qcons.
+        effect: not-calculated
+    chosen: nothing-else
+    because: >
+      The page names what it changes: Qfou, Qrest, Qcons and Qcef. The element takes no heat from the source and none of the time of the machine. No later step uses the efficiency of the hour. Its power is not added to that of the machine anywhere either.
+    status: No official answer known.
+
+domain:
+  - { require: hleg >= 0 and hleg <= one_day and floor(hleg / one_hour) * one_hour == hleg, because: 'it is a whole hour of the day (Table 399, p. 1681)' }
+  - { require: Pnom_RE >= 0, because: 'it is a power. Table 399 starts at 0 (p. 1682)' }
+  - { require: f_aux > 0 and f_aux <= 1, because: 'it is a share of the tank, and the ratio on p. 1692 divides by it' }
+  - { require: f_aux_RE >= 0 and f_aux_RE <= f_aux, because: 'the element warms a part of what the heat pump warms (Figure 226, p. 1692), and Table 399 gives 1 as the highest Rat_faux (p. 1682)' }
+  - { require: R_dim >= 1 and floor(R_dim) == R_dim, because: 'it is a number of machines, at least 1 (p. 1685)' }
+  - { require: Q_fou_pac >= 0 and Q_rest_pac >= 0 and Q_cons_pac >= 0, because: 'a heater gives heat and uses energy, and what is missing is never below 0 (Eq. 1296, p. 814)' }
+
+properties:
+  - name: no element changes nothing
+    when: Is_RE == 'none'
+    true: Q_fou == Q_fou_pac and Q_rest == Q_rest_pac and Q_cons == Q_cons_pac
+  - name: heat given and heat missing are together what the tank asked
+    zero: Q_fou + Q_rest - Q_fou_pac - Q_rest_pac
+  - name: the element turns all its electricity into heat
+    zero: (Q_cons - Q_cons_pac) - (Q_fou - Q_fou_pac)
+  - name: the element never gives more than its power, or more than what is missing
+    true: Q_fou_RE >= 0 and Q_fou_RE <= Pnom_RE * one_hour and Q_fou_RE <= Q_rest_pac
+  - name: by day an element for the night gives nothing
+    when: Is_RE == 'night' and hleg >= 5 * one_hour and hleg <= 23 * one_hour
+    zero: Q_fou_RE
+  - name: a strong element that warms the same water leaves nothing missing
+    when: Is_RE == 'always' and f_aux_RE == f_aux and Pnom_RE * one_hour >= Q_rest_pac
+    zero: Q_rest
+  - name: more missing heat never means less heat from the element
+    rises: { by: '250', of: [Q_rest_pac], outputs: [Q_fou_RE, Q_rest] }
+  - name: twice the energy and twice the power is twice every result
+    scale: { by: '2', of: [Pnom_RE, Q_fou_pac, Q_rest_pac, Q_cons_pac], grows: [Q_fou, Q_cons, Q_rest, Q_fou_RE, Q_cons_RE, Q_cef_3_50] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

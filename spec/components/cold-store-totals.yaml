@@ -1,0 +1,153 @@
+id: cold-store-totals
+title: Results of a tank with a cold reserve and its two heat pumps in one hour
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.21.4.4.1.1 and 16.21.4.4.2.1, pp. 1804 and 1811, with the count of step E1, p. 1805'
+  sheet: 16.21, heat pumps around a tank with a cold reserve
+summary: >
+  At the end of the hour the electricity of the two heat pumps is added up and shared between hot water and heating, in proportion to the heat that each asked for. This component does that, and says what the tank gave, what it lost to the room and whether hot water has been missing for too long.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour, as the last step. cold-store-draw describes the hour. Outside the heating season all results of the runs for heating are 0. The results go to generation-totals and generation-control, in place of those of tank-totals.
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step. The sheet adds powers in W and energies in Wh }
+  limite_report: { unit: '1', value: '24', section: step E1, page: 1805, meaning: 'number of hours above which the calculation must stop. The name is ours' }
+
+inputs:
+  Q_req_ECS: { unit: Wh, from: generation-control.Q_req_tot_sr, run: hot-water, meaning: 'heat asked for hot water in this hour alone, the same as in cold-store-draw' }
+  Q_req_CH: { unit: Wh, from: generation-control.Q_req, run: heating, meaning: 'heat asked for the rooms, the same as in cold-store-heat-for-the-rooms. 0 outside the season' }
+  Q_cons_eau_ecs: { unit: Wh, from: cold-store-water-heat-pump.Q_cons, run: hot-water, meaning: 'electricity of the water heat pump during hot water' }
+  Q_cons_eau_ch: { unit: Wh, from: cold-store-water-heat-pump.Q_cons, run: heating, meaning: 'the same during the heating' }
+  Q_cons_CO2_ecs: { unit: Wh, from: cold-store-co2-heat-pump.Q_cons, run: hot-water, meaning: 'electricity of the CO2 heat pump during hot water' }
+  Q_cons_CO2_ch: { unit: Wh, from: cold-store-co2-heat-pump.Q_cons, run: heating, meaning: 'the same during the heating' }
+  W_aux_pro_ecs: { unit: Wh, from: cold-store-water-heat-pump.W_aux_pro, run: hot-water, meaning: 'electricity of the pumps of the water heat pump during hot water' }
+  W_aux_pro_ch: { unit: Wh, from: cold-store-water-heat-pump.W_aux_pro, run: heating, meaning: 'the same during the heating' }
+  Q_reste_ECS: { unit: Wh, from: cold-store-co2-heat-pump.Q_reste, run: hot-water, meaning: 'heat for hot water that is still missing at the end of the hour, printed Qw_sto_unit_report' }
+  Q_reste_CH: { unit: Wh, from: cold-store-co2-heat-pump.Q_reste, run: heating, meaning: 'the same for the rooms, printed Qrest_ch' }
+  phi_pertes: { unit: W, from: cold-store-losses, meaning: 'heat that the tank loses in this hour, printed Pe' }
+  Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of the generation, 0 outside it. Page 1190 makes this the opposite of idEcs_seul (p. 1785), which is 1 in an hour for hot water only' }
+  Id_pos_gen: { unit: '1', meaning: '1 if the generation, and so the tank, is in the heated volume, 0 if not (p. 1153). See the reading tank-outside-the-heated-volume' }
+
+state:
+  Q_report_hour_1: { unit: Wh, from: cold-store-co2-heat-pump.Q_reste, run: hot-water, meaning: 'heat for hot water that was missing at the end of the hour before, printed Qw_sto_unit_report(h−1)', initial: { is: 0, because: 'Ours. Nothing was asked before the calculation starts' } }
+  nbh_report_1: { unit: '1', from: cold-store-totals.nbh_report, meaning: nbh_report of the hour before, initial: { is: 0, because: 'Ours. The sheet gives none' } }
+
+equations:
+  Q_cons_tot_ecs: { unit: Wh, page: 1804, basis: 'The box of results, printed without a number', is: Q_cons_eau_ecs + Q_cons_CO2_ecs + W_aux_pro_ecs, meaning: electricity used during hot water }
+  Q_cons_tot_ch: { unit: Wh, page: 1811, basis: 'The box of results, printed without a number', is: Q_cons_eau_ch + Q_cons_CO2_ch + W_aux_pro_ch, meaning: 'electricity used during the heating. 0 outside the season' }
+  part_ch: { unit: '1', page: '1804, 1811', basis: 'The last two formulas of p. 1811. The name is ours', is: Q_req_CH / (Q_req_ECS + Q_req_CH) if Aut_ch == 1 and Q_req_ECS + Q_req_CH > 0 else 0, meaning: 'part of the electricity that counts for heating. In an hour for hot water only it is 0, as p. 1804 prints. See the reading hour-without-a-demand' }
+  Q_cef_1_50: { unit: Wh, page: 1811, basis: 'The box of results, printed Qcef(1;50) without a number', is: part_ch * (Q_cons_tot_ecs + Q_cons_tot_ch), meaning: electricity for heating }
+  Q_cef_3_50: { unit: Wh, page: '1804, 1811', basis: 'The boxes of results, printed Qcef(3;50) without a number', is: (1 - part_ch) * (Q_cons_tot_ecs + Q_cons_tot_ch), meaning: electricity for hot water }
+  Q_fou_ECS: { unit: Wh, basis: 'Ours, from what steps E1 and E7 leave over', page: '1805, 1810', is: Q_req_ECS + Q_report_hour_1 - Q_reste_ECS, meaning: 'heat that the hot water got in this hour, with what was given of earlier hours. The name is ours. See the reading heat-that-counts-as-given' }
+  Q_fou_CH: { unit: Wh, basis: 'Ours, from what steps C1 to C6 leave over', page: '1812, 1816, 1817', is: Q_req_CH - Q_reste_CH, meaning: heat that the rooms got }
+  phi_vc_sto: { unit: Wh, page: 1804, basis: 'The box of results, printed ΦVC = Pe', is: Id_pos_gen * phi_pertes * one_hour, meaning: 'heat that the tank gives to the heated volume. Below 0 if the tank as a whole takes heat from it' }
+  nbh_report: { unit: '1', page: 1805, basis: 'Step E1, printed without a number', is: nbh_report_1 + 1 if Q_report_hour_1 > 0 else nbh_report_1, meaning: 'number of hours that began with hot water still missing, printed Nbhreport. See the reading count-that-never-falls' }
+  alerte_report: { unit: '1', page: 1805, basis: 'Step E1, printed without a number', is: 1 if nbh_report > limite_report else 0, meaning: '1 if the calculation must stop with a message, because the machines are too small. The page stops it, Table 417 (p. 1786) only speaks of a message, and here it is a sign and no more. The name is ours' }
+
+outputs: [Q_cef_1_50, Q_cef_3_50, Q_fou_ECS, Q_fou_CH, phi_vc_sto, nbh_report, alerte_report]
+
+readings:
+  hour-without-a-demand:
+    kind: gap
+    question: To which use does the electricity go in the heating season if neither hot water nor heating asks for heat?
+    where: 'The last two formulas on p. 1811, which then divide by 0'
+    options:
+      hot-water:
+        says: To hot water.
+      heating:
+        says: To heating.
+        sets:
+          part_ch: '0 if Aut_ch == 0 else (Q_req_CH / (Q_req_ECS + Q_req_CH) if Q_req_ECS + Q_req_CH > 0 else 1)'
+    chosen: hot-water
+    because: >
+      The formulas cannot be calculated then, although the machines may refill the tank and use power at rest. The tank is kept warm for hot water in every hour of the year, and in an hour for hot water only all electricity counts for it (p. 1804). tank-totals has the same choice for a tank that serves both.
+      Two rules for the same case elsewhere agree. Note 2 under Eq. 1960 (p. 1163) goes by the service of the heater, and Eq. 2018 (p. 1190) gives the electricity to the hot water if the heater is entered for hot water. Both machines here are entered so (pp. 1788 and 1791).
+      Against it, p. 667 gives what a heater for both services still uses without any demand to the heating. That line is about a heater at rest, and here the machines refill a tank. The total does not change. One of two judges who saw only the pages chose this, and the other judge and the reader chose the heating. They did not have Eq. 2018 before them.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: heating
+      against: 'Page 667 names the case of no demand for a heater with both services, and gives the electricity to the heating.'
+  heat-that-counts-as-given:
+    kind: contradiction
+    question: Which heat does the generation count as given?
+    where: 'Qfou in the boxes of results, pp. 1804 and 1811, against Qrest_ch there and Eq. 1028, p. 677'
+    options:
+      heat-that-the-uses-got:
+        says: 'What the hot water and the rooms got: what they asked less what is still missing.'
+      heat-of-the-machines:
+        says: 'What the machines gave, Qfou_PAC_Eau_Eau + Qsout_PAC_Eau_Eau + Qfou_PAC_CO2, as the boxes print. In an hour in which the tank is refilled that is more than was asked. It is one sum for both uses, and is not written out.'
+        effect: not-calculated
+    chosen: heat-that-the-uses-got
+    because: >
+      The generation takes the heat given off the heat asked to find what is still missing (Eq. 1028, p. 677). The heat that the machines put into the tank is not that, and the difference could then be below 0. The page prints the rest for the rooms itself, and the sheet keeps the rest for the hot water in the tank. So the printed Qfou can only be a result to look at. tank-totals has the same rule (Eqs. 1953 to 1958).
+    status: Shown from the equations. No official answer known.
+  tank-outside-the-heated-volume:
+    kind: gap
+    question: Do the losses warm the home if the tank stands outside the heated volume?
+    where: 'ΦVC = Pe, p. 1804'
+    options:
+      only-inside:
+        says: Only if the generation is in the heated volume.
+      always:
+        says: 'Always, as printed. Pass 1 for Id_pos_gen.'
+        effect: elsewhere
+        in: caller
+    chosen: only-inside
+    because: 'ΦVC is the name of the losses to the heated volume in the whole method. The tank stands where its generation is, and for other tanks Eq. 1961 (p. 1163) multiplies the losses by the indicator of that place. This sheet does not name the indicator.'
+    status: No official answer known.
+  count-that-never-falls:
+    kind: wording
+    question: Does the count of hours with missing hot water start again after an hour in which nothing was missing?
+    where: 'The box with Nbhreport, p. 1805, and Table 417, p. 1786'
+    options:
+      never:
+        says: 'No. It counts all such hours of the year.'
+      starts-again:
+        says: Yes. Only hours in a row count.
+        sets:
+          nbh_report: nbh_report_1 + 1 if Q_report_hour_1 > 0 else 0
+    chosen: never
+    because: 'The step only adds one or skips the box, and nothing sets it back. Table 417 calls it the number of hours in which the need was not covered. Eq. 1780 (p. 1095) does the same for other tanks.'
+    status: The step settles it. No official answer known.
+
+domain:
+  - { require: Aut_ch == 0 or Aut_ch == 1, because: it is an indicator }
+  - { require: Q_req_ECS >= 0 and Q_req_CH >= 0, because: a demand is not negative }
+  - { require: Aut_ch == 1 or Q_req_CH == 0, because: 'outside the season the rooms ask for nothing' }
+  - { require: Q_cons_eau_ecs >= 0 and Q_cons_eau_ch >= 0 and Q_cons_CO2_ecs >= 0 and Q_cons_CO2_ch >= 0 and W_aux_pro_ecs >= 0 and W_aux_pro_ch >= 0, because: no machine makes electricity }
+  - { require: Q_reste_ECS >= 0 and Q_reste_ECS <= Q_req_ECS + Q_report_hour_1, because: no more can be missing than was asked }
+  - { require: Q_reste_CH >= 0 and Q_reste_CH <= Q_req_CH, because: the same for the rooms }
+  - { require: Q_report_hour_1 >= 0, because: it is what was missing }
+  - { require: Id_pos_gen == 0 or Id_pos_gen == 1, because: it is an indicator }
+  - { require: nbh_report_1 >= 0 and nbh_report_1 == floor(nbh_report_1), because: it counts hours }
+
+properties:
+  - name: all electricity is counted, and once
+    zero: Q_cef_1_50 + Q_cef_3_50 - Q_cons_eau_ecs - Q_cons_eau_ch - Q_cons_CO2_ecs - Q_cons_CO2_ch - W_aux_pro_ecs - W_aux_pro_ch
+  - name: each use pays in proportion to what it asked
+    when: Q_req_ECS + Q_req_CH > 0
+    zero: (Q_cef_1_50 * Q_req_ECS - Q_cef_3_50 * Q_req_CH) / (Q_req_ECS + Q_req_CH)
+  - name: without a demand for the rooms nothing counts for heating
+    when: Q_req_CH == 0
+    zero: Q_cef_1_50
+  - name: a tank outside the heated volume warms no room
+    when: Id_pos_gen == 0
+    zero: phi_vc_sto
+  - name: what was asked is given or still missing
+    zero: abs(Q_req_ECS + Q_report_hour_1 - Q_fou_ECS - Q_reste_ECS) + abs(Q_req_CH - Q_fou_CH - Q_reste_CH)
+  - name: nobody gets more than was asked
+    true: Q_fou_ECS >= 0 and Q_fou_ECS <= Q_req_ECS + Q_report_hour_1 and Q_fou_CH >= 0 and Q_fou_CH <= Q_req_CH
+  - name: the warning comes after 24 hours and not before
+    true: (alerte_report == 1) == (nbh_report >= 25)
+  - name: the count rises by one at most, and never falls
+    true: nbh_report >= nbh_report_1 and nbh_report <= nbh_report_1 + 1
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: 'Rounding only. Every formula is closed'

@@ -11,11 +11,17 @@ const ENDS: [i64; 13] = [0, 744, 1416, 2160, 2880, 3624, 4344, 5088, 5832, 6552,
 const DRAWS: [&str; 4] = ["hot-water/draw-1", "hot-water/draw-2", "hot-water/draw-3", "hot-water/draw-4"];
 /// The needs and the uses of the results by month.
 const NEEDS: [&str; 3] = ["heating-and-cooling-need.Q_sys_ch", "heating-and-cooling-need.Q_sys_fr", "hot-water-needs.Q_w_bruts_gr"];
-const USES: [&str; 8] = ["ch", "fr", "ecs", "ecl", "auxvent", "auxdist", "deplacement", "mobilier"];
+/// The electricity of each use, in the order of own-electricity-of-a-building, and what that says of the panels.
+const USED: [&str; 8] = ["energy-use-of-a-zone-or-building.W_elec_cons_ch", "energy-use-of-a-zone-or-building.W_elec_cons_fr", "energy-use-of-a-zone-or-building.W_elec_cons_ecs", "energy-use-of-a-zone-or-building.W_elec_cons_ecl",
+    "energy-use-of-a-zone-or-building.W_elec_cons_auxvent", "energy-use-of-a-zone-or-building.W_elec_cons_auxdist", "energy-use-of-a-zone-or-building.W_elec_cons_depl", "electricity-of-appliances.W_cef_mobilier"];
+const OWN: [&str; 4] = ["E_elec_prod_PV", "E_elec_prod_coge", "E_elec_prod_PV_AC", "E_elec_prod_coge_AC"];
 const HOT: &str = "hot-water";
 /// The two heat pumps of one generation.
 const PUMPS: [&str; 2] = ["heating", "second"];
 const ROOMS: [&str; 4] = ["heating/rooms-1", "heating/rooms-2", "heating/rooms-3", "heating/rooms-4"];
+/// The two generations of a home without pipes, and what gets sun on its roof.
+const FIRES: [&str; 2] = ["stove", "radiators"];
+const ROOF: [&str; 2] = ["collectors", "panels"];
 /// The generation that heats, in its run for cooling.
 const COLD: &str = "heating/cooling";
 /// Options of the summer comfort without a formula, which this file follows: they say what the caller passes on.
@@ -33,12 +39,14 @@ pub enum Run {
     Cooled, Buffer, DhCooled, DhBuffer,
     /// Flats in several groups, with one generation of two heat pumps, shared pipes and a shared tank.
     Flats, DhFlats,
+    /// A home without heating pipes: a stove, electric radiators, and collectors for the tank and panels on its roof.
+    Stove, DhStove,
 }
 impl Run {
     pub fn named(name: &str) -> Option<Run> {
-        Some(match name { "bbio" => Run::Bbio, "element" => Run::Element, "heat-pump" => Run::HeatPump, "dh" => Run::Dh, "dh-element" => Run::DhElement, "dh-heat-pump" => Run::DhHeatPump, "cooled" => Run::Cooled, "buffer" => Run::Buffer, "dh-cooled" => Run::DhCooled, "dh-buffer" => Run::DhBuffer, "flats" => Run::Flats, "dh-flats" => Run::DhFlats, _ => return None })
+        Some(match name { "bbio" => Run::Bbio, "element" => Run::Element, "heat-pump" => Run::HeatPump, "dh" => Run::Dh, "dh-element" => Run::DhElement, "dh-heat-pump" => Run::DhHeatPump, "cooled" => Run::Cooled, "buffer" => Run::Buffer, "dh-cooled" => Run::DhCooled, "dh-buffer" => Run::DhBuffer, "flats" => Run::Flats, "dh-flats" => Run::DhFlats, "stove" => Run::Stove, "dh-stove" => Run::DhStove, _ => return None })
     }
-    pub fn summer(self) -> bool { matches!(self, Run::Dh | Run::DhElement | Run::DhHeatPump | Run::DhCooled | Run::DhBuffer | Run::DhFlats) }
+    pub fn summer(self) -> bool { matches!(self, Run::Dh | Run::DhElement | Run::DhHeatPump | Run::DhCooled | Run::DhBuffer | Run::DhFlats | Run::DhStove) }
     /// With heating pipes and a tank. And with a heat pump for the tank.
     fn systems(self) -> bool { !matches!(self, Run::Bbio | Run::Dh) }
     fn pump(self) -> bool { matches!(self, Run::HeatPump | Run::DhHeatPump) }
@@ -47,15 +55,19 @@ impl Run {
     fn buffer(self) -> bool { matches!(self, Run::Buffer | Run::DhBuffer) }
     /// With one generation for all groups and services.
     fn shared(self) -> bool { matches!(self, Run::Flats | Run::DhFlats) }
+    /// With a generation for each kind of emitter, and without pipes.
+    fn stove(self) -> bool { matches!(self, Run::Stove | Run::DhStove) }
     /// The tags of the generations.
-    fn generations(self) -> &'static [&'static str] { if self.shared() { &[""] } else { &["heating", HOT] } }
+    fn generations(self) -> &'static [&'static str] { if self.shared() { &[""] } else if self.stove() { &[FIRES[0], FIRES[1], HOT] } else { &["heating", HOT] } }
 }
 
 #[derive(Clone)]
 pub struct Year {
     /// The tags of the groups. One group has none.
     groups: Vec<&'static str>,
-    pub w: World, run: Run, changes: Vec<Vec<(usize, f64, f64, f64)>>, first_window: usize, months: [Vec<f64>; 3], uses: Vec<f64>, table: Vec<[Vec<f64>; 2]>, swing: Vec<Swing>,
+    pub w: World, run: Run, changes: Vec<Vec<(usize, f64, f64, f64)>>, first_window: usize, months: [Vec<f64>; 3],
+    /// Of the year, and then by month: what is imported, the needs, what is used, and the electricity of the panels and what the home uses of it.
+    table: Vec<[Vec<f64>; 4]>, swing: Vec<Swing>,
 }
 /// A small warmth without weather, people or sun, carried along with the conductances of each hour. Where the heating runs, it holds the operative temperature.
 #[derive(Clone)]
@@ -96,6 +108,12 @@ fn small(x: f64) -> f64 { if x.abs() < 1e-9 { 0.0 } else { x } }
 fn tag(g: &str, t: &'static str) -> &'static str { if g.is_empty() { t } else { forever(&format!("{g}/{t}")) } }
 /// A result of a group: `component.result`.
 fn of(g: &str, key: &str) -> String { let (c, k) = key.split_once('.').unwrap(); address(c, g, k) }
+fn add(sum: &mut Vec<f64>, x: &[f64]) { sum.resize(x.len(), 0.0); for (a, b) in sum.iter_mut().zip(x) { *a += b; } }
+/// What the home takes besides electricity: the amounts after the eight uses that the data lists for the Cep.
+fn fuels(w: &World) -> Vec<f64> {
+    let of = |k: &str| match w.data(&format!("cep-of-a-building.{k}")) { Some(Ws(l)) => l[l.len().min(8)..].to_vec(), _ => vec![] };
+    of("poste").iter().zip(of("energie")).map(|(p, e)| w.get(&format!("energy-use-of-a-zone-or-building.Q_cef_{p}_{e}"))).collect()
+}
 fn count(n: usize) -> Val { V((0..n).map(|x| x as f64).collect()) }
 
 impl Year {
@@ -111,10 +129,14 @@ impl Year {
         } }
         w.members.insert("gen", run.generations().to_vec());
         if run.shared() { w.members.insert("generator", PUMPS.to_vec()); }
+        if run.stove() {
+            w.members.extend([("dp", FIRES.to_vec()), ("field", vec![ROOF[1]])]);
+            w.beside.push([ROOF[0], HOT]);
+        }
         w.own.extend([("theta_op_1", 9), ("theta_op_2", 9)]);
         w.first.extend([("theta_i_first", 19.0), ("theta_mq_first", 18.0), ("theta_op_first", 19.0)]);   // omega_i_first is we of hour 1, see below
         let n = groups.len();
-        let mut y = Year { groups, w, run, changes: vec![vec![(1, 1.0, 0.0, 3.0)]; n], first_window: 0, months: Default::default(), uses: vec![0.0; 8], table: vec![[vec![0.0; 8], vec![0.0; 3]]; 12], swing: vec![Swing::new(1.0); n] };
+        let mut y = Year { groups, w, run, changes: vec![vec![(1, 1.0, 0.0, 3.0)]; n], first_window: 0, months: Default::default(), table: vec![Default::default(); 13], swing: vec![Swing::new(1.0); n] };
         let (w, groups) = (&mut y.w, y.groups.clone());
         for h in 1..=8760 {                                         // the restart looks ahead in the timetable, the adaptive period in the weather
             clock(w, f, h)?;
@@ -129,15 +151,15 @@ impl Year {
         w.run("weekly-occupied-hours", "", vec![("p_s_occ", V(f.tables["p_s_occ"].concat()))])?;
         w.run("reference-area", "", vec![])?;
         if run != Run::Bbio {
-            if !w.chosen("heating-and-cooling-need", "emitter-in-summer-comfort", "as-in-bbio") { for g in &groups { w.run("equivalent-emitter-of-a-group", g, vec![])?; } }
+            if !w.chosen("heating-and-cooling-need", "emitter-in-summer-comfort", "as-in-bbio") { for g in &groups { let given = if run.stove() { shares(w)? } else { vec![] }; w.run("equivalent-emitter-of-a-group", g, given)?; } }
             for g in &groups { w.run("hot-water-taps", g, vec![])?; }
         }
-        if run.systems() { w.run("setpoint-of-a-tank", HOT, vec![])?; }
+        if run.stove() { for c in ["setpoint-of-a-backup", "passes-of-a-tank"] { w.run(c, HOT, vec![])?; } } else if run.systems() { w.run("setpoint-of-a-tank", HOT, vec![])?; }
         if run.buffer() { w.run("setpoint-of-a-tank", "heating", vec![])?; }
         if run.cools() { w.run("equivalent-cooling-emitter-of-a-group", "", vec![])?; }
         if run.shared() { w.run("floor-area-shares-of-a-generation", "", vec![])?; }
         if run.pump() { w.run("heat-pump-water-heater-data", HOT, vec![])?; }
-        if run.systems() {
+        if run.systems() && !run.stove() {
             for s in if run.pump() { vec!["heating", HOT] } else if run.shared() { vec!["heating", "second/heating", HOT] } else { vec!["heating"] } {
                 w.run("heat-pump-performance-table", s, vec![])?;
                 // the hot water of a machine that also heats has no correction for part load
@@ -185,7 +207,7 @@ impl Year {
             if run.systems() {
                 for k in ["Aut_ch", "Aut_fr"] {
                     let own = groups.iter().map(|g| w.get(&of(g, &format!("running-season-of-a-group.{k}_eff")))).fold(0.0, f64::max);
-                    for (n, s) in run.generations().iter().enumerate() { w.set(&of(s, &format!("season-of-a-generation.{k}")), if n == 0 { own } else { 0.0 }); }
+                    for s in run.generations() { w.set(&of(s, &format!("season-of-a-generation.{k}")), if *s == HOT { 0.0 } else { own }); }
                 }
             }
         }
@@ -276,12 +298,18 @@ impl Year {
         }
         }
         if run.systems() {
-            if run.shared() { shared(w, &groups)?; } else { systems(w, run)?; }
-            let used = w.val("own-electricity-of-a-building.W_elec_IMP").v();
-            for (u, x) in self.uses.iter_mut().zip(&used) { *u += x; }
-            let month = &mut self.table[w.get("legal-time.IMOIS") as usize - 1];
-            for (u, x) in month[0].iter_mut().zip(used) { *u += x; }
-            for (u, k) in month[1].iter_mut().zip(NEEDS) { for g in &groups { *u += w.get(&of(g, k)); } }
+            if run.shared() { shared(w, &groups)?; } else if run.stove() { stove(w)?; } else { systems(w, run)?; }
+            let fuels = fuels(w);
+            let imported = [w.val("own-electricity-of-a-building.W_elec_IMP").v(), fuels.clone()].concat();
+            let used = [USED.map(|k| w.get(k)).to_vec(), fuels].concat();
+            let made = OWN.map(|k| w.get(&format!("own-electricity-of-a-building.{k}")));
+            for t in [0, w.get("legal-time.IMOIS") as usize] {
+                let [a, needs, b, c] = &mut self.table[t];
+                add(a, &imported);
+                for g in &groups { add(needs, &NEEDS.map(|k| w.get(&of(g, k)))); }
+                add(b, &used);
+                add(c, &made);
+            }
         }
         if let (true, Ok(m)) = (bbio, ENDS.binary_search(&(h as i64))) {
             w.month = (ENDS[m - 1] + 1, h as i64);
@@ -302,13 +330,16 @@ impl Year {
         show(w, "season-dates", &["j_debut_ch", "j_fin_ch", "j_debut_fr", "j_fin_fr"]);
         if cep {
             w.run("cooling-lump-sum", "", vec![])?;
-            w.run("cep-of-a-building", "", vec![("Q_imp", V(self.uses.clone()))])?;
+            let (year, table) = self.table.split_first().unwrap();
+            let amounts = ["poste", "energie"].map(|k| (k, w.data(&format!("cep-of-a-building.{k}")).unwrap().clone()));
+            let energy = |q: &[f64], lump: f64| [amounts.to_vec(), vec![("niveau", W("building")), ("Q", V(q.to_vec())), ("Cef_fr_elec_refroidissement", N(lump))]].concat();
+            w.run("cep-of-a-building", "", vec![("Q_imp", V(year[0].clone()))])?;
             let all = w.outputs("cep-of-a-building");
             show(w, "cep-of-a-building", all);
             // the same by month, use and kind of energy. The lump sum for cooling belongs to the year alone
             let mut months: Vec<(String, Vec<f64>)> = vec![];
-            for [used, needs] in &self.table {
-                w.run("energy-by-use-and-kind", "", vec![("niveau", W("building")), ("poste", Ws(USES.to_vec())), ("energie", Ws(vec!["elec"; 8])), ("Q", V(used.clone())), ("Cef_fr_elec_refroidissement", N(0.0))])?;
+            for [imported, needs, ..] in table {
+                w.run("energy-by-use-and-kind", "", energy(imported, 0.0))?;
                 w.run("monthly-needs-with-equipment", "", vec![("poste", Ws(vec!["ch", "fr", "ecs"])), ("Q_req", V(needs.clone()))])?;
                 let of = ["energy-by-use-and-kind", "monthly-needs-with-equipment"].iter().flat_map(|c| w.outputs(c).iter().map(move |k| (*k, format!("{c}.{k}"))));
                 for (n, (k, key)) in of.enumerate() {
@@ -317,6 +348,25 @@ impl Year {
                 }
             }
             out.extend(months.into_iter().filter(|m| m.1.iter().any(|x| *x != 0.0)).map(|(k, v)| (k, V(v))));
+            // a home that makes electricity has a second table, of what it uses. And what it makes, and its wood
+            if self.run.stove() {
+                let own = |made: &[f64]| OWN.iter().zip(made).map(|(k, x)| (*k, N(*x))).collect();
+                let lump = w.get("cooling-lump-sum.Cef_fr_elec_refroidissement_bat");
+                w.run("wood-by-heater-and-fuel", "", vec![("Q", V(year[2][8..].to_vec()))])?;
+                w.run("energy-by-use-and-kind", "imported", energy(&year[0], lump))?;
+                w.run("energy-by-use-and-kind", "used", energy(&year[2], lump))?;
+                w.run("own-electricity-by-month", "", own(&year[3]))?;
+                let mut last: Vec<(String, String, Vec<f64>)> = vec![];
+                for (c, tag, name) in [("energy-by-use-and-kind", "imported", "imported"), ("energy-by-use-and-kind", "used", "used"), ("own-electricity-by-month", "", "own"), ("wood-by-heater-and-fuel", "", "wood")] {
+                    last.extend(w.outputs(c).iter().map(|k| { let key = address(c, tag, k); (format!("{name}.{k}"), key.clone(), vec![w.get(&key)]) }));
+                }
+                for [_, _, used, made] in table {
+                    w.run("energy-by-use-and-kind", "used", energy(used, 0.0))?;
+                    w.run("own-electricity-by-month", "", own(made))?;
+                    for (name, key, l) in &mut last { if name.starts_with("used") || name.starts_with("own") { l.push(w.get(key)); } }
+                }
+                for (name, _, l) in last { out.push((name.clone(), N(l[0]))); if l[1..].iter().any(|x| *x != 0.0) { out.push((format!("month.{name}"), V(l[1..].to_vec()))); } }
+            }
         } else if self.run.summer() {
             for s in &self.swing { if s.growth > MOST_GROWTH { return Err(format!("the free swing of the house grows {:.1} times", s.growth)); } }
             for g in &self.groups { w.run("summer-degree-hours", g, vec![])?; }
@@ -417,16 +467,7 @@ fn systems(w: &mut World, run: Run) -> Go<()> {
     w.run("generation-control", HOT, vec![])?;
     w.run("air-around-the-generation", HOT, vec![])?;
     w.run("tank-losses", HOT, vec![])?;
-    let nothing = |names: &[&'static str]| names.iter().map(|k| (*k, N(0.0))).collect::<Vec<_>>();
-    for (n, d) in DRAWS.into_iter().enumerate() {
-        let mut given = vec![("passage", W(if d == DRAWS[0] { "first" } else { "later" }))];
-        if d == DRAWS[0] { given.extend(nothing(&["Q_report_before", "V_p_before"])); }
-        given.extend(before(w, &DRAWS, n));
-        w.run("tank-draw", d, given)?;
-        let k = format!("tank-draw@{d}.Q_w_sto_unit_report");
-        w.set(&k, small(w.get(&k)));
-        w.run("tank-zones", d, vec![])?;
-    }
+    draws(w)?;
     w.run("tank-thermostat", HOT, vec![])?;
     if pump {
         w.run("heat-pump-air-source", HOT, vec![])?;
@@ -440,8 +481,7 @@ fn systems(w: &mut World, run: Run) -> Go<()> {
     } else {
         w.run("joule-generator", HOT, vec![])?;
     }
-    w.run("tank-zones", "hot-water/heating", vec![])?;
-    for z in 1..=4 { let k = format!("tank-zones@hot-water/heating.theta_b{z}"); if (w.get(&k) - 55.0).abs() < 1e-9 { w.set(&k, 55.0); } }     // rounding
+    last_zones(w)?;
     w.run("tank-totals", HOT, vec![])?;
     let k = "tank-totals@hot-water.Q_fou_ECS";
     w.set(k, small(w.get(k)));
@@ -452,7 +492,90 @@ fn systems(w: &mut World, run: Run) -> Go<()> {
     w.run("energy-use-of-a-zone-or-building", "", vec![("Q_cef_gen_gr", V(["generation-totals@heating.Q_cef_gen_1_50", "generation-totals@heating.Q_cef_gen_2_50", "generation-totals@hot-water.Q_cef_gen_3_50"].iter().enumerate().filter(|(n, _)| cools || run == Run::DhCooled || *n != 1).map(|(_, k)| w.get(k)).collect()))])?;
     w.run("own-electricity-of-a-building", "", vec![])
 }
+/// Four times water from the tank, each from the zones that the last one left.
+fn draws(w: &mut World) -> Go<()> {
+    for (n, d) in DRAWS.into_iter().enumerate() {
+        let mut given = vec![("passage", W(if n == 0 { "first" } else { "later" }))];
+        if n == 0 { given.extend([("Q_report_before", N(0.0)), ("V_p_before", N(0.0))]); }
+        given.extend(before(w, &DRAWS, n));
+        w.run("tank-draw", d, given)?;
+        tidy(w, &format!("tank-draw@{d}.Q_w_sto_unit_report"));
+        w.run("tank-zones", d, vec![])?;
+    }
+    Ok(())
+}
+/// The zones at the end of the hour. A zone at its setpoint is there exactly.
+fn last_zones(w: &mut World) -> Go<()> {
+    w.run("tank-zones", "hot-water/heating", vec![])?;
+    for z in 1..=4 { let k = format!("tank-zones@hot-water/heating.theta_b{z}"); if (w.get(&k) - 55.0).abs() < 1e-9 { w.set(&k, 55.0); } }
+    Ok(())
+}
+fn tidy(w: &mut World, k: &str) { let x = small(w.get(k)); w.set(k, x) }
 
+/// The shares of the emitters. The links offer the share of every part of the house once, and the text of the component says which goes with which emitter.
+fn shares(w: &mut World) -> Go<Vec<(&'static str, Val)>> {
+    w.run("emitter-shares-with-a-stove", "", vec![])?;
+    let (mut area, mut heat) = (vec![], vec![]);
+    for (room, s) in emitters(w) {
+        let share = |k: String| w.has(&k).then(|| w.get(&k));
+        area.push(share(format!("emitter-shares-with-a-stove.Rat_s_{room}")).unwrap());
+        // alone in its rooms it does everything
+        heat.push(share(format!("emitter-shares-with-a-stove.Rat_t_{}_{room}", if s == FIRES[0] { "poele" } else { "autre" })).unwrap_or(1.0));
+    }
+    Ok(vec![("Rat_s_ch", V(area)), ("Rat_t_ch", V(heat))])
+}
+/// The rooms and the generation of each emitter.
+fn emitters(w: &World) -> Vec<(&'static str, &'static str)> {
+    match (w.data("emitters.rooms"), w.data("emitters.generation")) { (Some(Ws(a)), Some(Ws(b))) => a.iter().copied().zip(b.iter().copied()).collect(), _ => vec![] }
+}
+
+/// Fan, stove, electric radiators, a tank with sun and an element, panels and the electricity of one hour. Nothing has pipes for heating.
+fn stove(w: &mut World) -> Go<()> {
+    let owners = emitters(w);
+    // the emitters of one network. The fields would add up all emitters of the group
+    let own = |w: &World, k: &str, s: &str| w.val(k).v().iter().zip(&owners).filter(|(_, o)| o.1 == s).map(|(x, _)| x).sum::<f64>();
+    let asked = FIRES.map(|s| own(w, "heating-and-cooling-need.Q_sys_ch_em", s));
+    w.run("extract-fan", "", vec![])?;
+    // Heating
+    for (s, q) in FIRES.into_iter().zip(asked) {
+        let given = vec![("Q_sys_ch_ds", N(q)), ("Rat_eff_ch_ds", N(own(w, "equivalent-emitter-of-a-group.Rat_eff_ch", s)))];
+        w.run("pipes-between-groups", s, given)?;
+    }
+    w.run("demand-of-a-group-on-the-generators", "", vec![("Q_sys_gr", V(asked.to_vec()))])?;
+    for (s, run, heater) in [(FIRES[0], "stove/heating", "wood-stove"), (FIRES[1], "radiators/heating", "joule-generator")] {
+        w.run("generation-control", run, vec![])?;
+        w.run("temperature-of-a-generation", s, vec![])?;
+        w.run(heater, s, vec![])?;
+        w.run("heat-of-several-heaters", run, vec![])?;
+        tidy(w, &address("heat-of-several-heaters", run, "Q_rep"));
+        w.run("generation-totals", s, vec![])?;
+    }
+    // Sun on the roof
+    for s in ROOF { for c in ["sun-and-sky-on-a-surface", "shading-by-horizon", "shading-by-masks"] { w.run(c, s, vec![])?; } }
+    // Hot water: the sun warms the tank before the element does
+    w.run("hot-water-needs", "", vec![])?;
+    w.run("hot-water-pipes-of-a-group", "", vec![])?;
+    for c in ["generation-control", "air-around-the-generation", "tank-losses"] { w.run(c, HOT, vec![])?; }
+    draws(w)?;
+    w.run("tank-temperature-at-the-exchanger", "hot-water/base", vec![])?;
+    w.run("solar-loop", ROOF[0], vec![])?;
+    w.run("tank-zones", "hot-water/base", vec![])?;
+    w.run("tank-thermostat-of-a-backup", HOT, vec![])?;
+    w.run("joule-generator", HOT, vec![])?;
+    last_zones(w)?;
+    w.run("tank-totals", HOT, vec![])?;
+    tidy(w, "tank-totals@hot-water.Q_fou_ECS");
+    // two heaters: the element, and the collectors, whose pump is an amount of its own below
+    let given = vec![("Q_cef_3_50", V(vec![w.get("tank-totals@hot-water.Q_cef_3_50"), 0.0])), ("phi_vc", V(vec![w.get("tank-totals@hot-water.phi_vc_gnr"), w.get("solar-loop@collectors.phi_vc")]))];
+    w.run("generation-totals", HOT, given)?;
+    // For the next hour, and the electricity
+    if !w.chosen("recovered-losses", "in-which-calculations", "th-c-only") { w.run("recovered-losses", "", vec![])?; }
+    w.run("electricity-of-appliances", "", vec![])?;
+    let used = ["generation-totals@stove.Q_cef_gen_1_50", "generation-totals@radiators.Q_cef_gen_1_50", "generation-totals@hot-water.Q_cef_gen_3_50", "solar-loop@collectors.Q_cef_3_50", "wood-stove@stove.Q_cef_1_40"].map(|k| w.get(k));
+    w.run("energy-use-of-a-zone-or-building", "", vec![("Q_cef_gen_gr", V(used.to_vec()))])?;
+    for c in ["solar-panels", "solar-inverter"] { w.run(c, ROOF[1], vec![])?; }
+    w.run("own-electricity-of-a-building", "", vec![])
+}
 
 /// Heating from a tank that the heat pump warms through pipes at its top and bottom.
 fn buffer(w: &mut World) -> Go<()> {
@@ -510,7 +633,6 @@ fn shared(w: &mut World, groups: &[&'static str]) -> Go<()> {
     let every = |w: &mut World, names: &[&'static str]| -> Go<()> { for c in names { for g in groups { w.run(c, g, vec![])?; } } Ok(()) };
     let one = |w: &mut World, names: &[&'static str], s: &'static str| -> Go<()> { for c in names { w.run(c, s, vec![])?; } Ok(()) };
     let nothing = |names: &[&'static str]| names.iter().map(|k| (*k, N(0.0))).collect::<Vec<_>>();
-    let tidy = |w: &mut World, k: &str| { let x = small(w.get(k)); w.set(k, x) };
     one(w, &["extract-fan", "heat-pump-air-source"], "")?;
     // What is asked
     every(w, &["temperatures-of-the-heating-pipes", "losses-of-the-heating-pipes"])?;
@@ -521,14 +643,7 @@ fn shared(w: &mut World, groups: &[&'static str]) -> Go<()> {
     one(w, &["temperature-of-a-generation", "air-around-the-generation"], "")?;
     // The tank and its heat pump: hot water comes first
     one(w, &["tank-losses"], HOT)?;
-    for (n, d) in DRAWS.into_iter().enumerate() {
-        let mut given = vec![("passage", W(if n == 0 { "first" } else { "later" }))];
-        if n == 0 { given.extend(nothing(&["Q_report_before", "V_p_before"])); }
-        given.extend(before(w, &DRAWS, n));
-        w.run("tank-draw", d, given)?;
-        tidy(w, &format!("tank-draw@{d}.Q_w_sto_unit_report"));
-        w.run("tank-zones", d, vec![])?;
-    }
+    draws(w)?;
     w.run("tank-thermostat", HOT, vec![])?;
     w.run("tank-temperature-at-the-exchanger", "hot-water/base", vec![])?;
     w.run("heat-pump-at-full-load", HOT, vec![("theta_aval", From(&["tank-temperature-at-the-exchanger.theta_b_moy_ech"]))])?;
@@ -537,8 +652,7 @@ fn shared(w: &mut World, groups: &[&'static str]) -> Go<()> {
     let alone = 1.0 - w.get("season-of-a-generation.Aut_ch");
     let rest = w.get("heat-pump-part-load-data@heating.W_aux_0");
     w.run("heat-pump-hot-water-before-heating", HOT, vec![("i_ecs_seule", N(alone)), ("W_aux_0", N(rest))])?;
-    w.run("tank-zones", "hot-water/heating", vec![])?;
-    for z in 1..=4 { let k = format!("tank-zones@hot-water/heating.theta_b{z}"); if (w.get(&k) - 55.0).abs() < 1e-9 { w.set(&k, 55.0); } }     // rounding
+    last_zones(w)?;
     w.run("tank-totals", HOT, vec![])?;
     tidy(w, "tank-totals@hot-water.Q_fou_ECS");
     w.run("heat-of-several-heaters", HOT, vec![])?;

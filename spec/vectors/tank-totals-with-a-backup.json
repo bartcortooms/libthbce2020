@@ -1,6 +1,6 @@
 {
  "component": "tank-totals-with-a-backup",
- "version": "0.1.1",
+ "version": "0.1.2",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -1042,7 +1042,7 @@
    "expect": "refused"
   },
   {
-   "id": "refused-main-heater-that-takes-heat-from-the-rooms",
+   "id": "main-heater-that-takes-heat-from-the-rooms",
    "origin": "evaluator",
    "given": {
     "type_prod_stockage": "second-tank",
@@ -1059,9 +1059,22 @@
     "Q_cef_1_50_base": 900,
     "Q_cef_3_50_base": 0,
     "phi_vc_sto_base": 55,
-    "phi_vc_gnr_base": -1
+    "phi_vc_gnr_base": -1500
    },
-   "expect": "refused"
+   "expect": {
+    "Q_cef_1_50": 1500,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_engen_ap": 0,
+    "Q_cef_3_engen_ap": 0,
+    "phi_vc_sto": 95,
+    "phi_vc_gnr": -1500
+   },
+   "intermediate": {
+    "part_sans_demande": 1,
+    "part_ch": 1,
+    "Q_elec_ap": 600,
+    "Q_autre_ap": 0
+   }
   },
   {
    "id": "refused-main-heater-that-makes-electricity-for-the-rooms",

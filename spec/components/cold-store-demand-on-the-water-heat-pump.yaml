@@ -1,0 +1,151 @@
+id: cold-store-demand-on-the-water-heat-pump
+title: What a tank with a cold reserve asks of its water heat pump
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.21.4.4.1.2 and 16.21.4.4.2.2: steps E3 and C2, pp. 1806 and 1813, with the temperatures of steps E4 and C3, pp. 1809 and 1816'
+  sheet: 16.21, heat pumps around a tank with a cold reserve
+summary: >
+  The CO2 heat pump works well only with cold water. Heating rooms warms the bottom of the tank, so in the heating season a second heat pump cools it down to 15 °C again and gives the heat to a higher zone.
+  This component says how much heat that machine must take from the bottom, how much the upper zones can still receive, and at which temperatures it works.
+how_often: { is: hour }
+how_to_use: >
+  Run it once for each service, before the water heat pump: for hot water after the last draw (step E3, p. 1806), with the losses of the hour, which come off only afterwards, and for heating after the rooms have taken their heat (step C2, p. 1813), without them. cold-store-draw describes the hour. theta_amont and theta_aval go to heat-pump-at-full-load for this machine.
+
+constants:
+  rho_w: { unit: kg/L, value: '1', table: '417', page: 1787, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '417', page: 1787, meaning: specific heat of water }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step. The sheet adds powers in W and energies in Wh }
+  theta_cons_z1: { unit: degC, value: '15', table: '417', page: '1784, 1787', meaning: 'temperature to which the water heat pump cools the bottom, printed Tcons_ball_z1 and Tcons_ball_PAC_eau_eau. See the reading values-of-the-setpoints' }
+  dtheta_hyst: { unit: K, value: '2', table: '417', page: 1787, meaning: 'tolerance of the thermostat of this machine, printed ΔThyst_PAC_Eau_Eau. The name is ours' }
+  theta_lim_min: { unit: degC, value: '0', table: '417', page: 1792, meaning: 'smallest temperature that may be entered. The name is ours' }
+  theta_lim_max: { unit: degC, value: '100', table: '417', page: 1792, meaning: 'largest temperature that may be entered. The name is ours' }
+
+inputs:
+  usage: { unit: choice, one_of: [hot-water, heating], meaning: 'the service for which it is calculated' }
+  Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of the generation, 0 outside it. Page 1190 makes this the opposite of idEcs_seul (p. 1785), which is 1 in an hour for hot water only' }
+  theta_b1: { unit: degC, from: cold-store-zones.theta_b1, run: draw-5, serves: { cold-store-zones.theta_b1: hot-water }, meaning: 'temperature of zone 1, at the bottom, before the machine works, printed T1(i). The link is that for hot water, after the last draw. For heating it comes from the run rooms of cold-store-zones. The same holds for the next three' }
+  theta_b2: { unit: degC, from: cold-store-zones.theta_b2, run: draw-5, serves: { cold-store-zones.theta_b2: hot-water }, meaning: 'the same for zone 2' }
+  theta_b3: { unit: degC, from: cold-store-zones.theta_b3, run: draw-5, serves: { cold-store-zones.theta_b3: hot-water }, meaning: 'the same for zone 3' }
+  theta_b4: { unit: degC, from: cold-store-zones.theta_b4, run: draw-5, serves: { cold-store-zones.theta_b4: hot-water }, meaning: 'the same for zone 4, at the top' }
+  V_z: { unit: L, from: cold-store-losses, meaning: volume of each zone }
+  phi_pertes_1: { unit: W, from: cold-store-losses, serves: { cold-store-losses: hot-water }, meaning: 'heat that zone 1 loses in this hour. No effect for heating, where the losses are already taken off (p. 1813)' }
+  phi_pertes_3: { unit: W, from: cold-store-losses, serves: { cold-store-losses: hot-water }, meaning: the same for zone 3 }
+  phi_pertes_4: { unit: W, from: cold-store-losses, serves: { cold-store-losses: hot-water }, meaning: the same for zone 4 }
+  theta_max_av: { unit: degC, meaning: 'highest temperature on the side of the heat at which the machine works, entered by the user, printed θmax_av_PAC_Eau_Eau (p. 1792) and Thetamax_av' }
+  dtheta_evap: { unit: K, meaning: 'by how much the water of the tank changes in the evaporator, leaving minus entering, so below 0: −5 by default. See the reading sign-of-the-two-differences' }
+  dtheta_cond: { unit: K, meaning: 'the same in the condenser, above 0: 5 by default. No effect for hot water' }
+
+state:
+  theta_b2_prev: { unit: degC, from: cold-store-zones.theta_b2, run: co2-rooms, meaning: 'temperature of zone 2 at the end of the hour before, printed T2(h−1). No effect for heating', initial: { is: 40, because: 'Eq. 3319, p. 1795' } }
+
+equations:
+  C_z: { unit: Wh/K, basis: 'The factor ρw × cw × Vz of all these steps. The name is ours', is: rho_w * c_w * V_z, meaning: heat that warms one zone by one kelvin }
+  pertes_1: { unit: Wh, page: 1806, basis: 'Step E3, printed without a number', is: "phi_pertes_1 * one_hour if usage == 'hot-water' else 0 * phi_pertes_1 * one_hour", meaning: 'losses of zone 1 that count in this run' }
+  pertes_34: { unit: Wh, page: 1806, basis: 'Step E3, printed without a number', is: "(phi_pertes_3 + phi_pertes_4) * one_hour if usage == 'hot-water' else 0 * phi_pertes_3 * one_hour", meaning: the same for zones 3 and 4 }
+  trop_chaud: { unit: '1', page: '1806, 1813', basis: 'Steps E3 and C2, printed without a number', is: 1 if Aut_ch == 1 and theta_b1 > theta_cons_z1 + dtheta_hyst + pertes_1 / C_z else 0, meaning: '1 if the bottom is so warm that the machine must work. Outside the heating season it is off (p. 1804). The name is ours' }
+  Q_req_ball: { unit: Wh, page: '1806, 1813', basis: 'Steps E3 and C2, printed without a number', is: 'max(C_z * (theta_b1 - theta_cons_z1) + pertes_1, 0 * pertes_1) if trop_chaud == 1 else 0 * pertes_1', meaning: 'heat that the machine must take from zone 1, printed Qreq_ball_PAC_Eau_Eau. See the reading losses-of-the-cold-zone' }
+  Q_fou_ball_max: { unit: Wh, page: '1806, 1813', basis: 'Steps E3 and C2, printed without a number', is: 'max((C_z + C_z) * (theta_max_av - (theta_b3 + theta_b4) / 2) + pertes_34, 0 * pertes_34) if trop_chaud == 1 else 0 * pertes_34', meaning: 'most heat that zones 3 and 4 can receive before they are as warm as the machine allows, printed Qfou_ball_max_PAC_Eau_Eau. The heat itself goes into zone 3 (pp. 1807 and 1813), and what is too warm there rises when the zones mix' }
+  theta_amont: { unit: degC, page: '1809, 1816', basis: 'Steps E4 and C3, printed without a number', is: theta_b1 + dtheta_evap / 2, meaning: 'temperature of the source: the mean of the water that enters and leaves the evaporator' }
+  theta_aval: { unit: degC, page: '1809, 1816', basis: 'Steps E4 and C3, printed without a number', is: "(theta_b2 + theta_b2_prev) / 2 if usage == 'hot-water' else theta_b2 + dtheta_cond / 2", meaning: 'temperature on the side of the heat. The two steps print it differently. See the reading water-that-the-machine-warms' }
+
+outputs: [Q_req_ball, Q_fou_ball_max, theta_amont, theta_aval]
+
+readings:
+  losses-of-the-cold-zone:
+    kind: wording
+    question: Does the machine take more heat from the bottom if the bottom loses heat by itself?
+    where: 'The first formula of step E3, p. 1806, with step E5, p. 1807'
+    options:
+      as-printed:
+        says: 'Yes. The losses of zone 1 are added. In a room that is warmer than the bottom they are below 0, so the machine takes less.'
+      taken-off:
+        says: 'No. They are taken off, and the bottom then ends the hour at exactly 15 °C.'
+        sets:
+          Q_req_ball: 'max(C_z * (theta_b1 - theta_cons_z1) - pertes_1, 0 * pertes_1) if trop_chaud == 1 else 0 * pertes_1'
+    chosen: as-printed
+    because: >
+      The formula is clear and can be calculated, and it keeps the balance: step E5 takes the losses and the heat of the machine off the same zone. But it misses its aim by twice the losses, which is some tenths of a degree in one hour. For the upper zones the plus sign is right, because their losses make room for more heat, and the test before it also has a plus. So a slip is likely, and the print does no harm.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: taken-off
+      against: 'The machine must bring the bottom to 15 °C (p. 1784). Step E5 (p. 1807) takes the same losses off that zone, so only a minus sign gives 15 °C.'
+  sign-of-the-two-differences:
+    kind: gap
+    question: What are the two differences of temperature in the machine, and does the evaporator make the source cooler or warmer than the bottom of the tank?
+    where: 'Δθevap and Δθcond in steps E4 and C3, pp. 1809 and 1816, which no list names'
+    options:
+      change-of-the-water:
+        says: 'Each is the change of the water that passes. The evaporator cools it, so Δθevap is below 0. Both are 5 K if nothing else is known.'
+      size-of-the-change:
+        says: 'Each is the size of the change, above 0. The source then counts as 2.5 K warmer than the bottom of the tank instead of cooler. Pass 5 for dtheta_evap, which the domain refuses.'
+        effect: not-calculated
+    chosen: change-of-the-water
+    because: >
+      The columns of the table for this machine stand for the mean of the water that enters and leaves (Tretour and Tdépart, p. 1796). Water that enters at the temperature of zone 1 leaves cooler, so the mean lies below it. Eq. 1427 (p. 923) has the same formula for ground water, also with a plus sign, and gives the difference a minus sign when the machine heats, with 5 K by default. For the condenser in heating no page gives a value, and 5 K is taken by analogy.
+      The figure on p. 1796 has 3 K between its two lines, so a tested value may differ. That is why the two are inputs.
+    status: No official answer known.
+  water-that-the-machine-warms:
+    kind: contradiction
+    question: At which temperature does the machine give its heat?
+    where: 'θaval in step E4, p. 1809, and in step C3, p. 1816'
+    options:
+      each-as-printed:
+        says: 'For hot water at the mean of zone 2 now and in the hour before. For heating at zone 2 with half of the rise in the condenser.'
+      as-for-heating:
+        says: At zone 2 with half of the rise in both.
+        sets:
+          theta_aval: theta_b2 + dtheta_cond / 2
+    chosen: each-as-printed
+    because: >
+      Both formulas are clear and can be calculated. The first leaves out the rise in the condenser. It is the mean that Eq. 1785 (p. 1097) gives for the water that the heater of an ordinary tank meets, which speaks for the print. They differ by a few degrees, 2 % of the COP for each. In both the machine takes water from zone 2 and sends it into zone 3, which gets the heat (pp. 1807 and 1813).
+    status: No official answer known.
+  values-of-the-setpoints:
+    kind: error
+    question: How warm must the bottom and the top of the tank be?
+    where: 'Eqs. 3318 to 3320, p. 1795, and the steps on pp. 1806 to 1815, against Table 417, p. 1787'
+    options:
+      15-and-65:
+        says: '15 °C at the bottom and 65 °C at the top.'
+      entered:
+        says: 'As the project says. No list has them as something to enter.'
+        effect: not-calculated
+    chosen: 15-and-65
+    because: >
+      No list names the two setpoints. But in Table 417 the values 15 and 65 stand beside a heat for the rooms in Wh and a volume that is listed for the second time, just above the difference in the exchanger and the tolerances of the two thermostats. They make no sense there. Page 1784 says that the bottom is kept at 15 °C and that the water goes back into the top at 65 °C.
+    status: Page 1784 settles it. No official correction known.
+
+domain:
+  - { require: Aut_ch == 0 or Aut_ch == 1, because: it is an indicator }
+  - { require: V_z > 0, because: a tank holds water }
+  - { require: dtheta_evap <= 0, because: the evaporator cools the water }
+  - { require: dtheta_cond >= 0, because: the condenser warms it }
+  - { require: theta_max_av >= theta_lim_min and theta_max_av <= theta_lim_max, because: 'bounds of p. 1792' }
+
+properties:
+  - name: outside the heating season nothing is asked
+    when: Aut_ch == 0
+    true: Q_req_ball == 0 and Q_fou_ball_max == 0
+  - name: a bottom of 17 °C or less is cold enough for heating
+    when: usage == 'heating' and theta_b1 <= theta_cons_z1 + dtheta_hyst
+    zero: Q_req_ball
+  - name: for heating the machine is asked to bring the bottom to its setpoint
+    when: usage == 'heating' and Q_req_ball > 0
+    zero: Q_req_ball - rho_w * c_w * V_z * (theta_b1 - theta_cons_z1)
+  - name: what the upper zones can receive brings them to the highest temperature, after their losses
+    when: usage == 'hot-water' and Q_fou_ball_max > 0
+    zero: Q_fou_ball_max - rho_w * c_w * V_z * (2 * theta_max_av - theta_b3 - theta_b4) - (phi_pertes_3 + phi_pertes_4) * one_hour
+  - name: nothing is asked below 0
+    true: Q_req_ball >= 0 and Q_fou_ball_max >= 0
+  - name: the source is never warmer than the bottom of the tank
+    true: theta_amont <= theta_b1
+  - name: a warmer bottom never asks less
+    rises: { by: '3', of: [theta_b1], outputs: [Q_req_ball, theta_amont] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: 'Rounding only. Every formula is closed'

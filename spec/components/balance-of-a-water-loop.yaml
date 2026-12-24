@@ -17,7 +17,7 @@ how_to_use: >
   Run it once per loop and per hour, in the energy calculation (Th-C), after heat-pump-in-an-hour of every machine on the loop, of all groups.
   Then calculate the heater, for example combustion-boiler, with Q_req_chaud and theta_aval_chaud, and its whole power (Rpui_dispo = 1, Eq. 971). Do so whenever appel_chaud is 1, also if Q_req_chaud is 0: it may then use its standby power. If appel_chaud is 0, all its results are 0.
   Heat is taken away by a tower or by another machine that cools water, never by both (Table 108, p. 634). For a tower take cooling-tower-on-a-water-loop with Q_req_froid. For another machine take Q_req_froid, appel_froid and theta_aval_froid. Its results are those for cooling: see the reading results-of-the-cooler. A machine of type 508 can do both (p. 641). It has a sheet of its own, which is not covered here.
-  The electricity and fuel of the heater and the cooler belong to the generation as a whole. generation-totals adds them up, and energy-of-a-generation-by-group divides them over the groups by demand.
+  The electricity and fuel of the heater and the cooler belong to the generation as a whole. generation-totals adds up the electricity, and energy-of-a-generation-by-group divides it and the fuel over the groups by demand.
   The temperature of the water does not follow this balance: it is given by the month (ground-temperature-of-the-month). If the loop has no heater, or no cooler, pass 0 for its nominal power and for its remainder, and leave its results aside. See the reading loop-without-a-heater.
 
 indexes:

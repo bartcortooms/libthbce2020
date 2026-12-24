@@ -62,7 +62,7 @@ tables:
 inputs:
   Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, printed Usage_zone, by its number in Tables 4 (p. 57) and 279: 1 houses, 2 collective housing. It must agree with Usage_zone of hot-water-needs, which holds a word' }
   Q_w_em: { unit: Wh, per: emitter, from: [grey-water-recovery, hot-water-needs], take: one, meaning: 'heat needed for the water drawn at the taps in this hour, printed Qw with the indexes gr and em-e. That component covers homes only. Any value but 0 counts as a draw, see the reading negative-need. For an emitter with heat recovery from its waste water, that of grey-water-recovery takes its place' }
-  A_gr_em: { unit: m**2, per: emitter, from: hot-water-needs, meaning: 'floor area of the group that the emitter serves: its share of the useful area, halls and stairs included. In flats hot-water-needs leaves halls and stairs out, so add their part here. See the reading area-of-the-default-length' }
+  A_gr_em: { unit: m**2, per: emitter, from: hot-water-needs, meaning: 'floor area of the group that the emitter serves: its share of the useful area, halls and stairs included. See the reading area-of-the-default-length' }
   theta_i: { unit: degC, from: group-heat-balance.theta_i_mean, run: real-power, meaning: average temperature of the air in the group during this hour }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
   b_therm: { unit: '1', per: emitter, from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction factor of the space through which the pipes outside the heated volume run. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors. Without such pipes it has no effect. No limit is set here: Eq. 126 (p. 127) keeps a glazed space between −15 and 1, but Eq. 111 (p. 124) can give an unglazed one more than 1. The text does not say what to do if the pipes cross several spaces' }
@@ -304,7 +304,7 @@ readings:
       useful-area:
         says: The useful area of the group, with halls and stairs, times the share that the emitter serves.
       living-area:
-        says: The living area, as hot-water-needs takes it for the number of adults. Pass its A_gr_em as it is.
+        says: The living area, as hot-water-needs takes it for the number of adults. Pass its A_hab_em.
         effect: elsewhere
         in: caller
     chosen: useful-area

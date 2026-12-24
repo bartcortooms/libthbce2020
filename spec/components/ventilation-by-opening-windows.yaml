@@ -16,7 +16,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each group that is ventilated in this way. The flow comes from sheet 6.2: see the reading where-the-flow-comes-from.
-  Pass q_m_spec_souffle and q_m_spec_repris to zone-air-balance, where they cancel, and q_m_aeration to window-airflow. That component takes the larger of this air and the air of summer cooling, so do not also give this air to air-entering-a-group: see its reading airing-by-windows.
+  Pass q_m_spec_souffle and q_m_spec_repris to zone-air-balance, where they cancel, and q_m_aeration to window-airflow. That component takes the larger of this air and the air of summer cooling, so do not also give this air to air-entering-a-group: see its reading airing-by-windows. T_air_souffle is needed there if the air comes through a buffer space: see its reading airing-through-a-buffer-space.
 
 constants:
   s_per_h: { unit: s/h, value: '3600', eq: '162', page: 156, meaning: 'the printed 3600, seconds in an hour. The name is ours' }

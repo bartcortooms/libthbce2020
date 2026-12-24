@@ -1,0 +1,1960 @@
+{
+ "component": "solar-air-heating-need",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-need-printed-1",
+   "why": "The need at -6.5 degrees",
+   "origin": "independent-reading",
+   "given": {
+    "Cef_ch": 26.73913043478261,
+    "SREF": 124,
+    "DHU": 46500,
+    "T_ext": -6.5,
+    "en_saison": 1
+   },
+   "expect": {
+    "B_chauffage": 3362,
+    "Cep_ch_simulation_n1": 61.5
+   },
+   "readings": {
+    "need-above-14": "as-printed"
+   }
+  },
+  {
+   "id": "reader-need-printed-2",
+   "why": "The need at 4 degrees",
+   "origin": "independent-reading",
+   "given": {
+    "Cef_ch": 26.73913043478261,
+    "SREF": 124,
+    "DHU": 46500,
+    "T_ext": 4,
+    "en_saison": 1
+   },
+   "expect": {
+    "B_chauffage": 1640,
+    "Cep_ch_simulation_n1": 61.5
+   },
+   "readings": {
+    "need-above-14": "as-printed"
+   }
+  },
+  {
+   "id": "reader-need-printed-3",
+   "why": "The need at 13.999 degrees",
+   "origin": "independent-reading",
+   "given": {
+    "Cef_ch": 26.73913043478261,
+    "SREF": 124,
+    "DHU": 46500,
+    "T_ext": 13.999,
+    "en_saison": 1
+   },
+   "expect": {
+    "B_chauffage": 0.164,
+    "Cep_ch_simulation_n1": 61.5
+   },
+   "readings": {
+    "need-above-14": "as-printed"
+   }
+  },
+  {
+   "id": "reader-need-printed-4",
+   "why": "The need at 14 degrees",
+   "origin": "independent-reading",
+   "given": {
+    "Cef_ch": 26.73913043478261,
+    "SREF": 124,
+    "DHU": 46500,
+    "T_ext": 14,
+    "en_saison": 1
+   },
+   "expect": {
+    "B_chauffage": 0,
+    "Cep_ch_simulation_n1": 61.5
+   },
+   "readings": {
+    "need-above-14": "as-printed"
+   }
+  },
+  {
+   "id": "reader-need-printed-5",
+   "why": "The need at 14.001 degrees",
+   "origin": "independent-reading",
+   "given": {
+    "Cef_ch": 26.73913043478261,
+    "SREF": 124,
+    "DHU": 46500,
+    "T_ext": 14.001,
+    "en_saison": 1
+   },
+   "expect": {
+    "B_chauffage": -0.164,
+    "Cep_ch_simulation_n1": 61.5
+   },
+   "readings": {
+    "need-above-14": "as-printed"
+   }
+  },
+  {
+   "id": "reader-need-printed-6",
+   "why": "The need at 21.5 degrees",
+   "origin": "independent-reading",
+   "given": {
+    "Cef_ch": 26.73913043478261,
+    "SREF": 124,
+    "DHU": 46500,
+    "T_ext": 21.5,
+    "en_saison": 1
+   },
+   "expect": {
+    "B_chauffage": -1230,
+    "Cep_ch_simulation_n1": 61.5
+   },
+   "readings": {
+    "need-above-14": "as-printed"
+   }
+  },
+  {
+   "id": "reader-need-clamped-2",
+   "why": "The need at 4 degrees",
+   "origin": "independent-reading",
+   "given": {
+    "Cef_ch": 26.73913043478261,
+    "SREF": 124,
+    "DHU": 46500,
+    "T_ext": 4,
+    "en_saison": 1
+   },
+   "expect": {
+    "B_chauffage": 1640,
+    "Cep_ch_simulation_n1": 61.5
+   }
+  },
+  {
+   "id": "reader-need-clamped-6",
+   "why": "The need at 21.5 degrees",
+   "origin": "independent-reading",
+   "given": {
+    "Cef_ch": 26.73913043478261,
+    "SREF": 124,
+    "DHU": 46500,
+    "T_ext": 21.5,
+    "en_saison": 1
+   },
+   "expect": {
+    "B_chauffage": 0,
+    "Cep_ch_simulation_n1": 61.5
+   }
+  },
+  {
+   "id": "reader-need-final-2",
+   "why": "The need at 4 degrees",
+   "origin": "independent-reading",
+   "given": {
+    "Cef_ch": 26.73913043478261,
+    "SREF": 124,
+    "DHU": 46500,
+    "T_ext": 4,
+    "en_saison": 1
+   },
+   "expect": {
+    "B_chauffage": 713.04347826087
+   },
+   "readings": {
+    "need-above-14": "as-printed",
+    "primary-energy": "heat"
+   }
+  },
+  {
+   "id": "reader-need-final-6",
+   "why": "The need at 21.5 degrees",
+   "origin": "independent-reading",
+   "given": {
+    "Cef_ch": 26.73913043478261,
+    "SREF": 124,
+    "DHU": 46500,
+    "T_ext": 21.5,
+    "en_saison": 1
+   },
+   "expect": {
+    "B_chauffage": -534.782608695652
+   },
+   "readings": {
+    "need-above-14": "as-printed",
+    "primary-energy": "heat"
+   }
+  },
+  {
+   "id": "winter-hour",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 40,
+    "SREF": 110,
+    "DHU": 40000,
+    "T_ext": 4,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 92,
+    "B_chauffage": 2530,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 10,
+    "compte": 1
+   }
+  },
+  {
+   "id": "exactly-fourteen-degrees",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 40,
+    "SREF": 110,
+    "DHU": 40000,
+    "T_ext": 14,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 92,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 0,
+    "compte": 1
+   }
+  },
+  {
+   "id": "just-below-fourteen-degrees",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 40,
+    "SREF": 110,
+    "DHU": 40000,
+    "T_ext": 13.9,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 92,
+    "B_chauffage": 25.3,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 0.1,
+    "compte": 1
+   }
+  },
+  {
+   "id": "warm-hour",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 40,
+    "SREF": 110,
+    "DHU": 40000,
+    "T_ext": 19,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 92,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 0,
+    "compte": 1
+   }
+  },
+  {
+   "id": "cold-hour-in-summer",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 40,
+    "SREF": 110,
+    "DHU": 40000,
+    "T_ext": 9,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 92,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 5,
+    "compte": 0
+   }
+  },
+  {
+   "id": "house-without-heating-energy",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 0,
+    "SREF": 110,
+    "DHU": 40000,
+    "T_ext": 4,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 0,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 10,
+    "compte": 1
+   }
+  },
+  {
+   "id": "refused-no-degree-hours",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 40,
+    "SREF": 110,
+    "DHU": 0,
+    "T_ext": 4,
+    "en_saison": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-energy",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": -1,
+    "SREF": 110,
+    "DHU": 40000,
+    "T_ext": 4,
+    "en_saison": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-floor-area",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 40,
+    "SREF": 0,
+    "DHU": 40000,
+    "T_ext": 4,
+    "en_saison": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-season",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 40,
+    "SREF": 110,
+    "DHU": 40000,
+    "T_ext": 4,
+    "en_saison": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-11",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 48.2,
+    "SREF": 171.7,
+    "DHU": 31823,
+    "T_ext": -3.6,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 110.86,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 17.6,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 25.2,
+    "SREF": 74.6,
+    "DHU": 22255,
+    "T_ext": 18.6,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 57.96,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 0,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 38,
+    "SREF": 167.8,
+    "DHU": 15241,
+    "T_ext": 18.7,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 87.4,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 0,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 64.4,
+    "SREF": 156.2,
+    "DHU": 53877,
+    "T_ext": 16.8,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 148.12,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 0,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 65.5,
+    "SREF": 131.9,
+    "DHU": 12044,
+    "T_ext": -0.4,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 150.65,
+    "B_chauffage": 23757.770176021255,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 14.4,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 31.8,
+    "SREF": 153.6,
+    "DHU": 36555,
+    "T_ext": 1.3,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 73.14,
+    "B_chauffage": 3903.040919162905,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 12.7,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 37,
+    "SREF": 193,
+    "DHU": 47049,
+    "T_ext": 19.5,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 85.1,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 0,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 16.4,
+    "SREF": 62,
+    "DHU": 39629,
+    "T_ext": 0,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 37.72,
+    "B_chauffage": 826.1868833430063,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 14,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 33.2,
+    "SREF": 127.9,
+    "DHU": 43690,
+    "T_ext": 0.1,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 76.36,
+    "B_chauffage": 3107.200082398718,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 13.9,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 22.9,
+    "SREF": 217.6,
+    "DHU": 30469,
+    "T_ext": 11,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 52.67,
+    "B_chauffage": 1128.4576454757294,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 3,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 37.1,
+    "SREF": 174.9,
+    "DHU": 27147,
+    "T_ext": -3.1,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 85.33,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 17.1,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 83.2,
+    "SREF": 61.6,
+    "DHU": 6619,
+    "T_ext": -6.6,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 191.36,
+    "B_chauffage": 36686.536576522136,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 20.6,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 38.7,
+    "SREF": 103.6,
+    "DHU": 23099,
+    "T_ext": 10.9,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 89.01,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 3.1,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 64.6,
+    "SREF": 161.5,
+    "DHU": 12751,
+    "T_ext": 6.5,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 148.58,
+    "B_chauffage": 14113.993020155282,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 7.5,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 81.6,
+    "SREF": 172.3,
+    "DHU": 58728,
+    "T_ext": 3.7,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 187.68,
+    "B_chauffage": 5671.465386187168,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 10.3,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 87.3,
+    "SREF": 139.3,
+    "DHU": 15896,
+    "T_ext": 5,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 200.79,
+    "B_chauffage": 15836.0859964771,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 9,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 46.3,
+    "SREF": 160.6,
+    "DHU": 7319,
+    "T_ext": -5.8,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 106.49,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 19.8,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 81.7,
+    "SREF": 179.4,
+    "DHU": 51393,
+    "T_ext": -3.7,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 187.91,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 17.7,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 47.5,
+    "SREF": 68.8,
+    "DHU": 59974,
+    "T_ext": 19.5,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 109.25,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 0,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 23.4,
+    "SREF": 184.9,
+    "DHU": 37518,
+    "T_ext": 4.3,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 53.82,
+    "B_chauffage": 2572.839293139293,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 9.7,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 24.3,
+    "SREF": 82.6,
+    "DHU": 56610,
+    "T_ext": 14.5,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 55.89,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 0,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 60.7,
+    "SREF": 121.9,
+    "DHU": 20910,
+    "T_ext": -10.5,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 139.61,
+    "B_chauffage": 19940.32737924438,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 24.5,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 5.6,
+    "SREF": 76.9,
+    "DHU": 9426,
+    "T_ext": 4.5,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 12.88,
+    "B_chauffage": 998.2478251644388,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 9.5,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 74.2,
+    "SREF": 199.2,
+    "DHU": 30588,
+    "T_ext": -10,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 170.66,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 24,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 8.5,
+    "SREF": 130,
+    "DHU": 17681,
+    "T_ext": 4.8,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 19.55,
+    "B_chauffage": 1322.425202194446,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 9.2,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 41.3,
+    "SREF": 64.6,
+    "DHU": 50964,
+    "T_ext": -9.8,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 94.99,
+    "B_chauffage": 2865.6546817361273,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 23.8,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 37,
+    "SREF": 150.6,
+    "DHU": 29198,
+    "T_ext": -7.3,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 85.1,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 21.3,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 26.5,
+    "SREF": 93.7,
+    "DHU": 38079,
+    "T_ext": -1.9,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 60.95,
+    "B_chauffage": 2384.6513432600646,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 15.9,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 58,
+    "SREF": 123.9,
+    "DHU": 16543,
+    "T_ext": -10.5,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 133.4,
+    "B_chauffage": 24478.17022305507,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 24.5,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 87.8,
+    "SREF": 82.9,
+    "DHU": 17911,
+    "T_ext": 5.6,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 201.94,
+    "B_chauffage": 7851.205315169449,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 8.4,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 35.3,
+    "SREF": 174.8,
+    "DHU": 58445,
+    "T_ext": -4.9,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 81.19,
+    "B_chauffage": 4589.426414577808,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 18.9,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 15.4,
+    "SREF": 208.8,
+    "DHU": 22409,
+    "T_ext": 13.8,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 35.42,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 0.2,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 15.8,
+    "SREF": 100.9,
+    "DHU": 28280,
+    "T_ext": 16.1,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 36.34,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 0,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 6.4,
+    "SREF": 207.8,
+    "DHU": 20598,
+    "T_ext": 7.7,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 14.72,
+    "B_chauffage": 935.5539761141858,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 6.3,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 22.9,
+    "SREF": 202.2,
+    "DHU": 13412,
+    "T_ext": 15.7,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 52.67,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 0,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 84.8,
+    "SREF": 160.6,
+    "DHU": 13360,
+    "T_ext": 1,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 195.04,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 13,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 70.8,
+    "SREF": 165,
+    "DHU": 9431,
+    "T_ext": 19.6,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 162.84,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 0,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 61.4,
+    "SREF": 139.9,
+    "DHU": 50805,
+    "T_ext": 2.3,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 141.22,
+    "B_chauffage": 4549.810699734278,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 11.7,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 42,
+    "SREF": 196.7,
+    "DHU": 5060,
+    "T_ext": 8.1,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 96.6,
+    "B_chauffage": 22155.572727272727,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 5.9,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 48.3,
+    "SREF": 219.1,
+    "DHU": 58697,
+    "T_ext": 16,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 111.09,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 0,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 28.2,
+    "SREF": 219,
+    "DHU": 32483,
+    "T_ext": 2.8,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 64.86,
+    "B_chauffage": 4897.595911707663,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 11.2,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 81.7,
+    "SREF": 136.8,
+    "DHU": 59671,
+    "T_ext": 12.8,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 187.91,
+    "B_chauffage": 516.9564042834878,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 1.2,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 71.1,
+    "SREF": 165.6,
+    "DHU": 59717,
+    "T_ext": 19.5,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 163.53,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 0,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 51.7,
+    "SREF": 143,
+    "DHU": 54288,
+    "T_ext": 10.4,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 118.91,
+    "B_chauffage": 1127.594827586207,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 3.6,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 85.8,
+    "SREF": 114.4,
+    "DHU": 19380,
+    "T_ext": 2.3,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 197.34,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 11.7,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 6.7,
+    "SREF": 120.4,
+    "DHU": 38397,
+    "T_ext": -6.4,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 15.41,
+    "B_chauffage": 985.7391358699898,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 20.4,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 36.6,
+    "SREF": 91.4,
+    "DHU": 57106,
+    "T_ext": 0.9,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 84.18,
+    "B_chauffage": 1764.9998459006058,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 13.1,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 21.7,
+    "SREF": 83.4,
+    "DHU": 48729,
+    "T_ext": -7.7,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 49.91,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 21.7,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 30.3,
+    "SREF": 216.4,
+    "DHU": 17855,
+    "T_ext": 4,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 69.69,
+    "B_chauffage": 8446.326519182301,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 10,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 9,
+    "SREF": 96.8,
+    "DHU": 15205,
+    "T_ext": 11.8,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 20.7,
+    "B_chauffage": 289.9225254850378,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 2.2,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 16.9,
+    "SREF": 168.4,
+    "DHU": 23878,
+    "T_ext": -9.5,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 38.87,
+    "B_chauffage": 6442.086355641176,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 23.5,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 14.6,
+    "SREF": 110.7,
+    "DHU": 55978,
+    "T_ext": -11.5,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 33.58,
+    "B_chauffage": 1693.3670906427526,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 25.5,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 21.1,
+    "SREF": 164.7,
+    "DHU": 8709,
+    "T_ext": -11.2,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 48.53,
+    "B_chauffage": 23127.8967964175,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 25.2,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 62.9,
+    "SREF": 193.6,
+    "DHU": 21469,
+    "T_ext": -10.1,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 144.67,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 24.1,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 25.1,
+    "SREF": 165.6,
+    "DHU": 8777,
+    "T_ext": 10.3,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 57.73,
+    "B_chauffage": 4030.115711518742,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 3.7,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 77.2,
+    "SREF": 65.9,
+    "DHU": 48010,
+    "T_ext": 17.4,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 177.56,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 0,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 90,
+    "SREF": 219.2,
+    "DHU": 41221,
+    "T_ext": -8.1,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 207,
+    "B_chauffage": 24326.781009679533,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 22.1,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 72.1,
+    "SREF": 111.4,
+    "DHU": 52830,
+    "T_ext": -10.9,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 165.83,
+    "B_chauffage": 8706.969596819989,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 24.9,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 43.5,
+    "SREF": 206,
+    "DHU": 33362,
+    "T_ext": -4.7,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 100.05,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 18.7,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 9.5,
+    "SREF": 160.6,
+    "DHU": 49110,
+    "T_ext": 13.3,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 21.85,
+    "B_chauffage": 50.01785787008756,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 0.7,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 42.2,
+    "SREF": 174.1,
+    "DHU": 54641,
+    "T_ext": -4.1,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 97.06,
+    "B_chauffage": 5597.563049724566,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 18.1,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 14.7,
+    "SREF": 83.4,
+    "DHU": 32802,
+    "T_ext": 4.2,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 33.81,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 9.8,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 11.7,
+    "SREF": 154.3,
+    "DHU": 9477,
+    "T_ext": 1.5,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 26.91,
+    "B_chauffage": 5476.697530864198,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 12.5,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 8,
+    "SREF": 135.3,
+    "DHU": 35237,
+    "T_ext": 11.8,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 18.4,
+    "B_chauffage": 155.43162017197832,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 2.2,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 58.1,
+    "SREF": 161.7,
+    "DHU": 44702,
+    "T_ext": 8.2,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 133.63,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 5.8,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 13.3,
+    "SREF": 78.6,
+    "DHU": 33659,
+    "T_ext": -6,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 30.59,
+    "B_chauffage": 1428.6663299563268,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 20,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 84.7,
+    "SREF": 115.4,
+    "DHU": 15122,
+    "T_ext": -10.1,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 194.81,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 24.1,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 8,
+    "SREF": 181.4,
+    "DHU": 29830,
+    "T_ext": 12.8,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 18.4,
+    "B_chauffage": 134.27127053302044,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 1.2,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 9.5,
+    "SREF": 191.2,
+    "DHU": 51616,
+    "T_ext": 6.6,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 21.85,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 7.4,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 60.5,
+    "SREF": 213,
+    "DHU": 29520,
+    "T_ext": 11.7,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 139.15,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 2.3,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 67.1,
+    "SREF": 79.6,
+    "DHU": 28854,
+    "T_ext": 1.6,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 154.33,
+    "B_chauffage": 5279.333305607542,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 12.4,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 53.2,
+    "SREF": 130.7,
+    "DHU": 17448,
+    "T_ext": 10.9,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 122.36,
+    "B_chauffage": 2841.3916322787713,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 3.1,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 11.1,
+    "SREF": 73.7,
+    "DHU": 12475,
+    "T_ext": -8,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 25.53,
+    "B_chauffage": 3318.18372745491,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 22,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 40.1,
+    "SREF": 155.5,
+    "DHU": 21897,
+    "T_ext": 14.5,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 92.23,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 0,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 28.9,
+    "SREF": 131.9,
+    "DHU": 49845,
+    "T_ext": 9,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 66.47,
+    "B_chauffage": 879.465643494834,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 5,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 77.2,
+    "SREF": 87.6,
+    "DHU": 19257,
+    "T_ext": 10,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 177.56,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 4,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 51.2,
+    "SREF": 163.7,
+    "DHU": 13127,
+    "T_ext": 3.5,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 117.76,
+    "B_chauffage": 15419.499961910566,
+    "mode": "heats-the-house"
+   },
+   "intermediate": {
+    "ecart": 10.5,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 54.3,
+    "SREF": 86.9,
+    "DHU": 34124,
+    "T_ext": 17.5,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 124.89,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 0,
+    "compte": 0
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 10.7,
+    "SREF": 208.5,
+    "DHU": 21955,
+    "T_ext": 19.8,
+    "en_saison": 1
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 24.61,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 0,
+    "compte": 1
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Cef_ch": 75.2,
+    "SREF": 70.8,
+    "DHU": 22051,
+    "T_ext": -6.4,
+    "en_saison": 0
+   },
+   "expect": {
+    "Cep_ch_simulation_n1": 172.96,
+    "B_chauffage": 0,
+    "mode": "cools-the-panels"
+   },
+   "intermediate": {
+    "ecart": 20.4,
+    "compte": 0
+   }
+  }
+ ]
+}

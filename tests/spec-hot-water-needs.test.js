@@ -66,8 +66,9 @@ describe('the hot water that dwellings need', () => {
     // The library checks shares and areas where they are declared, so only the cases with a result are compared.
     if (wanted === 'refused') continue
     const usage = given.Usage_zone === 'house' ? UsageType.SINGLE_FAMILY_HOUSE : UsageType.COLLECTIVE_HOUSING
-    // The library takes the area that is served and has no share, so the two inputs are multiplied here.
-    const areas = given.Rat_eme.map(share => share * given.A_gr)
+    // The library takes the living area that is served and has no share, so the two inputs are multiplied here.
+    // The useful area A_gr only goes to the pipes, which the library calculates elsewhere.
+    const areas = given.Rat_eme.map(share => share * given.SHAB_gr)
     const served = areas.map((_, i) => i).filter(i => areas[i] > 0 && Number.isInteger(given.Nb_lgt_e[i]))
     // It refuses an area of 0 and a part of a dwelling.
     if (!served.length) continue

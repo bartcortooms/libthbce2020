@@ -35,7 +35,7 @@ constants:
 inputs:
   poste: { unit: choice, per: amount, one_of: [ch, fr, ecs], meaning: 'what the energy is for: heating, cooling or hot water. Lines 1, 2 and 3 of Table 252 (p. 948)' }
   energie: { unit: choice, per: amount, one_of: [gaz, fioul, charbon, bois, elec, reseau], meaning: 'kind of energy: gas, fuel oil, coal, wood, electricity or district network. Columns 10 to 60 of the table' }
-  Q_cef: { unit: Wh, per: amount, meaning: 'final energy used, printed Qcef(poste;énergie). For one generation and one group it is Q_cef_gen_gr of energy-of-a-generation-by-group, from all its runs: ch, fr and ecs are heating, cooling and hot-water there. For a whole generation it is Q_cef_gen of the same component, and for one heater its own results' }
+  Q_cef: { unit: Wh, per: amount, meaning: 'final energy used, printed Qcef(poste;énergie). For one generation and one group it is Q_cef_gen_gr of energy-of-a-generation-by-group, from all its runs: ch, fr and ecs are heating, cooling and hot-water there. For a whole generation it is Q_cef_gen of the same component, and for one heater its own results, for a heat pump with its part of the electricity at the source (W_aux_am_gnr × part_aux_ch, part_aux_fr or part_aux_ecs, as in generation-totals)' }
   RatENR_rdch: { unit: '1', meaning: 'renewable and recovered share of the energy of the district heating network, from 0 to 1, as in cep-of-a-building. Used only by one option of the reading which-column. Otherwise pass 0' }
 
 equations:

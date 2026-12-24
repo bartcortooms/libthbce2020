@@ -16,8 +16,8 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour, and pass q_entering, theta_a and omega_a to group-exchanges. The two sums serve the balance of water (Eq. 829, p. 546).
-  Make one entry for each of these. leaks: q_m_neuf_def of zone-air-balance. inlets: q_m_neuf_EA, with theta_o the T_AN of that component. windows: Qma_j of window-airflow.
-  system: q_m_spec_souffle, T_air_souffle and omega_air_souffle of bbio-ventilation, one entry per system, but none for a system that airs the group by opening its windows: see the reading airing-by-windows. hall: q_m_hall of zone-air-balance, with theta_hall and omega_hall
+  Make one entry for each of these. leaks: q_m_neuf_def of zone-air-balance. inlets: q_m_neuf_EA, with theta_o the T_AN of that component. windows: Qma_j of window-airflow. In one case that air counts as inlets: see the reading airing-through-a-buffer-space.
+  system: q_m_spec_souffle, T_air_souffle and omega_air_souffle of bbio-ventilation in Th-B, and in Th-C and Th-D of the installed system (balanced-ventilation-of-a-dwelling, supply-fan or natural-and-hybrid-ventilation), one entry per system, but none for a system that airs the group by opening its windows: see the reading airing-by-windows. hall: q_m_hall of zone-air-balance, with theta_hall and omega_hall
   of imaginary-hall, or with the air of the real hall. In hours when the imaginary hall has no air, leave this entry out. group: only if this group is itself the hall. One entry for each other group, with the q_m_hall, the temperature and the humidity of that group.
   If no air enters, see the reading no-air-enters.
   Air that leaves the group is not in the list, and a flow through the hall that goes the other way counts as 0. See p. 134 for the order of the groups within an hour.
@@ -29,9 +29,9 @@ inputs:
   theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }
   we: { unit: '1', from: outdoor-climate, meaning: 'kg of water vapour per kg of dry outdoor air, printed ωext. Can come out slightly below 0' }
   origin: { unit: choice, one_of: [leaks, inlets, windows, system, hall, group], per: flow, meaning: 'where the flow comes from. The words are ours' }
-  q_m: { unit: kg/s, per: flow, from: [zone-air-balance.q_m_neuf_def, zone-air-balance.q_m_neuf_EA, window-airflow.Qma_j, bbio-ventilation.q_m_spec_souffle, balanced-ventilation-of-a-dwelling.q_m_spec_souffle, supply-fan.q_m_spec_souffle, zone-air-balance.q_m_hall], take: all, collect: { own: group }, meaning: 'the flow, with the sign that its own component gives it. For hall and group this is q_m_hall, which is positive when the group that it belongs to takes air from the hall. The bold sentence on p. 158 says the opposite: see the reading direction-of-the-hall-flow of zone-air-balance. In the order of the list: leaks, inlets, windows, the ventilation system in the Bbio, the installed one (balanced, or supply only), and the hall or another group' }
-  theta_o: { unit: degC, per: flow, meaning: 'temperature of the air where it comes from. Not used for leaks and windows: give any number. For another group or a real hall, theta_i_end of group-heat-balance in this hour. See the reading temperature-from-another-group' }
-  omega_o: { unit: '1', per: flow, meaning: 'kg of water vapour per kg of dry air where it comes from. Not used for leaks, inlets and windows: give any number. For another group or a real hall, the value at the end of the previous hour. See the reading humidity-from-another-group' }
+  q_m: { unit: kg/s, per: flow, from: [zone-air-balance.q_m_neuf_def, zone-air-balance.q_m_neuf_EA, window-airflow.Qma_j, bbio-ventilation.q_m_spec_souffle, balanced-ventilation-of-a-dwelling.q_m_spec_souffle, supply-fan.q_m_spec_souffle, natural-and-hybrid-ventilation.q_m_spec_souffle, zone-air-balance.q_m_hall], take: all, collect: { own: group }, meaning: 'the flow, with the sign that its own component gives it. For hall and group this is q_m_hall, which is positive when the group that it belongs to takes air from the hall. The bold sentence on p. 158 says the opposite: see the reading direction-of-the-hall-flow of zone-air-balance. In the order of the list: leaks, inlets, windows, the ventilation system in the Bbio, the installed one (balanced, supply only, or natural or hybrid ducts), and the hall or another group' }
+  theta_o: { unit: degC, per: flow, from: [bbio-ventilation.T_air_souffle, balanced-ventilation-of-a-dwelling.T_air_souffle, supply-fan.T_air_souffle, natural-and-hybrid-ventilation.T_air_souffle, imaginary-hall.theta_hall], take: all, collect: { own: group }, meaning: 'temperature of the air where it comes from, for the entries system and hall. For inlets it is T_AN of zone-air-balance. Not used for leaks and windows: give any number. For another group or a real hall, theta_i_end of group-heat-balance in this hour. See the reading temperature-from-another-group' }
+  omega_o: { unit: '1', per: flow, from: [bbio-ventilation.omega_air_souffle, balanced-ventilation-of-a-dwelling.omega_air_souffle, supply-fan.omega_air_souffle, natural-and-hybrid-ventilation.omega_air_souffle, imaginary-hall.omega_hall], take: all, collect: { own: group }, meaning: 'kg of water vapour per kg of dry air where it comes from, for the entries system and hall. Not used for leaks, inlets and windows: give any number. For another group or a real hall, the value at the end of the previous hour. See the reading humidity-from-another-group' }
 
 equations:
   q_entering: { unit: kg/s, per: flow, eq: '173, and the lists above it', page: 159, is: "max(0, -q_m if origin == 'group' else q_m)", meaning: 'mass flow into the group, printed Qmaj. See the reading dry-or-moist-air' }
@@ -128,7 +128,7 @@ readings:
     where: §5.6.3.8 and Eq. 173, p. 159, with pp. 255 and 271
     options:
       a-flow-of-its-own:
-        says: Yes, as outdoor air. See also the reading airing-by-windows.
+        says: Yes, as outdoor air. See also the readings airing-by-windows and airing-through-a-buffer-space.
       not-counted:
         says: No. Only the flows of Eq. 173 count. Leave the entry out.
         effect: elsewhere
@@ -222,6 +222,33 @@ readings:
       sign: conflict
       would_choose: divided
       against: 'Page 136 says that all mass flows are flows of dry air. The densities on page 142 give moist air, so the flows would have to be converted to match that sentence.'
+  airing-through-a-buffer-space:
+    kind: contradiction
+    question: At which temperature does the air enter if a home is aired by opening windows onto a buffer space, such as a veranda?
+    where: The sentence under Eq. 256, p. 271, and p. 257, against Eqs. 715 and 717, p. 431, Eq. 164, p. 156, and p. 159
+    options:
+      outdoors:
+        says: At the outdoor temperature. Give Qma_j as windows in every hour.
+        effect: elsewhere
+        in: caller
+      of-the-larger-flow:
+        says: >
+          At that of the buffer space in an hour in which Qma_j is the flow of the fresh air, the larger of the two in Eq. 256. Give Qma_j as inlets then, with T_air_souffle of ventilation-by-opening-windows as theta_o. In other hours give it as windows.
+      buffer-space:
+        says: At that of the buffer space in every hour. Give Qma_j as inlets in all hours.
+        effect: elsewhere
+        in: caller
+    chosen: of-the-larger-flow
+    because: >
+      Reason A. Page 431 gives this air the temperature that it has when it leaves the buffer space, p. 159 lets supplied air enter at that temperature, and p. 156 passes the flow on so that the temperature of the groups agrees with it. If it entered as outdoor air, sheet 6.7 would calculate its temperature for the density only. Table 52 (p. 307) names a buffer space among the sources, and p. 315 says that only the humidity is that of outdoors.
+      Against it, p. 257 gives the flow through the windows the outdoor temperature, and p. 271 says of the larger flow that it comes from outdoors. That is right for the air against the heat, which comes through windows on the outside only (p. 255). So each hour takes the temperature of the flow that counts.
+      It matters for such a home only: 100 m³/h from a veranda at 10 °C lose 306 W, and as outdoor air of 0 °C 646 W. Two judges who saw only the pages chose this apart from each other, 57 and 60 % sure. The entries decide, so no formula changes.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: outdoors
+      against: 'Two sentences speak of exactly this flow. Page 257 gives it the outdoor temperature, and under Eq. 256 (p. 271) it is « un débit d''air en provenance de l''extérieur ».'
 
 domain:
   - { require: "q_m >= 0 or origin == 'hall' or origin == 'group'", per: flow, because: 'these flows only enter. A negative number is air that leaves, which does not belong here' }

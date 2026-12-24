@@ -71,7 +71,7 @@ NAMED = {
     'refused-heating-from-a-tank-for-hot-water': {**ORDINARY, 'Q_req_CH': '10'},
     'refused-more-left-than-asked-for-the-heating': {**BUFFER, 'Q_w_sto_unit_report_ch': '4001'},
     'refused-negative-rest-of-the-heating': {**BUFFER, 'Q_w_sto_unit_report_ch': '-1'},
-    'refused-negative-losses-of-the-heater': {**BUFFER, 'phi_vc_base': '-1'},
+    'heater-that-takes-heat-from-the-rooms': {**BUFFER, 'phi_vc_base': '-1500'},
     'refused-negative-fuel': {**BUFFER, 'id_engen': 'other', 'Q_cons': '-1', 'W_aux_pro': '0'},
     'refused-negative-demand': {**BOTH, 'Q_req_ECS': '-1'},
     'refused-negative-heating': {**BOTH, 'Q_req_CH': '-1'},

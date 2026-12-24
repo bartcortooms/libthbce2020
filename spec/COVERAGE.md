@@ -1,6 +1,6 @@
 # What of Annexe III is covered
 
-**2,291 of 3,387 equation numbers are cited (about 68 %). 22 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**2,373 of 3,387 equation numbers are cited (about 70 %). 16 of the 124 sheets in the table have nothing: no component and no cited equation.**
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026. STATUS.md may not list the newest components yet.
 
@@ -122,7 +122,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 13.5 | Summer comfort: degree hours (*DH*) | 1396–1403 | 8 of 10 | [summer-comfort-limit](components/summer-comfort-limit.yaml), [summer-degree-hours](components/summer-degree-hours.yaml) | 2542, 2545 | Uses other than homes (2545). Eq. 2542, which says in which modes the sheet runs. |
 | 13.6 | Indicators per occupant | 1404–1410 | 2 of 2 | [cep-per-occupant](components/cep-per-occupant.yaml) | – | Every numbered equation is cited. |
 | | **16. Named products and special systems (former “Titres V”)** | | | | | |
-| 16.1 | Windows that preheat fresh air (Ridoret) | 1410–1416 | 0 of 13 | – | 2554–2566 | Nothing written yet. |
+| 16.1 | Windows that preheat fresh air (Ridoret) | 1410–1416 | 13 of 13 | [air-warming-window-factors](components/air-warming-window-factors.yaml), [air-warming-window-flow](components/air-warming-window-flow.yaml) | – | Every numbered equation is cited. Table 343, a rule for the product, stands in words only. |
 | 16.2 | Chimney heat exchanger on a wood stove (Poujoulat) | 1417–1428 | 0 of 3 | – | 2567–2569 | Nothing written yet. |
 | 16.3 | Heat pumps for three uses (Aldes T.One, Hitachi Triple C) | 1429–1429 | 0 of 1 | – | 2570 | Nothing written. The sheet refers to 8.23 and sets one parameter. |
 | 16.4 | Hybrid heat pumps, electric and gas | 1430–1436 | none | – | – | Nothing written. Rules for the data, with formulas that have no numbers. |
@@ -133,16 +133,16 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 16.9 | Shared pipes with a heat module in each home, hot water only (*MTA ECS*) | 1526–1541 | 60 of 68 | [hot-water-substation-of-a-dwelling](components/hot-water-substation-of-a-dwelling.yaml), [pipes-to-the-hot-water-substations](components/pipes-to-the-hot-water-substations.yaml) | 2824–2826, 2836, 2838–2840, 2886 | Parts of the module and the pipes. Modules that also heat rooms are not covered. |
 | 16.10 | Heat pumps on water or glycol, with unglazed solar collectors (Heliopac) | 1542–1576 | 0 of 34 | – | 2892–2925 | Nothing written yet. |
 | 16.11 | Heat pump for several uses, Acquarevia+ | 1577–1589 | 0 of 11 | – | 2926–2936 | Nothing written yet. |
-| 16.12 | Water heater on the return of a floor heating (AUER Edel Eau) | 1590–1605 | 0 of 41 | – | 2937–2977 | Nothing written yet. |
+| 16.12 | Water heater on the return of a floor heating (AUER Edel Eau) | 1590–1605 | 15 of 41 | [water-heater-on-heating-water-effect-on-the-rooms](components/water-heater-on-heating-water-effect-on-the-rooms.yaml), [water-heater-on-heating-water-part-load-data](components/water-heater-on-heating-water-part-load-data.yaml), [water-heater-on-heating-water-performance-table](components/water-heater-on-heating-water-performance-table.yaml), [water-heater-on-heating-water-source](components/water-heater-on-heating-water-source.yaml) | 2941, 2952–2976 | Eqs. 2941 and 2952–2976 repeat the hour of 8.23, which heat-pump-in-an-hour calculates. |
 | 16.13 | Heat pumps on waste water | 1606–1662 | 1 of 156 | – | 2978–2988, 2990–3133 | Nothing written. Eq. 2989 is cited by hot-water-needs, for a constant of one option. |
 | 16.14 | Radiator with computers (Q.rad) | 1663–1670 | 0 of 13 | – | 3134–3146 | Nothing written yet. |
 | 16.15 | Boiler with computers (QB1) | 1671–1678 | 0 of 11 | – | 3147–3157 | Nothing written yet. |
-| 16.16 | Heat pump as a backup of a tank | 1679–1692 | 0 of 11 | – | 3158–3168 | Nothing written yet. |
-| 16.17 | Shared heating with a hot water tank in each home (AUER LOGIX) | 1693–1701 | 0 of 14 | – | 3169–3182 | Nothing written yet. |
+| 16.16 | Heat pump as a backup of a tank | 1679–1692 | 11 of 11 | [element-beside-a-backup-heat-pump](components/element-beside-a-backup-heat-pump.yaml) | – | Every numbered equation is cited. The rest of the sheet repeats 8.23. |
+| 16.17 | Shared heating with a hot water tank in each home (AUER LOGIX) | 1693–1701 | 14 of 14 | [tanks-in-homes-on-a-mixed-network](components/tanks-in-homes-on-a-mixed-network.yaml) | – | Every numbered equation is cited. The rest of the heating during a charge is described on p. 1693 and has no equation. |
 | 16.18 | Balanced ventilation with a heat pump | 1701–1735 | 90 of 98 | [balanced-ventilation-with-a-heat-pump](components/balanced-ventilation-with-a-heat-pump.yaml), [balanced-ventilation-with-recirculated-air](components/balanced-ventilation-with-recirculated-air.yaml), [cooling-machine-of-a-ventilation-unit](components/cooling-machine-of-a-ventilation-unit.yaml), [heat-pump-of-a-ventilation-unit](components/heat-pump-of-a-ventilation-unit.yaml) | 3185, 3189, 3194, 3211–3214, 3234 | Totals of the unit (3189, 3194), and checks and cases that the components give in words (3185, 3211–3214, 3234). |
 | 16.19 | Balanced ventilation with heat pumps for air and hot water (PKOM4 Classic) | 1736–1757 | 0 of 9 | [compact-unit-air-for-hot-water](components/compact-unit-air-for-hot-water.yaml), [compact-unit-in-an-hour](components/compact-unit-in-an-hour.yaml) | 3281–3289 | The numbered equations fill the tables with the factors of 8.23, whose components are used. The equations of the hour have no numbers. |
-| 16.20 | Fresh air heated under solar panels (Systovi) | 1758–1783 | 0 of 24 | – | 3290–3313 | Nothing written yet. |
-| 16.21 | Heat pumps with a tank of heating water (YACK Bionic) | 1784–1817 | 0 of 14 | – | 3314–3327 | Nothing written yet. |
+| 16.20 | Fresh air heated under solar panels (Systovi) | 1758–1783 | 24 of 24 | [solar-air-degree-hours](components/solar-air-degree-hours.yaml), [solar-air-ducts](components/solar-air-ducts.yaml), [solar-air-flow-search](components/solar-air-flow-search.yaml), [solar-air-heat-and-fan](components/solar-air-heat-and-fan.yaml), [solar-air-heating-need](components/solar-air-heating-need.yaml), [solar-air-share-of-heating](components/solar-air-share-of-heating.yaml) | – | Every numbered equation is cited. Without a formula in the sheet: the extra fresh air in the balance of the zone, and the better yield of cooled panels. |
+| 16.21 | Heat pumps with a tank of heating water (YACK Bionic) | 1784–1817 | 5 of 14 | [cold-store-co2-heat-pump](components/cold-store-co2-heat-pump.yaml), [cold-store-demand-on-the-co2-heat-pump](components/cold-store-demand-on-the-co2-heat-pump.yaml), [cold-store-demand-on-the-water-heat-pump](components/cold-store-demand-on-the-water-heat-pump.yaml), [cold-store-draw](components/cold-store-draw.yaml), [cold-store-heat-for-the-rooms](components/cold-store-heat-for-the-rooms.yaml), [cold-store-losses](components/cold-store-losses.yaml), [cold-store-totals](components/cold-store-totals.yaml), [cold-store-water-heat-pump](components/cold-store-water-heat-pump.yaml), [cold-store-zones](components/cold-store-zones.yaml) | 3316, 3318–3320, 3323–3327 | The steps on pp. 1804–1817 have no numbers. The other equations fill the table of 8.23, which is used. |
 | 16.22 | Water heater on solar panels (TWIDO) | 1818–1824 | 0 of 10 | – | 3328–3337 | Nothing written yet. |
 | 16.23 | Heat from cold rooms (Boostherm) | 1825–1835 | 0 of 43 | – | 3338–3380 | Nothing written yet. |
 | 16.24 | Heat from refrigeration (Ridel Energy) | 1836–1854 | 0 of 7 | – | 3381–3387 | Nothing written yet. |
@@ -165,7 +165,7 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 Counted on 23 December 2026.
 
 - The equation numbers of the Annexe run from 1 to 3,387. 834 of them are in part 16.
-- 2,291 are cited by at least one of the 240 components, about 68 %.
+- 2,373 are cited by at least one of the 263 components, about 70 %.
 
 A script takes the numbers at the right margin of the PDF’s text, sheet by sheet, and compares them with the single numbers, lists and ranges under `eq` in each component.
 

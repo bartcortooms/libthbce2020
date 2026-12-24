@@ -1,0 +1,103 @@
+id: solar-air-degree-hours
+title: How cold a year is, for the share of the heating that solar air takes over
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.20.4.3.1, the terms of Eq. 3290
+  sheet: 16.20 C_GEN_Préchauffage de l'air insufflé dans le bâtiment par systèmes SYSTOVI R-Sun, R-VOLT
+summary: >
+  A house can blow in air that was warmed behind solar panels on its roof. To find how much of the heating this saves, the method spreads the heating of a year over the hours. The colder the hour, the larger its part. This component adds up how far each hour of the heating season is below 14 °C.
+how_often: { is: once, because: 'Ours. The sum is needed before the first hour of the calculation, and takes the weather of the whole year' }
+how_to_use: >
+  Run it once, after the first calculation of the year that solar-air-heating-need describes, and before the hours of the second step. It needs the outdoor temperature of every hour and the days on which the heating could run in that first calculation.
+  Give the sum to solar-air-heating-need. The two must use the same temperatures and the same season, or the needs of the hours do not add up to the heating of the year.
+  Table 416 (pp. 1759 to 1764), the list of symbols of this sheet, describes a heat pump for hot water, alone or with heating. None of its symbols is in the formulas of the sheet. Use the table on pp. 1770 and 1771.
+
+indexes:
+  hour: { meaning: one hour of the year, window: year }
+
+constants:
+  theta_base: { unit: degC, value: '14', eq: '3290', page: '1769, 1770', meaning: 'the printed 14: the outdoor temperature from which a house is not heated. The name is ours' }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step }
+
+inputs:
+  T_ext: { unit: degC, per: hour, from: outdoor-climate.T_e, meaning: 'temperature of the outdoor air, printed Te. See the reading temperature-at-the-site' }
+  en_saison: { unit: '1', per: hour, from: running-season-of-a-group.Aut_ch_eff, meaning: '1 in the hours of the days on which the heating of the house can run, in the first calculation, otherwise 0. The name is ours. See the reading which-hours' }
+
+equations:
+  ecart: { unit: K, per: hour, basis: 'The term 14 − Te of Eq. 3290, p. 1769. See the reading hours-above-14. The name is ours', is: 'max(0, theta_base - T_ext)', meaning: how far this hour is below 14 °C }
+  compte: { unit: '1', per: hour, basis: 'The words on the heating period, p. 1770. The name is ours', is: en_saison, meaning: 1 if this hour counts }
+  DHU: { unit: K*h, basis: 'Described without a formula on p. 1770, printed NbDegrés.Heure.Chaud.(base14) and DHU', is: 'sum_over(hour, compte * ecart) * one_hour', meaning: 'degree-hours of heating of the year, in °C.h' }
+
+outputs: [DHU]
+
+readings:
+  which-hours:
+    kind: gap
+    question: Which hours of the year count in the degree-hours?
+    where: Nb.Degré.Heure.Chaud, p. 1770
+    options:
+      heating-season:
+        says: Those in which the heating of the house can run, in the first calculation.
+      whole-year:
+        says: All hours of the year below 14 °C, also in summer.
+        sets:
+          compte: 0 * en_saison + 1
+        with: { solar-air-heating-need: { need-outside-the-season: also-outside } }
+    chosen: heating-season
+    because: >
+      Page 1770 says that the sum depends on the climate zone and takes the heating period of the seasonal systems into account. It does not say how that period is found. We take the days on which the method lets the heating of the house run, because the heating of the first calculation falls on those days.
+      Against it, a sum that depends on the climate zone alone could be a number from a table, the same for all houses of the zone. The sheet prints no such table, and we found none in the document.
+    status: No official answer known.
+  hours-above-14:
+    kind: gap
+    question: Does an hour above 14 °C in the heating season take something off the sum?
+    where: Nb.Degré.Heure.Chaud, p. 1770, and Eq. 3290, p. 1769
+    options:
+      nothing:
+        says: No. It counts for 0.
+      takes-off:
+        says: Yes. The sum is that of 14 − Te over the hours of the season, with its sign.
+        sets:
+          ecart: theta_base - T_ext
+    chosen: nothing
+    because: >
+      A sum of degree-hours below a base counts the hours below it. The need of an hour is not negative either: p. 1777 has a mode for a need of 0 and none for less. With the other option the needs of the cold hours would add up to more than the heating of the year.
+    status: No official answer known. Settled by the heating of the year, which the hours must add up to.
+  temperature-at-the-site:
+    kind: wording
+    question: Is it the temperature of the weather file, or the one corrected for the altitude of the house?
+    where: Te on p. 1770
+    options:
+      at-the-site:
+        says: The corrected one, as everywhere else in the method.
+      weather-file:
+        says: The one of the file, which holds at sea level. No formula changes. The caller gives Te0 of outdoor-climate here and in solar-air-heating-need.
+        effect: elsewhere
+        in: caller
+    chosen: at-the-site
+    because: >
+      Page 1770 takes Te from the weather files of the RE 2020 for each climate zone. The method uses these files through sheet 3.1, which corrects them for the altitude before any other sheet sees them (p. 31), and calls the result the outdoor temperature too. The first calculation, whose heating is spread here, uses the corrected one. Against it, p. 1770 makes the sum a function of the climate zone and does not name the altitude.
+      A house of this sheet lies below 900 m (p. 1758). The correction lowers the temperature of every site, also at sea level (pp. 31 and 32).
+    status: No official answer known.
+
+domain:
+  - { require: count(hour) >= 1 and count(hour) <= 8760, because: 'a year of simulation has 8760 hours (p. 28)' }
+  - { require: en_saison == 0 or en_saison == 1, per: hour, because: it is a yes or a no }
+
+properties:
+  - name: the sum is never negative
+    true: DHU >= 0
+  - name: a year that is never below 14 °C has no degree-hours
+    when: min_over(hour, T_ext) >= theta_base
+    zero: DHU
+  - name: a colder year has more of them
+    rises: { by: '-3', of: [T_ext] }
+  - name: no hour adds more than the coldest one could
+    true: DHU <= count(hour) * max(0, theta_base - min_over(hour, T_ext)) * one_hour
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

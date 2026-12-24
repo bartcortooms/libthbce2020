@@ -1,6 +1,6 @@
 # The specification as a Rust program
 
-`gen.py` turns every component of `spec/components` into a Rust module. It is written from [FORMAT.md](../../FORMAT.md) alone and knows no component by name. The program then calculates the years of the invented house in [YEAR.md](../../YEAR.md): the Bbio, the energy use with two water heaters, the summer comfort, and [three more homes](../../YEAR.md#three-more-homes): with cooling, with a tank for the heating, and a small block of flats with two groups.
+`gen.py` turns every component of `spec/components` into a Rust module. It is written from [FORMAT.md](../../FORMAT.md) alone and knows no component by name. The program then calculates the years of the invented house in [YEAR.md](../../YEAR.md): the Bbio, the energy use with two water heaters, the summer comfort, and [four more homes](../../YEAR.md#four-more-homes): with cooling, with a tank for the heating, a small block of flats with two groups, and a house with a pellet stove, a solar water heater and solar panels.
 
 It needs Python 3 with PyYAML and **a Rust compiler** (`rustc`, 2021 edition). It uses no crates and nothing else of this repository needs it.
 
@@ -8,7 +8,7 @@ It needs Python 3 with PyYAML and **a Rust compiler** (`rustc`, 2021 edition). I
 spec/tools/rust/run.sh       # after any change of the specification
 ```
 
-This translates everything again, compiles it, and compares it with the specification: every written case of every component, the seven years with `expected.json`, `expected-cep.json`, `expected-dh.json` and `expected-homes.json`, the `DH` that five of them take with five more summer years, and what `year.rs` gives by itself with `given.json`. It ends with an error if anything differs. It takes a few minutes on two cores and less than 1.5 GB of memory. All it makes is in `build/`.
+This translates everything again, compiles it, and compares it with the specification: every written case of every component, the eight years with `expected.json`, `expected-cep.json`, `expected-dh.json` and `expected-homes.json`, the `DH` that six of them take with six more summer years, and what `year.rs` gives by itself with `given.json`. It ends with an error if anything differs. It takes a few minutes on two cores and less than 1.5 GB of memory. All it makes is in `build/`.
 
 - **A result was meant to change:** renew the `expected` files too.
 - **A component is new in the year, or asks for a new value:** `year.rs` or the house must follow, and `given.json` if `year.rs` gives it. The error names the component and the input.

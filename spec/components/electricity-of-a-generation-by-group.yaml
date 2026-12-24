@@ -33,8 +33,8 @@ inputs:
   Q_req_gr_ecs: { unit: Wh, per: group, from: demand-shares-of-a-generation.Q_req_gr, run: hot-water, only_with: makes-hot-water, meaning: 'the same for hot water (Eq. 1004). 0 without hot water' }
   Rat_bes_ch: { unit: '1', per: group, from: demand-shares-of-a-generation.Rat_bes, run: heating, only_with: heats-rooms, meaning: 'share of the group in the demand for heating (Eq. 999, p. 669). In an hour without that demand it follows the floor areas, and only then it counts here. 0 without heating' }
   Rat_bes_ecs: { unit: '1', per: group, from: demand-shares-of-a-generation.Rat_bes, run: hot-water, only_with: makes-hot-water, meaning: 'the same for hot water (Eq. 1001)' }
-  A_dess_ch: { unit: m**2, per: dp, meaning: 'floor area that the shared heating network serves (p. 656), A_dess of demand-shares-of-a-generation in its run for heating. An empty list without heating' }
-  A_dess_ecs: { unit: m**2, per: dp_e, meaning: 'the same for hot water. An empty list without hot water' }
+  A_dess_ch: { unit: m**2, per: dp, from: pipes-between-groups, only_with: heats-rooms, meaning: 'floor area that the shared heating network serves (p. 656), A_dess of demand-shares-of-a-generation in its run for heating. An empty list without heating' }
+  A_dess_ecs: { unit: m**2, per: dp_e, from: hot-water-pipes-between-groups.A_dess_e, only_with: makes-hot-water, meaning: 'the same for hot water. An empty list without hot water' }
 
 equations:
   Q_prelec_tot: { unit: Wh, eq: '1058', page: 688, is: 'sum_over(gnr, Q_prelec)', meaning: 'electricity that the whole generation made' }

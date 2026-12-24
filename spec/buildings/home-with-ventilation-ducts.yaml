@@ -1,0 +1,46 @@
+title: A home that draws its stale air out through ducts
+about: 'One home of one group, with air inlets in the facades. In the kitchen and the bathroom a duct to the roof draws the stale air out. The wind and the warm air move it, and a small fan helps in hours when they are too weak (hybrid ventilation). In summer the windows are opened. The home has electric radiators and no cooling. How hot water is made is left out.'
+
+things:
+  building:
+    is: 'the home as a whole, with the weather and the calendar. It is one zone'
+    words: [one-group, emitters-without-pipes]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, reference-area: all, zone-wind-leaks: all, zone-air-balance: all, energy-use-of-a-zone-or-building: all }
+  group:
+    is: 'the rooms, with their windows and the air inlets'
+    part_of: building
+    with: [ducts]
+    words: [heats-rooms]
+    runs: { group-windows: all, window-opening: all, window-airflow: all, air-entering-a-group: all, group-exchanges: all, group-gains: all, group-heat-balance: all, heating-and-cooling-need: all, water-balance-of-a-group: all, recovered-losses: all }
+  ducts:
+    is: 'the ducts with their vents, their cowls and the small fan'
+    part_of: group
+    words: []
+    runs: { natural-draught-in-a-duct: all, natural-and-hybrid-ventilation: all }
+
+expected:
+  - { input: air-entering-a-group@group.q_m, from: [zone-air-balance@building.q_m_neuf_def, zone-air-balance@building.q_m_neuf_EA, window-airflow@group.Qma_j, natural-and-hybrid-ventilation@ducts.q_m_spec_souffle], zero: [zone-air-balance@building.q_m_hall], page: '157, 159, 255, 271, 428', because: 'the air drawn out is no air that enters. The fresh air through the envelope (q_m_neuf) is given in its two parts, leaks and inlets' }
+  - { input: heating-and-cooling-need@group.theta_0_0, from: [group-heat-balance@group/without-power.theta_i_mean, group-heat-balance@group/without-power.theta_s_mean, group-heat-balance@group/without-power.theta_mq_mean, group-heat-balance@group/without-power.theta_rm_mean, group-heat-balance@group/without-power.theta_op_mean, group-heat-balance@group/without-power.theta_i_end, group-heat-balance@group/without-power.theta_s_end, group-heat-balance@group/without-power.theta_mq_end, group-heat-balance@group/without-power.theta_rm_end, group-heat-balance@group/without-power.theta_op_end], page: '311, 319-320, 521-522, 528' }
+  - { input: heating-and-cooling-need@group.theta_10_0, from: [group-heat-balance@group/convective-power.theta_i_mean, group-heat-balance@group/convective-power.theta_s_mean, group-heat-balance@group/convective-power.theta_mq_mean, group-heat-balance@group/convective-power.theta_rm_mean, group-heat-balance@group/convective-power.theta_op_mean, group-heat-balance@group/convective-power.theta_i_end, group-heat-balance@group/convective-power.theta_s_end, group-heat-balance@group/convective-power.theta_mq_end, group-heat-balance@group/convective-power.theta_rm_end, group-heat-balance@group/convective-power.theta_op_end], page: '311, 319-320, 521-522, 528' }
+  - { input: heating-and-cooling-need@group.theta_0_10, from: [group-heat-balance@group/radiant-power.theta_i_mean, group-heat-balance@group/radiant-power.theta_s_mean, group-heat-balance@group/radiant-power.theta_mq_mean, group-heat-balance@group/radiant-power.theta_rm_mean, group-heat-balance@group/radiant-power.theta_op_mean, group-heat-balance@group/radiant-power.theta_i_end, group-heat-balance@group/radiant-power.theta_s_end, group-heat-balance@group/radiant-power.theta_mq_end, group-heat-balance@group/radiant-power.theta_rm_end, group-heat-balance@group/radiant-power.theta_op_end], page: '311, 319-320, 521-522, 528' }
+  - { input: zone-air-balance@building.q_m_spec_souffle, from: natural-and-hybrid-ventilation@ducts.q_m_spec_souffle, page: '154, 157, 255, 424', because: 'only what comes down the duct. Air through windows that are opened for comfort stays out of the balance of the pressure (p. 255)' }
+  - { input: zone-air-balance@building.q_m_spec_repris, from: natural-and-hybrid-ventilation@ducts.q_m_spec_repris, page: '136, 154, 156, 157, 426', because: 'the flow that the ducts draw out, negative' }
+  - { input: zone-air-balance@building.T_AN, from: outdoor-climate@building.theta_ext, page: '142' }
+  - { input: zone-air-balance@building.theta_i_fin, from: group-heat-balance@group/real-power.theta_i_end, page: '133, 137, 142, 528', because: 'of the hour before, with the power that is given' }
+  - { input: zone-air-balance@building.omega_i_fin, from: water-balance-of-a-group@group.omega_i_end, page: '137, 142, 548-549' }
+  - { input: air-entering-a-group@group.theta_o, from: natural-and-hybrid-ventilation@ducts.T_air_souffle, page: '157, 159, 271, 428', because: 'one value for the air that comes down the duct. The other air enters at the outdoor temperature, which the component has already' }
+  - { input: air-entering-a-group@group.omega_o, from: natural-and-hybrid-ventilation@ducts.omega_air_souffle, page: '157, 159, 271, 428', because: 'the same for its humidity' }
+  - { input: energy-use-of-a-zone-or-building@building.W_ventmoy, from: natural-and-hybrid-ventilation@ducts.Cvent, page: '1386, 1390, 416, 426-427', because: 'the small fan of the ducts is the only one of the ventilation' }
+  - { input: energy-use-of-a-zone-or-building@building.W_vent_loc_tot, from: nothing, page: '524-526, 1386, 1390', because: 'electric radiators have no fans' }
+  - { input: natural-draught-in-a-duct@ducts.theta_i_fin, from: group-heat-balance@group/real-power.theta_i_end, page: '412, 419, 528' }
+  - { input: natural-draught-in-a-duct@ducts.omega_i_fin, from: water-balance-of-a-group@group.omega_i_end, page: '142, 412, 548' }
+  - { input: natural-draught-in-a-duct@ducts.P_ib, from: zone-air-balance@building.P_ib, page: '412, 417, 423', because: 'of the hour before' }
+  - { input: natural-draught-in-a-duct@ducts.rho_int_prev, from: zone-air-balance@building.rho_int, page: '139, 142, 412, 421-423, 548', because: 'of the hour before. The page can also mean the density of the state at the end of that hour, see the reading hour-of-the-indoor-density' }
+  - { input: natural-and-hybrid-ventilation@ducts.q_v_cond, from: natural-draught-in-a-duct@ducts.q_v_cond, page: '417-418, 424, 428' }
+  - { input: natural-and-hybrid-ventilation@ducts.q_rep_dep_nat, from: natural-draught-in-a-duct@ducts.q_rep_dep, page: '424, 426' }
+  - { input: natural-and-hybrid-ventilation@ducts.q_souf_dep_nat, from: natural-draught-in-a-duct@ducts.q_souf_dep, page: '424, 426' }
+  - { input: natural-and-hybrid-ventilation@ducts.theta_i_fin, from: group-heat-balance@group/real-power.theta_i_end, page: '412, 428, 528' }
+  - { input: group-exchanges@group.q_entering, from: air-entering-a-group@group.q_entering, page: '159, 307, 314-315' }
+  - { input: group-exchanges@group.omega_a, from: air-entering-a-group@group.omega_a, page: '159, 307, 314-315' }
+  - { input: group-exchanges@group.theta_a, from: air-entering-a-group@group.theta_a, page: '159, 307, 314-315' }
+  - { input: group-exchanges@group.theta_e, from: outdoor-climate@building.theta_e, page: '315-316' }

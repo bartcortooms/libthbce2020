@@ -1,0 +1,78 @@
+id: cold-store-heat-for-the-rooms
+title: Heat for the rooms from a tank with a cold reserve
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.21.4.4.2.2, step C1, p. 1812'
+  sheet: 16.21, heat pumps around a tank with a cold reserve
+summary: >
+  The rooms first take heat from the two middle zones of the tank, as far as these are warmer than the heating needs. The top zone is kept for the hot water, and the sheet asks no difference of temperature for the pipes of the heating. What is missing after that is asked of the two heat pumps.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour in the heating season, after the run co2-hot-water of cold-store-zones. Q_inj_3 then goes to its run rooms. cold-store-draw describes the hour. The emitters must need no more than 70 °C (p. 1784).
+
+constants:
+  rho_w: { unit: kg/L, value: '1', table: '417', page: 1787, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '417', page: 1787, meaning: specific heat of water }
+
+inputs:
+  Q_req_CH: { unit: Wh, from: generation-control.Q_req, run: heating, meaning: 'heat asked for the rooms in this hour, with what was left over from the hour before, printed Qreq_ch. 0 outside the season' }
+  theta_ch_max: { unit: degC, from: temperature-of-a-generation.theta_dist_ch_max, meaning: 'highest temperature of the shared heating networks, printed Tch_max of the generation (p. 1785). It is the same in every hour. See the reading temperature-that-the-heating-needs' }
+  theta_b2: { unit: degC, from: cold-store-zones, run: co2-hot-water, meaning: 'temperature of zone 2 after the CO2 heat pump worked for hot water, printed T2(i)' }
+  theta_b3: { unit: degC, from: cold-store-zones, run: co2-hot-water, meaning: the same for zone 3 }
+  V_z: { unit: L, from: cold-store-losses, meaning: volume of each zone }
+
+equations:
+  Q_sto_dispo_ch: { unit: Wh, page: 1812, basis: 'Step C1, printed without a number', is: 'rho_w * c_w * V_z * max(theta_b2 - theta_ch_max, 0 * (theta_b2 - theta_ch_max)) + rho_w * c_w * V_z * max(theta_b3 - theta_ch_max, 0 * (theta_b3 - theta_ch_max))', meaning: 'heat of zones 2 and 3 above the temperature that the heating needs' }
+  Q_sto_fou_ch: { unit: Wh, page: 1812, basis: 'Step C1, printed without a number', is: 'min(Q_req_CH, Q_sto_dispo_ch)', meaning: heat that the tank gives to the rooms }
+  Q_inj_3: { unit: Wh, page: 1812, basis: 'Step C1, printed without a number', is: -Q_sto_fou_ch, meaning: 'the same with a minus sign, for zone 3 of cold-store-zones. All of it comes from that zone, also what zone 2 had: step C1 prints it so, and the mixing of the zones spreads it. The name is ours' }
+  Q_rest_ch: { unit: Wh, page: 1812, basis: 'Step C1, printed without a number', is: Q_req_CH - Q_sto_fou_ch, meaning: heat that is still missing }
+
+outputs: [Q_sto_fou_ch, Q_inj_3, Q_rest_ch]
+
+readings:
+  temperature-that-the-heating-needs:
+    kind: gap
+    question: Which temperature of the heating networks must the tank exceed?
+    where: 'Tch_max of the generation, pp. 1785 and 1812'
+    options:
+      highest-of-the-networks:
+        says: 'The highest average of departure and return under design conditions, of all networks. It is the same in every hour (Eq. 980, p. 664).'
+      of-this-hour:
+        says: 'The temperature at which water must leave for the heating in this hour. Pass theta_depart_aval_ch of heating-water-at-a-tank.'
+        effect: elsewhere
+        in: caller
+      highest-departure:
+        says: 'The highest temperature at which water leaves for the networks, theta_dep_dim_ch of pipes-between-groups. Pass that value.'
+        effect: elsewhere
+        in: caller
+    chosen: highest-of-the-networks
+    because: >
+      Table 417 describes it with the same words as the result of Eq. 980 in Table 110 (p. 661), and as the temperature in the sheet on solar tanks (Table 296, p. 1215). Its neighbours Te, Teau and Tamb have an hour behind them, and it has none. A tank that must send out water needs the temperature of the departure, which is a few degrees higher. The input decides, so no formula changes.
+    status: No official answer known.
+
+domain:
+  - { require: Q_req_CH >= 0, because: a demand is not negative }
+  - { require: V_z > 0, because: a tank holds water }
+
+properties:
+  - name: what is asked is given or still missing
+    zero: Q_req_CH - Q_sto_fou_ch - Q_rest_ch
+  - name: nothing is given that was not asked, and nothing is missing below 0
+    true: Q_sto_fou_ch >= 0 and Q_sto_fou_ch <= Q_req_CH and Q_rest_ch >= 0
+  - name: a tank that is too cool gives nothing
+    when: theta_b2 <= theta_ch_max and theta_b3 <= theta_ch_max
+    zero: Q_sto_fou_ch
+  - name: zone 3 gives what the rooms get
+    zero: Q_inj_3 + Q_sto_fou_ch
+  - name: if heat is missing, all that was warm enough is used
+    when: Q_rest_ch > 0 and theta_b2 >= theta_ch_max and theta_b3 >= theta_ch_max
+    zero: Q_sto_fou_ch - rho_w * c_w * V_z * (theta_b2 + theta_b3 - 2 * theta_ch_max)
+  - name: only differences of temperature matter
+    shift: { by: '4', of: [theta_b2, theta_b3, theta_ch_max], outputs: [] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: 'Rounding only. Every formula is closed'

@@ -1,0 +1,204 @@
+id: solar-air-heat-and-fan
+title: Heat that solar air gives a house in an hour, and the electricity of its fan
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.20.4.3.3 and 16.20.4.3.5, Eqs. 3307, 3308, 3311 and 3312
+  sheet: 16.20 C_GEN_Préchauffage de l'air insufflé dans le bâtiment par systèmes SYSTOVI R-Sun, R-VOLT
+summary: >
+  A solar air system blows warm air into a house. This component compares the heat of that air with what the house needs in this hour. It says how much of the heat counts, how long the fan runs for it, and how much electricity the fan uses.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour, after the last step of solar-air-flow-search. P_systeme and C_ventil go to solar-air-share-of-heating. insufflation goes back to solar-air-flow-search in the next hour.
+
+constants:
+  Cp_therm_vol: { unit: Wh/(m**3*K), value: '0.34', table: '19', page: 122, meaning: 'heat that warms 1 m³ of air by 1 K. Page 1777 names it and gives no number. See the reading heat-of-a-cubic-metre' }
+  p_ventil: { unit: W*h/m**3, value: '0.21', eq: '3312', page: 1778, meaning: 'the printed 0.21: electric power of the fan for each m³/h. The name is ours' }
+  dT_max: { unit: K, value: '25.5', section: 16.20.4.3.2, page: 1775, meaning: 'the printed 25.5. Only an option of the reading very-warm-air uses it. The name is ours' }
+  one_hour: { unit: h, value: '1', section: 16.20.4.3.5, page: 1779, meaning: 'the printed 1 h, length of a time step' }
+  C_pa: { unit: J/(kg*K), value: '1006', table: '61', page: 352, meaning: 'specific heat of air. Only an option that is not chosen uses it, and the four numbers below' }
+  rho_ref: { unit: kg/m**3, value: '1.2', table: '61', page: 352, meaning: reference density of air }
+  theta_ref: { unit: degC, value: '20', table: '61', page: 352, meaning: 'temperature at which air has that density. Table 21 (p. 141), of another sheet, has 19' }
+  T_0: { unit: K, value: '273', eq: '564', page: 385, meaning: the printed 273 that turns °C into kelvins }
+  J_per_Wh: { unit: J/Wh, value: '3600', basis: Definition of the watt-hour, meaning: joules in a watt-hour }
+
+inputs:
+  B_chauffage: { unit: W, from: solar-air-heating-need, meaning: heat that the house needs in this hour }
+  mode: { unit: choice, one_of: [heats-the-house, cools-the-panels], from: solar-air-heating-need, meaning: whether the air warms the house in this hour }
+  Q_soufflage: { unit: m**3/h, from: solar-air-flow-search, meaning: flow of the fan }
+  T_soufflage: { unit: degC, from: solar-air-flow-search, meaning: temperature of the air that it blows }
+  T_ext: { unit: degC, from: outdoor-climate.T_e, meaning: temperature of the outdoor air }
+  T_consigne: { unit: degC, from: zone-schedules.theta_iich, meaning: 'setpoint of the heating, as in solar-air-flow-search. No effect: only an option of the reading very-warm-air uses it' }
+  q_pertes: { unit: m**3/h, from: solar-air-ducts, meaning: 'air that the ducts lose outside the heated rooms. No effect: only an option of the reading leaks uses it' }
+
+equations:
+  Q_utile: { unit: m**3/h, basis: 'Qsoufflage in Eq. 3307. See the reading leaks. The name is ours', is: Q_soufflage, meaning: flow that brings heat }
+  P_systeme_pot: { unit: W, eq: '3307', page: 1777, is: Cp_therm_vol * Q_utile * (T_soufflage - T_ext), meaning: 'heat that the system can give, printed Psysteme,pot, counted from the outdoor temperature. The need of the house includes warming its fresh air' }
+  P_systeme: { unit: W, eq: '3308', page: 1778, is: 'min(B_chauffage, P_systeme_pot)', meaning: 'heat that counts' }
+  D_ventil: { unit: h, basis: 'Two lines without a number on p. 1779. See the reading power-that-is-compared', is: one_hour if P_systeme_pot <= B_chauffage else one_hour * (B_chauffage / P_systeme_pot), meaning: 'time that the fan runs' }
+  P_ventil: { unit: W, eq: '3312', page: 1778, is: p_ventil * Q_soufflage, meaning: 'electric power of the fan. The module has one fan (p. 1758)' }
+  C_ventil: { unit: Wh, eq: '3311', page: 1778, is: D_ventil * P_ventil, meaning: 'electricity of the fan. See the reading fan-that-cools-the-panels' }
+  insufflation: { unit: '1', basis: 'insufflation (h) = Oui, p. 1776. See the reading was-it-blowing', is: "1 if mode == 'heats-the-house' and Q_soufflage > 0 else 0", meaning: '1 if the system warmed the house in this hour' }
+
+outputs: [P_systeme_pot, P_systeme, D_ventil, C_ventil, insufflation]
+
+readings:
+  very-warm-air:
+    kind: contradiction
+    question: Does air more than 25.5 °C above the setpoint still warm the house?
+    where: The third line on p. 1775, against the list on p. 1776 and Eq. 3307, p. 1777
+    options:
+      warms-the-house:
+        says: Yes, with the highest flow of 400 m³/h.
+      not-into-the-rooms:
+        says: No. The fan runs on to cool the collectors, and the house gets nothing. Its electricity then counts for the whole hour, by Eq. 3311.
+        sets:
+          P_systeme_pot: "0 * B_chauffage if mode == 'heats-the-house' and T_soufflage - T_consigne > dT_max else Cp_therm_vol * Q_utile * (T_soufflage - T_ext)"
+          insufflation: "1 if mode == 'heats-the-house' and Q_soufflage > 0 and T_soufflage - T_consigne <= dT_max else 0"
+    chosen: warms-the-house
+    because: >
+      Page 1776 is the calculation. For this case it gives 400 m³/h in the mode that blows in warm air, and Eq. 3307 makes no exception. Page 1775 describes the controller in words. Against it, it says outright that the system then blows no more into the rooms and goes on only to cool the collectors.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: not-into-the-rooms
+      against: 'Page 1775 says outright that the system no longer blows into the rooms. Page 1776 gives a flow and does not say where the air goes.'
+  leaks:
+    kind: gap
+    question: Is the air that leaks out of the ducts taken off the heat of the system?
+    where: Eq. 3302, p. 1774, and Eq. 3307, p. 1777
+    options:
+      no-further-use:
+        says: No. The leaks are calculated and not used.
+      taken-off:
+        says: Yes. The air that is lost outside the heated rooms brings no heat.
+        sets:
+          Q_utile: 'max(0, Q_soufflage - q_pertes)'
+      moved-as-well:
+        says: 'The rooms get Qsoufflage, and the fan and the collectors move the leaks on top of it, as the fans of other ventilation do (p. 341).'
+        effect: not-calculated
+    chosen: no-further-use
+    because: >
+      Eq. 3307 has the flow Qsoufflage, which p. 1776 defines as the flow of the control, and no equation after 3302 uses the leaks. Against it, the sheet calculates them, and air that is lost in the attic warms no room. The sheet on balanced ventilation takes such leaks off the air that reaches the rooms (Eq. 574, p. 387). For 100 m² and unknown ducts they are 45 m³/h, almost half of the lowest flow.
+    status: No official answer known.
+  heat-of-a-cubic-metre:
+    kind: gap
+    question: How much heat does a cubic metre of air hold?
+    where: Cptherm,vol, p. 1777
+    options:
+      constant:
+        says: '0.34 Wh/(m³·K), whatever the temperature.'
+      same-as-in-the-collectors:
+        says: 'The product of the density and the specific heat that the equations of the collectors use. In air of −5 °C that is 0.367.'
+        sets:
+          P_systeme_pot: 'C_pa * (rho_ref * (T_0 + theta_ref) / (T_0 + T_ext)) / J_per_Wh * Q_utile * (T_soufflage - T_ext)'
+    chosen: constant
+    because: >
+      The page calls it the heat capacity of air by volume, which is the name of the constant 0.34 in Table 19 (p. 122). Page 1777 prints its unit as Wh/m².K. It must be per m³ to give watts. Against it, the collectors give the air ρ × Cp per cubic metre, so at −5 °C 7 % of that heat is lost from the count, and at 14 °C less than 1 %.
+    status: No official answer known.
+  power-that-is-compared:
+    kind: wording
+    question: Which power is Psystovi in the two lines for the running time of the fan?
+    where: Two lines without a number, p. 1779
+    options:
+      what-it-can-give:
+        says: Psysteme,pot, what the system can give.
+      what-counts:
+        says: 'Psysteme, the smaller of the need and what it can give. It is never above the need, so the fan always runs the whole hour.'
+        sets:
+          D_ventil: one_hour
+    chosen: what-it-can-give
+    because: >
+      The words above the lines compare the power that is available with the need, and let the fan run for a part of the hour if it is larger. The second line divides by Psysteme,pot. With Psysteme that line would never apply. The page has < and >, and at equality both lines give one hour.
+    status: Settled by the words on p. 1779.
+  power-of-the-fan:
+    kind: contradiction
+    question: Is the 0.21 W for each m³/h a fixed number or data of the fan?
+    where: Eq. 3312, p. 1778, against Célecventil in the table on p. 1771
+    options:
+      fixed:
+        says: Fixed.
+      data:
+        says: 'Data. The table names a specific power of the fan in W for each m³/h. The caller gives it in place of 0.21.'
+        effect: not-calculated
+    chosen: fixed
+    because: >
+      Eq. 3312 prints the number. The name in the table occurs in no formula. The product is one system with one fan.
+    status: Settled by Eq. 3312.
+  heat-of-the-fan:
+    kind: gap
+    question: Does the heat of the fan warm the air that it blows?
+    where: Eq. 3307, p. 1777
+    options:
+      not-here:
+        says: 'No. The second calculation of the year counts the electricity of the fan as heat in the rooms.'
+      in-the-air:
+        says: 'Yes, as in a unit for balanced ventilation. At 230 m³/h the air would be 0.6 K warmer.'
+        effect: not-calculated
+    chosen: not-here
+    because: >
+      The sheet says nothing about it. The fan of an emitter warms the rooms in the method (Eq. 813, p. 526), and the second calculation has this fan as that of an emitter. To add it here too would count it twice.
+    status: No official answer known.
+  fan-that-cools-the-panels:
+    kind: gap
+    question: Does the electricity of the fan count while it only cools the panels?
+    where: 16.20.4.3.5, pp. 1778 and 1779, and the mode for cooling the panels, p. 1777
+    options:
+      not-counted:
+        says: No.
+      counted-without-a-need:
+        says: 'Yes, in the hours without a need for heat, for the whole hour.'
+        sets:
+          D_ventil: "one_hour if P_systeme_pot <= B_chauffage or mode == 'cools-the-panels' else one_hour * (B_chauffage / P_systeme_pot)"
+      counted-in-the-rest-of-the-hour-too:
+        says: 'Yes, also in the rest of an hour in which the house needed only a part of the heat. The sheet has no flow for that part of the hour.'
+        effect: not-calculated
+    chosen: not-counted
+    because: >
+      Page 1778 announces the consumption in the mode that blows in heat, and Eqs. 3311 and 3312 are for that mode. With a need of 0 the printed lines give a running time of 0. Against it, p. 1778 also announces the yearly consumption of the fans of the system, p. 1779 says that the fan takes over to cool the panels, and p. 1777 calculates a flow for it that nothing else uses.
+    status: No official answer known.
+  was-it-blowing:
+    kind: gap
+    question: When was the system blowing in the hour before?
+    where: 'insufflation (h-&), p. 1776'
+    options:
+      warmed-the-house:
+        says: 'If it warmed the house: the mode was for heating and the fan ran.'
+      any-flow:
+        says: If the fan ran for whatever reason, also to cool the panels.
+        sets:
+          insufflation: 1 if Q_soufflage > 0 else 0
+    chosen: warmed-the-house
+    because: >
+      The word insufflation is that of the mode that blows in warm air (p. 1774), beside the mode that ventilates the panels. The page prints h-& for the hour, which we read as h − 1. It matters only if the air is 1 to 3 K above the setpoint.
+    status: No official answer known.
+
+domain:
+  - { require: B_chauffage >= 0, because: a need of heat is not negative }
+  - { require: (mode == 'heats-the-house' and B_chauffage > 0) or (mode == 'cools-the-panels' and B_chauffage == 0), because: 'the need decides the mode (pp. 1776 and 1777)' }
+  - { require: Q_soufflage >= 0 and q_pertes >= 0, because: they are flows }
+  - { require: T_soufflage >= T_ext or Q_soufflage == 0, because: 'the collectors only warm the air, and the attic around the ducts is warmer than the outdoor air whenever the house needs heat' }
+  - { require: T_ext + T_0 > 0 * T_0, because: 'it is above -273 °C' }
+
+properties:
+  - name: the heat never exceeds the need nor what the system can give
+    true: P_systeme >= 0 and P_systeme <= B_chauffage and P_systeme <= P_systeme_pot
+  - name: the fan runs only as long as it takes
+    zero: D_ventil * P_systeme_pot - P_systeme * one_hour
+  - name: the running time is a part of the hour
+    true: D_ventil >= 0 and D_ventil <= one_hour
+  - name: a fan that stands still uses and gives nothing
+    when: Q_soufflage == 0
+    true: C_ventil == 0 * C_ventil and P_systeme == 0 * P_systeme and insufflation == 0
+  - name: an hour without a need uses nothing
+    when: B_chauffage == 0 and P_systeme_pot > 0
+    true: C_ventil == 0 * C_ventil and P_systeme == 0 * P_systeme
+  - name: only differences of temperature count
+    shift: { by: '4', of: [T_soufflage, T_ext, T_consigne], outputs: [] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Whether the air is too warm for the rooms can change by rounding exactly at 25.5 K.

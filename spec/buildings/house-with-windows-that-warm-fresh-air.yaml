@@ -1,0 +1,126 @@
+title: A house with windows that warm the fresh air
+about: 'One home of one group with extract ventilation. Fresh air enters through the frames of its windows and passes between their panes (sheet 16.1). One of these windows has two sashes and a shutter. Beside it stands an ordinary window with a shutter and an ordinary inlet in the wall. The calculation is that of the energy use, Th-C.'
+
+things:
+  building:
+    is: 'the home as a whole, with the weather and the calendar. All its rooms are one group'
+    words: [one-group]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, envelope-of-a-zone: all, air-warming-window-flow: all }
+  group:
+    is: 'the rooms of the home'
+    part_of: building
+    words: []
+    runs: { extract-ventilation-of-a-dwelling: all, zone-air-balance: all, air-entering-a-group: all, group-windows: all }
+  warm-window:
+    is: 'a window with two sashes that both warm fresh air, with a shutter'
+    part_of: group
+    words: []
+    runs: { sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all, air-warming-window-factors: all, window-factors: all, window-heat-and-light: all }
+  plain-window:
+    is: 'an ordinary window with a shutter, through which no air enters'
+    part_of: group
+    words: []
+    runs: { sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all, window-factors: all, window-heat-and-light: all }
+
+expected:
+  - { input: air-entering-a-group@group.q_m, from: [zone-air-balance@group.q_m_neuf_def, zone-air-balance@group.q_m_neuf_EA], zero: [zone-air-balance@group.q_m_hall], page: '142, 157, 159', because: 'all air enters at the outdoor temperature, also through the warm window: its heat is in the U-value (p. 1410)' }
+  - { input: group-windows@group.H_ges_b, from: [window-heat-and-light@warm-window.H_ges_b, window-heat-and-light@plain-window.H_ges_b], page: 276 }
+  - { input: group-windows@group.F_s1_b, from: [window-heat-and-light@warm-window.F_s1_b, window-heat-and-light@plain-window.F_s1_b], page: 276 }
+  - { input: group-windows@group.F_s2_b, from: [window-heat-and-light@warm-window.F_s2_b, window-heat-and-light@plain-window.F_s2_b], page: 276 }
+  - { input: group-windows@group.F_s3_b, from: [window-heat-and-light@warm-window.F_s3_b, window-heat-and-light@plain-window.F_s3_b], page: 276 }
+  - { input: group-windows@group.F_tvc_b, from: [window-heat-and-light@warm-window.F_tvc_b, window-heat-and-light@plain-window.F_tvc_b], page: 276 }
+  - { input: group-windows@group.Flt1_b, from: [window-heat-and-light@warm-window.Flt1_b, window-heat-and-light@plain-window.Flt1_b], page: '276, 277' }
+  - { input: group-windows@group.Flt2_b, from: [window-heat-and-light@warm-window.Flt2_b, window-heat-and-light@plain-window.Flt2_b], page: 277 }
+  - { input: group-windows@group.Flt3_b, from: [window-heat-and-light@warm-window.Flt3_b, window-heat-and-light@plain-window.Flt3_b], page: '274, 277' }
+  - { input: shading-by-masks@warm-window.Drp, from: sun-and-sky-on-a-surface@warm-window.Drp, page: '40, 51' }
+  - { input: shading-by-masks@warm-window.Dfp, from: sun-and-sky-on-a-surface@warm-window.Dfp, page: '40, 51' }
+  - { input: shading-by-masks@warm-window.Rrp, from: sun-and-sky-on-a-surface@warm-window.Rrp, page: '40, 51' }
+  - { input: shading-by-masks@plain-window.Drp, from: sun-and-sky-on-a-surface@plain-window.Drp, page: '40, 51' }
+  - { input: shading-by-masks@plain-window.Dfp, from: sun-and-sky-on-a-surface@plain-window.Dfp, page: '40, 51' }
+  - { input: shading-by-masks@plain-window.Rrp, from: sun-and-sky-on-a-surface@plain-window.Rrp, page: '40, 51' }
+  - { input: window-heat-and-light@warm-window.Drp_b, from: shading-by-masks@warm-window.Drp_ev, page: '51, 221' }
+  - { input: window-heat-and-light@warm-window.Dfp_b, from: shading-by-masks@warm-window.Dfp_ev, page: '51, 221' }
+  - { input: window-heat-and-light@warm-window.Rrp_b, from: shading-by-masks@warm-window.Rrp_ev, page: '51, 221' }
+  - { input: window-heat-and-light@warm-window.Q_er_b, from: sun-and-sky-on-a-surface@warm-window.Q_er, page: '41, 221, 240' }
+  - { input: window-heat-and-light@plain-window.Drp_b, from: shading-by-masks@plain-window.Drp_ev, page: '51, 221' }
+  - { input: window-heat-and-light@plain-window.Dfp_b, from: shading-by-masks@plain-window.Dfp_ev, page: '51, 221' }
+  - { input: window-heat-and-light@plain-window.Rrp_b, from: shading-by-masks@plain-window.Rrp_ev, page: '51, 221' }
+  - { input: window-heat-and-light@plain-window.Q_er_b, from: sun-and-sky-on-a-surface@plain-window.Q_er, page: '41, 221, 240' }
+  - { input: shading-by-masks@warm-window.Erp, from: sun-and-sky-on-a-surface@warm-window.Erp, page: '41, 51' }
+  - { input: shading-by-masks@warm-window.Efp, from: sun-and-sky-on-a-surface@warm-window.Efp, page: '41, 51' }
+  - { input: shading-by-masks@warm-window.Errp, from: sun-and-sky-on-a-surface@warm-window.Errp, page: '41, 51' }
+  - { input: shading-by-masks@plain-window.Erp, from: sun-and-sky-on-a-surface@plain-window.Erp, page: '41, 51' }
+  - { input: shading-by-masks@plain-window.Efp, from: sun-and-sky-on-a-surface@plain-window.Efp, page: '41, 51' }
+  - { input: shading-by-masks@plain-window.Errp, from: sun-and-sky-on-a-surface@plain-window.Errp, page: '41, 51' }
+  - { input: window-heat-and-light@warm-window.Erp_b, from: shading-by-masks@warm-window.Erp_ev, page: '51, 221' }
+  - { input: window-heat-and-light@warm-window.Efp_b, from: shading-by-masks@warm-window.Efp_ev, page: '51, 221' }
+  - { input: window-heat-and-light@warm-window.Errp_b, from: shading-by-masks@warm-window.Errp_ev, page: '51, 221' }
+  - { input: window-heat-and-light@plain-window.Erp_b, from: shading-by-masks@plain-window.Erp_ev, page: '51, 221' }
+  - { input: window-heat-and-light@plain-window.Efp_b, from: shading-by-masks@plain-window.Efp_ev, page: '51, 221' }
+  - { input: window-heat-and-light@plain-window.Errp_b, from: shading-by-masks@plain-window.Errp_ev, page: '51, 221' }
+  - { input: shading-by-masks@warm-window.F_E_Az_dir, from: shading-by-horizon@warm-window.F_E_Az_dir, page: '49, 51' }
+  - { input: shading-by-masks@warm-window.F_E_Az_cad_dir, from: shading-by-horizon@warm-window.F_E_Az_cad_dir, page: '50, 51' }
+  - { input: shading-by-masks@plain-window.F_E_Az_dir, from: shading-by-horizon@plain-window.F_E_Az_dir, page: '49, 51' }
+  - { input: shading-by-masks@plain-window.F_E_Az_cad_dir, from: shading-by-horizon@plain-window.F_E_Az_cad_dir, page: '50, 51' }
+  - { input: window-factors@warm-window.gamma_p_b, from: sun-and-sky-on-a-surface@warm-window.gamma_p_b, page: '40, 221' }
+  - { input: window-factors@plain-window.gamma_p_b, from: sun-and-sky-on-a-surface@plain-window.gamma_p_b, page: '40, 221' }
+  - { input: window-heat-and-light@warm-window.Sw1_sp, from: window-factors@warm-window.Sw1_sp, page: '1416, 241' }
+  - { input: window-heat-and-light@warm-window.Sw1_ap_dir, from: window-factors@warm-window.Sw1_ap_dir, page: '1416, 238, 241' }
+  - { input: window-heat-and-light@warm-window.Sw1_ap_dif, from: window-factors@warm-window.Sw1_ap_dif, page: '1416, 238, 241' }
+  - { input: window-heat-and-light@warm-window.Sw1_ap_ref, from: window-factors@warm-window.Sw1_ap_ref, page: '1416, 238, 241' }
+  - { input: window-heat-and-light@warm-window.Sw2_sp, from: window-factors@warm-window.Sw2_sp, page: '1416, 241', because: 'which passes on the value with the supplement' }
+  - { input: window-heat-and-light@warm-window.Sw2_ap_dir, from: window-factors@warm-window.Sw2_ap_dir, page: '1416, 238, 241', because: 'which passes on the value with the supplement' }
+  - { input: window-heat-and-light@warm-window.Sw2_ap_dif, from: window-factors@warm-window.Sw2_ap_dif, page: '1416, 238, 241', because: 'which passes on the value with the supplement' }
+  - { input: window-heat-and-light@warm-window.Sw2_ap_ref, from: window-factors@warm-window.Sw2_ap_ref, page: '1416, 238, 241', because: 'which passes on the value with the supplement' }
+  - { input: window-heat-and-light@warm-window.Sw3_sp, from: window-factors@warm-window.Sw3_sp, page: '1416, 241', because: 'which passes on the value with the supplement' }
+  - { input: window-heat-and-light@warm-window.Sw3_ap_dir, from: window-factors@warm-window.Sw3_ap_dir, page: '1416, 238, 241', because: 'which passes on the value with the supplement' }
+  - { input: window-heat-and-light@warm-window.Sw3_ap_dif, from: window-factors@warm-window.Sw3_ap_dif, page: '1416, 238, 241', because: 'which passes on the value with the supplement' }
+  - { input: window-heat-and-light@warm-window.Sw3_ap_ref, from: window-factors@warm-window.Sw3_ap_ref, page: '1416, 238, 241', because: 'which passes on the value with the supplement' }
+  - { input: window-heat-and-light@warm-window.Tli_ap_dir, from: window-factors@warm-window.Tli_ap_dir, page: '1416, 238' }
+  - { input: window-heat-and-light@warm-window.Tlid_ap_dir, from: window-factors@warm-window.Tlid_ap_dir, page: '1416, 238' }
+  - { input: window-heat-and-light@warm-window.Tld_ap_dif, from: window-factors@warm-window.Tld_ap_dif, page: '1416, 238' }
+  - { input: window-heat-and-light@warm-window.Tld_ap_ref, from: window-factors@warm-window.Tld_ap_ref, page: '1416, 238' }
+  - { input: window-heat-and-light@warm-window.Tlid_ap_ref, from: window-factors@warm-window.Tlid_ap_ref, page: '1416, 238' }
+  - { input: window-heat-and-light@plain-window.Sw1_sp, from: window-factors@plain-window.Sw1_sp, page: 241 }
+  - { input: window-heat-and-light@plain-window.Sw1_ap_dir, from: window-factors@plain-window.Sw1_ap_dir, page: '238, 241' }
+  - { input: window-heat-and-light@plain-window.Sw1_ap_dif, from: window-factors@plain-window.Sw1_ap_dif, page: '238, 241' }
+  - { input: window-heat-and-light@plain-window.Sw1_ap_ref, from: window-factors@plain-window.Sw1_ap_ref, page: '238, 241' }
+  - { input: window-heat-and-light@plain-window.Sw2_sp, from: window-factors@plain-window.Sw2_sp, page: 241 }
+  - { input: window-heat-and-light@plain-window.Sw2_ap_dir, from: window-factors@plain-window.Sw2_ap_dir, page: '238, 241' }
+  - { input: window-heat-and-light@plain-window.Sw2_ap_dif, from: window-factors@plain-window.Sw2_ap_dif, page: '238, 241' }
+  - { input: window-heat-and-light@plain-window.Sw2_ap_ref, from: window-factors@plain-window.Sw2_ap_ref, page: '238, 241' }
+  - { input: window-heat-and-light@plain-window.Sw3_sp, from: window-factors@plain-window.Sw3_sp, page: 241 }
+  - { input: window-heat-and-light@plain-window.Sw3_ap_dir, from: window-factors@plain-window.Sw3_ap_dir, page: '238, 241' }
+  - { input: window-heat-and-light@plain-window.Sw3_ap_dif, from: window-factors@plain-window.Sw3_ap_dif, page: '238, 241' }
+  - { input: window-heat-and-light@plain-window.Sw3_ap_ref, from: window-factors@plain-window.Sw3_ap_ref, page: '238, 241' }
+  - { input: window-heat-and-light@plain-window.Tli_ap_dir, from: window-factors@plain-window.Tli_ap_dir, page: 238 }
+  - { input: window-heat-and-light@plain-window.Tlid_ap_dir, from: window-factors@plain-window.Tlid_ap_dir, page: 238 }
+  - { input: window-heat-and-light@plain-window.Tld_ap_dif, from: window-factors@plain-window.Tld_ap_dif, page: 238 }
+  - { input: window-heat-and-light@plain-window.Tld_ap_ref, from: window-factors@plain-window.Tld_ap_ref, page: 238 }
+  - { input: window-heat-and-light@plain-window.Tlid_ap_ref, from: window-factors@plain-window.Tlid_ap_ref, page: 238 }
+  - { input: window-factors@warm-window.Sw2_sp_c, from: air-warming-window-factors@warm-window.Sw2_sp_c, page: 1416 }
+  - { input: window-factors@plain-window.Sw2_sp_c, from: nothing, page: 1416, because: 'no air passes this window' }
+  - { input: window-factors@warm-window.Sw3_sp_c, from: air-warming-window-factors@warm-window.Sw3_sp_c, page: 1416 }
+  - { input: window-factors@plain-window.Sw3_sp_c, from: nothing, page: 1416, because: 'no air passes this window' }
+  - { input: window-factors@warm-window.Sw1_sp_e, from: air-warming-window-factors@warm-window.Sw1_sp_e, page: 1416 }
+  - { input: window-factors@plain-window.Sw1_sp_e, from: nothing, page: 1416, because: 'no air passes this window' }
+  - { input: window-factors@warm-window.Sw2_sp_e, from: air-warming-window-factors@warm-window.Sw2_sp_e, page: 1416 }
+  - { input: window-factors@plain-window.Sw2_sp_e, from: nothing, page: 1416, because: 'no air passes this window' }
+  - { input: window-factors@warm-window.Sw3_sp_e, from: air-warming-window-factors@warm-window.Sw3_sp_e, page: 1416 }
+  - { input: window-factors@plain-window.Sw3_sp_e, from: nothing, page: 1416, because: 'no air passes this window' }
+  - { input: window-factors@warm-window.Sw2_ap_c, from: air-warming-window-factors@warm-window.Sw2_ap_c, page: 1416 }
+  - { input: window-factors@plain-window.Sw2_ap_c, from: nothing, page: 1416, because: 'no air passes this window' }
+  - { input: window-factors@warm-window.Sw3_ap_c, from: air-warming-window-factors@warm-window.Sw3_ap_c, page: 1416 }
+  - { input: window-factors@plain-window.Sw3_ap_c, from: nothing, page: 1416, because: 'no air passes this window' }
+  - { input: window-factors@warm-window.Sw2_ap_e, from: air-warming-window-factors@warm-window.Sw2_ap_e, page: '1415, 1416' }
+  - { input: window-factors@plain-window.Sw2_ap_e, from: nothing, page: 1416, because: 'no air passes this window' }
+  - { input: window-factors@warm-window.Sw3_ap_e, from: air-warming-window-factors@warm-window.Sw3_ap_e, page: '1415, 1416' }
+  - { input: window-factors@plain-window.Sw3_ap_e, from: nothing, page: 1416, because: 'no air passes this window' }
+  - { input: window-heat-and-light@warm-window.U_sp_vert, from: air-warming-window-factors@warm-window.U_sp_vert, page: 1416 }
+  - { input: window-heat-and-light@plain-window.U_sp_vert, from: nothing, page: 1416, because: 'no air passes this window' }
+  - { input: window-heat-and-light@warm-window.U_ap_vert, from: air-warming-window-factors@warm-window.U_ap_vert, page: 1416 }
+  - { input: window-heat-and-light@plain-window.U_ap_vert, from: nothing, page: 1416, because: 'no air passes this window' }
+  - { input: air-warming-window-factors@warm-window.Q_ouvrant, from: air-warming-window-flow@building.Q_ouvrant, page: '1412, 1416' }
+  - { input: air-warming-window-flow@building.A_Tbat, from: envelope-of-a-zone@building.A_T_perm_zn, page: '1361, 1412' }
+  - { input: air-warming-window-flow@building.Q_4Pa_surf, from: envelope-of-a-zone@building.Q4Pa_surf_zn, page: '1361, 1412' }
+  - { input: air-warming-window-flow@building.A_cond_rep, from: extract-ventilation-of-a-dwelling@group.A_cond_rep, page: '339, 1412' }

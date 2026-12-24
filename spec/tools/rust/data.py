@@ -1,6 +1,6 @@
 """Writes the house, the timetables and the weather of a run as plain lines for the program: data.py SPEC FOLDER RUN [HOUSE]
 The line `arrangements` of a scope has the words of only_with that are true there.
-RUN is bbio, element, heat-pump, cooled, buffer, flats, dh, or dh- and one of the five homes with equipment, HOUSE one of HOUSES. A line of house.txt: scope, input, L for a list or S, values.
+RUN is bbio, element, heat-pump, cooled, buffer, flats, stove, dh, or dh- and one of the six homes with equipment, HOUSE one of HOUSES. A line of house.txt: scope, input, L for a list or S, values.
 Scopes: * the house, w0 an element, a component, or component#use. In a home with several groups of rooms also g0 a group, g0/w0 its window and component#g0."""
 import json
 import math
@@ -57,9 +57,13 @@ def write(spec, folder, run, house='base'):
     H, S, W, C, D = map(read, ('house', 'scenarios', 'weather', 'house-cep', 'house-dh'))
     summer, heater = run.startswith('dh'), run.removeprefix('dh-')
     other = None
-    if heater in ('cooled', 'buffer', 'flats'):      # the run element with a few differences, or without its heater
+    if heater in ('cooled', 'buffer', 'flats', 'stove'):      # the run element with a few differences, or without its heater
         other, heater = read(f'house-{heater}'), 'flats' if heater == 'flats' else 'element'
     groups = other.get('groups', []) if other else []
+    own = [p for p in ('stove', 'radiators', 'collectors', 'panels') if other and p in other]      # parts of a home without heating pipes
+    if own:
+        for of, name in ((C, 'heating'), (C['not_there'], 'heating'), (C['arrangements'], 'heating'), (C['house'], 'temperatures-of-the-heating-pipes'), (C['house'], 'losses-of-the-heating-pipes')):
+            of.pop(name)
     equations = {}
     for k, v in W['equations'].items():
         if summer and k == 'c':
@@ -93,13 +97,15 @@ def write(spec, folder, run, house='base'):
         files.append(other)
     words = {}      # what is true of the house, the generations and the heater: a later file replaces the list of a part
     for file in files:
-        words |= {part: list_ for part, list_ in file.get('arrangements', {}).items() if part in ('house', 'generation', 'heating', 'second', 'hot-water', heater)}
-    parts += [('*', {'arrangements': words.get('house', [])}), *((part, {'arrangements': words.get(part, [])}) for part in ('generation', 'heating', 'second')),
+        words |= {part: list_ for part, list_ in file.get('arrangements', {}).items() if part in ('house', 'generation', 'heating', 'second', 'hot-water', 'hot-water/base', heater, *own)}
+    parts += [('*', {'arrangements': words.get('house', [])}), *((part, {'arrangements': words.get(part, [])}) for part in ('generation', 'heating', 'second', 'hot-water/base', *own)),
               ('hot-water', {'arrangements': words.get('hot-water', []) + words.get(heater, [])})]
+    if own:      # the plane of the collectors and that of the panels are surfaces, like a wall
+        parts += [('emitters', {k: other['emitters'][k] for k in ('rooms', 'generation')})] + [(p, other[p].pop('plane')) for p in own if 'plane' in other[p]]
     for file in files:
-        for part, use in [('house', ''), ('heating', '#heating'), *([('heating', '#second'), ('second', '#second')] if groups else []), ('cooling', '#heating/cooling'), ('hot-water', '#hot-water'), (heater, '#hot-water')]:
+        for part, use in [('house', ''), ('heating', '#heating'), *([('heating', '#second'), ('second', '#second')] if groups else []), ('cooling', '#heating/cooling'), ('hot-water', '#hot-water'), (heater, '#hot-water'), *((p, f'#{p}') for p in own)]:
             for d in (file.get(part, {}), file['not_there'].get(part, {})):
-                parts += [(component + use, values) for component, values in d.items()]
+                parts += [(component + use, values) for component, values in d.items() if component != 'about']
     text = lambda x: repr(x) if isinstance(x, float) else str(x).replace(' ', '~')
     (out / 'house.txt').write_text(''.join(
         f'{scope} {k} {"L" if isinstance(v, list) else "S"} ' + ','.join(map(text, v if isinstance(v, list) else [v])) + '\n'

@@ -1,0 +1,326 @@
+# What tools/prose_links.py finds and what is right as it is, each with a reason. A line that nothing needs any more fails too.
+# Before you add a line, ask whether a link is missing: a result that nobody takes is heat, air or electricity that a program can lose.
+
+goes-to:
+  balanced-ventilation-flows > ducts-for-extra-ventilation: 'The other way round. A_cond comes from there, as an entered project value for stronger ventilation'
+  coil-for-hot-water > setpoint-of-a-tank: 'Only named beside it. Its theta_cons fixes a test point and is not the setpoint'
+  default-heating-of-a-home > generation-control: 'Default data, entered by hand under the name id_fonction'
+  default-heating-of-a-home > season-of-a-generation: 'Default data, entered by hand under the name id_desservi_ch'
+  demand-of-the-heat-modules-by-service > demand-shares-of-a-generation: 'Rat_bes_gr is for the whole group already, and the other sources there are added up over networks. The program cannot join these two ways in one input, so the meaning there says it'
+  demand-on-shared-solar-tanks > recovered-losses: 'The sentence is about Rat_surf of another component'
+  demand-shares-of-a-generation > demand-of-a-group-on-the-generators: 'The sentence compares the two results. That component finds its own from the demand'
+  ducts-for-extra-ventilation > extra-ventilation: 'extra-ventilation says in which hours the flow counts. The flow itself goes to the component of the system'
+  energy-of-a-generation-by-group > energy-use-of-a-zone-or-building: 'The links go around it, which is right for one group and for the whole building. For one of several groups the caller puts it in the place of the energy of the generation'
+  gas-engine-heat-pump-power-tables > gas-engine-heat-pump-at-full-load: 'The tables are linked. Pabs_p goes to the other component of the sentence'
+  grey-water-recovery > hot-water-needs: 'It takes the place of a result of that component. The link is at the pipes that follow'
+  ground-duct > balanced-ventilation-of-a-dwelling: 'It replaces theta_ext in two equations only, and that input serves others too. So a link would change more than the page does'
+  ground-temperature-of-the-month > water-heater-on-heating-water-source: 'The other way round. The three numbers come from there, and theta_b goes to the machine'
+  heat-modules-for-heating-and-hot-water > hot-water-substation-of-a-dwelling: 'Only a reading there is named'
+  heat-pump-in-an-hour > cooling-tower-electricity: 'By way of source-electricity-by-use, which is linked'
+  heat-pump-in-an-hour > heat-pump-air-source-fans: 'By way of source-electricity-by-use, which is linked'
+  heat-pump-in-an-hour > heat-pump-source-pumps: 'By way of source-electricity-by-use, which is linked'
+  heat-pump-water-heater-data > heat-pump-performance-table: 'The sentence says what to enter in heat-pump-part-load-data, which is linked'
+  legal-time > monthly-needs-of-a-group: 'IMOIS chooses the hours of the month. It is no input there'
+  losses-of-the-shared-cooling-pipes > cooling-pipes-between-groups: 'It takes the place of a result of that component. The links are at the takers'
+  losses-of-the-shared-heating-pipes > pipes-between-groups: 'It takes the place of a result of that component. The links are at the takers'
+  monthly-needs-of-a-group > bbio-of-a-group: 'The three needs are linked. SREF_gr goes to the other component of the sentence'
+  pipes-to-the-hot-water-substations > heat-modules-for-heating-and-hot-water: 'The sentence passes them to another component, which is linked'
+  supply-fan > ground-duct: 'The flow is that of the hour before in one run and of this hour in the other. A link has one step for all runs'
+  tank-draw-through-an-exchanger > exchanger-for-hot-water-in-an-hour: 'Only the order in the hour'
+  tank-draw-through-an-exchanger > flow-of-hot-water-draws: 'Only the order in the hour'
+  tank-draw-through-an-exchanger-with-a-separate-backup > exchanger-for-hot-water-in-an-hour: 'Only the order in the hour'
+  tank-draw-through-an-exchanger-with-a-separate-backup > flow-of-hot-water-draws: 'Only the order in the hour'
+  tank-that-keeps-a-loop-warm > exchanger-for-hot-water-in-an-hour: 'It takes the place of a result of that component. The link is at tank-totals'
+  tank-thermostat > tank-totals: 'Only named in the reason. It goes to the heater'
+  tank-totals > joule-generator: 'It takes the place of a result of that component. The link is at the taker'
+  tank-totals-with-a-backup > tank-totals: 'Its results take the place of those of that component. The links are at the takers'
+  unheated-space-factor > unheated-space-factor-default: 'Another way to the same result'
+  water-balance-with-drying > water-balance-of-a-group: 'It takes the place of a result of that component. The links are at the takers'
+  water-heater-test-draws > generation-control: 'Only compared with it'
+  water-heater-test-draws > tank-draw: 'For the simulated test only'
+  water-heater-test-setup > heat-pump-at-full-load: 'For the simulated test only'
+  water-heater-test-setup > heat-pump-part-load-data: 'For the simulated test only'
+  water-heater-test-setup > setpoint-of-a-tank: 'For the simulated test only'
+  wood-stove > generation-totals: 'A warning about rounding. The rest goes there by way of heat-of-several-heaters'
+
+comes-from:
+  balanced-ventilation-of-a-dwelling.Dugd: 'One list from two runs of the same component, for every group. A link takes one run'
+  buffer-space-heated-side.H_ges_set: 'From a run of its own with b_therm_b = 1, only for the windows towards the space'
+  emitter-cooled-by-the-ground.phi_crois_raf: 'From a run of its own with another setpoint'
+  escalators.NB: 'The highest sum of the year. A link carries no maximum over the hours'
+  ground-duct.q_m_air_neuf: 'The step depends on the run, and for balanced ventilation it is the inner result q_m_sou_cond'
+  ground-water-loop.q_m_air_neuf: 'The step depends on the run, and for balanced ventilation it is the inner result q_m_sou_cond'
+  lifts.NB: 'The highest sum of the year. A link carries no maximum over the hours'
+  light-of-common-parts.p_s_mob: 'Only a comparison. It is the input of zone-schedules too, from the same table'
+  setpoint-of-a-tank.theta_max_ecs: 'The highest value of the year. A link carries no maximum over the hours'
+  solar-air-heating-need.Cef_ch: 'The sum of a first calculation of the whole year, per square metre'
+  unheated-space-factor.H_iu: 'Calculated once, with open shutters. The other result changes from hour to hour'
+  yearly-efficiency-of-a-heater.W_aux: 'The sum of two amounts for one heater, over all hours of the year'
+  yearly-energy-of-a-generation.Q_cef: 'The runs over all hours of the year, for one group, one generation or one heater. The caller chooses'
+
+untaken:
+  - reason: 'Another result of the same component is made from it, and that one is taken or is final. It is an output so that a reader can follow the figure'
+    inside: yes   # checked: another equation of the same component uses it
+    results:
+      air-around-the-generation: [theta_amb_vc]
+      air-warming-window-factors: [ETA_sp, ETA_ap, DSw2_sp_c, DSw2_sp_e, DSw2_ap, DSw3_sp, DSw3_ap]
+      air-warming-window-flow: [Q_extrait, Q_def_etanch]
+      artificial-lighting: [Einat_2, C2]
+      balance-of-a-water-loop: [Q_transfert_BE, Q_sys_BE_ch, Q_sys_BE_fr]
+      balanced-ventilation-of-a-dwelling: [W_ech]
+      balanced-ventilation-with-recirculated-air: [T_air_souffle_recalcule, q_m_spec_souffle_recalcule, W_vent_recalcule]
+      buffer-space-heated-side: [H_et_th_int]
+      car-park-fans: [Rmvtpl, Pvent]
+      car-park-light: [Ouv, Det, Fh, Pecapp]
+      ceiling-fans: [Qv_air_br_p]
+      central-solar-tank: [Q_contenue_centr, Q_dispo, Q_dispo_ens, Q_fou_ens]
+      co2-heat-pump-performance-table: [COP_pivot]
+      cogeneration-unit: [Q_fou, Q_cons, Q_pertes, W_aux_pro, tau_charge_ch]
+      coil-for-hot-water: [UA_ech]
+      cold-store-co2-heat-pump: [Q_fou, Q_fou_inst]
+      cold-store-heat-for-the-rooms: [Q_sto_fou_ch]
+      cold-store-losses: [UA_S_util]
+      cold-store-water-heat-pump: [Q_fou, Q_fou_inst]
+      combustion-boiler: [Q_fou, Q_cons, W_aux_pro, Q_pertes]
+      comfort-gaps: [i_inconf_cons_ch, i_inconf_cons_fr, i_inconf_C1_fr, i_inconf_C2_fr, i_inconf_C3_fr]
+      compact-unit-in-an-hour: [Q_cons, W_aux_pro]
+      cooling-coils-of-the-emitters: [theta_batt_dim, theta_batt]
+      cooling-lump-sum: [Cef_fr_elec_refroidissement]
+      cooling-machine-on-water-table: [EER_pivot]
+      cooling-machine-performance-table: [EER_pivot]
+      cooling-pipes-between-groups: [theta_dep, theta_ret]
+      cooling-tower-electricity: [W_pompes_tour, W_vent_tour, W_aux_am]
+      cooling-tower-on-a-water-loop: [Q_fou, tau_charge, W_pompes_tour, W_vent_tour]
+      cooling-tower-water: [theta_as]
+      demand-and-temperature-for-cooling: [theta_dist_fr, Rat_bes_fr]
+      demand-of-the-heat-modules-by-service: [Rat_surf_gr]
+      demand-on-a-machine-that-cools: [Rat_pngen_fr]
+      demand-on-one-of-several-heaters: [Q_dem, i_ecs_fonction]
+      demand-on-shared-solar-tanks: [Q_tot, Rat_surf]
+      demand-shares-of-a-generation: [Q_req_tot_sr, Rat_bes_gen_dp]
+      district-network-substation: [Q_cons, Q_ss, R_fonctecs]
+      electricity-of-a-generation-by-group: [Q_prelec_tot, Rat_pelec]
+      element-beside-a-backup-heat-pump: [Q_fou_RE, Q_cons_RE]
+      emitter-cooled-by-the-ground: [phi_utile_eff]
+      emitter-shares-of-linked-emitters: [configuration]
+      emitter-shares-with-a-stove: [Rat_ch_poele, Rat_ch_autres]
+      emitter-shares-with-an-air-unit: [couvre_B, Rat_t_air_A, Rat_t_air_B]
+      energy-of-a-generation-by-group: [Q_cef_gen]
+      energy-use-of-a-zone-or-building: [Q_cef_ch_elec, Q_cef_fr_elec, Q_cef_ecs_elec, W_elec_hors_mobilier]
+      equivalent-cooling-emitter-of-a-group: [Rat_em_eq_fr]
+      equivalent-emitter-of-a-group: [Rat_em_eq_ch]
+      escalators: [T_h, Pesc]
+      exchanger-for-cooling-with-the-ground: [W_aux_pro]
+      exchanger-of-a-tank-heater: [UA_hx, dtheta_hx]
+      extract-air-heat-pump-at-full-load: [COP_pc]
+      extract-air-heat-pump-part-load-data: [Taux_util]
+      fans-of-the-emitters: [W_vent_loc, Q_v_recirc]
+      gas-absorption-heat-pump-power-tables: [Paux_pivot]
+      gas-engine-heat-pump-at-full-load: [Pabs_pc]
+      gas-engine-heat-pump-gue-table: [GUE_pivot]
+      gas-radiator: [R_pn, Waux_nom, f_maj, Q_cons, W_aux_pro]
+      gas-water-heater: [R_pn, Q_po_30, Q_cons, W_aux_pro]
+      glazed-buffer-space: [b_ecl, Q_v_surv_ouv, Q_v_et_ent]
+      glazed-buffer-space-control: [Saison_et]
+      grey-water-lift-pump: [debit_relevage, dt_effectif]
+      grey-water-recovery: [debit_eg_recup, debit_ef, theta_eg_ech, eps_fixe, theta_ep, V_ec_em]
+      ground-duct: [theta_air_out_PC, theta_air_out_actif, I_activation_PC, I_climatique]
+      ground-duct-bypass-by-indoor-air: [theta_i_fin_PC]
+      ground-temperature: [AH, VS]
+      ground-water-loop: [theta_eau_in_PH, theta_eau_out_PH, W_elec_PH]
+      group-gains: [f_rs, f_rm]
+      heat-modules-for-heating-and-hot-water: [Temps_ECS_CH, Temps_ECS_seule, Temps_CH_seul, Temps_statique, phi_module]
+      heat-of-several-heaters: [hors_compte, Q_fou_compte]
+      heat-pump-air-source-fans: [W_aux_am]
+      heat-pump-extract-air-limit: [Pech_source_amont_maxi]
+      heat-pump-part-load-data: [Taux_util]
+      heat-pump-performance-table: [COP_pivot]
+      heat-pump-soil-source: [theta_f]
+      heat-pump-source-pumps: [W_aux_am]
+      heat-pump-water-source: [theta_f]
+      heater-that-takes-turns: [allume, Q_dem, i_ecs_fonction]
+      heating-from-a-solar-tank: [UA_hx_bcl_ch, theta_puisage_ch, Q_sto_dispo_ch_SSC, marche_bcl_ch]
+      hot-water-needs: [A_hab_em, N_adeq_em, V_uw_hebdo_corr]
+      hot-water-pipes-between-groups: [W_aux_dp_e]
+      hot-water-pipes-of-a-group: [L_vc_2nd_e, V_vc_2nd_e, V_hvc_2nd_e, Is_successif, phi_pertes_hvc_2nd_e]
+      hot-water-substation-of-a-dwelling: [phi_module]
+      hot-water-taps: [corr_em, corr_app]
+      legal-time: [EHLO, j_leg]
+      lifts: [Pti, Ndem, Tmobh, Emoy, Etm, Eti, Pcab]
+      losses-of-the-cooling-pipes: [theta_moy, phi_pertes_hvc_ds]
+      losses-of-the-heating-pipes: [theta_moy, phi_pertes_hvc_ds]
+      losses-of-the-shared-cooling-pipes: [Mod_pertes, Mod_circ, phi_pertes_hvc_dp, W_aux]
+      losses-of-the-shared-heating-pipes: [Mod_pertes, Mod_circ, phi_pertes_hvc_dp, W_aux]
+      low-pressure-extract-fan: [T_extr1]
+      natural-and-hybrid-ventilation: [assistance, q_v_spec_rep, q_v_spec_souf]
+      natural-draught-in-a-duct: [dP_mot, dP_bouche]
+      noise-class-of-a-window: [BR_route]
+      occupancy-for-shutters: [p_s_occ_gpm]
+      occupants-and-internal-gains: [N_adeq]
+      opaque-walls: [phi_sh_s_k, phi_sh_vc_k, H_Th_k]
+      passes-of-a-tank: [V_z_bas, V_z_haut]
+      permission-to-cool-with-the-ground: [On_Off]
+      pipes-to-the-hot-water-substations: [phi_pertes_hvc_prim_e, W_aux_dp_e]
+      pumps-of-cooling-with-the-ground: [W_circ]
+      recovered-losses: [phi_vent_loc_recup, phi_pertes_dgr_recup, phi_pertes_dgr_e_recup, phi_aux_dgr_recup, phi_pertes_sto_dec_recup, phi_pertes_gnr_dec_recup, phi_aux_dintgr_recup, phi_pertes_dintgr_recup, phi_aux_dintgr_e_recup, phi_pertes_dintgr_e_recup, phi_pertes_gen_recup, phi_geo_recup, phi_recup]
+      return-from-emitters-cooled-by-the-ground: [q_eff_dist, theta_r_aval, phi_pertes_d_dist, phi_pertes_r_dist, Q_geo_eff]
+      season-running-sums: [Nb_j_integration_fr, Nb_h_total_somme_fr]
+      shading-by-horizon: [i_sun]
+      shading-by-masks: [FfDir, FfDif]
+      shared-solar-loop: [Q_sol_ens]
+      solar-air-ducts: [q_souffle_fuites]
+      solar-air-flow-search: [resultat, T_PV_moy, T_air_collecteur]
+      solar-air-heat-and-fan: [P_systeme_pot, D_ventil]
+      solar-air-share-of-heating: [Q_systeme, alpha]
+      solar-inverter: [P_ACNOM, LIM, eta_OND]
+      solar-loop: [theta_comp, Q_sol_int, dtheta_ce, P_p]
+      solar-panels: [mu, NOCT, U1, T_m]
+      summer-comfort-limit: [theta_op_inc_max_C1, theta_op_conf_ch]
+      sun-and-sky-on-a-surface: [E_Dn, E_di]
+      tank-draw-through-a-coil: [theta_sortie, Q_prel_1, Q_prel_2, Q_prel_3, Q_prel_4]
+      tank-draw-through-a-coil-with-a-separate-backup: [theta_sortie, Q_prel_1, Q_prel_2, Q_prel_3, Q_prel_4]
+      tank-losses: [UA_S_util, U_z]
+      tank-temperature-at-the-exchanger: [z_max_ech, hrel_rest]
+      tank-that-keeps-a-loop-warm: [W_circ_prim_RB]
+      tank-thermostat: [f_p, i_active_base]
+      tank-thermostat-of-a-backup: [f_p, i_active_ap]
+      tanks-in-homes-on-a-mixed-network: [Nb_charges, T_retLOGIX, T_depCHmoy, T_retCHmoy, L_hvc_equivalente]
+      temperature-of-a-generation: [Rat_bes_ch]
+      temperatures-of-the-cooling-pipes: [dtheta_em]
+      temperatures-of-the-heating-pipes: [dtheta_em]
+      thermal-bridges: [phi_sh_s_l, phi_sh_vc_l, H_Th_l]
+      unglazed-buffer-space: [b_ecl]
+      unheated-space-factor: [D_ue, D_iu]
+      unheated-space-factor-default: [tableau]
+      ventilation-by-opening-windows: [T_air_souffle, omega_air_souffle]
+      warnings-for-weak-coolers: [Q_rep_fr]
+      water-balance-with-drying: [omega_fin_em]
+      water-heater-on-heating-water-part-load-data: [Taux_util]
+      water-heater-on-heating-water-performance-table: [COP_pivot]
+      window-airflow: [Aouv_b, Aouv, Sors, Qv_surv_ouv_gr]
+      window-opening: [Cpr, Mod_ext_man]
+      wood-stove: [Q_cons, W_aux_pro]
+      zone-air-balance: [q_m_def, q_m_EA]
+      zone-schedules: [i_enseignement, i_vac]
+      zone-wind-leaks: [delta_trav_zone, h_moy]
+  - reason: 'final: a result of the building or of the year, for the reader or the compulsory summary'
+    results:
+      adaptive-comfort-period: [premier_jour, dernier_jour]
+      bbio-of-a-group: [Bbio_pts_mois, Bbio_pts_annuel]
+      bbio-of-a-zone-or-building: all
+      cep-of-a-building: [O_Cef_gaz_annuel, O_Cef_fioul_annuel, O_Cef_charbon_annuel, O_Cef_bois_annuel, O_Cef_elec_annuel, O_Cef_reseau_annuel, O_Cef_imp_ch_annuel, O_Cef_imp_fr_annuel, O_Cef_imp_ecs_annuel, O_Cef_imp_ecl_annuel, O_Cef_imp_auxvent_annuel, O_Cef_imp_auxdist_annuel, O_Cef_imp_deplacement_annuel, O_Cef_imp_mobilier_annuel, O_Cef_annuel, O_Cepnr_annuel]
+      cep-per-occupant: all
+      energy-by-use-and-kind: all
+      envelope-of-a-zone: [SREF_zn, S_CE1_zn, S_CE2_zn, A_op_zn, A_opv_zn, A_opv_surf_zn, A_ophh_zn, A_ophh_surf_zn, A_ophb_zn, A_ophb_surf_zn, A_T_zn, A_T_surf_zn, A_T_perm_surf_zn, A_baies_zn, A_baies_surf_zn, Part_baies_sud_zn, Part_baies_nord_zn, Part_baies_ouest_zn, Part_baies_est_zn, Part_baies_horiz_zn, L_PT_zn, L_PT_surf_zn]
+      greenhouse-gas-of-energy: all
+      group-windows: [part_baies_sud, part_baies_nord, part_baies_ouest, part_baies_est, Flt1_0, Flt1_1, Flt2_0, Flt2_1, Flt3_0, Flt3_1, part_baies_horiz]
+      hours-at-each-load: all
+      losses-of-a-zone: all
+      monthly-needs-with-equipment: all
+      own-electricity-by-month: all
+      own-electricity-of-a-building: [W_elec_tous_usages, E_elec_prod_tot, E_elec_prod_AC, TAC, TAP, W_elec_tous_usages_IMP]
+      ratio-psi: all
+      summer-degree-hours: [DH_h, Nbh_inconf, Nbh_inconf_1C, Nbh_inconf_2C]
+      winter-and-occupation-means: [H_v_def_hiver, Q_v_def_entr_moy, Q_v_def_sort_moy, Q_v_EA_entr_moy, Q_v_EA_sort_moy, Q_v_spec_entr_moy, Q_v_spec_sort_moy]
+      wood-by-heater-and-fuel: all
+      yearly-efficiency-of-a-heater: all
+      yearly-energy-of-a-generation: [C_ef_gaz, C_ef_fod, C_ef_cha, C_ef_boi, C_ef_ele, C_ef_rdch, C_ep_rdch, C_ef_rdfr, C_ep_rdfr, C_ep_ch, C_ep_fr, C_ep_ecs, C_ep_gaz, C_ep_fod, C_ep_cha, C_ep_boi, C_ep_ele, C_ef_rdc, C_ep_rdc]
+  - reason: 'The text lists it as a result of its sheet, or it is a figure to show. No sheet and no component calculates with it'
+    results:
+      air-inlets: all
+      balanced-ventilation-of-a-dwelling: [omega_extr1]
+      cogeneration-unit: [eta_eff]
+      cold-store-co2-heat-pump: [tau_charge]
+      cold-store-water-heat-pump: [tau_charge]
+      combustion-boiler: [P_max, eta_eff]
+      compact-unit-in-an-hour: [eta_eff]
+      cooling-need-with-drying: [Q_sys_fr_tot]
+      demand-on-heat-pumps-of-a-water-loop: [i_a_refroidi]
+      district-network-substation: [W_aux_pro, eta_eff]
+      electricity-of-appliances: [C_ef_us_mob_annuel]
+      emitter-shares-with-a-stove: [bois_principal]
+      energy-use-of-a-zone-or-building: [Q_cef_ch, Q_cef_fr, Q_cef_ecs]
+      exchanger-for-cooling-with-the-ground: [eta_eff]
+      extract-fan: [omega_air_extrait]
+      gas-absorption-heat-pump-in-an-hour: [eta_eff]
+      gas-engine-heat-pump-in-an-hour: [eta_eff]
+      gas-radiator: [eta_eff]
+      gas-water-heater: [eta_eff]
+      grey-water-lift-pump: [Q_relevage_em]
+      grey-water-recovery: [theta_eg_evac]
+      ground-duct: [m_air_out_PC, omega_air_out_PC]
+      ground-water-loop: [Q_PH]
+      heat-pump-hot-water-before-heating: [eta_eff]
+      heat-pump-in-an-hour: [eta_eff]
+      hot-water-needs: [Q_w_gr]
+      joule-generator: [eta_gnr, W_aux_pro]
+      lifts: [Etot]
+      light-of-common-parts: [C_ef_circ_ecl_annuel]
+      low-pressure-extract-fan: [T_extr2]
+      natural-and-hybrid-ventilation: [T_extr1]
+      natural-draught-in-a-duct: [dP_extr]
+      wood-stove: [eta_eff]
+      zone-air-balance: [q_m_neuf, q_m_traversant]
+  - reason: 'A result of our own or of the page that only checks or explains the calculation. Nothing takes it'
+    results:
+      demand-and-temperature-for-cooling: [Q_rep_fr_1]
+      demand-on-one-of-several-heaters: [Rat_pngen]
+      demand-on-shared-solar-tanks: [Q_unit]
+      element-beside-a-backup-heat-pump: [Q_rest]
+      extract-fan: [H_vent]
+      generation-control: [Q_rep_1]
+      legal-time: [m, s]
+      passes-of-a-tank: [Nb_iter_vp]
+      sun-and-sky-on-a-surface: [gamma_p_k, Jour_astro]
+      supply-fan: [H_vent]
+      tank-warmed-through-pipes: [Q_sans_place]
+      two-tanks-in-series: [Q_transfert]
+  - reason: 'A warning, or a sign that the calculation must stop. It goes to the user, not to another component'
+    results:
+      cold-store-totals: [alerte_report]
+      hot-water-pipes-of-a-group: [Alerte_temp_e]
+      tank-that-keeps-a-loop-warm: [alerte_suite]
+      tank-totals: [alerte_report, alerte_insuff]
+  - reason: 'For the repeated laboratory test of a water heater. how_to_use of water-heater-test-setup says which inputs of the simulation it replaces, in the test only'
+    results:
+      water-heater-test-draws: [a_gr_em, ah, Q_w_int, theta_b1_debut, theta_b2_debut, theta_b3_debut, theta_b4_debut]
+      water-heater-test-match: all
+      water-heater-test-setup: [theta_ext, theta_amb, theta_source, V_tot, Statut_UA, theta_max, type_gest_base, z_ech, hrel_ech, z_reg_base, dtheta_base, corr_e, theta_depart_aval_ECS, Fonc_compr, Taux, Statut_taux, Lim_theta, R_dim, Nb_assembl, Syst_Thermo_ECS, Id_fluide_amont]
+      zone-schedules: [ah]
+  - reason: 'A value of a table of performance that is made once and then entered, in the arrangement that how_to_use describes'
+    results:
+      cooling-machine-of-a-ventilation-unit: all
+      heat-pump-of-a-ventilation-unit: [theta_av, COP_int_2, COP_int_4, Pabs_int_2, Pabs_int_4, COP_sans_echangeur_7, COP_sans_echangeur_2, COP_sans_echangeur_m7, theta_am_1, theta_am_2, theta_am_3, theta_am_4, theta_am_5, COP_int_1, COP_int_3, COP_int_5, Pabs_int_1, Pabs_int_3, Pabs_int_5]
+  - reason: 'The same value reaches its taker by another link, or the taker calculates it again from a linked result'
+    results:
+      compact-unit-in-an-hour: [phi_rejet]
+      element-beside-a-backup-heat-pump: [Q_cef_3_50]
+      energy-of-a-generation-by-group: [Q_cef_gen_gr]
+      extract-fan: [Cvent]
+      gas-radiator: [Q_rest]
+      solar-water-heater-data: [V_ap, dtheta_reg]
+      supply-fan: [Cvent]
+      tank-draw-through-a-coil-with-a-separate-backup: [Q_rest_ECS]
+      tank-draw-through-an-exchanger-with-a-separate-backup: [Q_rest_ECS]
+      tank-draw-with-a-separate-backup: [Q_rest_ECS]
+  - reason: 'It has a taker in words that a link cannot express. The meaning of the input there says so'
+    results:
+      demand-of-the-heat-modules-by-service: [Rat_bes_gr]
+      gas-engine-heat-pump-in-an-hour: [Q_ecs]
+      ground-water-loop: [W_elec_PH_S]
+      heat-modules-for-heating-and-hot-water: [phi_recup]
+      hot-water-pipes-between-groups: [Rat_besoins_prim_e]
+      hot-water-substation-of-a-dwelling: [phi_recup]
+      occupants-and-internal-gains: [N_occ]
+      supply-fan: [q_m_air_neuf, theta_i_fin_s]
+  - reason: 'Data of the second calculation, or choices for the inputs of another component. They describe the project, and how_to_use says where to enter them'
+    results:
+      emitter-shares-of-linked-emitters: [variations]
+      emitter-shares-with-an-air-unit: [Rat_ch_air, Rat_ch_autres]
+      solar-air-share-of-heating: [generateur_solaire, L_vc_principal, L_hvc_principal, L_vc_solaire, L_hvc_solaire]
+  - reason: 'With the chosen readings nothing uses it'
+    results:
+      artificial-lighting: [F_ecl_ne]
+      comfort-gaps: [dtheta_op_inc_C2_fr, dtheta_op_inc_C3_fr]
+      summer-comfort-limit: [theta_op_inc_max_C2, theta_op_inc_max_C3]
+      zone-schedules: [p_ch_s, p_fr_s]

@@ -1,0 +1,507 @@
+id: solar-air-flow-search
+title: Flow and temperature of the air that a solar air system warms
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.20.4.3.2, Eqs. 3291 to 3295, 3299, 3300 and 3303 to 3306, with Eq. 564
+  sheet: 16.20 C_GEN_Préchauffage de l'air insufflé dans le bâtiment par systèmes SYSTOVI R-Sun, R-VOLT
+summary: >
+  Outdoor air passes behind solar panels on the roof, takes up their heat, and a fan blows it into the house. The warmer the air, the faster the fan runs. But the faster it runs, the cooler the air. The method searches for the flow at which the two agree, step by step, starting from 200 m³/h. This component makes one step of that search. It also covers warm weather, when the fan only cools the photovoltaic panels.
+how_often: { is: called, by: caller, page: 1776, because: 'The search repeats it within the hour, until resultat is no longer goes-on' }
+how_to_use: >
+  In every hour run it first with passe = 0, which gives the temperature at the first flow of 200 m³/h. Then run it with passe = 1, 2 and so on, each time with Q_n and dT_n of the run before, as long as resultat is goes-on. The last run gives Q_soufflage and T_soufflage for solar-air-heat-and-fan. In the runs before it they mean nothing.
+  Give the collectors in lists by column: a column is the collectors that the same air passes one after the other. Photovoltaic panels and thermal collectors can stand in the same column or in different ones. R-Sun has thermal collectors only, R-Volt photovoltaic panels only (p. 1758).
+  G comes from solar-panels, run for the slope and the direction of each column. Run it for a column of thermal collectors too: only its G counts then, and the electrical data have no effect on G, so any that it allows will do.
+  First run solar-air-ducts, once, and solar-air-heating-need in every hour.
+
+indexes:
+  column: { meaning: 'collectors on the roof through which the same air passes, one after the other (colonne), as in solar-air-ducts' }
+
+constants:
+  s_per_h: { unit: s/h, value: '3600', eq: '3291, 3293', page: '1771, 1772', meaning: the printed 3600 }
+  C_pa: { unit: J/(kg*K), value: '1006', table: '61', page: 352, meaning: 'specific heat of air, printed Cp,thermique,air and Cpa. The sheet gives no number. See the reading specific-heat-of-air' }
+  C_pa_1004: { unit: J/(kg*K), value: '1004', table: '71', page: 443, meaning: 'another value for it. Only an option that is not chosen uses it. The name is ours' }
+  rho_ref: { unit: kg/m**3, value: '1.2', table: '61', page: 352, meaning: reference density of air }
+  theta_ref: { unit: degC, value: '20', table: '61', page: 352, meaning: 'temperature at which air has that density. Table 21 (p. 141), of another sheet, has 19' }
+  T_0: { unit: K, value: '273', eq: '564', page: 385, meaning: the printed 273 that turns °C into kelvins }
+  a_PV: { unit: '1', value: '0.2332', eq: '3292', page: 1772, meaning: 'the printed 0.2332. The names of the numbers in Eqs. 3292 and 3294 are ours' }
+  b_PV: { unit: h/m**3, value: '0.002256', eq: '3292', page: 1772, meaning: the printed 0.002256 }
+  c_PV: { unit: s/m, value: '0.0541', eq: '3292', page: 1772, meaning: the printed 0.0541 }
+  a_th: { unit: '1', value: '0.385', eq: '3294', page: 1772, meaning: the printed 0.385 }
+  b_th: { unit: h/m**3, value: '0.001433', eq: '3294', page: 1772, meaning: the printed 0.001433 }
+  theta_LNC_int: { unit: degC, value: '19', eq: '3299', page: 1773, meaning: 'the printed 19: temperature of the rooms beside the attic. The name is ours' }
+  theta_PV: { unit: degC, value: '30', section: 16.20.4.3.2, page: 1777, meaning: 'the printed 30, which takes the place of the setpoint when the fan only cools the panels. The name is ours' }
+  theta_PV_min: { unit: degC, value: '45', section: 16.20.4.3.2, page: 1777, meaning: 'the printed 45: up to this temperature the panels are not cooled. The name is ours' }
+  dT_1: { unit: K, value: '1', section: 16.20.4.3.2, page: 1776, meaning: 'the printed 1: below this the fan stops. The names of the four limits are ours' }
+  dT_3: { unit: K, value: '3', section: 16.20.4.3.2, page: 1776, meaning: 'the printed 3: from here on the fan starts' }
+  dT_68: { unit: K, value: '6.8', section: 16.20.4.3.2, page: 1776, meaning: 'the printed 6.8: from here on the fan runs faster than its lowest flow' }
+  dT_255: { unit: K, value: '25.5', section: 16.20.4.3.2, page: 1776, meaning: 'the printed 25.5: from here on it runs at its highest flow' }
+  a_loi: { unit: m**3/(h*K), value: '16.043', section: 16.20.4.3.2, page: 1776, meaning: 'the printed 16.043. The names of this number and the next three are ours' }
+  b_loi: { unit: m**3/h, value: '9.091', section: 16.20.4.3.2, page: 1776, meaning: the printed 9.091 }
+  Q_min: { unit: m**3/h, value: '100', section: 16.20.4.3.2, page: 1776, meaning: the printed 100 }
+  Q_max: { unit: m**3/h, value: '400', section: 16.20.4.3.2, page: 1776, meaning: the printed 400 }
+  Q_0: { unit: m**3/h, value: '200', eq: '3303, 3305', page: '1776, 1777', meaning: 'flow with which the search starts' }
+  ecart_Q: { unit: m**3/h, value: '1', section: 16.20.4.3.2, page: 1777, meaning: 'the search ends if the flow changes by less than this. The name is ours' }
+  ecart_T: { unit: K, value: '0.1', section: 16.20.4.3.2, page: 1777, meaning: 'and the temperature by less than this. The name is ours' }
+  passes_max: { unit: '1', value: '100', basis: 'Ours. See the reading search-without-an-end', meaning: 'number of the step after which we give up' }
+  un_m2: { unit: m**2, value: '1', basis: 'Ours, for the option as-printed of the reading area-of-a-collector', meaning: what is missing in the units there }
+
+functions:
+  loi_debit:
+    of: { ecart: K, soufflait: '1' }
+    unit: m**3/h
+    basis: 'The list on p. 1776. The name is ours'
+    meaning: 'flow of the fan for a temperature difference deltaT, from the list on p. 1776. In the range from 1 to 3 the fan goes on if it was running and does not start'
+    is: >
+      0 * Q_min if ecart < dT_1 else (soufflait * Q_min if ecart < dT_3 else (Q_min if ecart < dT_68 else (a_loi * ecart - b_loi if ecart < dT_255 else Q_max)))
+  loi_ventil:
+    of: { ecart: K, colonnes_PV: '1' }
+    unit: m**3/h
+    basis: 'The list on p. 1777. The name is ours'
+    meaning: 'the same from the list on p. 1777, for a fan that only cools the panels. It runs if the air behind them is above 45 °C, so at a difference above 15 K. The 100 m³/h that the page has for less than 6.8 K then never occurs'
+    is: >
+      0 * Q_min if ecart + theta_PV <= theta_PV_min or colonnes_PV == 0 else (Q_min if ecart < dT_68 else (a_loi * ecart - b_loi if ecart < dT_255 else Q_max))
+
+inputs:
+  passe: { unit: '1', meaning: 'number of this step of the search in this hour: 0 for the first, then 1, 2 and so on. The name is ours' }
+  mode: { unit: choice, one_of: [heats-the-house, cools-the-panels], from: solar-air-heating-need, meaning: 'whether the air warms the house in this hour, or the fan can only cool the photovoltaic panels' }
+  T_ext: { unit: degC, from: outdoor-climate.T_e, meaning: 'temperature of the outdoor air. The first collector of each column takes it in, printed Tentree_capteurs' }
+  V_vent: { unit: m/s, meaning: 'wind speed at a height of 10 m in the weather file, which outdoor-climate takes as Vent. See the reading which-wind' }
+  T_consigne: { unit: degC, from: zone-schedules.theta_iich, meaning: 'setpoint of the heating in this hour. No effect if the mode is cools-the-panels. See the reading room-or-setpoint' }
+  G: { unit: W/m**2, per: column, from: solar-panels, meaning: 'sunlight that enters the collectors of this column (p. 1771). See the reading which-sunlight' }
+  n_PV: { unit: '1', per: column, meaning: 'number of photovoltaic panels that the air passes one after the other in this column. 0 if there are none. The name is ours' }
+  n_th: { unit: '1', per: column, meaning: 'number of thermal collectors that it passes, in the same way. The name is ours' }
+  S_PV: { unit: m**2, meaning: 'sunlit area of one photovoltaic panel, printed S (p. 1770). If a panel lies across several columns, the part in one of them. No effect without such panels, but give a positive number' }
+  S_th: { unit: m**2, meaning: 'sunlit area of one thermal collector, in the same way. The name is ours' }
+  H_col: { unit: W/K, per: column, from: solar-air-ducts, meaning: heat that the duct from this column to the box loses per kelvin }
+  H_souf: { unit: W/K, from: solar-air-ducts, meaning: the same for the duct behind the box }
+
+state:
+  Q_n: { unit: m**3/h, from: solar-air-flow-search.Q_n1, step: run, meaning: 'flow after the step before, printed Qsoufflage,n and QventilPV,n. Any positive number will do if passe is 0', initial: { is: 200, because: 'Q0 on pp. 1776 and 1777' } }
+  dT_n: { unit: K, from: solar-air-flow-search.dT_n1, step: run, meaning: 'temperature difference after the step before, printed ΔTn. No effect if passe is 0', initial: { is: 0, because: 'Ours. The first step does not use it' } }
+  insufflation_1: { unit: '1', from: solar-air-heat-and-fan.insufflation, meaning: '1 if the system warmed the house in the hour before, otherwise 0. Printed insufflation (h-&)', initial: { is: 0, because: 'Not stated. We take 0: the system was off' } }
+
+equations:
+  rho_air: { unit: kg/m**3, eq: '564', page: 385, is: rho_ref * (T_0 + theta_ref) / (T_0 + T_ext), meaning: 'density of the air, printed ρair, with the temperature of the outdoor air. See the reading density-of-the-air' }
+  n_col_PV: { unit: '1', basis: Ours, is: 'sum_over(column, 1 if n_PV > 0 else 0)', meaning: number of columns with photovoltaic panels }
+  Q_loi: { unit: m**3/h, basis: 'The lists on pp. 1776 and 1777. The name is ours', is: "loi_debit(dT_n, insufflation_1) if mode == 'heats-the-house' else loi_ventil(dT_n, n_col_PV)", meaning: 'flow that the control asks for at the temperature of the step before' }
+  Q_n1: { unit: m**3/h, eq: '3303, 3305', page: '1776, 1777', is: Q_0 if passe == 0 else (Q_loi + Q_n) / 2, meaning: 'flow of this step, printed Qsoufflage,n+1 on both sides. See the reading same-name-on-both-sides' }
+  Q_colonne: { unit: m**3/h, basis: 'Described as the flow per column on pp. 1771 and 1772. See the reading flow-of-a-column', is: Q_n1 / count(column), meaning: flow through one column }
+  eta_PV: { unit: '1', eq: '3292', page: 1772, is: 'min(1, max(0, a_PV + b_PV * Q_colonne - c_PV * V_vent))', meaning: 'part of the sunlight that the air takes up behind photovoltaic panels, printed ηcapteur_PV. See the reading efficiency-out-of-range' }
+  eta_th: { unit: '1', eq: '3294', page: 1772, is: 'min(1, a_th + b_th * Q_colonne)', meaning: 'the same for thermal collectors, printed ηcapteur_thermique' }
+  dT_PV: { unit: K, per: column, eq: '3291', page: 1771, is: s_per_h * eta_PV * G * S_PV / (C_pa * rho_air * Q_colonne), meaning: 'warming by one photovoltaic panel. The page has no area in the formula: see the reading area-of-a-collector. The name is ours' }
+  dT_th: { unit: K, per: column, eq: '3293', page: 1772, is: s_per_h * eta_th * G * S_th / (C_pa * rho_air * Q_colonne), meaning: warming by one thermal collector }
+  T_sortie_PV: { unit: degC, per: column, eq: '3291', page: 1771, is: T_ext + n_PV * dT_PV, meaning: 'air behind the photovoltaic panels of the column, printed Tsortie_capteurs_PV. Each panel takes in what leaves the one before (p. 1772)' }
+  T_sortie_col: { unit: degC, per: column, eq: '3293', page: 1772, is: T_sortie_PV + n_th * dT_th, meaning: 'air that leaves the column, printed Tsortie_capteurs_thermique. The order of the two kinds does not change it' }
+  T_LNC: { unit: degC, eq: '3299', page: 1773, is: (T_ext + theta_LNC_int) / 2, meaning: 'temperature of the attic around the ducts' }
+  q_m_col: { unit: kg/s, per: column, basis: 'qm,sou,cond in Eq. 3295, for one column. The name is ours', is: rho_air * Q_colonne / s_per_h, meaning: mass of air through one column }
+  T_sortie_gaine: { unit: degC, per: column, eq: '3295', page: 1773, is: T_sortie_col - (T_sortie_col - T_LNC) * (1 - exp(-(H_col / (C_pa * q_m_col)))), meaning: 'air at the end of the duct of the column' }
+  T_air_collecteur: { unit: degC, eq: '3300', page: 1774, is: 'sum_over(column, T_sortie_gaine) / count(column)', meaning: temperature in the box }
+  q_m_souf: { unit: kg/s, basis: 'qm,sou,cond in Eq. 3295, for the duct behind the box. The name is ours', is: rho_air * Q_n1 / s_per_h, meaning: mass of air through the fan }
+  T_air_souffle: { unit: degC, eq: '3295', page: 1773, is: T_air_collecteur - (T_air_collecteur - T_LNC) * (1 - exp(-(H_souf / (C_pa * q_m_souf)))), meaning: 'air that enters the rooms, printed Tair,soufflé, Tair and Tsortiethermfinal. See the reading temperature-that-the-control-sees' }
+  T_PV_moy: { unit: degC, basis: 'Tsortie_capteurs_PV on p. 1777, for several columns. See the reading panels-in-several-columns', is: 'sum_over(column, T_sortie_PV if n_PV > 0 else 0 * T_0) / n_col_PV if n_col_PV > 0 else T_ext', meaning: 'air behind the photovoltaic panels. The name is ours' }
+  T_mode: { unit: degC, basis: 'The last line of 16.20.4.3.2, p. 1777. The name is ours', is: "T_air_souffle if mode == 'heats-the-house' else T_PV_moy", meaning: temperature that counts in this mode }
+  dT_h: { unit: K, basis: 'deltaT(h), pp. 1776 and 1777', is: "T_mode - T_consigne if mode == 'heats-the-house' else T_mode - theta_PV", meaning: difference at the flow of this step }
+  dT_n1: { unit: K, eq: '3304, 3306', page: '1776, 1777', is: dT_h if passe == 0 else (dT_h + dT_n) / 2, meaning: 'difference after this step, printed ΔTn+1 on both sides. In the first step ΔT0' }
+  atteint: { unit: '1', basis: 'The two conditions on p. 1777. The name is ours', is: 1 if passe > 0 and abs(Q_n - Q_n1) < ecart_Q and abs(dT_n - dT_n1) < ecart_T else 0, meaning: 1 if the search has come to rest }
+  resultat: { unit: choice, one_of: [goes-on, found, given-up], basis: 'The words are ours. See the reading search-without-an-end', is: "'found' if atteint == 1 else ('given-up' if passe >= passes_max else 'goes-on')", meaning: 'whether the search needs another step. A search that comes to rest in the step 100 is found' }
+  Q_final: { unit: m**3/h, basis: 'The lists on pp. 1776 and 1777. The name is ours', is: "loi_debit(dT_n1, insufflation_1) if mode == 'heats-the-house' else loi_ventil(dT_n1, n_col_PV)", meaning: 'flow that the control asks for at the end' }
+  Q_soufflage: { unit: m**3/h, basis: 'The last line of 16.20.4.3.2, p. 1777. See the readings fan-that-stands-still and search-without-an-end', is: "0 * Q_min if resultat == 'given-up' or Q_final == 0 else Q_n1", meaning: 'flow of the fan in this hour, printed Qsoufflage and QventilPV. Valid in the last step only' }
+  T_soufflage: { unit: degC, basis: 'The last line of 16.20.4.3.2, p. 1777', is: T_mode, meaning: 'temperature of that air. Valid in the last step only. It has no use if the flow is 0' }
+
+outputs: [Q_n1, dT_n1, resultat, Q_soufflage, T_soufflage, T_PV_moy, T_air_collecteur]
+
+readings:
+  area-of-a-collector:
+    kind: error
+    question: Does the area of the collector belong in the equations for the warming of the air?
+    where: Eq. 3291, p. 1771, and Eq. 3293, p. 1772
+    options:
+      times-the-area:
+        says: Yes. All the sunlight on the collector warms the air.
+      as-printed:
+        says: No. The numbers are used as they are, as if every collector had one square metre.
+        sets:
+          dT_PV: s_per_h * eta_PV * G * un_m2 / (C_pa * rho_air * Q_colonne)
+          dT_th: s_per_h * eta_th * G * un_m2 / (C_pa * rho_air * Q_colonne)
+    chosen: times-the-area
+    because: >
+      G is in W/m², so the printed fraction is in kelvins per square metre and cannot be added to a temperature. The heat that the air takes up is the efficiency times the sunlight on the whole collector. The table of the sheet has the sunlit area of the panel, S, among its inputs (p. 1770), and no printed formula uses it.
+    status: No official answer known. Settled by the units.
+  same-name-on-both-sides:
+    kind: wording
+    question: What do Eqs. 3303 to 3306 do, with the same name on both sides?
+    where: Eqs. 3303 and 3304, p. 1776, and Eqs. 3305 and 3306, p. 1777
+    options:
+      mean-with-the-step-before:
+        says: 'The value just found is replaced by its mean with the value of the step before. The next step starts from that mean.'
+      no-mean:
+        says: 'As an equation it says that the value equals the one before. Each step then takes the value just found.'
+        effect: not-calculated
+    chosen: mean-with-the-step-before
+    because: >
+      As an equation the line would say that the flow never changes. As an instruction it makes the steps smaller, a usual way to bring such a search to rest. Without the mean the search often jumps between two flows without an end, or stops the fan at once although a lower flow fits.
+      The order of a step is ours: the flow that the control asks for, its mean, the temperature at that flow, and its mean.
+    status: No official answer known.
+  search-without-an-end:
+    kind: gap
+    question: What is the flow if the search does not come to rest?
+    where: The two conditions on p. 1777
+    options:
+      off-after-100-steps:
+        says: '0. The system is off in this hour.'
+      last-step:
+        says: The flow of the last step.
+        sets:
+          Q_soufflage: 0 * Q_min if Q_final == 0 else Q_n1
+      lowest-flow:
+        says: 'The lowest flow, 100 m³/h. The air has another temperature at that flow than in the last step, and this component does not calculate it.'
+        effect: not-calculated
+    chosen: off-after-100-steps
+    because: >
+      In weak sunlight no flow fits. At 100 m³/h, the lowest flow of the control, the air is too cool to start the fan. With hardly any flow it is warm enough to start it. The search then goes on without an end. We tried 20,000 invented hours in the mode for heating: in 6 % it did not end, and in the others we saw at most a few dozen steps.
+      In all hours without an end the air at 100 m³/h was below the limit of 1 or 3 K, so the control has no flow at which it would let the fan run. That is why we take 0. The number of 100 steps is ours. The flow of the last step would depend on that number.
+    status: No official answer known.
+  what-the-end-compares:
+    kind: gap
+    question: Do the two conditions for the end compare the means, or the values just found?
+    where: The two conditions on p. 1777, with Eqs. 3303 and 3304
+    options:
+      means:
+        says: 'The means: the flow and the difference that Eqs. 3303 and 3304 keep.'
+      values-just-found:
+        says: 'What the control asks for with the flow before, and the difference just found with the mean before.'
+        sets:
+          atteint: 1 if passe > 0 and abs(Q_n - Q_loi) < ecart_Q and abs(dT_n - dT_h) < ecart_T else 0
+    chosen: means
+    because: >
+      The conditions have the names Qn and Qn+1, which are those of the results of Eq. 3303. The page writes T where Eq. 3304 has ΔT. With a fixed setpoint their changes are equal.
+      In 20,000 invented hours the two ways gave flows that differed by less than 2 m³/h in 99 of 100. In 1 of 2000 one of them stopped the fan and the other did not.
+    status: No official answer known.
+  temperature-at-the-end:
+    kind: gap
+    question: Is the temperature of the blown air that at the last flow, or its mean with the step before?
+    where: The last line of 16.20.4.3.2, p. 1777, with Eqs. 3304 and 3306
+    options:
+      at-the-last-flow:
+        says: That at the last flow.
+      mean:
+        says: 'The mean that Eqs. 3304 and 3306 keep. It differs by less than 0.1 K.'
+        sets:
+          T_soufflage: "dT_n1 + T_consigne if mode == 'heats-the-house' else dT_n1 + theta_PV"
+    chosen: at-the-last-flow
+    because: >
+      The page takes the temperature Tsortiethermfinal itself, which is the air at a given flow. The means are those of the difference ΔT.
+    status: No official answer known.
+  fan-that-stands-still:
+    kind: contradiction
+    question: What is the flow if the control stops the fan, 0 or the small number at which the search ends?
+    where: The line for deltaT < 1, p. 1776, against Eq. 3303 and the conditions on p. 1777
+    options:
+      zero:
+        says: '0, as the control asks.'
+      last-step:
+        says: 'The flow of the last step. From 200 m³/h it is halved until it changes by less than 1, and ends below 1 m³/h.'
+        sets:
+          Q_soufflage: "0 * Q_min if resultat == 'given-up' else Q_n1"
+    chosen: zero
+    because: >
+      Page 1776 gives a flow of 0 for this case. The means of Eq. 3303 only lead towards it, and the conditions on p. 1777 stop them on the way. The lists know no flow between 0 and 100 m³/h. Against it, p. 1777 calls the flow reached when the two conditions hold. The effect is small: at most 0.2 W of fan power in an hour without sun.
+      In a few hours the search ends near 100 m³/h although the difference is just below the limit at which the fan starts. There the control asks for 0 too.
+    status: No official answer known.
+  room-or-setpoint:
+    kind: contradiction
+    question: Is the air compared with the temperature of the room or with the setpoint of the heating?
+    where: 'Tair − Tamb on p. 1775, against deltaT(h) on p. 1776'
+    options:
+      setpoint:
+        says: With the setpoint of the hour.
+      room:
+        says: 'With the air of the room. The caller gives its temperature as T_consigne, here and in solar-air-heat-and-fan. No formula changes.'
+        effect: elsewhere
+        in: caller
+    chosen: setpoint
+    because: >
+      Page 1775 describes the control in words and measures the room. Page 1776 gives the calculation with every line, and takes Tconsigne(h). Step two of the method (p. 1765) calculates no temperature of the room. In a heated house the two are close in the hours that need heat.
+    status: No official answer known.
+  room-that-is-warm-already:
+    kind: contradiction
+    question: Must the room also be less than 1 °C above its setpoint before the system blows?
+    where: The first line on p. 1775, against the list on p. 1776
+    options:
+      not-looked-at:
+        says: No.
+      as-in-words:
+        says: 'Yes. In an hour with a warmer room the system does not blow. That needs the temperature of the room, which this component does not have.'
+        effect: not-calculated
+    chosen: not-looked-at
+    because: >
+      Page 1775 names this second condition, and the list on p. 1776, which is the calculation, leaves it out. It asks for a need above 0 in its place. Step two has no temperature of the room.
+    status: No official answer known.
+  temperature-that-the-control-sees:
+    kind: contradiction
+    question: Is Tsortiethermfinal the air that leaves the collectors, or the air that enters the rooms?
+    where: p. 1776, with p. 1774, the table on p. 1771 and the last line of 16.20.4.3.2 on p. 1777
+    options:
+      enters-the-rooms:
+        says: The air that enters the rooms, after the losses of both ducts.
+      leaves-the-collectors:
+        says: The air that leaves the collectors, as the mean of the columns. The losses of the ducts then have no effect at all.
+        sets:
+          T_mode: "sum_over(column, T_sortie_col) / count(column) if mode == 'heats-the-house' else T_PV_moy"
+      in-the-box:
+        says: The air in the box, before the duct to the rooms.
+        sets:
+          T_mode: "T_air_collecteur if mode == 'heats-the-house' else T_PV_moy"
+    chosen: enters-the-rooms
+    because: >
+      Page 1774 says that Tair,soufflé, the result of Eq. 3295, is called Tair from there on, and p. 1775 compares this Tair with the room. Page 1777 calls the result Tsoufflage, blown air. The sheet calculates the losses of the ducts, and only this reading uses all of them. Against it, the table on p. 1771 calls Tsortietherm the air that leaves the collector.
+    status: No official answer known.
+  flow-of-a-column:
+    kind: wording
+    question: Is Qcolonne an equal part of the flow of the fan?
+    where: Qcolonne on pp. 1771 and 1772
+    options:
+      equal-parts:
+        says: Yes, the flow of the fan divided by the number of columns.
+      whole-flow:
+        says: No, the whole flow passes every column.
+        sets:
+          Q_colonne: Q_n1
+      photovoltaic-columns-only:
+        says: 'In warm weather the air passes only the columns with photovoltaic panels, in equal parts. When it warms the house it passes all of them.'
+        sets:
+          Q_colonne: "Q_n1 / (n_col_PV if mode == 'cools-the-panels' and n_col_PV > 0 else count(column))"
+    chosen: equal-parts
+    because: >
+      The pages say m³/h per column, and Eq. 3300 takes the plain mean of the temperatures, which is right for equal flows. The whole flow in every column would be more air than the fan moves. The sheet does not say how the air divides if the columns differ, and describes no valve that would close a column. Against it, p. 1770 names QPV, the whole flow under the photovoltaic panels, and no formula uses it.
+    status: Settled by the words per column and by Eq. 3300.
+  density-of-the-air:
+    kind: gap
+    question: At which temperature is the density of the air taken?
+    where: 'ρair, "à la température du moment", pp. 1771 and 1772'
+    options:
+      outdoor-air:
+        says: At that of the outdoor air, for the whole way through the system.
+      reference:
+        says: 'It is the reference density of 1.2 kg/m³.'
+        sets:
+          rho_air: rho_ref
+      air-at-each-place:
+        says: 'At that of the air that enters each collector and each duct. The same volume then holds less mass in each next one.'
+        sets:
+          T_sortie_PV: (T_0 + T_ext) * (1 + dT_PV / (T_0 + T_ext)) ** n_PV - T_0
+          T_sortie_col: (T_0 + T_sortie_PV) * (1 + dT_th / (T_0 + T_ext)) ** n_th - T_0
+          q_m_col: rho_ref * (T_0 + theta_ref) / (T_0 + T_sortie_col) * Q_colonne / s_per_h
+          q_m_souf: rho_ref * (T_0 + theta_ref) / (T_0 + T_air_collecteur) * Q_n1 / s_per_h
+    chosen: outdoor-air
+    because: >
+      The page asks for the temperature of the moment and does not say of which air. Only the outdoor air is known before the calculation. With one density the same mass passes each collector and each duct, so no air is lost on the way. Eq. 564 gives the density of air without its humidity, in the sheet to which this one refers for the ducts. Against it, Eq. 564 takes the temperature of the air that is blown in, and Eq. 664 (p. 410) uses such a density for the losses of a duct. The fan stands where the air is warm, and a cubic metre holds less mass there.
+    status: No official answer known.
+  specific-heat-of-air:
+    kind: gap
+    question: Which specific heat does the air have?
+    where: Cp,thermique,air on pp. 1771 and 1772
+    options:
+      value-1006:
+        says: '1006 J/(kg·K).'
+      value-1004:
+        says: '1004 J/(kg·K).'
+        sets:
+          dT_PV: s_per_h * eta_PV * G * S_PV / (C_pa_1004 * rho_air * Q_colonne)
+          dT_th: s_per_h * eta_th * G * S_th / (C_pa_1004 * rho_air * Q_colonne)
+          T_sortie_gaine: T_sortie_col - (T_sortie_col - T_LNC) * (1 - exp(-(H_col / (C_pa_1004 * q_m_col))))
+          T_air_souffle: T_air_collecteur - (T_air_collecteur - T_LNC) * (1 - exp(-(H_souf / (C_pa_1004 * q_m_souf))))
+    chosen: value-1006
+    because: >
+      The sheet gives no number. Sheet 6.3, to which it refers for the ducts, has 1006 (Table 61, p. 352), and so do most others. The sheet on ground ducts has 1008 (Table 69, p. 436), and the one on water loops in the ground has 1004 (Table 71, p. 443).
+    status: No official answer known.
+  efficiency-out-of-range:
+    kind: gap
+    question: What if the equation for the efficiency gives less than 0 or more than 1?
+    where: Eqs. 3292 and 3294 and the words "compris entre 0 et 1", p. 1772
+    options:
+      cut-off:
+        says: It is 0 or 1.
+      as-calculated:
+        says: 'It is used as it comes out. In strong wind the panels then cool the air.'
+        sets:
+          eta_PV: a_PV + b_PV * Q_colonne - c_PV * V_vent
+          eta_th: a_th + b_th * Q_colonne
+    chosen: cut-off
+    because: >
+      The page says that the efficiency lies between 0 and 1. With 100 m³/h per column the equation is below 0 from a wind of 8.5 m/s, and with 25 m³/h from 5.4 m/s. The page does not say whether such a value is cut off or excluded. Refusing windy hours would leave the year without a result.
+    status: No official answer known.
+  which-wind:
+    kind: gap
+    question: Is it the wind of the weather file, or the one corrected for the surroundings?
+    where: Vvent, p. 1772, and p. 1770
+    options:
+      weather-file:
+        says: The one of the file, at a height of 10 m.
+      corrected:
+        says: 'The corrected one, 0.9 times as strong. The caller gives V_ventc of outdoor-climate as V_vent. No formula changes.'
+        effect: elsewhere
+        in: caller
+    chosen: weather-file
+    because: >
+      Page 1770 names the wind speed among the weather data of the RE 2020, and the symbol is not that of the corrected wind, Ventc (p. 41). Against it, two tables on photovoltaic panels take a corrected one (pp. 1341 and 1347). A third does not say that it is corrected (p. 1344). A wind of 4 m/s then gives an efficiency 0.02 higher.
+    status: No official answer known.
+  which-sunlight:
+    kind: gap
+    question: Is G the sunlight that falls on the collector, or the part that passes its glass?
+    where: G on pp. 1771 and 1772
+    options:
+      behind-the-glass:
+        says: The part that passes the glass, by the formula of the sheet on photovoltaic panels (p. 1351).
+      on-the-surface:
+        says: 'All that falls on it. No formula changes. The caller gives the sum of Drp, Dfp and Rrp.'
+        effect: elsewhere
+        in: caller
+    chosen: behind-the-glass
+    because: >
+      The table calls G the effective sunlight in the plane of the panels (p. 1771) and lists what the formula on p. 1351 needs: the coefficient Fopt for the loss by reflection and the angles Θ1 and Θ2. The sheet does not print that formula. Against it, the lists below Eqs. 3291 and 3293 only say solar flux per area. For thermal collectors the coefficient of photovoltaic glass is the only one there is.
+    status: No official answer known.
+  where-the-45-degrees-are-measured:
+    kind: contradiction
+    question: Which air must be warmer than 45 °C before the fan cools the panels?
+    where: The last case on p. 1775, against the list on p. 1777
+    options:
+      behind-the-panels:
+        says: The air behind the photovoltaic panels.
+      blown-air:
+        says: 'The blown air, after all collectors and ducts.'
+        sets:
+          T_mode: "T_air_souffle if mode == 'heats-the-house' or n_col_PV > 0 else T_PV_moy"
+    chosen: behind-the-panels
+    because: >
+      Page 1775 names the blown air (température de soufflage). Page 1777 gives the calculation with every line, and takes Tsortie_capteurs_PV in the condition, in the difference and in the result. The choice changes no energy as long as the fan that cools the panels is not counted.
+    status: No official answer known.
+  condition-in-every-step:
+    kind: gap
+    question: Is the condition of 45 °C looked at in every step of the search, or only in the first?
+    where: The list on p. 1777 and Eq. 3305
+    options:
+      every-step:
+        says: 'In every step. If more air brings the panels below 45 °C, the search can go on without an end, and the fan is then off.'
+      first-step:
+        says: Only in the first, at 200 m³/h.
+        effect: not-calculated
+    chosen: every-step
+    because: >
+      The condition stands around the list that gives the flow, and each step reads that list. The choice changes no energy as long as the fan that cools the panels is not counted.
+    status: No official answer known.
+  which-setpoint:
+    kind: gap
+    question: Is Tconsigne(h) the setpoint of the hour, or always 19 °C?
+    where: p. 1776
+    options:
+      of-the-hour:
+        says: 'That of the hour, lower at night and when nobody is in.'
+      always-nineteen:
+        says: 'Always 19 °C. No formula changes.'
+        effect: elsewhere
+        in: caller
+    chosen: of-the-hour
+    because: >
+      The page writes it with (h), like the values that change from hour to hour. The method has a setpoint for each hour in its schedules. Against it, Eq. 3299 has a fixed 19 for the rooms beside the attic. The sheet does not name the setpoint that is corrected for the emitter.
+    status: No official answer known.
+  panels-in-several-columns:
+    kind: gap
+    question: Which temperature decides whether the panels are cooled, if they stand in several columns?
+    where: Tsortie_capteurs_PV, p. 1777
+    options:
+      mean:
+        says: The mean over the columns with photovoltaic panels.
+      hottest:
+        says: That of the hottest column.
+        sets:
+          T_PV_moy: 'max_over(column, T_sortie_PV)'
+    chosen: mean
+    because: >
+      The page has one temperature and no index. Eq. 3300 takes the mean of the columns for the other mode. The choice changes the flow that cools the panels, and no energy as long as the reading fan-that-cools-the-panels of solar-air-heat-and-fan stays as it is.
+    status: No official answer known.
+
+domain:
+  - { require: passe >= 0 and passe <= passes_max and passe == floor(passe), because: it is the number of a step }
+  - { require: count(column) >= 1, because: the system has collectors }
+  - { require: n_PV >= 0 and n_PV == floor(n_PV) and n_th >= 0 and n_th == floor(n_th) and n_PV + n_th >= 1, per: column, because: 'they are numbers of collectors, and a column has at least one' }
+  - { require: G >= 0, per: column, because: sunlight is not negative }
+  - { require: S_PV > 0 and S_th > 0, because: a collector has an area }
+  - { require: H_col >= 0, per: column, because: a duct has no negative loss }
+  - { require: H_souf >= 0, because: a duct has no negative loss }
+  - { require: V_vent >= 0, because: it is a speed }
+  - { require: T_ext + T_0 > 0 * T_0, because: the density needs a temperature above -273 °C }
+  - { require: Q_n > 0, because: 'the search starts at 200 m³/h and at most halves the flow in a step' }
+  - { require: insufflation_1 == 0 or insufflation_1 == 1, because: it is a yes or a no }
+
+properties:
+  - name: the flow of a step lies between that before and that of the control
+    when: passe > 0
+    true: 2 * Q_n1 >= Q_n and 2 * Q_n1 <= Q_n + 400.01 * ecart_Q
+  - name: the first step never ends the search
+    when: passe == 0
+    true: resultat == 'goes-on' and Q_n1 == 200 * ecart_Q
+  - name: once the search has ended the fan runs at 100 m³/h or almost, or hardly or not at all
+    when: resultat == 'found' and Q_soufflage > 0
+    true: Q_soufflage > 98 * ecart_Q or Q_soufflage < ecart_Q
+  - name: a search that is given up leaves the fan off
+    when: resultat == 'given-up'
+    zero: Q_soufflage
+  - name: without sun and without ducts the air stays as it is outside
+    when: max_over(column, G) == 0 and max_over(column, H_col) == 0 and H_souf == 0
+    zero: T_soufflage - T_ext
+  - name: the heat that the air takes up is a part of the sunlight
+    when: max_over(column, H_col) == 0
+    true: C_pa * q_m_souf * (T_air_collecteur - T_ext) <= 1.000000001 * sum_over(column, G * (n_PV * S_PV + n_th * S_th))
+  - name: without ducts all the sunlight that the collectors turn into heat is in the air
+    when: max_over(column, H_col) == 0
+    zero: C_pa * q_m_souf * (T_air_collecteur - T_ext) - sum_over(column, G * (eta_PV * n_PV * S_PV + eta_th * n_th * S_th))
+  - name: a duct with a small loss takes that loss from the air
+    when: H_souf > 0 and H_souf < C_pa * q_m_souf
+    true: abs(C_pa * q_m_souf * (T_air_collecteur - T_air_souffle)) <= H_souf * abs(T_air_collecteur - T_LNC) * 1.000000001 and abs(C_pa * q_m_souf * (T_air_collecteur - T_air_souffle)) * 1.6 >= H_souf * abs(T_air_collecteur - T_LNC)
+  - name: the same for the duct of a column
+    per: column
+    when: H_col > 0 and H_col < C_pa * q_m_col
+    true: abs(C_pa * q_m_col * (T_sortie_col - T_sortie_gaine)) <= H_col * abs(T_sortie_col - T_LNC) * 1.000000001 and abs(C_pa * q_m_col * (T_sortie_col - T_sortie_gaine)) * 1.6 >= H_col * abs(T_sortie_col - T_LNC)
+  - name: with one panel in every column the panels warm the air by the mean of what each gives
+    when: max_over(column, n_PV) == 1 and sum_over(column, n_PV) == count(column)
+    zero: T_PV_moy - T_ext - sum_over(column, dT_PV) / count(column)
+  - name: the air of all columns passes the fan
+    per: column
+    zero: q_m_col * count(column) - q_m_souf
+  - name: panels up to 45 °C are not cooled
+    when: mode == 'cools-the-panels' and dT_n1 <= 15 * dT_1
+    zero: Q_soufflage
+  - name: panels above 45 °C are cooled
+    when: mode == 'cools-the-panels' and dT_n1 > 15 * dT_1 and resultat != 'given-up' and max_over(column, n_PV) > 0
+    true: Q_soufflage > 0 * Q_min
+  - name: without a need the temperature is that behind the panels
+    when: mode == 'cools-the-panels'
+    zero: T_soufflage - T_PV_moy
+  - name: the first difference is that of the blown air and the setpoint
+    when: passe == 0 and mode == 'heats-the-house'
+    zero: T_soufflage - T_consigne - dT_n1
+  - name: the control asks for no more air than for the difference that it has reached
+    when: mode == 'heats-the-house' and dT_n1 < dT_1
+    zero: Q_soufflage
+  - name: the search is not given up before the step 100
+    when: passe < 100
+    true: resultat != 'given-up'
+  - name: the search does not go on after the step 100
+    when: passe == 100
+    true: resultat != 'goes-on'
+  - name: the ducts bring the air closer to the attic
+    true: abs(T_air_souffle - T_LNC) <= abs(T_air_collecteur - T_LNC) and (mode == 'cools-the-panels' or T_soufflage == T_air_souffle)
+  - name: a system without photovoltaic panels never runs to cool them
+    when: mode == 'cools-the-panels' and max_over(column, n_PV) == 0
+    zero: Q_soufflage
+  - name: more sun warms the air
+    rises: { by: '100', of: [G], outputs: [T_PV_moy, T_air_collecteur, T_soufflage] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding only. A comparison with a printed limit can fall on the other side by rounding if the value lies exactly on it. The search can then take another way.

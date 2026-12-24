@@ -48,7 +48,7 @@ inputs:
   phi_int_rad: { unit: W, from: occupants-and-internal-gains, meaning: 'radiant heat from appliances and other uses, without the occupants' }
   phi_int_occ_rad: { unit: W, from: occupants-and-internal-gains, meaning: radiant heat from the occupants }
   F_ecl_r: { unit: W, from: artificial-lighting, meaning: radiant heat from the artificial lighting. See the reading unit-of-the-lighting-heat. }
-  phi_sys_rad: { unit: W, from: heating-and-cooling-need, serves: { heating-and-cooling-need: real-power }, meaning: 'radiant power of the emitters. It is not part of the gains (p. 317). Negative when cooling, which the text does not say. The other runs say what they take' }
+  phi_sys_rad: { unit: W, from: [heating-and-cooling-need, emitter-cooled-by-the-ground], take: all, serves: { heating-and-cooling-need: real-power, emitter-cooled-by-the-ground: real-power }, collect: { sum: em }, meaning: 'radiant power of the emitters, that of emitters cooled by the ground without a machine added. It is not part of the gains (p. 317). Negative when cooling, which the text does not say. The other runs say what they take' }
 
 state:
   phi_recup_conv: { unit: W, from: recovered-losses, meaning: 'recoverable losses of the systems, convective part, from the hour before (p. 1339). 0 in Th-B, see the reading recovered-losses-in-bbio. Negative if cooling pipes take more heat from the room (Eq. 882, p. 587) than the other equipment gives', initial: { is: 0, because: Not stated in the text. See the reading first-hour } }

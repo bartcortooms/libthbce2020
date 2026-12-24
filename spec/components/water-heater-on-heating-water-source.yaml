@@ -1,0 +1,161 @@
+id: water-heater-on-heating-water-source
+title: Warmest and coldest water that a water heater gets from the heating
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.12.3 and 16.12.5.2
+  sheet: 16.12, heat pump water heaters Edel Eau of AUER
+summary: >
+  Some heat pump water heaters take their heat from the water that comes back from a floor heating. The method does not follow that water from hour to hour. It lets its temperature go up and down once a year, along a sine curve.
+  This component gives the three numbers of that curve: 20 °C in July as the coldest, and in January the return temperature of the heating if its control keeps that constant, or else 25 °C.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it once per water heater, before the first hour of the year. ground-temperature-of-the-month takes the three results and gives theta_b for each month. The formulas of this sheet for the curve (Eqs. 2937 to 2940, p. 1598) are those of p. 920.
+  theta_b is at once the upstream temperature of the machine (Eq. 2941): give it to heat-pump-at-full-load and heat-pump-in-an-hour as theta_amont. Do not run heat-pump-water-source or heat-pump-source-pumps for it.
+  The sheet is for a floor heating or any other loop of water between 20 and 35 °C, connected to the machine without an exchanger, and for tanks of 50 to 400 L (p. 1590). The caller checks that.
+  The steps for such a water heater are those of any heat pump at a tank, with four components of this sheet: this one, water-heater-on-heating-water-performance-table and water-heater-on-heating-water-part-load-data before the year, and in each hour water-heater-on-heating-water-effect-on-the-rooms after heat-pump-in-an-hour.
+
+constants:
+  id_mois_min: { unit: '1', value: '7', eq: '2942', page: 1598, meaning: 'month in which the water is coldest, July. The name is ours' }
+  theta_dep_ch_min: { unit: degC, value: '20', eq: '2943', page: '1597, 1598', meaning: 'lowest departure temperature of the heating while it runs' }
+  theta_max_conv: { unit: degC, value: '25', eq: '2945, 2947', page: 1599, meaning: 'highest temperature of the year if the return temperature is not kept constant. The name is ours' }
+  theta_max_borne: { unit: degC, value: '35', section: 16.12.4, page: 1594, meaning: 'highest value that can be entered. The name is ours' }
+
+inputs:
+  id_gest_ch:
+    unit: choice
+    one_of: [constant-departure, constant-return, outdoor-temperature]
+    meaning: >
+      what the control of the heating pipes keeps to, printed Gest_2nd_Ch and Idgest_ch (pp. 1592 and 1594): a constant departure temperature (1), a constant return temperature (2), or a departure temperature that follows the weather (3). It is the same entry as in temperatures-of-the-heating-pipes. See the reading several-networks
+  theta_max_saisi: { unit: degC, meaning: 'constant return temperature of the heating, which the user enters as Theta_max_source (pp. 1592 and 1593). The name is ours. No effect with another control, for example 25. See the reading value-of-the-user' }
+
+equations:
+  id_mois_mini: { unit: '1', eq: '2942', page: 1598, is: id_mois_min, meaning: 'month in which the source is coldest, printed idmois_min i_source' }
+  theta_min_source: { unit: degC, eq: '2943', page: 1598, is: theta_dep_ch_min, meaning: 'lowest temperature of the year. See the reading lowest-temperature' }
+  theta_max_source: { unit: degC, eq: '2944, 2945, 2946, 2947', page: '1598, 1599', is: "theta_max_saisi if id_gest_ch == 'constant-return' else theta_max_conv", meaning: 'highest temperature of the year, reached in January. See the reading may-25-be-changed' }
+
+outputs: [id_mois_mini, theta_min_source, theta_max_source]
+
+readings:
+  may-25-be-changed:
+    kind: contradiction
+    question: Can the user enter another highest temperature if the return temperature is not constant?
+    where: Eq. 2945, p. 1599, and the lists on pp. 1592 and 1594, against p. 1593 and Eq. 2947, p. 1599
+    options:
+      always-25:
+        says: No. It is 25 °C.
+      entered:
+        says: Yes. 25 °C is only the value that the program proposes.
+        sets:
+          theta_max_source: theta_max_saisi
+    chosen: always-25
+    because: >
+      Page 1593 says that the temperature is fixed at 25 °C in this case, and Eq. 2947 repeats the rule without a condition. The words beside Eq. 2945 call it fixed by default in the program, and the lists ask for a value from 20 to 35 °C without saying that it depends on the control.
+    status: The text itself settles it. No official answer known.
+  value-of-the-user:
+    kind: wording
+    question: With a constant return temperature, which value does the user enter?
+    where: Pages 1593 and 1598, against “valeur utilisateur” in Eqs. 2944 and 2946
+    options:
+      design-return-temperature:
+        says: The constant return temperature itself, theta_ret_dim_ch of temperatures-of-the-heating-pipes.
+      any-value:
+        says: Any value from 20 to 35 °C.
+        effect: elsewhere
+        in: caller
+    chosen: design-return-temperature
+    because: Both pages say that this very temperature must be entered. The equations only say who enters it. A return above 35 °C is outside the sheet (p. 1590). The input decides, so no formula changes.
+    status: The text itself settles it.
+  lowest-temperature:
+    kind: wording
+    question: Is the lowest temperature always 20 °C, or the lowest departure temperature that the project enters for its pipes?
+    where: Eq. 2943, p. 1598, with the constants on p. 1597
+    options:
+      always-20:
+        says: Always 20 °C.
+      of-the-project:
+        says: That of the project, if it enters another one.
+        effect: not-calculated
+    chosen: always-20
+    because: The equation gives the number, and p. 1597 lists it among the constants. Sheet 8.7 has the same symbol as an entry with 20 °C as its conventional value (Table 95, p. 571).
+    status: The text itself settles it.
+  real-water-of-the-hour:
+    kind: contradiction
+    question: Does the machine work with the return temperature that the calculation of the pipes gives for the hour?
+    where: Page 1590 against Eqs. 2937 to 2941, p. 1598
+    options:
+      curve-of-the-year:
+        says: No. It works with the curve, whatever the heating does in that hour.
+      return-of-the-hour:
+        says: Yes. In summer, without heating, the pages then give no temperature.
+        effect: not-calculated
+    chosen: curve-of-the-year
+    because: >
+      Page 1590 describes the real machine. The section on the calculation gives the curve and sets the upstream temperature equal to it in every hour. The two can differ much: a floor heating that follows the weather can come back at 23 °C in mild weather in January, where the curve has 25 °C.
+      In July the curve is at its lowest, 20 °C, although the rooms then warm the water and are warmer than that (p. 1590).
+    status: The equations settle it. No official answer known.
+  heat-that-the-water-can-give:
+    kind: gap
+    question: Is there a limit to the heat that the machine can take from the water, for example in summer when the heating is off?
+    where: Pages 1590 and 1598 to 1605, which name none
+    options:
+      no-limit:
+        says: No. Give outdoor for air to heat-pump-in-an-hour, which there means that nothing at the source limits the power.
+      limited:
+        says: Yes, as for a machine on extracted air (p. 813). No page gives a number for it.
+        effect: not-calculated
+    chosen: no-limit
+    because: >
+      The equations of the sheet have no such term. The general sheet limits the power only for extracted air (Eq. 1291, p. 813).
+      Two judges who saw only the pages chose this apart from each other, 93 and 90 % sure.
+    status: No official answer known.
+  water-cooled-by-the-machine:
+    kind: contradiction
+    question: Is the upstream temperature that of the water that arrives, or the mean of the water in and out, as for other machines on water?
+    where: Eq. 2941, p. 1598, against Eqs. 1427, p. 923, and 1439, p. 925, and p. 758
+    options:
+      water-that-arrives:
+        says: That of the water that arrives. The table of performances then has the temperatures of the return.
+      mean-of-in-and-out:
+        says: The mean, half of the cooling in the machine lower. heat-pump-water-source gives it with water-loop. It takes 5 K for that cooling if nothing is entered (p. 923), while Table 388 has 3 K.
+        effect: elsewhere
+        in: heat-pump-water-source
+    chosen: water-that-arrives
+    because: >
+      Equation 2941 takes the temperature of the return without a change, and p. 1598 says that the source is modelled in the machine itself (Idsource_amont = 0), so sheet 8.26 with its Eq. 1439 is not called. Against it, p. 758 says that the temperatures of the tables are means of departure and return. See temperature-of-the-columns in water-heater-on-heating-water-performance-table: water at 25 °C is the pivot there.
+    status: The equation settles it. No official answer known.
+  several-networks:
+    kind: gap
+    question: Which control counts if the building has several heating networks or groups with different controls?
+    where: The entry Gest_2nd_Ch, pp. 1590 and 1592
+    options:
+      network-of-the-machine:
+        says: That of the network whose return the water heater is connected to.
+      any-constant-return:
+        says: Constant return as soon as one network has it.
+        effect: elsewhere
+        in: caller
+    chosen: network-of-the-machine
+    because: The page asks to enter the control again for the water heater and speaks of one group. The heat comes from the water of one network (p. 1590). The input decides, so no formula changes.
+    status: No official answer known. No effect in a home with one network.
+
+domain:
+  - { require: "id_gest_ch != 'constant-return' or (theta_max_saisi >= theta_dep_ch_min and theta_max_saisi <= theta_max_borne)", because: 'bounds of p. 1594, and the range of the sheet (p. 1590)' }
+
+properties:
+  - name: the coldest water is not warmer than the warmest
+    true: theta_min_source <= theta_max_source
+  - name: half a year after the coldest month comes January
+    zero: id_mois_mini - 1 - 6
+  - name: without a constant return temperature the entry has no effect
+    when: id_gest_ch != 'constant-return'
+    scale: { by: '2', of: [theta_max_saisi] }
+  - name: with one the curve ends at it
+    when: id_gest_ch == 'constant-return'
+    zero: theta_max_source - theta_max_saisi
+
+accuracy:
+  absolute: '1e-12'
+  relative: 'yes'
+  basis: The numbers are inputs or constants, passed on without a calculation.

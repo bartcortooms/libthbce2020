@@ -17,7 +17,7 @@ how_often: { is: hour }
 how_to_use: >
   Run it once per source and per hour, after the load of all heat pumps on that source is known, and only in hours in which they may run (p. 687 and the note on p. 927). Then give W_aux_am_gnr to generation-totals, which adds it to the electricity of each machine. Eq. 1055 (p. 687) divides it over the services: see source-electricity-by-use. With one machine the
   whole amount is for that machine.
-  Ducts on the other side, for the air that is blown into the rooms, are not here: p. 913 puts those fans in the distribution. heat-pump-in-an-hour gives the load of each machine, tau_charge_gnr, and the heat that it exchanged with the air, phi_rejet.
+  Ducts on the other side, for the air that is blown into the rooms, are not here: p. 913 puts those fans in the distribution. source-electricity-by-use gives the load of each machine, tau_charge_gnr, and heat-pump-in-an-hour the heat that it exchanged with the air, phi_rejet.
 
 indexes:
   generator: { meaning: 'a heat pump on this source, or a number of equal ones that the method treats as one' }

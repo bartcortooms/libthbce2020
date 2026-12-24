@@ -1,0 +1,746 @@
+id: tanks-in-homes-on-a-mixed-network
+title: Tanks in the homes, warmed in turns by the pipes of the heating
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.17.3
+  sheet: 16.17 C_MTA_AUER_LOGIX
+summary: >
+  In a block of flats one boiler room supplies one network of pipes, and each flat has a small hot water tank. A few times a day the network carries very hot water for one hour, and all tanks are
+  filled with heat. In the rest of the day the same pipes carry the cooler water of the heating, or nothing. The method has no such network. So this sheet describes the building with parts that the
+  method does have: one large tank in place of all the small ones, and a hot water loop, warm all year, that loses in a year as much heat as the real pipes lose because of the hot charges.
+  This component gives the number of charges per day, the length and the pump of that loop, and the size and the losses of that tank.
+how_often: { is: once, because: 'Ours. It needs the weather of the whole year, and hours use the results' }
+how_to_use: >
+  Run it once per network, before the hourly calculation. It needs the outdoor temperature of all hours of the year. Test cases have far fewer hours.
+  Then calculate the building with two generations (pp. 1695 and 1696), each with its own shared network.
+  The first generation is for the rooms. It stands outside the heated volume and has the real boiler, without a tank. Its shared heating pipes, in pipes-between-groups and losses-of-the-shared-heating-pipes, have the real
+  lengths L_vc_LOGIX and L_hvc_LOGIX, the real losses per metre U_vc_LOGIX and U_hvc_LOGIX, and the power Pcirc_LOGIX and the kind of the real pump. It has no hot water pipes.
+  The second generation is for hot water. It counts as inside the heated volume, with one tank and the same boiler, entered as a boiler for hot water only, without losses at rest and without electricity for its auxiliaries. For boiler-performance these are known values of 0 W, with the status measured. With default it would find others, and they would count twice.
+  Its shared hot water pipes, in hot-water-pipes-between-groups, are a loop with the results of this component, without a heater in the loop (Type_reseau is loop). Type_gest_circ_e is 0: see the reading pump-of-the-loop. It has no shared heating pipes.
+  The tank has V_tot and UA_S of this component. Its highest temperature, its hysteresis, the height of its exchanger and the zone of its sensor are those of one real tank (table on p. 1701). It is one tank, so no result is multiplied by the number of homes again. It has no backup.
+  The small pump of each home is entered with the emitters of the groups (p. 1696).
+  If a building has several such networks, run this component for each.
+  Every tank is in the heated volume and holds 80 or 120 litres (p. 1693).
+
+indexes:
+  hour: { meaning: an hour of the year, window: year }
+  emitter: 'an equivalent hot water emitter of a group that this installation supplies, as in hot-water-needs. All groups together. Without any, one charge a day remains, as with no water at all'
+
+constants:
+  theta_melange: { unit: degC, value: '40', section: 16.17.3.1, page: 1697, meaning: 'temperature of the water at the tap, for which the weekly litres are counted. The names of these constants are ours' }
+  theta_stockage: { unit: degC, value: '55', section: 16.17.3.1, page: 1697, meaning: temperature of the water in the tanks }
+  jours_semaine: { unit: '1', value: '7', section: 16.17.3.1, page: 1697, meaning: days in a week }
+  theta_vc: { unit: degC, value: '20', eq: '3170, 3172, 3176 to 3179', page: '1698, 1699', meaning: 'temperature around the pipes in the heated volume, and of water that has cooled' }
+  theta_hvc: { unit: degC, value: '10', eq: '3171, 3174', page: 1698, meaning: temperature around the pipes outside the heated volume }
+  theta_boucle: { unit: degC, value: '55', eq: '3170, 3171', page: 1698, meaning: average temperature of the equivalent loop }
+  heures_an: { unit: h, value: '8760', eq: '3170, 3171', page: 1698, meaning: hours in a year }
+  jours_an: { unit: '1', value: '365', eq: '3172, 3174, 3176 to 3179', page: '1698, 1699', meaning: days in a year }
+  mois_an: { unit: '1', value: '12', eq: '3172 to 3179', page: '1698, 1699', meaning: months in a year }
+  duree_charge: { unit: h, value: '1', section: 16.17.1, page: 1693, meaning: 'length of one charge. Eqs. 3172 and 3174 leave it out' }
+  creneaux_jour: { unit: '1', value: '24', section: 16.17.3.1, page: 1698, meaning: hours of a day in which a charge can stand }
+  Wh_per_kWh: { unit: Wh/kWh, value: '1000', eq: '3170 to 3179', page: '1698, 1699', meaning: watt-hours in a kilowatt-hour }
+  part_aller: { unit: '1', value: '0.5', eq: '3172, 3174, 3176 to 3179', page: '1698, 1699', meaning: 'share of the length that carries the hot water out. The other half brings it back' }
+  part_froide: { unit: '1', value: '0.5', eq: '3176, 3178', page: 1699, meaning: 'share of the charges in the heating months that start with cold pipes. The others start with pipes that are warm from the heating' }
+  pi_imprime: { unit: '1', value: '3.14', eq: '3176 to 3179', page: 1699, meaning: 'π, as printed' }
+  c_eau: { unit: Wh/(m**3*K), value: '1163', eq: '3176 to 3179', page: 1699, meaning: heat that warms one cubic metre of water by one kelvin }
+  theta_arret: { unit: degC, value: '14', section: 16.17.3.1, page: 1700, meaning: highest outdoor temperature at which the network heats }
+  theta_ext_lim: { unit: degC, value: '15', section: 16.17.3.1, page: 1700, meaning: outdoor temperature at which the line of the departure temperature ends }
+  theta_min: { unit: degC, value: '20', section: 16.17.3.1, page: 1700, meaning: lowest temperature of the heating water }
+  un: { unit: '1', value: '1', eq: '3169', page: 1697, meaning: the charge that is always added }
+  minutes_debut: { unit: '1', value: '20', eq: '3182', page: 1700, meaning: 'minutes of a charge in which the water comes back much cooler' }
+  minutes_suite: { unit: '1', value: '40', eq: '3182', page: 1700, meaning: the other minutes of the hour }
+  minutes_charge: { unit: '1', value: '60', eq: '3182', page: 1700, meaning: minutes of the whole charge }
+  chute_debut: { unit: K, value: '20', eq: '3182', page: 1700, meaning: 'by how much the water cools in the first 20 minutes' }
+  V_petit: { unit: L, value: '80', section: 16.17.2, page: 1693, meaning: the smaller of the two tanks }
+  V_grand: { unit: L, value: '120', section: 16.17.2, page: 1693, meaning: the larger one }
+  T_dep_min: { unit: degC, value: '30', basis: 'Ours: the 20 °C of Eq. 3172 and the 10 K of Eq. 3182', meaning: departure temperature of a charge below which the pipes would take up heat from the rooms }
+  chute_suite: { unit: K, value: '5', eq: '3182', page: 1700, meaning: 'by how much it cools after that' }
+
+inputs:
+  zone_climatique: { unit: choice, one_of: [H1a, H1b, H1c, H2a, H2b, H2c, H2d, H3], meaning: 'climate zone of the site (p. 1694)' }
+  V_uw_hebdo: { unit: L, per: emitter, from: hot-water-needs, collect: { each: emitter }, meaning: 'water at 40 °C per week, a × Nu of the page. It is the product of Eq. 1691 (p. 1056) in collective housing. See the readings correction-for-the-taps and whole-building-or-one-home' }
+  Nb_LOGIX: { unit: '1', meaning: 'number of substations with a tank, one in each home (p. 1695)' }
+  V_LOGIX: { unit: L, meaning: 'volume of the tank of one home (p. 1695), 80 or 120 litres (p. 1693). See the reading tanks-of-two-sizes' }
+  UA_LOGIX: { unit: W/K, meaning: 'loss coefficient of the tank of one home (p. 1695)' }
+  L_vc_LOGIX: { unit: m, meaning: 'length of the shared pipes inside the heated volume, from the boiler room to the last substation (p. 1695), there and back together: the formulas take half of it for each way' }
+  L_hvc_LOGIX: { unit: m, meaning: the same outside the heated volume }
+  U_vc_LOGIX: { unit: W/(m*K), meaning: 'heat that one metre of these pipes loses per kelvin inside the heated volume (p. 1694)' }
+  U_hvc_LOGIX: { unit: W/(m*K), meaning: 'the same outside the heated volume. Without pipes there it has no effect. Give any number above 0 then' }
+  D: { unit: m, meaning: 'average diameter of the shared pipes, printed Diam_moyen_LOGIX = D (p. 1695). It gives the volume of the water. See the reading inner-or-outer-diameter' }
+  Pcirc_ECS_LOGIX: { unit: W, meaning: 'electric power of the pump during a charge (p. 1695)' }
+  T_depLOGIX: { unit: degC, meaning: 'departure temperature of the water during a charge (p. 1695). Page 1693 says 70 to 90 °C' }
+  Nb_moisCH: { unit: '1', meaning: 'number of months with heating, entered for the building (p. 1694). The page does not say how to count it, nor that it is a whole number. It is not found from the outdoor temperatures' }
+  gestion: { unit: choice, one_of: [constant, outdoor-temperature], meaning: 'departure temperature of the heating: constant, or following the outdoor temperature (p. 1694). The name is ours' }
+  T_dep_CH_nom: { unit: degC, meaning: 'nominal departure temperature of the shared pipes for the heating (p. 1694)' }
+  Chute_CH_nom: { unit: K, meaning: 'nominal drop in temperature of the shared pipes for the heating (p. 1694)' }
+  theta_base_ext: { unit: degC, from: outdoor-climate, meaning: 'winter design temperature of the site, printed Text_base. The sheet does not define it. The method has one quantity with that name (p. 31). It counts only with outdoor-temperature' }
+  theta_ext: { unit: degC, per: hour, from: outdoor-climate, meaning: 'temperature of the outdoor air in each hour of the year, printed Text' }
+
+tables:
+  T_cw:
+    unit: degC
+    by: [zone_climatique]
+    table: 'none. The table without a number in 16.17.3.1'
+    page: 1697
+    meaning: 'temperature of the cold water, one value for the year, printed θcw. The cold water of the hourly calculation is another one, with a value for each hour (p. 1050)'
+    values: { H1a: '12.4', H1b: '12.0', H1c: '12.8', H2a: '13.4', H2b: '13.3', H2c: '15.1', H2d: '15.8', H3: '16.8' }
+
+equations:
+  theta_cw: { unit: degC, basis: 'The table on p. 1697', is: 'T_cw[zone_climatique]', meaning: temperature of the cold water }
+  V_puise:
+    unit: L
+    basis: 'The formula without a number below Eq. 3169, p. 1697. The sum is ours'
+    is: sum_over(emitter, V_uw_hebdo) / jours_semaine * (theta_melange - theta_cw) / (theta_stockage - theta_cw)
+    meaning: 'water at 55 °C that all homes together draw in an average day'
+  V_stockage: { unit: L, basis: 'Eq. 3169 uses it and the sheet does not define it. The product stands in the table on p. 1701', is: Nb_LOGIX * V_LOGIX, meaning: 'water in all tanks. See the reading whole-building-or-one-home' }
+  Nb_charges: { unit: '1', eq: '3169', page: 1697, is: floor(V_puise / V_stockage) + un, meaning: 'number of charges per day, the same all year. The whole part of the quotient, plus 1, also if the quotient is a whole number. See the reading entered-or-calculated' }
+  T_retLOGIX: { unit: degC, eq: '3182', page: 1700, is: (minutes_debut * (T_depLOGIX - chute_debut) + minutes_suite * (T_depLOGIX - chute_suite)) / minutes_charge, meaning: 'average temperature of the water that comes back during a charge. It is always 10 K below the departure. See the reading entered-or-calculated' }
+  theta_limite: { unit: degC, basis: 'The lines below Eq. 3181, p. 1700', is: theta_arret, meaning: 'highest outdoor temperature at which the network heats. The name is ours. See the reading limit-of-14-or-15-degrees' }
+  Id_CH: { unit: '1', per: hour, basis: 'The lines below Eq. 3181, p. 1700', is: 1 if theta_ext <= theta_limite else 0, meaning: '1 in an hour in which it is 14 °C or colder outdoors' }
+  T_depCH:
+    unit: degC
+    per: hour
+    basis: 'The lines below Eq. 3181, p. 1700'
+    is: >
+      0 * T_dep_CH_nom if Id_CH == 0 else (T_dep_CH_nom if gestion == 'constant'
+      else (T_dep_CH_nom if theta_ext < theta_base_ext
+      else (T_dep_CH_nom - theta_min) / (theta_base_ext - theta_ext_lim) * (theta_ext - theta_ext_lim) + theta_min))
+    meaning: 'departure temperature of the heating in this hour. It is 0 in an hour without heating, so that the sum leaves that hour out. The page also gives 20 °C above 15 °C outdoors. That is never reached, because the heating stops above 14 °C'
+  T_avant_chute: { unit: degC, per: hour, basis: 'The lines below Eq. 3181, p. 1700', is: T_dep_CH_nom, meaning: 'the temperature from which the page takes the drop off. The name is ours. See the reading return-warmer-than-the-departure' }
+  T_retour_constant: { unit: degC, basis: 'The lines below Eq. 3181, p. 1700', is: T_dep_CH_nom - Chute_CH_nom, meaning: 'return temperature with a constant departure. The name is ours. See the reading lowest-return-with-a-constant-departure' }
+  T_retCH:
+    unit: degC
+    per: hour
+    basis: 'The lines below Eq. 3181, p. 1700'
+    is: >
+      0 * T_dep_CH_nom if Id_CH == 0 else (T_retour_constant if gestion == 'constant'
+      else max(theta_min, T_avant_chute - Chute_CH_nom))
+    meaning: 'temperature of the heating water that comes back in this hour. Only with outdoor-temperature does the page give a lowest value'
+  T_depCHmoy: { unit: degC, eq: '3180', page: 1700, is: 'sum_over(hour, T_depCH) / sum_over(hour, Id_CH)', meaning: 'average departure temperature in the hours with heating' }
+  T_retCHmoy: { unit: degC, eq: '3181', page: 1700, is: 'sum_over(hour, T_retCH) / sum_over(hour, Id_CH)', meaning: the same for the water that comes back }
+  ecart_dep: { unit: K, eq: '3176, 3178', page: 1699, is: T_depLOGIX - T_depCHmoy, meaning: 'by how much a charge is warmer than the heating water that it replaces, on the way out. The name is ours. See the reading charge-colder-than-the-heating' }
+  ecart_ret: { unit: K, eq: '3176, 3178', page: 1699, is: T_retLOGIX - T_retCHmoy, meaning: the same on the way back }
+  part_CH: { unit: '1', eq: '3172 to 3176, 3178', page: '1698, 1699', is: Nb_moisCH / mois_an, meaning: 'share of the year with heating. The name is ours' }
+  part_HCH: { unit: '1', eq: '3173, 3175, 3177, 3179', page: '1698, 1699', is: (mois_an - Nb_moisCH) / mois_an, meaning: 'share of the year without heating. The name is ours' }
+  Phi_ligne_VC_an:
+    unit: kWh
+    eq: '3172'
+    page: 1698
+    is: (L_vc_LOGIX * U_vc_LOGIX * part_aller * (T_depLOGIX - theta_vc) + L_vc_LOGIX * U_vc_LOGIX * part_aller * (T_retLOGIX - theta_vc)) * jours_an * duree_charge / Wh_per_kWh * Nb_charges
+    meaning: 'heat that the pipes in the heated volume lose during the charges of 365 days: Eq. 3172 without its factor n / 12. The name is ours'
+  Phi_ligne_VC_CH: { unit: kWh, eq: '3172', page: 1698, is: Phi_ligne_VC_an * part_CH, meaning: 'the part of it that falls in the heating months' }
+  part_comptee: { unit: '1', eq: '3173, 3175', page: 1698, is: part_CH, meaning: 'the factor n / 12 that is already in Eq. 3172, and so in the loss from which Eqs. 3173 and 3175 start. The name is ours. See the reading losses-of-the-other-months' }
+  Phi_ligne_VC_HCH: { unit: kWh, eq: '3173', page: 1698, is: Phi_ligne_VC_an * part_comptee * part_HCH, meaning: 'the same in the other months. The page writes Phi_ligne_VC_CH for the first two factors' }
+  L_retour_hvc: { unit: m, eq: '3174', page: 1698, is: L_vc_LOGIX, meaning: 'length in the second half of the equation, the way back. The name is ours. See the reading way-back-outside-the-heated-volume' }
+  U_ligne_hvc: { unit: W/(m*K), eq: '3174', page: 1698, is: U_vc_LOGIX, meaning: 'loss per metre in both halves of the equation. The name is ours. See the reading insulation-outside-the-heated-volume' }
+  Phi_ligne_HVC_an:
+    unit: kWh
+    eq: '3174'
+    page: 1698
+    is: (L_hvc_LOGIX * U_ligne_hvc * part_aller * (T_depLOGIX - theta_hvc) + L_retour_hvc * U_ligne_hvc * part_aller * (T_retLOGIX - theta_hvc)) * jours_an * duree_charge / Wh_per_kWh * Nb_charges
+    meaning: 'heat that the pipes outside the heated volume lose during the charges of 365 days: Eq. 3174 without its factor n / 12. The name is ours'
+  Phi_ligne_HVC_CH: { unit: kWh, eq: '3174', page: 1698, is: Phi_ligne_HVC_an * part_CH, meaning: 'the part of it that falls in the heating months' }
+  Phi_origine_hvc: { unit: kWh, eq: '3175', page: 1698, is: Phi_ligne_VC_an, meaning: 'the loss from which the page finds that of the other months. The name is ours. See the reading other-months-outside-the-heated-volume' }
+  Phi_ligne_HVC_HCH: { unit: kWh, eq: '3175', page: 1698, is: Phi_origine_hvc * part_comptee * part_HCH, meaning: 'the same in the other months. The page writes Phi_ligne_VC_CH for the first two factors' }
+  S_eau: { unit: m**2, basis: 'The factor 3.14 × (D/2)² of Eqs. 3176 to 3179. The name is ours', is: pi_imprime * (D / 2) ** 2, meaning: 'cross-section of the water in the pipe' }
+  Phi_montee_temp_VC_CH:
+    unit: kWh
+    eq: '3176'
+    page: 1699
+    is: >
+      (L_vc_LOGIX * part_aller * S_eau * c_eau * (T_depLOGIX - theta_vc) + L_vc_LOGIX * part_aller * S_eau * c_eau * (T_retLOGIX - theta_vc)) * Nb_charges * part_CH * jours_an / Wh_per_kWh * part_froide
+      + (L_vc_LOGIX * part_aller * S_eau * c_eau * ecart_dep + L_vc_LOGIX * part_aller * S_eau * c_eau * ecart_ret) * Nb_charges * part_CH * jours_an / Wh_per_kWh * part_froide
+    meaning: 'heat that warms the water in the pipes at the start of each charge, in the heating months. Half of the charges start with cold water and half with the water of the heating'
+  Phi_montee_temp_VC_HCH:
+    unit: kWh
+    eq: '3177'
+    page: 1699
+    is: (L_vc_LOGIX * part_aller * S_eau * c_eau * (T_depLOGIX - theta_vc) + L_vc_LOGIX * part_aller * S_eau * c_eau * (T_retLOGIX - theta_vc)) * Nb_charges * part_HCH * jours_an / Wh_per_kWh
+    meaning: 'the same in the other months, when all charges start with cold water'
+  theta_eau_hvc: { unit: degC, eq: '3178, 3179', page: 1699, is: theta_vc, meaning: 'temperature of the cold water in the pipes outside the heated volume. The name is ours. See the reading cold-water-outside-the-heated-volume' }
+  Phi_montee_temp_HVC_CH:
+    unit: kWh
+    eq: '3178'
+    page: 1699
+    is: >
+      (L_hvc_LOGIX * part_aller * S_eau * c_eau * (T_depLOGIX - theta_eau_hvc) + L_hvc_LOGIX * part_aller * S_eau * c_eau * (T_retLOGIX - theta_eau_hvc)) * Nb_charges * part_CH * jours_an / Wh_per_kWh * part_froide
+      + (L_hvc_LOGIX * part_aller * S_eau * c_eau * ecart_dep + L_hvc_LOGIX * part_aller * S_eau * c_eau * ecart_ret) * Nb_charges * part_CH * jours_an / Wh_per_kWh * part_froide
+    meaning: as Phi_montee_temp_VC_CH, outside the heated volume
+  Phi_montee_temp_HVC_HCH:
+    unit: kWh
+    eq: '3179'
+    page: 1699
+    is: (L_hvc_LOGIX * part_aller * S_eau * c_eau * (T_depLOGIX - theta_eau_hvc) + L_hvc_LOGIX * part_aller * S_eau * c_eau * (T_retLOGIX - theta_eau_hvc)) * Nb_charges * part_HCH * jours_an / Wh_per_kWh
+    meaning: as Phi_montee_temp_VC_HCH, outside the heated volume
+  L_vc_prim_bcl_e:
+    unit: m
+    eq: '3170'
+    page: 1698
+    is: (Phi_ligne_VC_CH + Phi_ligne_VC_HCH + Phi_montee_temp_VC_CH + Phi_montee_temp_VC_HCH) * Wh_per_kWh / (U_vc_LOGIX * (theta_boucle - theta_vc) * heures_an)
+    meaning: 'length of the equivalent loop inside the heated volume: kept at 55 °C all year, it loses the same heat'
+  L_hvc_equivalente:
+    unit: m
+    eq: '3171'
+    page: 1698
+    is: (Phi_ligne_HVC_CH + Phi_ligne_HVC_HCH + Phi_montee_temp_HVC_CH + Phi_montee_temp_HVC_HCH) * Wh_per_kWh / (U_hvc_LOGIX * (theta_boucle - theta_hvc) * heures_an)
+    meaning: 'the same outside the heated volume, for pipes that lose U_hvc_LOGIX per metre. Printed L_hvc_Prim_bcl_e. The name is ours'
+  U_prim_e: { unit: W/(m*K), basis: 'The table on pp. 1697 and 1698, by the reading one-loss-coefficient-for-the-loop', is: U_vc_LOGIX, meaning: 'loss per metre of the equivalent loop, for hot-water-pipes-between-groups, which takes one value for all pipes' }
+  L_hvc_prim_bcl_e: { unit: m, basis: 'Eq. 3171 with p. 1080, by the reading one-loss-coefficient-for-the-loop', is: L_hvc_equivalente * U_hvc_LOGIX / U_prim_e, meaning: 'length of the loop outside the heated volume that loses the same heat with U_prim_e' }
+  P_circ_e: { unit: W, basis: 'The table on p. 1698, printed Pcirc_Prim_bcl_e', is: Pcirc_ECS_LOGIX * Nb_charges / creneaux_jour, meaning: 'power of the pump of the loop. That pump runs all day, so in a day it uses as much electricity as the real pump in its charges' }
+  V_tot: { unit: L, basis: 'The table on p. 1701, printed V_ballon', is: Nb_LOGIX * V_LOGIX, meaning: volume of the one tank that stands for all }
+  UA_S: { unit: W/K, basis: 'The table on p. 1701, printed UA_ballon', is: Nb_LOGIX * UA_LOGIX, meaning: 'its loss coefficient. tank-losses raises it by 10 % if it was tested and not certified. Do not do so here' }
+
+outputs: [Nb_charges, T_retLOGIX, T_depCHmoy, T_retCHmoy, L_vc_prim_bcl_e, L_hvc_equivalente, L_hvc_prim_bcl_e, U_prim_e, P_circ_e, V_tot, UA_S]
+
+readings:
+  losses-of-the-other-months:
+    kind: contradiction
+    question: How much of the loss of the pipes falls in the months without heating?
+    where: Eqs. 3173 and 3175 with Eqs. 3172 and 3174, p. 1698, against Eqs. 3177 and 3179, p. 1699
+    options:
+      share-of-the-year:
+        says: The loss of 365 days of charges times (12 − n) / 12, for n months with heating. Every charge of the year then loses the same heat.
+        sets:
+          part_comptee: '1'
+      as-printed:
+        says: The loss of the heating months times (12 − n) / 12. That loss already holds the factor n / 12, so n × (12 − n) / 144 of a year remains, never more than a quarter.
+        effect: as-printed
+    chosen: share-of-the-year
+    because: >
+      Reason A, and heat would be missing. The page gives these terms as the losses of the other months. The number of charges per day is the same all year (Eq. 3169), and so are the temperatures of a charge and the temperature around the pipes. So each month loses the same.
+      With seven heating months out of twelve the printed formula leaves 35 parts of 144 for the five other months, where they lose 60. Without any heating month it leaves nothing, although hot water still runs through the pipes. Eqs. 3177 and 3179 describe the heat for warming the pipes in the same months, and take (12 − n) / 12 of a whole year.
+      Against it, both equations are printed alike, and no page corrects them. For example, with 180 m of pipes of 4 cm inside, an insulation of 0.25 W/(m·K) and seven heating months, the loop inside is 3 % longer than as printed.
+    status: No official answer known.
+  way-back-outside-the-heated-volume:
+    kind: contradiction
+    question: How long is the way back in the loss of the pipes outside the heated volume?
+    where: Eq. 3174, p. 1698, against the line above it and Eq. 3178, p. 1699
+    options:
+      length-outside:
+        says: Half of L_hvc_LOGIX, as the way out.
+        sets:
+          L_retour_hvc: L_hvc_LOGIX
+      as-printed:
+        says: Half of L_vc_LOGIX, the length inside the heated volume. A building without pipes outside then still loses heat there.
+        effect: as-printed
+    chosen: length-outside
+    because: >
+      Reason A, and C without pipes outside. The line above the equation calls it the loss outside the heated volume, and Eq. 3171 turns it into a length there. Page 1694 has a length for these pipes, which Eqs. 3178 and 3179 take for both ways. As printed, a network that lies entirely in the heated volume loses heat outside it, and loses the heat of its way back twice.
+      Against it, the print is clear.
+    status: No official answer known.
+  insulation-outside-the-heated-volume:
+    kind: contradiction
+    question: Which loss per metre counts for the pipes outside the heated volume during a charge?
+    where: Eq. 3174, p. 1698, against the table on p. 1694 and Eq. 3171, p. 1698
+    options:
+      that-of-the-pipes-outside:
+        says: U_hvc_LOGIX.
+        sets:
+          U_ligne_hvc: U_hvc_LOGIX
+      as-printed:
+        says: U_vc_LOGIX, that of the pipes inside.
+        effect: as-printed
+    chosen: that-of-the-pipes-outside
+    because: >
+      Reason A. Page 1694 has a separate loss per metre for the pipes outside the heated volume, and Eq. 3171 divides the result by it. The loop with the length of Eq. 3171 then loses the printed heat, which is that of pipes with another insulation. Eq. 3174 is said to be the loss of the pipes outside.
+      Against it, the print is clear and has the same letter twice. There is no difference if both are insulated alike.
+    status: No official answer known.
+  other-months-outside-the-heated-volume:
+    kind: contradiction
+    question: From which loss does the loss outside the heated volume in the months without heating follow?
+    where: Eq. 3175 and the line above it, p. 1698, against Eqs. 3171 and 3173, p. 1698, and Eq. 3179, p. 1699
+    options:
+      pipes-outside:
+        says: From the loss of the pipes outside the heated volume.
+        sets:
+          Phi_origine_hvc: Phi_ligne_HVC_an
+      as-printed:
+        says: From that of the pipes inside. Their loss in these months then counts twice, and that of the pipes outside not at all.
+        effect: as-printed
+    chosen: pipes-outside
+    because: >
+      Reason C. As printed the loss of the pipes inside in these months stands in Eq. 3170 and again in Eq. 3171, so the same heat is lost twice, and that of the pipes outside is never lost. The symbol is that of the pipes outside, Eq. 3171 adds it to their other losses, and Eq. 3179 takes their length for the same months.
+      Against it, the line above the equation says “en volume chauffé” too, as the formula does.
+    status: No official answer known.
+  return-warmer-than-the-departure:
+    kind: contradiction
+    question: How warm does the water of the heating come back if its departure temperature follows the weather?
+    where: p. 1700, against Eqs. 861 and 871, pp. 577 and 580
+    options:
+      drop-from-the-hour:
+        says: As warm as the departure of that hour less the nominal drop, and at least 20 °C.
+        sets:
+          T_avant_chute: T_depCH
+      never-warmer-than-the-departure:
+        says: As printed, but never warmer than the departure of that hour.
+        sets:
+          T_retCH: >
+            0 * T_dep_CH_nom if Id_CH == 0 else (T_retour_constant if gestion == 'constant'
+            else min(T_depCH, max(theta_min, T_avant_chute - Chute_CH_nom)))
+      as-printed:
+        says: As warm as the nominal departure less the nominal drop, in every hour. In mild weather the water then comes back warmer than it left.
+        effect: as-printed
+    chosen: drop-from-the-hour
+    because: >
+      Reasons A and C. The water gives heat to the rooms on its way, so it cannot come back warmer. For a design of 60 and 45 °C at −9 °C, the departure is 36.7 °C at 5 °C outdoors, and the print has it return at 45 °C. Eq. 871 (p. 580) takes the drop from the departure of the same hour, for the same kind of control (Eq. 861, p. 577). With the variable flow of p. 1693 that drop is the nominal one, unless the flow is at its lowest (Eq. 855, p. 575). The next line on p. 1700 raises a return below 20 °C to 20 °C, which has a use only if the return follows the weather.
+      Against it, the page writes the nominal departure in clear letters. Taking only the impossible part away would mean the second option, but nothing in the text says that water comes back as warm as it left. With a constant departure there is no question. In the example of the reading losses-of-the-other-months the loop is 6 % longer than as printed.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: never-warmer-than-the-departure
+      against: 'A second reader kept the printed return wherever it is possible, and lowered it only in the hours in which it is warmer than the departure (p. 1700). The page writes the nominal departure.'
+  cold-water-outside-the-heated-volume:
+    kind: contradiction
+    question: From which temperature does a charge warm the water in the cold pipes outside the heated volume?
+    where: Eqs. 3178 and 3179, p. 1699, beside Eqs. 3171 and 3174, p. 1698
+    options:
+      as-printed:
+        says: From 20 °C, as inside.
+      temperature-around-the-pipes:
+        says: From 10 °C, the temperature around these pipes in Eqs. 3171 and 3174.
+        sets:
+          theta_eau_hvc: theta_hvc
+    chosen: as-printed
+    because: >
+      The print is clear, and stands twice in each of two equations. It does not have to be the temperature around the pipes: water that has cooled for some hours can still be at 20 °C. So nothing is impossible, and no page gives another temperature for this water.
+      Against it, the pipes lose their heat to 10 °C in Eqs. 3171 and 3174, and Eqs. 3176 and 3177 start from the temperature around the pipes. The length of the loop outside would be about a tenth greater.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: temperature-around-the-pipes
+      against: 'Eqs. 3171 and 3174 (p. 1698) put 10 °C around these pipes, and inside the water starts from the temperature around them.'
+  one-loss-coefficient-for-the-loop:
+    kind: contradiction
+    question: How does a loop with two losses per metre fit into a sheet that takes one?
+    where: The table on pp. 1697 and 1698 with Eq. 3171, p. 1698, against Table 280, p. 1075, and Eq. 1744, p. 1080
+    options:
+      same-heat:
+        says: Give the loss per metre inside for all pipes, and change the length outside so that the loop loses the heat of Eq. 3171.
+      length-as-printed:
+        says: Give the loss per metre inside for all pipes and the length of Eq. 3171 as it is.
+        sets:
+          L_hvc_prim_bcl_e: L_hvc_equivalente
+    chosen: same-heat
+    because: >
+      Reason B. The table gives two losses per metre, and the sheet on shared pipes has one for the whole network, Uprim-e (p. 1075), in both halves of Eq. 1744. So the values of this sheet cannot be entered as they are. The purpose of the length is the heat that the loop loses (Eqs. 3170 and 3171), and only the product of length and loss per metre counts in Eq. 1744. So the length is changed and the heat stays. The two options agree if all pipes are insulated alike.
+      In the shared pipes of the heating there are two values (Table 101, p. 605), and nothing has to be changed.
+    status: No official answer known.
+  whole-building-or-one-home:
+    kind: gap
+    question: Whose water and whose tanks set the number of charges?
+    where: Eq. 3169 and the lines below it, p. 1697, where Vstockage is not defined
+    options:
+      all-homes:
+        says: The water that all homes on the network draw, and all their tanks together.
+      one-tank:
+        says: The water of all homes and the volume of one tank. Thirty homes then need some thirty charges of one hour a day.
+        effect: not-calculated
+      home-that-draws-most:
+        says: The water and the tank of the home that draws most.
+        effect: not-calculated
+    chosen: all-homes
+    because: >
+      a and Nu belong to all the homes that a hot water emitter serves (Eqs. 1688 to 1691, p. 1056), and the table on p. 1701 stands for the building with one tank of Nb × V. So water and storage are both those of the building. The symbol Vstockage occurs only in Eq. 3169. Page 1693 speaks of a design calculation, without saying whose. If the emitters lie in several groups, their water is added up, because one network supplies all.
+    status: No official answer known.
+  correction-for-the-taps:
+    kind: gap
+    question: Do economical taps reduce the water that sets the number of charges?
+    where: p. 1697, with Eqs. 1691 and 1692, pp. 1056 and 1057
+    options:
+      without-the-correction:
+        says: No. a × Nu is the water of Eq. 1691, before the correction.
+      with-the-correction:
+        says: 'Yes. Pass V_uw_hebdo_corr of hot-water-needs as V_uw_hebdo.'
+        effect: elsewhere
+        in: caller
+    chosen: without-the-correction
+    because: >
+      The page names a and Nu of § 9.6.3, and their product is the weekly water of Eq. 1691. The correction for taps is another factor, which Eq. 1692 adds afterwards. So the number of charges does not change with the taps, although the water drawn does.
+    status: The text itself settles it.
+  entered-or-calculated:
+    kind: contradiction
+    question: Are the number of charges and the return temperature of a charge entered or calculated?
+    where: The table on p. 1695 and the sentence on p. 1693, against Eqs. 3169, p. 1697, and 3182, p. 1700
+    options:
+      calculated:
+        says: Calculated, with Eqs. 3169 and 3182.
+      entered:
+        says: Entered, from the design of the real installation.
+        effect: not-calculated
+    chosen: calculated
+    because: >
+      Page 1695 lists both among the data of the real network, and p. 1693 says that the number of charges comes from a design calculation. But p. 1697 says that the number is fixed by the method that follows, and p. 1700 gives the return temperature as a formula. A formula leaves no room for an entered value. No page asks to compare the two.
+    status: No official answer known.
+  tanks-of-two-sizes:
+    kind: gap
+    question: What if some homes have a tank of 80 litres and others one of 120?
+    where: pp. 1693 to 1695 and the table on p. 1701
+    options:
+      one-size:
+        says: The sheet has one volume and one loss coefficient, so all tanks are alike. This component cannot describe such a building.
+      totals:
+        says: The large tank has the sum of the volumes and of the loss coefficients.
+        effect: not-calculated
+    chosen: one-size
+    because: >
+      Page 1693 allows both sizes, and nothing forbids both in one building. The tables have one value for the tank of a home and one number of homes. A sum over the homes would give the same volume and the same losses, but the text does not say so, nor what to do with two hystereses or two heights of the exchanger.
+    status: No official answer known.
+  inner-or-outer-diameter:
+    kind: gap
+    question: Is the average diameter that of the inside of the pipes?
+    where: The table on p. 1695 with Eqs. 3176 to 3179, p. 1699
+    options:
+      inside:
+        says: Yes. It gives the volume of the water.
+      outside:
+        says: No, it is the outer or the nominal one. Pass that as D.
+        effect: elsewhere
+        in: caller
+    chosen: inside
+    because: >
+      The formulas make a volume of water of it, with the heat that a cubic metre of water holds. The table only says average diameter. The method has inner diameters for the pipes of a group (Dint, p. 1068), which it also takes for the volume of their water.
+    status: No official answer known.
+  heating-during-a-charge:
+    kind: contradiction
+    question: Do the rooms get no heat in the hours of a charge?
+    where: p. 1693 against pp. 1695 to 1697
+    options:
+      two-independent-generations:
+        says: They do. The two generations are calculated side by side, each as if it had the boiler to itself.
+      heating-waits:
+        says: They get none, and the heat is given in the next hour.
+        effect: not-calculated
+    chosen: two-independent-generations
+    because: >
+      Page 1693 says that the rooms cannot be heated during a charge and that their heat is given in the next hour. That describes the real installation. The calculation (pp. 1695 and 1696) has two separate generations, one for each service, and gives neither the hours of the charges nor a rule for the delay. So the boiler may give its full power to both in one hour. The heat of the year hardly changes.
+    status: No official answer known.
+  hours-in-which-the-tank-is-warmed:
+    kind: gap
+    question: Is the equivalent tank warmed in the hours of the charges only?
+    where: pp. 1693, 1697 and 1701, with tank-thermostat (p. 1110)
+    options:
+      at-any-hour:
+        says: No. Its thermostat may call for heat in every hour, with type_gest_base permanent.
+      only-during-charges:
+        says: Yes, in as many hours of the day as there are charges.
+        effect: elsewhere
+        in: tank-thermostat
+    chosen: at-any-hour
+    because: >
+      The charges are at fixed hours in the real installation, but no page says which. The table for the tank (p. 1701) gives its volume, losses, highest temperature, hysteresis, exchanger and sensor, and not when it may be warmed. The kinds of control that the method has are always, at night and in the middle of the day (p. 1101). One or two charges a day are none of them. If the owner's data say otherwise, give that kind to tank-thermostat.
+    status: No official answer known.
+  temperature-of-the-loop:
+    kind: gap
+    question: Does the equivalent loop run at 55 °C, for which its length was calculated?
+    where: Eqs. 3170 and 3171, p. 1698, with Eqs. 1740 to 1743, p. 1079
+    options:
+      as-any-other-loop:
+        says: No. It takes the temperature of the network of the groups and loses 5 K on its way, as every loop.
+      fifty-five-on-average:
+        says: Yes. Its average is 55 °C, so 57.5 °C is given as the temperature of the network of the groups.
+        effect: elsewhere
+        in: caller
+    chosen: as-any-other-loop
+    because: >
+      The table for the hot water loop (pp. 1697 and 1698) lists its lengths, losses per metre and pump, and no temperature. So the sheet on shared pipes keeps its own rules, and p. 1696 says that the groups are entered as usual. With the 53 °C of Table 278 (p. 1069) its average is 50.5 °C, and it loses 87 % of the heat inside that Eq. 3170 intends. The text does not ask to correct this.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: fifty-five-on-average
+      against: 'Eqs. 3170 and 3171 (p. 1698) find the length of a loop of 55 °C on average.'
+  limit-of-14-or-15-degrees:
+    kind: contradiction
+    question: Does the network heat up to 14 °C outdoors, or up to 15 °C?
+    where: p. 1700, against Table 95, p. 571, and Figure 97, p. 576
+    options:
+      up-to-14:
+        says: Up to and including 14 °C. The departure of 20 °C above 15 °C is then never reached.
+      up-to-15:
+        says: Up to and including 15 °C, where the line of the departure temperature ends.
+        sets:
+          theta_limite: theta_ext_lim
+    chosen: up-to-14
+    because: >
+      The page prints 14 °C twice, with ≤ and with >, and puts every rule for the departure below the first. So an hour between 14 and 15 °C counts in neither sum. The rule for more than 15 °C has no effect then, which is no contradiction. The 15 °C of the other sheet (p. 571) is the end of the line and no limit of the heating.
+    status: No official answer known.
+  lowest-return-with-a-constant-departure:
+    kind: wording
+    question: Is the return at least 20 °C with a constant departure too?
+    where: p. 1700
+    options:
+      no-lowest-value:
+        says: No. It is the nominal departure less the nominal drop.
+      twenty-degrees:
+        says: Yes, 20 °C counts for both kinds of control.
+        sets:
+          T_retour_constant: max(theta_min, T_dep_CH_nom - Chute_CH_nom)
+    chosen: no-lowest-value
+    because: >
+      The line about 20 °C is indented below the control that follows the outdoor temperature, and the lines for a constant departure have none. It matters only for a design whose return is below 20 °C.
+    status: The text itself settles it.
+  factor-cut-off-on-the-page:
+    kind: wording
+    question: Do Eqs. 3170 and 3171 multiply by 1000?
+    where: Eqs. 3170 and 3171, p. 1698, whose right-hand side is cut off by the edge of its cell
+    options:
+      times-1000:
+        says: Yes. The losses are in kWh, and the loop is calculated in watts and hours.
+      what-is-visible:
+        says: No. The lengths are then a thousand times shorter, and their unit is wrong.
+        effect: not-calculated
+    chosen: times-1000
+    because: >
+      The text behind the image of the page holds the factor, and the units ask for it. Eqs. 3172 to 3179 divide by 1000.
+    status: The text itself settles it.
+  cold-water-of-the-table:
+    kind: contradiction
+    question: Which temperature of the cold water sets the number of charges?
+    where: The table on p. 1697, against pp. 28, 31 and 1050
+    options:
+      printed-table:
+        says: That of the table for the climate zone, the same all year and at every altitude.
+      weather-of-the-site:
+        says: The average of the hourly values of the weather, corrected for the altitude.
+        effect: not-calculated
+    chosen: printed-table
+    because: >
+      The page points to its own table. It says « suivant méthode Th-BCE 2020 », but the method has an hourly value in the weather files (p. 28) and corrects it for the altitude (p. 31). No other page has a table like this one. Colder water needs a little more hot water, and that can add a charge when the tanks are nearly used up.
+    status: No official answer known.
+  base-temperature-of-the-site:
+    kind: gap
+    question: What is Text_base, at which the heating water is at its warmest?
+    where: p. 1700, with p. 31 and Eq. 861, p. 577
+    options:
+      corrected-for-altitude:
+        says: The base temperature of the site, corrected for its altitude, as the heating pipes of the groups take it.
+      at-sea-level:
+        says: That of the département without the correction. Pass it as theta_base_ext.
+        effect: elsewhere
+        in: caller
+    chosen: corrected-for-altitude
+    because: >
+      The sheet does not list it among its data. Page 31 has one base temperature for the département and says that it is corrected for the altitude. Eq. 861 has the same line and takes that value. The outdoor temperature of the site is corrected too.
+    status: No official answer known.
+  unknown-losses-of-the-tank:
+    kind: gap
+    question: What if the loss coefficient of the tanks is not known?
+    where: The tables on pp. 1695 and 1701, with Table 282, p. 1091
+    options:
+      default-of-one-home:
+        says: Find the default for the tank of one home. UA_LOGIX is that value, and the large tank has it as many times as there are homes. Enter it in tank-losses as certified, so that nothing is added again.
+      default-of-the-large-tank:
+        says: Let tank-losses find the default for the volume of the large tank.
+        effect: elsewhere
+        in: tank-losses
+    chosen: default-of-one-home
+    because: >
+      Page 1701 gives the losses of the large tank as Nb × UA_LOGIX without exception, and UA_LOGIX is that of the tank of one home (p. 1695). Many small tanks lose more than one large one of the same volume, and the page says that the equivalent tank accounts for the heat losses of the tanks in the homes. The sheet has no line for the status of the value.
+    status: No official answer known.
+  heater-in-the-loop:
+    kind: gap
+    question: Does an electric heater in the loop make up for its losses?
+    where: pp. 1697 and 1698, with Table 280, p. 1075
+    options:
+      none:
+        says: No. The generation for hot water gives the heat that the loop loses.
+      electric-heater:
+        says: Yes, if the project has one. Set Is_rechauf_bcl_e to 1.
+        effect: elsewhere
+        in: hot-water-pipes-between-groups
+    chosen: none
+    because: >
+      The loop stands for pipes that the boiler room warms, and p. 1693 lists all that the installation must have, without such a heater. The table for the loop does not mention this input.
+    status: No official answer known.
+  temperature-of-the-boiler-for-the-tank:
+    kind: gap
+    question: At which water temperature does the boiler work while it warms the equivalent tank?
+    where: pp. 1693, 1695 and 1701, with p. 671 and Eq. 1945, p. 1149
+    options:
+      as-for-any-tank:
+        says: At the temperature behind the exchanger of the tank, found every hour from the water in it.
+      departure-of-a-charge:
+        says: At the 70 to 90 °C of the real charge.
+        effect: elsewhere
+        in: exchanger-of-a-tank-heater
+    chosen: as-for-any-tank
+    because: >
+      The page describes the generation for hot water by the equivalent tank and a generator for hot water only (p. 1695), and gives no temperature for it. T_depLOGIX serves the losses of the pipes and nothing else. So the rules for tanks remain. They are kinder to a condensing boiler or a heat pump than the real charges.
+    status: No official answer known.
+  charge-colder-than-the-heating:
+    kind: gap
+    question: What if the water of the heating is warmer than that of a charge?
+    where: Eqs. 3176 and 3178, p. 1699
+    options:
+      as-printed:
+        says: The difference is negative and counts as heat saved. If more is saved than the pipes lose, a length would be negative, and the case is refused.
+      never-below-0:
+        says: Each of the two differences counts as 0 then.
+        sets:
+          ecart_dep: max(0 * T_depLOGIX, T_depLOGIX - T_depCHmoy)
+          ecart_ret: max(0 * T_retLOGIX, T_retLOGIX - T_retCHmoy)
+    chosen: as-printed
+    because: >
+      The equations have no limit. A charge leaves at 70 to 90 °C (p. 1693) and heating water is mostly cooler, so the case is rare. A pipe that is already warmer needs no heat to warm it. The refusal is ours: Table 280 (p. 1075) gives the lengths of a loop a minimum of 0.
+    status: No official answer known.
+  route-or-both-ways:
+    kind: wording
+    question: Is the length of the shared pipes that of the route, or of the pipes out and back together?
+    where: pp. 1694 and 1695 with Eq. 3172, p. 1698, and the note on p. 1080
+    options:
+      both-ways:
+        says: Of both together. Half of it is the way out.
+      route-only:
+        says: Of the route. Pass twice that length, here and for the heating pipes.
+        effect: elsewhere
+        in: caller
+    chosen: both-ways
+    because: >
+      Eqs. 3172 and 3176 give half of the length the departure temperature and the other half the return temperature. The general sheets also ask for the total length (p. 1075), and a note on p. 1080 says that a loop is about twice as long as a pipe with a wire. The same number is entered for the shared heating pipes (p. 1697). Page 1694 only says length of the network.
+    status: The text itself settles it.
+  number-of-heating-months:
+    kind: gap
+    question: Where does the number of months with heating come from?
+    where: The table on p. 1694 with Eqs. 3172 to 3179, pp. 1698 and 1699
+    options:
+      entered:
+        says: The user enters it. It need not be a whole number.
+      from-the-hours-with-heating:
+        says: It is 12 times the share of the year in which it is 14 °C or colder.
+        sets:
+          part_CH: 'sum_over(hour, Id_CH) / count(hour)'
+          part_HCH: '1 - sum_over(hour, Id_CH) / count(hour)'
+      from-the-season-of-the-building:
+        says: It follows from the days of the heating season that the hourly calculation finds.
+        effect: elsewhere
+        in: caller
+    chosen: entered
+    because: >
+      Page 1694 lists it among the general data that are needed, and gives no rule. The other sheets find the heating season day by day for each group (p. 554) and know no number of months. The hours of p. 1700 serve the two average temperatures only. A longer heating time makes the loop shorter, because half of the charges then find warm pipes.
+    status: No official answer known.
+  heating-pipes-during-a-charge:
+    kind: gap
+    question: Do the shared pipes of the heating also lose heat, and does their pump run, in the hours of a charge?
+    where: p. 1693 with the tables on pp. 1697 and 1698
+    options:
+      counted-in-both:
+        says: Yes. The heating pipes are calculated as if there were no charges, and the loop has the losses of the charges on top.
+      heating-pipes-at-rest:
+        says: No. In these hours the pipes carry a charge, so their losses and their pump count in the loop only.
+        effect: not-calculated
+    chosen: counted-in-both
+    because: >
+      In the real building the pipes cannot do both at once. But the table on p. 1697 hands over the full length and the full power of the pump, without a share as the other pump has, and no page says in which hours the charges are. With one or two charges a day the heating pipes are counted too long by at most 4 to 8 % of the time.
+    status: No official answer known.
+  surroundings-of-the-loop-outside:
+    kind: contradiction
+    question: Is it 10 °C around the loop outside the heated volume, as in the calculation of its length?
+    where: Eq. 3171, p. 1698, against Eq. 1744, p. 1080
+    options:
+      hourly-temperature:
+        says: No. The loop loses heat to the temperature of the hour, found from the outdoor air and the factor of the space that the pipes run through.
+      ten-degrees:
+        says: Yes, in every hour of the year.
+        effect: not-calculated
+    chosen: hourly-temperature
+    because: >
+      The table for the loop hands over lengths, losses per metre and a pump, and no temperature, so the sheet on shared pipes keeps Eq. 1744. The 10 °C only serve to turn the heat of a year into a length. The loop then loses more or less than intended, depending on the climate and the space.
+    status: No official answer known.
+  pump-of-the-loop:
+    kind: contradiction
+    question: Which kind of pump control does constant speed mean for the loop?
+    where: The table on p. 1698, against Table 280, p. 1075
+    options:
+      never-stops:
+        says: No control, which is 0. The pump runs all year.
+      stops-in-the-holidays:
+        says: The other value of that table, 1.
+        effect: none
+    chosen: never-stops
+    because: >
+      That table has only these two values and no speed. A pump of constant speed without anything else is one without control. For another hot water pump, p. 1126 gives constant speed the number 0 too. For homes both give the same, because hot water is made on every day (p. 62).
+    status: The text itself settles it.
+  setpoint-of-the-tank:
+    kind: gap
+    question: To which temperature is the equivalent tank warmed?
+    where: The table on p. 1701, with Eq. 1948, p. 1156
+    options:
+      fifty-five:
+        says: To 55 °C, as every tank for hot water only.
+      highest-temperature:
+        says: To Theta_max_LOGIX.
+        effect: elsewhere
+        in: setpoint-of-a-tank
+    chosen: fifty-five
+    because: >
+      Eq. 1948 fixes 55 °C for a tank that makes hot water only, and the sheet gives no other. It converts the water of a day to 55 °C and takes 55 °C for the loop too. The highest temperature is another input of the ordinary tank.
+    status: The text itself settles it.
+  length-of-a-charge:
+    kind: wording
+    question: How long does a charge last?
+    where: p. 1693, with Eqs. 3172 and 3174, p. 1698, which print no duration
+    options:
+      one-hour:
+        says: One hour.
+      as-designed:
+        says: As long as in the real installation.
+        effect: not-calculated
+    chosen: one-hour
+    because: >
+      Page 1693 speaks of charges of one hour each. Eq. 3182 divides by 60 minutes, and the pump of the loop takes the charges as 24ths of a day (p. 1698). The equations give Wh only with one hour.
+    status: The text itself settles it.
+
+domain:
+  - { require: Nb_LOGIX >= 1 and floor(Nb_LOGIX) == Nb_LOGIX, because: 'homes are counted, and Eq. 3169 divides by the volume of all their tanks' }
+  - { require: V_LOGIX == V_petit or V_LOGIX == V_grand, because: 'the sheet applies to tanks of 80 and 120 litres only (p. 1693)' }
+  - { require: UA_LOGIX >= 0, because: a loss coefficient is not negative }
+  - { require: V_uw_hebdo >= 0, per: emitter, because: a volume of water is not negative }
+  - { require: L_vc_LOGIX >= 0 and L_hvc_LOGIX >= 0, because: a length is not negative }
+  - { require: U_vc_LOGIX > 0 and U_hvc_LOGIX > 0, because: 'Eqs. 3170 and 3171 divide by them' }
+  - { require: D >= 0 and Pcirc_ECS_LOGIX >= 0, because: 'a diameter and a power are not negative' }
+  - { require: T_depLOGIX >= T_dep_min, because: 'the water comes back 10 K colder (Eq. 3182). Colder than 20 °C it would take up heat from the rooms. The page says 70 °C or more (p. 1693), as a description and not as a limit' }
+  - { require: Nb_moisCH >= 0 and Nb_moisCH <= 12, because: a year has 12 months }
+  - { require: T_dep_CH_nom >= theta_min, because: 'the line of p. 1700 ends at 20 °C, the lowest temperature. Below that, the water would be colder in cold weather than in mild weather' }
+  - { require: Chute_CH_nom <= T_dep_CH_nom, because: water does not come back below 0 °C }
+  - { require: Chute_CH_nom >= 0, because: the water does not come back warmer than it left }
+  - { require: theta_base_ext < theta_ext_lim, because: 'the line of p. 1700 runs from the one to the other. The base temperatures of p. 31 are −3 °C or lower' }
+  - { require: 'sum_over(hour, Id_CH) > 0', because: 'Eqs. 3180 and 3181 divide by the number of hours with heating. No climate of the method is without an hour of 14 °C or less' }
+  - { require: Nb_charges <= creneaux_jour, because: 'a charge takes one hour (p. 1693), so no more than 24 fit in a day' }
+  - { require: L_vc_prim_bcl_e >= 0 and L_hvc_equivalente >= 0, because: 'no pipe has a negative length. See the reading charge-colder-than-the-heating' }
+
+properties:
+  - name: the charges of a day carry more water than the homes draw, and one charge less would not
+    true: Nb_charges * V_stockage > V_puise and (Nb_charges - 1) * V_stockage <= V_puise
+  - name: the loop loses in a day what the charges of a day lose inside, on average over the year
+    zero: >
+      24 * duree_charge * L_vc_prim_bcl_e * U_prim_e * (theta_boucle - theta_vc)
+      - Nb_charges * L_vc_LOGIX * (U_vc_LOGIX * duree_charge * ((T_depLOGIX + T_retLOGIX) / 2 - theta_vc)
+      + 3.14 * D * D / 4 * c_eau * ((T_depLOGIX + T_retLOGIX) / 2 - theta_vc - Nb_moisCH / 24 * ((T_depCHmoy + T_retCHmoy) / 2 - theta_vc)))
+  - name: the same outside, where it is 10 degrees colder
+    zero: >
+      24 * duree_charge * L_hvc_prim_bcl_e * U_prim_e * (theta_boucle - theta_hvc)
+      - Nb_charges * L_hvc_LOGIX * (U_hvc_LOGIX * duree_charge * ((T_depLOGIX + T_retLOGIX) / 2 - theta_hvc)
+      + 3.14 * D * D / 4 * c_eau * ((T_depLOGIX + T_retLOGIX) / 2 - theta_vc - Nb_moisCH / 24 * ((T_depCHmoy + T_retCHmoy) / 2 - theta_vc)))
+  - name: both ways to describe the pipes outside lose the same heat
+    zero: L_hvc_prim_bcl_e * U_prim_e - L_hvc_equivalente * U_hvc_LOGIX
+  - name: a charge comes back 10 K cooler
+    zero: T_depLOGIX - T_retLOGIX - (chute_debut + 2 * chute_suite) / 3
+  - name: heating water comes back between 20 °C and its departure temperature
+    when: gestion == 'outdoor-temperature'
+    true: T_retCHmoy >= theta_min and T_retCHmoy <= T_depCHmoy and T_depCHmoy <= T_dep_CH_nom
+  - name: a constant departure temperature is its own average
+    when: gestion == 'constant'
+    zero: abs(T_depCHmoy - T_dep_CH_nom) + abs(T_depCHmoy - T_retCHmoy - Chute_CH_nom)
+  - name: twice as many homes with twice as much water and pipe give a loop, a tank and a loss twice as large
+    scale: { by: '2', of: [Nb_LOGIX, V_uw_hebdo, L_vc_LOGIX, L_hvc_LOGIX], grows: [L_vc_prim_bcl_e, L_hvc_equivalente, L_hvc_prim_bcl_e, V_tot, UA_S] }
+  - name: more water never means fewer charges
+    rises: { by: '500', of: [V_uw_hebdo], outputs: [Nb_charges, P_circ_e, L_vc_prim_bcl_e, L_hvc_prim_bcl_e] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed. Eq. 3169 takes the whole part of a quotient, so a draw that fills the tanks an exact number of times can lose a charge in floating-point numbers.
