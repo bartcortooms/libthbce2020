@@ -203,7 +203,7 @@ impl Year {
         if run == Run::Dh {
             w.run("hot-water-needs", "", vec![])?;
             w.run("hot-water-pipes-of-a-group", "", vec![])?;
-            if !w.chosen("recovered-losses", "in-which-calculations", "th-c-only") { w.run("recovered-losses", "", vec![("phi_dec_vc_sto", V(vec![]))])?; }
+            if !w.chosen("recovered-losses", "in-which-calculations", "th-c-only") { w.run("recovered-losses", "", vec![])?; }
             w.run("demand-of-a-group-on-the-generators", "", vec![])?;
         }
         if run.systems() {
@@ -226,10 +226,8 @@ impl Year {
         let mut show = |w: &World, component: &str, names: &[&str]| for k in names { let key = format!("{component}.{k}"); if w.has(&key) { out.push((k.to_string(), w.val(&key))); } };
         show(w, "season-dates", &["j_debut_ch", "j_fin_ch", "j_debut_fr", "j_fin_fr"]);
         if cep {
-            // one zone with one group. The links lead to the monthly needs of the Bbio, which this year does not add up
-            let area = w.val("reference-area.SREF_gr");
-            w.run("cooling-lump-sum", "", vec![("SREF_gr", area.clone()), ("SREF_zn", area.clone())])?;
-            w.run("cep-of-a-building", "", vec![("SREF_gr", area), ("Q_imp", V(self.uses.clone()))])?;
+            w.run("cooling-lump-sum", "", vec![])?;
+            w.run("cep-of-a-building", "", vec![("Q_imp", V(self.uses.clone()))])?;
             let all = w.outputs("cep-of-a-building");
             show(w, "cep-of-a-building", all);
         } else if self.run.summer() {
@@ -250,6 +248,7 @@ impl Year {
 
 impl Swing {
     fn hour(&mut self, w: &mut World) -> Go<()> {
+        let given = w.given.take();         // this is no part of the method
         let nothing = |names: &[&'static str]| names.iter().map(|k| (*k, N(0.0))).collect::<Vec<_>>();
         // long after the start, whose fixed means are no part of a swing
         let slow = w.ask("long-heat-storage", "", vec![("hour", N(1e6)), ("age", V((1..=336).map(|a| a as f64).collect())), ("theta_mq_past", V(self.mq.clone())), ("theta_ms_previous", N(self.ms)), ("theta_ma_previous", N(self.ma))])?;
@@ -274,6 +273,7 @@ impl Swing {
         self.least = self.least.min(size);
         self.growth = self.growth.max(size / self.least);
         if size < 1e-6 { *self = Swing::new(self.growth); }
+        w.given = given;
         Ok(())
     }
 }
@@ -308,7 +308,7 @@ fn systems(w: &mut World, pump: bool) -> Go<()> {
         w.run("tank-draw", d, given)?;
         let k = format!("tank-draw@{d}.Q_w_sto_unit_report");
         w.set(&k, small(w.get(&k)));
-        w.run("tank-zones", d, nothing(&["Q_inj_1", "Q_inj_ap", "phi_pertes_1", "phi_pertes_2", "phi_pertes_3", "phi_pertes_4"]))?;
+        w.run("tank-zones", d, vec![])?;
     }
     w.run("tank-thermostat", HOT, vec![])?;
     if pump {
@@ -317,20 +317,20 @@ fn systems(w: &mut World, pump: bool) -> Go<()> {
         w.run("heat-pump-at-full-load", HOT, vec![("theta_aval", From(&["tank-temperature-at-the-exchanger.theta_b_moy_ech"]))])?;
         w.run("exchanger-of-a-tank-heater", "hot-water/base", vec![])?;
         w.run("heat-pump-at-full-load", HOT, vec![("theta_aval", From(&["exchanger-of-a-tank-heater.theta_aval"]))])?;
-        w.run("heat-pump-in-an-hour", HOT, vec![("R_puis_dispo", N(1.0))])?;
+        w.run("heat-pump-in-an-hour", HOT, vec![])?;
         w.run("source-electricity-by-use", HOT, vec![("tau_charge_ch", N(0.0))])?;
         w.run("heat-pump-air-source-fans", HOT, vec![])?;
     } else {
         w.run("joule-generator", HOT, vec![])?;
     }
-    w.run("tank-zones", "hot-water/heating", nothing(&["V_p", "Q_inj_ap"]))?;
+    w.run("tank-zones", "hot-water/heating", nothing(&["Q_inj_ap"]))?;
     for z in 1..=4 { let k = format!("tank-zones@hot-water/heating.theta_b{z}"); if (w.get(&k) - 55.0).abs() < 1e-9 { w.set(&k, 55.0); } }     // rounding
     w.run("tank-totals", HOT, vec![("Q_req_CH", N(0.0))])?;     // the demand of the rooms belongs to the other generation
     let k = "tank-totals@hot-water.Q_fou_ECS";
     w.set(k, small(w.get(k)));
     w.run("generation-totals", HOT, vec![("Q_cef_1_50", N(0.0)), ("id_relance_ch", N(0.0))])?;
     // For the next hour, and the electricity
-    if !w.chosen("recovered-losses", "in-which-calculations", "th-c-only") { w.run("recovered-losses", "", vec![("phi_dec_vc_sto", V(vec![]))])?; }
+    if !w.chosen("recovered-losses", "in-which-calculations", "th-c-only") { w.run("recovered-losses", "", vec![])?; }
     w.run("electricity-of-appliances", "", vec![])?;
     w.run("energy-use-of-a-zone-or-building", "", vec![("Q_cef_gen_gr", V(vec![w.get("generation-totals@heating.Q_cef_gen_1_50"), w.get("generation-totals@hot-water.Q_cef_gen_3_50")]))])?;
     w.run("own-electricity-of-a-building", "", vec![])

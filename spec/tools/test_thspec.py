@@ -250,6 +250,14 @@ class Notation(unittest.TestCase):
                             b=('because: one }', 'direction: falls, solvable: P >= 0, because: one }'))
             self.assertEqual([len(part) for part in times(component)], [faults, missing], fields)
 
+    def test_a_list_over_time_starts_empty_and_has_an_index(self):
+        balance = ('because: one }', 'direction: falls, solvable: P >= 0, because: one }')
+        for initial, fault in (('', ''), (', initial: { is: [], because: x }', ''), (', initial: The list is empty', 'starts empty'), (', initial: { is: 0 }', 'starts empty')):
+            state = f"state: {{ past: {{ unit: W, per: ago, meaning: x{initial} }} }}\ntables: {{ T:"
+            self.said(times(toy(a=('tables: { T:', state), b=balance, c=('indexes: {', 'indexes: { ago: { window: [-9, -1] },'))), fault)
+        nowhere = ('  P: { unit: W, meaning: x }', '  P: { unit: W, per: nowhere, meaning: x }')
+        self.said(times(toy(a=nowhere, b=balance)), 'is not in indexes')
+
     def test_a_balance_names_its_direction_and_condition(self):
         self.assertEqual([len(part) for part in times(toy())], [0, 2])
 

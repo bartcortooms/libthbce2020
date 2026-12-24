@@ -1,6 +1,6 @@
 """Compares the program with everything the specification can compare: check.py SPEC PROGRAM FOLDER
 First the written cases of every component, with their own tolerances. Then the four years against expected.json, expected-cep.json and expected-dh.json,
-and the DH that the energy use takes against two more summer years."""
+the DH that the energy use takes against two more summer years, and what the program gives itself in all six against given.json."""
 import json
 import subprocess
 import sys
@@ -76,16 +76,34 @@ MONTHS = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365]
 expected = {name: json.loads((spec / 'year' / f'{name}.json').read_text()) for name in ('expected', 'expected-cep', 'expected-dh')}
 
 
+def compare_given(run, lines):
+    """What the program gave itself must be what given.json lists: the same names, and every value that has no rule."""
+    found = {k: v for k, v in ((l.split(' ') + [''])[1:3] for l in lines if l.startswith('given '))}
+    listed = {}
+    for i in json.loads((spec / 'year' / 'given.json').read_text())['inputs']:
+        if run in i.get('runs', [run]):
+            name = (i['component'] + (f'@{i["use"]}' if 'use' in i else '') + '.' if 'component' in i else '') + i['input']
+            if name in listed:
+                fail(f'{run}: given.json has {name} twice')
+            listed[name] = i.get('value')
+    for name in sorted(found.keys() ^ listed.keys()):
+        fail(f'{run}: {name} is given {"by the program and not in given.json" if name in found else "in given.json and not by the program"}')
+    for name in found.keys() & listed.keys():
+        if listed[name] is not None and (found[name] == 'varies' or far(found[name], listed[name] if isinstance(listed[name], list) else [listed[name]])):
+            fail(f'{run}: {name} is {found[name]} and in given.json {listed[name]}')
+
+
 def year(run, whole, common):
     """`whole` is what the file says of this run, `common` what it says of all its runs."""
     data.write(spec, folder / run, run)
     columns, limits, worst = common['columns'], common['tolerance'], 0
     of = {**OF, **({'Q_inj_1': 'joule-generator@hot-water.Q_fou'} if run == 'element' else {})}
-    done = subprocess.run([program, 'year', run, folder / run, 'rows=' + ','.join(of[c] for c in columns)], capture_output=True, text=True)
+    done = subprocess.run([program, 'year', run, folder / run, 'given', 'rows=' + ','.join(of[c] for c in columns)], capture_output=True, text=True)
     if done.returncode:
         return fail(f'{run}: {done.stderr[-300:]}')
     (folder / f'{run}.txt').write_text(' '.join(columns) + '\n' + done.stdout)      # kept: 8760 hours, then the results of the year
-    lines = done.stdout.splitlines()
+    compare_given(run, done.stdout.splitlines())
+    lines = [l for l in done.stdout.splitlines() if not l.startswith('given ')]
     rows = [[float(x) for x in l.split()] for l in lines[:8760]]
     result = {k: [float(x) for x in v.split(',')] for k, v in (l.split(' = ') for l in lines[8760:])}
 
@@ -125,7 +143,9 @@ year('dh', dh, dh)
 given = json.loads((spec / 'year' / 'house-cep.json').read_text())['house']['cooling-lump-sum']['DH'][0]
 for run in ('dh-element', 'dh-heat-pump'):
     data.write(spec, folder / run, run)
-    done = subprocess.run([program, 'year', run, folder / run], capture_output=True, text=True)
+    done = subprocess.run([program, 'year', run, folder / run, 'given'], capture_output=True, text=True)
+    if done.returncode == 0:
+        compare_given(run, done.stdout.splitlines())
     (folder / f'{run}.txt').write_text(done.stdout)
     found = [float(l[5:]) for l in done.stdout.splitlines() if l.startswith('DH = ')]
     print(f'{run}: DH {found[0]!r}' if found else done.stderr[-300:])

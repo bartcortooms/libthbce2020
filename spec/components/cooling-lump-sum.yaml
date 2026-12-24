@@ -62,8 +62,8 @@ inputs:
   DH: { unit: K*h, per: group, from: summer-degree-hours, meaning: 'degree-hours of discomfort of the group in the year (Eq. 2551), from the calculation Th-D. Printed DHg' }
   Groupe_is_climatise: { unit: '1', per: group, meaning: '1 if the group has cooling in the project, otherwise 0. The sheet does not say which equipment counts. It is i_clim of heating-and-cooling-need in the calculation Th-C, not in Th-D: see the reading cooled-in-which-calculation' }
   Usage_number: { unit: choice, per: group, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone that holds the group, by its number. 1 and 2 are houses and flats. Printed Usage z,g' }
-  SREF_gr: { unit: m**2, per: group, from: monthly-needs-of-a-group, meaning: 'reference area of the group. Eqs. 2412 and 2413 (p. 1371) print the same rule as Eqs. 2375 and 2376' }
-  SREF_zn: { unit: m**2, per: group, from: bbio-of-a-zone-or-building.SREF, meaning: 'reference area of the zone that holds the group (Eq. 2414, the same as Eq. 2377). Only the printed form of Eq. 2496 uses it' }
+  SREF_gr: { unit: m**2, per: group, from: reference-area, meaning: 'reference area of the group. Eqs. 2412 and 2413 (p. 1371) print the same rule as Eqs. 2375 and 2376' }
+  SREF_zn: { unit: m**2, per: group, from: reference-area.SREF, meaning: 'reference area of the zone that holds the group (Eq. 2414, the same as Eq. 2377). Only the printed form of Eq. 2496 uses it' }
   Seuil_haut: { unit: K*h, per: group, meaning: 'high threshold of the degree-hours, in °C.h. The sheet gives no value. See the reading value-of-the-high-threshold' }
   zone_climatique: { unit: choice, one_of: [H1a, H1b, H1c, H2a, H2b, H2c, H2d, H3], meaning: 'climate zone, which follows from the département (p. 1381)' }
   Alt: { unit: m, meaning: 'altitude of the site, as in outdoor-climate. Table 334 (p. 1381) prints a largest value of 800 m, but its own text and Table 336 go on above that' }

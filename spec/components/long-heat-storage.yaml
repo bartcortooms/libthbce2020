@@ -81,7 +81,7 @@ state:
     unit: '1'
     per: past_hour
     meaning: 'how many hours ago: 1 is the hour just before this one. Whole numbers from 1 without a gap or a repetition'
-    initial: The list is empty in the first hour
+    initial: { is: [], because: 'Ours. No hour has passed' }
   theta_mq_past:
     unit: degC
     per: past_hour
@@ -90,7 +90,7 @@ state:
     meaning: >
       temperature of the daily mass at the end of that hour (theta_mq_end, Eq. 365, of the component group-heat-balance).
       The temperature before the first hour may be given too, with an age equal to `hour`. The chosen readings ignore it. Three options of hours-in-the-means need it in hour 25, and in hour 337 for the yearly mass.
-    initial: The list is empty in the first hour. The first 336 hours do not use it for the yearly mass, nor the first 24 for the two-week mass
+    initial: { is: [], because: 'Ours. No hour has passed. The first 336 hours do not use it for the yearly mass, nor the first 24 for the two-week mass' }
   theta_ms_previous:
     unit: degC
     from: long-heat-storage.theta_ms_end

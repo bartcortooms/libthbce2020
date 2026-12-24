@@ -54,7 +54,7 @@ inputs:
   z_p_ch: { unit: '1', meaning: 'zone from which the heating takes its water, from 1 at the bottom to 4 at the top, printed zp,ch (Table 284, p. 1102), as in tank-zones. The table gives no conventional value. No effect for hot water' }
   theta_c_base: { unit: degC, from: setpoint-of-a-tank, meaning: 'temperature that the heater of the tank aims at. Used only to refuse hot water that must be warmer' }
   V_z: { unit: L, from: tank-losses, meaning: 'volume of the smallest zone, printed Vz,min. The four zones of this tank are equal' }
-  Q_report_before: { unit: Wh, from: tank-draw.Q_w_sto_unit_report, run: draw-1, step: run, meaning: 'energy still missing after the pass before, printed Q_w_sto_unit_report(i−1). The link is that of draw-2. draw-3 takes it from draw-2, and draw-4 from draw-3, and rooms-2 to rooms-4 do the same among themselves. No effect in the first pass' }
+  Q_report_before: { unit: Wh, from: tank-draw.Q_w_sto_unit_report, run: draw-1, step: run, meaning: 'energy still missing after the pass before, printed Q_w_sto_unit_report(i−1). The link is that of draw-2. draw-3 takes it from draw-2, and draw-4 from draw-3, and rooms-2 to rooms-4 do the same among themselves. Pass 0 if rounding left it just below 0: a negative rest is refused. No effect in the first pass' }
   V_p_before: { unit: L, from: tank-draw.V_p_h, run: draw-1, step: run, meaning: 'water drawn in the earlier passes of this hour, in the same way. No effect in the first pass. The name is ours' }
 
 runs:

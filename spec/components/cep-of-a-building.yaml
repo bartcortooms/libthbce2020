@@ -41,7 +41,7 @@ constants:
   CoefEPnr_froid: { unit: '1', value: '1', table: '333', page: 1371, meaning: 'the same for a district cooling network, as the table prints it' }
 
 inputs:
-  SREF_gr: { unit: m**2, per: group, from: monthly-needs-of-a-group, meaning: 'reference area of the group. Eqs. 2412 and 2413 (p. 1371) print the same rule as Eqs. 2375 and 2376: living area for houses and flats, useful area for other uses' }
+  SREF_gr: { unit: m**2, per: group, from: reference-area, meaning: 'reference area of the group. Eqs. 2412 and 2413 (p. 1371) print the same rule as Eqs. 2375 and 2376: living area for houses and flats, useful area for other uses' }
   poste:
     unit: choice
     per: amount

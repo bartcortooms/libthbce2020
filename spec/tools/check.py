@@ -164,6 +164,8 @@ def times(component):
     for name, window in windows.items():
         if window not in WINDOWS and not (isinstance(window, list) and len(window) == 2 and int(window[0]) <= int(window[1])):
             faults.append(f'{component.id}: {name}: the window is one of {", ".join(WINDOWS)}, or [first, last]')
+    faults += [f'{component.id}: {name}: {item["per"]} is not in indexes' for name, item in {**inputs, **state, **data['equations']}.items()
+               if item.get('per') and item['per'] not in indexes]
     missing += [f'{component.id}: {name}: no window' for name in indexes if name in ('hour', 'day', 'month') and name not in windows]
     for name, item in {**inputs, **state}.items():
         if item.get('step', 'hour') not in STEPS:
@@ -172,6 +174,8 @@ def times(component):
     for name, item in {**state, **{name: item for name, item in inputs.items() if 'initial' in item}}.items():
         first = item.get('initial')
         if item.get('per') in windows:
+            if 'initial' in item and (not isinstance(first, dict) or first.get('is') != []):
+                faults.append(f'{component.id}: {name}: a list over time starts empty, so its initial value is []')
             continue            # the list is as long as the past
         if not isinstance(first, dict) or 'is' not in first:
             missing.append(f'{component.id}: {name}: no initial value')

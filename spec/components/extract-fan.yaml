@@ -25,6 +25,10 @@ how_to_use: >
   In an hour in which the fan runs faster to cool the rooms, extra-ventilation gives i_rafnoc_active = 1. The fan then has another power (Eq. 779, p. 469), and extract-ventilation-of-a-dwelling gives the flows of that hour (Eq. 775, p. 468). Nothing else changes here. Extraction at low pressure has its own sheet, 6.4 (pp. 396 to 399). For a system with one group its Eqs. 619 to 627 are
   the same as those used here.
 
+indexes:
+  terminal: { meaning: 'an outlet of this system that draws air out of a room, in any of its groups' }
+  group: { meaning: a group of rooms from which this system draws air }
+
 constants:
   h_week: { unit: h, value: '168', eq: '641', page: 407, meaning: 'the printed 168, hours in a week. The name is ours' }
   C_pa: { unit: J/(kg*K), value: '1006', table: '64', page: 403, meaning: specific heat of air }

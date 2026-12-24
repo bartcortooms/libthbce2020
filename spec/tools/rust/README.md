@@ -8,16 +8,17 @@ It needs Python 3 with PyYAML and **a Rust compiler** (`rustc`, 2021 edition). I
 spec/tools/rust/run.sh       # after any change of the specification
 ```
 
-This translates everything again, compiles it, and compares it with the specification: every written case of every component, the four years with `expected.json`, `expected-cep.json` and `expected-dh.json`, and the `DH` in `house-cep.json` with two more summer years. It ends with an error if anything differs. It takes a few minutes on two cores and less than 1.5 GB of memory. All it makes is in `build/`.
+This translates everything again, compiles it, and compares it with the specification: every written case of every component, the four years with `expected.json`, `expected-cep.json` and `expected-dh.json`, the `DH` in `house-cep.json` with two more summer years, and what `year.rs` gives by itself with `given.json`. It ends with an error if anything differs. It takes a few minutes on two cores and less than 1.5 GB of memory. All it makes is in `build/`.
 
 - **A result was meant to change:** renew the `expected` files too.
-- **A component is new in the year, or asks for a new value:** `year.rs` or the house must follow. The error names the component and the input.
+- **A component is new in the year, or asks for a new value:** `year.rs` or the house must follow, and `given.json` if `year.rs` gives it. The error names the component and the input.
 
 ```sh
 cd spec/tools/rust
 build/thbce year dh build/data/dh                                                    # one year
 build/thbce year dh build/data/dh summer-degree-hours.end-or-mean=mean               # with another option, or several
 build/thbce year dh build/data/dh rows=outdoor-climate.T_e,window-opening@w0.Rouv_b  # and these results of every hour
+build/thbce year dh build/data/dh given                                              # what year.rs gives by itself
 python3 effects.py ../.. build/thbce build/data dh base heavy                        # what every option does, for two houses. Minutes
 ```
 

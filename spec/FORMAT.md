@@ -7,7 +7,7 @@ A component is one calculation of the method, small enough to be read, implement
 | Key | Content |
 | --- | --- |
 | `source` | The official text: its name, the SHA-256 of the edition that was read, and the section. It may be another document than Annexe III. Pages and equation numbers refer to that document and edition. Other editions number them differently |
-| `constants`, `inputs` | Named quantities, each with its unit. Your caller supplies the inputs |
+| `constants`, `inputs` | Named quantities, each with its unit. Your caller supplies the inputs. The value of a constant can be a fraction, such as `1/12` |
 | `state` | Inputs that are results of an earlier time step. See [Time](#time) |
 | `equations` | One formula per name, **in the order in which they can be calculated**. A formula uses only constants, inputs, state and names above it |
 | `indexes`, `tables`, `functions` | Lists of elements, printed tables and formulas with arguments. See below. Only where needed |
@@ -18,7 +18,7 @@ A component is one calculation of the method, small enough to be read, implement
 | `readings` | Places where the text is unclear, incomplete or contradictory. `kind` is `error`, `contradiction`, `gap` or `wording`; [ISSUES.md](ISSUES.md) lists them all and explains the kinds |
 | `domain` | Conditions that must hold. Refuse anything outside them, never return a number. A condition can use a name from `equations`: check it as soon as that name is calculated, and the others first |
 | `properties` | Statements that are true of every result, whatever the inputs |
-| `accuracy` | How far a result may lie from the expected one |
+| `accuracy` | How far a result may lie from the expected one. Its `basis` can also hold a rule for the caller about rounding, so read it |
 | `version` | The last number rises when a formula, condition, value, unit, input or output changes, so when an implementation has to be looked at again. A text, a link or an `effect` does not raise it. The test cases name the version they belong to |
 
 ## A formula is printed first, then read
@@ -101,7 +101,7 @@ A formula or condition with `per: wall` cannot contain `sum_over(wall, ...)`. Th
 
 ### Choices and tables
 
-A quantity whose unit is `choice` holds one of the words in its `one_of`. The words yes, no, on, off, true and false must be quoted there (`['yes', 'no']`), because YAML 1.1 readers turn them into booleans. Compare it with a quoted word: `use == 'Th-D'`. `T53[inertia]` reads the entry of table `T53` for that choice, and `T[a, b]` reads a table with several keys, in the order of its `by`. There may be more than two. A number finds the key that is written the same way: 1 finds '1'.
+A quantity whose unit is `choice` holds one of the words in its `one_of`. The words yes, no, on, off, true and false must be quoted there (`['yes', 'no']`), because YAML 1.1 readers turn them into booleans. They also occur without quotes, as names of options, in `chosen` and as keys of tables. So read the files without that rule (`BaseLoader` in PyYAML), or turn the booleans back. Compare it with a quoted word: `use == 'Th-D'`. `T53[inertia]` reads the entry of table `T53` for that choice, and `T[a, b]` reads a table with several keys, in the order of its `by`. There may be more than two. A number finds the key that is written the same way: 1 finds '1'.
 
 An equation can have the unit `choice` too. Its formula then gives one of the words in its `one_of`, and a test case expects exactly that word.
 
@@ -133,7 +133,7 @@ An equation can have the unit `choice` too. Its formula then gives one of the wo
 - `from: group-heat-balance.theta_i_mean` is its output `theta_i_mean`, which has another name here.
 - `run: without-power` says which of the `runs` of that component. If it has any, every link to it names one. `run: same` is the run with the name of the one being calculated here. `run: { tank-draw: draw-1 }` names one for each source.
 - `from: [tank-totals, joule-generator, combustion-boiler]` names several components, and `take` says how many count. With `take: one` one of them gives the value, or the value of each element: of those that the project has for this service, heater, group or element, the first in the list. Here a tank comes before the heater in it. With `take: all` every source that the project has counts, joined in the order of the list, or added if `collect` says `sum`. `run` counts for those that have runs.
-- `serves: { pipes-between-groups.Q_sys_ch: heating, tank-draw: [draw-1, draw-2] }` says in which `runs` of the component being calculated a source counts, written as in `from`. A source that is left out can serve every run: one that the project has for another service, such as the electric heater of a room for hot water, still does not count. `serves: {}` says that for all sources. In a run that no source serves, `meaning` says what to take. A component without `runs` that is calculated once per service uses the words `heating` and `hot-water`. Take away the sources that do not serve the run first, and then let `take` choose.
+- `serves: { pipes-between-groups.Q_sys_ch: heating, tank-draw: [draw-1, draw-2] }` says in which `runs` of the component being calculated a source counts, written as in `from`. A source that is left out can serve every run: one that the project has for another service, such as the electric heater of a room for hot water, still does not count. **No field shows this to a program.** Keep with every result the service and the heater that it was calculated for, and look for a source only among those of the service being calculated. `serves: {}` says that for all sources. In a run that no source serves, `meaning` says what to take. A component without `runs` that is calculated once per service uses the words `heating` and `hot-water`. Take away the sources that do not serve the run first, and then let `take` choose.
 - If a project does not run the source, the value comes from the building, the weather or the scenarios. `meaning` says when a link holds only for some projects.
 - On an input, it is the result for the hour or day that is being calculated. On a state, it is the result of an earlier one, see [Time](#time). The component itself can be the source.
 - Lists of the same index are joined element by element. An input with `per` whose source gives a single value takes one run of the source for each element: of each wall, each group or each hour.
@@ -145,7 +145,7 @@ An input without `from` comes from the building, the weather or the scenarios, o
 
 A state holds the result of the hour before. `step` says so where it is another one: `2 hours`, `day` for the day before, or `run` for the last run made before this one, whenever that was. An input with `step: run` takes it from an earlier run too. It has an `initial` if there can be none.
 
-`initial: { is: 50, because: note on p. 1092 }` gives the value in the first step. `is` is a number, a word of `one_of`, or a name such as `theta_i_first`, which your caller supplies. The same name in two components is the same value.
+`initial: { is: 50, because: note on p. 1092 }` gives the value in the first step. `is` is a number, a word of `one_of`, or a name such as `theta_i_first`, which your caller supplies. The same name in two components is the same value. `[]` is an empty list.
 
 `window` on an index says which steps a list over time holds: `year`, `month`, `day-before`, `nine-to-nine` (from 9 h to 9 h), or `[-29, -1]`, the first and the last, counted from now.
 
@@ -192,7 +192,7 @@ They come from physics or algebra and not from the formulas, so they can reveal 
 
 ### The questions implementers asked
 
-- **Nearly equal numbers.** Domain conditions compare exactly, on the numbers as given. Just beside an excluded value a formula can lose digits. Where that matters, `accuracy` says so. No test case depends on it. The same holds for a comparison with a limit that is itself calculated: in ordinary floating-point arithmetic 19.9 − 1 − 2 − 1 is not equal to 15.9. A value exactly at such a limit can then fall on the other side. `tools/compare.py` counts these random cases apart.
+- **Nearly equal numbers.** Domain conditions compare exactly, on the numbers as given. Just beside an excluded value a formula can lose digits. Where that matters, `accuracy` says so. No test case depends on it. The same holds for a comparison with a limit that is itself calculated: in ordinary floating-point arithmetic 19.9 − 1 − 2 − 1 is not equal to 15.9. A value exactly at such a limit can then fall on the other side. In the cases random-99, random-115 and random-132 of ceiling-fans this can change `Qv_hysteresis`, `Qv_plafonne` and `Qv_regle` in `intermediate`. That is no error: what they `expect` stays the same. `tools/compare.py` counts these random cases apart.
 - **An empty list** is allowed unless a condition excludes it. All lists of one index have the same length. Refuse them otherwise.
 - **An input that a choice makes irrelevant** must still be a finite number, or a word it allows. Its other conditions apply unless they say otherwise.
 - **How a case reaches your program**, and what it does with an unknown name or an empty line, is up to you. For `tools/compare.py`: one case per line, as `name=value` separated by spaces, lists with commas. Answer each line with the outputs in the same form, or with `refused`.

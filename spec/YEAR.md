@@ -84,11 +84,11 @@ The air starts warmer than the mass. No component explains why, because the two 
 3. season-of-the-day decides whether the group may be heated and cooled until 9 h the next day.
 4. season-dates notes the days on which that changed.
 
+A sum that [rounding](#rounding) left just below 0 becomes 0 before step 3.
+
 The first day of nine to nine starts at 9 h on day 1. At that moment no day has ended: leave out season-day-totals, and give season-running-sums an empty list of days. The other steps run as usual. On day 2 the list has one day, and from day 30 on 29. Before 9 h on day 1 nothing has been decided: the hours take the values of day 1, which are heating allowed, cooling not, season 3 (how_to_use of season-of-the-day). All sums start at 0. The last day never ends and enters nothing.
 
-"At 9 h" is before the hour with `Hleg_deb` = 9. In this calculation the permission that the generators give (`Aut_ch_eff`) is that of the group (`Aut_ch_pro`). In the list of days it is the permission that held during that day of nine to nine.
-
-Floating-point numbers can leave a sum just below 0, and season-of-the-day refuses that. Take it as 0 (how_to_use of season-running-sums), and pass that 0 to the next day too. That second part is ours.
+"At 9 h" is before the hour with `Hleg_deb` = 9. In this calculation the permission that the generators give (`Aut_ch_eff`) is that of the group (`Aut_ch_pro`). In the list of days, a day has the permission that was decided at the 9 h that opened it.
 
 ## Once a month and once a year
 
@@ -116,6 +116,8 @@ The parts of `house.json`:
 | `not_there` | Values that say that something is absent, such as trees. They are not free to choose: a fin or trees with a height change the result |
 | `bbio` | What the Bbio fixes |
 | `without_effect` | Values that a component wants although nothing here uses them. Any other admissible value gives the same result in this house |
+
+[`given.json`](year/given.json) lists the inputs that neither a link nor these files give, for this year and those below, each with its value or the rule for it.
 
 - **Overhang.** Only the south window has one, 0.5 m deep and level with the top of the window (`d_hp` = 0). It does not shade the south wall or a thermal bridge. That is a choice for this house and not a rule.
 - **Thermal bridges** are vertical (`beta` = 90), also those of the roof and the floor.
@@ -170,15 +172,7 @@ The results changed on 23 December 2026, when an audit brought several choices b
 - **The formulas.** 37 of the 38 components in this year also exist as programs that were written from the component alone. With those in place of the formulas of `year.py`, the year gives the same Bbio to 1e-13 points and the same season dates. group-heat-balance has no such program for the whole component.
 - **The arithmetic.** `year.py --exact 300` repeats the calculations of 300 hours in exact arithmetic. None of the 23,464 results lies further from the exact one than 6e-12. That takes a minute and a half.
 - **The joining.** `year.py --links` follows every `from` in the components through the whole year: 242 inputs and states each hold the value that their link names, of the right run and the right hour. It cannot follow the needs into the months, nor anything that comes from the timetables or the weather.
-- **Built again from this page.** A second AI agent that had only this page, FORMAT.md, the components and the three data files, but neither `year.py` nor `expected.json`, wrote the year anew. The Bbio agrees to 3e-14 points, with the same changes of season and the same first open window, and the hourly needs of days 36 and 199 to 4e-9 W. But it had to guess, and the guesses happened to be ours. Three mattered:
-
-  | Not stated then | Another guess gives |
-  | --- | --- |
-  | Slope of the thermal bridges | Bbio +1.28 if they are horizontal, and heating first stops on day 115 |
-  | Height of the overhang above the south window: called an input without effect | Bbio −1.8 with 0.5 m, and other season dates |
-  | Whether the overhang shades the south wall | Bbio +0.20 if it does, and heating stops on day 137 |
-
-  This page and `house.json` now state them, and what else was missing. Nobody has built the year from the corrected text yet.
+- **Built again from this page.** A second AI agent that had only this page, FORMAT.md, the components and the three data files, but neither `year.py` nor `expected.json`, wrote the year anew. The Bbio agrees to 3e-14 points, with the same changes of season and the same first open window, and the hourly needs of days 36 and 199 to 4e-9 W. It had to guess, and three guesses mattered: the slope of the thermal bridges, the height of the overhang, and whether the overhang shades the south wall. Another guess would have moved the Bbio by up to 1.8 points. This page and `house.json` now state them. A third agent then built the year from the corrected text, without results or programs, and got the same Bbio to 1e-13 points.
 - **Another program.** The same `year.py`, given this house with other weather and the official timetables, which are not in this repository, was compared with the library in `src/`. The library uses other readings in two places: `nights-and-absences=every-occupied-hour` of window-opening and `unit-of-the-sun-height-in-the-illuminance=degrees` of sun-and-sky-on-a-surface. With those two in both, and half of the warm gap, which comfort-gaps now chooses too, the Bbio is 53.863104 here and 53.863103 there. The library cannot take the timetables of `scenarios.json`, because its own are fixed in the code. So no test repeats this.
 - **Not shown.** One house in one invented year. The order of the hour has not been compared with an official example, because we know of none.
 
@@ -219,7 +213,7 @@ This part and the next say only what differs from the Bbio above. The formulas, 
 | Step | Components, in this order |
 | --- | --- |
 | First hour of a day in UTC, after the clock | season-of-a-generation for each of the two generations, then running-season-of-a-group. They take the decision that holds then, so that of 9 h the day before |
-| 9 h legal time | The seasons, with `calculation` Th-C and `i_clim` 0. season-day-totals takes `Q_req_gen_ch` of demand-of-a-group-on-the-generators. A decision of 9 h reaches the radiators in the first hour of the next day in UTC |
+| 9 h legal time | The seasons, with `calculation` Th-C and `i_clim` 0. season-day-totals takes `Q_req_gen_ch` of demand-of-a-group-on-the-generators. In the list of days, `Aut_ch_eff` of the day that opened at 9 h on day j − 1 is the value set in the first hour in UTC of day j − 1. A decision of 9 h reaches the radiators in the first hour of the next day in UTC |
 | 7. The air | extract-ventilation-of-a-dwelling in place of the two components of the Bbio. In air-entering-a-group `inlets` now carries air, and there is no `system` |
 | 8. The temperatures | group-exchanges, restart-of-heating, the three trial runs, comfort-gaps, heating-and-cooling-need, the run `real-power` |
 | 9. The water in the air | water-balance-of-a-group, then extract-fan |
@@ -227,14 +221,19 @@ This part and the next say only what differs from the Bbio above. The formulas, 
 | Hot water | hot-water-needs, hot-water-pipes-of-a-group, generation-control, air-around-the-generation, tank-losses, then four times tank-draw and tank-zones, tank-thermostat, the heater, tank-zones (run `heating`), tank-totals, generation-totals |
 | Last | recovered-losses, whose heat warms the rooms in the **next** hour (**ours**: otherwise the hour would need its own result). electricity-of-appliances, energy-use-of-a-zone-or-building, own-electricity-of-a-building |
 
-Heating and hot water take nothing from each other within an hour, so their order has no effect.
+Heating and hot water take nothing from each other within an hour, so their order has no effect. All their components run in every hour, also out of season. The generation for heating then has `en_service` 0 and is asked for nothing.
 
-- **Operative temperatures.** Those that windows and seasons use later are those in `theta` of heating-and-cooling-need, with the variations of the emitter taken off. The run `real-power` gives them without that.
+- **Operative temperatures.** Those that windows and seasons use later are those in `theta` of heating-and-cooling-need, with the variations of the emitter taken off. The run `real-power` gives them without that. In the list `temperature_kind` only `theta_op_mean` and `theta_op_end` are `operative`.
 - **The four draws.** The first takes what is asked in this hour, each later one what the draw before it could not give. What is missing after the fourth waits for the next hour. The losses count once, in the run `heating`.
-- **The heater of the tank** is joule-generator in run `element`. In run `heat-pump` it is heat-pump-air-source, tank-temperature-at-the-exchanger, heat-pump-at-full-load at `theta_b_moy_ech`, exchanger-of-a-tank-heater with that power as `P_max`, heat-pump-at-full-load again at its `theta_aval`, heat-pump-in-an-hour, source-electricity-by-use and heat-pump-air-source-fans. Only the second pass of heat-pump-at-full-load goes to heat-pump-in-an-hour.
-- **Rounding.** Heat left over below 1e-9 Wh is 0, as the components ask. A zone of the tank within 1e-9 °C of 55 °C is at 55 °C (**ours**). A tank that was heated completely stands exactly at the limit of the thermostat, and in floating-point numbers it comes out a trace below. Without this rule the heater starts an hour earlier or later, and the Cep is 0.016 lower in run `element` and 0.012 lower in run `heat-pump`.
+- **The heater of the tank** is joule-generator in run `element`. In run `heat-pump` it is, in this order:
+  1. heat-pump-air-source and tank-temperature-at-the-exchanger;
+  2. heat-pump-at-full-load, with `theta_b_moy_ech` as `theta_aval`;
+  3. exchanger-of-a-tank-heater, with that power as `P_max`;
+  4. heat-pump-at-full-load again, with the `theta_aval` of step 3. Only this pass counts from here on;
+  5. heat-pump-in-an-hour, source-electricity-by-use and heat-pump-air-source-fans.
+- **Rounding** needs care here, more than anywhere else: see [the rules](#rounding).
 
-**Once a year,** add up the eight results `W_elec_IMP` of own-electricity-of-a-building, each for its use. Then cooling-lump-sum and cep-of-a-building. The plugs do not count in the Cep.
+**Once a year,** add up the eight results `W_elec_IMP` of own-electricity-of-a-building, each for its use. Then cooling-lump-sum and cep-of-a-building, with the areas of reference-area. The plugs do not count in the Cep.
 
 ### The data and the results
 
@@ -272,13 +271,13 @@ The same house in the calculation Th-D: the ventilation of the energy year, elec
 
 | Step | What differs from the Bbio |
 | --- | --- |
-| 2. The seasons | `calculation` is Th-D and `i_clim` 0. season-day-totals takes the needs of demand-of-a-group-on-the-generators. running-season-of-a-group follows at once, at 9 h, and gets no generation |
+| 2. The seasons | `calculation` is Th-D and `i_clim` 0. season-day-totals takes the needs of demand-of-a-group-on-the-generators. running-season-of-a-group follows at once, at 9 h, and gets no generation. It also runs in the first hour of the year, with the values of day 1 |
 | 4. The weather | After outdoor-climate: summer-comfort-limit, **before the windows**, because window-opening needs it |
 | 7. The air | As in the energy year |
 | 8. The temperatures | After group-exchanges: long-heat-storage, once. All four runs take its `phi_mq_seq` and `phi_mq_ann`. There is no restart |
 | Last | hot-water-needs, hot-water-pipes-of-a-group and recovered-losses, for the next hour, and demand-of-a-group-on-the-generators |
 
-long-heat-storage takes `theta_mq_end` of the run `real-power` in the hours before, the newest first, with `age` 1, 2, 3 and so on. 337 are enough. **Once a year** summer-degree-hours takes the lists of all hours.
+long-heat-storage takes `theta_mq_end` of the run `real-power` in the hours before, the newest first, with `age` 1, 2, 3 and so on. 337 are enough. **Once a year** summer-degree-hours takes the lists of all hours, with `theta_op_end` of the run `real-power`. Windows and seasons take `theta` of heating-and-cooling-need, as in the energy year. The two are equal while the heating is off.
 
 [`house-dh.json`](year/house-dh.json) holds the data, in the same parts as `house-cep.json`. Its part `weather` changes two equations of `weather.json` and adds one: the daily mean outdoors rises by up to 9 K between days 204 and 220. [`expected-dh.json`](year/expected-dh.json) has the results in full, with DH of each day and five days hour by hour.
 
@@ -306,9 +305,11 @@ As in the Bbio, compare the hours of a day from the state that the file gives fo
 | DH | 1e-5 °C·h |
 | Changes of season, first hour with a window open, hours above the limit, adaptive period | Equal |
 
-**How far to trust them.** Two programs, written apart from each other, give the same Cep, the same DH and the same hours to rounding. They share the components and the order of the steps above, so this shows that the parts fit, not that a reading or a rule of ours is right. For the `DH` of the energy house the first program let the heating restart in summer comfort, which the reading `other-calculations` of restart-of-heating excludes. It gives 496.712 instead of 496.699, and with the restart the second program gives the same 496.712. The rounded value in `house-cep.json` is the same.
+**How far to trust them.** Two programs, written apart from each other, give the same Cep, the same DH and the same hours to rounding. They share the components and the order of the steps above, so this shows that the parts fit, not that a reading or a rule of ours is right. For the `DH` of the energy house one of them let the heating restart, which the reading `other-calculations` of restart-of-heating excludes. That gives 496.712 instead of 496.699.
 
-Not shown: one invented house in one invented year. No published Cep or DH has been compared, and nobody has built these years from this page alone.
+On 23 December 2026 an AI agent built all four years again from this folder alone, with the results and the programs removed. Every total agreed to rounding. It had to guess in about ten places and guessed as we do. This page, the data and [`given.json`](year/given.json) now answer those questions. Nobody has built the years from the corrected text yet.
+
+Not shown: one invented house in one invented year. No published Cep or DH has been compared.
 
 **Our rules matter little here, some readings a lot.** One change at a time, those of the Cep with an earlier version of the components:
 
@@ -327,11 +328,19 @@ No field of the components says this. For the invented house this page or the da
 
 - **The order** of the components within an hour, and that all states are replaced together at its end.
 - **Which components a project has,** and what is absent: 0, 1 or an empty list for equipment that it does not have, as in the part `not_there`.
-- **Inputs that no source serves in this run,** such as the losses of the tank during a draw. `meaning` says it in words. For a machine out of its season the page says nothing: source-electricity-by-use refuses it, and we take 0.
-- **What each element of a list stands for:** `temperature_kind` of heating-and-cooling-need, `origin`, `theta_o` and `omega_o` of air-entering-a-group, the eight uses in `W_elec_cons` and `Q_imp`, and which consumption of which generation goes to `Q_cef_gen_gr`.
-- **Lists that count:** `age` in season-running-sums (0 is the day that ends today) and in long-heat-storage (1 is the hour before), and `h` and `p_s_occ` of the occupancy components.
-- **The trial runs:** 10 W/m² × `A_gr`, to the air or as radiation.
-- **Heat left over** of a single heater: `Q_rep_ch` is `Q_req_tot_ar` less `Q_fou`.
-- **First values that have only a name:** `theta_i_first` 19 °C, `theta_mq_first` 18 °C, `theta_op_first` 19 °C, and `omega_i_first`, which is `we` of hour 1.
-- **The end of the year** for what looks ahead, and **rounding** at a limit.
+- **Inputs that no source serves in this run,** what each element of a list stands for, lists that count, and first values that have only a name. [`given.json`](year/given.json) has every one of them for this house. `tools/rust/run.sh` checks that the Rust program gives these and no others.
+- **The end of the year** for what looks ahead.
 - **Which DH belongs to the Cep:** that of the same house.
+
+### Rounding
+
+In exact arithmetic none of these rules would be needed. The limit of 1e-9 is **ours** in each.
+
+| What | Rule | When |
+| --- | --- | --- |
+| The sums `MG_dh_ch`, `MG_dh_fr`, `MG_bch` and `MG_bfr` of season-running-sums | Between −1e-9 and 0 they become 0, also for the next day. A lower one is an error, not rounding | At 9 h, before season-of-the-day |
+| `Q_w_sto_unit_report` of tank-draw | Within 1e-9 Wh of 0, on either side, it becomes 0 | After each of the four draws, so also before the next hour |
+| `Q_fou_ECS` of tank-totals, and `Q_rep_ch`, which is `Q_req_tot_ar` less `Q_fou` | The same | At the end of the hour |
+| `theta_b1` to `theta_b4` of tank-zones | Within 1e-9 °C of 55 °C they become 55 | After the run `heating`, all four zones. Not after a draw |
+
+The last one matters. A tank that was heated completely stands exactly at the limit of the thermostat, and floating-point numbers can put it a trace below. Without the rule the heater starts an hour earlier or later: an earlier version of these years then had a Cep 0.016 lower in run `element` and 0.012 lower in run `heat-pump`.
