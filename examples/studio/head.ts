@@ -1,6 +1,6 @@
 // The top of the page: what the house achieves, and the three figures that open the pictures.
 import { h, el, fill } from './dom.ts'
-import { cross } from './controls.ts'
+import { cross, popover } from './controls.ts'
 import { L, n, signed, fixed, language, setLanguage } from './i18n.ts'
 import { state, ahead, go, shown, reference, draw, emit, onScreen, stale } from './store.ts'
 import { phone } from './screen.ts'
@@ -16,7 +16,7 @@ import { houses } from './model.ts'
 import { ofStudy } from './rsee.ts'
 import { studyTitle } from './study.ts'
 import { hasFigures, printed } from './study-figures.ts'
-import { houseMenu, measureOf, nameOf } from './houses.ts'
+import { houseMenu, nameOf } from './houses.ts'
 import { marginsOfEstimate, standsOf, type Stand } from './estimate.ts'
 import { compared } from './own.ts'
 import { assumedWords, openMargins, openMine } from './own-form.ts'
@@ -211,13 +211,9 @@ function about() {
     house = houses().find(([id]) => id === inputs.example)![1]
   // What is assumed leads to where it is answered.
   if (inputs.example === 'mine')
-    return [
-      // On a phone the menu says them.
-      phone() ? null : measureOf(inputs) + ' · ',
-      state.describing
-        ? assumedWords(inputs)
-        : h('button.link', { type: 'button', 'data-key': 'assumed', onclick: openMine }, assumedWords(inputs))
-    ]
+    return state.describing
+      ? assumedWords(inputs)
+      : h('button.link', { type: 'button', 'data-key': 'assumed', onclick: openMine }, assumedWords(inputs))
   if (inputs.example === 'custom' && onScreen().name) return onScreen().name
   return inputs.example === 'custom'
     ? L('Votre déclaration', 'Your declaration')
@@ -357,10 +353,10 @@ function details(before: Run | undefined, run: Run | undefined) {
       : margins(run),
     moved = before && differences(before as NeedRun, run as NeedRun)
   if (!room && !moved) return
-  return h(
-    'details.pop.exactly',
-    { open: el('verdict').querySelector<HTMLDetailsElement>('.exactly')?.open },
-    h('summary', moved ? L('Écarts et marges', 'Changes and headroom') : room!.label),
+  return popover(
+    'exactly',
+    'exactly',
+    moved ? L('Écarts et marges', 'Changes and headroom') : room!.label,
     h(
       'div.readings',
       moved && run && drawnEnd(run.inputs) ? h('span', drawnEnd(run.inputs)) : null,
