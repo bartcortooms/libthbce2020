@@ -86,4 +86,5 @@ NAMED = {
     'refused-no-gas': machine('heating-air-water', Val_Pabs='0'),
     'refused-negative-gas': {**PIVOT_ONLY, 'Val_Pabs': '-1'},
     'refused-negative-electricity': {**PIVOT_ONLY, 'Val_Paux': '-1'},
+    'refused-negative-electricity-in-a-cell': changed({**PIVOT_ONLY, **{f'Paux_{j}': ['0'] * len(PIVOT_ONLY['theta_aval']) for j in range(1, 6)}}, 'Paux_4', '45', '-1'),
 }

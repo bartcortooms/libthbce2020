@@ -216,7 +216,8 @@ properties:
     scale: { by: '2', of: [V_z, Q_req_ECS, Q_rechauf_boucle, Q_report_before], grows: [V_p, Q_w_sto_unit_report, Q_rest_ECS] }
   - name: only differences of temperature matter
     shift: { by: '-3', of: [theta_b4_before, theta_retour_aval, theta_depart_aval, theta_entree_ech], outputs: [theta_retour_ballon] }
-  - name: a larger demand never means less water or less for the heater
+  - name: a larger demand never means less water or less for the heater, if theta_entree_ech is that of Eq. 1892
+    when: theta_entree_ech <= theta_retour_aval + qv_aval / (eps_eff * qv_min) * (theta_depart_aval - theta_retour_aval)
     rises: { by: '300', of: [Q_req_ECS, Q_report_before], outputs: [V_p, Q_w_sto_unit_report] }
 
 accuracy:

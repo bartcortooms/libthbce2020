@@ -60,4 +60,6 @@ NAMED = {
     'refused-negative-loss': unit({'H_cond_sou_ext': '-1'}),
     'refused-air-far-too-dry': unit({}, omega_souf2='-1'),
     'refused-negative-count': unit({}, trop_chaud_1='-1'),
+    'nothing-to-do-and-air-that-brings-nothing': unit({'Q_sys': '0', 'theta_i_moy': '20', 'T_air_souffle': '20', 'H_cond_sou_ext': '0', 'q_m_sou_spec_ZN': '1', 'q_m_sou_cond_g': '1'}, theta_nom='20'),
+    'nothing-to-do-and-air-that-brings-nothing-in-summer': unit({**WARM, 'Q_sys': '0', 'theta_i_moy': '20', 'T_air_souffle': '20', 'H_cond_sou_ext': '0', 'q_m_sou_spec_ZN': '1', 'q_m_sou_cond_g': '1'}, **{**COOLS, 'theta_nom': '20'}),
 }

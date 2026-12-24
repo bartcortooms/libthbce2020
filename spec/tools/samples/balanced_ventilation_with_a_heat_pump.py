@@ -94,4 +94,5 @@ NAMED = {
     'refused-half-a-bypass': unit({}, delta_bypass='0.5'),
     'refused-negative-fan-power': unit({}, Pvent_sou_modeCH='-1'),
     'refused-share-above-1': unit({'Ratfuitevc_rep': '1.1'}),
+    'refused-supply-air-at-absolute-zero': unit({'T_air_souffle': '-273'}),
 }
