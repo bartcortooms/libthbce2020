@@ -7,7 +7,7 @@ These are the reasons behind the [Atelier](studio.md), for whoever changes it ne
 1. **Judge a design by what a person can explain afterwards**, not by what the page can do. The page is no tool for making studies, no report and no comparison sheet. Where one of those would be served at the cost of understanding, understanding wins.
 2. **The pictures are the explanation.** They lead, on arrival and after every change. Text and controls serve them. A figure without its picture is a verdict nobody can check.
 3. **Cause and effect are seen together.** People learn by changing one thing and watching what follows. What was changed, what moved and by how much belong in one view, and the state before stays visible enough to compare.
-4. **One house at a time.** The visitor looks at the example or at their own house. Several open houses raise the question what they are for before they answer anything.
+4. **One house at a time, for now.** The visitor looks at the example or at their own house. This is no lasting choice. Showing several houses needs a good use case first: who compares what, and what they understand from it that changing one house does not show.
 
 ## It never claims more than it knows
 
@@ -37,7 +37,7 @@ Do not bring these back without a new reason.
 | Idea | Why it went |
 | --- | --- |
 | The page as a document to read, or as a sheet of variants | The pictures were much harder to find |
-| Several houses open side by side | It was not clear what they were for |
+| Several houses open at once | It was not clear what they were for. Welcome again with a good use case (principle 4) |
 | The house unfolded to show every wall at once | More confusing than the house itself, also for simulated visitors |
 | Guessing a figure before seeing it | The owner saw no need for it |
 | An illustrated animation while calculating | It did not suit the page. The wait is shown where the figures appear |
