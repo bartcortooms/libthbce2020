@@ -98,7 +98,7 @@ expected:
   - { input: tank-totals-with-a-backup@hot-water-tank.Q_cons_ap, from: [joule-generator@element/hot-water.Q_cons], page: '1163', because: "electricity of the element" }
   - { input: tank-totals-with-a-backup@hot-water-tank.W_aux_pro_ap, from: nothing, zero: [joule-generator@element/hot-water.W_aux_pro], page: '692', because: '0 for an electric element' }
   - { input: tank-totals-with-a-backup@hot-water-tank.phi_vc_ap, from: nothing, zero: [joule-generator@element/hot-water.phi_vc], page: '692', because: '0 for an electric element' }
-  - { input: refrigeration-tank-draw@refrigeration/draw-1|draw-2|draw-3|draw-4|draw-5.Q_req_ecs, from: [tank-thermostat@hot-water-tank.Q_req_sto_base], page: '1846', because: "the hot water tank asks its main heater, not the taps" }
+  - { input: refrigeration-tank-draw@refrigeration/draw-1|draw-2|draw-3|draw-4.Q_req_ecs, from: [tank-thermostat@hot-water-tank.Q_req_sto_base], page: '1846', because: "the hot water tank asks its main heater, not the taps" }
   - { input: refrigeration-tank-heat-for-the-rooms@refrigeration.Q_req_CH, from: [generation-control@generation/heating.Q_req], page: '677', because: "first of the cascade: it finds the whole demand" }
   - { input: refrigeration-tank-totals@refrigeration.Q_req_ecs, from: [tank-thermostat@hot-water-tank.Q_req_sto_base], page: '1846', because: "same as in the draws" }
   - { input: joule-generator@element/hot-water.Q_req, from: [tank-thermostat-of-a-backup@hot-water-tank.Q_req_sto_ap], page: '1161', because: "what its own thermostat asks" }
@@ -128,7 +128,7 @@ expected:
   - { input: tank-thermostat-of-a-backup@hot-water-tank.theta_b3_base, from: [tank-zones@hot-water-tank/base.theta_b3], page: '1161', because: "state after the main heater" }
   - { input: tank-thermostat-of-a-backup@hot-water-tank.theta_b4_base, from: [tank-zones@hot-water-tank/base.theta_b4], page: '1161', because: "state after the main heater" }
   - { input: tank-totals@hot-water-tank.theta_c_base, from: [setpoint-of-a-backup@hot-water-tank.theta_c_ap], page: '1162', because: "with a backup the check uses the setpoint of the last heater" }
-  - { input: refrigeration-tank-draw@refrigeration/draw-1|draw-2|draw-3|draw-4|draw-5.theta_aval, from: [tank-temperature-at-the-exchanger@refrigeration/base.theta_b_moy_ech], page: '1161', because: "hot water tank as its main exchanger sees it" }
+  - { input: refrigeration-tank-draw@refrigeration/draw-1|draw-2|draw-3|draw-4.theta_aval, from: [tank-temperature-at-the-exchanger@refrigeration/base.theta_b_moy_ech], page: '1161', because: "hot water tank as its main exchanger sees it" }
   - { input: tank-temperature-at-the-exchanger@refrigeration/base.theta_b1_drawn, from: [tank-zones@hot-water-tank/draw-4.theta_b1], page: '1097', because: "after the last draw and before any heat" }
   - { input: tank-temperature-at-the-exchanger@refrigeration/base.theta_b2_drawn, from: [tank-zones@hot-water-tank/draw-4.theta_b2], page: '1097', because: "after the last draw and before any heat" }
   - { input: tank-temperature-at-the-exchanger@refrigeration/base.theta_b3_drawn, from: [tank-zones@hot-water-tank/draw-4.theta_b3], page: '1097', because: "after the last draw and before any heat" }
@@ -155,13 +155,13 @@ expected:
   - { input: tank-totals@hot-water-tank.Q_w_sto_unit_report_ch, from: nothing, page: '1156, 1160', because: 'the tank is for hot water only, so the second step, for the rooms, is not done' }
   - { input: generation-totals@generation.Q_cef_2_50, from: nothing, page: '688', because: 'nothing cools the rooms' }
   - { input: tank-draw@hot-water-tank/draw-1|draw-2|draw-3|draw-4.Q_req_CH, from: nothing, page: '1159, 1160', because: 'the tank is for hot water only, so nothing is asked for the rooms' }
-  - { input: refrigeration-tank-zones@refrigeration/draw-1|draw-2|draw-3|draw-4|draw-5|rooms.Q_fou_sto_recup, from: nothing, page: '1847, 1852', because: 'a draw takes heat out. The refrigeration gives its heat in steps E5 and C4' }
-  - { input: refrigeration-tank-zones@refrigeration/draw-1|draw-2|draw-3|draw-4|draw-5|hot-water|heating.Q_sto_fou_ch, from: nothing, page: '1847, 1849, 1853', because: 'the rooms take their heat in step C1 only' }
+  - { input: refrigeration-tank-zones@refrigeration/draw-1|draw-2|draw-3|draw-4|rooms.Q_fou_sto_recup, from: nothing, page: '1847, 1852', because: 'a draw takes heat out. The refrigeration gives its heat in steps E5 and C4' }
+  - { input: refrigeration-tank-zones@refrigeration/draw-1|draw-2|draw-3|draw-4|hot-water|heating.Q_sto_fou_ch, from: nothing, page: '1847, 1849, 1853', because: 'the rooms take their heat in step C1 only' }
   - { input: refrigeration-heat@refrigeration/hot-water.Q_fou_before, from: nothing, page: '1850', because: 'step E4 is the first to take heat from the condensers in an hour' }
-  - { input: refrigeration-tank-zones@refrigeration/draw-1|draw-2|draw-3|draw-4|draw-5|rooms|heating.phi_pertes_1, from: nothing, page: '1849, 1853', because: 'the losses of an hour are taken off once, in step E5' }
-  - { input: refrigeration-tank-zones@refrigeration/draw-1|draw-2|draw-3|draw-4|draw-5|rooms|heating.phi_pertes_2, from: nothing, page: '1849, 1853', because: 'the losses of an hour are taken off once, in step E5' }
-  - { input: refrigeration-tank-zones@refrigeration/draw-1|draw-2|draw-3|draw-4|draw-5|rooms|heating.phi_pertes_3, from: nothing, page: '1849, 1853', because: 'the losses of an hour are taken off once, in step E5' }
-  - { input: refrigeration-tank-zones@refrigeration/draw-1|draw-2|draw-3|draw-4|draw-5|rooms|heating.phi_pertes_4, from: nothing, page: '1849, 1853', because: 'the losses of an hour are taken off once, in step E5' }
+  - { input: refrigeration-tank-zones@refrigeration/draw-1|draw-2|draw-3|draw-4|rooms|heating.phi_pertes_1, from: nothing, page: '1849, 1853', because: 'the losses of an hour are taken off once, in step E5' }
+  - { input: refrigeration-tank-zones@refrigeration/draw-1|draw-2|draw-3|draw-4|rooms|heating.phi_pertes_2, from: nothing, page: '1849, 1853', because: 'the losses of an hour are taken off once, in step E5' }
+  - { input: refrigeration-tank-zones@refrigeration/draw-1|draw-2|draw-3|draw-4|rooms|heating.phi_pertes_3, from: nothing, page: '1849, 1853', because: 'the losses of an hour are taken off once, in step E5' }
+  - { input: refrigeration-tank-zones@refrigeration/draw-1|draw-2|draw-3|draw-4|rooms|heating.phi_pertes_4, from: nothing, page: '1849, 1853', because: 'the losses of an hour are taken off once, in step E5' }
   - { input: refrigeration-heat@refrigeration/heating.phi_pertes_1, from: nothing, page: '1853', because: 'step C2 has no losses: step E5 took them off' }
   - { input: refrigeration-heat@refrigeration/heating.phi_pertes, from: nothing, page: '1853', because: 'step C2 has no losses: step E5 took them off' }
   - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_fr, from: nothing, page: '956, 959', because: 'a boiler does not cool' }

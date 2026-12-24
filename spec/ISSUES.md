@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 236 |
-| Contradictions | Two places in the text disagree | 820 |
+| Contradictions | Two places in the text disagree | 821 |
 | Gaps | The text does not say what to do, or leaves something undefined | 1135 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 504 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 503 |
 
 ## Errors
 
@@ -5644,6 +5644,15 @@ Status: No official correction known. The rule in words and two drawings agree.
 - `no-heat-at-all`: On standby no heat counts, because it is not recovered. A small demand is asked again in the next hour.
 
 Status: No official answer known. The sentences around the equation support the choice.
+
+### How many passes can one hour have, four or five?
+
+[Heat for the hot water from a tank warmed by refrigeration](components/refrigeration-tank-draw.yaml), `number-of-passes` · The test i ≤ Nbiter after the calculation of pass i, p. 1847, against Eq. 3383, p. 1842
+
+- `four` **(chosen)**: Four, the number of zones, although the test as drawn lets a fifth follow if heat is missing.
+- `five`: Five. After the fourth pass the test still holds, so a fifth follows if heat is missing.
+
+Status: Shown from the step itself, and in 1,500 calculated hours. No official answer known.
 
 ### Can a zone that is colder than the room gain heat from it?
 
@@ -24316,15 +24325,6 @@ Status: The text itself settles it.
 
 Status: The text itself settles it. No official answer known.
 
-### How many passes can one hour have, four or five?
-
-[Heat for the hot water from a tank warmed by refrigeration](components/refrigeration-tank-draw.yaml), `number-of-passes` · The test i ≤ Nbiter after the calculation of pass i, p. 1847, with Eq. 3383, p. 1842
-
-- `five` **(chosen)**: Five. After the fourth pass the test still holds, so a fifth follows if heat is missing.
-- `four`: Four, the number of zones. Leave out the run draw-5 and pass on what draw-4 left. A fifth gives no heat, so nothing changes.
-
-Status: The step itself settles it. No official answer known.
-
 ### Is a part of the tank kept for the hot water?
 
 [Heat for the rooms from a tank warmed by refrigeration](components/refrigeration-tank-heat-for-the-rooms.yaml), `hot-water-before-the-rooms` · Step C1, p. 1852, with the order of pp. 1846 and 1851
@@ -24341,7 +24341,7 @@ Status: The step itself settles it.
 [Heat that a tank warmed by refrigeration loses in one hour](components/refrigeration-tank-losses.yaml), `time-of-the-losses` · Eq. 3386, p. 1843, against step E2, p. 1848
 
 - `start-of-the-hour` **(chosen)**: Those at the start, the end of the hour before.
-- `after-the-draws`: Those after the draws. Pass the results of the run draw-5 of refrigeration-tank-zones.
+- `after-the-draws`: Those after the draws. Pass the results of the run draw-4 of refrigeration-tank-zones.
 
 In 2012: The annex for Th-BCE 2012 prints step E2 in the same way (p. 12).
 

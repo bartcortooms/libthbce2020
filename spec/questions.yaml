@@ -2080,7 +2080,7 @@ number-of-draws-from-a-store:
   members:
     two-part-store-draw.number-of-draws: { the-number: as-many, one-more: one-more }
     cold-store-draw.number-of-passes: { the-number: four, one-more: five }
-    refrigeration-tank-draw.number-of-passes: { the-number: four, one-more: five, otherwise: 'Both give the same here, and the test is followed as it is drawn.' }
+    refrigeration-tank-draw.number-of-passes: { the-number: four, one-more: five }
 
 electricity-of-computers-that-heat:
   question: 'A radiator or a boiler heats with computers that work for others. Is the electricity of the computing part of any use of the building?'

@@ -1,6 +1,6 @@
 id: refrigeration-tank-totals
 title: Results of a tank warmed by refrigeration in one hour
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -25,7 +25,7 @@ constants:
 inputs:
   Q_req_ecs: { unit: Wh, from: tank-thermostat.Q_req_sto_base, only_with: [makes-hot-water, main-heater], meaning: 'heat that the hot water tank asked, the same as in refrigeration-tank-draw' }
   Q_w_sto_unit: { unit: Wh, from: refrigeration-tank-draw, run: draw-1, meaning: 'the part of it that the exchanger can pass on, printed Qw_sto_unit(1)' }
-  Q_w_sto_unit_report: { unit: Wh, from: refrigeration-tank-draw, run: draw-5, meaning: 'heat that was still missing after the last pass, printed Qw_sto_unit_report' }
+  Q_w_sto_unit_report: { unit: Wh, from: refrigeration-tank-draw, run: draw-4, meaning: 'heat that was still missing after the last pass, printed Qw_sto_unit_report' }
   P_ech_ecs: { unit: kW, meaning: 'nominal power of the exchanger to the hot water tank, the same as in refrigeration-tank-draw' }
   P_circu_ecs: { unit: W, meaning: 'power of the pump between the heating tank and the exchanger (Table 423, p. 1839). 0 if there is none (p. 1836)' }
   Q_sto_fou_ch: { unit: Wh, from: refrigeration-tank-heat-for-the-rooms, meaning: heat that the rooms got }
