@@ -1,17 +1,18 @@
-// The two houses in words: their names, what they are, the way from one to the other, the entry to one's own, and the
+// The two houses in words: their names, what they are, the menu that leads from one to the other and to one's own, and the
 // notes in the corner when one was replaced, found again or cannot be kept.
 import { h, el } from './dom.ts'
+import { cross } from './controls.ts'
 import type { Child } from './dom.ts'
 import { L, n } from './i18n.ts'
-import { state, go, draw, hush, show, putBack, openHouses } from './store.ts'
+import { state, go, draw, hush, show, putBack, onScreen, openHouses } from './store.ts'
 import { changesBetween } from './changes.ts'
 import { declare, defaults, houses, siteOfDeclaration } from './model.ts'
 import { cityOf } from './weather.ts'
 import { describedBy } from './own.ts'
-import { assumedWords, describeNew } from './own-form.ts'
+import { assumedWords, describeNew, openMine } from './own-form.ts'
 import { placeOf as placeOfHouse } from './options.ts'
 import { studySize } from './rsee.ts'
-import { toHeadline } from './screen.ts'
+import { phone, toHeadline } from './screen.ts'
 import type { House, Inputs, Site } from './types.ts'
 
 /** The visitor changed nothing yet: the first house is still that of the page. */
@@ -42,8 +43,8 @@ export const placeOf = (inputs: Inputs) => {
   return 'zone ' + (site.climateZone ?? site.zone)
 }
 /** Where a described house stands, and how large it is. */
-export const describedAs = (inputs: Inputs) =>
-  placeOfHouse(inputs) + ', ' + n(describedBy(inputs).answers.area, 0) + ' m² · ' + assumedWords(inputs)
+export const measureOf = (inputs: Inputs) =>
+  placeOfHouse(inputs) + ', ' + n(describedBy(inputs).answers.area, 0) + ' m²'
 /** What a house is, in a few words. */
 export function natureOf({ inputs, before, from, study }: House) {
   const start = before?.inputs ?? from?.inputs,
@@ -54,7 +55,7 @@ export function natureOf({ inputs, before, from, study }: House) {
       : inputs.example === 'custom'
         ? L('Déclaration, ', 'Declaration, ') + placeOf(inputs)
         : inputs.example === 'mine'
-          ? describedAs(inputs)
+          ? measureOf(inputs) + ' · ' + assumedWords(inputs)
           : houses().find(([id]) => id === inputs.example)![1] + L(' à ', ' in ') + cityOf(inputs.zone)
   return (
     what +
@@ -95,17 +96,6 @@ const reach = (id: number) => {
   go({ describing: false, sheet: '' })
   toHeadline()
 }
-/** The way to the other house, by its name. Nothing before the visitor has a house here. */
-export function otherHouse() {
-  const other = openHouses().find(({ id }) => id !== state.house)
-  return other
-    ? h(
-        'button.link.other',
-        { type: 'button', 'data-key': 'other', title: natureOf(other), onclick: () => reach(other.id) },
-        backTo(other)
-      )
-    : null
-}
 /** The visitor has no house here yet. */
 export const alone = () => openHouses().length < 2
 /** The two ways to a house of the visitor, for a phone, whose bar has room for one button. */
@@ -132,39 +122,98 @@ export const entrySheet = (): { body: Child[] } => ({
 })
 const way = (title: string, words: string, button: Child) =>
   h('div.way', h('div.wayText', h('h3', title), h('p', words)), h('div.wayButtons', button))
-/** The one entry to a house of the visitor, beside the picture: described, or read from its study. */
-export function ownEntry() {
-  const has = !alone(),
-    ways = (kind: string) => [
-      h('button' + kind, { type: 'button', 'data-key': 'entry', onclick: describeNew }, L('La décrire', 'Describe it')),
-      h(
-        'button' + kind,
-        { type: 'button', 'data-key': 'own-file', onclick: () => go({ sheet: 'open' }) },
-        L('Ouvrir son étude', 'Open its study')
-      )
-    ]
+const item = (key: string, name: Child, words: Child, act: () => void, on?: boolean) =>
+  h(
+    'button.item',
+    {
+      type: 'button',
+      'data-key': key,
+      'aria-current': on ? 'true' : undefined,
+      onclick: () => {
+        el('verdict').querySelector('.houses')?.removeAttribute('open')
+        act()
+      }
+    },
+    h('b', name),
+    words ? h('small', words) : null
+  )
+/** The house before the last one that was opened, for whoever wants it back. */
+function tookPlace() {
   const { told } = state,
-    left = told?.what === 'replaced' ? told.houses[0] : undefined,
-    again = left
-      ? h(
-          'button.link',
-          {
-            type: 'button',
-            'data-key': 'take-back',
-            title: natureOf(left),
-            onclick: () => {
-              putBack()
-              toHeadline()
-            }
-          },
-          left.id
-            ? L('Reprendre celle d’avant', 'Take back the previous one')
-            : L('Reprendre l’exemple modifié', 'Take back the changed example')
+    left = told?.what === 'replaced' ? told.houses[0] : undefined
+  return left
+    ? item(
+        'take-back',
+        left.id
+          ? L('Reprendre celle d’avant', 'Take back the previous one')
+          : L('Reprendre l’exemple modifié', 'Take back the changed example'),
+        natureOf(left),
+        () => {
+          putBack()
+          toHeadline()
+        }
+      )
+    : null
+}
+/**
+ * Which house the page is about, over all that is said of it. The one place to go to the other house, to describe one or
+ * to open its study: the settings under it are only those of this house.
+ */
+export function houseMenu() {
+  const mine = !alone(),
+    here = onScreen(),
+    { example } = state.inputs
+  return [
+    h(
+      'details.pop.houses',
+      { open: el('verdict').querySelector<HTMLDetailsElement>('.houses')?.open },
+      h('summary', { 'data-key': 'houses' }, nameOf(openHouses().find(({ id }) => id === here.id)!)),
+      h(
+        'div.menu',
+        // The house of the visitor first: it is what they came for.
+        openHouses()
+          .toReversed()
+          .map(house => [
+            item(
+              'house-' + (house.id ? 'mine' : 'example'),
+              nameOf(house),
+              natureOf(house),
+              () => (house.id === state.house ? undefined : reach(house.id)),
+              house.id === state.house
+            ),
+            house.id === state.house && example === 'mine' && !state.describing
+              ? item('own', L('Modifier la description', 'Edit the description'), null, openMine)
+              : null
+          ]),
+        h('hr'),
+        item(
+          'entry',
+          mine
+            ? L('Décrire une autre maison', 'Describe another house')
+            : L('Décrire votre maison', 'Describe your house'),
+          mine
+            ? L('Elle prend la place de la vôtre', 'It takes the place of yours')
+            : L('Ses mesures, et ce que vous en savez', 'Its measurements, and what you know of it'),
+          describeNew
+        ),
+        item(
+          'own-file',
+          L('Ouvrir une étude RE2020', 'Open an RE2020 study'),
+          L('Le fichier RSEE, en .xml', 'The RSEE file, in .xml'),
+          () => go({ sheet: 'open' })
+        ),
+        tookPlace()
+      )
+    ),
+    // The example is where one starts. The step from it to one's own house stays in sight.
+    mine || phone()
+      ? null
+      : h(
+          'button.second.toMine',
+          { type: 'button', 'data-key': 'describe', onclick: describeNew },
+          L('Décrire la vôtre', 'Describe yours')
         )
-      : null
-  return has || again
-    ? h('div.ownEntry.again', h('b', L('Une autre maison ?', 'Another house?')), ' ', ways('.link'), again)
-    : h('div.ownEntry', h('b', L('Votre maison :', 'Your house:')), h('div', ways('.second')))
+  ]
 }
 
 /** Notes in the corner, over the page: they move nothing. */
@@ -179,17 +228,13 @@ const note = (words: Child, close: () => void, act?: [words: string, act: () => 
     'div.toastNote',
     h('span', words),
     act ? h('button.link', { type: 'button', onclick: act[1] }, act[0]) : null,
-    h(
-      'button.x',
-      {
-        type: 'button',
-        'aria-label': L('Fermer ce message', 'Close this message'),
-        onclick: () => {
-          close()
-          draw()
-        }
+    cross(
+      () => {
+        close()
+        draw()
       },
-      '✕'
+      undefined,
+      L('Fermer ce message', 'Close this message')
     )
   )
 /** What was replaced, with the way back, or that a reload found the houses again. It stays until something else happens. */

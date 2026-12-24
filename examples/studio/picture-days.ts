@@ -13,7 +13,8 @@ import { around, lengthOf, rowsIn, sum } from './tools.ts'
 import type { Lane } from './lanes.ts'
 import type { Curves, EnergyRun, Series, ShownRun } from './types.ts'
 
-export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: boolean, W: number) {
+/** `more` is what the charts can take of the room under them, in pixels. */
+export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: boolean, W: number, more = 0) {
   // Only the curves of the figure on screen are read, and `available` has seen them.
   const { hour } = state as { hour: number },
     days = daysDrawn(state),
@@ -26,7 +27,9 @@ export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: b
   // The house under the sun of the hour stands beside the days, or over them on a phone.
   const beside = W >= 740,
     side = beside ? Math.round(Math.min(400, W * 0.33)) : Math.min(W, 420)
-  function chart(lanes: Lane[]) {
+  function chart(given: Lane[]) {
+    const share = 1 + more / given.reduce((all, { height }) => all + height, 0),
+      lanes = more ? given.map(lane => ({ ...lane, height: Math.floor(lane.height * share) })) : given
     const linked: { point?: (row: number | undefined) => void } = {}
     const drawn = lanesChart({
       W: beside ? W - side - 26 : W,

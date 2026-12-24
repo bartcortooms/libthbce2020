@@ -5,7 +5,7 @@ import { palette } from './color.ts'
 import { carriers, useNames, maker } from './energy.ts'
 import { formerSize } from './flow.ts'
 import { spread, text } from './tools.ts'
-import { phone, roomFor, within } from './screen.ts'
+import { ofWidth, phone, roomFor, within } from './screen.ts'
 import type { Flows } from './energy.ts'
 import type { Colour } from './color.ts'
 import type { Carrier, EnergyRun, Use } from './types.ts'
@@ -61,9 +61,9 @@ export const sizeOf = (x: Flows) => carriers.reduce((acc, carrier) => acc + x.so
  */
 export function energyPicture({ W, run, flows: f, full, before, narrow }: EnergyView) {
   const tight = !narrow && W < 960,
-    // Beside the accounts on a computer the year stands under it on the first screen: its bands are a little shorter.
+    // In a narrow column of a computer the year stands under it on the first screen: its bands are a little shorter.
     short = narrow && !phone(),
-    H = Math.round(narrow ? (short ? 328 : 352) : roomFor(320, within(326, W * 0.5, 560))),
+    H = Math.round(narrow ? (short ? 328 : 352) : roomFor(326, within(326, ofWidth(W, 0.5), 760))),
     unit = f.hourly ? 'Wh' : 'kWh',
     u = f.hourly ? 1 : 1000,
     show = (value: number) => n(value / u, 0) + ' ' + unit

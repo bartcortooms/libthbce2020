@@ -50,14 +50,21 @@ import type { Inputs, Shutters } from './types.ts'
 
 /** The questions of the house on screen again. */
 export function openMine() {
-  go({ describing: true, drawing: false, beside: 'change', panel: '', sheet: '' })
+  go({ describing: true, drawing: false, panel: '', sheet: '' })
   scrollTo(0, 0)
+}
+
+/** The same, at what is said there of how far an estimate can be from a study. */
+export function openMargins() {
+  document.querySelector('.exactly')?.removeAttribute('open')
+  openMine()
+  requestAnimationFrame(() => document.querySelector('.honest')?.scrollIntoView({ block: 'center' }))
 }
 
 /** Another house to describe, from the start. It takes the place of the visitor's house, which can be taken back. */
 export function describeNew() {
   adopt({ origin: 'described', name: '', content: 'described', inputs: describedInputs({}), files: {} })
-  go({ describing: true, drawing: false, beside: 'change', panel: '', sheet: '' })
+  go({ describing: true, drawing: false, panel: '', sheet: '' })
   scrollTo(0, 0)
 }
 
@@ -217,9 +224,13 @@ function dropPlan() {
 /** The way to the plan, beside the questions it takes over. */
 const planEntry = ({ plan }: Described) => [
   h(
-    'button.second.wide.toPlan',
-    { type: 'button', 'data-key': 'draw-plan', onclick: openPlan },
-    plan ? L('Modifier le plan', 'Edit the plan') : L('Dessiner le plan', 'Draw the plan'),
+    'p.withNote.toPlan',
+    h(
+      'button.second',
+      { type: 'button', 'data-key': 'draw-plan', onclick: openPlan },
+      plan ? L('Modifier le plan', 'Edit the plan') : L('Dessiner le plan', 'Draw the plan')
+    ),
+    ' ',
     h('small', L('murs, fenêtres et porte à leur place', 'walls, windows and door in their place'))
   ),
   plan
@@ -843,13 +854,17 @@ export function ownForm() {
       more('inside', L('Surface, pièces et altitude', 'Area, rooms and altitude'), insideQuestions(described, inputs)),
       small
         ? h(
-            'button.second.wide.decide',
-            {
-              type: 'button',
-              'data-key': 'decide',
-              onclick: () => go({ beside: 'change', panel: '', sheet: 'house' })
-            },
-            L('Isolation et équipements', 'Insulation and equipment'),
+            'p.withNote.decide',
+            h(
+              'button.second',
+              {
+                type: 'button',
+                'data-key': 'decide',
+                onclick: () => go({ panel: '', sheet: 'house' })
+              },
+              L('Isolation et équipements', 'Insulation and equipment')
+            ),
+            ' ',
             h('small', openSettings(inputs))
           )
         : h(
@@ -864,15 +879,5 @@ export function ownForm() {
   last = { name, node }
   return node
 }
-/** In the list of settings: what is still assumed, the range, and the way back to the questions. */
-export const ownSummary = () =>
-  h(
-    'div.ownHouse',
-    rangeBox({ inputs: state.inputs, files: state.files }, state.fig),
-    h(
-      'button.second.wide',
-      { type: 'button', 'data-key': 'own', onclick: openMine },
-      L('Modifier la description', 'Edit the description'),
-      h('small', assumedWords(state.inputs))
-    )
-  )
+/** In the list of settings: how far what is still assumed can take the figure. */
+export const ownSummary = () => h('div.ownHouse', rangeBox({ inputs: state.inputs, files: state.files }, state.fig))

@@ -5,7 +5,6 @@ import { L } from './i18n.ts'
 import { beforeAfter } from './before-after.ts'
 import { change, changes, fromHere, giveBack, state, undoAll } from './store.ts'
 import { phone } from './screen.ts'
-import { trialBrief } from './trial.ts'
 import type { Change } from './changes.ts'
 
 const button = (words: string, act: () => void, key: string, title?: string) =>
@@ -51,9 +50,9 @@ export function changeBar() {
     )
   )
 }
-/** The same over the picture, on a phone and where no companion is open. There a trial is answered from here as well. */
+/** The same over the picture of a phone. */
 export function changeOver() {
-  if (state.describing || (!phone() && state.beside)) return null
-  const inside = changeBar() ?? (phone() ? state.trial && beforeAfter() : trialBrief())
+  if (state.describing || !phone()) return null
+  const inside = changeBar() ?? (state.trial && beforeAfter())
   return inside && h('div.changeOver', inside)
 }

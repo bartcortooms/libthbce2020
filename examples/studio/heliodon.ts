@@ -118,8 +118,15 @@ function build({ run: first, W, H }: Asked) {
     layer = (inside: SVGElement) => s('svg.sunway', { viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' }, inside),
     room = h('div.heliodonRoom', { style: { 'aspect-ratio': `${W} / ${H}` } }),
     words = h('span'),
+    // The longest words it can say keep their room, so that night and day move nothing.
+    longest = h('span.longest', { 'aria-hidden': 'true' }),
     play = h('button.play', { type: 'button', onclick: () => (stop ? pause() : start()) }),
-    node = h('figure.heliodon', { style: { 'max-width': W + 'px' } }, room, h('figcaption', words, play))
+    node = h(
+      'figure.heliodon',
+      { style: { 'max-width': W + 'px' } },
+      room,
+      h('figcaption', h('span.sunWords', words, longest), play)
+    )
   let asked: Asked,
     shut: Series | undefined,
     /** The hour on screen, in hours of the year. It can lie between two. */
@@ -170,6 +177,13 @@ function build({ run: first, W, H }: Asked) {
       mark = s('circle.sunAt', { cx: x, cy: y, r: 6 })
     ;(view.hidden(at) ? back : front).append(mark)
   }
+  const said = (sun: Sun, closed: number) =>
+    wordsOf(sun, closed, Boolean(shape.shutters), {
+      veils: house.veils,
+      joined: Boolean(shape.beside?.length)
+    }).map(item => h('span', item))
+  /** The sun high in the north-west, in winter and in summer: with bare trees and with leaves. */
+  const sizes = () => fill(longest, ...[0, 4380].map(hour => h('span', said([88, 135, hour], 0.88))))
   /** Sets the sun and the shutters to a moment, between two hours as well. */
   function set(at: number) {
     now = at
@@ -183,13 +197,7 @@ function build({ run: first, W, H }: Asked) {
     const closed = shut ? shut[wrap(whole)] * (1 - part) + shut[wrap(whole + 1)] * part : 0
     house.light(sunAt(asked.run, at - 0.5), closed)
     const row = wrap(Math.round(at))
-    fill(
-      words,
-      wordsOf(sunAt(asked.run, row - 0.5), shut?.[row] ?? 0, Boolean(shape.shutters), {
-        veils: house.veils,
-        joined: Boolean(shape.beside?.length)
-      }).map(item => h('span', item))
-    )
+    fill(words, said(sunAt(asked.run, row - 0.5), shut?.[row] ?? 0))
   }
   /** Goes to an hour. The light sweeps there when it is near. */
   function sweep(to: number) {
@@ -232,6 +240,7 @@ function build({ run: first, W, H }: Asked) {
     }
     requestAnimationFrame(step)
   }
+  sizes()
   return {
     node,
     show(next: Asked) {

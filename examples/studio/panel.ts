@@ -9,7 +9,6 @@ import { choices, exacts, titles } from './options.ts'
 import { computed, digits, mains, names, tightest } from './figures.ts'
 import { between, endsFor } from './ends.ts'
 import { figuresFor } from './results.ts'
-import { ownEntry } from './houses.ts'
 import { isSection, largestBay } from './model.ts'
 import { decide, decisions, describedBy } from './own.ts'
 import type { Path } from './budget.ts'
@@ -331,7 +330,6 @@ export function panel(key: Offered) {
     intro ? h('p', intro) : null,
     lossHere(key),
     knownHere(key),
-    key === 'example' ? ownEntry() : null,
     list.length
       ? [
           h(
@@ -344,7 +342,7 @@ export function panel(key: Offered) {
       : null,
     key === 'future'
       ? h(
-          'button.second.wide',
+          'button.second.under',
           { type: 'button', onclick: () => go({ sheet: 'weather' }) },
           L('Vos années météo…', 'Your weather years…')
         )
