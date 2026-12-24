@@ -1,6 +1,6 @@
 # What of Annexe III is covered
 
-**2,476 of 3,387 equation numbers are cited (about 73 %). 5 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**2,543 of 3,387 equation numbers are cited (about 75 %). 5 of the 124 sheets in the table have nothing: no component and no cited equation.**
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026. STATUS.md may not list the newest components yet.
 
@@ -134,7 +134,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 16.10 | Heat pumps on water or glycol, with unglazed solar collectors (Heliopac) | 1542–1576 | 31 of 34 | [loop-of-unglazed-collectors](components/loop-of-unglazed-collectors.yaml), [solar-heat-pump-in-an-hour](components/solar-heat-pump-in-an-hour.yaml), [solar-heat-pump-performance-table](components/solar-heat-pump-performance-table.yaml), [two-part-store-demand](components/two-part-store-demand.yaml), [two-part-store-demand-of-the-backup](components/two-part-store-demand-of-the-backup.yaml), [two-part-store-draw](components/two-part-store-draw.yaml), [two-part-store-heat-pump](components/two-part-store-heat-pump.yaml), [two-part-store-losses](components/two-part-store-losses.yaml), [two-part-store-totals](components/two-part-store-totals.yaml), [two-part-store-zones](components/two-part-store-zones.yaml) | 2893, 2919–2920 | Eqs. 2893, 2919 and 2920 are starting values, which the components give as such. |
 | 16.11 | Heat pump for several uses, Acquarevia+ | 1577–1589 | 11 of 11 | [cold-from-making-hot-water](components/cold-from-making-hot-water.yaml), [cold-from-making-hot-water-data](components/cold-from-making-hot-water-data.yaml) | – | Every numbered equation is cited. |
 | 16.12 | Water heater on the return of a floor heating (AUER Edel Eau) | 1590–1605 | 15 of 41 | [water-heater-on-heating-water-effect-on-the-rooms](components/water-heater-on-heating-water-effect-on-the-rooms.yaml), [water-heater-on-heating-water-part-load-data](components/water-heater-on-heating-water-part-load-data.yaml), [water-heater-on-heating-water-performance-table](components/water-heater-on-heating-water-performance-table.yaml), [water-heater-on-heating-water-source](components/water-heater-on-heating-water-source.yaml) | 2941, 2952–2976 | Eqs. 2941 and 2952–2976 repeat the hour of 8.23, which heat-pump-in-an-hour calculates. |
-| 16.13 | Heat pumps on waste water | 1606–1662 | 1 of 156 | – | 2978–2988, 2990–3133 | Nothing written. Eq. 2989 is cited by hot-water-needs, for a constant of one option. |
+| 16.13 | Heat pumps on waste water | 1606–1662 | 68 of 156 | [waste-water-of-dwellings](components/waste-water-of-dwellings.yaml), [waste-water-tank](components/waste-water-tank.yaml), [waste-water-vat-end](components/waste-water-vat-end.yaml), [waste-water-vat-heat](components/waste-water-vat-heat.yaml), [waste-water-vat-start](components/waste-water-vat-start.yaml) | 2978–2988, 2990–2992, 2999, 3015–3022, 3025–3039, 3045, 3085–3133 | The machine and its pump (3085–3098) and the hot water tank with a changing level (3099–3133). Eqs. 2978–2992 repeat the hot water needs, and 3015–3022, 3025–3039 and 3045 derive an equation that is cited. |
 | 16.14 | Radiator with computers (Q.rad) | 1663–1670 | 13 of 13 | [radiator-with-computers](components/radiator-with-computers.yaml) | – | Every numbered equation is cited. |
 | 16.15 | Boiler with computers (QB1) | 1671–1678 | 11 of 11 | [boiler-with-computers](components/boiler-with-computers.yaml), [loop-heater-with-computers](components/loop-heater-with-computers.yaml) | – | Every numbered equation is cited. |
 | 16.16 | Heat pump as a backup of a tank | 1679–1692 | 11 of 11 | [element-beside-a-backup-heat-pump](components/element-beside-a-backup-heat-pump.yaml) | – | Every numbered equation is cited. The rest of the sheet repeats 8.23. |
@@ -165,7 +165,7 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 Counted on 23 December 2026.
 
 - The equation numbers of the Annexe run from 1 to 3,387. 834 of them are in part 16.
-- 2,476 are cited by at least one of the 291 components, about 73 %.
+- 2,543 are cited by at least one of the 296 components, about 75 %.
 
 A script takes the numbers at the right margin of the PDF’s text, sheet by sheet, and compares them with the single numbers, lists and ranges under `eq` in each component.
 

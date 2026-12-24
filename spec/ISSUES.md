@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 227 |
-| Contradictions | Two places in the text disagree | 805 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1098 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 489 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 230 |
+| Contradictions | Two places in the text disagree | 810 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1111 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 495 |
 
 ## Errors
 
@@ -2185,6 +2185,35 @@ Status: No official correction known.
 In 2012: The same words (p. 671).
 
 Status: The text itself settles it.
+
+### What does the collecting pipe lose, and how much does that cool the water?
+
+[Waste water tank with a changing level, the source of a heat pump](components/waste-water-tank.yaml), `loss-of-the-collecting-pipe` · Eq. 3001, p. 1619, with the list on p. 1617
+
+- `balance-of-the-pipe` **(chosen)**: The coefficient times the length and the difference with the air, taken from the heat of the water that runs through. The water never becomes colder than the air.
+- `no-loss`: Nothing. The temperatures of Eq. 2998 have the losses of the pipes in them.
+- `as-printed`: The loss, for which there is no formula, divided by the loss coefficient of a metre of pipe.
+
+Status: No official answer known.
+
+### Is water that is colder than the lowest temperature allowed warmed to it?
+
+[Waste water vat with heat exchangers at the end of an hour](components/waste-water-vat-end.yaml), `water-below-the-limit` · Eqs. 3072 to 3078, pp. 1632 and 1633
+
+- `only-with-heat-of-the-other-parts` **(chosen)**: Yes, as printed, if the parts that follow have the heat for it. If not, cold water stays as cold as it is in that hour.
+- `always`: Yes, as printed. The heat that is missing comes from nothing.
+- `never`: No. Cold water stays as cold as it is.
+
+Status: No official answer known.
+
+### Can the buffer tank become warmer than the waste water that warms it?
+
+[Heat that a heat pump on waste water gets from its vat](components/waste-water-vat-heat.yaml), `buffer-tank-warmer-than-the-vat` · Eqs. 3062 and 3068, p. 1631
+
+- `as-printed` **(chosen)**: In the calculation yes. Its temperature includes the heat that the machine uses in the same hour, and that heat is subtracted only in the next.
+- `never-warmer`: No. The heat stops when the buffer tank is as warm as the vat.
+
+Status: No official answer known.
 
 ### How long does the hour last after the drying has stopped?
 
@@ -9884,6 +9913,54 @@ Status: The equation and its sentence support the choice. No official answer kno
 - `from`: In the 6th and the 72nd, as the sentences say.
 
 In 2012: The same sentences and formulas (Eqs. 1105 and 1106, pp. 671 and 672).
+
+Status: No official answer known.
+
+### Do the taps send at most 392 or 500 litres per adult and week to the drain?
+
+[Waste water of the dwellings on a heat pump for waste water](components/waste-water-of-dwellings.yaml), `weekly-limit-per-adult` · Eq. 2989, p. 1611, against Eq. 1690, p. 1056
+
+- `water-of-the-needs` **(chosen)**: 392 litres. The waste water is the water that hot-water-needs has for the same taps.
+- `litres-500-for-both`: 500 litres, as this sheet prints, for the need and for the waste water of a building with such a heat pump.
+- `litres-500-in-the-drain-only`: 500 litres for the waste water, and 392 for the need. Multiply V_uw by min(500, 40·A/N) / min(392, 40·A/N) of each emitter, with its floor area A and its number of adults N.
+
+In 2012: Eqs. 1418 and 1422, p. 947, print 500 for all dwellings.
+
+Status: No official answer known.
+
+### Does the factor 1.2 hold for every loss coefficient, or only for one without proof?
+
+[Waste water tank with a changing level, the source of a heat pump](components/waste-water-tank.yaml), `status-of-the-loss` · Eq. 3003, p. 1619, against the status and UAs_util_GW, pp. 1616 and 1617
+
+- `by-the-status` **(chosen)**: Only for one without proof. Certified 1 and tested 1.1, as for other tanks (Eqs. 1766 and 1767, p. 1091).
+- `always`: For every one, as printed.
+
+Status: No official answer known.
+
+### Is the air around the waste water tank always at 20 °C?
+
+[Waste water tank with a changing level, the source of a heat pump](components/waste-water-tank.yaml), `air-around-the-tank` · List of constants, p. 1618, against θamb(h) in Eq. 3005, p. 1620
+
+- `always-20` **(chosen)**: Yes, as the list of constants says.
+- `place-of-the-generation`: No. It is the temperature around the generation, as for the vat of the other system (p. 1621).
+
+Status: No official answer known.
+
+### Is the water that the machine used counted from the temperature at the start of that hour, or after it?
+
+[Waste water tank with a changing level, the source of a heat pump](components/waste-water-tank.yaml), `temperature-of-the-water-used` · Formula of Vp_GW, p. 1619, against its line in the table on p. 1618
+
+- `at-the-start` **(chosen)**: At the start, θamont(h−1), as the formula prints. That is the temperature with which the machine calculated.
+- `after-the-hour`: After it, θz_GW(h), as the table says.
+
+Status: No official answer known. The effect is very small.
+
+### Is the coefficient of the exchangers entered or fixed?
+
+[Heat that a heat pump on waste water gets from its vat](components/waste-water-vat-heat.yaml), `coefficient-of-the-exchangers` · UAsurface among the parameters on p. 1621 and among the constants on p. 1623
+
+- `fixed` **(chosen)**: Fixed, 170 W/(m²·K).
+- `entered`: Entered by the user. Pass that value as UA_surface.
 
 Status: No official answer known.
 
@@ -20740,6 +20817,128 @@ In 2012: The same formula (Eq. 1104, p. 671).
 
 Status: No official answer known.
 
+### Which temperature has the waste water in an hour without any?
+
+[Waste water of the dwellings on a heat pump for waste water](components/waste-water-of-dwellings.yaml), `no-water-in-this-hour` · Eq. 2998, p. 1613
+
+- `that-of-the-taps` **(chosen)**: 33 °C, that of the water of the taps.
+- `as-printed`: None. The formula divides 0 by 0.
+
+Status: No official answer known, and none is needed.
+
+### Do the columns 1 to 24 follow legal time or UTC?
+
+[Waste water of the dwellings on a heat pump for waste water](components/waste-water-of-dwellings.yaml), `clock-of-the-machines` · Tables of p. 1614
+
+- `legal-time` **(chosen)**: Legal time. Column 1 is the hour from midnight.
+- `utc`: UTC. Pass the day and hour of that clock.
+
+Status: No official answer known.
+
+### Which week holds in the last 25 hours of the year?
+
+[Waste water of the dwellings on a heat pump for waste water](components/waste-water-of-dwellings.yaml), `last-day-of-the-year` · Tables of pp. 1614 and 1615, with p. 56
+
+- `first-week-of-january` **(chosen)**: Week 1 of month 1, as if the count started again.
+- `last-week-of-december`: Week 4 of month 12, a week of holiday without any water of the machines.
+
+Status: Ours. No official answer known.
+
+### Does the heat that the waste water tank loses warm the building?
+
+[Waste water tank with a changing level, the source of a heat pump](components/waste-water-tank.yaml), `losses-for-the-rooms` · PeGW, a result of the sheet (pp. 1617 and 1620)
+
+- `nowhere` **(chosen)**: No. No passage takes this result.
+- `as-for-a-hot-water-tank`: Yes, if the generation stands in the heated volume, as p. 1092 says for its tanks. Add Pe_GW to the losses of the generation.
+
+Status: No official answer known.
+
+### What happens if the machine uses more water than the tank holds?
+
+[Waste water tank with a changing level, the source of a heat pump](components/waste-water-tank.yaml), `more-water-than-there-is` · Eq. 3002, p. 1619, with p. 1634
+
+- `limit-of-the-machine` **(chosen)**: It cannot: P_max_amont limits its heat. The volume stops at 0, also against a rest of rounding.
+- `as-printed`: The volume can fall below 0.
+
+Status: No official answer known.
+
+### Which temperature has a tank that was empty?
+
+[Waste water tank with a changing level, the source of a heat pump](components/waste-water-tank.yaml), `empty-tank` · Eqs. 3007 and 3008, p. 1620
+
+- `nothing-to-cool` **(chosen)**: An empty tank loses nothing. Its temperature becomes that of the water that ran in, and stays as it was if none did.
+- `as-printed`: None. Both formulas divide by 0.
+
+Status: No official answer known, and none is needed.
+
+### Which final temperature has a part of the water that is not there?
+
+[Waste water vat with heat exchangers at the end of an hour](components/waste-water-vat-end.yaml), `part-without-water` · Eqs. 3072, 3074, 3076 and 3078, pp. 1632 and 1633
+
+- `limit-of-the-formula` **(chosen)**: The old water that leaves gets what the formula gives for a very small volume: the lowest temperature allowed if heat was taken in this hour, and otherwise the temperature it had. For the other parts it has no effect, and they keep their temperature.
+- `unchanged`: Every part that is not there keeps the temperature it had.
+- `that-of-the-last-water-that-left`: The old water that leaves keeps the temperature of the last hour in which water did leave.
+- `no-layers-after-it`: It does not matter, because the vat has no layers in the next hour.
+
+Status: No official answer known.
+
+### Does the heat that the vat loses warm the building?
+
+[Waste water vat with heat exchangers at the end of an hour](components/waste-water-vat-end.yaml), `losses-for-the-rooms` · Eqs. 3080 and 3083, p. 1633, with the list of results on p. 1622
+
+- `nowhere` **(chosen)**: No. The sheet uses it for the water of the vat only.
+- `as-for-a-hot-water-tank`: Yes, if the vat stands in the heated volume, as p. 1092 says for the tanks of a generation. Add Pe_dec and Pe_ech to the losses of the generation.
+
+Status: No official answer known.
+
+### Which power is the greatest power of the machine, PMaxPAC(h)?
+
+[Heat that a heat pump on waste water gets from its vat](components/waste-water-vat-heat.yaml), `greatest-power-of-which-hour` · Eq. 3062, p. 1631, with pp. 1621 and 1636
+
+- `full-load-of-the-hour-before` **(chosen)**: What it gives at full load at the temperatures of the hour before.
+- `full-load-of-this-hour`: The same at the temperatures of this hour.
+- `heat-from-the-source`: What it can take from the buffer tank: that heat without the electricity of its compressor.
+- `full-load-after-the-draw`: What it gives at full load in this hour, with the source at the temperature of Eq. 3047, before the vat adds heat.
+- `nominal`: A fixed number: what it gives at the pivot of its table.
+
+Status: No official answer known. The limit matters only in the hours in which it is the smallest of the three.
+
+### Is the greatest power of the source heat that the machine can take, or heat that it can give?
+
+[Heat that a heat pump on waste water gets from its vat](components/waste-water-vat-heat.yaml), `heat-taken-or-heat-given` · Eq. 3069, p. 1631, with PmaxSourceAmont, p. 1622, and Pfousource_amont_maxi, p. 1634
+
+- `heat-taken` **(chosen)**: Heat that the machines can take from the buffer tank. Before it limits what one machine gives, divide it by R_dim and turn it into heat given, as Eqs. 1453 to 1455 (p. 929) do for extracted air.
+- `heat-given`: Heat that they can give, as it stands. Divide it by R_dim only.
+
+Status: No official answer known. The formula here is the same for both.
+
+### Which temperatures has the vat when the calculation starts?
+
+[Waste water vat with heat exchangers at the start of an hour](components/waste-water-vat-start.yaml), `first-hour` · Eqs. 3048 and 3057, pp. 1629 and 1630
+
+- `all-at-the-air` **(chosen)**: All water in the vat has the temperature of the air around it, also in the settling zone.
+- `settling-zone-with-waste-water`: The settling zone starts with the temperature of the first waste water.
+
+Status: Ours for the settling zone. No official answer known.
+
+### Which temperature has the settling zone if there is none and no water comes?
+
+[Waste water vat with heat exchangers at the start of an hour](components/waste-water-vat-start.yaml), `water-that-was-not-there` · Eq. 3048, p. 1629
+
+- `that-of-the-arriving-water` **(chosen)**: That of the waste water of this hour.
+- `as-printed`: None. The formula divides by 0.
+
+Status: No official answer known, and none is needed.
+
+### What if the water that leaves last was warmer than the mean, or the new water is colder?
+
+[Waste water vat with heat exchangers at the start of an hour](components/waste-water-vat-start.yaml), `layers-the-wrong-way-round` · Eq. 3053, p. 1630
+
+- `as-printed` **(chosen)**: The difference is then below 0, and the water that stays is colder than the water that leaves.
+- `no-layers`: There are then no layers.
+
+Status: No official answer known.
+
 ### What is the humidity of a group before the first hour of the year?
 
 [Humidity of the air in a group at the end of an hour](components/water-balance-of-a-group.yaml), `first-hour` · Table 89, p. 544, Eq. 834, p. 548, and Table 21, p. 137
@@ -26285,6 +26484,60 @@ Status: The equation supports the choice.
 In 2012: The same formulas (pp. 671 and 672).
 
 Status: The text itself settles it.
+
+### Which number of adults do the machines follow, that of the zone or that of the emitter?
+
+[Waste water of the dwellings on a heat pump for waste water](components/waste-water-of-dwellings.yaml), `adults-of-the-zone` · Nadeq in Eqs. 2993 and 2994, p. 1612, with p. 1611
+
+- `of-the-emitter` **(chosen)**: That of Eq. 2988, for the dwellings whose water comes here.
+- `of-the-zone`: That of the scenarios for the whole zone (Eqs. 32 to 36, p. 60). Pass it as Nadeq.
+
+Status: No official answer known.
+
+### Is the water that the machine uses counted from the heat that it gives, or from the heat that it takes from the water?
+
+[Waste water tank with a changing level, the source of a heat pump](components/waste-water-tank.yaml), `heat-given-or-heat-taken` · Formula of Vp_GW and list of inputs, pp. 1616 and 1619
+
+- `heat-given` **(chosen)**: From the heat that it gives, as printed.
+- `heat-taken`: From the heat that it takes: what it gives without the electricity of its compressor. With a COP of 4 that is a quarter less water. Pass it as Q_fou_PAC_1.
+
+Status: The page settles it. No official answer known.
+
+### Does the loss follow the water at the start of this hour or of the hour before?
+
+[Waste water tank with a changing level, the source of a heat pump](components/waste-water-tank.yaml), `level-for-the-loss` · Eq. 3004, p. 1620, which prints no hour
+
+- `this-hour` **(chosen)**: Of this hour, which Eq. 3002 has just given.
+- `hour-before`: Of the hour before, like the temperature in Eq. 3005.
+
+Status: The order of the formulas settles it.
+
+### Is the heat taken in the hour before that of one machine or of all?
+
+[Heat that a heat pump on waste water gets from its vat](components/waste-water-vat-heat.yaml), `heat-of-one-machine` · Eqs. 3046 and 3047, p. 1629, with Eqs. 1332 to 1334, p. 820
+
+- `of-one-machine` **(chosen)**: Of one machine, because Eq. 3047 multiplies it by their number.
+- `of-all-machines`: Of all machines, and Eq. 3047 multiplies it once more.
+
+Status: The balance of the buffer tank settles it.
+
+### Is the power in the limit of the buffer tank that of one machine or of all?
+
+[Heat that a heat pump on waste water gets from its vat](components/waste-water-vat-heat.yaml), `one-machine-or-all` · Eq. 3062, p. 1631, against Eq. 3047, p. 1629
+
+- `all-machines` **(chosen)**: Of all machines, R_dim times that of one.
+- `one-machine`: Of one machine. The formula does not multiply it.
+
+Status: No official answer known. Without effect with one machine.
+
+### Is the temperature of the air the state before the first hour, or the result of it?
+
+[Heat that a heat pump on waste water gets from its vat](components/waste-water-vat-heat.yaml), `first-hour-of-the-buffer-tank` · Eq. 3070, p. 1632
+
+- `result-of-it` **(chosen)**: The result, in place of Eq. 3068. The vat then gives no heat in that hour.
+- `before-it`: The state before it. The first hour then runs like every other.
+
+Status: No official answer known.
 
 ### Is ρi,g(h−1) made from the air at the end of the previous hour, or is it the density that the previous hour worked with?
 

@@ -233,6 +233,7 @@ last-hours-of-the-year:
   follows: first-week-of-january
   members:
     occupants-and-internal-gains.last-day-of-the-year: { first-week-of-january: first-week-of-january, last-week-of-december: last-week-of-december }
+    waste-water-of-dwellings.last-day-of-the-year: { first-week-of-january: first-week-of-january, last-week-of-december: last-week-of-december }
     zone-schedules.last-day-of-the-year: { first-week-of-january: first-week-of-january, last-week-of-december: last-week-of-december }
     legal-time.days-after-week-52: { first-week-of-january: first-week-of-the-year, last-week-of-december: fifth-week-of-december, no-week: none, otherwise: 'The 52 weeks on p. 56 leave these hours out. This sheet only marks the gap, and zone-schedules decides which factors hold there.' }
 

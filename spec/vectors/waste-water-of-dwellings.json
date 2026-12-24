@@ -1,0 +1,2648 @@
+{
+ "component": "waste-water-of-dwellings",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-w01",
+   "why": "ordinary hour, weekday, both machines",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 187.35,
+    "Nadeq": 42.6,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 9,
+    "m": 1,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 14.10912,
+    "V_hor_LV": 5.173344,
+    "V_EG_hor": 206.632464,
+    "T_EG_hor": 33.3755467969447
+   }
+  },
+  {
+   "id": "reader-w02",
+   "why": "first hour (column 1) of the first day",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 31.2,
+    "Nadeq": 42.6,
+    "Is_LL_LV": 1,
+    "jsem": 1,
+    "h_jour": 1,
+    "m": 3,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 2.24928,
+    "V_hor_LV": 2.474208,
+    "V_EG_hor": 35.923488,
+    "T_EG_hor": 34.0331157152668
+   }
+  },
+  {
+   "id": "reader-w03",
+   "why": "last hour (column 24) of day 7, last week of December: both factors 0",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 55.5,
+    "Nadeq": 42.6,
+    "Is_LL_LV": 1,
+    "jsem": 7,
+    "h_jour": 24,
+    "m": 12,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 55.5,
+    "T_EG_hor": 33
+   }
+  },
+  {
+   "id": "reader-w04",
+   "why": "same hour one week earlier: factors 1 and 1.05",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 55.5,
+    "Nadeq": 42.6,
+    "Is_LL_LV": 1,
+    "jsem": 7,
+    "h_jour": 24,
+    "m": 12,
+    "s": 3
+   },
+   "expect": {
+    "V_hor_LL": 2.0448,
+    "V_hor_LV": 4.723488,
+    "V_EG_hor": 62.268288,
+    "T_EG_hor": 34.1378555967365
+   }
+  },
+  {
+   "id": "reader-w05",
+   "why": "fifth week of August, day 6, hour 15 (largest dishwasher key 0.014)",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 44.25,
+    "Nadeq": 17.5,
+    "Is_LL_LV": 1,
+    "jsem": 6,
+    "h_jour": 15,
+    "m": 8,
+    "s": 5
+   },
+   "expect": {
+    "V_hor_LL": 3.024,
+    "V_hor_LV": 2.7489,
+    "V_EG_hor": 50.0229,
+    "T_EG_hor": 33.8242924740469
+   }
+  },
+  {
+   "id": "reader-w06",
+   "why": "second week of August: factors 0, tap water only, T = 33 exactly",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 44.25,
+    "Nadeq": 17.5,
+    "Is_LL_LV": 1,
+    "jsem": 3,
+    "h_jour": 14,
+    "m": 8,
+    "s": 2
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 44.25,
+    "T_EG_hor": 33
+   }
+  },
+  {
+   "id": "reader-w07",
+   "why": "no tap water, machines only: T above 33",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 0,
+    "Nadeq": 17.5,
+    "Is_LL_LV": 1,
+    "jsem": 5,
+    "h_jour": 21,
+    "m": 6,
+    "s": 2
+   },
+   "expect": {
+    "V_hor_LL": 1.89,
+    "V_hor_LV": 2.2869,
+    "V_EG_hor": 4.1769,
+    "T_EG_hor": 41.2126696832579
+   }
+  },
+  {
+   "id": "reader-w08",
+   "why": "flag off: tap water only",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 187.35,
+    "Nadeq": 42.6,
+    "Is_LL_LV": 0,
+    "jsem": 2,
+    "h_jour": 9,
+    "m": 1,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 187.35,
+    "T_EG_hor": 33
+   }
+  },
+  {
+   "id": "reader-w09",
+   "why": "flag off and no tap water: 0/0",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 0,
+    "Nadeq": 42.6,
+    "Is_LL_LV": 0,
+    "jsem": 2,
+    "h_jour": 3,
+    "m": 1,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 0
+   }
+  },
+  {
+   "id": "reader-w10",
+   "why": "flag on, factor 0 and no tap water: 0/0",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 0,
+    "Nadeq": 42.6,
+    "Is_LL_LV": 1,
+    "jsem": 4,
+    "h_jour": 3,
+    "m": 8,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 0
+   }
+  },
+  {
+   "id": "reader-w11",
+   "why": "February week 4: laundry factor falls from 1.2 to 1.1, dishwashers stay at 1.05",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 63.9,
+    "Nadeq": 8.05,
+    "Is_LL_LV": 1,
+    "jsem": 6,
+    "h_jour": 10,
+    "m": 2,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 3.61284,
+    "V_hor_LV": 1.004157,
+    "V_EG_hor": 68.516997,
+    "T_EG_hor": 33.2198338464834
+   }
+  },
+  {
+   "id": "reader-w12",
+   "why": "February week 3, same hour",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 63.9,
+    "Nadeq": 8.05,
+    "Is_LL_LV": 1,
+    "jsem": 6,
+    "h_jour": 10,
+    "m": 2,
+    "s": 3
+   },
+   "expect": {
+    "V_hor_LL": 3.94128,
+    "V_hor_LV": 1.004157,
+    "V_EG_hor": 68.845437,
+    "T_EG_hor": 33.2187850881098
+   }
+  },
+  {
+   "id": "reader-w13",
+   "why": "day 5, hour 13: last weekday row",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 20.4,
+    "Nadeq": 8.05,
+    "Is_LL_LV": 1,
+    "jsem": 5,
+    "h_jour": 13,
+    "m": 7,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 0.92736,
+    "V_hor_LV": 0.63756,
+    "V_EG_hor": 21.96492,
+    "T_EG_hor": 33.4353942559317
+   }
+  },
+  {
+   "id": "reader-w14",
+   "why": "day 6, hour 13: first weekend row (laundry 0.006 -> 0.011)",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 20.4,
+    "Nadeq": 8.05,
+    "Is_LL_LV": 1,
+    "jsem": 6,
+    "h_jour": 13,
+    "m": 7,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 1.70016,
+    "V_hor_LV": 0.63756,
+    "V_EG_hor": 22.73772,
+    "T_EG_hor": 33.4205962603111
+   }
+  },
+  {
+   "id": "reader-a01-cap500",
+   "why": "dwellings of exactly 10 m2 (limit not covered by the printed inequalities); need 400 lies between the caps",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 80.59392,
+    "Nadeq": 20,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 9,
+    "m": 1,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 6.624,
+    "V_hor_LV": 2.4288,
+    "V_EG_hor": 89.64672,
+    "T_EG_hor": 33.4063952367694
+   }
+  },
+  {
+   "id": "reader-a01-cap392",
+   "why": "dwellings of exactly 10 m2 (limit not covered by the printed inequalities); need 400 lies between the caps",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 78.9820416,
+    "Nadeq": 20,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 9,
+    "m": 1,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 6.624,
+    "V_hor_LV": 2.4288,
+    "V_EG_hor": 88.0348416,
+    "T_EG_hor": 33.4138361509814
+   }
+  },
+  {
+   "id": "reader-a02-cap500",
+   "why": "dwellings of exactly 50 m2 (limit not covered); N_max exactly 1.75",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 105.77952,
+    "Nadeq": 21,
+    "Is_LL_LV": 1,
+    "jsem": 6,
+    "h_jour": 15,
+    "m": 8,
+    "s": 5
+   },
+   "expect": {
+    "V_hor_LL": 3.6288,
+    "V_hor_LV": 3.29868,
+    "V_EG_hor": 112.707,
+    "T_EG_hor": 33.4390162101733
+   }
+  },
+  {
+   "id": "reader-a02-cap392",
+   "why": "dwellings of exactly 50 m2 (limit not covered); N_max exactly 1.75",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 82.93114368,
+    "Nadeq": 21,
+    "Is_LL_LV": 1,
+    "jsem": 6,
+    "h_jour": 15,
+    "m": 8,
+    "s": 5
+   },
+   "expect": {
+    "V_hor_LL": 3.6288,
+    "V_hor_LV": 3.29868,
+    "V_EG_hor": 89.85862368,
+    "T_EG_hor": 33.5506449795649
+   }
+  },
+  {
+   "id": "reader-a03-cap500",
+   "why": "dwellings below 10 m2: N = 1, no cap binds",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 37.366272,
+    "Nadeq": 20,
+    "Is_LL_LV": 1,
+    "jsem": 3,
+    "h_jour": 20,
+    "m": 10,
+    "s": 2
+   },
+   "expect": {
+    "V_hor_LL": 2.88,
+    "V_hor_LV": 2.3232,
+    "V_EG_hor": 42.569472,
+    "T_EG_hor": 33.8186148045247
+   }
+  },
+  {
+   "id": "reader-a03-cap392",
+   "why": "dwellings below 10 m2: N = 1, no cap binds",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 37.366272,
+    "Nadeq": 20,
+    "Is_LL_LV": 1,
+    "jsem": 3,
+    "h_jour": 20,
+    "m": 10,
+    "s": 2
+   },
+   "expect": {
+    "V_hor_LL": 2.88,
+    "V_hor_LV": 2.3232,
+    "V_EG_hor": 42.569472,
+    "T_EG_hor": 33.8186148045247
+   }
+  },
+  {
+   "id": "reader-a04-cap500",
+   "why": "two emitters: 30 m2 and 80 m2 dwellings, second with simplified correction",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 129.51858,
+    "Nadeq": 33.02,
+    "Is_LL_LV": 1,
+    "jsem": 7,
+    "h_jour": 11,
+    "m": 2,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 14.819376,
+    "V_hor_LV": 3.6612576,
+    "V_EG_hor": 147.9992136,
+    "T_EG_hor": 33.3710753771194
+   }
+  },
+  {
+   "id": "reader-a04-cap392",
+   "why": "two emitters: 30 m2 and 80 m2 dwellings, second with simplified correction",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 101.54256672,
+    "Nadeq": 33.02,
+    "Is_LL_LV": 1,
+    "jsem": 7,
+    "h_jour": 11,
+    "m": 2,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 14.819376,
+    "V_hor_LV": 3.6612576,
+    "V_EG_hor": 120.02320032,
+    "T_EG_hor": 33.457568735491
+   }
+  },
+  {
+   "id": "reader-a05-cap500",
+   "why": "12 m2: need 462.65 between the two caps; no machines",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 100.7424,
+    "Nadeq": 20.75,
+    "Is_LL_LV": 0,
+    "jsem": 2,
+    "h_jour": 9,
+    "m": 1,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 100.7424,
+    "T_EG_hor": 33
+   }
+  },
+  {
+   "id": "reader-a05-cap392",
+   "why": "12 m2: need 462.65 between the two caps; no machines",
+   "origin": "independent-reading",
+   "given": {
+    "V_uw": 85.358196,
+    "Nadeq": 20.75,
+    "Is_LL_LV": 0,
+    "jsem": 2,
+    "h_jour": 9,
+    "m": 1,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 85.358196,
+    "T_EG_hor": 33
+   }
+  },
+  {
+   "id": "a-weekday-morning",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 320,
+    "Nadeq": 40,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 9,
+    "m": 3,
+    "s": 5
+   },
+   "expect": {
+    "V_hor_LL": 12.672,
+    "V_hor_LV": 4.6464,
+    "V_EG_hor": 337.3184,
+    "T_EG_hor": 33.20661784237089
+   },
+   "intermediate": {
+    "m_lu": 3,
+    "s_lu": 5,
+    "V_hebdo_LL": 960,
+    "V_hebdo_LV": 528
+   }
+  },
+  {
+   "id": "a-sunday-afternoon",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 320,
+    "Nadeq": 40,
+    "Is_LL_LV": 1,
+    "jsem": 7,
+    "h_jour": 15,
+    "m": 3,
+    "s": 5
+   },
+   "expect": {
+    "V_hor_LL": 9.504,
+    "V_hor_LV": 8.1312,
+    "V_EG_hor": 337.6352,
+    "T_EG_hor": 33.36124195581503
+   },
+   "intermediate": {
+    "m_lu": 3,
+    "s_lu": 5,
+    "V_hebdo_LL": 960,
+    "V_hebdo_LV": 528
+   }
+  },
+  {
+   "id": "a-hotel-without-machines",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 320,
+    "Nadeq": 0,
+    "Is_LL_LV": 0,
+    "jsem": 2,
+    "h_jour": 9,
+    "m": 3,
+    "s": 5
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 320,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 3,
+    "s_lu": 5,
+    "V_hebdo_LL": 0,
+    "V_hebdo_LV": 0
+   }
+  },
+  {
+   "id": "machines-that-drain-elsewhere",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 320,
+    "Nadeq": 40,
+    "Is_LL_LV": 0,
+    "jsem": 2,
+    "h_jour": 9,
+    "m": 3,
+    "s": 5
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 320,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 3,
+    "s_lu": 5,
+    "V_hebdo_LL": 0,
+    "V_hebdo_LV": 0
+   }
+  },
+  {
+   "id": "no-taps-in-use",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 0,
+    "Nadeq": 40,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 9,
+    "m": 3,
+    "s": 5
+   },
+   "expect": {
+    "V_hor_LL": 12.672,
+    "V_hor_LV": 4.6464,
+    "V_EG_hor": 17.3184,
+    "T_EG_hor": 37.02439024390244
+   },
+   "intermediate": {
+    "m_lu": 3,
+    "s_lu": 5,
+    "V_hebdo_LL": 960,
+    "V_hebdo_LV": 528
+   }
+  },
+  {
+   "id": "no-water-at-all",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 0,
+    "Nadeq": 0,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 9,
+    "m": 3,
+    "s": 5
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 0,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 3,
+    "s_lu": 5,
+    "V_hebdo_LL": 0,
+    "V_hebdo_LV": 0
+   }
+  },
+  {
+   "id": "a-week-of-holiday-in-august",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 0,
+    "Nadeq": 40,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 9,
+    "m": 8,
+    "s": 2
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 0,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 8,
+    "s_lu": 2,
+    "V_hebdo_LL": 960,
+    "V_hebdo_LV": 528
+   }
+  },
+  {
+   "id": "the-week-after-the-holiday",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 320,
+    "Nadeq": 40,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 9,
+    "m": 8,
+    "s": 3
+   },
+   "expect": {
+    "V_hor_LL": 9.216,
+    "V_hor_LV": 3.5904,
+    "V_EG_hor": 332.8064,
+    "T_EG_hor": 33.16182381108056
+   },
+   "intermediate": {
+    "m_lu": 8,
+    "s_lu": 3,
+    "V_hebdo_LL": 960,
+    "V_hebdo_LV": 528
+   }
+  },
+  {
+   "id": "the-last-week-of-december",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 320,
+    "Nadeq": 40,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 9,
+    "m": 12,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 320,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 12,
+    "s_lu": 4,
+    "V_hebdo_LL": 960,
+    "V_hebdo_LV": 528
+   }
+  },
+  {
+   "id": "the-last-day-of-the-year",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 320,
+    "Nadeq": 40,
+    "Is_LL_LV": 1,
+    "jsem": 1,
+    "h_jour": 9,
+    "m": 0,
+    "s": 0
+   },
+   "expect": {
+    "V_hor_LL": 13.248,
+    "V_hor_LV": 4.8576,
+    "V_EG_hor": 338.1056,
+    "T_EG_hor": 33.21550663461356
+   },
+   "intermediate": {
+    "m_lu": 1,
+    "s_lu": 1,
+    "V_hebdo_LL": 960,
+    "V_hebdo_LV": 528
+   }
+  },
+  {
+   "id": "the-last-hour-of-a-saturday",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 320,
+    "Nadeq": 40,
+    "Is_LL_LV": 1,
+    "jsem": 6,
+    "h_jour": 24,
+    "m": 7,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 1.536,
+    "V_hor_LV": 3.168,
+    "V_EG_hor": 324.704,
+    "T_EG_hor": 33.14634867448507
+   },
+   "intermediate": {
+    "m_lu": 7,
+    "s_lu": 4,
+    "V_hebdo_LL": 960,
+    "V_hebdo_LV": 528
+   }
+  },
+  {
+   "id": "refused-fifth-week-of-january",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 320,
+    "Nadeq": 40,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 9,
+    "m": 1,
+    "s": 5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-hour-25",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 320,
+    "Nadeq": 40,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 25,
+    "m": 3,
+    "s": 5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-day-8",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 320,
+    "Nadeq": 40,
+    "Is_LL_LV": 1,
+    "jsem": 8,
+    "h_jour": 9,
+    "m": 3,
+    "s": 5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-month-without-week",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 320,
+    "Nadeq": 40,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 9,
+    "m": 3,
+    "s": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-week-without-month",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 320,
+    "Nadeq": 40,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 9,
+    "m": 0,
+    "s": 5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-yes",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 320,
+    "Nadeq": 40,
+    "Is_LL_LV": 0.5,
+    "jsem": 2,
+    "h_jour": 9,
+    "m": 3,
+    "s": 5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-water",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": -1,
+    "Nadeq": 40,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 9,
+    "m": 3,
+    "s": 5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-number-of-adults",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 320,
+    "Nadeq": -1,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 9,
+    "m": 3,
+    "s": 5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 885.6,
+    "Nadeq": 37,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 4,
+    "m": 6,
+    "s": 2
+   },
+   "expect": {
+    "V_hor_LL": 3.996,
+    "V_hor_LV": 1.31868,
+    "V_EG_hor": 890.91468,
+    "T_EG_hor": 33.02220212602177
+   },
+   "intermediate": {
+    "m_lu": 6,
+    "s_lu": 2,
+    "V_hebdo_LL": 888,
+    "V_hebdo_LV": 488.4
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 12.1,
+    "Nadeq": 15.8,
+    "Is_LL_LV": 1,
+    "jsem": 6,
+    "h_jour": 7,
+    "m": 6,
+    "s": 2
+   },
+   "expect": {
+    "V_hor_LL": 0.68256,
+    "V_hor_LV": 0.375408,
+    "V_EG_hor": 13.157968,
+    "T_EG_hor": 33.42796273710348
+   },
+   "intermediate": {
+    "m_lu": 6,
+    "s_lu": 2,
+    "V_hebdo_LL": 379.2,
+    "V_hebdo_LV": 208.56
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 602.6,
+    "Nadeq": 53.7,
+    "Is_LL_LV": 1,
+    "jsem": 4,
+    "h_jour": 18,
+    "m": 6,
+    "s": 3
+   },
+   "expect": {
+    "V_hor_LL": 6.95952,
+    "V_hor_LV": 1.913868,
+    "V_EG_hor": 611.473388,
+    "T_EG_hor": 33.04694892789022
+   },
+   "intermediate": {
+    "m_lu": 6,
+    "s_lu": 3,
+    "V_hebdo_LL": 1288.8,
+    "V_hebdo_LV": 708.84
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 287.5,
+    "Nadeq": 72.6,
+    "Is_LL_LV": 0,
+    "jsem": 5,
+    "h_jour": 18,
+    "m": 8,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 287.5,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 8,
+    "s_lu": 1,
+    "V_hebdo_LL": 0,
+    "V_hebdo_LV": 0
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 214.2,
+    "Nadeq": 31.2,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 20,
+    "m": 3,
+    "s": 2
+   },
+   "expect": {
+    "V_hor_LL": 4.94208,
+    "V_hor_LV": 3.624192,
+    "V_EG_hor": 222.766272,
+    "T_EG_hor": 33.24403550641634
+   },
+   "intermediate": {
+    "m_lu": 3,
+    "s_lu": 2,
+    "V_hebdo_LL": 748.8,
+    "V_hebdo_LV": 411.84
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 601.7,
+    "Nadeq": 12,
+    "Is_LL_LV": 1,
+    "jsem": 6,
+    "h_jour": 19,
+    "m": 4,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 2.8512,
+    "V_hor_LV": 0.9504,
+    "V_EG_hor": 605.5016,
+    "T_EG_hor": 33.02354411615097
+   },
+   "intermediate": {
+    "m_lu": 4,
+    "s_lu": 4,
+    "V_hebdo_LL": 288,
+    "V_hebdo_LV": 158.4
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 19.6,
+    "Nadeq": 17,
+    "Is_LL_LV": 0,
+    "jsem": 5,
+    "h_jour": 14,
+    "m": 4,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 19.6,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 4,
+    "s_lu": 1,
+    "V_hebdo_LL": 0,
+    "V_hebdo_LV": 0
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 177.7,
+    "Nadeq": 11.8,
+    "Is_LL_LV": 1,
+    "jsem": 6,
+    "h_jour": 13,
+    "m": 2,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 3.42672,
+    "V_hor_LV": 1.308384,
+    "V_EG_hor": 182.435104,
+    "T_EG_hor": 33.10757666463139
+   },
+   "intermediate": {
+    "m_lu": 2,
+    "s_lu": 4,
+    "V_hebdo_LL": 283.2,
+    "V_hebdo_LV": 155.76
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 70.4,
+    "Nadeq": 56.8,
+    "Is_LL_LV": 1,
+    "jsem": 7,
+    "h_jour": 24,
+    "m": 9,
+    "s": 3
+   },
+   "expect": {
+    "V_hor_LL": 2.45376,
+    "V_hor_LV": 5.99808,
+    "V_EG_hor": 78.85184,
+    "T_EG_hor": 34.14101585961723
+   },
+   "intermediate": {
+    "m_lu": 9,
+    "s_lu": 3,
+    "V_hebdo_LL": 1363.2,
+    "V_hebdo_LV": 749.76
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 386.5,
+    "Nadeq": 38.2,
+    "Is_LL_LV": 1,
+    "jsem": 6,
+    "h_jour": 23,
+    "m": 10,
+    "s": 3
+   },
+   "expect": {
+    "V_hor_LL": 3.6672,
+    "V_hor_LV": 4.437312,
+    "V_EG_hor": 394.604512,
+    "T_EG_hor": 33.168674401776734
+   },
+   "intermediate": {
+    "m_lu": 10,
+    "s_lu": 3,
+    "V_hebdo_LL": 916.8,
+    "V_hebdo_LV": 504.24
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 344,
+    "Nadeq": 35,
+    "Is_LL_LV": 1,
+    "jsem": 7,
+    "h_jour": 4,
+    "m": 7,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 2.688,
+    "V_hor_LV": 1.0395,
+    "V_EG_hor": 347.7275,
+    "T_EG_hor": 33.04484114716265
+   },
+   "intermediate": {
+    "m_lu": 7,
+    "s_lu": 4,
+    "V_hebdo_LL": 840,
+    "V_hebdo_LV": 462
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 102.7,
+    "Nadeq": 54.7,
+    "Is_LL_LV": 1,
+    "jsem": 4,
+    "h_jour": 12,
+    "m": 3,
+    "s": 5
+   },
+   "expect": {
+    "V_hor_LL": 10.10856,
+    "V_hor_LV": 3.176976,
+    "V_EG_hor": 115.985536,
+    "T_EG_hor": 33.410867092945104
+   },
+   "intermediate": {
+    "m_lu": 3,
+    "s_lu": 5,
+    "V_hebdo_LL": 1312.8,
+    "V_hebdo_LV": 722.04
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 107.1,
+    "Nadeq": 33,
+    "Is_LL_LV": 1,
+    "jsem": 7,
+    "h_jour": 17,
+    "m": 6,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 6.4152,
+    "V_hor_LV": 3.52836,
+    "V_EG_hor": 117.04356,
+    "T_EG_hor": 33.45218549401607
+   },
+   "intermediate": {
+    "m_lu": 6,
+    "s_lu": 4,
+    "V_hebdo_LL": 792,
+    "V_hebdo_LV": 435.6
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 253.1,
+    "Nadeq": 67,
+    "Is_LL_LV": 1,
+    "jsem": 5,
+    "h_jour": 6,
+    "m": 6,
+    "s": 3
+   },
+   "expect": {
+    "V_hor_LL": 2.8944,
+    "V_hor_LV": 0.79596,
+    "V_EG_hor": 256.79036,
+    "T_EG_hor": 33.04649473601735
+   },
+   "intermediate": {
+    "m_lu": 6,
+    "s_lu": 3,
+    "V_hebdo_LL": 1608,
+    "V_hebdo_LV": 884.4
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 857.4,
+    "Nadeq": 35.1,
+    "Is_LL_LV": 1,
+    "jsem": 1,
+    "h_jour": 24,
+    "m": 10,
+    "s": 3
+   },
+   "expect": {
+    "V_hor_LL": 1.6848,
+    "V_hor_LV": 3.057912,
+    "V_EG_hor": 862.142712,
+    "T_EG_hor": 33.05320311749037
+   },
+   "intermediate": {
+    "m_lu": 10,
+    "s_lu": 3,
+    "V_hebdo_LL": 842.4,
+    "V_hebdo_LV": 463.32
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 30.6,
+    "Nadeq": 53.7,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 16,
+    "m": 9,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 6.95952,
+    "V_hor_LV": 4.25304,
+    "V_EG_hor": 41.81256,
+    "T_EG_hor": 34.525752070669675
+   },
+   "intermediate": {
+    "m_lu": 9,
+    "s_lu": 1,
+    "V_hebdo_LL": 1288.8,
+    "V_hebdo_LV": 708.84
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 358.3,
+    "Nadeq": 29.9,
+    "Is_LL_LV": 1,
+    "jsem": 3,
+    "h_jour": 21,
+    "m": 7,
+    "s": 3
+   },
+   "expect": {
+    "V_hor_LL": 2.8704,
+    "V_hor_LV": 3.25611,
+    "V_EG_hor": 364.42651,
+    "T_EG_hor": 33.13402331789748
+   },
+   "intermediate": {
+    "m_lu": 7,
+    "s_lu": 3,
+    "V_hebdo_LL": 717.6,
+    "V_hebdo_LV": 394.68
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 326.7,
+    "Nadeq": 73.9,
+    "Is_LL_LV": 1,
+    "jsem": 6,
+    "h_jour": 16,
+    "m": 5,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 15.9624,
+    "V_hor_LV": 11.70576,
+    "V_EG_hor": 354.36816,
+    "T_EG_hor": 33.49549146853374
+   },
+   "intermediate": {
+    "m_lu": 5,
+    "s_lu": 4,
+    "V_hebdo_LL": 1773.6,
+    "V_hebdo_LV": 975.48
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 707.3,
+    "Nadeq": 47.4,
+    "Is_LL_LV": 1,
+    "jsem": 3,
+    "h_jour": 1,
+    "m": 12,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 2.2752,
+    "V_hor_LV": 2.627856,
+    "V_EG_hor": 712.203056,
+    "T_EG_hor": 33.055346350549776
+   },
+   "intermediate": {
+    "m_lu": 12,
+    "s_lu": 1,
+    "V_hebdo_LL": 1137.6,
+    "V_hebdo_LV": 625.68
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 322.2,
+    "Nadeq": 53.7,
+    "Is_LL_LV": 1,
+    "jsem": 7,
+    "h_jour": 14,
+    "m": 8,
+    "s": 3
+   },
+   "expect": {
+    "V_hor_LL": 9.27936,
+    "V_hor_LV": 7.230168,
+    "V_EG_hor": 338.709528,
+    "T_EG_hor": 33.3201932955367
+   },
+   "intermediate": {
+    "m_lu": 8,
+    "s_lu": 3,
+    "V_hebdo_LL": 1288.8,
+    "V_hebdo_LV": 708.84
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 92.8,
+    "Nadeq": 73.3,
+    "Is_LL_LV": 0,
+    "jsem": 6,
+    "h_jour": 22,
+    "m": 2,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 92.8,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 2,
+    "s_lu": 4,
+    "V_hebdo_LL": 0,
+    "V_hebdo_LV": 0
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 858.7,
+    "Nadeq": 40.4,
+    "Is_LL_LV": 0,
+    "jsem": 2,
+    "h_jour": 4,
+    "m": 9,
+    "s": 2
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 858.7,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 9,
+    "s_lu": 2,
+    "V_hebdo_LL": 0,
+    "V_hebdo_LV": 0
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 693,
+    "Nadeq": 6.9,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 6,
+    "m": 3,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 0.36432,
+    "V_hor_LV": 0.100188,
+    "V_EG_hor": 693.464508,
+    "T_EG_hor": 33.00216711883977
+   },
+   "intermediate": {
+    "m_lu": 3,
+    "s_lu": 4,
+    "V_hebdo_LL": 165.6,
+    "V_hebdo_LV": 91.08
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 16.8,
+    "Nadeq": 2.7,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 4,
+    "m": 10,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 0.324,
+    "V_hor_LV": 0.117612,
+    "V_EG_hor": 17.241612,
+    "T_EG_hor": 33.10232105907499
+   },
+   "intermediate": {
+    "m_lu": 10,
+    "s_lu": 4,
+    "V_hebdo_LL": 64.8,
+    "V_hebdo_LV": 35.64
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 465.9,
+    "Nadeq": 32.4,
+    "Is_LL_LV": 0,
+    "jsem": 1,
+    "h_jour": 1,
+    "m": 2,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 465.9,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 2,
+    "s_lu": 4,
+    "V_hebdo_LL": 0,
+    "V_hebdo_LV": 0
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 252.4,
+    "Nadeq": 15.9,
+    "Is_LL_LV": 1,
+    "jsem": 6,
+    "h_jour": 7,
+    "m": 8,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 252.4,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 8,
+    "s_lu": 1,
+    "V_hebdo_LL": 381.6,
+    "V_hebdo_LV": 209.88
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 91.2,
+    "Nadeq": 36.8,
+    "Is_LL_LV": 0,
+    "jsem": 3,
+    "h_jour": 24,
+    "m": 2,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 91.2,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 2,
+    "s_lu": 4,
+    "V_hebdo_LL": 0,
+    "V_hebdo_LV": 0
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 698.7,
+    "Nadeq": 43.2,
+    "Is_LL_LV": 1,
+    "jsem": 6,
+    "h_jour": 7,
+    "m": 8,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 1.65888,
+    "V_hor_LV": 0.969408,
+    "V_EG_hor": 701.328288,
+    "T_EG_hor": 33.02073368527807
+   },
+   "intermediate": {
+    "m_lu": 8,
+    "s_lu": 4,
+    "V_hebdo_LL": 1036.8,
+    "V_hebdo_LV": 570.24
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 424.7,
+    "Nadeq": 42.3,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 20,
+    "m": 6,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 5.48208,
+    "V_hor_LV": 4.020192,
+    "V_EG_hor": 434.202272,
+    "T_EG_hor": 33.13888200013841
+   },
+   "intermediate": {
+    "m_lu": 6,
+    "s_lu": 1,
+    "V_hebdo_LL": 1015.2,
+    "V_hebdo_LV": 558.36
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 119.5,
+    "Nadeq": 8.3,
+    "Is_LL_LV": 1,
+    "jsem": 3,
+    "h_jour": 5,
+    "m": 8,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 119.5,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 8,
+    "s_lu": 1,
+    "V_hebdo_LL": 199.2,
+    "V_hebdo_LV": 109.56
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 561.7,
+    "Nadeq": 47.4,
+    "Is_LL_LV": 0,
+    "jsem": 7,
+    "h_jour": 23,
+    "m": 7,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 561.7,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 7,
+    "s_lu": 1,
+    "V_hebdo_LL": 0,
+    "V_hebdo_LV": 0
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 882.2,
+    "Nadeq": 65.2,
+    "Is_LL_LV": 1,
+    "jsem": 4,
+    "h_jour": 18,
+    "m": 10,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 9.3888,
+    "V_hor_LV": 2.840112,
+    "V_EG_hor": 894.428912,
+    "T_EG_hor": 33.047630034571156
+   },
+   "intermediate": {
+    "m_lu": 10,
+    "s_lu": 1,
+    "V_hebdo_LL": 1564.8,
+    "V_hebdo_LV": 860.64
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 187.1,
+    "Nadeq": 19.1,
+    "Is_LL_LV": 0,
+    "jsem": 1,
+    "h_jour": 7,
+    "m": 3,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 187.1,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 3,
+    "s_lu": 4,
+    "V_hebdo_LL": 0,
+    "V_hebdo_LV": 0
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 854.5,
+    "Nadeq": 33.3,
+    "Is_LL_LV": 0,
+    "jsem": 5,
+    "h_jour": 4,
+    "m": 7,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 854.5,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 7,
+    "s_lu": 1,
+    "V_hebdo_LL": 0,
+    "V_hebdo_LV": 0
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 675.4,
+    "Nadeq": 58.1,
+    "Is_LL_LV": 1,
+    "jsem": 6,
+    "h_jour": 17,
+    "m": 4,
+    "s": 3
+   },
+   "expect": {
+    "V_hor_LL": 13.80456,
+    "V_hor_LV": 6.90228,
+    "V_EG_hor": 696.10684,
+    "T_EG_hor": 33.1487332030813
+   },
+   "intermediate": {
+    "m_lu": 4,
+    "s_lu": 3,
+    "V_hebdo_LL": 1394.4,
+    "V_hebdo_LV": 766.92
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 376.6,
+    "Nadeq": 61.6,
+    "Is_LL_LV": 1,
+    "jsem": 4,
+    "h_jour": 16,
+    "m": 9,
+    "s": 3
+   },
+   "expect": {
+    "V_hor_LL": 7.98336,
+    "V_hor_LV": 4.87872,
+    "V_EG_hor": 389.46208,
+    "T_EG_hor": 33.18790224711992
+   },
+   "intermediate": {
+    "m_lu": 9,
+    "s_lu": 3,
+    "V_hebdo_LL": 1478.4,
+    "V_hebdo_LV": 813.12
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 456.6,
+    "Nadeq": 29.2,
+    "Is_LL_LV": 1,
+    "jsem": 1,
+    "h_jour": 14,
+    "m": 9,
+    "s": 2
+   },
+   "expect": {
+    "V_hor_LL": 3.78432,
+    "V_hor_LV": 4.23984,
+    "V_EG_hor": 464.62416,
+    "T_EG_hor": 33.136879666352264
+   },
+   "intermediate": {
+    "m_lu": 9,
+    "s_lu": 2,
+    "V_hebdo_LL": 700.8,
+    "V_hebdo_LV": 385.44
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 563.4,
+    "Nadeq": 65.6,
+    "Is_LL_LV": 0,
+    "jsem": 5,
+    "h_jour": 22,
+    "m": 10,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 563.4,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 10,
+    "s_lu": 4,
+    "V_hebdo_LL": 0,
+    "V_hebdo_LV": 0
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 136.2,
+    "Nadeq": 60.2,
+    "Is_LL_LV": 1,
+    "jsem": 4,
+    "h_jour": 24,
+    "m": 11,
+    "s": 2
+   },
+   "expect": {
+    "V_hor_LL": 2.8896,
+    "V_hor_LV": 4.76784,
+    "V_EG_hor": 143.85744,
+    "T_EG_hor": 33.49714217074904
+   },
+   "intermediate": {
+    "m_lu": 11,
+    "s_lu": 2,
+    "V_hebdo_LL": 1444.8,
+    "V_hebdo_LV": 794.64
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 393.1,
+    "Nadeq": 34.8,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 16,
+    "m": 6,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 4.51008,
+    "V_hor_LV": 2.480544,
+    "V_EG_hor": 400.090624,
+    "T_EG_hor": 33.09299933007178
+   },
+   "intermediate": {
+    "m_lu": 6,
+    "s_lu": 1,
+    "V_hebdo_LL": 835.2,
+    "V_hebdo_LV": 459.36
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 157,
+    "Nadeq": 35.6,
+    "Is_LL_LV": 1,
+    "jsem": 6,
+    "h_jour": 3,
+    "m": 6,
+    "s": 2
+   },
+   "expect": {
+    "V_hor_LL": 1.53792,
+    "V_hor_LV": 1.691712,
+    "V_EG_hor": 160.229632,
+    "T_EG_hor": 33.15837070636223
+   },
+   "intermediate": {
+    "m_lu": 6,
+    "s_lu": 2,
+    "V_hebdo_LL": 854.4,
+    "V_hebdo_LV": 469.92
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 397.5,
+    "Nadeq": 14.8,
+    "Is_LL_LV": 0,
+    "jsem": 4,
+    "h_jour": 8,
+    "m": 10,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 397.5,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 10,
+    "s_lu": 1,
+    "V_hebdo_LL": 0,
+    "V_hebdo_LV": 0
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 593.2,
+    "Nadeq": 57.7,
+    "Is_LL_LV": 0,
+    "jsem": 5,
+    "h_jour": 18,
+    "m": 9,
+    "s": 2
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 593.2,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 9,
+    "s_lu": 2,
+    "V_hebdo_LL": 0,
+    "V_hebdo_LV": 0
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 821.2,
+    "Nadeq": 30.9,
+    "Is_LL_LV": 1,
+    "jsem": 6,
+    "h_jour": 2,
+    "m": 3,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 1.63152,
+    "V_hor_LV": 2.692008,
+    "V_EG_hor": 825.523528,
+    "T_EG_hor": 33.04891455982827
+   },
+   "intermediate": {
+    "m_lu": 3,
+    "s_lu": 4,
+    "V_hebdo_LL": 741.6,
+    "V_hebdo_LV": 407.88
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 528.6,
+    "Nadeq": 6.7,
+    "Is_LL_LV": 0,
+    "jsem": 7,
+    "h_jour": 23,
+    "m": 5,
+    "s": 5
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 528.6,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 5,
+    "s_lu": 5,
+    "V_hebdo_LL": 0,
+    "V_hebdo_LV": 0
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 859.5,
+    "Nadeq": 2,
+    "Is_LL_LV": 1,
+    "jsem": 7,
+    "h_jour": 20,
+    "m": 9,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 0.3888,
+    "V_hor_LV": 0.2112,
+    "V_EG_hor": 860.1,
+    "T_EG_hor": 33.00368329264039
+   },
+   "intermediate": {
+    "m_lu": 9,
+    "s_lu": 1,
+    "V_hebdo_LL": 48,
+    "V_hebdo_LV": 26.4
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 166.6,
+    "Nadeq": 44,
+    "Is_LL_LV": 0,
+    "jsem": 4,
+    "h_jour": 13,
+    "m": 8,
+    "s": 5
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 166.6,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 8,
+    "s_lu": 5,
+    "V_hebdo_LL": 0,
+    "V_hebdo_LV": 0
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 514.2,
+    "Nadeq": 68.4,
+    "Is_LL_LV": 1,
+    "jsem": 6,
+    "h_jour": 8,
+    "m": 11,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 6.5664,
+    "V_hor_LV": 2.70864,
+    "V_EG_hor": 523.47504,
+    "T_EG_hor": 33.07761516193781
+   },
+   "intermediate": {
+    "m_lu": 11,
+    "s_lu": 1,
+    "V_hebdo_LL": 1641.6,
+    "V_hebdo_LV": 902.88
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 555.5,
+    "Nadeq": 75.2,
+    "Is_LL_LV": 1,
+    "jsem": 4,
+    "h_jour": 19,
+    "m": 11,
+    "s": 3
+   },
+   "expect": {
+    "V_hor_LL": 10.8288,
+    "V_hor_LV": 3.97056,
+    "V_EG_hor": 570.29936,
+    "T_EG_hor": 33.104433573272814
+   },
+   "intermediate": {
+    "m_lu": 11,
+    "s_lu": 3,
+    "V_hebdo_LL": 1804.8,
+    "V_hebdo_LV": 992.64
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 355.7,
+    "Nadeq": 27.5,
+    "Is_LL_LV": 1,
+    "jsem": 5,
+    "h_jour": 4,
+    "m": 1,
+    "s": 2
+   },
+   "expect": {
+    "V_hor_LL": 3.795,
+    "V_hor_LV": 1.25235,
+    "V_EG_hor": 360.74735,
+    "T_EG_hor": 33.052073147592075
+   },
+   "intermediate": {
+    "m_lu": 1,
+    "s_lu": 2,
+    "V_hebdo_LL": 660,
+    "V_hebdo_LV": 363
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 389.3,
+    "Nadeq": 11.2,
+    "Is_LL_LV": 1,
+    "jsem": 1,
+    "h_jour": 19,
+    "m": 11,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 1.6128,
+    "V_hor_LV": 0.59136,
+    "V_EG_hor": 391.50416,
+    "T_EG_hor": 33.02265723051321
+   },
+   "intermediate": {
+    "m_lu": 11,
+    "s_lu": 4,
+    "V_hebdo_LL": 268.8,
+    "V_hebdo_LV": 147.84
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 257.3,
+    "Nadeq": 66.5,
+    "Is_LL_LV": 1,
+    "jsem": 5,
+    "h_jour": 13,
+    "m": 10,
+    "s": 3
+   },
+   "expect": {
+    "V_hor_LL": 9.576,
+    "V_hor_LV": 7.72464,
+    "V_EG_hor": 274.60064,
+    "T_EG_hor": 33.42195677329813
+   },
+   "intermediate": {
+    "m_lu": 10,
+    "s_lu": 3,
+    "V_hebdo_LL": 1596,
+    "V_hebdo_LV": 877.8
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 76.3,
+    "Nadeq": 2.4,
+    "Is_LL_LV": 0,
+    "jsem": 6,
+    "h_jour": 24,
+    "m": 11,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 76.3,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 11,
+    "s_lu": 1,
+    "V_hebdo_LL": 0,
+    "V_hebdo_LV": 0
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 183.5,
+    "Nadeq": 40.7,
+    "Is_LL_LV": 0,
+    "jsem": 6,
+    "h_jour": 3,
+    "m": 1,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 183.5,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 1,
+    "s_lu": 4,
+    "V_hebdo_LL": 0,
+    "V_hebdo_LV": 0
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 533.5,
+    "Nadeq": 42.2,
+    "Is_LL_LV": 1,
+    "jsem": 4,
+    "h_jour": 9,
+    "m": 12,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 533.5,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 12,
+    "s_lu": 4,
+    "V_hebdo_LL": 1012.8,
+    "V_hebdo_LV": 557.04
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 736.1,
+    "Nadeq": 17.8,
+    "Is_LL_LV": 1,
+    "jsem": 1,
+    "h_jour": 21,
+    "m": 10,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 2.136,
+    "V_hor_LV": 2.843016,
+    "V_EG_hor": 741.079016,
+    "T_EG_hor": 33.05754479492643
+   },
+   "intermediate": {
+    "m_lu": 10,
+    "s_lu": 1,
+    "V_hebdo_LL": 427.2,
+    "V_hebdo_LV": 234.96
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 561.1,
+    "Nadeq": 15.1,
+    "Is_LL_LV": 1,
+    "jsem": 3,
+    "h_jour": 6,
+    "m": 6,
+    "s": 2
+   },
+   "expect": {
+    "V_hor_LL": 0.65232,
+    "V_hor_LV": 0.179388,
+    "V_EG_hor": 561.931708,
+    "T_EG_hor": 33.00478851782466
+   },
+   "intermediate": {
+    "m_lu": 6,
+    "s_lu": 2,
+    "V_hebdo_LL": 362.4,
+    "V_hebdo_LV": 199.32
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 677.2,
+    "Nadeq": 32.9,
+    "Is_LL_LV": 1,
+    "jsem": 5,
+    "h_jour": 15,
+    "m": 6,
+    "s": 3
+   },
+   "expect": {
+    "V_hor_LL": 4.26384,
+    "V_hor_LV": 3.126816,
+    "V_EG_hor": 684.590656,
+    "T_EG_hor": 33.06851136454892
+   },
+   "intermediate": {
+    "m_lu": 6,
+    "s_lu": 3,
+    "V_hebdo_LL": 789.6,
+    "V_hebdo_LV": 434.28
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 661.5,
+    "Nadeq": 72.3,
+    "Is_LL_LV": 1,
+    "jsem": 1,
+    "h_jour": 17,
+    "m": 2,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 12.49344,
+    "V_hor_LV": 4.008312,
+    "V_EG_hor": 678.001752,
+    "T_EG_hor": 33.088679239873116
+   },
+   "intermediate": {
+    "m_lu": 2,
+    "s_lu": 1,
+    "V_hebdo_LL": 1735.2,
+    "V_hebdo_LV": 954.36
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 126.7,
+    "Nadeq": 64.7,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 16,
+    "m": 1,
+    "s": 3
+   },
+   "expect": {
+    "V_hor_LL": 10.71432,
+    "V_hor_LV": 5.892876,
+    "V_EG_hor": 143.307196,
+    "T_EG_hor": 33.61680880281825
+   },
+   "intermediate": {
+    "m_lu": 1,
+    "s_lu": 3,
+    "V_hebdo_LL": 1552.8,
+    "V_hebdo_LV": 854.04
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 384.1,
+    "Nadeq": 69,
+    "Is_LL_LV": 1,
+    "jsem": 7,
+    "h_jour": 10,
+    "m": 9,
+    "s": 3
+   },
+   "expect": {
+    "V_hor_LL": 25.3368,
+    "V_hor_LV": 8.1972,
+    "V_EG_hor": 417.634,
+    "T_EG_hor": 33.294415684546756
+   },
+   "intermediate": {
+    "m_lu": 9,
+    "s_lu": 3,
+    "V_hebdo_LL": 1656,
+    "V_hebdo_LV": 910.8
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 282.4,
+    "Nadeq": 7.8,
+    "Is_LL_LV": 1,
+    "jsem": 5,
+    "h_jour": 11,
+    "m": 4,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 2.0592,
+    "V_hor_LV": 0.41184,
+    "V_EG_hor": 284.87104,
+    "T_EG_hor": 33.02168560201837
+   },
+   "intermediate": {
+    "m_lu": 4,
+    "s_lu": 4,
+    "V_hebdo_LL": 187.2,
+    "V_hebdo_LV": 102.96
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 615.5,
+    "Nadeq": 69,
+    "Is_LL_LV": 1,
+    "jsem": 7,
+    "h_jour": 10,
+    "m": 10,
+    "s": 3
+   },
+   "expect": {
+    "V_hor_LL": 28.152,
+    "V_hor_LV": 9.01692,
+    "V_EG_hor": 652.66892,
+    "T_EG_hor": 33.20723186880111
+   },
+   "intermediate": {
+    "m_lu": 10,
+    "s_lu": 3,
+    "V_hebdo_LL": 1656,
+    "V_hebdo_LV": 910.8
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 317.4,
+    "Nadeq": 10.8,
+    "Is_LL_LV": 1,
+    "jsem": 2,
+    "h_jour": 3,
+    "m": 5,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 0.7776,
+    "V_hor_LV": 0.57024,
+    "V_EG_hor": 318.74784,
+    "T_EG_hor": 33.026835005376036
+   },
+   "intermediate": {
+    "m_lu": 5,
+    "s_lu": 4,
+    "V_hebdo_LL": 259.2,
+    "V_hebdo_LV": 142.56
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 181.4,
+    "Nadeq": 75,
+    "Is_LL_LV": 1,
+    "jsem": 4,
+    "h_jour": 1,
+    "m": 1,
+    "s": 2
+   },
+   "expect": {
+    "V_hor_LL": 4.14,
+    "V_hor_LV": 4.554,
+    "V_EG_hor": 190.094,
+    "T_EG_hor": 33.35934853283113
+   },
+   "intermediate": {
+    "m_lu": 1,
+    "s_lu": 2,
+    "V_hebdo_LL": 1800,
+    "V_hebdo_LV": 990
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 523.6,
+    "Nadeq": 47.8,
+    "Is_LL_LV": 1,
+    "jsem": 1,
+    "h_jour": 6,
+    "m": 4,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 2.52384,
+    "V_hor_LV": 0.63096,
+    "V_EG_hor": 526.7548,
+    "T_EG_hor": 33.01796737305479
+   },
+   "intermediate": {
+    "m_lu": 4,
+    "s_lu": 1,
+    "V_hebdo_LL": 1147.2,
+    "V_hebdo_LV": 630.96
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 233.8,
+    "Nadeq": 16.5,
+    "Is_LL_LV": 0,
+    "jsem": 4,
+    "h_jour": 2,
+    "m": 10,
+    "s": 4
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 233.8,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 10,
+    "s_lu": 4,
+    "V_hebdo_LL": 0,
+    "V_hebdo_LV": 0
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 113.5,
+    "Nadeq": 31.9,
+    "Is_LL_LV": 0,
+    "jsem": 4,
+    "h_jour": 24,
+    "m": 12,
+    "s": 2
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 113.5,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 12,
+    "s_lu": 2,
+    "V_hebdo_LL": 0,
+    "V_hebdo_LV": 0
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 464.1,
+    "Nadeq": 20.2,
+    "Is_LL_LV": 1,
+    "jsem": 1,
+    "h_jour": 15,
+    "m": 10,
+    "s": 1
+   },
+   "expect": {
+    "V_hor_LL": 2.9088,
+    "V_hor_LV": 2.346432,
+    "V_EG_hor": 469.355232,
+    "T_EG_hor": 33.074989001081384
+   },
+   "intermediate": {
+    "m_lu": 10,
+    "s_lu": 1,
+    "V_hebdo_LL": 484.8,
+    "V_hebdo_LV": 266.64
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 137.2,
+    "Nadeq": 18.6,
+    "Is_LL_LV": 0,
+    "jsem": 1,
+    "h_jour": 24,
+    "m": 11,
+    "s": 3
+   },
+   "expect": {
+    "V_hor_LL": 0,
+    "V_hor_LV": 0,
+    "V_EG_hor": 137.2,
+    "T_EG_hor": 33
+   },
+   "intermediate": {
+    "m_lu": 11,
+    "s_lu": 3,
+    "V_hebdo_LL": 0,
+    "V_hebdo_LV": 0
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "V_uw": 473.5,
+    "Nadeq": 35.4,
+    "Is_LL_LV": 1,
+    "jsem": 4,
+    "h_jour": 20,
+    "m": 11,
+    "s": 5
+   },
+   "expect": {
+    "V_hor_LL": 5.0976,
+    "V_hor_LV": 3.73824,
+    "V_EG_hor": 482.33584,
+    "T_EG_hor": 33.11625426798059
+   },
+   "intermediate": {
+    "m_lu": 11,
+    "s_lu": 5,
+    "V_hebdo_LL": 849.6,
+    "V_hebdo_LV": 467.28
+   }
+  }
+ ]
+}

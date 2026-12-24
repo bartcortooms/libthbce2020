@@ -46,6 +46,7 @@ one-network: The group has one network of pipes on this shared network.
 emitters-without-pipes: 'The emitters of the group give their heat without pipes with water, such as electric radiators. A group with several networks is not meant: add up its networks.'
 emitter-on-this-network: 'The emitter gives its heat or cold through this network. It is asked of each emitter: the link means those for which it is true, and no others. Emitters without pipes have a fictitious network, one for each generation. So a stove and electric radiators in one group have two (pp. 585, 588 and 603).'
 taps-on-this-system: 'The taps get their hot water from this tank, machine, network or set of tanks. It is asked of each emitter of hot water: the link means those for which it is true, and no others.'
+taps-draining-to-this-tank: 'The waste water of these taps runs to this tank or vat of a heat pump on waste water (sheet 16.13, Emetteur(s) d''ECS connecté(s), p. 1617). It is asked of each emitter of hot water: the link means those for which it is true, and no others. The heat pump may serve other taps than these.'
 networks-of-this-group: 'The network inside the groups, or the set of tanks, belongs to this group. It is asked of each: the link means those of this group, and no others.'
 one-group: The generation or ventilation unit serves one group.
 
