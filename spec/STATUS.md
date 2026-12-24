@@ -114,6 +114,7 @@ Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA
 | [limits-of-a-hybrid-heat-pump](components/limits-of-a-hybrid-heat-pump.yaml) | None with a number | One reader, 8 cases | Yes, then corrected | 3 of 93 | Python, agrees | Has none |
 | [limits-of-a-water-heater-on-solar-panels](components/limits-of-a-water-heater-on-solar-panels.yaml) | None with a number | One reader, 24 cases | Yes, then corrected | 1 of 29, without effect | Python, agrees | Has none |
 | [loop-of-unglazed-collectors](components/loop-of-unglazed-collectors.yaml) | 2892, 2894–2897 | One reader, 10 cases | Yes, then corrected | 0 | Python, agrees | Has none |
+| [radiator-with-computers](components/radiator-with-computers.yaml) | 3134–3146 | One reader, 24 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [solar-air-degree-hours](components/solar-air-degree-hours.yaml) | None with a number | One reader, 1 case | Yes, then corrected | 0 of 16 | Python, agrees | Has none |
 | [solar-air-ducts](components/solar-air-ducts.yaml) | 3296–3298, 3301, 3302 | One reader, 9 cases | Yes, then corrected | 6 of 220: the test for a length of 0 | Python, agrees | Has none |
 | [solar-air-flow-search](components/solar-air-flow-search.yaml) | 3291–3295, 3299, 3300, 3303–3306 | One reader, 46 cases, all for options that are not chosen | Yes, then corrected | 2 of 1,577 | Python, agrees | Has none |

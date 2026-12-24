@@ -62,6 +62,7 @@ untaken:
   - reason: 'Another result of the same component is made from it, and that one is taken or is final. It is an output so that a reader can follow the figure'
     inside: yes   # checked: another equation of the same component uses it
     results:
+      radiator-with-computers: [Q_CM, Q_cons]
       loop-of-unglazed-collectors: [theta_entree_capteur, theta_sortie_capteur]
       solar-heat-pump-in-an-hour: [Q_cons, phi_sout, W_aux_pro]
       solar-heat-pump-performance-table: [COP_pivot]
@@ -233,6 +234,7 @@ untaken:
       yearly-energy-of-a-generation: [C_ef_gaz, C_ef_fod, C_ef_cha, C_ef_boi, C_ef_ele, C_ef_rdch, C_ep_rdch, C_ef_rdfr, C_ep_rdfr, C_ep_ch, C_ep_fr, C_ep_ecs, C_ep_gaz, C_ep_fod, C_ep_cha, C_ep_boi, C_ep_ele, C_ef_rdc, C_ep_rdc]
   - reason: 'The text lists it as a result of its sheet, or it is a figure to show. No sheet and no component calculates with it'
     results:
+      radiator-with-computers: [P_n_gen_ch, eta_eff]
       solar-heat-pump-in-an-hour: [COP_LR]
       two-part-store-heat-pump: [COP_LR]
       two-part-store-totals: [tau_charge]
@@ -272,6 +274,7 @@ untaken:
       zone-air-balance: [q_m_neuf, q_m_traversant]
   - reason: 'A result of our own or of the page that only checks or explains the calculation. Nothing takes it'
     results:
+      radiator-with-computers: [W_non_compte]
       demand-and-temperature-for-cooling: [Q_rep_fr_1]
       demand-on-one-of-several-heaters: [Rat_pngen]
       demand-on-shared-solar-tanks: [Q_unit]

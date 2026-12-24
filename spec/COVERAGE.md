@@ -1,6 +1,6 @@
 # What of Annexe III is covered
 
-**2,418 of 3,387 equation numbers are cited (about 71 %). 11 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**2,431 of 3,387 equation numbers are cited (about 72 %). 10 of the 124 sheets in the table have nothing: no component and no cited equation.**
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026. STATUS.md may not list the newest components yet.
 
@@ -135,7 +135,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 16.11 | Heat pump for several uses, Acquarevia+ | 1577–1589 | 0 of 11 | – | 2926–2936 | Nothing written yet. |
 | 16.12 | Water heater on the return of a floor heating (AUER Edel Eau) | 1590–1605 | 15 of 41 | [water-heater-on-heating-water-effect-on-the-rooms](components/water-heater-on-heating-water-effect-on-the-rooms.yaml), [water-heater-on-heating-water-part-load-data](components/water-heater-on-heating-water-part-load-data.yaml), [water-heater-on-heating-water-performance-table](components/water-heater-on-heating-water-performance-table.yaml), [water-heater-on-heating-water-source](components/water-heater-on-heating-water-source.yaml) | 2941, 2952–2976 | Eqs. 2941 and 2952–2976 repeat the hour of 8.23, which heat-pump-in-an-hour calculates. |
 | 16.13 | Heat pumps on waste water | 1606–1662 | 1 of 156 | – | 2978–2988, 2990–3133 | Nothing written. Eq. 2989 is cited by hot-water-needs, for a constant of one option. |
-| 16.14 | Radiator with computers (Q.rad) | 1663–1670 | 0 of 13 | – | 3134–3146 | Nothing written yet. |
+| 16.14 | Radiator with computers (Q.rad) | 1663–1670 | 13 of 13 | [radiator-with-computers](components/radiator-with-computers.yaml) | – | Every numbered equation is cited. |
 | 16.15 | Boiler with computers (QB1) | 1671–1678 | 0 of 11 | – | 3147–3157 | Nothing written yet. |
 | 16.16 | Heat pump as a backup of a tank | 1679–1692 | 11 of 11 | [element-beside-a-backup-heat-pump](components/element-beside-a-backup-heat-pump.yaml) | – | Every numbered equation is cited. The rest of the sheet repeats 8.23. |
 | 16.17 | Shared heating with a hot water tank in each home (AUER LOGIX) | 1693–1701 | 14 of 14 | [tanks-in-homes-on-a-mixed-network](components/tanks-in-homes-on-a-mixed-network.yaml) | – | Every numbered equation is cited. The rest of the heating during a charge is described on p. 1693 and has no equation. |
@@ -165,7 +165,7 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 Counted on 23 December 2026.
 
 - The equation numbers of the Annexe run from 1 to 3,387. 834 of them are in part 16.
-- 2,418 are cited by at least one of the 279 components, about 71 %.
+- 2,431 are cited by at least one of the 280 components, about 72 %.
 
 A script takes the numbers at the right margin of the PDF’s text, sheet by sheet, and compares them with the single numbers, lists and ranges under `eq` in each component.
 
