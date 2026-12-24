@@ -3,9 +3,11 @@
 import { h } from './dom.ts'
 import { L } from './i18n.ts'
 import { along, boxOf, ends, indexOf, known, lengthOf, metres, outward, setLength, wallM } from './plan-house.ts'
-import { beside, dial, frame, heart, openingsHere, placeDepth, spotOf, wallName } from './plan-sheet.ts'
-import { change, desk, goTo, seen } from './plan-state.ts'
-import type { Plan, XY } from './plan-house.ts'
+import { cornersOf } from './plan-garage.ts'
+import { beside, dial, frame, heart, openingsHere, placeDepth, spotOf } from './plan-sheet.ts'
+import { attemptOwn, desk, goTo, seen, tried, triedValue } from './plan-state.ts'
+import { wallName } from './plan-words.ts'
+import type { Floor, XY } from './plan-house.ts'
 
 /** Reads 8,40 or 8.4 or 8,40 m. */
 export function typed(text: string) {
@@ -40,7 +42,7 @@ const around = (points: XY[], more = 0): Box => {
 const shared = (a: Box, b: Box) =>
   Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0))
 /** What a length may not hide: walls, doors that stand open, windows, the area, the north and the place of an opening. */
-function obstacles(plan: Plan): Box[] {
+function obstacles(plan: Floor): Box[] {
   const [hx, hy] = spotOf(heart(plan)),
     { x, y } = dial(),
     here = openingsHere(plan),
@@ -62,18 +64,19 @@ function obstacles(plan: Plan): Box[] {
           depth = placeDepth(plan, opening)
         return around([spot(0, depth), spot(lengthOf(plan, i), depth + 18 / frame.k)])
       }),
+    ...(desk.upstairs ? [] : [cornersOf(seen().plan)]).flatMap(garage => (garage ? [around(garage.map(spotOf))] : [])),
     { x0: hx - 48, x1: hx + 48, y0: hy - 16, y1: hy + 20 },
     { x0: x - 20, x1: x + 20, y0: y - 30, y1: y + 20 }
   ]
 }
 /** Every length at a free place near its wall. In a hollow corner it matters which of two comes first. */
-export function labelsOf(plan: Plan): Label[] {
+export function labelsOf(plan: Floor): Label[] {
   const order = plan.pts.map((_, i) => i).sort((a, b) => lengthOf(plan, b) - lengthOf(plan, a)),
     [one, other] = [order, order.toReversed()].map(list => placed(plan, list))
   return other.cost < one.cost - 1e-6 ? other.labels : one.labels
 }
 /** One after the other: outside if there is room, else along the wall, else inside the house. */
-function placed(plan: Plan, order: number[]) {
+function placed(plan: Floor, order: number[]) {
   const sure = known(plan),
     taken = obstacles(plan),
     labels: Label[] = []
@@ -109,7 +112,14 @@ function placed(plan: Plan, order: number[]) {
 }
 
 /** Gives a wall its length, from the field beside it or from the one of its panel. */
-export const giveLength = (id: string, value: number) => change(plan => setLength(plan, indexOf(plan, id), value))
+export function giveLength(id: string, wanted: number, field?: string) {
+  const { floor } = seen(),
+    now = lengthOf(floor, indexOf(floor, id))
+  return attemptOwn(
+    () => triedValue(now, wanted, value => tried(plan => setLength(plan, indexOf(plan, id), value))),
+    field
+  )
+}
 
 const fields = new Map<string, HTMLInputElement>()
 let current = new Map<string, Label>()
@@ -154,7 +164,7 @@ function fieldOf(id: string) {
 }
 /** The fields stay in place while the house changes, so the cursor goes from one wall to the next. */
 export function putLengths(host: HTMLElement) {
-  const list = desk.walk ? [] : labelsOf(seen().plan)
+  const list = desk.walk ? [] : labelsOf(seen().floor)
   current = new Map(list.map(label => [label.id, label]))
   for (const [id, node] of fields)
     if (!current.has(id)) {

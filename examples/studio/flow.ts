@@ -9,6 +9,8 @@ import { drawHouse } from './house3d.ts'
 import { drawSymbol, fromTop, meetingPoints, meets } from './house-symbol.ts'
 import { measure } from './house-scene.ts'
 import { massing } from './model.ts'
+import { describedBy } from './own.ts'
+import { describedMassing } from './own-massing.ts'
 import { heat, css, palette } from './color.ts'
 import { animate, ease, isRange, lengthOf, spread, text } from './tools.ts'
 import type { NeedRun, Run } from './types.ts'
@@ -126,7 +128,8 @@ export function readPart(run: NeedRun, id: Path, part: Part) {
   return { area: own.area, lost, each: lost / own.area }
 }
 function readPlan(run: NeedRun): Plan | undefined {
-  const shape = massing(run.house)
+  const own = run.inputs.example === 'mine' ? describedBy(run.inputs) : undefined,
+    shape = own ? describedMassing(own) : massing(run.house)
   if (!shape) return readStudy(run)
   // The controls say so of every house but a declaration of the visitor.
   if (run.inputs.example !== 'custom' && run.inputs.shutters) shape.shutters = true
@@ -150,11 +153,18 @@ function readPlan(run: NeedRun): Plan | undefined {
     else put('window', panes, glass)
   }
   if (isShaped(run.house)) {
-    const { footprintM2, roofM2, walls } = measureShape(run.house.shape)
+    const { footprintM2, roofM2, walls, step } = measureShape(run.house.shape),
+      covered = ['-lower-roof', '-lower-ceiling'],
+      isLower = ({ componentId }: HeatBudgetLine) => covered.some(tail => componentId?.endsWith(tail))
     shape.faces.forEach((side, edge) => {
       // One wall for the storeys on a side.
       const own = walls.filter(({ sideId }) => sideId === side),
-        names = own.map(({ level }) => [run.house.id, 'part', side, level].join('-'))
+        // Behind a garage or a lower attic it is a part of its own.
+        names = own.flatMap(({ level }) =>
+          ['', '-unheated-garage', '-unheated-lower-attic'].map(
+            space => [run.house.id, 'part', side, level].join('-') + space
+          )
+        )
       put(
         'wall:' + edge,
         lines('wall').filter(line => names.includes(line.componentId!)),
@@ -162,7 +172,8 @@ function readPlan(run: NeedRun): Plan | undefined {
       )
     })
     windowsOf()
-    put('roof', lines('roof'), roofM2)
+    put('roof', lines('roof').filter(line => !isLower(line)), roofM2)
+    if (step) put('roof:low', lines('roof').filter(isLower), step.lowerRoofM2)
     put('floor', lines('floor'), footprintM2)
     return { shape, parts }
   }
@@ -198,7 +209,15 @@ const density = (plan: Plan | undefined, part: Part): Record<string, number> =>
 const partOf = (id: string): Path =>
   id.startsWith('wall') ? 'walls' : id.startsWith('window') ? 'windows' : id.startsWith('roof') ? 'roof' : 'floor'
 const sourceOf = (values: Record<string, number>, id: string) =>
-  id in values ? id : id.startsWith('window') ? 'window' : id.startsWith('roof') ? 'roof' : id
+  id in values
+    ? id
+    : id.startsWith('window')
+      ? 'window'
+      : id.startsWith('roof:low')
+        ? 'roof:low'
+        : id.startsWith('roof')
+          ? 'roof'
+          : id
 
 /** The longest names, where their column is narrow. */
 const briefNames = (open: boolean): Partial<Record<Path, string>> => ({
@@ -387,7 +406,9 @@ export function flowPicture({
         light(part)
         const area = plan!.parts[source]?.area,
           key = settings[part]
-        const u = ['wall', 'glass', 'roof'].includes(key!) && canPick(key) ? (run.inputs[key!] as number) : undefined
+        const lowU = source === 'roof:low' ? describedBy(run.inputs).plan?.lower?.u : undefined,
+          u =
+            ['wall', 'glass', 'roof'].includes(key!) && canPick(key) ? (lowU ?? (run.inputs[key!] as number)) : undefined
         tooltip(
           event,
           h(

@@ -4,12 +4,12 @@ import { fill, h, s } from './dom.ts'
 import { L, language } from './i18n.ts'
 import { go, state } from './store.ts'
 import { write } from './own.ts'
-import { known, trouble } from './plan-house.ts'
+import { known } from './plan-house.ts'
 import { putLengths } from './plan-lengths.ts'
 import { panel } from './plan-panel.ts'
 import { listen } from './plan-pull.ts'
-import { drawSheet, fitFrame, kindName, openingsHere } from './plan-sheet.ts'
-import { canRedo, canUndo, desk, goTo, redo, roomNow, seen, undo } from './plan-state.ts'
+import { drawSheet, fitFrame, openingsHere } from './plan-sheet.ts'
+import { canRedo, canUndo, desk, goTo, redo, seen, undo } from './plan-state.ts'
 import { gaveWay, viewOf } from './own-form.ts'
 
 const svg = s('svg.planDrawing', { role: 'group' }),
@@ -89,11 +89,11 @@ function drawTop() {
     )
   )
 }
-/** One line under the plan: why a change was not made, or what is not counted, or what grey means. */
+/** One line under the plan: why a change was not made, or what grey means. */
 function words(): { text: string; bad?: boolean } {
-  const { plan, described } = seen(),
-    { left } = described
-  if (desk.refused) return { text: desk.refused, bad: true }
+  const { plan, floor } = seen()
+  // Of what was typed in a field, the field says it.
+  if (desk.refused && !desk.field) return { text: desk.refused, bad: true }
   if (desk.walk)
     return {
       text:
@@ -101,19 +101,10 @@ function words(): { text: string; bad?: boolean } {
           ? L('En tirets : ce qu’il reste pour revenir au départ.', 'Dashed: what is left to come back to the start.')
           : ''
     }
-  if (left.length)
-    return {
-      text:
-        L(
-          `Pas comptée dans les chiffres : ${kindName(left[0].kind).toLowerCase()}. `,
-          `Not counted in the figures: ${kindName(left[0].kind).toLowerCase()}. `
-        ) + trouble(plan, left[0], roomNow()),
-      bad: true
-    }
   const way = gaveWay()
   if (way) return { text: way }
   const doorless = !desk.upstairs && !plan.openings.some(({ kind, level }) => kind === 'door' && level === 'ground'),
-    guess = known(plan).includes(false) || openingsHere(plan).some(({ assumed }) => assumed)
+    guess = known(floor).includes(false) || openingsHere(floor).some(({ assumed }) => assumed)
   if (doorless)
     return {
       text: L(
@@ -146,7 +137,7 @@ function drawAll(pulling = false) {
   hint.classList.toggle('bad', Boolean(bad))
   hint.textContent = text
   node.classList.toggle('walking', Boolean(desk.walk))
-  if (sketch !== sketched) fill(view, viewOf(described.shape, shutters))
+  if (sketch !== sketched) fill(view, viewOf(described, shutters))
   sketched = sketch
   if (pulling) return
   drawTop()

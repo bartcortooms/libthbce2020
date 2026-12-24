@@ -2,8 +2,11 @@
 // north. It is drawn from the answers at once, while the picture of the page waits for its year.
 import { s } from './dom.ts'
 import { L, n } from './i18n.ts'
-import { sideNames, type Answers, type SideName } from './own.ts'
-import type { HouseShape } from '../../dist/index.js'
+import { sideNames, type SideName } from './own.ts'
+import { cornersOf } from './plan-garage.ts'
+import { boxOf } from './plan-house.ts'
+import type { ShapePoint } from '../../dist/index.js'
+import type { Described } from './own.ts'
 
 /** The room for the plan and for what stands around it, in the units of the drawing. */
 const W = 300,
@@ -15,12 +18,15 @@ export const sideWords = (): Record<SideName, string> => ({
   back: L('derrière', 'back'),
   left: L('à gauche', 'left')
 })
-export function planOf(answers: Answers, shape: HouseShape) {
+type Openings = Described['shape']['levels'][0]['openings']
+type HouseSides = Described['shape']['sides']
+export function planOf({ answers, shape, plan }: Described) {
   const { width, depth, front } = answers,
-    k = Math.min(room.w / width, room.h / depth),
-    x = (value: number) => W / 2 + (value - width / 2) * k,
-    y = (value: number) => H / 2 - (value - depth / 2) * k,
-    points = shape.outline.map(({ xM, yM }) => [x(xM), y(yM)]),
+    garage = plan && cornersOf(plan),
+    box = boxOf([[0, 0], [width, depth], ...(garage ?? [])]),
+    k = Math.min(room.w / (box.x1 - box.x0), room.h / (box.y1 - box.y0)),
+    x = (value: number) => W / 2 + (value - (box.x0 + box.x1) / 2) * k,
+    y = (value: number) => H / 2 - (value - (box.y0 + box.y1) / 2) * k,
     [x0, x1, y0, y1] = [x(0), x(width), y(depth), y(0)],
     parts: SVGElement[] = []
   /** What stands beside a side: a block against the wall or a few steps away, or a row of trees. */
@@ -51,19 +57,33 @@ export function planOf(answers: Answers, shape: HouseShape) {
     }
   }
   sideNames.forEach(around)
-  parts.push(s('polygon.walls', { points: points.map(point => point.map(value => value.toFixed(1)).join()).join(' ') }))
-  shape.sides.forEach(({ id }, i) => {
-    const [a, b] = [points[i], points[(i + 1) % points.length]],
-      from = shape.outline[i],
-      to = shape.outline[(i + 1) % points.length],
+  const polygon = (kind: string, corners: (readonly number[])[]) =>
+    parts.push(
+      s('polygon.' + kind, { points: corners.map(([a, b]) => x(a).toFixed(1) + ',' + y(b).toFixed(1)).join(' ') })
+    )
+  if (garage) polygon('garage', garage as (readonly number[])[])
+  const storey = (outline: ShapePoint[], sides: HouseSides, openings: Openings, kind: string) => {
+    polygon(
+      kind,
+      outline.map(({ xM, yM }) => [xM, yM])
+    )
+    sides.forEach(({ id }, i) => {
+    const from = outline[i],
+      to = outline[(i + 1) % outline.length],
+      [a, b] = [from, to].map(({ xM, yM }) => [x(xM), y(yM)]),
       length = Math.hypot(to.xM - from.xM, to.yM - from.yM),
       on = (metres: number) => [0, 1].map(axis => a[axis] + ((b[axis] - a[axis]) * metres) / length)
-    for (const bay of shape.levels.flatMap(level => level.openings))
+    for (const bay of openings)
       if (bay.sideId === id) {
         const [p, q] = [on(bay.startM), on(bay.startM + bay.widthM)]
         parts.push(s('line.bay', { x1: p[0], y1: p[1], x2: q[0], y2: q[1] }))
       }
-  })
+    })
+  }
+  const [ground, top] = shape.levels
+  storey(shape.outline, shape.sides, [...ground.openings, ...(top?.outline ? [] : (top?.openings ?? []))], 'walls')
+  // A smaller upper floor lies over the ground floor.
+  if (top?.outline) storey(top.outline, top.sides!, top.openings, 'walls.above')
   const text = (at: number, down: number, words: string, anchor = 'middle', kind = '') =>
     s('text', { x: at, y: down, 'text-anchor': anchor, class: kind }, words)
   parts.push(

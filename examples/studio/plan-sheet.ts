@@ -7,22 +7,21 @@ import {
   boxOf,
   closing,
   ends,
-  gable,
   indexOf,
-  inner,
   innerOf,
   inside,
   known,
   lengthOf,
   metres,
   outward,
-  sideOf,
   trace,
-  trouble,
   wallM
 } from './plan-house.ts'
-import { desk, levelNow, roomNow, seen } from './plan-state.ts'
-import type { Opening, OpeningKind, Plan, XY } from './plan-house.ts'
+import { cornersOf } from './plan-garage.ts'
+import { gable } from './plan-openings.ts'
+import { kindName, wallName } from './plan-words.ts'
+import { desk, levelNow, seen } from './plan-state.ts'
+import type { Floor, Opening, Plan, XY } from './plan-house.ts'
 
 /** Room around the house for its lengths, in pixels. */
 const margin = 46
@@ -42,7 +41,11 @@ export const dial = () => ({ x: frame.W - 26, y: 30 })
 
 /** The metres on screen. While something is pulled the scale stays. */
 export function fitFrame(W: number, H: number, walking = desk.walk?.legs) {
-  const points = walking ? [...trace(walking), ...trace([...walking, ...(closing(walking) ?? [])])] : seen().plan.pts,
+  const { plan } = seen(),
+    points = walking
+      ? [...trace(walking), ...trace([...walking, ...(closing(walking) ?? [])])]
+      : // Both floors have one scale, so the house keeps its place from one to the other.
+        [...plan.pts, ...(cornersOf(plan) ?? [])],
     { x0, x1, y0, y1 } = boxOf(points),
     // A walk that begins has a sheet of ten metres before it.
     wide = Math.max(x1 - x0, walking ? 10 : 4),
@@ -52,19 +55,6 @@ export function fitFrame(W: number, H: number, walking = desk.walk?.legs) {
 }
 
 // ---- Words
-export const wallName = (plan: Plan, i: number) =>
-  ({
-    front: L('Mur du devant', 'Front wall'),
-    back: L('Mur de derrière', 'Back wall'),
-    right: L('Mur de droite', 'Right wall'),
-    left: L('Mur de gauche', 'Left wall')
-  })[sideOf(plan, i)] + (inner(plan, i) ? L(', en retrait', ', set back') : '')
-export const kindName = (kind: OpeningKind) =>
-  ({
-    window: L('Fenêtre', 'Window'),
-    bay: L('Baie coulissante', 'Sliding door'),
-    door: L('Porte d’entrée', 'Entrance door')
-  })[kind]
 export const facing = (front: number) =>
   [
     L('au sud', 'south'),
@@ -77,7 +67,7 @@ export const facing = (front: number) =>
     L('au sud-est', 'south-east')
   ][Math.round(front / 45) % 8]
 /** Where a wall looks, clockwise from the south. */
-export function bearingOf(plan: Plan, i: number, front: number) {
+export function bearingOf(plan: Floor, i: number, front: number) {
   const [x, y] = outward(plan, i)
   return ((((Math.atan2(-x, -y) * 180) / Math.PI + front) % 360) + 360) % 360
 }
@@ -102,13 +92,13 @@ const handle = (grab: string, id: string | number, on: boolean, label: string) =
   'aria-label': label
 })
 /** A point beside a wall: metres along it, and into the house. */
-export function beside(plan: Plan, i: number) {
+export function beside(plan: Floor, i: number) {
   const [a] = ends(plan, i),
     t = along(plan, i),
     o = outward(plan, i)
   return (u: number, v: number): XY => spotOf([a[0] + t[0] * u - o[0] * v, a[1] + t[1] * u - o[1] * v])
 }
-function openingShape(plan: Plan, opening: Opening) {
+function openingShape(plan: Floor, opening: Opening) {
   const { id, wall, at, w, h, kind, assumed } = opening,
     i = indexOf(plan, wall),
     spot = beside(plan, i),
@@ -131,8 +121,7 @@ function openingShape(plan: Plan, opening: Opening) {
       class: [
         kind === 'door' ? 'door' : '',
         assumed ? 'guess' : '',
-        on ? 'on' : '',
-        trouble(plan, opening, roomNow()) ? 'bad' : ''
+        on ? 'on' : ''
       ].join(' '),
       ...handle(
         'opening',
@@ -149,13 +138,13 @@ function openingShape(plan: Plan, opening: Opening) {
   )
 }
 /** How far inside the wall the place of a chosen opening is written. */
-export const placeDepth = (plan: Plan, { wall }: Opening) => {
+export const placeDepth = (plan: Floor, { wall }: Opening) => {
   const doors = openingsHere(plan).filter(item => item.kind === 'door' && item.wall === wall)
   // Clear of the doors that stand open on this wall.
   return wallM + Math.max(0, ...doors.map(({ w }) => w + 0.1)) + 15 / frame.k
 }
 /** The place of a chosen opening on its wall: what is left on each side of it. */
-function placeLines(plan: Plan, opening: Opening) {
+function placeLines(plan: Floor, opening: Opening) {
   const i = indexOf(plan, opening.wall),
     spot = beside(plan, i),
     depth = placeDepth(plan, opening),
@@ -181,7 +170,7 @@ function placeLines(plan: Plan, opening: Opening) {
     })
   )
 }
-function wallShapes(plan: Plan) {
+function wallShapes(plan: Floor) {
   const within = innerOf(plan),
     sure = known(plan),
     count = plan.pts.length,
@@ -215,7 +204,7 @@ function wallShapes(plan: Plan) {
   nodes.push(s('path.planEdge', { d: area(plan.pts) + area(within), class: sure.every(Boolean) ? '' : 'guess' }))
   return nodes
 }
-const cornerShapes = (plan: Plan) =>
+const cornerShapes = (plan: Floor) =>
   plan.pts.map((point, i) => {
     const [x, y] = spotOf(point),
       on = desk.chosen?.kind === 'corner' && desk.chosen.at === i
@@ -235,7 +224,7 @@ const cornerShapes = (plan: Plan) =>
     )
   })
 /** The middle of the widest place in the house, for its area, in metres. */
-export function heart(plan: Plan): XY {
+export function heart(plan: Floor): XY {
   const { x0, x1, y0, y1 } = boxOf(plan.pts),
     walls = plan.pts.map((_, i) => boxOf(ends(plan, i))),
     // Of places as wide, the one nearest the middle.
@@ -254,12 +243,48 @@ export function heart(plan: Plan): XY {
     ])
   return spots.reduce((best, spot) => (worth(...spot) > worth(...best) ? spot : best))
 }
-function areaWords(plan: Plan) {
+function areaWords(plan: Floor) {
   const [x, y] = spotOf(heart(plan))
   return s(
     'g.planArea',
     s('text', { x, y, 'text-anchor': 'middle' }, n(areaOf(innerOf(plan)), 0) + ' m²'),
     s('text.small', { x, y: y + 15, 'text-anchor': 'middle' }, L('entre les murs', 'between the walls'))
+  )
+}
+/** The other floor, and the garage: what this one stands on or under. */
+function outlines(plan: Plan, floor: Floor) {
+  const below = floor !== plan,
+    garage = cornersOf(plan)
+  return [
+    below ? s('path.planOther', { d: area(plan.pts) }) : null,
+    garage && desk.upstairs ? s('path.planOther', { d: area(garage) }) : null
+  ]
+}
+function garageShape(plan: Plan) {
+  const { garage } = plan,
+    corners = cornersOf(plan)
+  if (!garage || !corners || desk.upstairs) return null
+  const { x0, x1, y0, y1 } = boxOf(corners.map(spotOf)),
+    [x, y] = [(x0 + x1) / 2, (y0 + y1) / 2],
+    size = `${metres(garage.w)} × ${metres(garage.d)}`,
+    on = desk.chosen?.kind === 'garage'
+  return s(
+    'g.planGarage',
+    {
+      class: (garage.assumed ? 'guess ' : '') + (on ? 'on' : ''),
+      ...handle(
+        'garage',
+        'garage',
+        on,
+        L('Garage', 'Garage') +
+          (garage.assumed ? L(', supposé', ', assumed') : '') +
+          `, ${size} m. ` +
+          L('Flèches pour le déplacer.', 'Arrows move it.')
+      )
+    },
+    s('path.body', { d: area(corners) }),
+    s('text', { x, y: y - 2, 'text-anchor': 'middle' }, L('garage', 'garage')),
+    s('text.small', { x, y: y + 14, 'text-anchor': 'middle' }, size)
   )
 }
 function walkShape() {
@@ -324,10 +349,10 @@ function northDial() {
   )
 }
 /** The openings of the level on screen. Those on a wall of a joined house wait until it is gone. */
-export const openingsHere = (plan: Plan) =>
+export const openingsHere = (plan: Floor) =>
   plan.openings.filter(({ level, wall }) => level === levelNow() && !plan.walls[indexOf(plan, wall)].joined)
 /** Under the slopes only the two gables take a window. */
-export const takesOpenings = (plan: Plan, i: number) =>
+export const takesOpenings = (plan: Floor, i: number) =>
   !plan.walls[i].joined && (levelNow() !== 'slopes' || gable(plan, i))
 
 export function drawSheet(svg: SVGElement) {
@@ -335,16 +360,18 @@ export function drawSheet(svg: SVGElement) {
     nodes: (SVGElement | null | readonly (SVGElement | null | SVGElement[])[])[] = [grid()]
   if (desk.walk) nodes.push(walkShape())
   else {
-    const { plan } = seen(),
-      here = openingsHere(plan),
+    const { plan, floor } = seen(),
+      here = openingsHere(floor),
       { chosen, guide } = desk,
       held = chosen?.kind === 'opening' ? here.find(({ id }) => id === chosen.id) : undefined
     nodes.push(
-      wallShapes(plan),
-      areaWords(plan),
-      cornerShapes(plan),
-      here.map(opening => openingShape(plan, opening)),
-      held ? placeLines(plan, held) : null,
+      outlines(plan, floor),
+      garageShape(plan),
+      wallShapes(floor),
+      areaWords(floor),
+      cornerShapes(floor),
+      here.map(opening => openingShape(floor, opening)),
+      held ? placeLines(floor, held) : null,
       guide
         ? s('path.planGuide', { d: guide.axis ? `M0 ${frame.y(guide.at)}H${W}` : `M${frame.x(guide.at)} 0V${H}` })
         : null,

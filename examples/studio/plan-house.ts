@@ -26,26 +26,73 @@ export interface Opening {
   sill: number
   assumed?: boolean
 }
+/** An unheated garage against a wall of the ground floor. What nobody said of it is assumed in plan-garage.ts. */
+export interface Garage {
+  wall: string
+  /** From the left end of the wall, seen from outside, along the wall and away from it. */
+  at: number
+  w: number
+  d: number
+  /** Its place and size are a guess. */
+  assumed?: boolean
+  height?: number
+  roof?: 'flat' | 'sloped'
+  insulated?: boolean
+}
+/** The roof beside a smaller upper floor. What nobody said of it is assumed in plan-upper.ts. */
+export interface LowerRoof {
+  kind?: 'flat' | 'attic'
+  /** How far it rises against the wall of the upper floor, from the ceiling below. */
+  rise?: number
+  /** U of its insulation, in W/(m²·K). */
+  u?: number
+}
 /** The wall of index i goes from corner i to the next one, counterclockwise. */
-export interface Plan {
+export interface Floor {
   pts: XY[]
   walls: Wall[]
   openings: Opening[]
+  garage?: Garage
+}
+/** The ground floor, with what stands on it and against it. */
+export interface Plan extends Floor {
+  /** An upper floor smaller than the ground floor, in the same coordinates. It holds the openings of the level `two`. */
+  upper?: Floor
+  lower?: LowerRoof
   /** The levels whose openings the visitor changed. Those of the others are assumed again for every house. */
   placed: Level[]
 }
+/** What stands on a wall or against it, from a place along the wall. */
+const standing = (floor: Floor) => [...floor.openings, ...(floor.garage ? [floor.garage] : [])]
+/** The floor that a level has its walls from. */
+export const floorOf = (plan: Plan, level: Level | undefined): Floor => (level === 'two' && plan.upper) || plan
+/** The openings of every level, each with the floor it stands on. */
+export const openingsOf = (plan: Plan) =>
+  [plan, ...(plan.upper ? [plan.upper] : [])].flatMap(floor => floor.openings.map(opening => ({ floor, opening })))
 /** Outside to inside of a wall. The example houses have the same. */
 export const wallM = 0.35
 
 /** Says to the visitor why a change was not made. */
 export class Refused extends Error {}
-const refuse = (words: string): never => {
+/** The value nearest to the one that was wanted, by steps from the one that there is, which works. */
+export function nearest(now: number, wanted: number, works: (value: number) => boolean, step = 0.01) {
+  let near = 0,
+    far = Math.ceil(Math.abs(wanted - now) / step - 1e-6)
+  const at = (count: number) => Number((now + Math.sign(wanted - now) * count * step).toFixed(3))
+  while (far - near > 1) {
+    const middle = Math.floor((near + far) / 2)
+    if (works(at(middle))) near = middle
+    else far = middle
+  }
+  return at(near)
+}
+export const refuse = (words: string): never => {
   throw new Refused(words)
 }
 export const metres = (value: number) => fixed(value, 2)
 export const cm = (value: number) => Math.round(value * 100) / 100
-const next = (i: number, count: number) => (i + 1) % count
-const prev = (i: number, count: number) => (i + count - 1) % count
+export const next = (i: number, count: number) => (i + 1) % count
+export const prev = (i: number, count: number) => (i + count - 1) % count
 
 // ---- Reading a plan
 type Outline = Pick<Plan, 'pts'>
@@ -102,7 +149,7 @@ export function reach(plan: Outline, i: number): [from: number, to: number] {
  * The lengths that are known: the given ones, and the last of each direction, which follows from the others because the
  * outline closes.
  */
-export function known(plan: Plan): boolean[] {
+export function known(plan: Pick<Floor, 'pts' | 'walls'>): boolean[] {
   const list = plan.walls.map(({ given }) => Boolean(given))
   for (const axis of [0, 1]) {
     const same = plan.walls.map((_, i) => i).filter(i => along(plan, i)[axis]),
@@ -112,7 +159,7 @@ export function known(plan: Plan): boolean[] {
   return list
 }
 /** A length that followed from the others stays known when they change. */
-const settleKnown = (plan: Plan) =>
+const settleKnown = (plan: Floor) =>
   known(plan).forEach((sure, i) => {
     if (sure) plan.walls[i].given = true
   })
@@ -167,28 +214,29 @@ function crosses(plan: Outline) {
   return false
 }
 /** Refuses an outline that the page does not calculate. It takes a rectangle or an L with room inside. */
-export function sound(plan: Outline) {
+export function sound(plan: Outline, leastM2 = 20) {
   const { width, depth, cutWidth = 0, cutDepth = 0 } = measuresOf(plan)
   if (plan.pts.length > 6) onlyOne()
   if (Math.max(width, depth) > longest)
     refuse(L(`Un mur mesure ${longest} m au plus.`, `A wall is ${longest} m long at most.`))
-  if (width - cutWidth < narrowest || depth - cutDepth < narrowest || areaOf(plan.pts) < 20 || crosses(plan))
+  if (width - cutWidth < narrowest || depth - cutDepth < narrowest || areaOf(plan.pts) < leastM2 || crosses(plan))
     refuse(L('Il resterait trop peu de place à l’intérieur.', 'Too little room would be left inside.'))
 }
 /** Every wall keeps its way: a wall pulled past its neighbour would turn round. */
-const keepWay = (plan: Plan, was: readonly XY[]) =>
+const keepWay = (plan: Floor, was: readonly XY[]) =>
   plan.pts.forEach((_, i) => {
     const [x, y] = along(plan, i)
     if (x === -was[i][0] && y === -was[i][1] && (x || y))
       refuse(L('Ce mur irait au-delà du mur suivant.', 'This wall would go past the next one.'))
   })
 /** Takes out corners where the plan no longer turns, with the walls that have no length left. */
-export function tidy(plan: Plan) {
+export function tidy(plan: Floor) {
   for (let i = 0; i < plan.pts.length && plan.pts.length > 4; i++)
     if (lengthOf(plan, i) < 0.005) {
       plan.pts.splice(i, 1)
       const [gone] = plan.walls.splice(i, 1)
       plan.openings = plan.openings.filter(({ wall }) => wall !== gone.id)
+      if (plan.garage?.wall === gone.id) delete plan.garage
       i = -1
     }
   for (let i = 0; i < plan.pts.length && plan.pts.length > 4; i++) {
@@ -199,8 +247,8 @@ export function tidy(plan: Plan) {
     const shift = lengthOf(plan, before),
       kept = plan.walls[before],
       gone = plan.walls[i]
-    for (const opening of plan.openings)
-      if (opening.wall === gone.id) Object.assign(opening, { wall: kept.id, at: cm(opening.at + shift) })
+    for (const item of standing(plan))
+      if (item.wall === gone.id) Object.assign(item, { wall: kept.id, at: cm(item.at + shift) })
     if (!gone.given) delete kept.given
     plan.pts.splice(i, 1)
     plan.walls.splice(i, 1)
@@ -208,7 +256,7 @@ export function tidy(plan: Plan) {
   }
 }
 /** Pushes a wall along its own normal. Openings on the walls beside it stay where they are in the house. */
-export function moveWall(plan: Plan, i: number, by: number) {
+export function moveWall(plan: Floor, i: number, by: number) {
   const count = plan.pts.length,
     was = plan.pts.map((_, k) => along(plan, k)),
     [nx, ny] = outward(plan, i),
@@ -217,17 +265,17 @@ export function moveWall(plan: Plan, i: number, by: number) {
   for (const k of [i, after]) plan.pts[k] = [cm(plan.pts[k][0] + nx * by), cm(plan.pts[k][1] + ny * by)]
   keepWay(plan, was)
   const grown = lengthOf(plan, after) - before
-  for (const opening of plan.openings) if (opening.wall === plan.walls[after].id) opening.at = cm(opening.at + grown)
+  for (const item of standing(plan)) if (item.wall === plan.walls[after].id) item.at = cm(item.at + grown)
 }
 /** A wall pulled by hand: the lengths of the two walls beside it are what the visitor chose. */
-export function pullWall(plan: Plan, i: number, by: number) {
+export function pullWall(plan: Floor, i: number, by: number) {
   if (!by) return
   const count = plan.pts.length
   moveWall(plan, i, by)
   for (const k of [prev(i, count), next(i, count)]) plan.walls[k].given = true
 }
 /** Gives a wall a length: the wall at its far end moves, and the one after that follows. */
-export function setLength(plan: Plan, i: number, metresLong: number) {
+export function setLength(plan: Floor, i: number, metresLong: number) {
   if (metresLong < 0.3 || metresLong > longest)
     refuse(L(`Un mur mesure de 0,30 à ${longest} m.`, `A wall is 0.30 to ${longest} m long.`))
   const far = next(i, plan.pts.length),
@@ -237,7 +285,7 @@ export function setLength(plan: Plan, i: number, metresLong: number) {
   plan.walls[i].given = true
 }
 /** Two corners more in the place of one: a rectangle becomes an L. The hollow corner of an L is filled again. */
-export function cutCorner(plan: Plan, i: number) {
+export function cutCorner(plan: Floor, i: number) {
   settleKnown(plan)
   const count = plan.pts.length,
     before = prev(i, count),
@@ -262,104 +310,19 @@ export function cutCorner(plan: Plan, i: number) {
     p: XY = [cm(x - a[0] * back), cm(y - a[1] * back)],
     q: XY = [cm(x + b[0] * on), cm(y + b[1] * on)],
     ids = ['c1', 'c2']
-  for (const opening of plan.openings) {
+  for (const item of standing(plan)) {
     // What stood on the part that goes back goes back with it.
-    if (opening.wall === one.id && opening.at + opening.w / 2 > left)
-      Object.assign(opening, { wall: ids[1], at: cm(Math.max(0, opening.at - left)) })
-    else if (opening.wall === two.id) {
-      if (opening.at + opening.w / 2 < on) opening.wall = ids[0]
-      else opening.at = cm(Math.max(0, opening.at - on))
+    if (item.wall === one.id && item.at + item.w / 2 > left)
+      Object.assign(item, { wall: ids[1], at: cm(Math.max(0, item.at - left)) })
+    else if (item.wall === two.id) {
+      if (item.at + item.w / 2 < on) item.wall = ids[0]
+      else item.at = cm(Math.max(0, item.at - on))
     }
   }
   delete one.given
   delete two.given
   plan.pts.splice(i, 1, p, [cm(p[0] + b[0] * on), cm(p[1] + b[1] * on)], q)
   plan.walls.splice(i, 0, { id: ids[0] }, { id: ids[1] })
-}
-
-// ---- Openings
-export const sizes: Record<OpeningKind, { w: number; h: number; sill: number }> = {
-  window: { w: 1.2, h: 1.25, sill: 0.9 },
-  bay: { w: 2.4, h: 2.15, sill: 0 },
-  door: { w: 0.9, h: 2.15, sill: 0 }
-}
-/** What limits an opening besides its wall. */
-export interface Room {
-  ceiling: number
-  /** The slope of the roof over the rooms upstairs, and the height of the wall where it begins. */
-  pitch: number
-  knee: number
-}
-/** Whether a wall upstairs goes up to the ridge, under the slopes. The ridge runs along the longer side. */
-export function gable(plan: Outline, i: number) {
-  const { width, depth } = measuresOf(plan)
-  return width >= depth === Boolean(along(plan, i)[1])
-}
-/** The width that an opening needs between the ends of a gable, for its top to stay under the slope. */
-export const underSlope = ({ sill, h }: Pick<Opening, 'sill' | 'h'>, { pitch, knee }: Room) =>
-  Math.max(0, (sill + h - knee) / Math.tan((pitch * Math.PI) / 180))
-/** What is wrong with an opening, in words. */
-export function trouble(plan: Plan, opening: Opening, room: Room): string | undefined {
-  const i = indexOf(plan, opening.wall),
-    [from, to] = reach(plan, i),
-    { at, w, h, sill, level } = opening
-  if (w > to - from + 1e-6) return L('Plus large que son mur.', 'Wider than its wall.')
-  if (at < from - 1e-6 || at + w > to + 1e-6) return L('Dépasse du mur.', 'Goes past the wall.')
-  if (level === 'slopes') {
-    if (!gable(plan, i))
-      return L('Sous la pente, ce mur n’a qu’un mètre de haut.', 'Under the slope, this wall is only one metre high.')
-    const clear = underSlope(opening, room)
-    if (at < from + clear - 1e-6 || at + w > to - clear + 1e-6)
-      return L('Dépasse de la pente du toit.', 'Goes past the slope of the roof.')
-  } else if (sill + h > room.ceiling + 1e-6)
-    return L(
-      `Plus haut que le plafond (${metres(room.ceiling)} m).`,
-      `Higher than the ceiling (${metres(room.ceiling)} m).`
-    )
-  const meets = plan.openings.some(
-    other =>
-      other !== opening &&
-      other.level === level &&
-      other.wall === opening.wall &&
-      at < other.at + other.w - 1e-6 &&
-      other.at < at + w - 1e-6
-  )
-  return meets ? L('Deux ouvertures se chevauchent.', 'Two openings overlap.') : undefined
-}
-/** Keeps openings on their wall. A guess gives way to what the visitor said, and to the wall. */
-export function settleOpenings(plan: Plan, room: Room) {
-  for (const opening of plan.openings) {
-    const i = indexOf(plan, opening.wall),
-      [from, to] = reach(plan, i),
-      clear = opening.level === 'slopes' && gable(plan, i) ? underSlope(opening, room) : 0
-    if (opening.assumed) opening.w = Math.min(opening.w, Math.max(0.4, cm(to - from - 2 * clear - 0.2)))
-    opening.at = cm(Math.max(from + clear, Math.min(opening.at, to - clear - opening.w)))
-  }
-  for (const opening of plan.openings.filter(({ assumed }) => assumed))
-    if (trouble(plan, opening, room)) plan.openings = plan.openings.filter(item => item !== opening)
-}
-/** The widest free place of a wall, for something that stands on it. */
-function freeOn(plan: Plan, i: number, level: Level, clear: number) {
-  const { id } = plan.walls[i],
-    [first, last] = reach(plan, i),
-    [from, to] = [first + clear, last - clear],
-    all = plan.openings.filter(opening => opening.wall === id && opening.level === level).sort((a, b) => a.at - b.at)
-  let best = { from, room: 0 },
-    at = from
-  for (const { at: begin, w } of [...all, { at: to, w: 0 }]) {
-    if (begin - at > best.room) best = { from: at, room: begin - at }
-    at = Math.max(at, begin + w)
-  }
-  return best
-}
-/** Puts an opening in the widest free place of a wall. */
-export function place(plan: Plan, i: number, level: Level, kind: OpeningKind, id: string, room: Room) {
-  const { w, h, sill } = sizes[kind],
-    clear = level === 'slopes' ? cm(underSlope({ sill, h }, room) + 0.05) : 0,
-    { from, room: free } = freeOn(plan, i, level, clear),
-    width = Math.min(w, Math.floor((free - 0.2) * 10) / 10)
-  if (width < 0.4) refuse(L('Il n’y a plus de place sur ce mur.', 'There is no room left on this wall.'))
-  plan.openings.push({ id, wall: plan.walls[i].id, level, kind, at: cm(from + (free - width) / 2), w: width, h, sill })
 }
 
 // ---- Going round a paper plan

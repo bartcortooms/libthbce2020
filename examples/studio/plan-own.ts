@@ -1,8 +1,12 @@
 // Between the short questions and the drawn plan. There is one description: a plan is drawn from the answers for as long
 // as the visitor changes nothing on it, and what is changed goes back to the answers wherever they can say it.
-import { along, cm, inner, known, lengthOf, measuresOf, reach, sideOf, sizes } from './plan-house.ts'
-import { describe, fits, glassKeys, isJoined, lengthKeys, levelsOf, rounded } from './own.ts'
-import { planText } from './plan-text.ts'
+import { L } from './i18n.ts'
+import { along, cm, floorOf, indexOf, inner, known, lengthOf, measuresOf, reach, sideOf } from './plan-house.ts'
+import { describe, fits, glassKeys, isJoined, lengthKeys, levelsOf, objection, rounded, settle, sideNames } from './own.ts'
+import { coveredBy } from './plan-garage.ts'
+import { sizes } from './plan-openings.ts'
+import { merge } from './plan-upper.ts'
+import { planText, readPlan } from './plan-text.ts'
 import type { Opening, Plan, XY } from './plan-house.ts'
 import type { Described, Own } from './own.ts'
 
@@ -34,9 +38,11 @@ function assumedDoor(plan: Plan): Opening | undefined {
   const { w, h, sill } = sizes.door,
     gaps = plan.walls.flatMap(({ id, joined }, i) => {
       const [first, last] = reach(plan, i),
-        taken = plan.openings
-          .filter(({ wall, level }) => wall === id && level === 'ground')
-          .sort((a, b) => a.at - b.at),
+        covered = coveredBy(plan, i),
+        taken = [
+          ...plan.openings.filter(({ wall, level }) => wall === id && level === 'ground'),
+          ...(covered ? [{ at: covered[0], w: covered[1] - covered[0] }] : [])
+        ].sort((a, b) => a.at - b.at),
         ends = [...taken.map(({ at }) => at), last]
       return joined
         ? []
@@ -60,15 +66,18 @@ export function planBehind(described: Described): Plan {
   const { answers, shape } = described,
     plan = described.plan ? structuredClone(described.plan) : wallsFrom(described),
     here = levelsOf(answers)
-  plan.walls.forEach((wall, i) => {
-    if (isJoined(answers, plan, i)) wall.joined = true
-  })
+  for (const floor of [plan, ...(plan.upper ? [plan.upper] : [])])
+    floor.walls.forEach((wall, i) => {
+      if (isJoined(answers, plan, i, floor)) wall.joined = true
+    })
   here.forEach((level, k) => {
     if (plan.placed.includes(level)) return
+    const floor = floorOf(plan, level),
+      { sides = shape.sides } = shape.levels[k]
     shape.levels[k].openings.forEach(({ sideId, startM, widthM, heightM, sillM, typeId }, i) => {
-      const wall = shape.sides.findIndex(({ id }) => id === sideId)
-      plan.openings.push({
-        ...{ id: level[0] + i, wall: plan.walls[wall].id, level },
+      const wall = sides.findIndex(({ id }) => id === sideId)
+      floor.openings.push({
+        ...{ id: level[0] + i, wall: floor.walls[wall].id, level },
         kind: typeId.startsWith('clear') ? 'bay' : 'window',
         ...{ at: cm(startM), w: cm(widthM), h: cm(heightM), sill: cm(sillM), assumed: true }
       })
@@ -96,7 +105,7 @@ export const withPart = (own: Own, part: Own): Own => ({ ...without(own, drawnKe
 export function withPlan(own: Own, plan: Plan): Own {
   const rest = without(own, ['plan', ...lengthKeys, ...(plan.placed.length ? glassKeys : [])]),
     { width, depth, corner } = measuresOf(plan)
-  if (corner === 'none' && !plan.placed.length) {
+  if (corner === 'none' && !plan.placed.length && !plan.upper && !plan.garage) {
     const sure = known(plan),
       level = plan.walls.findIndex((_, i) => along(plan, i)[0] !== 0),
       // Two walls of a rectangle face each other: one known length says both.
@@ -132,4 +141,53 @@ export function withoutPlan(own: Own): Own {
     if (!sure[whole] && describe(without(next, [key])).answers[key] === next[key]) delete next[key]
   }
   return next
+}
+
+/**
+ * What a plan kept out of sight comes back when a storey does, or a wall that was joined. Where it no longer fits the
+ * house, it is assumed again, and the page says so.
+ */
+export function brought(before: Own, after: Own): { own: Own; words?: string } {
+  if (!after.plan || after.plan !== before.plan || !objection(after)) return { own: after }
+  const plan = readPlan(after.plan),
+    { storeys = 'one' } = after,
+    tried = (words: string) => {
+      const own = { ...after, plan: planText(plan) }
+      return objection(own) ? undefined : { own, words }
+    }
+  if (storeys !== (before.storeys ?? 'one') && storeys !== 'one') {
+    const again = () => {
+      plan.placed = plan.placed.filter(level => level !== storeys)
+      const floor = floorOf(plan, storeys)
+      floor.openings = floor.openings.filter(({ level }) => level !== storeys)
+    }
+    again()
+    const windows = tried(
+      L(
+        'Les fenêtres dessinées à l’étage n’y ont plus leur place : elles sont de nouveau supposées.',
+        'The windows drawn on the upper floor no longer fit there: they are assumed again.'
+      )
+    )
+    if (windows) return windows
+    merge(plan, true)
+    again()
+    const whole = tried(
+      L(
+        'L’étage dessiné ne tient plus sur le rez-de-chaussée : il couvre de nouveau toute la maison.',
+        'The upper floor that was drawn no longer stands on the ground floor: it covers the whole house again.'
+      )
+    )
+    if (whole) return whole
+  }
+  const opened = sideNames.filter(name => settle(before)[`${name}Beside`] === 'joined' && after[`${name}Beside`] !== 'joined') // prettier-ignore
+  for (const floor of [plan, ...(plan.upper ? [plan.upper] : [])])
+    floor.openings = floor.openings.filter(({ wall }) => !opened.includes(sideOf(floor, indexOf(floor, wall))))
+  return (
+    tried(
+      L(
+        'Les fenêtres gardées de ce côté n’y ont plus leur place : elles sont enlevées.',
+        'The windows kept on this side no longer fit there: they are removed.'
+      )
+    ) ?? { own: after }
+  )
 }

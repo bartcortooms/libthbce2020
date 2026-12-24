@@ -3,7 +3,9 @@
 import { h } from './dom.ts'
 import { L, n } from './i18n.ts'
 import { known, metres } from './plan-house.ts'
+import { standing } from './own.ts'
 import type { Answers, Described, SideName } from './own.ts'
+import type { Garage, Plan } from './plan-house.ts'
 
 /** The windows and the doors of the plan are placed: the areas by side are a result of them. */
 export const placesWindows = ({ plan }: Described) => Boolean(plan?.placed.length)
@@ -30,9 +32,25 @@ export function windowsLine(name: SideName, { shape, answers }: Described) {
     ? L(`${count} fenêtre${count > 1 ? 's' : ''}, `, `${count} window${count > 1 ? 's' : ''}, `) + n(area, 1) + ' m²'
     : L('aucune', 'none')
 }
-/** How many lengths and openings of the plan nobody gave. */
-export const guessesOf = ({ plan, answers }: Described) =>
-  plan
-    ? known(plan).filter(sure => !sure).length +
-      plan.openings.filter(({ assumed, level }) => assumed && (level === 'ground' || level === answers.storeys)).length
-    : 0
+/** The garage of the plan, in words. */
+export const garageLine = ({ w, d, assumed }: Garage) =>
+  h('span', { class: assumed ? 'guessed' : '' }, `${metres(w)} × ${metres(d)} m` + L(', selon le plan', ', from the plan'))
+/** What goes with the plan, for somebody who thinks of leaving it. */
+export const lostWords = ({ upper, garage }: Plan) =>
+  L(' : les fenêtres redeviennent une surface par côté', ': the windows become an area for each side again') +
+  (upper ? L(', l’étage couvre toute la maison', ', the upper floor covers the whole house') : '') +
+  (garage ? L(', le garage disparaît', ', the garage goes') : '') +
+  '.'
+/** How many lengths, openings and other values of the plan nobody gave. */
+export function guessesOf({ plan, answers, lower }: Described) {
+  if (!plan) return 0
+  const { upper, garage, lower: said = {} } = plan,
+    floors = [plan, ...(upper && lower ? [upper] : [])],
+    missing = (...values: unknown[]) => values.filter(value => value === undefined).length
+  return (
+    floors.flatMap(floor => known(floor)).filter(sure => !sure).length +
+    standing(plan, answers).filter(({ opening }) => opening.assumed).length +
+    (garage ? Number(Boolean(garage.assumed)) + missing(garage.height, garage.roof, garage.insulated) : 0) +
+    (lower ? missing(said.kind, said.u, ...(lower.kind === 'attic' ? [said.rise] : [])) : 0)
+  )
+}
