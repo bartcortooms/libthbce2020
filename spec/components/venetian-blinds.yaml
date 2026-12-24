@@ -256,13 +256,14 @@ readings:
           counts_34: 1 if table_34 == 1 and bright_manu == 1 else 0
     chosen: by-day-only
     because: >
-      In Figures 41 to 43-3 the same condition on the light divides the columns for the day, and Table 34 gives new values for these tables. Against it, one stated aim is less sun in empty rooms (p. 216).
+      Page 216 says that only the values Rprot0 are modified, so Table 34 puts new values into the tables of Figures 41 to 43-3 and leaves their columns as they are. There the condition on the light exists only as a division of the columns for the day (pp. 203 and 204). The columns for the night have no such division, and Eq. 185 (p. 193) makes a weekend in an office night.
+      Against it, other rows of Table 34 name the night and these name only the light, and one stated aim is less sun in empty rooms (p. 216).
       The blinds of an empty office then stay lowered for 40 % on a sunny summer Sunday, and would be for 70 % on a day that counts as day.
     in_2012: The method has no such table.
     status: No official answer known. No effect in empty homes and hospitals, where both values are 70 %.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: inferred-both-ways
       would_choose: whenever-bright
       against: 'The rows for venetian blinds in Table 34 (p. 218) name bright light as their only condition, while other rows of the table name the night. Page 216 also gives less sun in empty rooms as an aim.'
   empty-rooms-of-an-occupied-zone:

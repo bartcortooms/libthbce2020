@@ -164,7 +164,7 @@ readings:
     chosen: left-out
     because: >
       Page 456 connects a ground duct only to a system that blows air in, alone or with extraction, so an extract system has none. Its electricity is not lost: p. 1390 counts it in the ventilation of the group. A home can have both a ground duct and an extract system.
-      Then the caller adds that fan once, elsewhere, and not here.
+      Then the fan is counted once, by supply-fan (Cvent_pc), and not here.
     in_2012: 'Table 65, p. 434, says the same of Cvent_g, and Eq. 765, p. 436, leaves the fan out too.'
     status: No official correction known. No effect on a home without a ground duct.
   division-over-the-groups:

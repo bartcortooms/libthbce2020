@@ -1,6 +1,6 @@
 id: supply-fan
 title: Fan that blows fresh air into dwellings, and the air it brings
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -18,8 +18,8 @@ how_to_use: >
   Run it once per supply system and per hour, with all groups that the system serves and all its inlets. If these lie in several zones, see the reading system-for-several-zones. A system that also draws air out has balanced-ventilation-of-a-dwelling instead, and one that only draws air out has extract-fan.
   The volume flows, the ducts and Dugd come from the run supply of balanced-ventilation-flows. Its equations hold for a system that only blows air in too: Table 56 (p. 328) has the same Isouf of 1 for it, and Table 60 (p. 340) the same pressure. Do not make its run extract.
   Pass q_m_spec_souffle to zone-air-balance, where this system draws nothing out, and with T_air_souffle and omega_air_souffle to air-entering-a-group, as an entry system. Keep rho_air_souffle for the next hour.
-  Cvent_g is a part of the electricity for ventilation of the group in Eq. 2504 (p. 1390). Do not count Cvent as well: it is the sum of the groups. The heat of the fan is already in T_air_souffle, so do not add it to the gains of a group.
-  With a ground duct, first run ground-duct for this hour, with q_m_air_neuf of the hour before, and give its theta_an here. theta_i_fin_s serves only another control of that duct, see the reading temperature-for-the-ground-duct.
+  Cvent_g is a part of the electricity for ventilation of the group in Eq. 2504 (p. 1390). Do not count Cvent as well: with Cvent_pc it is the sum of the groups. The heat of the fan is already in T_air_souffle, so do not add it to the gains of a group.
+  With a ground duct, first run ground-duct for this hour, with q_m_air_neuf of the hour before, and give its theta_an here. If the duct has a fan of its own, give its power as Cvent_pc. theta_i_fin_s serves only another control of that duct, see the reading temperature-for-the-ground-duct.
   Table 64 (pp. 404 and 405) lists more results. The flow and the temperature of extracted air have equations for extraction only, and the season of the system has none, so they are not given here.
   H_vent serves no other component: we found no equation that takes it from this sheet.
   The sheet heats or cools the supplied air by nothing but the fan, the ducts and what stands before the fan. It has no coil.
@@ -48,6 +48,7 @@ inputs:
   Pventpointe: { unit: W, meaning: 'electric power of the fan at the high flow (Table 64, p. 402)' }
   i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. 0 in a home without this function. Sheet 6.3 prints irafinocc_activé' }
   P_vent_rafnoc_souf: { unit: W, meaning: 'electric power of the supply fan while that function runs (Table 75, p. 463), at the flow that then passes the fan. The project gives it. Without the function any number that is not negative will do, such as 0' }
+  Cvent_pc: { unit: W, meaning: 'electric power of a separate fan that moves the air through a ground duct (Table 64, p. 401). 0 without such a duct, and 0 if the fan of the system moves that air too. See the reading fan-of-a-ground-duct' }
   Dugd: { unit: h, per: terminal, from: balanced-ventilation-flows, run: supply, meaning: 'hours per week at the high flow, for each inlet of the system, in all its groups (second Table 57, p. 336)' }
   q_spec_souffle: { unit: m**3/h, per: group, from: balanced-ventilation-flows.q_spec, run: supply, meaning: 'air blown into the group, with the leaks of the ducts in the heated volume (Eq. 429, p. 341). 0 for a group without inlets' }
   q_souffle_cond: { unit: m**3/h, per: group, from: balanced-ventilation-flows.q_cond, run: supply, meaning: 'the same with all leaks, as it passes the fan (Eq. 431, p. 341). Printed qsoufflé,cond' }
@@ -75,7 +76,7 @@ equations:
   q_spec_souffle_total: { unit: m**3/h, basis: 'The sum in Eq. 644, p. 407, taken over the groups. See the reading division-over-the-groups', is: 'sum_over(group, q_spec_souffle)', meaning: 'air that the system blows into all its groups. Only the chosen reading uses it. The name is ours' }
   Pvent_g: { unit: W, per: group, eq: '644', page: 407, is: Pvent * q_spec_souffle / q_spec_souffle_systems, meaning: part of the power for one group. See the reading division-over-the-groups }
   Cvent: { unit: W, eq: '645', page: 408, is: Pvent, meaning: 'electricity of the fan. The sentence above the equation has Wh, which is the same number for one hour. Table 64 (p. 404) calls it that of the zone. Here it is that of one system' }
-  Cvent_g: { unit: W, per: group, eq: '646', page: 408, is: Pvent_g, meaning: 'the part of one group. See the reading fan-of-a-ground-duct' }
+  Cvent_g: { unit: W, per: group, eq: '646', page: 408, is: Pvent_g, meaning: 'the part of one group, with its part of the fan of a ground duct. See the reading fan-of-a-ground-duct' }
   rho_i_fin: { unit: kg/m**3, per: group, eq: '656', page: 408, is: rho_ref * (T_0 + theta_ref) / (T_0 + theta_i_fin), meaning: 'density of the air of the group. No printed equation of the sheet takes it: only an option of the reading density-in-the-fan-and-the-ducts' }
   rho_an: { unit: kg/m**3, eq: '662', page: 409, is: rho_ref * (T_0 + theta_ref) / (T_0 + theta_an), meaning: 'density of the fresh air before the fan. No printed equation of the sheet takes it: only options of the readings density-in-the-fan-and-the-ducts and air-for-the-ground-duct' }
   rho_prev: { unit: kg/m**3, per: group, basis: 'ρair_souffle,prev of Eqs. 663 and 664, p. 410, which the sheet does not explain', is: rho_air_souffle_1, meaning: 'density with which the fan and the ducts count the air. See the reading density-in-the-fan-and-the-ducts. The name is ours' }
@@ -204,20 +205,22 @@ readings:
     options:
       left-out:
         says: No, as Eq. 646 prints it.
+        effect: as-printed
       included:
-        says: Yes, as Table 64 says of Cvent_g. Not calculated here, because no equation uses Cvent_pc or divides it over the groups.
-        effect: not-calculated
-    chosen: left-out
+        says: Yes, as Table 64 says of Cvent_g. Each group gets its share by the air that is blown in, as for the fan itself.
+        sets:
+          Cvent_g: Pvent_g + Cvent_pc * q_spec_souffle / q_spec_souffle_total
+    chosen: included
     because: >
-      Equation 646 is explicit, and we found no equation that gives Cvent_pc. ground-duct supposes in its reading fan-of-the-duct that the fan of the system moves the air through the duct too. Against it, Table 64 names the fan of the duct twice, as an input and in this result, and p. 1390 counts the auxiliaries of ground ducts in the ventilation of the group.
-      Whoever knows the power of a separate fan must add it to the ventilation once.
+      Table 64 defines Cvent_g with the part of the fan of the ground duct, if there is one (p. 404), and lists the power of that fan, Cvent_pc, among the inputs (p. 401). Page 1390 counts the auxiliaries of ground ducts in the ventilation of the group. Only Eq. 646 leaves the fan out, and then the input would have no use. Three passages stand against one, and the definition of the result is the most specific.
+      No equation divides Cvent_pc over the groups. We divide it as the reading division-over-the-groups divides the fan of the system, because it moves the same air. That is ours, and has no effect with one group. No page says that this fan warms the air, so the temperatures stay as printed.
     in_2012: 'Table 65, p. 434, says the same of Cvent_g, and Eq. 765, p. 436, leaves the fan out too.'
     status: No official answer known. No effect on a home without a ground duct.
     doubt:
-      level: high
-      sign: conflict
-      would_choose: included
-      against: 'Table 64 (pp. 401 and 404) says that the electricity of ventilation includes the fan of the ground duct, and lists that fan as an input. Page 1390 also counts the auxiliaries of ground ducts in the ventilation.'
+      level: medium
+      sign: outvoted
+      would_choose: left-out
+      against: 'Equation 646 (p. 408) gives the electricity of a group as its part of the fan of the system and nothing else.'
   air-from-a-buffer-space:
     kind: gap
     question: What does the fan get if it takes its air from a sunspace or another buffer space?
@@ -483,6 +486,7 @@ domain:
   - { require: Pventbase >= 0 and Pventpointe >= 0, because: 'Table 64 (p. 402) has the lower bound 0' }
   - { require: P_vent_rafnoc_souf >= 0, because: 'Table 75 (p. 463) has the lower bound 0' }
   - { require: i_rafnoc_active == 0 or i_rafnoc_active == 1, because: it says yes or no }
+  - { require: Cvent_pc >= 0, because: a fan gives no electricity back }
   - { require: count(terminal) > 0, because: Eq. 640 takes the largest of the inlets }
   - { require: Dugd >= 0 and Dugd <= h_week, per: terminal, because: a week has 168 hours }
   - { require: q_spec_souffle >= 0, per: group, because: 'what enters is positive (p. 136)' }
@@ -497,8 +501,8 @@ domain:
   - { require: we > -(M_w / M_a), because: 'Eq. 133 divides by 1 + ω × Ma/Mw. A value slightly below 0 is accepted, because outdoor-climate can give one' }
 
 properties:
-  - name: the groups together pay for the whole fan
-    zero: sum_over(group, Cvent_g) - Cvent
+  - name: the groups together pay for the whole fan, and for that of the ground duct
+    zero: sum_over(group, Cvent_g) - Cvent - Cvent_pc
   - name: over a week the fan runs at the high power in its hours and at the normal power in the others
     when: i_rafnoc_active == 0
     zero: Cvent * h_week - Pventbase * h_week - Dugd_equ * (Pventpointe - Pventbase)
@@ -518,7 +522,7 @@ properties:
     true: 'sum_over(terminal, 1 if Dugd == Dugd_equ else 0) >= 1'
   - name: each group pays in proportion to the air that is blown into it
     per: group
-    zero: Cvent_g * q_spec_souffle_total - Cvent * q_spec_souffle
+    zero: Cvent_g * q_spec_souffle_total - (Cvent + Cvent_pc) * q_spec_souffle
   - name: the fan warms the fresh air with 80 % of its electricity
     zero: sum_over(group, rho_air_souffle_1 * q_souffle_cond) * C_pa * (T_sou1 - theta_an) / s_per_h - 0.8 * Cvent
   - name: the ducts bring the air closer to their surroundings, and never past them
@@ -577,7 +581,7 @@ properties:
   - name: twice the flow, the ducts and the fan give the same air, twice as much
     scale:
       by: '2'
-      of: [Pventbase, Pventpointe, P_vent_rafnoc_souf, q_spec_souffle, q_souffle_cond, q_spec_souffle_systems, A_cond_souffle]
+      of: [Pventbase, Pventpointe, Cvent_pc, P_vent_rafnoc_souf, q_spec_souffle, q_souffle_cond, q_spec_souffle_systems, A_cond_souffle]
       grows: [Cvent, Cvent_g, q_m_spec_souffle, q_m_air_neuf, H_vent]
   - name: a fan with more power at the high flow never uses less and never blows in colder air
     rises: { by: '5', of: [Pventpointe], outputs: [Cvent, Cvent_g, T_air_souffle] }

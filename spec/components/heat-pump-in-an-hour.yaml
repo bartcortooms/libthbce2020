@@ -430,15 +430,16 @@ readings:
         in: caller
     chosen: every-hour
     because: >
-      Page 675 calls a generator that only makes hot water also without a demand, and Section 8.23.3.7.6 then gives it its power at rest. That page is about hot water without a tank (p. 674), but no page says that a tank changes this. Against it, p. 1160 says that the generator is called if it is allowed to work, and without a call nothing is counted.
+      Page 819 speaks of the very machines that heat a tank, those of the category Source_Ballon_Base. Their power at rest counts for hot water when they make only that, as outside the heating season, and the page refers to the conditions of the sheet on the generation. Those (p. 675) call a generator that only makes hot water also without a demand, and Eq. 1324 (p. 818) then gives it its power at rest.
+      Against it, p. 675 stands in the part for hot water without a tank (p. 674), and p. 1160 says that the generator is called if it is allowed to work. But p. 1160 is about the heat that is asked for, and says nothing of the power at rest.
       Page 674 switches the generators off for hot water outside its period (idencl), and p. 675 lets some work in certain months only (ihivernal). Both are for heaters without a tank. A tank may ask on such a day, and its machine must then be in service: see days-without-hot-water in tank-thermostat. The input decides, so no formula changes.
     in_2012: Page 789 says that a machine is switched on during its season and off outside it.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: inferred-both-ways
       would_choose: only-when-allowed
-      against: 'Page 1160, on tanks, says that the heater is called if it is allowed to work, and without a call nothing is counted. The page behind our choice (p. 675) is about hot water without a tank.'
+      against: 'Page 1160, on tanks, says that the heater is called if it is allowed to work. The page that calls it also without a demand (p. 675) is about hot water without a tank. No page says it for the power at rest of a machine with a tank.'
   power-at-rest-in-two-results:
     kind: contradiction
     question: Is W_aux_pro added to the electricity of the machine?

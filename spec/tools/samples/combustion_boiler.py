@@ -3,7 +3,7 @@ from samples import pick
 
 def draw(rng):
     power = rng.choice([10, 22, 24, 30])
-    use = rng.choice(['heating', 'hot-water', 'both', 'both'])
+    use = rng.choice(['heating', 'hot-water', 'both', 'both', 'both', 'both'])
     season, water_day = rng.choice(['0', '1', '1']), rng.choice(['0', '1', '1', '1', '1'])
 
     def demand():
@@ -84,7 +84,7 @@ NAMED = {
     'air-warmer-than-the-water': {**SUMMER, 'id_pos_gen': '0', 'theta_amb': '41', 'theta_aval_ecs': '35', 'theta_aval_cr_ecs_1': '35'},
     'two-boilers': {**BOTH, 'R_dim': '2', 'Q_req_ecs': '2400', 'Q_req_ch': '5000'},
     'two-boilers-too-weak': {**ROOMS, 'R_dim': '2', 'Q_req_ch': '50000'},
-    'losses-below-0': UNUSUAL,
+    'efficiency-that-would-exceed-100': UNUSUAL,
     'water-of-100-degrees': {**BOTH, 'theta_aval_ecs': '100', 'theta_aval_ch': '100', 'theta_aval_cr_ecs_1': '100', 'theta_aval_cr_ch_1': '100'},
     'hour-before-taken-by-hot-water': {**BOTH, 'Q_req_ecs': '0', 'Q_req_ch': '0', 'Q_fou_ch_1': '0', 'R_fonctecs_1': '1'},
     'boiler-without-losses-at-rest-or-electricity': {**BOTH, 'Q_po_30': '0', 'Wveille': '0', 'Waux_nom': '0', 'Waux_int': '0'},
@@ -122,7 +122,8 @@ NAMED = {
 
 AT_THE_LIMIT = {
     'allure_ecs: Q_fouact_ecs <= P_th_int_ecs * t_h -> Q_fouact_ecs < P_th_int_ecs * t_h': 'Both formulas give the losses and the electricity of part load there.',
-    'allure_ch: Q_fouact_ch <= P_th_int_ch * t_h -> Q_fouact_ch < P_th_int_ch * t_h': 'The same for heating.',
+    'allure_ch: Q_fouact_ch <= P_th_int_ch * t_ch -> Q_fouact_ch < P_th_int_ch * t_ch': 'The same for heating.',
+    'appel_ch: R_puisdispo > 0 -> R_puisdispo >= 0': 'Without time left for heating, its heat, losses and electricity are 0 either way.',
     'domain: R_dim > 0 -> R_dim >= 0': 'Refused either way: the demand is divided by it.',
     'domain: P_ngen > 0 -> P_ngen >= 0': 'Refused either way: P_int must be above 0 and below P_ngen.',
     'domain: PCSI > 0 -> PCSI >= 0': 'Refused either way: the fuel is divided by it.',

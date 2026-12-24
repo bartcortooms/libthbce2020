@@ -1,6 +1,6 @@
 {
  "component": "grey-water-recovery",
- "version": "0.1.2",
+ "version": "0.1.3",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -68,6 +68,10 @@
     "V_ec_em": 19.4372394965661,
     "Q_w_em": 949.43140044927,
     "theta_entrant": 22.1585549375
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -187,6 +191,10 @@
     "V_ec_em": 63.5019425122473,
     "Q_w_em": 3101.81588395323,
     "theta_entrant": 17.8668030384615
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -429,6 +437,9 @@
     "Q_w_em": 1133.2272,
     "theta_entrant": 22.1585549375
    },
+   "readings": {
+    "water-for-the-tank": "as-printed"
+   },
    "intermediate": {
     "V_uw_relies": [
      26.88
@@ -547,6 +558,9 @@
     "V_ec_em": 69.6,
     "Q_w_em": 3399.6816,
     "theta_entrant": 21.6553840251989
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -789,6 +803,9 @@
     "Q_w_em": 986.190560359416,
     "theta_entrant": 11.0
    },
+   "readings": {
+    "cold-water-at-the-taps": "as-printed"
+   },
    "intermediate": {
     "V_uw_relies": [
      26.88
@@ -907,6 +924,9 @@
     "V_ec_em": 63.5795831945058,
     "Q_w_em": 3105.60832071883,
     "theta_entrant": 11.0
+   },
+   "readings": {
+    "cold-water-at-the-taps": "as-printed"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -1149,6 +1169,10 @@
     "Q_w_em": 1759.01184441554,
     "theta_entrant": 16.57927746875
    },
+   "readings": {
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
+   },
    "intermediate": {
     "V_uw_relies": [
      22.4
@@ -1272,7 +1296,9 @@
     "theta_entrant": 16.57927746875
    },
    "readings": {
-    "share-of-the-showers": "as-printed"
+    "share-of-the-showers": "as-printed",
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -1397,7 +1423,9 @@
     "theta_entrant": 16.57927746875
    },
    "readings": {
-    "share-of-the-showers": "as-printed"
+    "share-of-the-showers": "as-printed",
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -1898,6 +1926,9 @@
     "Q_w_em": 1888.712,
     "theta_entrant": 19.6574995204741
    },
+   "readings": {
+    "water-for-the-tank": "as-printed"
+   },
    "intermediate": {
     "V_uw_relies": [
      22.4
@@ -2021,7 +2052,8 @@
     "theta_entrant": 19.6574995204741
    },
    "readings": {
-    "share-of-the-showers": "as-printed"
+    "share-of-the-showers": "as-printed",
+    "water-for-the-tank": "as-printed"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -2146,7 +2178,8 @@
     "theta_entrant": 19.6574995204741
    },
    "readings": {
-    "share-of-the-showers": "as-printed"
+    "share-of-the-showers": "as-printed",
+    "water-for-the-tank": "as-printed"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -2647,6 +2680,9 @@
     "Q_w_em": 1766.18146696618,
     "theta_entrant": 11.0
    },
+   "readings": {
+    "cold-water-at-the-taps": "as-printed"
+   },
    "intermediate": {
     "V_uw_relies": [
      22.4
@@ -2770,7 +2806,8 @@
     "theta_entrant": 11.0
    },
    "readings": {
-    "share-of-the-showers": "as-printed"
+    "share-of-the-showers": "as-printed",
+    "cold-water-at-the-taps": "as-printed"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -2895,7 +2932,8 @@
     "theta_entrant": 11.0
    },
    "readings": {
-    "share-of-the-showers": "as-printed"
+    "share-of-the-showers": "as-printed",
+    "cold-water-at-the-taps": "as-printed"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -3020,7 +3058,8 @@
     "theta_entrant": 11.0
    },
    "readings": {
-    "water-of-the-other-taps": "showers-only"
+    "water-of-the-other-taps": "showers-only",
+    "cold-water-at-the-taps": "as-printed"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -3146,7 +3185,8 @@
    },
    "readings": {
     "share-of-the-showers": "as-printed",
-    "water-of-the-other-taps": "showers-only"
+    "water-of-the-other-taps": "showers-only",
+    "cold-water-at-the-taps": "as-printed"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -3272,7 +3312,8 @@
    },
    "readings": {
     "share-of-the-showers": "as-printed",
-    "water-of-the-other-taps": "showers-only"
+    "water-of-the-other-taps": "showers-only",
+    "cold-water-at-the-taps": "as-printed"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -3395,6 +3436,10 @@
     "V_ec_em": 64.8204831500627,
     "Q_w_em": 3166.22131994796,
     "theta_entrant": 16.57927746875
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -3519,7 +3564,9 @@
     "theta_entrant": 16.57927746875
    },
    "readings": {
-    "identical-units": "as-printed"
+    "identical-units": "as-printed",
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -3796,6 +3843,10 @@
     "Q_w_em": 4165.19591031354,
     "theta_entrant": 17.1321366654412
    },
+   "readings": {
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
+   },
    "intermediate": {
     "V_uw_relies": [
      35.84,
@@ -3932,7 +3983,9 @@
     "theta_entrant": 22.1585549375
    },
    "readings": {
-    "water-of-the-group": "as-printed"
+    "water-of-the-group": "as-printed",
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -4054,7 +4107,9 @@
     "theta_entrant": 22.1585549375
    },
    "readings": {
-    "water-of-the-group": "as-printed"
+    "water-of-the-group": "as-printed",
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -4177,6 +4232,10 @@
     "V_ec_em": 97.8302398905316,
     "Q_w_em": 4778.61589769291,
     "theta_entrant": 15.6220247915978
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -4307,7 +4366,9 @@
     "theta_entrant": 15.2917518990385
    },
    "readings": {
-    "length-of-a-shower": "five-minutes"
+    "length-of-a-shower": "five-minutes",
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -4433,6 +4494,10 @@
     "V_ec_em": 97.7957400512191,
     "Q_w_em": 4776.93071854185,
     "theta_entrant": 15.2917518990385
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -4560,7 +4625,9 @@
     "theta_entrant": 15.2917518990385
    },
    "readings": {
-    "length-of-a-shower": "five-minutes"
+    "length-of-a-shower": "five-minutes",
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -4687,6 +4754,9 @@
     "Q_w_em": 4532.9088,
     "theta_entrant": 17.6596150157493
    },
+   "readings": {
+    "water-for-the-tank": "as-printed"
+   },
    "intermediate": {
     "V_uw_relies": [
      35.84
@@ -4811,6 +4881,9 @@
     "V_ec_em": 70.6439813272287,
     "Q_w_em": 3450.67591190981,
     "theta_entrant": 11.0
+   },
+   "readings": {
+    "cold-water-at-the-taps": "as-printed"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -5065,6 +5138,9 @@
     "Q_w_em": 3450.67591190981,
     "theta_entrant": 11.0
    },
+   "readings": {
+    "cold-water-at-the-taps": "as-printed"
+   },
    "intermediate": {
     "V_uw_relies": [
      59.7333333333333
@@ -5190,6 +5266,10 @@
     "Q_w_em": 923.861026654053,
     "theta_entrant": 23.25789453125
    },
+   "readings": {
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
+   },
    "intermediate": {
     "V_uw_relies": [
      26.88
@@ -5308,6 +5388,10 @@
     "V_ec_em": 19.4950696809729,
     "Q_w_em": 952.256173636802,
     "theta_entrant": 22.032105078125
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -5428,6 +5512,10 @@
     "Q_w_em": 1081.65454616007,
     "theta_entrant": 14.8709140625
    },
+   "readings": {
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
+   },
    "intermediate": {
     "V_uw_relies": [
      26.88
@@ -5546,6 +5634,10 @@
     "V_ec_em": 22.1905108077679,
     "Q_w_em": 1083.91769091623,
     "theta_entrant": 14.7160775
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -5666,6 +5758,10 @@
     "Q_w_em": 1092.79012181155,
     "theta_entrant": 14.09673125
    },
+   "readings": {
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
+   },
    "intermediate": {
     "V_uw_relies": [
      26.88
@@ -5784,6 +5880,10 @@
     "V_ec_em": 6.62689090224911,
     "Q_w_em": 323.69711301126,
     "theta_entrant": 36.80609375
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -5904,6 +6004,9 @@
     "Q_w_em": 1133.2272,
     "theta_entrant": 11.0
    },
+   "readings": {
+    "cold-water-at-the-taps": "as-printed"
+   },
    "intermediate": {
     "V_uw_relies": [
      26.88
@@ -6022,6 +6125,10 @@
     "V_ec_em": 38.2326346684426,
     "Q_w_em": 2125.40568690726,
     "theta_entrant": 12.026001525
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -6145,6 +6252,10 @@
     "Q_w_em": 915.576903341581,
     "theta_entrant": 27.2572196125
    },
+   "readings": {
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
+   },
    "intermediate": {
     "V_uw_relies": [
      22.4
@@ -6267,6 +6378,10 @@
     "Q_w_em": 947.545572949775,
     "theta_entrant": 22.2424
    },
+   "readings": {
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
+   },
    "intermediate": {
     "V_uw_relies": [
      26.88
@@ -6379,6 +6494,9 @@
     "V_ec_em": 38.6666666666667,
     "Q_w_em": 1888.712,
     "theta_entrant": 18.8981587586207
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -6502,6 +6620,10 @@
     "Q_w_em": 949.43140044927,
     "theta_entrant": 22.1585549375
    },
+   "readings": {
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
+   },
    "intermediate": {
     "V_uw_relies": [
      26.88
@@ -6622,7 +6744,9 @@
     "theta_entrant": 22.1585549375
    },
    "readings": {
-    "need-from-the-cold-water": "from-the-preheated-water"
+    "need-from-the-cold-water": "from-the-preheated-water",
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -6742,6 +6866,9 @@
     "V_ec_em": 23.2,
     "Q_w_em": 1133.2272,
     "theta_entrant": 22.1585549375
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -6863,7 +6990,8 @@
     "theta_entrant": 22.1585549375
    },
    "readings": {
-    "need-from-the-cold-water": "from-the-preheated-water"
+    "need-from-the-cold-water": "from-the-preheated-water",
+    "water-for-the-tank": "as-printed"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -6983,6 +7111,10 @@
     "V_ec_em": 161.976995804718,
     "Q_w_em": 7911.92833707725,
     "theta_entrant": 22.1585549375
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -7105,6 +7237,10 @@
     "V_ec_em": 161.976995804718,
     "Q_w_em": 7911.92833707725,
     "theta_entrant": 22.1585549375
+   },
+   "readings": {
+    "water-for-the-tank": "as-printed",
+    "water-of-the-other-taps": "count-it-everywhere"
    },
    "intermediate": {
     "V_uw_relies": [
@@ -7350,6 +7486,9 @@
     "Q_w_em": 1888.712,
     "theta_entrant": 11.0
    },
+   "readings": {
+    "cold-water-at-the-taps": "as-printed"
+   },
    "intermediate": {
     "V_uw_relies": [
      22.4
@@ -7592,9 +7731,9 @@
     "theta_eg_evac": [
      24.85
     ],
-    "V_ec_em": 23.14424635332253,
-    "Q_w_em": 1157.4206158833063,
-    "theta_entrant": 22.15
+    "V_ec_em": 24.09679243149523,
+    "Q_w_em": 1205.056492706645,
+    "theta_entrant": 19.335768451084917
    },
    "intermediate": {
     "Rat": 0.8,
@@ -7739,7 +7878,7 @@
     ],
     "V_ec_em": 27.906976744186046,
     "Q_w_em": 1395.6,
-    "theta_entrant": 22.15
+    "theta_entrant": 19.72
    },
    "intermediate": {
     "Rat": 0.8,
@@ -7868,7 +8007,7 @@
      385.5421686746988
     ],
     "debit_ef": [
-     209.49551631182263
+     176.04665236287616
     ],
     "theta_eg_ech": [
      37
@@ -7880,7 +8019,7 @@
      22.15
     ],
     "theta_eg_evac": [
-     30.397945205479452
+     31.45205479452055
     ],
     "V_ec_em": 24.09679243149523,
     "Q_w_em": 1205.056492706645,
@@ -7954,7 +8093,7 @@
      448.3855421686747
     ],
     "C_ef": [
-     243.64328547064972
+     204.742256698025
     ],
     "eps_ech_eg": [
      0.45
@@ -8027,9 +8166,9 @@
     "theta_eg_evac": [
      24.67554
     ],
-    "V_ec_em": 38.91685049100763,
-    "Q_w_em": 1946.1927762048006,
-    "theta_entrant": 16.00363
+    "V_ec_em": 39.50557341606192,
+    "Q_w_em": 1975.6342209638406,
+    "theta_entrant": 14.731329803066933
    },
    "intermediate": {
     "Rat": 0.8,
@@ -8174,7 +8313,7 @@
     ],
     "V_ec_em": 41.86046511627907,
     "Q_w_em": 2093.4,
-    "theta_entrant": 19.005445
+    "theta_entrant": 17.204356
    },
    "intermediate": {
     "Rat": 0.8,
@@ -8303,7 +8442,7 @@
      289.1566265060241
     ],
     "debit_ef": [
-     157.69287425051692
+     131.46375225550716
     ],
     "theta_eg_ech": [
      36.6828
@@ -8315,7 +8454,7 @@
      22.00726
     ],
     "theta_eg_evac": [
-     30.134586444763304
+     31.223753555236698
     ],
     "V_ec_em": 39.04940534385615,
     "Q_w_em": 1952.821711840902,
@@ -8389,7 +8528,7 @@
      336.28915662650604
     ],
     "C_ef": [
-     183.39681275335118
+     152.89234387315483
     ],
     "eps_ech_eg": [
      0.45
@@ -8462,9 +8601,9 @@
     "theta_eg_evac": [
      26.065
     ],
-    "V_ec_em": 23.782940901294246,
-    "Q_w_em": 1189.361091532824,
-    "theta_entrant": 20.935
+    "V_ec_em": 24.607748069872606,
+    "Q_w_em": 1230.6088732262592,
+    "theta_entrant": 18.454782876261753
    },
    "intermediate": {
     "Rat": 0.8,
@@ -8607,9 +8746,9 @@
     "theta_eg_evac": [
      32.95
     ],
-    "V_ec_em": 26.649550706033377,
-    "Q_w_em": 1332.7173812580231,
-    "theta_entrant": 14.05
+    "V_ec_em": 26.90103591366391,
+    "Q_w_em": 1345.2939050064185,
+    "theta_entrant": 13.209710754807436
    },
    "intermediate": {
     "Rat": 0.8,
@@ -8752,9 +8891,9 @@
     "theta_eg_evac": [
      35.056
     ],
-    "V_ec_em": 27.334372564302416,
-    "Q_w_em": 1366.9646375681996,
-    "theta_entrant": 11.944
+    "V_ec_em": 27.448893400279143,
+    "Q_w_em": 1372.6917100545597,
+    "theta_entrant": 11.548711475981426
    },
    "intermediate": {
     "Rat": 0.8,
@@ -8897,9 +9036,9 @@
     "theta_eg_evac": [
      33.76
     ],
-    "V_ec_em": 26.921529175050303,
-    "Q_w_em": 1346.3187525150906,
-    "theta_entrant": 13.24
+    "V_ec_em": 27.11861868887745,
+    "Q_w_em": 1356.1750020120724,
+    "theta_entrant": 12.57316216663906
    },
    "intermediate": {
     "Rat": 0.8,
@@ -9028,7 +9167,7 @@
      385.5421686746988
     ],
     "debit_ef": [
-     257.0281124497992
+     128.5140562248996
     ],
     "theta_eg_ech": [
      37
@@ -9114,7 +9253,7 @@
      448.3855421686747
     ],
     "C_ef": [
-     298.9236947791165
+     149.46184738955824
     ],
     "eps_ech_eg": [
      0
@@ -9202,9 +9341,9 @@
      26.048816,
      32.52772
     ],
-    "V_ec_em": 654.1957699458375,
-    "Q_w_em": 32715.676259221385,
-    "theta_entrant": 15.005497068228033
+    "V_ec_em": 662.1616054986395,
+    "Q_w_em": 33114.03972938146,
+    "theta_entrant": 13.74130222962469
    },
    "intermediate": {
     "Rat": 0.8,
@@ -9387,7 +9526,7 @@
     ],
     "V_ec_em": 697.6744186046511,
     "Q_w_em": 34890,
-    "theta_entrant": 15.687581602342048
+    "theta_entrant": 14.55006528187364
    },
    "intermediate": {
     "Rat": 0.8,
@@ -9549,8 +9688,8 @@
      545.2389638064944
     ],
     "debit_ef": [
-     179.85789424232314,
-     345.8805201952733
+     141.42724631992587,
+     199.35844361122122
     ],
     "theta_eg_ech": [
      36.9728,
@@ -9565,8 +9704,8 @@
      13.97548
     ],
     "theta_eg_evac": [
-     30.857469687684617,
-     33.98129459392578
+     32.16414631231538,
+     35.04962540607422
     ],
     "V_ec_em": 660.3625167574779,
     "Q_w_em": 33024.06910052471,
@@ -9660,8 +9799,8 @@
      634.112914906953
     ],
     "C_ef": [
-     209.1747310038218,
-     402.2590449871028
+     164.47988747007378,
+     231.85386991985027
     ],
     "eps_ech_eg": [
      0.405,
@@ -9736,9 +9875,9 @@
     "theta_eg_evac": [
      24.85
     ],
-    "V_ec_em": 23.14424635332253,
-    "Q_w_em": 1157.4206158833063,
-    "theta_entrant": 22.15
+    "V_ec_em": 24.09679243149523,
+    "Q_w_em": 1205.056492706645,
+    "theta_entrant": 19.335768451084917
    },
    "intermediate": {
     "Rat": 0.8,
@@ -10331,9 +10470,9 @@
      24.85,
      33.76
     ],
-    "V_ec_em": 23.14424635332253,
-    "Q_w_em": 1157.4206158833063,
-    "theta_entrant": 22.15
+    "V_ec_em": 24.09679243149523,
+    "Q_w_em": 1205.056492706645,
+    "theta_entrant": 19.335768451084917
    },
    "intermediate": {
     "Rat": 0.8,
@@ -10920,7 +11059,7 @@
      385.5421686746988
     ],
     "debit_ef": [
-     602.3869904749712
+     0
     ],
     "theta_eg_ech": [
      37
@@ -10929,13 +11068,13 @@
      0.45
     ],
     "theta_ep": [
-     17.77629235602196
+     10
     ],
     "theta_eg_evac": [
-     24.85
+     37
     ],
-    "V_ec_em": 25.7711678678264,
-    "Q_w_em": 1288.7903339021304,
+    "V_ec_em": 27.906976744186046,
+    "Q_w_em": 1395.6,
     "theta_entrant": 10
    },
    "intermediate": {
@@ -11006,15 +11145,15 @@
      448.3855421686747
     ],
     "C_ef": [
-     700.5760699223914
+     0
     ],
     "eps_ech_eg": [
-     0.45
+     0
     ],
-    "theta_ep_em": 17.77629235602196,
+    "theta_ep_em": 10,
     "theta_ec": 53,
     "V_ec_u": [
-     20.18977251898919
+     22.325581395348838
     ],
     "theta_autres": 10
    }
@@ -11065,7 +11204,7 @@
      385.5421686746988
     ],
     "debit_ef": [
-     385.5421686746988
+     0
     ],
     "theta_eg_ech": [
      37
@@ -11074,13 +11213,13 @@
      0.45
     ],
     "theta_ep": [
-     22.15
+     10
     ],
     "theta_eg_evac": [
-     24.85
+     37
     ],
-    "V_ec_em": 24.09679243149523,
-    "Q_w_em": 1205.056492706645,
+    "V_ec_em": 27.906976744186046,
+    "Q_w_em": 1395.6,
     "theta_entrant": 10
    },
    "intermediate": {
@@ -11151,15 +11290,15 @@
      448.3855421686747
     ],
     "C_ef": [
-     448.3855421686747
+     0
     ],
     "eps_ech_eg": [
-     0.45
+     0
     ],
-    "theta_ep_em": 22.15,
+    "theta_ep_em": 10,
     "theta_ec": 53,
     "V_ec_u": [
-     18.515397082658023
+     22.325581395348838
     ],
     "theta_autres": 10
    }
@@ -11226,7 +11365,7 @@
     ],
     "V_ec_em": 27.906976744186046,
     "Q_w_em": 1395.6,
-    "theta_entrant": 18.91
+    "theta_entrant": 17.128
    },
    "intermediate": {
     "Rat": 0.8,
@@ -11369,9 +11508,9 @@
     "theta_eg_evac": [
      24.85
     ],
-    "V_ec_em": 23.14424635332253,
-    "Q_w_em": 1157.4206158833063,
-    "theta_entrant": 22.15
+    "V_ec_em": 24.09679243149523,
+    "Q_w_em": 1205.056492706645,
+    "theta_entrant": 19.335768451084917
    },
    "intermediate": {
     "Rat": 0.8,
@@ -11500,7 +11639,7 @@
      385.5421686746988
     ],
     "debit_ef": [
-     407.56493815362126
+     0
     ],
     "theta_eg_ech": [
      37
@@ -11509,13 +11648,13 @@
      0.45
     ],
     "theta_ep": [
-     21.4934748082573
+     10
     ],
     "theta_eg_evac": [
-     24.85
+     37
     ],
-    "V_ec_em": 24.377781257206877,
-    "Q_w_em": 1219.1084628916587,
+    "V_ec_em": 27.906976744186046,
+    "Q_w_em": 1395.6,
     "theta_entrant": 10
    },
    "intermediate": {
@@ -11586,15 +11725,15 @@
      448.3855421686747
     ],
     "C_ef": [
-     473.99802307266157
+     0
     ],
     "eps_ech_eg": [
-     0.45
+     0
     ],
-    "theta_ep_em": 21.4934748082573,
+    "theta_ep_em": 10,
     "theta_ec": 53,
     "V_ec_u": [
-     18.79638590836967
+     22.325581395348838
     ],
     "theta_autres": 10
    }
@@ -11645,7 +11784,7 @@
      385.5421686746988
     ],
     "debit_ef": [
-     3134.900918208768
+     0
     ],
     "theta_eg_ech": [
      37
@@ -11654,13 +11793,13 @@
      0.45
     ],
     "theta_ep": [
-     11.49425371698004
+     10
     ],
     "theta_eg_evac": [
-     24.85
+     37
     ],
-    "V_ec_em": 27.558686754143515,
-    "Q_w_em": 1378.182365887963,
+    "V_ec_em": 27.906976744186046,
+    "Q_w_em": 1395.6,
     "theta_entrant": 10
    },
    "intermediate": {
@@ -11731,15 +11870,15 @@
      448.3855421686747
     ],
     "C_ef": [
-     3645.889767876797
+     0
     ],
     "eps_ech_eg": [
-     0.45
+     0
     ],
-    "theta_ep_em": 11.49425371698004,
+    "theta_ep_em": 10,
     "theta_ec": 53,
     "V_ec_u": [
-     21.977291405306307
+     22.325581395348838
     ],
     "theta_autres": 10
    }
@@ -11790,7 +11929,7 @@
      385.5421686746988
     ],
     "debit_ef": [
-     32389.687250953724
+     0
     ],
     "theta_eg_ech": [
      37
@@ -11799,13 +11938,13 @@
      0.45
     ],
     "theta_ep": [
-     10.14462434641939
+     10
     ],
     "theta_eg_evac": [
-     24.85
+     37
     ],
-    "V_ec_em": 27.874328413694318,
-    "Q_w_em": 1393.9672896404393,
+    "V_ec_em": 27.906976744186046,
+    "Q_w_em": 1395.6,
     "theta_entrant": 10
    },
    "intermediate": {
@@ -11876,15 +12015,15 @@
      448.3855421686747
     ],
     "C_ef": [
-     37669.206272859185
+     0
     ],
     "eps_ech_eg": [
-     0.45
+     0
     ],
-    "theta_ep_em": 10.14462434641939,
+    "theta_ep_em": 10,
     "theta_ec": 53,
     "V_ec_u": [
-     22.29293306485711
+     22.325581395348838
     ],
     "theta_autres": 10
    }
@@ -11935,7 +12074,7 @@
      385.5421686746988
     ],
     "debit_ef": [
-     867.4698795180723
+     0
     ],
     "theta_eg_ech": [
      37
@@ -11944,13 +12083,13 @@
      1
     ],
     "theta_ep": [
-     22
-    ],
-    "theta_eg_evac": [
      10
     ],
-    "V_ec_em": 24.162040510127532,
-    "Q_w_em": 1208.3194838709678,
+    "theta_eg_evac": [
+     37
+    ],
+    "V_ec_em": 27.906976744186046,
+    "Q_w_em": 1395.6,
     "theta_entrant": 10
    },
    "intermediate": {
@@ -12021,15 +12160,15 @@
      448.3855421686747
     ],
     "C_ef": [
-     1008.8674698795181
+     0
     ],
     "eps_ech_eg": [
-     1
+     0
     ],
-    "theta_ep_em": 22,
+    "theta_ep_em": 10,
     "theta_ec": 53,
     "V_ec_u": [
-     18.580645161290324
+     22.325581395348838
     ],
     "theta_autres": 10
    }
@@ -12094,9 +12233,9 @@
     "theta_eg_evac": [
      24.85
     ],
-    "V_ec_em": 23.14424635332253,
-    "Q_w_em": 1157.4206158833063,
-    "theta_entrant": 22.15
+    "V_ec_em": 25.525611548754288,
+    "Q_w_em": 1276.510307941653,
+    "theta_entrant": 15.50824399751927
    },
    "intermediate": {
     "Rat": 0.5,
@@ -12241,7 +12380,7 @@
     ],
     "V_ec_em": 40,
     "Q_w_em": 1395.6,
-    "theta_entrant": 22.15
+    "theta_entrant": 19.72
    },
    "intermediate": {
     "Rat": 0.8,
@@ -12386,7 +12525,7 @@
     ],
     "V_ec_em": 27.906976744186046,
     "Q_w_em": 1395.6,
-    "theta_entrant": 12.025
+    "theta_entrant": 11.62
    },
    "intermediate": {
     "Rat": 0.8,
@@ -12529,9 +12668,9 @@
     "theta_eg_evac": [
      24.916
     ],
-    "V_ec_em": 23.114690219509026,
-    "Q_w_em": 1155.942543187427,
-    "theta_entrant": 22.204
+    "V_ec_em": 24.07314752444443,
+    "Q_w_em": 1203.8740345499416,
+    "theta_entrant": 19.374484301313593
    },
    "intermediate": {
     "Rat": 0.8,
@@ -12674,9 +12813,9 @@
     "theta_eg_evac": [
      17.095
     ],
-    "V_ec_em": 26.0196262938567,
-    "Q_w_em": 1301.2154913294798,
-    "theta_entrant": 15.805
+    "V_ec_em": 26.39709638392257,
+    "Q_w_em": 1320.0923930635838,
+    "theta_entrant": 14.577592275727206
    },
    "intermediate": {
     "Rat": 0.8,
@@ -12805,7 +12944,7 @@
      385.5421686746988
     ],
     "debit_ef": [
-     64.2570281124498
+     321.285140562249
     ],
     "theta_eg_ech": [
      37
@@ -12817,7 +12956,7 @@
      37
     ],
     "theta_eg_evac": [
-     32.5
+     14.5
     ],
     "V_ec_em": 11.581395348837209,
     "Q_w_em": 579.174,
@@ -12891,7 +13030,7 @@
      448.3855421686747
     ],
     "C_ef": [
-     74.73092369477912
+     373.6546184738956
     ],
     "eps_ech_eg": [
      1
@@ -13109,9 +13248,9 @@
     "theta_eg_evac": [
      15.5
     ],
-    "V_ec_em": 26.493506493506494,
-    "Q_w_em": 1324.9137662337662,
-    "theta_entrant": 14.5
+    "V_ec_em": 26.776200543642403,
+    "Q_w_em": 1339.0510129870129,
+    "theta_entrant": 13.561992420140768
    },
    "intermediate": {
     "Rat": 0.8,
@@ -13966,7 +14105,7 @@
     ],
     "V_ec_em": 11.735802469135802,
     "Q_w_em": 442.21912,
-    "theta_entrant": 22.27037354524661
+    "theta_entrant": 21.936298836197288
    },
    "intermediate": {
     "Rat": 0.8,
@@ -14141,7 +14280,7 @@
      869.5034174542557
     ],
     "debit_ef": [
-     607.3790757524952
+     262.1243417017605
     ],
     "theta_eg_ech": [
      36.668689846153846
@@ -14153,7 +14292,7 @@
      17.060303476923078
     ],
     "theta_eg_evac": [
-     34.25154474304417
+     35.62553147234045
     ],
     "V_ec_em": 428.277716115359,
     "Q_w_em": 18977.11408438639,
@@ -14227,7 +14366,7 @@
      1011.2324744992993
     ],
     "C_ef": [
-     706.3818651001519
+     304.85060939914746
     ],
     "eps_ech_eg": [
      0.15
@@ -14296,8 +14435,8 @@
      595.6369477911646
     ],
     "debit_ef": [
-     670.1741452342307,
-     427.5593276311214
+     223.2812764525163,
+     168.07762016004327
     ],
     "theta_eg_ech": [
      36.526078925619835,
@@ -14312,8 +14451,8 @@
      17.86876
     ],
     "theta_eg_evac": [
-     34.21044648970178,
-     31.925912027463053
+     35.75458189046351,
+     35.005327972536946
     ],
     "V_ec_em": 773.5867837425202,
     "Q_w_em": 37966.556324585654,
@@ -14407,8 +14546,8 @@
      692.7257702811245
     ],
     "C_ef": [
-     779.4125309074103,
-     497.2514980349942
+     259.67612451427647,
+     195.4742722461303
     ],
     "eps_ech_eg": [
      0.12,
@@ -14485,7 +14624,7 @@
     ],
     "V_ec_em": 270.15408163265306,
     "Q_w_em": 12316.21652,
-    "theta_entrant": 14.857256523516375
+    "theta_entrant": 14.6458052188131
    },
    "intermediate": {
     "Rat": 0.8,
@@ -14624,8 +14763,8 @@
      10.068846815834767
     ],
     "debit_ef": [
-     4.727597338990861,
-     4.850810957763545
+     5.341249476843906,
+     5.2180358580712225
     ],
     "theta_eg_ech": [
      35.87415795744681,
@@ -14640,8 +14779,8 @@
      13.970530193408
     ],
     "theta_eg_evac": [
-     34.55154731027538,
-     35.76085301766714
+     34.37986964972462,
+     35.70357358892486
     ],
     "V_ec_em": 7.8431753782950615,
     "Q_w_em": 370.3374863772605,
@@ -14735,8 +14874,8 @@
      11.710068846815835
     ],
     "C_ef": [
-     5.498195705246372,
-     5.641493143879003
+     6.211873141569463,
+     6.0685757029368315
     ],
     "eps_ech_eg": [
      0.12,
@@ -14826,9 +14965,9 @@
      26.7664,
      34.21264392258065
     ],
-    "V_ec_em": 167.74923882094654,
-    "Q_w_em": 7179.399022754398,
-    "theta_entrant": 19.000828848896436
+    "V_ec_em": 171.7201238689954,
+    "Q_w_em": 7349.346549394812,
+    "theta_entrant": 17.402268261630486
    },
    "intermediate": {
     "Rat": 0.5,
@@ -14980,7 +15119,7 @@
      972.7130352064283
     ],
     "debit_ef": [
-     1123.1318948219648
+     0
     ],
     "theta_eg_ech": [
      36.283934378378376
@@ -14989,13 +15128,13 @@
      0.12
     ],
     "theta_ep": [
-     12.373224863805264
+     9.6
     ],
     "theta_eg_evac": [
-     33.081862252972975
+     36.283934378378376
     ],
-    "V_ec_em": 283.53540105093606,
-    "Q_w_em": 14311.222539725157,
+    "V_ec_em": 288.58986175115206,
+    "Q_w_em": 14566.3424,
     "theta_entrant": 9.6
    },
    "intermediate": {
@@ -15066,15 +15205,15 @@
      1131.2652599450762
     ],
     "C_ef": [
-     1306.202393677945
+     0
     ],
     "eps_ech_eg": [
-     0.12
+     0
     ],
-    "theta_ep_em": 12.373224863805264,
+    "theta_ep_em": 9.6,
     "theta_ec": 53,
     "V_ec_u": [
-     225.81742870070562
+     230.87188940092165
     ],
     "theta_autres": 9.6
    }
@@ -15360,9 +15499,9 @@
     "theta_eg_evac": [
      32.5054559638
     ],
-    "V_ec_em": 34.83198182570617,
-    "Q_w_em": 1328.7147115161179,
-    "theta_entrant": 23.8095155362
+    "V_ec_em": 35.447536680077135,
+    "Q_w_em": 1352.1959132128943,
+    "theta_entrant": 23.037468356489452
    },
    "intermediate": {
     "Rat": 0.8,
@@ -15507,7 +15646,7 @@
     ],
     "V_ec_em": 525.2727272727273,
     "Q_w_em": 20159.442,
-    "theta_entrant": 22.00560580689655
+    "theta_entrant": 21.604484645517243
    },
    "intermediate": {
     "Rat": 0.8,
@@ -15646,8 +15785,8 @@
      114.60843373493977
     ],
     "debit_ef": [
-     201.92764066043333,
-     210.9945247938556
+     0,
+     0
     ],
     "theta_eg_ech": [
      36.29131810606061,
@@ -15658,15 +15797,15 @@
      0.2331
     ],
     "theta_ep": [
-     11.3247195851668,
-     12.855708964848665
+     9.5,
+     9.5
     ],
     "theta_eg_evac": [
-     33.076359933333336,
-     29.82522494244681
+     36.29131810606061,
+     36.00309680851064
     ],
-    "V_ec_em": 52.99536640995793,
-    "Q_w_em": 2681.0620843629767,
+    "V_ec_em": 53.35747126436782,
+    "Q_w_em": 2699.38115,
     "theta_entrant": 9.5
    },
    "intermediate": {
@@ -15757,18 +15896,18 @@
      133.28960843373494
     ],
     "C_ef": [
-     234.84184608808397,
-     245.38663233525406
+     0,
+     0
     ],
     "eps_ech_eg": [
-     0.12,
-     0.2331
+     0,
+     0
     ],
-    "theta_ep_em": 12.090214275007732,
+    "theta_ep_em": 9.5,
     "theta_ec": 53,
     "V_ec_u": [
-     13.214897335068638,
-     13.101733442705386
+     13.339367816091954,
+     13.339367816091954
     ],
     "theta_autres": 9.5
    }
@@ -15839,9 +15978,9 @@
      4.470513633481294
     ],
     "debit_ef": [
-     0.9961766309203446,
-     1.958572194531321,
-     2.9394018326230467
+     0.4939945802400866,
+     1.0217702277895415,
+     1.531111800858247
     ],
     "theta_eg_ech": [
      36.62524439716312,
@@ -15859,9 +15998,9 @@
      10.819304096
     ],
     "theta_eg_evac": [
-     35.25611009465662,
-     34.65786936124143,
-     34.31356089503128
+     35.94630363097175,
+     35.77813063875857,
+     35.42220327563539
     ],
     "V_ec_em": 4.035745166248045,
     "Q_w_em": 177.41700755149682,
@@ -15975,9 +16114,9 @@
      5.199207355738745
     ],
     "C_ef": [
-     1.1585534217603608,
-     2.2778194622399264,
-     3.418524331340603
+     0.5745156968192207,
+     1.1883187749192368,
+     1.780683024398141
     ],
     "eps_ech_eg": [
      0.06984,
@@ -16060,9 +16199,9 @@
      797.2289156626506
     ],
     "debit_ef": [
-     537.4683092559812,
+     259.76060640666935,
      0,
-     538.3049091438409
+     258.9240065188097
     ],
     "theta_eg_ech": [
      37,
@@ -16080,9 +16219,9 @@
      7.9832870181818185
     ],
     "theta_eg_evac": [
-     34.34646445497631,
+     35.71753554502369,
      36.54634256756757,
-     33.17284075439525
+     34.49865586378657
     ],
     "V_ec_em": 955.7154297308699,
     "Q_w_em": 54241.05578511768,
@@ -16196,9 +16335,9 @@
      927.1772289156627
     ],
     "C_ef": [
-     625.0756436647063,
+     302.1015852509564,
      0,
-     626.048609334287
+     301.1286195813757
     ],
     "eps_ech_eg": [
      0.12,
@@ -16277,7 +16416,7 @@
     ],
     "V_ec_em": 236.83825136612023,
     "Q_w_em": 10081.20964,
-    "theta_entrant": 23.879540736189597
+    "theta_entrant": 22.383632588951677
    },
    "intermediate": {
     "Rat": 0.8,
@@ -16627,7 +16766,7 @@
      289.1566265060241
     ],
     "debit_ef": [
-     400.7553838284511
+     0
     ],
     "theta_eg_ech": [
      37
@@ -16636,13 +16775,13 @@
      0.25839
     ],
     "theta_ep": [
-     12.349007018387793
+     6.7
     ],
     "theta_eg_evac": [
-     29.170783
+     37
     ],
-    "V_ec_em": 33.58624982405377,
-    "Q_w_em": 1808.5154356508413,
+    "V_ec_em": 34.52267818574514,
+    "Q_w_em": 1858.9392,
     "theta_entrant": 6.7
    },
    "intermediate": {
@@ -16713,15 +16852,15 @@
      336.28915662650604
     ],
     "C_ef": [
-     466.0785113924887
+     0
     ],
     "eps_ech_eg": [
-     0.25839
+     0
     ],
-    "theta_ep_em": 12.349007018387793,
+    "theta_ep_em": 6.7,
     "theta_ec": 53,
     "V_ec_u": [
-     16.324910731181205
+     17.26133909287257
     ],
     "theta_autres": 6.7
    }
@@ -16786,9 +16925,9 @@
     "theta_eg_evac": [
      17.946645504347828
     ],
-    "V_ec_em": 625.746283127429,
-    "Q_w_em": 28381.9741638108,
-    "theta_entrant": 15.778174639130436
+    "V_ec_em": 642.884680025253,
+    "Q_w_em": 29159.3204319054,
+    "theta_entrant": 11.11808166730184
    },
    "intermediate": {
     "Rat": 0.5,
@@ -17327,9 +17466,9 @@
      33.7745397625,
      34.6097984
     ],
-    "V_ec_em": 47.51878702537636,
-    "Q_w_em": 1950.8315306610987,
-    "theta_entrant": 19.657301672826087
+    "V_ec_em": 48.360827821339306,
+    "Q_w_em": 1985.4005892944817,
+    "theta_entrant": 18.655403873989638
    },
    "intermediate": {
     "Rat": 0.5,
@@ -17524,9 +17663,9 @@
      703.9499667709654
     ],
     "debit_ef": [
-     1596.683735406719,
-     1474.6652190463424,
-     936.1347167834053
+     0,
+     0,
+     0
     ],
     "theta_eg_ech": [
      36.7688768,
@@ -17539,17 +17678,17 @@
      0.51894
     ],
     "theta_ep": [
-     26.03878164752166,
-     20.945098770730727,
-     26.694886011162563
+     20.1,
+     20.1,
+     20.1
     ],
     "theta_eg_evac": [
-     28.991845640192,
-     35.977888,
-     28.229914
+     36.7688768,
+     37,
+     37
     ],
-    "V_ec_em": 715.6363566658505,
-    "Q_w_em": 27382.179224198437,
+    "V_ec_em": 765.1519756838906,
+    "Q_w_em": 29276.7805,
     "theta_entrant": 20.1
    },
    "intermediate": {
@@ -17660,21 +17799,21 @@
      818.6938113546328
     ],
     "C_ef": [
-     1856.9431842780143,
-     1715.035649750896,
-     1088.7246756191005
+     0,
+     0,
+     0
     ],
     "eps_ech_eg": [
-     0.46656,
-     0.06048,
-     0.51894
+     0,
+     0,
+     0
     ],
-    "theta_ep_em": 23.573953254581305,
+    "theta_ep_em": 20.1,
     "theta_ec": 53,
     "V_ec_u": [
-     196.51494585661032,
-     302.10737658607917,
-     63.983639086382865
+     229.54559270516717,
+     306.0607902735562,
+     76.51519756838906
     ],
     "theta_autres": 20.1
    }
@@ -17741,7 +17880,7 @@
     ],
     "V_ec_em": 1.5796095444685467,
     "Q_w_em": 84.68966,
-    "theta_entrant": 10.399425008450704
+    "theta_entrant": 9.699540006760563
    },
    "intermediate": {
     "Rat": 0.8,
@@ -17880,8 +18019,8 @@
      103.29317269076306
     ],
     "debit_ef": [
-     141.7348872570648,
-     46.604642487692644
+     168.14463081522436,
+     56.68853020307041
     ],
     "theta_eg_ech": [
      37,
@@ -17896,8 +18035,8 @@
      18.707152291525425
     ],
     "theta_eg_evac": [
-     35.825429984077765,
-     34.91243870722867
+     35.60657001592223,
+     34.60910622158489
     ],
     "V_ec_em": 41.02061009033684,
     "Q_w_em": 1784.2406606113093,
@@ -17991,8 +18130,8 @@
      120.12995983935743
     ],
     "C_ef": [
-     164.83767387996636,
-     54.20119921318655
+     195.55220563810593,
+     65.92876062617088
     ],
     "eps_ech_eg": [
      0.12,
@@ -18218,9 +18357,9 @@
      731.0396260882461
     ],
     "debit_ef": [
-     1360.3500814394333,
-     1367.8374558422886,
-     1445.1241829023409
+     0,
+     0,
+     0
     ],
     "theta_eg_ech": [
      37,
@@ -18233,17 +18372,17 @@
      0.1089
     ],
     "theta_ep": [
-     19.122034511696956,
-     19.23874598771686,
-     19.155439027693152
+     18.2,
+     18.2,
+     18.2
     ],
     "theta_eg_evac": [
-     35.18016,
-     33.31752237217391,
-     33.654885479845
+     37,
+     35.379002695652176,
+     35.54360395
     ],
-    "V_ec_em": 578.5244224518503,
-    "Q_w_em": 23414.27183524027,
+    "V_ec_em": 582.335632183908,
+    "Q_w_em": 23568.52064,
     "theta_entrant": 18.2
    },
    "intermediate": {
@@ -18354,21 +18493,21 @@
      850.1990851406301
     ],
     "C_ef": [
-     1582.0871447140607,
-     1590.7949611445815,
-     1680.6794247154223
+     0,
+     0,
+     0
     ],
     "eps_ech_eg": [
-     0.0968,
-     0.12,
-     0.1089
+     0,
+     0,
+     0
     ],
-    "theta_ep_em": 19.164385398161333,
+    "theta_ep_em": 18.2,
     "theta_ec": 53,
     "V_ec_u": [
-     88.86307664212426,
-     66.37069436621155,
-     66.06141767578026
+     89.59009725906277,
+     67.19257294429708,
+     67.19257294429708
     ],
     "theta_autres": 18.2
    }
@@ -18440,8 +18579,8 @@
     ],
     "debit_ef": [
      0,
-     787.2873231525621,
-     689.1797430641077
+     0,
+     0
     ],
     "theta_eg_ech": [
      37,
@@ -18455,16 +18594,16 @@
     ],
     "theta_ep": [
      5,
-     13.14735739390075,
-     7.2978817660190565
+     5,
+     5
     ],
     "theta_eg_evac": [
      37,
-     21.10683391412844,
-     31.49094365945946
+     35.73823266055046,
+     35.10334506756757
     ],
-    "V_ec_em": 391.47237083153533,
-    "Q_w_em": 21853.55362929963,
+    "V_ec_em": 397.9791666666667,
+    "Q_w_em": 22216.789,
     "theta_entrant": 5
    },
    "intermediate": {
@@ -18576,20 +18715,20 @@
     ],
     "C_ef": [
      0,
-     915.6151568264297,
-     801.5160411835573
+     0,
+     0
     ],
     "eps_ech_eg": [
      0,
-     0.476,
-     0.12
+     0,
+     0
     ],
-    "theta_ep_em": 10.031129432791648,
+    "theta_ep_em": 5,
     "theta_ec": 53,
     "V_ec_u": [
      26.531944444444445,
-     77.58116281936917,
-     26.036453483003843
+     79.59583333333333,
+     26.531944444444445
     ],
     "theta_autres": 5
    }
@@ -18650,8 +18789,8 @@
      709.5147886426727
     ],
     "debit_ef": [
-     222.14776845429031,
-     349.550361730787
+     357.16863059011007,
+     359.9644269118856
     ],
     "theta_eg_ech": [
      35.95067386666667,
@@ -18666,8 +18805,8 @@
      9.12
     ],
     "theta_eg_evac": [
-     29.807025854519445,
-     34.57610721123165
+     26.072931845693887,
+     34.50389278876835
     ],
     "V_ec_em": 894.1716829832823,
     "Q_w_em": 50748.1773647064,
@@ -18761,8 +18900,8 @@
      825.1656991914283
     ],
     "C_ef": [
-     258.35785471233964,
-     406.5270706929053
+     415.387117376298,
+     418.63862849852296
     ],
     "eps_ech_eg": [
      0.5046,
@@ -18833,8 +18972,8 @@
      310.0824350031706
     ],
     "debit_ef": [
-     149.5116282869465,
-     530.7034442418247
+     0,
+     0
     ],
     "theta_eg_ech": [
      36.06445658536585,
@@ -18845,15 +18984,15 @@
      0.6603
     ],
     "theta_ep": [
-     18.61843367073098,
-     24.12371177122528
+     16.6,
+     16.6
     ],
     "theta_eg_evac": [
-     33.144788097560976,
-     23.224622565934546
+     36.06445658536585,
+     36.10139112727273
     ],
-    "V_ec_em": 206.2771625753424,
-    "Q_w_em": 8732.372378734484,
+    "V_ec_em": 209.57142857142858,
+    "Q_w_em": 8871.8292,
     "theta_entrant": 16.6
    },
    "intermediate": {
@@ -18944,18 +19083,18 @@
      360.6258719086874
     ],
     "C_ef": [
-     173.88202369771878,
-     617.2081056532421
+     0,
+     0
     ],
     "eps_ech_eg": [
-     0.15,
-     0.6603
+     0,
+     0
     ],
-    "theta_ep_em": 19.777439586624517,
+    "theta_ep_em": 16.6,
     "theta_ec": 53,
     "V_ec_u": [
-     16.36524027138986,
-     19.6652469326788
+     16.545112781954888,
+     22.06015037593985
     ],
     "theta_autres": 16.6
    }
@@ -19006,7 +19145,7 @@
      469.87951807228916
     ],
     "debit_ef": [
-     278.76880181443
+     191.11071625785917
     ],
     "theta_eg_ech": [
      37
@@ -19018,7 +19157,7 @@
      27.455378
     ],
     "theta_eg_evac": [
-     33.28882689522111
+     34.455795104778886
     ],
     "V_ec_em": 840.2212308132804,
     "Q_w_em": 31074.237867659875,
@@ -19092,7 +19231,7 @@
      546.4698795180723
     ],
     "C_ef": [
-     324.2081165101821
+     222.2617630078902
     ],
     "eps_ech_eg": [
      0.39591
@@ -19151,7 +19290,7 @@
      144.37751004016064
     ],
     "debit_ef": [
-     164.1303755596203
+     0
     ],
     "theta_eg_ech": [
      36.24363590909091
@@ -19160,13 +19299,13 @@
      0.12
     ],
     "theta_ep": [
-     10.086904533798663
+     7
     ],
     "theta_eg_evac": [
-     32.7343996
+     36.24363590909091
     ],
-    "V_ec_em": 52.37353157161356,
-    "Q_w_em": 2747.0598165221745,
+    "V_ec_em": 52.609756097560975,
+    "Q_w_em": 2759.4501,
     "theta_entrant": 7
    },
    "intermediate": {
@@ -19237,15 +19376,15 @@
      167.91104417670684
     ],
     "C_ef": [
-     190.8836267758384
+     0
     ],
     "eps_ech_eg": [
-     0.12
+     0
     ],
-    "theta_ep_em": 10.086904533798663,
+    "theta_ep_em": 7,
     "theta_ec": 52.1,
     "V_ec_u": [
-     26.068653522833074
+     26.304878048780488
     ],
     "theta_autres": 7
    }
@@ -19340,9 +19479,9 @@
      20.072730256166956,
      31.820767733333334
     ],
-    "V_ec_em": 20.506112015912507,
-    "Q_w_em": 1130.424032211596,
-    "theta_entrant": 12.708927303982994
+    "V_ec_em": 21.26504942268248,
+    "Q_w_em": 1172.2613674846789,
+    "theta_entrant": 8.4852589349408
    },
    "intermediate": {
     "Rat": 0.5,
@@ -19517,7 +19656,7 @@
      71.51807228915662
     ],
     "debit_ef": [
-     110.5655388218176
+     0
     ],
     "theta_eg_ech": [
      36.589085714285716
@@ -19526,13 +19665,13 @@
      0.04788
     ],
     "theta_ep": [
-     22.16112448691605
+     21.7
     ],
     "theta_eg_evac": [
-     35.87619629028571
+     36.589085714285716
     ],
-    "V_ec_em": 21.50673002615739,
-    "Q_w_em": 782.8858357391787,
+    "V_ec_em": 21.69105431309904,
+    "Q_w_em": 789.59559,
     "theta_entrant": 21.7
    },
    "intermediate": {
@@ -19603,15 +19742,15 @@
      83.17551807228915
     ],
     "C_ef": [
-     128.58772164977387
+     0
     ],
     "eps_ech_eg": [
-     0.04788
+     0
     ],
-    "theta_ep_em": 22.16112448691605,
+    "theta_ep_em": 21.7,
     "theta_ec": 53,
     "V_ec_u": [
-     3.4337038327075162
+     3.470568690095847
     ],
     "theta_autres": 21.7
    }
@@ -19676,9 +19815,9 @@
     "theta_eg_evac": [
      31.803914003738317
     ],
-    "V_ec_em": 1.516436758704891,
-    "Q_w_em": 74.42459310577387,
-    "theta_entrant": 13.600690706542055
+    "V_ec_em": 1.5290735775800266,
+    "Q_w_em": 75.0447904846191,
+    "theta_entrant": 12.794763186530492
    },
    "intermediate": {
     "Rat": 0.8,
@@ -19827,8 +19966,8 @@
      0
     ],
     "debit_ef": [
-     408.52644267451734,
-     409.8019954434045,
+     323.6181356387357,
+     572.4730324364067,
      0
     ],
     "theta_eg_ech": [
@@ -19847,8 +19986,8 @@
      11.2
     ],
     "theta_eg_evac": [
-     35.99344623453179,
-     31.081479945590033,
+     36.17120434496939,
+     28.872663670793965,
      37
     ],
     "V_ec_em": 408.90750901171424,
@@ -19963,8 +20102,8 @@
      0
     ],
     "C_ef": [
-     475.1162528304636,
-     476.5997207006795,
+     376.3678917478496,
+     665.786136723541,
      0
     ],
     "eps_ech_eg": [
@@ -20049,8 +20188,8 @@
     ],
     "debit_ef": [
      0,
-     14.804901379818858,
-     14.998559747575875
+     11.36748045521358,
+     11.173822087456562
     ],
     "theta_eg_ech": [
      36.70530461538461,
@@ -20069,8 +20208,8 @@
     ],
     "theta_eg_evac": [
      36.70530461538461,
-     33.768906381686364,
-     34.055870150656425
+     34.28919652589658,
+     34.51640761434358
     ],
     "V_ec_em": 24.406165282468216,
     "Q_w_em": 1231.8816677003572,
@@ -20185,8 +20324,8 @@
     ],
     "C_ef": [
      0,
-     17.218100304729333,
-     17.443324986430742
+     13.220379769413391,
+     12.995155087711982
     ],
     "eps_ech_eg": [
      0,
@@ -20259,8 +20398,8 @@
      69.04709748083242
     ],
     "debit_ef": [
-     22.849023757038687,
-     22.066180738251774
+     46.19807372379373,
+     46.980916742580646
     ],
     "theta_eg_ech": [
      37,
@@ -20275,8 +20414,8 @@
      24.030747011358777
     ],
     "theta_eg_evac": [
-     36.37654785894207,
-     34.87570043189346
+     35.73945214105793,
+     33.890346327740126
     ],
     "V_ec_em": 45.52048110674955,
     "Q_w_em": 1678.2081290106462,
@@ -20370,8 +20509,8 @@
      80.30177437020811
     ],
     "C_ef": [
-     26.573414629435995,
-     25.662968198586814
+     53.72835974077211,
+     54.63880617162129
     ],
     "eps_ech_eg": [
      0.12,
@@ -20476,9 +20615,9 @@
      37,
      35.94322
     ],
-    "V_ec_em": 509.8043506360896,
-    "Q_w_em": 27807.125364140316,
-    "theta_entrant": 6.62839
+    "V_ec_em": 510.2518387178269,
+    "Q_w_em": 27831.533467312252,
+    "theta_entrant": 6.522341283879736
    },
    "intermediate": {
     "Rat": 0.8,
@@ -20663,8 +20802,8 @@
      73.97590361445783
     ],
     "debit_ef": [
-     81.63501901389816,
-     41.32083921247706
+     66.31678821501751,
+     32.655064401980766
     ],
     "theta_eg_ech": [
      36.623961762711865,
@@ -20679,8 +20818,8 @@
      22.7909261984
     ],
     "theta_eg_evac": [
-     35.32256577960631,
-     35.601500638443
+     35.56676348141064,
+     35.823009803157
     ],
     "V_ec_em": 35.43387554985971,
     "Q_w_em": 1322.8280721900276,
@@ -20774,8 +20913,8 @@
      86.03397590361446
     ],
     "C_ef": [
-     94.94152711316356,
-     48.056136004110826
+     77.12642469406536,
+     37.977839899503635
     ],
     "eps_ech_eg": [
      0.15,
@@ -20882,7 +21021,7 @@
     ],
     "V_ec_em": 53.23571428571429,
     "Q_w_em": 2600.3517,
-    "theta_entrant": 12.640353857196121
+    "theta_entrant": 12.312283085756897
    },
    "intermediate": {
     "Rat": 0.8,
@@ -21103,7 +21242,7 @@
     ],
     "V_ec_em": 35.59233954451346,
     "Q_w_em": 1999.32493,
-    "theta_entrant": 10.125190170413264
+    "theta_entrant": 7.4125950852066325
    },
    "intermediate": {
     "Rat": 0.5,

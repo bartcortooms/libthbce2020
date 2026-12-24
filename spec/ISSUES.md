@@ -51,8 +51,8 @@ Status: Units and algebra.
 
 [Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `unequal-flows` · Eq. 513, p. 380, next to Eq. 512, and Eq. 506, p. 379
 
-- `as-printed` **(chosen)**: It loses as many kelvins as the fresh air gains.
-- `same-heat`: It loses as much heat as the fresh air gains. The threshold for frost follows from that too.
+- `as-printed`: It loses as many kelvins as the fresh air gains.
+- `same-heat` **(chosen)**: It loses as much heat as the fresh air gains. The threshold for frost follows from that too.
 
 In 2012: Eq. 676, p. 416, is the same for an exchanger with a fixed efficiency. For the detailed method Eq. 675 does weigh the two flows. A remark on p. 415 refers the efficiency on temperatures to the flow of fresh air, which speaks for the second option.
 
@@ -161,14 +161,14 @@ Status: Algebra, with Eq. 1652. No other meaning found.
 
 [Heat from a central solar tank for the tanks of the flats](components/central-solar-tank.yaml), `water-that-enters-the-flats` · Eq. 2073, p. 1204, with Eqs. 1794, p. 1105, 2075, p. 1205, 2078, p. 1206, and 2080, p. 1208
 
-- `as-the-loop` **(chosen)**: As warm as the loop, as printed. tank-draw refuses this if the loop is at 53 °C or more.
-- `cold-water`: As cold as the mains. The heat of the loop then comes only as Q_fou_unit.
+- `as-the-loop`: As warm as the loop, as printed. tank-draw refuses this if the loop is at 53 °C or more.
+- `cold-water` **(chosen)**: As cold as the mains. The heat of the loop then comes only as Q_fou_unit.
 - `each-in-its-place`: Cold water for the volume drawn (tank-draw), and water from the loop for the temperatures after it (tank-zones), as Eq. 1774 (p. 1094) does for water that waste water has warmed. Not calculated here, because it needs two temperatures.
 - `as-the-loop-and-taken-from-the-tank`: As warm as the loop, and the heat of that water above the mains is also taken from the central tank. Not calculated here, because no page prints it. The draw fails on hot days as with as-the-loop.
 
 In 2012: The same sentence and equation (Eq. 1669, p. 1089).
 
-Status: No official answer known.
+Status: No official correction known. Medium confidence.
 
 ### In which unit are the energies that are added?
 
@@ -613,7 +613,7 @@ Status: Algebra, given Eq. 2179.
 - `as-printed`: The loop starts above the temperature of the hot water, gets a flow below 0 and stays there. The cold water is then warmed by the full Δθ, with a flow below 0.
 - `flow-above-0` **(chosen)**: The formula of end-of-the-loop still holds. It gives the only solution with a flow above 0.
 
-Status: Algebra for the border. The choice is ours. No official answer known.
+Status: Algebra for the border. The choice is ours. No official answer known. It has no effect with the chosen option of cold-water-at-the-taps, where nothing flows below 40 °C.
 
 ### Does Eq. 726 multiply the volume flow by 3600?
 
@@ -2188,13 +2188,14 @@ Status: The text settles it.
 
 [Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `rest-counted-twice` · Eqs. 1092 to 1097, pp. 705–706, and 1104 to 1109, p. 707, against Rfonctecs in Table 114, p. 698, and p. 667, Eq. 1104, and sheet 8.20, pp. 721–724
 
-- `as-printed` **(chosen)**: Yes. Hot water counts the rest of its hour at standby, and heating does so again. The ranges of heating are also those of a whole hour, whatever the hot water has used.
+- `as-printed`: Yes. Hot water counts the rest of its hour at standby, and heating does so again. The ranges of heating are also those of a whole hour, whatever the hot water has used.
+- `shared-when-both-can-run` **(chosen)**: Not in an hour in which the boiler can also heat. Hot water then counts only its part of the hour, R_fonctecs, at full power, and heating the part that is left. If the boiler can only make hot water, the formulas hold as printed.
 - `hot-water-at-full-load`: No. Hot water runs at full load during its part of the hour, Rfonct,ecs, and heating has the rest. Outside the heating season the rest is standby.
 - `heating-in-the-time-left`: Half. Hot water counts its whole hour as printed, and heating only the part of the hour that is left.
 
 In 2012: Boilers make hot water at full load during Rfonctecs, and heating has the rest. See Eqs. 1129 and 1131 (p. 686), 1148 and 1149 (p. 692), 1157 (p. 693), 1159 (p. 694) and 1166 to 1169 (p. 695).
 
-Status: No official answer known for 2020. The previous official text shares the hour.
+Status: No official answer known. Medium confidence.
 
 ### What does heating use in an hour that hot water takes completely?
 
@@ -3068,8 +3069,8 @@ Status: No official correction known. No effect on a home without a ground duct.
 
 [Fan that blows fresh air into dwellings, and the air it brings](components/supply-fan.yaml), `fan-of-a-ground-duct` · Table 64, pp. 401 and 404, against Eq. 646, p. 408
 
-- `left-out` **(chosen)**: No, as Eq. 646 prints it.
-- `included`: Yes, as Table 64 says of Cvent_g. Not calculated here, because no equation uses Cvent_pc or divides it over the groups.
+- `left-out`: No, as Eq. 646 prints it.
+- `included` **(chosen)**: Yes, as Table 64 says of Cvent_g. Each group gets its share by the air that is blown in, as for the fan itself.
 
 In 2012: Table 65, p. 434, says the same of Cvent_g, and Eq. 765, p. 436, leaves the fan out too.
 
@@ -3540,11 +3541,11 @@ Status: No official answer known. Open for a group with several hot water system
 [Heat that the drains of showers give back to the cold water](components/grey-water-recovery.yaml), `water-of-the-other-taps` · Eqs. 2182, 2184 and 2185, p. 1253, and Eqs. 2187 and 2188, p. 1254, against Eqs. 2157 to 2160, p. 1248
 
 - `as-printed`: With the positions heater and taps-and-heater it is included, because the last part of Eqs. 2182 and 2185 starts from all the water of the emitter. The other taps then get the preheated water too. With the position taps it is missing, because Eq. 2188 adds up only showers and baths.
-- `count-it-everywhere` **(chosen)**: As printed, and with the position taps the other taps mix their water with cold water. The formula adds the units and the other taps. With one kind of unit it gives what the last parts of Eqs. 2182 and 2185 give.
-- `preheated-showers-only`: The other taps mix their water with cold water in every position. Only showers and baths get the preheated water.
+- `count-it-everywhere`: As printed, and with the position taps the other taps mix their water with cold water. The formula adds the units and the other taps. With one kind of unit it gives what the last parts of Eqs. 2182 and 2185 give.
+- `preheated-showers-only` **(chosen)**: The other taps mix their water with cold water in every position. Only showers and baths get the preheated water.
 - `showers-only`: The needs are those of the showers and baths in every position, as the middle part of Eqs. 2182 and 2185 gives them. The other water disappears.
 
-Status: No official answer known. The choice for the position taps-and-heater is the least certain.
+Status: No official correction known. Medium confidence.
 
 ### Which temperature has the hot water?
 
@@ -3563,16 +3564,16 @@ Status: No official answer known.
 - `where-it-comes-to-rest` **(chosen)**: The result is the flow and the temperature that no longer change.
 - `within-5-percent`: It ends as soon as two flows in a row differ by no more than 5 %. It is not calculated here.
 
-Status: No official answer known. It has no effect while the hot water is at 40 °C or more.
+Status: No official answer known. It has no effect with the chosen option of cold-water-at-the-taps, where nothing flows below 40 °C.
 
 ### Which water flows through the exchanger with the position taps, the cold water that the taps mix in or the hot water?
 
 [Heat that the drains of showers give back to the cold water](components/grey-water-recovery.yaml), `cold-water-at-the-taps` · The formula for the flow in the loop, against the first sentence for that position, p. 1252
 
-- `as-printed` **(chosen)**: The formula gives the share of the hot water in the mixture.
-- `cold-share`: The other share, which is the cold water. At 40 °C or below no cold water can be mixed in, and nothing flows.
+- `as-printed`: The formula gives the share of the hot water in the mixture.
+- `cold-share` **(chosen)**: The other share, which is the cold water. At 40 °C or below no cold water can be mixed in, and nothing flows.
 
-Status: No official answer known. The mistake follows from the algebra.
+Status: The mistake follows from the algebra. No official correction known.
 
 ### Is the need counted from the cold water or from the preheated water, if the water for the heater is preheated?
 
@@ -3587,10 +3588,10 @@ Status: No official answer known. It decides whether the position heater saves a
 
 [Heat that the drains of showers give back to the cold water](components/grey-water-recovery.yaml), `water-for-the-tank` · Eq. 2191, p. 1257, against Eqs. 2178, p. 1251, and 2180, p. 1252
 
-- `as-printed` **(chosen)**: Yes, also the water that replaces what the washbasins and the kitchen take.
-- `showers-only`: No. Only the share for showers and baths is preheated. It mixes with cold water for the rest. For the taps themselves see water-of-the-other-taps.
+- `as-printed`: Yes, also the water that replaces what the washbasins and the kitchen take.
+- `showers-only` **(chosen)**: No. Only the water that replaces the hot water of the showers and baths is preheated. It mixes with cold water for the rest. For the taps themselves see water-of-the-other-taps.
 
-Status: No official answer known. As printed, the saving is on the high side.
+Status: No official correction known. Medium confidence.
 
 ### Is the number of showers and baths without exchanger given for each exchanger, or for the whole emitter?
 
@@ -3690,8 +3691,8 @@ Status: Settled by pp. 364, 376 and 409 for one unit, except for the first hour.
 
 [Outdoor air that passes through a buried duct](components/ground-duct.yaml), `fan-of-the-duct` · Table 64, p. 401, and p. 1390, against sheets 6.8 and 6.11
 
-- `none` **(chosen)**: No. The fans of the unit move the air through the duct, and their power has to include its resistance.
-- `own-fan`: Yes, a fan of its own, Cvent_pc in watts, which Table 64 lists. No page seen gives a formula or asks the project for it. This component does not have it.
+- `none`: No. The fans of the unit move the air through the duct, and their power has to include its resistance.
+- `own-fan` **(chosen)**: Yes, if the project has a fan for it. Its power, Cvent_pc in Table 64, goes to supply-fan. Without such a fan that is 0, and the fans of the unit move the air through the duct.
 
 Status: No official answer known.
 
@@ -4344,7 +4345,7 @@ Status: No official answer known.
 
 In 2012: The same two calculations: Eqs. 1414 and 1419, pp. 946–947, with the useful area, Eqs. 25 and 26, p. 66, with the habitable area, and Figure 137, p. 913, with the same unused input. It does not settle the question.
 
-Status: No official answer known. Open for collective housing whose group contains circulation areas.
+Status: The equations of this sheet. No official answer known on why the two sheets differ. No effect unless the group contains circulation areas.
 
 ### Are the two factors of the timetable numbers between 0 and 1 or beyond, or indicators that are 0 or 1?
 
@@ -5642,12 +5643,12 @@ Status: The equations.
 
 [Days on which a network of pipes or an air handling unit runs](components/season-of-a-network.yaml), `unit-without-a-cooled-group` · Eq. 411, p. 363, against p. 90
 
-- `never` **(chosen)**: No. Both Eq. 843 and Eq. 411 give 0 all year.
-- `equivalent-season`: Yes, for passive cooling only. Run season-of-the-day once more for its groups with i_clim = 1, and give the largest Aut_fr_pro of these runs to the ventilation in the place of Aut_fr.
+- `never`: No. Both Eq. 843 and Eq. 411 give 0 all year. Pass 0.
+- `equivalent-season` **(chosen)**: Yes, for passive cooling only. Run season-of-the-day once more for its groups with i_clim = 1, and give the largest Aut_fr_pro of these runs to the ventilation in the place of Aut_fr.
 
 In 2012: Page 88 makes the same exception for a group without cooling. The sheet on ventilation was not looked up.
 
-Status: No official answer known. Uncertain.
+Status: No official answer known on how the season is found. That there is one is printed.
 
 ### Does a group with cooling have a cooling season in Th-D?
 
@@ -7879,13 +7880,13 @@ Status: The text itself settles it.
 
 [Gas or oil boiler for heating and hot water](components/combustion-boiler.yaml), `efficiency-above-100` · Eqs. 1078, 1079, 1087 and 1088, pp. 703 and 705, with the test on p. 700
 
-- `as-printed` **(chosen)**: Nothing happens. The losses are then negative.
-- `at-most-100`: The corrected efficiency is at most 100 %, for the losses and for the power.
+- `as-printed`: Nothing happens. The losses are then negative.
+- `at-most-100` **(chosen)**: The corrected efficiency is at most 100 %, for the losses and for the power.
 - `refused`: Such a boiler is refused before the calculation.
 
 In 2012: Eq. 1115, p. 682, refuses a boiler that would exceed 100 % at its lowest temperature.
 
-Status: No official answer known.
+Status: No official answer known. Medium confidence.
 
 ### What does the boiler do if the water should be hotter than 100 °C?
 
@@ -10042,7 +10043,7 @@ Status: Algebra.
 
 [Heat that the drains of showers give back to the cold water](components/grey-water-recovery.yaml), `several-kinds-of-units` · Eqs. 2185, 2188 and 2191, pp. 1253–1257, against Eq. 2157, p. 1248
 
-- `mean-by-volume` **(chosen)**: The showers and baths of each unit get the water of their own exchanger, as Eq. 2184 says. The tank and the other taps get the mean of the units, weighted by the water that their showers and baths draw.
+- `mean-by-volume` **(chosen)**: The showers and baths of each unit get the water of their own exchanger, as Eq. 2184 says. The tank gets the mean of the units, weighted by the hot water that their showers and baths take (the formula is in water-for-the-tank).
 - `one-kind-only`: The text covers one kind of unit per emitter. It is not calculated here if there are more.
 
 Status: No official answer known. The formula is ours.
@@ -11367,10 +11368,10 @@ Status: No official answer known.
 
 [Electricity of one lift in one hour, and the share of each zone](components/lifts.yaml), `lift-that-moves-at-night` · Eq. 2297, p. 1306
 
-- `as-printed` **(chosen)**: The standstill by day is 0 and the night keeps its length. The two together are then longer than the standstill.
-- `shorter-night`: The night is cut to the standstill.
+- `as-printed`: The standstill by day is 0 and the night keeps its length. The two together are then longer than the standstill.
+- `shorter-night` **(chosen)**: The night is cut to the standstill.
 
-Status: No official answer known.
+Status: Shown from the equations. No official correction known.
 
 ### Does the light of the cabin go out while the lift waits?
 

@@ -353,12 +353,14 @@ readings:
     options:
       none:
         says: No. The fans of the unit move the air through the duct, and their power has to include its resistance.
+        effect: elsewhere
+        in: supply-fan
       own-fan:
-        says: Yes, a fan of its own, Cvent_pc in watts, which Table 64 lists. No page seen gives a formula or asks the project for it. This component does not have it.
-        effect: not-calculated
-    chosen: none
+        says: Yes, if the project has a fan for it. Its power, Cvent_pc in Table 64, goes to supply-fan. Without such a fan that is 0, and the fans of the unit move the air through the duct.
+    chosen: own-fan
     because: >
-      Table 69 has no power, and p. 432 takes the powers of the fans from the unit. Page 1390 counts the auxiliaries of ground ducts within those of the unit, which fits both. Whoever knows the power of a separate fan must add it to the ventilation himself.
+      Table 64 lists the power of this fan as an input (p. 401) and counts it in the electricity of the ventilation (p. 404), and p. 1390 counts the auxiliaries of ground ducts there too. This sheet has no power in its Table 69, and p. 432 takes the powers of the fans from the unit, so nothing changes in the formulas here: supply-fan counts the fan.
+      balanced-ventilation-of-a-dwelling does not take such a power. Whoever has a separate fan with a balanced unit must add it to the ventilation once.
     status: No official answer known.
   duct-in-summer-comfort:
     kind: gap

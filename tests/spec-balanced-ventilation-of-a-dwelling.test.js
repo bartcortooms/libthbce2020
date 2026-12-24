@@ -6,8 +6,17 @@ import { createConventionalExternalAirState, createExternalAirState, createInter
 import { calculateDhDoubleFlowHour } from '../dist/method/core/ventilation/dh-double-flow.js'
 
 const { absolute, cases } = JSON.parse(readFileSync(new URL('../spec/vectors/balanced-ventilation-of-a-dwelling.json', import.meta.url), 'utf8'))
-// A case with `readings` follows an option that neither the specification nor the library takes. The library has no stronger ventilation against heat.
-const done = cases.filter(({ given, expect: wanted, readings }) => wanted !== 'refused' && !readings && !given.i_rafnoc_active)
+// The library follows the option as-printed of the reading unequal-flows, and the chosen one of every other. It has no stronger ventilation against heat.
+const asPrinted = readings => Object.keys(readings).length === 1 && readings['unequal-flows'] === 'as-printed'
+const done = cases.filter(({ given, expect: wanted, readings }) => wanted !== 'refused' && (!readings || asPrinted(readings)) && !given.i_rafnoc_active)
+/**
+ * A known difference: the stale air behind the exchanger. In the library it loses as many kelvins as the fresh air gains (Eq. 513 as printed). In the
+ * specification it loses as much heat, so the loss of the library is multiplied here by the fresh air over the stale air. Everything else is compared as it is.
+ */
+function rejected({ diagnostics, systemMassFlows }, readings) {
+  const { returnAfterFanTemperatureC: before, rejectedTemperatureC: after } = diagnostics
+  return readings ? after : before - (before - after) * systemMassFlows.supplyFanMassKgPerS / -systemMassFlows.extractFanMassKgPerS
+}
 /** An independent case does not give every output. */
 const near = (got, wanted) => {
   if (wanted !== undefined) expect(Math.abs(got - wanted), `${got} for ${wanted}`).toBeLessThanOrEqual(absolute * Math.max(1, Math.abs(wanted)))
@@ -63,14 +72,14 @@ const described = g => g.theta_i_fin.length === 1
   && carried(g.q_spec_souffle[0], g.q_souffle_cond[0], g.A_cond_souffle[0], g.Ratfuitevc_souffle[0], g.R_sou[0])
   && carried(-g.q_spec_repris[0], -g.q_repris_cond[0], g.A_cond_rep[0], g.Ratfuitevc_rep[0], g.R_rep[0])
 /** The two rules differ if the exchanger stops for frost, which the library never does without a coil. The specification then has no recovery and no open bypass. */
-const stopsForFrost = (g, own) => !own.diagnostics.temperatureBypass && own.diagnostics.efficiency > 0 && own.diagnostics.rejectedTemperatureC < g.theta_s_ech_rep_LIM
+const stopsForFrost = (g, own, readings) => !own.diagnostics.temperatureBypass && own.diagnostics.efficiency > 0 && rejected(own, readings) < g.theta_s_ech_rep_LIM
 
 describe('spec: air that a heat-recovery unit blows into a dwelling', () => {
   let compared = 0
   let frost = 0
-  for (const { id, given, expect: wanted } of done.filter(({ given: g }) => described(g))) {
+  for (const { id, given, readings, expect: wanted } of done.filter(({ given: g }) => described(g))) {
     const own = hour(given)
-    if (stopsForFrost(given, own)) {
+    if (stopsForFrost(given, own, readings)) {
       frost += 1
       it(`${id}: the library keeps recovering heat where the specification stops for frost`, () => {
         near(own.diagnostics.extractFanW + own.diagnostics.supplyFanW, wanted.W_vent)
@@ -87,13 +96,18 @@ describe('spec: air that a heat-recovery unit blows into a dwelling', () => {
       near(own.diagnostics.fanElectricityWh, wanted.W_vent)
       near(own.diagnostics.exchangerElectricityWh, wanted.W_ech)
       near(own.diagnostics.fanElectricityWh + own.diagnostics.exchangerElectricityWh, wanted.W_aux_v_gr?.[0])
-      near(own.diagnostics.rejectedTemperatureC, wanted.T_air_extrait)
+      near(rejected(own, readings), wanted.T_air_extrait)
       near(-own.systemMassFlows.extractFanMassKgPerS, wanted.q_m_air_extrait)
       // The zone balance multiplies these volume flows by the densities of its own air states (Eqs. 156 and 157).
       near(own.pressureMechanical.supplyFlow * own.supplyAir.density / 3600, wanted.q_m_spec_souffle?.[0])
       near(-own.pressureMechanical.extractFlow * createInternalAirState(given.theta_i_fin[0], given.omega_i_fin[0]).density / 3600, wanted.q_m_spec_repris?.[0])
     })
   }
+  it('compares cases of both options of unequal-flows, with flows that differ', () => {
+    const unequal = done.filter(({ given: g }) => described(g) && g.q_souffle_cond[0] !== -g.q_repris_cond[0])
+    expect(unequal.filter(({ readings }) => readings).length).toBeGreaterThan(3)
+    expect(unequal.filter(({ readings }) => !readings).length).toBeGreaterThan(20)
+  })
   it('compared on enough cases', () => {
     expect(compared).toBeGreaterThan(25)
     expect(frost).toBeGreaterThan(3)

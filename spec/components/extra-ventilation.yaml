@@ -107,7 +107,7 @@ readings:
     because: >
       Equation 762 needs Autfr_pro of every group, and p. 90 makes it zero all year for a group without a cooling system. Against it, p. 461 says that the function can also serve rooms without air conditioning, and it is meant for Th-D too, where season-of-the-day treats every group as uncooled. For Th-D p. 90 also starts the season on the first day of adaptive comfort and keeps it going through that period. That would have no effect if no group had such a season in Th-D, and it speaks for comfort-period.
       Page 363 even speaks of an "equivalent" cooling season for systems whose groups are all uncooled, to make passive cooling possible. But its Eq. 411 is the largest Autfr_pro of the groups, which p. 90 makes zero again. So the authors can hardly have meant codes 1 and 3 to do nothing there,
-      and p. 363 speaks for season-as-if-cooled. No page says how to calculate such a season. The choice follows the printed equations, as in ceiling-fans (energy-use-without-a-cooling-season) and season-of-a-network (unit-without-a-cooled-group). All three should change together.
+      and p. 363 speaks for season-as-if-cooled. No page says how to calculate such a season. The choice follows the printed equations, as in ceiling-fans (energy-use-without-a-cooling-season). Both should change together. Only for a ventilation unit does a page name this very case (p. 363), and season-of-a-network follows it there.
       The smallest value over the groups counts, so one uncooled group also stops the function in cooled ones.
     status: No official answer known. Uncertain.
     doubt:

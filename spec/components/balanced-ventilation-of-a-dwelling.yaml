@@ -1,6 +1,6 @@
 id: balanced-ventilation-of-a-dwelling
 title: Air that a heat-recovery unit blows into a dwelling
-version: 0.1.4
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -150,7 +150,7 @@ equations:
     is: "1 if i_rafnoc_active == 1 or isbypass == '1' and theta_an < theta_i_bypass and theta_an > (theta_ext_bypass_hiver if Aut_ch == 1 else theta_ext_bypass_ete) and theta_i_bypass > (theta_int_bypass_hiver if Aut_ch == 1 else theta_int_bypass_ete) else 0"
     meaning: '1 if the fresh air goes past the exchanger. While stronger ventilation runs it does so in every unit: see the reading exchanger-without-a-bypass. Equation 494 shows the values for the time outside the heating season, as an example. Page 377 names both sets'
   epsilon_avant_gel: { unit: '1', eq: 496 and 498, page: 378, is: 0 if delta_bypass == 1 else epsilon_t, meaning: 'efficiency before the check for frost, printed ε. The name is ours' }
-  theta_e_ech_min: { unit: degC, eq: '506', page: 379, is: theta_extr2 + (theta_s_ech_rep_LIM - theta_extr2) / epsilon_avant_gel if epsilon_avant_gel > 0 else -T_0, meaning: 'fresh air colder than this would cool the stale air below its limit. Page 379 does not use the equation if ε is 0. The −273 °C for that case is ours, so that no air is colder' }
+  theta_e_ech_min: { unit: degC, eq: '506', page: 379, is: theta_extr2 + (theta_s_ech_rep_LIM - theta_extr2) / epsilon_avant_gel if epsilon_avant_gel > 0 else -T_0, meaning: 'fresh air colder than this would cool the stale air below its limit. See the reading unequal-flows. Page 379 does not use the equation if ε is 0. The −273 °C for that case is ours, so that no air is colder' }
   epsilon: { unit: '1', eq: '509', page: 379, is: 0 if theta_an < theta_e_ech_min else epsilon_avant_gel, meaning: 'efficiency of this hour. See the reading frost-without-a-coil' }
   W_ech: { unit: W, eq: 496 and 497, page: 378, is: 0 if delta_bypass == 1 else P_ech, meaning: 'electricity of the exchanger. The table has Wh, which is the same number for one hour. See the reading power-of-an-exchanger-in-frost' }
   theta_souf_ag: { unit: degC, eq: '510', page: 379, is: theta_an, meaning: 'fresh air where it enters the exchanger, which no coil has warmed' }
@@ -320,23 +320,19 @@ readings:
     options:
       as-printed:
         says: It loses as many kelvins as the fresh air gains.
+        effect: as-printed
       same-heat:
         says: It loses as much heat as the fresh air gains. The threshold for frost follows from that too.
         sets:
           theta_e_ech_min: theta_extr2 + (theta_s_ech_rep_LIM - theta_extr2) * abs(q_m_rep_cond) / (epsilon_avant_gel * q_m_sou_cond) if epsilon_avant_gel > 0 else -T_0
           T_air_extrait: theta_extr2 - epsilon * (theta_extr2 - theta_souf_ag) * q_m_sou_cond / abs(q_m_rep_cond)
-    chosen: as-printed
+    chosen: same-heat
     because: >
-      As printed, heat appears or disappears in the exchanger if the two mass flows differ. The difference is Cpa × ε × (θextr3 − θsouf,ag) × (qm,sou,cond − |qm,rep,cond|). Equation 505 refers the efficiency of the detailed method to the flow of fresh air, so with that efficiency Eq. 512 is right and Eq. 513 is not.
-      We follow the print all the same. Both equations are explicit and agree with each other: Eq. 506 is Eq. 513 solved for the limit. For the simplified method the sheet only says that the efficiency is measured at the flows of the dwelling (p. 360).
-      The choice changes the air for a heat pump behind the unit and the outdoor temperature at which the exchanger stops for frost. With more extraction than supply, the printed equations stop it too early.
+      As printed, heat appears or disappears in the exchanger if the two mass flows differ. The difference is Cpa × ε × (θextr3 − θsouf,ag) × (qm,sou,cond − |qm,rep,cond|). No exchanger can do that, so one of the two equations must give way. Equation 505 (p. 379) refers the efficiency to the flow of fresh air, so Eq. 512 for the fresh air stands and Eq. 513 for the stale air does not.
+      Equation 506 is Eq. 513 solved for the limit, so it changes with it. Page 379 says what it is for: the stale air must not leave the exchanger colder than the limit. With equal flows nothing changes. Against it, both equations are explicit, and for the simplified method the sheet says only that the efficiency is measured at the flows of the dwelling (p. 360).
+      The choice changes the air for a heat pump behind the unit and the outdoor temperature at which the exchanger stops for frost. The efficiency stays the same at all flows (see efficiency-at-unequal-flows). If much more air is blown in than drawn out, the stale air can then come out colder than the outdoor air. That comes from Eq. 512 with its fixed efficiency, and we do not limit it.
     in_2012: Eq. 676, p. 416, is the same for an exchanger with a fixed efficiency. For the detailed method Eq. 675 does weigh the two flows. A remark on p. 415 refers the efficiency on temperatures to the flow of fresh air, which speaks for the second option.
     status: Shown from the equations. No official correction known.
-    doubt:
-      level: high
-      sign: probable-misprint
-      would_choose: same-heat
-      against: 'As printed on page 380, heat appears or disappears in the exchanger if the two flows differ. Page 379 refers the efficiency of the detailed method to the fresh air, so the stale air should lose as much heat as that gains.'
   efficiency-at-unequal-flows:
     kind: wording
     question: Does Eq. 505, which lowers the efficiency if more air is blown in than drawn out, also hold for the simplified method?
@@ -667,8 +663,8 @@ properties:
   - name: the supply fan does the same for the fresh air
     when: q_m_sou_cond >= q_m_nul
     zero: q_m_sou_cond * C_pa * (theta_souf2 - theta_souf1) - 0.8 * Pvent_sou
-  - name: the fresh air gains as many kelvins in the exchanger as the stale air loses
-    zero: (theta_souf1 - theta_ext) - (theta_extr2 - T_air_extrait)
+  - name: the fresh air gains as much heat in the exchanger as the stale air loses
+    zero: q_m_sou_cond * (theta_souf1 - theta_ext) - abs(q_m_rep_cond) * (theta_extr2 - T_air_extrait)
   - name: the exchanger brings no air past the two temperatures that enter it
     true: min(theta_ext, theta_extr2) <= theta_souf1 and theta_souf1 <= max(theta_ext, theta_extr2)
   - name: while the exchanger works the stale air stays at or above its limit
@@ -676,12 +672,12 @@ properties:
     true: T_0 + T_air_extrait >= (T_0 + theta_s_ech_rep_LIM) * (1 - 0.000000000001)
   - name: it stops for frost only if the stale air would otherwise fall below that limit
     when: epsilon < epsilon_avant_gel
-    true: theta_extr2 - epsilon_t * (theta_extr2 - theta_ext) < theta_s_ech_rep_LIM
+    true: theta_extr2 - epsilon_t * (theta_extr2 - theta_ext) * q_m_sou_cond / abs(q_m_rep_cond) < theta_s_ech_rep_LIM
   - name: with a closed bypass the exchanger has its usual electricity
     when: delta_bypass == 0
     zero: W_ech - P_ech
   - name: with a closed bypass and no risk of frost it has its usual efficiency
-    when: delta_bypass == 0 and theta_extr2 - epsilon_t * (theta_extr2 - theta_ext) > theta_s_ech_rep_LIM
+    when: delta_bypass == 0 and theta_extr2 - epsilon_t * (theta_extr2 - theta_ext) * q_m_sou_cond / abs(q_m_rep_cond) > theta_s_ech_rep_LIM
     zero: epsilon - epsilon_t
   - name: an exchanger that works does so at the efficiency of its documents or less
     true: epsilon == 0 or (epsilon == epsilon_t and epsilon <= epsilon_saisi)
@@ -699,7 +695,7 @@ properties:
     zero: 10 * epsilon_t - 9 * epsilon_saisi
   - name: fresh air at the threshold for frost would cool the stale air to exactly its limit
     when: epsilon_avant_gel > 0
-    zero: theta_extr2 - epsilon_avant_gel * (theta_extr2 - theta_e_ech_min) - theta_s_ech_rep_LIM
+    zero: theta_extr2 - epsilon_avant_gel * (theta_extr2 - theta_e_ech_min) * q_m_sou_cond / abs(q_m_rep_cond) - theta_s_ech_rep_LIM
   - name: without an exchanger, or with an open bypass, no air is cold enough for frost
     when: epsilon_avant_gel == 0
     true: theta_e_ech_min < theta_ext and epsilon == 0

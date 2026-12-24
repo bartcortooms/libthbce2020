@@ -155,20 +155,13 @@ readings:
         in: caller
     chosen: whole-group
     because: >
-      The equations and the table of names agree on the useful area of the group, and p. 1055 says that the areas of this
-      sheet are defined per emitter. Against it, p. 1055 also calls the calculation identical to that of the scenarios,
-      which leaves circulation out. Figure 179 (p. 1022) offers a habitable area of the emitter as an input, which no
-      equation uses. A group of flats of 60 m² with 10 % circulation has 3.8 % more adults this way.
-      In a house both options agree.
+      Equation 1682 (p. 1055) and Table 276 (p. 1050) take the useful area of the group, and p. 1045 insists that the areas served by the emitters of a group add up to that useful area. Page 1055 does call the calculation of the adults identical to that of the scenarios, but the same sentence makes an exception for the area and the number of dwellings, which are those of the emitter. So it does not carry over the habitable area of p. 60.
+      The two sheets need not agree. occupants-and-internal-gains counts the people whose heat warms the flats, by Eqs. 33 and 34, and this sheet a number that only sets the hot water. Each prints its own area. A group of flats of 60 m² with 10 % circulation has 3.8 % more adults this way. In a house both options agree.
+      Against it, Figure 179 (p. 1022) offers a habitable area of the emitter as an input, which no equation uses.
     in_2012: >
       The same two calculations: Eqs. 1414 and 1419, pp. 946–947, with the useful area, Eqs. 25 and 26, p. 66, with the
       habitable area, and Figure 137, p. 913, with the same unused input. It does not settle the question.
-    status: No official answer known. Open for collective housing whose group contains circulation areas.
-    doubt:
-      level: medium
-      sign: outvoted
-      would_choose: dwellings-only
-      against: 'Page 1055 calls the calculation of the adults identical to that of the usage scenarios. There (p. 60) only the area of the dwellings counts, without halls and stairs.'
+    status: The equations of this sheet. No official answer known on why the two sheets differ. No effect unless the group contains circulation areas.
   dwelling-with-two-systems:
     kind: gap
     question: How are dwellings counted when one dwelling has two hot water systems, or lies in two groups?

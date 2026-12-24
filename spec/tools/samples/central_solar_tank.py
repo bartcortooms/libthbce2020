@@ -58,7 +58,7 @@ NAMED = {
     'refused-set-without-tanks': building(CENTRE, '10', '42.5', LOOP, ('25', '25', '0', FLATS[3]), LARGE),
     'refused-one-tank-and-a-half': building(CENTRE, '10', '42.5', LOOP, ('25', '25', '1.5', FLATS[3])),
     'four-different-zones': building(CENTRE, '10', '42.5', LOOP, (['30', '20', '25', '15'], None, '10', FLATS[3]), LARGE, zone=['400', '500', '600', '300']),
-    'refused-empty-lowest-zone': building(CENTRE, '10', '42.5', LOOP, ('0', '25', '10', FLATS[3]), LARGE),
+    'refused-empty-lowest-zone': building(CENTRE, '10', '42.5', LOOP, (['0', '25', '25', '25'], None, '10', FLATS[3]), LARGE),
     'refused-empty-zone-2': building(CENTRE, '10', '42.5', LOOP, (['25', '0', '25', '25'], None, '10', FLATS[3])),
     'refused-empty-zone-3': building(CENTRE, '10', '42.5', LOOP, (['25', '25', '0', '25'], None, '10', FLATS[3])),
     'refused-empty-zone-4': building(CENTRE, '10', '42.5', LOOP, (['25', '25', '25', '0'], None, '10', FLATS[3])),

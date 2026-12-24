@@ -122,6 +122,8 @@ NAMED = {
 
 STEP = 'A step. The temperature on one side is a quotient, so rounding decides at the limit itself, and a test there would not be fair.'
 AT_THE_LIMIT = {
+    'delta_bypass: theta_i_bypass > (theta_int_bypass_hiver if Aut_ch == 1 else theta_int_bypass_ete) -> theta_i_bypass >= (theta_int_bypass_hiver if Aut_ch == 1 else theta_int_bypass_ete)': STEP,
+    'epsilon: theta_an < theta_e_ech_min -> theta_an <= theta_e_ech_min': STEP,
     'delta_bypass: theta_an < theta_i_bypass -> theta_an <= theta_i_bypass': STEP,
     'domain: sum_over(group, q_repris_cond) < 0 -> sum_over(group, q_repris_cond) <= 0': 'Refused either way: Eq. 472 divides by the flow.',
     'domain: sum_over(group, q_souffle_cond) > 0 -> sum_over(group, q_souffle_cond) >= 0': 'Refused either way: Eq. 570 divides by the flow.',

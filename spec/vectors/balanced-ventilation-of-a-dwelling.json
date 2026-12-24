@@ -1,6 +1,6 @@
 {
  "component": "balanced-ventilation-of-a-dwelling",
- "version": "0.1.4",
+ "version": "0.1.5",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -88,6 +88,9 @@
     "T_air_extrait": 5.18616760622679,
     "omega_extr1": 0.007
    },
+   "readings": {
+    "unequal-flows": "as-printed"
+   },
    "intermediate": {
     "epsilon_t": 0.85,
     "theta_extr1": 17.2403630837545,
@@ -107,7 +110,8 @@
    "origin": "independent-reading",
    "readings": {
     "mass-flow-of-the-group": "sheet-6-3",
-    "sign-of-the-extracted-air": "as-printed"
+    "sign-of-the-extracted-air": "as-printed",
+    "unequal-flows": "as-printed"
    },
    "given": {
     "q_spec_repris": [
@@ -368,6 +372,9 @@
     "T_air_extrait": 21.0,
     "omega_extr1": 0.007
    },
+   "readings": {
+    "unequal-flows": "as-printed"
+   },
    "intermediate": {
     "epsilon_t": 0.8,
     "theta_extr1": 20.0,
@@ -482,6 +489,9 @@
     "T_air_extrait": 6.24203549860702,
     "omega_extr1": 0.0071606411398041
    },
+   "readings": {
+    "unequal-flows": "as-printed"
+   },
    "intermediate": {
     "epsilon_t": 0.765,
     "theta_extr1": 16.4462057925199,
@@ -501,7 +511,8 @@
    "origin": "independent-reading",
    "readings": {
     "mass-flow-of-the-group": "sheet-6-3",
-    "sign-of-the-extracted-air": "as-printed"
+    "sign-of-the-extracted-air": "as-printed",
+    "unequal-flows": "as-printed"
    },
    "given": {
     "q_spec_repris": [
@@ -723,6 +734,9 @@
     "T_air_extrait": 9.89794786937663,
     "omega_extr1": 0.0071606411398041
    },
+   "readings": {
+    "unequal-flows": "as-printed"
+   },
    "intermediate": {
     "epsilon_t": 0.5,
     "theta_extr1": 16.4462057925199,
@@ -837,6 +851,9 @@
     "T_air_extrait": 10.7257016137018,
     "omega_extr1": 0.0071606411398041
    },
+   "readings": {
+    "unequal-flows": "as-printed"
+   },
    "intermediate": {
     "epsilon_t": 0.44,
     "theta_extr1": 16.4462057925199,
@@ -950,6 +967,9 @@
     ],
     "T_air_extrait": 18.0275762132901,
     "omega_extr1": 0.00715951580363147
+   },
+   "readings": {
+    "unequal-flows": "as-printed"
    },
    "intermediate": {
     "epsilon_t": 0.85,
@@ -1291,6 +1311,9 @@
     "T_air_extrait": 17.6433811917252,
     "omega_extr1": 0.00715951086956522
    },
+   "readings": {
+    "unequal-flows": "as-printed"
+   },
    "intermediate": {
     "epsilon_t": 0.85,
     "theta_extr1": 20.9360649870304,
@@ -1518,6 +1541,9 @@
     "T_air_extrait": 31.0805900181819,
     "omega_extr1": 0.0115987882867721
    },
+   "readings": {
+    "unequal-flows": "as-printed"
+   },
    "intermediate": {
     "epsilon_t": 0.85,
     "theta_extr1": 25.5141019392284,
@@ -1631,6 +1657,9 @@
     ],
     "T_air_extrait": 12.770804612268,
     "omega_extr1": 0.0115987882867721
+   },
+   "readings": {
+    "unequal-flows": "as-printed"
    },
    "intermediate": {
     "epsilon_t": 0.85,
@@ -1746,6 +1775,9 @@
     "T_air_extrait": 13.6426991554068,
     "omega_extr1": 0.0115987882867721
    },
+   "readings": {
+    "unequal-flows": "as-printed"
+   },
    "intermediate": {
     "epsilon_t": 0.85,
     "theta_extr1": 22.5948295207277,
@@ -1860,6 +1892,9 @@
     "T_air_extrait": 18.5244706430015,
     "omega_extr1": 0.0116024381984423
    },
+   "readings": {
+    "unequal-flows": "as-printed"
+   },
    "intermediate": {
     "epsilon_t": 0.85,
     "theta_extr1": 21.1432159141485,
@@ -1878,7 +1913,8 @@
    "why": "The same if every group must be warm enough. Calculated by the program of the reader",
    "origin": "independent-reading",
    "readings": {
-    "temperature-for-the-bypass": "coolest-group"
+    "temperature-for-the-bypass": "coolest-group",
+    "unequal-flows": "as-printed"
    },
    "given": {
     "q_spec_repris": [
@@ -2206,6 +2242,9 @@
     "T_air_extrait": 15.3538044315447,
     "omega_extr1": 0.0071606411398041
    },
+   "readings": {
+    "unequal-flows": "as-printed"
+   },
    "intermediate": {
     "epsilon_t": 0.85,
     "theta_extr1": 15.0041144853113,
@@ -2319,6 +2358,9 @@
     ],
     "T_air_extrait": 7.68427846963737,
     "omega_extr1": 0.0071606411398041
+   },
+   "readings": {
+    "unequal-flows": "as-printed"
    },
    "intermediate": {
     "epsilon_t": 0.85,
@@ -2434,6 +2476,9 @@
     "T_air_extrait": 16.2190592158698,
     "omega_extr1": 0.0071606411398041
    },
+   "readings": {
+    "unequal-flows": "as-printed"
+   },
    "intermediate": {
     "epsilon_t": 0.85,
     "theta_extr1": 15.8693692696365,
@@ -2452,7 +2497,8 @@
    "why": "The same if the check only runs in the heating season. Calculated by the program of the reader",
    "origin": "independent-reading",
    "readings": {
-    "frost-without-a-coil": "only-in-the-heating-season"
+    "frost-without-a-coil": "only-in-the-heating-season",
+    "unequal-flows": "as-printed"
    },
    "given": {
     "q_spec_repris": [
@@ -2656,6 +2702,9 @@
     "T_air_extrait": 5.06938436081299,
     "omega_extr1": 0.0071606411398041
    },
+   "readings": {
+    "unequal-flows": "as-printed"
+   },
    "intermediate": {
     "epsilon_t": 0.85,
     "theta_extr1": 16.4462057925199,
@@ -2674,7 +2723,8 @@
    "why": "The same, with the temperature around its ducts. Calculated by the program of the reader",
    "origin": "independent-reading",
    "readings": {
-    "group-without-air": "as-around-the-ducts"
+    "group-without-air": "as-around-the-ducts",
+    "unequal-flows": "as-printed"
    },
    "given": {
     "q_spec_repris": [
@@ -2879,6 +2929,9 @@
     "T_air_extrait": 5.13953208047333,
     "omega_extr1": 0.0074
    },
+   "readings": {
+    "unequal-flows": "as-printed"
+   },
    "intermediate": {
     "epsilon_t": 0.85,
     "theta_extr1": 16.9144789279377,
@@ -2897,7 +2950,8 @@
    "why": "The same, with the temperature around the ducts for air that is not there. Calculated by the program of the reader",
    "origin": "independent-reading",
    "readings": {
-    "group-without-air": "as-around-the-ducts"
+    "group-without-air": "as-around-the-ducts",
+    "unequal-flows": "as-printed"
    },
    "given": {
     "q_spec_repris": [
@@ -3223,6 +3277,9 @@
     "T_air_extrait": 5.06938436081299,
     "omega_extr1": 0.0071606411398041
    },
+   "readings": {
+    "unequal-flows": "as-printed"
+   },
    "intermediate": {
     "epsilon_t": 0.85,
     "theta_extr1": 16.4462057925199,
@@ -3336,6 +3393,9 @@
     ],
     "T_air_extrait": 7.68427846963737,
     "omega_extr1": 0.0071606411398041
+   },
+   "readings": {
+    "unequal-flows": "as-printed"
    },
    "intermediate": {
     "epsilon_t": 0.85,
@@ -3451,6 +3511,9 @@
     "T_air_extrait": 5.06938436081299,
     "omega_extr1": 0.0071606411398041
    },
+   "readings": {
+    "unequal-flows": "as-printed"
+   },
    "intermediate": {
     "epsilon_t": 0.85,
     "theta_extr1": 16.4462057925199,
@@ -3564,6 +3627,9 @@
     ],
     "T_air_extrait": 7.68427846963737,
     "omega_extr1": 0.0071606411398041
+   },
+   "readings": {
+    "unequal-flows": "as-printed"
    },
    "intermediate": {
     "epsilon_t": 0.85,
@@ -4603,7 +4669,8 @@
     ]
    },
    "readings": {
-    "temperatures-while-the-bypass-is-open": "decide-again"
+    "temperatures-while-the-bypass-is-open": "decide-again",
+    "unequal-flows": "as-printed"
    },
    "expect": {
     "omega_air_souffle": 0.0091,
@@ -4757,6 +4824,9 @@
     "T_air_extrait": 23.3562440448023,
     "omega_extr1": 0.0119323214765841,
     "q_m_air_extrait": 0.0506574630872353
+   },
+   "readings": {
+    "unequal-flows": "as-printed"
    },
    "intermediate": {
     "theta_extr1": 24.9465426568584,
@@ -5106,7 +5176,8 @@
     ]
    },
    "readings": {
-    "exchanger-without-a-bypass": "only-with-a-bypass"
+    "exchanger-without-a-bypass": "only-with-a-bypass",
+    "unequal-flows": "as-printed"
    },
    "expect": {
     "T_air_souffle": [
@@ -5256,6 +5327,9 @@
     "T_air_extrait": 20.1651739182233,
     "omega_extr1": 0.0110314521500333,
     "q_m_air_extrait": 0.0492237511092832
+   },
+   "readings": {
+    "unequal-flows": "as-printed"
    },
    "intermediate": {
     "theta_extr1": 24.6902648810701,
@@ -6532,7 +6606,8 @@
     ]
    },
    "readings": {
-    "frost-without-a-coil": "only-in-the-heating-season"
+    "frost-without-a-coil": "only-in-the-heating-season",
+    "unequal-flows": "as-printed"
    },
    "expect": {
     "T_air_souffle": [
@@ -6788,6 +6863,9 @@
     "omega_extr1": 0.0061,
     "q_m_air_extrait": 0.0475
    },
+   "readings": {
+    "unequal-flows": "as-printed"
+   },
    "intermediate": {
     "theta_extr1": 20,
     "theta_extr2": 20,
@@ -6890,6 +6968,9 @@
     "omega_extr1": 0.0061,
     "q_m_air_extrait": 0.0475
    },
+   "readings": {
+    "unequal-flows": "as-printed"
+   },
    "intermediate": {
     "theta_extr1": 20,
     "theta_extr2": 20,
@@ -6970,7 +7051,8 @@
     ]
    },
    "readings": {
-    "power-of-an-exchanger-in-frost": "nothing"
+    "power-of-an-exchanger-in-frost": "nothing",
+    "unequal-flows": "as-printed"
    },
    "expect": {
     "T_air_souffle": [
@@ -7115,6 +7197,9 @@
     "T_air_extrait": 9.87724328308895,
     "omega_extr1": 0.00604662889752446,
     "q_m_air_extrait": 0.050280549280438
+   },
+   "readings": {
+    "unequal-flows": "as-printed"
    },
    "intermediate": {
     "theta_extr1": 16.8513498212693,
@@ -7455,7 +7540,8 @@
     ]
    },
    "readings": {
-    "temperature-for-the-bypass": "plain-mean"
+    "temperature-for-the-bypass": "plain-mean",
+    "unequal-flows": "as-printed"
    },
    "expect": {
     "T_air_souffle": [
@@ -7587,6 +7673,9 @@
     "omega_extr1": 0.0112,
     "q_m_air_extrait": 0.0464846359385438
    },
+   "readings": {
+    "unequal-flows": "as-printed"
+   },
    "intermediate": {
     "theta_extr1": 24.9661033494769,
     "theta_extr2": 25.2939940973197,
@@ -7688,6 +7777,9 @@
     "T_air_extrait": 18.9559931868209,
     "omega_extr1": 0.0112,
     "q_m_air_extrait": 0.0468602693602694
+   },
+   "readings": {
+    "unequal-flows": "as-printed"
    },
    "intermediate": {
     "theta_extr1": 23.2746889693405,
@@ -8130,7 +8222,7 @@
     "W_aux_v_gr": [
      42.166666666666664
     ],
-    "T_air_extrait": 8.682431307990411,
+    "T_air_extrait": 8.86171063765873,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.046587166382737084
    },
@@ -8183,7 +8275,7 @@
     "theta_i_bypass": 20.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 2.667727872952458,
+    "theta_e_ech_min": 2.3697406160103607,
     "epsilon": 0.85,
     "theta_souf_ag": 7,
     "theta_souf1": 16.53377741194566,
@@ -8282,7 +8374,7 @@
     "W_aux_v_gr": [
      42.166666666666664
     ],
-    "T_air_extrait": 9.635809049184976,
+    "T_air_extrait": 9.797160445886465,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.046587166382737084
    },
@@ -8335,7 +8427,7 @@
     "theta_i_bypass": 20.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.765,
-    "theta_e_ech_min": 0.940118889954279,
+    "theta_e_ech_min": 0.6090219377963931,
     "epsilon": 0.765,
     "theta_souf_ag": 7,
     "theta_souf1": 15.580399670751094,
@@ -8434,7 +8526,7 @@
     "W_aux_v_gr": [
      42.166666666666664
     ],
-    "T_air_extrait": 12.608104359968035,
+    "T_air_extrait": 12.713562789184694,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.046587166382737084
    },
@@ -8487,7 +8579,7 @@
     "theta_i_bypass": 20.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.5,
-    "theta_e_ech_min": -8.216208719936072,
+    "theta_e_ech_min": -8.722787056737635,
     "epsilon": 0.5,
     "theta_souf_ag": 7,
     "theta_souf1": 12.608104359968035,
@@ -8586,7 +8678,7 @@
     "W_aux_v_gr": [
      42.166666666666664
     ],
-    "T_air_extrait": 13.2810768831642,
+    "T_air_extrait": 13.373880300874859,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.046587166382737084
    },
@@ -8639,7 +8731,7 @@
     "theta_i_bypass": 20.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.44,
-    "theta_e_ech_min": -11.820629279918636,
+    "theta_e_ech_min": -12.396286480829506,
     "epsilon": 0.44,
     "theta_souf_ag": 7,
     "theta_souf1": 11.935131836771872,
@@ -8890,7 +8982,7 @@
     "W_aux_v_gr": [
      42.166666666666664
     ],
-    "T_air_extrait": 7,
+    "T_air_extrait": 7.210916858433317,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.046587166382737084
    },
@@ -8943,7 +9035,7 @@
     "theta_i_bypass": 20.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 1,
-    "theta_e_ech_min": 5,
+    "theta_e_ech_min": 4.746710831599217,
     "epsilon": 1,
     "theta_souf_ag": 7,
     "theta_souf1": 18.21620871993607,
@@ -9095,7 +9187,7 @@
     "theta_i_bypass": 20.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 3.009587718611004,
+    "theta_e_ech_min": 2.7552788457155386,
     "epsilon": 0,
     "theta_souf_ag": -3,
     "theta_souf1": -3,
@@ -9247,7 +9339,7 @@
     "theta_i_bypass": 20.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.99,
-    "theta_e_ech_min": -5.209069102931833,
+    "theta_e_ech_min": -5.609750874399481,
     "epsilon": 0,
     "theta_souf_ag": -6,
     "theta_souf1": -6,
@@ -9399,7 +9491,7 @@
     "theta_i_bypass": 20.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 2.8728437803475853,
+    "theta_e_ech_min": 2.6010635538334674,
     "epsilon": 0,
     "theta_souf_ag": 1,
     "theta_souf1": 1,
@@ -9498,7 +9590,7 @@
     "W_aux_v_gr": [
      42.166666666666664
     ],
-    "T_air_extrait": -0.10814956081935312,
+    "T_air_extrait": 0.20000507573255893,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.046587166382737084
    },
@@ -9551,7 +9643,7 @@
     "theta_i_bypass": 20.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": -4.049235810800761,
+    "theta_e_ech_min": -4.438827318795321,
     "epsilon": 0.85,
     "theta_souf_ag": -3,
     "theta_souf1": 13.387152488690333,
@@ -9650,7 +9742,7 @@
     "W_aux_v_gr": [
      54.166666666666664
     ],
-    "T_air_extrait": 8.682431307990411,
+    "T_air_extrait": 8.86171063765873,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.046587166382737084
    },
@@ -9703,7 +9795,7 @@
     "theta_i_bypass": 20.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 2.667727872952458,
+    "theta_e_ech_min": 2.3697406160103607,
     "epsilon": 0.85,
     "theta_souf_ag": 7,
     "theta_souf1": 16.53377741194566,
@@ -10106,7 +10198,7 @@
     "W_aux_v_gr": [
      42.166666666666664
     ],
-    "T_air_extrait": 16.016743092406127,
+    "T_air_extrait": 16.076933578437746,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.046193693693693694
    },
@@ -10159,7 +10251,7 @@
     "theta_i_bypass": 23,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 2.0391257736398525,
+    "theta_e_ech_min": 1.8307349621387703,
     "epsilon": 0.85,
     "theta_souf_ag": 15,
     "theta_souf1": 20.76154419030138,
@@ -10410,7 +10502,7 @@
     "W_aux_v_gr": [
      42.166666666666664
     ],
-    "T_air_extrait": 14.49926764723291,
+    "T_air_extrait": 14.531218560449688,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.04588366890380313
    },
@@ -10463,7 +10555,7 @@
     "theta_i_bypass": 25,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 1.8243910032553996,
+    "theta_e_ech_min": 1.7444722751662642,
     "epsilon": 0.85,
     "theta_souf_ag": 13,
     "theta_souf1": 21.495850000986493,
@@ -10714,7 +10806,7 @@
     "W_aux_v_gr": [
      42.166666666666664
     ],
-    "T_air_extrait": 16.257802660770928,
+    "T_air_extrait": 16.284607710377845,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.04588366890380313
    },
@@ -10767,7 +10859,7 @@
     "theta_i_bypass": 25,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 1.7555262814459658,
+    "theta_e_ech_min": 1.6738744744472847,
     "epsilon": 0.85,
     "theta_souf_ag": 15,
     "theta_souf1": 22.127548411035264,
@@ -10866,7 +10958,7 @@
     "W_aux_v_gr": [
      42.166666666666664
     ],
-    "T_air_extrait": 32.963885289382105,
+    "T_air_extrait": 32.94180463469535,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.04588366890380313
    },
@@ -10919,7 +11011,7 @@
     "theta_i_bypass": 25,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 1.1013114242563435,
+    "theta_e_ech_min": 1.003195367616977,
     "epsilon": 0.85,
     "theta_souf_ag": 34,
     "theta_souf1": 28.128683306498612,
@@ -11018,7 +11110,7 @@
     "W_aux_v_gr": [
      42.166666666666664
     ],
-    "T_air_extrait": 13.620000140463901,
+    "T_air_extrait": 13.654523985485607,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.04588366890380313
    },
@@ -11071,7 +11163,7 @@
     "theta_i_bypass": 25,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 1.8588233641601166,
+    "theta_e_ech_min": 1.7797711755257541,
     "epsilon": 0.85,
     "theta_souf_ag": 12,
     "theta_souf1": 21.180000795962105,
@@ -11626,7 +11718,7 @@
     "W_aux_v_gr": [
      42.166666666666664
     ],
-    "T_air_extrait": 11.861465126925882,
+    "T_air_extrait": 11.90113483555745,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.04588366890380313
    },
@@ -11679,7 +11771,7 @@
     "theta_i_bypass": 25,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 1.9276880859695504,
+    "theta_e_ech_min": 1.850368976244734,
     "epsilon": 0.85,
     "theta_souf_ag": 10,
     "theta_souf1": 20.54830238591333,
@@ -12795,7 +12887,7 @@
      27.94131701162385,
      14.225349655042818
     ],
-    "T_air_extrait": 8.638012190868796,
+    "T_air_extrait": 8.255286686683352,
     "omega_extr1": 0.007593628855553682,
     "q_m_air_extrait": 0.06625159591293843
    },
@@ -12860,7 +12952,7 @@
     "theta_i_bypass": 21.835664924995786,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 2.719985657801417,
+    "theta_e_ech_min": 3.321908875740142,
     "epsilon": 0.85,
     "theta_souf_ag": 7,
     "theta_souf1": 16.282069081589842,
@@ -13163,7 +13255,7 @@
      0,
      42.166666666666664
     ],
-    "T_air_extrait": 8.863050470047222,
+    "T_air_extrait": 9.008635666998282,
     "omega_extr1": 0.011,
     "q_m_air_extrait": 0.04635028248587571
    },
@@ -13228,7 +13320,7 @@
     "theta_i_bypass": 22,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 2.455234741120915,
+    "theta_e_ech_min": 2.218014355758116,
     "epsilon": 0.85,
     "theta_souf_ag": 7,
     "theta_souf1": 17.557285996934258,
@@ -13329,7 +13421,7 @@
     "W_aux_v_gr": [
      42.166666666666664
     ],
-    "T_air_extrait": 8.682431307990411,
+    "T_air_extrait": 13.745308901200577,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.046587166382737084
    },
@@ -13382,7 +13474,7 @@
     "theta_i_bypass": 20.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 2.667727872952458,
+    "theta_e_ech_min": -14.939478389816184,
     "epsilon": 0.85,
     "theta_souf_ag": 7,
     "theta_souf1": 16.53377741194566,
@@ -13464,24 +13556,24 @@
    },
    "expect": {
     "T_air_souffle": [
-     15.871235071827218
+     7.455085917241623
     ],
     "omega_air_souffle": 0.005,
     "q_m_spec_souffle": [
-     0.04031094793989461
+     0.04152063522124775
     ],
     "q_m_spec_repris": [
      -0.01981379915170367
     ],
     "rho_air_souffle": [
-     1.2171513024222553
+     1.253676676427798
     ],
     "W_vent": 42.166666666666664,
     "W_ech": 0,
     "W_aux_v_gr": [
      42.166666666666664
     ],
-    "T_air_extrait": 8.58363046599259,
+    "T_air_extrait": 17.557536439950596,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.0216297558205565
    },
@@ -13534,16 +13626,16 @@
     "theta_i_bypass": 20.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 2.783964157655777,
-    "epsilon": 0.85,
+    "theta_e_ech_min": 10.56692183234144,
+    "epsilon": 0,
     "theta_souf_ag": 7,
-    "theta_souf1": 15.973905973958008,
-    "theta_souf2": 16.369683955557957,
+    "theta_souf1": 7,
+    "theta_souf2": 7.395777981599948,
     "rho_int": [
      1.1888279491022202
     ],
     "rho_air_souff_56": [
-     1.2093284381968383
+     1.2456190566374323
     ]
    }
   },
@@ -13633,7 +13725,7 @@
     "W_aux_v_gr": [
      42.166666666666664
     ],
-    "T_air_extrait": 9.080681338589622,
+    "T_air_extrait": 9.438501718415063,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.04159568427030096
    },
@@ -13686,7 +13778,7 @@
     "theta_i_bypass": 20.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 2.1991984251886794,
+    "theta_e_ech_min": 1.6148026413500858,
     "epsilon": 0.85,
     "theta_souf_ag": 7,
     "theta_souf1": 18.790527585341195,
@@ -13785,7 +13877,7 @@
     "W_aux_v_gr": [
      42.166666666666664
     ],
-    "T_air_extrait": 7.0584363354117725,
+    "T_air_extrait": 7.064663292192201,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.046587166382737084
    },
@@ -13838,7 +13930,7 @@
     "theta_i_bypass": 20.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 4.578310193633209,
+    "theta_e_ech_min": 4.524432180333467,
     "epsilon": 0.85,
     "theta_souf_ag": 7,
     "theta_souf1": 7.3311392340000445,
@@ -13937,7 +14029,7 @@
     "W_aux_v_gr": [
      42.166666666666664
     ],
-    "T_air_extrait": 9.074715480883592,
+    "T_air_extrait": 9.295796483655455,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.046587166382737084
    },
@@ -13990,7 +14082,7 @@
     "theta_i_bypass": 20.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 2.2062170813134214,
+    "theta_e_ech_min": 1.8492640059083707,
     "epsilon": 0.85,
     "theta_souf_ag": 7,
     "theta_souf1": 18.756721058340354,
@@ -14089,7 +14181,7 @@
     "W_aux_v_gr": [
      0
     ],
-    "T_air_extrait": 9.025,
+    "T_air_extrait": 9.37324470989761,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.04159568427030096
    },
@@ -14142,7 +14234,7 @@
     "theta_i_bypass": 20.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 2.264705882352941,
+    "theta_e_ech_min": 1.6939784290812359,
     "epsilon": 0.85,
     "theta_souf_ag": 7,
     "theta_souf1": 18.475,
@@ -14242,7 +14334,7 @@
     "W_aux_v_gr": [
      77
     ],
-    "T_air_extrait": 8.722331715394839,
+    "T_air_extrait": 8.905862819420296,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.046587166382737084
    },
@@ -14295,7 +14387,7 @@
     "theta_i_bypass": 20.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 2.6207862171825433,
+    "theta_e_ech_min": 2.316801368845781,
     "epsilon": 0.85,
     "theta_souf_ag": 7,
     "theta_souf1": 16.75987972057075,
@@ -14396,7 +14488,7 @@
     "W_aux_v_gr": [
      45.333333333333336
     ],
-    "T_air_extrait": 8.68605861775445,
+    "T_air_extrait": 8.865724472364327,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.046587166382737084
    },
@@ -14449,7 +14541,7 @@
     "theta_i_bypass": 20.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 2.6634604497006475,
+    "theta_e_ech_min": 2.3649279571772173,
     "epsilon": 0.85,
     "theta_souf_ag": 7,
     "theta_souf1": 16.554332167275213,
@@ -14548,7 +14640,7 @@
     "W_aux_v_gr": [
      39
     ],
-    "T_air_extrait": 8.678803998226371,
+    "T_air_extrait": 8.857696802953134,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.046587166382737084
    },
@@ -14601,7 +14693,7 @@
     "theta_i_bypass": 20.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 2.6719952962042686,
+    "theta_e_ech_min": 2.3745532748435045,
     "epsilon": 0.85,
     "theta_souf_ag": 7,
     "theta_souf1": 16.513222656616108,
@@ -14700,7 +14792,7 @@
     "W_aux_v_gr": [
      42.166666666666664
     ],
-    "T_air_extrait": 8.622178485309776,
+    "T_air_extrait": 8.810402687335403,
     "omega_extr1": 0,
     "q_m_air_extrait": 0.04666666666666667
    },
@@ -14753,7 +14845,7 @@
     "theta_i_bypass": 20,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 2.7386135466943813,
+    "theta_e_ech_min": 2.423463271237756,
     "epsilon": 0.85,
     "theta_souf_ag": 7,
     "theta_souf1": 16.19234475008873,
@@ -14852,7 +14944,7 @@
     "W_aux_v_gr": [
      42.166666666666664
     ],
-    "T_air_extrait": 6.045257047347482,
+    "T_air_extrait": 6.263198969080879,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.046587166382737084
    },
@@ -14905,7 +14997,7 @@
     "theta_i_bypass": 20.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 2.7702858266500217,
+    "theta_e_ech_min": 2.485402084921914,
     "epsilon": 0.85,
     "theta_souf_ag": 4,
     "theta_souf1": 15.589789934969062,
@@ -15004,7 +15096,7 @@
     "W_aux_v_gr": [
      42.166666666666664
     ],
-    "T_air_extrait": 8.682431307990411,
+    "T_air_extrait": 18.2160711537878,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.046587166382737084
    },
@@ -15057,7 +15149,7 @@
     "theta_i_bypass": 20.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 2.667727872952458,
+    "theta_e_ech_min": -1077541.6148582282,
     "epsilon": 0.85,
     "theta_souf_ag": 7,
     "theta_souf1": 16.53377741194566,
@@ -17583,7 +17675,7 @@
     "W_aux_v_gr": [
      42.166666666666664
     ],
-    "T_air_extrait": 8.682431307990411,
+    "T_air_extrait": 8.86171063765873,
     "omega_extr1": 0.007,
     "q_m_air_extrait": 0.046587166382737084
    },
@@ -17636,7 +17728,7 @@
     "theta_i_bypass": 20.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": -14.979330950576953,
+    "theta_e_ech_min": -15.615524795266788,
     "epsilon": 0.85,
     "theta_souf_ag": 7,
     "theta_souf1": 16.53377741194566,
@@ -17788,7 +17880,7 @@
     "theta_i_bypass": 20.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.85,
-    "theta_e_ech_min": 8.550080814128929,
+    "theta_e_ech_min": 8.364829086436076,
     "epsilon": 0,
     "theta_souf_ag": 7,
     "theta_souf1": 7,
@@ -17889,7 +17981,7 @@
     "W_aux_v_gr": [
      81.71666666666667
     ],
-    "T_air_extrait": 18.244767460808916,
+    "T_air_extrait": 15.628250099866625,
     "omega_extr1": 0,
     "q_m_air_extrait": 0.02033333333333333
    },
@@ -17942,7 +18034,7 @@
     "theta_i_bypass": 20,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.5,
-    "theta_e_ech_min": -31.689534921617835,
+    "theta_e_ech_min": -8.647017194258337,
     "epsilon": 0.5,
     "theta_souf_ag": 14.8,
     "theta_souf1": 18.244767460808916,
@@ -18261,7 +18353,7 @@
      0,
      0
     ],
-    "T_air_extrait": 18.282960641861308,
+    "T_air_extrait": 18.242799328010538,
     "omega_extr1": 0.009238647543893459,
     "q_m_air_extrait": 0.056760693534854564
    },
@@ -18338,7 +18430,7 @@
     "theta_i_bypass": 17.79395685204532,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.648,
-    "theta_e_ech_min": -17.530494817687206,
+    "theta_e_ech_min": -25.686128974079526,
     "epsilon": 0.648,
     "theta_souf_ag": 18.4,
     "theta_souf1": 18.18454118160832,
@@ -19119,7 +19211,7 @@
     "W_aux_v_gr": [
      132.12333333333333
     ],
-    "T_air_extrait": 18.652862921640615,
+    "T_air_extrait": 20.950907918956126,
     "omega_extr1": 0.015,
     "q_m_air_extrait": 0.0471313672922252
    },
@@ -19172,7 +19264,7 @@
     "theta_i_bypass": 25.4,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.45,
-    "theta_e_ech_min": -40.56191760364581,
+    "theta_e_ech_min": -87.80430621746525,
     "epsilon": 0.45,
     "theta_souf_ag": 12,
     "theta_souf1": 17.443251481342323,
@@ -19794,7 +19886,7 @@
     "W_aux_v_gr": [
      43.412797619047616
     ],
-    "T_air_extrait": 13.47061793987713,
+    "T_air_extrait": 11.825950952351887,
     "omega_extr1": 0.0031,
     "q_m_air_extrait": 0.0394578729281768
    },
@@ -19847,7 +19939,7 @@
     "theta_i_bypass": 16.6,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.873,
-    "theta_e_ech_min": -2.330261099515612,
+    "theta_e_ech_min": 4.867980683693661,
     "epsilon": 0.873,
     "theta_souf_ag": 13.1,
     "theta_souf1": 15.647633555218375,
@@ -20115,24 +20207,24 @@
    },
    "expect": {
     "T_air_souffle": [
-     22.747360366318855
+     18.677398324095925
     ],
     "omega_air_souffle": 0.0038,
     "q_m_spec_souffle": [
-     0.06205848380382124
+     0.06292442567977972
     ],
     "q_m_spec_repris": [
      -0.04051512060861084
     ],
     "rho_air_souffle": [
-     1.1888525380733777
+     1.2054413609700445
     ],
     "W_vent": 34.458333333333336,
     "W_ech": 0,
     "W_aux_v_gr": [
      34.458333333333336
     ],
-    "T_air_extrait": 12.099438464838505,
+    "T_air_extrait": 26.89887692967701,
     "omega_extr1": 0.0167,
     "q_m_air_extrait": 0.05181514848181515
    },
@@ -20185,16 +20277,16 @@
     "theta_i_bypass": 26.7,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.5,
-    "theta_e_ech_min": -10.898876929677009,
-    "epsilon": 0.5,
+    "theta_e_ech_min": 0.8116810788407783,
+    "epsilon": 0,
     "theta_souf_ag": -2.7,
-    "theta_souf1": 12.099438464838505,
-    "theta_souf2": 12.32717626712899,
+    "theta_souf1": -2.7,
+    "theta_souf2": -2.472262197709514,
     "rho_int": [
      1.1575748745317382
     ],
     "rho_air_souff_56": [
-     1.1820663581680237
+     1.1985604891386616
     ]
    }
   },
@@ -20520,7 +20612,7 @@
      49.8625,
      0
     ],
-    "T_air_extrait": 15.459586275208457,
+    "T_air_extrait": 16.12217825557985,
     "omega_extr1": 0.009755249505545143,
     "q_m_air_extrait": 0.0857160691295194
    },
@@ -20585,7 +20677,7 @@
     "theta_i_bypass": 24.388812376386287,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.45,
-    "theta_e_ech_min": -45.33241394490768,
+    "theta_e_ech_min": -52.335086483908825,
     "epsilon": 0.45,
     "theta_souf_ag": 6.8,
     "theta_souf1": 13.885116043352374,
@@ -21276,7 +21368,7 @@
     "W_aux_v_gr": [
      66.40982142857143
     ],
-    "T_air_extrait": 18.419407650206523,
+    "T_air_extrait": 21.142823122128707,
     "omega_extr1": 0.0029,
     "q_m_air_extrait": 0.06157388777107087
    },
@@ -21329,7 +21421,7 @@
     "theta_i_bypass": 25.2,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.45,
-    "theta_e_ech_min": -42.64312811157005,
+    "theta_e_ech_min": -82.6758047728248,
     "epsilon": 0.45,
     "theta_souf_ag": 9.4,
     "theta_souf1": 16.779515350168975,
@@ -21921,7 +22013,7 @@
     "W_aux_v_gr": [
      82.1
     ],
-    "T_air_extrait": 14.69005270349187,
+    "T_air_extrait": 13.989681110736118,
     "omega_extr1": 0.0159,
     "q_m_air_extrait": 0.019481382978723403
    },
@@ -21974,7 +22066,7 @@
     "theta_i_bypass": 27.8,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.472,
-    "theta_e_ech_min": -31.529772676889557,
+    "theta_e_ech_min": -6.626820186388836,
     "epsilon": 0.472,
     "theta_souf_ag": 14,
     "theta_souf1": 14.616865295545763,
@@ -22128,7 +22220,7 @@
     "theta_i_bypass": 21.5,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.45,
-    "theta_e_ech_min": 4.774112568566684,
+    "theta_e_ech_min": 3.9754403067263513,
     "epsilon": 0,
     "theta_souf_ag": -13.3,
     "theta_souf1": -13.3,
@@ -22227,7 +22319,7 @@
     "W_aux_v_gr": [
      74.58333333333333
     ],
-    "T_air_extrait": 18.664706159180184,
+    "T_air_extrait": 19.6380287728227,
     "omega_extr1": 0,
     "q_m_air_extrait": 0.069
    },
@@ -22280,7 +22372,7 @@
     "theta_i_bypass": 20,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.45,
-    "theta_e_ech_min": -35.9882359092893,
+    "theta_e_ech_min": -112.58115390005824,
     "epsilon": 0.45,
     "theta_souf_ag": 16.6,
     "theta_souf1": 18.289305039329243,
@@ -22380,7 +22472,7 @@
     "W_aux_v_gr": [
      88.33107142857143
     ],
-    "T_air_extrait": 18.982736110427464,
+    "T_air_extrait": 21.164507184686897,
     "omega_extr1": 0.0137,
     "q_m_air_extrait": 0.04508712378366146
    },
@@ -22433,7 +22525,7 @@
     "theta_i_bypass": 21.6,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.416,
-    "theta_e_ech_min": -43.650807957758325,
+    "theta_e_ech_min": -149.2361652783803,
     "epsilon": 0.416,
     "theta_souf_ag": 14,
     "theta_souf1": 17.54934627044148,
@@ -23545,7 +23637,7 @@
     "W_aux_v_gr": [
      71.25446428571429
     ],
-    "T_air_extrait": 31.16028597342461,
+    "T_air_extrait": 26.484875337271152,
     "omega_extr1": 0.0002,
     "q_m_air_extrait": 0.03577656053862832
    },
@@ -23598,7 +23690,7 @@
     "theta_i_bypass": 19.1,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.819,
-    "theta_e_ech_min": 1.3582588847074344,
+    "theta_e_ech_min": -17.431276980415408,
     "epsilon": 0.819,
     "theta_souf_ag": 33.3,
     "theta_souf1": 23.61808957035777,
@@ -23851,7 +23943,7 @@
     "W_aux_v_gr": [
      88.09
     ],
-    "T_air_extrait": 24.429481437733767,
+    "T_air_extrait": 25.1873309052025,
     "omega_extr1": 0.0147,
     "q_m_air_extrait": 0.04504125692325082
    },
@@ -23904,7 +23996,7 @@
     "theta_i_bypass": 21.9,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.504,
-    "theta_e_ech_min": -22.071193328836838,
+    "theta_e_ech_min": -9.853356762966607,
     "epsilon": 0.504,
     "theta_souf_ag": 26.4,
     "theta_souf1": 24.397698880277858,
@@ -24363,7 +24455,7 @@
      44.702011511303624,
      37.49798848869637
     ],
-    "T_air_extrait": -0.07162467340038256,
+    "T_air_extrait": -2.501819541605948,
     "omega_extr1": 0.017032776906200406,
     "q_m_air_extrait": 0.10880736183211234
    },
@@ -24428,7 +24520,7 @@
     "theta_i_bypass": 24.10918565002645,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.408,
-    "theta_e_ech_min": -24.279351290685337,
+    "theta_e_ech_min": -16.943795397893794,
     "epsilon": 0.408,
     "theta_souf_ag": -12.2,
     "theta_souf1": -3.841254842478642,
@@ -24853,7 +24945,7 @@
      36.86871833515039,
      15.389614998182946
     ],
-    "T_air_extrait": 11.323164603469115,
+    "T_air_extrait": 12.524737676879045,
     "omega_extr1": 0.0150301775147929,
     "q_m_air_extrait": 0.11301380805660162
    },
@@ -24918,7 +25010,7 @@
     "theta_i_bypass": 19.1,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.288,
-    "theta_e_ech_min": -7.0359882064899795,
+    "theta_e_ech_min": -14.195579812458282,
     "epsilon": 0.288,
     "theta_souf_ag": -1.4,
     "theta_souf1": 3.7464486036504283,
@@ -25019,7 +25111,7 @@
     "W_aux_v_gr": [
      58.919464285714284
     ],
-    "T_air_extrait": 6.944253377088523,
+    "T_air_extrait": -1.5127339564505533,
     "omega_extr1": 0.0136,
     "q_m_air_extrait": 0.03342953020134228
    },
@@ -25072,7 +25164,7 @@
     "theta_i_bypass": 25,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.89,
-    "theta_e_ech_min": -10.255340873133171,
+    "theta_e_ech_min": 1.5993690943608627,
     "epsilon": 0.89,
     "theta_souf_ag": 5.3,
     "theta_souf1": 18.6035045964435,
@@ -25914,7 +26006,7 @@
     "W_aux_v_gr": [
      40.04142857142857
     ],
-    "T_air_extrait": 30.0944295498395,
+    "T_air_extrait": 29.91195554904263,
     "omega_extr1": 0.0158,
     "q_m_air_extrait": 0.053367974075315676
    },
@@ -25967,7 +26059,7 @@
     "theta_i_bypass": 25.3,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.83,
-    "theta_e_ech_min": -11.78244524077048,
+    "theta_e_ech_min": -15.832210294052507,
     "epsilon": 0.83,
     "theta_souf_ag": 30.5,
     "theta_souf1": 28.519861919804608,
@@ -26914,7 +27006,7 @@
      134.6,
      0
     ],
-    "T_air_extrait": 13.20049532850965,
+    "T_air_extrait": 13.736744441433562,
     "omega_extr1": 0.014586008141968407,
     "q_m_air_extrait": 0.09137621790530347
    },
@@ -26979,7 +27071,7 @@
     "theta_i_bypass": 27.344378028152864,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.4,
-    "theta_e_ech_min": -24.301238321274127,
+    "theta_e_ech_min": -26.726628082486478,
     "epsilon": 0.4,
     "theta_souf_ag": -3.8,
     "theta_souf1": 7.5336635523397675,
@@ -27603,7 +27695,7 @@
     "W_aux_v_gr": [
      22.833333333333332
     ],
-    "T_air_extrait": 14.255664240002966,
+    "T_air_extrait": 16.53401381504854,
     "omega_extr1": 0.0125,
     "q_m_air_extrait": 0.04840235347363657
    },
@@ -27656,7 +27748,7 @@
     "theta_i_bypass": 21.6,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.63,
-    "theta_e_ech_min": -4.891530539687249,
+    "theta_e_ech_min": -16.365795540203727,
     "epsilon": 0.63,
     "theta_souf_ag": 9.8,
     "theta_souf1": 17.386671543788836,
@@ -28081,7 +28173,7 @@
      9.193215339233038,
      8.873451327433628
     ],
-    "T_air_extrait": 12.61781310622707,
+    "T_air_extrait": 13.142122444939766,
     "omega_extr1": 0.0043474538649853605,
     "q_m_air_extrait": 0.0882707024692338
    },
@@ -28146,7 +28238,7 @@
     "theta_i_bypass": 22.420782553406966,
     "delta_bypass": 0,
     "epsilon_avant_gel": 0.45,
-    "theta_e_ech_min": 0.34930420838428927,
+    "theta_e_ech_min": -17.361772353117445,
     "epsilon": 0.45,
     "theta_souf_ag": 11.5,
     "theta_souf1": 12.41457435964033,

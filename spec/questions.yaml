@@ -12,7 +12,7 @@ cooling-season-of-a-group-without-cooling:
     season-of-the-day.cooling-season-in-summer-comfort: { never: never, as-if-cooled: every-group }
     extra-ventilation.season-of-an-uncooled-group: { never: never, as-if-cooled: season-as-if-cooled, comfort-period: comfort-period }
     ceiling-fans.energy-use-without-a-cooling-season: { never: as-printed, as-if-cooled: season-as-if-cooled, comfort-period: comfort-period }
-    season-of-a-network.unit-without-a-cooled-group: { never: never, as-if-cooled: equivalent-season }
+    season-of-a-network.unit-without-a-cooled-group: { never: never, as-if-cooled: equivalent-season, otherwise: 'Page 363 gives a ventilation unit without a cooled group such a season in so many words. No page does so for a group of rooms, a fan or extra ventilation.' }
 
 running-season-in-summer-comfort:
   question: 'In the summer comfort calculation, does the equipment of a group of rooms follow the season of that group, or a season that comes from the heater or cooler?'
@@ -243,7 +243,7 @@ area-that-gives-the-adults-in-flats:
   follows: dwellings-only
   members:
     occupants-and-internal-gains.circulation-in-collective-housing: { dwellings-only: dwelling-rooms, whole-group: whole-zone }
-    hot-water-needs.area-of-collective-housing: { dwellings-only: dwellings-only, whole-group: whole-group, otherwise: 'Equation 1682 (p. 1055) and Table 276 (p. 1050) print the useful area of the group.' }
+    hot-water-needs.area-of-collective-housing: { dwellings-only: dwellings-only, whole-group: whole-group, otherwise: 'Equation 1682 (p. 1055) and Table 276 (p. 1050) print the useful area of the group. The sentence on p. 1055 that calls the two calculations identical makes an exception for the area, so the sheets need not agree.' }
 
 months-of-the-calendar-or-of-the-timetables:
   question: 'The timetables have months of exactly 4 or 5 weeks. When the text says January, does it mean that month or the one of the calendar?'
@@ -1284,9 +1284,9 @@ fan-of-a-duct-in-the-ground:
   answers:
     no-separate-fan: 'No. The formulas do not count one.'
     separate-fan: 'Yes, as one table says.'
-  follows: no-separate-fan
+  follows: separate-fan
   members:
-    extract-fan.fan-of-a-ground-duct: { no-separate-fan: left-out, separate-fan: included }
+    extract-fan.fan-of-a-ground-duct: { no-separate-fan: left-out, separate-fan: included, otherwise: 'Page 456 connects such a duct only to a system that blows air in, so a system that only draws air out has no such fan.' }
     supply-fan.fan-of-a-ground-duct: { no-separate-fan: left-out, separate-fan: included }
     ground-duct.fan-of-the-duct: { no-separate-fan: none, separate-fan: own-fan }
 

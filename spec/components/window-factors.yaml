@@ -400,19 +400,16 @@ readings:
         in: caller
     chosen: from-the-heat-given-off
     because: >
-      Annexe III does not say. Another document, the Th-Bat rules (edition of 29 April 2026), gives the parts for the windows of a
-      heated veranda (Formulas 160 to 162, p. 189): the first part is the same under conditions c and e, and only the second differs. That is an analogy. Against
-      it, Formulas 173 and 175 (p. 198), for ordinary windows, use correction factors of their own for each condition, so there the first part can differ
-      a little. No page supports the order beyond the second part. It only counts where the second part is below 0.1.
-      The sum of the three parts is the same in every option that can be calculated. A project that has the results
-      of Formulas 173 to 176 does not need the default.
+      Page 238 refers to the Th-S rules for the division. Today these are part of the Th-Bat rules (edition of 29 April 2026). For the windows of a heated veranda (Formulas 160 to 162, p. 189) they keep the first part, the sunlight that passes directly, the same under conditions C and E, and let only the heat given off differ. Ours does the same as far as the numbers allow.
+      Against it, Formulas 173 and 175 (p. 198), for ordinary windows, use correction factors of their own for each condition, so there the first part can differ a little. No page supports the order beyond the second part. It only counts where the second part is below 0.1.
+      The sum of the three parts is the same in every option that can be calculated. A project that has the results of the Th-S rules gives them as known values and does not need the default.
     in_2012: Page 305 has the same sentence.
     status: No official answer known.
     doubt:
-      level: high
-      sign: conflict
+      level: medium
+      sign: inferred-both-ways
       would_choose: by-the-th-s-rules
-      against: 'The sentence on p. 238 itself refers to the Th-S rules for dividing the default solar factor into its three parts.'
+      against: 'The Th-Bat rules (Formulas 173 and 175, p. 198) use a correction factor of their own for each condition. For ordinary windows the direct part can then differ too.'
   protected-window-in-th-bc:
     kind: contradiction
     question: Does a shutter or a roller blind have solar factors of its own in Th-B and Th-C?

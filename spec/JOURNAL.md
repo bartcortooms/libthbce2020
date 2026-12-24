@@ -258,3 +258,16 @@ It also showed what was not written down as data. 778 of 1,448 options that are 
 **What the outsider had to guess.** All ten guesses and all but one of the seven misleading places are settled in YEAR.md, FORMAT.md and the components. What still has no sign that a program can read: a link to a heater that serves another service. `year/given.json` now lists every value that neither a link nor a data file gives, and the Rust program is checked against it.
 
 **Results by month, use and energy.** Six components for the tables of sheet 13.2 and for the hours, loads and efficiency of a heater over a year. The trial found 4 of 5 planted errors. It missed a wrong citation (Eqs. 2459 to 2461 in the place of 2470 to 2472). For both energy years of the invented house, the twelve months and the lump sum for cooling add up to the published year for every use. The house has no panels, cooler, gas or wood, so those cells are not exercised by a year.
+
+**Fifteen choices weighed again.** The doubts led to fifteen choices that looked wrong. Each was decided once more from the official pages alone, without looking at any program or result. Ten of them changed. The others kept their option with a better reason.
+
+Why they had been wrong is much the same everywhere. We followed a formula because it was printed clearly, and noted what contradicted it as a doubt instead of weighing it. That took two forms.
+
+- The print taken alone, while the heat or the hours do not add up: a boiler that makes hot water and heats in one hour was at rest twice in that hour; a boiler gave more heat than its gas holds; the exchanger took more or less heat from the stale air than it gave to the fresh air; the flats got heat from the solar loop that the central tank never lost; the night of a busy lift could last longer than all its hours without motion; a tank got more heat than the waste water had given; taps without an exchanger behind them got preheated water.
+- The print taken alone, while another passage speaks of the same case: a page promises a unit without cooled rooms a season that our reading always made empty; the fan of a ground duct belongs to the fan power by one page and was left out; a formula for the flow of cold water gives the share of hot water, while the sentence beside it speaks of cold water.
+
+**A clear print is evidence of what is written, not of what is meant.** Where it breaks a balance of heat or of hours, or another passage names the same case, that has to be weighed before the choice is made and not after.
+
+Because these are many changes, a second judge got the nine questions behind the ten changes and the official document, and none of our answers. It gave the same answer to all nine, 58 to 90 % sure. For the boiler it divided the hour in another way, which we did not follow, because its parts add up to more than an hour. Where it was less than 70 % sure, the choice keeps a doubt.
+
+The library still follows the print in the boiler and the exchanger. Its tests name these differences and compare what can still be compared. The library itself was not changed.

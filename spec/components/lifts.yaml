@@ -1,6 +1,6 @@
 id: lifts
 title: Electricity of one lift in one hour, and the share of each zone
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -349,13 +349,16 @@ readings:
     options:
       as-printed:
         says: The standstill by day is 0 and the night keeps its length. The two together are then longer than the standstill.
+        effect: as-printed
       shorter-night:
         says: The night is cut to the standstill.
         sets:
           Timmob_nuit: min(Timmob, Timmob_n)
-    chosen: as-printed
-    because: The page guards against a negative time by day and says nothing about the night. It takes more than 1,668 hours of motion a year in offices, about 4.6 hours a day.
-    status: No official answer known.
+    chosen: shorter-night
+    because: >
+      Equation 2293 defines Timmob as all the time without motion in a year, and the night is a part of it, so it cannot be longer. As printed, a year with more motion than that would have more than 8760 hours. Equation 2297 guards against a negative time by day, and forgets the night.
+      The night is cut to the standstill and to nothing less. It takes more than 1,668 hours of motion a year in offices, about 4.6 hours a day. In all other lifts nothing changes.
+    status: Shown from the equations. No official correction known.
   mean-load:
     kind: contradiction
     question: Is the mean load of a trip 0.2 or 0.4 of the full load?
@@ -666,12 +669,11 @@ properties:
   - name: standing still never takes more than the full waiting power, and never less than the lowest
     true: Eti <= Pti * (Timmob_j + Timmob_nuit) / s_par_h and Eti >= (Pti - dP1 - dP2) * (Timmob_j + Timmob_nuit) / s_par_h
   - name: day and night together are the standstill
-    when: Timmob_n <= Timmob
-    zero: Timmob_j + Timmob_n - Timmob
+    zero: Timmob_j + Timmob_nuit - Timmob
   - name: a night is as long as those of the zones
     true: 'Timmob_n >= min_over(zone, Timmob_n_z) and Timmob_n <= max_over(zone, Timmob_n_z)'
   - name: a lift without a standby always takes its full waiting power
-    when: dP1 + dP2 == 0 * Pti and Timmob_n <= Timmob
+    when: dP1 + dP2 == 0 * Pti
     zero: Eti + Pti * Tmob / s_par_h - Pti * h_par_jour * jours_par_an
   - name: alone in its zones, the lift makes all trips
     when: 'sum_over(zone, C * Q_autres) == 0 * Q'

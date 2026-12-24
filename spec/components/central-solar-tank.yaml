@@ -1,6 +1,6 @@
 id: central-solar-tank
 title: Heat from a central solar tank for the tanks of the flats
-version: 0.1.4
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -18,14 +18,14 @@ how_to_use: >
   This is the installation that the text calls CESCAI. If the collectors warm the tanks of the flats directly, without a central tank, use shared-solar-loop.
   Run it twice per hour. Its runs are listed under runs. The order of the hour (pp. 1205–1208):
   (1) hot-water-pipes-between-groups, with depart_ballon = 1, gives the temperature and the losses of the loop.
-  (2) Run before-the-draws gives theta_entrant_dec, the temperature of the water that enters the tanks of the flats. It is that of the loop. From 53 °C on, tank-draw refuses it, so such an hour cannot be calculated with the chosen option. See the reading water-that-enters-the-flats.
+  (2) Run before-the-draws gives theta_entrant_dec, the temperature of the water that enters the tanks of the flats. It is that of the cold water: the heat of the loop comes only as Q_fou_unit, in step 5. See the reading water-that-enters-the-flats.
   (3) For one tank of each set, draw the hot water: tank-draw and tank-zones, up to four passes. Each tank is asked for the demand of its set divided by nb_sto (Eq. 2070, p. 1203). The water must leave at the temperature of the pipes in the flats (Eq. 2071, p. 1204), and these tanks always stand in the heated volume (p. 1204).
   (4) Run after-the-draws.
   (5) Q_fou_unit goes into zone 1 of the tank of the flat, with the losses of that tank (step 6): the run base of tank-zones. Then its backup heater works in the upper zones (steps 7 to 9): tank-thermostat-of-a-backup, and the run heating of tank-zones.
   (6) Q_i_4 is added to zone 4 of the central tank, without its losses (step 10): the run coil of tank-zones, with z_ap = 4. It is 0 or negative. The zones then mix. See the reading mixing-after-step-10.
   (7) solar-loop warms zone 1 of the central tank, now with its losses (steps 11 and 12). tank-losses gives them from the temperatures at the end of the hour before. See the reading temperature-for-the-solar-loop. What happens at the highest temperature of the tank (step 11) is a question for solar-loop and tank-zones: see the reading tank-at-its-highest-temperature of solar-loop.
   All tanks of a set are identical and are treated alike (Table 295, p. 1198), so one tank stands for the set. Give the sets the same order everywhere.
-  Everything serves hot water only (Eq. 2064, p. 1202). The central tank has no heater but the sun (p. 1197), and so four equal zones (first item on p. 1091). Both kinds of tank aim at 55 °C (Eq. 2067, p. 1203). For the central tank no equation uses it. Eq. 2072 (p. 1204) has cold water enter the central tank, but no step draws water from it, so only Eq. 2075 needs that temperature.
+  Everything serves hot water only (Eq. 2064, p. 1202). The central tank has no heater but the sun (p. 1197), and so four equal zones (first item on p. 1091). Both kinds of tank aim at 55 °C (Eq. 2067, p. 1203). For the central tank no equation uses it. Eq. 2072 (p. 1204) has cold water enter the central tank, but no step draws water from it. Equation 2075 needs that temperature, and so do the tanks of the flats.
   The temperature of the air around the parts (Eq. 2074, p. 1204) is that of air-around-the-generation with yes at collecteurs_partages.
   demand-on-shared-solar-tanks has the shares of the groups and says how the energy and the losses are added up (Eqs. 2068 to 2070 and 2081 to 2115).
 
@@ -106,6 +106,7 @@ readings:
     options:
       as-the-loop:
         says: As warm as the loop, as printed. tank-draw refuses this if the loop is at 53 °C or more.
+        effect: as-printed
       cold-water:
         says: As cold as the mains. The heat of the loop then comes only as Q_fou_unit.
         sets:
@@ -116,20 +117,20 @@ readings:
       as-the-loop-and-taken-from-the-tank:
         says: As warm as the loop, and the heat of that water above the mains is also taken from the central tank. Not calculated here, because no page prints it. The draw fails on hot days as with as-the-loop.
         effect: not-calculated
-    chosen: as-the-loop
+    chosen: cold-water
     because: >
-      The sentence and Eq. 2073 say the same, both are clear, and 2012 prints them too. A flat in such a building does get its water from the loop. So the text is followed, although three things speak against it.
-      First, Eq. 1794 divides the demand by the difference between the top of the tank and the water that enters. The volume needed grows without limit as the loop comes closer to the top, but each pass draws at most one zone. Take a tank of 100 L, all at 55 °C, and a demand of 2000 Wh. With cold water at 10 °C it takes 2000 / (1.163 × 45) = 38 L. With a loop at 50 °C it takes 2000 / (1.163 × 5) = 344 L.
-      Four passes draw at most 100 L, and give 581.5 Wh. The rest is not met.
-      Second, if the loop is as warm as the top, Eq. 1794 divides by 0, and if it is warmer, the volume is negative. tank-draw refuses this earlier, from 53 °C on.
-      Third, the heat that this water brings, counted from the cold water, is not taken from the central tank: Eq. 2080 has only the heat of Eq. 2078 and the losses. With cold-water, all heat of the loop comes through Eq. 2078, and Eq. 2080 takes it from the central tank.
+      The sentence and Eq. 2073 (p. 1204) both say that the water is as warm as the loop. But the hour cannot be calculated with that, and heat appears from nowhere.
+      Eq. 1794 divides the demand by the difference between the top of the tank and the water that enters. If the loop is as warm as the top, it divides by 0, and if it is warmer, the volume is negative. tank-draw refuses this from 53 °C on, which a solar tank can reach in summer. Below that the volume grows without limit, although each pass draws at most one zone.
+      Take a tank of 100 L, all at 55 °C, and a demand of 2000 Wh. With cold water at 10 °C it takes 2000 / (1.163 × 45) = 38 L. With a loop at 50 °C it takes 2000 / (1.163 × 5) = 344 L. Four passes draw at most 100 L and give 581.5 Wh, and the rest is not met.
+      The heat that this water brings, counted from the cold water, is also never taken from the central tank: Eq. 2080 (p. 1208) takes only the heat of Eq. 2078 and the losses. Page 1206 has the heat of the central tank reach the flats as that supplied energy. With cold water, all heat of the loop comes that way, and the central tank gives what the flats get.
+      The demand itself is counted from the cold water (Eq. 1791, p. 1105). Against our choice, the sentence is clear and 2012 prints it too, and a flat in such a building does get its water from the loop. A second judge, who had only the official document, chose cold water too, but was only 58 % sure for the tanks of the flats.
     in_2012: The same sentence and equation (Eq. 1669, p. 1089).
-    status: No official answer known.
+    status: No official correction known. Medium confidence.
     doubt:
-      level: high
-      sign: probable-misprint
-      would_choose: cold-water
-      against: 'As printed on page 1204, the draw from a flat''s tank divides by zero when the loop is as warm as the tank. The heat this water brings is also never taken from the central tank (page 1208).'
+      level: medium
+      sign: medium-confidence
+      would_choose: as-the-loop
+      against: 'The sentence and Eq. 2073 (p. 1204) agree with each other: the water that enters the tanks of the flats is as warm as the loop. The method of 2012 prints both too. Below 53 °C the hour can be calculated that way.'
   zones-warmer-than-the-loop:
     kind: wording
     question: Does a zone that is warmer than the loop reduce what the colder zones get?
@@ -313,6 +314,8 @@ domain:
   - { require: Is_rechauf_bcl_e == 0 or Is_rechauf_bcl_e == 1, per: reseau, because: it is an indicator }
 
 properties:
+  - name: the tanks of the flats get cold water, whatever the loop
+    zero: theta_entrant_dec - theta_cw
   - name: the sets together are offered all that the central tank can give
     zero: Q_dispo - sum_over(ensemble, Q_dispo_ens)
   - name: no set takes more than it is offered, and none gives heat back

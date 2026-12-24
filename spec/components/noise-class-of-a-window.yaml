@@ -240,8 +240,8 @@ readings:
           vue: "'rear' if rear == 'yes' and beta_b >= beta_v else vue_ouverte if in_sight == 'yes' else vue_masquee"
     chosen: rear
     because: >
-      The figure draws each slope with a road on its own side, so it does not show this case. A slope at the back is as well shielded as the wall below it. Against it, the definition speaks of the rear façade, and the
-      sentence on roof windows names two views only, direct and hidden by a very protective obstacle. That would give the noisier class in some bands.
+      The special case on p. 248 is about a road at the foot of the building, which the roof and the façade below the window hide although the window faces it. The figure draws each slope with a road on its own side. A road on the other side of the building is not in that case, so the general definition of p. 247 holds, which speaks of the back of the building in relation to the road. A slope at the back is as well shielded as the wall below it.
+      Against it, the definition speaks of the rear façade, and the sentence on roof windows names two views only, direct and hidden by a very protective obstacle. That would give the noisier class in some bands.
     status: No official answer known.
     doubt:
       level: medium

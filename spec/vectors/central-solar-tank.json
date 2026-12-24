@@ -1,6 +1,6 @@
 {
  "component": "central-solar-tank",
- "version": "0.1.4",
+ "version": "0.1.5",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -85,6 +85,9 @@
     ],
     "Q_i_4": -14104.2825,
     "theta_entrant_dec": 48.6
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
    },
    "intermediate": {
     "phi_boucles": 775.5,
@@ -175,7 +178,8 @@
     "theta_entrant_dec": 48.6
    },
    "readings": {
-    "which-volume": "whole-tank"
+    "which-volume": "whole-tank",
+    "water-that-enters-the-flats": "as-the-loop"
    },
    "intermediate": {
     "phi_boucles": 775.5,
@@ -265,6 +269,9 @@
     "Q_i_4": -62757.585,
     "theta_entrant_dec": 59.5
    },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
+   },
    "intermediate": {
     "phi_boucles": 775.5,
     "V_base": 630.0,
@@ -353,6 +360,9 @@
     "Q_i_4": -10296.0589285714,
     "theta_entrant_dec": 48.6
    },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
+   },
    "intermediate": {
     "phi_boucles": 775.5,
     "V_base": 630.0,
@@ -440,6 +450,9 @@
     ],
     "Q_i_4": -7160.37,
     "theta_entrant_dec": 40.0
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
    },
    "intermediate": {
     "phi_boucles": 775.5,
@@ -530,7 +543,8 @@
     "theta_entrant_dec": 40.0
    },
    "readings": {
-    "zones-warmer-than-the-loop": "zone-by-zone"
+    "zones-warmer-than-the-loop": "zone-by-zone",
+    "water-that-enters-the-flats": "as-the-loop"
    },
    "intermediate": {
     "phi_boucles": 775.5,
@@ -621,7 +635,8 @@
     "theta_entrant_dec": 40.0
    },
    "readings": {
-    "zones-warmer-than-the-loop": "lowest-zone-only"
+    "zones-warmer-than-the-loop": "lowest-zone-only",
+    "water-that-enters-the-flats": "as-the-loop"
    },
    "intermediate": {
     "phi_boucles": 775.5,
@@ -711,6 +726,9 @@
     "Q_i_4": -775.5,
     "theta_entrant_dec": 48.6
    },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
+   },
    "intermediate": {
     "phi_boucles": 775.5,
     "V_base": 630.0,
@@ -798,6 +816,9 @@
     ],
     "Q_i_4": -28931.73,
     "theta_entrant_dec": 48.6
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
    },
    "intermediate": {
     "phi_boucles": 775.5,
@@ -888,7 +909,8 @@
     "theta_entrant_dec": 48.6
    },
    "readings": {
-    "zones-warmer-than-the-loop": "zone-by-zone"
+    "zones-warmer-than-the-loop": "zone-by-zone",
+    "water-that-enters-the-flats": "as-the-loop"
    },
    "intermediate": {
     "phi_boucles": 775.5,
@@ -979,7 +1001,8 @@
     "theta_entrant_dec": 48.6
    },
    "readings": {
-    "zones-warmer-than-the-loop": "lowest-zone-only"
+    "zones-warmer-than-the-loop": "lowest-zone-only",
+    "water-that-enters-the-flats": "as-the-loop"
    },
    "intermediate": {
     "phi_boucles": 775.5,
@@ -1069,6 +1092,9 @@
     "Q_i_4": -775.5,
     "theta_entrant_dec": 48.6
    },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
+   },
    "intermediate": {
     "phi_boucles": 775.5,
     "V_base": 630.0,
@@ -1156,6 +1182,9 @@
     ],
     "Q_i_4": -775.5,
     "theta_entrant_dec": 10.2
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
    },
    "intermediate": {
     "phi_boucles": 775.5,
@@ -1246,7 +1275,8 @@
     "theta_entrant_dec": 10.2
    },
    "readings": {
-    "losses-of-an-empty-tank": "at-most-what-it-holds"
+    "losses-of-an-empty-tank": "at-most-what-it-holds",
+    "water-that-enters-the-flats": "as-the-loop"
    },
    "intermediate": {
     "phi_boucles": 775.5,
@@ -1335,6 +1365,9 @@
     ],
     "Q_i_4": -44.0,
     "theta_entrant_dec": 10.1
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
    },
    "intermediate": {
     "phi_boucles": 44.0,
@@ -1425,7 +1458,8 @@
     "theta_entrant_dec": 10.1
    },
    "readings": {
-    "losses-of-an-empty-tank": "at-most-what-it-holds"
+    "losses-of-an-empty-tank": "at-most-what-it-holds",
+    "water-that-enters-the-flats": "as-the-loop"
    },
    "intermediate": {
     "phi_boucles": 44.0,
@@ -1515,6 +1549,9 @@
     "Q_i_4": -1046.7,
     "theta_entrant_dec": 48.6
    },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
+   },
    "intermediate": {
     "phi_boucles": 1046.7,
     "V_base": 630.0,
@@ -1602,6 +1639,9 @@
     ],
     "Q_i_4": -1246.7,
     "theta_entrant_dec": 48.6
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
    },
    "intermediate": {
     "phi_boucles": 1246.7,
@@ -1692,7 +1732,8 @@
     "theta_entrant_dec": 48.6
    },
    "readings": {
-    "losses-of-an-empty-tank": "at-most-what-it-holds"
+    "losses-of-an-empty-tank": "at-most-what-it-holds",
+    "water-that-enters-the-flats": "as-the-loop"
    },
    "intermediate": {
     "phi_boucles": 1246.7,
@@ -1781,6 +1822,9 @@
     ],
     "Q_i_4": 0.0,
     "theta_entrant_dec": 15.2
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
    },
    "intermediate": {
     "phi_boucles": -125.0,
@@ -1871,7 +1915,8 @@
     "theta_entrant_dec": 15.2
    },
    "readings": {
-    "heat-that-a-cool-loop-takes-in": "all-of-it"
+    "heat-that-a-cool-loop-takes-in": "all-of-it",
+    "water-that-enters-the-flats": "as-the-loop"
    },
    "intermediate": {
     "phi_boucles": -125.0,
@@ -1948,6 +1993,9 @@
     ],
     "Q_i_4": -2293.215,
     "theta_entrant_dec": 48.6
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
    },
    "intermediate": {
     "phi_boucles": 775.5,
@@ -2038,7 +2086,8 @@
     "theta_entrant_dec": 48.6
    },
    "readings": {
-    "one-tank-or-all-of-them": "one-tank-of-each-set"
+    "one-tank-or-all-of-them": "one-tank-of-each-set",
+    "water-that-enters-the-flats": "as-the-loop"
    },
    "intermediate": {
     "phi_boucles": 775.5,
@@ -2123,6 +2172,9 @@
     ],
     "Q_i_4": -10854.6666666667,
     "theta_entrant_dec": 50.0
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
    },
    "intermediate": {
     "phi_boucles": 0.0,
@@ -2209,6 +2261,9 @@
     "Q_i_4": -13956.0,
     "theta_entrant_dec": 50.0
    },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
+   },
    "intermediate": {
     "phi_boucles": 0.0,
     "V_base": 150.0,
@@ -2267,7 +2322,7 @@
     "theta_b4_centr_1": 45
    },
    "expect": {
-    "theta_entrant_dec": 42.5,
+    "theta_entrant_dec": 10,
     "Q_contenue_centr": 55242.5,
     "Q_dispo": 54742.5,
     "Q_dispo_ens": [
@@ -2354,7 +2409,7 @@
     "theta_b4_centr_1": 45
    },
    "expect": {
-    "theta_entrant_dec": 42.5,
+    "theta_entrant_dec": 10,
     "Q_contenue_centr": 55242.5,
     "Q_dispo": 54742.5,
     "Q_dispo_ens": [
@@ -2448,7 +2503,7 @@
     "theta_b4_centr_1": 45
    },
    "expect": {
-    "theta_entrant_dec": 42.5,
+    "theta_entrant_dec": 10,
     "Q_contenue_centr": 55242.5,
     "Q_dispo": 54542.5,
     "Q_dispo_ens": [
@@ -2543,7 +2598,7 @@
     "theta_b4_centr_1": 45
    },
    "expect": {
-    "theta_entrant_dec": 42.5,
+    "theta_entrant_dec": 10,
     "Q_contenue_centr": 55242.5,
     "Q_dispo": 55042.5,
     "Q_dispo_ens": [
@@ -2635,7 +2690,7 @@
     "theta_b4_centr_1": 30
    },
    "expect": {
-    "theta_entrant_dec": 27.5,
+    "theta_entrant_dec": 10,
     "Q_contenue_centr": 3256.4,
     "Q_dispo": 2756.4,
     "Q_dispo_ens": [
@@ -2726,7 +2781,7 @@
     "theta_b4_centr_1": 45
    },
    "expect": {
-    "theta_entrant_dec": 42.5,
+    "theta_entrant_dec": 10,
     "Q_contenue_centr": 15584.2,
     "Q_dispo": 15084.2,
     "Q_dispo_ens": [
@@ -2808,7 +2863,7 @@
     "theta_b4_centr_1": 45
    },
    "expect": {
-    "theta_entrant_dec": 42.5,
+    "theta_entrant_dec": 10,
     "Q_contenue_centr": 55242.5,
     "Q_dispo": 54742.5,
     "Q_dispo_ens": [
@@ -2886,7 +2941,7 @@
     "theta_b4_centr_1": 45
    },
    "expect": {
-    "theta_entrant_dec": 42.5,
+    "theta_entrant_dec": 10,
     "Q_contenue_centr": 55242.5,
     "Q_dispo": 54742.5,
     "Q_dispo_ens": [
@@ -2964,7 +3019,7 @@
     "theta_b4_centr_1": 70
    },
    "expect": {
-    "theta_entrant_dec": 67.5,
+    "theta_entrant_dec": 10,
     "Q_contenue_centr": 119789,
     "Q_dispo": 119289,
     "Q_dispo_ens": [
@@ -3042,7 +3097,7 @@
     "theta_b4_centr_1": 14
    },
    "expect": {
-    "theta_entrant_dec": 11.5,
+    "theta_entrant_dec": 10,
     "Q_contenue_centr": 697.8,
     "Q_dispo": 0,
     "Q_dispo_ens": [
@@ -3120,7 +3175,7 @@
     "theta_b4_centr_1": 14
    },
    "expect": {
-    "theta_entrant_dec": 11.5,
+    "theta_entrant_dec": 10,
     "Q_contenue_centr": 697.8,
     "Q_dispo": 0,
     "Q_dispo_ens": [
@@ -3198,7 +3253,7 @@
     "theta_b4_centr_1": 12
    },
    "expect": {
-    "theta_entrant_dec": 9.5,
+    "theta_entrant_dec": 12,
     "Q_contenue_centr": 0,
     "Q_dispo": 30,
     "Q_dispo_ens": [
@@ -3276,7 +3331,7 @@
     "theta_b4_centr_1": 17
    },
    "expect": {
-    "theta_entrant_dec": 14.5,
+    "theta_entrant_dec": 12,
     "Q_contenue_centr": 8141,
     "Q_dispo": 8321,
     "Q_dispo_ens": [
@@ -3354,7 +3409,7 @@
     "theta_b4_centr_1": 17
    },
    "expect": {
-    "theta_entrant_dec": 14.5,
+    "theta_entrant_dec": 12,
     "Q_contenue_centr": 8141,
     "Q_dispo": 8321,
     "Q_dispo_ens": [
@@ -3432,7 +3487,7 @@
     "theta_b4_centr_1": 40
    },
    "expect": {
-    "theta_entrant_dec": 37.5,
+    "theta_entrant_dec": 12,
     "Q_contenue_centr": 29075,
     "Q_dispo": 28575,
     "Q_dispo_ens": [
@@ -3716,7 +3771,7 @@
     "theta_b4_centr_1": 45
    },
    "expect": {
-    "theta_entrant_dec": 42.5,
+    "theta_entrant_dec": 10,
     "Q_contenue_centr": 49427.5,
     "Q_dispo": 48927.5,
     "Q_dispo_ens": [
@@ -3770,7 +3825,7 @@
      40
     ],
     "V_2": [
-     0,
+     25,
      40
     ],
     "V_3": [
@@ -4296,7 +4351,7 @@
     "theta_b4_centr_1": 73.4
    },
    "expect": {
-    "theta_entrant_dec": 70.9,
+    "theta_entrant_dec": 11.3,
     "Q_contenue_centr": 38239.5563,
     "Q_dispo": 36413.5563,
     "Q_dispo_ens": [
@@ -4388,7 +4443,7 @@
     "theta_b4_centr_1": 32.6
    },
    "expect": {
-    "theta_entrant_dec": 30.1,
+    "theta_entrant_dec": 11.1,
     "Q_contenue_centr": 20532.1835,
     "Q_dispo": 20502.1835,
     "Q_dispo_ens": [
@@ -4473,7 +4528,7 @@
     "theta_b4_centr_1": 69.8
    },
    "expect": {
-    "theta_entrant_dec": 67.3,
+    "theta_entrant_dec": 6.1,
     "Q_contenue_centr": 71045.6929,
     "Q_dispo": 71021.6929,
     "Q_dispo_ens": [
@@ -4561,7 +4616,7 @@
     "theta_b4_centr_1": 11.5
    },
    "expect": {
-    "theta_entrant_dec": 9,
+    "theta_entrant_dec": 14.1,
     "Q_contenue_centr": -882.9496,
     "Q_dispo": 0,
     "Q_dispo_ens": [
@@ -4661,7 +4716,7 @@
     "theta_b4_centr_1": 66.8
    },
    "expect": {
-    "theta_entrant_dec": 64.3,
+    "theta_entrant_dec": 6.1,
     "Q_contenue_centr": 113455.302,
     "Q_dispo": 112083.302,
     "Q_dispo_ens": [
@@ -4768,7 +4823,7 @@
     "theta_b4_centr_1": 69.6
    },
    "expect": {
-    "theta_entrant_dec": 67.1,
+    "theta_entrant_dec": 7.8,
     "Q_contenue_centr": 122061.7346,
     "Q_dispo": 121516.7346,
     "Q_dispo_ens": [
@@ -4867,7 +4922,7 @@
     "theta_b4_centr_1": 71.1
    },
    "expect": {
-    "theta_entrant_dec": 68.6,
+    "theta_entrant_dec": 14.4,
     "Q_contenue_centr": 81838.9144,
     "Q_dispo": 81958.9144,
     "Q_dispo_ens": [
@@ -4968,7 +5023,7 @@
     "theta_b4_centr_1": 73.9
    },
    "expect": {
-    "theta_entrant_dec": 71.4,
+    "theta_entrant_dec": 8.8,
     "Q_contenue_centr": 183799.357,
     "Q_dispo": 183276.357,
     "Q_dispo_ens": [
@@ -5054,7 +5109,7 @@
     "theta_b4_centr_1": 53.6
    },
    "expect": {
-    "theta_entrant_dec": 51.1,
+    "theta_entrant_dec": 9.7,
     "Q_contenue_centr": 73718.7321,
     "Q_dispo": 72348.7321,
     "Q_dispo_ens": [
@@ -5144,7 +5199,7 @@
     "theta_b4_centr_1": 52.5
    },
    "expect": {
-    "theta_entrant_dec": 50,
+    "theta_entrant_dec": 7.5,
     "Q_contenue_centr": 146746.5259,
     "Q_dispo": 146073.5259,
     "Q_dispo_ens": [
@@ -5227,7 +5282,7 @@
     "theta_b4_centr_1": 9.2
    },
    "expect": {
-    "theta_entrant_dec": 6.7,
+    "theta_entrant_dec": 15.1,
     "Q_contenue_centr": -5901.062,
     "Q_dispo": 0,
     "Q_dispo_ens": [
@@ -5314,7 +5369,7 @@
     "theta_b4_centr_1": 73.5
    },
    "expect": {
-    "theta_entrant_dec": 71,
+    "theta_entrant_dec": 14.9,
     "Q_contenue_centr": 121911.2424,
     "Q_dispo": 122195.2424,
     "Q_dispo_ens": [
@@ -5405,7 +5460,7 @@
     "theta_b4_centr_1": 67.8
    },
    "expect": {
-    "theta_entrant_dec": 65.3,
+    "theta_entrant_dec": 9.7,
     "Q_contenue_centr": 188573.2394,
     "Q_dispo": 188930.2394,
     "Q_dispo_ens": [
@@ -5505,7 +5560,7 @@
     "theta_b4_centr_1": 62.3
    },
    "expect": {
-    "theta_entrant_dec": 59.8,
+    "theta_entrant_dec": 7.3,
     "Q_contenue_centr": 144417.3858,
     "Q_dispo": 143660.3858,
     "Q_dispo_ens": [
@@ -5612,7 +5667,7 @@
     "theta_b4_centr_1": 7.8
    },
    "expect": {
-    "theta_entrant_dec": 5.3,
+    "theta_entrant_dec": 12,
     "Q_contenue_centr": -14292.3396,
     "Q_dispo": 0,
     "Q_dispo_ens": [
@@ -5708,7 +5763,7 @@
     "theta_b4_centr_1": 16.3
    },
    "expect": {
-    "theta_entrant_dec": 13.8,
+    "theta_entrant_dec": 5.9,
     "Q_contenue_centr": 39043.3056,
     "Q_dispo": 38360.3056,
     "Q_dispo_ens": [
@@ -5799,7 +5854,7 @@
     "theta_b4_centr_1": 9.2
    },
    "expect": {
-    "theta_entrant_dec": 6.7,
+    "theta_entrant_dec": 17.3,
     "Q_contenue_centr": -29127.5676,
     "Q_dispo": 0,
     "Q_dispo_ens": [
@@ -5890,7 +5945,7 @@
     "theta_b4_centr_1": 61.5
    },
    "expect": {
-    "theta_entrant_dec": 59,
+    "theta_entrant_dec": 17.1,
     "Q_contenue_centr": 132843.2098,
     "Q_dispo": 132843.2098,
     "Q_dispo_ens": [
@@ -5981,7 +6036,7 @@
     "theta_b4_centr_1": 48.3
    },
    "expect": {
-    "theta_entrant_dec": 45.8,
+    "theta_entrant_dec": 15.8,
     "Q_contenue_centr": 21449.5579,
     "Q_dispo": 19608.5579,
     "Q_dispo_ens": [
@@ -6063,7 +6118,7 @@
     "theta_b4_centr_1": 71.9
    },
    "expect": {
-    "theta_entrant_dec": 69.4,
+    "theta_entrant_dec": 13,
     "Q_contenue_centr": 98727.07,
     "Q_dispo": 97745.07,
     "Q_dispo_ens": [
@@ -6159,7 +6214,7 @@
     "theta_b4_centr_1": 48.6
    },
    "expect": {
-    "theta_entrant_dec": 46.1,
+    "theta_entrant_dec": 14.4,
     "Q_contenue_centr": 55458.3528,
     "Q_dispo": 54234.3528,
     "Q_dispo_ens": [
@@ -6245,7 +6300,7 @@
     "theta_b4_centr_1": 15.2
    },
    "expect": {
-    "theta_entrant_dec": 12.7,
+    "theta_entrant_dec": 14.6,
     "Q_contenue_centr": 1750.0824,
     "Q_dispo": 1856.0824,
     "Q_dispo_ens": [
@@ -6326,7 +6381,7 @@
     "theta_b4_centr_1": 62
    },
    "expect": {
-    "theta_entrant_dec": 59.5,
+    "theta_entrant_dec": 10.7,
     "Q_contenue_centr": 86547.2036,
     "Q_dispo": 85881.2036,
     "Q_dispo_ens": [
@@ -6405,7 +6460,7 @@
     "theta_b4_centr_1": 69.6
    },
    "expect": {
-    "theta_entrant_dec": 67.1,
+    "theta_entrant_dec": 10.3,
     "Q_contenue_centr": 81689.7015,
     "Q_dispo": 81842.7015,
     "Q_dispo_ens": [
@@ -6483,7 +6538,7 @@
     "theta_b4_centr_1": 68.7
    },
    "expect": {
-    "theta_entrant_dec": 66.2,
+    "theta_entrant_dec": 17.5,
     "Q_contenue_centr": 31091.1768,
     "Q_dispo": 31263.1768,
     "Q_dispo_ens": [
@@ -6570,7 +6625,7 @@
     "theta_b4_centr_1": 18.4
    },
    "expect": {
-    "theta_entrant_dec": 15.9,
+    "theta_entrant_dec": 14.8,
     "Q_contenue_centr": 3701.1312,
     "Q_dispo": 2169.1312,
     "Q_dispo_ens": [
@@ -6652,7 +6707,7 @@
     "theta_b4_centr_1": 64.5
    },
    "expect": {
-    "theta_entrant_dec": 62,
+    "theta_entrant_dec": 19.3,
     "Q_contenue_centr": 25714.8604,
     "Q_dispo": 24156.8604,
     "Q_dispo_ens": [
@@ -6739,7 +6794,7 @@
     "theta_b4_centr_1": 62.3
    },
    "expect": {
-    "theta_entrant_dec": 59.8,
+    "theta_entrant_dec": 16,
     "Q_contenue_centr": 141568.2684,
     "Q_dispo": 140873.2684,
     "Q_dispo_ens": [
@@ -6830,7 +6885,7 @@
     "theta_b4_centr_1": 62.7
    },
    "expect": {
-    "theta_entrant_dec": 60.2,
+    "theta_entrant_dec": 9,
     "Q_contenue_centr": 136597.839,
     "Q_dispo": 136174.839,
     "Q_dispo_ens": [
@@ -6921,7 +6976,7 @@
     "theta_b4_centr_1": 14.7
    },
    "expect": {
-    "theta_entrant_dec": 12.2,
+    "theta_entrant_dec": 15.4,
     "Q_contenue_centr": -13537.32,
     "Q_dispo": 0,
     "Q_dispo_ens": [
@@ -7012,7 +7067,7 @@
     "theta_b4_centr_1": 70.8
    },
    "expect": {
-    "theta_entrant_dec": 68.3,
+    "theta_entrant_dec": 16.5,
     "Q_contenue_centr": 99994.3911,
     "Q_dispo": 99929.3911,
     "Q_dispo_ens": [
@@ -7106,7 +7161,7 @@
     "theta_b4_centr_1": 7.5
    },
    "expect": {
-    "theta_entrant_dec": 5,
+    "theta_entrant_dec": 11.2,
     "Q_contenue_centr": -15542.7972,
     "Q_dispo": 0,
     "Q_dispo_ens": [
@@ -7189,7 +7244,7 @@
     "theta_b4_centr_1": 8.8
    },
    "expect": {
-    "theta_entrant_dec": 6.3,
+    "theta_entrant_dec": 18.2,
     "Q_contenue_centr": -6034.5744,
     "Q_dispo": 0,
     "Q_dispo_ens": [
@@ -7276,7 +7331,7 @@
     "theta_b4_centr_1": 19.6
    },
    "expect": {
-    "theta_entrant_dec": 17.1,
+    "theta_entrant_dec": 12.8,
     "Q_contenue_centr": -11055.0128,
     "Q_dispo": 0,
     "Q_dispo_ens": [
@@ -7367,7 +7422,7 @@
     "theta_b4_centr_1": 5.2
    },
    "expect": {
-    "theta_entrant_dec": 2.7,
+    "theta_entrant_dec": 9.8,
     "Q_contenue_centr": -3851.856,
     "Q_dispo": 0,
     "Q_dispo_ens": [
@@ -7449,7 +7504,7 @@
     "theta_b4_centr_1": 57.6
    },
    "expect": {
-    "theta_entrant_dec": 55.1,
+    "theta_entrant_dec": 12,
     "Q_contenue_centr": 51079.8904,
     "Q_dispo": 51079.8904,
     "Q_dispo_ens": [
@@ -7539,7 +7594,7 @@
     "theta_b4_centr_1": 70.6
    },
    "expect": {
-    "theta_entrant_dec": 68.1,
+    "theta_entrant_dec": 13,
     "Q_contenue_centr": 92551.0748,
     "Q_dispo": 92924.0748,
     "Q_dispo_ens": [
@@ -7643,7 +7698,7 @@
     "theta_b4_centr_1": 66.6
    },
    "expect": {
-    "theta_entrant_dec": 64.1,
+    "theta_entrant_dec": 6.4,
     "Q_contenue_centr": 205148.548,
     "Q_dispo": 204472.548,
     "Q_dispo_ens": [
@@ -7733,7 +7788,7 @@
     "theta_b4_centr_1": 8.6
    },
    "expect": {
-    "theta_entrant_dec": 6.1,
+    "theta_entrant_dec": 20,
     "Q_contenue_centr": -46774.9296,
     "Q_dispo": 0,
     "Q_dispo_ens": [
@@ -7821,7 +7876,7 @@
     "theta_b4_centr_1": 59.5
    },
    "expect": {
-    "theta_entrant_dec": 57,
+    "theta_entrant_dec": 6.1,
     "Q_contenue_centr": 28786.576,
     "Q_dispo": 28583.576,
     "Q_dispo_ens": [
@@ -7921,7 +7976,7 @@
     "theta_b4_centr_1": 70.9
    },
    "expect": {
-    "theta_entrant_dec": 68.4,
+    "theta_entrant_dec": 16.9,
     "Q_contenue_centr": 92375.927,
     "Q_dispo": 92375.927,
     "Q_dispo_ens": [
@@ -8016,7 +8071,7 @@
     "theta_b4_centr_1": 61.5
    },
    "expect": {
-    "theta_entrant_dec": 59,
+    "theta_entrant_dec": 9.4,
     "Q_contenue_centr": 116775.0855,
     "Q_dispo": 116775.0855,
     "Q_dispo_ens": [
@@ -8107,7 +8162,7 @@
     "theta_b4_centr_1": 71.2
    },
    "expect": {
-    "theta_entrant_dec": 68.7,
+    "theta_entrant_dec": 6.1,
     "Q_contenue_centr": 53349.136,
     "Q_dispo": 53037.136,
     "Q_dispo_ens": [
@@ -8189,7 +8244,7 @@
     "theta_b4_centr_1": 72.5
    },
    "expect": {
-    "theta_entrant_dec": 70,
+    "theta_entrant_dec": 13.2,
     "Q_contenue_centr": 72478.9741,
     "Q_dispo": 72776.9741,
     "Q_dispo_ens": [
@@ -8267,7 +8322,7 @@
     "theta_b4_centr_1": 6.6
    },
    "expect": {
-    "theta_entrant_dec": 4.1,
+    "theta_entrant_dec": 14.8,
     "Q_contenue_centr": -42342.504,
     "Q_dispo": 0,
     "Q_dispo_ens": [
@@ -8345,7 +8400,7 @@
     "theta_b4_centr_1": 69.5
    },
    "expect": {
-    "theta_entrant_dec": 67,
+    "theta_entrant_dec": 19.7,
     "Q_contenue_centr": 28094.591,
     "Q_dispo": 27711.591,
     "Q_dispo_ens": [
@@ -8441,7 +8496,7 @@
     "theta_b4_centr_1": 69.4
    },
    "expect": {
-    "theta_entrant_dec": 66.9,
+    "theta_entrant_dec": 5.6,
     "Q_contenue_centr": 97822.256,
     "Q_dispo": 97822.256,
     "Q_dispo_ens": [
@@ -8545,7 +8600,7 @@
     "theta_b4_centr_1": 73.8
    },
    "expect": {
-    "theta_entrant_dec": 71.3,
+    "theta_entrant_dec": 15.4,
     "Q_contenue_centr": 148832.8316,
     "Q_dispo": 146565.8316,
     "Q_dispo_ens": [
@@ -8631,7 +8686,7 @@
     "theta_b4_centr_1": 41.7
    },
    "expect": {
-    "theta_entrant_dec": 39.2,
+    "theta_entrant_dec": 8.2,
     "Q_contenue_centr": 60059.9949,
     "Q_dispo": 59384.9949,
     "Q_dispo_ens": [
@@ -8718,7 +8773,7 @@
     "theta_b4_centr_1": 74.9
    },
    "expect": {
-    "theta_entrant_dec": 72.4,
+    "theta_entrant_dec": 10.5,
     "Q_contenue_centr": 123490.829,
     "Q_dispo": 122535.829,
     "Q_dispo_ens": [
@@ -8818,7 +8873,7 @@
     "theta_b4_centr_1": 66.3
    },
    "expect": {
-    "theta_entrant_dec": 63.8,
+    "theta_entrant_dec": 14.5,
     "Q_contenue_centr": 70227.5224,
     "Q_dispo": 69032.5224,
     "Q_dispo_ens": [
@@ -8913,7 +8968,7 @@
     "theta_b4_centr_1": 67.7
    },
    "expect": {
-    "theta_entrant_dec": 65.2,
+    "theta_entrant_dec": 19.7,
     "Q_contenue_centr": 50598.641,
     "Q_dispo": 49557.641,
     "Q_dispo_ens": [
@@ -9016,7 +9071,7 @@
     "theta_b4_centr_1": 34.3
    },
    "expect": {
-    "theta_entrant_dec": 31.8,
+    "theta_entrant_dec": 13.4,
     "Q_contenue_centr": 6969.6264,
     "Q_dispo": 7076.6264,
     "Q_dispo_ens": [
@@ -9112,7 +9167,7 @@
     "theta_b4_centr_1": 13.1
    },
    "expect": {
-    "theta_entrant_dec": 10.6,
+    "theta_entrant_dec": 13.6,
     "Q_contenue_centr": -942.03,
     "Q_dispo": 0,
     "Q_dispo_ens": [
@@ -9197,7 +9252,7 @@
     "theta_b4_centr_1": 7.8
    },
    "expect": {
-    "theta_entrant_dec": 5.3,
+    "theta_entrant_dec": 5.5,
     "Q_contenue_centr": 6302.0644,
     "Q_dispo": 5189.0644,
     "Q_dispo_ens": [
@@ -9297,7 +9352,7 @@
     "theta_b4_centr_1": 58.7
    },
    "expect": {
-    "theta_entrant_dec": 56.2,
+    "theta_entrant_dec": 12.7,
     "Q_contenue_centr": 20737.9182,
     "Q_dispo": 19688.9182,
     "Q_dispo_ens": [
@@ -9387,7 +9442,7 @@
     "theta_b4_centr_1": 57.9
    },
    "expect": {
-    "theta_entrant_dec": 55.4,
+    "theta_entrant_dec": 6.8,
     "Q_contenue_centr": 47428.0704,
     "Q_dispo": 46898.0704,
     "Q_dispo_ens": [
@@ -9466,7 +9521,7 @@
     "theta_b4_centr_1": 64.5
    },
    "expect": {
-    "theta_entrant_dec": 62,
+    "theta_entrant_dec": 7.2,
     "Q_contenue_centr": 79356.6072,
     "Q_dispo": 79356.6072,
     "Q_dispo_ens": [
@@ -9556,7 +9611,7 @@
     "theta_b4_centr_1": 12.5
    },
    "expect": {
-    "theta_entrant_dec": 10,
+    "theta_entrant_dec": 16.4,
     "Q_contenue_centr": -2267.85,
     "Q_dispo": 0,
     "Q_dispo_ens": [
@@ -9648,7 +9703,7 @@
     "theta_b4_centr_1": 72
    },
    "expect": {
-    "theta_entrant_dec": 69.5,
+    "theta_entrant_dec": 19.6,
     "Q_contenue_centr": 114545.2656,
     "Q_dispo": 113471.2656,
     "Q_dispo_ens": [
@@ -9733,7 +9788,7 @@
     "theta_b4_centr_1": 52.2
    },
    "expect": {
-    "theta_entrant_dec": 49.7,
+    "theta_entrant_dec": 17.4,
     "Q_contenue_centr": 17275.202,
     "Q_dispo": 15060.202,
     "Q_dispo_ens": [
