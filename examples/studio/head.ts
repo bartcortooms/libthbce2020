@@ -185,8 +185,10 @@ function title(item: Figures | undefined) {
   if (!verdict(item).judged.length)
     return L('L’Atelier ne connaît pas de plafond pour cette maison', 'The Atelier knows no ceiling for this house')
   // The house says its own name. That of a file is no subject for a sentence: it stands beside.
-  const name = ['own', 'described'].includes(onScreen().origin)
-      ? nameOf({ ...onScreen(), ...named() })
+  // Until its first year is there, the figures beside a described house are still those of the example.
+  const { origin } = onScreen(),
+    name = ['own', 'described'].includes(origin)
+      ? nameOf({ ...onScreen(), ...named(), origin: subject().example === 'mine' ? 'described' : 'own' })
       : L('cette maison', 'this house'),
     who = name[0].toLowerCase() + name.slice(1),
     inputs = subject(),
