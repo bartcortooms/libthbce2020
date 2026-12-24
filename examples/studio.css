@@ -238,7 +238,8 @@ svg .change { fill: var(--accent); font-weight: 600; }
 .house3d .glass { stroke: none; }
 .house3d .frame { fill: none; stroke: var(--paper); stroke-width: 1.8px; }
 .house3d .shutter { fill: var(--track); }
-.ownViews .house3d .el { cursor: grab; } .ownViews .house3d .ring { display: none; }
+.ownViews .house3d .el { cursor: grab; } .ownViews .dashes { color: var(--soft); font-size: 12.5px; margin: 0; }
+.house3d .ring { display: none; }
 .house3d .guess :is(.face, .trim, .frame), .house3d .garage.guess path { stroke-dasharray: 4 3; }
 .house3d .garage { pointer-events: none; } .house3d .garage .face { fill: var(--void); }
 .house3d .ring { fill: none; stroke: none; pointer-events: none; }

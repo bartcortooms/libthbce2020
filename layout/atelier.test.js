@@ -1140,6 +1140,77 @@ describe('The plan of the visitor’s house', () => {
     expect(errors).toEqual([])
     await close()
   })
+  for (const [size, language] of [
+    [widths[0], 'fr'],
+    [widths[2], 'en']
+  ])
+    it(
+      `${size[0]} px, ${language}: has a smaller upper floor and a garage, and marks what is assumed`,
+      { timeout: 120000 },
+      async () => {
+        const { page, errors, close } = await visit(size, language),
+          part = key => page.locator(`[data-key="plan-${key}"]`)
+        await drawIt(page, size)
+        await part('upstairs').click()
+        await part('upper-two').click()
+        await page.locator('#plan-length-m0').fill('7')
+        await page.locator('#plan-length-m0').press('Enter')
+        await calculated(page)
+        const figure = await value(page)
+        expect(await page.locator('.planOther').count()).toBeGreaterThan(0)
+        await sound(page, 'the upper floor')
+        // Over the open air it cannot be: the figures stay those of the last house that can.
+        await page.locator('#plan-length-m0').fill('13')
+        await page.locator('#plan-length-m0').press('Enter')
+        expect(await hint(page)).toMatch(/au-dessus du vide|open air/)
+        expect(await value(page)).toBe(figure)
+        await page.keyboard.press('Escape')
+        await part('close').click()
+        await sound(page, 'the lower roof')
+        expect(await page.locator('.planSide select.guess').count()).toBe(2)
+        await part('downstairs').click()
+        await part('garage-add').click()
+        await calculated(page)
+        await sound(page, 'the garage')
+        expect(await page.locator('.planGarage.guess').count()).toBe(1)
+        expect(await value(page)).not.toBe(figure)
+        await page.locator('#plan-garage-height').fill('3,2')
+        await page.locator('#plan-garage-height').press('Enter')
+        expect(await page.locator('.planSide .bad').innerText()).toMatch(/étage|upper floor/)
+        await part('done').click()
+        await calculated(page)
+        await sound(page, 'the questions')
+        expect(await page.locator('.own .house3d .guess').count()).toBeGreaterThan(2)
+        expect(await page.locator('.own .house3d .garage').count()).toBe(1)
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
+  it('refuses a window that cannot be, and a ceiling too low for one', { timeout: 90000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await drawIt(page, widths[2])
+    await page.locator('[data-key="plan-opening-g0"]').focus()
+    await page.keyboard.press('Enter')
+    await calculated(page)
+    const figure = await value(page),
+      high = page.locator('.planSide li.on input').nth(2),
+      was = await high.inputValue()
+    await high.fill('2,9')
+    await high.press('Enter')
+    expect(await page.locator('.planSide .bad').innerText()).toMatch(/plafond.*Au plus/s)
+    expect(await page.locator('.planSide li.on input').nth(2).inputValue()).toBe(was)
+    expect(await value(page)).toBe(figure)
+    // Placed where it is, it holds the ceiling up.
+    await page.locator('[data-key="plan-opening-g0"]').focus()
+    await page.keyboard.press('ArrowLeft')
+    await calculated(page)
+    await page.locator('[data-key="plan-done"]').click()
+    await page.locator('#own-ceiling').fill('2')
+    await page.locator('#own-ceiling').press('Tab')
+    expect(await page.locator('.own .bad').first().innerText()).toMatch(/Au moins/)
+    expect(errors).toEqual([])
+    await close()
+  })
 })
 describe('A useful area of one’s own', () => {
   for (const size of [widths[0], widths[3]])

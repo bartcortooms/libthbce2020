@@ -658,6 +658,11 @@ export function viewOf(described: Described, shutters: boolean) {
   )
   return svg
 }
+/** Under a drawn house: what its dashes mean. */
+export const dashes = (described: Described) =>
+  Object.values(describedMassing(described).guess ?? {}).includes(true)
+    ? h('p.dashes', L('En pointillé : supposé.', 'Dashed: assumed.'))
+    : null
 let last: { name: string; node: HTMLElement } | undefined
 /**
  * The questions. New figures only draw the range again: a field that is being filled in, or a list that is open, stays.
@@ -702,7 +707,7 @@ export function ownForm() {
     ),
     h(
       'div.ownPlan',
-      h('div.ownViews', planOf(described), small ? null : viewOf(described, Boolean(inputs.shutters))),
+      h('div.ownViews', planOf(described), small ? null : viewOf(described, Boolean(inputs.shutters)), dashes(described)),
       range
     ),
     h(

@@ -74,17 +74,26 @@ export const wallM = 0.35
 
 /** Says to the visitor why a change was not made. */
 export class Refused extends Error {}
+const gap = 0.45
 /** The value nearest to the one that was wanted, by steps from the one that there is, which works. */
 export function nearest(now: number, wanted: number, works: (value: number) => boolean, step = 0.01) {
+  const all = Math.ceil(Math.abs(wanted - now) / step - 1e-6)
   let near = 0,
-    far = Math.ceil(Math.abs(wanted - now) / step - 1e-6)
+    far = all
   const at = (count: number) => Number((now + Math.sign(wanted - now) * count * step).toFixed(3))
-  while (far - near > 1) {
-    const middle = Math.floor((near + far) / 2)
-    if (works(at(middle))) near = middle
-    else far = middle
+  for (;;) {
+    while (far - near > 1) {
+      const middle = Math.floor((near + far) / 2)
+      if (works(at(middle))) near = middle
+      else far = middle
+    }
+    // Beyond a small gap it can work again: a wall upstairs stands well back from the one below, or right above it.
+    let over = near + 2
+    while (over < all && over <= near + gap / step && !works(at(over))) over++
+    if (over >= all || over > near + gap / step) return at(near)
+    near = over
+    far = all
   }
-  return at(near)
 }
 export const refuse = (words: string): never => {
   throw new Refused(words)
