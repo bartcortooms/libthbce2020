@@ -1,5 +1,13 @@
 {
  "about": "Invented data of the house for the energy use (Th-C), by component: the names are those of its inputs. Everything not named here is that of house.json, and what no component and no file gives is in YEAR.md. house holds what is calculated once, heating and hot-water what belongs to one of the two generations. Take element or heat-pump with them: the two runs differ in nothing else.",
+ "arrangements": {
+  "about": "The words of only_with that are true of the house, of each generation and of the heater of the tank. arrangements.yaml explains them. A word that is not here is not true.",
+  "house": ["one-group", "one-network", "not-on-a-shared-solar-loop", "not-behind-a-central-solar-tank"],
+  "heating": ["heats-rooms", "main-heater", "heater-without-a-tank", "heat-pump-without-limits", "not-in-a-cascade"],
+  "hot-water": ["makes-hot-water", "hot-water-only", "main-heater", "run-of-the-main-heater", "four-equal-zones", "not-in-a-cascade"],
+  "element": [],
+  "heat-pump": ["heat-pump-without-limits"]
+ },
  "replaced": {
   "about": "In place of the values of the Bbio in house.json.",
   "calculation": "Th-C",
@@ -375,9 +383,6 @@
     "theta_et": 0,
     "T_air_extrait": 0
    },
-   "generation-control": {
-    "i_a_refroidi": 0
-   },
    "generation-totals": {
     "W_rechauffe": []
    },
@@ -417,12 +422,16 @@
     "W_cef_escalators": [0]
    },
    "own-electricity-of-a-building": {
+    "W_elec_tous_usages_autre": [],
     "Q_ef_prelec": [],
     "P_ond": [],
     "P_ond_projet": []
    }
   },
   "heating": {
+   "generation-control": {
+    "i_a_refroidi": 0
+   },
    "generation-totals": {
     "phi_vc_sto": [],
     "Q_cef_2_50": [0],
@@ -440,6 +449,9 @@
    }
   },
   "hot-water": {
+   "generation-control": {
+    "i_a_refroidi": 0
+   },
    "generation-totals": {
     "Q_cef_2_50": [0],
     "Q_rep_ch": 0,

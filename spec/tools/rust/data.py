@@ -1,4 +1,5 @@
 """Writes the house, the timetables and the weather of a run as plain lines for the program: data.py SPEC FOLDER RUN [HOUSE]
+The line `arrangements` of a scope has the words of only_with that are true there.
 RUN is bbio, element, heat-pump, cooled, buffer, dh, or dh- and one of the four houses with equipment, HOUSE one of HOUSES. A line of house.txt: scope, input, L for a list or S, values.
 Scopes: * the house, w0 an element, a component, or component#use."""
 import json
@@ -86,6 +87,11 @@ def write(spec, folder, run, house='base'):
         parts.append(('*', (D if summer else C)['replaced']))
     if other:
         files.append(other)
+    words = {}      # what is true of the house, the generations and the heater: a later file replaces the list of a part
+    for file in files:
+        words |= {part: list_ for part, list_ in file.get('arrangements', {}).items() if part in ('house', 'heating', 'hot-water', heater)}
+    parts += [('*', {'arrangements': words.get('house', [])}), ('heating', {'arrangements': words.get('heating', [])}),
+              ('hot-water', {'arrangements': words.get('hot-water', []) + words.get(heater, [])})]
     for file in files:
         for part, use in [('house', ''), ('heating', '#heating'), ('cooling', '#heating/cooling'), ('hot-water', '#hot-water'), (heater, '#hot-water')]:
             for d in (file.get(part, {}), file['not_there'].get(part, {})):

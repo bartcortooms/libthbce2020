@@ -25,7 +25,7 @@ python3 effects.py ../.. build/thbce build/data dh base heavy                   
 | File | What it holds |
 | --- | --- |
 | `gen.py`, `support.rs` | The generator, and the arithmetic that its modules share. An operation without a result, such as a division by 0, is a refusal |
-| `links.rs` | Finds each input by the fields of the component (`from`, `take`, `serves`, `run`, `step`, `collect`, `per`, `window`, `initial`), and knows from `how_often` whether a result may be older than this hour. Knows no component |
+| `links.rs` | Finds each input by the fields of the component (`from`, `take`, `serves`, `only_with`, `run`, `step`, `collect`, `per`, `window`, `initial`), and knows from `how_often` whether a result may be older than this hour. Knows no component |
 | `year.rs` | What no field says: the order, what is left out, first values that have only a name, rounding |
 | `main.rs`, `data.py`, `check.py` | The command line, the data of a run, and the comparison |
 | `effects.py`, `pairs.tsv`, `lacks.tsv` | The effect of each option on a result, options that only make sense together, and what the houses lack to reach an option |

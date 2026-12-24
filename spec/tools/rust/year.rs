@@ -351,14 +351,14 @@ fn systems(w: &mut World, run: Run) -> Go<()> {
         w.run("heat-pump-at-full-load", "heating", vec![])?;
         w.run("heat-pump-in-an-hour", "heating", vec![])?;
     }
-    let mut given = vec![("tau_charge_ecs", N(0.0)), ("R_fonctecs", N(0.0))];     // two machines, one for each use
+    let mut given = vec![];
     // out of season it may still warm its tank: reading days-without-hot-water of tank-thermostat
     if run.buffer() && w.get("heat-pump-in-an-hour@heating.tau_charge") > 0.0 { given.push(("Aut_ch", N(1.0))); }
     w.run("source-electricity-by-use", "heating", given)?;
     w.run("heat-pump-air-source-fans", "heating", vec![])?;
     let mut rest = small(w.get("generation-control@heating.Q_req_tot_ar") - w.get(if run.buffer() { "tank-totals@heating.Q_fou_CH" } else { "heat-pump-in-an-hour@heating.Q_fou" }));
     if cools && w.get("demand-on-a-machine-that-cools@heating.i_a_refroidi") == 1.0 { rest = rest.max(0.0); }
-    let mut given = vec![("Q_rep_ch", N(rest)), ("Q_cef_3_50", N(0.0))];
+    let mut given = vec![("Q_rep_ch", N(rest))];
     if cools && w.get("restart-of-heating.theta_iich_relance") == 0.0 { given.push(("id_relance_ch", N(0.0))); }     // only the cooling restarts
     if run.buffer() { given[0].1 = N(small(w.get("heat-of-several-heaters@heating.Q_rep"))); }
     w.run("generation-totals", "heating", given)?;
@@ -386,19 +386,17 @@ fn systems(w: &mut World, run: Run) -> Go<()> {
         w.run("exchanger-of-a-tank-heater", "hot-water/base", vec![])?;
         w.run("heat-pump-at-full-load", HOT, vec![("theta_aval", From(&["exchanger-of-a-tank-heater.theta_aval"]))])?;
         w.run("heat-pump-in-an-hour", HOT, vec![])?;
-        w.run("source-electricity-by-use", HOT, vec![("tau_charge_ch", N(0.0))])?;
+        w.run("source-electricity-by-use", HOT, vec![])?;
         w.run("heat-pump-air-source-fans", HOT, vec![])?;
     } else {
         w.run("joule-generator", HOT, vec![])?;
     }
-    w.run("tank-zones", "hot-water/heating", nothing(&["Q_inj_ap"]))?;
+    w.run("tank-zones", "hot-water/heating", vec![])?;
     for z in 1..=4 { let k = format!("tank-zones@hot-water/heating.theta_b{z}"); if (w.get(&k) - 55.0).abs() < 1e-9 { w.set(&k, 55.0); } }     // rounding
-    w.run("tank-totals", HOT, vec![("Q_req_CH", N(0.0))])?;     // the demand of the rooms belongs to the other generation
+    w.run("tank-totals", HOT, vec![])?;
     let k = "tank-totals@hot-water.Q_fou_ECS";
     w.set(k, small(w.get(k)));
-    let mut given = vec![("Q_cef_1_50", N(0.0)), ("id_relance_ch", N(0.0))];
-    if run.buffer() { given.push(("Q_rep_ch", N(0.0))); }       // the rest of the rooms belongs to the other generation too
-    w.run("generation-totals", HOT, given)?;
+    w.run("generation-totals", HOT, vec![])?;
     // For the next hour, and the electricity
     if !w.chosen("recovered-losses", "in-which-calculations", "th-c-only") { w.run("recovered-losses", "", vec![])?; }
     w.run("electricity-of-appliances", "", vec![])?;
@@ -441,10 +439,10 @@ fn buffer(w: &mut World) -> Go<()> {
     let mut given = drawn(w);
     given.push(("Q_fou_sto_base", N(w.get("heat-pump-in-an-hour@heating.Q_fou"))));
     w.run("tank-warmed-through-pipes", S, given)?;
-    w.run("tank-zones", "heating", vec![("Q_inj_ap", N(0.0))])?;
+    w.run("tank-zones", "heating", vec![])?;
     let goal = w.get("setpoint-of-a-tank@heating.theta_c_base");
     for z in 1..=4 { let k = format!("tank-zones@heating.theta_b{z}"); if (w.get(&k) - goal).abs() < 1e-9 { w.set(&k, goal); } }     // rounding
-    let given = vec![("Q_cons", N(w.get("heat-pump-in-an-hour@heating.Q_cons"))), ("W_aux_pro", N(w.get("heat-pump-in-an-hour@heating.W_aux_pro"))), ("Q_req_ECS", N(0.0)), ("Q_req_CH", asked)];
+    let given = vec![("Q_cons", N(w.get("heat-pump-in-an-hour@heating.Q_cons"))), ("W_aux_pro", N(w.get("heat-pump-in-an-hour@heating.W_aux_pro"))), ("Q_req_CH", asked)];
     w.run("tank-totals", S, given)?;
     let k = "tank-totals@heating.Q_fou_CH";
     w.set(k, small(w.get(k)));

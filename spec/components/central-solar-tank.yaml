@@ -47,15 +47,15 @@ inputs:
   phi_pertes_vc_prim_e: { unit: Wh, per: reseau, from: hot-water-pipes-between-groups, meaning: 'heat that the loop loses inside the heated volume. Negative if the loop is colder than the rooms' }
   phi_pertes_hvc_prim_e: { unit: Wh, per: reseau, from: hot-water-pipes-between-groups, meaning: the same outside the heated volume }
   Is_rechauf_bcl_e: { unit: '1', per: reseau, meaning: '1 if an electric heater in the loop makes up for its losses, otherwise 0. The same value as in hot-water-pipes-between-groups. See the reading loop-with-a-heater' }
-  V_1: { unit: L, per: ensemble, from: tank-losses.V_z, meaning: 'volume of zone 1 of one tank of the set, at the bottom, printed Vz in Eq. 2078 and Vz_base in Eq. 2077. The four links hold for a tank with four equal zones, so for the default f_aux of 0.5. f_aux is the share of the tank that the backup heats. With another value, zones 1 and 2 are each (1 − f_aux) / 2 of the tank, and zones 3 and 4 each f_aux / 2 (p. 1091)' }
-  V_2: { unit: L, per: ensemble, from: tank-losses.V_z, meaning: the same for zone 2 }
-  V_3: { unit: L, per: ensemble, from: tank-losses.V_z, meaning: the same for zone 3 }
-  V_4: { unit: L, per: ensemble, from: tank-losses.V_z, meaning: the same for zone 4 }
+  V_1: { unit: L, per: ensemble, from: tank-losses.V_z, only_with: four-equal-zones, meaning: 'volume of zone 1 of one tank of the set, at the bottom, printed Vz in Eq. 2078 and Vz_base in Eq. 2077. The four links hold for a tank with four equal zones, so for the default f_aux of 0.5. f_aux is the share of the tank that the backup heats. With another value, zones 1 and 2 are each (1 − f_aux) / 2 of the tank, and zones 3 and 4 each f_aux / 2 (p. 1091)' }
+  V_2: { unit: L, per: ensemble, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 2 }
+  V_3: { unit: L, per: ensemble, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 3 }
+  V_4: { unit: L, per: ensemble, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 4 }
   nb_sto: { unit: '1', per: ensemble, meaning: 'number of tanks in the set, printed nb_sto^B (Table 295, p. 1198)' }
-  theta_b1_drawn: { unit: degC, per: ensemble, from: tank-zones.theta_b1, serves: { tank-zones.theta_b1: after-the-draws }, run: draw-4, meaning: 'temperature of zone 1 of one tank of the set after the last draw of this hour, printed θbz^déc(Nb_iter_vp). The names with drawn are ours. The link holds for after-the-draws and for four equal zones. In before-the-draws pass any temperature, for example that of the hour before' }
-  theta_b2_drawn: { unit: degC, per: ensemble, from: tank-zones.theta_b2, run: draw-4, meaning: the same for zone 2 }
-  theta_b3_drawn: { unit: degC, per: ensemble, from: tank-zones.theta_b3, run: draw-4, meaning: the same for zone 3 }
-  theta_b4_drawn: { unit: degC, per: ensemble, from: tank-zones.theta_b4, run: draw-4, meaning: the same for zone 4 }
+  theta_b1_drawn: { unit: degC, per: ensemble, from: tank-zones.theta_b1, serves: { tank-zones.theta_b1: after-the-draws }, run: draw-4, only_with: four-equal-zones, meaning: 'temperature of zone 1 of one tank of the set after the last draw of this hour, printed θbz^déc(Nb_iter_vp). The names with drawn are ours. The link holds for after-the-draws and for four equal zones. In before-the-draws pass any temperature, for example that of the hour before' }
+  theta_b2_drawn: { unit: degC, per: ensemble, from: tank-zones.theta_b2, run: draw-4, only_with: four-equal-zones, serves: { tank-zones.theta_b2: after-the-draws }, meaning: the same for zone 2 }
+  theta_b3_drawn: { unit: degC, per: ensemble, from: tank-zones.theta_b3, run: draw-4, only_with: four-equal-zones, serves: { tank-zones.theta_b3: after-the-draws }, meaning: the same for zone 3 }
+  theta_b4_drawn: { unit: degC, per: ensemble, from: tank-zones.theta_b4, run: draw-4, only_with: four-equal-zones, serves: { tank-zones.theta_b4: after-the-draws }, meaning: the same for zone 4 }
 
 runs:
   before-the-draws: { page: '1204, 1206', meaning: 'only theta_entrant_dec counts. It goes to the draws' }

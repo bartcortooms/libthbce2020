@@ -26,17 +26,17 @@ constants:
   one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step }
 
 inputs:
-  Q_fou_sto_base: { unit: Wh, from: [heat-pump-in-an-hour.Q_fou, heat-pump-hot-water-before-heating.Q_fou, combustion-boiler.Q_fou], take: one, run: { heat-pump-in-an-hour: hot-water, heat-pump-hot-water-before-heating: hot-water }, meaning: 'heat that the heater gives to one tank in this hour, printed Qfou,sto,base (Table 281, p. 1087). The link is that of a tank that makes hot water, alone or beside the heating. For a tank for heating only, take the run heating of a heat pump' }
+  Q_fou_sto_base: { unit: Wh, from: [heat-pump-in-an-hour.Q_fou, heat-pump-hot-water-before-heating.Q_fou, combustion-boiler.Q_fou], take: one, run: { heat-pump-in-an-hour: hot-water, heat-pump-hot-water-before-heating: hot-water }, only_with: { heat-pump-in-an-hour.Q_fou: makes-hot-water, heat-pump-hot-water-before-heating.Q_fou: makes-hot-water }, meaning: 'heat that the heater gives to one tank in this hour, printed Qfou,sto,base (Table 281, p. 1087). The link is that of a tank that makes hot water, alone or beside the heating. For a tank for heating only, take the run heating of a heat pump' }
   theta_injecte_base: { unit: degC, from: [coil-for-hot-water.theta_cons, exchanger-for-hot-water.theta_cons, setpoint-of-a-tank.theta_c_base], take: one, meaning: 'temperature of the water that the heater sends into the top of the tank, printed θinjecté,base (Table 281, p. 1087). See the reading how-warm-is-the-water-sent-in' }
   V_z: { unit: L, from: tank-losses, meaning: volume of each zone }
   phi_pertes_1: { unit: W, from: tank-losses, meaning: 'heat lost by zone 1, at the bottom, in this hour' }
   phi_pertes_2: { unit: W, from: tank-losses, meaning: the same for zone 2 }
   phi_pertes_3: { unit: W, from: tank-losses, meaning: the same for zone 3 }
   phi_pertes_4: { unit: W, from: tank-losses, meaning: 'the same for zone 4, at the top' }
-  theta_b1_drawn: { unit: degC, from: tank-zones.theta_b1, run: draw-4, meaning: 'temperature of zone 1 after the last draw of this hour. The link is that of a tank for hot water only. If the tank serves the heating, it is the run rooms-4. If nothing was drawn, it is the temperature at the end of the previous hour. The same holds for the next three. The names with drawn are ours' }
-  theta_b2_drawn: { unit: degC, from: tank-zones.theta_b2, run: draw-4, meaning: the same for zone 2 }
-  theta_b3_drawn: { unit: degC, from: tank-zones.theta_b3, run: draw-4, meaning: the same for zone 3 }
-  theta_b4_drawn: { unit: degC, from: tank-zones.theta_b4, run: draw-4, meaning: the same for zone 4 }
+  theta_b1_drawn: { unit: degC, from: tank-zones.theta_b1, run: draw-4, only_with: hot-water-only, meaning: 'temperature of zone 1 after the last draw of this hour. The link is that of a tank for hot water only. If the tank serves the heating, it is the run rooms-4. If nothing was drawn, it is the temperature at the end of the previous hour. The same holds for the next three. The names with drawn are ours' }
+  theta_b2_drawn: { unit: degC, from: tank-zones.theta_b2, run: draw-4, only_with: hot-water-only, meaning: the same for zone 2 }
+  theta_b3_drawn: { unit: degC, from: tank-zones.theta_b3, run: draw-4, only_with: hot-water-only, meaning: the same for zone 3 }
+  theta_b4_drawn: { unit: degC, from: tank-zones.theta_b4, run: draw-4, only_with: hot-water-only, meaning: the same for zone 4 }
 
 functions:
   cooled:

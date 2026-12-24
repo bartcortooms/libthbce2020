@@ -2,9 +2,13 @@
 
 "missing:" stands before what a component does not say yet, such as the `effect` of an option. The rest is wrong.
 """
+import json
 import random
+import re
 import sys
 from fractions import Fraction
+
+import yaml
 
 from doubts import all_faults, doubt_faults
 from thspec import ROOT, Component, SpecError, SpecFault, run_of, serves, elements, evaluate, parse_unit, real, words_in
@@ -245,6 +249,57 @@ def serving(component):
     return faults, missing
 
 
+# These run only in the arrangement that a `meaning` names, so without it there is no result to follow
+ONLY_THERE = {'default-heating-of-a-home', 'emitter-shares-with-a-stove', 'emitter-shares-with-an-air-unit', 'losses-of-the-shared-heating-pipes', 'losses-of-the-shared-cooling-pipes', 'pipes-to-the-hot-water-substations'}
+RESTRICTS = re.compile(r'\blinks? (to [\w-]+ )?(holds?|(is|are) (only|that of|those of))\b', re.I)
+
+
+def arrangements():
+    return yaml.load((ROOT / 'arrangements.yaml').read_text(encoding='utf8'), Loader=yaml.BaseLoader)
+
+
+def words_of(item):
+    """The words of `only_with`, as a list of (source or None for all, words)."""
+    given = item.get('only_with', {})
+    return [(link, [words] if isinstance(words, str) else words) for link, words in (given.items() if isinstance(given, dict) else [(None, given)])]
+
+
+def arranged(component):
+    """The same for `only_with`: in which arrangement a link holds."""
+    faults, missing, known = [], [], arrangements()
+    for name, item in {**component.data['inputs'], **(component.data.get('state') or {})}.items():
+        label, links = f'{component.id}: {name}', item.get('from') or []
+        links = [links] if isinstance(links, str) else links
+        if 'only_with' not in item:
+            if links and 'serves' not in item and item.get('step') != 'run' and RESTRICTS.search(item.get('meaning', '')) and not {l.split('.')[0] for l in links} <= ONLY_THERE:
+                missing.append(f'{label}: the meaning says when a link holds, and neither only_with nor serves does')
+            continue
+        given = words_of(item)
+        if not given:
+            faults.append(f'{label}: only_with is empty: leave it out')
+        for link, words in given:
+            if not links or link is not None and link not in links:
+                faults.append(f'{label}: only_with: {link or "the input"} {"is not in `from`" if links else "has no `from`"}')
+            if not words or not isinstance(words, list):
+                faults.append(f'{label}: only_with has a word, or a list of words, for each source')
+            else:
+                faults += [f'{label}: only_with: {word} is not in arrangements.yaml' for word in words if word not in known]
+    return faults, missing
+
+
+def arrangement_faults():
+    """Words that no link uses, and words of a house that do not exist."""
+    known, used = arrangements(), set()
+    for path in (ROOT / 'components').glob('*.yaml'):
+        data = yaml.load(path.read_text(encoding='utf8'), Loader=yaml.BaseLoader)
+        used |= {word for section in ('inputs', 'state') for item in (data.get(section) or {}).values() for _, words in words_of(item) for word in words}
+    faults = [f'{word}: no link has this word in only_with' for word in known if word not in used]
+    for path in sorted((ROOT / 'year').glob('house*.json')):
+        parts = json.loads(path.read_text(encoding='utf8')).get('arrangements', {})
+        faults += [f'year/{path.name}: arrangements: {word} is not in arrangements.yaml' for part, words in parts.items() if part != 'about' for word in words if word not in known]
+    return faults
+
+
 def circles(component):
     """A result of the end of the year comes too late for a component that runs earlier."""
     often = (component.data.get('how_often') or {}).get('is')
@@ -288,7 +343,7 @@ def doubts(component):
 
 def notation(component):
     """What is wrong, and what is missing."""
-    found = [part(component) for part in (options, times, joins, how_often, serving, circles, doubts)]
+    found = [part(component) for part in (options, times, joins, how_often, serving, arranged, circles, doubts)]
     return [text for faults, _ in found for text in faults], [text for _, missing in found for text in missing]
 
 
@@ -332,8 +387,8 @@ if __name__ == '__main__':
         faults = check(Component.load(item))
         bad += bool(faults)
         print(f'{item}: ' + ('ok' if not faults else '\n  '.join(['', *faults])))
-    # A changed choice can break a question, so these are checked with one component too
-    faults = all_faults()
-    bad += bool(faults)
-    print('questions.yaml: ' + ('ok' if not faults else '\n  '.join(['', *faults])))
+    # A changed choice can break a question, and a changed link an arrangement, so these are checked with one component too
+    for file, faults in (('questions.yaml', all_faults()), ('arrangements.yaml', arrangement_faults())):
+        bad += bool(faults)
+        print(f'{file}: ' + ('ok' if not faults else '\n  '.join(['', *faults])))
     sys.exit(bool(bad))

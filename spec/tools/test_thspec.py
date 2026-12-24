@@ -12,7 +12,7 @@ import yaml
 import samples
 import vectors
 from chain import broken_links
-from check import broken_properties, cut_texts, circles, how_often, joins, notation, options, serving, times
+from check import arranged, arrangement_faults, broken_properties, cut_texts, circles, how_often, joins, notation, options, serving, times
 from compare import at_a_limit
 from doubts import Effects, doubt_faults, question_faults, render
 from mutate import Replayed, comparisons, mutants, notices
@@ -311,6 +311,19 @@ class Notation(unittest.TestCase):
                 self.said(serving(toy(**changed, b=('outputs: [H', 'runs: { heating: { meaning: x }, hot-water: { meaning: x } }\noutputs: [H'))), fault, missing)
                 if 'no serves' in missing:
                     self.said(serving(toy(**changed)))
+
+    def test_a_link_that_holds_in_some_arrangements_says_so_in_a_known_word(self):
+        one, text = 'from: tank-totals.phi_vc_sto', 'meaning: x'
+        for fields, meaning, fault, missing in (
+                (one, text, '', ''), (f'{one}, only_with: main-heater', text, '', ''), (f'{one}, only_with: [main-heater, one-group]', text, '', ''),
+                (f'{one}, only_with: {{ tank-totals.phi_vc_sto: main-heater }}', text, '', ''), (f'{one}, only_with: main-heating', text, 'main-heating is not in arrangements.yaml', ''),
+                (f'{one}, only_with: {{ tank-totals: main-heater }}', text, 'tank-totals is not in `from`', ''), ('only_with: main-heater', text, 'has no `from`', ''),
+                (f'{one}, only_with: {{}}', text, 'leave it out', ''), (f'{one}, only_with: []', text, 'a word, or a list', ''),
+                (one, "meaning: 'heat. The link holds for a tank in a home'", '', 'neither only_with nor serves'), (one, "meaning: 'heat. The link is that of a tank for hot water only'", '', 'neither only_with nor serves'),
+                ('from: default-heating-of-a-home.P', "meaning: 'heat. The link holds for a home delivered without heating'", '', '')):
+            with self.subTest(fields, meaning=meaning):
+                self.said(arranged(toy(a=('P: { unit: W, meaning: x }', f'P: {{ unit: W, {fields}, {meaning} }}'))), fault, missing)
+        self.assertEqual(arrangement_faults(), [])
 
     def test_nothing_waits_for_the_end_of_the_year_but_the_end_of_the_year(self):
         for often, source, fault in (('hour', 'cep-of-a-building.SREF', 'too late for a component that runs hour'), ('once', 'cep-of-a-building.SREF', 'too late'),

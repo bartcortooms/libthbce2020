@@ -1,6 +1,6 @@
 # How the components make a year
 
-A component is one calculation. This page joins them: what an hour does, what happens once a day, what the next hour receives, and how to test a whole year. It covers one house with one zone and one group: first its Bbio, then its [energy use](#the-year-of-energy-use-and-its-cep) (Th-C, the Cep) and its [summer comfort](#the-year-of-summer-comfort-and-its-dh) (Th-D, the DH). Last comes [what a builder still has to decide](#what-a-builder-still-has-to-decide). Buffer spaces, automatic blinds, a second group and cooling equipment are not in it.
+A component is one calculation. This page joins them: what an hour does, what happens once a day, what the next hour receives, and how to test a whole year. It covers one house with one zone and one group: first its Bbio, then its [energy use](#the-year-of-energy-use-and-its-cep) (Th-C, the Cep) and its [summer comfort](#the-year-of-summer-comfort-and-its-dh) (Th-D, the DH). Last comes [what a builder still has to decide](#what-a-builder-still-has-to-decide). Cooling equipment and a tank for the heating come in [two more homes](#two-more-homes). Buffer spaces, automatic blinds and a second group are not in it.
 
 [`tools/year.py`](tools/year.py) does what this page says for the Bbio. It reads the formulas from `components/` and holds none of its own, and takes about 12 seconds for a year:
 
@@ -122,6 +122,7 @@ The parts of `house.json`:
 - **Overhang.** Only the south window has one, 0.5 m deep and level with the top of the window (`d_hp` = 0). It does not shade the south wall or a thermal bridge. That is a choice for this house and not a rule.
 - **Thermal bridges** are vertical (`beta` = 90), also those of the roof and the floor.
 - All four windows can open.
+- One number for an input that has `per`, such as `S_f_c_v_k` or `i_clim`, holds for every element.
 - A key without a letter at the end, such as `alpha`, `beta` or `d_hm`, is the input of sun-and-sky-on-a-surface, shading-by-horizon and shading-by-masks. `beta_k` and `beta_b` go there as `beta` too, and `alpha_b` as `alpha`.
 
 `tools/year.py --house` checks this file: it leaves out and changes each value in turn. The year needs every value, and those in `without_effect` change nothing. Some facts in the other parts change nothing either, because the Bbio does not use them (the solar factors under conditions e, all names that end in `_e` and `S_f_e_k`, `S_f_e_l`), or because this house has no use for them (the size of a window without overhang or fins).
@@ -206,7 +207,8 @@ This part and the next say only what differs from the Bbio above. The formulas, 
 1. reference-area, equivalent-emitter-of-a-group and hot-water-taps. The emitter replaces the conventional one of the Bbio.
 2. heat-pump-performance-table and heat-pump-part-load-data for the heating.
 3. Run `heat-pump` only: heat-pump-water-heater-data, and from its results the two components of step 2 once more, for the hot water.
-4. legal-time and zone-schedules for all 8760 hours, because restart-of-heating looks up to six hours ahead. After hour 8760 come hours 1 to 6 of the same year (**ours**).
+4. setpoint-of-a-tank for the tank of hot water, and in the home `buffer` below also for the tank of the heating.
+5. legal-time and zone-schedules for all 8760 hours, because restart-of-heating looks up to six hours ahead. After hour 8760 come hours 1 to 6 of the same year (**ours**).
 
 ### One hour
 
@@ -284,11 +286,13 @@ The house of run `element`, each time with one other piece of equipment. The two
 
 **A link goes before a value in a house file.** `house-cep.json` gives 0 for what its house does not have, and in another home a component may calculate it. The value then counts only in the runs that no link serves. `given_by_a_link` in the two files lists the values that no longer count, and `run.sh` checks the list. With 0 for the heat of the fans in `phi_vent_loc_vc` the Cep of `cooled` would be 0.66 higher.
 
+**Arrangements.** `arrangements` in the house files lists the words of `only_with` ([FORMAT.md](FORMAT.md#links)) that are true of the house, of each generation and of the heater of the tank. A link whose word is not there is not followed, and the value comes from `not_there`. So recovered-losses takes no `phi_dec_vc_sto` here, although tank-totals calculates it: that is for tanks in the homes, and these losses are in `phi_vc_tot` already. Counted twice, they would give `buffer` a DH of 522.97 and a Cep of 90.003, not 496.60 and 91.800.
+
 **The hour of `cooled`.** Before the year also equivalent-cooling-emitter-of-a-group, cooling-machine-performance-table and heat-pump-part-load-data for cooling. In the hour:
 
 1. After the run `real-power`: fans-of-the-emitters, cooling-coils-of-the-emitters, water-balance-with-drying in place of water-balance-of-a-group, cooling-need-with-drying.
 2. The heating pipes, then the same three components for the cooling pipes. demand-of-a-group-on-the-generators gets two networks.
-3. Cooling first: demand-and-temperature-for-cooling, demand-on-a-machine-that-cools, heat-pump-at-full-load, heat-pump-in-an-hour. Then generation-control and the run for heating.
+3. Cooling first: demand-and-temperature-for-cooling, demand-on-a-machine-that-cools, heat-pump-air-source, heat-pump-at-full-load, heat-pump-in-an-hour. Then generation-control and the run for heating.
 
 The summer year has no cooling (`i_clim` 0), so it leaves all of this out.
 
@@ -347,7 +351,7 @@ long-heat-storage takes `theta_mq_end` of the run `real-power` in the hours befo
 
 Days 207 to 217 give 471 of the 476, so DH hangs almost entirely on eleven days.
 
-A summer year of a house with pipes and a tank, as for the `DH` above, adds the steps for heating and hot water of the energy year. Its generation for heating takes the season of the group (**ours**: season-of-a-generation is for Th-C only).
+A summer year of a house with pipes and a tank, as for the `DH` above, adds the steps for heating and hot water of the energy year. **Two files then have the same inputs:** the equipment and `not_there` are those of `house-cep.json` and of the file of the home, without its part `replaced`. From `house-dh.json` come only the weather, the part `replaced`, and the inputs of a component that `house-cep.json` does not have. Its generation for heating takes the season of the group (**ours**: season-of-a-generation is for Th-C only).
 
 ## Comparing the years of energy use and summer comfort
 
@@ -385,7 +389,7 @@ Not shown: one invented house in one invented year. No published Cep or DH has b
 No field of the components says this. For the invented house this page or the data do.
 
 - **The order** of the components within an hour, and that all states are replaced together at its end.
-- **Which components a project has,** and what is absent: 0, 1 or an empty list for equipment that it does not have, as in the part `not_there`.
+- **Which components a project has,** which words of `arrangements.yaml` are true of it, and what is absent: 0, 1 or an empty list for equipment that it does not have, as in the part `not_there`.
 - **Inputs that no source serves in this run,** what each element of a list stands for, lists that count, and first values that have only a name. [`given.json`](year/given.json) has every one of them for this house. `tools/rust/run.sh` checks that the Rust program gives these and no others.
 - **The end of the year** for what looks ahead.
 - **Which DH belongs to the Cep:** that of the same house.

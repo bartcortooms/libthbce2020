@@ -46,10 +46,10 @@ inputs:
   z_reg_base: { unit: '1', meaning: 'zone with the temperature sensor, from 1 at the bottom to 4 at the top. See the reading zone-of-the-sensor' }
   V_z: { unit: L, from: tank-losses, meaning: volume of each zone }
   V_p_h: { unit: L, from: [tank-draw-through-a-coil.V_p_coil, tank-draw-through-an-exchanger.V_p, tank-draw.V_p], take: all, collect: { sum: run }, meaning: 'water drawn in this hour, printed Vp(h): the sum over all passes, for hot water and for the heating. For a coil in the tank it is the water that ran through the coil, see the reading draw-through-a-coil. See the reading draws-that-count' }
-  theta_b1_drawn: { unit: degC, from: tank-zones.theta_b1, run: draw-4, meaning: 'temperature of zone 1 after the last draw of this hour, printed θbz(i−1). The link is that of a tank for hot water only. If the tank serves the heating, it is the run rooms-4. The same holds for the next three. The names with drawn are ours' }
-  theta_b2_drawn: { unit: degC, from: tank-zones.theta_b2, run: draw-4, meaning: 'the same for zone 2' }
-  theta_b3_drawn: { unit: degC, from: tank-zones.theta_b3, run: draw-4, meaning: 'the same for zone 3' }
-  theta_b4_drawn: { unit: degC, from: tank-zones.theta_b4, run: draw-4, meaning: 'the same for zone 4' }
+  theta_b1_drawn: { unit: degC, from: tank-zones.theta_b1, run: draw-4, only_with: hot-water-only, meaning: 'temperature of zone 1 after the last draw of this hour, printed θbz(i−1). The link is that of a tank for hot water only. If the tank serves the heating, it is the run rooms-4. The same holds for the next three. The names with drawn are ours' }
+  theta_b2_drawn: { unit: degC, from: tank-zones.theta_b2, run: draw-4, only_with: hot-water-only, meaning: 'the same for zone 2' }
+  theta_b3_drawn: { unit: degC, from: tank-zones.theta_b3, run: draw-4, only_with: hot-water-only, meaning: 'the same for zone 3' }
+  theta_b4_drawn: { unit: degC, from: tank-zones.theta_b4, run: draw-4, only_with: hot-water-only, meaning: 'the same for zone 4' }
   phi_pertes_1: { unit: W, from: tank-losses, meaning: 'heat lost by zone 1 in this hour' }
   phi_pertes_2: { unit: W, from: tank-losses, meaning: 'the same for zone 2' }
   phi_pertes_3: { unit: W, from: tank-losses, meaning: 'the same for zone 3' }

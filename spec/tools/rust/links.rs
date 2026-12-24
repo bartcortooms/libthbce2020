@@ -1,4 +1,4 @@
-//! Calls components by name and finds each input by what its own fields say: `from`, `take`, `serves`, `run`, `step`, `collect`, `per`, `window`, `initial`.
+//! Calls components by name and finds each input by what its own fields say: `from`, `take`, `serves`, `only_with`, `run`, `step`, `collect`, `per`, `window`, `initial`.
 //! What no field says comes with the call. Order: with the call, link, data of the element or use, data of the component, value of the hour, first value, data of the house.
 //! A result has an address: component, `@` and what it was calculated for (a window, the generation `heating`) or its run, and the name. Nothing here knows a formula or a component.
 use crate::support::{Refusal, Word};
@@ -14,6 +14,8 @@ pub struct Input {
     pub name: &'static str, pub state: bool, pub choice: bool, pub per: &'static str, pub from: &'static [&'static str], pub runs: &'static [&'static str],
     /// The runs or services that each source counts for. Empty: all.
     pub serves: &'static [&'static [&'static str]],
+    /// The words that must be true of what is calculated, for each source.
+    pub only: &'static [&'static [&'static str]],
     pub step: &'static str, pub take: &'static str, pub how: &'static str, pub what: &'static str, pub apart: &'static [&'static str], pub window: &'static str, pub first: &'static str,
 }
 pub type Chosen = Vec<(&'static str, &'static str)>;
@@ -138,8 +140,9 @@ impl World {
         let usage = tag.split('/').next().unwrap();
         let me = address(c.name, tag, i.name);
         let now = tag.rsplit('/').next().unwrap();
-        let serves = |n: usize| i.serves[n].is_empty() || i.serves[n].contains(&now);
-        // links that all hold for other runs give nothing, also no first value: `meaning` says what to take, and the call must bring it
+        let is = |word: &str| ["*", usage].iter().any(|s| self.data.get(*s).and_then(|d| d.get("arrangements")).map_or(false, |v| matches!(v, Val::Ws(l) if l.contains(&word))));
+        let serves = |n: usize| (i.serves[n].is_empty() || i.serves[n].contains(&now)) && i.only[n].iter().all(|word| is(word));
+        // links that all hold for other runs or arrangements give nothing, also no first value: `meaning` says what to take, and the call must bring it
         let elsewhere = picked.is_none() && !i.from.is_empty() && (0..i.from.len()).all(|n| !serves(n));
         if i.step == "run" && picked.is_none() && !elsewhere {
             return Source::LastRun(i.from.iter().enumerate().filter(|(n, _)| serves(*n)).flat_map(|(_, l)| {
@@ -161,7 +164,9 @@ impl World {
                 continue;
             }
             if let Some(id) = self.find(l, i.runs[n], tag, good) { found.push((if picked.is_some() { "" } else { of }, vec![id])); continue; }
-            let each: Vec<usize> = self.members.get(i.per).into_iter().flatten().filter_map(|t| self.ids.get(&address(of, t, out)).copied()).filter(|n| good(&self.slots[*n])).collect();
+            // tanks and heaters have a calculation of their own too: a component of the group or the house takes that of each
+            let of_all = if tag.is_empty() && ["sto", "gnr"].contains(&i.per) { "gen" } else { i.per };
+            let each: Vec<usize> = self.members.get(of_all).into_iter().flatten().filter_map(|t| self.ids.get(&address(of, t, out)).copied()).filter(|n| good(&self.slots[*n])).collect();
             if !each.is_empty() { found.push((of, each)); }
         }
         let ids: Vec<usize> = found.iter().flat_map(|f| f.1.clone()).collect();

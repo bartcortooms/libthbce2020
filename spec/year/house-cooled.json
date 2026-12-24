@@ -5,6 +5,11 @@
   "i_clim": 1,
   "cooled": "yes"
  },
+ "arrangements": {
+  "about": "In place of the list of the same part in house-cep.json.",
+  "house": ["one-group", "one-network", "season-with-cooling", "not-on-a-shared-solar-loop", "not-behind-a-central-solar-tank"],
+  "heating": ["heats-rooms", "cools-rooms", "main-heater", "heater-without-a-tank", "heat-pump-without-limits", "not-in-a-cascade"]
+ },
  "house": {
   "equivalent-emitter-of-a-group": {
    "convection": ["warm-air"],
@@ -193,5 +198,5 @@
    }
   }
  },
- "given_by_a_link": ["energy-use-of-a-zone-or-building.W_vent_loc_tot", "generation-totals#heating.Q_cef_2_50", "heating-and-cooling-need.P_em_eq_fr", "heating-and-cooling-need.P_sd_eq_fr", "heating-and-cooling-need.Rat_eff_fr", "heating-and-cooling-need.delta_vs_eq_fr", "heating-and-cooling-need.delta_vt_eq_fr", "recovered-losses.phi_vent_loc_vc", "source-electricity-by-use#heating.R_pui_dispo", "source-electricity-by-use.i_a_refroidi", "source-electricity-by-use.tau_charge_fr"]
+ "given_by_a_link": ["energy-use-of-a-zone-or-building.W_vent_loc_tot", "generation-control#heating.i_a_refroidi", "generation-totals#heating.Q_cef_2_50", "heating-and-cooling-need.P_em_eq_fr", "heating-and-cooling-need.P_sd_eq_fr", "heating-and-cooling-need.Rat_eff_fr", "heating-and-cooling-need.delta_vs_eq_fr", "heating-and-cooling-need.delta_vt_eq_fr", "recovered-losses.phi_vent_loc_vc", "source-electricity-by-use#heating.R_pui_dispo", "source-electricity-by-use.Aut_fr", "source-electricity-by-use.i_a_refroidi", "source-electricity-by-use.tau_charge_fr"]
 }

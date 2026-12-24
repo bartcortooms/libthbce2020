@@ -42,11 +42,11 @@ inputs:
   dtheta_ap: { unit: K, meaning: 'hysteresis: how far the water may cool below 55 °C before the thermostat reacts, from 0 to 20 K (Table 284, p. 1102). No effect with default' }
   z_ap: { unit: '1', meaning: 'zone in which the backup gives its heat, from 1 at the bottom to 4 at the top. It heats this zone and those above it. See the reading zone-of-the-backup' }
   z_reg_ap: { unit: '1', meaning: 'zone with the temperature sensor of the backup, from 1 to 4. The table has no conventional value (p. 1102), so it must be entered. Below z_ap, the backup does not warm its own sensor' }
-  V_1: { unit: L, from: tank-losses.V_z, meaning: 'volume of zone 1. The link holds for four equal zones, so with a backup only for f_aux = 0.5, the default (p. 1091). For another f_aux, zones 1 and 2 each hold (1 − f_aux) / 2 of the tank, and zones 3 and 4 each f_aux / 2' }
-  V_2: { unit: L, from: tank-losses.V_z, meaning: the same for zone 2 }
-  V_3: { unit: L, from: tank-losses.V_z, meaning: the same for zone 3 }
-  V_4: { unit: L, from: tank-losses.V_z, meaning: the same for zone 4 }
-  V_p_h: { unit: L, from: tank-draw, run: draw-4, meaning: 'water drawn in this hour, printed Vp(h). The link holds for f_aux = 0.5, where four passes are the most (Eq. 1950, p. 1157)' }
+  V_1: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: 'volume of zone 1. The link holds for four equal zones, so with a backup only for f_aux = 0.5, the default (p. 1091). For another f_aux, zones 1 and 2 each hold (1 − f_aux) / 2 of the tank, and zones 3 and 4 each f_aux / 2' }
+  V_2: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 2 }
+  V_3: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 3 }
+  V_4: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 4 }
+  V_p_h: { unit: L, from: tank-draw, run: draw-4, only_with: four-equal-zones, meaning: 'water drawn in this hour, printed Vp(h). The link holds for f_aux = 0.5, where four passes are the most (Eq. 1950, p. 1157)' }
   theta_b1_base: { unit: degC, from: tank-zones.theta_b1, run: base, meaning: 'temperature of zone 1 after the heat of the base and the losses of this hour, the last pass before the backup (p. 1161), printed θbz(i−1). The names with base are ours' }
   theta_b2_base: { unit: degC, from: tank-zones.theta_b2, run: base, meaning: the same for zone 2 }
   theta_b3_base: { unit: degC, from: tank-zones.theta_b3, run: base, meaning: the same for zone 3 }

@@ -32,7 +32,7 @@ inputs:
   poste: { unit: choice, per: amount, one_of: [ch, ecs], meaning: 'heating or hot water. The pages name no cooling with wood' }
   Is_Generateur_Poele: { unit: choice, per: amount, one_of: ['yes', 'no'], meaning: 'whether the heater is a wood stove or an insert (p. 1367). Every other wood heater is a boiler' }
   Type_Combustible_Bois: { unit: choice, per: amount, one_of: [buche, plaquettes, granules], meaning: 'fuel of the heater: logs, wood chips or pellets (p. 1367)' }
-  Q: { unit: Wh, per: amount, from: [wood-stove.Q_cef_1_40, combustion-boiler.Q_cef_1_engen, combustion-boiler.Q_cef_3_engen], take: all, meaning: 'final energy of the wood, on the lower heating value, printed Qcef(poste;énergie) with gnr above. Only from boilers that burn wood. For a zone multiply that of a shared heater by the share of the zone first: the link gives the whole heater. The name is ours' }
+  Q: { unit: Wh, per: amount, from: [wood-stove.Q_cef_1_40, combustion-boiler.Q_cef_1_engen, combustion-boiler.Q_cef_3_engen], take: all, only_with: { combustion-boiler.Q_cef_1_engen: burns-wood, combustion-boiler.Q_cef_3_engen: burns-wood }, meaning: 'final energy of the wood, on the lower heating value, printed Qcef(poste;énergie) with gnr above. Only from boilers that burn wood. For a zone multiply that of a shared heater by the share of the zone first: the link gives the whole heater. The name is ours' }
 
 equations:
   aire: { unit: m**2, eq: '2444, 2476', page: '1374, 1376, 1377', is: no_area, meaning: 'the area by which the energy is divided. The name is ours' }

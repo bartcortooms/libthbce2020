@@ -39,10 +39,10 @@ inputs:
   theta_amb: { unit: degC, from: air-around-the-generation, meaning: 'temperature of the air around the tank. Used only with independent' }
   dtheta_reg_bcl_ch: { unit: K, meaning: 'control value of the coil: how much warmer than the air around it the tank must be, 0 or more. The page gives no usual value. Used only with independent. See the reading control-value-with-a-connected-heater' }
   z_ech_ch: { unit: '1', meaning: 'zone in which the coil stands, from 1 at the bottom to 4 at the top. Both kinds of installation have it in zone 2 (Eqs. 2129 and 2143, pp. 1223 and 1233)' }
-  V_1: { unit: L, from: tank-losses.V_z, meaning: 'volume of zone 1, at the bottom, printed Vz. The link holds for four equal zones, so only for f_aux = 0.5, the default (p. 1091). For another f_aux, zones 1 and 2 each hold (1 − f_aux) / 2 of the tank, and zones 3 and 4 each f_aux / 2' }
-  V_2: { unit: L, from: tank-losses.V_z, meaning: the same for zone 2 }
-  V_3: { unit: L, from: tank-losses.V_z, meaning: the same for zone 3 }
-  V_4: { unit: L, from: tank-losses.V_z, meaning: the same for zone 4 }
+  V_1: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: 'volume of zone 1, at the bottom, printed Vz. The link holds for four equal zones, so only for f_aux = 0.5, the default (p. 1091). For another f_aux, zones 1 and 2 each hold (1 − f_aux) / 2 of the tank, and zones 3 and 4 each f_aux / 2' }
+  V_2: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 2 }
+  V_3: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 3 }
+  V_4: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 4 }
   theta_b1_drawn: { unit: degC, from: tank-zones.theta_b1, run: draw-4, meaning: 'temperature of zone 1 after the last draw of hot water in this hour, printed θbz(Nbiter_vp). If nothing was drawn, that at the end of the previous hour. The names with drawn are ours' }
   theta_b2_drawn: { unit: degC, from: tank-zones.theta_b2, run: draw-4, meaning: the same for zone 2 }
   theta_b3_drawn: { unit: degC, from: tank-zones.theta_b3, run: draw-4, meaning: the same for zone 3 }

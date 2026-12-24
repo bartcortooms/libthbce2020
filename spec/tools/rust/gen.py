@@ -484,6 +484,11 @@ class Gen:
                 if set(serves) - set(links):
                     raise Untranslatable(f'{n}: serves names {set(serves) - set(links)}, which is no source')
                 serves = [serves.get(l, []) for l in links]
+                only = item.get('only_with') or {}
+                only = {k if '.' in k else f'{k}.{n}': v for k, v in only.items()} if isinstance(only, dict) else {l: only for l in links}
+                if set(only) - set(links):
+                    raise Untranslatable(f'{n}: only_with names {set(only) - set(links)}, which is no source')
+                only = [[only[l]] if isinstance(only.get(l), str) else only.get(l, []) for l in links]
                 index = indexes.get(per)
                 window = index.get('window', '') if isinstance(index, dict) else ''
                 first = item['initial']['is'] if isinstance(item.get('initial'), dict) else ''
@@ -496,7 +501,7 @@ class Gen:
                 apart = [l.split('.')[0] for l, w in own.items() if w == ['each']]
                 choice = item['unit'] == 'choice'
                 fields.append(f'{ident(n)}: v[{len(rows)}].{"word" if choice else "number"}{"s" if per else ""}("{n}")?')
-                rows.append(f'    Input {{ name: {q(n)}, state: {q(title == "State")}, choice: {q(choice)}, per: {q(per)}, from: &{q(links)}, runs: &{q(runs)}, serves: &[{", ".join("&" + q(s) for s in serves)}], step: {q(item.get("step", ""))}, take: {q(item.get("take", ""))}, '
+                rows.append(f'    Input {{ name: {q(n)}, state: {q(title == "State")}, choice: {q(choice)}, per: {q(per)}, from: &{q(links)}, runs: &{q(runs)}, serves: &[{", ".join("&" + q(s) for s in serves)}], only: &[{", ".join("&" + q(o) for o in only)}], step: {q(item.get("step", ""))}, take: {q(item.get("take", ""))}, '
                             f'how: {q(how)}, what: {q(what)}, apart: &{q(apart)}, window: {q(",".join(window) if isinstance(window, list) else window)}, first: {q(str(first))} }},')
             build.append(f'{title} {{ {", ".join(fields)} }}')
         results = []

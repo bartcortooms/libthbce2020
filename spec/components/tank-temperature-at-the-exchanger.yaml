@@ -25,14 +25,14 @@ how_to_use: >
 inputs:
   z_ech: { unit: '1', meaning: 'number of the lowest zone that holds the exchanger, from 1 at the bottom to 4 at the top. For the base it is z_base, which is 1 (Eq. 1947, p. 1156, and Eq. 1980, p. 1179). For the backup it is z_ap (p. 1096)' }
   hrel_ech: { unit: '1', meaning: 'height of the exchanger, from the bottom of zone z_ech up, as a share of the height of the tank: hrel_ech_base or hrel_ech_ap, from 0 to 1 (Table 281, p. 1088). 0 stands for an exchanger in one zone only (Eq. 1781). See the readings share-of-what and no-height-known' }
-  V_1: { unit: L, from: tank-losses.V_z, meaning: 'volume of zone 1, printed v_z. The link holds for four equal zones. In a tank with a backup they are equal only for f_aux = 0.5, the default. For another f_aux, zones 1 and 2 each hold (1 − f_aux) / 2 of the tank, and zones 3 and 4 each f_aux / 2 (p. 1091)' }
-  V_2: { unit: L, from: tank-losses.V_z, meaning: the same for zone 2 }
-  V_3: { unit: L, from: tank-losses.V_z, meaning: the same for zone 3 }
-  V_4: { unit: L, from: tank-losses.V_z, meaning: the same for zone 4 }
-  theta_b1_drawn: { unit: degC, from: tank-zones.theta_b1, run: draw-4, meaning: 'temperature of zone 1 after the last draw of this hour, printed θbz(i−1). The link holds if four passes are the most, so with a backup for f_aux = 0.5 (Eq. 1950, p. 1157). If nothing was drawn, it is the temperature at the end of the previous hour. The names with drawn are ours. See the readings which-pass and backup-before-or-after-the-base' }
-  theta_b2_drawn: { unit: degC, from: tank-zones.theta_b2, run: draw-4, meaning: the same for zone 2 }
-  theta_b3_drawn: { unit: degC, from: tank-zones.theta_b3, run: draw-4, meaning: the same for zone 3 }
-  theta_b4_drawn: { unit: degC, from: tank-zones.theta_b4, run: draw-4, meaning: the same for zone 4 }
+  V_1: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: 'volume of zone 1, printed v_z. The link holds for four equal zones. In a tank with a backup they are equal only for f_aux = 0.5, the default. For another f_aux, zones 1 and 2 each hold (1 − f_aux) / 2 of the tank, and zones 3 and 4 each f_aux / 2 (p. 1091)' }
+  V_2: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 2 }
+  V_3: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 3 }
+  V_4: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 4 }
+  theta_b1_drawn: { unit: degC, from: tank-zones.theta_b1, run: draw-4, only_with: [hot-water-only, four-equal-zones], meaning: 'temperature of zone 1 after the last draw of this hour, printed θbz(i−1). The link holds if four passes are the most, so with a backup for f_aux = 0.5 (Eq. 1950, p. 1157). If the tank serves the heating, it is the run rooms-4, or coil if a coil takes the heat for the rooms. If nothing was drawn, it is the temperature at the end of the previous hour. The names with drawn are ours. See the readings which-pass and backup-before-or-after-the-base' }
+  theta_b2_drawn: { unit: degC, from: tank-zones.theta_b2, run: draw-4, only_with: [hot-water-only, four-equal-zones], meaning: the same for zone 2 }
+  theta_b3_drawn: { unit: degC, from: tank-zones.theta_b3, run: draw-4, only_with: [hot-water-only, four-equal-zones], meaning: the same for zone 3 }
+  theta_b4_drawn: { unit: degC, from: tank-zones.theta_b4, run: draw-4, only_with: [hot-water-only, four-equal-zones], meaning: the same for zone 4 }
 
 runs:
   base: { page: 1096, meaning: 'for the exchanger of the main heater, or of the solar loop. The names of the runs are ours' }
