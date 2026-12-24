@@ -1681,8 +1681,8 @@ describe('Atelier palette', () => {
     const css = readFileSync(new URL('../studio.css', folder), 'utf8'),
       named = [...css.matchAll(/var\(--([\w-]+)\)/g)]
         .map(match => match[1])
-        // Fonts, a colour set by the drawing, how much of each calculation is done, and where the bar ended before.
-        .filter(name => !['ui', 'text', 'element-colour', 'bbio', 'dh', 'cep', 'was'].includes(name))
+        // Fonts, widths, a colour set by the drawing, how much of each calculation is done, and where the bar ended before.
+        .filter(name => !['ui', 'text', 'math', 'rail', 'side', 'element-colour', 'bbio', 'dh', 'cep', 'was'].includes(name))
     expect(named.filter(name => !(name in palette))).toEqual([])
   })
 })
