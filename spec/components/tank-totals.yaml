@@ -1,6 +1,6 @@
 id: tank-totals
 title: What a storage tank gave, used and lost
-version: 0.5.1
+version: 0.5.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -17,7 +17,7 @@ how_often: { is: hour }
 how_to_use: >
   Run it once per set of identical tanks and per hour, as the last step. For a solar tank with a coil for the rooms (sheets 9.19 and 9.20), run it for the hot water alone, with what the backup used for the tank, and not for the rooms, as Q_cons: all of that counts for hot water (Note 2 under Eq. 2135, p. 1228, for sheet 9.19. Sheet 9.20 has no such note under Eq. 2151, p. 1239. We do the same there), and the count of hours is the same (Eqs. 2132 and 2146). heating-from-a-solar-tank gives the heat for the rooms, and solar-loop the electricity of the pump. tank-draw gives the order of the hour.
   Q_fou_ECS goes to generation-control, as Q_fou_1 of the next hour, in the place of Q_fou of a heater. So what was left over is asked again. Q_cef_3_50 and phi_vc_sto go to generation-totals, run for the generation of the tank. For a house with electric radiators that is a generation of its own (reading one-generation-or-two of generation-control). There, pass this Q_cef_3_50 in the place of that of joule-generator, which is for one tank.
-  Page 1162 calls the second an error message and does not say whether the calculation stops. Here it does not. Both change no energy. See accuracy for what rounding does to them. They do not go to generation-totals, whose warnings are about heaters without a tank (reading rest-of-a-tank there).
+  Page 1162 calls the second an error message and does not say whether the calculation stops. Here it does not. Both change no energy. See accuracy for what rounding does to them. A tank with a coil or an exchanger for hot water has a rule of its own: more than 12 hours with a rest on end stop the calculation (pp. 1140 and 1145). They do not go to generation-totals, whose warnings are about heaters without a tank (reading rest-of-a-tank there).
   A tank for heating only: give 0 for Q_req_ECS and Q_w_sto_unit_report, and heating as id_fou_sto. For hot water only give 0 for Q_req_CH and Q_w_sto_unit_report_ch, and hot-water. Q_fou_CH and Q_cef_1_50 then go where Q_fou_ECS and Q_cef_3_50 go for hot water.
   A heater that burns gas, oil or wood has other as id_engen: its fuel comes out as Q_cef_1_engen and Q_cef_3_engen, which go to energy-use-of-a-zone-or-building, and the electricity of its auxiliaries as Q_cef_1_50 and Q_cef_3_50. They replace what the sheet of that heater gives for the tank (note under Eq. 1960, p. 1163). What the same heater gives to the rooms without the tank is not in them.
   This is a tank with one heater. For a heat pump or a boiler exchanger-of-a-tank-heater has the order of the hour. The Q_cons of a heat pump is all that the machine itself uses, also at rest. The fans or pumps at its source are not in it and go to generation-totals. See the readings power-at-rest-of-a-heat-pump and pumps-and-fans-at-the-source.
@@ -39,7 +39,7 @@ inputs:
   Nb_assembl: { unit: '1', meaning: 'number of identical tanks, each with its heater. Page 1153 describes it for solar tanks with a backup heater only. We use it for one heater too, as Eqs. 1514 and 1516 of 2012 do (pp. 1006 and 1008)' }
   Q_w_sto_unit_report: { unit: Wh, from: [tank-draw-through-a-coil, tank-draw-through-an-exchanger, tank-draw], take: one, run: draw-4, meaning: 'energy that one tank could not give to the hot water in this hour. 0 for a tank for heating only' }
   Q_cons: { unit: Wh, from: [joule-generator, heat-pump-hot-water-before-heating, heat-pump-in-an-hour, combustion-boiler.Q_cef_3_engen], take: one, run: { heat-pump-in-an-hour: hot-water, heat-pump-hot-water-before-heating: hot-water }, meaning: 'energy used by the heater of one tank, or by all machines that warm one tank together: electricity, or the fuel if id_engen is other. The link is that of a tank that makes hot water, alone or beside the heating. For a tank for heating only, take the run heating of a heat pump, or Q_cef_1_engen of a boiler. Never take Q_cons of a boiler: it contains what the boiler gives to the rooms without the tank. For a heat pump it contains the power at rest. See the reading machines-and-tanks' }
-  W_aux_pro: { unit: Wh, from: [heat-pump-hot-water-before-heating, heat-pump-in-an-hour, combustion-boiler.Q_cef_3_50], take: one, run: { heat-pump-in-an-hour: hot-water, heat-pump-hot-water-before-heating: hot-water }, meaning: 'electricity of the auxiliaries of that heater, printed Waux_pro. Take the same run as for Q_cons. For a heat pump it is the power at rest, which Q_cons contains already. 0 for an electric element. No effect with the chosen reading if id_engen is electricity. For a boiler it is its electricity, which Q_cons does not contain' }
+  W_aux_pro: { unit: Wh, from: [heat-pump-hot-water-before-heating, heat-pump-in-an-hour, combustion-boiler.Q_cef_3_50], take: one, run: { heat-pump-in-an-hour: hot-water, heat-pump-hot-water-before-heating: hot-water }, meaning: 'electricity of the auxiliaries of that heater, printed Waux_pro. Take the same run as for Q_cons. For a heat pump it is the power at rest, which Q_cons contains already. After hot water in the same hour it can be more than Q_cons (Eqs. 1325 and 1337, pp. 819 and 820). 0 for an electric element. No effect with the chosen reading if id_engen is electricity. For a boiler it is its electricity, which Q_cons does not contain' }
   phi_pertes: { unit: W, from: tank-losses, meaning: 'heat lost by one tank in this hour. Table 290 (p. 1154) gives it in Wh, over one hour' }
   W_circ_prim: { unit: Wh, from: exchanger-for-hot-water-in-an-hour, meaning: 'electricity of the pump between one tank and an exchanger for hot water beside it (Eqs. 1907 and 1908, p. 1138). 0 without such an exchanger. See the reading pump-of-an-exchanger' }
   Id_pos_gen: { unit: '1', meaning: '1 if the generation, and so the tank, is in the heated volume, 0 if not (Table 290, p. 1153). The tanks in the homes behind a central solar tank are always inside: 1 (p. 1204)' }
@@ -91,7 +91,7 @@ readings:
   tank-for-both-without-a-demand:
     kind: gap
     question: If a tank for hot water and heating is heated in an hour in which nothing is asked, for which use does the energy count?
-    where: Note 2 under Eq. 1960, p. 1163, with pp. 667 and 668
+    where: Note 2 under Eq. 1960, p. 1163, with the notes on pp. 1228 and 1239, against pp. 667 and 668
     options:
       heating:
         says: For the heating.
@@ -101,13 +101,19 @@ readings:
         says: For the hot water.
         sets:
           part_sans_demande: "1 if id_fou_sto == 'heating' else 0"
-    chosen: heating
+    chosen: hot-water
     because: >
       The formula divides by the sum of the two demands, so it cannot be calculated when both are 0. The note under it gives such an hour to the heating for a tank that serves only that, and to the hot water for a tank for hot water only. It does not name a tank for both.
-      Page 667 gives what a heater for both services uses without any demand to the heating, and p. 668 repeats it for a machine that also cools. Against it, those lines are about heaters and not about tanks, and the note of 2012 named the tank for both with the hot water. In summer such a tank then uses energy for heating.
+      The two sheets on solar tanks for both uses divide the electricity of the solar pump by the same formula, and their notes give such an hour to the hot water (Note 3 on p. 1228 and Note 2 on p. 1239).
+      Against it, p. 667 gives what a heater for both services uses without any demand to the heating, p. 668 repeats it for a machine that also cools, and Eq. 1055 (p. 687) divides the fans and pumps at the source by season. But those lines are about a heater at rest. This one works, for the tank that steers it (p. 667).
       The total does not change.
-    in_2012: The same note gives it to the hot water (p. 1008).
-    status: No official answer known.
+    in_2012: The same note names a tank for both, and gives it to the hot water (p. 1008).
+    status: No official answer known. A second judge, who saw only the official documents, chose the same.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: heating
+      against: 'Page 667 gives what a heater for both services uses in an hour without a demand to the heating.'
   rest-of-the-heating-in-the-count:
     kind: wording
     question: Does heat that the tank could not give to the rooms count in the warning for more than 24 hours?
@@ -121,7 +127,7 @@ readings:
           nbh_report_e: nbh_report_e_1 + 1 if Q_w_sto_unit_report != 0 or Q_w_sto_unit_report_ch != 0 else nbh_report_e_1
     chosen: hot-water-only
     because: >
-      Eq. 1780 prints the rest with an extra e at the end. The other indexes with an e in the method stand for hot water, such as em-e (p. 1093) and dp-e (p. 664). Against it, the sentence speaks only of energy that is carried over, the page does not explain the e, and the loop above it also serves the heating. It changes a warning and no energy.
+      Eq. 1780 prints the rest with an extra e at the end. The other indexes with an e in the method stand for hot water, such as em-e (p. 1093) and dp-e (p. 627). Against it, the sentence speaks only of energy that is carried over, the page does not explain the e, and the loop above it also serves the heating. It changes a warning and no energy.
     status: No official answer known.
   several-tanks:
     kind: error
@@ -215,7 +221,6 @@ domain:
   - { require: W_circ_prim >= 0, because: a pump uses electricity }
   - { require: "id_fou_sto != 'heating' or W_circ_prim == 0", because: 'a tank for heating only has no exchanger for hot water' }
   - { require: Q_cons >= 0, because: a heater uses energy and makes none }
-  - { require: "id_engen == 'other' or Q_cons >= W_aux_pro", because: 'the power at rest is a part of what a heat pump uses (Eqs. 1303 to 1324, pp. 816 to 818). An electric heater whose Q_cons leaves out its auxiliaries does not belong here' }
   - { require: Q_w_sto_unit_report_ch >= 0 and Nb_assembl * Q_w_sto_unit_report_ch - Q_req_CH <= Q_req_CH / 1000000000, because: 'the same for the heating' }
   - { require: Q_req_ECS >= 0 and Q_req_CH >= 0, because: a tank is asked for heat and not for cold }
   - { require: "id_fou_sto != 'heating' or Q_req_ECS == 0", because: 'a tank for heating only makes no hot water' }

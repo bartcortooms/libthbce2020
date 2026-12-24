@@ -5,16 +5,16 @@ source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
   section: 9.12.3.2.4.1
-  sheet: 9.12 C_STO_Échangeur ballon
+  sheet: 9.12 C_STO_Accumulateur_ECS en eau technique
 summary: >
   A pump takes warm water from the top of a tank, sends it through a plate exchanger beside it and back to the bottom of the tank, cooler. Hot water is made on the other side.
   The top of the tank gets cooler while this goes on, so the method takes the heat of one hour in up to four passes. This component does one pass: it says how cool the water comes back, how much water is taken, and how much heat is still missing.
 how_often: { is: hour }
 how_to_use: >
-  It takes the place of tank-draw for the hot water. The order of one hour is that of tank-draw, with these changes: flow-of-hot-water-draws and exchanger-for-hot-water-in-an-hour come first, and in each pass tank-zones takes V_p of this component and theta_retour_ballon as theta_entrant. Water leaves zone 4 and comes back in zone 1 (Table 287, p. 1133).
+  It takes the place of tank-draw for the hot water. The order of one hour is that of tank-draw, with these changes: flow-of-hot-water-draws and exchanger-for-hot-water-in-an-hour come first, and in each pass tank-zones takes V_p of this component and theta_retour_ballon as theta_entrant. Water leaves zone 4 (Figure 193, p. 1132) and comes back in zone 1 (Table 287, p. 1133).
   If the tank also serves the heating, the runs rooms-1 to rooms-4 follow. tank-totals takes Q_w_sto_unit_report of draw-4.
   The passes can always all be done: one with nothing to draw takes nothing. Page 1140 stops the calculation if heat is owed for more than 12 hours on end. nbh_report_e of tank-totals does not show that, because it counts all such hours of the year and never goes back to 0. A program must count the hours on end itself.
-  Left out: a separate heater that warms the water further (Eqs. 1914 to 1920, p. 1141), a second tank for the backup heater, and networks with a loop.
+  Left out: a separate heater that warms the water further (Eqs. 1914 to 1920, p. 1141), a second tank for the backup heater, a backup heater inside that warms another part than half of the tank, which allows more passes (Eq. 1950, p. 1157), and networks with a loop.
 
 constants:
   rho_e: { unit: kg/m**3, value: '998', table: '286', page: 1128, meaning: 'density of water in this sheet. Eq. 1899 prints ρw, for the same water' }
@@ -39,7 +39,7 @@ runs:
   draw-1: { page: 1136, meaning: 'the first pass. passage is first, and the tank is as it was at the end of the previous hour' }
   draw-2: { page: 1137, meaning: 'the second. passage is later, and the tank is as draw-1 of tank-zones left it' }
   draw-3: { page: 1137, meaning: the third in the same way }
-  draw-4: { page: '1129, 1157, 1159', meaning: 'the fourth and last. Page 1159 allows no more than Nb_iter,vp passes, for this sheet too, though Eq. 1905 (p. 1137) lists the ends of the loop without it. Figure 190 names Nb_iter_vp, which is 4 for a tank with one heater (Eq. 1950). The names are those of tank-draw' }
+  draw-4: { page: '1129, 1157, 1159', meaning: 'the fourth and last, see the reading number-of-passes. The names are those of tank-draw' }
 
 state:
   theta_b4_before: { unit: degC, from: tank-zones.theta_b4, serves: { tank-zones.theta_b4: draw-1 }, run: heating, step: run, meaning: 'temperature of the top zone before this pass, printed θsortie,ballon (Eq. 1893, p. 1136). The link holds for draw-1. The next passes take it from the run of tank-zones before them', initial: { is: 50, because: note on p. 1092 } }
@@ -96,8 +96,29 @@ readings:
         effect: as-printed
     chosen: after-the-valve
     because: >
-      The sentence above the equation says that a valve brings the water to theta_entree_ech before the exchanger, and the equation itself uses that temperature for the heat. Eq. 1831 starts from it. With the print the water would come back warmer than it leaves the exchanger.
+      The sentence above the equation says that a valve brings the water to theta_entree_ech before the exchanger, and the equation itself uses that temperature for the heat. Eq. 1831 starts from it, though it prints a plus sign where the water cools. With the print the water would come back warmer than it leaves the exchanger.
     status: The text and the other sheet. No official answer known.
+  number-of-passes:
+    kind: contradiction
+    question: After how many passes does the hour end if heat is still missing?
+    where: Eq. 1905, p. 1137, against p. 1159, with Figure 190, p. 1129, and Eq. 1950, p. 1157
+    options:
+      four:
+        says: After four, as for the other tanks.
+      until-nothing-is-missing:
+        says: Only when nothing is missing or the top of the tank is too cool. Go on with the same formulas after draw-4.
+        effect: elsewhere
+        in: caller
+    chosen: four
+    because: >
+      Page 1159 describes the loop for every kind of tank, and allows no more than Nb_iter,vp passes. Figure 190, in this sheet, names the last pass Nb_iter_vp, and that is 4 for a tank with one heater (Eq. 1950). Against it, Eq. 1905 recalls the ends of the loop and does not list that one.
+      Four passes take the content of the tank once. A larger demand stays owed for the next hour.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: until-nothing-is-missing
+      against: 'Equation 1905 (p. 1137) lists when the loop of this very sheet ends, and does not name a largest number of passes.'
   density-of-the-water:
     kind: contradiction
     question: Which density has the water of the tank?

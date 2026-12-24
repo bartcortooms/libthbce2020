@@ -96,7 +96,7 @@ equations:
     eq: '1813, 1814'
     page: '1109, 1110'
     is: 1 if f_p == 1 and demande == 1 and assez_froid == 1 else 0
-    meaning: '1 if the heater works. On the page, a programme that forbids it sets only the energy to 0. See the reading second-condition'
+    meaning: '1 if the heater works. On the page, a programme that forbids it sets only the energy to 0 (p. 1109), which asks the same of the heater. For the two conditions see the reading second-condition'
   theta_moy: { unit: degC, eq: '1815', page: 1110, is: (theta_b1_drawn + theta_b2_drawn + theta_b3_drawn + theta_b4_drawn) / N_zone, meaning: 'mean temperature of the tank after the draws, the fraction in Eq. 1815. The volumes are equal and cancel. The name is ours' }
   Q_manque:
     unit: Wh
@@ -159,14 +159,14 @@ readings:
     chosen: stays-warm
     because: >
       Pages 674 and 678 switch the heaters off for hot water outside its period. They belong to the main algorithm, which is for heaters without a tank (title of §8.17.3.7, p. 673, and p. 674). The tank comes before it (Figure 110, p. 667), and the tank steers its heater (p. 667). Its sheets list no indicator of the period and no condition for it.
-      Against it, a tank stands first in a cascade (p. 673), and p. 678 switches off all heaters of the cascade.
+      Against it, a tank stands first in a cascade (p. 673), p. 674 counts storage systems among the heaters of a cascade, and p. 678 switches off all heaters of the cascade.
       For hot water it has no effect in a house, where water is heated every day. For a tank for the heating only it has: 200 L kept at 45 to 55 °C all summer lose some hundreds of kWh. Page 677 switches the heaters off outside the heating season in the same algorithm for heaters without a tank, so the same reasons hold. In practice such a tank is often switched off.
     status: No official answer known.
     doubt:
       level: medium
       sign: inferred-both-ways
       would_choose: switched-off
-      against: 'Pages 674 and 678 switch off the heaters for hot water outside its period. A tank stands first in a chain of heaters (p. 673), and p. 678 switches off all heaters of the chain.'
+      against: 'Pages 674 and 678 switch off the heaters for hot water outside its period. A tank stands first in a chain of heaters (p. 673) and counts as one of them (p. 674), and p. 678 switches off all heaters of the chain.'
   second-condition:
     kind: gap
     question: Must Eq. 1814 hold as well as Eq. 1813, or is one of them enough?
@@ -298,6 +298,7 @@ readings:
     because: >
       The index is printed. Against it, losses follow from the temperature at the start of their hour, so the losses of this hour already belong to the temperature in the equation. The printed ones belong to the temperature one hour earlier. That matters just after a complete heating. If the lowest zone was
       colder than the air one hour before, its loss was negative, and the limit lies below 55 °C. The tank is at 55 °C, so the heater does not start although water is drawn. It starts one hour later, or on the next day if that was the last permitted hour. This does not look intended, but the page prints it.
+      Eq. 1815 prints no hour for its losses. We take those of this hour, which the tank loses after the draws (Eq. 1786, p. 1097).
     in_2012: Eq. 1489 (p. 983) is the same.
     status: No official answer known.
     doubt:

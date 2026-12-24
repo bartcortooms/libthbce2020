@@ -83,9 +83,9 @@ readings:
         in: yearly-energy-of-a-generation
     chosen: with
     because: >
-      Eq. 1494 adds all kinds of energy, from 10 to 60, and Eq. 1055 (p. 687) has put the auxiliaries of the source in the column of electricity before. So the value is lower than one given by a manufacturer, which leaves some of them out.
+      Eq. 1494 adds all kinds of energy, from 10 to 60, and Eq. 1055 (p. 687) has put the auxiliaries of the source in the column of electricity before. The sheet of the heater puts its own there, as Eq. 1117 (p. 708) does for a boiler. So the value is lower than one given by a manufacturer, which leaves some of them out.
     in_2012: Nothing comparable was looked for.
-    status: Settled by Eqs. 1494 and 1055. In which row Eq. 1055 puts them for a machine that did not cool is another question. See heating-booked-as-cooling in source-electricity-by-use.
+    status: Settled by Eqs. 1494, 1055 and 1117. In which row Eq. 1055 puts them for a machine that did not cool is another question. See heating-booked-as-cooling in source-electricity-by-use.
   source-in-the-auxiliaries:
     kind: contradiction
     question: Do the auxiliaries contain the fans and pumps at the source of a heat pump?

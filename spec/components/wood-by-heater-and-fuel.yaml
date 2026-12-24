@@ -16,7 +16,7 @@ how_often: { is: year-end, because: Ours. It adds up the hours of the year }
 how_to_use: >
   Run it once for a zone or a building, with the wood of the whole year. Give an amount for each wood heater and use. An amount may be one hour or the sum of the year.
   Give only wood. The electricity of a fan or a pellet feeder stays in the column of electricity of energy-by-use-and-kind.
-  A heater that serves several zones enters each zone with the part of that zone: see the reading heater-of-several-zones. In the building it enters once.
+  A heater that serves several zones enters each zone with the part of that zone: see the reading heater-of-several-zones. In the building it enters once, or with the part of the building if it serves other buildings too.
   The twelve results add up to the wood of energy-by-use-and-kind, O_Cef_bois. Cef and Cep do not need them: greenhouse-gas-of-energy does.
 
 indexes:
@@ -97,14 +97,9 @@ readings:
         says: The share of the zone in what is asked of the generation, as for all other energy. It is the sum of Rat_bes of demand-shares-of-a-generation over its groups.
     chosen: its-share
     because: >
-      Broken conservation: with the whole energy in each zone, the zones together would burn more wood than the building. Eqs. 1484 to 1491 (pp. 948 to 950) divide the energy of a generation between groups by their share in the demand, and the wood of the zone in Eq. 2430 follows from that.
-      Against it, the page says that all heaters connected to the zone count and names no share. The results of a building are the same. Eq. 2476 for the building still adds up the heaters of a zone (gnr→zn), which would count a shared one twice.
-    status: No official answer known.
-    doubt:
-      level: medium
-      sign: inferred-both-ways
-      would_choose: whole
-      against: 'Page 1374 adds up the energy of all wood heaters connected to the zone, and its formula has no share.'
+      Broken conservation: with the whole energy in each zone, the zones together would burn more wood than the building. Eqs. 1484 to 1486 (pp. 948 and 949) divide the energy of a generation between groups by their share in the demand, and the wood of the zone in Eq. 2430 follows from that.
+      Against it, the page says that all heaters connected to the zone count and names no share. The results of a building are the same, unless the heater serves other buildings too, as shared pipes for hot water can (p. 1074). Eq. 2476 for the building still adds up the heaters of a zone (gnr→zn), which would count a shared one twice.
+    status: Conservation of energy. No official answer known.
   other-heaters:
     kind: wording
     question: What are the twelve parts?

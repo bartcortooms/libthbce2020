@@ -5,7 +5,7 @@ source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
   section: 9.12.3.1, with the end of 9.10.3.1.3 (p. 1108)
-  sheet: 9.12 C_STO_Échangeur ballon
+  sheet: 9.12 C_STO_Accumulateur_ECS en eau technique
 summary: >
   The method knows how much hot water is drawn in an hour, but not how fast it runs. An exchanger that heats this water needs the flow: the faster the water runs, the less warm it gets.
   This component divides the water of the hour into equal draws of 8 minutes at 6 litres per minute, assumes that some of them happen at the same time, and gives the flow that follows.
@@ -13,7 +13,7 @@ how_often: { is: hour }
 how_to_use: >
   Run it once per hour for a tank of heating water that makes hot water through an exchanger, inside the tank or beside it. qv_aval, theta_retour_aval and theta_depart_aval go to tank-draw-through-a-coil, or to exchanger-for-hot-water-in-an-hour and tank-draw-through-an-exchanger. t_puis is only for the pump of an exchanger beside the tank (p. 1131).
   Run it in every hour, also without a draw, so that it remembers the last one.
-  With several identical tanks, give each its share of the water. The text does not say so: p. 1108 speaks of the water of the whole generation, which would give more draws and more flow in each tank.
+  With several identical tanks, give each its share of the water: see the reading several-tanks.
   Left out: networks with a loop, whose heating is calculated apart (§9.12.3.2.4.2), and cold water that used water has warmed.
 
 constants:
@@ -81,6 +81,22 @@ readings:
     because: >
       Both tables speak of the hot water that is drawn, before cold water is added. The heat that the pipes lose is not drawn. Eq. 1866 gives the hot part of water at 40 °C, and hot-water-needs gives that water.
     status: No official answer known.
+  several-tanks:
+    kind: contradiction
+    question: If a generation has several identical tanks, does the flow through one exchanger follow from all the hot water or from the share of one tank?
+    where: Eq. 1809 and the sentence above it, p. 1108, against Eq. 1952, p. 1159
+    options:
+      share-of-one-tank:
+        says: From the share of one tank. Divide V_uw by the number of tanks.
+      all-the-water:
+        says: From all of it. Every exchanger then has the flow of the whole generation.
+        effect: elsewhere
+        in: caller
+    chosen: share-of-one-tank
+    because: >
+      Conservation of mass and energy: Eq. 1952 gives each tank its part of the heat, and an exchanger that warms all the water cannot do it with a part of the heat. The note on p. 1130 ties a draw of 30 l to its heat, about 1380 Wh, so the two must count the same water.
+      Against it, p. 1108 speaks of the total volume for the generation, and Table 286 (p. 1125) does not speak of a share. Page 1129 says that this sheet changes the paragraph on p. 1108.
+    status: No official answer known. No effect with one tank. A second judge, who saw only the official documents, chose the same with medium confidence.
   litres-and-cubic-metres:
     kind: contradiction
     question: Is the volume of one draw in litres or in cubic metres?
@@ -109,7 +125,7 @@ readings:
         effect: as-printed
     chosen: up
     because: >
-      The sentence defines the number as the whole number directly above the ratio. ENTIER is not defined on the page. Rounded down, up to half of the water of an hour would belong to no draw. The 1 in Eq. 1868 would then have a use for small draws, which speaks for the other option.
+      The sentence defines the number as the whole number directly above the ratio. ENTIER stands in no other equation and is defined nowhere, and where the text rounds down it says so (Eq. 1950, p. 1157). Rounded down, up to half of the water of an hour would belong to no draw. The 1 in Eq. 1868 would then have a use for small draws, which speaks for the other option.
     status: No official answer known.
   flow-of-one-draw:
     kind: contradiction
@@ -124,7 +140,7 @@ readings:
           V_eq_un_puisage: 'duree_puisage * debit_puisage * 8 / 6 * R_temp'
           qv_aval: 'm3h_per_Lmin * N_puisage * debit_puisage * 8 / 6 * R_temp * Y'
     chosen: six
-    because: The convention and all four equations print 6. The note gives 30 l for one draw, which is right with 6 only. The 8 of the list is the number of minutes.
+    because: The convention and Eqs. 1867, 1869 and 1870 print 6. The note gives 30 l for one draw, which is right with 6 only. The 8 of the list is the number of minutes.
     status: The text settles it.
   time-of-a-single-draw:
     kind: contradiction
@@ -146,6 +162,11 @@ readings:
       The two equations and the list below them agree on 0.13. The curve fits neither: it starts near 0.17, passes 0.44 at 10 draws and reaches 1 near 55 draws, where Eq. 1873 gives 0.35 and 0.78. It was drawn with another number. With the print, one draw takes longer than two (0.26 against 0.21 h).
       It changes only the electricity of the pump of an exchanger beside the tank, by a few Wh a day.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: figure
+      against: 'Figure 192 (p. 1131) draws the time for every number of draws, and it starts near 0.17 h, not at 0.26 h.'
   hours-without-a-draw:
     kind: gap
     question: Which flow counts if heat is still owed in an hour in which nothing is drawn?
@@ -164,7 +185,7 @@ readings:
         effect: elsewhere
         in: caller
     chosen: last-draw
-    because: Page 1108 gives this rule for hot water made through an exchanger. The sheet on the exchanger takes that paragraph as its base (p. 1129). Page 1134 applies its paragraph on an exchanger beside the tank only in hours with a draw, which speaks for the last option. But the rule of p. 1108 would then have no use.
+    because: Page 1108 gives this rule for hot water made through an exchanger. The sheet on the exchanger takes that paragraph as its base (p. 1129). What is left over goes to the next hour, not to the next draw (pp. 1106 and 1137). Page 1134 applies its paragraph on an exchanger beside the tank only if the volume is above 0, which speaks for the last option. But the volume that p. 1108 keeps is above 0, and that rule would otherwise have no use.
     status: No official answer known.
 
 domain:

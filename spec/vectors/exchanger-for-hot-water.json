@@ -1,9 +1,196 @@
 {
  "component": "exchanger-for-hot-water",
- "version": "0.1.0",
+ "version": "0.1.1",
  "absolute": 1e-06,
  "relative": true,
  "cases": [
+  {
+   "id": "plate-P1-k1",
+   "origin": "independent-reading",
+   "why": "One home, more flow on the tank side",
+   "given": {
+    "P_ech_ecs": 25.0,
+    "qv_prim_nom": 0.8,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55.0,
+    "qv_ecs_nom": 0.61540597470583,
+    "UA_ech": 2975.91958066746
+   },
+   "intermediate": {
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.769257468382287,
+    "NUT_nom": 4.16628741293444
+   }
+  },
+  {
+   "id": "plate-P2-k1",
+   "origin": "independent-reading",
+   "why": "One home, much more flow on the tank side",
+   "given": {
+    "P_ech_ecs": 18.0,
+    "qv_prim_nom": 1.5,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55.0,
+    "qv_ecs_nom": 0.443092301788197,
+    "UA_ech": 1299.50075375475
+   },
+   "intermediate": {
+    "eps_eff_nom": 0.875,
+    "R_d_nom": 0.295394867858798,
+    "NUT_nom": 2.52680702118979
+   }
+  },
+  {
+   "id": "plate-P3-k1",
+   "origin": "independent-reading",
+   "why": "Several homes, more flow on the tank side",
+   "given": {
+    "P_ech_ecs": 60.0,
+    "qv_prim_nom": 1.6,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60.0,
+    "qv_ecs_nom": 1.29235254688224,
+    "UA_ech": 7266.52412617832
+   },
+   "intermediate": {
+    "eps_eff_nom": 0.888888888888889,
+    "R_d_nom": 0.807720341801402,
+    "NUT_nom": 4.84434941745221
+   }
+  },
+  {
+   "id": "plate-P4-k1-printed",
+   "origin": "independent-reading",
+   "why": "One home, less flow on the tank side (0.9 of the other side or so)",
+   "given": {
+    "P_ech_ecs": 25.0,
+    "qv_prim_nom": 0.56,
+    "Type_Application": "one-home"
+   },
+   "readings": {
+    "fraction-turned-over": "as-printed"
+   },
+   "expect": {
+    "theta_cons": 55.0,
+    "qv_ecs_nom": 0.61540597470583,
+    "UA_ech": 2176.10611092714
+   },
+   "intermediate": {
+    "eps_eff_nom": 0.796222364,
+    "R_d_nom": 0.909968416,
+    "NUT_nom": 3.34797175564608
+   }
+  },
+  {
+   "id": "plate-P4-k1-heat_balance",
+   "origin": "independent-reading",
+   "why": "One home, less flow on the tank side (0.9 of the other side or so)",
+   "given": {
+    "P_ech_ecs": 25.0,
+    "qv_prim_nom": 0.56,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55.0,
+    "qv_ecs_nom": 0.61540597470583,
+    "UA_ech": 8515.49387384678
+   },
+   "intermediate": {
+    "eps_eff_nom": 0.961571835477859,
+    "R_d_nom": 0.909968416,
+    "NUT_nom": 13.1012145188405
+   }
+  },
+  {
+   "id": "plate-P5-k1-heat_balance",
+   "origin": "independent-reading",
+   "why": "One home, clearly less flow on the tank side",
+   "given": {
+    "P_ech_ecs": 30.0,
+    "qv_prim_nom": 0.55,
+    "Type_Application": "one-home"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "plate-P6-k1-printed",
+   "origin": "independent-reading",
+   "why": "Several homes, less flow on the tank side",
+   "given": {
+    "P_ech_ecs": 80.0,
+    "qv_prim_nom": 1.6,
+    "Type_Application": "several-homes"
+   },
+   "readings": {
+    "fraction-turned-over": "as-printed"
+   },
+   "expect": {
+    "theta_cons": 60.0,
+    "qv_ecs_nom": 1.72313672917632,
+    "UA_ech": 7561.99439637397
+   },
+   "intermediate": {
+    "eps_eff_nom": 0.825368177777778,
+    "R_d_nom": 0.9285392,
+    "NUT_nom": 4.07198446569298
+   }
+  },
+  {
+   "id": "plate-P6-k1-heat_balance",
+   "origin": "independent-reading",
+   "why": "Several homes, less flow on the tank side",
+   "given": {
+    "P_ech_ecs": 80.0,
+    "qv_prim_nom": 1.6,
+    "Type_Application": "several-homes"
+   },
+   "expect": {
+    "theta_cons": 60.0,
+    "qv_ecs_nom": 1.72313672917632,
+    "UA_ech": 24851.4439676323
+   },
+   "intermediate": {
+    "eps_eff_nom": 0.957298182875735,
+    "R_d_nom": 0.9285392,
+    "NUT_nom": 13.3820112105296
+   }
+  },
+  {
+   "id": "plate-P10-k1-heat_balance",
+   "origin": "independent-reading",
+   "why": "Flow on the tank side at about 0.82 of the other: the start value already meets the tolerance with factor 1",
+   "given": {
+    "P_ech_ecs": 25.0,
+    "qv_prim_nom": 0.505,
+    "Type_Application": "one-home"
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "plate-equal",
+   "origin": "independent-reading",
+   "why": "Equal flows on both sides in the test: Eq. 1881 is 0/0, and UA is 200 W/K per kW",
+   "given": {
+    "P_ech_ecs": 40.62359,
+    "qv_prim_nom": 1,
+    "Type_Application": "one-home"
+   },
+   "expect": {
+    "theta_cons": 55,
+    "qv_ecs_nom": 1,
+    "UA_ech": 8124.718
+   },
+   "intermediate": {
+    "NUT_nom": 7,
+    "R_d_nom": 1
+   }
+  },
   {
    "id": "exchanger-of-a-home",
    "origin": "evaluator",
@@ -1172,193 +1359,6 @@
     "eps_eff_nom": 0.875,
     "R_d_nom": 0.808597467007951,
     "NUT_nom": 4.44128413709288
-   }
-  },
-  {
-   "id": "plate-P1-k1",
-   "origin": "independent-reading",
-   "why": "One home, more flow on the tank side",
-   "given": {
-    "P_ech_ecs": 25.0,
-    "qv_prim_nom": 0.8,
-    "Type_Application": "one-home"
-   },
-   "expect": {
-    "theta_cons": 55.0,
-    "qv_ecs_nom": 0.61540597470583,
-    "UA_ech": 2975.91958066746
-   },
-   "intermediate": {
-    "eps_eff_nom": 0.875,
-    "R_d_nom": 0.769257468382287,
-    "NUT_nom": 4.16628741293444
-   }
-  },
-  {
-   "id": "plate-P2-k1",
-   "origin": "independent-reading",
-   "why": "One home, much more flow on the tank side",
-   "given": {
-    "P_ech_ecs": 18.0,
-    "qv_prim_nom": 1.5,
-    "Type_Application": "one-home"
-   },
-   "expect": {
-    "theta_cons": 55.0,
-    "qv_ecs_nom": 0.443092301788197,
-    "UA_ech": 1299.50075375475
-   },
-   "intermediate": {
-    "eps_eff_nom": 0.875,
-    "R_d_nom": 0.295394867858798,
-    "NUT_nom": 2.52680702118979
-   }
-  },
-  {
-   "id": "plate-P3-k1",
-   "origin": "independent-reading",
-   "why": "Several homes, more flow on the tank side",
-   "given": {
-    "P_ech_ecs": 60.0,
-    "qv_prim_nom": 1.6,
-    "Type_Application": "several-homes"
-   },
-   "expect": {
-    "theta_cons": 60.0,
-    "qv_ecs_nom": 1.29235254688224,
-    "UA_ech": 7266.52412617832
-   },
-   "intermediate": {
-    "eps_eff_nom": 0.888888888888889,
-    "R_d_nom": 0.807720341801402,
-    "NUT_nom": 4.84434941745221
-   }
-  },
-  {
-   "id": "plate-P4-k1-printed",
-   "origin": "independent-reading",
-   "why": "One home, less flow on the tank side (0.9 of the other side or so)",
-   "given": {
-    "P_ech_ecs": 25.0,
-    "qv_prim_nom": 0.56,
-    "Type_Application": "one-home"
-   },
-   "readings": {
-    "fraction-turned-over": "as-printed"
-   },
-   "expect": {
-    "theta_cons": 55.0,
-    "qv_ecs_nom": 0.61540597470583,
-    "UA_ech": 2176.10611092714
-   },
-   "intermediate": {
-    "eps_eff_nom": 0.796222364,
-    "R_d_nom": 0.909968416,
-    "NUT_nom": 3.34797175564608
-   }
-  },
-  {
-   "id": "plate-P4-k1-heat_balance",
-   "origin": "independent-reading",
-   "why": "One home, less flow on the tank side (0.9 of the other side or so)",
-   "given": {
-    "P_ech_ecs": 25.0,
-    "qv_prim_nom": 0.56,
-    "Type_Application": "one-home"
-   },
-   "expect": {
-    "theta_cons": 55.0,
-    "qv_ecs_nom": 0.61540597470583,
-    "UA_ech": 8515.49387384678
-   },
-   "intermediate": {
-    "eps_eff_nom": 0.961571835477859,
-    "R_d_nom": 0.909968416,
-    "NUT_nom": 13.1012145188405
-   }
-  },
-  {
-   "id": "plate-P5-k1-heat_balance",
-   "origin": "independent-reading",
-   "why": "One home, clearly less flow on the tank side",
-   "given": {
-    "P_ech_ecs": 30.0,
-    "qv_prim_nom": 0.55,
-    "Type_Application": "one-home"
-   },
-   "expect": "refused"
-  },
-  {
-   "id": "plate-P6-k1-printed",
-   "origin": "independent-reading",
-   "why": "Several homes, less flow on the tank side",
-   "given": {
-    "P_ech_ecs": 80.0,
-    "qv_prim_nom": 1.6,
-    "Type_Application": "several-homes"
-   },
-   "readings": {
-    "fraction-turned-over": "as-printed"
-   },
-   "expect": {
-    "theta_cons": 60.0,
-    "qv_ecs_nom": 1.72313672917632,
-    "UA_ech": 7561.99439637397
-   },
-   "intermediate": {
-    "eps_eff_nom": 0.825368177777778,
-    "R_d_nom": 0.9285392,
-    "NUT_nom": 4.07198446569298
-   }
-  },
-  {
-   "id": "plate-P6-k1-heat_balance",
-   "origin": "independent-reading",
-   "why": "Several homes, less flow on the tank side",
-   "given": {
-    "P_ech_ecs": 80.0,
-    "qv_prim_nom": 1.6,
-    "Type_Application": "several-homes"
-   },
-   "expect": {
-    "theta_cons": 60.0,
-    "qv_ecs_nom": 1.72313672917632,
-    "UA_ech": 24851.4439676323
-   },
-   "intermediate": {
-    "eps_eff_nom": 0.957298182875735,
-    "R_d_nom": 0.9285392,
-    "NUT_nom": 13.3820112105296
-   }
-  },
-  {
-   "id": "plate-P10-k1-heat_balance",
-   "origin": "independent-reading",
-   "why": "Flow on the tank side at about 0.82 of the other: the start value already meets the tolerance with factor 1",
-   "given": {
-    "P_ech_ecs": 25.0,
-    "qv_prim_nom": 0.505,
-    "Type_Application": "one-home"
-   },
-   "expect": "refused"
-  },
-  {
-   "id": "plate-equal",
-   "origin": "independent-reading",
-   "why": "Equal flows on both sides in the test: Eq. 1881 is 0/0, and UA is 200 W/K per kW",
-   "given": {
-    "P_ech_ecs": 40.62359,
-    "qv_prim_nom": 1,
-    "Type_Application": "one-home"
-   },
-   "expect": {
-    "theta_cons": 55,
-    "qv_ecs_nom": 1,
-    "UA_ech": 8124.718
-   },
-   "intermediate": {
-    "NUT_nom": 7,
-    "R_d_nom": 1
    }
   }
  ]

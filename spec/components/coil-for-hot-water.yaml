@@ -5,13 +5,13 @@ source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
   section: 9.12.3.3.2 and 9.12.3.3.3, with Table 288
-  sheet: 9.12 C_STO_Échangeur ballon
+  sheet: 9.12 C_STO_Accumulateur_ECS en eau technique
 summary: >
   Some tanks hold heating water and make hot water on the way: cold water runs through a coil, or a second wall, from the bottom of the tank to the top and leaves warm.
   This component turns the nominal power of the coil, which the maker gives, into the heat that it passes for each degree of difference, in each of the four zones of the tank.
 how_often: { is: once, page: 1143 }
 how_to_use: >
-  Run it once for each tank with such a coil. UA_ech_z goes to tank-draw-through-a-coil. For a tank that makes only hot water, theta_cons is also its setpoint: give it to tank-thermostat, tank-totals, tank-warmed-through-pipes and exchanger-of-a-tank-heater in place of the result of setpoint-of-a-tank. It must not be below the temperature at which hot water leaves for the pipes (p. 1156). For a tank that also serves the heating, setpoint-of-a-tank gives the setpoint, and theta_cons only fixes the test point of the coil.
+  Run it once for each tank with such a coil. UA_ech_z goes to tank-draw-through-a-coil. For a tank that makes only hot water, theta_cons is also its setpoint: give it to tank-thermostat, tank-totals, tank-warmed-through-pipes and exchanger-of-a-tank-heater in place of the result of setpoint-of-a-tank. It must not be below the temperature at which hot water leaves for the pipes (p. 1156). For a tank that also serves the heating, setpoint-of-a-tank gives the setpoint, and theta_cons only fixes the test point of the coil: see the reading setpoint-with-heating.
   A tank serves one home if it holds less than 500 L, or if every home has its own, or every room of a hotel (p. 1133).
   Left out: a coil in a tank whose backup heater warms a second tank, which the text refuses with a message (p. 1142).
 
@@ -66,6 +66,27 @@ readings:
     because: >
       Page 1133 says that for these tanks the temperature at which the heater keeps the water is changed, and gives the table. Equation 1948 is the general rule and does not name them. Table 286 lists the temperature among the data of the user, with limits and without a usual value, but the list on p. 1133 takes it from the table.
     status: No official answer known. No effect for one home, unless another temperature is entered.
+  setpoint-with-heating:
+    kind: contradiction
+    question: At which temperature is a tank of heating water kept if it makes hot water and also serves the heating?
+    where: Table 288 and the sentence above it, p. 1133, against p. 1156
+    options:
+      entered:
+        says: At the setpoint that the user enters, within the limits of p. 1156. setpoint-of-a-tank gives it.
+      by-the-table:
+        says: At theta_cons, as a tank that only makes hot water. Take it instead of theta_c_base for the thermostat, the draws and the totals.
+        effect: elsewhere
+        in: caller
+    chosen: entered
+    because: >
+      Page 1156 fixes a setpoint only for a tank for hot water alone. A tank for both may not be below 55 °C, nor below the highest departure temperature of the hot water and of the heating. A fixed 55 or 60 °C can break the last rule. Page 1133 says that the table changes the conventional setpoint, and a tank for both has none.
+      Against it, p. 1133 speaks of all tanks of heating water and makes no exception.
+    status: No official answer known. A second judge, who saw only the official documents, chose the same with medium to low confidence.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: by-the-table
+      against: 'Page 1133 gives the setpoint at which the heater keeps a tank of heating water, 55 °C for one home and 60 °C for several, without an exception for a tank that also heats.'
   hot-water-in-the-test:
     kind: contradiction
     question: How warm is the hot water in the test of a coil for several homes?
@@ -85,7 +106,7 @@ readings:
   position-of-the-coil:
     kind: contradiction
     question: Does the coil start at the bottom of the tank?
-    where: p. 1142 against the default height of 25 % in sheet 9.11
+    where: p. 1142 against the default height of 25 % in sheet 9.11, p. 1121
     options:
       whole-height:
         says: Yes. It runs from the bottom to the top.

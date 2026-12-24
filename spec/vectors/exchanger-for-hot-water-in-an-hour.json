@@ -1,9 +1,348 @@
 {
  "component": "exchanger-for-hot-water-in-an-hour",
- "version": "0.1.0",
+ "version": "0.1.1",
  "absolute": 1e-06,
  "relative": true,
  "cases": [
+  {
+   "id": "plate-Q1-k1",
+   "origin": "independent-reading",
+   "why": "Constant speed, small draw",
+   "given": {
+    "Q_req_ECS": 1000,
+    "qv_aval": 0.2653,
+    "theta_retour_aval": 12.0,
+    "theta_depart_aval": 50.0,
+    "t_puis": 0.26,
+    "UA_ech": 1750.0,
+    "qv_ecs_nom": 0.6154,
+    "qv_prim_nom": 0.8,
+    "Type_Circulateur": "constant",
+    "Mod_min": 0.3,
+    "Pw_circ_prim": 45.0
+   },
+   "expect": {
+    "qv_prim": 0.8,
+    "eps_eff": 0.984913214436589,
+    "theta_entree_ech": 50.5820795609262,
+    "W_circ_prim": 11.7
+   },
+   "intermediate": {
+    "NUT": 5.68316863184803,
+    "R_d": 0.331625
+   }
+  },
+  {
+   "id": "plate-Q2-k1",
+   "origin": "independent-reading",
+   "why": "Variable speed, same hour: the ratio 0.431 is above Modmin",
+   "given": {
+    "Q_req_ECS": 1000,
+    "qv_aval": 0.2653,
+    "theta_retour_aval": 12.0,
+    "theta_depart_aval": 50.0,
+    "t_puis": 0.26,
+    "UA_ech": 1750.0,
+    "qv_ecs_nom": 0.6154,
+    "qv_prim_nom": 0.8,
+    "Type_Circulateur": "variable",
+    "Mod_min": 0.3,
+    "Pw_circ_prim": 45.0
+   },
+   "expect": {
+    "qv_prim": 0.344881377965551,
+    "eps_eff": 0.921569178947608,
+    "theta_entree_ech": 53.2340178774146,
+    "W_circ_prim": 6.67686149218051
+   },
+   "intermediate": {
+    "NUT": 5.68316863184803,
+    "R_d": 0.76925
+   }
+  },
+  {
+   "id": "plate-Q3-k1",
+   "origin": "independent-reading",
+   "why": "Variable speed, below the smallest flow: Modmin 0.3 holds",
+   "given": {
+    "Q_req_ECS": 1000,
+    "qv_aval": 0.12,
+    "theta_retour_aval": 10.0,
+    "theta_depart_aval": 50.0,
+    "t_puis": 0.26,
+    "UA_ech": 1750.0,
+    "qv_ecs_nom": 0.6154,
+    "qv_prim_nom": 0.8,
+    "Type_Circulateur": "variable",
+    "Mod_min": 0.3,
+    "Pw_circ_prim": 45.0
+   },
+   "expect": {
+    "qv_prim": 0.24,
+    "eps_eff": 0.999064548719022,
+    "theta_entree_ech": 50.0374530867771,
+    "W_circ_prim": 5.24324355347188
+   },
+   "intermediate": {
+    "NUT": 12.564538650244,
+    "R_d": 0.5
+   }
+  },
+  {
+   "id": "plate-Q4-k1",
+   "origin": "independent-reading",
+   "why": "Variable speed, exactly at Modmin 0.5",
+   "given": {
+    "Q_req_ECS": 1000,
+    "qv_aval": 0.3,
+    "theta_retour_aval": 14.0,
+    "theta_depart_aval": 48.0,
+    "t_puis": 0.208,
+    "UA_ech": 1750.0,
+    "qv_ecs_nom": 0.6,
+    "qv_prim_nom": 0.8,
+    "Type_Circulateur": "variable",
+    "Mod_min": 0.5,
+    "Pw_circ_prim": 60.0
+   },
+   "expect": {
+    "qv_prim": 0.4,
+    "eps_eff": 0.909516739993133,
+    "theta_entree_ech": 51.3824895188369,
+    "W_circ_prim": 7.86190735134401
+   },
+   "intermediate": {
+    "NUT": 5.02581546009761,
+    "R_d": 0.75
+   }
+  },
+  {
+   "id": "plate-Q5-k1",
+   "origin": "independent-reading",
+   "why": "Constant speed, equal flows",
+   "given": {
+    "Q_req_ECS": 1000,
+    "qv_aval": 0.4,
+    "theta_retour_aval": 11.0,
+    "theta_depart_aval": 50.0,
+    "t_puis": 0.2942,
+    "UA_ech": 1750.0,
+    "qv_ecs_nom": 0.6154,
+    "qv_prim_nom": 0.4,
+    "Type_Circulateur": "constant",
+    "Mod_min": 0.3,
+    "Pw_circ_prim": 45.0
+   },
+   "expect": {
+    "qv_prim": 0.4,
+    "eps_eff": 0.790328332195863,
+    "theta_entree_ech": 60.3465796571429,
+    "W_circ_prim": 13.239
+   },
+   "intermediate": {
+    "NUT": 3.76936159507321,
+    "R_d": 1.0
+   }
+  },
+  {
+   "id": "plate-Q6-k1",
+   "origin": "independent-reading",
+   "why": "Variable speed, equal flows because both nominal flows are equal",
+   "given": {
+    "Q_req_ECS": 1000,
+    "qv_aval": 0.5,
+    "theta_retour_aval": 13.0,
+    "theta_depart_aval": 50.0,
+    "t_puis": 0.3328,
+    "UA_ech": 2200.0,
+    "qv_ecs_nom": 0.625,
+    "qv_prim_nom": 0.625,
+    "Type_Circulateur": "variable",
+    "Mod_min": 0.3,
+    "Pw_circ_prim": 70.0
+   },
+   "expect": {
+    "qv_prim": 0.5,
+    "eps_eff": 0.79127098621498,
+    "theta_entree_ech": 59.7602131818182,
+    "W_circ_prim": 20.0758842155931
+   },
+   "intermediate": {
+    "NUT": 3.79090080418791,
+    "R_d": 1.0
+   }
+  },
+  {
+   "id": "plate-Q7-k1",
+   "origin": "independent-reading",
+   "why": "Variable speed, draw above the nominal flow: 1.25 times, flow goes above nominal, power does not",
+   "given": {
+    "Q_req_ECS": 1000,
+    "qv_aval": 0.75,
+    "theta_retour_aval": 9.0,
+    "theta_depart_aval": 50.0,
+    "t_puis": 0.416,
+    "UA_ech": 1750.0,
+    "qv_ecs_nom": 0.6,
+    "qv_prim_nom": 0.8,
+    "Type_Circulateur": "variable",
+    "Mod_min": 0.3,
+    "Pw_circ_prim": 45.0
+   },
+   "expect": {
+    "qv_prim": 1.0,
+    "eps_eff": 0.723139865632261,
+    "theta_entree_ech": 65.6971922702016,
+    "W_circ_prim": 18.72
+   },
+   "intermediate": {
+    "NUT": 2.01032618403904,
+    "R_d": 0.75
+   }
+  },
+  {
+   "id": "plate-Q8-k1",
+   "origin": "independent-reading",
+   "why": "Constant speed, draw above the flow on the tank side",
+   "given": {
+    "Q_req_ECS": 1000,
+    "qv_aval": 0.75,
+    "theta_retour_aval": 9.0,
+    "theta_depart_aval": 50.0,
+    "t_puis": 0.416,
+    "UA_ech": 1750.0,
+    "qv_ecs_nom": 0.6154,
+    "qv_prim_nom": 0.5,
+    "Type_Circulateur": "constant",
+    "Mod_min": 0.3,
+    "Pw_circ_prim": 45.0
+   },
+   "expect": {
+    "qv_prim": 0.5,
+    "eps_eff": 0.838633121440458,
+    "theta_entree_ech": 82.3336168435203,
+    "W_circ_prim": 18.72
+   },
+   "intermediate": {
+    "NUT": 3.01548927605857,
+    "R_d": 0.666666666666667
+   }
+  },
+  {
+   "id": "plate-Q9-k1",
+   "origin": "independent-reading",
+   "why": "Variable speed, less flow on the tank side than on the other",
+   "given": {
+    "Q_req_ECS": 1000,
+    "qv_aval": 0.36,
+    "theta_retour_aval": 12.0,
+    "theta_depart_aval": 52.0,
+    "t_puis": 0.26,
+    "UA_ech": 2600.0,
+    "qv_ecs_nom": 0.6,
+    "qv_prim_nom": 0.45,
+    "Type_Circulateur": "variable",
+    "Mod_min": 0.3,
+    "Pw_circ_prim": 55.0
+   },
+   "expect": {
+    "qv_prim": 0.27,
+    "eps_eff": 0.965315103256856,
+    "theta_entree_ech": 67.2496621604626,
+    "W_circ_prim": 10.1727148508416
+   },
+   "intermediate": {
+    "NUT": 8.29658425158971,
+    "R_d": 0.75
+   }
+  },
+  {
+   "id": "plate-Q10-k1",
+   "origin": "independent-reading",
+   "why": "Variable speed, Modmin 0: no floor",
+   "given": {
+    "Q_req_ECS": 1000,
+    "qv_aval": 0.05,
+    "theta_retour_aval": 8.0,
+    "theta_depart_aval": 50.0,
+    "t_puis": 0.26,
+    "UA_ech": 1750.0,
+    "qv_ecs_nom": 0.6154,
+    "qv_prim_nom": 0.8,
+    "Type_Circulateur": "variable",
+    "Mod_min": 0,
+    "Pw_circ_prim": 45.0
+   },
+   "expect": {
+    "qv_prim": 0.064998375040624,
+    "eps_eff": 0.999780449935019,
+    "theta_entree_ech": 50.0092231276675,
+    "W_circ_prim": 2.19479621900922
+   },
+   "intermediate": {
+    "NUT": 30.1548927605857,
+    "R_d": 0.76925
+   }
+  },
+  {
+   "id": "plate-Q7-cap",
+   "origin": "independent-reading",
+   "why": "As Q7-k1, with the flow held at the nominal flow",
+   "given": {
+    "Q_req_ECS": 1000,
+    "qv_aval": 0.75,
+    "theta_retour_aval": 9.0,
+    "theta_depart_aval": 50.0,
+    "t_puis": 0.416,
+    "UA_ech": 1750.0,
+    "qv_ecs_nom": 0.6,
+    "qv_prim_nom": 0.8,
+    "Type_Circulateur": "variable",
+    "Mod_min": 0.3,
+    "Pw_circ_prim": 45.0
+   },
+   "readings": {
+    "more-than-the-nominal-flow": "at-most-nominal"
+   },
+   "expect": {
+    "qv_prim": 0.8,
+    "eps_eff": 0.681739497355814,
+    "theta_entree_ech": 69.140273754157,
+    "W_circ_prim": 18.72
+   },
+   "intermediate": {
+    "NUT": 2.01032618403904,
+    "R_d": 0.9375
+   }
+  },
+  {
+   "id": "plate-Q2-refused-printed",
+   "origin": "independent-reading",
+   "why": "The tank is too cool: the pump still counts",
+   "given": {
+    "Q_req_ECS": 1000,
+    "qv_aval": 0.2653,
+    "theta_retour_aval": 12.0,
+    "theta_depart_aval": 50.0,
+    "t_puis": 0.26,
+    "UA_ech": 1750.0,
+    "qv_ecs_nom": 0.6154,
+    "qv_prim_nom": 0.8,
+    "Type_Circulateur": "variable",
+    "Mod_min": 0.3,
+    "Pw_circ_prim": 45.0
+   },
+   "expect": {
+    "qv_prim": 0.344881377965551,
+    "eps_eff": 0.921569178947608,
+    "theta_entree_ech": 53.2340178774146,
+    "W_circ_prim": 6.67686149218051
+   },
+   "intermediate": {
+    "NUT": 5.68316863184803,
+    "R_d": 0.76925
+   }
+  },
   {
    "id": "pump-of-constant-speed",
    "origin": "evaluator",
@@ -2502,345 +2841,6 @@
     "NUT": 4.823569365123863,
     "R_d": 0.9311475409836065,
     "part_puissance": 0.7113786608980126
-   }
-  },
-  {
-   "id": "plate-Q1-k1",
-   "origin": "independent-reading",
-   "why": "Constant speed, small draw",
-   "given": {
-    "Q_req_ECS": 1000,
-    "qv_aval": 0.2653,
-    "theta_retour_aval": 12.0,
-    "theta_depart_aval": 50.0,
-    "t_puis": 0.26,
-    "UA_ech": 1750.0,
-    "qv_ecs_nom": 0.6154,
-    "qv_prim_nom": 0.8,
-    "Type_Circulateur": "constant",
-    "Mod_min": 0.3,
-    "Pw_circ_prim": 45.0
-   },
-   "expect": {
-    "qv_prim": 0.8,
-    "eps_eff": 0.984913214436589,
-    "theta_entree_ech": 50.5820795609262,
-    "W_circ_prim": 11.7
-   },
-   "intermediate": {
-    "NUT": 5.68316863184803,
-    "R_d": 0.331625
-   }
-  },
-  {
-   "id": "plate-Q2-k1",
-   "origin": "independent-reading",
-   "why": "Variable speed, same hour: the ratio 0.431 is above Modmin",
-   "given": {
-    "Q_req_ECS": 1000,
-    "qv_aval": 0.2653,
-    "theta_retour_aval": 12.0,
-    "theta_depart_aval": 50.0,
-    "t_puis": 0.26,
-    "UA_ech": 1750.0,
-    "qv_ecs_nom": 0.6154,
-    "qv_prim_nom": 0.8,
-    "Type_Circulateur": "variable",
-    "Mod_min": 0.3,
-    "Pw_circ_prim": 45.0
-   },
-   "expect": {
-    "qv_prim": 0.344881377965551,
-    "eps_eff": 0.921569178947608,
-    "theta_entree_ech": 53.2340178774146,
-    "W_circ_prim": 6.67686149218051
-   },
-   "intermediate": {
-    "NUT": 5.68316863184803,
-    "R_d": 0.76925
-   }
-  },
-  {
-   "id": "plate-Q3-k1",
-   "origin": "independent-reading",
-   "why": "Variable speed, below the smallest flow: Modmin 0.3 holds",
-   "given": {
-    "Q_req_ECS": 1000,
-    "qv_aval": 0.12,
-    "theta_retour_aval": 10.0,
-    "theta_depart_aval": 50.0,
-    "t_puis": 0.26,
-    "UA_ech": 1750.0,
-    "qv_ecs_nom": 0.6154,
-    "qv_prim_nom": 0.8,
-    "Type_Circulateur": "variable",
-    "Mod_min": 0.3,
-    "Pw_circ_prim": 45.0
-   },
-   "expect": {
-    "qv_prim": 0.24,
-    "eps_eff": 0.999064548719022,
-    "theta_entree_ech": 50.0374530867771,
-    "W_circ_prim": 5.24324355347188
-   },
-   "intermediate": {
-    "NUT": 12.564538650244,
-    "R_d": 0.5
-   }
-  },
-  {
-   "id": "plate-Q4-k1",
-   "origin": "independent-reading",
-   "why": "Variable speed, exactly at Modmin 0.5",
-   "given": {
-    "Q_req_ECS": 1000,
-    "qv_aval": 0.3,
-    "theta_retour_aval": 14.0,
-    "theta_depart_aval": 48.0,
-    "t_puis": 0.208,
-    "UA_ech": 1750.0,
-    "qv_ecs_nom": 0.6,
-    "qv_prim_nom": 0.8,
-    "Type_Circulateur": "variable",
-    "Mod_min": 0.5,
-    "Pw_circ_prim": 60.0
-   },
-   "expect": {
-    "qv_prim": 0.4,
-    "eps_eff": 0.909516739993133,
-    "theta_entree_ech": 51.3824895188369,
-    "W_circ_prim": 7.86190735134401
-   },
-   "intermediate": {
-    "NUT": 5.02581546009761,
-    "R_d": 0.75
-   }
-  },
-  {
-   "id": "plate-Q5-k1",
-   "origin": "independent-reading",
-   "why": "Constant speed, equal flows",
-   "given": {
-    "Q_req_ECS": 1000,
-    "qv_aval": 0.4,
-    "theta_retour_aval": 11.0,
-    "theta_depart_aval": 50.0,
-    "t_puis": 0.2942,
-    "UA_ech": 1750.0,
-    "qv_ecs_nom": 0.6154,
-    "qv_prim_nom": 0.4,
-    "Type_Circulateur": "constant",
-    "Mod_min": 0.3,
-    "Pw_circ_prim": 45.0
-   },
-   "expect": {
-    "qv_prim": 0.4,
-    "eps_eff": 0.790328332195863,
-    "theta_entree_ech": 60.3465796571429,
-    "W_circ_prim": 13.239
-   },
-   "intermediate": {
-    "NUT": 3.76936159507321,
-    "R_d": 1.0
-   }
-  },
-  {
-   "id": "plate-Q6-k1",
-   "origin": "independent-reading",
-   "why": "Variable speed, equal flows because both nominal flows are equal",
-   "given": {
-    "Q_req_ECS": 1000,
-    "qv_aval": 0.5,
-    "theta_retour_aval": 13.0,
-    "theta_depart_aval": 50.0,
-    "t_puis": 0.3328,
-    "UA_ech": 2200.0,
-    "qv_ecs_nom": 0.625,
-    "qv_prim_nom": 0.625,
-    "Type_Circulateur": "variable",
-    "Mod_min": 0.3,
-    "Pw_circ_prim": 70.0
-   },
-   "expect": {
-    "qv_prim": 0.5,
-    "eps_eff": 0.79127098621498,
-    "theta_entree_ech": 59.7602131818182,
-    "W_circ_prim": 20.0758842155931
-   },
-   "intermediate": {
-    "NUT": 3.79090080418791,
-    "R_d": 1.0
-   }
-  },
-  {
-   "id": "plate-Q7-k1",
-   "origin": "independent-reading",
-   "why": "Variable speed, draw above the nominal flow: 1.25 times, flow goes above nominal, power does not",
-   "given": {
-    "Q_req_ECS": 1000,
-    "qv_aval": 0.75,
-    "theta_retour_aval": 9.0,
-    "theta_depart_aval": 50.0,
-    "t_puis": 0.416,
-    "UA_ech": 1750.0,
-    "qv_ecs_nom": 0.6,
-    "qv_prim_nom": 0.8,
-    "Type_Circulateur": "variable",
-    "Mod_min": 0.3,
-    "Pw_circ_prim": 45.0
-   },
-   "expect": {
-    "qv_prim": 1.0,
-    "eps_eff": 0.723139865632261,
-    "theta_entree_ech": 65.6971922702016,
-    "W_circ_prim": 18.72
-   },
-   "intermediate": {
-    "NUT": 2.01032618403904,
-    "R_d": 0.75
-   }
-  },
-  {
-   "id": "plate-Q8-k1",
-   "origin": "independent-reading",
-   "why": "Constant speed, draw above the flow on the tank side",
-   "given": {
-    "Q_req_ECS": 1000,
-    "qv_aval": 0.75,
-    "theta_retour_aval": 9.0,
-    "theta_depart_aval": 50.0,
-    "t_puis": 0.416,
-    "UA_ech": 1750.0,
-    "qv_ecs_nom": 0.6154,
-    "qv_prim_nom": 0.5,
-    "Type_Circulateur": "constant",
-    "Mod_min": 0.3,
-    "Pw_circ_prim": 45.0
-   },
-   "expect": {
-    "qv_prim": 0.5,
-    "eps_eff": 0.838633121440458,
-    "theta_entree_ech": 82.3336168435203,
-    "W_circ_prim": 18.72
-   },
-   "intermediate": {
-    "NUT": 3.01548927605857,
-    "R_d": 0.666666666666667
-   }
-  },
-  {
-   "id": "plate-Q9-k1",
-   "origin": "independent-reading",
-   "why": "Variable speed, less flow on the tank side than on the other",
-   "given": {
-    "Q_req_ECS": 1000,
-    "qv_aval": 0.36,
-    "theta_retour_aval": 12.0,
-    "theta_depart_aval": 52.0,
-    "t_puis": 0.26,
-    "UA_ech": 2600.0,
-    "qv_ecs_nom": 0.6,
-    "qv_prim_nom": 0.45,
-    "Type_Circulateur": "variable",
-    "Mod_min": 0.3,
-    "Pw_circ_prim": 55.0
-   },
-   "expect": {
-    "qv_prim": 0.27,
-    "eps_eff": 0.965315103256856,
-    "theta_entree_ech": 67.2496621604626,
-    "W_circ_prim": 10.1727148508416
-   },
-   "intermediate": {
-    "NUT": 8.29658425158971,
-    "R_d": 0.75
-   }
-  },
-  {
-   "id": "plate-Q10-k1",
-   "origin": "independent-reading",
-   "why": "Variable speed, Modmin 0: no floor",
-   "given": {
-    "Q_req_ECS": 1000,
-    "qv_aval": 0.05,
-    "theta_retour_aval": 8.0,
-    "theta_depart_aval": 50.0,
-    "t_puis": 0.26,
-    "UA_ech": 1750.0,
-    "qv_ecs_nom": 0.6154,
-    "qv_prim_nom": 0.8,
-    "Type_Circulateur": "variable",
-    "Mod_min": 0,
-    "Pw_circ_prim": 45.0
-   },
-   "expect": {
-    "qv_prim": 0.064998375040624,
-    "eps_eff": 0.999780449935019,
-    "theta_entree_ech": 50.0092231276675,
-    "W_circ_prim": 2.19479621900922
-   },
-   "intermediate": {
-    "NUT": 30.1548927605857,
-    "R_d": 0.76925
-   }
-  },
-  {
-   "id": "plate-Q7-cap",
-   "origin": "independent-reading",
-   "why": "As Q7-k1, with the flow held at the nominal flow",
-   "given": {
-    "Q_req_ECS": 1000,
-    "qv_aval": 0.75,
-    "theta_retour_aval": 9.0,
-    "theta_depart_aval": 50.0,
-    "t_puis": 0.416,
-    "UA_ech": 1750.0,
-    "qv_ecs_nom": 0.6,
-    "qv_prim_nom": 0.8,
-    "Type_Circulateur": "variable",
-    "Mod_min": 0.3,
-    "Pw_circ_prim": 45.0
-   },
-   "readings": {
-    "more-than-the-nominal-flow": "at-most-nominal"
-   },
-   "expect": {
-    "qv_prim": 0.8,
-    "eps_eff": 0.681739497355814,
-    "theta_entree_ech": 69.140273754157,
-    "W_circ_prim": 18.72
-   },
-   "intermediate": {
-    "NUT": 2.01032618403904,
-    "R_d": 0.9375
-   }
-  },
-  {
-   "id": "plate-Q2-refused-printed",
-   "origin": "independent-reading",
-   "why": "The tank is too cool: the pump still counts",
-   "given": {
-    "Q_req_ECS": 1000,
-    "qv_aval": 0.2653,
-    "theta_retour_aval": 12.0,
-    "theta_depart_aval": 50.0,
-    "t_puis": 0.26,
-    "UA_ech": 1750.0,
-    "qv_ecs_nom": 0.6154,
-    "qv_prim_nom": 0.8,
-    "Type_Circulateur": "variable",
-    "Mod_min": 0.3,
-    "Pw_circ_prim": 45.0
-   },
-   "expect": {
-    "qv_prim": 0.344881377965551,
-    "eps_eff": 0.921569178947608,
-    "theta_entree_ech": 53.2340178774146,
-    "W_circ_prim": 6.67686149218051
-   },
-   "intermediate": {
-    "NUT": 5.68316863184803,
-    "R_d": 0.76925
    }
   }
  ]

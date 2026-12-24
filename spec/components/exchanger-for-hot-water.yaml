@@ -1,11 +1,11 @@
 id: exchanger-for-hot-water
 title: How well an exchanger beside a tank of heating water heats the hot water
-version: 0.1.0
+version: 0.1.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
   section: 9.12.3.2.2 and 9.12.3.2.3, with Table 288
-  sheet: 9.12 C_STO_Échangeur ballon
+  sheet: 9.12 C_STO_Accumulateur_ECS en eau technique
 summary: >
   Some tanks hold heating water and make hot water in a plate exchanger beside the tank. A pump sends water of the tank through one side, and cold water runs through the other side in the opposite direction and leaves warm.
   This component turns the nominal power of the exchanger, which the maker gives, into the heat that it passes for each degree of difference.
@@ -52,7 +52,7 @@ equations:
     page: 1134
     is: eps_eff_nom / (1 - eps_eff_nom) if R_d_nom == 1 else log((1 - eps_eff_nom * R_d_nom) / (1 - eps_eff_nom)) / (1 - R_d_nom)
     meaning: 'number of transfer units that gives this effectiveness: Eq. 1881 solved for it, and Eq. 1890 if the two flows are equal. See the reading when-the-search-stops'
-  UA_ech: { unit: W/K, eq: '1880', page: 1134, is: NUT_nom * rho_e * c_e * qv_min_nom, meaning: 'heat that the exchanger passes for each degree. See the reading factor-3600' }
+  UA_ech: { unit: W/K, eq: '1880', page: 1134, is: NUT_nom * rho_e * c_e * qv_min_nom / 3600, meaning: 'heat that the exchanger passes for each degree. See the reading factor-3600' }
 
 outputs: [theta_cons, qv_ecs_nom, UA_ech]
 
@@ -94,10 +94,13 @@ readings:
     options:
       left-out:
         says: Nothing. Leave it out of both equations.
+        with: { exchanger-for-hot-water-in-an-hour: { factor-3600: left-out } }
+        sets:
+          UA_ech: NUT_nom * rho_e * c_e * qv_min_nom
       as-printed:
         says: 'Keep it in both. The coefficient is then 3600 times smaller, and the results of the hour are the same.'
-        sets:
-          UA_ech: NUT_nom * rho_e * c_e * qv_min_nom / 3600
+        effect: as-printed
+        with: { exchanger-for-hot-water-in-an-hour: { factor-3600: as-printed } }
     chosen: left-out
     because: >
       With flows in m³/h and the specific heat in Wh, the units are right without it. It belongs to a specific heat in joules. The two equations for a coil have no such factor. It must not stay in one of the two only.

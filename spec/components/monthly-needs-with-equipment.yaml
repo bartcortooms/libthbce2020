@@ -74,7 +74,7 @@ readings:
           besoin: "abs(Q_req) if poste == 'fr' else Q_req"
     chosen: size
     because: >
-      An impossible quantity: Table 332 calls the result a need for energy, and a need is not negative. Eq. 810 gives the smaller of 0 and the power. Eq. 994 (p. 668) puts a minus sign before the same quantity to make a demand of it, and Eq. 2419 leaves it out. The reading of the same name in monthly-needs-of-a-group makes the same choice.
+      An impossible quantity: Table 332 calls the result a need for energy, and a need is not negative. Eq. 810 gives the smaller of 0 and the power. Eq. 994 (p. 668) puts a minus sign before the cold that the pipes ask for, which has the same sign, to make a demand of it. Eq. 2419 has none. The reading of the same name in monthly-needs-of-a-group makes the same choice.
     in_2012: Eq. 874, p. 522, also gives a negative need.
     status: Shown from the equations. No official answer known.
   which-need:

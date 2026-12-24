@@ -67,8 +67,8 @@ equations:
   O_Cef_ecl_elec: { unit: kWh/m**2, eq: '2417, 2422, 2431, 2432, 2442, 2443, 2463, 2464, 2474, 2475', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'ecl' and energie == 'elec' else 0 * Q) / SREF / Wh_par_unite", meaning: 'electricity for artificial light' }
   O_Cef_auxvent_elec: { unit: kWh/m**2, eq: '2417, 2422, 2431, 2432, 2442, 2443, 2463, 2464, 2474, 2475', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'auxvent' and energie == 'elec' else 0 * Q) / SREF / Wh_par_unite", meaning: 'electricity for fans of the ventilation' }
   O_Cef_auxdist_elec: { unit: kWh/m**2, eq: '2417, 2422, 2431, 2432, 2442, 2443, 2463, 2464, 2474, 2475', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'auxdist' and energie == 'elec' else 0 * Q) / SREF / Wh_par_unite", meaning: 'electricity for pumps of the distribution' }
-  O_Cef_deplacement_elec: { unit: kWh/m**2, eq: '2431, 2432, 2442, 2443, 2463, 2464, 2474, 2475', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'deplacement' and energie == 'elec' else 0 * Q) / SREF / Wh_par_unite", meaning: 'electricity for lifts and escalators. A group has none' }
-  O_Cef_mobilier_elec: { unit: kWh/m**2, eq: '2431, 2432, 2442, 2443, 2463, 2464, 2474, 2475', page: '1372 to 1376', is: "sum_over(amount, Q if poste == 'mobilier' and energie == 'elec' else 0 * Q) / SREF / Wh_par_unite", meaning: 'electricity for plug loads. A group has none' }
+  O_Cef_deplacement_elec: { unit: kWh/m**2, eq: '2431, 2432, 2442, 2443, 2463, 2464, 2474, 2475', page: '1373 to 1376', is: "sum_over(amount, Q if poste == 'deplacement' and energie == 'elec' else 0 * Q) / SREF / Wh_par_unite", meaning: 'electricity for lifts and escalators. A group has none' }
+  O_Cef_mobilier_elec: { unit: kWh/m**2, eq: '2431, 2432, 2442, 2443, 2463, 2464, 2474, 2475', page: '1373 to 1376', is: "sum_over(amount, Q if poste == 'mobilier' and energie == 'elec' else 0 * Q) / SREF / Wh_par_unite", meaning: 'electricity for plug loads. A group has none' }
   O_Cef_ch: { unit: kWh/m**2, eq: '2416, 2423, 2445, 2477', page: '1371, 1372, 1374, 1377', is: O_Cef_ch_gaz + O_Cef_ch_fioul + O_Cef_ch_charbon + O_Cef_ch_bois + O_Cef_ch_elec + O_Cef_ch_reseau, meaning: 'all energy for heating' }
   O_Cef_fr: { unit: kWh/m**2, eq: '2416, 2423, 2445, 2477', page: '1371, 1372, 1374, 1377', is: O_Cef_fr_gaz + O_Cef_fr_fioul + O_Cef_fr_charbon + O_Cef_fr_bois + O_Cef_fr_elec + O_Cef_fr_reseau, meaning: 'all energy for cooling' }
   O_Cef_ecs: { unit: kWh/m**2, eq: '2416, 2423, 2445, 2477', page: '1371, 1372, 1374, 1377', is: O_Cef_ecs_gaz + O_Cef_ecs_fioul + O_Cef_ecs_charbon + O_Cef_ecs_bois + O_Cef_ecs_elec + O_Cef_ecs_reseau, meaning: 'all energy for hot water' }
@@ -143,7 +143,7 @@ readings:
     chosen: calendar
     because: >
       Page 1366 speaks of the months of the year and does not say more. The sheet with the outputs for Bbio uses the number of the month in Table 1 (p. 28) for its winter means (p. 1362). Neither says by which clock an hour at the edge of a month is placed. IMOIS follows UTC: see its reading clock-of-the-month.
-      Against it, p. 81 uses the months of the scenarios in the sheet on seasons. The months of the scenarios end on other days: 31 January is in the second.
+      Against it, p. 56 calls the months of the scenarios the months of the year too, and p. 81 uses them in the sheet on seasons. The months of the scenarios end on other days: 31 January is in the second.
     in_2012: Page 1155 lists monthly results and does not say it either.
     status: No official answer known. It moves energy between months and changes nothing in the year.
   unit-of-a-month:
@@ -176,7 +176,7 @@ readings:
           O_Cef_ecs_charbon: '0'
     chosen: a-column
     because: >
-      Table 338 fills this sheet and has a column for coal, and Table 333 (p. 1371) has a factor for all fossil energy. Without the column a coal boiler would heat for nothing. Against it, neither the list on p. 1366 nor the descriptions in Table 332 name coal. The reading coal of cep-of-a-building makes the same choice.
+      Table 338 fills this sheet and has a column for coal, as Table 252 (p. 948) has for a generation, and Table 333 (p. 1371) has a factor for all fossil energy. Without the column a coal boiler would heat for nothing. Against it, neither the list on p. 1366 nor the descriptions in Table 332 name coal, and Table 251 (p. 948) has no factor for it. The reading coal of cep-of-a-building makes the same choice.
     in_2012: Table 33, p. 223, has a column for coal.
     status: No official answer known for 2020.
     doubt:

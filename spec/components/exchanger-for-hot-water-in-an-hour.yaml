@@ -1,11 +1,11 @@
 id: exchanger-for-hot-water-in-an-hour
 title: How warm a tank must be for an exchanger beside it to make hot water
-version: 0.1.0
+version: 0.1.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
   section: 9.12.3.2.4.1
-  sheet: 9.12 C_STO_Échangeur ballon
+  sheet: 9.12 C_STO_Accumulateur_ECS en eau technique
 summary: >
   A pump sends water of a tank through a plate exchanger, and hot water is made on the other side. This component says for one hour how well the exchanger works at the flow of the hour, how warm the water of the tank must be, and how much electricity the pump uses.
 how_often: { is: hour }
@@ -35,7 +35,7 @@ inputs:
 equations:
   qv_prim: { unit: m**3/h, eq: '1886, 1887', page: 1135, is: "qv_prim_nom if Type_Circulateur == 'constant' else max(qv_aval / qv_ecs_nom, Mod_min) * qv_prim_nom", meaning: 'flow on the side of the tank. See the reading more-than-the-nominal-flow' }
   qv_min: { unit: m**3/h, eq: '1888', page: 1135, is: 'min(qv_aval, qv_prim)', meaning: 'the smaller of the two flows. The name is ours' }
-  NUT: { unit: '1', eq: '1888', page: 1135, is: UA_ech / (rho_e * c_e * qv_min), meaning: 'number of transfer units in this hour, without the printed factor 3600. See factor-3600 of exchanger-for-hot-water' }
+  NUT: { unit: '1', eq: '1888', page: 1135, is: 3600 * UA_ech / (rho_e * c_e * qv_min), meaning: 'number of transfer units in this hour. See the reading factor-3600' }
   R_d: { unit: '1', eq: '1889', page: 1135, is: 'qv_min / max(qv_aval, qv_prim)', meaning: ratio of the two flows }
   eps_eff: { unit: '1', eq: '1890, 1891', page: 1136, is: NUT / (NUT + 1) if R_d == 1 else (1 - exp(-NUT * (1 - R_d))) / (1 - R_d * exp(-NUT * (1 - R_d))), meaning: 'effectiveness in this hour, for two flows in opposite directions' }
   theta_entree_ech: { unit: degC, eq: '1892', page: 1136, is: theta_retour_aval + qv_aval / (eps_eff * qv_min) * (theta_depart_aval - theta_retour_aval), meaning: 'temperature that the water of the tank must have when it enters the exchanger, so that the hot water leaves warm enough' }
@@ -60,6 +60,24 @@ readings:
     because: >
       Eq. 1887 has a lower limit and no upper one. Eq. 1908 limits the power to the nominal one, so its author knew of larger flows. It happens only if the exchanger is too small for the draws of the home.
     status: No official answer known.
+  factor-3600:
+    kind: error
+    question: What does the factor 3600 in the number of transfer units do?
+    where: Eqs. 1880 and 1888, pp. 1134 and 1135, against Eqs. 1926 and 1930, pp. 1143 and 1144
+    options:
+      left-out:
+        says: Nothing. Leave it out of both equations.
+        with: { exchanger-for-hot-water: { factor-3600: left-out } }
+        sets:
+          NUT: UA_ech / (rho_e * c_e * qv_min)
+      as-printed:
+        says: Keep it in both. The coefficient UA_ech is then 3600 times smaller, and the results are the same.
+        effect: as-printed
+        with: { exchanger-for-hot-water: { factor-3600: as-printed } }
+    chosen: left-out
+    because: >
+      With flows in m³/h and the specific heat in Wh, the units are right without it. It belongs to a specific heat in joules. The two equations for a coil have no such factor. It must not stay in one of the two only: the exchanger would be 3600 times too large or too small.
+    status: Units. It changes no temperature.
   pump-without-a-draw:
     kind: gap
     question: Does the pump run in an hour in which no heat is asked?
@@ -74,7 +92,7 @@ readings:
     chosen: only-when-asked
     because: >
       Page 1134 applies the whole paragraph only in hours with a draw. If heat is owed from the hour before, the volume of the last draw counts (p. 1108), and the pump runs too. Page 1137 counts the pump whether the tank could give the heat or not. Sheet 9.11 stops the pump in that case (Eq. 1842, p. 1119).
-    status: The text settles it for hours without a draw, not for a tank that is too cool. No official answer known.
+    status: The text settles it for hours without a demand (p. 1134) and for a tank that is too cool (p. 1137). No official answer known for heat that is still owed in an hour without a draw.
 
 domain:
   - { require: Q_req_ECS >= 0 and Pw_circ_prim >= 0, because: heat is asked and the pump uses electricity }

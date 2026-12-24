@@ -17,7 +17,7 @@ how_often: { is: year-end, because: Ours. It counts the hours of the year }
 how_to_use: >
   Run it once per heater and service, with all hours of the year. A boiler for heating and hot water has two runs. The machine of a run must have that service.
   tau_charge is the load of the whole hour for all services together, not that of one service. For a heat pump it is tau_charge_gnr of source-electricity-by-use, and for a boiler tau_charge of combustion-boiler. The tau_charge of heat-pump-in-an-hour is that of one run: do not give it for a machine with several services.
-  A reversible machine that works the other way in an hour counts as without load in that hour, not as out of season (pp. 957 and 958).
+  A reversible machine that works the other way in an hour counts as without load in that hour, not as out of season (p. 957).
   A value for several equal heaters is that of each of them, so the hours are not multiplied by their number.
   Give a load that rounding leaves just below 0, or just below the part of hot water, as that part itself. Otherwise the hour is in no band.
 
@@ -143,7 +143,7 @@ readings:
         says: The rule for heating and hot water and the rule for heating and cooling together. In an hour the machine works for the rooms either for heating or for cooling, in the time that hot water left. Its load for hot water is the part R_fonc_ECS, as on p. 958 for a machine that heats too.
     chosen: both-rules
     because: >
-      The pages have no line for it. The updates of the load on pp. 675 to 677 multiply the load for heating and that for cooling by the part that hot water left, so this is their inverse. It changes nothing for the machines in the table.
+      The pages have no line for it. The updates of the load on pp. 675 to 677 multiply the load for heating and that for cooling by the part that hot water left, so this is their inverse. Page 667 goes further: if a machine is asked for cold and for heat in the same hour, only the cold is given. The part for hot water is then 0, and the formulas are the same. It changes nothing for the machines in the table.
     status: No official answer known.
   load-of-one-service:
     kind: wording

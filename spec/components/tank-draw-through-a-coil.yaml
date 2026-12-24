@@ -5,7 +5,7 @@ source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
   section: 9.12.3.3.4.1
-  sheet: 9.12 C_STO_Échangeur ballon
+  sheet: 9.12 C_STO_Accumulateur_ECS en eau technique
 summary: >
   Cold water runs through a coil in a tank of heating water, from the bottom to the top, and leaves as hot water. No water leaves the tank, but each of its four zones gives some of its heat.
   While hot water is drawn the tank cools, so the method takes the heat of one hour in passes of at most 2 °C for the whole tank. This component does one pass. It says how warm the water leaves the coil, how much heat each zone gives, and how much is still missing.
@@ -15,7 +15,7 @@ how_to_use: >
   (5) tank-thermostat, the heater, the run heating of tank-zones, and tank-totals, as in how_to_use of tank-draw. tank-totals takes Q_w_sto_unit_report of draw-4.
   The passes can always all be done: one with nothing to draw takes nothing. Without hot water that is warm enough, the heat stays owed until the next hour.
   Page 1145 stops the calculation if heat is owed for more than 12 hours on end. Page 1095 only warns for other tanks. nbh_report_e of tank-totals does not show it, because it counts all such hours of the year and never goes back to 0. A program must count the hours on end itself.
-  Left out: a separate heater that warms the water further (Eqs. 1941 to 1944, pp. 1145 and 1146), and networks with a loop (p. 1145).
+  Left out: a separate heater that warms the water further (Eqs. 1941 to 1944, pp. 1145 and 1146), networks with a loop (p. 1145), and a backup heater inside that warms another part than half of the tank, which allows more passes (Eq. 1950, p. 1157).
 
 constants:
   rho_e: { unit: kg/m**3, value: '998', table: '286', page: 1128, meaning: 'density of water in this sheet. The equations print ρw. tank-zones uses 1 kg/L, which changes the temperatures by 0.2 % of their fall and loses no heat' }
@@ -80,7 +80,7 @@ equations:
   Q_inj_2: { unit: Wh, basis: 'Table 281, p. 1087: heat that an exchanger takes out of a zone is below 0', is: 0 * Q_w - Q_prel_2, meaning: 'the same for zone 2' }
   Q_inj_3: { unit: Wh, basis: 'Table 281, p. 1087: heat that an exchanger takes out of a zone is below 0', is: 0 * Q_w - Q_prel_3, meaning: 'the same for zone 3' }
   Q_inj_4: { unit: Wh, basis: 'Table 281, p. 1087: heat that an exchanger takes out of a zone is below 0', is: 0 * Q_w - Q_prel_4, meaning: 'the same for zone 4' }
-  V_p_coil: { unit: L, basis: 'Ours, for Eq. 1813, p. 1110', is: '(Q_prel_1 + Q_prel_2 + Q_prel_3 + Q_prel_4) / (rho_e * c_e * (theta_depart_aval - theta_retour_aval)) * L_per_m3', meaning: 'hot water that ran through the coil in this pass. It tells tank-thermostat that hot water was drawn. No water leaves the tank' }
+  V_p_coil: { unit: L, basis: 'Ours, for Eq. 1813, p. 1110', is: '(Q_prel_1 + Q_prel_2 + Q_prel_3 + Q_prel_4) / (rho_e * c_e * (theta_depart_aval - theta_retour_aval)) * L_per_m3', meaning: 'hot water that ran through the coil in this pass. It tells tank-thermostat that hot water was drawn: see draw-through-a-coil there. No water leaves the tank' }
 
 outputs: [theta_sortie, Q_prel_1, Q_prel_2, Q_prel_3, Q_prel_4, Q_inj_1, Q_inj_2, Q_inj_3, Q_inj_4, Q_w_sto_unit_report, V_p_coil]
 
@@ -118,7 +118,7 @@ readings:
         in: caller
     chosen: four
     because: >
-      Page 1159 describes the loop for this sheet too, and allows no more than Nb_iter,vp passes. Equation 1905, for an exchanger beside the tank, lists the ends of the loop without that one. Figure 190 shows the end of the loop as pass Nb_iter_vp, and that is 4 for a tank with one heater (Eq. 1950, p. 1157). Four passes give at most 8 °C of the tank in one hour: 1.9 kWh for 200 L. A larger demand stays owed for the next hour.
+      Page 1159 describes the loop for every kind of tank, and allows no more than Nb_iter,vp passes. Equation 1905, for an exchanger beside the tank, lists the ends of the loop without that one. Figure 190 shows the end of the loop as pass Nb_iter_vp, and that is 4 for a tank with one heater (Eq. 1950, p. 1157). Four passes give at most 8 °C of the tank in one hour: 1.9 kWh for 200 L. A larger demand stays owed for the next hour.
     status: No official answer known.
   heat-carried-from-pass-to-pass:
     kind: gap

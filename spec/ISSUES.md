@@ -6,8 +6,8 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 138 |
-| Contradictions | Two places in the text disagree | 546 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 139 |
+| Contradictions | Two places in the text disagree | 549 |
 | Gaps | The text does not say what to do, or leaves something undefined | 720 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 342 |
 
@@ -449,6 +449,15 @@ Status: Algebra, with the lines around Eq. 2320. No official answer known.
 
 - `left-out` **(chosen)**: Nothing. Leave it out of both equations.
 - `as-printed`: Keep it in both. The coefficient is then 3600 times smaller, and the results of the hour are the same.
+
+Status: Units. It changes no temperature.
+
+### What does the factor 3600 in the number of transfer units do?
+
+[How warm a tank must be for an exchanger beside it to make hot water](components/exchanger-for-hot-water-in-an-hour.yaml), `factor-3600` · Eqs. 1880 and 1888, pp. 1134 and 1135, against Eqs. 1926 and 1930, pp. 1143 and 1144
+
+- `left-out` **(chosen)**: Nothing. Leave it out of both equations.
+- `as-printed`: Keep it in both. The coefficient UA_ech is then 3600 times smaller, and the results are the same.
 
 Status: Units. It changes no temperature.
 
@@ -2166,6 +2175,15 @@ Status: Annexe II. No official answer known on which number of the timetable is 
 
 Status: No official answer known. No effect for one home, unless another temperature is entered.
 
+### At which temperature is a tank of heating water kept if it makes hot water and also serves the heating?
+
+[How well a coil inside a tank of heating water heats the hot water](components/coil-for-hot-water.yaml), `setpoint-with-heating` · Table 288 and the sentence above it, p. 1133, against p. 1156
+
+- `entered` **(chosen)**: At the setpoint that the user enters, within the limits of p. 1156. setpoint-of-a-tank gives it.
+- `by-the-table`: At theta_cons, as a tank that only makes hot water. Take it instead of theta_c_base for the thermostat, the draws and the totals.
+
+Status: No official answer known. A second judge, who saw only the official documents, chose the same with medium to low confidence.
+
 ### How warm is the hot water in the test of a coil for several homes?
 
 [How well a coil inside a tank of heating water heats the hot water](components/coil-for-hot-water.yaml), `hot-water-in-the-test` · Eq. 1924 against the list above it and Eq. 1923, p. 1143
@@ -2177,7 +2195,7 @@ Status: No official answer known. No effect for one home.
 
 ### Does the coil start at the bottom of the tank?
 
-[How well a coil inside a tank of heating water heats the hot water](components/coil-for-hot-water.yaml), `position-of-the-coil` · p. 1142 against the default height of 25 % in sheet 9.11
+[How well a coil inside a tank of heating water heats the hot water](components/coil-for-hot-water.yaml), `position-of-the-coil` · p. 1142 against the default height of 25 % in sheet 9.11, p. 1121
 
 - `whole-height` **(chosen)**: Yes. It runs from the bottom to the top.
 - `from-a-quarter`: It starts at a quarter of the height, so zone 1 has no part in it.
@@ -3220,6 +3238,15 @@ Status: The text itself settles it.
 - `five-minutes`: All the water of the hour runs in 5 minutes, so the flow is 12 times the volume.
 
 Status: The text settles it. No official answer known.
+
+### If a generation has several identical tanks, does the flow through one exchanger follow from all the hot water or from the share of one tank?
+
+[Flow of the hot water while it is drawn](components/flow-of-hot-water-draws.yaml), `several-tanks` · Eq. 1809 and the sentence above it, p. 1108, against Eq. 1952, p. 1159
+
+- `share-of-one-tank` **(chosen)**: From the share of one tank. Divide V_uw by the number of tanks.
+- `all-the-water`: From all of it. Every exchanger then has the flow of the whole generation.
+
+Status: No official answer known. No effect with one tank. A second judge, who saw only the official documents, chose the same with medium confidence.
 
 ### Is the volume of one draw in litres or in cubic metres?
 
@@ -6243,6 +6270,15 @@ Status: Conservation of energy, and the other equations. No official answer know
 
 Status: The text and the other sheet. No official answer known.
 
+### After how many passes does the hour end if heat is still missing?
+
+[Water that an exchanger for hot water draws from a tank of heating water](components/tank-draw-through-an-exchanger.yaml), `number-of-passes` · Eq. 1905, p. 1137, against p. 1159, with Figure 190, p. 1129, and Eq. 1950, p. 1157
+
+- `four` **(chosen)**: After four, as for the other tanks.
+- `until-nothing-is-missing`: Only when nothing is missing or the top of the tank is too cool. Go on with the same formulas after draw-4.
+
+Status: No official answer known.
+
 ### Which density has the water of the tank?
 
 [Water that an exchanger for hot water draws from a tank of heating water](components/tank-draw-through-an-exchanger.yaml), `density-of-the-water` · Table 286, p. 1128, against Table 281, p. 1090
@@ -9091,7 +9127,7 @@ Status: No official answer known.
 - `only-when-asked` **(chosen)**: No. It runs only if hot water is asked, or was still owed.
 - `always`: Yes, for the time of one draw in every hour of the year, because Eq. 1868 never counts less than 1 draw.
 
-Status: The text settles it for hours without a draw, not for a tank that is too cool. No official answer known.
+Status: The text settles it for hours without a demand (p. 1134) and for a tank that is too cool (p. 1137). No official answer known for heat that is still owed in an hour without a draw.
 
 ### How much warmer than the tank is the fluid of the heater?
 
@@ -13394,7 +13430,7 @@ Status: The text settles it.
 
 Status: No official answer known.
 
-### Which default loss has a tank with an electric element that serves hot water and the heating?
+### Which default loss has a tank with an electric element that also serves the heating, or that a heat pump warms too?
 
 [Heat lost by a storage tank](components/tank-losses.yaml), `row-for-a-tank-with-two-uses` · Table 282, p. 1091
 
@@ -13528,14 +13564,14 @@ Status: No official answer known. No effect without such an exchanger.
 
 ### If a tank for hot water and heating is heated in an hour in which nothing is asked, for which use does the energy count?
 
-[What a storage tank gave, used and lost](components/tank-totals.yaml), `tank-for-both-without-a-demand` · Note 2 under Eq. 1960, p. 1163, with pp. 667 and 668
+[What a storage tank gave, used and lost](components/tank-totals.yaml), `tank-for-both-without-a-demand` · Note 2 under Eq. 1960, p. 1163, with the notes on pp. 1228 and 1239, against pp. 667 and 668
 
-- `heating` **(chosen)**: For the heating.
-- `hot-water`: For the hot water.
+- `heating`: For the heating.
+- `hot-water` **(chosen)**: For the hot water.
 
-In 2012: The same note gives it to the hot water (p. 1008).
+In 2012: The same note names a tank for both, and gives it to the hot water (p. 1008).
 
-Status: No official answer known.
+Status: No official answer known. A second judge, who saw only the official documents, chose the same.
 
 ### If there are several equal tanks and several equal machines, which number multiplies the electricity?
 
@@ -14568,7 +14604,7 @@ Status: No official answer known.
 - `whole`: All of it, in each zone that it serves.
 - `its-share` **(chosen)**: The share of the zone in what is asked of the generation, as for all other energy. It is the sum of Rat_bes of demand-shares-of-a-generation over its groups.
 
-Status: No official answer known.
+Status: Conservation of energy. No official answer known.
 
 ### What is the efficiency in an hour in which the stove burns nothing?
 
@@ -18329,7 +18365,7 @@ Status: The text itself settles it.
 
 In 2012: Nothing comparable was looked for.
 
-Status: Settled by Eqs. 1494 and 1055. In which row Eq. 1055 puts them for a machine that did not cool is another question. See heating-booked-as-cooling in source-electricity-by-use.
+Status: Settled by Eqs. 1494, 1055 and 1117. In which row Eq. 1055 puts them for a machine that did not cool is another question. See heating-booked-as-cooling in source-electricity-by-use.
 
 ### Eqs. 1511 and 1513 print Qcef_ch(3;en) in the primary energy for hot water. Is it another quantity?
 

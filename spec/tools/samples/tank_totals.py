@@ -89,7 +89,8 @@ NAMED = {
     'three-tanks-with-a-heat-pump-each': {**ORDINARY, 'Nb_assembl': '3', 'Q_cons': '530', 'W_aux_pro': '30'},
     'heat-pump-at-rest': {**ORDINARY, 'Nb_assembl': '2', 'Q_req_ECS': '0', 'Q_cons': '30', 'W_aux_pro': '30', 'theta_b4': '55'},
     'refused-negative-auxiliaries': {**ORDINARY, 'W_aux_pro': '-1'},
-    'refused-heater-that-uses-less-than-at-rest': {**ORDINARY, 'Q_cons': '29', 'W_aux_pro': '30'},
+    # A heat pump that made hot water without the tank for a quarter of the hour, and then rested.
+    'heat-pump-that-rests-for-a-part-of-the-hour': {**BUFFER, 'Q_req_CH': '0', 'Q_cons': '30', 'W_aux_pro': '40'},
     'refused-no-tank': {**ORDINARY, 'Nb_assembl': '0'},
     'refused-one-tank-and-a-half': {**ORDINARY, 'Nb_assembl': '1.5'},
     'refused-position-2': {**ORDINARY, 'Id_pos_gen': '2'},
