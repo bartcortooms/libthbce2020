@@ -26,17 +26,6 @@ const move = (patch: Partial<View>) => {
   go(patch)
   if (closer) toPicture()
 }
-/** What the hours of the year show: the figure, or another series of the same house. The chosen one is what is read. */
-const series = (list: [key: string, name: string][]) =>
-  h(
-    'label.series',
-    L('Sur l’année', 'Over the year'),
-    h(
-      'select#series',
-      { 'data-key': 'series', onchange: event => go({ layer: event.target.value }) },
-      list.map(([key, name]) => h('option', { value: key, selected: state.layer === key }, name))
-    )
-  )
 /** A year is being calculated: the next one that is drawn is new. */
 let coming = false
 export function renderYear(run?: Run, before?: ShownRun) {
@@ -78,9 +67,7 @@ export function renderYear(run?: Run, before?: ShownRun) {
         )
       : null
   ]
-  const foot = h(
-    'div.shown',
-    layers.length ? series([['', names()[fig].short], ...layers]) : null,
+  const foot = [
     before
       ? segment(
           L('Ce que montre l’année', 'What the year shows'),
@@ -90,8 +77,20 @@ export function renderYear(run?: Run, before?: ShownRun) {
           ],
           '.small'
         )
-      : null
-  )
+      : null,
+    h(
+      'div.layers',
+      { role: 'group', 'aria-label': L('Autres séries sur la même année', 'Other series over the same year') },
+      h('span', L('Sur la même année : ', 'Over the same year: ')),
+      [['', names()[fig].short], ...layers].map(([key, name]) =>
+        h(
+          'button.chip',
+          { type: 'button', 'aria-pressed': String(state.layer === key), onclick: () => go({ layer: key }) },
+          name
+        )
+      )
+    )
+  ]
   const strip = yearStrip(root, {
     fig,
     layer: state.layer,
