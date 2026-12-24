@@ -13,10 +13,28 @@ Each AMB key identifies a library interpretation or a limit on supported inputs.
 
 ## Heating and cooling seasons
 
-- **AMB-054 · First spring restart test** (§4.6.3.1, Eqs. 68 and 78). The first test counts cold discomfort during the first complete 09:00-to-09:00 interval with heating effectively off. Th-B can therefore restart the next morning, while Th-C waits for the shutdown to reach the equipment at the next UTC day boundary before counting a complete interval.
+- **AMB-054 · First spring restart test** (§4.6.3.1, Eqs. 68 and 78). The first test counts cold discomfort during the first complete 09:00-to-09:00 interval with heating effectively off. Th-B can therefore restart the next morning, while Th-C waits for the shutdown to reach the equipment at the next UTC day boundary before counting a complete interval. The text also supports a start one day later ([below](#when-heating-may-restart-in-spring-amb-054)).
 - **AMB-044 · Heating demand after a restart** (§4.6.3.1.2, Eqs. 73–75). One week after the group restarts, the model sums heating needs over seven local days and divides by area and 168 hours, resolving the conflict with Eq. 73’s printed one-day sum. The divisor stays at 168 even if the spring clock change leaves only 167 simulated hours.
 - **AMB-052 · Cooling onset** (§4.6.3.2, Eqs. 82–84). The rolling start test uses occupied overheating above the cooling setpoint, calculated with zero system power. Tables 9–10 point to a different category 1 adaptive limit that can delay cooling onset, so this interpretation remains uncertain.
 - **AMB-088 · Cooling season in Th-D** (§4.6.3.2, Eqs. 87–90). Every group has one, cooled or not. The reasons follow below.
+
+### When heating may restart in spring (AMB-054)
+
+In spring, heating stops when the mean need of four weeks falls to 2 Wh/m². It may restart once, when the hours that are too cold add up. The next stop is final. Annexe III gives two days for the first test:
+
+- **One day after the stop.** Eq. 78 (p. 88) tests when `Aut_ch,eff(j−1) = 0`, once « une journée de coupure effective est passée ». Page 86 also says that the sum is calculated when the restart is examined. **We follow this one**, so that the test has a sum on its first day.
+- **Two days after the stop.** Page 86 starts the sum on the second day, when `Aut_ch,eff(j−2) = 0`. This is a possible reading too.
+
+**What follows for a reader.** A small change in a house can move the restart, or the last stop, by days or weeks. The Bbio can then step by a point or two, also downwards when an outdoor wall is added. An invented house of 8 × 10 m on two levels, between two neighbours, shows it when it stands in front of one of them:
+
+| In front of one neighbour | Bbio |
+| --- | ---: |
+| 0 m, in line | 38.3 |
+| 1.1 m | 37.4 |
+| 2 m | 38.2 |
+| 2.2 m | 40.0 |
+
+In line, heating restarts on 2 March and stops for good on 23 March. At 2 m it restarts a day earlier, a milder week follows, and the last stop is on 8 March. With the other reading the Bbio at 2 m is 39.7 instead of 38.2.
 
 ### Every group has a cooling season in Th-D (AMB-088)
 

@@ -107,7 +107,7 @@ describe('windows in the slopes of a heated gable', () => {
     }
     const plain = measureShape(joined()), glazed = measureShape(joined([north]))
     // The gable is 6 m wide and 3.5 m high below two rakes of 3√2 m. The floor between the levels keeps 28 − 6 m.
-    expect(glazed.partyBridgesM).toEqual({ wallFloor: expect.closeTo(6, 9), wallRoof: expect.closeTo(6 * Math.SQRT2, 9), corners: expect.closeTo(7, 9), lowerWallRoof: 0 })
+    expect(glazed.partyBridgesM).toEqual({ wallFloor: expect.closeTo(6, 9), wallRoof: expect.closeTo(6 * Math.SQRT2, 9), corners: expect.closeTo(7, 9), lowerWallRoof: 0, recesses: 0, steps: 0 })
     expect(glazed.bridgesM.intermediateFloor).toBeCloseTo(22, 9)
     expect(glazed).toEqual({ ...plain, windowsM2: glazed.windowsM2, roofWindowsM2: glazed.roofWindowsM2 })
     expect(glazed.roofWindowsM2).toBeCloseTo(0.96, 12)

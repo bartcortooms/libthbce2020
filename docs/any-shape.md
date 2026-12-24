@@ -50,7 +50,7 @@ console.log(report.bbio.value, report.dh.value, report.cep.value)
 | Levels | One, or two. The upper floor has the same outline, or a smaller one of its own |
 | Roof | Flat, an unheated attic under slopes of one pitch, or heated rooms under a centred gable |
 | Lower roof | Beside a smaller upper floor: flat, or an unheated attic |
-| Sides | Outside, or a party wall with a heated neighbour |
+| Sides | Outside, or a party wall with a heated neighbour, over the whole side or a part of it |
 | Garage | One unheated garage against the ground floor, also in the hollow corner of an L |
 | Shade | A long wall or a row of trees in front of a side, at a distance and a height |
 | Openings | Vertical, placed on a side of a level |
@@ -121,7 +121,7 @@ No equation of the method is written here. The compact route first authors and c
 | Inside corner | A receiver 0.30 m wide beside the other wing (Annexe III §3.2.3) |
 | Shade in front of a side | 36 azimuthal sectors for the walls and windows of that side ([AMB-085](choices-envelope.md)) |
 | Window in a slope | The tilt and the bearing of its slope, its U at that tilt, and the shade in front of the side below it, from its own middle ([AMB-097](choices-envelope.md)) |
-| Party wall | Not a loss surface. Its edges with the slab, the roof and the outdoor walls are junctions, the floor between two levels is not ([AMB-084](choices-envelope.md)). `measureShape` gives the lengths along it as `partyBridgesM`, and `junctions.partyWallFloor`, `partyWallRoof` and `partyWallCorner` their coefficients for one house |
+| Party wall | Not a loss surface. Its edges with the slab, the roof and the outdoor walls are junctions, the floor between two levels is not ([AMB-084](choices-envelope.md)). `measureShape` gives the lengths along it as `partyBridgesM`, and `junctions.partyWallFloor`, `partyWallRoof` and `partyWallCorner` their coefficients for one house. `neighbour` of a side says where the joined building stands along it, how wide and high it is. It then needs `partyWallStep` where the wall goes on past that building |
 | Attic | Outer area = floor area / cos(pitch) + one triangle for each free end of the roof |
 | Lower roof | The interior area of the ground floor that is not under the upper floor and its walls (Annexe IV §1.3.5, Figure 5) |
 | Foot of an upper wall | Its interior length is a roof step where the ground floor continues outside it, and a junction with the floor between the levels where it does not |
@@ -144,10 +144,10 @@ The gap is the form less the study, as a share of the study: median, then lowest
 
 | Houses | Bbio | DH | Cep,nr |
 | --- | ---: | ---: | ---: |
-| 16 single, shutters that close often | −1 % (−15 to +14) | +4 % (−10 to +16) | +18 % (+4 to +38) |
-| 16 single, shutters that seldom close | +3 % (−12 to +17) | +51 % (+27 to +70) | +24 % (+11 to +44) |
-| 18 rows, automatic ones close often | −18 % (−31 to 0) | +22 % (−9 to +120) | −5 % (−19 to +55) |
-| 18 rows, automatic ones seldom close | −16 % (−27 to +2) | +31 % (+15 to +120) | −5 % (−14 to +58) |
+| 16 single, shutters that close often | −1 % (−15 to +14) | +4 % (−10 to +16) | +18 % (+5 to +30) |
+| 16 single, shutters that seldom close | +3 % (−12 to +17) | +51 % (+27 to +70) | +24 % (+11 to +35) |
+| 18 rows, automatic ones close often | −15 % (−25 to 0) | +23 % (−6 to +120) | −5 % (−15 to +56) |
+| 18 rows, automatic ones seldom close | −14 % (−21 to +2) | +31 % (+15 to +120) | −4 % (−11 to +58) |
 | 16 single, only department, dimensions and storeys | +3 % (−14 to +18) | +48 % (+36 to +95) | +15 % (+3 to +39) |
 
 **The range between the two shutter settings is not a guarantee that the study lies inside it.** For DH it held 7 of the 16 single houses and 2 of the 7 rows with automatic shutters, for Bbio 3 and 0, for Cep,nr 0 and 1. Other differences are larger than the setting of the shutters.
@@ -157,6 +157,13 @@ The gap is the form less the study, as a share of the study: median, then lowest
 **A mistake in the test answers was corrected.** Entrance doors without glass had been counted as windows: 2 m² in most single houses and in the 12 rows of one dossier. Without that mistake alone, the median DH of the rows went from +3 to +22 % when automatic shutters close often and from +18 to +31 % when they seldom do. Their Bbio went from −17 to −18 % and stayed at −17 %, their Cep,nr from −8 to −6 and −5 %. So the earlier DH of the rows looked closer than it was. The table above is without the mistake.
 
 **Then the shared walls of the rows were corrected in two steps, by rules written before.** The library had counted the edge of the floor between the levels along a shared wall, where the method counts none ([AMB-084](choices-envelope.md)). Without it the Bbio of a row is lower by 5 % of the study in the median (4 to 6), which is further away. The edges of a shared wall that do count then got [their own coefficients](studio.md#the-junctions-of-a-described-house) in place of those of an outdoor wall, which adds 6 % (4 to 6). Together the two change little: 0 to 1 % of Bbio, DH and Cep,nr. The right total came out of two errors that cancelled.
+
+**Then two questions were added.** The table has their answers in it. Left open, they give this:
+
+- **The living room**, for the 5 single houses with a stove. [Published sizes](studio.md#the-living-room-around-a-stove) in place of a fixed share lower their Cep,nr by 7 % of the study. Answering lowers it by 1 % more. It stays +20 to +36 % too high.
+- **The setback from a joined house**, for the 11 rows that do not stand in line. Answering adds 2 % to their Bbio in the median (1 to 7) and 1 % to their Cep,nr. Their Bbio goes from −19 to −17 %. The furthest one goes from −31 to −25 %. The plans of these rows do not show which house stands in front of which, so a staircase was assumed.
+
+The gap that the page states covers both, answered and left open.
 
 **The exception: the status of the hot water machines was corrected after a first measurement had been seen.** At first the median pump counted as one that nobody certified, so the method took 80 % of its COP, and every loss was raised by 10 %. That measurement moved the Cep,nr of the single houses away, to +27 % (+13 to +48) and +34 % (+20 to +54), and left the rows at +1 % (−10 to +69 over both settings). The reason for the correction is in the texts and not in that result: the form describes a house with a usual product, the values are those of certified products, and their certificates are of the kind that the method asks for ([why](studio.md#the-hot-water-of-a-described-house)). The corrected rule was written down before the second measurement, which gave the table above, and no value was changed after it. A reader should still know that the first result was known.
 
@@ -189,6 +196,6 @@ The 15 importable single houses were changed from the study to the form one grou
 - **Hot water** alone still adds 8 to 14 % of the Cep,nr of the study to the imported single houses. The form has a usual certified machine. What is left of this gap was not split further.
 - **When the tank heats** matters as much. The gaps above have the answer of the study, and 28 of the 34 studies restrict the hours. Left at the assumed “at any time”, the median Cep,nr is +28 or +33 % for the single houses and +2 or +3 % for the rows, and one row reaches +70 %. That is why hours nobody gave stay open on the page: it calculates the night and the afternoon as well, and its precision only holds for hours that are given.
 - **The five houses with a pellet stove** now keep it in the form. Their electric panels do more of the heating than in the studies: that adds 20 to 29 % of the Cep,nr of the study.
-- **The rows** have a low Bbio with automatic shutters and with manual ones. The form makes the houses of a row stand in line. By their areas of outdoor wall, those of 11 of the 18 rows do not, and a wall that stands out loses heat. How much of the gap that explains is not measured here.
+- **The rows** have a low Bbio with automatic shutters and with manual ones. The setback between the houses explains a small part. Those that stand in line are 3 % too low in the median and those that do not 17 %, also with their setback answered. The cause of the rest is not established.
 - **A drawn plan** came after these comparisons, which use the areas by side. The plan takes the lengths, the size and the place of each window, the door, a smaller upper floor and a garage. How much closer it comes to the studies is not measured yet.
 - **What the form lacks** for these 34 buildings: an upper floor smaller than the ground floor (19, judged by the areas; the plan has it since, the questions do not ask it), an unheated space against a wall (12; the plan has a garage since), roof windows (7; the plan has them since).

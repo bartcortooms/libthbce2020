@@ -115,12 +115,14 @@ A study or a declaration of your own has at most its climate to set, and the pag
 | Storeys | One, a full upper floor, or rooms under the slopes | Rooms under the slopes: a rectangle, a front that faces a cardinal point, a knee wall of 1 m. Roof windows are placed on the plan |
 | Roof | Flat, or pitched over an unheated attic | |
 | Windows | An area for each side, or drawn on the plan | Spread evenly over the walls and floors of that side, and never more than they take |
+| Setback, for each side with a joined house | 0 m at first, up to the length of that side less 1 m, and then **en retrait · set back** or **en avant · in front** | The wall past the other house is an outdoor wall, and the part of that house that stands out shades the windows beside it ([below](#a-joined-house-that-is-not-in-line)) |
 | Beside each side | Nothing, a joined house, a house or trees at a distance | A party wall loses nothing, only its edges do. A house of 7 m or trees of 8 m, bare in winter, hide part of the sky |
 | Shutters | None, by hand, motorised, automatic | A motor changes how often people close them. Automatic ones are calculated at both ends of their setting |
 | Hot water | The heat pump of the heating, a heat pump water heater, an electric tank, gas | Tanks of 200 L. While the heating is only assumed, it follows the answer: gas is then a boiler for both |
 | When the tank heats | At any time, at night from 0 to 5 h, in the afternoon from 11 to 17 h | The three programmes of the method (Annexe III, Eqs. 1810 to 1812). Not asked for the heat pump water heater, nor for an electric tank above 100 m²: a few hours a day may leave them cold, and the calculation then stops ([below](#the-hot-water-of-a-described-house)) |
 | Not asked, and said in the form | | Glazing with Sw 0.54 and TLw 0.67, reduced by the wall around it ([below](#the-windows-of-a-described-house)), an entrance door of 1.94 m² with Ud 1.1, and a box of 30 cm with Uc 0.8 above each window that has a shutter. Usual junctions ([below](#the-junctions-of-a-described-house)). The door, the boxes and the window sills are averaged into the U of the walls |
 | Rooms | Two to seven main rooms, four sets of wet rooms | The air flow, the rooms around a stove |
+| Living room, only with a stove | From 10 m² to what the other rooms leave of the ground floor, 100 m² at most | The stove heats this room alone, and the others with the electric panels ([below](#the-living-room-around-a-stove)) |
 
 #### The windows of a described house
 
@@ -156,6 +158,8 @@ Heat escapes where walls, floors and roof meet. The form does not ask how these 
 | Shared wall and front | 0.195 | Half of 0.39, masonry of 20 cm on masonry: 0.36 to 0.41 | Th-U 5/5, p. 72 |
 | Shared wall and light ceiling under an attic | 0.11 | Half of 0.215, between a wall that stops under the ceiling (0.05) and one that rises into the attic (0.38) | Th-U 5/5, p. 67 |
 | Shared wall and slope, or flat roof | 0.025 and 0.01 | Half of 0.05 and 0.02, the wall stops under it | Th-U 5/5, pp. 67 and 66 |
+| Shared wall that goes on past the other house | 0.13 | The house of that wall: 55 % of 0.36 where its insulation stops, 20 % of 0.33 where it goes on for 40 cm, the middle | Th-U 5/5, p. 74 |
+| Front that ends against the other house | 0.21 | The house of that front: 45 % and 80 % of the same | Th-U 5/5, p. 74 |
 | Shared wall and ground slab | 0.16 | That of an outdoor wall, **no source used** for this place | |
 | Ridge | 0.05 | **Our own teaching value**, no source found | |
 | Edge of a flat roof | 0.18 | **Our own teaching value**, that of the example house | |
@@ -202,6 +206,28 @@ The form asks what heats the water. The machine is a usual one, and [`own-water.
 The equipment of the example is fitted into the rooms. A humidity-controlled system is offered where one is assessed for these rooms. A split heats 100 m² a floor at most, and a stove 100 m² in all. In a larger house a pellet stove stays possible: whole bedrooms, from the last one, are left to their electric panels until the rest has 100 m², bathrooms not counted ([AMB-096](choices-equipment.md)). The page says how many. It refuses the stove where it would heat no more than the panels do. The library has no such part for a log stove, which is refused above 100 m². When an answer rules out the present equipment, the page takes other equipment and says why.
 
 The page says that the result is an estimate and not certified, and that an older house is judged by the rules for new ones, which is not its DPE. The answers are kept as data in `examples/studio/own.ts`, apart from the form. They become a `HouseShape` of the library, which an import could write as well.
+
+#### A joined house that is not in line
+
+**De combien votre maison est-elle décalée de sa voisine ? · How far is your house set back from its neighbour?** stands under the joined house of each side. In the plan it stands with the wall that this house is against. Zero, the first value, is two houses in line.
+
+The other house is assumed as deep as this one, 7 m wide and 7 m high. So the same length of wall is free, and the same heat is lost, whether this house stands back or in front. The shade is not the same: the other house stands out before the front windows or before those at the back. That is why a second answer follows once the first is not zero, and why the plan can draw what is true. A window in the roof gets none of this shade ([AMB-097](choices-envelope.md)). No window is assumed in the free part of the wall. Two houses that share less than 1 m of wall are refused with that reason.
+
+#### The living room around a stove
+
+**Quelle surface fait le séjour, cuisine ouverte comprise ? · How large is the living room, with an open kitchen?** is asked only with a stove, because the method lets it heat the room where it stands by itself (Annexe III §8.2.4). Nobody can guess it from the area of the house, so what is assumed says so.
+
+| Habitable area | Assumed living room |
+| --- | ---: |
+| Under 70 m² | 30 m² |
+| 70 to 89 m² | 35 m² |
+| 90 to 129 m² | 40 m² |
+| 130 to 199 m² | 50 m² |
+| 200 m² and more | 58 m² |
+
+These are the medians of 1,178 projects in [Surface maison neuve 2026](https://simulateur-prix-construction-maison.fr/tendances/taille-maison-neuve-2026-surface-sejour-garage/), read on 24 December 2026. They are worth this much: a commercial site, plans of private projects and not built houses, not a random sample. The site does not say whether an open kitchen is counted. We found nothing better for houses: a [study by IDHEAL](https://idheal.fr/media/pages/etudes-actions/nos-logements-des-lieux-a-menager/92d5e4f260-1634809494/nos-logements-des-lieux-a-menager.pdf) of 2021 measured flats only.
+
+The other rooms fill what is left of each floor in fixed proportions, values of our own: 11 m² for a bedroom, 6 m² for a bathroom, 2 m² for a WC. An answer is refused when it leaves them less than 7, 3 and 1 m², or when the stove would heat no more than the panels do.
 
 #### Draw the plan
 

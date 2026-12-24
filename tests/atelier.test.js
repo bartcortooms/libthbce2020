@@ -21,6 +21,7 @@ import {
   describedInputs,
   exampleStudy,
   massing,
+  shapeMassing,
   siteOfDeclaration
 } from '../examples/studio/model.ts'
 import { packages } from '../examples/studio/packages.ts'
@@ -49,6 +50,7 @@ import {
   describedBy,
   fits,
   mostGlass,
+  objection,
   read,
   settle,
   shapeOf,
@@ -2134,16 +2136,16 @@ describe('A described house', () => {
     expect(refused).toBeLessThan(450)
   })
   it('leaves whole bedrooms to the electric panels where a pellet stove may not heat the whole house', () => {
-    // 35 + 5 × 11 + 2 + 6 parts are 98. Of 120 m² the bathroom takes 7.3 and a bedroom 13.5: 99.2 m² are left for the stove.
-    // Of 124 m² the same leaves 102.5, so a second bedroom goes.
-    const fit = { rooms: 6, wet: 'one', floors: [120] },
+    // Beside a living room of 40 m², 5 × 11 + 2 + 6 parts are 63. Of 120 m² the bathroom takes 7.6 and a bedroom 14.0:
+    // 98.4 m² are left for the stove. Of 124 m² the same leaves 101.3, so a second bedroom goes.
+    const fit = { rooms: 6, wet: 'one', floors: [120], living: 40 },
       inputs = { ...describedInputs({ width: 15, depth: 9.8, rooms: 6, wet: 'one' }), heat: 'pellet', water: 'tank' },
       { emitter } = declare(inputs).installation.pelletHeatingInstallation,
       area = part => emitter.rooms.filter(room => room.part === part).reduce((sum, { areaM2 }) => sum + areaM2, 0)
     expect(beyondStove(fit)).toEqual(['bedroom-5'])
     expect(beyondStove({ ...fit, floors: [124] })).toEqual(['bedroom-5', 'bedroom-4'])
-    expect(beyondStove({ rooms: 4, wet: 'one', floors: [95] })).toEqual([])
-    expect(beyondStove({ rooms: 7, wet: 'two', floors: [100, 100] })).toBeUndefined()
+    expect(beyondStove({ rooms: 4, wet: 'one', floors: [95], living: 40 })).toEqual([])
+    expect(beyondStove({ rooms: 7, wet: 'two', floors: [100, 100], living: 58 })).toBeUndefined()
     expect(area('A') + area('B')).toBeLessThanOrEqual(100)
     expect(area('O')).toBeGreaterThan(0)
     expect(area('A')).toBeGreaterThan(area('O') + area('BATH'))
@@ -2294,6 +2296,57 @@ describe('A described house', () => {
     expect(bare.envelope.wall.uValue).toBeCloseTo(0.22 + (1.94 * (1.1 - 0.22) + along * 0.04) / netM2, 9)
     // The example keeps its own.
     expect(declare(defaults).envelope.wall.uValue).toBe(0.22)
+  })
+  it('asks how far the house stands from a joined one, and shows it', () => {
+    const own = { width: 8, depth: 10, storeys: 'two', rightBeside: 'joined' },
+      of = more => describedBy({ own: write({ ...own, ...more }) })
+    // In line, as in every house saved before the question.
+    expect(of({ rightShift: 0 }).shape).toEqual(of({}).shape)
+    // Set back by 2 m: our wall is free behind, and the other house stands out in front.
+    const back = of({ rightShift: 2 }),
+      front = of({ rightShift: -2 })
+    expect(back.shape.sides[1].neighbour).toMatchObject({ startM: -2, widthM: 10 })
+    expect(front.shape.sides[1].neighbour).toMatchObject({ startM: 2, widthM: 10 })
+    const wall = ({ surfaces }) => surfaces.walls.find(({ sideId }) => sideId === 'right').grossM2
+    expect(wall(back)).toBeCloseTo(1.65 * 2.5, 9)
+    expect(wall(front)).toBeCloseTo(wall(back), 9)
+    // The left side runs from the back to the front.
+    expect(of({ leftBeside: 'joined', leftShift: 2 }).shape.sides[3].neighbour).toMatchObject({ startM: 2, widthM: 10 })
+    expect([...shapeMassing(back.shape).joinedSpan]).toEqual([[1, [-2, 8]]])
+    expect([...shapeMassing(front.shape).joinedSpan]).toEqual([[1, [2, 12]]])
+    expect(objection({ ...own, rightShift: 9.5 })).toMatch(/Au plus 9(,0)?\sm/)
+    // Without the joined house the answer waits.
+    expect(of({ rightBeside: 'open', rightShift: 9.5 }).shape.sides[1]).toEqual({ id: 'right', beyond: 'OUTSIDE' })
+    // The wall that goes on has 0.132, and the front that meets the other house 0.213.
+    const { junctions } = declare(describedInputs({ ...own, rightShift: 2 })).envelope
+    expect(junctions.partyWallStep.psiValue).toBeCloseTo((0.198 + 0.066) / 2, 9)
+    expect(junctions.partyWallRecess.psiValue).toBeCloseTo((0.162 + 0.264) / 2, 9)
+  })
+  it('asks the living room for a stove, and fills the floors with the other rooms', () => {
+    const own = { width: 11, depth: 9, area: 85, rooms: 4, wet: 'one' },
+      roomsOf = more => {
+        const { emitter } = declare({ ...describedInputs({ ...own, ...more }), heat: 'pellet', water: 'heat-pump' })
+          .installation.pelletHeatingInstallation
+        return emitter
+      },
+      area = ({ rooms }, part) => rooms.filter(room => room.part === part).reduce((sum, { areaM2 }) => sum + areaM2, 0)
+    // The median of 1,178 projects between 70 and 90 m².
+    expect(settle(own).living).toBe(35)
+    expect(area(roomsOf({}), 'A')).toBeCloseTo(35, 9)
+    const asked = roomsOf({ living: 48 })
+    expect(area(asked, 'A')).toBe(48)
+    expect(asked.rooms.reduce((sum, { areaM2 }) => sum + areaM2, 0)).toBeCloseTo(85, 9)
+    // The 37 m² left go to three bedrooms, a bathroom and a WC as 33 : 6 : 2.
+    expect(asked.electricBath.rooms[0].areaM2).toBeCloseTo((37 * 6) / 41, 9)
+    // 85 − 3 × 7 − 3 − 1.
+    expect(settle({ ...own, living: 90 }).living).toBe(60)
+    // Upstairs nothing changes, and a ground floor without another room has a hall.
+    const two = { ...own, storeys: 'two', width: 8, depth: 7, rooms: 3, wet: 'shared', living: 30 },
+      { rooms } = roomsOf(two)
+    expect(rooms.find(({ roomId }) => roomId === 'hall').areaM2).toBeCloseTo(42.5 - 30, 9)
+    // Another heating does not know it.
+    const pump = more => JSON.stringify(declare(describedInputs({ ...own, ...more })).installation)
+    expect(pump({ living: 48 })).toBe(pump({}))
   })
   it('takes usual junctions, each with its source', () => {
     const of = (own, more) => declare({ ...describedInputs(own), ...more }).envelope.junctions

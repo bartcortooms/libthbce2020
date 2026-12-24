@@ -106,7 +106,8 @@ const drawnKeys: readonly string[] = [
   'plan',
   ...lengthKeys,
   ...glassKeys,
-  ...['front', 'storeys', 'frontBeside', 'rightBeside', 'backBeside', 'leftBeside']
+  ...['front', 'storeys', 'frontBeside', 'rightBeside', 'backBeside', 'leftBeside'],
+  ...['frontShift', 'rightShift', 'backShift', 'leftShift']
 ]
 export const partOf = (own: Own) =>
   Object.fromEntries(Object.entries(own).filter(([key]) => drawnKeys.includes(key))) as Own

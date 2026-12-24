@@ -22,7 +22,8 @@ import { inRoof, trouble } from './plan-openings.ts'
 import { planText, readPlan } from './plan-text.ts'
 import { lowerFacts, upperTrouble } from './plan-upper.ts'
 import { kindName, spotName } from './plan-words.ts'
-import { L } from './i18n.ts'
+import { L, n } from './i18n.ts'
+import { mostLiving, roomsBy, usualLiving } from './rooms.ts'
 import type {
   HouseShape,
   ShapeOpening,
@@ -31,7 +32,7 @@ import type {
   ShapeSide,
   ShapeSurfaces
 } from '../../dist/index.js'
-import type { Floor, Level, Opening, Plan as DrawnPlan } from './plan-house.ts'
+import type { Floor, Level, Opening, Plan as DrawnPlan, XY } from './plan-house.ts'
 import type { LowerFacts } from './plan-upper.ts'
 import type { Inputs, Zone } from './types.ts'
 
@@ -66,6 +67,8 @@ export interface Answers {
   /** Where the front looks, clockwise from the south in degrees. */
   front: number
   rooms: number
+  /** The living room, with an open kitchen, in m². Only a stove needs it. */
+  living: number
   wet: Wet
   recharge: Recharge
   /** The windows of a side, in m². */
@@ -81,6 +84,14 @@ export interface Answers {
   rightAway: number
   backAway: number
   leftAway: number
+  /**
+   * How far this house stands from its joined neighbour along the wall they share, in metres. Beside it: more than 0 when it
+   * is set back, less when it stands out in front. In front or behind: more than 0 to the right, less to the left.
+   */
+  frontShift: number
+  rightShift: number
+  backShift: number
+  leftShift: number
 }
 export type Answer = keyof Answers
 /** The settings of the page that a visitor can have decided or not, beside the answers above. */
@@ -121,6 +132,7 @@ export const limits: Record<NumberAnswer, readonly [min: number, max: number, st
   /** The questions offer steps of 45°, the plan steps of 5°. */
   front: [0, 355, 5],
   rooms: [2, 7, 1],
+  living: [10, 100, 1],
   frontGlass: [0, 60, 0.5],
   rightGlass: [0, 60, 0.5],
   backGlass: [0, 60, 0.5],
@@ -128,7 +140,11 @@ export const limits: Record<NumberAnswer, readonly [min: number, max: number, st
   frontAway: [2, 40, 1],
   rightAway: [2, 40, 1],
   backAway: [2, 40, 1],
-  leftAway: [2, 40, 1]
+  leftAway: [2, 40, 1],
+  frontShift: [-19, 19, 0.1],
+  rightShift: [-19, 19, 0.1],
+  backShift: [-19, 19, 0.1],
+  leftShift: [-19, 19, 0.1]
 }
 const besides: readonly Beside[] = ['open', 'joined', 'house', 'trees']
 export const words: { readonly [Key in WordAnswer]: readonly Answers[Key][] } = {
@@ -357,9 +373,6 @@ function floorsOf(plan: Plan & Pick<Answers, 'storeys' | 'pitch'>, upper?: Floor
   return [floor, Math.max(w, d) * (span - 2 * low)]
 }
 const total = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0)
-/** The main rooms downstairs and upstairs. */
-export const roomsBy = (rooms: number, floors: number) =>
-  floors === 1 ? [rooms] : [Math.max(1, Math.floor(rooms / 2)), rooms - Math.max(1, Math.floor(rooms / 2))]
 
 const usualWet = (rooms: number): Wet => (rooms > 5 ? 'two' : 'one')
 /** Width and depth of a house of some 80 to 110 m². */
@@ -390,11 +403,15 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
     { storeys } = lengths,
     pitch = own.pitch ?? (storeys === 'slopes' ? 45 : 35),
     plan = { ...lengths, pitch },
-    most = total(floorsOf(plan, upperOf(lengths, drawn))),
+    inside = floorsOf(plan, upperOf(lengths, drawn)),
+    most = total(inside),
     area = Math.min(own.area ?? Math.round(most * kept), Math.floor(most)),
     { rooms = Math.min(7, Math.max(2, Math.round(area / 25) + 1)) } = own
   const beside = (name: SideName): Beside => own[`${name}Beside`] ?? 'open',
     away = (name: SideName) => own[`${name}Away`] ?? 10,
+    shift = (name: SideName) => own[`${name}Shift`] ?? 0,
+    wet = own.wet ?? usualWet(rooms),
+    largest = mostLiving({ rooms, wet, floors: inside.map(floor => (area * floor) / most) }),
     free = sideNames.filter(name => beside(name) !== 'joined'),
     // Between two neighbours the windows of a whole house stand in front and at the back.
     share = (name: SideName) => glazed[name] / total(free.map(side => glazed[side])),
@@ -409,7 +426,8 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
       area,
       front: storeys === 'slopes' ? (Math.round(front / 90) % 4) * 90 : front,
       rooms,
-      wet: own.wet ?? usualWet(rooms),
+      living: Math.min(own.living ?? usualLiving(area), largest),
+      wet,
       recharge,
       frontGlass: 0,
       rightGlass: 0,
@@ -422,7 +440,11 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
       frontAway: away('front'),
       rightAway: away('right'),
       backAway: away('back'),
-      leftAway: away('left')
+      leftAway: away('left'),
+      frontShift: shift('front'),
+      rightShift: shift('right'),
+      backShift: shift('back'),
+      leftShift: shift('left')
     }
   for (const name of free) answers[`${name}Glass`] = Math.min(given(name), mostGlass(answers, name, drawn))
   return answers
@@ -433,9 +455,32 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
 export const levelsOf = ({ storeys }: Pick<Answers, 'storeys'>): Level[] =>
   storeys === 'one' ? ['ground'] : ['ground', storeys]
 export const roomFor = ({ ceiling, pitch }: Pick<Answers, 'ceiling' | 'pitch'>) => ({ ceiling, pitch, knee: kneeM })
+/** What each side runs along: the depth of the house beside it, and its width in front and behind. */
+const alongDepth = (name: SideName) => name === 'left' || name === 'right'
+/**
+ * Where the joined house of a side begins and ends along it, in the coordinates of the plan. It is taken to be as long there as
+ * this house.
+ */
+export function joinedSpan(answers: Answers, name: SideName, corners: readonly XY[]): [from: number, to: number] {
+  const { x0, x1, y0, y1 } = boxOf(corners),
+    shift = answers[`${name}Shift`]
+  return alongDepth(name) ? [y0 - shift, y1 - shift] : [x0 - shift, x1 - shift]
+}
+/** How much of an outer wall, from one place to another along its side, has rooms with that house behind them. */
+function touching(answers: Answers, name: SideName, corners: readonly XY[], ends: readonly number[]) {
+  const [from, to] = joinedSpan(answers, name, corners)
+  return Math.min(to, Math.max(...ends) - wallM) - Math.max(from, Math.min(...ends) + wallM)
+}
 /** Whether a joined house stands against a wall. It touches the outermost walls of its side only. */
-export const isJoined = (answers: Answers, plan: DrawnPlan, i: number, floor: Floor = plan) =>
-  answers[`${sideOf(floor, i)}Beside`] === 'joined' && Math.abs(backOf(plan, floor, i)) < 0.005
+export function isJoined(answers: Answers, plan: DrawnPlan, i: number, floor: Floor = plan) {
+  const name = sideOf(floor, i),
+    at = ends(floor, i).map(point => point[alongDepth(name) ? 1 : 0])
+  return (
+    answers[`${name}Beside`] === 'joined' &&
+    Math.abs(backOf(plan, floor, i)) < 0.005 &&
+    touching(answers, name, plan.pts, at) > 0.005
+  )
+}
 /** The openings of the plan that this house has. The others wait for a storey, or for a wall that is joined for a while. */
 export const standing = (plan: DrawnPlan, answers: Answers) =>
   levelsOf(answers).flatMap(level => {
@@ -511,8 +556,10 @@ function lowerOf(answers: Answers, plan: DrawnPlan, upper: Floor, openings: read
         const name = x > 0 ? 'right' : x < 0 ? 'left' : undefined,
           { x0, x1, y0, y1 } = boxOf(plan.pts),
           beside = name ?? (Math.abs(atY - y0) < 0.005 ? 'front' : 'back'),
-          gap = { right: x1 - atX, left: atX - x0, front: atY - y0, back: y1 - atY }[beside]
-        return answers[`${beside}Beside`] === 'joined' && gap < 0.005
+          gap = { right: x1 - atX, left: atX - x0, front: atY - y0, back: y1 - atY }[beside],
+          [from, to] = joinedSpan(answers, beside, plan.pts),
+          place = alongDepth(beside) ? atY : atX
+        return answers[`${beside}Beside`] === 'joined' && gap < 0.005 && place > from - 0.005 && place < to + 0.005
       }
     })
   if (facts.kind === 'attic' && facts.rise > facts.most + 1e-6)
@@ -524,10 +571,24 @@ function lowerOf(answers: Answers, plan: DrawnPlan, upper: Floor, openings: read
     )
   return facts
 }
+/** Two houses that share less than a metre of wall are no longer joined ones. */
+function checkShifts(answers: Answers) {
+  for (const name of sideNames) {
+    const most = Math.round(10 * (answers[alongDepth(name) ? 'depth' : 'width'] - 1)) / 10
+    if (answers[`${name}Beside`] === 'joined' && Math.abs(answers[`${name}Shift`]) > most + 1e-9)
+      throw new Refused(
+        L(
+          `Au plus ${n(most, 1)} m : au-delà, les deux maisons ne se touchent plus.`,
+          `At most ${n(most, 1)} m: further apart the two houses no longer touch.`
+        )
+      )
+  }
+}
 function settled(own: Own): Settled {
   const plan = own.plan ? readPlan(own.plan) : undefined,
     answers = assume(own, plan),
     upper = upperOf(answers, plan)
+  checkShifts(answers)
   if (plan) checkPlan(plan, answers)
   const openings = windowsOf(answers, storeysOf(answers, plan), plan),
     kept = plan ? standing(plan, answers) : [],
@@ -674,12 +735,28 @@ function windowsOf(answers: Answers, storeys = storeysOf(answers, undefined), dr
 }
 
 /** What stands beside the walls of a storey. */
-const besidesOf = (answers: Answers, { sides }: Storey): ShapeSide[] =>
-  sides.map(({ id, name, back }) => {
+const besidesOf = (answers: Answers, { sides, outline }: Storey, corners: readonly XY[]): ShapeSide[] =>
+  sides.map(({ id, name, back, length }, i) => {
     const beside = answers[`${name}Beside`],
       away = beside === 'joined' ? 0 : answers[`${name}Away`]
     if (beside === 'open') return { id, beyond: 'OUTSIDE' }
-    if (beside === 'joined' && back < 0.005) return { id, beyond: 'HEATED_NEIGHBOUR' }
+    if (beside === 'joined' && back < 0.005) {
+      if (!answers[`${name}Shift`]) return { id, beyond: 'HEATED_NEIGHBOUR' }
+      const [from, to] = joinedSpan(answers, name, corners),
+        way = directions[name][0] + directions[name][1],
+        start = alongDepth(name) ? outline[i].yM : outline[i].xM
+      if (touching(answers, name, corners, [start, start + way * length]) <= 0.005) return { id, beyond: 'OUTSIDE' }
+      return {
+        id,
+        beyond: 'HEATED_NEIGHBOUR',
+        neighbour: {
+          startM: Number((way > 0 ? from - start : start - to).toFixed(3)),
+          widthM: Number((to - from).toFixed(3)),
+          depthM: heights.house,
+          heightM: heights.house
+        }
+      }
+    }
     // Before a wall of the missing corner nothing is known. A joined house stands before an upper floor that steps back.
     if (beside === 'joined' && !id.endsWith('-up')) return { id, beyond: 'OUTSIDE' }
     return {
@@ -713,19 +790,20 @@ export function shapeOf(
     { storeys, ceiling, area, rooms } = answers,
     floors = floorsOf(answers, upperOf(answers, plan)),
     byFloor = roomsBy(rooms, floors.length),
-    garage = plan?.garage && garageOf(answers, plan)
+    garage = plan?.garage && garageOf(answers, plan),
+    corners = ground.outline.map(({ xM, yM }): XY => [xM, yM])
   const levels = floors.map((floor, i) => ({
     heightM: storeys === 'slopes' && i === 1 ? kneeM : ceiling,
     habitableM2: (area * floor) / total(floors),
     mainRooms: byFloor[i],
     openings: openings[i],
-    ...(i && upper ? { outline: upper.outline, sides: besidesOf(answers, upper) } : {})
+    ...(i && upper ? { outline: upper.outline, sides: besidesOf(answers, upper, corners) } : {})
   }))
   return {
     outline: ground.outline,
     rotationClockwiseDegrees: answers.front,
     wallThicknessM: wallM,
-    sides: besidesOf(answers, ground),
+    sides: besidesOf(answers, ground, corners),
     levels: levels as HouseShape['levels'],
     ...(levels.length > 1 ? { intermediateFloorM: floorM } : {}),
     roof: roofOf(answers, roofWindows),

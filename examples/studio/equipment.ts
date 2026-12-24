@@ -2,7 +2,8 @@
 // one of them changes. The tests compile every combination in every house and compare the answer with these rules.
 import { L, n } from './i18n.ts'
 import { describedBy } from './own.ts'
-import { airFlow, beyondStove, hasHygro, hygroW, reach } from './fitted.ts'
+import { airFlow, beyondStove, hasHygro, hygroW } from './fitted.ts'
+import { reach } from './rooms.ts'
 import type { Equipment, Heat, Inputs, Patch, Vent, Water } from './types.ts'
 
 export type EquipmentKey = keyof Equipment
@@ -81,7 +82,7 @@ const vents = (flow: number, fanW: number): Record<Vent, Words> => ({
 /** What a described house says of its rooms. The other houses have four main rooms, a bathroom and a WC. */
 const roomsOf = (inputs: Inputs) => {
   const { answers, floors } = describedBy(inputs)
-  return { rooms: answers.rooms, wet: answers.wet, floors }
+  return { rooms: answers.rooms, wet: answers.wet, living: answers.living, floors }
 }
 const flowOf = (inputs: Inputs) => (inputs.example === 'mine' ? airFlow(roomsOf(inputs)) : 90)
 /** What two storeys change in the heating. It is said before the choice is made. */
@@ -195,6 +196,8 @@ function stoveRefusal(inputs: Inputs) {
         )
     : limit
 }
+/** Whether the area of the living room counts: it is what a stove heats alone. */
+export const asksLiving = ({ heat }: Inputs) => heat === 'pellet' || heat === 'logs'
 /** Why the calculation refuses this equipment in this house, or nothing. */
 export function refusal(inputs: Inputs): string | undefined {
   const { heat, water, vent, cooling } = inputs,

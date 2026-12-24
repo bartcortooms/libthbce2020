@@ -9,6 +9,8 @@ export interface ShapeStep {
   lowerRoofM2: number
   /** On each side of the ground floor, the length where the lower roof meets the wall. */
   lowerEdgesM: number[]
+  /** The same, as stretches of the exterior side. */
+  lowerSpans: { start: number, end: number }[][]
   /** On each side of the upper floor, the length that stands on the ceiling of the ground floor and not on its wall. */
   stepsM: number[]
 }
@@ -77,14 +79,10 @@ export function stepBetween(ground: LevelPlan, upper: LevelPlan, wallThicknessM:
     }
     stepsM.push(onCeiling)
   }
-  const lowerEdgesM = ground.opposed.map((opposed, i) => {
-    let covered = 0
-    for (const part of stretches(ground.exterior, i, upper.exterior, opposed.startM, opposed.endM)) {
-      if (holds(upper.exterior, part.outward(-hair))) covered += part.end - part.start
-    }
-    return opposed.endM - opposed.startM - covered
-  })
-  return { lowerRoofM2, lowerEdgesM, stepsM }
+  const lowerSpans = ground.opposed.map((opposed, i) => [...stretches(ground.exterior, i, upper.exterior, opposed.startM, opposed.endM)]
+    .filter(part => !holds(upper.exterior, part.outward(-hair))).map(({ start, end }) => ({ start, end })))
+  const lowerEdgesM = lowerSpans.map(spans => spans.reduce((total, { start, end }) => total + end - start, 0))
+  return { lowerRoofM2, lowerEdgesM, lowerSpans, stepsM }
 }
 
 /** What a garage touches of one side of the house. */

@@ -9,6 +9,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - **Windows in the slopes over heated rooms** are calculated by `compileShape`, with the U of their tilt (Annexe III Eqs. 207 and 208), the bearing of their slope and the shade in front of it. There was no way to describe them in a shape before. (AMB-097)
 - **A house of two levels with a party wall** loses less through `compileShape`: the floor between the levels no longer counts as a junction where a heated neighbour stands against both levels (Annexe IV §1.3.4). A house of 8 × 10 m between two neighbours had 33.2 m of it and has 14.6 m. (AMB-084)
 - **Atelier: a described house with a joined house beside it** takes published coefficients for the edges of the shared wall, half for each house. The example houses do not change.
+- **Atelier: a described house with a stove** assumes the living room from published sizes, or takes the answer to a new question. It was a fixed share before.
 
 Windows in the slopes change no declaration that was accepted before. The 21 examples keep their results.
 
@@ -16,6 +17,7 @@ Windows in the slopes change no declaration that was accepted before. The 21 exa
 
 Added:
 
+- `ShapeSide.neighbour` says where a joined building stands along a party wall that it does not cover whole. The rest of that wall is an outdoor wall, and the building shades the windows that see it. The junctions `partyWallStep` and `partyWallRecess` go with it. (AMB-084)
 - A `HEATED_GABLE` roof of `HouseShape` accepts `windows`, and a window type `inSlope`, the U of the window laid flat ([how to describe them](docs/any-shape.md#windows-in-the-slopes)). `measureShape` then returns `roofWindowsM2`.
 - `ShapeEnvelope.junctions` accepts `partyWallFloor`, `partyWallRoof` and `partyWallCorner`. Without them these edges keep the junction of an outdoor wall. `measureShape` returns their lengths as `partyBridgesM`.
 
