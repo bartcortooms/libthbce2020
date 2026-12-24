@@ -24,7 +24,7 @@ how_to_use: >
   Every temperature of the water here is the average that Table 114 (p. 695) names. The sheet does not say whether the test temperatures of Table 120 are averages too.
   Table 114 (p. 698) also lists QParrêt, a coefficient for the losses of 0 to 1000 W. No equation of the sheet uses it. In 2012 it was the part of the losses that belongs to rest, (1 − fx) times the loss at rest (Eq. 1130, 2012 p. 686).
   Names of the page: Paux,veille (Eqs. 1091 and 1109) is Wveille, Pmax,ecs and Pmax,ch (Eqs. 1102 and 1115) are Pth,nom. Eqs. 1088, 1092 and 1095 leave out the index of the service. §8.19.3.4.2 and §8.19.3.4.3 (p. 707) give the heating the equations of the hot water, with ch for ecs. Their title and first case print ECS where heating is meant.
-  Left out: wood boilers. They have a lowest temperature of 70 °C (p. 699), no correction for the temperature (Table 120, p. 703) and 25 % of losses through the walls (Table 122, p. 708), and otherwise the same equations. Sheet 8.20 (pp. 710–728) has the gas water heaters, gas radiators and warm-air heaters. The first two are in gas-water-heater and gas-radiator.
+  Left out: wood boilers. They have a lowest temperature of 70 °C (p. 699), no correction for the temperature (Table 120, p. 703) and 25 % of losses through the walls (Table 122, p. 708), and otherwise the same equations. Sheet 8.20 (pp. 710–728) has the gas water heaters, gas radiators and warm-air heaters. They are in gas-water-heater, gas-radiator and warm-air-heater.
 
 constants:
   t_h: { unit: h, value: '1', table: '114', page: 698, meaning: length of a time step }

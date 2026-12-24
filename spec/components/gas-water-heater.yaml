@@ -20,7 +20,7 @@ how_to_use: >
   Efficiencies are in percent of the lower heating value here (Table 123, p. 712): 84 and not 0.84. The boilers of sheet 8.19 have theirs on the higher one.
   Run it in every hour, also without a demand: the heater can then lose heat and use gas and electricity. eta_eff is the efficiency of the flame alone, without the losses at rest, so it is not Q_fou / Q_cons.
   With several equal heaters, P_ngen and the values of the product are those of one, and R_dim counts them. Q_req and the results in Wh are for all of them. The default efficiency depends on the power of one, so do not add up their powers.
-  Left out: heaters that only work in winter or only in summer. See the reading water-heater-of-the-whole-year of generation-control for the months. Also left out: gas radiators, stoves and inserts, radiant tubes and panels, which are in gas-radiator, and warm-air heaters (types 106 and 107).
+  Left out: heaters that only work in winter or only in summer. See the reading water-heater-of-the-whole-year of generation-control for the months. Also left out: gas radiators, stoves and inserts, radiant tubes and panels, which are in gas-radiator, and warm-air heaters (types 106 and 107), which are in warm-air-heater.
   Names of the page: idECS_seule (Eqs. 1144 to 1146) is iECS_seule (Table 123, p. 711), Qfousact (Eq. 1169) is Qfouact, and Table 123 calls phi_threact Φthrecact. It refers to Tables 121 and 122 where 131 and 132 are meant, gives Paux in kW (p. 713) where Eq. 1124 has W, and lists Cce, Fx and QParrêt, which no equation of the sheet uses.
 
 constants:

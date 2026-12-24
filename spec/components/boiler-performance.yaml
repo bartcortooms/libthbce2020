@@ -20,7 +20,7 @@ how_to_use: >
   Each of the six values has its own status, so a boiler can have a certified efficiency and a default standby loss.
   Efficiencies are in percent of the higher heating value (PCS), as Table 114 (pp. 695–696) says: 88 and not 0.88, which would be accepted and would mean 0.88 %. A value on the lower heating value (PCI), which can be above 100, must first be divided by PCSI.
   Left out: wood boilers. They have the PCSI 1.08 (p. 699), columns of their own in Tables 118 and 119 (p. 701) and two more inputs, the kind of wood and the way of loading (pp. 695, 696 and 702).
-  Also left out: gas radiators, gas water heaters and warm-air heaters, which are in sheet 8.20 (pp. 710–728): see gas-radiator and gas-water-heater. Their efficiencies are on PCI, not on PCS as here. Which test standard each value must follow is in Table 117 (p. 700).
+  Also left out: gas radiators, gas water heaters and warm-air heaters, which are in sheet 8.20 (pp. 710–728): see gas-radiator, gas-water-heater and warm-air-heater. Their efficiencies are on PCI, not on PCS as here. Which test standard each value must follow is in Table 117 (p. 700).
 
 constants:
   one_kW: { unit: kW, value: '1', eq: '1072, 1077', page: 701, meaning: 'the formulas take the number of kilowatts. The name is ours' }

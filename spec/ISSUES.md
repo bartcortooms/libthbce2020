@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 250 |
-| Contradictions | Two places in the text disagree | 870 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1205 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 530 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 251 |
+| Contradictions | Two places in the text disagree | 879 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1223 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 541 |
 
 ## Errors
 
@@ -2357,6 +2357,17 @@ Status: No official correction known.
 - `start-of-the-hour`: By that at the start of the hour, θz_B(h−1), as Eq. 3108 prints.
 
 Status: No official correction known.
+
+### Is the efficiency divided by 100 before it is compared with 1?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `percent-in-the-test` · Eq. 1120, p. 716, with Table 123, pp. 712 and 713
+
+- `percent` **(chosen)**: Yes. An efficiency of 111 % or more on PCI is refused for natural gas, and 109 % for LPG.
+- `as-printed`: No. Every heater is then refused.
+
+In 2012: Eq. 1116, p. 682, prints the same quotient.
+
+Status: No official answer known.
 
 ### Are these the warnings for cooling, although the words say that they are for heating and hot water?
 
@@ -10613,6 +10624,104 @@ Status: No official answer known.
 - `with-excess`: Yes, as for the ordinary flow. No formula changes. The caller then gives the extra flow multiplied by Cdep.
 
 Status: The equation and its sentence support the choice. No official answer known.
+
+### Is an efficiency of exactly 100 % on the higher heating value refused?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `efficiency-of-exactly-100` · Eq. 1120 against the sentence above it, p. 716
+
+- `refused` **(chosen)**: Yes, as the formula and the message say.
+- `accepted`: No. Only more than 100 % is refused, as the sentence says. The domain excludes this.
+
+In 2012: Eq. 1116, p. 682, has > and its message only names values above one.
+
+Status: No official answer known.
+
+### Which loss at rest belongs to a load of nearly 0, that of this sheet or that of the boilers?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `loss-at-the-lower-end` · Eq. 1127, p. 718, against Eqs. 1080 and 1092, pp. 704 and 705, and the sentence of §8.20.3.6.1.4, p. 719
+
+- `of-this-sheet` **(chosen)**: That of this sheet, which is divided by the efficiency.
+- `of-the-boilers`: That of the boilers, without the division. At 84 % it is 16 % lower.
+
+In 2012: Eq. 1130, p. 686, uses the loss of Eq. 1119, p. 683, which has the division and names warm-air heaters. Boilers had the same one then.
+
+Status: No official answer known. The 2012 text agrees.
+
+### Which rules hold in an hour without demand, those of this sheet or those of the boilers?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `which-rules-at-rest` · Eqs. 1150 and 1153, p. 723, against Eqs. 1104 to 1107, p. 707, and the sentence of §8.20.3.6.1.4, p. 719
+
+- `of-this-sheet` **(chosen)**: Those of this sheet. A heater that stays connected loses heat in every hour of the season.
+- `of-the-boilers`: Those of the boilers. No heater loses more after one hour of rest, connected or not. The loss of that hour is that of the hour before, up to the air around the heater.
+
+In 2012: Boilers and warm-air heaters shared Eqs. 1163 and 1166, p. 695, which are the same as here.
+
+Status: The text itself settles it.
+
+### Is the result of Eq. 1127 the heat that is lost at rest, or the gas that replaces it?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `loss-or-gas-at-rest` · Eq. 1127 and the sentence above it, p. 718, with Eqs. 1151 and 1164, pp. 723 and 725, and Eq. 1080, p. 704, which has no division
+
+- `both` **(chosen)**: Both, as printed. The measured loss is divided by the efficiency, and the result counts as gas and as heat lost.
+- `heat`: The heat, for all uses. The measured loss is not divided by the efficiency. At 84 % it is then 16 % lower.
+- `each-its-own`: The gas is divided by the efficiency, and the heat that reaches the rooms in an hour of rest is not.
+
+In 2012: Eq. 1119, p. 683, is the same and is used in the same way.
+
+Status: No official answer known. The equations are clear.
+
+### Is a warm-air heater as warm as the rooms, when its loss at rest is calculated?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `temperature-of-the-air` · The sentence above Eq. 1127, p. 718, against pp. 671 and 672
+
+- `air-of-the-rooms` **(chosen)**: Yes. Its temperature is that of the air of the rooms. In the rooms it loses next to nothing at rest, and in a cold plant room some heat.
+- `its-own`: No. It is warmer, like a heater for water. The page gives no temperature for that. Not calculated here.
+
+In 2012: Page 683 has the same sentence and names warm-air heaters above it.
+
+Status: The text itself settles it, in sheet 8.17.
+
+### Does the electricity of the fan that blows the warm air into the room count here?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `fan-in-the-room` · Table 128, p. 717, against §8.20.3.6.4, p. 721
+
+- `yes-it-counts` **(chosen)**: Yes. With such a fan the default is 54 W for each kW of the heater, and 4 W without.
+- `only-the-flame`: No. Only what the making of the heat needs counts, so 4 W for each kW.
+
+In 2012: Table 124, p. 702, and the sentences on p. 692 are the same.
+
+Status: No official answer known. The table is clear.
+
+### Does all electricity of the heater warm the rooms?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `electricity-in-the-heat` · Eq. 1164 against the sentences of §8.20.3.9, p. 725
+
+- `all` **(chosen)**: Yes, as printed, at any load. The part that stands for a pilot light too.
+- `nothing`: No. Only the losses through the walls do.
+
+In 2012: The same sentences and Eq. 1177, p. 697.
+
+Status: No official answer known. The equation is clear.
+
+### Which rule gives the electricity in an hour of work, that of this sheet or that of the boilers?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `electricity-while-it-works` · Eq. 1137, p. 721, against Eqs. 1093 and 1096, pp. 705 and 706
+
+- `of-this-sheet` **(chosen)**: That of this sheet, one straight line from rest to nominal power.
+- `of-the-boilers`: That of the boilers, in two parts, with a power Waux_min that no page explains. Not calculated here.
+
+In 2012: Eq. 1148, p. 692, is the same line.
+
+Status: The text itself settles it.
+
+### Is what is left the demand less the heat of all equal heaters, or less that of one?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `rest-of-several-heaters` · Eqs. 1169 and 1171, p. 726, against Eqs. 1099 and 1103, p. 706
+
+- `of-all` **(chosen)**: Less that of all. Two heaters that give 10 kWh each leave 10 of a demand of 30 kWh.
+- `of-one`: Less that of one, as Eq. 1103 has it for boilers. The same two leave 20.
+
+Status: The text itself settles it.
 
 ### Does the warning come in the 6th hour in a row or in the 7th, and in the 72nd or the 73rd?
 
@@ -22379,6 +22488,198 @@ Status: The pages lead to the choice. No official answer known.
 
 Status: No official answer known.
 
+### May the default be used when a declared value, multiplied by 0.8, is worse?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `default-better-than-declared` · The four ways, pp. 718–719, with p. 716
+
+- `as-the-status-says` **(chosen)**: No. The status follows from what is known. A declared 95 % becomes 76 %, below the default of 84 or 90 %.
+- `best-of-both`: Yes. Pass the status default then.
+
+In 2012: Pages 689 and 701 have the same limits and the same defaults.
+
+Status: No official answer known.
+
+### What are B and D for a warm-air heater?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `empty-cells` · Table 126, p. 717, with Eqs. 1121 and 1122, p. 716
+
+- `zero` **(chosen)**: 0. The efficiency does not depend on the power.
+- `not-known`: They are missing by mistake, and the default cannot be calculated.
+
+In 2012: Table 121, p. 701, leaves the same cells empty. Its boilers have numbers there, from 1 to 6.
+
+Status: No official answer known.
+
+### What if the power at part load is not known?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `unknown-intermediate-power` · Pint in Table 123, p. 712, with p. 713 and §8.20.3.4, p. 716
+
+- `must-be-given` **(chosen)**: There is no result.
+- `thirty-percent`: Pass 0.3 × P_ngen.
+
+In 2012: Page 685 says that the partial load is generally 30 %.
+
+Status: No official answer known.
+
+### Are the efficiencies turned to the higher heating value before the equations for boilers use them?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `heating-value-of-the-efficiencies` · §8.20.3.6.1.4, p. 719, with Table 123, p. 712, and Eqs. 1087, 1088 and 1098, pp. 705 and 706
+
+- `converted` **(chosen)**: Yes. They are divided by PCSI. At nominal power a heater of 84 % then uses 1 / 0.84 of its heat in gas.
+- `as-they-are`: No. The equations take 84 % as if it were on the higher heating value. The heater then uses 10 % less gas, as if its efficiency were 93 %.
+- `losses-on-the-lower-value`: No, and the gas is the heat and the losses without a division by PCSI. From part load to full load the gas is the same as with the conversion, and below it a little more. Fewer losses warm the rooms.
+
+In 2012: The equations for boilers, 1128 and 1134 on pp. 686–687, have the division in them, and warm-air heaters used them.
+
+Status: No official answer known. The 2012 text agrees.
+
+### Is the loss at rest turned to the lower heating value before it counts as gas?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `gas-at-rest-and-heating-value` · Eqs. 1151 and 1154, p. 723, against Eq. 1098, p. 706
+
+- `as-printed` **(chosen)**: No. In an hour of rest gas and loss are the same number. In an hour with a very small demand the same loss makes 10 % less gas, because Eq. 1098 divides it by PCSI.
+- `divided`: Yes, by PCSI, as in an hour with a demand.
+
+In 2012: Eqs. 1131, 1132 and 1164, pp. 686, 687 and 695, have the same step.
+
+Status: No official answer known. The equations are clear.
+
+### Does a warm-air heater have a lowest temperature, and which?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `lowest-temperature` · §8.20.3.2.2, p. 716, and Table 123, pp. 711 and 713
+
+- `twenty` **(chosen)**: Yes, 20 °C if it is not known.
+- `thirty`: Yes, 30 °C, the default of the table.
+- `none`: No. The limit is only for heaters on water.
+
+In 2012: Page 682 gives 20 °C to the heaters that do not work on water.
+
+Status: No official answer known. The 2012 text agrees.
+
+### Which temperature counts for the loss at rest in an hour without demand?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `air-in-an-hour-without-demand` · Eqs. 1127 and 1150, pp. 718 and 723, with Eq. 1012, p. 672
+
+- `of-this-hour` **(chosen)**: That which the generation gives for this hour, theta_aval_ch.
+- `of-the-last-work`: That of the last hour of work, for as long as the rest lasts.
+
+In 2012: Eq. 1163, p. 695, is the same as Eq. 1150.
+
+Status: No official answer known.
+
+### Is a heater that works alone connected all the time, or can it be shut off?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `connection-of-a-single-heater` · idraccord_gnr in Table 123, p. 711, and p. 723
+
+- `isolated` **(chosen)**: It can be shut off, the default of the table. After one hour of rest it loses nothing more.
+- `permanent`: It stays connected, and loses heat in every hour of the season.
+
+In 2012: Page 695 has the same two cases, in the same words.
+
+Status: No official answer known.
+
+### Is the default electric power that at nominal power, or that of every hour?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `auxiliaries-at-which-load` · Eq. 1124, p. 716, and Eq. 1137, p. 721
+
+- `at-nominal-power` **(chosen)**: At nominal power, Waux,nom. It falls with the load to that at rest.
+- `in-every-hour`: At every load. Pass it as Wveille_saisi too.
+
+In 2012: Eq. 1189, p. 700, and Eq. 1148, p. 692, leave it open too.
+
+Status: No official answer known.
+
+### What is the electric power at rest if it is not known?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `unknown-electricity-at-rest` · Eq. 1124 and Table 128, pp. 716–717, with Wveille in Table 123, p. 712
+
+- `must-be-given` **(chosen)**: There is no result.
+- `zero`: 0. Pass 0.
+
+In 2012: Table 124, p. 702, is the same.
+
+Status: No official answer known.
+
+### What does the heater use outside the heating season?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `outside-the-season` · §8.20.3.8.1, pp. 723–724, with p. 677
+
+- `nothing` **(chosen)**: Nothing. It is switched off.
+- `as-at-rest`: The losses and electricity of an hour without demand.
+
+Status: The text itself settles it, in sheet 8.17.
+
+### Which part of the losses goes through the walls if the heater has both a fan and a damper in the flue?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `fan-and-damper` · Table 131, p. 725
+
+- `damper` **(chosen)**: 1, that of the damper.
+- `fan`: 0.75, that of the fan.
+
+In 2012: Table 117, p. 697, is the same.
+
+Status: No official answer known.
+
+### Which part of the losses at rest goes through the walls if nothing is known of a fan or a damper?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `unknown-walls` · idpertes_parois in Table 123, p. 712, and Table 131, p. 725
+
+- `must-be-given` **(chosen)**: There is no result.
+- `no-fan`: 0.50, the smallest part.
+
+In 2012: Table 117, p. 697, names no default either.
+
+Status: No official answer known.
+
+### Can a warm-air heater burn oil?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `oil-as-a-fuel` · Tables 124 and 125, p. 715, and Table 126, p. 717
+
+- `gas-only` **(chosen)**: No. Such a heater has no place in this sheet.
+- `oil-too`: Yes, with 1.07 for PCSI. Not calculated here.
+
+Status: The text itself settles it.
+
+### What did the heater do before the first hour of the calculation?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `first-hour` · Table 123, p. 713
+
+- `nothing` **(chosen)**: Nothing. Pass 0 for the state.
+- `warm-up`: What a calculation of the hours before gives. Pass those values.
+
+Status: The text itself settles it.
+
+### What if a heater has only one power, so that part load and full load are the same?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `heater-with-one-power` · Table 123, p. 712, with Eqs. 1094 and 1097, pp. 705 and 706
+
+- `refused` **(chosen)**: There is no result. Give the power at which the efficiency at part load was measured.
+- `first-range-only`: Only the line from rest to the efficiency at part load is used. Not calculated here.
+
+In 2012: Eq. 1133, p. 687, for loads from part load up, divides 0 by 0 for such a heater.
+
+Status: No official answer known.
+
+### Do the highest efficiencies of 86 and 81 % also hold for a tested value?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `ceiling-for-a-tested-value` · The second and third way, p. 719
+
+- `declared-only` **(chosen)**: No, only for a declared one. A tested 100 % becomes 90 %.
+- `tested-too`: Yes. A tested 100 % becomes 86 %.
+
+In 2012: Page 689 has the same four ways with the same limits.
+
+Status: The text itself settles it.
+
+### Is a measured loss at rest or electric power made worse if no certificate confirms it?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `loss-without-a-certificate` · §8.20.3.4, p. 716, with pp. 718 and 719
+
+- `as-measured` **(chosen)**: No. It is used as it is.
+- `with-a-penalty`: Yes. Pass a value that is already worse. The page gives no number.
+
+Status: No official answer known. FAQ RE2020 046 of the ministry speaks for the other option, without a figure to use.
+
 ### Does an hour count in which the cooling restarts after an absence?
 
 [Warnings for cooling machines that are too weak](components/warnings-for-weak-coolers.yaml), `hour-of-a-restart` · Eq. 1062, p. 688, beside Eq. 1059 on the same page
@@ -28471,6 +28772,130 @@ Status: The equations support the choice.
 - `larger-of-the-two`: No. The larger flow counts. The powers of the fans do not change with this option.
 
 Status: The equation supports the choice.
+
+### Are the efficiencies tested as they are entered, or after the reduction for a tested or declared value?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `test-before-the-reduction` · Eq. 1120 and the sentences above it, p. 716, with pp. 718–719
+
+- `as-entered` **(chosen)**: As entered. A declared 112 % is refused.
+- `after-the-reduction`: After the reduction. A declared 112 % is then used as 86 %.
+
+In 2012: Page 682 has the same words.
+
+Status: The text itself settles it.
+
+### Is the reduction of 10 % for a tested value a part of the efficiency, or 10 points?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `reduction-in-points` · The second way, p. 719
+
+- `part-of-the-value` **(chosen)**: A part. A tested 90 % becomes 81 %.
+- `points`: Points. A tested 90 % becomes 80 %.
+
+In 2012: Page 689 has the same words.
+
+Status: The text itself settles it.
+
+### Which value is kept for a heater of more than 300 kW?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `above-300-kW` · The sentence above Eq. 1121, p. 716
+
+- `the-results` **(chosen)**: The results of the four equations at 300 kW. A heater of 600 kW has the default loss (1.16 kW) and the default electric power of one of 300 kW.
+- `the-share`: The loss and the electric power for each kW. The heater of 600 kW has twice the values of one of 300 kW.
+
+In 2012: Page 700 has the same sentence, also for boilers above 400 kW and wood boilers above 70 kW. Eq. 1190, p. 702, for wood boilers, limits only the power under the exponent, so that the loss still grows with the power.
+
+Status: The text itself settles it.
+
+### Is Log the decimal or the natural logarithm?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `base-of-the-logarithm` · Eq. 1123, p. 716
+
+- `decimal` **(chosen)**: Decimal. Log(10) is 1.
+- `natural`: Natural. Log(10) is 2.303.
+
+In 2012: Eq. 1188, p. 700, prints Log too.
+
+Status: The text itself settles it.
+
+### Is the default loss that for a difference of 30 K, or that of the hour?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `name-of-the-default-loss` · Eq. 1123, p. 716, which prints Qp0, against Table 123, p. 712, and Eq. 1127, p. 718
+
+- `at-30-K` **(chosen)**: That for 30 K, Qpo30. Eq. 1127 then brings it to the temperature of the hour.
+- `of-the-hour`: That of the hour, Qp0, at any temperature.
+
+In 2012: Eq. 1188, p. 700, prints Qp0 too.
+
+Status: The text itself settles it.
+
+### Which coefficients are in the two columns of Tables 127 and 128?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `columns-without-a-heading` · p. 717, with Eqs. 1123 and 1124, p. 716
+
+- `in-order` **(chosen)**: E and F in Table 127, G and H in Table 128.
+- `other-order`: The other way round. Not calculated here.
+
+In 2012: Tables 122 and 124, pp. 701–702, have the same numbers under the headings E and F, G and H.
+
+Status: The text itself settles it.
+
+### How does the gas of a pilot light count, and in which part of the hour?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `pilot-light` · The last sentence of §8.20.3.4, p. 717, with Eqs. 1137 and 1156, pp. 721 and 724
+
+- `as-electricity` **(chosen)**: As electricity at rest, divided by 2.58. It falls with the load, to nothing at full load. 129 W counts as 25 Wh in an hour at half load.
+- `as-electricity-in-every-hour`: As electricity, divided by 2.58, at every load. The same pilot light counts as 50 Wh.
+- `without-demand-only`: As electricity, divided by 2.58, but only in an hour without demand. At half load it counts for nothing.
+- `standby-divided-too`: As electricity at rest, but the standby electricity is divided by 2.58 with it. 10 W and a pilot light of 129 W then make 54 W instead of 60.
+- `as-gas`: As gas, in every hour of the season, and not as electricity.
+
+In 2012: Section 10.18.3, pp. 700–702, has no such sentence.
+
+Status: No official answer known. The sentence is clear on electricity, and the equations on when it counts.
+
+### Which part of the losses at rest reaches the rooms in an hour in which the heater also works?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `walls-in-a-working-hour` · Eq. 1164 and Tables 131 and 132, p. 725
+
+- `as-printed` **(chosen)**: 30 %, as for the losses of the flame.
+- `each-its-own`: That of Table 131, 50 to 100 %, for the part of the losses that belongs to rest, and 30 % for the flame.
+
+In 2012: Eq. 1177 and Tables 117 and 118, p. 697, are the same.
+
+Status: The text itself settles it.
+
+### Do the losses that warm the rooms include the heat of the water vapour in the flue gas?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `heat-of-the-flue-gas` · Eq. 1164, p. 725, with Eqs. 1087 and 1088, p. 705
+
+- `with-the-vapour` **(chosen)**: Yes. 30 % of the losses on the higher heating value count.
+- `without-the-vapour`: No. In an hour of work 30 % of the losses on the lower heating value count.
+
+In 2012: Eqs. 1128, 1134 and 1177, pp. 686, 687 and 697, are the same.
+
+Status: The text itself settles it.
+
+### Is it the losses or the efficiency that lies on a straight line between part load and full load?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `losses-or-efficiency-on-the-line` · Eqs. 1095 and 1097, p. 706, with §8.20.3.6.1.4, p. 719
+
+- `losses` **(chosen)**: The losses. A standard heater of 100 kW with 30 kW at part load uses 79.0 kWh of gas for 65 kWh of heat.
+- `efficiency`: The efficiency. The same heater uses 80.7 kWh.
+
+In 2012: Eq. 1133, p. 687, has the efficiency on the line, for warm-air heaters too. The 2020 text changed it.
+
+Status: The text itself settles it.
+
+### Which efficiency divides the loss at rest, that entered or that after the reduction?
+
+[Gas heater that warms the air of the rooms](components/warm-air-heater.yaml), `efficiency-in-the-loss-at-rest` · Rpn in Eq. 1127, p. 718, with Eq. 1129, p. 719
+
+- `after-the-reduction` **(chosen)**: That after the reduction, as in all other equations. With a declared 100 % the loss is divided by 0.80.
+- `as-entered`: That entered. The loss is then divided by 1.
+
+In 2012: Eq. 1119, p. 683, prints Rpn too.
+
+Status: The text itself settles it.
 
 ### Does a warning go out when the machines can meet the demand again?
 

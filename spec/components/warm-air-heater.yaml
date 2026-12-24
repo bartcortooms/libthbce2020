@@ -1,0 +1,940 @@
+id: warm-air-heater
+title: Gas heater that warms the air of the rooms
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.20.3.1 to 8.20.3.6, 8.20.3.8 to 8.20.3.11
+  sheet: 8.20 C_GEN_Autres_generateurs_a_combustion
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A warm-air heater burns gas and blows the heat into a hall or a workshop, without water in between. It gives what is asked of it, up to its nominal power.
+  Its losses are known at rest, at part load and at full load, and lie on straight lines in between. This component returns the heat given, the gas and electricity used, and the losses that warm the rooms.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for a heater, or for a number of equal ones, after generation-control and temperature-of-a-generation have been run for heating. It serves the types 106 (standard) and 107 (condensing) of Table 111 (p. 666), for natural gas, butane and propane.
+  Such a heater only heats rooms, and it does so without water (Table 124, p. 715). Its networks are fictitious and lose nothing (p. 574), so temperature-of-a-generation has id_type air.
+  Q_fou goes back to generation-control as Q_fou_1 in the next hour. phi_vc and Q_cef_1_50 go to generation-totals. Q_cef_1_engen goes to energy-use-of-a-zone-or-building, as gas for heating. It is on the lower heating value (PCI).
+  Efficiencies are in percent of the lower heating value here (Table 123, p. 712): 84 and not 0.84.
+  P_ngen and P_int are the powers of one heater, and R_dim counts them. The defaults depend on the power of one, so do not add up their powers. Q_req and the results in Wh are for all of them.
+  Each unknown value may have its default while the others are known (p. 716). That is why there is a status for each.
+  Page 719 sends the reader to the sheet of the boilers for the heat given and the losses. Equations 1086 to 1102 (pp. 705 and 706) are taken from there. Page 719 says that the efficiencies do not change with the temperature, so Eqs. 1078, 1079 and 1100 fall away.
+  Without hot water the whole hour is there for heating, so Rpuis_dispo is 1 (p. 677).
+  Left out: the other heaters of the sheet, which are in gas-radiator and gas-water-heater. Table 123 also lists Cce (p. 713), for which no equation is printed.
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. Sheet 8.20 leaves it out, and sheet 8.19 prints it as th' }
+  one_kW: { unit: kW, value: '1', eq: '1121, 1122, 1123', page: 716, meaning: 'the formulas take the number of kilowatts. The name is ours' }
+  W_per_kW: { unit: W/kW, value: '1000', eq: '1131', page: 719, meaning: the printed factor 1000 }
+  cent: { unit: '1', value: '100', eq: '1123, 1127, 1136', page: '716, 718, 721', meaning: the printed 100 }
+  P_limite: { unit: kW, value: '300', section: 8.20.3.4, page: 716, meaning: 'power up to which the default formulas are valid. The name is ours. See the reading above-300-kW' }
+  B: { unit: '1', value: '0', table: '126, column B', page: 717, meaning: 'coefficient of Rpn. The cell is empty. See the reading empty-cells' }
+  D: { unit: '1', value: '0', table: '126, column D', page: 717, meaning: 'coefficient of Rpint. The cell is empty. See the reading empty-cells' }
+  E: { unit: '1', value: '1.75', table: '127, first column', page: 717, meaning: 'coefficient of the default loss at rest, in percent of the nominal power. See the reading columns-without-a-heading' }
+  F: { unit: '1', value: '-0.55', table: '127, second column', page: 717, meaning: the same for the part that changes with the logarithm of the power }
+  G: { unit: W, value: '0', table: '128, first column', page: 717, meaning: fixed part of the default electric power }
+  R_pn_utile_max: { unit: '1', value: '86', eq: '1129', page: 719, meaning: 'highest efficiency at nominal power, in percent, that is left of a declared one' }
+  R_pint_utile_max: { unit: '1', value: '81', eq: '1130', page: 719, meaning: the same at part load }
+  conv_veilleuse: { unit: '1', value: '2.58', section: 8.20.3.4, page: 717, meaning: 'the number by which the gas of a pilot light is divided. The name is ours. See the reading pilot-light' }
+  ecart_ref: { unit: K, value: '30', eq: '1127', page: 718, meaning: 'difference in temperature for which Q_po_30 is given. The name is ours' }
+  exposant: { unit: '1', value: '1.25', eq: '1127', page: 718, meaning: 'the printed exponent. The name is ours' }
+  theta_min_table: { unit: degC, value: '20', table: '123', page: 711, meaning: 'smallest value that the table allows for the lowest temperature. The name is ours' }
+  theta_fonct_max: { unit: degC, value: '100', section: 8.20.3.2.1, page: 716, meaning: highest temperature of every heater of the sheet }
+  R_puis_dispo: { unit: '1', value: '1', table: '123', page: 711, meaning: 'part of the hour that is left for heating' }
+  p_Qpg_fonct: { unit: '1', value: '0.30', table: '132', page: 725, meaning: part of the losses that goes through the walls while the heater works }
+
+inputs:
+  type_appareil: { unit: choice, one_of: [standard, condensing], meaning: 'kind of heater (Table 124, p. 715)' }
+  type_combustible: { unit: choice, one_of: [natural-gas, lpg], meaning: 'fuel. LPG is butane or propane. See the reading oil-as-a-fuel' }
+  ventilateur_emission: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether a fan blows the warm air into the room (Table 128). It only matters for the default electric power. The name is ours. See the reading fan-in-the-room' }
+  P_ngen: { unit: kW, meaning: 'useful nominal power of one heater (Table 123, p. 711)' }
+  P_int: { unit: kW, meaning: 'useful power of one heater at part load, about 30 % of the nominal one (Table 123, pp. 712 and 713). The limit of 300 kW does not touch it. See the readings unknown-intermediate-power and heater-with-one-power' }
+  R_dim: { unit: '1', meaning: 'number of equal heaters (Table 123, p. 711, which allows any number above 0). 1 if nothing else is known' }
+  id_raccord_gnr: { unit: choice, one_of: [permanent, isolated], meaning: 'whether the heater stays connected when it does not work (0) or can be shut off (1) (Table 123, p. 711). See the reading connection-of-a-single-heater' }
+  id_pos_gen: { unit: '1', meaning: '1 if the heater is in the heated volume, 0 if not (Table 123, p. 711)' }
+  id_pertes_parois: { unit: choice, one_of: [no-fan, fan, flue-damper], meaning: 'what keeps air from passing through the heater at rest (Table 131, p. 725): nothing (1), a fan in the path of the air or the flue gas (2), or a damper in the flue (3). See the readings fan-and-damper and unknown-walls' }
+  statut_R_pn: { unit: choice, one_of: [certified, tested, declared, default], meaning: 'where R_pn comes from (pp. 718 and 719): certified by an accredited body, measured by an independent accredited laboratory (justifiée), declared by the maker, or unknown. The name is ours' }
+  R_pn_saisi: { unit: '1', meaning: 'efficiency at nominal power as entered, in percent on PCI. No effect with the status default' }
+  statut_R_pint: { unit: choice, one_of: [certified, tested, declared, default], meaning: 'the same for R_pint. The name is ours' }
+  R_pint_saisi: { unit: '1', meaning: 'efficiency at the power P_int as entered, in percent on PCI. No effect with the status default' }
+  statut_Q_po_30: { unit: choice, one_of: [measured, default], meaning: 'where Q_po_30 comes from. A default takes the place of a value that is not known (p. 716). The name is ours' }
+  Q_po_30_saisi: { unit: W, meaning: 'loss at rest as measured, for a difference of 30 K. Table 123 (p. 712) says Wh, for an hour. No effect with the status default' }
+  statut_Waux_nom: { unit: choice, one_of: [measured, default], meaning: 'where Waux_nom comes from. The name is ours' }
+  Waux_nom_saisi: { unit: W, meaning: 'electric power at nominal power as measured. Table 123 (p. 712) gives it in Wh, for an hour. No effect with the status default' }
+  Wveille_saisi: { unit: W, meaning: 'electric power without load, in the same way, without a pilot light. See the reading unknown-electricity-at-rest, and content-of-the-power-at-rest of boiler-performance for what it contains' }
+  P_veilleuse: { unit: W, meaning: 'gas used by the pilot light, a small flame that always burns. 0 without one. The page gives no default and does not name the heating value. The name is ours' }
+  theta_fonct_min: { unit: degC, meaning: 'lowest temperature of the heater. 20 °C if it is not known. See the reading lowest-temperature' }
+  Q_req: { unit: Wh, from: [demand-on-one-of-several-heaters, heater-that-takes-turns, generation-control], take: one, run: { generation-control: heating, demand-on-one-of-several-heaters: heating, heater-that-takes-turns: heating }, meaning: 'heat asked for the rooms in this hour, with what was left from earlier (Eqs. 1014 and 1026, pp. 673 and 677), or in a cascade what the heater before could not give' }
+  theta_aval_ch: { unit: degC, from: temperature-of-a-generation, meaning: 'temperature at which the heater works. For a heater that warms air it is the average air temperature of the groups that it serves (Eq. 1012, p. 672). It is also used in hours without demand. See the reading temperature-of-the-air' }
+  theta_amb: { unit: degC, from: air-around-the-generation, meaning: temperature of the air around the heater }
+  Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of the generation (Eq. 839, p. 554)' }
+
+state:
+  id_a_fonctionne_1: { unit: '1', from: warm-air-heater.id_a_fonctionne, meaning: 'id_a_fonctionne of the hour before: 1 if the heater worked, 0 if not', initial: { is: 0, because: 'Table 123, p. 713' } }
+  Q_P0prev_1: { unit: Wh, from: warm-air-heater.Q_P0prev, meaning: 'Q_P0prev of the hour before: the loss at rest as it was in the last hour of work', initial: { is: 0, because: any value from 0. It has no effect if id_a_fonctionne_1 is 0 } }
+
+tables:
+  T125:
+    unit: '1'
+    by: [type_combustible]
+    table: '125'
+    page: 715
+    meaning: 'PCSI, the higher heating value divided by the lower one'
+    values: { natural-gas: '1.11', lpg: '1.09' }
+  T126:
+    unit: '1'
+    by: [coefficient, type_appareil]
+    table: '126, columns A and C'
+    page: 717
+    meaning: 'default efficiencies in percent on PCI, at nominal power (A) and at part load (C)'
+    values:
+      A: { standard: '84', condensing: '90' }
+      C: { standard: '77', condensing: '83' }
+  T128_H:
+    unit: W/kW
+    by: [ventilateur_emission]
+    table: '128, second column'
+    page: 717
+    meaning: 'default electric power for each kW of nominal power, printed H'
+    values: { 'no': '4', 'yes': '54' }
+  retenue:
+    unit: '1'
+    by: [statut]
+    table: 'none. The list in §8.20.3.6.1.1 and Eqs. 1129 and 1130'
+    page: '718, 719'
+    meaning: 'part of the entered efficiency that is kept: a reduction of 10 % for a tested value, and the factor 0.8 for a declared one. The name is ours'
+    values: { certified: '1', tested: '0.9', declared: '0.8' }
+  T131:
+    unit: '1'
+    by: [id_pertes_parois]
+    table: '131'
+    page: 725
+    meaning: 'p_Qp.g_arret, part of the losses at rest that goes through the walls'
+    values: { no-fan: '0.50', fan: '0.75', flue-damper: '1' }
+
+equations:
+  PCSI: { unit: '1', basis: 'Table 125, p. 715', is: 'T125[type_combustible]', meaning: higher heating value of the fuel divided by the lower one }
+  Pn: { unit: kW, basis: 'The sentence above Eq. 1121, p. 716', is: 'min(P_ngen, P_limite)', meaning: 'power that counts in the default formulas. See the reading above-300-kW' }
+  log_Pn: { unit: '1', eq: '1121, 1122, 1123', page: 716, is: log(Pn / one_kW) / log(10), meaning: 'the printed Log Pn. The name is ours. See the reading base-of-the-logarithm' }
+  R_pn_def: { unit: '1', eq: '1121', page: 716, is: "T126['A', type_appareil] + B * log_Pn", meaning: 'default efficiency at nominal power, in percent on PCI, printed RPn. The name is ours' }
+  R_pint_def: { unit: '1', eq: '1122', page: 716, is: "T126['C', type_appareil] + D * log_Pn", meaning: 'default efficiency at part load, in percent on PCI, printed RPint. The name is ours' }
+  Q_po_30_def: { unit: W, eq: '1123', page: 716, is: W_per_kW * Pn * (E + F * log_Pn) / cent, meaning: 'default loss at rest, printed Qp0 and in kW. 1000 turns it into W. See the reading name-of-the-default-loss' }
+  Waux_nom_def: { unit: W, eq: '1124', page: 716, is: 'G + T128_H[ventilateur_emission] * Pn', meaning: 'default electric power, printed Paux. See the reading auxiliaries-at-which-load' }
+  R_pn: { unit: '1', eq: '1121, 1129', page: '716, 718, 719', is: "R_pn_def if statut_R_pn == 'default' else (min(retenue['declared'] * R_pn_saisi, R_pn_utile_max) if statut_R_pn == 'declared' else retenue[statut_R_pn] * R_pn_saisi)", meaning: 'efficiency at nominal power that counts, in percent on PCI' }
+  R_pint: { unit: '1', eq: '1122, 1130', page: '716, 718, 719', is: "R_pint_def if statut_R_pint == 'default' else (min(retenue['declared'] * R_pint_saisi, R_pint_utile_max) if statut_R_pint == 'declared' else retenue[statut_R_pint] * R_pint_saisi)", meaning: 'efficiency at the power P_int that counts, in percent on PCI' }
+  rendement_PCS: { unit: '1', eq: '1120', page: 716, is: "max(R_pn_def if statut_R_pn == 'default' else R_pn_saisi, R_pint_def if statut_R_pint == 'default' else R_pint_saisi) / PCSI", meaning: 'left side of the test on the efficiencies as entered. The name is ours. See the reading percent-in-the-test' }
+  Q_po_30: { unit: W, basis: '§8.20.3.4, p. 716', is: "Q_po_30_def if statut_Q_po_30 == 'default' else Q_po_30_saisi", meaning: loss at rest for a difference of 30 K }
+  Waux_nom: { unit: W, basis: '§8.20.3.4, p. 716', is: "Waux_nom_def if statut_Waux_nom == 'default' else Waux_nom_saisi", meaning: electric power at nominal power }
+  Wveille: { unit: W, basis: 'The last sentence on p. 717', is: Wveille_saisi + P_veilleuse / conv_veilleuse, meaning: 'electric power without load, with the pilot light turned into electricity. See the reading pilot-light' }
+  theta_aval_corr: { unit: degC, eq: '1119', page: 716, is: 'max(theta_aval_ch, theta_fonct_min)', meaning: 'temperature of the heater, not below the lowest one' }
+  Q_P0: { unit: Wh, eq: '1127', page: 718, is: 'cent * Q_po_30 / R_pn * (max(0, theta_aval_corr - theta_amb) / ecart_ref) ** exposant * one_hour', meaning: 'loss of one heater in a whole hour at rest at this temperature, already divided by the efficiency. See the reading loss-or-gas-at-rest' }
+  P_max: { unit: W, eq: '1131', page: 719, is: P_ngen * W_per_kW, meaning: greatest power of one heater }
+  P_th_int: { unit: W, eq: '1086', page: 705, is: W_per_kW * P_int, meaning: 'power of one heater at part load. The ratio of the efficiencies in the equation is 1 here, because they do not change with the temperature' }
+  R_pn_PCS: { unit: '1', basis: 'Table 125, p. 715, and the unit of Table 114, p. 696', is: R_pn / PCSI, meaning: 'efficiency at nominal power in percent on PCS, as the sheet of the boilers has it. The name is ours. See the reading heating-value-of-the-efficiencies' }
+  R_pint_PCS: { unit: '1', basis: 'Table 125, p. 715, and the unit of Table 114, p. 696', is: R_pint / PCSI, meaning: 'the same at part load. The name is ours' }
+  phi_pertes_nom: { unit: W, eq: '1088', page: 705, is: (cent / R_pn_PCS - 1) * P_max, meaning: 'losses of one heater at nominal power, on the higher heating value' }
+  phi_pertes_int: { unit: W, eq: '1087', page: 705, is: (cent / R_pint_PCS - 1) * P_th_int, meaning: the same at part load }
+  perte_repos: { unit: W, eq: '1092, 1127', page: '705, 718', is: Q_P0 / one_hour, meaning: 'loss at the lower end of the line below part load, where the sheet of the boilers has φth,stab. The name is ours. See the reading loss-at-the-lower-end' }
+  Q_fouact: { unit: Wh, eq: '1099, 1147', page: '706, 723', is: 'min(R_puis_dispo * P_max * one_hour, Q_req / R_dim)', meaning: 'heat given by one heater, 0 without a demand' }
+  tau_charge: { unit: '1', eq: '1102, 1149', page: '706, 723', is: Q_fouact / (R_puis_dispo * P_max * one_hour), meaning: 'load: part of the power that is used' }
+  id_a_fonctionne: { unit: '1', eq: '1125, 1126', page: 718, is: 1 if Q_req != 0 * Q_req else 0, meaning: '1 if the heater works in this hour, the number of heating, and 0 if not' }
+  allure: { unit: choice, one_of: [cycling, modulating], eq: '1092, 1095', page: '705, 706', is: "'cycling' if Q_fouact <= P_th_int * one_hour else 'modulating'", meaning: 'cycling: the heater goes on and off at part load. Modulating: it burns all the time, between part load and full load. The name is ours' }
+  fx: { unit: '1', eq: '1094, 1097', page: '705, 706', is: "Q_fouact / (P_th_int * one_hour) if allure == 'cycling' else (Q_fouact - P_th_int * one_hour) / ((P_max - P_th_int) * one_hour)", meaning: 'place between the two ends of the range, from 0 to 1' }
+  Q_PX_marche: { unit: Wh, eq: '1092, 1095', page: '705, 706', is: "(fx * phi_pertes_int + (1 - fx) * perte_repos if allure == 'cycling' else fx * phi_pertes_nom + (1 - fx) * phi_pertes_int) * one_hour", meaning: 'losses of one heater in an hour in which it works, on the higher heating value, printed Qpertes. The name is ours' }
+  Q_PX_arret: { unit: Wh, eq: '1150, 1153', page: 723, is: "(R_puis_dispo * max(Q_P0, Q_P0prev_1) if id_a_fonctionne_1 > 0 else R_puis_dispo * Q_P0) if id_raccord_gnr == 'permanent' else (R_puis_dispo * Q_P0prev_1 if id_a_fonctionne_1 == 1 else 0 * Q_P0prev_1)", meaning: 'losses of one heater in an hour without demand, printed QPX. The name is ours. The cases for hot water cannot occur. See the reading which-rules-at-rest' }
+  Q_PX: { unit: Wh, eq: '1092, 1095, 1150, 1153', page: '705, 706, 723', is: Q_PX_marche if id_a_fonctionne > 0 else (Q_PX_arret if Aut_ch == 1 else 0 * Q_PX_arret), meaning: 'losses of one heater, through walls and flue. See the reading outside-the-season' }
+  Q_consact: { unit: Wh, eq: '1098, 1151, 1154', page: '706, 723', is: (Q_fouact + Q_PX) / PCSI if id_a_fonctionne > 0 else Q_PX, meaning: 'gas that one heater uses, on PCI. See the reading gas-at-rest-and-heating-value' }
+  eta_eff_pc: { unit: '1', eq: '1136, 1152, 1155', page: '721, 723, 724', is: Q_fouact / Q_consact * cent if id_a_fonctionne > 0 else 0, meaning: 'efficiency in this hour, in percent on PCI, printed ηeff_%. Eq. 1136 gives the gas from it, and here the gas is known first' }
+  W_auxact: { unit: Wh, eq: '1137, 1156', page: '721, 724', is: 'R_puis_dispo * (tau_charge * (Waux_nom - Wveille) + Wveille) * one_hour if Aut_ch == 1 else 0 * Wveille * one_hour', meaning: 'electricity that one heater uses. Without a demand only Wveille is left (Eq. 1156). Page 721 has one calculation for all heaters of the sheet, so Eqs. 1093 and 1096 for boilers do not count' }
+  phi_threact: { unit: Wh, eq: '1164', page: 725, is: 'id_pos_gen * (Q_PX * (p_Qpg_fonct if id_a_fonctionne > 0 else T131[id_pertes_parois]) + W_auxact)', meaning: 'heat from one heater to the rooms, beside the heat that it gives. See the readings walls-in-a-working-hour and electricity-in-the-heat' }
+  Q_P0prev: { unit: Wh, eq: '1165', page: 725, is: Q_P0 if Q_req > 0 * Q_req else Q_P0prev_1, meaning: 'loss at rest as it was in the last hour of work, for the next hour' }
+  Q_fou: { unit: Wh, eq: '1169', page: 726, is: Q_fouact * R_dim, meaning: heat given by all heaters }
+  Q_rest: { unit: Wh, eq: '1148, 1171', page: '723, 726', is: Q_req - Q_fou, meaning: 'heat still to be given. In a cascade it is the demand on the next heater (Table 123, p. 712). For the next hour generation-control finds the same number from Q_fou' }
+  Q_cons: { unit: Wh, eq: '1166', page: 726, is: Q_consact * R_dim, meaning: 'gas used, on PCI' }
+  W_aux_pro: { unit: Wh, eq: '1167', page: 726, is: W_auxact * R_dim, meaning: electricity used }
+  phi_vc: { unit: Wh, eq: '1170', page: 726, is: R_dim * phi_threact, meaning: losses and electricity that warm the rooms }
+  eta_eff: { unit: '1', eq: '1172', page: 726, is: eta_eff_pc / cent, meaning: 'efficiency in this hour, on PCI, so that it can be above 1. 0 without a demand. It leaves out the electricity' }
+  Q_cef_1_engen: { unit: Wh, eq: '1168', page: 726, is: Q_cons, meaning: 'gas for heating, the cell Qcef(1;10): 1 is heating and 10 is gas' }
+  Q_cef_1_50: { unit: Wh, eq: '1168', page: 726, is: W_aux_pro, meaning: 'electricity for heating, printed Qcef(1;50)' }
+
+outputs: [R_pn, R_pint, Q_po_30, Waux_nom, Q_fou, Q_rest, tau_charge, eta_eff, Q_cons, W_aux_pro, phi_vc, Q_cef_1_engen, Q_cef_1_50, id_a_fonctionne, Q_P0prev]
+
+readings:
+  percent-in-the-test:
+    kind: error
+    question: Is the efficiency divided by 100 before it is compared with 1?
+    where: Eq. 1120, p. 716, with Table 123, pp. 712 and 713
+    options:
+      percent:
+        says: Yes. An efficiency of 111 % or more on PCI is refused for natural gas, and 109 % for LPG.
+        sets:
+          rendement_PCS: "max(R_pn_def if statut_R_pn == 'default' else R_pn_saisi, R_pint_def if statut_R_pint == 'default' else R_pint_saisi) / (cent * PCSI)"
+      as-printed:
+        says: No. Every heater is then refused.
+        effect: as-printed
+    chosen: percent
+    because: Table 123 lists Rpn and Rpint twice, in percent among the data (p. 712) and as numbers up to 1.2 among the results (p. 713). The formulas and the defaults use percent. With 84 the printed quotient is 76, and no heater would pass.
+    in_2012: Eq. 1116, p. 682, prints the same quotient.
+    status: No official answer known.
+  efficiency-of-exactly-100:
+    kind: contradiction
+    question: Is an efficiency of exactly 100 % on the higher heating value refused?
+    where: Eq. 1120 against the sentence above it, p. 716
+    options:
+      refused:
+        says: Yes, as the formula and the message say.
+      accepted:
+        says: No. Only more than 100 % is refused, as the sentence says. The domain excludes this.
+        effect: not-calculated
+    chosen: refused
+    because: The formula has ≥ and the message covers equal values, against the sentence. The page prints an error message and does not say that the calculation stops. We take it so. boiler-performance and gas-radiator choose the same.
+    in_2012: Eq. 1116, p. 682, has > and its message only names values above one.
+    status: No official answer known.
+  test-before-the-reduction:
+    kind: wording
+    question: Are the efficiencies tested as they are entered, or after the reduction for a tested or declared value?
+    where: Eq. 1120 and the sentences above it, p. 716, with pp. 718–719
+    options:
+      as-entered:
+        says: As entered. A declared 112 % is refused.
+      after-the-reduction:
+        says: After the reduction. A declared 112 % is then used as 86 %.
+        sets:
+          rendement_PCS: max(R_pn, R_pint) / (cent * PCSI)
+    chosen: as-entered
+    because: The page tests what is entered, before the calculations. The names in the equation are those of the values after the reduction, which speaks against it. gas-radiator chooses the same.
+    in_2012: Page 682 has the same words.
+    status: The text itself settles it.
+  reduction-in-points:
+    kind: wording
+    question: Is the reduction of 10 % for a tested value a part of the efficiency, or 10 points?
+    where: The second way, p. 719
+    options:
+      part-of-the-value:
+        says: A part. A tested 90 % becomes 81 %.
+      points:
+        says: Points. A tested 90 % becomes 80 %.
+        sets:
+          R_pn: "R_pn_def if statut_R_pn == 'default' else (min(retenue['declared'] * R_pn_saisi, R_pn_utile_max) if statut_R_pn == 'declared' else (R_pn_saisi - 10 if statut_R_pn == 'tested' else R_pn_saisi))"
+          R_pint: "R_pint_def if statut_R_pint == 'default' else (min(retenue['declared'] * R_pint_saisi, R_pint_utile_max) if statut_R_pint == 'declared' else (R_pint_saisi - 10 if statut_R_pint == 'tested' else R_pint_saisi))"
+    chosen: part-of-the-value
+    because: The page speaks of a value reduced by 10 %, and Eqs. 1129 and 1130 multiply a declared value by 0.8.
+    in_2012: Page 689 has the same words.
+    status: The text itself settles it.
+  default-better-than-declared:
+    kind: gap
+    question: May the default be used when a declared value, multiplied by 0.8, is worse?
+    where: The four ways, pp. 718–719, with p. 716
+    options:
+      as-the-status-says:
+        says: No. The status follows from what is known. A declared 95 % becomes 76 %, below the default of 84 or 90 %.
+      best-of-both:
+        says: Yes. Pass the status default then.
+        effect: elsewhere
+        in: caller
+    chosen: as-the-status-says
+    because: >
+      Page 716 gives the default to a value that is not known. The page does not say what to do if the information makes the result worse. For a condensing heater it always does: a declared value never leaves more than 86 and 81 %, and the defaults are 90 and 83 %.
+      gas-radiator and boiler-performance choose the same. The input decides, so no formula changes.
+    in_2012: Pages 689 and 701 have the same limits and the same defaults.
+    status: No official answer known.
+  empty-cells:
+    kind: gap
+    question: What are B and D for a warm-air heater?
+    where: Table 126, p. 717, with Eqs. 1121 and 1122, p. 716
+    options:
+      zero:
+        says: 0. The efficiency does not depend on the power.
+      not-known:
+        says: They are missing by mistake, and the default cannot be calculated.
+        effect: not-calculated
+    chosen: zero
+    because: The cells are empty. A note says that grey cells are for values that are not needed. The table has a number for A and C, and an equation with nothing for B can only be used with 0.
+    in_2012: Table 121, p. 701, leaves the same cells empty. Its boilers have numbers there, from 1 to 6.
+    status: No official answer known.
+  above-300-kW:
+    kind: wording
+    question: Which value is kept for a heater of more than 300 kW?
+    where: The sentence above Eq. 1121, p. 716
+    options:
+      the-results:
+        says: The results of the four equations at 300 kW. A heater of 600 kW has the default loss (1.16 kW) and the default electric power of one of 300 kW.
+      the-share:
+        says: The loss and the electric power for each kW. The heater of 600 kW has twice the values of one of 300 kW.
+        sets:
+          Q_po_30_def: W_per_kW * P_ngen * (E + F * log_Pn) / cent
+          Waux_nom_def: 'G + T128_H[ventilateur_emission] * P_ngen'
+    chosen: the-results
+    because: >
+      The page says that the equations hold up to 300 kW and that the values for a Pn of 300 kW are kept above it. What the equations give are the efficiencies, a loss in kW and a power in W. Against it, a heater twice as large hardly has the same fan. For the efficiencies the two are the same.
+    in_2012: Page 700 has the same sentence, also for boilers above 400 kW and wood boilers above 70 kW. Eq. 1190, p. 702, for wood boilers, limits only the power under the exponent, so that the loss still grows with the power.
+    status: The text itself settles it.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: the-share
+      against: 'The same loss and the same fan power for heaters of 300 and 600 kW are not likely. The 2012 text has a formula for wood boilers that limits only the percentage.'
+  base-of-the-logarithm:
+    kind: wording
+    question: Is Log the decimal or the natural logarithm?
+    where: Eq. 1123, p. 716
+    options:
+      decimal:
+        says: Decimal. Log(10) is 1.
+      natural:
+        says: Natural. Log(10) is 2.303.
+        sets:
+          log_Pn: log(Pn / one_kW)
+    chosen: decimal
+    because: With the natural one the default loss at rest is 0 at 24 kW and negative above, up to −4.2 kW at 300 kW. With the decimal one it is positive over the whole range. boiler-performance finds the decimal one from another table.
+    in_2012: Eq. 1188, p. 700, prints Log too.
+    status: The text itself settles it.
+  name-of-the-default-loss:
+    kind: wording
+    question: Is the default loss that for a difference of 30 K, or that of the hour?
+    where: Eq. 1123, p. 716, which prints Qp0, against Table 123, p. 712, and Eq. 1127, p. 718
+    options:
+      at-30-K:
+        says: That for 30 K, Qpo30. Eq. 1127 then brings it to the temperature of the hour.
+      of-the-hour:
+        says: That of the hour, Qp0, at any temperature.
+        sets:
+          Q_P0: "Q_po_30_def * one_hour if statut_Q_po_30 == 'default' else cent * Q_po_30 / R_pn * (max(0, theta_aval_corr - theta_amb) / ecart_ref) ** exposant * one_hour"
+    chosen: at-30-K
+    because: Table 123 describes Qpo30 as the loss at rest, measured or by default. Eqs. 1121 to 1124 replace what is not known about a product, and Qp0 changes with the hour. gas-water-heater chooses the same.
+    in_2012: Eq. 1188, p. 700, prints Qp0 too.
+    status: The text itself settles it.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: of-the-hour
+      against: 'The formula for the default loss (Eq. 1123, p. 716) prints the symbol for the loss of the current hour, not the one for a temperature difference of 30 K. A heater in the rooms that it warms then has a loss at rest, and with the other reading it has almost none.'
+  columns-without-a-heading:
+    kind: wording
+    question: Which coefficients are in the two columns of Tables 127 and 128?
+    where: p. 717, with Eqs. 1123 and 1124, p. 716
+    options:
+      in-order:
+        says: E and F in Table 127, G and H in Table 128.
+      other-order:
+        says: The other way round. Not calculated here.
+        effect: not-calculated
+    chosen: in-order
+    because: The equations name them in that order. The other way round, the default loss would be negative for small heaters.
+    in_2012: Tables 122 and 124, pp. 701–702, have the same numbers under the headings E and F, G and H.
+    status: The text itself settles it.
+  unknown-intermediate-power:
+    kind: gap
+    question: What if the power at part load is not known?
+    where: Pint in Table 123, p. 712, with p. 713 and §8.20.3.4, p. 716
+    options:
+      must-be-given:
+        says: There is no result.
+      thirty-percent:
+        says: Pass 0.3 × P_ngen.
+        effect: elsewhere
+        in: caller
+    chosen: must-be-given
+    because: >
+      The table has a dash in the column for defaults, and the section on defaults has no formula for it. Against it, p. 713 describes Rpint as the efficiency at 30 % load, so 0.3 × P_ngen is the natural value, above all with a default efficiency. boiler-performance chooses the same. The input decides, so no formula changes.
+    in_2012: Page 685 says that the partial load is generally 30 %.
+    status: No official answer known.
+  heating-value-of-the-efficiencies:
+    kind: gap
+    question: Are the efficiencies turned to the higher heating value before the equations for boilers use them?
+    where: §8.20.3.6.1.4, p. 719, with Table 123, p. 712, and Eqs. 1087, 1088 and 1098, pp. 705 and 706
+    options:
+      converted:
+        says: Yes. They are divided by PCSI. At nominal power a heater of 84 % then uses 1 / 0.84 of its heat in gas.
+      as-they-are:
+        says: No. The equations take 84 % as if it were on the higher heating value. The heater then uses 10 % less gas, as if its efficiency were 93 %.
+        sets:
+          R_pn_PCS: R_pn
+          R_pint_PCS: R_pint
+      losses-on-the-lower-value:
+        says: No, and the gas is the heat and the losses without a division by PCSI. From part load to full load the gas is the same as with the conversion, and below it a little more. Fewer losses warm the rooms.
+        sets:
+          R_pn_PCS: R_pn
+          R_pint_PCS: R_pint
+          Q_consact: Q_fouact + Q_PX if id_a_fonctionne > 0 else Q_PX
+    chosen: converted
+    because: The efficiencies of this sheet are on PCI (p. 712) and those of the boilers on PCS (p. 696), and Eq. 1098 divides heat and losses by PCSI. Only with the division does the gas at nominal power agree with the efficiency that was entered. Eq. 1134, for the radiators of the same sheet, has the division in it.
+    in_2012: The equations for boilers, 1128 and 1134 on pp. 686–687, have the division in them, and warm-air heaters used them.
+    status: No official answer known. The 2012 text agrees.
+  loss-at-the-lower-end:
+    kind: contradiction
+    question: Which loss at rest belongs to a load of nearly 0, that of this sheet or that of the boilers?
+    where: Eq. 1127, p. 718, against Eqs. 1080 and 1092, pp. 704 and 705, and the sentence of §8.20.3.6.1.4, p. 719
+    options:
+      of-this-sheet:
+        says: That of this sheet, which is divided by the efficiency.
+      of-the-boilers:
+        says: That of the boilers, without the division. At 84 % it is 16 % lower.
+        sets:
+          perte_repos: Q_po_30 * (max(0, theta_aval_corr - theta_amb) / ecart_ref) ** exposant
+    chosen: of-this-sheet
+    because: >
+      Page 718 gives this loss at zero load for the heaters of this sheet, and Table 123 has no other. It then has one value here and in the hours at rest. Against it, p. 719 says that the losses are calculated as for a boiler, and the sheet of the boilers has its own loss at rest without the division.
+    in_2012: Eq. 1130, p. 686, uses the loss of Eq. 1119, p. 683, which has the division and names warm-air heaters. Boilers had the same one then.
+    status: No official answer known. The 2012 text agrees.
+  which-rules-at-rest:
+    kind: contradiction
+    question: Which rules hold in an hour without demand, those of this sheet or those of the boilers?
+    where: Eqs. 1150 and 1153, p. 723, against Eqs. 1104 to 1107, p. 707, and the sentence of §8.20.3.6.1.4, p. 719
+    options:
+      of-this-sheet:
+        says: Those of this sheet. A heater that stays connected loses heat in every hour of the season.
+      of-the-boilers:
+        says: Those of the boilers. No heater loses more after one hour of rest, connected or not. The loss of that hour is that of the hour before, up to the air around the heater.
+        sets:
+          Q_PX_arret: 'R_puis_dispo * Q_P0prev_1 if id_a_fonctionne_1 == 1 else 0 * Q_P0prev_1'
+    chosen: of-this-sheet
+    because: The sentence that sends the reader to the boilers stands under heating with a demand above 0. The hours without one have a section of their own, for all heaters of the sheet. It makes no difference for a heater that can be shut off.
+    in_2012: Boilers and warm-air heaters shared Eqs. 1163 and 1166, p. 695, which are the same as here.
+    status: The text itself settles it.
+  gas-at-rest-and-heating-value:
+    kind: gap
+    question: Is the loss at rest turned to the lower heating value before it counts as gas?
+    where: Eqs. 1151 and 1154, p. 723, against Eq. 1098, p. 706
+    options:
+      as-printed:
+        says: No. In an hour of rest gas and loss are the same number. In an hour with a very small demand the same loss makes 10 % less gas, because Eq. 1098 divides it by PCSI.
+      divided:
+        says: Yes, by PCSI, as in an hour with a demand.
+        sets:
+          Q_consact: (Q_fouact + Q_PX) / PCSI
+    chosen: as-printed
+    because: Both equations are clear. The sheet does not say on which heating value the loss at rest is. combustion-boiler has the same step in the sheet of the boilers and keeps the print too.
+    in_2012: Eqs. 1131, 1132 and 1164, pp. 686, 687 and 695, have the same step.
+    status: No official answer known. The equations are clear.
+  loss-or-gas-at-rest:
+    kind: contradiction
+    question: Is the result of Eq. 1127 the heat that is lost at rest, or the gas that replaces it?
+    where: Eq. 1127 and the sentence above it, p. 718, with Eqs. 1151 and 1164, pp. 723 and 725, and Eq. 1080, p. 704, which has no division
+    options:
+      both:
+        says: Both, as printed. The measured loss is divided by the efficiency, and the result counts as gas and as heat lost.
+      heat:
+        says: The heat, for all uses. The measured loss is not divided by the efficiency. At 84 % it is then 16 % lower.
+        sets:
+          Q_P0: Q_po_30 * (max(0, theta_aval_corr - theta_amb) / ecart_ref) ** exposant * one_hour
+      each-its-own:
+        says: The gas is divided by the efficiency, and the heat that reaches the rooms in an hour of rest is not.
+        sets:
+          phi_threact: 'id_pos_gen * (Q_PX * (p_Qpg_fonct if id_a_fonctionne > 0 else T131[id_pertes_parois] * R_pn / cent) + W_auxact)'
+    chosen: both
+    because: >
+      The equations are clear and use one number for both. But the sentence only speaks of bringing the loss to the real temperature. The division makes sense for the gas. As heat for the rooms the number is then too large, by 19 % at an efficiency of 84 %. gas-water-heater chooses the same.
+    in_2012: Eq. 1119, p. 683, is the same and is used in the same way.
+    status: No official answer known. The equations are clear.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: each-its-own
+      against: 'The sentence on p. 718 speaks only of bringing the loss to the real temperature. Dividing by the efficiency makes sense for gas, but makes the heat given to the rooms too large, by 19 % at an efficiency of 84 %.'
+  temperature-of-the-air:
+    kind: contradiction
+    question: Is a warm-air heater as warm as the rooms, when its loss at rest is calculated?
+    where: The sentence above Eq. 1127, p. 718, against pp. 671 and 672
+    options:
+      air-of-the-rooms:
+        says: Yes. Its temperature is that of the air of the rooms. In the rooms it loses next to nothing at rest, and in a cold plant room some heat.
+      its-own:
+        says: No. It is warmer, like a heater for water. The page gives no temperature for that. Not calculated here.
+        effect: not-calculated
+    chosen: air-of-the-rooms
+    because: >
+      Page 671 gives every generation that warms air the average air temperature of its groups, and Eq. 1127 uses the temperature that the generation gives. Against it, the sentence above the equation speaks of the difference between hot water and the air around, which such a heater does not have, and a fire is never as cool as the room. Page 672 also allows the temperature at the coils of an air handling unit, which does not concern a heater in a hall.
+    in_2012: Page 683 has the same sentence and names warm-air heaters above it.
+    status: The text itself settles it, in sheet 8.17.
+  lowest-temperature:
+    kind: gap
+    question: Does a warm-air heater have a lowest temperature, and which?
+    where: §8.20.3.2.2, p. 716, and Table 123, pp. 711 and 713
+    options:
+      twenty:
+        says: Yes, 20 °C if it is not known.
+      thirty:
+        says: Yes, 30 °C, the default of the table.
+        effect: elsewhere
+        in: caller
+      none:
+        says: No. The limit is only for heaters on water.
+        sets:
+          theta_aval_corr: theta_aval_ch
+    chosen: twenty
+    because: >
+      The paragraph names the heaters on water as those with a limit, and then gives one default and one rule for the sheet. Eq. 1127 uses the limited temperature for these heaters too, and Table 123 (p. 713) has 20 °C as its smallest value. With 30 °C a heater in the rooms, where the air around it counts as 20 °C, would always lose heat as if it were 10 K warmer.
+    in_2012: Page 682 gives 20 °C to the heaters that do not work on water.
+    status: No official answer known. The 2012 text agrees.
+  air-in-an-hour-without-demand:
+    kind: gap
+    question: Which temperature counts for the loss at rest in an hour without demand?
+    where: Eqs. 1127 and 1150, pp. 718 and 723, with Eq. 1012, p. 672
+    options:
+      of-this-hour:
+        says: That which the generation gives for this hour, theta_aval_ch.
+      of-the-last-work:
+        says: That of the last hour of work, for as long as the rest lasts.
+        sets:
+          Q_PX_arret: "R_puis_dispo * Q_P0prev_1 if id_raccord_gnr == 'permanent' or id_a_fonctionne_1 == 1 else 0 * Q_P0prev_1"
+    chosen: of-this-hour
+    because: Eq. 1150 takes the larger of the two in the first hour of rest and Q_P0 alone afterwards, so Q_P0 must have a value without demand. It only matters for a heater that stays connected. Without demand temperature-of-a-generation takes the average air temperature by floor area.
+    in_2012: Eq. 1163, p. 695, is the same as Eq. 1150.
+    status: No official answer known.
+  connection-of-a-single-heater:
+    kind: gap
+    question: Is a heater that works alone connected all the time, or can it be shut off?
+    where: idraccord_gnr in Table 123, p. 711, and p. 723
+    options:
+      isolated:
+        says: It can be shut off, the default of the table. After one hour of rest it loses nothing more.
+      permanent:
+        says: It stays connected, and loses heat in every hour of the season.
+        effect: elsewhere
+        in: caller
+    chosen: isolated
+    because: The table describes how heaters are connected to each other, for heaters with an order of priority, and p. 723 speaks of that case only. For a heater alone only the default is left. gas-water-heater chooses the same. The input decides, so no formula changes.
+    in_2012: Page 695 has the same two cases, in the same words.
+    status: No official answer known.
+  auxiliaries-at-which-load:
+    kind: gap
+    question: Is the default electric power that at nominal power, or that of every hour?
+    where: Eq. 1124, p. 716, and Eq. 1137, p. 721
+    options:
+      at-nominal-power:
+        says: At nominal power, Waux,nom. It falls with the load to that at rest.
+      in-every-hour:
+        says: At every load. Pass it as Wveille_saisi too.
+        effect: elsewhere
+        in: caller
+    chosen: at-nominal-power
+    because: >
+      The page calls it the power of the auxiliaries, Paux, and no equation uses that name. Eq. 1137 refers to these defaults and needs two values, and this default grows with the nominal power. Table 123 (p. 713) gives it in kW and Eq. 1124 in W. We take W. gas-radiator chooses the same. The input decides, so no formula changes.
+    in_2012: Eq. 1189, p. 700, and Eq. 1148, p. 692, leave it open too.
+    status: No official answer known.
+  unknown-electricity-at-rest:
+    kind: gap
+    question: What is the electric power at rest if it is not known?
+    where: Eq. 1124 and Table 128, pp. 716–717, with Wveille in Table 123, p. 712
+    options:
+      must-be-given:
+        says: There is no result.
+      zero:
+        says: 0. Pass 0.
+        effect: elsewhere
+        in: caller
+    chosen: must-be-given
+    because: The page has one default for the auxiliaries and does not say at which load. We use it as Waux_nom. The 20 W of Eq. 1075 (p. 701) are for boilers. gas-radiator chooses the same. The input decides, so no formula changes.
+    in_2012: Table 124, p. 702, is the same.
+    status: No official answer known.
+  fan-in-the-room:
+    kind: contradiction
+    question: Does the electricity of the fan that blows the warm air into the room count here?
+    where: Table 128, p. 717, against §8.20.3.6.4, p. 721
+    options:
+      yes-it-counts:
+        says: Yes. With such a fan the default is 54 W for each kW of the heater, and 4 W without.
+      only-the-flame:
+        says: No. Only what the making of the heat needs counts, so 4 W for each kW.
+        sets:
+          Waux_nom_def: "G + T128_H['no'] * Pn"
+    chosen: yes-it-counts
+    because: >
+      The table has a row for heaters with a fan on the side of the room. Page 721 counts only what is needed to make the heat, but its examples do not name this fan, and it leaves out only the circulation pumps. The fans of emitters have a sheet of their own (fans-of-the-emitters), so do not count this fan there again. A measured power must contain it too.
+    in_2012: Table 124, p. 702, and the sentences on p. 692 are the same.
+    status: No official answer known. The table is clear.
+  pilot-light:
+    kind: wording
+    question: How does the gas of a pilot light count, and in which part of the hour?
+    where: The last sentence of §8.20.3.4, p. 717, with Eqs. 1137 and 1156, pp. 721 and 724
+    options:
+      as-electricity:
+        says: As electricity at rest, divided by 2.58. It falls with the load, to nothing at full load. 129 W counts as 25 Wh in an hour at half load.
+      as-electricity-in-every-hour:
+        says: As electricity, divided by 2.58, at every load. The same pilot light counts as 50 Wh.
+        sets:
+          Wveille: Wveille_saisi
+          W_auxact: '(R_puis_dispo * (tau_charge * (Waux_nom - Wveille) + Wveille) + P_veilleuse / conv_veilleuse) * one_hour if Aut_ch == 1 else 0 * Wveille * one_hour'
+      without-demand-only:
+        says: As electricity, divided by 2.58, but only in an hour without demand. At half load it counts for nothing.
+        sets:
+          Wveille: Wveille_saisi
+          W_auxact: '(R_puis_dispo * (tau_charge * (Waux_nom - Wveille) + Wveille) + (0 * P_veilleuse if id_a_fonctionne > 0 else P_veilleuse / conv_veilleuse)) * one_hour if Aut_ch == 1 else 0 * Wveille * one_hour'
+      standby-divided-too:
+        says: As electricity at rest, but the standby electricity is divided by 2.58 with it. 10 W and a pilot light of 129 W then make 54 W instead of 60.
+        sets:
+          Wveille: (Wveille_saisi + P_veilleuse) / conv_veilleuse
+      as-gas:
+        says: As gas, in every hour of the season, and not as electricity.
+        sets:
+          Wveille: Wveille_saisi
+          Q_cons: (Q_consact + (P_veilleuse * one_hour if Aut_ch == 1 else 0 * P_veilleuse * one_hour)) * R_dim
+    chosen: as-electricity
+    because: >
+      The page adds it to the consumption at rest without load, and Table 123 (p. 712) says that this is electricity, Wveille. The page does not explain the number 2.58. See the same reading of gas-water-heater.
+      The flame of a pilot light burns while the heater works too, so counting it only at rest is too little. But the page puts it into Wveille, and Eq. 1137 lets that fall with the load. It divides “the consumption of the pilot light / 2.58”, and we take the division for the pilot light alone, because dividing electricity by it has no sense.
+    in_2012: Section 10.18.3, pp. 700–702, has no such sentence.
+    status: No official answer known. The sentence is clear on electricity, and the equations on when it counts.
+  outside-the-season:
+    kind: gap
+    question: What does the heater use outside the heating season?
+    where: §8.20.3.8.1, pp. 723–724, with p. 677
+    options:
+      nothing:
+        says: Nothing. It is switched off.
+      as-at-rest:
+        says: The losses and electricity of an hour without demand.
+        sets:
+          Q_PX: Q_PX_marche if id_a_fonctionne > 0 else Q_PX_arret
+          W_auxact: R_puis_dispo * (tau_charge * (Waux_nom - Wveille) + Wveille) * one_hour
+    chosen: nothing
+    because: Page 677 switches the heater off for heating outside its season, and p. 668 sets all results to 0 at the start of the hour. Sheet 8.20 itself does not mention the season.
+    status: The text itself settles it, in sheet 8.17.
+  walls-in-a-working-hour:
+    kind: wording
+    question: Which part of the losses at rest reaches the rooms in an hour in which the heater also works?
+    where: Eq. 1164 and Tables 131 and 132, p. 725
+    options:
+      as-printed:
+        says: 30 %, as for the losses of the flame.
+      each-its-own:
+        says: That of Table 131, 50 to 100 %, for the part of the losses that belongs to rest, and 30 % for the flame.
+        sets:
+          phi_threact: "id_pos_gen * ((p_Qpg_fonct * Q_PX + ((T131[id_pertes_parois] - p_Qpg_fonct) * (1 - fx) * perte_repos * one_hour if allure == 'cycling' else 0 * Q_PX) if id_a_fonctionne > 0 else T131[id_pertes_parois] * Q_PX) + W_auxact)"
+    chosen: as-printed
+    because: The equation multiplies all losses of the hour by one number, chosen by whether the heater worked, and the text above it speaks of the total losses at a load above zero.
+    in_2012: Eq. 1177 and Tables 117 and 118, p. 697, are the same.
+    status: The text itself settles it.
+  heat-of-the-flue-gas:
+    kind: wording
+    question: Do the losses that warm the rooms include the heat of the water vapour in the flue gas?
+    where: Eq. 1164, p. 725, with Eqs. 1087 and 1088, p. 705
+    options:
+      with-the-vapour:
+        says: Yes. 30 % of the losses on the higher heating value count.
+      without-the-vapour:
+        says: No. In an hour of work 30 % of the losses on the lower heating value count.
+        sets:
+          phi_threact: 'id_pos_gen * ((p_Qpg_fonct * (Q_consact - Q_fouact) if id_a_fonctionne > 0 else T131[id_pertes_parois] * Q_PX) + W_auxact)'
+    chosen: with-the-vapour
+    because: Eq. 1164 uses QPX, which is on the higher heating value here as for boilers and radiators. Against it, that vapour leaves through the flue and not through the walls. gas-radiator and gas-water-heater choose the same.
+    in_2012: Eqs. 1128, 1134 and 1177, pp. 686, 687 and 697, are the same.
+    status: The text itself settles it.
+  electricity-in-the-heat:
+    kind: contradiction
+    question: Does all electricity of the heater warm the rooms?
+    where: Eq. 1164 against the sentences of §8.20.3.9, p. 725
+    options:
+      all:
+        says: Yes, as printed, at any load. The part that stands for a pilot light too.
+      nothing:
+        says: No. Only the losses through the walls do.
+        sets:
+          phi_threact: 'id_pos_gen * Q_PX * (p_Qpg_fonct if id_a_fonctionne > 0 else T131[id_pertes_parois])'
+    chosen: all
+    because: >
+      Both lines of the equation add it in full, and the section opens with losses and electricity as sources of useful heat. The next sentence then says that only the losses through the walls reach the room. We read it as saying which of the losses count, as in combustion-boiler.
+    in_2012: The same sentences and Eq. 1177, p. 697.
+    status: No official answer known. The equation is clear.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: nothing
+      against: 'A sentence on p. 725 says that only the losses through the walls of the heater reach the room. It does not name the electricity.'
+  fan-and-damper:
+    kind: gap
+    question: Which part of the losses goes through the walls if the heater has both a fan and a damper in the flue?
+    where: Table 131, p. 725
+    options:
+      damper:
+        says: 1, that of the damper.
+      fan:
+        says: 0.75, that of the fan.
+        effect: elsewhere
+        in: caller
+    chosen: damper
+    because: A shut damper stops the flow of air with or without a fan. The table does not say it. combustion-boiler chooses the same. The input decides, so no formula changes.
+    in_2012: Table 117, p. 697, is the same.
+    status: No official answer known.
+  unknown-walls:
+    kind: gap
+    question: Which part of the losses at rest goes through the walls if nothing is known of a fan or a damper?
+    where: idpertes_parois in Table 123, p. 712, and Table 131, p. 725
+    options:
+      must-be-given:
+        says: There is no result.
+      no-fan:
+        says: 0.50, the smallest part.
+        effect: elsewhere
+        in: caller
+    chosen: must-be-given
+    because: Table 123 only points to the tables of the values, and none has a default. The input decides, so no formula changes.
+    in_2012: Table 117, p. 697, names no default either.
+    status: No official answer known.
+  oil-as-a-fuel:
+    kind: gap
+    question: Can a warm-air heater burn oil?
+    where: Tables 124 and 125, p. 715, and Table 126, p. 717
+    options:
+      gas-only:
+        says: No. Such a heater has no place in this sheet.
+      oil-too:
+        says: Yes, with 1.07 for PCSI. Not calculated here.
+        effect: not-calculated
+    chosen: gas-only
+    because: Table 124 lists only the energy 10, gas, for these heaters, and Table 126 calls them gas heaters. Table 125 has a line for oil, but none of the heaters of Table 124 uses it.
+    status: The text itself settles it.
+  first-hour:
+    kind: gap
+    question: What did the heater do before the first hour of the calculation?
+    where: Table 123, p. 713
+    options:
+      nothing:
+        says: Nothing. Pass 0 for the state.
+      warm-up:
+        says: What a calculation of the hours before gives. Pass those values.
+        effect: elsewhere
+        in: caller
+    chosen: nothing
+    because: The table has 0 as the default for the indicator. It has none for the loss, which then has no effect. The state decides, so no formula changes.
+    status: The text itself settles it.
+  heater-with-one-power:
+    kind: gap
+    question: What if a heater has only one power, so that part load and full load are the same?
+    where: Table 123, p. 712, with Eqs. 1094 and 1097, pp. 705 and 706
+    options:
+      refused:
+        says: There is no result. Give the power at which the efficiency at part load was measured.
+      first-range-only:
+        says: Only the line from rest to the efficiency at part load is used. Not calculated here.
+        effect: not-calculated
+    chosen: refused
+    because: The sheet wants two powers with two efficiencies. With one power Eq. 1092 alone would give a result, because the range of Eq. 1097 is empty. But two efficiencies would then hold for the same load, and that at nominal power would never count. boiler-performance and combustion-boiler refuse it too.
+    in_2012: Eq. 1133, p. 687, for loads from part load up, divides 0 by 0 for such a heater.
+    status: No official answer known.
+  losses-or-efficiency-on-the-line:
+    kind: wording
+    question: Is it the losses or the efficiency that lies on a straight line between part load and full load?
+    where: Eqs. 1095 and 1097, p. 706, with §8.20.3.6.1.4, p. 719
+    options:
+      losses:
+        says: The losses. A standard heater of 100 kW with 30 kW at part load uses 79.0 kWh of gas for 65 kWh of heat.
+      efficiency:
+        says: The efficiency. The same heater uses 80.7 kWh.
+        sets:
+          Q_PX_marche: "(fx * phi_pertes_int + (1 - fx) * perte_repos) * one_hour if allure == 'cycling' else Q_fouact * (cent / (fx * R_pn_PCS + (1 - fx) * R_pint_PCS) - 1)"
+    chosen: losses
+    because: Page 719 sends the reader to the boilers for the losses, and Eq. 1095 has the losses on a line.
+    in_2012: Eq. 1133, p. 687, has the efficiency on the line, for warm-air heaters too. The 2020 text changed it.
+    status: The text itself settles it.
+  ceiling-for-a-tested-value:
+    kind: gap
+    question: Do the highest efficiencies of 86 and 81 % also hold for a tested value?
+    where: The second and third way, p. 719
+    options:
+      declared-only:
+        says: No, only for a declared one. A tested 100 % becomes 90 %.
+      tested-too:
+        says: Yes. A tested 100 % becomes 86 %.
+        sets:
+          R_pn: "R_pn_def if statut_R_pn == 'default' else (min(retenue[statut_R_pn] * R_pn_saisi, R_pn_utile_max) if statut_R_pn == 'declared' or statut_R_pn == 'tested' else R_pn_saisi)"
+          R_pint: "R_pint_def if statut_R_pint == 'default' else (min(retenue[statut_R_pint] * R_pint_saisi, R_pint_utile_max) if statut_R_pint == 'declared' or statut_R_pint == 'tested' else R_pint_saisi)"
+    chosen: declared-only
+    because: The limits stand in Eqs. 1129 and 1130, which are for a declared value. The line for a tested value has only the reduction of 10 %.
+    in_2012: Page 689 has the same four ways with the same limits.
+    status: The text itself settles it.
+  loss-without-a-certificate:
+    kind: gap
+    question: Is a measured loss at rest or electric power made worse if no certificate confirms it?
+    where: §8.20.3.4, p. 716, with pp. 718 and 719
+    options:
+      as-measured:
+        says: No. It is used as it is.
+      with-a-penalty:
+        says: Yes. Pass a value that is already worse. The page gives no number.
+        effect: elsewhere
+        in: caller
+    chosen: as-measured
+    because: >
+      Page 716 speaks of penalties for values without a certificate, and the sheet prints them for the efficiencies only. For boilers p. 701 says that a loss does not need a certificate. The input decides, so no formula changes.
+      FAQ RE2020 046 of the ministry (last changed on 20 June 2024) says in general that values without a certificate are lowered by a larger or smaller amount. It gives no figure and does not name these heaters. See the reading value-without-a-certificate of gas-water-heater.
+    status: No official answer known. FAQ RE2020 046 of the ministry speaks for the other option, without a figure to use.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: with-a-penalty
+      against: 'The ministry answer FAQ RE2020 046 says that values without a certificate, justified or declared, are lowered by a larger or smaller amount. It gives no figure and does not name these heaters.'
+  efficiency-in-the-loss-at-rest:
+    kind: wording
+    question: Which efficiency divides the loss at rest, that entered or that after the reduction?
+    where: Rpn in Eq. 1127, p. 718, with Eq. 1129, p. 719
+    options:
+      after-the-reduction:
+        says: That after the reduction, as in all other equations. With a declared 100 % the loss is divided by 0.80.
+      as-entered:
+        says: That entered. The loss is then divided by 1.
+        sets:
+          Q_P0: "cent * Q_po_30 / (R_pn_def if statut_R_pn == 'default' else R_pn_saisi) * (max(0, theta_aval_corr - theta_amb) / ecart_ref) ** exposant * one_hour"
+    chosen: after-the-reduction
+    because: Eqs. 1127 and 1129 print the same name, Rpn, and the value before the reduction has a name of its own, Rpndecl.
+    in_2012: Eq. 1119, p. 683, prints Rpn too.
+    status: The text itself settles it.
+  electricity-while-it-works:
+    kind: contradiction
+    question: Which rule gives the electricity in an hour of work, that of this sheet or that of the boilers?
+    where: Eq. 1137, p. 721, against Eqs. 1093 and 1096, pp. 705 and 706
+    options:
+      of-this-sheet:
+        says: That of this sheet, one straight line from rest to nominal power.
+      of-the-boilers:
+        says: That of the boilers, in two parts, with a power Waux_min that no page explains. Not calculated here.
+        effect: not-calculated
+    chosen: of-this-sheet
+    because: Page 721 calls its rule common to all types of heaters, and p. 719 sends the reader to the boilers for the heat given and the losses only.
+    in_2012: Eq. 1148, p. 692, is the same line.
+    status: The text itself settles it.
+  rest-of-several-heaters:
+    kind: contradiction
+    question: Is what is left the demand less the heat of all equal heaters, or less that of one?
+    where: Eqs. 1169 and 1171, p. 726, against Eqs. 1099 and 1103, p. 706
+    options:
+      of-all:
+        says: Less that of all. Two heaters that give 10 kWh each leave 10 of a demand of 30 kWh.
+      of-one:
+        says: Less that of one, as Eq. 1103 has it for boilers. The same two leave 20.
+        sets:
+          Q_rest: Q_req - Q_fouact
+    chosen: of-all
+    because: This sheet has equations of its own for the results, and Eq. 1169 multiplies the heat by the number of heaters before Eq. 1171 takes it from the demand. The other way, heat that was given would be asked for again, by the next heater of a cascade.
+    status: The text itself settles it.
+
+domain:
+  - { require: P_ngen > 0, because: 'the load is divided by it. Table 123 allows 0, which is no heater' }
+  - { require: P_int > 0 and P_int < P_ngen, because: 'the sheet has a power at part load, below the nominal one. See the reading heater-with-one-power' }
+  - { require: R_dim > 0, because: 'the demand is divided by it. Table 123 allows 0, which is no heater' }
+  - { require: id_pos_gen == 0 or id_pos_gen == 1, because: it is an indicator }
+  - { require: Aut_ch == 0 or Aut_ch == 1, because: it is an indicator }
+  - { require: "R_pn_saisi > 0 or statut_R_pn == 'default'", because: the losses are divided by it }
+  - { require: "R_pint_saisi > 0 or statut_R_pint == 'default'", because: the losses are divided by it }
+  - { require: rendement_PCS < 1, because: 'the test of Eq. 1120, p. 716' }
+  - { require: Q_po_30_saisi >= 0, because: a heater that is warmer than the air loses heat }
+  - { require: Waux_nom_saisi >= 0 and Wveille_saisi >= 0, because: the heater uses electricity and makes none }
+  - { require: P_veilleuse >= 0, because: a flame uses gas }
+  - { require: theta_fonct_min >= theta_min_table and theta_fonct_min <= theta_fonct_max, because: 'the limits of Table 123, p. 711' }
+  - { require: theta_aval_ch <= theta_fonct_max, because: 'no heater of the sheet is warmer (p. 716)' }
+  - { require: Q_req >= 0, because: 'a heater is asked for heat, not for cold' }
+  - { require: Q_req == 0 or Aut_ch == 1, because: generation-control asks for 0 while the heater is off }
+  - { require: id_a_fonctionne_1 == 0 or id_a_fonctionne_1 == 1, because: 'the heater only heats rooms, which has the number 1' }
+  - { require: Q_P0prev_1 >= 0, because: it is a loss }
+
+properties:
+  - name: what is given and what is left make up the demand
+    zero: Q_fou + Q_rest - Q_req
+  - name: while it works the gas holds the heat and the losses
+    when: Q_req > 0
+    zero: PCSI * Q_cons - Q_fou - R_dim * Q_PX
+  - name: at nominal power the gas follows from the efficiency at nominal power
+    when: Q_req >= R_dim * P_ngen * W_per_kW * one_hour
+    zero: Q_cons * R_pn - 100 * Q_fou
+  - name: a heater that is too weak gives its nominal power and uses the electricity of full load
+    when: Q_req >= R_dim * P_ngen * W_per_kW * one_hour
+    zero: abs(Q_fou - R_dim * P_ngen * W_per_kW * one_hour) + abs(W_aux_pro - R_dim * Waux_nom * one_hour)
+  - name: a heater that is strong enough gives all that is asked
+    when: Q_req <= R_dim * P_ngen * W_per_kW * one_hour
+    zero: Q_rest
+  - name: at the power of part load the gas follows from the efficiency at part load
+    when: Q_req == R_dim * P_int * W_per_kW * one_hour
+    zero: Q_cons * R_pint - 100 * Q_fou
+  - name: between part load and full load the efficiency lies between the two that are known
+    when: Q_req >= R_dim * P_int * W_per_kW * one_hour
+    true: eta_eff * 100 >= min(R_pn, R_pint) * (1 - 1 / 10 ** 12) and eta_eff * 100 <= max(R_pn, R_pint) * (1 + 1 / 10 ** 12)
+  - name: below part load a heater without loss at rest keeps the efficiency of part load
+    when: Q_req > 0 and Q_P0 == 0 and Q_req <= R_dim * P_int * W_per_kW * one_hour
+    zero: Q_cons * R_pint - 100 * Q_fou
+  - name: at half the power of part load the losses are the average of those at rest and at part load
+    when: 2 * Q_req == R_dim * P_int * W_per_kW * one_hour
+    zero: R_pint * (2 * (PCSI * Q_cons - Q_fou) - R_dim * Q_P0) - 2 * Q_fou * (100 * PCSI - R_pint)
+  - name: the loss at rest is remembered from the last hour of work
+    when: Q_req == 0
+    zero: Q_P0prev - Q_P0prev_1
+  - name: at a difference of 30 K the loss at rest is the measured one, divided by the efficiency
+    when: Q_req > 0 and max(theta_aval_ch, theta_fonct_min) - theta_amb == ecart_ref
+    zero: Q_P0prev * R_pn - 100 * Q_po_30 * one_hour
+  - name: a connected heater that rested before loses in each hour what belongs to its temperature
+    when: "id_raccord_gnr == 'permanent' and Q_req == 0 and Aut_ch == 1 and id_a_fonctionne_1 == 0"
+    zero: Q_cons - R_dim * Q_P0
+  - name: the efficiency is the heat for the gas used
+    zero: eta_eff * Q_cons - Q_fou
+  - name: a heater never gives more heat than its gas holds
+    true: Q_cons * PCSI >= Q_fou
+  - name: a heater that can be shut off uses no gas after an hour of rest
+    when: "id_raccord_gnr == 'isolated' and Q_req == 0 and id_a_fonctionne_1 == 0"
+    zero: Q_cons
+  - name: a heater that can be shut off loses in the first hour of rest what it lost at rest while it worked
+    when: "id_raccord_gnr == 'isolated' and Q_req == 0 and id_a_fonctionne_1 == 1 and Aut_ch == 1"
+    zero: Q_cons - R_dim * Q_P0prev_1
+  - name: a heater that stays connected never loses less at rest than one that can be shut off
+    when: "id_raccord_gnr == 'permanent' and Q_req == 0 and Aut_ch == 1"
+    true: Q_cons >= R_dim * id_a_fonctionne_1 * Q_P0prev_1 * (1 - 1 / 10 ** 12)
+  - name: at rest the heat for the rooms is the share of the walls and the electricity
+    when: "id_pos_gen == 1 and Q_req == 0 and id_pertes_parois == 'flue-damper'"
+    zero: phi_vc - W_aux_pro - Q_cons
+  - name: while it works the rooms get the electricity and 30 % of the losses
+    when: id_pos_gen == 1 and Q_req > 0
+    zero: 10 * (phi_vc - W_aux_pro) - 3 * (PCSI * Q_cons - Q_fou)
+  - name: a heater outside the heated volume adds no heat by its losses
+    when: id_pos_gen == 0
+    zero: phi_vc
+  - name: outside the season nothing is used
+    when: Aut_ch == 0
+    true: Q_cons == 0 and W_aux_pro == 0 and phi_vc == 0 and Q_fou == 0
+  - name: the electricity lies between that at rest and that at full load
+    when: Aut_ch == 1
+    true: W_aux_pro >= min(Wveille, Waux_nom) * R_dim * one_hour * (1 - 1 / 10 ** 12) and W_aux_pro <= max(Wveille, Waux_nom) * R_dim * one_hour * (1 + 1 / 10 ** 12)
+  - name: every kind of energy is counted once
+    zero: abs(Q_cef_1_engen - Q_cons) + abs(Q_cef_1_50 - W_aux_pro)
+  - name: a weaker proof never gives a better efficiency
+    when: "statut_R_pn == 'tested' or statut_R_pn == 'declared'"
+    true: R_pn < R_pn_saisi and R_pn > 0
+  - name: the same at part load
+    when: "statut_R_pint == 'tested' or statut_R_pint == 'declared'"
+    true: R_pint < R_pint_saisi and R_pint > 0
+  - name: a tested value keeps nine tenths
+    when: "statut_R_pn == 'tested' and statut_R_pint == 'tested'"
+    zero: abs(10 * R_pn - 9 * R_pn_saisi) + abs(10 * R_pint - 9 * R_pint_saisi)
+  - name: a certified value is used as it is
+    when: "statut_R_pn == 'certified' and statut_R_pint == 'certified'"
+    zero: abs(R_pn - R_pn_saisi) + abs(R_pint - R_pint_saisi)
+  - name: what is entered has no effect when every value is a default
+    when: "statut_R_pn == 'default' and statut_R_pint == 'default' and statut_Q_po_30 == 'default' and statut_Waux_nom == 'default'"
+    scale: { by: '0.5', of: [R_pn_saisi, R_pint_saisi, Q_po_30_saisi, Waux_nom_saisi] }
+  - name: by default a heater with a fan in the room uses 54 W for each kW up to 300 kW
+    when: "statut_Waux_nom == 'default' and ventilateur_emission == 'yes'"
+    zero: 1000 * Waux_nom - 54 * min(P_ngen, P_limite) * W_per_kW
+  - name: the default loss at rest is between 0.38 and 1.75 % of the power that counts, above 1 kW
+    when: "statut_Q_po_30 == 'default' and P_ngen >= one_kW"
+    true: 10000 * Q_po_30 > 38 * Pn * W_per_kW and 10000 * Q_po_30 <= 175 * Pn * W_per_kW * (1 + 1 / 10 ** 12)
+  - name: 129 W of pilot light counts as 50 W of electricity while the heater does not burn
+    when: Aut_ch == 1
+    zero: 129 * (W_aux_pro - R_dim * (tau_charge * Waux_nom + (1 - tau_charge) * Wveille_saisi) * one_hour) - 50 * R_dim * (1 - tau_charge) * P_veilleuse * one_hour
+  - name: twice as many heaters for twice the demand use twice the energy at the same load
+    scale: { by: '2', of: [R_dim, Q_req], grows: [Q_fou, Q_rest, Q_cons, W_aux_pro, phi_vc, Q_cef_1_engen, Q_cef_1_50] }
+  - name: only the difference between the heater and the air around it counts
+    when: theta_aval_ch <= theta_fonct_max - ecart_ref and theta_fonct_min <= theta_fonct_max - ecart_ref
+    shift: { by: '7', of: [theta_aval_ch, theta_amb, theta_fonct_min], outputs: [] }
+  - name: warmer rooms never lower the losses or the gas
+    when: theta_aval_ch <= theta_fonct_max - ecart_ref
+    rises: { by: '10', of: [theta_aval_ch], outputs: [Q_cons, phi_vc, Q_P0prev] }
+  - name: a larger demand never lowers the heat, the rest or the load
+    when: Aut_ch == 1
+    rises: { by: '700', of: [Q_req], outputs: [Q_fou, Q_rest, tau_charge] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding only. The losses are continuous at the power of part load, where both lines meet, and the heat given is continuous where the demand equals the power. The step at a demand of 0 is exact: in rounded arithmetic a demand of 1e-13 Wh counts as work. The limit of the efficiency is calculated: 111 / (100 × 1.11) comes out just below 1 in ordinary floating-point arithmetic. At exactly 111 % for natural gas, or 109 % for LPG, a program may therefore accept or refuse. The text refuses it, and no test case depends on it.

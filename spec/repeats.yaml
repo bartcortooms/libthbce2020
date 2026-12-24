@@ -113,13 +113,6 @@
   1052: { page: 687, kind: repeats, of: 1034, compare: names }
   1053: { page: 687, kind: says, in: heat-pump-source-pumps.W_aux_am_gnr, prints: 'For all generators 1 to N on source SA: [Waux,am(gnr)(h)] = CalculAuxAmont(SA)([tau_charge(gnr)(h)])' }
 
-'8.20':
-  1122: { page: 716, kind: missing, prints: 'Default of warm-air heaters: Rpint = C + D x Log Pn, in % (Table 126: C = 77 standard, 83 condensing, D empty)', note: 'Warm-air heaters (types 106 and 107), mostly in halls and workshops. Rare in a home' }
-  1129: { page: 719, kind: repeats, of: 1132, compare: identical, note: 'For warm-air heaters, which have no component. The limit of 86 % is the same' }
-  1130: { page: 719, kind: missing, prints: 'Warm-air heater, declared: Rpint = Min(0.8 x Rpint declared ; Rpint utile max = 81 %)', note: 'As Eq. 1122' }
-  1150: { page: 723, kind: missing, prints: 'Heating, permanently connected, at rest: if id_a_fonctionne(h-1) > 0 or Rpuis_dispo < 1, QPX = Rpuis_dispo x MAX(QP0 ; QP0prev), else QPX = Rpuis_dispo x QP0', note: 'As Eq. 1122. Not the same as Eq. 1157, for hot water' }
-  1153: { page: 723, kind: missing, prints: 'Heating, can be shut off, at rest: if id_a_fonctionne(h-1) = 1 or Rpuis_dispo < 1, QPX = Rpuis_dispo x QP0prev; if it is 3, Rfonctecs(h-1) x QP0prev; else 0', note: 'As Eq. 1122. Not the same as Eq. 1160, for hot water' }
-
 '8.29':
   1515: { page: 954, kind: missing, of: 1517, compare: differs, note: 'Buildings with combined heat and power, which homes and blocks of flats can have but seldom do. A total to show: neither the Bbio, the Cep nor the DH uses it. The second line makes the primary energy of a month from the final energy of the year (no _m), so about 12 times too much. Eq. 1517 has it right.' }
   1516: { page: 955, kind: missing, prints: 'Eef_prelec(gnr) = sum over 12 months of Eef_prelec_m(gnr) ; Eep_prelec(gnr) = Eef_prelec(gnr) . Coef_ep(50)', note: 'Buildings with combined heat and power, which homes and blocks of flats can have but seldom do. A total to show: neither the Bbio, the Cep nor the DH uses it.' }
