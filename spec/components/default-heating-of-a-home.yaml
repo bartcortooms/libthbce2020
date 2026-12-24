@@ -36,7 +36,7 @@ constants:
   drift: { unit: K, value: '1.8', table: '265', page: 1017, meaning: 'printed value of the variation in time, also on p. 1012. The name is ours' }
 
 inputs:
-  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, by its number in Table 4 (p. 57): 1 houses, 2 collective housing. See the reading which-uses' }
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], from: kind-of-residential-building.Usage_number, meaning: 'use of the zone, by its number in Table 4 (p. 57): 1 houses, 2 collective housing. See the reading which-uses' }
   heating_at_delivery:
     unit: choice
     one_of: [none-in-the-building, none-in-this-group, some-in-this-group]
@@ -58,7 +58,7 @@ equations:
   class_em: { unit: choice, per: emitter, one_of: [B2, C], basis: 'Table 265, p. 1017', is: "'C'", meaning: 'class of the emitter. See the reading class-or-its-numbers' }
   temporal_source: { unit: choice, per: emitter, one_of: [default, certified], basis: 'Assumptions, p. 1012', is: "'default'", meaning: 'where the variation in time comes from. See the reading default-or-certified' }
   full_stop: { unit: choice, per: emitter, one_of: ['yes', 'no'], basis: 'Assumptions, p. 1012', is: "'yes'", meaning: 'whether control and emitter can stop the heat completely. See the reading complete-stop' }
-  delta_vt_own: { unit: K, per: emitter, basis: 'Table 265, p. 1017', is: drift, meaning: 'the printed variation in time. equivalent-emitter-of-a-group uses it only for a certified value' }
+  delta_vt_own: { unit: K, per: emitter, basis: 'Table 265, p. 1017', is: drift, meaning: 'the printed variation in time. equivalent-emitter-of-a-group uses it only for a certified or a tested value' }
   Id_detection_presence: { unit: '1', per: emitter, basis: 'Table 265, p. 1017', is: '0', meaning: the heating does not follow the presence of people }
   loses_behind: { unit: choice, per: emitter, one_of: ['no'], basis: 'Assumptions, p. 1012', is: "'no'", meaning: no heat is lost behind the convectors }
   id_em_chaud: { unit: '1', per: emitter, basis: 'Table 265, p. 1017', is: '1', meaning: 'it heats, printed Is_emetteur_chaud' }
@@ -141,7 +141,7 @@ readings:
       a home would have no Cep.
     status: Article 45 and the FAQ support the choice. The text of p. 1003 has not been changed. Article 45 was read in a copy of 2021.
   group-with-some-heating:
-    kind: gap
+    kind: contradiction
     question: What if a group is delivered with a little heating, such as one towel heater?
     where: The remark in bold on p. 1003, with article 45 of the arrêté du 4 août 2021
     options:
@@ -175,7 +175,7 @@ readings:
     because: Page 1003 speaks of works that the buyer reserves for himself (arrêté du 28 octobre 2019). Article 45 names no such condition, and FAQ RE2020 038 sends every residential building without heating to this chapter.
     status: Settled by FAQ RE2020 038 of the ministry (5 February 2026).
   which-uses:
-    kind: gap
+    kind: wording
     question: For which uses does the chapter hold?
     where: The word « résidentiel », p. 1003, with Table 4, p. 57
     options:
@@ -188,7 +188,7 @@ readings:
     chosen: homes
     because: >
       Page 1003 refers to the works that a buyer of a home may keep for himself. Elsewhere the Annexe names lodging beside residential use when it means both (pp. 109 and 138). FAQ RE2020 003 treats a residence whose rooms have a kitchen of their own as housing, and one without as a hotel. It also lets small rooms of another use count as part of the homes. They then have the use of the homes here too.
-    status: No official answer known on hotels and care homes. FAQ RE2020 038 only separates residential from other use.
+    status: 'Page 16 settles it: it explains « bâtiments résidentiels » as houses and collective housing.'
   rooms-of-different-heights:
     kind: gap
     question: What if the ceilings of a group have different heights?

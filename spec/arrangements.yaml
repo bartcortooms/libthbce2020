@@ -13,7 +13,7 @@ hot-water-only: 'This tank makes hot water and serves nothing else. Of a loop of
 heating-draws-from-the-tank: 'The water of the heating comes from this tank, alone or beside hot water, so the last draw of an hour is the run rooms-4. Not meant is a coil in the tank that warms the rooms.'
 
 on-a-water-loop: 'The machine is a heat pump on the water loop of the building (type 507). It is asked by demand-on-heat-pumps-of-a-water-loop and not by the control of other generations.'
-for-a-water-loop: 'This heater, cooler or tower keeps a water loop at its temperature (p. 637). Its energy counts for the heating or cooling of the rooms, so heats-rooms or cools-rooms is true of it too.'
+for-a-water-loop: 'This heater, cooler or tower keeps a water loop at its temperature (p. 637). Its energy counts for the heating or cooling of the rooms, so heats-rooms or cools-rooms is true of it too. It is asked of the heater, also where its generation takes something.'
 
 main-heater: 'The heater is the only or the main one of its tank, not a backup. Where a tank takes something from its heater, it is asked of that heater.'
 backup-heater: 'The heater is the backup of its tank: inside it, or in a second tank behind it. Of a tank that the sun warms, the only heater is both: its main heater, because the energy goes to tank-totals, and its backup, because the thermostat of the backup asks it. Where a tank takes something from its heater, it is asked of that heater.'
@@ -40,15 +40,25 @@ taps-by-default: 'The building has no hot water, and the project has no hot wate
 
 heater-before-this-one: 'The generation is a cascade, or its heaters take turns, and this is not its first heater. The link then means the result of the heater just before this one, never that of this one.'
 other-heaters-beside-this-one: The generation has more heaters and is no cascade. The link then means their results.
-not-in-a-cascade: The generation has one heater for this service, or several that are no cascade.
-in-a-cascade: The generation has several heaters for this service, and they are a cascade.
-one-network: The group has one network of pipes on this shared network.
+not-in-a-cascade: 'For this service the generation has no order of priority, or its heaters take turns, or one heater works alone and in-a-cascade is not true.'
+in-a-cascade: 'The heaters of the generation work one after another for this service (idtype_priorite = 2, p. 674). A generation with a tank is always a cascade (pp. 667 and 673). So for heating it is also true with a single heater, if the generation has a tank for the rooms or for hot water. What it gives in an hour of a restart (p. 670) then does not count, which is ours: see the reading only-heater-in-a-restart of heat-of-several-heaters. For hot water from a single heater the page makes no difference, and we take the other word.'
 emitters-without-pipes: 'The emitters of the group give their heat without pipes with water, such as electric radiators. A group with several networks is not meant: add up its networks.'
+air-unit-pipes-that-heat: 'These pipes bring warm water to the coils of an air handling unit (sheet 8.11), and not to heat emitters. In a list of networks it is asked of each network.'
+air-unit-pipes-that-cool: 'These pipes bring cold water to the coil of an air handling unit (sheet 8.11), and not to emitters in the rooms. In a list of networks it is asked of each network.'
 emitter-on-this-network: 'The emitter gives its heat or cold through this network. It is asked of each emitter: the link means those for which it is true, and no others. Emitters without pipes have a fictitious network, one for each generation. So a stove and electric radiators in one group have two (pp. 585, 588 and 603).'
 taps-on-this-system: 'The taps get their hot water from this tank, machine, network or set of tanks. It is asked of each emitter of hot water: the link means those for which it is true, and no others.'
 taps-draining-to-this-tank: 'The waste water of these taps runs to this tank or vat of a heat pump on waste water (sheet 16.13, Emetteur(s) d''ECS connecté(s), p. 1617). It is asked of each emitter of hot water: the link means those for which it is true, and no others. The heat pump may serve other taps than these.'
-networks-of-this-group: 'The network inside the groups, or the set of tanks, belongs to this group. It is asked of each: the link means those of this group, and no others.'
-one-group: The generation or ventilation unit serves one group.
+networks-of-this-group: 'The network inside the groups, or the set of tanks, belongs to this group. It is asked of each: the link means those of this group, and no others. Of the pipes to an air handling unit it means the value for this group.'
+networks-on-this-shared-network: 'The network, or the ventilation unit that warms the air, gets its heat or cold from this shared network or from this set of tanks. It is asked of each network: the link means those for which it is true, and no others.'
+systems-of-this-group: 'The ventilation system blows air into this group or draws air out of it. It is asked of each system: the link means those for which it is true, with their flow for this group.'
+in-this-generation: 'The heater, tank, loop of collectors or shared network belongs to this generation, or gets its heat from it. It is asked of each: the link means those for which it is true, and no others.'
+machine-on-this-source: 'The machine takes its heat from this source or gives it there: this outdoor air, ground, water, tower, water loop or unheated space. It is asked of each machine: the link means those for which it is true, and no others.'
+borders-this-space: 'The wall or bridge lies between this group and this buffer space. It is asked of each: the link means those for which it is true, and no others.'
+part-of-this-whole: 'The heater, generation, network, ventilation system, group, car park or lift belongs to the group, zone or building that is being calculated. What serves several zones has a result for each: the link means the one of this zone. It is asked of each result, and the link means those for which it is true, and no others.'
+for-the-same-whole: 'The result was calculated for the same group, zone or building as the one that is being calculated. The result of a building already contains that of its zones, so the two never count together.'
+not-for-solar-air: 'The generation is a real one, and not the one that stands for solar air in the second calculation of sheet 16.20, whose energy does not count. In any other building the word is true of every generation.'
+one-group: 'The generation or ventilation unit serves one group. For energy it is asked of the generation that used it, not of the zone or building that adds it up.'
+several-groups: 'The generation serves more than one group, so its energy is shared between them (pp. 948 to 950). It is asked of the generation that used the energy, not of the zone or building that adds it up. The opposite of one-group.'
 
 # These six are asked of each emitter, for its place in a home where several emitters heat the same rooms (sheet 8.2)
 emitter-in-the-first-part: 'The emitter heats the first part of the home, printed A: the rooms where the stove or the air unit stands.'
@@ -56,6 +66,7 @@ emitter-in-the-second-part: 'The emitter heats the second part, printed B: the o
 emitter-in-the-bathrooms: The emitter heats the bathrooms.
 emitter-in-the-remaining-rooms: The emitter heats the rooms that the stove or the air unit does not reach.
 first-emitter-in-these-rooms: 'The emitter is the stove, that of the solar air, or the first of the two in emitter-shares-of-linked-emitters.'
+emitter-of-the-air-unit: 'The emitter is the air unit without ducts itself, as one emitter for the rooms of both parts that it heats. Never true of another heater there.'
 emitter-of-the-flue-exchanger: 'The emitter is the warm air of a heat exchanger in the flue of a stove (sheet 16.2). It is neither the first nor the second emitter in these rooms.'
 rooms-with-air-from-the-flue: 'The house has a heat exchanger in the flue of its stove, and its warm air comes into the rooms of this emitter. True of the emitter of the exchanger and of another heater there, never of the stove. Describe one emitter for the rooms with this air and one for those without.'
 rooms-without-air-from-the-flue: 'The house has a heat exchanger in the flue of its stove, and its warm air does not come into the rooms of this emitter. Never true of the stove.'
@@ -65,7 +76,7 @@ tanks-or-heaters-in-the-homes: 'A central production also has tanks or backup he
 not-in-the-homes: 'This tank or heater is not one of those in the groups of a central production (p. 1338). In any other building the word is true of all tanks and heaters.'
 not-on-a-shared-solar-loop: The tank is not one of several on one solar loop.
 not-behind-a-central-solar-tank: The tank does not stand in a home that a central solar tank feeds.
-loop-of-this-tank: 'The loop of solar collectors warms this tank alone. The link then means that tank or that loop, and never another one.'
+loop-of-this-tank: 'The loop of solar collectors, or the water heater on solar panels, warms this tank alone. The link then means that tank or that loop, and never another one.'
 counts-electricity: 'This is the calculation for electricity. What shares out the energy of a generation is calculated once for each kind of energy.'
 counts-the-fuel-of-this-heater: 'This is the calculation for another kind than electricity, and this heater, or the heater of this tank, uses that kind: gas, oil, coal, wood or the heat of a network.'
 modules-for-hot-water-only: The substations or modules in the flats make hot water and do not heat.
@@ -73,5 +84,9 @@ panels-on-the-building: The solar panels are on this building.
 panels-on-the-plot: The solar panels are on the plot and not on a building.
 other-buildings: 'The project has other buildings that share the panels on the plot. The link then means their results, never that of this building.'
 
+air-flow-follows-the-need: 'The amount of air that this ventilation unit moves follows the need of the rooms for heat and cold (type 4 of p. 353).'
+air-flow-does-not-follow-the-need: 'The amount of air that this ventilation unit moves does not follow the need of the rooms (types 1 to 3 of p. 353). It can still differ between hours with and without people.'
+water-in-the-stale-air: 'The air handling unit cools by letting water evaporate in the stale air, which then cools the fresh air in the exchanger (Type_Humidification_Ete = 2, p. 375).'
+water-in-the-supply-air: 'The air handling unit cools by letting water evaporate in the supply air itself (Type_Humidification_Ete = 1, p. 384).'
 season-with-cooling: 'The group is cooled, or the calculation is another one than Th-C. In Th-C a group without cooling has no cooling season of its own.'
 whole-year: The sums are those of the whole year and not of a month.

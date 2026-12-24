@@ -18,7 +18,7 @@ how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each group, after window-opening, window-factors and the shutters. Give one entry for each window on the outdoors that can open. Page 255
   leaves out "portes d'accès ou de communication avec d'autres locaux" and does not say whether a glazed door to a garden is one of them.
-  In a cooled group window-opening shuts the windows in the cooling season (its reading cooled-groups). The flow for fresh air stays.
+  In a cooled group window-opening shuts the windows in the cooling season, except in the Bbio (its reading cooled-groups). The flow for fresh air stays.
   Qma_j enters the group at the outdoor temperature (p. 257), except for fresh air from a buffer space: see airing-through-a-buffer-space in air-entering-a-group. It does not take part in the pressure balance (p. 255). Aouvmax_b comes from the
   share Rouvmax_b of window-factors. Table 44 (p. 267) has default values for that share: 0.8 for a side-hung window that opens to 90°, 0.4 for one hinged at the top or the bottom that opens
   to 15° and for a sliding window, 0.2 for a tilt-and-turn window that tilts by 7°. Where a part of the window is fixed, the share must allow for it.
@@ -64,7 +64,7 @@ tables:
       '15': '0', '16': '0', '17': '1', '18': '1', '19': '0', '20': '0', '21': '0', '22': '1', '23': '1', '24': '1', '25': '1', '26': '0', '27': '0', '28': '1' }
 
 inputs:
-  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone by its number in Table 43 (p. 265), such as 1 houses, 2 flats, 3 offices' }
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], from: kind-of-residential-building.Usage_number, meaning: 'use of the zone by its number in Table 43 (p. 265), such as 1 houses, 2 flats, 3 offices' }
   flats_crossed: { unit: choice, one_of: ['no', 'yes'], meaning: 'for flats only: whether air can cross the group. That depends on whether inner doors can be opened between façades with different directions (p. 265). No effect in other uses' }
   tall: { unit: choice, one_of: ['no', houses, tall-rooms], meaning: 'whether the group is one of the two exceptions on p. 266: houses, or tall rooms. See the reading mostly-tall-rooms' }
   dz_ouv: { unit: m, meaning: 'difference in height between the bottom of the lowest opening part and the top of the highest one. In a group of tall rooms, that of the room where it is smallest. In houses, that of each dwelling: see the reading several-houses. No effect in other groups' }
@@ -264,7 +264,7 @@ readings:
       would_choose: table-41
       against: 'Table 41 (p. 258) describes this area as the square root of the sum of the products of the open areas, two by two, which is another formula.'
   tall-buildings-and-windy-sites:
-    kind: gap
+    kind: contradiction
     question: Which dCp holds for windows 15 m above the ground or higher, or on a site that is not normally exposed to wind?
     where: The note on dCp, p. 270, with Table 23, p. 145
     options:
@@ -276,11 +276,14 @@ readings:
           Qv_traversant: 's_per_h * max(Cd_go * Sors * min(V_ventc, V_ventmax) * dCp_15_50**0.5, Aouv / 2 * tirage**0.5)'
     chosen: always-this-value
     because: >
-      The note says for which buildings the value was made, and gives no other. The same item calls it conventional, and so does Table 41 (p. 259). The sheet has no input for the height of the zone or for the exposure of the site.
-      Against it, Table 23 (p. 145) gives the coefficients of both sides by height, and for a normal exposure below 15 m they differ by exactly 0.75: 0.25 + 0.50. From 15 to 50 m they differ by 0.45 + 0.50 = 0.95, which gives 13 % more air where the wind drives it. Above 50 m the table has only an open site, with 1.50, while p. 145 sets every site to normal. The table belongs to the sheets on vents and leaks, and no page sends the reader from here to there.
-      Homes below 15 m are the same in both. Two judges who saw only the pages chose the one value apart from each other, 77 and 88 % sure.
+      The note says for which buildings the value was made, and gives no other. The same item calls it conventional, and so does Table 41 (p. 259). The
+      sheet has no input for the height of the zone or for the exposure of the site. Against it, Table 23 (p. 145) gives the coefficients of both sides by
+      height, and for a normal exposure below 15 m they differ by exactly 0.75: 0.25 + 0.50. From 15 to 50 m they differ by 0.45 + 0.50 = 0.95, which gives
+      13 % more air where the wind drives it. Above 50 m the table has only an open site, with 1.50, while p. 145 sets every site to normal. The table
+      belongs to the sheets on vents and leaks, and no page sends the reader from here to there. Homes below 15 m are the same in both. Two judges who saw
+      only the pages chose the one value apart from each other, 77 and 88 % sure. Table 41 lists the value among the constants (p. 259).
     in_2012: The method has no such coefficient.
-    status: No official answer known.
+    status: 'Page 270 and Table 41 say the chosen option. Table 23 of another sheet speaks for the other. No official answer known.'
   several-houses:
     kind: gap
     question: Which difference in height counts in a group of several houses with different ones?

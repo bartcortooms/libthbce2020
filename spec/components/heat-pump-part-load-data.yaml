@@ -1,6 +1,6 @@
 id: heat-pump-part-load-data
 title: What a heat pump uses at rest, and how it works below full load
-version: 0.1.4
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -45,7 +45,7 @@ tables:
 inputs:
   usage: { unit: choice, one_of: [heating, cooling, hot-water], meaning: the use for which the machine works in this run. The name is ours }
   several_uses: { unit: choice, one_of: ['no', 'yes'], meaning: 'yes if the machine is reversible or serves two or three uses. The name is ours' }
-  Pabs_pivot_usage: { unit: kW, from: [solar-heat-pump-performance-table.Pabs_pivot, heat-pump-performance-table.Pabs_pivot, co2-heat-pump-performance-table.Pabs_pivot, cooling-machine-performance-table.Pabs_pivot, cooling-machine-on-water-table.Pabs_pivot], take: one, serves: { solar-heat-pump-performance-table.Pabs_pivot: [heating, hot-water], co2-heat-pump-performance-table.Pabs_pivot: hot-water, heat-pump-performance-table.Pabs_pivot: [heating, hot-water], cooling-machine-performance-table.Pabs_pivot: cooling, cooling-machine-on-water-table.Pabs_pivot: cooling }, meaning: 'power absorbed at the pivot for this use, printed {Pabs(ipivot, jpivot)}. For heating and hot water it is the output Pabs_pivot of heat-pump-performance-table, or of co2-heat-pump-performance-table for a CO2 heat pump of sheet 16.5 (Eq. 2574, p. 1446). For cooling it is that of cooling-machine-performance-table or cooling-machine-on-water-table, whatever tables the machine has for heating. No effect if several_uses is yes' }
+  Pabs_pivot_usage: { unit: kW, from: [waste-water-heat-pump-performance-table.Pabs_pivot, solar-heat-pump-performance-table.Pabs_pivot, heat-pump-performance-table.Pabs_pivot, co2-heat-pump-performance-table.Pabs_pivot, cooling-machine-performance-table.Pabs_pivot, cooling-machine-on-water-table.Pabs_pivot], take: one, serves: { waste-water-heat-pump-performance-table.Pabs_pivot: hot-water, solar-heat-pump-performance-table.Pabs_pivot: [heating, hot-water], co2-heat-pump-performance-table.Pabs_pivot: hot-water, heat-pump-performance-table.Pabs_pivot: [heating, hot-water], cooling-machine-performance-table.Pabs_pivot: cooling, cooling-machine-on-water-table.Pabs_pivot: cooling }, meaning: 'power absorbed at the pivot for this use, printed {Pabs(ipivot, jpivot)}. For heating and hot water it is the output Pabs_pivot of heat-pump-performance-table, or of co2-heat-pump-performance-table for a CO2 heat pump of sheet 16.5 (Eq. 2574, p. 1446). For cooling it is that of cooling-machine-performance-table or cooling-machine-on-water-table, whatever tables the machine has for heating. No effect if several_uses is yes' }
   Pabs_pivot_ch: { unit: kW, from: [solar-heat-pump-performance-table.Pabs_pivot, heat-pump-performance-table.Pabs_pivot], take: one, run: heating, only_with: heats-rooms, meaning: 'the same for heating: Pabs_pivot of the table of this machine for heating, in every run, also in that for cooling (p. 808). No effect if several_uses is no, for example 0' }
   Statut_taux: { unit: choice, one_of: [certified, justified, default], from: heat-pump-water-heater-data, meaning: 'where Taux comes from. A value that is only declared by the maker counts as default. See the reading numbers-of-the-status' }
   Taux: { unit: '1', from: heat-pump-water-heater-data, meaning: 'power that the machine uses at rest, divided by the power absorbed at the pivot, before any correction. See the reading content-of-the-power-at-rest. No effect if Statut_taux is default, for example 0' }
@@ -148,8 +148,10 @@ readings:
             else (f_Ccp * Ccp if Statut_fonct_continu == 'justified' else Ccp_defaut))
     chosen: as-on-off
     because: >
-      Section 8.23.3.6 never uses Statut_fonct_part, although the sheet has it as an input (p. 751). Figure 224 gives it a meaning. It belongs to the sheet on water heaters, and shows machines for hot water alone and for heating with hot water. The heading on p. 751 names the same two kinds. We take the
-      same for the others, for which nothing is printed.
+      Section 8.23.3.6 never uses Statut_fonct_part, although the sheet has it as an input (p. 751). Figure 224 gives it a meaning. It belongs to the sheet
+      on water heaters, and shows machines for hot water alone and for heating with hot water. The heading on p. 751 names the same two kinds. We take the
+      same for the others, for which nothing is printed. Page 1689 introduces the figure with the words that the description of part load is identical to
+      that of this section.
     status: No official answer known.
     doubt:
       level: medium
@@ -199,7 +201,7 @@ readings:
     in_2012: A similar check, in a method that has no correction for these values (p. 787).
     status: No official answer known.
   check-of-an-on-off-machine:
-    kind: gap
+    kind: wording
     question: Does the check of the data also hold for a machine that only switches on and off?
     where: Section 8.23.3.6.4, p. 810, with Figure 224, p. 1690
     options:
@@ -213,7 +215,7 @@ readings:
     because: >
       The check comes once all parameters are known, and prints no exception. For these machines p. 751 gives 1 for the minimum load, and Figure 224 gives 1 for both numbers (p. 1690). Against this, p. 809 introduces the two numbers only for machines that can slow down. The default of 0.02 always passes.
     in_2012: A similar check of the same data, with the power of each hour in place of 0.3 times the power at the pivot (p. 787). It stands in the part on compressors that can slow down.
-    status: No official answer known.
+    status: 'The text settles it: the check has no exception, and p. 751 gives both values for these machines.'
   check-of-a-shared-machine-in-cooling:
     kind: gap
     question: To which power does the share at rest refer in the check, if a machine with several uses cools?

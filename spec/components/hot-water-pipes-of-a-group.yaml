@@ -60,8 +60,8 @@ tables:
       '15': '2', '16': '3', '17': '2', '18': '2', '19': '2', '20': '2', '21': '2', '22': '2', '23': '2', '24': '2', '25': '2', '26': '2', '27': '2', '28': '2' }
 
 inputs:
-  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, printed Usage_zone, by its number in Tables 4 (p. 57) and 279: 1 houses, 2 collective housing. It must agree with Usage_zone of hot-water-needs, which holds a word' }
-  Q_w_em: { unit: Wh, per: emitter, from: [grey-water-recovery, hot-water-needs, hot-water-needs-of-other-uses], take: one, meaning: 'heat needed for the water drawn at the taps in this hour, printed Qw with the indexes gr and em-e. hot-water-needs is for homes, hot-water-needs-of-other-uses for all other uses. Any value but 0 counts as a draw, see the reading negative-need. For an emitter with heat recovery from its waste water, that of grey-water-recovery takes its place' }
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], from: kind-of-residential-building.Usage_number, meaning: 'use of the zone, printed Usage_zone, by its number in Tables 4 (p. 57) and 279: 1 houses, 2 collective housing. It must agree with Usage_zone of hot-water-needs, which holds a word' }
+  Q_w_em: { unit: Wh, per: emitter, from: [grey-water-recovery-of-several-groups, grey-water-recovery, hot-water-needs, hot-water-needs-of-other-uses], take: one, collect: { own: group }, meaning: 'heat needed for the water drawn at the taps in this hour, printed Qw with the indexes gr and em-e. hot-water-needs is for homes, hot-water-needs-of-other-uses for all other uses. Any value but 0 counts as a draw, see the reading negative-need. For an emitter with heat recovery from its waste water, that of grey-water-recovery takes its place, or that of grey-water-recovery-of-several-groups if the groups share an exchanger' }
   A_gr_em: { unit: m**2, per: emitter, from: [hot-water-needs, hot-water-needs-of-other-uses], take: one, meaning: 'floor area of the group that the emitter serves: its share of the useful area, halls and stairs included. See the reading area-of-the-default-length' }
   theta_i: { unit: degC, from: group-heat-balance.theta_i_mean, run: real-power, meaning: average temperature of the air in the group during this hour }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
@@ -224,7 +224,7 @@ readings:
       would_choose: entered
       against: 'The table of names (p. 1068) lists the number of plugs as a parameter from 0 up without a conventional value, and the figure on p. 1035 shows it among the entered data.'
   negative-need:
-    kind: gap
+    kind: wording
     question: Does a negative need for hot water count as a draw?
     where: Eq. 1731, p. 1073
     options:
@@ -239,7 +239,7 @@ readings:
       Eq. 1731 only asks whether the need differs from 0. hot-water-needs gives a negative one if the cold water is warmer than 40 °C. The case is
       very rare. Water is drawn then too, but no heat is needed for it.
     in_2012: The equation has the same test (p. 955).
-    status: No official answer known.
+    status: 'Eq. 1731 settles it as printed.'
   hour-after-a-draw:
     kind: contradiction
     question: Do the pipes lose heat in an hour without a draw that follows an hour with one?

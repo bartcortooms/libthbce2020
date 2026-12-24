@@ -1,0 +1,177 @@
+id: variable-tank-refill
+title: Hot water that fills a tank with a changing level
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.13.9.3.3.2 (Eqs. 3129 to 3133, pp. 1661 and 1662) and 16.13.7 (Eqs. 3099 and 3100, p. 1650)'
+  sheet: 16.13 C_GEN_PAC_sur_eaux_grises
+summary: >
+  The heat pump of the system Facteur 7 pumps the water that it has heated into the tank from below. The level rises and the water that was there moves up. This component gives the level and the temperatures of the two halves at the end of the hour.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour, after the machine, also if the machine gave nothing. Its results are the start of the next hour, in variable-tank-draw. variable-tank-losses has the order of the hour.
+  All values are for one tank.
+  The sheet names a compressor for the air above the water (p. 1606) and gives no electricity for it: see the reading electricity-of-the-air-compressor.
+
+constants:
+  rho_w: { unit: kg/L, value: '1', page: 1658, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', page: 1658, meaning: specific heat of water }
+  theta_fixe: { unit: degC, value: '55', eq: '3129', page: 1661, meaning: 'temperature in Eq. 3129. Only another option of the reading setpoint-of-the-water uses it' }
+
+inputs:
+  V_tot: { unit: L, meaning: 'volume of the whole tank (p. 1657), the same as in variable-tank-losses. Used only to refuse more water than fits' }
+  Q_fou_PAC: { unit: Wh, from: heat-pump-in-an-hour.Q_fou, run: hot-water, meaning: 'heat that the machines of one tank gave in this hour. Page 1657 has W, over one hour' }
+  theta_c_base: { unit: degC, from: setpoint-of-a-tank, meaning: 'temperature to which the machine heats the water, printed θc_base: 55 for a tank that only makes hot water (Eq. 1948, p. 1156). See the reading setpoint-of-the-water' }
+  theta_cw: { unit: degC, from: outdoor-climate, meaning: temperature of the cold water }
+  V_z: { unit: L, from: variable-tank-draw, run: draw-4, meaning: hot water in the tank after the last draw }
+  theta_zB_av: { unit: degC, from: variable-tank-losses.theta_zB_pertes, meaning: 'temperature of its lower half after the losses, printed θz_B(i−1)' }
+  theta_zH_av: { unit: degC, from: variable-tank-losses.theta_zH_pertes, meaning: the same for the upper half }
+
+equations:
+  theta_entree: { unit: degC, basis: 'The 55 in Eq. 3129 and θentrant, p. 1657. See the reading setpoint-of-the-water', is: theta_c_base, meaning: temperature of the water that comes from the machine }
+  V_c: { unit: L, eq: '3129', page: 1661, is: Q_fou_PAC / ((theta_entree - theta_cw) * rho_w * c_w), meaning: 'water that the machine puts into the tank in this hour, printed Vc' }
+  V_z_fin: { unit: L, eq: '3130, 3133', page: '1661, 1662', is: V_z + V_c, meaning: 'hot water in the tank at the end of the hour. Each half has a half of it' }
+  theta_zH:
+    unit: degC
+    eq: '3099, 3131'
+    page: '1650, 1661'
+    is: >
+      (V_z / 2 * theta_zH_av + min(V_c / 2, V_z / 2) * theta_zB_av + max(0, V_c / 2 - V_z / 2) * theta_entree) / (V_z / 2 + V_c / 2) if V_z + V_c > 0 else theta_zH_av
+    meaning: 'temperature of the upper half at the end of the hour. Water of the lower half has moved up. A tank that stays empty keeps its last number (p. 1661)'
+  theta_zB:
+    unit: degC
+    eq: '3100'
+    page: 1650
+    is: >
+      (max(0, V_z / 2 - V_c / 2) * theta_zB_av + min(V_c, V_c / 2 + V_z / 2) * theta_entree) / (V_z / 2 + V_c / 2) if V_z + V_c > 0 else theta_zB_av
+    meaning: 'the same for the lower half. See the reading mixing-in-the-lower-half'
+
+outputs: [V_c, V_z_fin, theta_zB, theta_zH]
+
+readings:
+  mixing-in-the-lower-half:
+    kind: contradiction
+    question: How much of the new water stays in the lower half?
+    where: 'Eq. 3100, p. 1650, against Eq. 3132, p. 1662'
+    options:
+      all-that-fits:
+        says: 'All of it, or as much as the lower half then holds, as in Eq. 3100.'
+      half-of-it:
+        says: 'Half of it, beside all the water that was there, as in Eq. 3132.'
+        sets:
+          theta_zB: (V_z / 2 * theta_zB_av + V_c / 2 * theta_entree) / (V_z / 2 + V_c / 2) if V_z + V_c > 0 else theta_zB_av
+    chosen: all-that-fits
+    because: 'The water enters at the bottom, and half as much water moves up as came in. Eq. 3100 follows the drawing on p. 1650 (the words beside it change case where the new water exceeds the lower half, and the equations rightly where half of it does), and with Eq. 3099 the heat of the tank rises by that of the new water. Eq. 3132 leaves in the lower half the water that Eq. 3131 has already moved up, and the other half of the new water is nowhere. Then heat disappears whenever the new water is warmer than the old.'
+    status: The balance settles it. No official correction known. Two judges who saw only the pages agree, both 90 % sure.
+  state-before-the-refill:
+    kind: contradiction
+    question: From which level and temperatures does the refill start?
+    where: 'Eqs. 3099 and 3100, p. 1650, against Eqs. 3130 and 3131, p. 1661'
+    options:
+      after-draw-and-losses:
+        says: 'From those after the draws and the losses of this hour, with the halves as they are before the new water.'
+      hour-before:
+        says: 'From those at the end of the hour before, (h−1), as Eqs. 3099 and 3100 print. The water that was drawn in this hour would then still be there.'
+        effect: not-calculated
+    chosen: after-draw-and-losses
+    because: 'Eq. 3131 is Eq. 3099 with (i−1), below the heading for the temperature after the draw. The page raises Vz in Eq. 3130 before that, but the two halves change only in Eq. 3133, after the temperatures. With these volumes the heat of the tank rises by that of the new water.'
+    status: The balance settles it.
+  what-comes-in:
+    kind: contradiction
+    question: Is Vc the water that is missing in the tank, or what the machine really brings?
+    where: 'Vc, p. 1652, against Eq. 3129, p. 1661'
+    options:
+      what-the-machine-heated:
+        says: 'What the machine brings, from the heat that it gave.'
+      what-is-missing:
+        says: 'What is missing. The tank is then full after every hour, however weak the machine is.'
+        sets:
+          V_c: V_tot - V_z
+    chosen: what-the-machine-heated
+    because: 'Eq. 3129 makes it from the heat that the machine gave, and p. 1658 says the same in words. Page 1652 has the other meaning for the sheet on the control. Both are equal if the machine gives all that is asked.'
+    status: The equation settles it. With the other option hot water would come from nowhere.
+  setpoint-of-the-water:
+    kind: contradiction
+    question: Is the water always heated to 55 °C, or to a setpoint of the project?
+    where: 'Eq. 1948, p. 1156, and Eq. 3129, p. 1661, against θc_base, p. 1651'
+    options:
+      fifty-five:
+        says: 'Always to 55 °C, by Eq. 1948. setpoint-of-a-tank gives it.'
+      entered:
+        says: 'To the setpoint of the project, in all equations. Pass that value here and in variable-tank-demand.'
+        effect: elsewhere
+        in: caller
+      both:
+        says: 'The heat that is asked follows the setpoint of the project, and the volume in Eq. 3129 follows 55 °C. Pass the setpoint of the project here and in variable-tank-demand.'
+        sets:
+          theta_entree: theta_fixe
+    chosen: fifty-five
+    because: 'Eq. 1948 gives 55 °C for a tank that only makes hot water and says that it cannot be set. Eq. 3129 has 55 too. Against it, p. 1651 lists θc_base among the values of the project, from 0 to 110 °C, with 55 if none is given. If another value is passed, all formulas here follow it: with 60 °C in one equation and 55 in the other the machine would bring more water than fits in the tank. Two judges who saw only the pages chose this, 65 and 75 % sure.'
+    status: No official answer known. No effect at 55 °C.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: entered
+      against: 'Page 1651 lists the temperature among the values of the project, from 0 to 110 °C, and gives 55 only as the default.'
+  electricity-of-the-air-compressor:
+    kind: gap
+    question: Does the electricity of the compressor for the air in the tank count?
+    where: 'Pages 1606 and 1649'
+    options:
+      left-out:
+        says: 'No. No page gives it.'
+      counted:
+        says: 'Yes, but no formula or power is printed.'
+        effect: not-calculated
+    chosen: left-out
+    because: 'Page 1606 lists a compressor for dry air among the parts of the system, and p. 1639 counts only the compressor of the heat pump and the pump for the waste water.'
+    status: No official answer known. The system then looks a little better than it is.
+
+  warm-water-below:
+    kind: gap
+    question: Do the two halves mix if the lower one is the warmer?
+    where: 'The list on p. 1660, against 9.9.3.2.2.2, p. 1094'
+    options:
+      stay-apart:
+        says: 'No. They keep the temperatures of the equations.'
+      mix:
+        says: 'Yes, as in the sheet on tanks.'
+        effect: not-calculated
+    chosen: stay-apart
+    because: 'The sheet on tanks has three steps, the last of which is this mixing (p. 1092). The list for this tank on p. 1660 has two, without it. Eqs. 3127, 3128, 3131 and 3132 give the two temperatures after a draw and after the water that comes in, and no equation mixes the halves. The words above Eq. 3130 speak of mixing with the hot water that enters. Against it, the drawing on p. 1653 names a mixing of the tank after each pass and at the end of the hour, and p. 1649 takes over the sheet on tanks. But the drawing is that of a tank with four zones and any assembly. The new water always comes in below, so mixing would happen in most hours.'
+    status: No official answer known. The heat in the tank is the same.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: mix
+      against: 'The drawing on p. 1653 names a mixing of the tank after each pass, and p. 1649 takes over the sheet on tanks, which mixes zones that are warmer than the one above them (p. 1094).'
+
+domain:
+  - { require: V_tot > 0, because: a tank has a volume }
+  - { require: V_z >= 0, because: a tank holds water }
+  - { require: Q_fou_PAC >= 0, because: the machine gives heat }
+  - { require: theta_c_base > theta_cw, because: the machine heats the water }
+  - { require: V_z + V_c <= V_tot * 1.000000001, because: 'the water must fit in the tank. variable-tank-demand asks for no more. The rest is for rounding' }
+
+properties:
+  - name: the tank gains the heat of the water that comes in
+    zero: rho_w * c_w * (V_z_fin / 2 * ((theta_zB - theta_cw) + (theta_zH - theta_cw)) - V_z / 2 * ((theta_zB_av - theta_cw) + (theta_zH_av - theta_cw))) - Q_fou_PAC
+  - name: a machine at rest changes nothing
+    when: Q_fou_PAC == 0
+    true: V_z_fin == V_z and theta_zB == theta_zB_av and theta_zH == theta_zH_av
+  - name: more new water than the tank held fills the lower half with it
+    when: V_c > V_z
+    zero: theta_zB - theta_entree
+  - name: water of one temperature stays so
+    when: theta_zB_av == theta_c_base and theta_zH_av == theta_c_base
+    true: theta_zB == theta_c_base and theta_zH == theta_c_base
+  - name: only differences of temperature matter
+    shift: { by: '3', of: [theta_c_base, theta_cw, theta_zB_av, theta_zH_av], outputs: [theta_zB, theta_zH] }
+  - name: a tank of twice the size with twice the heat works in the same way
+    scale: { by: '2', of: [V_tot, V_z, Q_fou_PAC], grows: [V_c, V_z_fin] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed

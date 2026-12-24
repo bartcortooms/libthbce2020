@@ -68,7 +68,7 @@ readings:
     in_2012: The same sentences and formulas (Eqs. 1105 and 1106, pp. 671 and 672).
     status: No official answer known.
   hour-of-a-restart:
-    kind: gap
+    kind: wording
     question: Does an hour count in which the cooling restarts after an absence?
     where: Eq. 1062, p. 688, beside Eq. 1059 on the same page
     options:
@@ -82,7 +82,7 @@ readings:
     because: >
       Eq. 1062 has no condition for a restart, while Eq. 1059 on the same page has one for heating and hot water. The table has an indicator for the restart of the cooling (p. 662), so it could have been used. Against it, a restart asks for more cold than an ordinary hour, for the same reason as with heat. It changes no energy.
     in_2012: Neither formula has the condition (Eqs. 1101 and 1104, p. 671). The 2020 text added it for heating alone.
-    status: No official answer known.
+    status: 'Eq. 1062 settles it: it has no exception for a restart, and Eq. 1059 on the same page has one.'
   warning-that-stays:
     kind: wording
     question: Does a warning go out when the machines can meet the demand again?
@@ -102,7 +102,7 @@ readings:
     in_2012: The same formulas (pp. 671 and 672).
     status: The text itself settles it.
   text-about-heating:
-    kind: error
+    kind: wording
     question: Are these the warnings for cooling, although the words say that they are for heating and hot water?
     where: The first lines of §8.17.3.9.3, p. 688
     options:
@@ -114,7 +114,7 @@ readings:
     chosen: cooling
     because: The title says cooling, Eqs. 1062 to 1064 use the names for cooling, and Table 110 has warnings for cooling of their own (p. 659).
     in_2012: The same words (p. 671).
-    status: The text itself settles it.
+    status: 'The title, the names in the equations and p. 659 settle it. Only the words are wrong.'
   rest-that-waits-for-the-season:
     kind: gap
     question: Does the count go on when the machines are switched off for the season and cold is still missing?
@@ -128,7 +128,9 @@ readings:
         in: caller
     chosen: goes-on
     because: >
-      The formula names no season. What is missing in the last hour of the season waits until the next summer (reading demand-outside-the-season of demand-and-temperature-for-cooling), so the long warning can then come although the machines are only switched off. generation-totals has the same choice for heating.
+      The formula names no season. What is missing in the last hour of the season waits until the next summer (reading demand-outside-the-season of
+      demand-and-temperature-for-cooling), so the long warning can then come although the machines are only switched off. generation-totals has the same
+      choice for heating. Against it, p. 80 leaves the needs outside the season out of account.
     in_2012: The same formula (Eq. 1104, p. 671).
     status: No official answer known.
 

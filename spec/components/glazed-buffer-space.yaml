@@ -161,8 +161,9 @@ readings:
         effect: not-calculated
     chosen: fixed
     because: >
-      Table 19 prints 200 in its column of conventional values. Against it, it lists the capacity among the properties of the space, with a range from 0, and Table 14 has the same
-      range and no conventional value. The text calls it a daily capacity and uses it for hourly steps.
+      Table 19 prints 200 in its column of conventional values. Against it, it lists the capacity among the properties of the space, with a range from 0,
+      and Table 14 has the same range and no conventional value. The text calls it a daily capacity and uses it for hourly steps. Page 16 says that every
+      table lists the possible range of a value and, where there is one, its conventional value. So the range does not make it free.
     in_2012: Table 19, p. 133, prints the same range and the same 200.
     status: No official answer known.
   base-flow:

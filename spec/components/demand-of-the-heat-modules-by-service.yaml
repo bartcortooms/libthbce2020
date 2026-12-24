@@ -14,7 +14,7 @@ how_to_use: >
   Run it once per hour for each shared network with modules that also heat, after pipes-to-the-hot-water-substations and before generation-control. For modules that only make hot water do not run it: that heat is always hot water.
   Its results take the place of those of pipes-between-groups and losses-of-the-shared-heating-pipes, which do not run for these pipes. Q_sys_ch goes to the run heating of generation-control and Q_sys_ecs to its run hot-water, each as one element of Q_sys. Give both in every hour. One of them is always 0.
   i_relance, A_dess, theta_max_ch and theta_moy_ch go to temperature-of-a-generation, for heating. For hot water that component takes theta_moy of pipes-to-the-hot-water-substations.
-  Q_sys_gr, Q_sys_ds_req and Rat_surf_gr go to demand-of-a-group-on-the-generators, and Rat_bes_gr to demand-shares-of-a-generation, in both of its runs.
+  Q_sys_gr, Q_sys_ds_req and Rat_surf_gr go to demand-of-a-group-on-the-generators, and Rat_bes_gr to demand-shares-of-a-generation, in its runs heating and hot-water.
   The two amounts of electricity go to energy-use-of-a-zone-or-building or energy-of-a-generation-by-group as electricity for heating and for hot water. The electricity of the shared pump is not here: it is W_aux_prim_e of pipes-to-the-hot-water-substations.
   Th-BCE 2012 has no sheet on heat modules, so no reading here has an in_2012.
 
@@ -28,7 +28,7 @@ inputs:
   Q_sys: { unit: Wh, from: pipes-to-the-hot-water-substations, meaning: 'heat that the shared network asks of the generation in this hour, with all its losses (Eq. 2823, p. 1525). No limit is set here. It can be just below 0 if the modules stand in a very hot space, and generation-control then refuses it' }
   theta_moy: { unit: degC, from: pipes-to-the-hot-water-substations, meaning: 'average temperature of the water in the shared pipes (Eq. 2812, p. 1524)' }
   C_aux_gene: { unit: Wh, from: heat-modules-for-heating-and-hot-water, meaning: 'electricity of the electronics of all modules (Eqs. 2691 and 2803, pp. 1500 and 1521)' }
-  Q_ch_gr: { unit: Wh, per: group, from: losses-of-the-heating-pipes.Q_sys_ch_ds, collect: { sum: ds }, meaning: 'heat that the heating networks of the group ask of the modules in this hour. The sum of those on this shared network' }
+  Q_ch_gr: { unit: Wh, per: group, from: losses-of-the-heating-pipes.Q_sys_ch_ds, collect: { sum: ds }, only_with: networks-on-this-shared-network, meaning: 'heat that the heating networks of the group ask of the modules in this hour. The sum of those on this shared network, and of no others' }
   Q_w_gr: { unit: Wh, per: group, from: hot-water-pipes-of-a-group.Q_w_2nd_e, collect: { sum: emitter }, only_with: taps-on-this-system, meaning: 'heat that its hot water networks ask for, the sum of those on this shared network' }
   A_gr: { unit: m**2, per: group, meaning: 'floor area of the group that this network serves. For a group that has other heating too, take the part of its useful area that Eq. 890 (p. 593) gives, with the shares Rat_eff_ch of its emitters on this network' }
   i_relance_gr: { unit: '1', per: group, from: restart-of-heating.i_relance, meaning: '1 if a restart after an absence is running in the group (Eq. 848, p. 561). It is also 1 when only the cooling restarts: see the reading restart-of-cooling of pipes-between-groups. See the reading last-heater-in-a-restart' }
@@ -124,8 +124,12 @@ readings:
           Q_sys_gr: chauffe * Q_gr_tot * Rat_surf_gr
     chosen: both-services-together
     because: >
-      The sheet gives no share. Its demand holds both services at once, and Eq. 893 divides what a group asks of its shared network by what all groups ask. A group without heating in a winter hour then pays for its own hot water. The two losses are divided in the same proportion.
-      The table lists the floor area of each group and uses it nowhere. That could mean shares by area, but the sheet on shared hot water pipes uses the same input for the pump, for the recovered losses and for an hour without demand, and not otherwise for the demand (Eqs. 1737 to 1739 and 1750, pp. 1078 to 1081).
+      The sheet gives no share. Its demand holds both services at once, and Eq. 893 divides what a group asks of its shared network by what all groups ask.
+      A group without heating in a winter hour then pays for its own hot water. The two losses are divided in the same proportion. The table lists the floor
+      area of each group and uses it nowhere. That could mean shares by area, but the sheet on shared hot water pipes uses the same input for the pump, for
+      the recovered losses and for an hour without demand, and not otherwise for the demand (Eqs. 1737 to 1739 and 1750, pp. 1078 to 1081). Against it,
+      Table 110 defines two shares for a generation, one for the heating and one for the hot water (p. 656), and Eqs. 893 and 1739 calculate each for its
+      own service.
     status: No official answer known.
   electricity-of-the-modules:
     kind: gap
@@ -144,7 +148,7 @@ readings:
       The page calls it auxiliaries of the generation and names no use. For a boiler that heats and makes hot water, p. 724 counts the electricity at rest as heating in the heating season and as hot water outside it. Following the heat of the hour comes closest. Against it, p. 724 speaks of the season and not of the hour. Cep has the same factor for both uses, so only the division over the uses changes. The shared pump is electricity for distribution, a use of its own, and is not divided.
     status: No official answer known.
   last-heater-in-a-restart:
-    kind: gap
+    kind: contradiction
     question: Does the rule that the last heater of a cascade does not count in a restart also hold for flats with heat modules?
     where: Page 670, below Eq. 1006, with p. 669, Eq. 888, p. 593, and sheet 16.8, pp. 1488 and 1523
     options:
@@ -159,7 +163,7 @@ readings:
       Reason A. Page 669 says that a generation is in a restart when at least one of the groups connected to it is, and makes no exception for a kind of pipes. Page 1488 says that the shared network takes over the control of the networks of the groups. Eq. 888 only passes the mark on, and Eq. 1992 (p. 1181) takes it from the groups for another shared system.
       Against it, sheet 16.8 has no such mark among its inputs and results, and never speaks of a restart. The rule leaves out all heat that the last heater gives as heating, so also the hot water that one-service-an-hour counts as heating in that hour. That heat is asked again in the next hour (Eq. 1014, p. 673).
       Example: rooms ask for 22 kWh and hot water for 8, and the heat pump gives 20. A backup boiler would give the other 10. In a restart those 10 now wait for the next hour. Two judges who saw only the pages chose this apart from each other, 77 and 58 % sure.
-    status: No official answer known.
+    status: 'Page 669 has no exception, and sheet 16.8 lists no mark of a restart. No official answer known.'
     doubt:
       level: medium
       sign: medium-confidence

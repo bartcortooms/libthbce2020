@@ -31,8 +31,8 @@ constants:
   one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step }
 
 inputs:
-  Q_sys_ch_em: { unit: Wh, per: emitter, from: heating-and-cooling-need, only_with: emitter-on-this-network, meaning: 'heat that the emitter asks of its pipes in this hour. Pass only the emitters on this network. An empty list counts as no demand. See the readings which-demand and several-emitters' }
-  theta_i_mean: { unit: degC, from: group-heat-balance, run: real-power, meaning: 'average temperature of the air in the group during this hour, printed θi,moy (Table 95, p. 570). See the reading temperature-of-the-room' }
+  Q_sys_ch_em: { unit: Wh, per: emitter, from: [pipes-to-an-air-handling-unit.Q_sys_ch, heating-and-cooling-need], take: one, only_with: { heating-and-cooling-need: emitter-on-this-network, pipes-to-an-air-handling-unit.Q_sys_ch: air-unit-pipes-that-heat }, meaning: 'heat that the emitter asks of its pipes in this hour. Pass only the emitters on this network. An empty list counts as no demand. See the readings which-demand and several-emitters' }
+  theta_i_mean: { unit: degC, from: [pipes-to-an-air-handling-unit.theta_room, group-heat-balance], take: one, run: { group-heat-balance: real-power }, only_with: { pipes-to-an-air-handling-unit.theta_room: air-unit-pipes-that-heat }, meaning: 'average temperature of the air in the group during this hour, printed θi,moy (Table 95, p. 570). See the reading temperature-of-the-room' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
   theta_base_ext: { unit: degC, from: outdoor-climate, meaning: 'winter design temperature of the site, corrected for altitude, printed θext_base here. It counts only with the control outdoor-temperature' }
   id_debit_ch:
@@ -289,7 +289,7 @@ readings:
     in_2012: The same sentence (p. 560) and the same equation (Eq. 934, p. 564).
     status: The text itself settles it.
   undefined-design-temperature:
-    kind: gap
+    kind: wording
     question: What is θdim_ch, from which the line of the departure temperature starts?
     where: Eq. 861, p. 577, third case
     options:
@@ -305,7 +305,7 @@ readings:
     because: >
       No table lists the symbol. The slope in the same line uses θdep_dim_ch, and in Figure 97 (p. 576) the line starts at θdep_dim_ch. With another value the line would not end at the lowest departure temperature, and the temperature would jump at θext_base.
     in_2012: The same symbol (Eq. 924, p. 561).
-    status: No official answer known.
+    status: 'Figure 97, to which the equation belongs, settles it.'
   lowest-above-the-design:
     kind: gap
     question: What holds if the lowest departure temperature is above the design one?
@@ -338,7 +338,7 @@ readings:
     in_2012: The same table (p. 555).
     status: No official answer known.
   more-than-the-design-power:
-    kind: gap
+    kind: wording
     question: What happens with intermittent flow if the emitters ask for more than the design flow and drop can bring?
     where: Eq. 856, p. 575, with §8.7.3.3.2.4, p. 576
     options:
@@ -353,7 +353,7 @@ readings:
       Eq. 856 sets the drop to its design value and limits only the part of the hour. Page 576 takes the power of the emitters as infinite, whatever the water temperature. In such an hour the
       water brings less heat than the demand, on paper. Only the temperatures, and through them the losses, depend on the choice.
     in_2012: The same equation (Eq. 919, p. 559) and the same sentence (p. 560).
-    status: No official answer known.
+    status: 'Eq. 856 and p. 576 settle it as printed.'
   more-than-the-design-flow:
     kind: gap
     question: Can a variable flow, and the electricity of its pump, exceed the design values?

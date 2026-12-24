@@ -1,6 +1,6 @@
 id: heating-and-cooling-need
 title: Heat or cold that a group needs in one hour
-version: 0.3.2
+version: 0.3.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -44,7 +44,7 @@ indexes:
   emitter: 'an emitter of the group (index em), in the same order as in equivalent-emitter-of-a-group'
 
 constants:
-  p_10: { unit: W/m**2, value: '10', eq: '§8.1.3.4', page: 522, meaning: 'trial power per square metre. Page 522 writes 10 × Agr' }
+  p_10: { unit: W/m**2, value: '10', section: 8.1.3.4, page: 522, meaning: 'trial power per square metre. Page 522 writes 10 × Agr' }
   ten_watts: { unit: W, value: '10', eq: '806, 825, 826', page: '522, 528', meaning: 'the 10 of the equations, taken as a power. See the reading trial-power' }
   rounding: { unit: '1', value: '1e-9', basis: Ours. No page has it., meaning: 'how far the shares of the emitters may be from 1 together, because shares such as 1/3 are rounded' }
   one_hour: { unit: h, value: '1', eq: '810', page: 524, meaning: length of a time step. The equation calls the result an energy in Wh }
@@ -56,7 +56,7 @@ inputs:
   theta_iich_relance: { unit: degC, from: restart-of-heating, meaning: 'heating setpoint of the restart before people come back (p. 521). 0 °C if none is running, and in Th-B and Th-D' }
   theta_iifr_relance: { unit: degC, from: restart-of-heating, meaning: 'the same for cooling. 100 °C if none is running, and in Th-B and Th-D' }
   P_em_eq_ch: { unit: '1', from: equivalent-emitter-of-a-group, meaning: 'share of the heating power that goes straight to the air. In Th-B 0.5 (p. 513). The rest is radiation. Printed Pem and Pemconv' }
-  P_em_eq_fr: { unit: '1', from: equivalent-cooling-emitter-of-a-group, meaning: 'the same for cooling. In Th-B 0.5' }
+  P_em_eq_fr: { unit: '1', from: equivalent-cooling-emitter-of-a-group, meaning: 'the same for cooling. In Th-B 0.5. For a group that the ground cools see the reading variations-with-cooling-by-the-ground, also for P_sd_eq_fr and the two variations' }
   P_sd_eq_ch: { unit: '1', from: equivalent-emitter-of-a-group, meaning: 'share of the air temperature in what the thermostat for heating senses. The rest is the mean radiant temperature. 0.5 (pp. 513 and 518)' }
   P_sd_eq_fr: { unit: '1', from: equivalent-cooling-emitter-of-a-group, meaning: 'the same for cooling. 0.5 too' }
   delta_vs_eq_ch: { unit: K, from: equivalent-emitter-of-a-group, meaning: 'variation of the temperature in space, for heating. In Th-B 0 (p. 513)' }
@@ -69,7 +69,7 @@ inputs:
   Rat_eff_ch: { unit: '1', per: emitter, from: equivalent-emitter-of-a-group, meaning: 'its share of the heating power. The shares add up to 1, also if some rooms have no emitter: the emitters then provide the whole need of the group. See rooms-without-heating in equivalent-emitter-of-a-group. In Th-B 1' }
   Rat_eff_fr: { unit: '1', per: emitter, from: equivalent-cooling-emitter-of-a-group, meaning: 'its share of the cooling power, in the same way. In Th-B 1' }
   P_per: { unit: '1', per: emitter, from: equivalent-emitter-of-a-group, meaning: 'share of its heat or cold that is lost behind it. In Th-B 0 (p. 513)' }
-  Aut_ch_pro: { unit: '1', from: [running-season-of-a-group.Aut_ch_eff, season-of-the-day], take: one, meaning: '1 if heating is allowed in this hour, otherwise 0. In Th-C pass the effective permission Aut_ch_eff, which is shared by all groups on one generator (p. 524). The permission of season-of-the-day holds from 9 h legal time to 9 h the next day (pp. 86 and 88), and Aut_ch_eff for the whole day in UTC: see hour-of-the-change in season-of-a-generation. In Bbio the permission of the group itself counts (Eq. 91, p. 93). For Th-D see effective-season-in-summer-comfort in season-of-the-day: with a generator that serves this group alone the two are the same. Before 9 h on day 1 nothing is decided yet: take 1, as how_to_use of season-of-the-day says' }
+  Aut_ch_pro: { unit: '1', from: [running-season-of-a-group.Aut_ch_eff, season-of-the-day], take: one, meaning: '1 if heating is allowed in this hour, otherwise 0. In Th-C pass the effective permission Aut_ch_eff, which groups on one generator share if their networks are always connected (pp. 524 and 554). The permission of season-of-the-day holds from 9 h legal time to 9 h the next day (pp. 86 and 88), and Aut_ch_eff for the whole day in UTC: see hour-of-the-change in season-of-a-generation. In Bbio the permission of the group itself counts (Eq. 91, p. 93). For Th-D see effective-season-in-summer-comfort in season-of-the-day: with a generator that serves this group alone the two are the same. Before 9 h on day 1 nothing is decided yet: take 1, as how_to_use of season-of-the-day says' }
   Aut_fr_pro: { unit: '1', from: [running-season-of-a-group.Aut_fr_eff, season-of-the-day], take: one, meaning: 'the same for cooling, in Th-C Aut_fr_eff. In Th-D it has no effect, see how_to_use. Before 9 h on day 1 take 0' }
   i_clim: { unit: '1', meaning: '1 if the group has a cooling system, otherwise 0. In Th-B 1 for every group: see the reading homes-without-cooling. In Th-D 0 (p. 1399)' }
   theta_i_moy_0_0: { unit: degC, from: group-heat-balance.theta_i_mean, run: without-power, meaning: 'mean air temperature of the hour without emitters, theta_i_mean of group-heat-balance' }
@@ -116,6 +116,7 @@ equations:
   phi_crois: { unit: W, eq: '807', page: 523, is: 'a_0 + a_1 * theta_ic if i_clim == 1 else max(a_0 + a_1 * theta_ic, 0 * a_0)', meaning: 'power that brings the sensed temperature to the setpoint, negative for cooling' }
   phi_crois_ch: { unit: W, eq: '808', page: 523, is: 'max(0 * phi_crois, phi_crois)', meaning: heating power }
   phi_crois_fr: { unit: W, eq: '808', page: 523, is: 'min(0 * phi_crois, phi_crois)', meaning: 'cooling power, zero or negative' }
+  phi_crois_raf: { unit: W, eq: '807, 808', page: '523, 978', is: 'min(0 * a_0, a_0 + a_1 * theta_ic)', meaning: 'the same for a group that the ground cools without a machine. Page 978 calculates its need by the straight line of the group as if it had a cooling system, so i_clim does not count here. For the values of its emitter see the reading variations-with-cooling-by-the-ground. The need of the group itself stays without this cold. The name is that of emitter-cooled-by-the-ground' }
   phi_util:
     { unit: W, eq: '809', page: 524, is: phi_crois if (theta_sd_eq_fr > theta_ifr and Aut_fr_pro == 1) or (theta_sd_eq_ch < theta_ich and Aut_ch_pro == 1) else 0 * phi_crois,
       meaning: 'power that is given once the season is applied. Eq. 809 writes θsd,fr and θsd,ch, which it does not define. We take the sensed temperatures of Eq. 801. See the readings setpoint-to-reach and too-cold-and-too-warm' }
@@ -134,7 +135,7 @@ equations:
     { unit: degC, per: temperature, eq: '825, 826', page: 528, is: theta_0_0 + phi_sys_conv / phi_essai * (theta_10_0 - theta_0_0) + phi_sys_rad / phi_essai * (theta_0_10 - theta_0_0) - (delta_op if temperature_kind == 'operative' else 0 * delta_op),
       meaning: 'the temperature with the power that is given. In four of the ten lines the first plus sign is not printed. See the reading missing-plus-signs.' }
 
-outputs: [Q_sys_ch, Q_sys_fr, Q_sys_ch_brut, Q_sys_fr_brut, phi_sys_conv, phi_sys_rad, theta, Q_sys_ch_em, Q_sys_fr_em, id_bch, id_bfr]
+outputs: [Q_sys_ch, Q_sys_fr, Q_sys_ch_brut, Q_sys_fr_brut, phi_sys_conv, phi_sys_rad, theta, Q_sys_ch_em, Q_sys_fr_em, id_bch, id_bfr, phi_crois_raf]
 
 readings:
   emitter-in-summer-comfort:
@@ -269,6 +270,7 @@ readings:
           theta_sd_eq_ch: P_sd_eq_ch * theta_i_fin + (1 - P_sd_eq_ch) * theta_rm_fin
           theta_sd_eq_fr: P_sd_eq_fr * theta_i_fin + (1 - P_sd_eq_fr) * theta_rm_fin
           phi_crois: "max(0 * a_0, a_0 + a_1 * theta_ic) if sollicite == 'heating' or i_clim == 0 else (min(0 * a_0, a_0 + a_1 * theta_ic) if sollicite == 'cooling' else 0 * a_0)"
+          phi_crois_raf: "min(0 * a_0, a_0 + a_1 * theta_ic) if sollicite == 'cooling' else 0 * a_0"
     chosen: mean
     because: >
       Eqs. 801 and 804 print the means, and pp. 504 and 522 speak of the mean temperature that the sensor sees. Table 81 says start for θsd_eq,ch and θsd_eq,fr and end for θsd_0 and θsd_10, although all are the same
@@ -313,8 +315,28 @@ readings:
     because: Page 513 gives 0 K for the emitter of the Bbio calculation, and Annexe II of the same arrêté, §5.2.1 (page numbered 94), says that the variations in space and time are zero for it. The limits then concern the real emitters of the project.
     in_2012: The limits of Table 77, p. 507, are 0 for both.
     status: Settled by p. 513 and by Annexe II.
-  presence-detection:
+  variations-with-cooling-by-the-ground:
     kind: gap
+    question: Do the variations in space and time count in the need of a group that the ground cools?
+    where: The setpoint and the need, p. 978, against Eq. 800, p. 521, and Tables 84 and 87, pp. 515 and 518
+    options:
+      none:
+        says: No. Pass 0 for delta_vs_eq_fr and delta_vt_eq_fr.
+      those-of-the-emitter:
+        says: Yes. Pass those of the emitter that the ground cools, as for any emitter that cools.
+        effect: elsewhere
+        in: caller
+    chosen: none
+    because: >
+      Page 978 takes over the cooling setpoint directly, names what it includes, and calculates the need from this temperature. It does not name the variations. The sheet lists the kind of emitter and its Pem_conv (p. 972), but no variation and no class of regulation. Against it, p. 978 also says that the setpoints are the same as with a cooling system and that the need follows from the straight line of the group. It refers to sheet 5.21 for that, but sheet 8.1 calculates the need from that line (pp. 521 to 523), and there Eq. 800 adds the variations. In Bbio they are 0 anyway. In both cases P_sd_eq_fr is 0.5, which holds for every regulation (p. 518), and P_em_eq_fr is the Pem_conv of the emitter that the ground cools (Table 255, pp. 981 and 982). Do not pass the zeros that equivalent-cooling-emitter-of-a-group gives for a group without a cooling system. Two judges who saw only the pages chose this apart from each other, 70 and 72 % sure. The caller gives these values, so no formula changes.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: those-of-the-emitter
+      against: 'Page 978 says that the setpoints are those of a cooling system and that the need follows from the straight line of the group. Where sheet 8.1 does that, Eq. 800 (p. 521) adds the variations.'
+  presence-detection:
+    kind: contradiction
     question: Does heating that reacts to people in the room lower the setpoint in Th-B?
     where: Eqs. 799 and 800, pp. 520–521, with −0.15 in Table 81, p. 508, against p. 513, which does not mention it
     options:
@@ -326,10 +348,13 @@ readings:
         in: caller
     chosen: never
     because: >
-      Table 81 gives this device to an emitter. Page 513 replaces the emitters by one conventional emitter, and p. 168 says that only Cep takes the emission of the project. Annexe II, §5.2.1 (page numbered 93), leaves the
-      equipment out of Bbio. No page says in words that this correction is 0.
+      Table 81 gives this device to an emitter. Page 513 replaces the emitters by one conventional emitter, and p. 168 says that only Cep takes the emission
+      of the project. Annexe II, §5.2.1 (page numbered 93), leaves the equipment out of Bbio. No page says in words that this correction is 0. It also says
+      that the setpoint holds there « hors impact des systèmes énergétiques – variations spatiales et temporelles nulles » (page numbered 94).
     in_2012: Eq. 864, p. 518, has no such term.
-    status: No official answer known. Pages 168 and 513 support the choice.
+    status: >
+      Annexe II says the chosen option for the Bbio in general terms, without naming this correction. Eqs. 799 and 800 have it without a condition. No
+      official answer known.
     doubt:
       level: medium
       sign: inferred-both-ways

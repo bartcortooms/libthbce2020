@@ -509,7 +509,7 @@ readings:
       The verb puts a ceiling, but the limit is called utile_min, and p. 895 describes it as the smallest useful value. Both cannot be true. With a ceiling a maker could declare any small power and it would count, while someone who declares nothing gets 1.2 times the limit. The sheet on absorption machines has the same rule with other numbers and prints the larger of the two (p. 836).
     status: No official answer known.
   direction-of-the-correction:
-    kind: error
+    kind: contradiction
     question: Does a value for hot water without a certificate go up or down?
     where: The list on hot water, p. 898
     options:
@@ -524,14 +524,14 @@ readings:
     chosen: up
     because: >
       The page prints an increase twice, and a result with it is possible, so there is no reason to leave the print. But it is probably a slip. More heat for hot water is better for the building, so a value without proof gets a bonus. The words are those of the list on electric power one page earlier, where an increase is a penalty. The default below it is reduced by 20 percent.
-    status: No official correction known.
+    status: 'The page prints it twice, and pp. 896 to 898 correct the other way. No official correction known.'
     doubt:
       level: high
       sign: probable-misprint
       would_choose: down
       against: 'Every other performance without a certificate is reduced (pp. 896 and 897), and so is the default for hot water itself (p. 898).'
   electricity-in-hard-frost:
-    kind: error
+    kind: contradiction
     question: How much electricity does the outdoor unit of a machine that heats air need at −15 °C?
     where: Tables 236, pp. 903 and 904, lines (−7, 7) and (−15, −7)
     options:
@@ -544,7 +544,7 @@ readings:
     chosen: a-third-twice
     because: >
       The line names the column at −7 °C, and the equation on p. 903 starts from there. The result is small but possible: a machine with 1080 W at 7 °C needs 97 W at −15 °C. A second 0.3 in the same column is odd all the same. The GUE and the gas do not change between these two columns, and pp. 899 and 902 say that the machine works in one way only below −3 °C.
-    status: No official correction known.
+    status: 'The line and p. 903 agree, and p. 902 speaks for the other. No official correction known.'
     doubt:
       level: high
       sign: probable-misprint
@@ -565,7 +565,7 @@ readings:
     because: Page 896 asks for the gas beside each GUE and says nothing of the electricity. Page 892 gives the electricity a status of its own, and p. 897 lists its four cases by themselves. The sheet on absorption machines ties the two together with one test (p. 836), but this sheet has no such test.
     status: No official answer known.
   cap-on-a-tested-part:
-    kind: gap
+    kind: wording
     question: Does the largest useful part for hot water also limit a value that was tested?
     where: The list on hot water, p. 898
     options:

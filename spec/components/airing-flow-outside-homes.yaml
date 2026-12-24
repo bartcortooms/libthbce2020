@@ -25,7 +25,7 @@ indexes:
   room: { meaning: 'a room of the group that is aired through its windows (local)' }
 
 constants:
-  Crdbnr: { unit: '1', value: '1', eq: 'the note below Eq. 401', page: 336, meaning: 'reduction of the flow by a control. 1 for windows, in every hour' }
+  Crdbnr: { unit: '1', value: '1', eq: '401', basis: 'the note below Eq. 401', page: 336, meaning: 'reduction of the flow by a control. 1 for windows, in every hour' }
   Cfenb: { unit: '1', value: '1.7', table: '56', page: 328, meaning: 'coefficient of the window, which takes the place of the excess Cdep (p. 338)' }
 
 inputs:

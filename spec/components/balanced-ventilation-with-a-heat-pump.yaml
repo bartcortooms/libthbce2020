@@ -1,6 +1,6 @@
 id: balanced-ventilation-with-a-heat-pump
 title: Air of a ventilation unit with a heat pump, after the demand of the hour is known
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -17,7 +17,8 @@ how_to_use: >
   T_air_extrait_recalcule goes to heat-pump-air-source, with extracted air as source, and q_m_air_extrait_recalcule to heat-pump-extract-air-limit. That is for a machine entered as extracted air to fresh air. One entered with Sys_Thermo_Ch = 2, as behind an exchanger, has no such limit for heating: see the reading kinds-of-machine there.
   The heat pump itself is a machine from extracted air to fresh air if nothing stands between the rooms and the machine (Sys_Thermo_Ch = 3, p. 1705), also in the third arrangement. Behind an exchanger it is entered as a machine from outdoor air to room air (Sys_Thermo_Ch = 2, pp. 1705 and 1706), with values that heat-pump-of-a-ventilation-unit gives. Its values for cooling come from cooling-machine-of-a-ventilation-unit. The fans are counted here, so give the machine no fan power of its own (Pvent_gaine = 0).
   The powers of the fans for ventilation alone are not needed here. Page 1717 repeats their equation, and prints the power of the extract fan in the line for the supply fan (Eq. 3185). Sheet 6.3 has it right (Eq. 391, p. 360), and balanced-ventilation-of-a-dwelling uses that.
-  The emitter of the group blows warm air and has no fan of its own. Its networks are fictitious and lose nothing (p. 1704). If the measured control of its temperature is justified and not certified, its variation in time gets 0.5 K more (p. 1704).
+  The emitter of the group blows warm air and has no fan of its own. Its networks are fictitious and lose nothing (p. 1704). If the measured control of its temperature is justified and not certified, its variation in time gets 0.5 K more, and for cooling 0.5 K less (p. 1704). Without a measured value take the default of a control that can stop the heat completely. In space it has class B2 for heating and B for cooling.
+  The unit must be the base heating of the rooms, and not a backup (p. 1703). One control may serve 100 m² at most (p. 1702).
 
 indexes:
   group: { meaning: a group of rooms that the unit serves }
@@ -59,7 +60,7 @@ inputs:
   q_sou_modeCH_dep: { unit: m**3/h, meaning: air blown in through all inlets while the unit heats }
   q_rep_modeFR_dep: { unit: m**3/h, meaning: 'air drawn out while it cools. No effect for a unit that only heats, for example 0' }
   q_sou_modeFR_dep: { unit: m**3/h, meaning: air blown in while it cools. The same holds }
-  Pvent_rep_modeCH: { unit: W, meaning: 'power of the extract fan while the unit heats (Table 401, p. 1711), without the part that overcomes the resistance of the two coils of the heat pump. That part is in the tested power of the machine (pp. 1704 and 1705). The pages give an estimate for that part: volume flow in m³/s × pressure drop of the coil / 0.3' }
+  Pvent_rep_modeCH: { unit: W, meaning: 'power of the extract fan while the unit heats (Table 401, p. 1711), without the part that overcomes the resistance of the two coils of the heat pump. That part is in the tested power of the machine (pp. 1704 and 1705). The pages fix the power to enter: nominal volume flow while the unit heats, in m³/s, × external static pressure of the test, in Pa, / 0.3. See the reading fan-with-several-speeds' }
   Pvent_sou_modeCH: { unit: W, meaning: the same for the supply fan }
   Pvent_rep_modeFR: { unit: W, meaning: power of the extract fan while it cools. No effect for a unit that only heats }
   Pvent_sou_modeFR: { unit: W, meaning: the same for the supply fan }
@@ -87,7 +88,8 @@ functions:
   rho_dry:
     of: { theta: degC }
     unit: kg/m**3
-    eq: '3233, and Figure 229'
+    eq: '3233'
+    basis: 'Figure 229'
     page: '1724, 1722'
     is: rho_ref * (T_0 + theta_ref) / (T_0 + theta)
     meaning: density of air without regard to its humidity
@@ -201,6 +203,21 @@ equations:
 outputs: [id_ch, id_fr, Q_sys_ch_recalcule, Q_sys_fr_recalcule, T_air_souffle_recalcule, q_m_spec_souffle_recalcule, T_air_extrait_recalcule, q_m_air_extrait_recalcule, W_vent_recalcule, W_aux_v_gr_recalcule, rho_air_souffle_recalcule, theta_i_aval_eq]
 
 readings:
+  fan-with-several-speeds:
+    kind: gap
+    question: Which flows and fan powers hold for a unit whose fans have several speeds while it heats?
+    where: 'Page 1702, against configurations A and B on pp. 1704 and 1705'
+    options:
+      nominal-flow:
+        says: Those of the nominal flow for heating, in every hour.
+      flow-of-the-hour:
+        says: Those that belong to the load of the hour.
+        effect: elsewhere
+        in: caller
+    chosen: nominal-flow
+    because: >
+      Page 1702 lets the sheet cover fans with one speed and with several. The procedure on pp. 1704 and 1705 then has a constant flow while the unit heats, and defines q as the nominal volume flow of that mode. The inputs hold one flow for each mode. Against it, real fans turn slower at a small load.
+    status: No official answer known.
   open-bypass:
     kind: contradiction
     question: Does the exchanger work while its bypass is open, or while it is closed?
@@ -261,7 +278,7 @@ readings:
           q_sou_mode_cond: q_sou_mode_dep + sum_over(group, q_fuites_sou)
     chosen: air-blown-in
     because: >
-      The next equation gives the same flow for each group, and starts from the air blown in. Their sum is the flow of the unit only in the second option. As printed, mass is lost if the two sides differ. With equal flows on both sides nothing changes.
+      Eqs. 3192 and 3197 (pp. 1718 and 1719) give the same flow for each group, and start from the air blown in. Their sum is the flow of the unit only in the second option. As printed, mass is lost or appears if the two sides differ. With equal flows on both sides nothing changes. The two equations before them, for the total flow (3189 and 3194), have the same slip, and nothing uses their results. For a unit that recirculates air Eqs. 3205 and 3209 (p. 1720) start from the air blown in.
     status: Shown from the equations. No official correction known.
   flow-in-the-extract-duct:
     kind: contradiction
@@ -344,7 +361,7 @@ readings:
       calculation finds the mass with moist air at 19 °C (sheet 5.6), the second with dry air at 20 °C, which is about 0.3 % more. So the demand rises by a few Wh even if the unit changes nothing while it heats.
     status: Settled by the print.
   extra-heat-without-a-demand:
-    kind: gap
+    kind: wording
     question: Does a group that asks for no heat pay for the extra outdoor air that the unit blows in for another group, or for what was left over?
     where: Eq. 3238, p. 1725, with Figure 229, p. 1722
     options:
@@ -359,7 +376,7 @@ readings:
       The equation has no condition on the group. The extra outdoor air really enters the group and cools it, and nothing else in the hour counts that.
     status: Settled by the print.
   whole-hour-at-the-flow-for-heating:
-    kind: gap
+    kind: wording
     question: Does the unit run at the flow for heating for the whole hour, or only for the part that the demand needs?
     where: Figure 229, p. 1722, and Eq. 3221, p. 1723, against Eqs. 588 and 593, p. 391
     options:
@@ -402,7 +419,7 @@ readings:
       The equation is clear. The two differ little: 100 m³/h at 20 °C with 10 m³/h at 0 °C gives 18.2 °C by volume and 18.1 °C by mass.
     status: Settled by the print.
   fresh-air-from-a-ground-duct:
-    kind: gap
+    kind: wording
     question: Which temperature has the fresh air if it comes through a duct in the ground?
     where: Figure 229, p. 1722, against Eqs. 488 to 491, p. 377
     options:
@@ -414,9 +431,9 @@ readings:
     chosen: outdoor-air
     because: >
       The figure sets the temperature of the fresh air equal to that outdoors, and sheet 16.18 never names such a duct.
-    status: No official answer known. It has no effect for a unit without a ground duct.
+    status: 'Figure 229 settles it as printed. No effect for a unit without a ground duct.'
   motor-of-the-exchanger:
-    kind: gap
+    kind: wording
     question: Is the motor of a rotary exchanger counted while the unit heats or cools?
     where: Eq. 3222, p. 1723, against Eq. 497, p. 378
     options:
@@ -428,7 +445,7 @@ readings:
     chosen: not-counted
     because: >
       Equation 3222 adds the two fans and nothing else, and Table 401 lists no power for the exchanger. It calls the exchanger static, which has no motor. For a unit with a rotary one, the electricity of the motor is then missing in the hours in which it heats.
-    status: No official answer known. It does not matter for a plate exchanger.
+    status: 'Eq. 3222 settles it as printed. No effect for a plate exchanger.'
   frost:
     kind: gap
     question: Does the exchanger stop for frost while the unit heats?
@@ -454,7 +471,7 @@ readings:
       would_choose: as-in-the-first-calculation
       against: 'Sheet 6.3 checks for frost in both of its calculations (pp. 379 and 389).'
   density-after-an-hour-without-demand:
-    kind: gap
+    kind: wording
     question: Which density counts as that of the hour before, if the unit only ventilated then?
     where: Eq. 3231, p. 1724, and Eqs. 3215 to 3218, pp. 1722 and 1723
     options:
@@ -467,9 +484,9 @@ readings:
     chosen: air-of-the-first-calculation
     because: >
       Page 1722 says that all recalculated variables equal those of the first calculation in such an hour. The list below it does not name this density. It matters only for the warming by the supply fan, by a few hundredths of a kelvin.
-    status: No official answer known. It hardly matters.
+    status: 'Page 1722 settles it. It hardly matters.'
   air-before-the-condenser:
-    kind: gap
+    kind: wording
     question: Which air does Eq. 899 take for a unit that calculates its hour twice?
     where: Eq. 899, p. 596, and p. 758
     options:
@@ -481,9 +498,11 @@ readings:
           theta_i_aval_eq: sum_over(group, q_m_spec_souffle * T_air_souffle) / sum_over(group, q_m_spec_souffle)
     chosen: second-calculation
     because: >
-      Page 758 defines the downstream temperature as that of the air that enters the machine. While the unit heats, that is the air of the second calculation, and p. 1712 lists it as the result to use for the systems. Equation 899 itself prints no mark for either.
-      The equation takes the air at the inlets of the rooms, behind the ducts, although the machine stands before them. We follow it. With ducts in the heated volume there is no difference.
-    status: No official answer known. Without an exchanger the two differ by the warming of the fan only.
+      Page 758 defines the downstream temperature as that of the air that enters the machine. While the unit heats, that is the air of the second
+      calculation, and p. 1712 lists it as the result to use for the systems. Equation 899 itself prints no mark for either. The equation takes the air at
+      the inlets of the rooms, behind the ducts, although the machine stands before them. We follow it. With ducts in the heated volume there is no
+      difference. Page 1712 describes the air of the second calculation with the same words as the input of Eq. 899 (p. 589).
+    status: 'Pages 758 and 1712 settle it together.'
   season-of-each-mode:
     kind: wording
     question: Can the unit cool on a day of its heating season, or heat on a day of its cooling season?

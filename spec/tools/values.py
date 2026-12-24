@@ -140,7 +140,8 @@ def check(order):
 
 
 def without_value(order):
-    """Inputs for which nothing brings a value: no entry of given.json (also in_place_of_a_component), no source that is calculated in this year, no file and no `initial`. A step that is missing in order.yaml shows here."""
+    """Inputs for which nothing brings a value: no entry of given.json (also in_place_of_a_component), no source that is calculated in this year, no file and no `initial`. A step that is missing in order.yaml shows here,
+    and so does a word that is missing in the `arrangements` of a house: then the source runs, and the input may not take it."""
     found = {}
     for year in order.years:
         files, sources = Files(order, year), Sources(order, year)
@@ -148,9 +149,16 @@ def without_value(order):
         known |= {name for item in order.data['optional'] if year in listed(item['years']) for name in listed(item['components'])}
         for name, tag in sorted({step for steps in sources.steps.values() for step in steps}):
             for key, item in {**component(name)['inputs'], **(component(name).get('state') or {})}.items():
-                if key != 'h' and 'initial' not in item and not sources.is_given(name, tag, key) and not any(link.partition('.')[0] in known for link in listed(item.get('from'))) and files.find(name, tag, key, item)[0] is None:
-                    found.setdefault(f'{name}.{key}', []).append(year)
-    return [f'{name}: nothing gives it a value ({", ".join(sorted(set(years)))})' for name, years in sorted(found.items())]
+                if key == 'h' or 'initial' in item or sources.is_given(name, tag, key) or files.find(name, tag, key, item)[0] is not None:
+                    continue
+                here = {link.partition('.')[0] for link in listed(item.get('from'))} & known
+                if not here:
+                    found.setdefault(f'{name}.{key}: nothing gives it a value', []).append(year)
+                elif here <= set(sources.all) and item.get('step') != 'run' and not sources.means(name, tag, key, item):
+                    kept_out = sources.means(name, tag, key, item, every=True, words_count=False)
+                    if kept_out:
+                        found.setdefault(f'{name}.{key}: {", ".join(dict.fromkeys(source for source, _, _ in kept_out))} runs, but a word of only_with is not true here. Is it missing in `arrangements` of the house?', []).append(year)
+    return [f'{name} ({", ".join(sorted(set(years)))})' for name, years in sorted(found.items())]
 
 
 def show(order, year, calculation):

@@ -151,7 +151,7 @@ readings:
       would_choose: kind-of-calculation
       against: 'Table 50 (p. 299) has a parameter for the kind of calculation. It calls one solar factor that for consumption and the other that for summer comfort.'
   sky-without-a-buffer:
-    kind: gap
+    kind: wording
     question: What are the reduction coefficients of a bridge that leads outdoors?
     where: §5.19.3.2, p. 301
     options:
@@ -169,14 +169,15 @@ readings:
           b_voute_l: 0 if other_side == 'buffer' else 1
     chosen: one-without-a-buffer
     because: >
-      The sentence above the value gives the buffer space as its reason. With 0 everywhere, Eq. 306 would serve no purpose.
-      A reduction coefficient of 1 reduces nothing. The text does not state b_therm and b_solaire without a buffer space
-      either. Eq. 305 implies b_therm = 1 there, and b_solaire = 1 follows by analogy: see the domain.
-      The sheet on windows writes both cases: Eq. 222, p. 240, has the exchange with the sky without a buffer space, and 0 with one.
+      The sentence above the value gives the buffer space as its reason. With 0 everywhere, Eq. 306 would serve no purpose. A reduction coefficient of 1
+      reduces nothing. The text does not state b_therm and b_solaire without a buffer space either. Eq. 305 implies b_therm = 1 there, and b_solaire = 1
+      follows by analogy: see the domain. The sheet on windows writes both cases: Eq. 222, p. 240, has the exchange with the sky without a buffer space, and
+      0 with one. Page 118 applies the reduction coefficients of a buffer space to the walls, windows and bridges « situés à l’interface » between it and
+      the heated volume, and to no others. The Th-Bat rules print the 1 for b_therm of a bridge at the outside (p. 19).
     in_2012: >
       §7.21.3.2, p. 346, prints the same value 0 and the same sentence, and nothing for a bridge without a buffer space.
       For windows, Eq. 399, p. 306, writes both cases as in 2020.
-    status: No official answer known.
+    status: 'Page 118 settles it: the reduction is for bridges beside a buffer space only.'
   name-of-the-second-conductance:
     kind: contradiction
     question: What does Eq. 305 define?

@@ -1,0 +1,133 @@
+id: variable-tank-demand
+title: Heat that fills a tank with a changing level again
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.13.8 (Eq. 3115, p. 1656) and 16.13.7 (Taval, p. 1649)'
+  sheet: 16.13 C_GEN_PAC_sur_eaux_grises
+summary: >
+  After the draws of an hour the tank of the system Facteur 7 is no longer full. The heat pump then heats cold water to the setpoint until the tank is full again. This component says how much heat that needs, and at which temperature the machine works.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour, after draw-4 of variable-tank-draw. heat-pump-in-an-hour, run hot-water, takes Q_req_sto_base as Q_req, and en_service. That machine and heat-pump-at-full-load take theta_aval: no exchanger stands in the tank (p. 1649). The machine gives what it can, and variable-tank-refill fills the tank with that.
+  All results are for one tank.
+
+constants:
+  rho_w: { unit: kg/L, value: '1', page: 1652, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', page: 1652, meaning: specific heat of water }
+
+inputs:
+  V_tot: { unit: L, meaning: 'volume of the whole tank (p. 1651), the same as in variable-tank-losses' }
+  V_z: { unit: L, from: variable-tank-draw, run: draw-4, meaning: 'hot water left in the tank after the last draw, printed Vz_B + Vz_H' }
+  theta_c_base: { unit: degC, from: setpoint-of-a-tank, meaning: 'temperature to which the machine heats the water, printed θc_base: 55 for a tank that only makes hot water (Eq. 1948, p. 1156). See the reading setpoint-of-the-water of variable-tank-refill' }
+  theta_cw: { unit: degC, from: outdoor-climate, meaning: temperature of the cold water }
+
+equations:
+  Q_req_sto_base: { unit: Wh, eq: '3115', page: 1656, is: 'max(0, rho_w * c_w * (V_tot - V_z) * (theta_c_base - theta_cw))', meaning: 'heat asked of the machine for one tank. Page 1651 has W, over one hour' }
+  en_service: { unit: '1', basis: 'The sentence above Eq. 3115, p. 1656', is: 1 if Q_req_sto_base > 0 else 0, meaning: '1 if the machine is called: when the tank is not full. The sentence also names a draw, which always leaves it not full' }
+  theta_aval: { unit: degC, basis: 'The formula of Taval without a number, p. 1649', is: (theta_c_base + theta_cw) / 2, meaning: 'mean temperature of the water in the machine, printed Taval. See the reading temperature-for-the-machine' }
+
+outputs: [Q_req_sto_base, en_service, theta_aval]
+
+readings:
+  temperature-for-the-machine:
+    kind: wording
+    question: At which temperature of the hot water does the machine work?
+    where: 'Taval, p. 1649, with θaval, p. 1634'
+    options:
+      mean:
+        says: 'At the mean of the setpoint and the cold water, as printed.'
+      setpoint:
+        says: 'At the setpoint, at which the water leaves the machine.'
+        sets:
+          theta_aval: theta_c_base
+    chosen: mean
+    because: 'The page adds this formula for this system. The machine heats the water in one pass from cold to hot, and p. 758 takes the mean for water. Below 35 °C, the first row of Table 392 (p. 1639), the value of that row holds: with water of 10 °C and a setpoint of 55 °C the mean is 32.5 °C.'
+    status: The page settles it.
+  water-that-became-cooler:
+    kind: wording
+    question: Does the machine also heat the water again that has cooled in the tank?
+    where: 'Eq. 3115, p. 1656'
+    options:
+      only-the-missing-volume:
+        says: 'No. It only fills what is missing.'
+      up-to-the-setpoint:
+        says: 'Yes, up to the setpoint, as for other tanks.'
+        effect: not-calculated
+    chosen: only-the-missing-volume
+    because: 'The equation has only the volume that is missing. The water goes into the machine cold and into the tank hot, and nothing takes water out of the tank to warm it again (p. 1649).'
+    status: The equation settles it.
+
+  static-preheater:
+    kind: gap
+    question: Does the machine get cold water, or water that the static preheater has already warmed?
+    where: 'Page 1606, with Eq. 3115, p. 1656, and Taval, p. 1649'
+    options:
+      cold-water:
+        says: 'Cold water, as printed. The preheater does not count apart.'
+      preheated:
+        says: 'Preheated water. No page says how warm it is.'
+        effect: not-calculated
+    chosen: cold-water
+    because: 'Page 1606 lists the preheater among the parts of the system. All equations have θcw, and none has a result or an input for the preheater.'
+    status: No official answer known.
+  whole-tank-or-half:
+    kind: wording
+    question: Is the machine called when all the water is less than the tank holds, or when one half of it is?
+    where: 'Vz < Vtot, p. 1656, with Eq. 3115'
+    options:
+      all-the-water:
+        says: 'All the water. A full tank does not call the machine.'
+      one-half:
+        says: 'One half. Even a full tank then always calls the machine, and asks it for nothing.'
+        sets:
+          en_service: '1'
+    chosen: all-the-water
+    because: 'Eq. 3115 compares both halves together with Vtot. The page calls all the water Vz in Eqs. 3125 and 3130 (p. 1661) too. The heat that is asked is the same.'
+    status: The equation settles it.
+  hours-of-the-heater:
+    kind: gap
+    question: Can the machine be kept off by day, as for other tanks?
+    where: 'The sentence above Eq. 3115, p. 1656, against pp. 1109 to 1112'
+    options:
+      at-any-hour:
+        says: 'No. It starts as soon as the tank is not full.'
+      programme:
+        says: 'Yes, by the kinds of control of the sheet on tanks.'
+        effect: not-calculated
+    chosen: at-any-hour
+    because: 'The sentence says that the heater must start then, and the sheet asks for no kind of control. Against it, p. 1109 has almost the same words, that the heater must start on a condition, beside a programme. Page 1649 takes that sheet over and has only the volume and the heat calculated here, and p. 1652 speaks of the settings of the thermostat. Two judges who saw only the pages chose this, 85 and 75 % sure.'
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: programme
+      against: 'Page 1649 takes over the sheet on the control of tanks. Its list of changes has the volume and the heat calculated in this sheet, and does not name the kinds of control on pp. 1109 to 1112, which stand there beside the same words, « devra se déclencher ».'
+
+domain:
+  - { require: V_tot > 0, because: a tank has a volume }
+  - { require: V_z >= 0 and V_z <= V_tot * 1.000000001, because: 'the water is a part of the tank. The rest is for rounding' }
+  - { require: theta_c_base > theta_cw, because: the machine heats the water }
+
+properties:
+  - name: a full tank asks for nothing
+    when: V_z == V_tot
+    true: Q_req_sto_base == 0 and en_service == 0
+  - name: a tank that is not full calls the machine
+    when: V_z < V_tot
+    true: Q_req_sto_base > 0 and en_service == 1
+  - name: an empty tank asks for its whole volume
+    when: V_z == 0
+    zero: Q_req_sto_base - rho_w * c_w * V_tot * (theta_c_base - theta_cw)
+  - name: the machine works between the cold water and the setpoint
+    zero: (theta_aval - theta_cw) - (theta_c_base - theta_aval)
+  - name: twice the tank needs twice the heat
+    scale: { by: '2', of: [V_tot, V_z], grows: [Q_req_sto_base] }
+  - name: only differences of temperature matter
+    shift: { by: '3', of: [theta_c_base, theta_cw], outputs: [theta_aval] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. en_service depends on whether the tank is exactly full, and rounding of the level can change it. The heat asked is then as good as 0

@@ -14,7 +14,7 @@ Each step finds errors that the others miss. The [journal](JOURNAL.md) gives the
 
 Units, ranges and a balance over one component do not show a link to the wrong heater. In the first three buildings on paper 15 of 44 sources were wrong, and no other check had seen it. So describe a building with the new equipment in [`buildings/`](FORMAT.md#buildings-on-paper), with things, runs and words. Give the output of `tools/follow.py BUILDING --questions` to someone who has not seen the links, and let them write the sources from the official pages. Then run `tools/follow.py`. Never copy a source from what the tool prints.
 
-Then run `tools/prose_links.py`. It lists each result that nobody takes, and each sentence that sends a result somewhere without a link. That is heat, air or electricity that a program loses without an error. Add the link, or a line with the reason in `tools/prose_links.yaml`. No line is a reason by itself: first look for the input that should have it.
+Then run `tools/prose_links.py`. It lists each result that nobody takes, and each sentence that sends a result somewhere without a link. That is heat, air or electricity that a program loses without an error. Add the link, or a line with the reason in `tools/prose_links.yaml`. No line is a reason by itself: first look for the input that should have it. `tools/how_many.py` checks that the number of equal machines or tanks (`R_dim`, `Nb_assembl`) comes in once between one machine and the building. `tools/how_many.yaml` names what is for one.
 
 ## When a component departs from the print
 

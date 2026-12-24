@@ -1,6 +1,6 @@
 {
  "component": "demand-on-one-of-several-heaters",
- "version": "0.1.6",
+ "version": "0.1.7",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -14858,6 +14858,67 @@
     "Q_test": 4344.3,
     "appel_ecs": 0,
     "appel_ch": 1
+   }
+  },
+  {
+   "id": "random-103",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "id_type_priorite": "cascade",
+    "id_fougen": "heating",
+    "i_a_refroidi": 0,
+    "i_a_refroidi_autre": [
+     0,
+     0
+    ],
+    "id_hivernal": "all-year",
+    "id_priorite": 3,
+    "id_priorite_autre": [
+     4,
+     1
+    ],
+    "R_dim": 3,
+    "P_ngen": 1353,
+    "R_dim_autre": [
+     1,
+     1
+    ],
+    "P_ngen_autre": [
+     2950,
+     5336
+    ],
+    "en_service": 0,
+    "Aut_ch": 0,
+    "IMOIS": 4,
+    "Q_req_tot_ar": 4406.2,
+    "Q_req_tot_sr": 1567.7,
+    "Q_rest_prec": 4406.2,
+    "R_fonctecs": 1
+   },
+   "expect": {
+    "Rat_pngen": 0.3287970838396112,
+    "Q_dem": 4406.2,
+    "i_ecs_seule": 0,
+    "i_ecs_fonction": 1,
+    "R_pui_dispo": 0,
+    "appel": 0,
+    "Q_req": 0
+   },
+   "intermediate": {
+    "n_avant": 1,
+    "P_ngen_tot": 12345,
+    "froid": 0,
+    "froid_autre": [
+     0,
+     0
+    ],
+    "P_ngen_libre": 12345,
+    "Rat_libre": 0.3287970838396112,
+    "Q_debut": 4406.2,
+    "Q_test": 4406.2,
+    "appel_ecs": 1,
+    "appel_ch": 0
    }
   }
  ]

@@ -315,7 +315,9 @@ readings:
           T_air_souffle: T_air_collecteur - (T_air_collecteur - T_LNC) * (1 - exp(-(H_souf / (C_pa_1004 * q_m_souf))))
     chosen: value-1006
     because: >
-      The sheet gives no number. Sheet 6.3, to which it refers for the ducts, has 1006 (Table 61, p. 352), and so do most others. The sheet on ground ducts has 1008 (Table 69, p. 436), and the one on water loops in the ground has 1004 (Table 71, p. 443).
+      The sheet gives no number. Sheet 6.3, to which it refers for the ducts, has 1006 (Table 61, p. 352), and so do most others. The sheet on ground ducts
+      has 1008 (Table 69, p. 436), and the one on water loops in the ground has 1004 (Table 71, p. 443). Page 1772 sends the reader to chapter 6.4 for the
+      ducts, and that has 1006 too (p. 397).
     status: No official answer known.
   efficiency-out-of-range:
     kind: gap
@@ -349,7 +351,7 @@ readings:
       Page 1770 names the wind speed among the weather data of the RE 2020, and the symbol is not that of the corrected wind, Ventc (p. 41). Against it, two tables on photovoltaic panels take a corrected one (pp. 1341 and 1347). A third does not say that it is corrected (p. 1344). A wind of 4 m/s then gives an efficiency 0.02 higher.
     status: No official answer known.
   which-sunlight:
-    kind: gap
+    kind: contradiction
     question: Is G the sunlight that falls on the collector, or the part that passes its glass?
     where: G on pp. 1771 and 1772
     options:
@@ -362,7 +364,7 @@ readings:
     chosen: behind-the-glass
     because: >
       The table calls G the effective sunlight in the plane of the panels (p. 1771) and lists what the formula on p. 1351 needs: the coefficient Fopt for the loss by reflection and the angles Θ1 and Θ2. The sheet does not print that formula. Against it, the lists below Eqs. 3291 and 3293 only say solar flux per area. For thermal collectors the coefficient of photovoltaic glass is the only one there is.
-    status: No official answer known.
+    status: 'Page 1771 uses the words of the formula on p. 1351. The lists below Eqs. 3291 and 3293 speak against it. No official answer known.'
   where-the-45-degrees-are-measured:
     kind: contradiction
     question: Which air must be warmer than 45 °C before the fan cools the panels?

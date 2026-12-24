@@ -1,6 +1,6 @@
 id: zone-air-balance
 title: The pressure inside a zone and the air it drives through leaks and inlets
-version: 0.1.6
+version: 0.1.7
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -31,20 +31,20 @@ indexes:
   group: { meaning: one group of rooms of the zone. A real hall is one of them. An imaginary hall has no openings and is left out (p. 158) }
 
 constants:
-  rho_ref: { unit: kg/m**3, value: '1.2', eq: Table 21, page: 141, meaning: reference density of air at 19 °C }
-  theta_ref: { unit: degC, value: '19', eq: Table 21, page: 141, meaning: reference temperature }
+  rho_ref: { unit: kg/m**3, value: '1.2', table: '21', page: 141, meaning: reference density of air at 19 °C }
+  theta_ref: { unit: degC, value: '19', table: '21', page: 141, meaning: reference temperature }
   T_0: { unit: K, value: '273', eq: 131 to 134, page: 142, meaning: the printed 273 that turns °C into kelvins }
-  M_a: { unit: g, value: '28.976', eq: Table 21, page: 141, meaning: 'mass of one mole of air. The table breaks the number over two lines' }
-  M_w: { unit: g, value: '18', eq: Table 21, page: 141, meaning: mass of one mole of water }
-  g_n: { unit: m/s**2, value: '9.81', eq: Table 21, page: 141, meaning: 'gravity, printed g' }
-  R_H_EA: { unit: '1', value: '0.92', eq: Table 21, page: 141, meaning: 'height of the inlets as a share of the storey, without vertical air transfer' }
-  h_max_1: { unit: m, value: '15', eq: Below Table 25, page: '149, 152', meaning: greatest height that counts with vertical air transfer }
-  h_max_0: { unit: m, value: '3', eq: Below Table 25, page: '149, 152', meaning: greatest height that counts without it }
-  C_d: { unit: '1', value: '0.68', eq: Table 21, page: 141, meaning: discharge coefficient }
-  dP_ref_1: { unit: Pa, value: '20', eq: Table 21, page: 141, meaning: reference pressure difference for air inlets }
+  M_a: { unit: g, value: '28.976', table: '21', page: 141, meaning: 'mass of one mole of air. The table breaks the number over two lines' }
+  M_w: { unit: g, value: '18', table: '21', page: 141, meaning: mass of one mole of water }
+  g_n: { unit: m/s**2, value: '9.81', table: '21', page: 141, meaning: 'gravity, printed g' }
+  R_H_EA: { unit: '1', value: '0.92', table: '21', page: 141, meaning: 'height of the inlets as a share of the storey, without vertical air transfer' }
+  h_max_1: { unit: m, value: '15', basis: 'Below Tables 25 and 29', page: '149, 152', meaning: greatest height that counts with vertical air transfer }
+  h_max_0: { unit: m, value: '3', basis: 'Below Tables 25 and 29', page: '149, 152', meaning: greatest height that counts without it }
+  C_d: { unit: '1', value: '0.68', table: '21', page: 141, meaning: discharge coefficient }
+  dP_ref_1: { unit: Pa, value: '20', table: '21', page: 141, meaning: reference pressure difference for air inlets }
   k_A: { unit: h/m, value: '0.0001', eq: '141', page: 147, meaning: the printed factor 10⁻⁴. See the component air-inlets }
   dP_10: { unit: Pa, value: '10', eq: '141', page: 147, meaning: the printed 10. See the component air-inlets }
-  C_pa: { unit: J/(kg*K), value: '1006', eq: Table 21, page: 141, meaning: specific heat of air }
+  C_pa: { unit: J/(kg*K), value: '1006', table: '21', page: 141, meaning: specific heat of air }
   s_per_h: { unit: s/h, value: '3600', basis: Seconds in an hour. See the reading hours-and-seconds., meaning: conversion between flows per hour and per second }
   one_pascal: { unit: Pa, value: '1', basis: Ours. Any positive number does., meaning: margin that keeps P_ib strictly between P_low and P_high }
 
@@ -65,11 +65,11 @@ inputs:
   C_def_facade: { unit: m**3/(h*Pa**(2/3)), per: group, from: zone-wind-leaks, meaning: 'leakage coefficient of all facades of the group: Rat_f × C_def_façade of the zone (Eqs. 140 and 150). Table 29 divides it over four places, which this component does' }
   C_def_toit: { unit: m**3/(h*Pa**(2/3)), per: group, from: zone-wind-leaks, meaning: 'leakage coefficient of the roof of the group: Rat_t × C_def_toit of the zone (Table 29, p. 152). 0 for a group without a roof' }
   T_AN: { unit: degC, per: group, from: [unglazed-buffer-space.theta_et, glazed-buffer-space.theta_et, outdoor-climate.theta_ext], take: one, meaning: 'temperature of the air that reaches the inlets of the group: theta_ext, or that of the buffer space it passes first (p. 142, printed T_air_out). See the reading inlets-behind-a-buffer-space. The text has one value per group, also when only some inlets are behind a buffer space' }
-  M: { unit: m**3/h, per: group, meaning: 'module of all air inlets of the group together (Table 21). 0 without inlets, and in Th-B: see the reading inlets-of-the-project of bbio-ventilation' }
+  M: { unit: m**3/h, per: group, meaning: 'module of all air inlets of the group together (Table 21). 0 without inlets. In Th-B they count too: see the reading inlets-of-the-project of bbio-ventilation' }
   M_prime: { unit: m**3/h, per: group, meaning: 'module of their regulation defect (Table 21, printed M′)' }
   r: { unit: '1', per: group, meaning: 'what remains of the flow when it goes backward through the inlets of the group (Eq. 146, p. 148). 1 without an anti-backflow device, 0 when it closes fully. The pages call it a reduction or an attenuation, but it is the share that is left' }
-  q_m_spec_souffle: { unit: kg/s, per: group, from: [bbio-ventilation, balanced-ventilation-of-a-dwelling, extract-ventilation-of-a-dwelling, supply-fan, natural-and-hybrid-ventilation, ventilation-by-opening-windows], take: all, collect: { sum: system }, meaning: 'air that ventilation systems blow into the group, all systems together (Eqs. 153, 155, 157, 158 and 162). bbio-ventilation gives it in Th-B, and the component of the installed system in Th-C and Th-D' }
-  q_m_spec_repris: { unit: kg/s, per: group, from: [bbio-ventilation, balanced-ventilation-of-a-dwelling, extract-ventilation-of-a-dwelling, natural-and-hybrid-ventilation, ventilation-by-opening-windows, ventilation-flows-outside-homes], take: all, run: { ventilation-flows-outside-homes: extract }, only_with: { ventilation-flows-outside-homes: draws-air-out-only }, collect: { sum: system }, meaning: 'air that ventilation systems draw out of the group, all systems together, as a negative number (Eqs. 152, 154, 156, 159, 163, 165 and 166). See the reading sign-of-the-extracted-air' }
+  q_m_spec_souffle: { unit: kg/s, per: group, run: { supply-ducts-of-an-air-unit: neutral }, from: [bbio-ventilation, balanced-ventilation-of-a-dwelling, supply-ducts-of-an-air-unit, extract-ventilation-of-a-dwelling, supply-fan, natural-and-hybrid-ventilation, ventilation-by-opening-windows], take: all, collect: { sum: system }, only_with: systems-of-this-group, meaning: 'air that ventilation systems blow into the group, all systems together (Eqs. 153, 155, 157, 158 and 162). bbio-ventilation gives it in Th-B, and the component of the installed system in Th-C and Th-D' }
+  q_m_spec_repris: { unit: kg/s, per: group, from: [bbio-ventilation, balanced-ventilation-of-a-dwelling, flows-of-a-balanced-ventilation-unit, flows-of-an-air-handling-unit, supply-ducts-of-an-air-unit, extract-ventilation-of-a-dwelling, natural-and-hybrid-ventilation, ventilation-by-opening-windows, ventilation-flows-outside-homes], take: all, run: { flows-of-a-balanced-ventilation-unit: neutral, flows-of-an-air-handling-unit: neutral, supply-ducts-of-an-air-unit: neutral, ventilation-flows-outside-homes: extract }, only_with: { bbio-ventilation: systems-of-this-group, balanced-ventilation-of-a-dwelling: systems-of-this-group, extract-ventilation-of-a-dwelling: systems-of-this-group, natural-and-hybrid-ventilation: systems-of-this-group, ventilation-by-opening-windows: systems-of-this-group, flows-of-an-air-handling-unit: [air-flow-does-not-follow-the-need, systems-of-this-group], supply-ducts-of-an-air-unit: [air-flow-follows-the-need, systems-of-this-group], ventilation-flows-outside-homes: [draws-air-out-only, systems-of-this-group] }, collect: { sum: system }, meaning: 'air that ventilation systems draw out of the group, all systems together, as a negative number (Eqs. 152, 154, 156, 159, 163, 165 and 166). See the reading sign-of-the-extracted-air' }
 
 state:
   theta_i_fin: { unit: degC, per: group, from: group-heat-balance.theta_i_end, run: real-power, meaning: air temperature of the group at the end of the previous hour (Table 21), initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour. } }
@@ -107,7 +107,8 @@ functions:
   opening:
     of: { dP: Pa, module: m**3/h }
     unit: m**3/s
-    eq: 141, 143 and the formula without a number between them
+    eq: '141, 143'
+    basis: '141, 143 and the formula without a number between them'
     page: 147, 148
     is: C_d * (2 / rho_ref)**0.5 * (k_A * module * (dP_10 / abs(dP_ref_1))**0.5) * abs(dP)**0.5
     meaning: flow through a plain opening of the given module. q_main, q_high, q_v_1 and q_v_2 of the component air-inlets
@@ -121,7 +122,8 @@ functions:
   inlet:
     of: { dP: Pa, kind: choice, m1: m**3/h, m2: m**3/h, p1: Pa, p2: Pa, back: '1' }
     unit: m**3/s
-    eq: 141, 143 to 146 and the formula without a number on p. 148
+    eq: '141, 143 to 146'
+    basis: '141, 143 to 146 and the formula without a number on p. 148'
     page: 147, 148
     is: >
       -back * opening(dP, m1) if dP < 0 else opening(dP, m1) if kind == 'fixed' or dP <= p1
@@ -144,7 +146,8 @@ functions:
   m_inlet:
     of: { dP: Pa, kind: choice, m1: m**3/h, m2: m**3/h, p1: Pa, p2: Pa, back: '1', rho_a: kg/m**3, rho_i: kg/m**3 }
     unit: kg/s
-    eq: 160, Table 26
+    eq: '160'
+    basis: 'Table 26'
     page: 150, 155
     is: rho_of(dP, rho_a, rho_i) * (1 / 4 * inlet(dP, kind, m1, m2, p1, p2, back))
     meaning: mass flow at one of the four places, which has a quarter of the inlets of the group
@@ -158,13 +161,13 @@ equations:
   rho_int_m: { unit: kg/m**3, per: group, eq: 160 and 161, page: '155, 156', is: rho_int, meaning: the same for the air of the group }
   rho_AN_m: { unit: kg/m**3, per: group, eq: '160', page: 156, is: rho_AN, meaning: the same for the air that enters through the inlets }
 
-  h_tirage: { unit: m, eq: Below Tables 25 and 29, page: '149, 152', is: 'min(h_zone, h_max_1) if delta_permea_verticale == 1 else min(h_zone, h_max_0)', meaning: 'height over which the weight of the air counts. The formulas print this minimum. The name is ours' }
-  z_0: { unit: m, eq: 'Below Tables 25 and 29', page: '149, 152', is: z + h_plancher, meaning: 'altitude of the lowest point of the zone. The formulas print this sum. The name is ours' }
-  z_b: { unit: m, eq: Below Table 29, page: 152, is: z_0 + 0.25 * h_tirage, meaning: altitude of the low leaks }
-  z_h: { unit: m, eq: Below Table 29, page: 152, is: z_0 + 0.75 * h_tirage, meaning: altitude of the high leaks }
-  z_t: { unit: m, eq: Below Table 29, page: 152, is: z_0 + h_tirage, meaning: altitude of the roof leak }
-  z_EA_b: { unit: m, eq: Below Table 25, page: 149, is: z_0 + (0.25 if delta_permea_verticale == 1 else R_H_EA) * h_tirage, meaning: 'altitude of the low inlets. Printed zb, like that of the leaks, from which it differs without vertical air transfer' }
-  z_EA_h: { unit: m, eq: Below Table 25, page: 149, is: z_0 + (0.75 if delta_permea_verticale == 1 else R_H_EA) * h_tirage, meaning: 'altitude of the high inlets. Without vertical air transfer the page gives one altitude for all inlets' }
+  h_tirage: { unit: m, basis: 'Below Tables 25 and 29', page: '149, 152', is: 'min(h_zone, h_max_1) if delta_permea_verticale == 1 else min(h_zone, h_max_0)', meaning: 'height over which the weight of the air counts. The formulas print this minimum. The name is ours' }
+  z_0: { unit: m, basis: 'Below Tables 25 and 29', page: '149, 152', is: z + h_plancher, meaning: 'altitude of the lowest point of the zone. The formulas print this sum. The name is ours' }
+  z_b: { unit: m, basis: 'Below Table 29', page: 152, is: z_0 + 0.25 * h_tirage, meaning: altitude of the low leaks }
+  z_h: { unit: m, basis: 'Below Table 29', page: 152, is: z_0 + 0.75 * h_tirage, meaning: altitude of the high leaks }
+  z_t: { unit: m, basis: 'Below Table 29', page: 152, is: z_0 + h_tirage, meaning: altitude of the roof leak }
+  z_EA_b: { unit: m, basis: 'Below Table 25', page: 149, is: z_0 + (0.25 if delta_permea_verticale == 1 else R_H_EA) * h_tirage, meaning: 'altitude of the low inlets. Printed zb, like that of the leaks, from which it differs without vertical air transfer' }
+  z_EA_h: { unit: m, basis: 'Below Table 25', page: 149, is: z_0 + (0.75 if delta_permea_verticale == 1 else R_H_EA) * h_tirage, meaning: 'altitude of the high inlets. Without vertical air transfer the page gives one altitude for all inlets' }
 
   P_n_vb: { unit: Pa, per: group, eq: 135 to 137, page: 143, is: 'P_ext(Cp_v, rho_ext, V_ventc, z_b) - P_int(0, rho_int, z_b)', meaning: 'the P_ib at which no air passes the windward low leak: P_ext − P_int with P_ib left out. The name is ours. So are the eight that follow' }
   P_n_vh: { unit: Pa, per: group, eq: 135 to 137, page: 143, is: 'P_ext(Cp_v, rho_ext, V_ventc, z_h) - P_int(0, rho_int, z_h)', meaning: the same for the windward high leak }
@@ -175,7 +178,7 @@ equations:
   P_n_EA_vh: { unit: Pa, per: group, eq: 135 to 137, page: 143, is: 'P_ext(Cp_v, rho_ext, V_ventc, z_EA_h) - P_int(0, rho_int, z_EA_h)', meaning: the same for the windward high inlets }
   P_n_EA_sb: { unit: Pa, per: group, eq: 135 to 137, page: 143, is: 'P_ext(Cp_s, rho_ext, V_ventc, z_EA_b) - P_int(0, rho_int, z_EA_b)', meaning: the same for the leeward low inlets }
   P_n_EA_sh: { unit: Pa, per: group, eq: 135 to 137, page: 143, is: 'P_ext(Cp_s, rho_ext, V_ventc, z_EA_h) - P_int(0, rho_int, z_EA_h)', meaning: the same for the leeward high inlets }
-  C_def_quarter: { unit: m**3/(h*Pa**(2/3)), per: group, eq: Table 29, page: 152, is: 1 / 4 * C_def_facade, meaning: 'leakage coefficient at each of the four places on the facades' }
+  C_def_quarter: { unit: m**3/(h*Pa**(2/3)), per: group, basis: Table 29, page: 152, is: 1 / 4 * C_def_facade, meaning: 'leakage coefficient at each of the four places on the facades' }
 
   q_m_souffle_zone: { unit: kg/s, eq: '153', page: 154, is: 'sum_over(group, q_m_spec_souffle)', meaning: air blown into the zone }
   q_m_repris_zone: { unit: kg/s, eq: '152', page: 154, is: 'sum_over(group, q_m_spec_repris)', meaning: 'air drawn out of the zone, negative' }
@@ -247,10 +250,10 @@ equations:
   q_v_def_sb: { unit: m**3/h, per: group, eq: '151', page: 153, is: 'leak(dP_sb, C_def_quarter)', meaning: 'volume that passes the leeward low leak' }
   q_v_def_sh: { unit: m**3/h, per: group, eq: '151', page: 153, is: 'leak(dP_sh, C_def_quarter)', meaning: 'volume that passes the leeward high leak' }
   q_v_def_t: { unit: m**3/h, per: group, eq: '151', page: 153, is: 'leak(dP_t, C_def_toit)', meaning: 'volume that passes the roof leak' }
-  q_v_EA_vb: { unit: m**3/s, per: group, eq: 'Table 26, with the function inlet', page: '147, 148, 150', is: '1 / 4 * inlet(dP_EA_vb, regulation, M, M_prime, dP_1, dP_2, r)', meaning: volume that passes the windward low inlets }
-  q_v_EA_vh: { unit: m**3/s, per: group, eq: 'Table 26, with the function inlet', page: '147, 148, 150', is: '1 / 4 * inlet(dP_EA_vh, regulation, M, M_prime, dP_1, dP_2, r)', meaning: volume that passes the windward high inlets }
-  q_v_EA_sb: { unit: m**3/s, per: group, eq: 'Table 26, with the function inlet', page: '147, 148, 150', is: '1 / 4 * inlet(dP_EA_sb, regulation, M, M_prime, dP_1, dP_2, r)', meaning: volume that passes the leeward low inlets }
-  q_v_EA_sh: { unit: m**3/s, per: group, eq: 'Table 26, with the function inlet', page: '147, 148, 150', is: '1 / 4 * inlet(dP_EA_sh, regulation, M, M_prime, dP_1, dP_2, r)', meaning: volume that passes the leeward high inlets }
+  q_v_EA_vb: { unit: m**3/s, per: group, eq: '17, 147 to 149', basis: 'Table 26, with the function inlet', page: '147, 148, 150', is: '1 / 4 * inlet(dP_EA_vb, regulation, M, M_prime, dP_1, dP_2, r)', meaning: volume that passes the windward low inlets }
+  q_v_EA_vh: { unit: m**3/s, per: group, eq: '17, 147 to 149', basis: 'Table 26, with the function inlet', page: '147, 148, 150', is: '1 / 4 * inlet(dP_EA_vh, regulation, M, M_prime, dP_1, dP_2, r)', meaning: volume that passes the windward high inlets }
+  q_v_EA_sb: { unit: m**3/s, per: group, eq: '17, 147 to 149', basis: 'Table 26, with the function inlet', page: '147, 148, 150', is: '1 / 4 * inlet(dP_EA_sb, regulation, M, M_prime, dP_1, dP_2, r)', meaning: volume that passes the leeward low inlets }
+  q_v_EA_sh: { unit: m**3/s, per: group, eq: '17, 147 to 149', basis: 'Table 26, with the function inlet', page: '147, 148, 150', is: '1 / 4 * inlet(dP_EA_sh, regulation, M, M_prime, dP_1, dP_2, r)', meaning: volume that passes the leeward high inlets }
   q_m_def_vb: { unit: kg/s, per: group, eq: '161', page: 156, is: 'rho_of(dP_vb, rho_ext_m, rho_int_m) * (q_v_def_vb / s_per_h)', meaning: mass that passes the windward low leak }
   q_m_def_vh: { unit: kg/s, per: group, eq: '161', page: 156, is: 'rho_of(dP_vh, rho_ext_m, rho_int_m) * (q_v_def_vh / s_per_h)', meaning: mass that passes the windward high leak }
   q_m_def_sb: { unit: kg/s, per: group, eq: '161', page: 156, is: 'rho_of(dP_sb, rho_ext_m, rho_int_m) * (q_v_def_sb / s_per_h)', meaning: mass that passes the leeward low leak }
@@ -289,19 +292,19 @@ equations:
     { unit: kg/s, per: group, eq: '172', page: 158, is: 'min(q_m_EA_vb, 0) + min(q_m_EA_sb, 0) + min(q_m_EA_vh, 0) + min(q_m_EA_sh, 0) + min(q_m_def_vb, 0) + min(q_m_def_sb, 0) + min(q_m_def_vh, 0) + min(q_m_def_sh, 0) + min(q_m_def_t, 0)',
       meaning: 'air that leaves through the envelope, negative' }
   H_v_def:
-    { unit: W/K, eq: (34), page: 156, is: 'sum_over(group, C_pa * q_m_def)',
+    { unit: W/K, eq: '34', page: 156, is: 'sum_over(group, C_pa * q_m_def)',
       meaning: 'heat carried by the air through the leaks of the zone, per kelvin. See the reading flow-in-H_v_def. Eq. 2407 (p. 1362) reports its mean over January and February as the loss through the leaks' }
   Q_v_def_entr:
-    { unit: m**3/h, per: group, eq: '§5.6.3.10.1, no number', page: 160, is: 'max(q_v_def_vb, 0) + max(q_v_def_sb, 0) + max(q_v_def_vh, 0) + max(q_v_def_sh, 0) + max(q_v_def_t, 0)',
+    { unit: m**3/h, per: group, basis: '§5.6.3.10.1, no number', page: 160, is: 'max(q_v_def_vb, 0) + max(q_v_def_sb, 0) + max(q_v_def_vh, 0) + max(q_v_def_sh, 0) + max(q_v_def_t, 0)',
       meaning: 'volume that enters through the leaks' }
   Q_v_def_sort:
-    { unit: m**3/h, per: group, eq: '§5.6.3.10.1, no number', page: 160, is: 'min(q_v_def_vb, 0) + min(q_v_def_sb, 0) + min(q_v_def_vh, 0) + min(q_v_def_sh, 0) + min(q_v_def_t, 0)',
+    { unit: m**3/h, per: group, basis: '§5.6.3.10.1, no number', page: 160, is: 'min(q_v_def_vb, 0) + min(q_v_def_sb, 0) + min(q_v_def_vh, 0) + min(q_v_def_sh, 0) + min(q_v_def_t, 0)',
       meaning: 'volume that leaves through the leaks, negative' }
   Q_v_EA_entr:
-    { unit: m**3/h, per: group, eq: '§5.6.3.10.2, no number', page: 160, is: 's_per_h * (max(q_v_EA_vb, 0) + max(q_v_EA_sb, 0) + max(q_v_EA_vh, 0) + max(q_v_EA_sh, 0))',
+    { unit: m**3/h, per: group, basis: '§5.6.3.10.2, no number', page: 160, is: 's_per_h * (max(q_v_EA_vb, 0) + max(q_v_EA_sb, 0) + max(q_v_EA_vh, 0) + max(q_v_EA_sh, 0))',
       meaning: 'volume that enters through the inlets' }
   Q_v_EA_sort:
-    { unit: m**3/h, per: group, eq: '§5.6.3.10.2, no number', page: 160, is: 's_per_h * (min(q_v_EA_vb, 0) + min(q_v_EA_sb, 0) + min(q_v_EA_vh, 0) + min(q_v_EA_sh, 0))',
+    { unit: m**3/h, per: group, basis: '§5.6.3.10.2, no number', page: 160, is: 's_per_h * (min(q_v_EA_vb, 0) + min(q_v_EA_sb, 0) + min(q_v_EA_vh, 0) + min(q_v_EA_sh, 0))',
       meaning: 'volume that leaves through the inlets, negative' }
 
 outputs: [P_ib, q_m_def, q_m_EA, q_m_hall, q_m_neuf_EA, q_m_neuf_def, q_m_neuf, q_m_traversant, Q_v_def_entr, Q_v_def_sort, Q_v_EA_entr, Q_v_EA_sort, H_v_def, rho_int]
@@ -437,7 +440,7 @@ readings:
     in_2012: Tables 28 and 29, p. 187, and the list on p. 188 contradict each other in the same way.
     status: No official answer known. The previous official text prints the same.
   labels-high-and-low:
-    kind: error
+    kind: wording
     question: Which flow belongs to which height?
     where: Tables 26 and 29, pp. 150 and 152
     options:
@@ -452,7 +455,7 @@ readings:
     in_2012: >
       Tables 26 and 29, pp. 185 and 187, have the same flows in the same rows and also print z_b beside high and z_h beside
       low. 2020 corrected the altitudes and not the flows.
-    status: No result depends on it.
+    status: 'Table 21 (p. 140) settles it. No result depends on it.'
   share-of-the-zone-inlet:
     kind: wording
     question: Must the inlets of all groups first be added up and then shared out?

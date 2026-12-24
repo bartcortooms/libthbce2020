@@ -213,7 +213,8 @@ describe('One description for the questions and the plan', () => {
     // The door that was drawn is averaged into the walls in the place of the assumed one: 2.15 m² at 1.1.
     expect(doorM2).toBeCloseTo(2.15, 9)
     const netM2 = measureShape(shape).walls.reduce((sum, wall) => sum + wall.netM2, 0)
-    expect(envelope.wall.uValue).toBeCloseTo(0.22 + (2.15 * (1.1 - 0.22)) / netM2, 9)
+    // Its door, and the sill of its one window of 1.20 m.
+    expect(envelope.wall.uValue).toBeCloseTo(0.22 + (2.15 * (1.1 - 0.22) + 1.2 * 0.04) / netM2, 9)
   })
   it('keeps the windows of each kind of upper floor, and of a wall that is joined for a while', () => {
     const plan = behind({ storeys: 'two' })
@@ -370,6 +371,31 @@ describe('An upper floor smaller than the ground floor', () => {
     expect(withoutPlan(own)).not.toHaveProperty('plan')
     // Without a storey it waits, and it comes back.
     expect(measureShape(declare(describedInputs({ ...own, storeys: 'one' })).shape)).not.toHaveProperty('step')
+  })
+  it('has the junctions of its own outlines, under both roofs', () => {
+    const of = (plan, more) => {
+        const { junctions } = declare(describedInputs({ storeys: 'two', ...more, plan })).envelope
+        return Object.fromEntries(Object.entries(junctions).map(([kind, { psiValue }]) => [kind, psiValue]))
+      },
+      between = share => expect.closeTo(0.04 + 0.03 * share, 9)
+    // The upper floor is 6.3 × 8.3 m inside, with gables of 6.3 m. The lean-to has eaves of 8.3 m and two ends of 4.65 m.
+    expect(of(stepped)).toMatchObject({
+      wallRoof: between(12.6 / 29.2),
+      lowerWallRoof: between(9.3 / (8.3 + 9.3)),
+      roofStep: 0.26,
+      intermediateFloor: 0.26
+    })
+    expect(of(stepped)).not.toHaveProperty('garageEdge')
+    expect(of(stepped + '_rf').lowerWallRoof).toBe(0.18)
+    // With hips all round, the whole edge lies under the eaves.
+    expect(of('e1000.n1000.w1000.s1000_u200-200.e600.n600.w600.s600').lowerWallRoof).toBeCloseTo(0.04, 9)
+    // An L above the same L has the ends of its two wings: 7 m in front and 5 m on the right, outside.
+    expect(of('e700.n400.e500.n500.w1200.s900').wallRoof).toEqual(between((6.3 + 4.3) / (2 * (11.3 + 8.3))))
+    // A rectangle over an L has the gables of a rectangle.
+    expect(of('e700.n400.e500.n500.w1200.s900_u0-400.e1200.n500.w1200.s500').wallRoof).toEqual(
+      between(8.6 / (2 * (11.3 + 4.3)))
+    )
+    expect(of('e1200.n900.w1200.s900_c1-200-600-350', { storeys: 'one' }).garageEdge).toBe(0.05)
   })
 })
 

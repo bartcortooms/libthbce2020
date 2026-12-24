@@ -121,7 +121,7 @@ readings:
       Against it, the condition itself is written with resistances, and « de fait » can describe what mostly follows from it.
     status: No official answer known. Both are the same if the insulation has more than half of the resistance.
   how-to-measure:
-    kind: gap
+    kind: wording
     question: From where to where are the two resistances measured?
     where: 'p. 623 and the arrows R1 and R2 in Figures 98 and 99, pp. 623 and 624'
     options:
@@ -137,9 +137,11 @@ readings:
         in: caller
     chosen: layers-of-the-wall
     because: >
-      Page 623 speaks of the resistance of the wall, and not of its insulation. In Figure 98 n°2 the arrows run from the top of the floor covering to the middle of the pipes and on to the underside of the last layer, slab included. Figure 99 n°5 leaves out the covering and the slab, which resist little beside the insulation. No arrow reaches into the air.
-      The sheet does not say this in words.
-    status: No official answer known. It can matter much where other layers resist a lot. In a wall without a layer of insulation, insulation-only gives no answer.
+      Page 623 speaks of the resistance of the wall, and not of its insulation. In Figure 98 n°2 the arrows run from the top of the floor covering to the
+      middle of the pipes and on to the underside of the last layer, slab included. Figure 99 n°5 leaves out the covering and the slab, which resist little
+      beside the insulation. No arrow reaches into the air. The sheet does not say this in words. The Th-Bat rules define the resistance R of a wall as the
+      sum of its layers, « y compris celles des lames d’air éventuelles » (p. 244), and keep the faces apart.
+    status: 'Page 623 and the definition of the Th-Bat rules (p. 244) settle it together.'
   thickness-or-resistance:
     kind: wording
     question: Are thicknesses or resistances compared for a pipe within the insulation?

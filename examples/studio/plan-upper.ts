@@ -13,7 +13,8 @@ import {
   next,
   outward,
   prev,
-  reach
+  reach,
+  wallM
 } from './plan-house.ts'
 import type { Floor, LowerRoof, Plan, XY } from './plan-house.ts'
 
@@ -163,6 +164,8 @@ export interface LowerFacts {
   rise: number
   most: number
   outerM2: number
+  /** Of its edge along the outer walls, inside, what does not lie under the eaves but along an end of the slopes. */
+  gableM: number
   /** For each upper wall that steps back, the part of it that this roof hides. */
   hidden: { wall: number; areaM2: number }[]
 }
@@ -194,7 +197,8 @@ export function lowerFacts(upper: Floor, ground: Floor, lower: LowerRoof, above:
     slant = (depth: number) => Math.hypot(1, rise / depth)
   let covered = 0,
     slopes = 0,
-    gables = 0
+    gables = 0,
+    gableM = 0
   const cover = (area: number, depth: number) => {
     covered += area
     slopes += area * slant(depth)
@@ -213,8 +217,9 @@ export function lowerFacts(upper: Floor, ground: Floor, lower: LowerRoof, above:
             corner = u < 0.005 || u > length - 0.005,
             free = !corner || !turns(upper, steps, i, u > 0.005)
           // Beside a part that goes less far, only the difference is seen.
-          if (free && !(corner && above.joined(way, at)))
-            gables += (Math.max(0, depth - (beside?.depth ?? 0)) * rise) / 2
+          if (!free) return
+          gableM += Math.max(0, depth - (beside?.depth ?? wallM))
+          if (!(corner && above.joined(way, at))) gables += (Math.max(0, depth - (beside?.depth ?? 0)) * rise) / 2
         }
       end(from, [-t[0], -t[1]], close(list[k - 1]?.to ?? -1, from) ? list[k - 1] : undefined)
       end(to, t, close(list[k + 1]?.from ?? -1, to) ? list[k + 1] : undefined)
@@ -232,6 +237,7 @@ export function lowerFacts(upper: Floor, ground: Floor, lower: LowerRoof, above:
     rise,
     most,
     outerM2: areaM2 * (covered ? slopes / covered : 1) + gables,
+    gableM,
     hidden: steps.flatMap((list, wall) => {
       if (!list.length) return []
       const [first, last] = reach(upper, wall),

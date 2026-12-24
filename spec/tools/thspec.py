@@ -530,6 +530,10 @@ def same(a, b):
     return type(a) is type(b) and a == b
 
 
+# In these units an input is energy, if a component calculates it during the year. What is found once, before the first hour, is data
+ENERGY = {'Wh', 'kWh', 'W', 'kW', 'Wh/m**2', 'kWh/m**2'}
+
+
 def run_of(item, source):
     """The run of the component `source` that a link takes. `run` is one name, or one for each source that has runs. {run: words} if words choose it."""
     run = item.get('run')
@@ -540,6 +544,11 @@ def runs_of(item, source):
     """[(run, the words that must be true for it)] of a link, one for each run that it can take."""
     run = run_of(item, source)
     return [(one, [words] if isinstance(words, str) else words) for one, words in run.items()] if isinstance(run, dict) else [(run, [])]
+
+
+def run_there(item, run, now):
+    """The run of the source in the run `now` of this component. `same` is the one of that name, or the one that `names` gives for it."""
+    return (item.get('names') or {}).get(now, now) if run == 'same' else run
 
 
 
@@ -611,7 +620,7 @@ class Component:
             return f'{self.id}: {name} names a run and adds them all up' if run else None
         if runs and run != 'same' and run not in runs:
             return f'{self.id}: {name} must say which run of {other.id} it takes: {", ".join(runs)}'
-        if run == 'same' and not set(runs) & set(self.data.get('runs') or SERVICES):
+        if run == 'same' and not set(runs) & {run_there(item, run, now) for now in self.data.get('runs') or SERVICES}:
             return f'{self.id}: {name}: {other.id} has no run with the name of one here'
         if run and not runs and run not in SERVICES and (isinstance(item['from'], str) or isinstance(item['run'], dict)):
             return f'{self.id}: {name} names a run, and {other.id} has only one'

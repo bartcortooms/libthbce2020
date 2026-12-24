@@ -1,6 +1,6 @@
 id: balanced-ventilation-with-recirculated-air
 title: Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -57,7 +57,7 @@ inputs:
   A_cond_recyclage_saisi: { unit: m**2, meaning: 'outer area of these ducts, inside and outside the heated volume (Table 401, p. 1711). No effect if it is not known, for example 0' }
   R_recyclage: { unit: m**2*K/W, meaning: thermal resistance of the part of these ducts outside the heated volume }
   Ratvc_recyclage: { unit: '1', meaning: 'share of the area of these ducts in the heated volume, 0 to 1 (Table 401, p. 1711)' }
-  Pvent_rep_modeCH: { unit: W, meaning: 'power of the extract fan while the unit heats (Table 401, p. 1711), without the part that overcomes the resistance of the coil of the heat pump: see balanced-ventilation-with-a-heat-pump' }
+  Pvent_rep_modeCH: { unit: W, meaning: 'power of the extract fan while the unit heats (Table 401, p. 1711), without the part that overcomes the resistance of the coil of the heat pump. That part is in the tested power of the machine (pp. 1704 and 1705), so enter flow in m³/s × external static pressure of the test in Pa / 0.3' }
   Pvent_sou_modeCH: { unit: W, meaning: the same for the supply fan }
   Pvent_rep_modeFR: { unit: W, meaning: 'power of the extract fan while it cools, or 0' }
   Pvent_sou_modeFR: { unit: W, meaning: 'the same for the supply fan, or 0' }
@@ -97,7 +97,8 @@ functions:
   rho_dry:
     of: { theta: degC }
     unit: kg/m**3
-    eq: '3246 and 3261, and Figure 229'
+    eq: '3246, 3261'
+    basis: '3246 and 3261, and Figure 229'
     page: '1726, 1727, 1722'
     is: rho_ref * (T_0 + theta_ref) / (T_0 + theta)
     meaning: density of air without regard to its humidity
@@ -454,7 +455,7 @@ readings:
       Equation 3266 puts the largest of 0 and the difference around the extra heat only. Equation 3268 puts the smallest of 0 around the whole demand. Both are clear, so we follow them. Recirculation brings no more outdoor air, and the fans warm more in this mode, so the difference is often below 0 here. Then the warmth of the fans does not lower the demand, although their electricity is counted.
     status: Settled by the print.
   extra-heat-without-a-demand:
-    kind: gap
+    kind: wording
     question: Does a group that asks for no heat pay for the air that the unit blows in for another group, or for what was left over?
     where: Eq. 3266, p. 1728, with Figure 229, p. 1722
     options:
@@ -491,7 +492,7 @@ readings:
         says: The usual volume in Eqs. 3204 to 3206, and the mass of the first calculation in Eq. 3257. The two then belong to different flows.
         effect: not-calculated
       flow-of-the-hour:
-        says: The flow of the hour in all of them. balanced-ventilation-flows gives it as q_dep.
+        says: The flow of the hour in all of them. In an hour with stronger ventilation that is q_rafnoc of balanced-ventilation-flows, with q_fuites_rafnoc for the leaks, and in all others its q_dep and q_fuites. The links give the second.
       usual-flow:
         says: The usual flow in all of them.
         effect: elsewhere
@@ -536,7 +537,7 @@ readings:
       The equations add the leaks and can be calculated. Table 401 describes the flow in brackets as that "au niveau de la centrale". Mass is conserved either way, so we follow the equations. Page 1718 uses the same words for the other flows and adds the leaks too. With the default area the leaks are 0.4 % of the flow in class C, and 9 % if the class is not known.
     status: Settled by the equations.
   fresh-air-from-a-ground-duct:
-    kind: gap
+    kind: wording
     question: Which temperature has the fresh air if it comes through a duct in the ground?
     where: Figure 229, p. 1722, against Eqs. 488 to 491, p. 377
     options:
@@ -548,9 +549,9 @@ readings:
     chosen: outdoor-air
     because: >
       The figure sets the temperature of the fresh air equal to that outdoors, and sheet 16.18 never names such a duct.
-    status: No official answer known. It has no effect for a unit without a ground duct.
+    status: 'Figure 229 settles it as printed. No effect for a unit without a ground duct.'
   motor-of-the-exchanger:
-    kind: gap
+    kind: wording
     question: Is the motor of a rotary exchanger counted while the unit recirculates?
     where: Eq. 3248, p. 1726, against Eq. 497, p. 378
     options:
@@ -562,7 +563,7 @@ readings:
     chosen: not-counted
     because: >
       Equation 3248 adds the two fans and nothing else, and Table 401 calls the exchanger static, which has no motor.
-    status: No official answer known. It does not matter for a plate exchanger.
+    status: 'Eq. 3248 settles it as printed. No effect for a plate exchanger.'
 
 domain:
   - { require: 'id_ch * (1 - id_ch) == 0 and id_fr * (1 - id_fr) == 0', because: each says yes or no }

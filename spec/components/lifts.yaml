@@ -397,7 +397,7 @@ readings:
       would_choose: table
       against: 'The table of symbols (Table 309, pp. 1298 and 1299) gives 120 kg for a person, 75 W for the door drive and 13 s for the light. The list on p. 1300 has the same numbers in another order.'
   timer-of-the-light:
-    kind: gap
+    kind: contradiction
     question: Does the light of the cabin go out while the lift waits?
     where: Tempec, p. 1300, and Eqs. 2274 to 2276, p. 1304
     options:
@@ -520,7 +520,7 @@ readings:
       The page does not say what the three terms are. If they are nights, weekends and holidays, the nights of the last two are in the first term already. But the number is a convention, and the hours that remain, 1,668, are possible. It matters if the standby has steps, or if the night is longer than the standstill.
     status: No official answer known.
   zone-without-a-lift:
-    kind: gap
+    kind: wording
     question: What does a zone that no lift serves add?
     where: Eqs. 2282, 2296 and 2305, pp. 1305, 1306 and 1308
     options:
@@ -549,7 +549,7 @@ readings:
     because: The table starts at use 2, and nothing on the pages names houses.
     status: No official answer known.
   flag-of-the-standby:
-    kind: gap
+    kind: wording
     question: What does ScVeille decide?
     where: Pages 1295 and 1296, and the rules on p. 1304
     options:

@@ -17,9 +17,11 @@ how_to_use: >
   Pass i_rafnoc_active to the components of the same system. balanced-ventilation-flows and extract-ventilation-of-a-dwelling then give the flows of the hour (Eq. 775), and everything after them follows: masses, temperatures and the air balance of the rooms.
   extract-fan, supply-fan and balanced-ventilation-of-a-dwelling take the power of the fans for it (Eqs. 779 and 780), and the last one also opens the bypass (Eq. 776). So the extra flow never goes to zone-air-balance or air-entering-a-group by itself.
   Extra flows and ducts come from ducts-for-extra-ventilation, once per building. The normal flows must be calculated with the area of the ducts from there.
+  A system that people start by hand only (p. 461) has no code, and the sheet has no equation for it.
+  A unit on a ground duct or on a water loop keeps its normal flow in the heating season (pp. 432 and 440): give the other components 0 there.
   Codes 2 and 4 run all year, also while the heating is on. Whether that cools rooms that are being heated depends only on the settings with _mis, so check them.
   The previous method, Th-BCE 2012, has no sheet on this subject.
-  A water loop in the ground can also start the larger flows and fan powers: pass 1 to the other components in every hour outside the heating season in which its pump runs, see stronger-ventilation-with-the-pump of ground-water-loop. Not covered: a ground duct that works in step with this function (p. 432), extraction at low pressure (low-pressure-extract-fan has no other power for these hours), and air handling units. For these Eq. 777 sets the fresh air to 100 %, and Eq. 778 switches off frost protection, heating, cooling and humidifying of the air. A system without these parts always has 100 % fresh air (p. 353).
+  A water loop in the ground can also start the larger flows and fan powers: pass 1 to the other components in every hour outside the heating season in which its pump runs, see stronger-ventilation-with-the-pump of ground-water-loop. A ground duct can do the same, see stronger-ventilation-with-the-duct of ground-duct. Not covered: extraction at low pressure (low-pressure-extract-fan has no other power for these hours). Air handling units take i_rafnoc_active in their own components, see flows-of-a-balanced-ventilation-unit and flows-of-an-air-handling-unit. For these Eq. 777 sets the fresh air to 100 %, and Eq. 778 switches off frost protection, heating, cooling and humidifying of the air. A balanced unit of type 1 always has 100 % fresh air, also with such parts (p. 353).
 
 indexes:
   group: { meaning: a group of rooms that the system serves }
@@ -136,7 +138,7 @@ readings:
       would_choose: really-ran
       against: 'Table 75 (p. 464) calls the value of the previous hour the effective status, activated or not. These are its words for whether the function really ran.'
   other-conditions:
-    kind: gap
+    kind: wording
     question: Does the function depend on whether people are there, or on whether the heating or the cooling runs?
     where: The title of Figure 81, p. 467, and Table 75, p. 462, against Eq. 766, p. 466
     options:
@@ -155,7 +157,7 @@ readings:
     because: >
       No equation has another condition, and p. 465 says that the function works in the same way for every use. For the second option speaks only that the title of the figure ends with "en inoccupation" and that some symbols contain "inocc". In a home people are in at night, so it would leave little.
       Table 75 lists an indicator for homes and lodgings, ihebergement, that no equation of the sheet uses. As for heating, p. 466 allows codes 2 and 4 all year, without exception. As for cooling, p. 461 says only that the function lets it start later, and a note on p. 468 assumes for some units that no need for cooling remains.
-    status: No official answer known.
+    status: 'Page 466 settles it: the function depends on irafnoc_active, and the season allows it « toute l’année ».'
   last-hour-of-the-period:
     kind: wording
     question: Does the function still run in the hour that begins at the end time?

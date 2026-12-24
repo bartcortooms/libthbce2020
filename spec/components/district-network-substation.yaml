@@ -17,7 +17,7 @@ how_often: { is: hour }
 how_to_use: >
   Run it once per hour and per use, for a substation or a number of equal ones. A heat network (type 600) serves heating, hot water or both. A cold network (type 601) only cools, and is a generator of its own (p. 937).
   With both uses, run hot water first (p. 674). Its R_fonctecs leaves 1 − R_fonctecs of the hour for heating (p. 677). If that is 0, do not run heating: its results are 0.
-  Otherwise run heating in every hour of the heating season, also without demand, because the substation still loses heat. See the reading loss-without-demand. Run hot water when there is a demand, and also without one if id_ECS_seule is 1 and the substation works for hot water in this month (i_ecs_fonction = 1, p. 675). One that serves the whole year always does. The page writes “demand, or hot water only and in its months” without brackets: see the reading water-heater-of-the-whole-year of generation-control. Outside its season a use has no run, and its results are 0.
+  Otherwise run heating in every hour of the heating season, also without demand, because the substation still loses heat. See the reading loss-without-demand. Run hot water only in the months in which the substation works for it (i_ecs_fonction = 1, p. 675): when there is a demand, and also without one if id_ECS_seule is 1. See the reading demand-outside-the-months of demand-on-one-of-several-heaters. One that serves the whole year always does. The page writes “demand, or hot water only and in its months” without brackets: see the reading water-heater-of-the-whole-year of generation-control. Outside its season a use has no run, and its results are 0.
   Over the two runs of one hour the losses are those of one whole hour, if both have the same water temperature.
   Q_req comes from demand-on-one-of-several-heaters, or from generation-control if that does not run. For cooling it comes from demand-on-a-machine-that-cools, and with machines that take turns from heater-that-takes-turns. Keep Q_fou for the next hour. Do not add up the power of equal substations: P_Ess is that of one, and R_dim counts them.
   Q_cef_1_60, Q_cef_2_60 and Q_cef_3_60 go to energy-use-of-a-zone-or-building with energie reseau, for ch, fr and ecs. What the network itself loses in the street, and how it makes its heat, is not part of the sheet (p. 937).
@@ -215,8 +215,10 @@ readings:
           eta_eff: Q_fou / Q_cons if Q_cons > 0 else 1
     chosen: zero
     because: >
-      Page 668 sets the results of every heater to 0 at the start of a time step. In an hour without demand but with losses, Eq. 1477 itself gives 0. It happens for cooling without demand, and for hot water without demand in the heating season, which page 675 does not run. Against it, joule-generator returns 1 without demand.
-      No energy here depends on it.
+      Page 668 sets the results of every heater to 0 at the start of a time step. In an hour without demand but with losses, Eq. 1477 itself gives 0. It
+      happens for cooling without demand, and for hot water without demand in the heating season, which page 675 does not run. Against it, joule-generator
+      returns 1 without demand. No energy here depends on it. For a boiler and a cogenerator pp. 708 and 743 print it: « si Qcons(h) est nul, alors ηeff(h)
+      l’est également ».
     in_2012: Eq. 1314, p. 886, is the same.
     status: No official answer known.
   other-networks:
@@ -236,7 +238,7 @@ readings:
     in_2012: Tables 193 to 195, pp. 882–886, are the same.
     status: No official answer known.
   no-time-left:
-    kind: gap
+    kind: wording
     question: What is the load for heating if hot water took the whole hour?
     where: Eq. 1470, p. 937, with p. 677
     options:

@@ -1,0 +1,65 @@
+machine:
+  count: [R_dim, R_dim_autre, R_dim_suivant, N_pbe]
+  one:
+    cogeneration-unit: [P_th_chp_min, Pw_aux_sup0, Pw_aux_sup100, Pw_aux_veille, phi_thstab_30]
+    cold-store-co2-heat-pump: [Pabs_pc, W_aux_0]
+    cold-store-water-heat-pump: [Pabs_pc, W_aux_0]
+    combustion-boiler: [Q_po_30, Waux_int, Waux_nom, Wveille, P_max]
+    compact-unit-in-an-hour: [Pabs_pc, Pfou_pc_brut, W_aux_0]
+    demand-on-a-machine-that-cools: [P_ngen_fr]
+    demand-on-one-of-several-heaters: [P_ngen]
+    exchanger-of-a-tank-heater: [P_max]
+    gas-absorption-heat-pump-in-an-hour: [Pgazcons_pc, Paux_pc, Pfou_pc_brut, Paux0, Pertes40]
+    gas-engine-heat-pump-in-an-hour: [Pfou_pc, Paux_uext_pc, Paux_uint_pc, Paux0]
+    gas-water-heater: [Q_P0prev_1, Q_po_30, Q_P0prev]
+    heat-pump-extract-air-limit: [Pfou_pc_brut, Pabs_pc, Pech_source_amont_maxi, Pfou_source_amont_maxi]
+    heat-pump-hot-water-before-heating: [Pabs_pc, Pfou_pc_brut, W_aux_0]
+    heat-pump-in-an-hour: [Pabs_pc, Pfou_pc_brut, Pfou_source_amont_maxi, W_aux_0]
+    heater-that-takes-turns: [P_ngen, P_suivant]
+    solar-heat-pump-in-an-hour: [Pabs_pc, Pfou_pc_brut, W_aux_0]
+    two-part-store-heat-pump: [Pabs_pc, Pfou_pc_brut, W_aux_0]
+    warm-air-heater: [Q_po_30, Waux_nom, Q_P0prev_1, Q_P0prev]
+    waste-water-heat-pump-limit: [Pfou_pc_brut, Pabs_pc, P_max_source_act, Pfou_source_amont_maxi]
+    waste-water-vat-heat: [P_max_PAC]
+    wood-stove: [P_ngen, P_aux_vent]
+    heat-pump-source-pumps: [P_ngen]
+    exchanger-for-cooling-with-the-ground: [P_ngen_fr]
+    gas-radiator: [Waux_nom]
+    radiator-with-computers: [P_w_Qrad_veille, P_w_max_Qrad_pc, P_w_max_CM_pc]
+    boiler-with-computers: [P_nom_chaudiere, P_aux_electronique, P_aux_circulation]
+    loop-heater-with-computers: [P_nom_chaudiere, P_aux_electronique, P_aux_circulation]
+tank:
+  count: [Nb_assembl, nb_sto]
+  one:
+    central-solar-tank: [V_1, V_2, V_3, V_4, Q_fou_unit]
+    shared-solar-loop: [V_z_base, Q_sol_unit]
+    tank-draw-for-heating-through-an-exchanger: [V_z, Q_report_before, W_circ_prim_before, qv_unit, V_p, Q_w_sto_unit_report, W_circ_prim]
+    tank-draw-through-a-coil-with-a-separate-backup: [V_z, Q_report_before, Q_non_assuree_before, Q_prel_1, Q_prel_2, Q_prel_3, Q_prel_4, Q_inj_1, Q_inj_2,
+      Q_inj_3, Q_inj_4, Q_non_assuree, Q_w_sto_unit_report, Q_reste, V_p_coil]
+    tank-draw-through-a-coil: [V_z, Q_report_before, Q_prel_1, Q_prel_2, Q_prel_3, Q_prel_4, Q_inj_1, Q_inj_2, Q_inj_3, Q_inj_4, Q_w_sto_unit_report, V_p_coil]
+    tank-draw-through-an-exchanger-with-a-separate-backup: [V_z, Q_report_before, V_p, Q_w_sto_unit_report]
+    tank-draw-through-an-exchanger: [V_z, Q_report_before, V_p, Q_w_sto_unit_report]
+    tank-draw-with-a-separate-backup: [V_z, Q_report_before, V_p_before, V_p, Q_w_sto_unit_report, V_p_h]
+    tank-draw: [V_z, Q_report_before, Q_report_hour_1, V_p_before, V_p, Q_w_sto_unit_report, V_p_h]
+    variable-tank-demand: all
+    variable-tank-losses: all
+    variable-tank-refill: all
+    variable-tank-draw: [V_p_before, V_z_before, V_z, V_p, V_p_h, Q_report_before, Q_w_sto_unit_report]
+    tank-that-keeps-a-loop-warm: [V_z, Q_report_puisage, W_circ_prim_puis, V_p, Q_w_sto_unit_report, W_circ_prim_RB, W_circ_prim]
+    tank-totals-with-a-backup: [Q_cons_ap, W_aux_pro_ap, phi_vc_ap, phi_pertes_secondaire]
+    tank-totals: [Q_w_sto_unit_report, Q_w_sto_unit_report_ch, Q_cons, W_aux_pro, phi_pertes, phi_vc_base, W_circ_prim, W_circ_prim_ch]
+    tank-zones: all
+    two-tanks-in-series: all
+    tank-thermostat: all
+    tank-thermostat-of-a-backup: all
+    tank-losses: all
+    night-control-of-a-backup: all
+    tank-temperature-at-the-exchanger: all
+    tank-warmed-through-pipes: all
+    exchanger-of-a-tank-heater: [Q_req_sto, V_tot]
+    demand-on-shared-solar-tanks: [Q_unit]
+    exchanger-for-heating-in-an-hour: [qv_unit]
+  either: [boiler-with-computers, cogeneration-unit, combustion-boiler, joule-generator, heat-from-cold-rooms, refrigeration-tank-draw,
+    refrigeration-tank-totals, heat-pump-in-an-hour.Q_req, tank-zones.Q_inj_ap, central-solar-tank.V_1_centr, central-solar-tank.V_2_centr,
+    central-solar-tank.V_3_centr, central-solar-tank.V_4_centr, heating-from-a-solar-tank]
+

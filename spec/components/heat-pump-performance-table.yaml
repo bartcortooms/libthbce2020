@@ -17,7 +17,7 @@ summary: >
 how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once per machine and per use, before the first hour of the year. A machine that heats rooms and water has two pairs of tables, so run it twice. It covers electric machines on air, water and soil. For heating: outdoor air to water and
-  to room air, ground water to water and to room air, brine (water with antifreeze, from probes in the ground) to water, a water loop to room air, refrigerant pipes in the soil to water or to soil, and extracted air to the fresh air that is blown in. For hot water: outdoor air, extracted air, ambient air, ground water, brine and soil. It also has the two heat pumps around a tank with a cold reserve (sheet 16.21): store-co2, a CO2 heat pump on outdoor air, and store-water, which takes heat from the cold water of the tank.
+  to room air, ground water to water and to room air, brine (water with antifreeze, from probes in the ground) to water, a water loop to room air, refrigerant pipes in the soil to water or to soil (a floor that the refrigerant itself heats, p. 748), and extracted air to the fresh air that is blown in. For hot water: outdoor air, extracted air, ambient air, ground water, brine and soil. It also has the two heat pumps around a tank with a cold reserve (sheet 16.21): store-co2, a CO2 heat pump on outdoor air, and store-water, which takes heat from the cold water of the tank.
   The kind heating-solar-loop is a heat pump on unglazed solar collectors that only heats rooms (sheet 16.10, pp. 1560 to 1562). One that makes hot water has solar-heat-pump-performance-table.
   A machine for heating and hot water has the same source in both runs (Table 148, p. 760). A machine from extracted air to fresh air (heating-extract-to-air) stands in the ventilation unit of a home. If that unit also has a heat exchanger that works while it heats, or mixes in room air or outdoor air, enter it as heating-air with the results of heat-pump-of-a-ventilation-unit (pp. 1705 to 1708). An exchanger that the air passes by while the unit heats does not count (p. 1706). The tables for cooling are in cooling-machine-performance-table and cooling-machine-on-water-table.
   A machine that heats and cools the air of the rooms and warms a tank (Sys_thermo_ts = 5, Table 149, p. 761) has heating-air and dhw-outdoor here, and its cooling in cooling-machine-performance-table for the air of the rooms. Sheet 16.3 (Eq. 2570, p. 1429) gives this number to the units Aldes T.One AquaAir and Hitachi Triple C and changes nothing else. They serve one group of a home, and the electric element in their tank is a backup of its own (joule-generator).
@@ -815,7 +815,7 @@ readings:
       would_choose: 'water-at-23.5'
       against: 'The figure on p. 778 puts water at 23.5 °C third and 51 °C fourth. The text refers to the order of the table above, which can also mean this figure.'
   fifth-column-of-extract-air:
-    kind: error
+    kind: wording
     question: What number of columns does a maker enter for a machine from extracted air to fresh air that was tested at all five temperatures?
     where: Figure 119 and Table 156, p. 768
     options:
@@ -826,8 +826,10 @@ readings:
         effect: none
     chosen: five
     because: >
-      The table has five columns, and the printed list goes to six. Line 5 repeats the four temperatures of line 4 and ends with a comma, so a temperature seems to be missing there. The hot-water table for extracted air has 30 °C as its fifth (Table 180, p. 784), and this table has no such column. Both ways of counting enter the same cells, so no result depends on it.
-    status: Shown from the figure. No official correction known.
+      The table has five columns, and the printed list goes to six. The number only selects a line of the list, so the printed 6 works: it stands for all
+      five columns. We count the columns instead. Line 5 repeats the four temperatures of line 4 and ends with a comma, so a temperature seems to be missing
+      there. Page 750 describes the number as a count. Both ways enter the same cells, so no result depends on it.
+    status: 'No result depends on it.'
   rows-for-a-solar-loop:
     kind: gap
     question: What are the COP and the power in the other rows for a machine on solar collectors that only heats rooms?

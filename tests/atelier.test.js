@@ -2117,10 +2117,14 @@ describe('A described house', () => {
     expect(refused).toBeGreaterThan(50)
     expect(refused).toBeLessThan(300)
   })
-  /** The described house with the glazing of the example, and no door or shutter box in its walls. */
+  /** The described house with the glazing and the junctions of the example, and no door, shutter box or sill in its walls. */
   const withoutProducts = (house, plain) => {
     const { assembledSolarFactors, bareLight } = plain.envelope.windowTypes.clear
     house.envelope.wall = plain.envelope.wall
+    ;['wallRoof', 'wallFloor', 'outsideCorner'].forEach((kind, i) => {
+      const { psiValue, sfC, sfE } = plain.envelope.bridges[i]
+      Object.assign(house.envelope.junctions[kind], { psiValue, sfC, sfE })
+    })
     for (const type of Object.values(house.envelope.windowTypes))
       Object.assign(type, { assembledSolarFactors, bareLight })
     return house
@@ -2140,16 +2144,16 @@ describe('A described house', () => {
     // The windows lie lower or higher in the wall, and the rooms ask for 105 m³/h in place of 90.
     for (const key of ['bbio', 'dh', 'cep']) expect(Math.abs(b[key].value / a[key].value - 1), key).toBeLessThan(0.08)
   })
-  it('counts the assumed glazing, door and shutter boxes, and names them', () => {
+  it('counts the assumed glazing, door, shutter boxes and sills, and names them', () => {
     const { envelope, shape } = declare(describedInputs({})),
       { netM2, along } = {
         netM2: measureShape(shape).walls.reduce((sum, wall) => sum + wall.netM2, 0),
         along: shape.levels[0].openings.reduce((sum, { widthM }) => sum + widthM, 0)
       }
-    // A door of 1.94 m² at 1.1 and boxes of 0.3 m at 0.8 in walls at 0.22 W/(m²·K).
-    const more = 1.94 * (1.1 - 0.22) + along * 0.3 * (0.8 - 0.22)
+    // A door of 1.94 m² at 1.1, boxes of 0.3 m at 0.8 and sills at 0.04 W/(m·K), in walls at 0.22 W/(m²·K).
+    const more = 1.94 * (1.1 - 0.22) + along * (0.3 * (0.8 - 0.22) + 0.04)
     expect(envelope.wall.uValue).toBeCloseTo(0.22 + more / netM2, 9)
-    expect(envelope.wall.source).toMatch(/door of 1.94 m².*shutter boxes/)
+    expect(envelope.wall.source).toMatch(/door of 1.94 m².*shutter boxes.*window sills/)
     for (const { assembledSolarFactors, bareLight } of Object.values(envelope.windowTypes)) {
       for (const { sw1, sw2 } of Object.values(assembledSolarFactors)) {
         expect(sw1 + sw2).toBeLessThan(0.54 * 0.95)
@@ -2158,9 +2162,35 @@ describe('A described house', () => {
       expect(bareLight.tliSp).toBeLessThan(0.67 * 0.95)
     }
     const bare = declare({ ...describedInputs({}), shutters: false })
-    expect(bare.envelope.wall.uValue).toBeCloseTo(0.22 + (1.94 * (1.1 - 0.22)) / netM2, 9)
+    expect(bare.envelope.wall.uValue).toBeCloseTo(0.22 + (1.94 * (1.1 - 0.22) + along * 0.04) / netM2, 9)
     // The example keeps its own.
     expect(declare(defaults).envelope.wall.uValue).toBe(0.22)
+  })
+  it('takes usual junctions, each with its source', () => {
+    const of = (own, more) => declare({ ...describedInputs(own), ...more }).envelope.junctions
+    const psi = (...given) => Object.fromEntries(Object.entries(of(...given)).map(([kind, { psiValue }]) => [kind, psiValue]))
+    // 9 × 8 m outside is 8.3 × 7.3 m inside: two gables of 7.3 m in an edge of 31.2 m.
+    const two = { storeys: 'two', width: 9, depth: 8 }
+    expect(psi(two)).toEqual({
+      wallRoof: expect.closeTo(0.04 + (0.03 * 14.6) / 31.2, 9),
+      wallFloor: 0.16,
+      outsideCorner: 0.02,
+      insideCorner: 0.16,
+      intermediateFloor: 0.26,
+      ridge: 0.05
+    })
+    // An L without its corner of 3 × 2 m has two wings, which end in gables of 5.3 m.
+    const cut = { ...two, corner: 'back-left', cutWidth: 3, cutDepth: 2 }
+    expect(psi(cut).wallRoof).toBeCloseTo(0.04 + (0.03 * 10.6) / 31.2, 9)
+    // The library finds the same ends in the area of the slopes.
+    const { atticOuterM2, footprintM2 } = measureShape(shapeOf(settle({ ...cut, pitch: 45 })))
+    expect(atticOuterM2).toBeCloseTo(footprintM2 * Math.SQRT2 + (2 * 5.3 ** 2) / 4, 9)
+    // Slopes of 45° over 9.3 × 7.3 m: eaves of 9.3 m and four edges of 3.65 × √2 m.
+    const edges = 4 * 3.65 * Math.SQRT2
+    expect(psi({ storeys: 'slopes', width: 10, depth: 8, pitch: 45 }).wallRoof).toBeCloseTo((0.04 * 18.6 + 0.07 * edges) / (18.6 + edges), 9)
+    expect(psi({ ...two, roof: 'flat' }).wallRoof).toBe(0.18)
+    expect([1, 2, 3, 4, 5].map(inertia => psi(two, { inertia }).intermediateFloor)).toEqual([0.16, 0.16, 0.26, 0.26, 0.26])
+    for (const { source } of Object.values(of(two))) expect(source).toMatch(/Th-U 5\/5.* p\. \d+|Avis Technique|of our own/)
   })
   // Worked out by hand from the tables of Annexe IV. 1.2 × 1.2 m: Ks = 0.6 / 0.2 = 3 and K = 0.6 / 0.35 = 1.714.
   it.each([

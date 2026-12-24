@@ -342,7 +342,7 @@ readings:
     because: Both figures have a note that says it, and Table 236 names the coefficient (5, 7). Table 233 names it (2, 7), like those beside it. Its value is 0 in both, so there is no heat for hot water up to this temperature.
     status: The text itself settles it. No official answer known.
   below-the-table:
-    kind: gap
+    kind: wording
     question: What holds for temperatures outside the table?
     where: Page 908, which refers to sheet 8.23
     options:

@@ -94,9 +94,10 @@ readings:
           tau_charge: Q_fou / (P_max * one_hour) if P_max > 0 else (1 if Q_req > 0 else 0)
     chosen: no-load
     because: >
-      The page divides 0 by 0 (reason B). A tower that takes nothing away has no load, and pumps and fans follow the load. The heat stays for the next hour in both options. Two judges chose as we do, 95 % and 85 % sure.
+      The page divides 0 by 0 (reason B). A tower that takes nothing away has no load, and pumps and fans follow the load. The heat stays for the next hour
+      in both options. Two judges chose as we do, 95 % and 85 % sure. Three other sheets give a machine without power a load of 0 (pp. 886, 970 and 987).
     in_2012: The same equation (p. 623).
-    status: No official answer known.
+    status: 'No official answer known for this sheet.'
 
 domain:
   - { require: q_v_nom_tour >= 0 and P_pompes_tour >= 0 and P_vent_tour >= 0, because: 'Table 108 (p. 634) starts at 0' }

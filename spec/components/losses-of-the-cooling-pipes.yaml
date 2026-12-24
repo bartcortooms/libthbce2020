@@ -41,7 +41,7 @@ inputs:
   L_hvc: { unit: m, from: pipes-inside-or-outside.L_hvc, run: cooling-of-the-group, meaning: 'the same outside the heated volume. It has no default' }
   U_moyen_vc_fr: { unit: W/(m*K), meaning: 'average heat that these pipes take up per metre and per degree inside the heated volume. It has no default' }
   U_moyen_hvc_fr: { unit: W/(m*K), meaning: 'the same outside the heated volume. It has no default' }
-  P_aux_fr: { unit: W, meaning: 'electric power of the pump of these pipes. A pump that belongs to the cooler or to shared pipes is counted there. No effect if Mod_circ is 0' }
+  P_aux_fr: { unit: W, meaning: 'electric power of the pump of these pipes. With a heat pump or an electric cooler: if its test counts the part for its own exchanger, enter only the part for the pipes, otherwise the whole (p. 913). A pump that belongs to the cooler or to shared pipes is counted there. No effect if Mod_circ is 0' }
 
 equations:
   theta_moy: { unit: degC, eq: '881', page: 587, is: (theta_ret + theta_dep) / 2, meaning: 'average temperature of the water. The text takes supply and return pipes as equally long' }

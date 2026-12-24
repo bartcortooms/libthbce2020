@@ -60,7 +60,7 @@ readings:
     because: The product of two flows is no flow. Table 403 calls the first an additional flow and the second the flow after mixing (p. 1741), and the total is what passes the evaporator (p. 1738). Only the difference and the sum fit these words, and only then does the temperature lie between those of the two parts.
     status: The units settle it. No official answer known.
   more-stale-air-than-the-total:
-    kind: gap
+    kind: wording
     question: What if the ventilation gives more air than the unit needs at the evaporator?
     where: The formula for Qv_air_exterieur_add, p. 1743
     options:
@@ -107,7 +107,10 @@ readings:
         sets:
           rho_air_extrait: rho_ref
     chosen: at-its-temperature
-    because: The sheet names the density without a value. The total flow is a volume at the evaporator, so the stale air is counted at the temperature that it has there. Sheet 16.18, which gives this flow, uses the density of dry air at the temperature of each place (Eqs. 3219 and 3233). At 5 °C the difference is 5 %.
+    because: >
+      The sheet names the density without a value. The total flow is a volume at the evaporator, so the stale air is counted at the temperature that it has
+      there. Sheet 16.18, which gives this flow, uses the density of dry air at the temperature of each place (Eqs. 3219 and 3233). At 5 °C the difference
+      is 5 %. Sheet 6.4 also takes the density of extracted air at the temperature of that air, the one of the room (pp. 401 and 408).
     status: No official answer known.
   season-for-hot-water-only:
     kind: contradiction

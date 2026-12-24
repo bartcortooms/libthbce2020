@@ -15,9 +15,9 @@ how_to_use: >
   A car park that serves homes, offices and shops counts as one car park for each of these uses (p. 1323). Give each space to its use. If that is not known, share the spaces by reference area.
   Npl counts each space for a car as 1, each space for a motorcycle as 0.33 and each space for a bicycle as 0, and is rounded up (p. 1323). See the reading rounding-up. Round before you give Npl: the component does not. See also less-than-one-space. After sharing it over uses it need not be whole.
   The defaults of Eq. 2326 come as a set. If only some of the numbers are known, no rule says what to do. Figure 211 (p. 1332) asks for them in two groups: Pvent600 for homes, the four others for the rest.
-  An open car park, and one without fans, uses nothing here. Type is the same for the light (p. 1321). For a car park with a roof and open sides, give int without fans: ext means that the whole sky is visible (p. 1327). The auxiliary devices of the fans are not counted (p. 1318).
+  An open car park, and one without fans, uses nothing here. Type is the same for the light (p. 1321). For a car park with a roof and open sides, give int without fans: ext means that the whole sky is visible (p. 1327). The auxiliary devices of the fans are not counted (p. 1318). Outside homes neither is the electricity at rest nor the wind that airs the car park (p. 1319).
   Give Typeusage to car-park-light.
-  Table 320 lists the total of the year too, Event (Eq. 2346): add Pvent over all hours.
+  Table 320 lists the total of the year too, Event (Eq. 2346). It is in yearly-energy-of-a-car-park.
   Th-BCE 2012 has no sheet on this: a search of its text for car parks finds only their light, in two lists of lighting that it leaves out (pp. 19 and 480 of its PDF). So no reading here has an in_2012.
 
 indexes:
@@ -61,7 +61,7 @@ tables:
       '2': { '1': '0', '2': '0', '3': '0', '4': '0', '5': '0', '6': '0', '7': '0', '8': '0.19', '9': '0.19', '10': '0.19', '11': '0.095', '12': '0.095', '13': '0.095', '14': '0.095', '15': '0.095', '16': '0.095', '17': '0.19', '18': '0.19', '19': '0.19', '20': '0.095', '21': '0.095', '22': '0.095', '23': '0', '24': '0' }
 
 inputs:
-  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zones that this car park serves, by its number in Table 4 (p. 57): 1 houses, 2 flats, 3 offices, 17 shops' }
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], from: kind-of-residential-building.Usage_number, meaning: 'use of the zones that this car park serves, by its number in Table 4 (p. 57): 1 houses, 2 flats, 3 offices, 17 shops' }
   Type: { unit: choice, one_of: [int, ext], meaning: 'int for a closed car park, ext for an open one' }
   Vent: { unit: choice, one_of: ['yes', 'no'], meaning: whether it has fans }
   IsParamVentilationDefaut: { unit: '1', meaning: '1 if the flows and powers of the fans are not known and take their default, otherwise 0. See the reading default-flag' }
@@ -125,7 +125,7 @@ readings:
       Two things speak for the start. The same text says that nothing moves from 0 to 8 h, which fits only if column 8 begins at 8. And the columns for offices, 9 to 18, are then their opening hours, 9 to 19 h. The total of a day is the same either way.
     status: No official answer known.
   rounding-up:
-    kind: gap
+    kind: wording
     question: What is rounded up when there are spaces for motorcycles?
     where: Page 1323
     options:
@@ -139,7 +139,7 @@ readings:
     because: >
       The rule stands in the line on motorcycles, before the line on other spaces. It makes no difference while the spaces for cars are whole. They need not be after sharing them over several uses, and the page does not say whether to round before or after that.
       It is a matter of which Npl is given.
-    status: No official answer known.
+    status: 'Page 1323 settles it: the rule stands in the line on motorcycles and rounds « le nombre de places ainsi obtenu ».'
   default-flag:
     kind: contradiction
     question: Does IsParamVentilationDefaut = 1 mean that the defaults apply?
@@ -182,7 +182,7 @@ readings:
       would_choose: line
       against: 'The line above the table on page 1324 says that no cars move from 0 to 8 h, whatever the use. The table has movements in the hour that ends at 8.'
   more-air-than-the-fans-give:
-    kind: gap
+    kind: wording
     question: What if the car park needs more air than the fans give at their second speed?
     where: Eq. 2342, p. 1325
     options:
@@ -195,7 +195,7 @@ readings:
     chosen: as-printed
     because: >
       The page has no limit. The formula is the power of the second speed for a part of the hour, and above Dvent2 this part would be more than 1. With the default flows the air needed never comes near it in an ordinary car park.
-    status: No official answer known.
+    status: 'Eqs. 2341 and 2342 settle it as printed. The page has no limit.'
   closed-days-in-homes:
     kind: contradiction
     question: Do the fans of a car park for homes stop on closed days if they have no control?
@@ -248,7 +248,7 @@ readings:
       The page prints S_RT and its table of symbols does not have it. The sheet on light shares by SREF in the same sentence (p. 1333), and p. 1323 shares the parking spaces by reference area.
     status: No official answer known.
   which-zones:
-    kind: gap
+    kind: contradiction
     question: Which zones pay for the car park?
     where: §10.3.3.8, p. 1326, with pp. 1323 and 1327
     options:
@@ -262,7 +262,7 @@ readings:
     because: >
       Page 1327 describes a car park for the whole project and shares its light over each zone of the buildings. Page 1326 shares the fans over the different zones of the building. Against it, a car park is made for each kind of use (p. 1323), and p. 1327 also speaks of the zone that belongs to the car park.
       The total over all zones is the same either way. Do the same for the light and the fans.
-    status: No official answer known.
+    status: 'Pages 1326 and 1327 name all zones, and p. 1323 makes a car park for each kind of use. No official answer known.'
   time-for-each-movement:
     kind: wording
     question: How long do the fans of homes run for each car that moves, if they have a control?

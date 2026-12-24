@@ -4,7 +4,7 @@ about: 'A block of flats of one group. Collectors without glass on the roof warm
 things:
   building:
     is: 'the block of flats, with its weather, people and pipes'
-    words: [one-group, not-in-the-homes, one-network]
+    words: [one-group, not-in-the-homes, not-for-solar-air]
     runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-a-generation: all, air-around-the-generation: all, pipes-between-groups: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, reference-area: all, energy-use-of-a-zone-or-building: all, electricity-of-appliances: all, artificial-lighting: all, extract-fan: all, light-of-common-parts: all, heating-and-cooling-need: all, hot-water-needs: all, temperatures-of-the-heating-pipes: all, losses-of-the-heating-pipes: all }
   generation:
     is: 'the generation of heat, for the rooms and for hot water'
@@ -44,6 +44,7 @@ things:
     runs: { boiler-performance: all, combustion-boiler: all, demand-on-one-of-several-heaters: [heating] }
 
 has_none:
+  - { components: [losses-of-the-pipes-to-an-air-handling-unit, pipes-to-an-air-handling-unit], page: '568, 610', because: 'no air handling unit here has coils that a generation supplies, so there are no pipes to one' }
   - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
   - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
   - { components: [exchanger-for-cooling-with-the-ground], page: '963', because: 'no exchanger here takes cold from the ground or from ground water beside a machine' }
@@ -51,12 +52,11 @@ has_none:
   - { components: [tank-warmed-through-pipes], page: '1097, 1156', because: 'the heater gives its heat inside the tank, in the lowest zone (Eq. 1947), and not through water that enters higher up' }
   - { components: [exchanger-for-hot-water-in-an-hour, tank-that-keeps-a-loop-warm], page: '1138', because: 'no exchanger for hot water stands beside the tank, so there is no pump for one' }
   - { components: [tank-draw-for-heating-through-an-exchanger], page: '1118, 1120', because: 'no exchanger for the heating stands beside the tank, so there is no pump for one' }
-  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity], page: '1558, 1559', because: 'the pumps of the collectors and of the machine are in the electricity of the solar heat pump' }
-
+  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity, waste-water-heat-pump-pump], page: '1558, 1559, 1575, 1576', because: 'The source is a loop of solar collectors, not outdoor air, ground water, waste water or a tower. Its pumps count with the solar heat pump: see the readings electricity-of-the-pumps of solar-heat-pump-in-an-hour and pump-of-the-collectors' }
 left_out:
   - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'whether the building has a lift or an escalator is not described. Its electricity would come on top' }
-  - { components: [fans-of-the-emitters], page: '524', because: 'whether the emitters have fans is not described. Their electricity would come on top' }
-  - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes], page: '595, 608, 609', because: 'the block counts as one group and the file gives all pipes to that group. Shared pipes would add losses and a pump' }
+  - { components: [fans-of-the-emitters, emitter-cooled-by-the-ground], page: '524, 971, 986', because: 'The file does not say whether the emitters have fans, or whether ground water cools the rooms. The electricity of such fans and pumps, and that cold, would come on top' }
+  - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes], page: '595, 608, 609', because: 'The block counts as one group, and the file gives all heating pipes to that group. It describes no cooling. Shared pipes of either kind would add losses and a pump' }
 
 expected:
   - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_3_50, heat-of-several-heaters@generation/heating.Q_cef_engen_compte], zero: [tank-totals@tank.Q_cef_3_engen, tank-totals-with-a-backup@tank.Q_cef_3_engen_ap], page: '1389, 688, 670', because: 'one group, so the results are taken at once. The other parts are 0' }
@@ -142,21 +142,21 @@ expected:
   - { input: tank-totals@tank.phi_vc_base, from: nothing, page: '1558, 1163' }
   - { input: tank-totals@tank.Q_req_ECS, from: [generation-control@generation/hot-water.Q_req], page: '673, 1152, 1159' }
   - { input: tank-totals@tank.Q_cons, from: [solar-heat-pump-in-an-hour@pump/hot-water.Q_elec], page: '1163, 1558', because: 'with the electricity of the two pumps. tank-totals adds no auxiliaries to that of a heat pump' }
-  - { input: tank-totals@tank.W_aux_pro, from: nothing, page: '1163, 1558', because: '0: the pumps are in Q_cons already' }
+  - { input: tank-totals@tank.W_aux_pro, from: nothing, page: '1163, 1558', because: 'The two pumps are Waux_pro on p. 1558. By the reading electricity-of-the-pumps of solar-heat-pump-in-an-hour they are passed together with the machine in Q_cons, so 0 goes here' }
   - { input: tank-totals-with-a-backup@tank.Q_req_CH, from: nothing, page: '1155-1156' }
   - { input: tank-totals-with-a-backup@tank.Q_req_ECS, from: [generation-control@generation/hot-water.Q_req], page: '1152, 1163' }
   - { input: tank-totals-with-a-backup@tank.Q_cons_ap, from: [joule-generator@element/hot-water.Q_cons], page: '1163, 692' }
-  - { input: tank-totals-with-a-backup@tank.W_aux_pro_ap, from: nothing, zero: [joule-generator@element/hot-water.W_aux_pro], page: '1163, 692', because: 'electricity of the auxiliaries of the boiler, all for hot water' }
+  - { input: tank-totals-with-a-backup@tank.W_aux_pro_ap, from: nothing, zero: [joule-generator@element/hot-water.W_aux_pro], page: '692, 1163', because: 'The backup in the tank is an electric element, and an electric element has no auxiliaries (Eq. 1065)' }
   - { input: tank-totals-with-a-backup@tank.phi_vc_ap, from: nothing, zero: [joule-generator@element/hot-water.phi_vc], page: '1163, 692', because: 'an electric element loses nothing' }
-  - { input: heat-pump-part-load-data@pump/heating.Pabs_pivot_ch, from: [solar-heat-pump-performance-table@pump.Pabs_pivot], page: '808' }
-  - { input: heat-pump-part-load-data@pump/hot-water.Pabs_pivot_ch, from: [solar-heat-pump-performance-table@pump.Pabs_pivot], page: '808' }
+  - { input: heat-pump-part-load-data@pump/heating.Pabs_pivot_ch, from: [solar-heat-pump-performance-table@pump.Pabs_pivot], page: '808, 1546', because: 'A machine with two services takes the pivot of its heating table (p. 808). By the reading table-for-the-rooms of solar-heat-pump-performance-table this machine has one table for both uses, so its pivot counts' }
+  - { input: heat-pump-part-load-data@pump/hot-water.Pabs_pivot_ch, from: [solar-heat-pump-performance-table@pump.Pabs_pivot], page: '808, 1546', because: 'A machine with two services takes the pivot of its heating table (p. 808). By the reading table-for-the-rooms of solar-heat-pump-performance-table this machine has one table for both uses, so its pivot counts' }
   - { input: heat-pump-at-full-load@pump/heating.theta_amont, from: [loop-of-unglazed-collectors@loop.theta_boucle], page: '1553, 1558-1559' }
   - { input: heat-pump-at-full-load@pump/heating.theta_aval, from: [temperature-of-a-generation@generation.theta_aval_ch], page: '811, 671-672, 1559' }
   - { input: heat-pump-at-full-load@pump/hot-water.theta_amont, from: [loop-of-unglazed-collectors@loop.theta_boucle], page: '1553, 1558-1559' }
   - { input: heat-pump-at-full-load@pump/hot-water.theta_aval, from: [exchanger-of-a-tank-heater@pump/base.theta_aval], page: '811, 1149-1150, 1558' }
   - { input: exchanger-of-a-tank-heater@pump/base.theta_injecte_base, from: without-effect, page: '1097-1098', because: 'Only a heater joined by pipes at top and bottom uses it; here the exchanger is inside the tank.' }
   - { input: exchanger-of-a-tank-heater@pump/base.Q_req_sto, from: [tank-thermostat@tank.Q_req_sto_base], page: '1110, 1149' }
-  - { input: exchanger-of-a-tank-heater@pump/base.P_max, from: [heat-pump-at-full-load@pump/hot-water.Pfou_pc_brut], page: '813, 1558' }
+  - { input: exchanger-of-a-tank-heater@pump/base.P_max, from: [heat-pump-at-full-load@pump/hot-water.Pfou_pc_brut], page: '813, 1149', because: 'The pages give the exchanger no greatest power. By the readings rise-through-the-exchanger and temperature-of-the-greatest-power of exchanger-of-a-tank-heater it is the heat of one machine at full load, from a first run in the same hour at the temperature of the tank' }
   - { input: tank-temperature-at-the-exchanger@pump/base.V_1, from: [tank-losses@tank.V_z], page: '1091, 1096', because: 'half of the tank is warmed, so the four zones are equal' }
   - { input: tank-temperature-at-the-exchanger@pump/base.V_2, from: [tank-losses@tank.V_z], page: '1091, 1096', because: 'half of the tank is warmed, so the four zones are equal' }
   - { input: tank-temperature-at-the-exchanger@pump/base.V_3, from: [tank-losses@tank.V_z], page: '1091, 1096', because: 'half of the tank is warmed, so the four zones are equal' }
@@ -171,13 +171,13 @@ expected:
   - { input: demand-on-one-of-several-heaters@boiler/heating.R_fonctecs, from: nothing, page: '667-668, 704' }
   - { input: solar-heat-pump-in-an-hour@pump/hot-water.Q_req, from: [exchanger-of-a-tank-heater@pump/base.Q_req], page: '1149, 1558' }
   - { input: solar-heat-pump-in-an-hour@pump/hot-water.en_service, from: [tank-thermostat@tank.en_service], page: '667, 673, 1149' }
-  - { input: solar-heat-pump-in-an-hour@pump/hot-water.R_puis_dispo, from: nothing, page: '1558, 1559, 1575 and 1576' }
+  - { input: solar-heat-pump-in-an-hour@pump/hot-water.R_puis_dispo, from: nothing, page: 1558, because: 'Hot water comes first and has the whole hour. Rpuis_dispo is a result of this run, not an input' }
   - { input: solar-heat-pump-in-an-hour@pump/hot-water.theta_aval, from: [exchanger-of-a-tank-heater@pump/base.theta_aval], page: '1149-1150, 1558' }
   - { input: solar-heat-pump-in-an-hour@pump/hot-water.theta_avant, from: [loop-of-unglazed-collectors@loop.theta_boucle], page: '1558' }
   - { input: solar-heat-pump-in-an-hour@pump/heating.Q_req, from: [demand-on-one-of-several-heaters@pump/heating.Q_req], page: '680, 1559' }
   - { input: solar-heat-pump-in-an-hour@pump/heating.en_service, from: [demand-on-one-of-several-heaters@pump/heating.appel], page: '680' }
   - { input: solar-heat-pump-in-an-hour@pump/heating.i_ecs_seule, from: without-effect, page: '1559', because: 'The flowchart for the rooms does not use idECS_seul, and it is not called outside the season.' }
-  - { input: solar-heat-pump-in-an-hour@pump/heating.R_puis_dispo, from: [solar-heat-pump-in-an-hour@pump/hot-water.R_puis_reste], page: '1558, 1559, 1575 and 1576' }
+  - { input: solar-heat-pump-in-an-hour@pump/heating.R_puis_dispo, from: [solar-heat-pump-in-an-hour@pump/hot-water.R_puis_reste], page: '1558, 1559', because: 'The rooms get the part of the hour that the hot water leaves, 1 - LR' }
   - { input: solar-heat-pump-in-an-hour@pump/heating.theta_aval, from: [temperature-of-a-generation@generation.theta_aval_ch], page: '671-672, 1559' }
   - { input: solar-heat-pump-in-an-hour@pump/heating.theta_avant, from: [solar-heat-pump-in-an-hour@pump/hot-water.theta_sortie_PAC], page: '1559' }
   - { input: joule-generator@element/hot-water.Q_req, from: [tank-thermostat-of-a-backup@tank.Q_req_sto_ap], page: '1110, 1149, 1161, 692' }

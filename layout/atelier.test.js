@@ -908,7 +908,7 @@ describe('The visitor’s own house', () => {
     await calculated(page)
     // How far it was from real studies is said where the figures are read.
     expect(await page.locator('.honest').innerText()).toMatch(
-      /Près d’un plafond.*28\s% trop bas.*le DH de 12\s% trop bas/
+      /Près d’un plafond.*30\s% trop bas.*le DH de 15\s% trop bas/
     )
     // What is chosen beside the questions is an answer, and no change to measure.
     await choose(page, 'roof', 3)

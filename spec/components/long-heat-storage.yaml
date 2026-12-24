@@ -520,7 +520,7 @@ readings:
       Both notes name the mean itself and give it one value for the whole period. The mean then jumps in hours 25 and 337.
     status: No official answer known.
   start-of-the-14-day-mean:
-    kind: gap
+    kind: wording
     question: Why does the 14-day mean start at 19 °C when everything else starts at 18 °C?
     where: Note under Eq. 357, against the notes under Eqs. 353, 354 and 358, pp. 317–318
     options:
@@ -534,7 +534,7 @@ readings:
     because: >
       The number is explicit. The three other notes make a slip possible, but do not show one. Its effect is to warm the yearly mass by 1 K at the
       start, with heat taken from the group.
-    status: No official answer known.
+    status: 'The note on p. 318 settles it as printed. No official answer known on whether it was meant.'
   which-daily-temperature:
     kind: wording
     question: Do the means contain the temperature at the end of each hour or its average over the hour?

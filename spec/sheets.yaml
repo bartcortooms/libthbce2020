@@ -1,0 +1,197 @@
+# What tools/coverage.py needs beside the components.
+
+# Every sheet (fiche) with a calculation: its first and last page, and the equation numbers that it prints. Taken from the right margin of
+# the PDF named in STATUS.md. A number can stand on two sheets.
+sheets:
+  '3.1': { pages: [27, 33], numbers: '1 to 2' }
+  '3.2': { pages: [34, 52], numbers: '3 to 26' }
+  '4.1': { pages: [52, 63], numbers: '27 to 55' }
+  '4.5': { pages: [71, 79], numbers: '56 to 65' }
+  '4.6': { pages: [80, 94], numbers: '66 to 92' }
+  '4.7': { pages: [95, 97], numbers: '93 to 95' }
+  '5.3': { pages: [108, 117], numbers: '96 to 105' }
+  '5.4': { pages: [118, 127], numbers: '106 to 129' }
+  '5.5': { pages: [128, 135], numbers: '130' }
+  '5.6': { pages: [136, 160], numbers: '1, 17, 23, 34, 131 to 174' }
+  '5.9': { pages: [179, 218], numbers: '175 to 205' }
+  '5.10': { pages: [219, 244], numbers: '206 to 238' }
+  '5.11': { pages: [245, 250] }
+  '5.12': { pages: [251, 254], numbers: '239' }
+  '5.13': { pages: [255, 271], numbers: '240 to 256' }
+  '5.14': { pages: [272, 280], numbers: '257 to 282' }
+  '5.16': { pages: [284, 287], numbers: '283 to 287' }
+  '5.17': { pages: [288, 293], numbers: '288 to 297' }
+  '5.18': { pages: [294, 297], numbers: '298' }
+  '5.19': { pages: [298, 302], numbers: '299 to 306' }
+  '5.20': { pages: [303, 305], numbers: '307 to 310' }
+  '5.21': { pages: [306, 321], numbers: '311 to 373' }
+  '6.1': { pages: [321, 325], numbers: '374 to 382' }
+  '6.2': { pages: [326, 341], numbers: '383 to 439' }
+  '6.3': { pages: [342, 395], numbers: '386 to 618' }
+  '6.4': { pages: [396, 399], numbers: '619 to 627' }
+  '6.5': { pages: [400, 410], numbers: '628 to 672' }
+  '6.6': { pages: [411, 428], numbers: '673 to 714' }
+  '6.7': { pages: [429, 431], numbers: '715 to 718' }
+  '6.8': { pages: [432, 439], numbers: '719 to 731' }
+  '6.9': { pages: [440, 448], numbers: '732 to 749' }
+  '6.10': { pages: [449, 453], numbers: '750 to 752' }
+  '6.11': { pages: [454, 460], numbers: '753 to 757' }
+  '6.12': { pages: [461, 470], numbers: '758 to 780' }
+  '7.1': { pages: [470, 501], numbers: '781 to 790' }
+  '7.2': { pages: [502, 504], numbers: '791 to 794' }
+  '8.1': { pages: [504, 529], numbers: '795 to 828' }
+  '8.2': { pages: [530, 542] }
+  '8.3': { pages: [543, 550], numbers: '829 to 838' }
+  '8.4': { pages: [551, 555], numbers: '839 to 843' }
+  '8.5': { pages: [556, 561], numbers: '844 to 849' }
+  '8.7': { pages: [569, 580], numbers: '850 to 871' }
+  '8.8': { pages: [581, 587], numbers: '872 to 887' }
+  '8.9': { pages: [588, 602], numbers: '888 to 918' }
+  '8.10': { pages: [603, 609], numbers: '919 to 936' }
+  '8.11': { pages: [610, 618], numbers: '937 to 956' }
+  '8.12': { pages: [619, 622] }
+  '8.13': { pages: [623, 625] }
+  '8.15': { pages: [632, 646], numbers: '957 to 977' }
+  '8.16': { pages: [647, 652], numbers: '978 to 979' }
+  '8.17': { pages: [653, 689], numbers: '980 to 1064' }
+  '8.18': { pages: [690, 693], numbers: '1065 to 1071' }
+  '8.19': { pages: [694, 709], numbers: '1072 to 1118' }
+  '8.20': { pages: [710, 726], numbers: '1119 to 1172' }
+  '8.21': { pages: [727, 743], numbers: '1173 to 1224' }
+  '8.22': { pages: [744, 747], numbers: '1225 to 1237' }
+  '8.23': { pages: [748, 821], numbers: '1238 to 1338' }
+  '8.24': { pages: [822, 889], numbers: '1339 to 1366' }
+  '8.25': { pages: [890, 911], numbers: '1367 to 1401' }
+  '8.26': { pages: [912, 929], numbers: '1402 to 1457' }
+  '8.27': { pages: [930, 934], numbers: '1458 to 1466' }
+  '8.28': { pages: [935, 940], numbers: '1467 to 1483' }
+  '8.29': { pages: [941, 962], numbers: '1484 to 1568' }
+  '8.30': { pages: [963, 970], numbers: '1569 to 1595' }
+  '8.31': { pages: [971, 988], numbers: '1596 to 1645' }
+  '8.32': { pages: [989, 1002], numbers: '1646 to 1666' }
+  '8.33': { pages: [1003, 1019], numbers: '1667 to 1672' }
+  '9.5': { pages: [1042, 1048], numbers: '1673 to 1679' }
+  '9.6': { pages: [1049, 1066], numbers: '1680 to 1728' }
+  '9.7': { pages: [1067, 1073], numbers: '1729 to 1734' }
+  '9.8': { pages: [1074, 1085], numbers: '1735 to 1765' }
+  '9.9': { pages: [1086, 1099], numbers: '1766 to 1790' }
+  '9.10': { pages: [1100, 1113], numbers: '1791 to 1824' }
+  '9.11': { pages: [1114, 1123], numbers: '1825 to 1865' }
+  '9.12': { pages: [1124, 1146], numbers: '1866 to 1944' }
+  '9.13': { pages: [1147, 1151], numbers: '1945 to 1946' }
+  '9.14': { pages: [1152, 1163], numbers: '1947 to 1962' }
+  '9.15': { pages: [1164, 1170], numbers: '1963 to 1973' }
+  '9.16': { pages: [1171, 1196], numbers: '1974 to 2062' }
+  '9.17': { pages: [1197, 1213], numbers: '2063 to 2115' }
+  '9.18': { pages: [1214, 1218], numbers: '2116 to 2125' }
+  '9.19': { pages: [1219, 1228], numbers: '2126 to 2139' }
+  '9.20': { pages: [1229, 1240], numbers: '2140 to 2155' }
+  '9.21': { pages: [1241, 1268], numbers: '2156 to 2224' }
+  '9.22': { pages: [1269, 1289], numbers: '2225 to 2262' }
+  '9.23': { pages: [1290, 1293], numbers: '2263 to 2273' }
+  '9.24': { pages: [1294, 1295] }
+  '10.1': { pages: [1295, 1308], numbers: '2274 to 2310' }
+  '10.2': { pages: [1309, 1317], numbers: '2311 to 2325' }
+  '10.3': { pages: [1318, 1326], numbers: '2326 to 2346' }
+  '10.4': { pages: [1327, 1333], numbers: '2347 to 2354' }
+  '11.1': { pages: [1333, 1340], numbers: '2355 to 2365' }
+  '12.3': { pages: [1346, 1351], numbers: '2366 to 2373' }
+  '12.4': { pages: [1352, 1355], numbers: '2374' }
+  '13.1': { pages: [1355, 1364], numbers: '440, 2375 to 2411' }
+  '13.2': { pages: [1365, 1378], numbers: '2412 to 2492' }
+  '13.3': { pages: [1379, 1385], numbers: '2493 to 2496' }
+  '13.4': { pages: [1386, 1395], numbers: '2497 to 2541' }
+  '13.5': { pages: [1396, 1403], numbers: '2542 to 2551' }
+  '13.6': { pages: [1404, 1410], numbers: '2552 to 2553' }
+  '16.1': { pages: [1410, 1416], numbers: '2554 to 2566' }
+  '16.2': { pages: [1417, 1428], numbers: '2567 to 2569' }
+  '16.3': { pages: [1429, 1429], numbers: '2570' }
+  '16.4': { pages: [1430, 1436] }
+  '16.5': { pages: [1437, 1447], numbers: '2571 to 2582' }
+  '16.6': { pages: [1448, 1472], numbers: '2583 to 2603' }
+  '16.7': { pages: [1473, 1480], numbers: '2604 to 2613' }
+  '16.8': { pages: [1481, 1525], numbers: '2614 to 2823' }
+  '16.9': { pages: [1526, 1541], numbers: '2824 to 2891' }
+  '16.10': { pages: [1542, 1576], numbers: '2892 to 2925' }
+  '16.11': { pages: [1577, 1589], numbers: '2926 to 2936' }
+  '16.12': { pages: [1590, 1605], numbers: '2937 to 2977' }
+  '16.13': { pages: [1606, 1662], numbers: '2978 to 3133' }
+  '16.14': { pages: [1663, 1670], numbers: '3134 to 3146' }
+  '16.15': { pages: [1671, 1678], numbers: '3147 to 3157' }
+  '16.16': { pages: [1679, 1692], numbers: '3158 to 3168' }
+  '16.17': { pages: [1693, 1701], numbers: '3169 to 3182' }
+  '16.18': { pages: [1701, 1735], numbers: '3183 to 3280' }
+  '16.19': { pages: [1736, 1757], numbers: '3281 to 3289' }
+  '16.20': { pages: [1758, 1783], numbers: '3290 to 3313' }
+  '16.21': { pages: [1784, 1817], numbers: '3314 to 3327' }
+  '16.22': { pages: [1818, 1824], numbers: '3328 to 3337' }
+  '16.23': { pages: [1825, 1835], numbers: '3338 to 3380' }
+  '16.24': { pages: [1836, 1854], numbers: '3381 to 3387' }
+
+# Words for the column Equations of STATUS.md, after the numbers: tables, and formulas without a number.
+words:
+  adaptive-comfort-period: 'and the two searches on pp. 32–33'
+  air-around-the-generation: 'and p. 670 without a number'
+  air-entering-a-group: 'and the lists above them'
+  bbio-ventilation-flows: 'Table 56-1'
+  boiler-performance: 'Tables 116 and 118'
+  car-park-fans: 'Table 321'
+  car-park-light: 'Table 323'
+  ceiling-fans: 'Table 257'
+  cep-per-occupant: 'Table 342, Annexe II Eq. 131'
+  co2-heat-pump-performance-table: 'Tables 358–360'
+  cogeneration-performance: 'Tables 135–140'
+  combustion-boiler: 'Tables 120 and 121'
+  compact-unit-air-for-hot-water: 'and equations without a number'
+  compact-unit-in-an-hour: 'and the figures of sheet 16.19'
+  cooling-machine-performance-table: 'Tables 195–200'
+  default-heating-of-a-home: 'Tables 260–262 and 264–266'
+  demand-of-the-heat-modules-by-service: 'and section 16.8.4.3.4'
+  district-network-substation: 'Tables 247 and 248'
+  emitter-shares-of-linked-emitters: 'No numbers, pp. 540–542'
+  emitter-shares-with-a-stove: 'Tables without a number, pp. 533, 534, 536'
+  emitter-shares-with-an-air-unit: 'No numbers, p. 532'
+  equivalent-cooling-emitter-of-a-group: 'Tables 84, 86, 87'
+  equivalent-emitter-of-a-group: 'Tables 82, 83, 85, 87, 88'
+  escalators: 'Table 310'
+  exchanger-of-a-tank-heater: 'where the warmer water behind the exchanger is from the 2012 edition: this one only says that it is warmer'
+  extract-air-heat-pump-at-full-load: 'with the tables of sheet 16.6'
+  extract-air-heat-pump-performance-table: 'Tables 361–369 and others of sheet 16.6'
+  extract-ventilation-of-a-dwelling: 'Tables 57–60'
+  gas-radiator: 'in part, Tables 125, 126, 129 and 130'
+  gas-water-heater: 'Tables 125–127 and 131'
+  glazed-buffer-space: 'Table 19'
+  glazed-buffer-space-control: 'Tables 16–18, Figures 15–17'
+  greenhouse-gas-of-energy: 'Annexe II, Eqs. 72–75'
+  ground-duct: 'and the flows it needs'
+  heat-pump-part-load-data: 'Table 216'
+  heat-pump-performance-table: 'Tables 150–194'
+  heat-pump-soil-source: 'Table 245'
+  hot-water-pipes-of-a-group: 'Table 279'
+  hot-water-taps: 'Tables 273–275'
+  imaginary-hall: 'with the hall in the lists above 173 and 174'
+  legal-time: '§3.1.3 (p. 31) and the calendar of p. 56, which number no equation'
+  lifts: 'Tables 310–317'
+  long-heat-storage: 'where 329 and 330 are followed except if their difference is negative, as in a medium group with a heavy two-week class: the temperatures would run away, so nothing is exchanged there'
+  low-pressure-extract-fan: 'Table 63'
+  natural-and-hybrid-ventilation: 'Table 67'
+  natural-draught-in-a-duct: 'Table 66'
+  noise-class-of-a-window: 'None printed. §5.11.3–5.11.7, pp. 245–250, five tables'
+  outdoor-climate: 'Site values in §3.1.3 (pp. 31–32) and the wind (p. 41), which number no equation'
+  outdoor-temperatures-of-the-year: 'Definitions below 721'
+  ratio-psi: 'and the Th-Bat rules, p. 19'
+  restart-of-heating: 'Tables 92 and 93'
+  shading-by-horizon: '§3.2.3.14 and 15, which number no equation'
+  shared-solar-loop: 'from sheet 9.16'
+  shutter-automation: 'Figures 44 and 45'
+  solar-loop: 'Table 293'
+  solar-panels: 'Table 329'
+  tank-losses: 'Table 282'
+  two-tanks-in-series: 'From pp. 1161–1162'
+  unheated-space-factor: 'Th-Bat rules, formulas 4–7'
+  unheated-space-factor-default: 'Th-Bat rules, Tables 2–6'
+  venetian-blinds: 'Figures 34, 41–43, 46, 47, Table 34'
+  window-airflow: 'Table 43'
+  window-opening: 'Figures 61 and 62, Table 42'
+  zone-schedules: 'Tables 4–6'
+  zone-wind-leaks: 'Tables 22–24, 29 and 30'

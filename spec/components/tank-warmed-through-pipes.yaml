@@ -203,7 +203,7 @@ readings:
     because: The paragraph on mixing follows the last formula and comes once. The losses of an hour turn two zones around only if they are almost equally warm.
     status: The text settles it.
   zones-of-the-pipes:
-    kind: gap
+    kind: wording
     question: May the pipes end in other zones than the lowest and the highest?
     where: zp,base and Zinj,base in Table 281, p. 1089, against Eqs. 1788 and 1789, pp. 1098 and 1099
     options:
@@ -213,8 +213,11 @@ readings:
         says: Yes, each from 1 to 4, as the table allows.
         effect: not-calculated
     chosen: top-and-bottom
-    because: Page 1098 says that the water leaves, by convention, from the lowest zone, and that the piston moves the water of all zones. The paragraph is about pipes at the top and the bottom. The equations fill the tank from zone 4 down, and the number of the upper pipe stands in none of them.
-    status: No official answer known. No effect with the conventional values.
+    because: >
+      Page 1098 says that the water leaves, by convention, from the lowest zone, and that the piston moves the water of all zones. The paragraph is about
+      pipes at the top and the bottom. The equations fill the tank from zone 4 down, and the number of the upper pipe stands in none of them. Table 281 (p.
+      1089) gives the two zones the conventional values 1 and 4.
+    status: 'Page 1098 and the conventional values of Table 281 settle it together.'
   which-tanks:
     kind: contradiction
     question: For which tanks do these formulas not hold?

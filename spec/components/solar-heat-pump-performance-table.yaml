@@ -75,7 +75,7 @@ tables:
 
 inputs:
   theta_aval: { unit: choice, per: row, one_of: ['5', '15', '25', '35', '45', '55', '65'], meaning: 'temperature of the hot water in the row, in °C. Give all seven, in any order' }
-  Statut: { unit: choice, one_of: [certified, justified, declared, default], meaning: 'proof of the entered values, printed Statut_Donnee: 0, 1, 2 and 3 (Table 382, p. 1546)' }
+  Statut: { unit: choice, one_of: [certified, justified, declared, default], meaning: 'proof of the entered values, printed Statut_Donnee: 0, 1, 2 and 3 (Table 382, p. 1546). certified is by an independent body accredited to ISO/CEI 17065, justified by a test in an independent laboratory accredited to ISO/CEI 17025 (p. 1553)' }
   Val_COP: { unit: '1', meaning: 'COP at the pivot, for liquid of 10 °C and water of 45 °C, before any correction, printed COP_pivot. No effect with default, for example 0' }
   Val_COP_10_65: { unit: '1', meaning: 'the same for hot water at 65 °C, printed COP_10_65. It counts only with certified or justified. Otherwise give for example 0' }
   Val_Pabs: { unit: kW, meaning: 'electric power absorbed at the pivot, printed Pabs_pivot. There is no default for it' }

@@ -13,6 +13,7 @@ how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once per water heater, before the first hour of the year. ground-temperature-of-the-month takes the three results and gives theta_b for each month. The formulas of this sheet for the curve (Eqs. 2937 to 2940, p. 1598) are those of p. 920.
   theta_b is at once the upstream temperature of the machine (Eq. 2941): give it to heat-pump-at-full-load and heat-pump-in-an-hour as theta_amont. Do not run heat-pump-water-source or heat-pump-source-pumps for it.
+  The sheet is for the water heaters of the make AUER that work in this way (p. 1590).
   The sheet is for a floor heating or any other loop of water between 20 and 35 °C, connected to the machine without an exchanger, and for tanks of 50 to 400 L (p. 1590). The caller checks that.
   The steps for such a water heater are those of any heat pump at a tank, with four components of this sheet: this one, water-heater-on-heating-water-performance-table and water-heater-on-heating-water-part-load-data before the year, and in each hour water-heater-on-heating-water-effect-on-the-rooms after heat-pump-in-an-hour.
 
@@ -96,7 +97,7 @@ readings:
       In July the curve is at its lowest, 20 °C, although the rooms then warm the water and are warmer than that (p. 1590).
     status: The equations settle it. No official answer known.
   heat-that-the-water-can-give:
-    kind: gap
+    kind: wording
     question: Is there a limit to the heat that the machine can take from the water, for example in summer when the heating is off?
     where: Pages 1590 and 1598 to 1605, which name none
     options:
@@ -109,7 +110,7 @@ readings:
     because: >
       The equations of the sheet have no such term. The general sheet limits the power only for extracted air (Eq. 1291, p. 813).
       Two judges who saw only the pages chose this apart from each other, 93 and 90 % sure.
-    status: No official answer known.
+    status: 'Page 813 settles it: the limit is a special case for extracted air.'
   water-cooled-by-the-machine:
     kind: contradiction
     question: Is the upstream temperature that of the water that arrives, or the mean of the water in and out, as for other machines on water?

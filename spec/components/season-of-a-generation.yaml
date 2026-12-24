@@ -16,7 +16,7 @@ how_often: { is: day, page: 554 }
 how_to_use: >
   Run it once per generation and per day, in the energy calculation (Th-C) only, at the first hour of the day in UTC. The result holds for the whole day. See the readings hour-of-the-change and which-clock. A generation is a set of heaters or coolers that work together for one or more services (p. 653).
   Then run running-season-of-a-group for each group: that says whether the group itself is heated or cooled.
-  Aut_ch and Aut_fr go to generation-control and air-around-the-generation. They keep no memory from day to day. All memory is in season-of-the-day.
+  Aut_ch goes to generation-control, Aut_fr to the components for cooling, and both to air-around-the-generation. They keep no memory from day to day. All memory is in season-of-the-day and season-running-sums.
   A generation that only heats water has the groups that it serves with 0 and 0, and never a season. In a house with one group the season of a heater is that of the group.
   In Th-B there is no generation. For Th-D see the reading summer-comfort of running-season-of-a-group.
 
@@ -103,6 +103,27 @@ readings:
       sign: outvoted
       would_choose: repeated
       against: 'Page 551 says that all groups on a permanent connection share one season. With two linked generations, the formula calculated once does not give that.'
+  one-season-for-the-building:
+    kind: contradiction
+    question: Do all groups of a building share one heating season and one cooling season?
+    where: 'Page 102 against sheet 8.4, pp. 551 to 554'
+    options:
+      by-generation:
+        says: No. Each generation has the season of the groups that it serves, and a group can keep its own if its network can be shut off.
+      whole-building:
+        says: Yes. Enter all groups of the building as groups of every generation, with a permanent connection.
+        effect: elsewhere
+        in: caller
+    chosen: by-generation
+    because: >
+      Sheet 8.4 is the calculation. Page 551 compares the groups « desservis par une même génération », and lets their seasons differ if a network can be shut off (idraccord_reseaugen = 0, Table 90, p. 552). Neither would mean anything with one season for the whole building.
+      Against it, p. 102 says that the seasons are found for each group and then made the same for the whole building (« harmonisées pour l'ensemble du bâtiment »). That page describes how the sheets are joined and has no formula. In a building with one generation and a permanent connection both are the same.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: whole-building
+      against: 'Page 102 says that the seasons of the groups are made the same for the whole building.'
   which-clock:
     kind: wording
     question: In which time is the first hour of the day counted?

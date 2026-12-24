@@ -110,10 +110,11 @@ readings:
           eta_eff: Q_fouact / Q_consact if Q_consact > 0 else eta_H_sys_n / cent
     chosen: zero
     because: >
-      Page 668 sets the results of every heater to 0 at the start of a time step, so an hour without a call leaves 0. The sheet for other combustion heaters prints 0 for a heater at rest (Eq. 1152, p. 723).
-      Against it, joule-generator returns 1 also without demand, because Eq. 1065 has no condition. No energy here depends on it.
+      Page 668 sets the results of every heater to 0 at the start of a time step, so an hour without a call leaves 0. The sheet for other combustion heaters
+      prints 0 for a heater at rest (Eq. 1152, p. 723). Against it, joule-generator returns 1 also without demand, because Eq. 1065 has no condition. No
+      energy here depends on it. For boilers and small cogeneration, notes under the same formula say that the efficiency is 0 then (pp. 708 and 743).
     in_2012: Eq. 1209, p. 712, is the same.
-    status: No official answer known.
+    status: 'No official answer known for stoves. Their sheet has no such note.'
   heat-of-the-fan:
     kind: contradiction
     question: Does the electricity of the fan, or a part of the losses, warm the room?
@@ -155,7 +156,7 @@ readings:
     in_2012: Table 107, p. 644, and p. 711 differ in the same way.
     status: The text itself settles it, except for the number.
   several-powers:
-    kind: gap
+    kind: wording
     question: Which power counts for a stove that can burn at several?
     where: P_ngen in Table 141, p. 744, with §8.22.3.1.2, p. 746
     options:
@@ -257,9 +258,14 @@ readings:
         in: caller
     chosen: unchanged
     because: >
-      This sheet names four test standards and says nothing about certificates or declared values. Sheet 8.20 does so for gas stoves, warm air heaters and radiant heaters: there a justified value is lowered by 10 %, and a value declared by the maker is multiplied by 0.8, with an upper limit of 86 % (Eq. 1132, p. 720).
-      Those rules are given for the types of that sheet only.
-      FAQ RE2020 046 of the ministry (last changed on 20 June 2024) says in general that for values without a certificate, justified or declared, « la valeur retenue est dégradée de manière plus ou moins importante ». That speaks for the other option, but it gives no figure and does not name stoves. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 28), a proposal from before the text, says that stoves have no certified, justified or declared values, unlike the other generators, and wants to introduce them. Table 141 has none.
+      This sheet names four test standards and says nothing about certificates or declared values. Sheet 8.20 does so for gas stoves, warm air heaters and
+      radiant heaters: there a justified value is lowered by 10 %, and a value declared by the maker is multiplied by 0.8, with an upper limit of 86 % (Eq.
+      1132, p. 720). Those rules are given for the types of that sheet only. FAQ RE2020 046 of the ministry (last changed on 20 June 2024) says in general
+      that for values without a certificate, justified or declared, « la valeur retenue est dégradée de manière plus ou moins importante ». That speaks for
+      the other option, but it gives no figure and does not name stoves. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 28), a proposal
+      from before the text, says that stoves have no certified, justified or declared values, unlike the other generators, and wants to introduce them.
+      Table 141 has none. Annexe II says that the method itself names the data to which such a lowering applies, and by how much (page numbered 40). This
+      sheet names none.
     in_2012: Table 127, p. 709, says nothing about it either. Page 690 has the same rules for gas radiators.
     status: No official answer known. FAQ RE2020 046 of the ministry (last changed on 20 June 2024) is evidence against the choice, without a figure to use.
     doubt:
@@ -297,7 +303,7 @@ readings:
     in_2012: Table 127, p. 709, and Eq. 1199, p. 711, are the same.
     status: No official answer known.
   what-becomes-of-the-rest:
-    kind: gap
+    kind: wording
     question: Does the heat that is left over go to another heater or to the next hour?
     where: Table 141, p. 745
     options:

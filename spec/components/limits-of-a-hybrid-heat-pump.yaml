@@ -21,6 +21,7 @@ how_to_use: >
   Everything else, such as the part load, the power at rest and the losses of the boiler, comes from the maker (p. 1434) and follows the two general sheets.
 
   The sheet is for houses, detached or in a row, with a condensing boiler below 70 kW, a heat pump from outdoor air to water of at most 5 kW, and a tank of at most 500 L if the heat pump warms it (p. 1430). The emitters are radiators, floors, ceilings or fan coils with water. See the reading outside-the-scope.
+  The control must be able to start and stop each machine alone, know the performance of both, and use the better one in primary energy in steps of an hour or less (p. 1430).
 
 constants:
   theta_lim_max: { unit: degC, value: '100', section: 16.4.3.2, page: 1432, meaning: 'the value fixed for Theta_Max_Av, the highest that Table 143 allows (p. 751)' }
@@ -131,7 +132,7 @@ readings:
       would_choose: entered
       against: 'The formula describes when the control of the product changes over (p. 1432), and that does not depend on the proof of its COP. The table of hot water in the same sheet is judged by the COP before the correction (p. 1434).'
   pivot-of-which-service:
-    kind: gap
+    kind: contradiction
     question: Is it the pivot COP for heating or that for hot water?
     where: 'COPpivot, p. 1432. A heat pump for both has two tables'
     options:
@@ -144,7 +145,7 @@ readings:
     chosen: heating
     because: >
       The formula stands in the section on heating, has the design temperature of the heating beside it, and holds also for products whose heat pump makes no hot water. Against it, the lines above it say hot water. See the reading limits-for-which-service.
-    status: No official answer known.
+    status: 'The place of the formula says heating, and the lines above it speak of hot water. No official answer known.'
   several-networks:
     kind: gap
     question: Which departure temperature counts if a house has two networks, for example a warm floor and radiators, or none that is entered?
@@ -161,7 +162,7 @@ readings:
       The effect is small: ten degrees more or less in the water move the limit by 1 K.
     status: No official answer known.
   heat-pump-first:
-    kind: gap
+    kind: wording
     question: How do the heat pump and the boiler share the heating above the limit?
     where: '16.4.2, p. 1430, and 16.4.3.2, p. 1431, with p. 654'
     options:
@@ -178,7 +179,7 @@ readings:
     chosen: heat-pump-then-boiler
     because: >
       The sheet does not name the order of the generation. Page 1430 says that the control uses the better one and does not keep both from working when comfort needs it. Page 1431 says that the demand passes to the boiler when the heat pump stops. In a cascade the order follows performance, and what is missing goes to the next heater (p. 654). A generation with a tank is always a cascade (p. 673).
-    status: No official answer known. The pages lead to the choice.
+    status: 'Pages 1430 and 1431 settle it together.'
   tank-of-the-boiler:
     kind: contradiction
     question: If the boiler alone makes the hot water in a tank, what does the generation contain?

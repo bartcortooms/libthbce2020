@@ -245,7 +245,7 @@ readings:
         effect: elsewhere
         in: caller
     chosen: four-kinds
-    because: Table 275 defines the small bath by its volume and gives it a saving, which would otherwise be without use. Table 271 only lists codes, and describes 2 as a standard bath and 3 as a large one, which rules out row numbers. We use words in their place.
+    because: Table 275 defines the small bath by its volume and gives it a saving, which would otherwise be without use. Table 271 only lists codes, and describes 2 as a standard bath and 3 as a large one, which rules out row numbers. We use words in their place. The table on p. 1043 puts the lowest saving at 0.025, which only the small bath has.
     in_2012: 'The same two tables: Table 204, p. 934, with three codes, and Table 208, p. 940, with four rows.'
     status: No official answer known.
     doubt:

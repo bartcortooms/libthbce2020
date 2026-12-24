@@ -1,0 +1,102 @@
+id: waste-water-buffer-tank-draw
+title: Buffer tank of a heat pump on waste water after the heat of the hour before
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.13.5.3.3.2, Eqs. 3046 and 3047 (p. 1629)'
+  sheet: 16.13 C_GEN_PAC_sur_eaux_grises
+summary: >
+  Between the waste water vat and the heat pump of the ERS system stands a small buffer tank with clean water. The heat pump took heat from it in the hour before. This component gives the temperature that is left, with which the new hour starts.
+how_often: { is: hour }
+how_to_use: >
+  Run it first in the hour, once for each vat. waste-water-vat-heat takes the result and adds the heat of the vat.
+  heat-pump-at-full-load is then run at this temperature of the source and at the temperature of the hot water tank after the draws of this hour (theta_b_moy_ech of tank-temperature-at-the-exchanger). Only Pfou_pc_brut of that run counts, as the greatest heat of the machine in waste-water-vat-heat. Its other runs in the hour have the source at theta_retour_amont of waste-water-vat-heat.
+
+constants:
+  rho_w: { unit: kg/L, value: '1', page: 1623, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', page: 1624, meaning: 'specific heat of water. The table prints W/kg.K, which is no specific heat. The value is the one in Wh of the other sheets' }
+  one_hour: { unit: h, value: '1', eq: '3046', page: 1629, meaning: length of a time step }
+
+inputs:
+  V_ballon_amont: { unit: L, meaning: volume of the buffer tank }
+  R_dim: { unit: '1', meaning: 'number of equal heat pumps. Page 1621 calls it ratio de dimensionnement, and p. 1634 the number of equal machines' }
+
+state:
+  theta_ballon_1: { unit: degC, from: waste-water-vat-heat.theta_retour_amont, meaning: 'temperature of the buffer tank in the hour before, printed θamontBallonPAC(h−1)', initial: { is: theta_amb_first, because: 'Ours, so that Eq. 3070 holds. See the reading first-hour-of-the-buffer-tank of waste-water-vat-heat' } }
+  phi_rejet_1: { unit: W, from: heat-pump-in-an-hour.phi_rejet, run: hot-water, meaning: 'what all machines gave to their source in the hour before. It is negative, because they took heat', initial: { is: 0, because: 'Ours. The machine did not run before the first hour' } }
+
+equations:
+  C_ballon: { unit: Wh/K, basis: 'The product ρw cw VBallonAmont of Eq. 3047. The name is ours', is: rho_w * c_w * V_ballon_amont, meaning: heat that warms the buffer tank by one degree }
+  P_amont_PAC_1: { unit: W, basis: 'Eq. 3046, p. 1629, has the name without a formula. See the reading heat-of-one-machine', is: -phi_rejet_1 / R_dim, meaning: heat that one machine took in the hour before }
+  Q_amont_PAC_1: { unit: Wh, eq: '3046', page: 1629, is: P_amont_PAC_1 * one_hour, meaning: 'the same as an energy. The table on p. 1621 gives J. With cw in Wh it must be Wh' }
+  theta_ballon_prelev: { unit: degC, eq: '3047', page: 1629, is: theta_ballon_1 - Q_amont_PAC_1 * R_dim / C_ballon, meaning: 'temperature of the buffer tank after the machines have taken the heat of the hour before, printed θamontBallonPACprélèv(h). See the reading below-the-lowest-temperature' }
+
+outputs: [theta_ballon_prelev]
+
+readings:
+  heat-taken-or-heat-given:
+    kind: wording
+    question: Is the heat that leaves the buffer tank that which the machine takes, or that which it gives to the hot water?
+    where: 'PamontPAC, Eq. 3046, p. 1629, which no table defines, with QamontPAC, p. 1621, and p. 1619'
+    options:
+      taken:
+        says: 'That which it takes: the heat that it gives, without the electricity of its compressor.'
+      given:
+        says: 'That which it gives. The electricity then comes out of the water too. Pass minus Q_fou of heat-pump-in-an-hour as phi_rejet_1.'
+        effect: elsewhere
+        in: caller
+    chosen: taken
+    because: 'Page 1621 and the sentence above Eq. 3046 speak of the heat taken from the source. The other would break the balance: the electricity goes into the hot water and not out of the vat. For the other system the sheet does take the heat given (p. 1619): see the reading heat-given-or-heat-taken of waste-water-tank.'
+    status: The text and the balance settle it.
+  below-the-lowest-temperature:
+    kind: gap
+    question: Can the buffer tank become colder than the lowest temperature for the machine?
+    where: 'Eq. 3047, p. 1629, with θamontMin, p. 1621'
+    options:
+      as-it-comes:
+        says: 'Yes. The formula has no lower limit.'
+      never-below:
+        says: 'No. Take θamontMin if the result is lower.'
+        effect: elsewhere
+        in: caller
+    chosen: as-it-comes
+    because: 'The formula is a balance, and a limit would make heat from nothing. waste-water-heat-pump-limit already stops the machine at the heat above that temperature. What is left is small: as in Eq. 1333 (p. 820) a machine at its limit takes a little more than that, at most its power at rest. For 50 W and 500 L that is less than 0.1 °C in an hour.'
+    status: The formula as printed.
+  heat-of-one-machine:
+    kind: wording
+    question: Is the heat taken in the hour before that of one machine or of all?
+    where: 'Eqs. 3046 and 3047, p. 1629, with Eqs. 1332 to 1334, p. 820'
+    options:
+      of-one-machine:
+        says: 'Of one machine, because Eq. 3047 multiplies it by their number.'
+      of-all-machines:
+        says: 'Of all machines, and Eq. 3047 multiplies it once more.'
+        sets:
+          P_amont_PAC_1: -phi_rejet_1
+    chosen: of-one-machine
+    because: 'Each machine takes its heat once. The sheet on heat pumps gives the heat for all machines together (Eqs. 1332 to 1334), so we divide it by their number first. Multiplied twice, three machines would cool the buffer tank by three times what they took. phi_rejet leaves out the electricity at rest.'
+    status: The balance of the buffer tank settles it.
+
+domain:
+  - { require: V_ballon_amont > 0, because: 'the formula divides by it' }
+  - { require: R_dim >= 1 and R_dim == floor(R_dim), because: 'it counts machines (p. 1634)' }
+  - { require: phi_rejet_1 <= 0, because: a machine that makes hot water takes heat from its source }
+
+properties:
+  - name: the buffer tank loses the heat that all machines took
+    zero: C_ballon * (theta_ballon_1 - theta_ballon_prelev) + phi_rejet_1 * one_hour
+  - name: a machine that stood still leaves the buffer tank as it was
+    when: phi_rejet_1 == 0
+    zero: theta_ballon_prelev - theta_ballon_1
+  - name: the machine never warms its source
+    true: theta_ballon_prelev <= theta_ballon_1
+  - name: how many machines share the heat does not matter
+    scale: { by: '3', of: [R_dim] }
+  - name: only differences of temperature matter
+    shift: { by: '3', of: [theta_ballon_1], outputs: [theta_ballon_prelev] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed

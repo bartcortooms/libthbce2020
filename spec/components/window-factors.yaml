@@ -366,7 +366,7 @@ readings:
     where: Eq. 215, p. 238, against Table 35, p. 225
     options:
       as-printed:
-        says: Eq. 215 subtracts 0.1, whatever is left. The factor is then below 0, and window-heat-and-light refuses it.
+        says: Eq. 215 subtracts 0.1, whatever is left. The factor is then below 0. Its three parts each stop at 0 with the chosen parts-of-the-default, so nothing changes.
         effect: as-printed
       not-below-zero:
         says: The factor is never below 0.

@@ -1,6 +1,6 @@
 {
  "component": "cogeneration-unit",
- "version": "0.1.3",
+ "version": "0.1.4",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -12601,6 +12601,38 @@
    "expect": "refused"
   },
   {
+   "id": "refused-half-a-machine",
+   "origin": "evaluator",
+   "given": {
+    "ind_condensation": "standard",
+    "id_app_inte": "with-burner",
+    "id_fougen": "both",
+    "id_raccord_gnr": "permanent",
+    "R_dim": 1.5,
+    "id_pos_gen": 1,
+    "P_th_sup0": 10,
+    "P_th_sup100": 20,
+    "P_th_chp_min": 6,
+    "PCSI": 1.11,
+    "eta_th_sup0": 60,
+    "eta_el_sup0": 24,
+    "eta_th_sup100": 75,
+    "eta_el_sup100": 15,
+    "Pw_aux_sup0": 140,
+    "Pw_aux_sup100": 190,
+    "phi_thstab_30": 256,
+    "Pw_aux_veille": 15,
+    "Q_req_ecs": 2000,
+    "Q_req_ch": 6000,
+    "theta_aval_ecs": 55,
+    "theta_aval_ch": 40,
+    "theta_amb": 20,
+    "Aut_ch": 1,
+    "id_encl": 1
+   },
+   "expect": "refused"
+  },
+  {
    "id": "refused-engine-without-power",
    "origin": "evaluator",
    "given": {
@@ -13465,7 +13497,7 @@
    "expect": "refused"
   },
   {
-   "id": "random-70",
+   "id": "random-71",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -13567,7 +13599,7 @@
    }
   },
   {
-   "id": "random-71",
+   "id": "random-72",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -13669,7 +13701,7 @@
    }
   },
   {
-   "id": "random-72",
+   "id": "random-73",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -13771,7 +13803,7 @@
    }
   },
   {
-   "id": "random-73",
+   "id": "random-74",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -13873,7 +13905,7 @@
    }
   },
   {
-   "id": "random-74",
+   "id": "random-75",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -13975,7 +14007,7 @@
    }
   },
   {
-   "id": "random-75",
+   "id": "random-76",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -14077,7 +14109,7 @@
    }
   },
   {
-   "id": "random-76",
+   "id": "random-77",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -14179,7 +14211,7 @@
    }
   },
   {
-   "id": "random-77",
+   "id": "random-78",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -14281,7 +14313,7 @@
    }
   },
   {
-   "id": "random-78",
+   "id": "random-79",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -14383,7 +14415,7 @@
    }
   },
   {
-   "id": "random-79",
+   "id": "random-80",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -14485,7 +14517,7 @@
    }
   },
   {
-   "id": "random-80",
+   "id": "random-81",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -14587,7 +14619,7 @@
    }
   },
   {
-   "id": "random-81",
+   "id": "random-82",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -14689,7 +14721,7 @@
    }
   },
   {
-   "id": "random-82",
+   "id": "random-83",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -14791,7 +14823,7 @@
    }
   },
   {
-   "id": "random-83",
+   "id": "random-84",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -14893,7 +14925,7 @@
    }
   },
   {
-   "id": "random-84",
+   "id": "random-85",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -14995,7 +15027,7 @@
    }
   },
   {
-   "id": "random-85",
+   "id": "random-86",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -15097,7 +15129,7 @@
    }
   },
   {
-   "id": "random-86",
+   "id": "random-87",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -15199,7 +15231,7 @@
    }
   },
   {
-   "id": "random-87",
+   "id": "random-88",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -15301,7 +15333,7 @@
    }
   },
   {
-   "id": "random-88",
+   "id": "random-89",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -15403,7 +15435,7 @@
    }
   },
   {
-   "id": "random-89",
+   "id": "random-90",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -15505,7 +15537,7 @@
    }
   },
   {
-   "id": "random-90",
+   "id": "random-91",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -15607,7 +15639,7 @@
    }
   },
   {
-   "id": "random-91",
+   "id": "random-92",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -15709,7 +15741,7 @@
    }
   },
   {
-   "id": "random-92",
+   "id": "random-93",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -15811,7 +15843,7 @@
    }
   },
   {
-   "id": "random-93",
+   "id": "random-94",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -15913,7 +15945,7 @@
    }
   },
   {
-   "id": "random-94",
+   "id": "random-95",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -16015,7 +16047,7 @@
    }
   },
   {
-   "id": "random-95",
+   "id": "random-96",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -16117,7 +16149,7 @@
    }
   },
   {
-   "id": "random-96",
+   "id": "random-97",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -16219,7 +16251,7 @@
    }
   },
   {
-   "id": "random-97",
+   "id": "random-98",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -16321,7 +16353,7 @@
    }
   },
   {
-   "id": "random-98",
+   "id": "random-99",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -16423,7 +16455,7 @@
    }
   },
   {
-   "id": "random-99",
+   "id": "random-100",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -16525,7 +16557,7 @@
    }
   },
   {
-   "id": "random-100",
+   "id": "random-101",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -16627,7 +16659,7 @@
    }
   },
   {
-   "id": "random-101",
+   "id": "random-102",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -16729,7 +16761,7 @@
    }
   },
   {
-   "id": "random-102",
+   "id": "random-103",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -16831,7 +16863,7 @@
    }
   },
   {
-   "id": "random-103",
+   "id": "random-104",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -16933,7 +16965,7 @@
    }
   },
   {
-   "id": "random-104",
+   "id": "random-105",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -17035,7 +17067,7 @@
    }
   },
   {
-   "id": "random-105",
+   "id": "random-106",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -17137,7 +17169,7 @@
    }
   },
   {
-   "id": "random-106",
+   "id": "random-107",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -17239,7 +17271,7 @@
    }
   },
   {
-   "id": "random-107",
+   "id": "random-108",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -17341,7 +17373,7 @@
    }
   },
   {
-   "id": "random-108",
+   "id": "random-109",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -17443,7 +17475,7 @@
    }
   },
   {
-   "id": "random-109",
+   "id": "random-110",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -17545,7 +17577,7 @@
    }
   },
   {
-   "id": "random-110",
+   "id": "random-111",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -17647,7 +17679,7 @@
    }
   },
   {
-   "id": "random-111",
+   "id": "random-112",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -17749,7 +17781,7 @@
    }
   },
   {
-   "id": "random-112",
+   "id": "random-113",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -17851,7 +17883,7 @@
    }
   },
   {
-   "id": "random-113",
+   "id": "random-114",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -17953,7 +17985,7 @@
    }
   },
   {
-   "id": "random-114",
+   "id": "random-115",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -18055,7 +18087,7 @@
    }
   },
   {
-   "id": "random-115",
+   "id": "random-116",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -18157,7 +18189,7 @@
    }
   },
   {
-   "id": "random-116",
+   "id": "random-117",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -18259,7 +18291,7 @@
    }
   },
   {
-   "id": "random-117",
+   "id": "random-118",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -18361,7 +18393,7 @@
    }
   },
   {
-   "id": "random-118",
+   "id": "random-119",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -18463,7 +18495,7 @@
    }
   },
   {
-   "id": "random-119",
+   "id": "random-120",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -18565,7 +18597,7 @@
    }
   },
   {
-   "id": "random-120",
+   "id": "random-121",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -18667,7 +18699,7 @@
    }
   },
   {
-   "id": "random-121",
+   "id": "random-122",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -18769,7 +18801,7 @@
    }
   },
   {
-   "id": "random-122",
+   "id": "random-123",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -18871,7 +18903,7 @@
    }
   },
   {
-   "id": "random-123",
+   "id": "random-124",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -18973,7 +19005,7 @@
    }
   },
   {
-   "id": "random-124",
+   "id": "random-125",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -19075,7 +19107,7 @@
    }
   },
   {
-   "id": "random-125",
+   "id": "random-126",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -19177,7 +19209,7 @@
    }
   },
   {
-   "id": "random-126",
+   "id": "random-127",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -19279,7 +19311,7 @@
    }
   },
   {
-   "id": "random-127",
+   "id": "random-128",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -19381,7 +19413,7 @@
    }
   },
   {
-   "id": "random-128",
+   "id": "random-129",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "standard",
@@ -19483,7 +19515,7 @@
    }
   },
   {
-   "id": "random-129",
+   "id": "random-130",
    "origin": "evaluator",
    "given": {
     "ind_condensation": "condensing",
@@ -19582,108 +19614,6 @@
     "part_double": 0.9224473933649289,
     "part_repos": 0,
     "part_ecs": 0.9224473933649289
-   }
-  },
-  {
-   "id": "random-130",
-   "origin": "evaluator",
-   "given": {
-    "ind_condensation": "condensing",
-    "id_app_inte": "without-burner",
-    "id_fougen": "both",
-    "id_raccord_gnr": "permanent",
-    "R_dim": 1,
-    "id_pos_gen": 1,
-    "P_th_sup0": 5,
-    "P_th_sup100": 0,
-    "P_th_chp_min": 4,
-    "PCSI": 1.08,
-    "eta_th_sup0": 76.5,
-    "eta_el_sup0": 5.6,
-    "eta_th_sup100": 76.5,
-    "eta_el_sup100": 5.6,
-    "Pw_aux_sup0": 190,
-    "Pw_aux_sup100": 259,
-    "phi_thstab_30": 250,
-    "Pw_aux_veille": 24,
-    "Q_req_ecs": 1067,
-    "Q_req_ch": 0,
-    "theta_aval_ecs": 29.4,
-    "theta_aval_ch": 43,
-    "theta_amb": 23,
-    "Aut_ch": 1,
-    "id_encl": 1
-   },
-   "expect": {
-    "Q_fou_ecs": 1067,
-    "Q_fou_ch": 0,
-    "Q_fou": 1067,
-    "Q_rest_ecs": 0,
-    "Q_rest_ch": 0,
-    "Q_cons": 1226.2802269449687,
-    "Q_prelec": 0,
-    "Q_pertes": 257.3826451005662,
-    "W_aux_pro": 57.651326977583096,
-    "tau_charge": 0.21032079360989436,
-    "tau_charge_ch": 0,
-    "R_fonctecs": 0.21032079360989436,
-    "eta_eff": 0.8701110696844688,
-    "phi_vc": 94.5101916234448,
-    "Q_cef_1_engen": 0,
-    "Q_cef_3_engen": 1226.2802269449687,
-    "Q_cef_1_50": 0,
-    "Q_cef_3_50": 57.651326977583096
-   },
-   "intermediate": {
-    "i_ecs_seule": 0,
-    "theta_repos": 43,
-    "theta_aval": 29.4,
-    "alpha_th": 0.2,
-    "alpha_el": 0,
-    "theta_ref_sup0": 35,
-    "theta_ref_sup100": 50,
-    "eta_el_sup0_h": 5.6,
-    "eta_th_sup0_h": 77.62,
-    "eta_el_sup100_h": 5.6,
-    "eta_th_sup100_h": 80.62,
-    "phi_thstab": 36.24627722340528,
-    "P_max_chp": 5073.202614379085,
-    "P_max": 5073.202614379085,
-    "P_min_chp": 4058.5620915032678,
-    "P_ngen": 5,
-    "eta_th_nom": 76.5,
-    "eta_el_nom": 5.6,
-    "theta_ref_nom": 35,
-    "eta_th_ecs": 77.62,
-    "eta_th_ch": 74.9,
-    "P_max_ecs": 5073.202614379085,
-    "P_max_ch": 4895.424836601307,
-    "Q_fouact_ecs": 1067,
-    "R_puisdispo": 0.7896792063901057,
-    "Q_fouact_ch": 0,
-    "Q_fouact": 1067,
-    "charge": 0.21032079360989436,
-    "phi_pertes_chp_min": 877.3856209150326,
-    "Pw_prelec_chp_min": 292.81045751633985,
-    "Pw_aux_chp_min": 152,
-    "phi_pertes_sup0": 1096.7320261437908,
-    "Pw_prelec_sup0": 366.01307189542484,
-    "phi_pertes_sup100": 867.1388244374075,
-    "Pw_prelec_sup100": 352.39313620097835,
-    "marche": "cycling",
-    "fx_cycl": 0.26290099201236794,
-    "fx_chp": 0,
-    "fx_app": 0,
-    "Q_pertes_arret": 36.24627722340528,
-    "Q_pertesact": 257.3826451005662,
-    "Q_prelecact": 0,
-    "W_auxact": 57.651326977583096,
-    "Q_cons_arret": 36.24627722340528,
-    "Q_consact": 1226.2802269449687,
-    "appel": 1,
-    "part_double": 0.21032079360989436,
-    "part_repos": 0,
-    "part_ecs": 1
    }
   }
  ]

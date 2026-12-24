@@ -1,0 +1,209 @@
+id: contact-between-dwellings
+title: Whether two homes that touch belong to one building
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 4.2.2 and 4.3.3
+  sheet: 4.2 FA_Maison_individuelle_Logement_Collectif
+summary: >
+  The method judges a building, not a home. Homes that share enough wall or floor between heated rooms are one building, and homes that hardly touch are separate ones.
+  This component looks at one pair, two homes or a home and a shop for example, and says whether they stand against each other, on top of each other, or are separate.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it before everything else, once for each pair of homes that touch, and once for each home or block that touches a part with another use. Enter every surface between the two. Two blocks of flats that could each stand alone are one pair, with all surfaces between them. See the reading two-blocks-of-flats.
+
+  Then put together what belongs together: if A belongs with B and B with C, all three are one building, also if A and C do not touch (p. 65, and case 6, p. 67, where three walls join four homes). What is left alone is a building of its own. In a row of houses with a garage between each two there are as many buildings as houses (case 5, p. 67).
+
+  For each building kind-of-residential-building needs three facts. Count its homes, and those for which superposes is 1 with at least one other home, each home once. The third is its shared entrance.
+  Parts of one building with different uses are zones of that building (p. 57).
+
+indexes:
+  surface: 'a wall or floor with one of the two on each side'
+
+constants:
+  S_min_homes: { unit: m**2, value: '15', section: 4.3.3, page: 69, meaning: 'contact from which two homes are one building. The name is ours' }
+  S_min_other: { unit: m**2, value: '50', section: 4.3.3, page: 69, meaning: 'the same for other buildings. The name is ours' }
+
+inputs:
+  entre: { unit: choice, one_of: [two-homes, two-blocks, other], meaning: 'what the two are: two homes, two blocks that are each collective housing by themselves, or a pair of which at least one has another use. The name is ours. See the reading two-blocks-of-flats' }
+  sens: { unit: choice, per: surface, one_of: [vertical, horizontal], meaning: 'whether it is a wall (vertical) or a floor (horizontal). The name is ours' }
+  A_contact: { unit: m**2, per: surface, meaning: 'area over which the two touch there. The name is ours' }
+  chauffes: { unit: choice, per: surface, one_of: ['yes', 'no'], meaning: 'whether there are heated rooms on both sides (locaux chauffés). An unheated garage and a part that is delivered bare without heating are not (FAQ RE2020 218), nor are rooms kept below 12 °C (p. 118). The name is ours' }
+  joint: { unit: choice, per: surface, one_of: [none, closed, open], meaning: 'expansion joint in this surface: none, one that is completely closed to the outside, or one through which air can pass from one side to the other. The name is ours' }
+
+equations:
+  A_mitoyenne: { unit: m**2, per: surface, basis: 'In words on p. 64. The name is ours', is: "A_contact if chauffes == 'yes' and joint != 'open' else 0", meaning: 'area that counts as shared (paroi mitoyenne)' }
+  A_verticale: { unit: m**2, basis: 'The fourth column of the table on pp. 67 and 68. The name is ours', is: "sum_over(surface, A_mitoyenne if sens == 'vertical' else 0)", meaning: 'shared walls together. See the readings several-walls and walls-and-floors-together' }
+  A_horizontale: { unit: m**2, basis: 'p. 64 and the fifth column of the table on pp. 67 and 68. The name is ours', is: "sum_over(surface, A_mitoyenne if sens == 'horizontal' else 0)", meaning: shared floors together }
+  accoles: { unit: '1', basis: '§4.3.3, p. 69. The name is ours', is: "1 if A_verticale >= (S_min_homes if entre == 'two-homes' else S_min_other) else 0", meaning: '1 if the two stand against each other (accolés). See the reading exactly-fifteen' }
+  superposes: { unit: '1', basis: 'In words on p. 64. The name is ours', is: "1 if entre == 'two-homes' and A_horizontale > S_min_homes else 0", meaning: '1 if one of the two homes stands on the other (superposés)' }
+  meme_batiment: { unit: '1', basis: 'The first step on pp. 65 and 69. The name is ours', is: "1 if accoles == 1 or superposes == 1 or (entre != 'two-homes' and A_horizontale >= S_min_other) else 0", meaning: '1 if the two belong to one building' }
+
+outputs: [A_verticale, A_horizontale, accoles, superposes, meme_batiment]
+
+readings:
+  exactly-fifteen:
+    kind: contradiction
+    question: Do two homes that share exactly 15 m² of wall stand against each other?
+    where: '§4.3.3, p. 69, against the heads of the table on pp. 67 and 68'
+    options:
+      at-least:
+        says: Yes, from 15 m².
+      more-than:
+        says: No, only above 15 m².
+        sets:
+          accoles: "1 if (entre == 'two-homes' and A_verticale > S_min_homes) or (entre != 'two-homes' and A_verticale >= S_min_other) else 0"
+    chosen: at-least
+    because: >
+      Page 69 defines the word: a contact of at least 15 m² (« au moins 15m² »). The heads of the table say « >15 m² », but above examples and not in a rule. For homes on top of each other the rule itself says more than 15 m² (p. 64), so there exactly 15 is not enough. Against it, that rule is said to follow the one for walls « par analogie », which suggests that both were meant to have the same limit.
+    status: No official answer known. It matters at exactly 15 m² only. Two judges who saw only the pages chose it too, 65 and 72 % sure.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: more-than
+      against: 'The legend and the heads of the table on pp. 67 and 68 say more than 15 m² for shared walls, and so does case 6.'
+  exactly-fifteen-of-floor:
+    kind: wording
+    question: Do two homes that share exactly 15 m² of floor stand on each other?
+    where: '« supérieure à 15 m² », p. 64'
+    options:
+      more-than:
+        says: No, only above 15 m².
+      at-least:
+        says: Yes, by the analogy with walls that the page names.
+        sets:
+          superposes: "1 if entre == 'two-homes' and A_horizontale >= S_min_homes else 0"
+    chosen: more-than
+    because: The rule is printed with its limit, and the table repeats it. The analogy explains where the rule comes from and does not replace its words.
+    status: The text settles it. It matters at exactly 15 m² only.
+  two-blocks-of-flats:
+    kind: contradiction
+    question: Which contact makes one building of two blocks of flats?
+    where: '§4.3.3, p. 69, against §4.2.4, p. 65, and the table on pp. 67 and 68'
+    options:
+      as-other-buildings:
+        says: 50 m², all shared walls between the two blocks together, or all shared floors. Below that they are two buildings.
+      as-homes:
+        says: 15 m² between a flat of the one and a flat of the other. Enter two-homes for each such pair.
+        effect: elsewhere
+        in: caller
+    chosen: as-other-buildings
+    because: >
+      Page 69 gives 15 m² for houses (« les maisons ») and 50 m² for « les autres bâtiments ». A block that is collective housing by itself is no house. The page measures one area of contact between two buildings, over shared walls in the plural.
+      Against it, p. 65 puts all homes together that stand against or on each other, before it asks for their kind, and the table has 15 m² in every row, also for its buildings of flats. But none of them joins two blocks that are each collective housing by themselves.
+      Within one block the limit stays 15 m², so somebody has to say what a block is. We take one that could stand alone, with its own structure and its own way in.
+      Two judges who saw only the pages chose this apart from each other, 62 and 66 % sure.
+    status: No official answer known. Uncertain. It decides whether the requirements are set for one building or for two.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-homes
+      against: 'Page 65 forms a residential building from all homes that stand against or on each other, and the table on pp. 67 and 68 joins them from 15 m², also in buildings of flats.'
+  house-beside-another-use:
+    kind: gap
+    question: Which contact joins a house to a building with another use?
+    where: '§4.3.3, p. 69'
+    options:
+      fifty:
+        says: 50 m².
+      fifteen:
+        says: 15 m². Enter two-homes.
+        effect: elsewhere
+        in: caller
+    chosen: fifty
+    because: The page has one limit for houses and one for the other buildings, and says nothing of a pair with one of each. The lower limit is for houses among themselves. Against it, case 12 (p. 68), a staff flat in a building with another use, has yes under « > 15 m² », and a small house may touch a large shop with all of a wall and still stay below 50 m².
+    status: No official answer known.
+  several-walls:
+    kind: gap
+    question: Do several shared walls between the same two homes count together?
+    where: '« surface de contact », p. 69, and « la surface de leurs parois mitoyennes », p. 64'
+    options:
+      together:
+        says: Yes, two walls of 8 m² are 16 m².
+      each-alone:
+        says: No, one wall must reach the limit by itself. Enter the largest only.
+        effect: elsewhere
+        in: caller
+    chosen: together
+    because: Page 64 measures the area of the shared floors, in the plural, against one limit. Page 69 speaks in the same way of shared walls and one area of contact.
+    status: No official answer known.
+  open-joint-in-one-of-several:
+    kind: gap
+    question: If air can pass through a joint in one of several shared surfaces, do the others still count?
+    where: 'The paragraph on expansion joints, p. 64'
+    options:
+      the-others-count:
+        says: Yes. Only the surface with the joint is lost.
+      nothing-counts:
+        says: No. Then the two share nothing.
+        sets:
+          A_verticale: "sum_over(surface, A_mitoyenne if sens == 'vertical' else 0) if sum_over(surface, 1 if joint == 'open' else 0) == 0 else 0"
+          A_horizontale: "sum_over(surface, A_mitoyenne if sens == 'horizontal' else 0) if sum_over(surface, 1 if joint == 'open' else 0) == 0 else 0"
+    chosen: the-others-count
+    because: The page asks of each surface whether both its faces touch heated rooms, and the paragraph on joints explains when that fails. Against it, that paragraph says « ceux-ci », the two buildings, and not the wall.
+    status: No official answer known.
+  joint-open-on-one-side:
+    kind: gap
+    question: Does a wall count as shared if its joint is open to the outside but no air can pass through to the other side?
+    where: 'The paragraph on expansion joints, p. 64'
+    options:
+      shared:
+        says: Yes. Enter closed.
+      not-shared:
+        says: No. Enter open.
+        effect: elsewhere
+        in: caller
+    chosen: shared
+    because: The page takes the shared wall away only if air can pass from one side to the other (« traversante »), and here none can. Against it, it calls a joint closed if it is « complètement fermé de l'extérieur », and with one open side outdoor air reaches the walls.
+    status: No official answer known. Uncertain.
+  only-a-hall-between:
+    kind: gap
+    question: Do two homes belong to one building if they touch only the same heated hall, and not each other?
+    where: '§4.2.4, p. 65, with the paragraph on the entrance, p. 64'
+    options:
+      separate:
+        says: No.
+      one-building:
+        says: Yes. Count them as homes of one building in kind-of-residential-building.
+        effect: elsewhere
+        in: caller
+    chosen: separate
+    because: Page 65 puts homes together that stand against or on each other, and a hall is no home. Against it, a building with a shared entrance is in ordinary words one building, and p. 69 speaks of buildings and not of homes. In the second example of FAQ RE2020 218 a heated ground floor with another use makes one building of the two blocks above it, and a heated hall could do the same.
+    status: No official answer known. Uncertain.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: one-building
+      against: 'In FAQ RE2020 218 two blocks of flats that touch the same heated ground floor are one building.'
+  walls-and-floors-together:
+    kind: gap
+    question: Do shared walls and shared floors between the same two homes, or the same two blocks, count together?
+    where: '§4.2.2, p. 64, and §4.3.3, p. 69'
+    options:
+      apart:
+        says: No. 10 m² of wall and 10 m² of floor do not join two homes.
+      together:
+        says: Yes, their sum is the contact between the two.
+        sets:
+          meme_batiment: "1 if accoles == 1 or superposes == 1 or A_verticale + A_horizontale >= (S_min_homes if entre == 'two-homes' else S_min_other) else 0"
+    chosen: apart
+    because: >
+      Page 65 puts homes together that stand against each other or on each other, or both, and each of the two has its own limit. The table has a column for each. « Juxtaposés », in the definition on p. 69, is said of things beside each other. Against it, p. 64 says that shared surfaces can be walls as well as floors, and p. 69 asks only for shared surfaces with enough contact.
+    status: No official answer known.
+
+domain:
+  - { require: A_contact >= 0, per: surface, because: an area is not negative }
+
+properties:
+  - name: more contact never separates two homes
+    rises: { by: '3', of: [A_contact], outputs: [A_verticale, A_horizontale, accoles, superposes, meme_batiment] }
+  - name: homes that stand against or on each other are one building
+    true: meme_batiment >= max(accoles, superposes)
+  - name: without 15 m² of contact nothing is one building
+    when: A_verticale + A_horizontale < S_min_homes
+    true: meme_batiment == 0
+
+accuracy:
+  absolute: '1e-9'
+  basis: Printed limits and sums of areas.

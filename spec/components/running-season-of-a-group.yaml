@@ -96,7 +96,7 @@ readings:
       would_choose: from-the-generation
       against: 'Eq. 840 (p. 554) makes no exception for a group without cooling. Page 551 says that with a permanent connection the seasons are common to all groups of the generation.'
   group-without-a-generation:
-    kind: gap
+    kind: wording
     question: What holds for a group that no generation serves?
     where: The condition above Eq. 840, p. 554
     options:
@@ -112,7 +112,7 @@ readings:
     because: >
       Eq. 841 is for every group that is not permanently connected to a generation, and this is one. It is also what Eq. 91 (p. 93) prints for the Bbio, where no equipment is modelled. In a group without equipment the season has nothing to switch on.
     in_2012: The same condition (p. 538).
-    status: No official answer known.
+    status: 'Pages 554 and 555 settle it: the rule is for each group of the project, and Eq. 841 for every one that has no permanent connection.'
   one-type-per-generation:
     kind: gap
     question: What is id_raccord_reseau if some networks of a generation can be shut off and others cannot?

@@ -15,6 +15,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each group and system. The flows come from extract-ventilation-of-a-dwelling. Run it with low for pression: the leaks of the shaft then have the 20 Pa of Table 60 (p. 340). See its reading low-pressure-fan.
+  The system is made for collective housing with a duct for each home, or shared ducts of the type SHUNT (p. 396).
   The air that leaves the group is the q_m_spec_repris of that component: Eq. 166 (p. 156), for this system, is the same as its Eq. 154. Cvent goes to energy-use-of-a-zone-or-building as W_ventmoy (Th-C), once for the whole fan. The Bbio has another, imaginary system.
   The sheet has equations for extraction only (Isouf = 0). They hold whether people are in or not, so Ivent has no effect. Neither has ITypologie.
   For a system with one group, extract-fan has the same equations and also gives the mass and humidity of the air. If the fan serves several groups, see the reading fan-for-several-groups.
@@ -71,7 +72,7 @@ outputs: [Cvent, T_extr1, T_extr2]
 
 readings:
   density-of-the-air:
-    kind: gap
+    kind: contradiction
     question: Which density is ρi,g?
     where: Eqs. 622 and 627, p. 399. Table 63 does not list it
     options:
@@ -87,9 +88,12 @@ readings:
           rho_i_g: rho_ref * (T_0 + theta_ref) / (T_0 + theta_i_fin)
     chosen: moist
     because: >
-      The index names the group. Equation 166 (p. 156) turns the flow of this system into a mass with ρint, the density of the group, and Eq. 132 gives it. Against it, sheet 6.5 has the same equations and prints Eq. 656 for its indoor air. The difference is below 1 %. The sheet has no density among its data, so the text leaves it open.
+      The index names the group. Equation 166 (p. 156) turns the flow of this system into a mass with ρint, the density of the group, and Eq. 132 gives it.
+      Against it, sheet 6.5 has the same equations and prints Eq. 656 for its indoor air. The difference is below 1 %. The sheet has no density among its
+      data, so the text leaves it open. The symbol itself is in Table 21 of the sheet on air flows (p. 139), as an output calculated from the temperature
+      and the humidity of the hour before.
     in_2012: Eqs. 749 and 754, p. 430, print the same symbol.
-    status: No official answer known.
+    status: 'Page 139 defines the symbol as the chosen option. Eq. 656 of the next sheet speaks for the other. No official answer known.'
     doubt:
       level: medium
       sign: inferred-both-ways

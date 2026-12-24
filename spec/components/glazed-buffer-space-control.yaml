@@ -339,7 +339,10 @@ readings:
         effect: elsewhere
         in: caller
     chosen: as-in-2012
-    because: Table 15 leaves the column of conventional values empty and says nothing about it. A matter for the caller. No formula changes.
+    because: >
+      Table 15 leaves the column of conventional values empty and says nothing about it. A matter for the caller. No formula changes. The sheet on windows
+      gives roller blinds that people operate by hand a conventional limit of 10 m/s (p. 181), and the blinds of a buffer space are roller blinds too (p.
+      113). But the previous official text had both numbers side by side, 10 for windows and 15 for buffer spaces, so one does not replace the other.
     in_2012: Table 15, p. 122, prints 15 m/s as the conventional value.
     status: No official answer known for 2020. The previous official text prints 15 m/s.
     doubt:

@@ -1,0 +1,259 @@
+id: artificial-lighting-of-other-uses
+title: Artificial lighting of a group in a building that is no home
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 7.1.3.4, 7.1.3.6.1 and 7.1.3.7, for all uses but houses and collective housing
+  sheet: 7.1 C_ECL_éclairage
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  The darker it is in a room, the more its lamps are used, in the hours in which people are there. From the light that enters a group during one hour, this component returns the daylight in its halls and in its ordinary rooms,
+  the electricity that the lamps and their control use in each kind of room, and the heat that they give off. How much the lamps follow the daylight depends on their control: a person at a switch, a dimmer, or a sensor that switches them at a threshold.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per group and per hour, for the uses 3 to 28 of Table 4 (p. 57). Houses and collective housing have artificial-lighting. First run rooms-and-lamps-of-other-uses, once for each calculation: it gives the lamps, the needs and the areas, with the same elements of `local`.
+  The light comes from group-windows. Its type 1 is that of roof windows spread evenly over a hall, type 0 that of all other windows of a hall, and type 2 that of all windows of ordinary rooms, as in the reading type-of-window of artificial-lighting. Table 76 (pp. 471 and 472) numbers them otherwise.
+  C_ECL_GR goes to energy-use-of-a-zone-or-building and monthly-needs-of-a-group, and F_ecl_c and F_ecl_r go to group-gains. Do not count the heat in the other internal gains too.
+  C_ECL_GR is the average power over the hour. With the time step of one hour its number is also the electricity in Wh.
+  I_ecl is 1 in an hour in which light is allowed: see the reading meaning-of-the-lighting-index of artificial-lighting, which holds here too.
+  Left out, because they are for information only: the hours of daylight autonomy (Eq. 785, p. 485), which need the threshold of 300 lux (p. 476) and add the daylight of halls to that of ordinary rooms. Also the shares of the floor with and without daylight on the same page, and the three marks for a group (Grp).
+
+indexes:
+  local: 'one kind of room of the group, printed l, as in rooms-and-lamps-of-other-uses'
+
+constants:
+  RgrA_At: { unit: '1', value: '4.5', table: '77', page: 479, meaning: 'area of all interior surfaces divided by the floor area, the same for halls and ordinary rooms' }
+  Roplafond_gv: { unit: '1', value: '0.5', table: '77', page: 479, meaning: share of the light that the ceiling of a hall reflects }
+  Romurs_gv: { unit: '1', value: '0.5', table: '77', page: 479, meaning: the same for its walls }
+  Rosol_gv: { unit: '1', value: '0.2', table: '77', page: 479, meaning: the same for its floor }
+  Rmursol_gv: { unit: '1', value: '0.5', table: '77', page: 479, meaning: area of its walls divided by that of its floor }
+  Roplafond_pv: { unit: '1', value: '0.7', table: '77', page: 479, meaning: share of the light that the ceiling of an ordinary room reflects }
+  Romurs_pv: { unit: '1', value: '0.5', table: '77', page: 479, meaning: the same for its walls }
+  Rosol_pv: { unit: '1', value: '0.2', table: '77', page: 479, meaning: the same for its floor }
+  Rmursol_pv: { unit: '1', value: '2.5', table: '77', page: 479, meaning: area of its walls divided by that of its floor }
+  FFbpu: { unit: '1', value: '0.8', table: '77', page: 479, meaning: 'share of the diffuse light from evenly spread roof windows that falls directly on the work plane. The table calls it a form factor' }
+  FFplpu: { unit: '1', value: '0.9', table: '77', page: 479, meaning: share of the light from the ceiling that falls directly on the work plane in the same hall }
+  FFbpu_h: { unit: '1', value: '0.4', table: '77', page: 479, meaning: as FFbpu for all other windows }
+  FFplpu_h: { unit: '1', value: '0.8', table: '77', page: 479, meaning: as FFplpu with all other windows }
+  Ei_min: { unit: lx, value: '100', table: '77 and 79', page: '479, 496', meaning: 'point B. Up to here daylight saves nothing' }
+  Ei_G: { unit: lx, value: '700', table: '79', page: 496, meaning: 'point G, for people at a switch' }
+  C2_G: { unit: '1', value: '0.3', table: '79', page: 496, meaning: C2 at point G }
+  Ei_J: { unit: lx, value: '2800', table: '79', page: 496, meaning: 'point J. From here nobody uses the lamps' }
+  Part_resid_grad: { unit: '1', value: '0.15', table: '77 and 79', page: '478, 496', meaning: power of a dimmer at its lowest as a share of full power }
+  C_rec_ecl_conv: { unit: '1', value: '0.5', table: '77', page: '479, 501', meaning: share of the electricity that becomes heat given to the air }
+  C_rec_ecl_rad: { unit: '1', value: '0.5', table: '77', page: '479, 501', meaning: share that becomes radiant heat }
+  C_rec_ecl_non_emis: { unit: '1', value: '0', table: '77', page: '479, 501', meaning: share that is not given off in the room }
+
+inputs:
+  A_gr: { unit: m**2, meaning: 'useful floor area of the group' }
+  I_ecl: { unit: '1', from: zone-schedules, meaning: '1 in an hour in which light is allowed, because people are there, otherwise 0 (Table 77, p. 475)' }
+  Flt1_0: { unit: lm, from: group-windows, meaning: 'direct light that enters through the other windows of halls, type 0. 0 without such windows' }
+  Flt2_0: { unit: lm, from: group-windows, meaning: 'diffuse light that enters through the other windows of halls, type 0. 0 without such windows' }
+  Flt3_0: { unit: lm, from: group-windows, meaning: 'light reflected by the ground that enters through the other windows of halls, type 0. 0 without such windows' }
+  Flt1_1: { unit: lm, from: group-windows, meaning: 'direct light that enters through the evenly spread roof windows of halls, type 1. 0 without such windows' }
+  Flt2_1: { unit: lm, from: group-windows, meaning: 'diffuse light that enters through the evenly spread roof windows of halls, type 1. 0 without such windows' }
+  Flt3_1: { unit: lm, from: group-windows, meaning: 'light reflected by the ground that enters through the evenly spread roof windows of halls, type 1. 0 without such windows' }
+  Flt1_2: { unit: lm, from: group-windows, meaning: 'direct light that enters through the windows of ordinary rooms, type 2. 0 without such windows' }
+  Flt2_2: { unit: lm, from: group-windows, meaning: 'diffuse light that enters through the windows of ordinary rooms, type 2. 0 without such windows' }
+  Flt3_2: { unit: lm, from: group-windows, meaning: 'light reflected by the ground that enters through the windows of ordinary rooms, type 2. 0 without such windows' }
+  baies_type_1: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether the halls of this group have evenly spread roof windows, as in rooms-and-lamps-of-other-uses. The name is ours' }
+  Ratio_local: { unit: '1', per: local, meaning: 'share of these rooms in the area of the group, as in rooms-and-lamps-of-other-uses' }
+  Ratio_ecl_nat: { unit: '1', per: local, meaning: 'share of their area that daylight reaches, as there' }
+  P_ecl_tot: { unit: W/m**2, per: local, from: rooms-and-lamps-of-other-uses, meaning: power of the lamps for each m² }
+  P_ecl_aux: { unit: W/m**2, per: local, from: rooms-and-lamps-of-other-uses, meaning: power of the control while the lamps are off }
+  C1: { unit: '1', per: local, from: rooms-and-lamps-of-other-uses, meaning: part of the time that the lamps are on without daylight }
+  E_iref: { unit: lx, per: local, from: rooms-and-lamps-of-other-uses, meaning: 'light that the room needs, printed Eiref' }
+  Grad_ecl: { unit: choice, one_of: ['0', '1', '2', '3', '4'], per: local, from: rooms-and-lamps-of-other-uses, meaning: 'control by daylight (p. 477): 0 none and no switch, 1 switch, 2 dimmed to a constant light, 3 on and off at a threshold, 4 off at a threshold' }
+  Fr_Grad_ecl: { unit: choice, one_of: ['0', '1', '2'], per: local, from: rooms-and-lamps-of-other-uses, meaning: 'whether the part of the room that daylight reaches has a control of its own (p. 476): 0 and 1 no, 2 yes. See the reading undivided-control-of-homes' }
+  grand_volume: { unit: choice, one_of: ['yes', 'no'], per: local, from: rooms-and-lamps-of-other-uses, meaning: whether the room counts as a hall of large volume }
+  A_eclnat_gv: { unit: m**2, from: rooms-and-lamps-of-other-uses, meaning: 'area of all halls that daylight reaches, Aeclnat01 or Aeclnat0' }
+  A_eclnat2: { unit: m**2, from: rooms-and-lamps-of-other-uses, meaning: area of all ordinary rooms that daylight reaches }
+
+functions:
+  C2_manuel: { of: { e: lx }, unit: '1', basis: 'Table 79, p. 496, the row for Grad_ecl = 1. The name is ours', is: '1 if e <= Ei_min else (1 + (e - Ei_min) / (Ei_G - Ei_min) * (C2_G - 1) if e <= Ei_G else (C2_G * (Ei_J - e) / (Ei_J - Ei_G) if e <= Ei_J else 0))', meaning: 'people at a switch, points A, B, G and J' }
+  C2_gradation: { of: { e: lx, ref: lx }, unit: '1', basis: 'Table 79, p. 496, the row for Grad_ecl = 2. The name is ours', is: '1 if e <= min(ref, Ei_min) else (1 + (e - Ei_min) / (ref - Ei_min) * (Part_resid_grad - 1) if e <= ref else (Part_resid_grad if e <= 2 * ref else 0))', meaning: 'a dimmer, points A, B, E, H and I. See the readings needs-below-100-lux and exactly-at-a-threshold' }
+  C2_seuil: { of: { e: lx, ref: lx }, unit: '1', basis: 'Table 79, p. 496, the row for Grad_ecl = 3. The name is ours', is: '1 if e <= ref else 0', meaning: 'on and off at a threshold, points A, C and F' }
+  C2_extinction: { of: { e: lx, ref: lx }, unit: '1', basis: 'Table 79, p. 497, the row for Grad_ecl = 4. The name is ours', is: '0 if e > ref else (1 if e <= Ei_min or ref <= Ei_min else C2_manuel(e))', meaning: 'off at a threshold, points A, B, G, D and F. Point D lies on the curve of people at a switch: (6.7 - 7 * Eiref / 1000) / 6 up to 700 lux, and 0.4 - Eiref / 7000 from there. So up to the threshold the curve is that of C2_manuel' }
+
+equations:
+  Romoyen_gv: { unit: '1', basis: 'Romoyen of types 0 and 1, printed without a number in §7.1.3.4, p. 483', is: (Rosol_gv + Rmursol_gv * Romurs_gv + Roplafond_gv) / (2 + Rmursol_gv), meaning: average share of the light that the surfaces of a hall reflect }
+  Romoyen_pv: { unit: '1', basis: 'Romoyen of type 2, printed without a number in §7.1.3.4, p. 484', is: (Rosol_pv + Rmursol_pv * Romurs_pv + Roplafond_pv) / (2 + Rmursol_pv), meaning: the same in an ordinary room }
+  K1gvu: { unit: '1', basis: 'Printed without a number in §7.1.3.4, p. 483', is: Rosol_gv / RgrA_At * Romoyen_gv / (1 - Romoyen_gv), meaning: 'coefficient of the direct light from type 1. The text writes the formula of Romoyen out in all nine' }
+  K2gvu: { unit: '1', basis: 'As K1gvu, p. 483', is: FFbpu + 1 / RgrA_At * Romoyen_gv / (1 - Romoyen_gv), meaning: that of the diffuse light from type 1 }
+  K3gvu: { unit: '1', basis: 'As K1gvu, p. 483', is: Roplafond_gv * FFplpu + Roplafond_gv / RgrA_At * Romoyen_gv / (1 - Romoyen_gv), meaning: that of the light from the ground from type 1 }
+  K1gv: { unit: '1', basis: 'As K1gvu, p. 484', is: Rosol_gv / RgrA_At * Romoyen_gv / (1 - Romoyen_gv), meaning: coefficient of the direct light from type 0 }
+  K2gv: { unit: '1', basis: 'As K1gvu, p. 484', is: FFbpu_h + 1 / RgrA_At * Romoyen_gv / (1 - Romoyen_gv), meaning: that of the diffuse light from type 0 }
+  K3gv: { unit: '1', basis: 'As K1gvu, p. 484', is: Roplafond_gv * FFplpu_h + Roplafond_gv / RgrA_At * Romoyen_gv / (1 - Romoyen_gv), meaning: that of the light from the ground from type 0 }
+  K1vn: { unit: '1', basis: 'As K1gvu, p. 484', is: Rosol_pv / RgrA_At * Romoyen_pv / (1 - Romoyen_pv), meaning: coefficient of the direct light from type 2 }
+  K2vn: { unit: '1', basis: 'As K1gvu, p. 484', is: FFbpu_h + 1 / RgrA_At * Romoyen_pv / (1 - Romoyen_pv), meaning: that of the diffuse light from type 2 }
+  K3vn: { unit: '1', basis: 'As K1gvu, p. 484', is: Roplafond_pv * FFplpu_h + Roplafond_pv / RgrA_At * Romoyen_pv / (1 - Romoyen_pv), meaning: that of the light from the ground from type 2 }
+  Einat_1: { unit: lx, basis: 'Printed in bold without a number in §7.1.3.4, p. 483. The note under Eq. 784 gives 0 without daylight', is: '1 / A_eclnat_gv * (K1gvu * Flt1_1 + K2gvu * Flt2_1 + K3gvu * Flt3_1) if A_eclnat_gv > 0 else 0 * Ei_min', meaning: 'daylight in a hall from evenly spread roof windows. It equals the sum of the parts straight from the window, from the ceiling and between the walls that the page prints first. See the reading division-by-the-area' }
+  Einat_0: { unit: lx, basis: 'As Einat_1, p. 484', is: '1 / A_eclnat_gv * (K1gv * Flt1_0 + K2gv * Flt2_0 + K3gv * Flt3_0) if A_eclnat_gv > 0 else 0 * Ei_min', meaning: 'daylight in a hall from its other windows. Printed with Aeclnat01. See the reading area-of-a-hall of rooms-and-lamps-of-other-uses' }
+  Einat_2: { unit: lx, basis: 'As Einat_1, p. 484', is: '1 / A_eclnat2 * (K1vn * Flt1_2 + K2vn * Flt2_2 + K3vn * Flt3_2) if A_eclnat2 > 0 else 0 * Ei_min', meaning: daylight in ordinary rooms }
+  Einat: { unit: lx, per: local, eq: '783, 784', page: 483, is: "Einat_1 + Einat_0 if grand_volume == 'yes' else Einat_2", meaning: 'daylight in the part of the room that it reaches' }
+  uniforme: { unit: '1', per: local, basis: 'The first case on p. 494. The name is ours', is: "1 if grand_volume == 'yes' and baies_type_1 == 'yes' else 0", meaning: 1 for a hall with evenly spread roof windows }
+  facteur_pae: { unit: '1', per: local, basis: 'The factors of Einat on pp. 494 and 495. The name is ours', is: '1 if uniforme == 1 else (2.5 * Ratio_ecl_nat - 1.5 if Ratio_ecl_nat > 0.7 else (0.5 * Ratio_ecl_nat - 0.1 if Ratio_ecl_nat > 0.2 else 0))', meaning: 'daylight in the part that it does not reach, as a share of that in the other part' }
+  divise: { unit: '1', per: local, basis: '“Si Fr_Grad_ecl,l = 1 … Sinon”, pp. 494 and 495, with p. 494 on halls with evenly spread roof windows. The name is ours', is: "1 if Fr_Grad_ecl == '2' and uniforme == 0 else 0", meaning: '1 if the part that daylight reaches has a control of its own' }
+  C2pae: { unit: '1', per: local, basis: 'The cases on pp. 494 and 495 with Table 79, pp. 496 and 497, all without a number', is: "1 if Ratio_ecl_nat == 0 or Grad_ecl == '0' else (C2_manuel(facteur_pae * Einat) if Grad_ecl == '1' else (C2_gradation(facteur_pae * Einat, E_iref) if Grad_ecl == '2' else (C2_seuil(facteur_pae * Einat, E_iref) if Grad_ecl == '3' else C2_extinction(facteur_pae * Einat, E_iref))))", meaning: 'share of the use of the lamps that remains where daylight does not reach' }
+  C2ae: { unit: '1', per: local, basis: 'The cases on pp. 494 and 495 with Table 79, pp. 496 and 497, all without a number', is: "1 if Ratio_ecl_nat == 0 or Grad_ecl == '0' else (C2pae if divise == 0 else (C2_manuel(Einat) if Grad_ecl == '1' else (C2_gradation(Einat, E_iref) if Grad_ecl == '2' else (C2_seuil(Einat, E_iref) if Grad_ecl == '3' else C2_extinction(Einat, E_iref)))))", meaning: 'the same where it does. Without a control of its own it follows the darker part' }
+  CTRL_ecl_occ: { unit: '1', per: local, eq: '788', page: 487, is: 0 if I_ecl == 0 else C1, meaning: part of the hour that the lamps are on without daylight }
+  CTRL_ecl_einat: { unit: '1', per: local, basis: 'Printed without a number in §7.1.3.6.1, p. 491', is: Ratio_ecl_nat * C2ae + (1 - Ratio_ecl_nat) * C2pae, meaning: share of that use that remains with the daylight }
+  A_local: { unit: m**2, per: local, basis: 'Printed without a number in §7.1.3.6.1, p. 486', is: A_gr * Ratio_local, meaning: area of these rooms }
+  C_ECL_local: { unit: W, per: local, eq: '787', page: 486, is: 'max(P_ecl_tot * CTRL_ecl_occ * CTRL_ecl_einat, P_ecl_aux) * A_local / 1000', meaning: 'average electric power of the lamps and their control during the hour. Without people the control goes on. See the readings unit-of-the-consumption and lamps-and-control-together' }
+  C_ECL_GR: { unit: W, eq: '786', page: 486, is: 'sum_over(local, C_ECL_local)', meaning: the same for the group }
+  F_ecl_c: { unit: W, basis: 'Printed without a number in §7.1.3.7, p. 501', is: C_rec_ecl_conv * C_ECL_GR, meaning: heat from the lamps given to the air }
+  F_ecl_r: { unit: W, basis: 'As F_ecl_c, p. 501', is: C_rec_ecl_rad * C_ECL_GR, meaning: heat from the lamps given off as radiation }
+  F_ecl_ne: { unit: W, basis: 'As F_ecl_c, p. 501', is: C_rec_ecl_non_emis * C_ECL_GR, meaning: 'heat from the lamps that is not given off in the room. Always 0' }
+outputs: [Einat_0, Einat_1, Einat_2, C2ae, C2pae, C_ECL_local, C_ECL_GR, F_ecl_c, F_ecl_r, F_ecl_ne]
+
+readings:
+  unit-of-the-consumption:
+    kind: error
+    question: Does the division by 1000 give the electricity in Wh?
+    where: Eq. 787, p. 486, against Table 77, p. 477
+    options:
+      as-printed:
+        says: Divide, and take the number as Wh. The lamps then use a thousandth of their power, and so little heat comes from them.
+        effect: as-printed
+      watt-hours:
+        says: Do not divide. The number is in Wh for the hour, that is the average power in W.
+        sets:
+          C_ECL_local: max(P_ecl_tot * CTRL_ecl_occ * CTRL_ecl_einat, P_ecl_aux) * A_local
+      kilowatt-hours:
+        says: Divide, and take the number as kWh. The heat must then be multiplied by 1000 before it is added to the other gains. The electricity and the heat are those of watt-hours in another unit. A name has one unit here, so this option has no formula.
+        effect: none
+    chosen: watt-hours
+    because: One W/m² during one hour on one m² is 1 Wh. Table 77 gives Wh for the electricity and for the heats, and p. 1356 gives Wh for the electricity of the group in the Bbio. As printed, the units do not close. artificial-lighting makes the same choice for homes.
+    in_2012: Eq. 860, p. 491, has the factor 1/1000, and Table 74, p. 484, gives the electricity in kWh, which agree. The table of 2020 has Wh and the formula kept the division.
+    status: No official answer known for 2020. The previous official text prints the same formula with a result in kWh.
+  division-by-the-area:
+    kind: error
+    question: Is the sum of the three parts of the daylight divided by the floor area once more?
+    where: The sentences that introduce Einat(1), p. 483, and Einat(0) and Einat(2), p. 484, against the formulas around them
+    options:
+      once:
+        says: Each part is already divided by the area. Einat is their sum, which is the formula in bold with the three coefficients.
+      twice:
+        says: The sentences write 1/Aeclnat × (the three parts). That gives lux per m², so the units do not close.
+        effect: not-calculated
+    chosen: once
+    because: Each sentence says that its expression can be written as the formula in bold, and that is true only if the area divides once.
+    in_2012: Eq. 857, p. 489, is another formula for the daylight. It divides by the area once.
+    status: Units and algebra.
+  lamps-and-control-together:
+    kind: contradiction
+    question: Does the control add to the lamps in an hour in which they are on for a part of the time?
+    where: Eq. 787 against the two contributions above it, p. 486
+    options:
+      the-larger-of-the-two:
+        says: No. The larger of the two counts, as Eq. 787 prints.
+      each-for-its-time:
+        says: Yes. The lamps count for the time that they are on, and the control for the time that they are off, as the words above the equation say.
+        sets:
+          C_ECL_local: (P_ecl_tot * CTRL_ecl_occ * CTRL_ecl_einat + P_ecl_aux * (1 - CTRL_ecl_occ * CTRL_ecl_einat)) * A_local
+    chosen: the-larger-of-the-two
+    because: The equation is printed with a maximum, and the paragraph after the two contributions says that the use is at least that of the control, which is what a maximum does. Against it, the words call the use the sum of two contributions and give each its own time.
+    in_2012: Eq. 860, p. 491, has a maximum too. In its first term the control is added in hours without people only, where both options give the same.
+    status: No official answer known for 2020. The previous official text has the same result.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: each-for-its-time
+      against: 'Page 486 calls the use of a room the sum of two contributions: the lamps for the time that they are on, and the control for the time that they are off.'
+  undivided-control-of-homes:
+    kind: contradiction
+    question: Is the control of a room with Fr_Grad_ecl = 0 divided?
+    where: Table 77, p. 476, against “Si Fr_Grad_ecl,l = 1 … Sinon”, pp. 494 and 495
+    options:
+      undivided:
+        says: No. Table 77 describes 0 as undivided, for homes.
+      divided:
+        says: Yes. The two pages treat only 1 as undivided, and everything else as divided.
+        sets:
+          divise: "1 if Fr_Grad_ecl != '1' and uniforme == 0 else 0"
+      refused:
+        says: Neither. The number belongs to homes, so it is not allowed here.
+        effect: not-calculated
+    chosen: undivided
+    because: Table 77 defines the number and says what it means. It adds that the number belongs to homes, but nothing says to refuse it elsewhere. Page 494 explains its two cases in brackets as “n’est pas fractionné” and “est fractionné”, and by Table 77 the first is true of 0. No other use should have a 0, so it matters only if somebody enters one.
+    in_2012: Page 498 prints 0 for undivided, and “Sinon” for the rest. The numbers moved in 2020.
+    status: No official answer known.
+  needs-below-100-lux:
+    kind: error
+    question: What does a dimmer, or a control that switches off at a threshold, do in a room that needs less than 100 lux?
+    where: Points B, D and E of Table 79, pp. 496 and 497
+    options:
+      as-printed:
+        says: Point B, at 100 lux, comes after point E or D, at the light that the room needs. No curve goes through the points in this order, so there is nothing to calculate.
+        effect: not-calculated
+      at-the-light-needed:
+        says: The lamps are on up to the light that the room needs. Above it a dimmer goes to its lowest power, up to twice that light, and the control that switches off switches off.
+      not-before-100-lux:
+        says: Point B holds. The lamps are fully on up to 100 lux. From there on the rest of the curve counts.
+        sets:
+          C2pae: "1 if Ratio_ecl_nat == 0 or Grad_ecl == '0' or (Grad_ecl != '3' and facteur_pae * Einat <= Ei_min) else (C2_manuel(facteur_pae * Einat) if Grad_ecl == '1' else (C2_gradation(facteur_pae * Einat, E_iref) if Grad_ecl == '2' else (C2_seuil(facteur_pae * Einat, E_iref) if Grad_ecl == '3' else C2_extinction(facteur_pae * Einat, E_iref))))"
+          C2ae: "1 if Ratio_ecl_nat == 0 or Grad_ecl == '0' or (divise == 1 and Grad_ecl != '3' and Einat <= Ei_min) else (C2pae if divise == 0 else (C2_manuel(Einat) if Grad_ecl == '1' else (C2_gradation(Einat, E_iref) if Grad_ecl == '2' else (C2_seuil(Einat, E_iref) if Grad_ecl == '3' else C2_extinction(Einat, E_iref)))))"
+    chosen: at-the-light-needed
+    because: >
+      Table 78 gives 70 lux for bedrooms and 50 lux for the meeting rooms of offices, so the points stand in the wrong order and no single curve goes through them.
+      Page 493 describes both controls in words: above the light to be kept, the dimmer goes to its minimum, and the other switches off. Table 79 also says for the latter that C2 is 0 above that light. Its formula for point D gives more than 1 there, 1.035 at 70 lux, so the table was not made for such rooms.
+      Against it, Table 77 (p. 479) says that lamps are indispensable below 100 lux.
+    in_2012: Table 76, p. 499, has the same points, and p. 496 the same words. All rooms needed 100 lux or more, so the question did not arise.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: not-before-100-lux
+      against: 'Table 77 (p. 479) says that artificial light is indispensable below 100 lux, and point B of Table 79 has the lamps fully on up to there.'
+  exactly-at-a-threshold:
+    kind: gap
+    question: Which value holds if the daylight is exactly at a threshold?
+    where: Points C, D, F, H and I of Table 79, pp. 496 and 497
+    options:
+      before-the-step:
+        says: The one before the step. The lamps go off above the threshold.
+      after-the-step:
+        says: The one after the step.
+        sets:
+          C2pae: "1 if Ratio_ecl_nat == 0 or Grad_ecl == '0' else (0 if ((Grad_ecl == '3' or Grad_ecl == '4') and facteur_pae * Einat == E_iref) or (Grad_ecl == '2' and facteur_pae * Einat == 2 * E_iref) else (Part_resid_grad if Grad_ecl == '2' and facteur_pae * Einat == E_iref else (C2_manuel(facteur_pae * Einat) if Grad_ecl == '1' else (C2_gradation(facteur_pae * Einat, E_iref) if Grad_ecl == '2' else (C2_seuil(facteur_pae * Einat, E_iref) if Grad_ecl == '3' else C2_extinction(facteur_pae * Einat, E_iref))))))"
+          C2ae: "1 if Ratio_ecl_nat == 0 or Grad_ecl == '0' else (C2pae if divise == 0 else (0 if ((Grad_ecl == '3' or Grad_ecl == '4') and Einat == E_iref) or (Grad_ecl == '2' and Einat == 2 * E_iref) else (Part_resid_grad if Grad_ecl == '2' and Einat == E_iref else (C2_manuel(Einat) if Grad_ecl == '1' else (C2_gradation(Einat, E_iref) if Grad_ecl == '2' else (C2_seuil(Einat, E_iref) if Grad_ecl == '3' else C2_extinction(Einat, E_iref)))))))"
+    chosen: before-the-step
+    because: The table has two points at the same light and prints the 0 for “Einat >” only. Page 493 also switches off when the daylight is above the threshold. In a real hour the two are never exactly equal.
+    in_2012: The same table, p. 499.
+    status: No official answer known.
+
+domain:
+  - { require: A_gr > 0, because: a group has a floor }
+  - { require: count(local) >= 1, because: a group has rooms }
+  - { require: I_ecl == 0 or I_ecl == 1, because: 'the sheet has rules for these two only (Eq. 788)' }
+  - { require: Flt1_0 >= 0 and Flt2_0 >= 0 and Flt3_0 >= 0 and Flt1_1 >= 0 and Flt2_1 >= 0 and Flt3_1 >= 0 and Flt1_2 >= 0 and Flt2_2 >= 0 and Flt3_2 >= 0, because: an amount of light is not negative }
+  - { require: Ratio_local >= 0 and Ratio_local <= 1 and Ratio_ecl_nat >= 0 and Ratio_ecl_nat <= 1, per: local, because: they are shares }
+  - { require: P_ecl_tot >= 0 and P_ecl_aux >= 0, per: local, because: a power is not negative }
+  - { require: C1 >= 0 and C1 <= 1, per: local, because: it is a part of the time }
+  - { require: E_iref > 0 and E_iref <= Ei_J, per: local, because: 'a room needs light. Above 2800 lux point D of Table 79 would lie below 0, and Table 78 has at most 500' }
+  - { require: A_eclnat_gv >= 0 and A_eclnat2 >= 0, because: an area is not negative }
+  - { require: "baies_type_1 == 'yes' or (Flt1_1 == 0 and Flt2_1 == 0 and Flt3_1 == 0)", because: 'without evenly spread roof windows no light enters through them (p. 494)' }
+
+properties:
+  - { name: nobody there and no control means no electricity, when: 'I_ecl == 0 and max_over(local, P_ecl_aux) == 0', zero: C_ECL_GR }
+  - { name: the control goes on without people, when: I_ecl == 0, per: local, zero: C_ECL_local - P_ecl_aux * A_local }
+  - { name: the daylight never raises the use, per: local, true: 'C2ae >= 0 and C2ae <= 1 and C2pae >= 0 and C2pae <= 1' }
+  - { name: a room without daylight keeps its lamps on, when: Ratio_ecl_nat == 0, per: local, zero: C2ae + C2pae - 2 }
+  - { name: with a common control both parts use the same, when: divise == 0, per: local, zero: C2ae - C2pae }
+  - { name: in a room that daylight reaches everywhere the control of the bright part decides, when: Ratio_ecl_nat == 1, per: local, zero: CTRL_ecl_einat - C2ae }
+  - { name: the part without daylight has at most a quarter of it where daylight reaches 70 % of the room, when: uniforme == 0 and Ratio_ecl_nat <= 0.7, per: local, true: facteur_pae <= 1 / 4 }
+  - { name: a sensor at the threshold switches the dark part by the light there, when: "Grad_ecl == '3' and Ratio_ecl_nat > 0", per: local, true: (facteur_pae * Einat > E_iref and C2pae == 0) or (facteur_pae * Einat <= E_iref and C2pae == 1) }
+  - { name: the part without daylight never uses less, per: local, true: C2pae >= C2ae }
+  - { name: without daylight the lamps are on for the time C1, when: 'I_ecl == 1 and Einat_0 + Einat_1 + Einat_2 == 0', per: local, zero: 'C_ECL_local - max(P_ecl_tot * C1, P_ecl_aux) * A_local' }
+  - { name: a hall and an ordinary room do not share their windows, when: "grand_volume == 'no'", per: local, zero: Einat - Einat_2 }
+  - { name: all electricity becomes heat in the room, zero: F_ecl_c + F_ecl_r + F_ecl_ne - C_ECL_GR }
+  - { name: the use of the group is that of its rooms, zero: 'C_ECL_GR - sum_over(local, C_ECL_local)' }
+  - { name: the same rooms in a larger group with as much more light, scale: { by: '2', of: [A_gr, A_eclnat_gv, A_eclnat2, Flt1_0, Flt2_0, Flt3_0, Flt1_1, Flt2_1, Flt3_1, Flt1_2, Flt2_2, Flt3_2], grows: [C_ECL_local, C_ECL_GR, F_ecl_c, F_ecl_r, F_ecl_ne] } }
+  - { name: twice the power, scale: { by: '2', of: [P_ecl_tot, P_ecl_aux], grows: [C_ECL_local, C_ECL_GR, F_ecl_c, F_ecl_r, F_ecl_ne] } }
+accuracy:
+  relative: 'yes'
+  absolute: '1e-9'

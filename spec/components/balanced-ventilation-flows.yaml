@@ -15,8 +15,9 @@ summary: >
   at the high flow, the excess of a real installation, and the leaks of the ducts. In an hour in which the system runs faster to cool the rooms, the extra flow takes the place of all but the leaks. The method treats both sides alike: only the sign differs.
 how_often: { is: hour }
 how_to_use: >
-  Run it twice for each group that the unit serves, once with the outlets and once with the inlets. The flows have two values in the year, one for the hours in which i_rafnoc_active is 1 and one for all others, so two calculations of each are enough. Without stronger ventilation against heat (sheet 6.12) one is enough. Pass the results to balanced-ventilation-of-a-dwelling, which calculates the masses. For a system that only blows air in, make the run supply only, and pass it to supply-fan.
+  Run it twice for each group that the unit serves, once with the outlets and once with the inlets. The flows have two values in the year, one for the hours in which i_rafnoc_active is 1 and one for all others, so two calculations of each are enough. Without stronger ventilation against heat (sheet 6.12) one is enough. Pass the results to balanced-ventilation-of-a-dwelling, which calculates the masses, or to flows-of-a-balanced-ventilation-unit, the first of the components for a unit with more equipment. For a system that only blows air in, make the run supply only, and pass it to supply-fan.
   With stronger ventilation and default ducts, give Is_surf_cond_def = 0, A_cond from ducts-for-extra-ventilation as A_cond_projet, and the default share of Table 60 (p. 340) as Ratfuitevc_projet: 0.25 in a house, 0.5 in collective housing. With 1 the larger area would be left out.
+  In the assembly ALLIANCE, with a heat exchanger in the flue of a stove, the supply ducts have another default: 0 in place of 0.25 (p. 1419). For the inlets give Is_surf_cond_def = 0, and the area and the share that flue-heat-exchanger-of-a-stove gives. In a house stronger ventilation leaves that area as it is.
   With stronger ventilation, first run ducts-for-extra-ventilation once and extra-ventilation in every hour. q_spec and q_cond then hold the flow of the hour, whichever it is: do not add the extra flow anywhere else.
   A group without inlets, or without outlets, has an empty list on that side. The word terminal stands for an outlet or an inlet.
   It is for the installed system, not for the Bbio: see the reading system-in-th-d of extract-ventilation-of-a-dwelling. That component is for a system that only draws air out, and adds its mass. For the same outlets and ducts the two give the same volume flows.
@@ -29,8 +30,8 @@ indexes:
   terminal: { meaning: 'an outlet or an inlet of this side in the group, with its duct' }
 
 constants:
-  Crdbnr: { unit: '1', value: '1', eq: §6.2.3.2.2.2, page: 336, meaning: 'reduction of the flow by controls. 1 in every home, whether people are in or out' }
-  h_week: { unit: h, value: '168', eq: 'p. 332 and 403', page: '332, 336', meaning: 'the printed 168, hours in a week. The name is ours' }
+  Crdbnr: { unit: '1', value: '1', section: 6.2.3.2.2.2, page: 336, meaning: 'reduction of the flow by controls. 1 in every home, whether people are in or out' }
+  h_week: { unit: h, value: '168', eq: '403', basis: 'Also in the formula without a number on p. 332', page: '332, 336', meaning: 'the printed 168, hours in a week. The name is ours' }
   s_per_h: { unit: s/h, value: '3600', eq: 419 and 420, page: 339, meaning: seconds in an hour }
   Ratsurfcond: { unit: '1', value: '0.05', table: '60', page: 340, meaning: 'm² of duct per m² of living area in a house, on each side' }
   Ratdebcond: { unit: m**2/(m**3/h), value: '0.05', table: '60', page: 340, meaning: m² of duct per m³/h in collective housing }
@@ -62,7 +63,7 @@ tables:
 
 inputs:
   Isouf: { unit: choice, one_of: ['0', '1'], meaning: 'side of the system: 0 for the air drawn out, 1 for the air blown in (Table 56, p. 328)' }
-  Usage_number: { unit: choice, one_of: ['1', '2'], meaning: 'use of the zone in Table 4 (p. 57): 1 house, also attached, 2 collective housing' }
+  Usage_number: { unit: choice, one_of: ['1', '2'], from: kind-of-residential-building.Usage_number, meaning: 'use of the zone in Table 4 (p. 57): 1 house, also attached, 2 collective housing' }
   SHAB_gr: { unit: m**2, meaning: 'living area of the group. Used for the ducts of a house. Each side has all of it. If several systems draw air out of the group, or several blow air in, they share it: see several-networks-in-a-group of extract-ventilation-of-a-dwelling' }
   q_spec_conv_pointe: { unit: m**3/h, per: terminal, meaning: 'high flow of the terminal, not negative (Table 56, p. 327), printed qspec,rep,conv_pointe and qspec,soufflé,conv_pointe. The method prints no values for hygiene: see the reading flows-of-a-home of bbio-ventilation-flows. For the inlets see the reading flow-of-the-inlets' }
   debit_de_base: { unit: choice, per: terminal, one_of: [hygiene, assessment], meaning: 'where the normal flow comes from: chosen for hygiene, or from the assessment of a system that follows humidity. The name and the words are ours' }
@@ -74,9 +75,9 @@ inputs:
   Cdep_eval: { unit: '1', per: terminal, meaning: Cdep in the assessment. Used with evaluation only }
   Cletres: { unit: choice, one_of: [A, B, C, DEF], meaning: 'airtightness class of the ducts, DEF if unknown' }
   Is_surf_cond_def: { unit: choice, one_of: ['0', '1'], meaning: '1 if the ducts have the default values, 0 if the project gives A_cond_projet and Ratfuitevc_projet. In a house 0 requires an airtightness test at completion (note 6, p. 339)' }
-  A_cond_projet: { unit: m**2, from: ducts-for-extra-ventilation.A_cond, run: same, meaning: 'outer area of all ducts on this side. Used with 0 only. The project gives it, except in a home with stronger ventilation against heat: there it is the area from the component named here, in every hour. The name is ours' }
-  Ratfuitevc_projet: { unit: '1', meaning: 'share of these ducts inside the heated volume, 0 to 1. Used with 0 only. The name is ours' }
-  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. With a water loop in the ground also 1 while its pump runs outside the heating season, see stronger-ventilation-with-the-pump of ground-water-loop. 0 in a home without this function. Sheet 6.3 prints irafinocc_activé' }
+  A_cond_projet: { unit: m**2, from: [ducts-for-extra-ventilation.A_cond, flue-heat-exchanger-of-a-stove.A_cond_sou], take: one, run: { ducts-for-extra-ventilation: same }, serves: { flue-heat-exchanger-of-a-stove.A_cond_sou: supply }, only_with: { flue-heat-exchanger-of-a-stove.A_cond_sou: supply-air-through-a-flue-exchanger }, meaning: 'outer area of all ducts on this side. Used with 0 only. The project gives it, except in a home with stronger ventilation against heat: there it is the area from the first component named here, in every hour. The second one is for supply ducts with a heat exchanger in the flue of a stove. The name is ours' }
+  Ratfuitevc_projet: { unit: '1', from: flue-heat-exchanger-of-a-stove.Ratfuitevc_sou, serves: { flue-heat-exchanger-of-a-stove.Ratfuitevc_sou: supply }, only_with: supply-air-through-a-flue-exchanger, meaning: 'share of these ducts inside the heated volume, 0 to 1. Used with 0 only. The name is ours' }
+  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. If the project ties it to a ground water loop (Type_Surventilation_PH = 1, p. 347), also 1 while the pump of that loop runs outside the heating season, see stronger-ventilation-with-the-pump of ground-water-loop. 0 in a home without this function. Sheet 6.3 prints irafinocc_activé' }
   q_rafnoc: { unit: m**3/h, from: ducts-for-extra-ventilation, run: same, meaning: 'flow of all terminals of this side while that function runs, without leaks: negative for the outlets, positive for the inlets (Eqs. 758 and 759, p. 465). 0 without the function' }
 
 runs:
@@ -93,7 +94,7 @@ equations:
   q_spec_conv_base:
     unit: m**3/h
     per: terminal
-    eq: without a number, for systems that follow humidity
+    basis: 'without a number, for systems that follow humidity'
     page: 332
     is: "(h_week * Qvarep_spec - Dugd * q_spec_conv_pointe) / (h_week - Dugd) if debit_de_base == 'assessment' else q_base_hygiene"
     meaning: normal flow of the terminal. The formula is printed for the air drawn out
@@ -105,7 +106,8 @@ equations:
   q_dep: { unit: m**3/h, basis: 'Sum over the terminals. Page 331 defines the flows for each of them and for the group', is: 'sum_over(terminal, q_dep_bouche)', meaning: flow of all terminals }
   A_cond:
     unit: m**2
-    eq: 421 to 423 for a house, 424 and 425 for collective housing
+    eq: '421 to 423, 424, 425'
+    basis: '421 to 423 for a house, 424 and 425 for collective housing'
     page: '339, 340'
     is: "A_cond_projet if Is_surf_cond_def == '0' else (SHAB_gr * Ratsurfcond if Usage_number == '1' else sum_over(terminal, abs(q_max)) * Ratdebcond)"
     meaning: 'outer area of the ducts on this side, Acond,rep or Acond,soufflé. In a house each side has the whole default area (p. 339). For collective housing see the reading ducts-in-collective-housing'
@@ -233,7 +235,7 @@ readings:
       Text and tables do not explain the square, and Table 56 (pp. 327 and 328) lists the flows on the right without it. Both options give the same numbers.
     status: The meaning makes no difference here.
   leaks-of-a-side-that-stands-still:
-    kind: gap
+    kind: contradiction
     question: Do ducts without extra flow leak while stronger ventilation runs elsewhere in the system?
     where: Eq. 775, p. 468, against p. 339
     options:
@@ -248,9 +250,9 @@ readings:
     because: >
       Page 468 takes the leaks from sheet 6.2, which finds them once for all hours. Against it, that sheet sets the pressure to 0 on a side without flow (p. 339), and air that leaks through ducts with a stopped fan has no cause.
       It matters if the project gives no extra flow for one side of a group.
-    status: No official answer known.
+    status: 'Page 468 takes the leaks from sheet 6.2 for the ordinary flow, and that sheet has no pressure where no air flows. No official answer known.'
   leaks-of-a-side-used-for-extra-flow-only:
-    kind: gap
+    kind: contradiction
     question: Do ducts leak at the extra flow if they carry no air in other hours?
     where: Eq. 775, p. 468, against p. 339
     options:
@@ -264,7 +266,7 @@ readings:
     chosen: none
     because: >
       Page 468 takes the leaks from sheet 6.2, and p. 339 sets the pressure and so the leaks to 0 if the ordinary flow is 0. Against it, these ducts are under pressure while the function runs. It matters only if all terminals of a group on one side work at the extra flow only.
-    status: The pages lead to the choice. No official answer known.
+    status: 'Page 468 with p. 339 leads to our choice, and the pressure in these ducts speaks against it. No official answer known.'
   excess-on-the-extra-flow:
     kind: contradiction
     question: Does the excess Cdep of Table 58 come on top of the extra flow?

@@ -1,6 +1,6 @@
 {
  "component": "artificial-lighting",
- "version": "0.1.4",
+ "version": "0.1.5",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -1869,6 +1869,286 @@
     "CTRL_ecl_einat": 1,
     "A_local": 115,
     "C_ECL_local": 103.5
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 150,
+    "Flt1_2": 0,
+    "Flt2_2": 0,
+    "Flt3_2": 0,
+    "I_ecl": 1,
+    "Ratio_ecl_nat_projet": 1,
+    "P_ecl_projet": 1
+   },
+   "expect": {
+    "Einat_2": 0,
+    "C2": 1,
+    "C_ECL_GR": 135,
+    "F_ecl_c": 67.5,
+    "F_ecl_r": 67.5,
+    "F_ecl_ne": 0
+   },
+   "intermediate": {
+    "part_eclairee": 1,
+    "puissance": 1,
+    "A_eclnat2": 150,
+    "Romoyen": 0.4777777777777778,
+    "Einat_baiedif_2": 0,
+    "Einat_plafref_2": 0,
+    "Flteq_2": 0,
+    "Einat_inter_2": 0,
+    "K1vn": 0.04066193853427896,
+    "K2vn": 0.6033096926713948,
+    "K3vn": 0.7023167848699764,
+    "Einat_sombre": 0,
+    "C2_sombre": 1,
+    "CTRL_ecl_occ": 0.9,
+    "CTRL_ecl_einat": 1,
+    "A_local": 150,
+    "C_ECL_local": 135
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 164,
+    "Flt1_2": 1488,
+    "Flt2_2": 9952,
+    "Flt3_2": 3357,
+    "I_ecl": 0,
+    "Ratio_ecl_nat_projet": 1,
+    "P_ecl_projet": 1
+   },
+   "expect": {
+    "Einat_2": 51.35561263910512,
+    "C2": 1,
+    "C_ECL_GR": 0,
+    "F_ecl_c": 0,
+    "F_ecl_r": 0,
+    "F_ecl_ne": 0
+   },
+   "intermediate": {
+    "part_eclairee": 1,
+    "puissance": 1,
+    "A_eclnat2": 164,
+    "Romoyen": 0.4777777777777778,
+    "Einat_baiedif_2": 24.273170731707317,
+    "Einat_plafref_2": 11.462926829268293,
+    "Flteq_2": 12599.5,
+    "Einat_inter_2": 15.619515078129504,
+    "K1vn": 0.04066193853427896,
+    "K2vn": 0.6033096926713948,
+    "K3vn": 0.7023167848699764,
+    "Einat_sombre": 51.35561263910512,
+    "C2_sombre": 1,
+    "CTRL_ecl_occ": 0,
+    "CTRL_ecl_einat": 1,
+    "A_local": 164,
+    "C_ECL_local": 0
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 231,
+    "Flt1_2": 0,
+    "Flt2_2": 0,
+    "Flt3_2": 0,
+    "I_ecl": 1,
+    "Ratio_ecl_nat_projet": 1,
+    "P_ecl_projet": 1
+   },
+   "expect": {
+    "Einat_2": 0,
+    "C2": 1,
+    "C_ECL_GR": 207.9,
+    "F_ecl_c": 103.95,
+    "F_ecl_r": 103.95,
+    "F_ecl_ne": 0
+   },
+   "intermediate": {
+    "part_eclairee": 1,
+    "puissance": 1,
+    "A_eclnat2": 231,
+    "Romoyen": 0.4777777777777778,
+    "Einat_baiedif_2": 0,
+    "Einat_plafref_2": 0,
+    "Flteq_2": 0,
+    "Einat_inter_2": 0,
+    "K1vn": 0.04066193853427896,
+    "K2vn": 0.6033096926713948,
+    "K3vn": 0.7023167848699764,
+    "Einat_sombre": 0,
+    "C2_sombre": 1,
+    "CTRL_ecl_occ": 0.9,
+    "CTRL_ecl_einat": 1,
+    "A_local": 231,
+    "C_ECL_local": 207.9
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 41,
+    "Flt1_2": 72036,
+    "Flt2_2": 34176,
+    "Flt3_2": 31990,
+    "I_ecl": 0,
+    "Ratio_ecl_nat_projet": 1,
+    "P_ecl_projet": 1
+   },
+   "expect": {
+    "Einat_2": 1122.3158392434989,
+    "C2": 0.03226315693762502,
+    "C_ECL_GR": 0,
+    "F_ecl_c": 0,
+    "F_ecl_r": 0,
+    "F_ecl_ne": 0
+   },
+   "intermediate": {
+    "part_eclairee": 1,
+    "puissance": 1,
+    "A_eclnat2": 41,
+    "Romoyen": 0.4777777777777778,
+    "Einat_baiedif_2": 333.42439024390245,
+    "Einat_plafref_2": 436.93658536585366,
+    "Flteq_2": 70976.2,
+    "Einat_inter_2": 351.9548636337427,
+    "K1vn": 0.04066193853427896,
+    "K2vn": 0.6033096926713948,
+    "K3vn": 0.7023167848699764,
+    "Einat_sombre": 1122.3158392434989,
+    "C2_sombre": 0.03226315693762502,
+    "CTRL_ecl_occ": 0,
+    "CTRL_ecl_einat": 0.03226315693762502,
+    "A_local": 41,
+    "C_ECL_local": 0
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 83,
+    "Flt1_2": 11888,
+    "Flt2_2": 3254,
+    "Flt3_2": 18161,
+    "I_ecl": 1,
+    "Ratio_ecl_nat_projet": 1,
+    "P_ecl_projet": 1
+   },
+   "expect": {
+    "Einat_2": 183.1486023526731,
+    "C2": 0.21008827764960553,
+    "C_ECL_GR": 15.693594340425532,
+    "F_ecl_c": 7.846797170212766,
+    "F_ecl_r": 7.846797170212766,
+    "F_ecl_ne": 0
+   },
+   "intermediate": {
+    "part_eclairee": 1,
+    "puissance": 1,
+    "A_eclnat2": 83,
+    "Romoyen": 0.4777777777777778,
+    "Einat_baiedif_2": 15.681927710843373,
+    "Einat_plafref_2": 122.53204819277109,
+    "Flteq_2": 18344.3,
+    "Einat_inter_2": 44.93462644905865,
+    "K1vn": 0.04066193853427896,
+    "K2vn": 0.6033096926713948,
+    "K3vn": 0.7023167848699764,
+    "Einat_sombre": 183.1486023526731,
+    "C2_sombre": 0.21008827764960553,
+    "CTRL_ecl_occ": 0.9,
+    "CTRL_ecl_einat": 0.21008827764960553,
+    "A_local": 83,
+    "C_ECL_local": 15.693594340425532
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 53,
+    "Flt1_2": 0,
+    "Flt2_2": 0,
+    "Flt3_2": 0,
+    "I_ecl": 1,
+    "Ratio_ecl_nat_projet": 1,
+    "P_ecl_projet": 1
+   },
+   "expect": {
+    "Einat_2": 0,
+    "C2": 1,
+    "C_ECL_GR": 47.7,
+    "F_ecl_c": 23.85,
+    "F_ecl_r": 23.85,
+    "F_ecl_ne": 0
+   },
+   "intermediate": {
+    "part_eclairee": 1,
+    "puissance": 1,
+    "A_eclnat2": 53,
+    "Romoyen": 0.4777777777777778,
+    "Einat_baiedif_2": 0,
+    "Einat_plafref_2": 0,
+    "Flteq_2": 0,
+    "Einat_inter_2": 0,
+    "K1vn": 0.04066193853427896,
+    "K2vn": 0.6033096926713948,
+    "K3vn": 0.7023167848699764,
+    "Einat_sombre": 0,
+    "C2_sombre": 1,
+    "CTRL_ecl_occ": 0.9,
+    "CTRL_ecl_einat": 1,
+    "A_local": 53,
+    "C_ECL_local": 47.7
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "A_gr": 183,
+    "Flt1_2": 0,
+    "Flt2_2": 0,
+    "Flt3_2": 0,
+    "I_ecl": 0,
+    "Ratio_ecl_nat_projet": 1,
+    "P_ecl_projet": 1
+   },
+   "expect": {
+    "Einat_2": 0,
+    "C2": 1,
+    "C_ECL_GR": 0,
+    "F_ecl_c": 0,
+    "F_ecl_r": 0,
+    "F_ecl_ne": 0
+   },
+   "intermediate": {
+    "part_eclairee": 1,
+    "puissance": 1,
+    "A_eclnat2": 183,
+    "Romoyen": 0.4777777777777778,
+    "Einat_baiedif_2": 0,
+    "Einat_plafref_2": 0,
+    "Flteq_2": 0,
+    "Einat_inter_2": 0,
+    "K1vn": 0.04066193853427896,
+    "K2vn": 0.6033096926713948,
+    "K3vn": 0.7023167848699764,
+    "Einat_sombre": 0,
+    "C2_sombre": 1,
+    "CTRL_ecl_occ": 0,
+    "CTRL_ecl_einat": 1,
+    "A_local": 183,
+    "C_ECL_local": 0
    }
   }
  ]

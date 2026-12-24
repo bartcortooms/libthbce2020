@@ -253,14 +253,14 @@ readings:
       fixed-in-the-year:
         says: No. In the year the setpoint is 55 °C, as in tank-thermostat.
       as-tested:
-        says: Yes, the setpoint is that of the test. Not calculated here, because tank-thermostat has no such input.
+        says: Yes, the setpoint is that of the test. Not calculated here. It would be theta_c_base of tank-thermostat.
         effect: not-calculated
     chosen: fixed-in-the-year
     because: >
       Equation 2233 belongs to the conditions of the tool, which differ from those of the year (p. 1275), and the list of what goes to the year (pp. 1287 to 1289) has no setpoint. Page 1156 fixes 55 °C for every tank for hot water only and says that it cannot be changed.
     status: The text itself settles it.
   highest-temperature-and-height:
-    kind: gap
+    kind: contradiction
     question: The tool takes 90 °C as highest temperature of the tank and 0 as height of the exchanger. Do they also hold in the year?
     where: The table on p. 1280, against the list on pp. 1287–1289 and Table 281, p. 1088
     options:
@@ -272,9 +272,13 @@ readings:
         in: caller
     chosen: from-the-product
     because: >
-      The table on p. 1280 is a list for the tool, and the list for the year does not repeat these two. Table 281 has no conventional value for them. Against it, the three numbers of the tool only repeat the test with a height of 0. With another height the heat pump meets warmer water than in the tool. The highest temperature has no effect with a setpoint of 55 °C, as long as it is above that.
-      The input decides, so no formula changes.
-    status: No official answer known.
+      The table on p. 1280 is a list for the tool, and the list for the year does not repeat these two. Table 281 has no conventional value for them.
+      Against it, the three numbers of the tool only repeat the test with a height of 0. With another height the heat pump meets warmer water than in the
+      tool. The highest temperature has no effect with a setpoint of 55 °C, as long as it is above that. The input decides, so no formula changes. Page 1275
+      introduces the tables as changes made to the rules for the tool IdCET, which works under other conditions than the year.
+    status: >
+      Page 1275 and the lists on pp. 1287 to 1289 say the chosen option. That the tool repeats the test only with its own height speaks for the other. No
+      official answer known.
     doubt:
       level: medium
       sign: inferred-both-ways

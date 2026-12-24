@@ -249,7 +249,7 @@ readings:
       would_choose: outdoor-temperature
       against: 'Page 159 counts all fresh air through the building envelope as one flow at the outdoor temperature, and does not mention air that first passed a buffer space.'
   dry-or-moist-air:
-    kind: gap
+    kind: wording
     question: Is a mass flow that of dry air or of moist air?
     where: Eqs. 333 to 337, p. 315, and Table 52, p. 307, against pp. 136 and 163
     options:
@@ -261,11 +261,12 @@ readings:
           q_ma: q_entering / (1 + omega_ma)
     chosen: dry-air
     because: >
-      Sheet 5.21 does not say. §5.6.1 (p. 136) gives mass flows in dry air, and p. 163 gives the water per kg of dry air.
-      C_a + C_v × omega_a is the heat capacity of moist air per kg of dry air.
+      Sheet 5.21 does not say. §5.6.1 (p. 136) gives mass flows in dry air, and p. 163 gives the water per kg of dry air. C_a + C_v × omega_a is the heat
+      capacity of moist air per kg of dry air. Table 89 of the sheet on the water in the air (p. 544) calls the same flows of the group « Débits d’air sec
+      ».
     in_2012: >
       Page 172 also gives mass flows in dry air. Table 54, p. 352, gives the humidity in kg/kg and says no more.
-    status: Read in another sheet of the same text (5.6). No official answer known for 2020. The previous official text gives flows in dry air too.
+    status: 'Table 89 (p. 544) and p. 136 settle it. The previous official text gives flows in dry air too.'
   negative-humidity:
     kind: gap
     question: What if the humidity of outdoor air comes out below zero?
@@ -279,10 +280,10 @@ readings:
           omega_ma: max(0, omega_a)
     chosen: as-it-comes
     because: >
-      Page 31 calculates (we0 − 0.0025 × altcorr) / 1000 and prints no lower limit. Table 1 (p. 28) lets we0 be 0, and altcorr is
-      100, 500 or 900 m (p. 32), so the result can go down to −0.00225 kg/kg. It is negative when we0 is
-      below 0.25, 1.25 or 2.25 g/kg. That is no real humidity, but a limit would be a rule of our own. The choice matters
-      little here: for one flow, H_gei changes by 0.41% at most and theta_ei_eq not at all.
+      Page 31 calculates (we0 − 0.0025 × altcorr) / 1000 and prints no lower limit. Table 1 (p. 28) lets we0 be 0, and altcorr is 100, 500 or 900 m (p. 32),
+      so the result can go down to −0.00225 kg/kg. It is negative when we0 is below 0.25, 1.25 or 2.25 g/kg. That is no real humidity, but a limit would be
+      a rule of our own. The choice matters little here: for one flow, H_gei changes by 0.41% at most and theta_ei_eq not at all. Against it, the table of
+      the sheet on mixed air gives this humidity a lowest value of 0 (p. 1476), without a formula that cuts it off.
     in_2012: >
       Page 41 prints the same formula without a limit. Page 39 gives the same bounds for we0, and pp. 41–42 the same
       altitudes.

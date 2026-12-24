@@ -1,6 +1,6 @@
 id: emitter-cooled-by-the-ground
 title: Cold that ground water brings to rooms without a cooling machine
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -37,7 +37,7 @@ tables:
 inputs:
   Is_On: { unit: '1', from: permission-to-cool-with-the-ground, collect: { own: em }, meaning: '1 if the ground may cool this group in this hour, otherwise 0' }
   theta_d_dist: { unit: degC, from: permission-to-cool-with-the-ground, meaning: 'water where the pipes of the group begin' }
-  phi_crois_raf: { unit: W, meaning: 'power that would hold the cooling setpoint in this hour, zero or negative (Table 254, p. 972). It is Q_sys_fr_brut of heating-and-cooling-need for one hour, from a run of that component with the setpoint of a cooled group and i_clim = 1 (p. 978). With several emitters in the group, give each its part. The page does not say how to divide it' }
+  phi_crois_raf: { unit: W, from: heating-and-cooling-need, meaning: 'power that would hold the cooling setpoint in this hour, zero or negative (Table 254, p. 972). It is that of the whole group, by the straight line of the group (p. 978). A group with several emitters needs a part for each. The page does not say how to divide it' }
   theta_i_moy_0_0: { unit: degC, from: group-heat-balance.theta_i_mean, run: without-power, meaning: 'mean air temperature of the hour without emitters' }
   theta_rm_moy_0_0: { unit: degC, from: group-heat-balance.theta_rm_mean, run: without-power, meaning: 'mean radiant temperature of the hour without emitters' }
   Typologie_Emetteur_Froid: { unit: choice, one_of: [cold-air, cold-beam, cooled-ceiling, cooled-wall, cooled-floor, own], meaning: 'row of Table 255 (pp. 981 and 982). cold-air is a fan coil or other blown air. Table 254 (p. 972) numbers the kinds from 0 to 6 and does not say which is which. With own, P_em_conv_own counts' }
