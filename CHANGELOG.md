@@ -2,48 +2,21 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
-## 0.6.0
-
-### Calculated results
-
-- **Car parks of a project** are calculated: their light, and their fans when they have any (Annexe III §§10.3 and 10.4). Each house carries its part by floor area in Cep, Cep,nr and final energy. (AMB-091, AMB-092)
-
-A house in a project with a car park was refused before. The results of the 21 examples stay the same.
-
-### Declarations and interface
-
-Added:
-
-- `installedUses.carParks` of a study declaration describes the car parks and the reference area of the project, with `parkingLighting` and `parkingVentilation` set to `CAR_PARK`. The hourly, monthly and annual energy then have a `carParks` record.
-- `importRseeEnergy` reads the car parks of a study and the area of every zone of the project. New blockers: `CAR_PARK_VALUES` and `PROJECT_AREAS`. `SHARED_SERVICES` now means a lift or an escalator only ([what is read](docs/rsee.md#import-the-installation-for-cep)).
-
-## 0.5.0
-
-### Calculated results
-
-- **Thermal bridges to an unheated space** no longer stop DH. They receive no sun and lose nothing to the sky there (Annexe III Eqs. 112 and 113).
-- **Radiators beside one electric emitter**, such as a bathroom towel rail, are calculated when the radiators and the hot-water tank share one air/water heat pump. Each emitter supplies the need of the floor area it serves. (AMB-089)
-- **An electric element which heats the tank at night only** is calculated on a shared heat pump (Annexe III Eq. 1811).
-
-These houses were refused before. The results of the 21 examples stay the same.
-
-### Declarations and interface
-
-Added:
-
-- `installation.electricEmitter` declares the electric emitter and its own generator. The hourly energy then has an `electricEmitter` record.
-- The electric element of a tank on a shared heat pump accepts `programming: 'NIGHT_ONLY'`.
-- `importRsee` and `rseeResults` also return the DH, Cep and Cep,nr of a study with their ceilings, when the file holds them ([what is read](docs/rsee.md#import-a-house)).
-- `importRseeSummer` reads the ventilation, air inlets, inertia, openings and hot-water tank of a study and gives a declaration for DH alone, or the reasons why it cannot ([what is read](docs/rsee.md#import-what-summer-comfort-depends-on)).
-- `importRseeEnergy` also reads the heating and hot water when radiators and the tank share one air/water heat pump, and gives a declaration for Cep, or the reasons why it cannot ([what is read](docs/rsee.md#import-the-installation-for-cep)). A project with a car park, a lift or an escalator gets no Cep.
-
 ## 0.4.0
+
+Before this release, commits of 23 and 24 December 2026 called themselves 0.4.0, 0.5.0 and 0.6.0. A report or a file saved with one of those does not identify one calculation.
 
 ### Calculated results
 
 - **Automatic shutters and roller blinds** are calculated in DH, Cep, Cep,nr and final energy, which used to be refused. In Th-D the automatic share keeps Figure 44, and Table 34 applies to the share that people operate. This is an open reading of the text, AMB-087. (#73)
 - **Every house has a cooling season in summer comfort (Th-D)**, cooled or not, by Eqs. 87–90. Cooling itself stays off. Shutters and blinds then follow their summer rows, so the DH of a house with manual shutters falls by 1 to 8 % on the houses we tried. Of the 21 examples only `shutters` moves: DH from 1,226.24 to 1,209.22 °C·h, and with it the cooling allowance in its Cep and Cep,nr, from 193.79 to 193.61 kWhep/m². A glazed buffer space and windows opened by hand can move too. Bbio and final energy stay the same. The text contradicts itself here, and this is our reading: [AMB-088](docs/choices-comfort.md#every-group-has-a-cooling-season-in-th-d-amb-088).
 - **The first hour of the year:** an automatic control starts in a cool room. Studies that stopped with an error because the temperature began between the two limits now give a result. (AMB-086)
+- **Thermal bridges to an unheated space** no longer stop DH. They receive no sun and lose nothing to the sky there (Annexe III Eqs. 112 and 113).
+- **Radiators beside one electric emitter**, such as a bathroom towel rail, are calculated when the radiators and the hot-water tank share one air/water heat pump. Each emitter supplies the need of the floor area it serves. (AMB-089)
+- **An electric element which heats the tank at night only** is calculated on a shared heat pump (Annexe III Eq. 1811).
+- **Car parks of a project** are calculated: their light, and their fans when they have any (Annexe III §§10.3 and 10.4). Each house carries its part by floor area in Cep, Cep,nr and final energy. (AMB-091, AMB-092)
+
+The last four were refused before and move none of the 21 examples.
 
 A house without shutters, blinds or a glazed buffer space keeps its results, except where its heating and cooling seasons overlap.
 
@@ -53,6 +26,12 @@ Added:
 
 - A window type of a compact, drawn or shaped house accepts `gpmControl: 'auto'` for a shutter or a roller blind, with its clock, presence detector and settings. [No setting has a default](docs/shading.md#an-automatic-control).
 - `compileShape`, `declareShape`, `measureShape` and `isShaped` calculate a house of [any shape](docs/any-shape.md).
+- `installation.electricEmitter` declares the electric emitter and its own generator. The hourly energy then has an `electricEmitter` record.
+- The electric element of a tank on a shared heat pump accepts `programming: 'NIGHT_ONLY'`.
+- `installedUses.carParks` of a study declaration describes the car parks and the reference area of the project, with `parkingLighting` and `parkingVentilation` set to `CAR_PARK`. The hourly, monthly and annual energy then have a `carParks` record.
+- `importRsee` and `rseeResults` also return the DH, Cep and Cep,nr of a study with their ceilings, when the file holds them ([what is read](docs/rsee.md#import-a-house)).
+- `importRseeSummer` reads the ventilation, air inlets, inertia, openings and hot-water tank of a study and gives a declaration for DH alone, or the reasons why it cannot ([what is read](docs/rsee.md#import-what-summer-comfort-depends-on)).
+- `importRseeEnergy` also reads the heating and hot water when radiators and the tank share one air/water heat pump, the car parks, and the area of every zone of the project. It gives a declaration for Cep, or the reasons why it cannot ([what is read](docs/rsee.md#import-the-installation-for-cep)). A project with a lift or an escalator gets no Cep.
 
 ## 0.3.0
 

@@ -5,7 +5,7 @@ A version identifies calculated results. The [changelog](../CHANGELOG.md) says w
 ## Use one version in an application
 
 ```sh
-npm install https://github.com/bartcortooms/libthbce2020/releases/download/v0.6.0/libthbce2020-0.6.0.tgz
+npm install https://github.com/bartcortooms/libthbce2020/releases/download/v0.4.0/libthbce2020-0.4.0.tgz
 ```
 
 The archive is compiled: nothing is built on installation and nothing else is installed. Your `package.json` keeps the address with the version, and `package-lock.json` keeps the hash of the archive, so `npm ci` refuses a different file.
@@ -35,11 +35,13 @@ To upgrade, read the changelog and install the address of the new version.
 | Anything else in the package: an addition, a clearer message, more speed with equal results | Patch, at the next release | 0.3.0 → 0.3.1 |
 | Only the Atelier, tests or documents | None | |
 
-So 0.3.0 and 0.3.1 give the same results. The pull request that moves a result or breaks something raises the version itself, even if the previous one was never tagged. Two states of `main` with different results then have different versions. Only a tagged version is a release.
+So 0.3.0 and 0.3.1 give the same results. The first pull request after a release that moves a result or breaks something raises the version itself. Those that follow add their lines to the same version until it is tagged, so one release gathers them. Only a tagged version is a release, and only a release identifies one calculation: between releases, two states of `main` can carry the same version with different results.
 
-`tests/results.json` records the annual results of every example with the version. The tests fail when one differs. `npm run results` records them again: when a result changes in that file, the version above it must change too. The tests cannot enforce this, so look at it in review. The examples do not reach every branch of the method. A change that moves none of them can still change results, and needs a new version all the same.
+`tests/results.json` records the annual results of every example with the version. The tests fail when one differs. `npm run results` records them again: when a result changes in that file, the version above it must be newer than the last release. The tests cannot enforce this, so look at it in review. The examples do not reach every branch of the method. A change that moves none of them can still change results, and falls under the same rule.
 
 ## Change the version
+
+When the version is already newer than the last tag, only the changelog and the recorded results change (steps 3 and 4).
 
 1. `npm version minor --no-git-tag-version` (or `patch`) sets `package.json` and `package-lock.json`.
 2. Set the same `version` in `src/simulate.ts`. It is a constant so that the library works in a browser without reading a file.
@@ -55,8 +57,8 @@ When the version is merged and `main` has passed its checks:
 
 ```sh
 git switch main && git pull --ff-only
-git tag -a v0.6.0 -m "libthbce2020 0.6.0"
-git push origin v0.6.0
+git tag -a v0.4.0 -m "libthbce2020 0.4.0"
+git push origin v0.4.0
 ```
 
 The tag starts the [release workflow](../.github/workflows/release.yml). It checks that the tag matches the version, runs the full check, and attaches the archive to a GitHub release. Then install that address in an empty project and read the version back.
@@ -65,7 +67,7 @@ If the workflow cannot run, do the same from a fresh clone at the tag, so that n
 
 ```sh
 npm ci && npm run check && npm pack
-gh release create v0.6.0 libthbce2020-0.6.0.tgz --verify-tag --title v0.6.0
+gh release create v0.4.0 libthbce2020-0.4.0.tgz --verify-tag --title v0.4.0
 ```
 
 Never move a tag or replace an archive. Correct a release with a new version.
