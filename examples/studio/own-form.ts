@@ -29,6 +29,7 @@ import {
   zoneFor
 } from './own.ts'
 import { howFar } from './estimate.ts'
+import { setBackM } from './own-glass.ts'
 import { planOf, sideWords } from './own-plan.ts'
 import { rangeBox, undecided } from './own-range.ts'
 import { phone } from './screen.ts'
@@ -442,8 +443,8 @@ function waterQuestion(own: Own, inputs: Inputs) {
 const productWords = (inputs: Inputs) => {
   const { solar, light } = typicalGlazing
   return L(
-    `Supposés aussi : un vitrage courant (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), une porte d’entrée de ${n(typicalDoor.areaM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` et un coffre de volet dans le mur au-dessus de chaque fenêtre (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. La porte${inputs.shutters ? ' et les coffres comptent' : ' compte'} avec les murs.`,
-    `Assumed as well: common glazing (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), an entrance door of ${n(typicalDoor.areaM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` and a shutter box in the wall above each window (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. The door${inputs.shutters ? ' and the boxes count' : ' counts'} with the walls.`
+    `Supposés aussi : un vitrage courant (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), placé ${n(setBackM * 100, 0)} cm derrière la face du mur, qui lui fait de l’ombre. Une porte d’entrée de ${n(typicalDoor.areaM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` et un coffre de volet dans le mur au-dessus de chaque fenêtre (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. La porte${inputs.shutters ? ' et les coffres comptent' : ' compte'} avec les murs.`,
+    `Assumed as well: common glazing (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), set ${n(setBackM * 100, 0)} cm behind the face of the wall, which shades it. An entrance door of ${n(typicalDoor.areaM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` and a shutter box in the wall above each window (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. The door${inputs.shutters ? ' and the boxes count' : ' counts'} with the walls.`
   )
 }
 
@@ -494,7 +495,7 @@ const more = (key: string, title: string, body: Child) =>
     h('summary', { 'data-key': 'more-' + key }, title),
     body
   )
-/** What it is not, said once where the figures are read. How far it was from real studies stands in estimate.ts. */
+/** What it is not, said once where the figures are read. The comparison is in docs/any-shape.md. */
 const honest = () =>
   h(
     'p.honest',

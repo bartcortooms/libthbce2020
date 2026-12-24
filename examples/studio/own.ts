@@ -171,6 +171,20 @@ const half = (value: number) => Math.round(value * 2) / 2
 /** The windows of a new house: 18 m² for 76 m², nearly half of them in front, as in the example house. */
 const glazed: Record<SideName, number> = { front: 8.5, right: 3.5, back: 2.5, left: 3.5 }
 
+// ---- How far the form was from real studies
+/**
+ * The form less the study, in % of the study: the lowest and the highest of 34 new buildings, at either end of the setting
+ * of automatic shutters. All 34 studies meet their Bbio ceiling. How it was done: docs/any-shape.md.
+ */
+export const compared = {
+  buildings: 34,
+  bbio: { low: -28, high: 20 },
+  dh: { low: -12, high: 133 },
+  cepNr: { low: -8, high: 75 },
+  /** How many of them the form puts above their Bbio ceiling, by the setting of the shutters. */
+  aboveBbio: [3, 6]
+} as const
+
 // ---- Products that the form can assume. None of these values comes from a study of a real house.
 /** One window for all: the median of nine product lines in the catalogues of three French makers (K-Line, Orion, Millet), read in December 2026. */
 export const typicalGlazing = {

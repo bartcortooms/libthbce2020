@@ -124,27 +124,29 @@ The shape says nothing of which equipment fits. A stove or one indoor unit may h
 
 [Décrire votre maison](studio.md#describe-your-own-house) was tried on the new houses of five public tender dossiers, all in mainland France: 16 single houses (A1 to A5 and B2 to B12 of the [imported studies](rsee.md#houses-from-two-public-tender-dossiers), and one from a printed report) and 18 rows of three or four houses. The answers follow a rule written before any result was calculated: outside dimensions, windows per side, orientation to 45°, rooms, neighbours, and the nearest choice the form offers for insulation, glazing, airtightness and equipment. No answer was changed afterwards. A pair of unlike houses in one zone and five rows with a printed report only were left out. The dossiers are few and each holds houses that resemble each other, so these are ranges seen, not a margin of error.
 
-The gap is the form less the study, as a share of the study: median, then lowest and highest. The weather is the conventional years. All was calculated again on 24 December 2026, when the form began to ask how the shutters are worked and to count a door, shutter boxes and the glazing of catalogues. The 16 single houses and 7 of the rows have automatic shutters. Their setting is not in the answers, so they have two results, one at each end of what products offer.
+The gap is the form less the study, as a share of the study: median, then lowest and highest. The weather is the conventional years. All was calculated again on 24 December 2026, with the shade of the wall around each window. The 16 single houses and 7 of the rows have automatic shutters. Their setting is not in the answers, so they have two results, one at each end of what products offer.
 
 | Houses | Bbio | DH | Cep,nr |
 | --- | ---: | ---: | ---: |
-| 16 single, shutters that close often | −12 % (−23 to +4) | +8 % (−4 to +23) | +18 % (+9 to +33) |
-| 16 single, shutters that seldom close | 0 % (−13 to +13) | +83 % (+65 to +109) | +27 % (+17 to +44) |
-| 18 rows, automatic ones close often | −17 % (−37 to −2) | +21 % (−10 to +175) | 0 % (−13 to +62) |
-| 18 rows, automatic ones seldom close | −16 % (−27 to −2) | +43 % (+19 to +175) | 0 % (−6 to +67) |
-| 16 single, only department, dimensions and storeys | +4 % (−13 to +21) | +82 % (+68 to +144) | +15 % (+1 to +38) |
+| 16 single, shutters that close often | 0 % (−14 to +16) | +6 % (−5 to +21) | +25 % (+15 to +41) |
+| 16 single, shutters that seldom close | +6 % (−9 to +20) | +58 % (+35 to +80) | +31 % (+21 to +48) |
+| 18 rows, automatic ones close often | −15 % (−28 to +3) | +8 % (−12 to +133) | +2 % (−8 to +72) |
+| 18 rows, automatic ones seldom close | −15 % (−23 to +5) | +24 % (+5 to +133) | +2 % (−4 to +75) |
+| 16 single, only department, dimensions and storeys | +4 % (−13 to +23) | +52 % (+40 to +100) | +17 % (+3 to +41) |
 
-**The range is not a guarantee that the study lies inside it.** For DH it held 4 of the 16 single houses and 3 of the 7 rows, for Bbio 4 and none, for Cep,nr none. Other differences are larger than the setting of the shutters.
+**The range between the two shutter settings is not a guarantee that the study lies inside it.** For DH it held 5 of the 16 single houses and 3 of the 7 rows with automatic shutters, for Bbio 3 and 1, for Cep,nr none. Other differences are larger than the setting of the shutters.
 
-**The door, the boxes and the glazing were added because they are better founded, and not because they come closer.** Every house has a door, every roller shutter a box, and the glazing values come from catalogues in place of a teaching example. By themselves, with the shutters still worked by hand, they move the single houses away from the studies: Bbio from +8 to +14 % in the median, DH from +69 to +84 %. The rows come closer for Bbio, from −19 to −14 %, and move away for DH, from +30 to +41 %.
+**Values were chosen because they are better founded, and not because they come closer.** The door, the shutter boxes and catalogue glazing came first. Then the wall around each window began to shade it, because the method asks for that ([studio](studio.md#the-windows-of-a-described-house)). The rule was written down before it was calculated, and nothing was changed afterwards. That last step brought DH closer in the median. For Cep,nr it moved the single houses away, from +18 to +25 % and from +27 to +31 %.
 
-- **Under or over the ceiling.** Every study is under all its ceilings. With every answer given, the form agrees for Bbio in 13 to 16 of the 16 single houses, by the setting of the shutters, and in all 18 rows, for DH in all 34, and for Cep,nr in 11 to 14 single houses and 14 rows. Every disagreement is the form saying “over”. Ten of the 16 single studies are within 5 % of their Bbio ceiling, so a small gap changes the verdict.
-- **The open weather of the page** changed the Bbio gap little before those additions, by 2 to 3 points in the median.
+**The coefficients of the junctions are teaching values of our own**, and window sills are not counted. The defaults of Annexe IV §5.3 are no better for a usual house: the text calls them unfavourable, for someone who proves nothing. A sourced set is being sought.
+
+- **Under or over the ceiling.** Every study is under all its ceilings. With every answer given, the form agrees for Bbio in 13 or 10 of the 16 single houses, by the setting of the shutters, and in all 18 rows, for DH in all 34, and for Cep,nr in 12 or 2 single houses and 14 rows. Every disagreement is the form saying “over”. Ten of the 16 single studies are within 5 % of their Bbio ceiling, so a small gap changes the verdict.
+- **The open weather of the page** changed the Bbio gap little when it was tried, before the door and all that followed, by 2 to 3 points in the median.
 - **The three first questions** seem about as close for Bbio as all of them. That is chance: the ceilings also move by 11 % in the median, because the assumed area is larger than the real one.
 
 ### Where the Bbio gap comes from
 
-The 15 importable single houses were changed from the study to the form one group of values at a time. The form was then still without a door, shutter boxes, catalogue glazing and automatic shutters. Each step is a share of the Bbio of the study. The order matters, since the effects are not independent.
+The 15 importable single houses were changed from the study to the form one group of values at a time. The form was then still without a door, shutter boxes, catalogue glazing, the shade of the wall around a window and automatic shutters, so these steps do not add up to the gaps above. Each step is a share of the Bbio of the study. The order matters, since the effects are not independent.
 
 | Step | Change of Bbio, median and range |
 | --- | ---: |
