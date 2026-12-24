@@ -10,9 +10,9 @@ import { contextRow, inOrder, keepOrder, leaveList, leverList } from './levers.t
 import { panel } from './panel.ts'
 import { answerLine, attend, trialPanel } from './trial.ts'
 import { studyOnScreen, studySide } from './study.ts'
-import { alone, ownEntry } from './houses.ts'
+import { alone } from './houses.ts'
 import { changeBar } from './changed.ts'
-import { ownSummary, toDescription } from './own-form.ts'
+import { ownSummary } from './own-form.ts'
 import { rangeProbes } from './own-range.ts'
 import { phone } from './screen.ts'
 import type { Offered } from './options.ts'
@@ -48,7 +48,7 @@ function house(root: HTMLElement) {
       [contextRow(inputs, ['example']), weatherNote(inputs)],
       toDeclaration('link block', L('Voir et modifier sa déclaration', 'See and edit its declaration'))
     )
-  if (study) return h('section.house.ofStudy', study, ownEntry())
+  if (study) return h('section.house.ofStudy', study)
   const list = leverList(root)
   return h(
     'section.house',
@@ -64,10 +64,7 @@ function house(root: HTMLElement) {
         ? ownSummary()
         : null,
     // The place and the size of the visitor's house are asked beside its plan, and nowhere else.
-    state.houses.length > 1 ? null : ownEntry(),
-    inputs.example === 'mine'
-      ? contextRow(inputs, ['zone', 'size'], state.describing ? null : toDescription())
-      : contextRow(inputs, custom ? ['example'] : []),
+    contextRow(inputs, inputs.example === 'mine' ? ['zone', 'size'] : custom ? ['example'] : []),
     custom
       ? h(
           'p',
@@ -85,8 +82,7 @@ function house(root: HTMLElement) {
       : null,
     weatherNote(inputs),
     custom ? toDeclaration('second', L('Voir et modifier la déclaration', 'See and edit the declaration')) : null,
-    list,
-    state.houses.length > 1 && !state.describing ? ownEntry() : null
+    list
   )
 }
 

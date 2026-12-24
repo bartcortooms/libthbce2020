@@ -58,7 +58,7 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
       count: 24,
       hour,
       narrow: true,
-      lanes: low ? lanes.map(lane => ({ ...lane, height: Math.round(lane.height * 0.64) })) : lanes,
+      lanes: low ? lanes.map(lane => ({ ...lane, height: Math.round(lane.height * 0.62) })) : lanes,
       off: state.fig === 'dh' ? (r: number) => !s.summer.counted[r] : undefined,
       onPick: at => go({ hour: at }),
       onPoint: row => linked.point?.(row)

@@ -15,10 +15,10 @@ import { houses } from './model.ts'
 import { ofStudy } from './rsee.ts'
 import { studyTitle } from './study.ts'
 import { hasFigures, printed } from './study-figures.ts'
-import { describedAs, nameOf, otherHouse } from './houses.ts'
+import { houseMenu, measureOf, nameOf } from './houses.ts'
 import { marginsOfEstimate, standsOf, type Stand } from './estimate.ts'
 import { compared } from './own.ts'
-import { openMargins } from './own-form.ts'
+import { assumedWords, openMargins, openMine } from './own-form.ts'
 import { undecided, yearsOf } from './own-range.ts'
 import { hoursOpen } from './own-water.ts'
 import type { Figure, Figures, Judged, Nearest, NeedRun, Run } from './types.ts'
@@ -208,12 +208,25 @@ function title(item: Figures | undefined) {
 function about() {
   const inputs = subject(),
     house = houses().find(([id]) => id === inputs.example)![1]
-  if (inputs.example === 'mine') return describedAs(inputs)
+  // What is assumed leads to where it is answered.
+  if (inputs.example === 'mine')
+    return [
+      // On a phone the menu says them.
+      phone() ? null : measureOf(inputs) + ' · ',
+      state.describing
+        ? assumedWords(inputs)
+        : h('button.link', { type: 'button', 'data-key': 'assumed', onclick: openMine }, assumedWords(inputs))
+    ]
   if (inputs.example === 'custom' && onScreen().name) return onScreen().name
   return inputs.example === 'custom'
     ? L('Votre déclaration', 'Your declaration')
     : // Beside a long headline a part that does not fit is left out whole, the last one first.
-      [h('i'), h('span', cityOf(inputs.zone)), h('span', ', ' + house[0].toLowerCase() + house.slice(1))]
+      // A phone has room for the place only: its type of house is in the menu before it.
+      [
+        h('i'),
+        h('span', cityOf(inputs.zone)),
+        phone() ? null : h('span', ', ' + house[0].toLowerCase() + house.slice(1))
+      ]
 }
 // Compare shares of the ceilings because the four quantities have different units.
 type Distance = NonNullable<ReturnType<typeof distancesToMaxima>[Judged]>
@@ -382,9 +395,11 @@ export function renderVerdict() {
     // One height, before and after a change, with room for two lines: whatever it says, the picture under it does not move.
     h(
       'div.verdictLine',
+      // A phone begins with what the page has to say.
+      phone() ? null : houseMenu(),
       h('h1#headline', { tabindex: -1 }, title(current())),
+      phone() ? houseMenu() : null,
       h('p', { class: ['custom', 'mine'].includes(subject().example) ? '' : 'place' }, about()),
-      otherHouse(),
       details(state.busy ? undefined : reference(), shown())
     )
   )

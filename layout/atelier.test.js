@@ -68,9 +68,16 @@ async function openSettings(page) {
 }
 /** The sheet for a file of the visitor. The way to it stands with the settings. */
 async function toFiles(page) {
-  if (isPhone(page.viewportSize().width) && (await page.locator('#aside').isHidden())) await openSettings(page)
-  if (await page.locator('#aside .back').count()) await page.locator('#aside .back').click()
-  await page.locator('[data-key="own-file"]').click()
+  await fromMenu(page, 'own-file')
+}
+/** The menu of the houses, over the headline of a computer and under that of a phone, where a sheet can cover it. */
+async function openHouses(page) {
+  if (await page.locator('#aside .close:visible').count()) await page.locator('#aside .close').click()
+  if (!(await page.locator('.houses[open]').count())) await page.locator('.houses summary').click()
+}
+async function fromMenu(page, key) {
+  await openHouses(page)
+  await page.locator(`.houses [data-key="${key}"]`).click()
 }
 /** A setting of the list. Those that hardly count for the figure on screen are folded under it. */
 async function openRow(page, setting) {
@@ -357,9 +364,12 @@ async function open(page, files) {
   await calculated(page)
 }
 /** The way to the other house, in words. Nothing when there is one house. */
-const other = async page => ((await page.locator('.other').count()) ? page.locator('.other').innerText() : '')
+const elsewhere = '.houses .item[data-key^="house-"]:not([aria-current])'
+const other = async page =>
+  (await page.locator(elsewhere).count()) ? page.locator(elsewhere + ' b').textContent() : ''
 const swap = async page => {
-  await page.locator('.other').click()
+  await openHouses(page)
+  await page.locator(elsewhere).click()
   await calculated(page)
 }
 const headline = page => page.locator('#headline').innerText()
@@ -386,13 +396,13 @@ describe('The example and the house of the visitor', () => {
     expect(await focused(page)).toBe('headline')
     expect(await headline(page)).toMatch(/^Dans l’étude, Bbio est sous/)
     expect(await page.locator('#aside .ofStudy').innerText()).toMatch(/une\.xml/)
-    expect(await other(page)).toBe('Revenir à l’exemple modifié')
+    expect(await other(page)).toBe('L’exemple modifié')
     // One step: the change is still on trial there, and nothing is calculated again.
     await swap(page)
     expect(await value(page)).toBe(mine)
     expect(await page.locator('.trial').count()).toBe(1)
     expect(await focused(page)).toBe('headline')
-    expect(await other(page)).toBe('Revenir à une.xml')
+    expect(await other(page)).toBe('une.xml')
     // The same study is not opened twice.
     await open(page, study('une.xml'))
     expect(await headline(page)).toMatch(/^Dans l’étude, Bbio est sous/)
@@ -406,20 +416,20 @@ describe('The example and the house of the visitor', () => {
     // Three houses one after the other, each with an answer of its own.
     for (const width of ['14', '15', '16']) {
       if (width !== '14') await page.locator('[data-key="described"]').click()
-      await page.locator('[data-key="entry"]').click()
+      await fromMenu(page, 'entry')
       await page.locator('#own-width').fill(width)
       await page.locator('#own-width').press('Tab')
       await calculated(page)
     }
     const widthNow = () => page.locator('#own-width').inputValue()
     await page.locator('[data-key="described"]').click()
-    expect(await other(page)).toBe('Revenir à l’exemple')
+    expect(await other(page)).toBe('La maison d’exemple')
     // Asked again and again, each of them comes back.
     const found = []
     for (let i = 0; i < 3; i++) {
-      await page.locator('[data-key="take-back"]').click()
+      await fromMenu(page, 'take-back')
       await calculated(page)
-      await page.locator('[data-key="own"]').click()
+      await fromMenu(page, 'own')
       found.push(await widthNow())
       await page.locator('[data-key="described"]').click()
     }
@@ -546,7 +556,7 @@ describe('Opening', () => {
     await page.locator('#open-file').setInputFiles(study('lot.xml', { buildings: [{}, {}] }))
     await page.locator('.choices button').nth(1).click()
     await calculated(page)
-    expect(await other(page)).toBe('Revenir à l’exemple')
+    expect(await other(page)).toBe('La maison d’exemple')
     // The other house of the file is one choice away, beside the picture.
     const which = page.locator('#aside [data-key="building"]')
     expect(await which.inputValue()).toBe('1')
@@ -778,16 +788,15 @@ describe('A study that the visitor received', () => {
 
 describe('The visitor’s own house', () => {
   /** The questions stand in the place of the picture. On a phone its sheet closes over them. */
-  const describeIt = async (page, size) => {
-    if (isPhone(size[0])) await openSettings(page)
-    await page.locator('[data-key="entry"]').click()
+  const describeIt = async page => {
+    await fromMenu(page, 'entry')
     await calculated(page)
   }
   for (const size of widths)
     for (const language of ['fr', 'en'])
       it(`${size[0]} px, ${language}: is drawn and judged from its answers`, { timeout: 120000 }, async () => {
         const { page, errors, close } = await visit(size, language)
-        await describeIt(page, size)
+        await describeIt(page)
         const first = await value(page)
         await sound(page, 'the first questions')
         // On a computer the house stands beside its plan, and follows the answers.
@@ -831,7 +840,7 @@ describe('The visitor’s own house', () => {
       })
   it('says what is wrong with an answer, and takes back one that was given', { timeout: 60000 }, async () => {
     const { page, errors, close } = await visit(widths[3])
-    await describeIt(page, widths[3])
+    await describeIt(page)
     await page.locator('#own-width').fill('2')
     await page.locator('#own-width').press('Tab')
     expect(await page.locator('.own .bad').innerText()).toMatch(/De 5 à 20/)
@@ -848,7 +857,7 @@ describe('The visitor’s own house', () => {
   })
   it('keeps a field that is being filled in while new figures arrive', { timeout: 120000 }, async () => {
     const { page, close } = await visit(widths[3])
-    await describeIt(page, widths[3])
+    await describeIt(page)
     await page.locator('#own-storeys').selectOption('two')
     await calculated(page)
     await page.locator('#own-width').fill('13')
@@ -859,7 +868,7 @@ describe('The visitor’s own house', () => {
   })
   it('lets equipment that no longer goes with the answers give way, and says so', { timeout: 60000 }, async () => {
     const { page, close } = await visit(widths[3])
-    await describeIt(page, widths[3])
+    await describeIt(page)
     await page.locator('[data-key="more-inside"]').click()
     await page.locator('#own-rooms').selectOption('6')
     await page.locator('#own-wet').selectOption('shared')
@@ -882,7 +891,7 @@ describe('The visitor’s own house', () => {
               null,
               { timeout: 100000 }
             )
-        await describeIt(page, size)
+        await describeIt(page)
         await page.locator('[data-key="more-daily"]').click()
         await page.locator('#own-shutters').selectOption('auto')
         await calculated(page)
@@ -910,7 +919,7 @@ describe('The visitor’s own house', () => {
     )
   it('stands beside the example, takes trials and is found again after a reload', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[3])
-    await describeIt(page, widths[3])
+    await describeIt(page)
     await page.locator('#own-place').selectOption('67')
     await calculated(page)
     // How far it was from real studies is said where the figures are read.
@@ -923,7 +932,7 @@ describe('The visitor’s own house', () => {
     await page.locator('[data-key="keep"]').click()
     expect(await page.locator('.changes').count()).toBe(0)
     await page.locator('[data-key="described"]').click()
-    expect(await other(page)).toBe('Revenir à l’exemple')
+    expect(await other(page)).toBe('La maison d’exemple')
     // One answer of its own: the place. The rest is counted as assumed.
     expect(await page.locator('#verdict').innerText()).toMatch(/\d+ valeurs supposées/)
     // How close it is opens in the column, whole.
@@ -932,7 +941,7 @@ describe('The visitor’s own house', () => {
     expect(note.x).toBeGreaterThanOrEqual(0)
     expect(await page.locator('.exactly .readings').innerText()).toMatch(/Bbio de [^\n]+ trop bas/)
     await page.locator('.exactly summary').click()
-    await page.locator('[data-key="own"]').click()
+    await fromMenu(page, 'own')
     expect(await page.locator('#own-place').inputValue()).toBe('67')
     await page.locator('[data-key="described"]').click()
     await choose(page, 'wall', 0)
@@ -943,7 +952,7 @@ describe('The visitor’s own house', () => {
     expect(await value(page)).toBe(tried)
     // The change is still on trial, with its choices open.
     await page.locator('.back').click()
-    await page.locator('[data-key="own"]').click()
+    await fromMenu(page, 'own')
     expect(await page.locator('#own-place').inputValue()).toBe('67')
     expect(errors).toEqual([])
     await close()
@@ -951,9 +960,8 @@ describe('The visitor’s own house', () => {
 })
 
 describe('The plan of the visitor’s house', () => {
-  const drawIt = async (page, size) => {
-    if (isPhone(size[0])) await openSettings(page)
-    await page.locator('[data-key="entry"]').click()
+  const drawIt = async page => {
+    await fromMenu(page, 'entry')
     await calculated(page)
     await page.locator('[data-key="draw-plan"]').click()
   }
@@ -999,7 +1007,7 @@ describe('The plan of the visitor’s house', () => {
         { timeout: 120000 },
         async () => {
           const { page, errors, close } = await visit(size, language)
-          await drawIt(page, size)
+          await drawIt(page)
           const first = await value(page)
           expect(await page.locator('.planLength.guess').count()).toBe(4)
           expect(await page.locator('.planOpening.guess').count()).toBeGreaterThan(4)
@@ -1034,7 +1042,7 @@ describe('The plan of the visitor’s house', () => {
       )
   it('is typed wall after wall with the keyboard, and a refused length says why', { timeout: 90000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
-    await drawIt(page, widths[2])
+    await drawIt(page)
     await page.locator('#plan-length-m0').focus()
     await page.keyboard.type('10,40')
     await page.keyboard.press('Enter')
@@ -1070,12 +1078,12 @@ describe('The plan of the visitor’s house', () => {
     { timeout: 120000 },
     async () => {
       const { page, errors, close } = await visit(widths[2])
-      await drawIt(page, widths[2])
+      await drawIt(page)
       await page.locator('#plan-length-m0').fill('10,40')
       await page.keyboard.press('Enter')
       await calculated(page)
       await page.locator('[data-key="plan-done"]').click()
-      if (!(await page.locator('.own').count())) await page.locator('[data-key="own"]').click()
+      if (!(await page.locator('.own').count())) await fromMenu(page, 'own')
       const open = /heures de chauffe/
       expect(await page.locator('.honest').innerText()).toMatch(open)
       await page.locator('[data-key="more-daily"]').click()
@@ -1092,7 +1100,7 @@ describe('The plan of the visitor’s house', () => {
   )
   it('pulls a wall by mouse and goes back when it is taken back', { timeout: 90000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
-    await drawIt(page, widths[2])
+    await drawIt(page)
     const corner = await page.locator('[data-key="plan-corner-1"] .dot').boundingBox()
     await page.mouse.move(corner.x + 4, corner.y - 20)
     await page.mouse.down()
@@ -1115,7 +1123,7 @@ describe('The plan of the visitor’s house', () => {
   })
   it('is one description with the questions, there and back and after a reload', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
-    await drawIt(page, widths[2])
+    await drawIt(page)
     // What the questions can say goes to them.
     await page.locator('#plan-length-m0').fill('13,4')
     await page.keyboard.press('Tab')
@@ -1146,7 +1154,7 @@ describe('The plan of the visitor’s house', () => {
     await page.reload()
     await calculated(page)
     expect(await value(page)).toBe(figure)
-    await page.locator('[data-key="own"]').click()
+    await fromMenu(page, 'own')
     await page.locator('[data-key="draw-plan"]').click()
     expect(await page.locator('.planOpening').count()).toBe(count)
     // The way back of the browser leaves the plan for the questions.
@@ -1162,7 +1170,7 @@ describe('The plan of the visitor’s house', () => {
   })
   it('gives automatic shutters as a range, and says what it does not calculate', { timeout: 240000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
-    await page.locator('[data-key="entry"]').click()
+    await fromMenu(page, 'entry')
     await calculated(page)
     await page.locator('[data-key="more-daily"]').click()
     await page.locator('#own-shutters').selectOption('auto')
@@ -1190,7 +1198,7 @@ describe('The plan of the visitor’s house', () => {
       async () => {
         const { page, errors, close } = await visit(size, language),
           part = key => page.locator(`[data-key="plan-${key}"]`)
-        await drawIt(page, size)
+        await drawIt(page)
         await part('upstairs').click()
         await part('upper-two').click()
         await page.locator('#plan-length-m0').fill('7')
@@ -1250,7 +1258,7 @@ describe('The plan of the visitor’s house', () => {
           await part('wall-m0').focus()
           await page.keyboard.press('Enter')
         }
-      await drawIt(page, size)
+      await drawIt(page)
       // Nothing is said yet: what is assumed is grey on the plan and in the small house alike, before any change.
       const sure = () =>
         page.evaluate(() => {
@@ -1314,7 +1322,7 @@ describe('The plan of the visitor’s house', () => {
     { timeout: 90000 },
     async () => {
       const { page, errors, close } = await visit(widths[2])
-      await drawIt(page, widths[2])
+      await drawIt(page)
       await calculated(page)
       await page.evaluate(() => {
         window.seen = { image: 1, tooSoon: false }
@@ -1350,7 +1358,7 @@ describe('The plan of the visitor’s house', () => {
   )
   it('refuses a window that cannot be, and a ceiling too low for one', { timeout: 90000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
-    await drawIt(page, widths[2])
+    await drawIt(page)
     await page.locator('[data-key="plan-opening-g0"]').focus()
     await page.keyboard.press('Enter')
     await calculated(page)
@@ -1519,7 +1527,7 @@ describe('A reload', () => {
       await page.locator('#tab-dh').click()
       await page.waitForTimeout(700)
       expect(await note.count()).toBe(0)
-      await page.locator('[data-key="entry"]').click()
+      await fromMenu(page, 'entry')
       await page.locator('#own-width').fill('14')
       await page.locator('#own-width').press('Tab')
       await note.waitFor()
@@ -1543,7 +1551,7 @@ describe('A reload', () => {
       await calculated(page)
       expect(await other(page)).toBe('')
       await open(page, saved)
-      await page.locator('[data-key="own"]').click()
+      await fromMenu(page, 'own')
       expect(await page.locator('#own-width').inputValue()).toBe('14')
       expect(errors).toEqual([])
       await close()
@@ -1570,7 +1578,7 @@ describe('A reload', () => {
     await page.reload()
     await calculated(page)
     expect(await page.locator('.ofStudy').innerText()).toContain('deux.xml')
-    expect(await other(page)).toBe('Revenir à l’exemple modifié')
+    expect(await other(page)).toBe('L’exemple modifié')
     expect(await page.locator('#toast').innerText()).toMatch(/Votre maison d’avant/)
     await page.getByRole('button', { name: 'Annuler', exact: true }).click()
     await calculated(page)
@@ -1922,11 +1930,15 @@ describe('The house of the visitor', () => {
       await close()
     }
   })
-  it('has its entry beside the calculation as well', { timeout: 60000 }, async () => {
+  it('has its entry in the menu of the houses, beside the calculation as well', { timeout: 60000 }, async () => {
     const { page, close } = await visit(widths[2])
     await view(page, 'calc')
-    expect(await page.locator('#aside [data-key="entry"]').isVisible()).toBe(true)
-    expect(await page.locator('#aside [data-key="own-file"]').isVisible()).toBe(true)
+    expect(await page.locator('[data-key="describe"]').isVisible()).toBe(true)
+    await openHouses(page)
+    expect(await page.locator('.houses [data-key="own-file"]').isVisible()).toBe(true)
+    // It closes with Escape, and hands the focus back.
+    await page.keyboard.press('Escape')
+    expect(await page.locator('.houses[open]').count()).toBe(0)
     await close()
   })
 })
@@ -2506,7 +2518,7 @@ describe('What a figure judges', () => {
 describe('An estimate', () => {
   it('concludes nothing from what is assumed, in the headline or in the tabs', { timeout: 60000 }, async () => {
     const { page, close } = await visit(widths[2])
-    await page.locator('[data-key="entry"]').click()
+    await fromMenu(page, 'entry')
     await calculated(page)
     expect(await headline(page)).toMatch(/^Estimation\s: trop de valeurs supposées pour conclure$/)
     for (const words of await page.locator('.tab .standing').allInnerTexts())

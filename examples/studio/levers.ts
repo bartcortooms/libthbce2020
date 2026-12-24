@@ -1,7 +1,6 @@
 // The one list of settings. Each row gives its value and how far it can take the figure on screen; the settings that
 // can still help come first. The order belongs to a house and a figure, and never changes under a finger.
 import { h } from './dom.ts'
-import type { Child } from './dom.ts'
 import { L, lower, n } from './i18n.ts'
 import { state, go, draw, reference } from './store.ts'
 import { changesBetween } from './changes.ts'
@@ -270,7 +269,7 @@ export function leverList(root: HTMLElement) {
 }
 
 /** Where the house stands, which house it is and how large: they move the ceilings too, so they are not on the list. */
-export function contextRow(inputs: Inputs, leave: readonly Offered[] = [], first: Child = null) {
+export function contextRow(inputs: Inputs, leave: readonly Offered[] = []) {
   const has = settingsOf(inputs),
     name = titles(inputs)
   const words = (key: Offered) =>
@@ -282,11 +281,10 @@ export function contextRow(inputs: Inputs, leave: readonly Offered[] = [], first
           ? L('date de permis', 'permit date')
           : lower(wordsFor(key, inputs)[0])
   const chips = context.filter(key => has.includes(key) && !leave.includes(key))
-  return chips.length || first
+  return chips.length
     ? h(
         'div.context',
         { role: 'group', 'aria-label': L('Lieu, climat et maison', 'Place, climate and house') },
-        first,
         chips.map(key =>
           h(
             'button.setting',

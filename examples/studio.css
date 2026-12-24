@@ -113,9 +113,8 @@ tr > :first-child { text-align: left; padding-left: 0; }
   #rail { position: sticky; top: 0; align-self: start; height: 100vh; display: flex; flex-direction: column; background: var(--paper); min-width: 0; }
   #top { flex: none; height: 48px; padding: 0 14px 0 var(--side); } .brand b i { display: none; }
   /* Three lines of headline fit: whatever it says, the figures under it stay where they are. */
-  #verdict { flex: none; padding: 4px var(--side) 0; } .verdictLine { min-height: 98px; display: flex; flex-wrap: wrap; align-content: start; align-items: baseline; gap: 3px 14px; }
+  #verdict { flex: none; padding: 4px var(--side) 0; } .verdictLine { min-height: 124px; display: flex; flex-wrap: wrap; align-content: start; align-items: baseline; gap: 3px 14px; }
   .verdictLine h1 { flex: 1 1 100%; } .verdictLine > p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-  .verdictLine > .other { font-size: 13px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; } .verdictLine > .other::before { content: "‹ "; }
   /* The settings under it name the place and the house. */
   .verdictLine > .place { display: none; }
   #tabs { flex: none; display: grid; }
@@ -140,7 +139,7 @@ tr > :first-child { text-align: left; padding-left: 0; }
 }
 /* A low screen: what is around the picture stands closer. */
 @media (min-width: 960px) and (max-height: 830px) {
-  #top { height: 40px; } #verdict { padding-top: 0; } .verdictLine { min-height: 88px; } .verdictLine h1 { font-size: 18px; line-height: 1.15; }
+  #top { height: 40px; } #verdict { padding-top: 0; } .verdictLine { min-height: 112px; } .verdictLine h1 { font-size: 18px; line-height: 1.15; }
   .tab { padding-block: 6px; } .tabValue b { font-size: 22px; } .gauge { margin: 5px 0 3px; } .standing { font-size: 12.5px; }
   #stage { padding-top: 13px; } .half figcaption { height: 26px; }
   .sum { margin-top: 0; } .sumBar { height: 22px; margin-top: 19px; } .sumBar strong { top: 1px; } .sumFoot { min-height: 16px; padding-top: 1px; }
@@ -160,8 +159,6 @@ tr > :first-child { text-align: left; padding-left: 0; }
 .beforeAfter button { display: flex; align-items: baseline; gap: 7px; padding: 4px 11px; font-size: 13px; } .beforeAfter b { font-size: 14.5px; font-weight: 640; } .beforeAfter button:not([aria-pressed="true"]) b { color: var(--ink); }
 .trial > .beforeAfter { margin: 4px 0 6px; }
 
-/* The way to the other house. */
-.verdictLine > .other { font-size: 13px; white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis; } .verdictLine > .other::before { content: "‹ "; }
 .verdictLine h1:focus, #sheet-title:focus { outline: none; }
 /* Notes in the corner. */
 .x { flex: none; width: 34px; height: 34px; border-radius: 5px; color: var(--faint); text-align: center; }
@@ -193,6 +190,12 @@ tr > :first-child { text-align: left; padding-left: 0; }
 .pop > .readings { position: absolute; z-index: 12; top: calc(100% + 6px); right: 0; width: max-content; max-width: 420px; flex-direction: column; background: var(--paper); border: 1px solid var(--edge); border-radius: 5px; padding: 10px 14px; box-shadow: 0 6px 22px rgb(23 32 43 / .18); }
 /* In the narrow column of a computer the figures of the headline open under it, over its whole width. */
 @media (min-width: 960px) { .verdictLine { position: relative; } .pop.exactly { position: static; } .pop.exactly > .readings { left: 0; right: 0; width: auto; max-width: none; } }
+/* Which house the page is about. The menu lies over what is under it, on every screen. */
+.houses > summary { font-weight: 600; font-size: 13.5px; color: var(--accent); list-style: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; } .houses > summary::after { content: "▾"; margin-left: 6px; } .houses > summary::before { content: none !important; }
+.houses > .menu { position: absolute; z-index: 13; top: calc(100% + 5px); left: 0; width: min(322px, calc(100vw - 28px)); background: var(--paper); border: 1px solid var(--edge); border-radius: 5px; padding: 5px; box-shadow: 0 6px 22px rgb(23 32 43 / .18); }
+.houses .item { display: block; width: 100%; text-align: left; padding: 7px 10px; border-radius: 4px; font-size: 13.5px; line-height: 1.35; } .houses .item:hover { background: var(--tint); } .houses .item b { font-weight: 600; } .houses .item small { display: block; font-size: 12.5px; color: var(--soft); }
+.houses .item[aria-current] b::after { content: "✓"; margin-left: 7px; color: var(--accent); } .houses hr { border: 0; border-top: 1px solid var(--hair); margin: 5px 10px; }
+.toMine { margin-left: auto; padding: 3px 9px; font-size: 12.5px; }
 .readings .lead { color: var(--ink); font-weight: 600; }
 .readings { display: flex; flex-wrap: wrap; gap: 4px 20px; color: var(--soft); padding: 5px 0; }
 /* What the drawing says of itself stands together at its foot, on the left: the names of the losses come down on the right. */
@@ -440,7 +443,6 @@ svg .note { font-size: 12.5px; font-weight: 600; }
   }
 }
 /* A low screen: the year is lower, so that it does not lie over the foot of the picture. */
-#aside .entryHere { padding-block: 10px 0; } .entryHere > .ownEntry { margin-bottom: 0; }
 /* The words that gave their room to the picture: see first-screen.ts. */
 .fromPicture { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); font-size: 13.5px; line-height: 1.4; color: var(--soft); display: grid; gap: 6px; } .fromPicture strong { color: var(--ink); }
 @media (min-width: 960px) and (max-height: 890px) { .canvas { height: 44px; } .clock span:nth-child(even) { display: none; } }
@@ -452,8 +454,6 @@ svg .note { font-size: 12.5px; font-weight: 600; }
 .sideHead h2 { padding: 11px 0 9px; } #aside .sideHead h2 { font: 600 15px/1.5 var(--text); } .sideHead button { padding: 11px 0 9px; min-height: 44px; font-weight: 600; color: var(--soft); border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; } .sideHead button:hover { color: var(--accent); }
 .sideHead .close { margin-left: auto; min-width: 40px; text-align: center; color: var(--faint); font-weight: 500; }
 /* The one entry to a house of the visitor. */
-.ownEntry { display: flex; align-items: center; justify-content: space-between; gap: 4px 6px; margin: 0 0 9px; font-size: 13px; } .ownEntry b { white-space: nowrap; } .ownEntry > div { display: flex; gap: 5px; } .ownEntry .second { padding: 5px 7px; font-size: 12.5px; white-space: nowrap; }
-.ownEntry.again { justify-content: flex-start; flex-wrap: wrap; margin: 12px 0 0; padding: 10px 0 0; background: none; border-top: 1px solid var(--hair); border-radius: 0; } .ownEntry.again b { font-weight: 500; color: var(--soft); }
 #aside h2 { font: 600 18px/1.25 var(--text); }
 
 .house > p, .choose > p { font-size: 13px; color: var(--soft); margin: 2px 0 6px; }
@@ -774,6 +774,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   /* What changed, and what can be done with it, fill the lines one after the other. */
   .verdictLine h1 { flex: 1 1 100%; margin: 0; }
   /* The place and the least headroom share a line. The exact amounts open under them. */
+  .houses > summary { font-size: 13px; padding-block: 13px; margin-block: -13px; } .houses .item { min-height: 44px; } .houses > .menu { top: calc(100% + 8px); }
   .exactly { font-size: 12.5px; } .exactly[open] { flex: 1 1 100%; } .exactly summary { padding-block: 12px; margin-block: -12px; } .exactly[open] summary { margin-bottom: 0; }
   .verdictLine { flex-wrap: wrap; gap: 2px 12px; }
   .pop > .readings { position: static; width: auto; max-width: none; flex-flow: row wrap; border: 0; box-shadow: none; background: none; padding: 5px 0; }
@@ -794,7 +795,6 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   #foot button { padding-inline: 4px; text-align: center; font-weight: 600; border-radius: 5px; background: var(--accent); color: var(--paper); } #foot button + button { background: var(--paper); color: var(--accent); border: 1px solid var(--edge); } #foot small { font-size: 12.5px; font-weight: 400; }
   #aside { background: var(--paper); position: fixed; inset: auto 0 0; height: 52dvh; max-width: 600px; margin-inline: auto; min-height: 0; overflow: auto; z-index: 40; border-top: 2px solid var(--accent); border-left: 0; box-shadow: 0 -8px 30px rgb(23 32 43 / .25); }
   .sideHead { position: sticky; top: 0; z-index: 3; padding-left: 14px; } .sideHead .close { min-width: 64px; color: var(--accent); }
-  .ownEntry { flex-wrap: wrap; gap: 4px 10px; padding: 7px 8px 7px 10px; font-size: 13.5px; } .ownEntry > div { gap: 6px; } .ownEntry button { min-height: 44px; } .ownEntry .second { padding: 5px 9px; font-size: 13px; } .ownEntry.again { padding: 10px 0 0; font-size: 13px; }
   .own { grid-template-columns: minmax(0, 1fr); } .ownPlan { position: static; } .plan { max-height: 270px; } .ownHead { grid-template-columns: minmax(0, 1fr); } .ownHead .primary { grid-area: auto; text-align: center; margin-top: 6px; min-height: 44px; }
   .own .second, .house .second.under { min-height: 44px; } .ofStudy .link, .byNeed summary { padding-block: 13px; } .ask { min-height: 52px; } .ask :is(select, input) { min-height: 44px; font-size: 16px; } .given::after { inset: -14px -12px -10px; } .more > summary { padding-block: 13px; }
   .lever { min-height: 52px; } .lever.plain, .unmoved summary, .pending, .replies button, .leverState .link { min-height: 44px; } .context .setting { padding: 10px 14px; min-height: 44px; } .unmoved summary { padding: 13px 0; }
@@ -806,13 +806,13 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   :is(.beforeAfter, .stripFoot .seg.small), #top nav .seg { overflow: visible; } :is(.beforeAfter, .stripFoot .seg.small) button:first-child, #top nav .seg button:first-child { border-radius: 4px 0 0 4px; } :is(.beforeAfter, .stripFoot .seg.small) button:last-child, #top nav .seg button:last-child { border-radius: 0 4px 4px 0; }
   :is(.beforeAfter, .stripFoot .seg.small) button, #top nav .seg button, .changes li button, .changes .link, .toNumbers, .stageHead .term, .flowLead .term, .sum .term { position: relative; }
   :is(.beforeAfter, .stripFoot .seg.small) button::after, #top nav .seg button::after, .changes .link::after, .changes li button::after { content: ""; position: absolute; inset: -10px 0; }
+  .viewSwitch { overflow: visible; } .viewSwitch button { position: relative; } .viewSwitch button::after { content: ""; position: absolute; inset: -8px 0; } .viewSwitch button:first-child { border-radius: 4px 0 0 4px; } .viewSwitch button:last-child { border-radius: 0 4px 4px 0; }
   .toNumbers { z-index: 1; } .toNumbers::after { content: ""; position: absolute; inset: -9px 0; }
   /* The rows of the headline are closer than that, so that the picture is not pushed down: each takes what is free around it. */
   .beforeAfter button::after { inset: -9px 0 -6px; } #aside .beforeAfter button { min-height: 44px; align-items: center; } #aside .beforeAfter button::after { content: none; } .changes .link::after { inset: -5px 0 -10px; } .changes li button::after { inset: -11px -11px -3px; }
   :is(.stageHead, .flowLead, .sum) .term::after { content: ""; position: absolute; inset: -12px -2px; }
   #top nav .link { padding-block: 12px; }
   body:not([data-sheet=""])[data-sheet] { padding-bottom: 53dvh; }
-  .verdictLine > .other { min-height: 44px; }
   .buildings select { min-height: 44px; } .nextSteps .second { padding-block: 10px; } .studyOnly .second { min-height: 44px; }
   .way:not(.small) .wayText, .way:not(.small) .wayButtons { flex: 1 1 100%; } .way button, .sheetActions button, .whichYear button { min-height: 44px; } .wayButtons .second { padding-inline: 14px; }
   .drop label { width: 100%; padding: 12px; text-align: center; } .slot .link { padding-block: 10px; } .typed :is(input, button) { min-height: 44px; }

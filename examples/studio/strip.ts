@@ -457,8 +457,8 @@ function build() {
         )
       ),
       small ? h('div.peaks', peaks) : null,
-      small ? view.others : null,
       view.foot,
+      small ? view.others : null,
       h('p.bandNote', item.note ?? '')
     )
   }

@@ -881,10 +881,3 @@ export function ownForm() {
 }
 /** In the list of settings: how far what is still assumed can take the figure. */
 export const ownSummary = () => h('div.ownHouse', rangeBox({ inputs: state.inputs, files: state.files }, state.fig))
-/** The way back to the questions, before the place and the climate. */
-export const toDescription = () =>
-  h(
-    'button.setting',
-    { type: 'button', 'data-key': 'own', onclick: openMine },
-    L('Modifier la description', 'Edit the description')
-  )
