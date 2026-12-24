@@ -23,7 +23,7 @@ how_to_use: >
   Table 64 (pp. 404 and 405) lists more results. The flow and the temperature of extracted air have equations for extraction only, and the season of the system has none, so they are not given here.
   H_vent serves no other component: we found no equation that takes it from this sheet.
   The sheet heats or cools the supplied air by nothing but the fan, the ducts and what stands before the fan. It has no coil.
-  A water loop in the ground can warm or cool the fresh air (Eqs. 628 to 635 and 659 to 661). coil-of-a-ground-water-loop and ground-water-loop calculate it. Add the electricity of its pump to Cvent_g, shared among the groups by the air that each gets. Not covered: fans in buildings other than homes (Eqs. 636 to 639).
+  A water loop in the ground can warm or cool the fresh air (Eqs. 628 to 635 and 659 to 661). coil-of-a-ground-water-loop and ground-water-loop calculate it. The electricity of its pump is not in Cvent_g: energy-use-of-a-zone-or-building says how to add it. Not covered: fans in buildings other than homes (Eqs. 636 to 639).
   In an hour in which the fan runs faster to cool the rooms, extra-ventilation gives i_rafnoc_active = 1. The fan then has another power (Eq. 779, p. 469), and balanced-ventilation-flows gives the flows of that hour (Eq. 775, p. 468). Nothing else changes here.
 
 indexes:

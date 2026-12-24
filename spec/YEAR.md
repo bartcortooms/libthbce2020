@@ -200,7 +200,7 @@ We then planted 14 faults in the joining. `expected.json` notices 12:
 
 The same house with equipment, in the calculation Th-C: extract ventilation with air inlets, water radiators on an electric heat pump on outdoor air, and a tank for hot water. In run `element` an electric element heats the tank, in run `heat-pump` a second heat pump does. There is no cooling, no backup heater and no solar panel.
 
-This part and the next say only what differs from the Bbio above. The formulas, pages and first values are in the components. [`tools/rust/`](tools/rust) calculates both years, `year.py` does not. [Three more homes](#three-more-homes) follow below, one with cooling and one with a tank for the heating.
+This part and the next say only what differs from the Bbio above. The formulas, pages and first values are in the components. [`tools/rust/`](tools/rust) calculates both years, `year.py` does not. [Three more homes](#three-more-homes) follow below: one with cooling, one with a tank for the heating, and a small block of flats.
 
 ### Before the first hour
 
@@ -326,7 +326,6 @@ In its summer year the generation has a season if either group has one (**ours**
 | `buffer`: the tank gives nothing in the 904 hours of a restart | A tank needs a cascade (p. 673), whose last heater does not count in a restart (p. 670). Our choice for a single heater: `only-heater-in-a-restart` of heat-of-several-heaters, doubt high | It counts: Cep +1.531 |
 | `buffer`: heat is owed for hours while the tank is warm | All draws of an hour come before the heat pump warms the tank, so an hour gives at most its content: about 7 kWh, and often less because its lowest zone is still cool. After an absence the rooms ask for more | |
 | `buffer`: the heat pump warms the tank all summer, 80 kWh of electricity | Our choice: `days-without-hot-water` of tank-thermostat, doubt medium | Switched off: Cep −1.764, before the lower `DH` |
-
 | `flats`: the second group is heated for 1713 hours, with 2292 of its 5013 kWh, outside its own heating season. That season ends on day 141 and never comes back | The network cannot be shut off for one group, so the season of the first group holds for both (Eqs. 839 and 840). The second group then never gets cold enough for a season of its own (Eq. 81). See `autumn-in-a-group-heated-by-others` of season-running-sums | Networks that can be shut off (data): its season comes back on day 260, Cep −0.572. Windows and shutters that follow the generation: −0.034 |
 | `flats`: heat is owed in 812 hours, up to 73 kWh, while the second heat pump rests | In a restart the last heater of a cascade does not count (p. 670). 478 of these hours belong to a restart. After an absence the rooms ask for 35 kWh in one hour, and the first heat pump has less than 7 kW | The last heater counts: Cep +1.824 |
 | `flats`: the first heat pump warms the tank in every hour of the year | The loop loses 1547 kWh, against 4360 kWh that the flats ask for. It always runs (p. 1080), and 5 K is all that its water cools (Eq. 1742) | |

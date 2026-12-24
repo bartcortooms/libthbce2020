@@ -245,8 +245,8 @@ readings:
     doubt:
       level: medium
       sign: medium-confidence
-      would_choose: as-printed
-      against: 'Equations 3229 and 3230 (p. 1724) are explicit and have no weights for the flows, and the sheet gives no limit.'
+      would_choose: same-heat
+      against: 'The sheet gives no limit (Eqs. 3229 and 3230, p. 1724).'
   flow-of-the-supply-fan:
     kind: error
     question: Which flow passes the supply fan?
