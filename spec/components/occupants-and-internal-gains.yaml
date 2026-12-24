@@ -112,8 +112,9 @@ readings:
           N_max_flat: 1 if A_lgt_flat < A_house_1 else (1.75 - n_slope * (A_house_2 - A_lgt_flat) if A_lgt_flat <= A_house_2 else n_house * A_lgt_flat)
     chosen: as-in-the-equations
     because: >
-      In the figure the points named MI (houses) follow Eq. 35 and those named LC (collective) Eq. 32. The equations are printed twice (pp. 60 and 1055–1056), each under the name of
-      its use, and Figure 5 (p. 21) shows the 171 W of 1.9 adults for a house of 90 m². The figure would give 2.17 adults. Its legend is probably swapped.
+      In the figure the points named MI (houses) follow Eq. 35 and those named LC (collective) Eq. 32. The equations are printed twice (pp. 60 and
+      1055–1056), each under the name of its use, and Figure 5 (p. 21) shows the 171 W of 1.9 adults for a house of 90 m². The figure would give 2.17
+      adults. Its legend is probably swapped. Two judges who saw only the pages chose this apart from each other, 96 and 96 % sure.
     in_2012: 'Eqs. 24 and 27, p. 66, are divided in the same way, and there the figure agrees with them: on p. 24 collective housing has the higher points.'
     status: The equations, supported by Figure 5 and by the figure of 2012. No official answer known.
     doubt:

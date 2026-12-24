@@ -140,14 +140,17 @@ readings:
       high, and only degrees give that order. But an unlikely result is not a contradiction. The drop between 70° and 90° that degrees give has no physical
       reason that we know either. With radians rooms get much less light from direct sun, so lamps burn longer and blinds that follow the light close less
       often. In seven invented houses degrees instead of radians change the Bbio by −3.26 to +0.75 points and the degree-hours by −26.1 to −7.9. The next
-      sheet, which takes the same angle, says that all angles are in radians (p. 34).
+      sheet, which takes the same angle, says that all angles are in radians (p. 34). The Th-Bat rules (p. 224) use the same light of the sun beside its
+      height in degrees, for the slats of a sunshade. They do not print this formula. The FAQ RE2020, Annexe II and the report of expert group GE7 of 2019
+      say nothing about it. Two judges who saw only the pages disagree: one chose radians (60 % sure), the other degrees (72 %), because so little light is
+      not possible for sunshine. So the print stands.
     in_2012: The same formula, p. 42, and the same radians in Table 1, pp. 39–40. It does not help.
     status: 'Table 1 settles the unit as printed. The other figures on p. 32 speak for degrees. No official answer known.'
     doubt:
       level: high
-      sign: probable-misprint
+      sign: second-reader
       would_choose: degrees
-      against: 'With radians, direct sunlight gives at most about 20 lumens per watt. Real high sun gives roughly 100, and the same page (p. 32) has 116 to 128 for diffuse light. Only degrees give that order.'
+      against: 'With radians, direct sunlight gives at most about 20 lumens per watt. Real high sun gives roughly 100, and the same page (p. 32) has 116 to 128 for diffuse light. Only degrees give that order. One of two judges who saw only the pages chose degrees.'
   sun-behind-a-window:
     kind: contradiction
     question: What is the corrected height of the sun when it is behind a window?

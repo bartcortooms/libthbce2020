@@ -254,8 +254,12 @@ readings:
           Sors_2: sqrt(Aouv_2_1 * (Aouv_2_2 + Aouv_2_3 + Aouv_2_4) + Aouv_2_2 * (Aouv_2_3 + Aouv_2_4) + Aouv_2_3 * Aouv_2_4) if delta_trav_surv == 1 else 0 * Aouv
     chosen: equations
     because: >
-      Page 269 says that Sors is "désormais" calculated with Eq. 252, so the table seems to describe an earlier version. Openings one behind the other combine as in that equation. The unit m in
-      the table fits neither.
+      Page 269 says that Sors is "désormais" calculated with Eq. 252, so the table seems to describe an earlier version. Openings one behind the other
+      combine as in that equation. The unit m in the table fits neither. The report of expert group GE7 of 2019 proposed to calculate this flow anew, with
+      the formulas of the standard NF EN 16798-7 (p. 19). That explains why the equation changed after 2012, and the description in the table is that of the
+      equation of 2012. We have not read the standard. FAQ RE2020 018 says which groups are open on several sides, and Annexe II (page numbered 42) names NF
+      EN 16798 for the air flows, both without a formula. The Th-Bat rules say nothing about it. Two judges who saw only the pages chose this apart from
+      each other, 94 and 93 % sure.
     in_2012: Eqs. 420 and 421, pp. 317–318, print the formula that the table describes.
     status: No official answer known.
     doubt:

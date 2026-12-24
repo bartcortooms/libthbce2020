@@ -147,8 +147,9 @@ readings:
           theta_max_ds: max(theta_dep_dim_ch, theta_ret_dim_ch + dtheta_em_dim_ch)
     chosen: mean
     because: >
-      The equation is explicit, and page 671 defines the operating temperature of a generation as an average of departure and return. The words above the equation speak of the departure, and stood there
-      already when the equation gave the departure. The choice counts while heating restarts, and in the check of a constant temperature (Eq. 983, p. 665).
+      The equation is explicit, and page 671 defines the operating temperature of a generation as an average of departure and return. The words above the
+      equation speak of the departure, and stood there already when the equation gave the departure. The choice counts while heating restarts, and in the
+      check of a constant temperature (Eq. 983, p. 665). Two judges who saw only the pages chose this apart from each other, 82 and 76 % sure.
     in_2012: Eq. 962 (p. 580) prints the departure, under the same words.
     status: No official answer known.
     doubt:

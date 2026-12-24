@@ -239,8 +239,13 @@ readings:
           appel_ch: 1 if R_pui_dispo > 0 and froid == 0 and Q_dem > 0 * Q_dem else 0
     chosen: calculated
     because: >
-      The condition names only cooling and the time that is left. Page 667 says that what heaters use without load is counted under heating, which needs a call without demand. For hot water the page does test the demand. Against it, the words in brackets on p. 680 say that the heater is available and is asked for heat.
-      It decides whether a backup boiler loses heat, and a heat pump uses its power at rest, in hours without demand. For an electric backup there is no difference: it uses nothing then. Table 110 (p. 658) also has a value for heaters that can be shut off from the others, idraccord_gnr. The equations of this sheet do not use it, but the losses at rest of heaters with a flame do (Eqs. 1150 and 1154, p. 723). They are printed for heaters with an order of priority and without demand, which speaks for a call. So does the use of a heat pump without load (Eq. 1324, p. 818).
+      The condition names only cooling and the time that is left. Page 667 says that what heaters use without load is counted under heating, which needs a
+      call without demand. For hot water the page does test the demand. Against it, the words in brackets on p. 680 say that the heater is available and is
+      asked for heat. It decides whether a backup boiler loses heat, and a heat pump uses its power at rest, in hours without demand. For an electric backup
+      there is no difference: it uses nothing then. Table 110 (p. 658) also has a value for heaters that can be shut off from the others, idraccord_gnr. The
+      equations of this sheet do not use it, but the losses at rest of heaters with a flame do (Eqs. 1150 and 1154, p. 723). They are printed for heaters
+      with an order of priority and without demand, which speaks for a call. So does the use of a heat pump without load (Eq. 1324, p. 818). Two judges who
+      saw only the pages chose this apart from each other, 85 and 90 % sure.
     in_2012: The same condition and the same words in brackets (p. 661). Without priority the brackets do not say it (pp. 656 and 657).
     status: No official answer known.
     doubt:

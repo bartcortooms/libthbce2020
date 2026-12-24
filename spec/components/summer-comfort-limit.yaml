@@ -186,10 +186,13 @@ readings:
           theta_op_conf_ch: theta_op_inc_max_C1
     chosen: this-sheet
     because: >
-      Eq. 2543 is Eq. 58 with another setpoint, and the note is true so far. No page says why the setpoints differ. Page 1400 only introduces the setpoints in occupation, and this sheet counts occupied hours only (p. 1399).
-      The numbers differ where the setpoint is reduced in an occupied hour. The official workbook of scenarios has no such hour in homes and offices, but some in other uses, such as shops. The maximum and the night follow it with their own reasons and
-      equations, and p. 76 has neither. Figure 215 (p. 1399) still names the older standard NF EN 15251 and a limit θop_conf_fr that
-      no equation gives. The text names NF EN 16798-1. Nothing depends on this.
+      Eq. 2543 is Eq. 58 with another setpoint, and the note is true so far. No page says why the setpoints differ. Page 1400 only introduces the setpoints
+      in occupation, and this sheet counts occupied hours only (p. 1399). The numbers differ where the setpoint is reduced in an occupied hour. The official
+      workbook of scenarios has no such hour in homes and offices, but some in other uses, such as shops. The maximum and the night follow it with their own
+      reasons and equations, and p. 76 has neither. Figure 215 (p. 1399) still names the older standard NF EN 15251 and a limit θop_conf_fr that no equation
+      gives. The text names NF EN 16798-1. Nothing depends on this. Annexe II, which is in force too, supports the rule for the night: « le confort
+      adaptatif n’est pas utilisé la nuit » (page numbered 93). It says nothing of the maximum. The FAQ RE2020, the Th-Bat rules and the report of expert
+      group GE7 of 2019 say nothing about this limit. Two judges who saw only the pages chose this apart from each other, 95 and 96 % sure.
     in_2012: 'Only the sheet on the comfort indicators has a limit (Eq. 50, p. 75).'
     status: The more specific text. No official answer known.
     doubt:

@@ -227,9 +227,11 @@ readings:
           C2ae: "1 if Ratio_ecl_nat == 0 or Grad_ecl == '0' or (divise == 1 and Grad_ecl != '3' and Einat <= Ei_min) else (C2pae if divise == 0 else (C2_manuel(Einat) if Grad_ecl == '1' else (C2_gradation(Einat, E_iref) if Grad_ecl == '2' else (C2_seuil(Einat, E_iref) if Grad_ecl == '3' else C2_extinction(Einat, E_iref)))))"
     chosen: at-the-light-needed
     because: >
-      Table 78 gives 70 lux for bedrooms and 50 lux for the meeting rooms of offices, so the points stand in the wrong order and no single curve goes through them.
-      Page 493 describes both controls in words: above the light to be kept, the dimmer goes to its minimum, and the other switches off. Table 79 also says for the latter that C2 is 0 above that light. Its formula for point D gives more than 1 there, 1.035 at 70 lux, so the table was not made for such rooms.
-      Against it, Table 77 (p. 479) says that lamps are indispensable below 100 lux.
+      Table 78 gives 70 lux for bedrooms and 50 lux for the meeting rooms of offices, so the points stand in the wrong order and no single curve goes
+      through them. Page 493 describes both controls in words: above the light to be kept, the dimmer goes to its minimum, and the other switches off. Table
+      79 also says for the latter that C2 is 0 above that light. Its formula for point D gives more than 1 there, 1.035 at 70 lux, so the table was not made
+      for such rooms. Against it, Table 77 (p. 479) says that lamps are indispensable below 100 lux. Two judges who saw only the pages chose this apart from
+      each other, 78 and 77 % sure.
     in_2012: Table 76, p. 499, has the same points, and p. 496 the same words. All rooms needed 100 lux or more, so the question did not arise.
     status: No official answer known.
     doubt:

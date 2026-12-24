@@ -209,7 +209,9 @@ readings:
             1 + (Einat_sombre - Ei_B) / (Ei_G_79 - Ei_B) * (C2_G_79 - 1) if Einat_sombre <= Ei_G_79 else (
             C2_G_79 * (Ei_J - Einat_sombre) / (Ei_J - Ei_G_79) if Einat_sombre <= Ei_J else 0))
     chosen: points-of-the-dwelling-section
-    because: The section on dwellings prints its own points, and Figure 86 draws them with the title "en résidentiel". The other three points are the same in both.
+    because: >
+      The section on dwellings prints its own points, and Figure 86 draws them with the title "en résidentiel". The other three points are the same in both.
+      Two judges who saw only the pages chose this apart from each other, 95 and 97 % sure.
     in_2012: Page 501 prints the same points for dwellings, with a figure, and also refers to the general table.
     status: No official answer known for 2020. The previous official text prints the chosen points.
     doubt:

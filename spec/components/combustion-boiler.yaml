@@ -533,7 +533,10 @@ readings:
           R_pn_ch: R_pn - T120_alpha_nom[type_chaudiere] * (T120_theta_nom[type_chaudiere] - theta_aval_cr_ch)
           R_pint_ch: R_pint - T120_alpha_int[type_chaudiere] * (T120_theta_int[type_chaudiere] - theta_aval_cr_ch)
     chosen: worse
-    because: The equations and the positive coefficients of Table 120 agree with each other. Water vapour in the flue gas condenses only on a cool surface, so a condensing boiler works best with cool water.
+    because: >
+      The equations and the positive coefficients of Table 120 agree with each other. Water vapour in the flue gas condenses only on a cool surface, so a
+      condensing boiler works best with cool water. The sheet for small cogeneration has the same correction, and says in words that cooler water makes it
+      better (p. 732). Two judges who saw only the pages chose this apart from each other, 90 and 94 % sure.
     in_2012: Eqs. 1122 and 1123, p. 685, have the same sign, without a figure.
     status: The text itself settles it.
     doubt:

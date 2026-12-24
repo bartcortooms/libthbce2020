@@ -133,17 +133,24 @@ readings:
         in: caller
     chosen: the-generation
     because: >
-      The pages for this tank fit the generation. Neither Eq. 1793 nor Eq. 1952 adds the rest, and Eqs. 1953 and 1954 give back what was left and what was supplied, which the generation needs to carry it over (reading hot-water-that-a-tank-could-not-give of generation-control). Page 1108 says that Q_w_sto_unit(h) can be above 0 in an hour without any flow because energy was carried over, so the rest is in it before the first pass. Eq. 1016 (p. 673) adds the rest of hot water in the generation.
-      Much speaks for the tank. Table 284 lists the rest among its inputs, p. 1106 says that it is carried over, and Table 110 (p. 657) gives the generation a rest of hot water only from heaters without a tank. For solar tanks, pp. 1195, 1212, 1228 and 1239 say that with a tank the rest is handled in the draw and not by the heaters. But an equation, such as Eq. 2111 (p. 1213), then sets the rest of the heaters to 0, and the sheet of this tank has neither that sentence nor that equation.
-      The water drawn is the same, as long as only one of the two adds the rest. But if the tank does, Eq. 1954 takes a rest that includes earlier hours from the demand of this hour alone, and gives less than the tank supplied. If neither adds it, water that was asked for is forgotten. If both do, it counts twice.
-      For the heating the pages say the same: Eq. 1956 divides only the demand, Eq. 1957 (p. 1160) returns the rest, and Eq. 1014 (p. 673) adds it in the generation.
+      The pages for this tank fit the generation. Neither Eq. 1793 nor Eq. 1952 adds the rest, and Eqs. 1953 and 1954 give back what was left and what was
+      supplied, which the generation needs to carry it over (reading hot-water-that-a-tank-could-not-give of generation-control). Page 1108 says that
+      Q_w_sto_unit(h) can be above 0 in an hour without any flow because energy was carried over, so the rest is in it before the first pass. Eq. 1016 (p.
+      673) adds the rest of hot water in the generation. Much speaks for the tank. Table 284 lists the rest among its inputs, p. 1106 says that it is
+      carried over, and Table 110 (p. 657) gives the generation a rest of hot water only from heaters without a tank. For solar tanks, pp. 1195, 1212, 1228
+      and 1239 say that with a tank the rest is handled in the draw and not by the heaters. But an equation, such as Eq. 2111 (p. 1213), then sets the rest
+      of the heaters to 0, and the sheet of this tank has neither that sentence nor that equation. The water drawn is the same, as long as only one of the
+      two adds the rest. But if the tank does, Eq. 1954 takes a rest that includes earlier hours from the demand of this hour alone, and gives less than the
+      tank supplied. If neither adds it, water that was asked for is forgotten. If both do, it counts twice. For the heating the pages say the same: Eq.
+      1956 divides only the demand, Eq. 1957 (p. 1160) returns the rest, and Eq. 1014 (p. 673) adds it in the generation. Two judges who saw only the pages
+      disagree: one chose the generation (68 % sure), the other the tank (62 %).
     in_2012: 'The tank adds it. Eq. 1480 (p. 981) prints the sum, and p. 1009 says for this same tank that the rest is handled in the draw and not by the heaters, whose rest is 0 (Eq. 1517). The 2020 text changed both: Eq. 1793 has no sum, and Eq. 1953 returns the rest.'
     status: No official answer known for 2020. The previous official text gives it to the tank. The energy is the same.
     doubt:
-      level: medium
-      sign: outvoted
+      level: high
+      sign: second-reader
       would_choose: the-tank
-      against: 'Table 284 (p. 1101) lists the energy left over from the previous hour among the inputs of the tank, and p. 1106 says that it is carried over there.'
+      against: 'Table 284 (p. 1101) lists the energy left over from the previous hour among the inputs of the tank, and p. 1106 says that it is carried over there. One of two judges who saw only the pages chose the tank.'
   temperature-to-deliver:
     kind: contradiction
     question: Which temperature must the water of the tank have, and is it fixed?

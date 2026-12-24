@@ -99,11 +99,17 @@ readings:
           theta_min_ds: min(theta_dep_dim_fr, theta_ret_dim_fr + dtheta_em_dim_fr)
     chosen: average
     because: >
-      This departs from the print, because another official passage contradicts it. Page 664 calls these values the extreme temperatures met in the shared networks, and no water in the network is at 4.5 °C: that is colder than the departure, which is the coldest water there.
-      We change no more than the sign. Then Eq. 910 is the counterpart of Eq. 900 (p. 597) for heating, which also gives the average, and page 671 defines the operating temperature of a generation as that average. On page 672 the generation takes θdist_fr_max in an hour in which cooling restarts, and otherwise the average of departure and return. We assume that the first is made from this value, although Eq. 981 (p. 665) names it θmax_fr.
-      Against it, the note says plainly that the difference is negative, and Eq. 869 (p. 579) needs that. And the words above the equation name the departure as the reference. For the networks of air handling units the same words stand above Eq. 956 (p. 618), which gives the departure, 7 °C.
-      Those words stand above Eq. 900 too, where they did not outweigh the clear equation. If the departure is meant here, it is meant for heating as well: see mean-or-departure of pipes-between-groups.
-      It counts in demand-and-temperature-for-cooling: as the temperature of the coolers in a restart, and as the limit for a constant temperature. There a value colder than all water would make a cooler use more electricity than any water asks for.
+      This departs from the print, because another official passage contradicts it. Page 664 calls these values the extreme temperatures met in the shared
+      networks, and no water in the network is at 4.5 °C: that is colder than the departure, which is the coldest water there. We change no more than the
+      sign. Then Eq. 910 is the counterpart of Eq. 900 (p. 597) for heating, which also gives the average, and page 671 defines the operating temperature of
+      a generation as that average. On page 672 the generation takes θdist_fr_max in an hour in which cooling restarts, and otherwise the average of
+      departure and return. We assume that the first is made from this value, although Eq. 981 (p. 665) names it θmax_fr. Against it, the note says plainly
+      that the difference is negative, and Eq. 869 (p. 579) needs that. And the words above the equation name the departure as the reference. For the
+      networks of air handling units the same words stand above Eq. 956 (p. 618), which gives the departure, 7 °C. Those words stand above Eq. 900 too,
+      where they did not outweigh the clear equation. If the departure is meant here, it is meant for heating as well: see mean-or-departure of
+      pipes-between-groups. It counts in demand-and-temperature-for-cooling: as the temperature of the coolers in a restart, and as the limit for a constant
+      temperature. There a value colder than all water would make a cooler use more electricity than any water asks for. Two judges who saw only the pages
+      chose this apart from each other, 60 and 48 % sure.
     in_2012: Eq. 970 (p. 582) prints the departure, and the return plus the whole difference, under the same words and the same note.
     status: No official answer known.
     doubt:

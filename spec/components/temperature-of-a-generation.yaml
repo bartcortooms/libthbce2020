@@ -178,7 +178,12 @@ readings:
             else (theta_aval_ch_1 if Q_req_tot_ar_ch > Q_req_tot_sr_ch
             else max_over(dp, theta_moy))))
     chosen: only-without-new-demand
-    because: The sentence is shorter than the equation, and does not name the condition. The equation does. A heater that is too weak for days would otherwise keep one temperature all that time, whatever the weather.
+    because: >
+      The sentence is shorter than the equation, and does not name the condition. The equation does. A heater that is too weak for days would otherwise keep
+      one temperature all that time, whatever the weather. Annexe II (page numbered 44) lets the efficiency follow the temperature of the water, hour by
+      hour, and names no exception for heat left over. The report of expert group GE7 of 2019 (p. 35) speaks of heat carried over, and not of its
+      temperature. The FAQ RE2020 and the Th-Bat rules say nothing about it. Two judges who saw only the pages chose this apart from each other, 84 and 82 %
+      sure.
     in_2012: The same sentence (p. 650) and the same equation (Eq. 1057, p. 651).
     status: The text itself settles it.
     doubt:

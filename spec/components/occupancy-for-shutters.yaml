@@ -69,9 +69,10 @@ readings:
           p_s_occ_gpm: 1 if present == 1 else (0 if h_jour >= h_deb_min and h_jour <= h_fin_max else -1)
     chosen: loops
     because: >
-      Table 3 calls −1 an absence by night or in holidays and 0 one by day. The program gives −1 also at noon on an empty Sunday, in an office from the end of
-      work, and at 10 h if people left before 6 h. For whole days that is intended: p. 192 says that weekends take the position of the night. Page 191 also wants the position to stay fixed during
-      an absence, and only the loops never split one. Against it, nothing explains why an early start or a late end turns the whole absence into night.
+      Table 3 calls −1 an absence by night or in holidays and 0 one by day. The program gives −1 also at noon on an empty Sunday, in an office from the end
+      of work, and at 10 h if people left before 6 h. For whole days that is intended: p. 192 says that weekends take the position of the night. Page 191
+      also wants the position to stay fixed during an absence, and only the loops never split one. Against it, nothing explains why an early start or a late
+      end turns the whole absence into night. Two judges who saw only the pages chose this apart from each other, 92 and 93 % sure.
     in_2012: 'Table 3 (p. 61), the loops of Eq. 44 (p. 68) and the sentence on weekends (p. 262) are the same.'
     status: The program, supported by the sheet that uses it. No official answer known.
     doubt:

@@ -360,22 +360,22 @@ readings:
           z_0: h_plancher
     chosen: as-printed
     because: >
-      Pages 149 and 152 print z + h_plancher in every altitude, and Table 21 defines z as the altitude of the site. Against
-      it, p. 136 and Table 21 place P_ib at the floor, and Eq. 137 gives that only if altitudes start there. Tables 28 and 29
-      also give the roof a height from the floor. In a zone of one
-      group, or whose groups all have the same air density, the choice moves P_ib and changes no flow. Otherwise it does.
-      As printed, the groups are balanced as if columns of their own air joined them at sea level. A group 1 K warmer than
-      another, at 500 m, is then about 20 Pa apart from it, as much as a wind of 6 to 7 m/s makes between two facades (Table 23,
-      normal exposure). That drives air between the groups and has no physical cause. This is the reading that most needs an official answer.
+      Pages 149 and 152 print z + h_plancher in every altitude, and Table 21 defines z as the altitude of the site. Against it, p. 136 and Table 21 place
+      P_ib at the floor, and Eq. 137 gives that only if altitudes start there. Tables 28 and 29 also give the roof a height from the floor. In a zone of one
+      group, or whose groups all have the same air density, the choice moves P_ib and changes no flow. Otherwise it does. As printed, the groups are
+      balanced as if columns of their own air joined them at sea level. A group 1 K warmer than another, at 500 m, is then about 20 Pa apart from it, as
+      much as a wind of 6 to 7 m/s makes between two facades (Table 23, normal exposure). That drives air between the groups and has no physical cause. This
+      is the reading that most needs an official answer. Two judges who saw only the pages disagree: one chose the print and the other the floor, each 57 %
+      sure.
     in_2012: >
       Pages 184 and 188 print the same altitudes, and p. 172 the same definition of P_ib. This is weak evidence: Table 22,
       p. 174, defines h_zone as the height of the floor above the ground and has no h_plancher, so formulas and table did not match there.
     status: No official answer known. The previous official text prints the same.
     doubt:
       level: high
-      sign: probable-misprint
+      sign: second-reader
       would_choose: from-the-floor
-      against: 'Page 136 and Table 21 place the inside pressure at the floor of the zone. As printed, small temperature differences drive air between groups without a physical cause, more so at high sites.'
+      against: 'Page 136 and Table 21 place the inside pressure at the floor of the zone. As printed, small temperature differences drive air between groups without a physical cause, more so at high sites. One of two judges who saw only the pages chose the floor.'
   heights-of-leaks-and-inlets:
     kind: contradiction
     question: Without vertical air transfer, are the leaks and the inlets at the same heights?
@@ -395,9 +395,9 @@ readings:
           z_h: z_0 + (0.75 if delta_permea_verticale == 1 else R_H_EA) * h_tirage
     chosen: each-its-own
     because: >
-      Pages 149 and 152 print different formulas, and p. 157 takes the pressure difference of the opening concerned.
-      Against it, p. 152 calls the two heights of the leaks similar to those of the inlets, and Eq. 167 writes the same
-      ΔP for a leak and an inlet at one place.
+      Pages 149 and 152 print different formulas, and p. 157 takes the pressure difference of the opening concerned. Against it, p. 152 calls the two
+      heights of the leaks similar to those of the inlets, and Eq. 167 writes the same ΔP for a leak and an inlet at one place. Two judges who saw only the
+      pages chose this apart from each other, 90 and 93 % sure.
     in_2012: Pages 184 and 188 print the same formulas, and Eq. 279, p. 192, the same symbols.
     status: No official answer known. The previous official text prints the same.
     doubt:
@@ -563,9 +563,9 @@ readings:
           rho_AN_m: rho_AN / (1 + we)
     chosen: densities-as-printed
     because: >
-      The equations are explicit. Page 136 calls the mass flows dry air. The factor (1 + ω) / (1 + ω Ma/Mw) gives the density
-      of the mixture, and without its numerator that of the dry air in it. The difference is the humidity itself, 1 % at 0.01 kg/kg.
-      The component group-exchanges takes the flows as dry air, as p. 136 says.
+      The equations are explicit. Page 136 calls the mass flows dry air. The factor (1 + ω) / (1 + ω Ma/Mw) gives the density of the mixture, and without
+      its numerator that of the dry air in it. The difference is the humidity itself, 1 % at 0.01 kg/kg. The component group-exchanges takes the flows as
+      dry air, as p. 136 says. Two judges who saw only the pages chose this apart from each other, 57 and 66 % sure.
     in_2012: Page 172 has the same convention and Eqs. 240 to 243, p. 178, the same densities.
     status: No official answer known. The previous official text prints the same.
     doubt:

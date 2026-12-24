@@ -113,16 +113,25 @@ readings:
         says: Yes. The only heater has the highest number, so its heat does not count while the heating restarts. It is asked again in the next hour.
     chosen: as-printed
     because: >
-      Page 670 sets two conditions, a cascade and a restart. Both hold for a heat pump that warms a tank and the rooms, because a generation with a tank must be a cascade (pp. 667 and 673). The result can be calculated, and no heat is lost: what does not count is asked again. The fuel of a boiler at rest is not, see fuel-at-rest-in-a-restart. The rule was probably written for a heat pump with a backup, but no official text makes an exception for a single heater.
-      Against it, “plus élevé” compares, and an order needs two heaters (p. 654). The report of expert group GE7 (see demand-in-a-restart) leaves out the last heater beside main heaters, as a backup that is there for safety. It also speaks of heating without a backup, and for that it only proposes to adapt the test for heat postponed too long. And in a restart p. 672 runs the generation at its highest temperature, unless that is constant, which makes little sense if none of its heat counts. It is a close call.
-      The energy balance closes only if the heater is taken as not running in that hour, because the page leaves out its consumption too. The effect can be large. The heat pump for the rooms of an invented house was put in a cascade on its own. All its heat was then made later, within 12 hours, and the energy use fell from 81.3 to 77.5 kWh/m². That is not a gain of the machine: Eqs. 1010 and 1012 (pp. 671 and 672) ask for the hottest water in a restart, and for cooler water in the hours after it. With the hottest water there too, the result would be 3.2 higher than with the other option. With given-for-nothing in demand-in-a-restart it would be 13.9 lower.
+      Page 670 sets two conditions, a cascade and a restart. Both hold for a heat pump that warms a tank and the rooms, because a generation with a tank
+      must be a cascade (pp. 667 and 673). The result can be calculated, and no heat is lost: what does not count is asked again. The fuel of a boiler at
+      rest is not, see fuel-at-rest-in-a-restart. The rule was probably written for a heat pump with a backup, but no official text makes an exception for a
+      single heater. Against it, “plus élevé” compares, and an order needs two heaters (p. 654). The report of expert group GE7 (see demand-in-a-restart)
+      leaves out the last heater beside main heaters, as a backup that is there for safety. It also speaks of heating without a backup, and for that it only
+      proposes to adapt the test for heat postponed too long. And in a restart p. 672 runs the generation at its highest temperature, unless that is
+      constant, which makes little sense if none of its heat counts. It is a close call. The energy balance closes only if the heater is taken as not
+      running in that hour, because the page leaves out its consumption too. The effect can be large. The heat pump for the rooms of an invented house was
+      put in a cascade on its own. All its heat was then made later, within 12 hours, and the energy use fell from 81.3 to 77.5 kWh/m². That is not a gain
+      of the machine: Eqs. 1010 and 1012 (pp. 671 and 672) ask for the hottest water in a restart, and for cooler water in the hours after it. With the
+      hottest water there too, the result would be 3.2 higher than with the other option. With given-for-nothing in demand-in-a-restart it would be 13.9
+      lower. Two judges who saw only the pages disagree: one chose the print (58 % sure), the other that the rule does not apply to a single heater (57 %).
     in_2012: The rule is not there (p. 649).
     status: No official answer known.
     doubt:
       level: high
-      sign: probable-misprint
+      sign: second-reader
       would_choose: not-for-a-single-heater
-      against: 'During a restart, the heat of the heater with the highest number does not count (p. 670). Highest compares heaters, so the rule was probably written for a backup. Page 672 also asks for the hottest water then, pointless if no heat counts.'
+      against: 'During a restart, the heat of the heater with the highest number does not count (p. 670). Highest compares heaters, so the rule was probably written for a backup. Page 672 also asks for the hottest water then, pointless if no heat counts. One of two judges who saw only the pages chose this.'
   fuel-at-rest-in-a-restart:
     kind: gap
     question: A boiler that is left out in a restart still burns fuel to stay warm. Does that count?

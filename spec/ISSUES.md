@@ -8954,6 +8954,8 @@ Status: The equation. No official answer known. It changes only this result, not
 - `equations` **(chosen)**: The mean of 24 hours drives the two-week mass and the mean of 14 days the yearly mass.
 - `figure`: The figure draws the 14-day mean beside the two-week mass and the 24-hour mean beside the yearly mass.
 
+In 2012: The method has no such storage. Only the comfort of the hottest day gets a correction for two weeks, in one formula (p. 1163).
+
 Status: No official answer known.
 
 ### Do the slow masses advance every hour, or once per day and once per 14 days?
@@ -8962,6 +8964,8 @@ Status: No official answer known.
 
 - `every-hour` **(chosen)**: Eqs. 354 and 358 go from hour h-1 to hour h, and 3.6 converts a step of one hour.
 - `once-per-period`: The text speaks of a time step of one day (p. 317) and of solving on average over 24 hours and over 14 days. Then one step lasts 24 or 336 hours, and the previous temperatures are 24 and 336 hours old. This component would then run once per period, and its heat flows would hold for the whole period.
+
+In 2012: The method has no such storage. Only the comfort of the hottest day gets a correction for two weeks, in one formula (p. 1163).
 
 Status: No official answer known.
 
@@ -25957,7 +25961,7 @@ Status: No official answer known for 2020. The previous official text has one na
 
 In 2012: Eqs. 478 and 480, p. 359, print the same θei, and the table of that sheet does not define it either. Two other sheets do, and differ: « Température de l'air extérieur » (Table 35, p. 237) and « Température équivalente de l'air extérieur » (Table 44, p. 312). The second speaks for the other option. Figure 61, p. 351, writes θeieq where the air enters, not θei.
 
-Status: No official answer known for 2020. The previous official text defines θei as the outdoor temperature in one table and as an equivalent one in another.
+Status: Annexe II settles it. The previous official text defines θei as the outdoor temperature in one table and as an equivalent one in another.
 
 ### Is a mass flow that of dry air or of moist air?
 
