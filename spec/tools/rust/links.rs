@@ -90,6 +90,8 @@ pub struct World {
     pub members: HashMap<&'static str, Vec<&'static str>>, pub own: HashMap<&'static str, usize>, pub first: HashMap<&'static str, f64>,
     /// The tags of the groups of rooms, if there are several: `g0`, and `g0/w0` for its window. A list per group, or per network with one network in each group, has their order.
     pub groups: Vec<&'static str>,
+    /// Tags that work on the same tank: each finds the results of the other if it has none of its own. No field says this.
+    pub beside: Vec<[&'static str; 2]>,
     /// The hours of the month, and the hour in which the day from nine to nine began.
     pub month: (i64, i64), pub nine: i64,
     /// Every input that came with the call, and every first value that has only a name, if this is asked: its first value, and whether it changed.
@@ -121,7 +123,7 @@ impl World {
         World {
             parts: all.iter().map(|c| (c.name, *c)).collect(), data, slots: vec![], ids: HashMap::new(), plans: HashMap::new(), changed: vec![], slow: all.iter().filter(|c| c.often != "hour").map(|c| c.name).collect(),
             watched: all.iter().flat_map(|c| c.inputs).filter(|i| !i.window.is_empty() || i.step == "day").flat_map(|i| i.from).map(|l| l.to_string()).collect(),
-            order: 0, h: 0, options: HashMap::new(), reached: None, hourly: HashMap::new(), members: HashMap::new(), own: HashMap::new(), first: HashMap::new(), groups: vec![], month: (0, 0), nine: 0, given: None, taken: Default::default(),
+            order: 0, h: 0, options: HashMap::new(), reached: None, hourly: HashMap::new(), members: HashMap::new(), own: HashMap::new(), first: HashMap::new(), groups: vec![], beside: vec![], month: (0, 0), nine: 0, given: None, taken: Default::default(),
         }
     }
     fn id(&mut self, key: &str) -> usize {
@@ -141,17 +143,20 @@ impl World {
         let (of, out) = link.split_once('.').unwrap();
         let runs = self.parts.get(of).map_or(&[][..], |c| c.runs);
         let (usage, own) = tag.split_once('/').unwrap_or((tag, tag));
-        let tags = if run == "same" { if runs.contains(&own) { vec![join(usage, own), own.into()] } else { vec![] } }
+        let tags = |usage: &str, tag: &str| if run == "same" { if runs.contains(&own) { vec![join(usage, own), own.into()] } else { vec![] } }
             else if runs.contains(&run) { vec![join(usage, run), run.into()] }
             else { vec![tag.into(), usage.into(), String::new()] };
-        tags.iter().find_map(|t| self.ids.get(&address(of, t, out)).copied().filter(|i| good(&self.slots[*i])))
+        let beside = self.beside.iter().find_map(|b| b.iter().position(|t| *t == usage).map(|n| b[1 - n]));
+        tags(usage, tag).into_iter().chain(beside.into_iter().flat_map(|b| tags(b, b))).find_map(|t| self.ids.get(&address(of, &t, out)).copied().filter(|i| good(&self.slots[*i])))
     }
     fn resolve(&self, c: &'static Component, tag: &str, i: &Input, picked: Option<&[&'static str]>) -> Source {
         let usage = tag.split('/').next().unwrap();
         let me = address(c.name, tag, i.name);
         let now = tag.rsplit('/').next().unwrap();
-        let is = |word: &str| ["*", if usage.is_empty() { "generation" } else { usage }].iter().any(|s| self.data.get(*s).and_then(|d| d.get("arrangements")).map_or(false, |v| matches!(v, Val::Ws(l) if l.contains(&word))));
-        let serves = |n: usize| (i.serves[n].is_empty() || i.serves[n].contains(&now)) && i.only[n].iter().all(|word| is(word));
+        let is = |word: &str| ["*", if usage.is_empty() { "generation" } else { usage }, tag].iter().any(|s| self.data.get(*s).and_then(|d| d.get("arrangements")).map_or(false, |v| matches!(v, Val::Ws(l) if l.contains(&word))));
+        // a generation with a name of its own serves what its words say
+        let service = |n: usize| now == usage && self.members.get("gen").map_or(false, |l| l.contains(&now)) && !now.is_empty() && [("heats-rooms", "heating"), ("makes-hot-water", "hot-water")].iter().any(|(word, s)| i.serves[n].contains(s) && is(word));
+        let serves = |n: usize| (i.serves[n].is_empty() || i.serves[n].contains(&now) || service(n)) && i.only[n].iter().all(|word| is(word));
         // links that all hold for other runs or arrangements give nothing, also no first value: `meaning` says what to take, and the call must bring it
         let elsewhere = picked.is_none() && !i.from.is_empty() && (0..i.from.len()).all(|n| !serves(n));
         // the same input for each group, where this run is for all of them
