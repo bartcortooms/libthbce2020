@@ -1,0 +1,161 @@
+id: compact-unit-air-for-hot-water
+title: Air that reaches the hot-water heat pump of a compact ventilation unit
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.19.4.1.1.1
+  sheet: 16.19, the ventilation unit PKOM4 Classic with heat pumps for air and hot water
+summary: >
+  This unit ventilates a home, warms or cools the air that it blows in, and makes hot water. Its hot-water heat pump takes heat from the stale air behind the heat exchanger. A home gives little stale air, so the unit adds outdoor air to it.
+  This component mixes the two and gives the temperature of the air before the heat pump.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour and per unit, after balanced-ventilation-with-a-heat-pump and before heat-pump-at-full-load in its run for hot water. Give theta_amont to that run and to compact-unit-in-an-hour, for hot water only. The heating and the cooling of the unit get the stale air alone, from heat-pump-air-source.
+  Give i_ecs_seule and Qv_air_exterieur_add to compact-unit-in-an-hour too.
+  The machine reads the table for outdoor air (Table 404, p. 1744) at the temperature of the mixture. It is dhw-outdoor of heat-pump-performance-table.
+
+constants:
+  s_per_h: { unit: s/h, value: '3600', section: 16.19.4.1.1.1, page: 1743, meaning: 'the printed 3600' }
+  rho_ref: { unit: kg/m**3, value: '1.2', table: 21 and 401, page: '141, 1715', meaning: reference density of air }
+  theta_ref_131: { unit: degC, value: '19', table: '21', page: 141, meaning: 'temperature at which air has that density in Eq. 131, printed θref' }
+  theta_ref: { unit: degC, value: '20', table: '401', page: 1715, meaning: 'the same in sheet 16.18, from which the stale air comes. The page prints θref for both' }
+  T_0: { unit: K, value: '273', eq: 131 and 3233, page: '142, 1724', meaning: 'the printed 273 that turns °C into kelvins. Not 273.15' }
+  M_a: { unit: g, value: '28.976', table: '21', page: 141, meaning: mass of one mole of air }
+  M_w: { unit: g, value: '18', table: '21', page: 141, meaning: mass of one mole of water }
+
+inputs:
+  Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of the unit, otherwise 0' }
+  Aut_fr: { unit: '1', from: season-of-a-generation, meaning: '1 in its cooling season, otherwise 0' }
+  T_air_extrait: { unit: degC, from: balanced-ventilation-with-a-heat-pump.T_air_extrait_recalcule, meaning: 'temperature of the stale air behind the exchanger and the fan, printed θamont before the mixing' }
+  q_m_air_extrait: { unit: kg/s, from: balanced-ventilation-with-a-heat-pump.q_m_air_extrait_recalcule, meaning: 'its mass flow, a positive number, printed Qm_air_extrait' }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: 'temperature of the outdoor air, printed Te' }
+  we: { unit: '1', from: outdoor-climate, meaning: 'kg of water vapour per kg of dry outdoor air. It counts only for the density' }
+  Qv_air_evap_tot: { unit: m**3/h, meaning: 'air that passes the evaporator while the unit makes hot water, outdoor air included, printed Qv_Air_evap_tot_Ecs (p. 1738). A property of the unit. With several equal units, that of all together, as for the stale air' }
+
+equations:
+  i_ecs_seule: { unit: '1', basis: 'The two boxes for a machine without demand, p. 1743, with p. 819. Table 403 has idECS_seule as an input', is: 1 if Aut_ch == 0 and Aut_fr == 0 else 0, meaning: '1 if the unit can only make hot water in this hour, because neither the heating nor the cooling is in season. See the reading season-for-hot-water-only' }
+  rho_ext: { unit: kg/m**3, eq: '131', page: 142, is: rho_ref * (T_0 + theta_ref_131) / (T_0 + theta_ext) * ((1 + we) / (1 + we * (M_a / M_w))), meaning: 'density of the outdoor air. The sheet has it as an input without a formula' }
+  rho_air_extrait: { unit: kg/m**3, basis: 'Ours, as Eq. 3233, p. 1724. The sheet only names it (p. 1741)', is: rho_ref * (T_0 + theta_ref) / (T_0 + T_air_extrait), meaning: 'density of the stale air. See the reading density-of-the-stale-air' }
+  Qv_air_extrait: { unit: m**3/h, section: 16.19.4.1.1.1, page: 1743, basis: Printed without a number, is: s_per_h * q_m_air_extrait / rho_air_extrait, meaning: 'volume of the stale air' }
+  Qv_air_exterieur_add: { unit: m**3/h, section: 16.19.4.1.1.1, page: 1743, basis: 'Printed without a number, as a product', is: Qv_air_evap_tot - Qv_air_extrait, meaning: 'outdoor air that the unit adds. See the readings signs-between-the-flows, more-stale-air-than-the-total and hours-with-outdoor-air' }
+  Qm_air_exterieur_add: { unit: kg/s, section: 16.19.4.1.1.1, page: 1743, basis: Printed without a number, is: Qv_air_exterieur_add * rho_ext / s_per_h, meaning: its mass }
+  Qm_air_mel: { unit: kg/s, section: 16.19.4.1.1.1, page: 1743, basis: 'Printed without a number, as a product', is: q_m_air_extrait + Qm_air_exterieur_add, meaning: 'mass of the mixture. See the reading signs-between-the-flows' }
+  theta_amont: { unit: degC, section: 16.19.4.1.1.1, page: 1743, basis: 'Printed without a number, first as Qair_mel, which is a slip for θair_mel (p. 1737)', is: (q_m_air_extrait * T_air_extrait + Qm_air_exterieur_add * theta_ext) / Qm_air_mel, meaning: 'temperature of the air before the heat pump for hot water' }
+
+outputs: [i_ecs_seule, Qv_air_exterieur_add, theta_amont]
+
+readings:
+  signs-between-the-flows:
+    kind: error
+    question: Are the flows of air multiplied, as printed, or subtracted and added?
+    where: The formulas for Qv_air_exterieur_add and Qm_air_mel, p. 1743
+    options:
+      subtracted-and-added:
+        says: The outdoor air is the total less the stale air, and the mixture is the sum of the two.
+      multiplied:
+        says: Both are products. A flow times a flow has the wrong unit, so this cannot be calculated.
+        effect: not-calculated
+    chosen: subtracted-and-added
+    because: The product of two flows is no flow. Table 403 calls the first an additional flow and the second the flow after mixing (p. 1741), and the total is what passes the evaporator (p. 1738). Only the difference and the sum fit these words, and only then does the temperature lie between those of the two parts.
+    status: The units settle it. No official answer known.
+  more-stale-air-than-the-total:
+    kind: gap
+    question: What if the ventilation gives more air than the unit needs at the evaporator?
+    where: The formula for Qv_air_exterieur_add, p. 1743
+    options:
+      no-outdoor-air:
+        says: No outdoor air is added, and all the stale air passes.
+        sets:
+          Qv_air_exterieur_add: max(0, Qv_air_evap_tot - Qv_air_extrait)
+      negative-flow:
+        says: The flow of outdoor air is below 0, and the mixture is warmer than the stale air while it is colder outside.
+        effect: as-printed
+    chosen: no-outdoor-air
+    because: A flow below 0 is impossible, and so is a mixture that is warmer than both parts. The table of symbols gives 0 as the smallest value for this flow (p. 1741). The unit moves more air while it heats, so the case can occur.
+    status: Table 403 settles it. No official answer known.
+  hours-with-outdoor-air:
+    kind: contradiction
+    question: Does the unit add outdoor air in every hour with hot water, or only when it makes nothing but hot water?
+    where: The formulas on p. 1743, against p. 1742
+    options:
+      every-hour:
+        says: In every hour.
+      hot-water-only:
+        says: Only outside the seasons for heating and cooling.
+        sets:
+          Qv_air_exterieur_add: 'max(0, Qv_air_evap_tot - Qv_air_extrait) if i_ecs_seule == 1 else 0 * Qv_air_evap_tot'
+    chosen: every-hour
+    because: >
+      The box on p. 1743 has no condition. The same figure does take idECS_seule as an input, but leads it only to the choice between the two boxes for a machine without demand. Page 1736 says that the outdoor air raises the power for hot water, without naming a season, and the total flow is a property for the mode hot water (p. 1738).
+      Against it, p. 1742 names the outdoor air among the special features as something « en ECS seule ».
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: hot-water-only
+      against: 'Page 1742 says that the unit adds outdoor air when it works « en ECS seule », which can mean the hours outside both seasons, as idECS_seule does on p. 1743.'
+  density-of-the-stale-air:
+    kind: gap
+    question: With which density does the mass of the stale air become a volume?
+    where: ρair_extrait, pp. 1741 and 1743
+    options:
+      at-its-temperature:
+        says: That of dry air at the temperature behind the exchanger.
+      reference:
+        says: The reference density, 1.2 kg/m³.
+        sets:
+          rho_air_extrait: rho_ref
+    chosen: at-its-temperature
+    because: The sheet names the density without a value. The total flow is a volume at the evaporator, so the stale air is counted at the temperature that it has there. Sheet 16.18, which gives this flow, uses the density of dry air at the temperature of each place (Eqs. 3219 and 3233). At 5 °C the difference is 5 %.
+    status: No official answer known.
+  season-for-hot-water-only:
+    kind: contradiction
+    question: When does the unit count as one that only makes hot water?
+    where: The two boxes for a machine without demand, p. 1743, with idECS_seule on p. 1737, against p. 675
+    options:
+      neither-season:
+        says: When it is neither the heating nor the cooling season.
+      not-the-heating-season:
+        says: When it is not the heating season, also while the unit cools.
+        sets:
+          i_ecs_seule: 1 if Aut_ch == 0 else 0
+    chosen: neither-season
+    because: Page 1743 calls the one period mid-season and the other the period of heating or cooling. Page 819 has the same for a machine with three services. In the cooling season the power at rest is in the run for cooling, and a second count would be double.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: not-the-heating-season
+      against: 'Page 675 works out the indicator for every machine and gives 1 when Autch is 0, whatever the cooling does.'
+
+domain:
+  - { require: (Aut_ch == 0 or Aut_ch == 1) and (Aut_fr == 0 or Aut_fr == 1), because: both are indicators }
+  - { require: q_m_air_extrait >= 0, because: 'it is the size of a flow' }
+  - { require: Qv_air_evap_tot > 0, because: 'air passes the evaporator, or there is no heat to take' }
+  - { require: T_0 + T_air_extrait > 0 and T_0 + theta_ext > 0, because: 'the densities divide by them' }
+  - { require: we > -(M_w / M_a), because: 'Eq. 131 divides by 1 + ω × Ma/Mw' }
+
+properties:
+  - name: the mixture lies between the outdoor air and the stale air
+    true: theta_amont >= min(theta_ext, T_air_extrait) and theta_amont <= max(theta_ext, T_air_extrait)
+  - name: the heat of the mixture is that of its two parts
+    zero: q_m_air_extrait * (theta_amont - T_air_extrait) + Qm_air_exterieur_add * (theta_amont - theta_ext)
+  - name: the evaporator gets its whole flow, or all the stale air if that is more
+    zero: Qv_air_exterieur_add + Qv_air_extrait - max(Qv_air_evap_tot, Qv_air_extrait)
+  - name: stale air at the reference temperature has the reference density
+    when: T_air_extrait == theta_ref
+    zero: rho_ref * Qv_air_extrait - s_per_h * q_m_air_extrait
+  - name: moist air is a mixture of two gases at the same pressure
+    zero: >
+      rho_ext / (1 + we) * (1 / M_a + we / M_w) * (T_0 + theta_ext) - rho_ref / M_a * (T_0 + theta_ref_131)
+  - name: with one season the unit does not count as one for hot water only
+    true: i_ecs_seule == (1 - Aut_ch) * (1 - Aut_fr)
+  - name: more stale air makes the mixture warmer when it is colder outside
+    when: T_air_extrait >= theta_ext
+    rises: { by: '0.01', of: [q_m_air_extrait], outputs: [theta_amont] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed.

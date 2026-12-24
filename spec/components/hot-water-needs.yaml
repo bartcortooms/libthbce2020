@@ -151,8 +151,8 @@ readings:
       dwellings-only:
         says: >
           No. Only the area of the dwellings counts, as in the scenarios, where Eq. 33 multiplies by the share of the
-          dwelling room. Pass the area of the dwellings as A_gr. A_gr_em is then smaller too, and
-          sheet 9.7 may need the whole area.
+          dwelling room. Pass the area of the dwellings as A_gr. A_gr_em is then smaller too, but
+          sheet 9.7 takes the whole area: see area-of-the-default-length in hot-water-pipes-of-a-group.
     chosen: dwellings-only
     because: >
       Page 19 says of this very quantity, for houses and flats, that the weekly need links the number of people to the habitable area. Page 1055 calls the calculation of the adults identical to that of the scenarios, and there Eqs. 33 and 34 (p. 60) leave the circulation out. Page 1056 calls the result the average area of a dwelling, and halls are no part of one.

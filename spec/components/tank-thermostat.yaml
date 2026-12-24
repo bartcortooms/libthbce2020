@@ -317,7 +317,7 @@ readings:
             else ((1 if hleg >= h_night_from or hleg < h_night_to else 0) if type_gest_base == 'night'
             else (1 if h_day_from < hleg and hleg < h_day_to else 0))
     chosen: 'no'
-    because: 'The equation prints “more than”, and p. 1111 says that the night lasts from 0 to 5 h. Against it, the first half of the condition then has no effect, which suggests that its author meant something by it.'
+    because: 'The equation prints “more than”, and p. 1111 says that the night lasts from 0 to 5 h. Page 1691, on a product, gives the same two limits for the night « au sens de la méthode Th-BCE », more than 23 and less than 5. Against it, the first half of the condition then has no effect, which suggests that its author meant something by it.'
     in_2012: Eq. 1488 (p. 983) does not count 23 h itself either.
     status: No official answer known.
   number-of-the-day-programme:

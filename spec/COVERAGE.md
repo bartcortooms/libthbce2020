@@ -1,6 +1,6 @@
 # What of Annexe III is covered
 
-**2,291 of 3,387 equation numbers are cited (about 68 %). 23 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**2,291 of 3,387 equation numbers are cited (about 68 %). 22 of the 124 sheets in the table have nothing: no component and no cited equation.**
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026. STATUS.md may not list the newest components yet.
 
@@ -140,7 +140,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 16.16 | Heat pump as a backup of a tank | 1679–1692 | 0 of 11 | – | 3158–3168 | Nothing written yet. |
 | 16.17 | Shared heating with a hot water tank in each home (AUER LOGIX) | 1693–1701 | 0 of 14 | – | 3169–3182 | Nothing written yet. |
 | 16.18 | Balanced ventilation with a heat pump | 1701–1735 | 90 of 98 | [balanced-ventilation-with-a-heat-pump](components/balanced-ventilation-with-a-heat-pump.yaml), [balanced-ventilation-with-recirculated-air](components/balanced-ventilation-with-recirculated-air.yaml), [cooling-machine-of-a-ventilation-unit](components/cooling-machine-of-a-ventilation-unit.yaml), [heat-pump-of-a-ventilation-unit](components/heat-pump-of-a-ventilation-unit.yaml) | 3185, 3189, 3194, 3211–3214, 3234 | Totals of the unit (3189, 3194), and checks and cases that the components give in words (3185, 3211–3214, 3234). |
-| 16.19 | Balanced ventilation with heat pumps for air and hot water (PKOM4 Classic) | 1736–1757 | 0 of 9 | – | 3281–3289 | Nothing written yet. |
+| 16.19 | Balanced ventilation with heat pumps for air and hot water (PKOM4 Classic) | 1736–1757 | 0 of 9 | [compact-unit-air-for-hot-water](components/compact-unit-air-for-hot-water.yaml), [compact-unit-in-an-hour](components/compact-unit-in-an-hour.yaml) | 3281–3289 | The numbered equations fill the tables with the factors of 8.23, whose components are used. The equations of the hour have no numbers. |
 | 16.20 | Fresh air heated under solar panels (Systovi) | 1758–1783 | 0 of 24 | – | 3290–3313 | Nothing written yet. |
 | 16.21 | Heat pumps with a tank of heating water (YACK Bionic) | 1784–1817 | 0 of 14 | – | 3314–3327 | Nothing written yet. |
 | 16.22 | Water heater on solar panels (TWIDO) | 1818–1824 | 0 of 10 | – | 3328–3337 | Nothing written yet. |
@@ -165,7 +165,7 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 Counted on 23 December 2026.
 
 - The equation numbers of the Annexe run from 1 to 3,387. 834 of them are in part 16.
-- 2,291 are cited by at least one of the 238 components, about 68 %.
+- 2,291 are cited by at least one of the 240 components, about 68 %.
 
 A script takes the numbers at the right margin of the PDF’s text, sheet by sheet, and compares them with the single numbers, lists and ranges under `eq` in each component.
 
