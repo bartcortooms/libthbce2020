@@ -170,7 +170,7 @@ describe('an upper floor smaller than the ground floor', () => {
     target.building.envelope.walls.at(-1).declaredEffectiveBoundary.bTherm = 0.5
     const report = await simulate(compileDeclaration(target, climate), { indicators: ['cep'] })
     expect(report.cep.value).toBeUndefined()
-    expect(JSON.stringify(report.cep)).toContain('A wall behind a non-solarized attic')
+    expect(JSON.stringify(report.cep)).toContain('A wall behind an attic receives')
   })
 
   it('takes a neighbour of the ground floor only', () => {
