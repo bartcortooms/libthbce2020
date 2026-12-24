@@ -1,7 +1,7 @@
-// A row of the accounts lights its part of the picture: pointed at, touched or reached with the keyboard.
+// A row of the accounts lights its part of the sum over them, and leads to its part of the picture.
 import { el } from './dom.ts'
-import type { Figure } from './types.ts'
 import { state } from './store.ts'
+import { toView } from './view.ts'
 
 /** What a row stands for in the pictures. */
 const partOf = (row: HTMLElement) =>
@@ -15,15 +15,18 @@ const same: Record<string, string[]> = {
   'use-heating': ['use-heating', 'made-heating', 'made-pipes'],
   'use-water': ['use-water', 'made-water', 'made-lost']
 }
+/** The names a part has in the picture. A row of the balance names a flow: « path-sun » is the sun, « sun » the light bulb. */
+function namesOf(part: string | undefined) {
+  if (!part) return []
+  if (part.startsWith('path-')) return [part.slice(5)]
+  // Lighting is a part of the sum and no stream of the balance: there, « sun » is that of the sky.
+  return state.fig === 'bbio' && part === 'sun' ? [] : (same[part] ?? [part])
+}
 let held: string | undefined
 export function light(part: string | undefined) {
   const root = el('stage'),
-    // A row of the balance names a flow: « path-sun » is the sun, while « sun » alone is the light bulb.
     keys = part ? (same[part] ?? [part]) : [],
-    flow = part?.startsWith('path-') ? [part.slice(5)] : keys,
-    { fig } = state as { fig: Figure }
-  // Lighting is a part of the sum and no stream of the balance: there, « sun » is that of the sky.
-  const streams = fig === 'bbio' && part === 'sun' ? [] : flow
+    streams = namesOf(part)
   for (const svg of root.querySelectorAll('#image svg.flow, #image svg.thermo, #image svg.network, #image svg.lanes')) {
     const nodes = [...svg.querySelectorAll<SVGElement>('[data-part]')],
       hit = nodes.some(node => streams.includes(node.dataset.part!))
@@ -36,6 +39,20 @@ export function light(part: string | undefined) {
   for (const node of parts) node.classList.toggle('on', hit && keys.includes(node.dataset.tone!))
 }
 const rowAt = (target: EventTarget | null) => (target as Element | null)?.closest?.<HTMLElement>('#numbers tbody tr')
+/** Whether the picture of this moment has the part of a row. It stands behind the accounts, out of sight. */
+const drawn = (part: string | undefined) =>
+  namesOf(part).some(name => el('image').querySelector(`svg [data-part="${CSS.escape(name)}"]`))
+/** The rows that lead to their part of the picture. Tells whether there are any. */
+export function markRows() {
+  let any = false
+  for (const row of document.querySelectorAll<HTMLElement>('#numbers tbody tr')) {
+    const leads = drawn(partOf(row))
+    any ||= leads
+    row.classList.toggle('leads', leads)
+    if (leads) row.tabIndex = 0
+  }
+  return any
+}
 export function bindLight() {
   let on: HTMLElement | null | undefined
   const show = (target: EventTarget | null) => {
@@ -45,17 +62,29 @@ export function bindLight() {
     on = row
     light((row && partOf(row)) ?? held)
   }
+  /** From a row to its part of the picture, which stays lit until a click elsewhere. */
+  function follow(target: EventTarget | null) {
+    const row = rowAt(target)
+    if (!row?.classList.contains('leads') || (target as Element).closest('button, a, summary')) return false
+    const part = partOf(row)
+    on = undefined
+    toView('image')
+    // The page is drawn after the gesture.
+    queueMicrotask(() => {
+      held = part
+      light(part)
+    })
+    return true
+  }
   document.addEventListener('pointerover', event => show(event.target))
   document.addEventListener('focusin', event => show(event.target))
-  // On a touch screen, and for who wants to look away from the table, a click holds it.
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && follow(event.target)) el('stage').focus({ preventScroll: true })
+  })
   document.addEventListener('click', event => {
-    const row = rowAt(event.target)
-    if (!row) return
-    const part = partOf(row)
-    held = part === held ? undefined : part
-    for (const other of document.querySelectorAll<HTMLElement>('#numbers tbody tr'))
-      other.classList.toggle('held', other === row && Boolean(held))
-    light(held)
+    if (follow(event.target) || !held) return
+    held = undefined
+    light(undefined)
   })
 }
 /** Another picture holds nothing. */

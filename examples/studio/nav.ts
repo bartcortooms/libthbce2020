@@ -1,4 +1,4 @@
-// Back steps through the figure, the house, the companion and the description. A moment or a choice is not a step.
+// Back steps through the figure, the house, the picture or its calculation, and the description. A moment or a choice is not a step.
 import { state, go, show } from './store.ts'
 import { phone } from './screen.ts'
 import type { View } from './types.ts'
@@ -6,7 +6,7 @@ import type { View } from './types.ts'
 interface Step {
   house: number
   fig: View['fig']
-  beside: View['beside']
+  view: View['view']
   describing: boolean
   drawing: boolean
   open: boolean
@@ -14,13 +14,13 @@ interface Step {
 const where = (): Step => ({
   house: state.house,
   fig: state.fig,
-  beside: state.beside,
+  view: state.view,
   describing: state.describing,
   drawing: state.drawing,
   open: phone() && state.sheet === 'house'
 })
 const words = { bbio: 'bbio', dh: 'dh', cep: 'cep' },
-  beside = { '': 'image', change: 'changer', calc: 'calcul' }
+  views = { image: 'image', calc: 'calcul' }
 const address = (step: Step) =>
   '#/' +
   [
@@ -28,18 +28,17 @@ const address = (step: Step) =>
     step.describing ? 'decrire' : '',
     step.drawing ? 'plan' : '',
     words[step.fig],
-    beside[step.beside]
+    views[step.view]
   ]
     .filter(Boolean)
     .join('/')
 const { hash } = globalThis.location ?? { hash: '' }
-/** The figure and the companion that an address names. */
+/** The figure, and what is shown of it, that an address names. */
 export function readAddress() {
   if (!hash.startsWith('#/')) return
   const parts = hash.slice(2).split('/'),
-    fig = (['bbio', 'dh', 'cep'] as const).find(key => parts.includes(key)),
-    next = (['', 'change', 'calc'] as const).find(key => parts.includes(beside[key]))
-  Object.assign(state, fig ? { fig } : {}, next === undefined ? {} : { beside: next })
+    fig = (['bbio', 'dh', 'cep'] as const).find(key => parts.includes(key))
+  Object.assign(state, fig ? { fig } : {}, parts.includes(views.calc) ? { view: 'calc' } : {})
 }
 let last = ''
 /** After each drawing: another step is another entry, another moment is written into the one that is there. */
@@ -55,10 +54,10 @@ export function keepStep() {
 }
 addEventListener('popstate', ({ state: entry }) => {
   if (!entry?.step) return
-  const { house, fig, beside, describing, drawing = false, open } = entry.step as Step
+  const { house, fig, view, describing, drawing = false, open } = entry.step as Step
   if (house !== state.house && state.houses.some(({ id }) => id === house)) show(house)
   Object.assign(state, entry.moment)
   // The step on screen is that of the entry: nothing new is written.
-  go({ fig, beside, describing, drawing, panel: '', sheet: open ? 'house' : '' })
+  go({ fig, view, describing, drawing, panel: '', sheet: open ? 'house' : '' })
   last = JSON.stringify(where())
 })

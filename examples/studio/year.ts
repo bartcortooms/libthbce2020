@@ -74,20 +74,20 @@ export function renderYear(run?: Run, before?: ShownRun) {
           ],
           '.small'
         )
-      : null,
-    h(
-      'div.layers',
-      { role: 'group', 'aria-label': L('Autres séries sur la même année', 'Other series over the same year') },
-      h('span', L('Sur la même année : ', 'Over the same year: ')),
-      [['', names()[fig].short], ...layers].map(([key, name]) =>
-        h(
-          'button.chip',
-          { type: 'button', 'aria-pressed': String(state.layer === key), onclick: () => go({ layer: key }) },
-          name
-        )
+      : null
+  ]
+  const others = h(
+    'div.layers',
+    { role: 'group', 'aria-label': L('Autres séries sur la même année', 'Other series over the same year') },
+    h('span', L('Sur la même année : ', 'Over the same year: ')),
+    [['', names()[fig].short], ...layers].map(([key, name]) =>
+      h(
+        'button.chip',
+        { type: 'button', 'aria-pressed': String(state.layer === key), onclick: () => go({ layer: key }) },
+        name
       )
     )
-  ]
+  )
   const strip = yearStrip(root, {
     fig,
     layer: state.layer,
@@ -97,6 +97,7 @@ export function renderYear(run?: Run, before?: ShownRun) {
     now: { near, period, hour },
     onMove: move,
     peaks,
+    others,
     foot
   })
   if (landed && !state.error && !state.notice) strip.write()

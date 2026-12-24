@@ -42,6 +42,7 @@ Do not bring these back without a new reason.
 | Guessing a figure before seeing it | The owner saw no need for it |
 | An illustrated animation while calculating | It did not suit the page. The wait is shown where the figures appear |
 | The other graphs of the year in one closed list | The row of buttons came back, with all of them in sight |
+| The calculation as a tab beside the settings | It needed a wider column, so the picture jumped, and it says something of the figure, not of the house. It takes the place of the picture |
 | The regulation's fallback values for a described house | They made a usual house look worse than it is |
 
 ## When they pull in different directions

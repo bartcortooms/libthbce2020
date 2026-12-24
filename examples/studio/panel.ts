@@ -344,7 +344,7 @@ export function panel(key: Offered) {
       : null,
     key === 'future'
       ? h(
-          'button.second.wide',
+          'button.second.under',
           { type: 'button', onclick: () => go({ sheet: 'weather' }) },
           L('Vos années météo…', 'Your weather years…')
         )

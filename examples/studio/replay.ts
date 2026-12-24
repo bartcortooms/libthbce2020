@@ -47,8 +47,8 @@ export function replay(strip: ReturnType<typeof yearStrip>) {
   const again = () => {
     requestAnimationFrame(() => el('replay')?.click())
   }
-  if (state.period !== 'year') {
-    go({ period: 'year', layer: '' })
+  if (state.period !== 'year' || state.view !== 'image') {
+    go({ period: 'year', layer: '', view: 'image' })
     return again()
   }
   if (state.layer || state.delta) {

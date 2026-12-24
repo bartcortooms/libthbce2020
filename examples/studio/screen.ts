@@ -39,9 +39,19 @@ export const breadth = (narrow: boolean) => {
   const has = el('image').clientWidth
   return narrow ? Math.max(330, Math.min(840, has)) : Math.max(across(), Math.min(1720, has))
 }
+/** On a high screen there is room for all that belongs to the year. */
+const high = 1200
+/** The other series over the year take two rows, or one that scrolls on a low screen. The stylesheet has the same heights. */
+const seriesRoom = () => (innerHeight >= 860 ? 61 : 29)
+/** A high screen draws the hours of the year larger, and has room for their key. */
+const largerYear = () => (innerHeight >= high ? within(0, (innerHeight - high) * 0.62, 380) + 46 : 0)
 /** The height of a picture of the year. On a computer its sum and the year under it stay on the first screen: `least` is what it has at any height. */
 export const roomFor = (least: number, wanted: number) =>
-  phone() ? wanted : within(least, innerHeight - (innerHeight > 890 ? 422 : 376), wanted)
+  phone() ? wanted : within(least, innerHeight - (innerHeight > 890 ? 422 : 376) - seriesRoom() - largerYear(), wanted)
+/** A picture can be higher for its width where the screen has the height for it. */
+export const ofWidth = (W: number, share: number) => W * share * (innerHeight >= high ? 1.3 : 1)
+/** What stands at the foot of the first screen of a computer: the year, with its key where the screen is high. */
+export const footOfScreen = () => document.querySelector(innerHeight >= high ? '.stripFoot' : '.strip')
 /** `value` when it lies between two bounds, the nearest bound otherwise. */
 export const within = (low: number, value: number, high: number) => Math.max(low, Math.min(high, value))
 /** The two pictures of one hour share a width: the first is the larger, up to where it gains nothing more. */

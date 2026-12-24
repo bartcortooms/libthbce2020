@@ -267,8 +267,8 @@ export interface View {
   layer: string
   /** The setting that is open beside the picture. */
   panel: Setting | ''
-  /** The companion of the picture: the settings, the accounts, or nothing. */
-  beside: '' | 'change' | 'calc'
+  /** The figure on screen as its picture, or as the calculation behind it. */
+  view: 'image' | 'calc'
   /** The questions about the visitor's house stand in the place of the picture. */
   describing: boolean
   /** Its plan is drawn, in the place of those questions. */

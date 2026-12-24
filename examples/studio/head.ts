@@ -16,11 +16,11 @@ import { ofStudy } from './rsee.ts'
 import { studyTitle } from './study.ts'
 import { hasFigures, printed } from './study-figures.ts'
 import { describedAs, nameOf, otherHouse } from './houses.ts'
-import { howFar, standsOf, type Stand } from './estimate.ts'
-import { describedBy } from './own.ts'
+import { marginsOfEstimate, standsOf, type Stand } from './estimate.ts'
+import { compared } from './own.ts'
+import { openMargins } from './own-form.ts'
 import { undecided, yearsOf } from './own-range.ts'
 import { hoursOpen } from './own-water.ts'
-import { companions } from './side.ts'
 import type { Figure, Figures, Judged, Nearest, NeedRun, Run } from './types.ts'
 import type { Path } from './budget.ts'
 import type { Child } from './dom.ts'
@@ -306,6 +306,31 @@ function differences(before: NeedRun, after: NeedRun) {
   ]
 }
 
+/** How far an estimate can be from a study, in one line for each figure. How that was found stands with the description. */
+const marginLines = (hours: boolean) => [
+  h(
+    'span',
+    L(
+      `Écart avec l’étude, mesuré sur ${compared.buildings} bâtiments neufs réels :`,
+      `Difference from the study, measured on ${compared.buildings} real new buildings:`
+    )
+  ),
+  ...marginsOfEstimate().map(([name, words]) => h('span', h('b', name), ' ', words)),
+  hours
+    ? h(
+        'span',
+        L(
+          'Heures du ballon non données : la nuit et l’après-midi sont calculées aussi.',
+          'Tank hours not given: the night and the afternoon are calculated too.'
+        )
+      )
+    : null,
+  h(
+    'button.link',
+    { type: 'button', 'data-key': 'margins-more', onclick: openMargins },
+    L('D’où viennent ces écarts', 'Where these margins come from')
+  )
+]
 /** The exact figures behind the headline: the headroom under each ceiling and, after a change, what moved. */
 function details(before: Run | undefined, run: Run | undefined) {
   // The headroom of an estimate would say more than is known: how far it can be stands in its place.
@@ -313,7 +338,7 @@ function details(before: Run | undefined, run: Run | undefined) {
     room = guess
       ? {
           label: L('Précision de l’estimation', 'How close the estimate is'),
-          lines: [h('span', howFar(Boolean(describedBy(run.inputs).plan), hoursOpen(run.inputs)))]
+          lines: marginLines(hoursOpen(run.inputs))
         }
       : margins(run),
     moved = before && differences(before as NeedRun, run as NeedRun)
@@ -360,9 +385,7 @@ export function renderVerdict() {
       h('h1#headline', { tabindex: -1 }, title(current())),
       h('p', { class: ['custom', 'mine'].includes(subject().example) ? '' : 'place' }, about()),
       otherHouse(),
-      details(state.busy ? undefined : reference(), shown()),
-      // Nothing stands beside the picture: the way to the two companions.
-      phone() || state.beside ? null : h('div.openers', companions('.second'))
+      details(state.busy ? undefined : reference(), shown())
     )
   )
 }

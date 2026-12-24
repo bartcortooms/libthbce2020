@@ -1,14 +1,15 @@
 // Under each picture, the figure as a sum: the parts of a year against the ceiling, or what the hours on screen add.
 import { el, h } from './dom.ts'
 import { L, monthNames, n, rich } from './i18n.ts'
-import { go, state } from './store.ts'
+import { state } from './store.ts'
 import { bbioAccount, cepAccount } from './accounts.ts'
 import { byMonth, reading } from './band.ts'
 import { palette } from './color.ts'
 import { byUse, uses } from './curves.ts'
 import { annual, useNames } from './energy.ts'
 import { allowanceFrom, asOne, digits, figuresOf, names } from './figures.ts'
-import { isNarrow, phone } from './screen.ts'
+import { isNarrow } from './screen.ts'
+import { toView } from './view.ts'
 import { daysDrawn, theseDays } from './time.ts'
 import { legal, lengthOf, monthOfDay, rowsIn, sum } from './tools.ts'
 import type { Colour } from './color.ts'
@@ -214,11 +215,14 @@ export function total(run: ShownRun, before: ShownRun | undefined) {
 }
 
 /** What the days or the hour on screen add to the figure of the year, and the way to the account of it. */
-const toAccounts = () => go({ beside: 'calc', sheet: phone() ? 'house' : '' })
 const toNumbers = () =>
-  state.beside === 'calc' && (!phone() || state.sheet === 'house')
+  state.view === 'calc'
     ? null
-    : h('button.link.toNumbers', { type: 'button', onclick: toAccounts }, L('Voir le calcul', 'See the calculation'))
+    : h(
+        'button.link.toNumbers',
+        { type: 'button', onclick: () => toView('calc') },
+        L('Voir le calcul', 'See the calculation')
+      )
 export function adds(run: ShownRun) {
   const { fig, near, hour } = state as { fig: Figure; near: Near; hour: number },
     days = near === 1 ? daysDrawn(state) : undefined,

@@ -42,6 +42,15 @@ export function standOf(key: Judged, years: readonly Figures[] | undefined): Sta
 /** Every ceiling of the house, each with what can be said of it. */
 export const standsOf = (item: Figures, years: (key: Judged) => readonly Figures[] | undefined) =>
   verdict(item).judged.map(key => ({ key, stand: standOf(key, years(key)) }))
+/** The margins alone, one for each figure: the description says how they were found. */
+export const marginsOfEstimate = () =>
+  (
+    [
+      ['bbio', 'Bbio'],
+      ['dh', 'DH'],
+      ['cepNr', 'Cep,nr']
+    ] as const
+  ).map(([key, name]): [string, string] => [name, gapWords(key)])
 /** The same for a reader. `hours`: nobody has said when the tank heats, which every compared house did. */
 export function howFar(drawn = false, hours = false) {
   const { buildings, aboveBbio } = compared,
