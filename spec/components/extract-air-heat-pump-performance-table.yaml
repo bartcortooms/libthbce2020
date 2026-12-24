@@ -14,7 +14,7 @@ how_often: { is: once, page: 1454 }
 how_to_use: >
   Run it once per use before the first hour of the year: once for heating and once for hot water. Both tables are always completed. For a machine that never mixes, ignore the results with melange in their name.
   The other columns differ from that of the pivot by one factor for each temperature of the air. extract-air-heat-pump-at-full-load has these factors and applies them (Tables 367, 370, 375 and 378).
-  The sheet is for homes of 200 m² at most, and for larger ones with a backup (p. 1448). The caller checks that.
+  The sheet is for homes of 200 m² at most, and for larger ones with a backup (p. 1448). The caller checks that. See the reading area-of-the-limit.
   A machine on extracted air that was not tested at the flow of the home: find COP and power at the pivot on the straight line between the tests with the flows below and above it, and enter those before any correction (pp. 1454, 1455 and 1459). That step is not calculated here. The mixture always has the same flow, 350 m³/h (p. 1479). See the reading flow-outside-the-tests.
   The rest is like heat-pump-performance-table, the general one.
 
@@ -279,6 +279,23 @@ equations:
 outputs: [Pabs_pivot_air_extrait, Pabs_pivot_melange, COP_air_extrait, COP_melange, Pabs_air_extrait, Pabs_melange]
 
 readings:
+  area-of-the-limit:
+    kind: wording
+    question: Which area must be 200 m² at most?
+    where: The scope on p. 1448
+    options:
+      each-home:
+        says: The living area of each home that has such a machine.
+      whole-building:
+        says: The reference area of the building. A block of flats above 200 m² then needs a backup for every machine.
+        effect: elsewhere
+        in: caller
+    chosen: each-home
+    because: >
+      Page 1448 writes “SREF (surface habitable)”. The two are the same area in a home: the reference area of a group of use 1 or 2 is its living area (Eq. 2375, p. 1359, and Eq. 2412, p. 1371). So only the size of what is measured is open.
+      The scope speaks of the rooms for living in (“locaux à usage d'habitation”), and p. 1448 describes one machine in one house. Against it, the method knows a reference area for a group, a zone and a building, and none for a home.
+      Two judges who saw only the pages chose this apart from each other, both 80 % sure.
+    status: No official answer known.
   other-temperatures-of-the-air:
     kind: contradiction
     question: Can values that were measured with air at other temperatures than the pivot be entered?

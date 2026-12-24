@@ -9,9 +9,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 235 |
-| Contradictions | Two places in the text disagree | 1021 |
-| Gaps | The text does not say what to do, or leaves something undefined | 808 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 919 |
+| Contradictions | Two places in the text disagree | 1022 |
+| Gaps | The text does not say what to do, or leaves something undefined | 809 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 920 |
 
 ## Errors
 
@@ -2832,6 +2832,15 @@ Status: No official answer known.
 - `after-every-hour`: Yes.
 
 Status: Read in the equations and in the table.
+
+### Which power counts in the sales area of a shop if its fixed lamps are weak?
+
+[Rooms and lamps of a group in a building that is no home](components/rooms-and-lamps-of-other-uses.yaml), `weak-lamps-in-a-shop` · Page 474, with p. 476, against §7.1.3.2.2, p. 481
+
+- `at-least-4.5` **(chosen)**: That of the project, and at least 4.5 W/m². The values of p. 474 have no effect.
+- `added-lamps-below-20`: Below 20 W/m² people add lamps, as in an office. No page says how many.
+
+Status: The text itself settles it.
 
 ### A room is deeper than daylight reaches, and all its lamps have one common control. Which share of it has access to daylight?
 
@@ -15274,6 +15283,15 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### Does the heat of the cooled rooms serve the others if a machine with a gas engine and refrigerant pipes heats some rooms and cools others in one hour?
+
+[Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `rooms-that-heat-and-cool-at-once` · Pages 890 and 891, with sheet 8.16, pp. 647 to 652, and Table 111, p. 666
+
+- `as-other-systems-with-refrigerant` **(chosen)**: Yes, by heat-moved-between-rooms. Both runs are calculated in full. For each, give it Q_cons + W_aux_pro as Q_cons, and W_aux_pro. There Q_cef_1_50 − W_aux_pro_chaud is then the gas for heating, Q_cef_2_50 − W_aux_pro_froid that for cooling, and the two W_aux_pro are the electricity. Q_ecs is that of the run that counts.
+- `heating-and-cooling-apart`: No. In an hour in which it cools, the machine gives no heat.
+
+Status: No official answer known.
+
 ### Does the electricity of the machine stand in the table of consumptions?
 
 [Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `electricity-in-the-table` · Eq. 1393, p. 910, which fills the gas only, and p. 893
@@ -23632,6 +23650,15 @@ Status: The equations support the choice.
 - `as-sheet-8.23`: The 32 and 19 minutes of Table 216 (p. 809). They would be two more rows. This is not calculated here.
 
 Status: The text itself settles it. No official answer known.
+
+### Which area must be 200 m² at most?
+
+[Performance at full load of a heat pump on extracted air, alone or mixed with outdoor air](components/extract-air-heat-pump-performance-table.yaml), `area-of-the-limit` · The scope on p. 1448
+
+- `each-home` **(chosen)**: The living area of each home that has such a machine.
+- `whole-building`: The reference area of the building. A block of flats above 200 m² then needs a backup for every machine.
+
+Status: No official answer known.
 
 ### Is 2.64 or 2.46 for hot water the COP to use for this machine, or the largest useful value that still gets the reduction?
 

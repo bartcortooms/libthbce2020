@@ -17,7 +17,7 @@ how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each storage tank that serves the heating, after pipes-between-groups. theta_entrant_ch goes to tank-draw and tank-zones, and theta_depart_aval_ch to tank-draw. Run it in every hour, also without a demand and outside the heating season, so that it remembers the last flow.
   With one shared network, as in a house, the three results are simply those of that network while water flows. Only networks with water can take heat from a tank (id_type water of pipes-between-groups).
-  With a plate exchanger between the tank and the networks (sheet 9.11), exchanger-for-heating-in-an-hour takes all three, and then tank-draw-for-heating-through-an-exchanger takes the place of tank-draw. qv_aval is the flow on the far side of the exchanger (Eq. 1808, p. 1108). Without one nothing uses it. Left out: a coil in the tank for the heating.
+  With a plate exchanger between the tank and the networks (sheet 9.11), exchanger-for-heating-in-an-hour takes all three, and then tank-draw-for-heating-through-an-exchanger takes the place of tank-draw. qv_aval is the flow on the far side of the exchanger (Eq. 1808, p. 1108). Without one nothing uses it. A coil in the tank cannot serve the heating: such a coil is for hot water only (p. 1121).
 
 indexes:
   dp: { meaning: 'one network between the groups and the tank that heats, printed dp. A house without such pipes has one too, with a length of 0' }

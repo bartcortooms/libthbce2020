@@ -24,7 +24,7 @@ how_to_use: >
   Ratio_ecl_nat is entered by the rules of pp. 491 and 492: from the window, daylight reaches as deep as 2.5 times the height of the lintel above the work plane. In a deeper room only this part counts. See the reading deep-room-with-a-common-control. The share is 0 without windows, and 1 with roof windows spread evenly.
   Roof windows that are not spread evenly reach the part of the room whose distance from below their centre is less than 2.5 times their height above the work plane (p. 492).
   The table on pp. 24 to 26 calls the washrooms of the uses 18 and 25 “Sanitaires vestiaires”, and Table 78 “Sanitaires collectifs”: they are toilets here.
-  Pages 474 and 476 also list for shops an efficiency of 80 lm/W, a power of 20 W/m², 50 W/m² for light added in small shops, and the efficiency of the lamps. No formula of the sheet uses them.
+  Pages 474 and 476 also list for shops an efficiency of 80 lm/W, a power of 20 W/m², 50 W/m² for light added in small shops, and the efficiency of the lamps. No formula of the sheet uses them. See the reading weak-lamps-in-a-shop.
   In the PDF, green marks what the order of 19 March 2026 changed (legend, p. 1). In this sheet that is the minimum for shops (p. 481), two words on sports halls (p. 482) and the whole of Table 78.
 
 indexes:
@@ -167,6 +167,23 @@ readings:
       sign: outvoted
       would_choose: as-declared
       against: 'Page 482 says that the lighting of all other rooms is an input, and no page prints conventional values for C.'
+  weak-lamps-in-a-shop:
+    kind: contradiction
+    question: Which power counts in the sales area of a shop if its fixed lamps are weak?
+    where: Page 474, with p. 476, against §7.1.3.2.2, p. 481
+    options:
+      at-least-4.5:
+        says: That of the project, and at least 4.5 W/m². The values of p. 474 have no effect.
+      added-lamps-below-20:
+        says: Below 20 W/m² people add lamps, as in an office. No page says how many.
+        effect: not-calculated
+    chosen: at-least-4.5
+    because: >
+      Page 474 says that below 20 W/m² a sales area needs added lamps, and gives 50 W/m² for those of small shops. No formula takes these numbers, or the efficiencies of lamps on p. 476. Page 481 prints a complete rule, and the order of 19 March 2026 wrote it, so it is the later text.
+      The sentence on added lamps on the same page stands under the heading for offices, and Table 77 defines its quantities for offices only (p. 477).
+      Against it, p. 95 still says that the method counts a part of the added lamps in sales areas.
+      Two judges who saw only the pages chose this apart from each other, both 90 % sure.
+    status: The text itself settles it.
   power-in-summer-comfort:
     kind: gap
     question: Do the minimum for shops and the lamps added in offices also count in Th-D?

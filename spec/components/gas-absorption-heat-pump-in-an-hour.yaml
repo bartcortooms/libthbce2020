@@ -16,7 +16,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per use and per hour, after gas-absorption-heat-pump-at-full-load. gas-absorption-heat-pump-part-load-data gives its fixed data once a year.
-  Q_cons is gas, or the fuel of the machine, on the lower heating value. The electricity is apart, in W_aux_pro and in Q_cef_1_50, Q_cef_2_50 or Q_cef_3_50, which is W_aux_pro again: count it once. An electric heat pump has all its electricity in Q_cons, so take care where both kinds are sources.
+  Q_cons is gas, or the fuel of the machine, on the lower heating value. Page 825 numbers the kinds of energy: gas 10, which is the value by convention, fuel oil 20, coal 30, wood 40, electricity 50 and a heat network 60. Count the results with engen in the name under the energy of the machine. The electricity is apart, in W_aux_pro and in Q_cef_1_50, Q_cef_2_50 or Q_cef_3_50, which is W_aux_pro again: count it once. An electric heat pump has all its electricity in Q_cons, so take care where both kinds are sources.
   phi_rejet goes to the component of the source, for the next hour. Backup heaters take Q_rest. A machine with limits of use (Lim_Theta) needs such a backup (p. 837). A machine that makes hot water always has a tank (p. 822).
   The machine has no losses for the rooms, so pass 0 for phi_vc: see the reading losses-to-the-rooms.
 
