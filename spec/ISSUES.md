@@ -8,7 +8,7 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 151 |
 | Contradictions | Two places in the text disagree | 567 |
-| Gaps | The text does not say what to do, or leaves something undefined | 748 |
+| Gaps | The text does not say what to do, or leaves something undefined | 746 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 346 |
 
 ## Errors
@@ -52,7 +52,8 @@ Status: Units and algebra.
 [Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `unequal-flows` · Eq. 513, p. 380, next to Eq. 512, and Eq. 506, p. 379
 
 - `as-printed`: It loses as many kelvins as the fresh air gains.
-- `same-heat` **(chosen)**: It loses as much heat as the fresh air gains. The threshold for frost follows from that too.
+- `same-heat`: It loses as much heat as the fresh air gains, without a limit. The threshold for frost follows from that too.
+- `same-heat-with-a-limit` **(chosen)**: It loses as much heat as the fresh air gains, and that is never more than the stale air can give. It leaves no colder than the fresh air enters. The threshold for frost follows from that too.
 
 In 2012: Eq. 676, p. 416, is the same for an exchanger with a fixed efficiency. For the detailed method Eq. 675 does weigh the two flows. A remark on p. 415 refers the efficiency on temperatures to the flow of fresh air, which speaks for the second option.
 
@@ -72,7 +73,8 @@ Status: Shown from the equations. No official correction known.
 [Air of a ventilation unit with a heat pump, after the demand of the hour is known](components/balanced-ventilation-with-a-heat-pump.yaml), `unequal-flows` · Eq. 3230 next to Eq. 3229, p. 1724
 
 - `as-printed`: It loses as many kelvins as the fresh air gains.
-- `same-heat` **(chosen)**: It loses as much heat as the fresh air gains.
+- `same-heat`: It loses as much heat as the fresh air gains, without a limit.
+- `same-heat-with-a-limit` **(chosen)**: It loses as much heat as the fresh air gains, and that is never more than the stale air can give. It leaves no colder than the fresh air enters.
 
 Status: Shown from the equations. No official correction known.
 
@@ -921,7 +923,8 @@ Status: Shown from the units. No official correction known.
 [The heat pump inside a ventilation unit, taken apart from the heat exchanger in its test](components/heat-pump-of-a-ventilation-unit.yaml), `unequal-flows` · Eq. 3271 for θam, next to that for θav and Eq. 3272, p. 1732
 
 - `as-printed`: It loses as many kelvins as the fresh air gains.
-- `same-heat` **(chosen)**: It loses the heat that the exchanger gives to the fresh air by Eq. 3272.
+- `same-heat`: It loses the heat that the exchanger gives to the fresh air by Eq. 3272, without a limit.
+- `same-heat-with-a-limit` **(chosen)**: It loses that heat, and the exchanger never gives more than the stale air can. The stale air leaves no colder than the fresh air enters.
 
 Status: Shown from the equations. No official correction known.
 
@@ -7863,15 +7866,6 @@ In 2012: We found no such sentence.
 
 Status: No official answer known. Uncertain.
 
-### May the stale air leave the exchanger colder than the outdoor air?
-
-[Air of a ventilation unit with a heat pump, after the demand of the hour is known](components/balanced-ventilation-with-a-heat-pump.yaml), `stale-air-colder-than-outdoors` · Eqs. 3229 and 3230, p. 1724, with the reading unequal-flows
-
-- `no-limit` **(chosen)**: Yes, if the numbers give it. The efficiency holds at every flow.
-- `limited`: No. The exchanger then recovers less, so that the stale air stops at the temperature of the fresh air.
-
-Status: No official answer known.
-
 ### What do the equations give for a group that the unit only supplies, or only extracts from?
 
 [Air of a ventilation unit with a heat pump, after the demand of the hour is known](components/balanced-ventilation-with-a-heat-pump.yaml), `group-without-air` · Eq. 3224, p. 1723, and Eq. 3237, p. 1725
@@ -11222,15 +11216,6 @@ Status: No official answer known.
 - `not-given`: The text does not say. The heating of this hour cannot be calculated.
 
 Status: No official answer known. The figure agrees with the choice.
-
-### May the stale air leave the exchanger colder than the outdoor air?
-
-[The heat pump inside a ventilation unit, taken apart from the heat exchanger in its test](components/heat-pump-of-a-ventilation-unit.yaml), `stale-air-colder-than-outdoors` · Eqs. 3271 and 3272, p. 1732, with the reading unequal-flows
-
-- `no-limit` **(chosen)**: Yes, if the numbers give it. The efficiency holds at every flow.
-- `limited`: No. The exchanger then recovers less, so that the stale air stops at the temperature of the fresh air.
-
-Status: No official answer known.
 
 ### Does a justified efficiency lose a tenth here, as in the hourly calculation?
 

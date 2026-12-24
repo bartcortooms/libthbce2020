@@ -1,6 +1,6 @@
 id: heat-pump-of-a-ventilation-unit
 title: The heat pump inside a ventilation unit, taken apart from the heat exchanger in its test
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -84,16 +84,17 @@ equations:
   qm_souf: { unit: kg/h, per: row, eq: '3269', page: 1731, is: 'masse(Q_souf, t_an)', meaning: 'mass of fresh air. The same volume of colder air is heavier' }
   qm_recycle_rep: { unit: kg/h, per: row, eq: '3270', page: 1731, is: 'masse(Q_rep, t_an)', meaning: mass of outdoor air added to the stale air. See the reading flow-that-is-mixed-in }
   qm_recycle_souf: { unit: kg/h, eq: '3270', page: 1731, is: 'masse(Q_souf, theta_rep)', meaning: mass of room air added to the fresh air. The same reading holds }
+  epsilon_echange: { unit: '1', per: row, basis: 'Ours. The page has one efficiency at all flows', is: epsilon, meaning: 'efficiency of the exchanger at this outdoor temperature, not more than the stale air can give. See the reading unequal-flows' }
   theta_av:
     unit: degC
     per: row
     eq: '3271'
     page: 1732
     is: >
-      (qm_souf * (t_an + epsilon * (theta_rep - t_an)) + qm_recycle_souf * theta_rep) / (qm_souf + qm_recycle_souf)
+      (qm_souf * (t_an + epsilon_echange * (theta_rep - t_an)) + qm_recycle_souf * theta_rep) / (qm_souf + qm_recycle_souf)
       + s_per_h * W_souf / (C_p * (qm_souf + qm_recycle_souf))
     meaning: 'downstream temperature: that of the supply air that enters the heat pump, behind the exchanger, the mixing and the fan. See the reading density-in-the-warming-by-the-fan'
-  theta_rejet: { unit: degC, per: row, eq: '3271', page: 1732, is: theta_rep - epsilon * (theta_rep - t_an), meaning: 'stale air behind the exchanger, a part of the equation. See the reading unequal-flows. The name is ours' }
+  theta_rejet: { unit: degC, per: row, eq: '3271', page: 1732, is: theta_rep - epsilon_echange * (theta_rep - t_an), meaning: 'stale air behind the exchanger, a part of the equation. See the reading unequal-flows. The name is ours' }
   theta_am:
     unit: degC
     per: row
@@ -110,7 +111,8 @@ equations:
   theta_am_5: { unit: degC, basis: the same, is: "sum_over(row, theta_am if theta_an == '20' else 0 * theta_am)", meaning: 'with 20 °C, for column 5' }
   qm_souf_min: { unit: kg/h, eq: '3269', page: 1731, is: 'masse(Q_souf, theta_an_min)', meaning: mass of fresh air at the lowest outdoor temperature }
   qm_recycle_rep_min: { unit: kg/h, eq: '3270', page: 1731, is: 'masse(Q_rep, theta_an_min)', meaning: mass of outdoor air added to the stale air then }
-  theta_rejet_min: { unit: degC, eq: '3271', page: 1732, is: theta_rep - epsilon * (theta_rep - theta_an_min), meaning: stale air behind the exchanger then }
+  epsilon_echange_min: { unit: '1', basis: the same as epsilon_echange, is: epsilon, meaning: efficiency at the lowest outdoor temperature }
+  theta_rejet_min: { unit: degC, eq: '3271', page: 1732, is: theta_rep - epsilon_echange_min * (theta_rep - theta_an_min), meaning: stale air behind the exchanger then }
   theta_min_am:
     unit: degC
     eq: 3271 and 3274
@@ -119,7 +121,7 @@ equations:
       (qm_rep * theta_rejet_min + qm_recycle_rep_min * theta_an_min) / (qm_rep + qm_recycle_rep_min)
       + s_per_h * W_rep / (C_p * (qm_rep + qm_recycle_rep_min))
     meaning: lowest upstream temperature at which the heat pump works
-  P_ech: { unit: kW, per: row, eq: '3272', page: 1732, is: 1 / (W_per_kW * s_per_h) * qm_souf * C_p * epsilon * (theta_rep - t_an), meaning: 'heat that the exchanger gives, printed Pfouech' }
+  P_ech: { unit: kW, per: row, eq: '3272', page: 1732, is: 1 / (W_per_kW * s_per_h) * qm_souf * C_p * epsilon_echange * (theta_rep - t_an), meaning: 'heat that the exchanger gives, printed Pfouech' }
   COP_sans_echangeur_7: { unit: '1', eq: 3272 and 3273, page: 1732, is: "(COP_20_7 * Pabs_20_7 - sum_over(row, P_ech if theta_an == '7' else 0 * P_ech)) / Pabs_20_7", meaning: 'COP of the heat pump alone in the test at 7 °C: the heat of the unit less that of the exchanger, divided by its electricity. Printed COP_sans_échangeur' }
   COP_sans_echangeur_2: { unit: '1', eq: 3272 and 3273, page: 1732, is: "(COP_20_2 * Pabs_20_2 - sum_over(row, P_ech if theta_an == '2' else 0 * P_ech)) / Pabs_20_2 if mesure_2 == 1 else 0", meaning: 'the same in the test at 2 °C, or 0 without that test' }
   COP_sans_echangeur_m7: { unit: '1', eq: 3272 and 3273, page: 1732, is: "(COP_20_m7 * Pabs_20_m7 - sum_over(row, P_ech if theta_an == '-7' else 0 * P_ech)) / Pabs_20_m7 if mesure_m7 == 1 else 0", meaning: 'the same in the test at −7 °C, or 0' }
@@ -356,35 +358,30 @@ readings:
         says: It loses as many kelvins as the fresh air gains.
         effect: as-printed
       same-heat:
-        says: It loses the heat that the exchanger gives to the fresh air by Eq. 3272.
+        says: It loses the heat that the exchanger gives to the fresh air by Eq. 3272, without a limit.
         sets:
-          theta_rejet: theta_rep - epsilon * (theta_rep - t_an) * qm_souf / qm_rep
-          theta_rejet_min: theta_rep - epsilon * (theta_rep - theta_an_min) * qm_souf_min / qm_rep
-    chosen: same-heat
+          theta_rejet: theta_rep - epsilon_echange * (theta_rep - t_an) * qm_souf / qm_rep
+          theta_rejet_min: theta_rep - epsilon_echange_min * (theta_rep - theta_an_min) * qm_souf_min / qm_rep
+      same-heat-with-a-limit:
+        says: It loses that heat, and the exchanger never gives more than the stale air can. The stale air leaves no colder than the fresh air enters.
+        sets:
+          epsilon_echange: min(epsilon, qm_rep / qm_souf)
+          epsilon_echange_min: min(epsilon, qm_rep / qm_souf_min)
+          theta_rejet: theta_rep - epsilon_echange * (theta_rep - t_an) * qm_souf / qm_rep
+          theta_rejet_min: theta_rep - epsilon_echange_min * (theta_rep - theta_an_min) * qm_souf_min / qm_rep
+    chosen: same-heat-with-a-limit
     because: >
       As printed, energy appears in the exchanger. The masses differ even in a unit with equal volumes, because the fresh air is colder: by 14 % at −15 °C and 5 % at 7 °C. The heat of Eq. 3272 is that of the fresh air, so the stale air must lose the same. balanced-ventilation-with-a-heat-pump and balanced-ventilation-of-a-dwelling make the same choice, and the temperatures of an hour are looked up in the table that starts here.
-      Against it, the equation is explicit, and it describes a tool that exists. With 80 % and equal volumes the upstream temperature at −15 °C falls from −8 to about −12 °C.
+      The heat has a limit too. No exchanger can cool the stale air below the temperature of the fresh air that enters it. So the heat for each kelvin between the two entering airs is the smaller of two: the efficiency times the heat capacity flow of the fresh air, and that of the stale air. With equal masses this changes nothing. The heat of Eq. 3272 has the same limit, so the COP of the heat pump alone comes out higher where it acts.
+      With equal volumes it acts above an efficiency of 0.88 at −15 °C, 0.91 at −7 °C and 0.96 at 7 °C.
+      Our confidence is medium. Two readers who saw only the question and the pages also chose equal heat with a limit, 63 % and 65 to 70 % sure. balanced-ventilation-of-a-dwelling has the same limit.
+      Against it, the equation is explicit, it describes a tool that exists, and the page gives no limit. With 80 % and equal volumes the upstream temperature at −15 °C falls from −8 to about −12 °C.
     status: Shown from the equations. No official correction known.
-  stale-air-colder-than-outdoors:
-    kind: gap
-    question: May the stale air leave the exchanger colder than the outdoor air?
-    where: Eqs. 3271 and 3272, p. 1732, with the reading unequal-flows
-    options:
-      no-limit:
-        says: Yes, if the numbers give it. The efficiency holds at every flow.
-      limited:
-        says: No. The exchanger then recovers less, so that the stale air stops at the temperature of the fresh air.
-        effect: not-calculated
-    chosen: no-limit
-    because: >
-      The text gives no limit, and balanced-ventilation-of-a-dwelling has none either. With equal volumes it matters only at −15 °C and with an efficiency above 0.88, and then by a few tenths of a kelvin up to 5 K for a perfect exchanger.
-      Against it, no exchanger can do this, and two of our readers would limit it. In the detailed method of sheet 6.3, Eq. 505 (p. 379) lowers the efficiency if more air is blown in than drawn out.
-    status: No official answer known.
     doubt:
-      level: high
-      sign: second-reader
-      would_choose: limited
-      against: 'No exchanger can cool the stale air below the temperature of the fresh air, and the text has no rule for this case.'
+      level: medium
+      sign: medium-confidence
+      would_choose: as-printed
+      against: 'Equation 3271 (p. 1732) is explicit and has no weights for the flows, and the page gives no limit.'
   status-of-the-efficiency:
     kind: gap
     question: Does a justified efficiency lose a tenth here, as in the hourly calculation?
@@ -459,7 +456,7 @@ readings:
     status: No official answer known.
 
 domain:
-  - { require: 'count(row) == 5 and distinct(theta_an)', because: 'the calculation has five temperatures of fresh air (p. 1731)' }
+  - { require: 'count(row) == 5 and distinct(t_an)', because: 'the calculation has five temperatures of fresh air (p. 1731)' }
   - { require: Q_souf > 0 and Q_rep > 0, because: the unit moves air both ways }
   - { require: Q_recycl_souf >= 0 and Q_recycl_rep >= 0, because: 'the lower bound is 0 (p. 1729)' }
   - { require: epsilon >= 0 and epsilon <= 1, because: 'page 1729 gives these limits' }
@@ -474,21 +471,24 @@ domain:
 
 properties:
   - name: the exchanger and the heat pump together give the heat of the test
-    zero: "COP_sans_echangeur_7 * Pabs_20_7 + epsilon * masse(Q_souf, T_an['7']) * C_p * (theta_rep - T_an['7']) / s_per_h / W_per_kW - COP_20_7 * Pabs_20_7"
+    zero: "COP_sans_echangeur_7 * Pabs_20_7 + min(epsilon * masse(Q_souf, T_an['7']), masse(Q_rep, theta_rep)) * C_p * (theta_rep - T_an['7']) / s_per_h / W_per_kW - COP_20_7 * Pabs_20_7"
   - name: also in the other tests
     when: mesure_2 == 1 and mesure_m7 == 1
     true: COP_sans_echangeur_2 <= COP_20_2 and COP_sans_echangeur_m7 <= COP_20_m7 and (epsilon == 0 or (COP_sans_echangeur_2 < COP_20_2 and COP_sans_echangeur_m7 < COP_20_m7))
   - name: at 2 °C
     when: mesure_2 == 1
-    zero: "COP_sans_echangeur_2 * Pabs_20_2 + epsilon * masse(Q_souf, T_an['2']) * C_p * (theta_rep - T_an['2']) / s_per_h / W_per_kW - COP_20_2 * Pabs_20_2"
+    zero: "COP_sans_echangeur_2 * Pabs_20_2 + min(epsilon * masse(Q_souf, T_an['2']), masse(Q_rep, theta_rep)) * C_p * (theta_rep - T_an['2']) / s_per_h / W_per_kW - COP_20_2 * Pabs_20_2"
   - name: at −7 °C
     when: mesure_m7 == 1
-    zero: "COP_sans_echangeur_m7 * Pabs_20_m7 + epsilon * masse(Q_souf, T_an['-7']) * C_p * (theta_rep - T_an['-7']) / s_per_h / W_per_kW - COP_20_m7 * Pabs_20_m7"
+    zero: "COP_sans_echangeur_m7 * Pabs_20_m7 + min(epsilon * masse(Q_souf, T_an['-7']), masse(Q_rep, theta_rep)) * C_p * (theta_rep - T_an['-7']) / s_per_h / W_per_kW - COP_20_m7 * Pabs_20_m7"
   - name: what the two airs hold after the exchanger, the mixing and the fans is what they held before, with the power of the fans
     per: row
     zero: >
       (qm_souf + qm_recycle_souf) * (theta_av - t_an) + (qm_rep + qm_recycle_rep) * (theta_am - t_an)
       - (qm_rep + qm_recycle_souf) * (theta_rep - t_an) - s_per_h * (W_souf + W_rep) / C_p
+  - name: the stale air never leaves the exchanger colder than the fresh air enters it
+    per: row
+    true: T_0 + theta_rejet >= (T_0 + t_an) * (1 - 0.000000000001) and theta_rejet <= theta_rep
   - name: a test stays in its own cell
     per: row
     true: >

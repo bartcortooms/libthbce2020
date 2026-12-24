@@ -11,11 +11,16 @@ const asPrinted = readings => Object.keys(readings).length === 1 && readings['un
 const done = cases.filter(({ given, expect: wanted, readings }) => wanted !== 'refused' && (!readings || asPrinted(readings)) && !given.i_rafnoc_active)
 /**
  * A known difference: the stale air behind the exchanger. In the library it loses as many kelvins as the fresh air gains (Eq. 513 as printed). In the
- * specification it loses as much heat, so the loss of the library is multiplied here by the fresh air over the stale air. Everything else is compared as it is.
+ * specification (reading unequal-flows) it loses as much heat, so the loss of the library is multiplied here by the fresh air over the stale air. Everything else is compared as it is.
+ * The specification also limits that heat to what the stale air can give. `beyondTheStaleAir` finds the cases in which the library passes more.
  */
 function rejected({ diagnostics, systemMassFlows }, readings) {
   const { returnAfterFanTemperatureC: before, rejectedTemperatureC: after } = diagnostics
   return readings ? after : before - (before - after) * systemMassFlows.supplyFanMassKgPerS / -systemMassFlows.extractFanMassKgPerS
+}
+/** The library then warms the fresh air with heat that the stale air does not have (reading unequal-flows, option same-heat-with-a-limit). */
+function beyondTheStaleAir({ diagnostics, systemMassFlows }, readings) {
+  return !readings && diagnostics.efficiency * systemMassFlows.supplyFanMassKgPerS > -systemMassFlows.extractFanMassKgPerS * (1 + 1e-12)
 }
 /** An independent case does not give every output. */
 const near = (got, wanted) => {
@@ -77,8 +82,20 @@ const stopsForFrost = (g, own, readings) => !own.diagnostics.temperatureBypass &
 describe('spec: air that a heat-recovery unit blows into a dwelling', () => {
   let compared = 0
   let frost = 0
+  let limited = 0
   for (const { id, given, readings, expect: wanted } of done.filter(({ given: g }) => described(g))) {
     const own = hour(given)
+    if (beyondTheStaleAir(own, readings)) {
+      limited += 1
+      it(`${id}: the library passes more heat than the stale air can give`, () => {
+        const { returnAfterFanTemperatureC: before } = own.diagnostics
+        const freezes = Math.min(before, given.theta_ext) < given.theta_s_ech_rep_LIM
+        near(own.diagnostics.extractFanW + own.diagnostics.supplyFanW, wanted.W_vent)
+        near(freezes ? before : given.theta_ext, wanted.T_air_extrait)
+        expect(Math.abs(rejected(own) - before)).toBeGreaterThan(Math.abs(given.theta_ext - before))
+      })
+      continue
+    }
     if (stopsForFrost(given, own, readings)) {
       frost += 1
       it(`${id}: the library keeps recovering heat where the specification stops for frost`, () => {
@@ -111,5 +128,6 @@ describe('spec: air that a heat-recovery unit blows into a dwelling', () => {
   it('compared on enough cases', () => {
     expect(compared).toBeGreaterThan(25)
     expect(frost).toBeGreaterThan(3)
+    expect(limited).toBeGreaterThan(1)
   })
 })

@@ -1327,13 +1327,14 @@ fan-that-moves-no-air:
 exchanger-with-unequal-flows:
   question: 'An exchanger warms the fresh air with the stale air, and the two flows are not equal. How much does the stale air cool?'
   answers:
-    same-heat: 'It loses as much heat as the fresh air gains.'
+    same-heat-with-a-limit: 'It loses as much heat as the fresh air gains, and never more than cools it to the temperature of the entering fresh air.'
+    same-heat: 'It loses as much heat as the fresh air gains, without a limit.'
     as-printed: 'It loses as many kelvins as the fresh air gains.'
-  follows: same-heat
+  follows: same-heat-with-a-limit
   members:
-    balanced-ventilation-of-a-dwelling.unequal-flows: { same-heat: same-heat, as-printed: as-printed }
-    balanced-ventilation-with-a-heat-pump.unequal-flows: { same-heat: same-heat, as-printed: as-printed }
-    heat-pump-of-a-ventilation-unit.unequal-flows: { same-heat: same-heat, as-printed: as-printed }
+    balanced-ventilation-of-a-dwelling.unequal-flows: { same-heat-with-a-limit: same-heat-with-a-limit, same-heat: same-heat, as-printed: as-printed }
+    balanced-ventilation-with-a-heat-pump.unequal-flows: { same-heat-with-a-limit: same-heat-with-a-limit, same-heat: same-heat, as-printed: as-printed }
+    heat-pump-of-a-ventilation-unit.unequal-flows: { same-heat-with-a-limit: same-heat-with-a-limit, same-heat: same-heat, as-printed: as-printed }
 
 group-without-air-in-a-ventilation-system:
   question: 'A group of rooms belongs to a ventilation system but gets no air from it, or gives none. The formulas then divide by zero. What holds?'

@@ -1,6 +1,6 @@
 id: balanced-ventilation-with-a-heat-pump
 title: Air of a ventilation unit with a heat pump, after the demand of the hour is known
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -153,9 +153,10 @@ equations:
   theta_extr1: { unit: degC, eq: '3226', page: 1724, is: 'sum_over(group, theta_extr1_g * rho_i_moy * q_rep_mode_cond_g) / (s_per_h * q_m_rep_cond)', meaning: temperature of the stale air where it enters the unit }
   theta_extr2: { unit: degC, eq: '3227', page: 1724, is: theta_extr1 + p_el * Pvent_rep / (C_pa * q_m_rep_cond), meaning: the same after the extract fan }
   epsilon_recalcule: { unit: '1', eq: '3228', page: 1724, is: delta_bypass * (epsilon_modeFR if id_fr == 1 else epsilon_modeCH), meaning: efficiency of the exchanger in this hour. See the reading open-bypass }
-  theta_souf1: { unit: degC, eq: '3229', page: 1724, is: theta_ext + epsilon_recalcule * (theta_extr2 - theta_ext), meaning: 'fresh air behind the exchanger. Figure 229 makes θan the outdoor temperature' }
   q_m_sou_cond: { unit: kg/s, eq: '3231', page: 1724, is: 1 / s_per_h * rho_air_souffle_recalcule_1 * q_sou_mode_cond, meaning: 'mass that passes the supply fan, with the density of the hour before. It is a part of Eq. 3231' }
-  theta_extr3: { unit: degC, eq: '3230', page: 1724, is: theta_extr2 - epsilon_recalcule * (theta_extr2 - theta_ext), meaning: stale air behind the exchanger. See the reading unequal-flows }
+  epsilon_echange: { unit: '1', basis: 'Ours. The page has the efficiency before it at all flows', is: epsilon_recalcule, meaning: 'the same, but not more than the stale air can give. See the reading unequal-flows' }
+  theta_souf1: { unit: degC, eq: '3229', page: 1724, is: theta_ext + epsilon_echange * (theta_extr2 - theta_ext), meaning: 'fresh air behind the exchanger. Figure 229 makes θan the outdoor temperature' }
+  theta_extr3: { unit: degC, eq: '3230', page: 1724, is: theta_extr2 - epsilon_echange * (theta_extr2 - theta_ext), meaning: stale air behind the exchanger. See the reading unequal-flows }
   theta_souf2_mode: { unit: degC, eq: '3231', page: 1724, is: theta_souf1 + p_el * Pvent_sou / (C_pa * q_m_sou_cond), meaning: 'fresh air behind the supply fan, printed θsouf2(recalculé)' }
   theta_souffle: { unit: degC, eq: '3232', page: 1724, is: theta_souf2_mode if id_ch == 1 or id_fr == 1 else theta_souf2, meaning: 'temperature at which the air leaves the unit, printed θair_souffle(recalculé) without a group. See the reading density-after-an-hour-without-demand' }
   rho_air_souffle_recalcule: { unit: kg/m**3, eq: '3233', page: 1724, is: rho_dry(theta_souffle), meaning: density of that air }
@@ -226,34 +227,26 @@ readings:
         says: It loses as many kelvins as the fresh air gains.
         effect: as-printed
       same-heat:
-        says: It loses as much heat as the fresh air gains.
+        says: It loses as much heat as the fresh air gains, without a limit.
         sets:
-          theta_extr3: theta_extr2 - epsilon_recalcule * (theta_extr2 - theta_ext) * q_m_sou_cond / q_m_rep_cond
-    chosen: same-heat
+          theta_extr3: theta_extr2 - epsilon_echange * (theta_extr2 - theta_ext) * q_m_sou_cond / q_m_rep_cond
+      same-heat-with-a-limit:
+        says: It loses as much heat as the fresh air gains, and that is never more than the stale air can give. It leaves no colder than the fresh air enters.
+        sets:
+          epsilon_echange: min(epsilon_recalcule, q_m_rep_cond / q_m_sou_cond)
+          theta_extr3: theta_extr2 - epsilon_echange * (theta_extr2 - theta_ext) * q_m_sou_cond / q_m_rep_cond
+    chosen: same-heat-with-a-limit
     because: >
       As printed, energy appears or disappears in the exchanger if the two mass flows differ. This is Eq. 513 (p. 380) again, and the reading unequal-flows of balanced-ventilation-of-a-dwelling gives the reasons. The two calculations of one hour should not differ in this. The flow of fresh air is that of Eq. 3231, with the density of the hour before.
-      Against it, both equations are explicit. If much more air is blown in than drawn out, the stale air can come out colder than outdoors. That follows from the fixed efficiency, and we do not limit it.
+      The heat has a limit too. No exchanger can cool the stale air below the temperature of the fresh air that enters it. So the heat for each kelvin between the two entering airs is the smaller of two: the efficiency times the heat capacity flow of the fresh air, and that of the stale air. With equal flows this changes nothing.
+      An efficiency of 0.8 reaches the limit with a quarter more fresh air than stale air.
+      Our confidence is medium. Two readers who saw only the question and the pages also chose equal heat with a limit, 63 % and 65 to 70 % sure. Against it, both equations are explicit, and the sheet gives no limit. Equation 505 (p. 379) lowers the efficiency for more fresh air, but in the detailed method of sheet 6.3.
     status: Shown from the equations. No official correction known.
-  stale-air-colder-than-outdoors:
-    kind: gap
-    question: May the stale air leave the exchanger colder than the outdoor air?
-    where: Eqs. 3229 and 3230, p. 1724, with the reading unequal-flows
-    options:
-      no-limit:
-        says: Yes, if the numbers give it. The efficiency holds at every flow.
-      limited:
-        says: No. The exchanger then recovers less, so that the stale air stops at the temperature of the fresh air.
-        effect: not-calculated
-    chosen: no-limit
-    because: >
-      The text gives no limit, and balanced-ventilation-of-a-dwelling has none either (see unequal-flows there). It matters only if the efficiency times the fresh air is more than the stale air, for instance 0.8 with over a quarter more air blown in than drawn out.
-      Against it, no exchanger can do this, and two of our readers would limit it. In the detailed method of sheet 6.3, Eq. 505 (p. 379) lowers the efficiency if more air is blown in than drawn out.
-    status: No official answer known.
     doubt:
-      level: high
-      sign: second-reader
-      would_choose: limited
-      against: 'No exchanger can cool the stale air below the temperature of the fresh air, and the text has no rule for this case.'
+      level: medium
+      sign: medium-confidence
+      would_choose: as-printed
+      against: 'Equations 3229 and 3230 (p. 1724) are explicit and have no weights for the flows, and the sheet gives no limit.'
   flow-of-the-supply-fan:
     kind: error
     question: Which flow passes the supply fan?
@@ -655,11 +648,17 @@ properties:
     zero: q_m_sou_cond * C_pa * (theta_souf2_mode - theta_souf1) - 0.8 * (Pvent_sou_modeFR if id_fr == 1 else Pvent_sou_modeCH)
   - name: the fresh air gains as much heat in the exchanger as the stale air loses
     zero: q_m_sou_cond * (theta_souf1 - theta_ext) - q_m_rep_cond * (theta_extr2 - theta_extr3)
+  - name: the fresh air gains its usual share, or all that the stale air can give
+    zero: q_m_sou_cond * (theta_souf1 - theta_ext) - min(epsilon_recalcule * q_m_sou_cond, q_m_rep_cond) * (theta_extr2 - theta_ext)
+  - name: the stale air never passes the temperature at which the fresh air enters
+    true: >
+      T_0 + theta_extr3 >= (T_0 + min(theta_ext, theta_extr2)) * (1 - part_nulle)
+      and T_0 + theta_extr3 <= (T_0 + max(theta_ext, theta_extr2)) * (1 + part_nulle)
   - name: an open bypass leaves both airs as they were
     when: delta_bypass == 1
     true: theta_souf1 == theta_ext and theta_extr3 == theta_extr2
   - name: a certified exchanger that heats recovers its documented share
-    when: delta_bypass == 0 and id_ch == 1 and statut_echangeur_CH == 'certified'
+    when: delta_bypass == 0 and id_ch == 1 and statut_echangeur_CH == 'certified' and epsilon_modeCH_saisi * q_m_sou_cond <= q_m_rep_cond
     zero: theta_souf1 - theta_ext - epsilon_modeCH_saisi * (theta_extr2 - theta_ext)
   - name: a justified one loses a tenth of its efficiency, and a declared one a fifth without ever counting for more than half
     true: >
