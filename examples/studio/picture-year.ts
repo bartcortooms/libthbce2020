@@ -151,7 +151,9 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
   picture = drawing
   if ('wider' in drawing) drawing.show(run, picked, before, others)
   else drawing.show(run, before, others)
-  const darkest = drawing.top(),
+  const // One line under the picture, on a small laptop too.
+    brief = narrow || W < 700,
+    darkest = drawing.top(),
     wider = 'wider' in drawing ? drawing.wider() : 1
   return [
     head(
@@ -169,7 +171,7 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
               'div.scale',
               h(
                 'span',
-                narrow
+                brief
                   ? L('Chaleur perdue par m²', 'Heat lost per m²')
                   : L('Couleur de la maison : chaleur perdue par m²', 'Colour of the house: heat lost per m²')
               ),
@@ -191,7 +193,7 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
                     )
                   : (whole || narrow ? L('En kWh. ', 'In kWh. ') : '') +
                     (canPick('wall')
-                      ? narrow
+                      ? brief
                         ? L('Pivotez la maison, touchez une paroi.', 'Rotate the house, tap a surface.')
                         : L(
                             'Faites pivoter la maison ou sélectionnez une paroi.',

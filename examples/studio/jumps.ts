@@ -38,7 +38,7 @@ export function jumps(run: Run, fig = state.fig): Jump[] {
     else {
       const day = peakOnDay(summer.excess, summer.excess)
       add(L('Pic d’inconfort', 'Peak discomfort'), hour)
-      if (day !== hour) add(L('Jour le plus inconfortable', 'Most uncomfortable day'), day)
+      if (day !== hour) add(L('Le pire jour', 'The worst day'), day)
     }
   }
   if (fig === 'cep' && energy) {

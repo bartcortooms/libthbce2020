@@ -320,6 +320,11 @@ function build() {
     ]
   }
 
+  /** Beside a long date there is less room for the names of the peaks: one that would be cut is left out, the last one first. */
+  function onlyWhole(head: HTMLElement) {
+    const chips = [...head.querySelectorAll<HTMLElement>('.peaks .chip')]
+    while (chips.some(chip => chip.scrollWidth > chip.clientWidth + 1)) chips.pop()!.hidden = true
+  }
   function update(next: StripView) {
     view = next
     const { fig, layer, run, before, delta, now, onMove, peaks } = view,
@@ -428,6 +433,7 @@ function build() {
         step(1)
       )
     )
+    onlyWhole(head)
     const key: Key[] = change
       ? [
           [palette.less, L('moins qu’avant', 'less than before')],

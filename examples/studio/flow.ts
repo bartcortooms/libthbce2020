@@ -445,7 +445,8 @@ export function flowPicture({
   function place(list: Stream[], left: boolean) {
     if (plain) list.sort((a, b) => fromTop(a.id, b.id))
     const whole = list.reduce((acc, item) => acc + item.size, 0)
-    if (upright) for (const item of list) item.room = Math.max((W - 4) / Math.max(list.length, 5), item.room + 4)
+    if (upright)
+      for (const item of list) item.room = Math.max((W - 4) / Math.max(list.length, W < 380 ? 4 : 5), item.room + 4)
     else for (const item of list) item.room = Math.max(Math.min(38, (H - 6) / list.length), item.room + (small ? 2 : 6))
     // In a row the name of the season stands over the left column.
     const low = form === 'row' && left ? 38 : 2

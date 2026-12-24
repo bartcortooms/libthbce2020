@@ -159,8 +159,8 @@ function about() {
   if (inputs.example === 'custom' && onScreen().name) return onScreen().name
   return inputs.example === 'custom'
     ? L('Votre déclaration', 'Your declaration')
-    : // A long headline leaves room for the start of this line only: the place comes first.
-      cityOf(inputs.zone) + ', ' + house[0].toLowerCase() + house.slice(1)
+    : // Beside a long headline a part that does not fit is left out whole, the last one first.
+      [h('i'), h('span', cityOf(inputs.zone)), h('span', ', ' + house[0].toLowerCase() + house.slice(1))]
 }
 // Compare shares of the ceilings because the four quantities have different units.
 type Distance = NonNullable<ReturnType<typeof distancesToMaxima>[Judged]>
@@ -368,7 +368,7 @@ export function renderVerdict() {
       'div.verdictLine',
       h('h1#headline', { tabindex: -1 }, title(current())),
       mine,
-      mine ? null : h('p', { class: subject().example === 'custom' ? '' : 'place' }, about() + '.'),
+      mine ? null : h('p', { class: subject().example === 'custom' ? '' : 'place' }, about()),
       otherHouse(),
       details(state.busy ? undefined : reference(), shown()),
       // Nothing stands beside the picture: the way to the two companions, and the answer to a trial.

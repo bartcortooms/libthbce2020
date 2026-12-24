@@ -87,6 +87,8 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 @media (max-width: 1240px) { #top > .official { display: none; } #top .unofficial { display: block; font-size: 12px; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; } }
 .verdictLine p { font-size: 12.5px; color: var(--soft); }
 .verdictLine > p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* What does not fit wraps to a line that is not seen: no word is cut. The empty first item lets the place go too. */
+.verdictLine > .place { display: flex; flex-wrap: wrap; height: 1.45em; line-height: 1.45; } .place > i { width: 0; height: 1em; } .place > span { white-space: pre; }
 .changes { display: flex; align-items: center; gap: 6px 12px; font-size: 13px; white-space: nowrap; }
 .changes ul { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .changes li { display: flex; align-items: center; gap: 5px; background: var(--paper); border: 1px solid var(--edge); border-radius: 14px; padding: 0 3px 0 11px; min-width: 110px; max-width: 270px; }
@@ -219,6 +221,8 @@ svg .change { fill: var(--accent); font-weight: 600; }
 .thread { stroke: var(--paper); stroke-width: 1; } .thread:hover { filter: brightness(.94); }
 .machine { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; }
 .machineName { font-weight: 600; }
+/* The drawing measures in metres, and so would its outline: the picture around it carries the focus. */
+.house3d:focus-visible { outline: none; } .flow:has(> :is(g, svg) > .house3d:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
 .house3d { overflow: visible; cursor: grab; touch-action: pan-y; user-select: none; }
 .house3d path { stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .house3d .face { fill: var(--element-colour); stroke: rgb(23 32 43 / .7); }
@@ -357,6 +361,7 @@ svg .note { font-size: 12.5px; font-weight: 600; }
   }
 }
 /* A low screen: the year is lower, so that it does not lie over the foot of the picture. */
+#aside .entryHere { padding-block: 10px 0; } .entryHere > .ownEntry { margin-bottom: 0; }
 /* The words that gave their room to the picture: see first-screen.ts. */
 .fromPicture { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); font-size: 13.5px; line-height: 1.4; color: var(--soft); display: grid; gap: 6px; } .fromPicture strong { color: var(--ink); }
 @media (min-width: 960px) and (max-height: 890px) { .canvas { height: 44px; } .clock span:nth-child(even) { display: none; } }
@@ -693,8 +698,8 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   .replaying #replay { position: fixed; inset: auto 10px 4px; z-index: 21; height: 44px; justify-content: center; background: var(--paper); border: 1px solid var(--edge); border-radius: 5px; }
   .checks summary { display: grid; grid-template-columns: 10px 1fr; padding: 10px 0; } .checks summary span { grid-column: 2; } .body { padding-left: 0; }
   .toNumbers { padding-block: 4px; } .sum .toNumbers { margin-left: 0; }
-  #foot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 14px; position: fixed; inset: auto 0 0; height: 52px; background: var(--paper); border-top: 1px solid var(--edge); padding: 3px 10px 4px; z-index: 20; }
-  #foot button { padding-inline: 6px; text-align: center; font-weight: 600; border-radius: 5px; background: var(--accent); color: var(--paper); } #foot button:only-child { grid-column: 1 / -1; } #foot button + button { background: var(--paper); color: var(--accent); border: 1px solid var(--edge); } #foot small { font-size: 12.5px; font-weight: 400; }
+  #foot { display: grid; grid-auto-flow: column; grid-auto-columns: auto; gap: 8px; font-size: 14px; position: fixed; inset: auto 0 0; height: 52px; background: var(--paper); border-top: 1px solid var(--edge); padding: 3px 10px 4px; z-index: 20; }
+  #foot button { padding-inline: 6px; text-align: center; font-weight: 600; border-radius: 5px; background: var(--accent); color: var(--paper); } #foot button + button { background: var(--paper); color: var(--accent); border: 1px solid var(--edge); } #foot small { font-size: 12.5px; font-weight: 400; }
   #aside { position: fixed; inset: auto 0 0; height: 52dvh; max-width: 600px; margin-inline: auto; min-height: 0; overflow: auto; z-index: 40; border-top: 2px solid var(--accent); border-left: 0; box-shadow: 0 -8px 30px rgb(23 32 43 / .25); }
   .companion { position: sticky; top: 0; z-index: 3; padding-left: 14px; } .companion .close { min-width: 64px; color: var(--accent); }
   .ownEntry { flex-wrap: wrap; gap: 4px 10px; padding: 7px 8px 7px 10px; font-size: 13.5px; } .ownEntry > div { gap: 6px; } .ownEntry button { min-height: 44px; } .ownEntry .second { padding: 5px 9px; font-size: 13px; } .ownEntry.again { padding: 10px 0 0; font-size: 13px; }
@@ -745,6 +750,8 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 @media (max-width: 1500px) { .verdictLine:has(.other) > p.place { display: none; } }
 @media (min-width: 960px) and (max-width: 1500px) { [data-beside="calc"] .verdictLine > p { display: none; } }
 @media (min-width: 960px) and (max-width: 1180px) {
+  .studyLead { column-gap: 20px; } .studyLead h2 { font-size: 16.5px; } .twoBar { grid-template-columns: 78px minmax(0, 1fr) 42px 74px; } .besideKeys { margin-left: 88px; }
+  .timeHead { column-gap: 6px; } .peaks { gap: 5px; } .peaks .chip { padding-inline: 6px; } .play { gap: 5px; font-size: 13px; } .stepper { gap: 3px; } .widths { font-size: 12.5px; } .widths button { padding-inline: 6px; }
   /* A tablet on its side, a small laptop: still two columns, with the upright picture. */
   .companion { gap: 12px; padding: 0 4px 0 14px; } .companion button { font-size: 13.5px; } .companion .close { min-width: 32px; } .ownEntry { flex-wrap: wrap; }
   .tab .standing small, .tabName small, .spare { display: none; } .standing { white-space: normal; line-height: 1.25; }
@@ -754,7 +761,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 @media (hover: none) { .drop .mouse { display: none; } }
 @media (max-width: 480px) { .slots { grid-template-columns: 1fr; } .sheetActions .primary { width: 100%; text-align: center; } }
 @media (min-width: 960px) and (max-width: 1279px) {
-  .verdictLine:has(.changes) h1 { font-size: 15.5px; } .changes li { max-width: 170px; }
+  .verdictLine:has(.changes) h1 { font-size: 15.5px; } .changes li { max-width: 190px; padding-left: 9px; }
 }
 @media print { #aside, #foot, #top nav, .stepper, .peaks, .stripFoot { display: none !important; } #page { display: block; } .strip { position: static; } }
 

@@ -164,6 +164,9 @@ function begin() {
         state,
         after => {
           state.before = run
+          // The house before the trial has its year now: a cancel gives it back at once.
+          const { trial } = state
+          if (trial && !trial.origin.run) state.trial = { ...trial, origin: { ...trial.origin, run } }
           land(after)
         },
         [1, 2]
@@ -177,7 +180,8 @@ function begin() {
 const snapshot = (): Kept => {
   const { inputs, files, run, before } = state
   // The year of another house is no year to come back to.
-  return { inputs, files, run: base || stale() ? undefined : run, before }
+  const from = base && !same(base, state) ? { inputs: base.inputs, files: base.files } : undefined
+  return { inputs, files, run: base || stale() ? undefined : run, before, from }
 }
 const differs = (a: Inputs, b: Inputs) => (Object.keys({ ...a, ...b }) as Setting[]).some(key => a[key] !== b[key])
 /** The house that the choices of a setting start from: the one before its trial, or the one on screen. */
@@ -220,7 +224,7 @@ export function attempt(setting: Setting, patch: Patch) {
   begin()
 }
 /** Puts the house back as it was before the trial, and draws nothing yet. */
-function bringBack({ origin }: Trial) {
+function bringBack({ origin: { from, ...origin } }: Trial) {
   stop()
   Object.assign(state, origin, {
     trial: undefined,
@@ -232,7 +236,8 @@ function bringBack({ origin }: Trial) {
     // Its picture stays until there is a better one.
     run: origin.run ?? state.run
   })
-  if (!origin.run) base = { inputs: origin.inputs, files: origin.files }
+  if (from) base = from
+  else if (!origin.run) base = { inputs: origin.inputs, files: origin.files }
 }
 const launchAgain = () => (base ? begin() : launch())
 /** The house as it was before the trial, with its earlier changes. */
@@ -248,7 +253,19 @@ export function giveBack() {
 export function keepTrial() {
   const { trial } = state
   state.trial = undefined
-  if (trial) state.before = trial.origin.before ?? trial.origin.run ?? state.before
+  if (!trial) return
+  const { from } = trial.origin
+  state.before = earlierOf(trial) ?? (from ? undefined : state.before)
+  if (!from) return
+  // The change before this one was found again by a reload, without its year: the next calculation starts with it.
+  base = from
+  underway = false
+}
+/** The visitor keeps the change. */
+export function keep() {
+  const from = state.trial?.origin.from
+  keepTrial()
+  if (from) begin()
 }
 /** The first year of the page. */
 export const runNow = () => replace(state.inputs)
@@ -300,6 +317,8 @@ export function undoAll() {
 /** The present house becomes the one the next changes are compared with. */
 export function fromHere() {
   keepTrial()
+  // A year that waited to be compared with is not asked for any more.
+  if (!state.busy) base = undefined
   Object.assign(state, { before: undefined, side: 'after', delta: false })
   draw()
 }
@@ -311,14 +330,16 @@ function present(): House {
     from = base && !same(base, state) ? { inputs: base.inputs, files: base.files } : undefined
   return { ...onScreen(), inputs, files, before, from, trial: undefined, run: base || stale() ? undefined : state.run }
 }
+/** What the house before a trial was compared with, or that house itself. Its year may still have to be calculated. */
+const earlierOf = ({ origin: { before, from, run } }: Trial) => before ?? (from ? undefined : run)
 /** The houses as they stand now. A trial whose year is not there yet leaves no trace. */
 export function openHouses(): House[] {
   const { trial } = state,
     now: House = !trial
       ? present()
       : trial.stage === 'done'
-        ? { ...present(), before: trial.origin.before ?? trial.origin.run }
-        : { ...onScreen(), ...trial.origin, from: undefined }
+        ? { ...present(), before: earlierOf(trial), from: trial.origin.from }
+        : { ...onScreen(), ...trial.origin, from: trial.origin.from }
   return state.houses.map(house => (house.id === state.house ? now : house))
 }
 /** The house on screen as it leaves it, with its trial: it comes back with the same question open. */
@@ -374,7 +395,7 @@ function put(house: House) {
 }
 /** A short mark of a house and what it is compared with, whatever the order of its settings. */
 export function markOf({ inputs, before, from, trial }: House) {
-  const start = trial?.origin.before?.inputs ?? before?.inputs ?? from?.inputs,
+  const start = trial?.origin.before?.inputs ?? trial?.origin.from?.inputs ?? before?.inputs ?? from?.inputs,
     text = JSON.stringify([inputs, start && differs(start, inputs) ? start : null], (_, value) =>
       value && typeof value === 'object' && !Array.isArray(value)
         ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)))

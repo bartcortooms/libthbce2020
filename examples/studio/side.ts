@@ -10,7 +10,7 @@ import { panel } from './panel.ts'
 import { accounts, renderNumbers } from './numbers.ts'
 import { answerLine, attend, trialBrief, trialPanel } from './trial.ts'
 import { studyOnScreen, studySide } from './study.ts'
-import { ownEntry } from './houses.ts'
+import { alone, ownEntry } from './houses.ts'
 import { ownSummary } from './own-form.ts'
 import { rangeProbes } from './own-range.ts'
 import { phone } from './screen.ts'
@@ -191,6 +191,8 @@ const choice = (small: boolean) =>
       small ? L('Fermer', 'Close') : '✕'
     )
   )
+/** The accounts, under the entry to the visitor's house. On a phone the bar at the foot has that entry. */
+const accountsHere = (small: boolean) => [small || !alone() ? null : h('section.entryHere', ownEntry()), accounts]
 export function renderSide() {
   const small = phone(),
     open = small && state.sheet === 'house',
@@ -212,7 +214,7 @@ export function renderSide() {
   fill(
     root,
     choice(small),
-    h('div.sideScroll', over, calc ? accounts : setting ? panel(setting) : house(root)),
+    h('div.sideScroll', over, calc ? accountsHere(small) : setting ? panel(setting) : house(root)),
     open ? null : answer
   )
   attend()
@@ -238,12 +240,21 @@ const answerWords = () => {
 const toTrial = () => go({ sheet: 'house', beside: 'change', panel: state.trial!.setting })
 /** On a phone the list has no room for the answer under it: the way back to it stands on top. */
 const waiting = () => h('button.pending', { type: 'button', 'data-key': 'pending', onclick: toTrial }, answerWords())
-/** The bar at the foot of a phone: the two companions, or the answer of a trial that waits for one. */
+/** The bar at the foot of a phone: the two companions and the visitor's own house, or the answer of a trial that waits for one. */
 function renderFoot() {
   fill(
     el('foot'),
     state.trial
       ? h('button', { type: 'button', 'data-key': 'settings', onclick: toTrial }, answerWords())
-      : companions()
+      : [
+          companions(),
+          alone()
+            ? h(
+                'button',
+                { type: 'button', 'data-key': 'own-entry', onclick: () => go({ sheet: 'own' }) },
+                L('Votre maison', 'Your house')
+              )
+            : null
+        ]
   )
 }
