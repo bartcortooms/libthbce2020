@@ -92,7 +92,7 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 .verdictLine p { font-size: 12.5px; color: var(--soft); }
 .verdictLine > p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* What does not fit wraps to a line that is not seen: no word is cut. The empty first item lets the place go too. */
-.verdictLine > .place { display: flex; flex-wrap: wrap; height: 1.45em; line-height: 1.45; } .place > i { width: 0; height: 1em; } .place > span { white-space: pre; }
+.verdictLine > .place { display: flex; flex-wrap: wrap; height: 1.45em; line-height: 1.45; } .place > i { width: 0; height: 1.6em; } .place > span { white-space: pre; }
 /* What was changed stands with the settings, over the picture on a phone and beside its title where no companion is open. */
 .changes { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; font-size: 13px; }
 .changes ul { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; max-width: 100%; }
@@ -105,8 +105,8 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 #aside > .changes { flex: none; padding: 9px 16px 10px; max-height: 40vh; overflow-y: auto; border-bottom: 1px solid var(--rule); background: var(--tint); }
 /* The figure of each house stands in its button, so the two are compared before the picture is. */
 .beforeAfter button { display: flex; align-items: baseline; gap: 7px; padding: 4px 11px; font-size: 13px; } .beforeAfter b { font-size: 14.5px; font-weight: 640; } .beforeAfter button:not([aria-pressed="true"]) b { color: var(--ink); }
-.trial > .beforeAfter { margin: 4px 0 6px; } .brief > .beforeAfter { grid-column: 1; justify-self: start; }
-.stageHead > .changeOver { flex: none; max-width: 390px; } .stageHead > .changeOver .changes { justify-content: flex-end; }
+.trial > .beforeAfter { margin: 4px 0 6px; } .brief > .beforeAfter { grid-area: 1 / 2; margin: 0; justify-self: end; }
+.stageHead > .changeOver { flex: none; max-width: 480px; } .stageHead > .changeOver .brief { gap: 3px 14px; padding: 2px 3px 2px 9px; } .stageHead > .changeOver .brief :is(.replies, .beforeAfter) button { min-height: 28px; padding-block: 2px; } .stageHead > .changeOver .changes { justify-content: flex-end; }
 
 /* The way to the other house, and, with nothing beside the picture, the way to what can stand there. */
 .verdictLine > .other { font-size: 13px; white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis; } .verdictLine > .other::before { content: "‹ "; }
@@ -135,7 +135,7 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 /* What the figure judges, on a line of its own that begins with its short name. A phone says it over the picture. */
 .judges { grid-column: 1 / -1; font-size: 12.5px; line-height: 1.3; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .judges small { font-size: inherit; font-weight: 600; color: var(--ink); }
 .judgesHere { font-size: 13px; color: var(--soft); margin-bottom: 6px; } .judgesHere b { color: var(--ink); font-weight: 600; }
-@media (min-width: 960px) { .tabName small { display: none; } } @media (max-width: 1240px) { .judges > span { display: none; } } @media (max-width: 959px) { .judges { display: none; } }
+@media (min-width: 960px) { #tabs .tabName small { display: none; } } @media (min-width: 960px) and (max-height: 950px) { #tabs .tab { padding-top: 5px; } #tabs .tab:not([aria-selected="true"]) { padding-bottom: 6px; } #tabs .tab[aria-selected="true"] { padding-bottom: 7px; } .judges { line-height: 1.2; } #tabs .gauge { margin: 4px 0 2px; } } @media (max-width: 1260px) { .judges > span { display: none; } } @media (max-width: 959px) { .changeOver { margin-bottom: 6px; } .judges { display: none; } [data-sheet="house"] :is(.judgesHere, .changeOver) { display: none; } }
 .tabValue b { font-size: 23px; font-weight: 640; line-height: 1; }
 .tabValue { white-space: nowrap; }
 /* The figure before, then an arrow: smaller and quieter than the figure it became. */
@@ -587,7 +587,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 /* The list of settings: the value now, and a bar from this house to its best and its worst. */
 .context { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0 14px; } 
 .leverHead { display: grid; grid-template-columns: minmax(0, 1fr) 124px; gap: 10px; padding-right: 18px; font-size: 12.5px; color: var(--soft); align-items: end; }
-.leverHead > div { display: flex; justify-content: space-between; } .leverHead em { font-style: normal; font-size: 12px; } .toLess { color: var(--less); } .toLess::before { content: "‹ "; } .toMore { color: var(--more); } .toMore::after { content: " ›"; }
+.leverHead > div { display: flex; justify-content: space-between; } .leverHead em { font-style: normal; font-size: 12px; white-space: nowrap; } .toLess { color: var(--less); } .toLess::before { content: "‹ "; } .toMore { color: var(--more); } .toMore::after { content: " ›"; }
 /* It keeps its height, so the list does not move when the last value arrives. */
 .house p.drawnEnd, #numbers .drawnEnd, .trial .drawnEnd { font-size: 12px; color: var(--soft); margin: 0 0 6px; }
 .leverState { min-height: 19px; font-size: 12px !important; line-height: 19px; margin: 0 0 3px !important; color: var(--faint) !important; }
@@ -601,6 +601,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .leverTrack .less.torn { clip-path: polygon(5px 0, 100% 0, 100% 100%, 5px 100%, 0 75%, 5px 50%, 0 25%); } .leverTrack .more.torn { clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 25%, calc(100% - 5px) 50%, 100% 75%, calc(100% - 5px) 100%, 0 100%); }
 .leverHome { top: 3px; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); } .leverLimit { top: 0; bottom: -4px; border-left: 1.5px dashed var(--over); opacity: .6; }
 .lever.waits .leverTrack { opacity: .4; }
+@media (min-width: 960px) and (max-width: 1180px) { .leverHead { grid-template-columns: minmax(0, 1fr) auto; } .leverHead > div { gap: 10px; } .lever:not(.plain) { grid-template-columns: minmax(0, 1fr) 104px 8px; gap: 0 8px; } }
 .lever.plain { min-height: 40px; grid-template-columns: auto minmax(0, 1fr) 8px; } .lever.plain::after { grid-row: 1; } .lever.plain > b { font-weight: 500; } .lever.plain .leverNow { grid-row: 1; grid-column: 2; text-align: right; }
 .unmoved { border-top: 1px solid var(--hair); font-size: 13px; margin-top: 10px; } .unmoved summary { padding: 11px 0; color: var(--soft); cursor: pointer; }
 /* One setting. A choice that cannot be calculated stays in its place, with its reason. */
@@ -614,7 +615,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .replies { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; margin: 4px -16px -14px; padding: 7px 16px 12px; position: sticky; bottom: -14px; background: var(--tint); } .replies .primary, .replies .second { padding: 6px 15px; } .replies .link { font-size: 13px; }
 /* In two lines, wherever its whole answer is not: under the accounts, or in the headline. */
 .trial.brief { max-height: none; overflow: visible; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; align-items: center; } #aside section.trial.brief { padding: 9px 16px; } .brief :is(.trialOf, .briefLine) { grid-column: 1; } .brief .briefLine { font-size: 14px; }
-.brief .replies { grid-area: 1 / 2 / 3 / 3; position: static; margin: 0; padding: 0; background: none; flex-wrap: nowrap; }
+.brief .replies { grid-area: 2 / 2; position: static; margin: 0; padding: 0; background: none; flex-wrap: nowrap; }
 .changeOver .brief { border: 1px solid var(--accent); border-radius: 5px; padding: 6px 10px; }
 /* From the house before to the house after, a step for each part that moved. */
 .fall { margin-top: 8px; } .step { display: grid; grid-template-columns: 104px minmax(0, 1fr) 48px; gap: 8px; align-items: center; min-height: 20px; font-size: 12.5px; } .step > span { text-align: right; color: var(--soft); line-height: 1.12; } .step > b { font-weight: 600; text-align: right; white-space: nowrap; }

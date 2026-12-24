@@ -53,19 +53,10 @@ export const names = () => {
 
 /** What each figure judges, for who has never heard of it: what it looks at, then what it leaves out where there is room. */
 export const judges = (): Record<Judged, [what: string, but: string]> => ({
-  bbio: [
-    L('juge les murs et les fenêtres', 'judges the walls and windows'),
-    L(', pas les appareils', ', not the equipment')
-  ],
-  dh: [
-    L('juge la chaleur en trop l’été', 'judges the excess heat in summer'),
-    L(', sans climatisation', ', without cooling')
-  ],
-  cep: [
-    L('juge l’énergie consommée', 'judges the energy used'),
-    L(', hors électroménager', ', without household appliances')
-  ],
-  cepNr: [L('juge l’énergie non renouvelable', 'judges the non-renewable energy'), '']
+  bbio: [L('juge murs et fenêtres', 'judges walls and windows'), L(', pas les appareils', ', not equipment')],
+  dh: [L('juge la chaleur en trop', 'judges the excess heat'), L(', sans climatisation', ', without cooling')],
+  cep: [L('juge l’énergie consommée', 'judges the energy used'), L(', hors électroménager', ', not appliances')],
+  cepNr: [L('juge l’énergie', 'judges the energy'), L(' non renouvelable', ' that is not renewable')]
 })
 /** The library asks for a whole report and does not read its hours, which stay in the worker. */
 type Maxima = ReturnType<typeof distancesToMaxima>

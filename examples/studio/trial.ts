@@ -150,7 +150,7 @@ export function trialBrief() {
         L('Pourquoi ?', 'Why?')
       )
     ),
-    phone() ? null : beforeAfter(),
+    beforeAfter(),
     replies(null)
   )
 }
@@ -190,8 +190,7 @@ export function trialPanel() {
     cause ? h('p.cause', rich(cause.words)) : years ? without() : coming(Boolean(line)),
     both ? (endLine(trial.to) ?? endLine(trial.from)) : null,
     both ? fall(both[0], both[1], fig) : null,
-    // On a phone it stands over the picture.
-    phone() ? null : beforeAfter(),
+    beforeAfter(),
     replies(cause?.look ? lookAt(cause.look, both![0]) : null)
   )
 }
