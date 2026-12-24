@@ -492,7 +492,7 @@ readings:
         says: The usual volume in Eqs. 3204 to 3206, and the mass of the first calculation in Eq. 3257. The two then belong to different flows.
         effect: not-calculated
       flow-of-the-hour:
-        says: The flow of the hour in all of them. balanced-ventilation-flows gives it as q_dep.
+        says: The flow of the hour in all of them. In an hour with stronger ventilation that is q_rafnoc of balanced-ventilation-flows, with q_fuites_rafnoc for the leaks, and in all others its q_dep and q_fuites. The links give the second.
       usual-flow:
         says: The usual flow in all of them.
         effect: elsewhere

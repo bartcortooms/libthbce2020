@@ -12,7 +12,7 @@ how_often: { is: once, because: 'Ours. The results are data of the window (p. 14
 how_to_use: >
   Run it once for each window or window door with this function. The sheet speaks of outdoor air only (p. 1410), so not for a window that takes its air from a buffer space. First find the data of the same window with three panes and no air that passes. Give those as the inputs with base in their name.
 
-  U_sp_vert and U_ap_vert are inputs of window-heat-and-light. The values for a horizontal window have no effect at 60° or steeper, where these windows stand. The results with Sw in their name are inputs of window-factors, under the same names.
+  U_sp_vert and U_ap_vert are inputs of window-heat-and-light. The values for a horizontal window have no effect at 60° or steeper, where these windows stand. The results whose name begins with Sw are inputs of window-factors, under the same names.
   Use them there with bare_factors_c given. If the solar factor for conditions c is not known, find its default (Eq. 215) for the window without air first: see the reading default-before-the-air. The light factors Tl do not change (p. 1416), and all other data of the window stay. window-factors refuses three parts that add up to more than 1. The lower U-value then holds in every formula, also in that for the cold sky (Eq. 222).
   Without a movable protection, give 0 for the inputs with ap in their name. The results with ap then have no meaning, and nothing uses them.
   For a venetian blind, window-factors takes lists of factors. Add DSw2_ap to every value of its lists for the second part and DSw3_ap to every value for the third: see the reading venetian-blind.

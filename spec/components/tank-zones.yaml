@@ -141,7 +141,7 @@ readings:
         effect: not-calculated
     chosen: equal
     because: >
-      Pages 1132 and 1142 say it for just these tanks, whether the hot water is made by an exchanger beside the tank or a coil inside it, and name that part. Page 1091 is the general rule. The number of passes in one hour still follows from the part (Eq. 1950, p. 1157), which was made for zones of other sizes.
+      Pages 1132 and 1142 say it for just these tanks, whether the hot water is made by an exchanger beside the tank or a coil inside it, and name that part. Page 1091 is the general rule. The number of passes in one hour still follows from the part (Eq. 1950, p. 1157), which was made for zones of other sizes. Two judges who saw only the pages read it so apart from each other, 65 and 68 % sure.
     status: The text for these tanks settles it. No effect without a backup heater, or if it warms half of the tank.
   zones-outside-the-draw:
     kind: gap

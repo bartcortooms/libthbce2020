@@ -21,7 +21,7 @@ how_to_use: >
   For a tank for hot water only with tank-that-keeps-a-loop-warm, the four temperatures after the draws are those after the run loop of tank-zones. For a tank that serves the heating, they are those after rooms-4, and V_p_h counts the water of both services.
   The thermostat reads the temperature at the start of the hour, before the draws, and the energy follows from the temperatures after them. See the reading before-or-after-the-draw. Keep theta_reg and phi_pertes_reg for the next hour.
   A tank that was heated completely stands at exactly 55 °C, which is a limit of the thermostat. See accuracy for what rounding does there.
-  All four zones have the volume V_z. With a backup inside the tank that holds only if it warms half of the tank (f_aux = 0.5, p. 1091).
+  All four zones have the volume V_z. With a backup inside the tank that holds only if it warms half of the tank (f_aux = 0.5, p. 1091), or for heating water that makes hot water (reading equal-zones-with-a-coil of tank-zones).
   With a backup heater, inside the tank or behind it, this is the thermostat of the main heater. With two tanks in a row (p. 1161) it is that of the first tank.
   Left out: the backup heater itself (p. 1109), which has tank-thermostat-of-a-backup, a solar loop, which works whenever it can warm the tank (p. 1109), and an element with its own night control (pp. 1110–1113), which has night-control-of-a-backup.
   The links to heat-pump-water-heater-data hold for a heat pump water heater that was tested as a whole. For any other machine or tank, enter these inputs.

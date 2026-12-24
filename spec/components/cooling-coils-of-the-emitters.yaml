@@ -17,7 +17,7 @@ how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour in the calculation of energy use (Th-C), after heating-and-cooling-need, group-heat-balance with the real power, and fans-of-the-emitters. Do not run it in Bbio, where coils take no water from the air (p. 548).
 
-  Q_m_recirc_eff and omega_sat go into the water balance of the group with drying (Eqs. 829 to 838, pp. 546 to 550), which water-balance-with-drying calculates. A coil dries the air only while the air is more humid than omega_sat (Eq. 829).
+  Q_m_recirc_eff and omega_sat go into the water balance of the group with drying (Eqs. 829 to 837, pp. 546 to 550), which water-balance-with-drying calculates. A coil dries the air only while the air is more humid than omega_sat (Eq. 829).
   The cold that this takes goes to cooling-need-with-drying.
 
   Give the emitters in the same list and order as heating-and-cooling-need. Every emitter that blows air of the room over a cold coil has a coil here, also an air conditioner without declared local fans: give it a Q_m_recirc of 0. All others get batterie none, such as a radiator or a cooled ceiling. See the reading emitters-that-dry-the-air. If it has no network for cooling, also give it id_type fictitious: the limits of the design temperature hold for every emitter.

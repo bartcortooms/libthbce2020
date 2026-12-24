@@ -16,7 +16,7 @@ how_often: { is: day, page: 554 }
 how_to_use: >
   Run it once per generation and per day, in the energy calculation (Th-C) only, at the first hour of the day in UTC. The result holds for the whole day. See the readings hour-of-the-change and which-clock. A generation is a set of heaters or coolers that work together for one or more services (p. 653).
   Then run running-season-of-a-group for each group: that says whether the group itself is heated or cooled.
-  Aut_ch and Aut_fr go to generation-control and air-around-the-generation. They keep no memory from day to day. All memory is in season-of-the-day.
+  Aut_ch goes to generation-control, Aut_fr to the components for cooling, and both to air-around-the-generation. They keep no memory from day to day. All memory is in season-of-the-day and season-running-sums.
   A generation that only heats water has the groups that it serves with 0 and 0, and never a season. In a house with one group the season of a heater is that of the group.
   In Th-B there is no generation. For Th-D see the reading summer-comfort of running-season-of-a-group.
 

@@ -38,6 +38,7 @@ python3 spec/tools/mutate.py COMPONENT --comparisons # only < for <= and > for >
 python3 spec/tools/chain.py                          # the components of a group together
 python3 spec/tools/follow.py                         # which result each input takes, in buildings on paper
 python3 spec/tools/prose_links.py                    # results that nobody takes, and words that promise a link that is not there
+python3 spec/tools/how_many.py                       # a number of equal machines or tanks that is forgotten or counts twice
 python3 spec/tools/year.py                           # the invented year, in about 12 seconds
 python3 spec/tools/order.py                          # the order of the known years, against the links. --year Y --hour H writes one hour out
 python3 spec/tools/join.py NAME                      # a building of year/buildings: its three hours and its year, compared with the results

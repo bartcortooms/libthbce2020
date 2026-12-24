@@ -45,7 +45,7 @@ inputs:
   dtheta_ap: { unit: K, meaning: 'hysteresis: how far the water may cool below the setpoint before the thermostat reacts, from 0 to 20 K (Table 284, p. 1102). No effect with default' }
   z_ap: { unit: '1', meaning: 'zone in which the backup gives its heat, from 1 at the bottom to 4 at the top. It heats this zone and those above it. See the reading zone-of-the-backup' }
   z_reg_ap: { unit: '1', meaning: 'zone with the temperature sensor of the backup, from 1 to 4. The table has no conventional value (p. 1102), so it must be entered. If the project says nothing, the zone of the backup itself is the best supported value: sheets 9.19 and 9.20 put both in the same zone (pp. 1223 and 1234). Below z_ap, the backup does not warm its own sensor' }
-  V_1: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: 'volume of zone 1. The link holds for four equal zones, so with a backup only for f_aux = 0.5, the default (p. 1091). For another f_aux, zones 1 and 2 each hold (1 − f_aux) / 2 of the tank, and zones 3 and 4 each f_aux / 2' }
+  V_1: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: 'volume of zone 1. The link holds for four equal zones, so with a backup only for f_aux = 0.5, the default (p. 1091), or for heating water that makes hot water (reading equal-zones-with-a-coil of tank-zones). For another f_aux, zones 1 and 2 each hold (1 − f_aux) / 2 of the tank, and zones 3 and 4 each f_aux / 2' }
   V_2: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 2 }
   V_3: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 3 }
   V_4: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 4 }

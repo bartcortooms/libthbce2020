@@ -8,7 +8,7 @@ goes-to:
   default-heating-of-a-home > generation-control: 'Default data, entered by hand under the name id_fonction'
   default-heating-of-a-home > season-of-a-generation: 'Default data, entered by hand under the name id_desservi_ch'
   demand-of-the-heat-modules-by-service > demand-shares-of-a-generation: 'Rat_bes_gr is for the whole group already, and the other sources there are added up over networks. The program cannot join these two ways in one input, so the meaning there says it'
-  demand-on-shared-solar-tanks > recovered-losses: 'The sentence is about Rat_surf of another component'
+  demand-on-shared-solar-tanks > recovered-losses: 'Rat_surf_gen takes it in words, added up over the sets of tanks of the group'
   demand-shares-of-a-generation > demand-of-a-group-on-the-generators: 'The sentence compares the two results. That component finds its own from the demand'
   ducts-for-extra-ventilation > extra-ventilation: 'extra-ventilation says in which hours the flow counts. The flow itself goes to the component of the system'
   gas-engine-heat-pump-power-tables > gas-engine-heat-pump-at-full-load: 'The tables are linked. Pabs_p goes to the other component of the sentence'
@@ -131,7 +131,7 @@ untaken:
       demand-on-one-of-several-heaters: [Q_dem, i_ecs_fonction]
       demand-on-shared-solar-tanks: [Q_tot, Rat_surf]
       demand-shares-of-a-generation: [Q_req_tot_sr, Rat_bes_gen_dp]
-      district-network-substation: [Q_cons, Q_ss, R_fonctecs]
+      district-network-substation: [Q_cons, Q_ss]
       element-beside-a-backup-heat-pump: [Q_fou_RE, Q_cons_RE]
       emitter-cooled-by-the-ground: [phi_utile_eff]
       emitter-shares-of-linked-emitters: [configuration]
@@ -285,8 +285,6 @@ untaken:
       cold-store-water-heat-pump: [tau_charge]
       combustion-boiler: [P_max, eta_eff]
       compact-unit-in-an-hour: [eta_eff]
-      cooling-need-with-drying: [Q_sys_fr_tot]
-      demand-on-heat-pumps-of-a-water-loop: [i_a_refroidi]
       district-network-substation: [eta_eff]
       electricity-of-appliances: [C_ef_us_mob_annuel]
       emitter-shares-with-a-stove: [bois_principal]
@@ -300,7 +298,6 @@ untaken:
       gas-water-heater: [eta_eff]
       warm-air-heater: [eta_eff]
       heat-from-cold-rooms: [P_max, R_fonctecs, Q_prelec, W_aux_pro, phi_vc]
-      grey-water-lift-pump: [Q_relevage_em]
       grey-water-recovery: [theta_eg_evac]
       grey-water-recovery-of-several-groups: [theta_eg_evac]
       ground-duct: [m_air_out_PC, omega_air_out_PC]
@@ -327,7 +324,6 @@ untaken:
       extract-fan: [H_vent]
       flue-heat-exchanger-of-a-stove: [Rat_ch_Ech]
       generation-control: [Q_rep_1]
-      passes-of-a-tank: [Nb_iter_vp]
       sun-and-sky-on-a-surface: [gamma_p_k]
       supply-fan: [H_vent]
       tank-warmed-through-pipes: [Q_sans_place]
@@ -365,11 +361,12 @@ untaken:
     results:
       cold-from-making-hot-water: [C_ef_fr]
       two-part-store-draw: [encore]
+      grey-water-lift-pump: [Q_relevage_em]
       demand-of-the-heat-modules-by-service: [Rat_bes_gr]
       emitter-shares-with-an-air-unit: [Rat_s_A]
-      gas-engine-heat-pump-in-an-hour: [Q_ecs]
       heat-modules-for-heating-and-hot-water: [phi_recup]
       heat-moved-between-rooms: [W_aux_pro]
+      passes-of-a-tank: [Nb_iter_vp]
       hot-water-pipes-between-groups: [Rat_besoins_prim_e]
       hot-water-substation-of-a-dwelling: [phi_recup]
       occupants-and-internal-gains: [N_occ]
@@ -381,6 +378,7 @@ untaken:
       solar-air-share-of-heating: [generateur_solaire, L_vc_principal, L_hvc_principal, L_vc_solaire, L_hvc_solaire]
   - reason: 'With the chosen readings nothing uses it'
     results:
+      gas-engine-heat-pump-in-an-hour: [Q_ecs]
       artificial-lighting: [F_ecl_ne]
       artificial-lighting-of-other-uses: [F_ecl_ne]
       summer-comfort-limit: [theta_op_inc_max_C2, theta_op_inc_max_C3]

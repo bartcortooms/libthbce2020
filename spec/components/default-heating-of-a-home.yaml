@@ -58,7 +58,7 @@ equations:
   class_em: { unit: choice, per: emitter, one_of: [B2, C], basis: 'Table 265, p. 1017', is: "'C'", meaning: 'class of the emitter. See the reading class-or-its-numbers' }
   temporal_source: { unit: choice, per: emitter, one_of: [default, certified], basis: 'Assumptions, p. 1012', is: "'default'", meaning: 'where the variation in time comes from. See the reading default-or-certified' }
   full_stop: { unit: choice, per: emitter, one_of: ['yes', 'no'], basis: 'Assumptions, p. 1012', is: "'yes'", meaning: 'whether control and emitter can stop the heat completely. See the reading complete-stop' }
-  delta_vt_own: { unit: K, per: emitter, basis: 'Table 265, p. 1017', is: drift, meaning: 'the printed variation in time. equivalent-emitter-of-a-group uses it only for a certified value' }
+  delta_vt_own: { unit: K, per: emitter, basis: 'Table 265, p. 1017', is: drift, meaning: 'the printed variation in time. equivalent-emitter-of-a-group uses it only for a certified or a tested value' }
   Id_detection_presence: { unit: '1', per: emitter, basis: 'Table 265, p. 1017', is: '0', meaning: the heating does not follow the presence of people }
   loses_behind: { unit: choice, per: emitter, one_of: ['no'], basis: 'Assumptions, p. 1012', is: "'no'", meaning: no heat is lost behind the convectors }
   id_em_chaud: { unit: '1', per: emitter, basis: 'Table 265, p. 1017', is: '1', meaning: 'it heats, printed Is_emetteur_chaud' }

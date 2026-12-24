@@ -16,7 +16,7 @@ how_to_use: >
   The other columns differ from that of the pivot by one factor for each temperature of the air. extract-air-heat-pump-at-full-load has these factors and applies them (Tables 367, 370, 375 and 378).
   The sheet is for homes of 200 m² at most, and for larger ones with a backup (p. 1448). The caller checks that.
   A machine on extracted air that was not tested at the flow of the home: find COP and power at the pivot on the straight line between the tests with the flows below and above it, and enter those before any correction (pp. 1454, 1455 and 1459). That step is not calculated here. The mixture always has the same flow, 350 m³/h (p. 1479). See the reading flow-outside-the-tests.
-  The rest is like heat-pump-performance-table, which is for all other machines.
+  The rest is like heat-pump-performance-table, the general one.
 
 indexes:
   row: 'rows of the printed table, one for each temperature of the water. Both tables of one use have the same rows, and all lists follow the order of theta_aval'

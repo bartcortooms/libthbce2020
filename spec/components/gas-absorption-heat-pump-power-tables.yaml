@@ -15,7 +15,7 @@ summary: >
   The rows are temperatures of the water that is heated or cooled, and the columns are temperatures of the source, as in gas-absorption-heat-pump-gue-table. The values that were entered are kept, or corrected according to their proof, and the empty cells are filled with printed coefficients.
 how_often: { is: once, page: 828 }
 how_to_use: >
-  Run it once per machine and per use, before the first hour of the year, with the same rows, the same numbers of entered cells and the same status as gas-absorption-heat-pump-gue-table: an entered GUE always comes with its gas and its electricity.
+  Run it once per machine and per use, before the first hour of the year, with the same rows, the same numbers of entered cells and the same status as gas-absorption-heat-pump-gue-table: an entered GUE always comes with its gas. Its electricity may be missing: see the reading measured-gue-without-electricity.
   The gas is counted on the lower heating value (PCI). The electricity contains what the machine itself uses, and all or part of what moves the air or water outside it (p. 830). Both tables go to gas-absorption-heat-pump-at-full-load.
 indexes: { row: downstream temperatures of the table }
 

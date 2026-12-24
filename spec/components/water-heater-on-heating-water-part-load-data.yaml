@@ -98,7 +98,7 @@ readings:
     chosen: measured-or-default
     because: >
       Page 1603 says that it is a property of the machine that can be fitted to tests, with 0.5 as the default, and p. 1604 gives the correction of a justified value. That rule would have no use otherwise.
-      Against it, the lists of inputs of this sheet have no entry for it, and the general sheet fixes it at 0.5 by convention (p. 808). heat-pump-part-load-data follows that page for all other machines. If a program has no such entry, pass default.
+      Against it, the lists of inputs of this sheet have no entry for it, and the general sheet fixes it at 0.5 by convention (p. 808). heat-pump-part-load-data follows that page for ordinary machines. If a program has no such entry, pass default.
       Two judges who saw only the pages disagreed: 60 % for the measured value, and 62 % for always 0.5.
     in_2012: The same words as on p. 1603 (p. 788).
     status: No official answer known. No effect without a measured value.

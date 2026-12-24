@@ -84,7 +84,7 @@ readings:
       calendar:
         says: Those of the calendar, which IMOIS counts.
       scenarios:
-        says: For Eq. 2404 those of the scenarios, which have 4 or 5 whole weeks. To calculate it, run the component a second time with the m of legal-time in the place of IMOIS, and take H_ges_hiver_gr from that run.
+        says: For Eq. 2404 those of the scenarios, which have 4 or 5 whole weeks. To calculate it, run the component a second time with the m of legal-time in the place of IMOIS (12 where it is 0, after week 52), and take H_ges_hiver_gr from that run.
         effect: elsewhere
         in: caller
     chosen: calendar

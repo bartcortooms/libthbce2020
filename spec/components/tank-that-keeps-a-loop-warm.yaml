@@ -136,7 +136,7 @@ readings:
           duree_puisage: t_puis if Q_req_ECS > Q_rechauf_boucle else 0 * t_puis
     chosen: as-printed
     because: >
-      Eqs. 1868, 1872 and 1912 can be calculated in every hour and have no exception. Against it, p. 1134 applies the draws only to hours with hot water, and exchanger-for-hot-water-in-an-hour then counts no pump for them (its reading pump-without-a-draw). So the pump stands still for a quarter of such an hour, although the loop needs heat all the time. That is odd, but nothing in the text contradicts it.
+      Eqs. 1868, 1872 and 1912 can be calculated in every hour and have no exception. Against it, p. 1134 applies the draws only to hours with hot water. But the heat for the loop is asked in every hour, and exchanger-for-hot-water-in-an-hour then counts its pump for that one draw (its reading pump-without-a-draw). The two times together make the whole hour.
     status: No official answer known.
   water-or-heat-from-a-tank-with-a-coil:
     kind: wording

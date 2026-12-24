@@ -202,7 +202,7 @@ readings:
     where: Pmax in Table 219 of 2012, p. 989, with Eqs. 1291 and 1296, pp. 813 and 814
     options:
       with-the-limits:
-        says: Yes. P_max is 0 if the machine may not work at these temperatures, and with extracted air it is the smaller of Pfou_pc_brut and Pfou_source_amont_maxi, both at theta_b_moy_ech.
+        says: Yes. P_max is 0 if the machine may not work at these temperatures, and with extracted air it is the smaller of Pfou_pc_brut and Pfou_source_amont_maxi, both at theta_b_moy_ech. The machine of extract-air-heat-pump-at-full-load has no limit of the air.
       without-the-limits:
         says: No. P_max is always Pfou_pc_brut.
         effect: elsewhere

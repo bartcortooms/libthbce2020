@@ -3391,7 +3391,7 @@ Status: Settled by the equation.
 [Air of a ventilation unit with a heat pump that also takes air of the rooms and outdoor air](components/balanced-ventilation-with-recirculated-air.yaml), `flow-of-the-hour` · Eq. 3204, p. 1720, against Eq. 3257, p. 1727
 
 - `as-printed`: The usual volume in Eqs. 3204 to 3206, and the mass of the first calculation in Eq. 3257. The two then belong to different flows.
-- `flow-of-the-hour` **(chosen)**: The flow of the hour in all of them. balanced-ventilation-flows gives it as q_dep.
+- `flow-of-the-hour` **(chosen)**: The flow of the hour in all of them. In an hour with stronger ventilation that is q_rafnoc of balanced-ventilation-flows, with q_fuites_rafnoc for the leaks, and in all others its q_dep and q_fuites. The links give the second.
 - `usual-flow`: The usual flow in all of them.
 
 Status: No official answer known. It matters only in an hour in which stronger ventilation against heat runs and the unit also heats or cools.
@@ -7778,7 +7778,7 @@ Status: No official answer known.
 [Data of a heat pump water heater, from its test to the calculation](components/heat-pump-water-heater-data.yaml), `setpoint-of-the-test` · Eq. 2233, p. 1279, against Eq. 1948, p. 1156
 
 - `fixed-in-the-year` **(chosen)**: No. In the year the setpoint is 55 °C, as in tank-thermostat.
-- `as-tested`: Yes, the setpoint is that of the test. Not calculated here, because tank-thermostat has no such input.
+- `as-tested`: Yes, the setpoint is that of the test. Not calculated here. It would be theta_c_base of tank-thermostat.
 
 Status: The text itself settles it.
 
@@ -11579,7 +11579,7 @@ Status: No official answer known.
 
 [Solar and light factors of one window](components/window-factors.yaml), `dark-glazing` · Eq. 215, p. 238, against Table 35, p. 225
 
-- `as-printed`: Eq. 215 subtracts 0.1, whatever is left. The factor is then below 0, and window-heat-and-light refuses it.
+- `as-printed`: Eq. 215 subtracts 0.1, whatever is left. The factor is then below 0. Its three parts each stop at 0 with the chosen parts-of-the-default, so nothing changes.
 - `not-below-zero` **(chosen)**: The factor is never below 0.
 
 In 2012: Eq. 392, p. 305, is the same. Table 40 (p. 293) prints no minimum for this factor.
@@ -11678,7 +11678,7 @@ Status: The equation supports the choice. No official answer known.
 [Losses of a group in winter and its air flows in use](components/winter-and-occupation-means.yaml), `months-of-the-calendar` · Eq. 2404, p. 1362, which prints m = 1 and 2, against Eqs. 2407 and 2408, which print IMOIS ≤ 2
 
 - `calendar` **(chosen)**: Those of the calendar, which IMOIS counts.
-- `scenarios`: For Eq. 2404 those of the scenarios, which have 4 or 5 whole weeks. To calculate it, run the component a second time with the m of legal-time in the place of IMOIS, and take H_ges_hiver_gr from that run.
+- `scenarios`: For Eq. 2404 those of the scenarios, which have 4 or 5 whole weeks. To calculate it, run the component a second time with the m of legal-time in the place of IMOIS (12 where it is 0, after week 52), and take H_ges_hiver_gr from that run.
 
 In 2012: Eq. 198, p. 163, prints IMOIS ≤ 2 for the windows too.
 
@@ -15111,7 +15111,7 @@ Status: No official answer known.
 
 [Temperature that a heater meets when it warms a tank through an exchanger](components/exchanger-of-a-tank-heater.yaml), `limits-of-the-machine` · Pmax in Table 219 of 2012, p. 989, with Eqs. 1291 and 1296, pp. 813 and 814
 
-- `with-the-limits` **(chosen)**: Yes. P_max is 0 if the machine may not work at these temperatures, and with extracted air it is the smaller of Pfou_pc_brut and Pfou_source_amont_maxi, both at theta_b_moy_ech.
+- `with-the-limits` **(chosen)**: Yes. P_max is 0 if the machine may not work at these temperatures, and with extracted air it is the smaller of Pfou_pc_brut and Pfou_source_amont_maxi, both at theta_b_moy_ech. The machine of extract-air-heat-pump-at-full-load has no limit of the air.
 - `without-the-limits`: No. P_max is always Pfou_pc_brut.
 
 Status: No official answer known.

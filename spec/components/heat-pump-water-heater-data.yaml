@@ -253,7 +253,7 @@ readings:
       fixed-in-the-year:
         says: No. In the year the setpoint is 55 °C, as in tank-thermostat.
       as-tested:
-        says: Yes, the setpoint is that of the test. Not calculated here, because tank-thermostat has no such input.
+        says: Yes, the setpoint is that of the test. Not calculated here. It would be theta_c_base of tank-thermostat.
         effect: not-calculated
     chosen: fixed-in-the-year
     because: >

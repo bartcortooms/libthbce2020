@@ -18,7 +18,7 @@ how_to_use: >
   Run it once for each month, with the hours of that month, and once for the year, with all hours. The twelve months add up to the year.
   For a zone or a building give the needs of all its groups together, and its own reference area. Eqs. 2438 to 2440 and 2470 to 2472 weight the results of the groups or zones by their areas. As the area is the sum of theirs (Eqs. 2414 and 2415, p. 1371), it is the same.
   These are not the needs of Bbio. Take the hourly results of the calculation with the real emitters, ventilation and controls (Th-C). monthly-needs-of-a-group takes those of the conventional calculation (Th-B). The formulas are alike and the results differ.
-  The needs are those of the emitters in the rooms. The heat and cold of air handling units are not in them (Eq. 2498). Heat recovered from waste water changes the need for hot water in its own sheet (p. 1057), before it comes here.
+  The needs are those of the emitters in the rooms. The heat and cold of air handling units are not in them (Eq. 2498). Heat recovered from waste water is not taken off: see the reading hot-water-before-the-correction.
   A need is no energy from outside, so no conversion factor belongs to it. It counts what is asked, also when the heater cannot give it.
 
 indexes:
@@ -31,7 +31,7 @@ constants:
 inputs:
   SREF: { unit: m**2, from: reference-area, meaning: 'reference area of the group, the zone or the building. For a group it is its SREF_gr (Eqs. 2412 to 2415, p. 1371)' }
   poste: { unit: choice, per: amount, one_of: [ch, fr, ecs], meaning: 'heating, cooling or hot water' }
-  Q_req: { unit: Wh, per: amount, from: [heating-and-cooling-need.Q_sys_ch, heating-and-cooling-need.Q_sys_fr, hot-water-needs.Q_w_bruts_gr, hot-water-needs-of-other-uses.Q_w_bruts_gr], take: all, meaning: 'the need of the hour. For heating and cooling it is what the emitters give to the group, Qreq-ch and Qreq-fr, the sum over its emitters (Eq. 2498, p. 1389). For cooling it is zero or negative, as Eq. 810 (p. 524) gives it, and only the result is a size: do not change the sign before. For hot water it is Qw_bruts. See the readings which-need and hot-water-before-the-correction' }
+  Q_req: { unit: Wh, per: amount, from: [heating-and-cooling-need.Q_sys_ch, cooling-need-with-drying.Q_sys_fr_tot, hot-water-needs.Q_w_bruts_gr, hot-water-needs-of-other-uses.Q_w_bruts_gr], take: all, meaning: 'the need of the hour. For heating and cooling it is what the emitters give to the group, Qreq-ch and Qreq-fr, the sum over its emitters (Eq. 2498, p. 1389). For cooling it includes the drying of the air, which Eq. 828 (p. 529) adds under the same name. It is zero or negative, as Eq. 810 (p. 524) gives it, and only the result is a size: do not change the sign before. For hot water it is Qw_bruts. See the readings which-need and hot-water-before-the-correction' }
 
 equations:
   Wh_par_unite: { unit: Wh/kWh, eq: '2418 to 2420', page: '1372', is: no_factor, meaning: 'watt-hours in the unit of the results. The name is ours' }

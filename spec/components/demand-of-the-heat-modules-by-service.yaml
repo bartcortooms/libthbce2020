@@ -14,7 +14,7 @@ how_to_use: >
   Run it once per hour for each shared network with modules that also heat, after pipes-to-the-hot-water-substations and before generation-control. For modules that only make hot water do not run it: that heat is always hot water.
   Its results take the place of those of pipes-between-groups and losses-of-the-shared-heating-pipes, which do not run for these pipes. Q_sys_ch goes to the run heating of generation-control and Q_sys_ecs to its run hot-water, each as one element of Q_sys. Give both in every hour. One of them is always 0.
   i_relance, A_dess, theta_max_ch and theta_moy_ch go to temperature-of-a-generation, for heating. For hot water that component takes theta_moy of pipes-to-the-hot-water-substations.
-  Q_sys_gr, Q_sys_ds_req and Rat_surf_gr go to demand-of-a-group-on-the-generators, and Rat_bes_gr to demand-shares-of-a-generation, in both of its runs.
+  Q_sys_gr, Q_sys_ds_req and Rat_surf_gr go to demand-of-a-group-on-the-generators, and Rat_bes_gr to demand-shares-of-a-generation, in its runs heating and hot-water.
   The two amounts of electricity go to energy-use-of-a-zone-or-building or energy-of-a-generation-by-group as electricity for heating and for hot water. The electricity of the shared pump is not here: it is W_aux_prim_e of pipes-to-the-hot-water-substations.
   Th-BCE 2012 has no sheet on heat modules, so no reading here has an in_2012.
 

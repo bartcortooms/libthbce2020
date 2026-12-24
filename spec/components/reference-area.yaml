@@ -10,7 +10,7 @@ summary: >
   The regulation gives its results per square metre of floor. For houses and flats that is the living area, and for all other uses the useful area. This component picks the right one for each group of rooms and adds them up.
 how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
-  Run it once for each zone, with the groups of that zone, and once for the building, with all groups of all its zones. With one zone the two are the same run. It comes before the first hour, because the light of the shared parts, the plug loads, car parks and the ventilation of the Bbio need an area in every hour.
+  Run it once for each zone, with the groups of that zone, and once for the building, with all groups of all its zones. With one zone the two are the same run. It comes before the first hour, because the light of the shared parts, car parks and the ventilation of the Bbio need an area in every hour.
   monthly-needs-of-a-group, bbio-of-a-zone-or-building and cep-of-a-building print the same equations for their own results and get the same numbers. Two readings of monthly-needs-of-a-group hold here too: use-that-decides-the-area and group-without-area.
 
 indexes:

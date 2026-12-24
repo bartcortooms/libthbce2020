@@ -49,7 +49,7 @@ equations:
   Q_fou: { unit: Wh, basis: 'The sentence under Eq. 3168, p. 1692', is: Q_fou_pac + Q_fou_RE, meaning: 'heat that the tank gets from the heat pump and the element together' }
   Q_rest: { unit: Wh, basis: 'The sentence under Eq. 3168, p. 1692', is: Q_rest_pac - Q_fou_RE, meaning: 'heat that is still missing. A tank does not carry it over: its thermostat measures again in the next hour' }
   Q_cons: { unit: Wh, basis: 'The last sentence of p. 1692', is: Q_cons_pac + Q_cons_RE, meaning: electricity of both together }
-  Q_cef_3_50: { unit: Wh, basis: 'The last sentence of p. 1692, with Eq. 1327, p. 820', is: Q_cons, meaning: 'the same under its place in the totals, printed Qcef(ECS ; électricité): 3 for hot water and 50 for electricity. For a tank take that of tank-totals-with-a-backup, see the reading element-of-a-tank-for-both' }
+  Q_cef_3_50: { unit: Wh, basis: 'The last sentence of p. 1692, with Eq. 1327, p. 820', is: Q_cons, meaning: 'the same under its place in the totals, printed Qcef(ECS ; électricité): 3 for hot water and 50 for electricity. For a tank take that of tank-totals-with-a-backup, or of tank-totals for a solar tank with the backup inside, see the reading element-of-a-tank-for-both' }
 
 outputs: [Q_fou, Q_cons, Q_rest, Q_fou_RE, Q_cons_RE, Q_cef_3_50]
 

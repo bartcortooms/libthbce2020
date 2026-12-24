@@ -58,7 +58,7 @@ runs:
   without-power: { page: 319, meaning: phi_sys_rad is 0 }
   convective-power: { page: 319, meaning: 'phi_sys_rad is 0, because all of the trial power goes to the air' }
   radiant-power: { page: 319, meaning: 'phi_sys_rad is the trial power, 10 W per m² of useful floor' }
-  real-power: { basis: Ours. The fourth run of group-heat-balance, meaning: phi_sys_rad is the power that heating-and-cooling-need found }
+  real-power: { basis: Ours. The fourth run of group-heat-balance, meaning: phi_sys_rad is the power that heating-and-cooling-need found and that of emitter-cooled-by-the-ground }
 
 equations:
   f_rl_baies: { unit: '1', eq: '349', page: 316, is: A_baies / A_tparois, meaning: 'share of the radiant gains, sunlight excepted, that reaches the windows' }

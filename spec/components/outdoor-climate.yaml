@@ -213,7 +213,7 @@ readings:
     chosen: as-given
     because: >
       It is what p. 31 prints, and its list of corrections has no sky temperature. Against it, Table 1 declares dTeciel
-      and no formula of sheets 3.1 and 3.2 uses it, which hints at the other option. As printed, a sky less than 4.5 K colder than the air in the file can be warmer than the air at the site. sun-and-sky-on-a-surface has the same reading.
+      and no formula of sheets 3.1 and 3.2 uses it, which hints at the other option. As printed, a sky less than 4.5 K colder than the air in the file can be warmer than the air at the site. sun-and-sky-on-a-surface takes the temperature from here.
     in_2012: Table 1, pp. 39–40, has dTeciel too, and p. 41 the same list of corrections, without a sky temperature.
     status: No official answer known.
   limits-of-table-1:
