@@ -1910,6 +1910,9 @@ describe('A changed figure', () => {
       expect(await cut(page), size[0] + ' px').toBe(0)
       await page.locator('#aside .close').click()
       expect(await page.locator('.stageHead .changes li').count()).toBe(1)
+      // It takes no height of its own: the year stays on the first screen.
+      const foot = await page.locator('.strip').evaluate(node => node.getBoundingClientRect().bottom)
+      expect(foot, size[0] + ' px').toBeLessThanOrEqual(size[1] + 1)
       expect(await cut(page), size[0] + ' px, closed').toBe(0)
       await close()
     }

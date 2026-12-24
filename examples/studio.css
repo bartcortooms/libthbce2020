@@ -196,7 +196,7 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 [data-stale="true"] :is(.strip > *, .stripFoot, #numbers) { opacity: .45; } [data-work="on"][data-stale="true"] #image { opacity: .65; }
 [data-stale="true"]:not([data-ahead="true"]) .tab > :not(.tabName), [data-stale="true"] .exactly { opacity: .45; }
 .stageHead { display: flex; justify-content: space-between; gap: 26px; align-items: flex-start; min-height: 66px; }
-.stageHead:not(:has(p)) { min-height: 0; margin-bottom: 8px; }
+.stageHead:not(:has(> div:first-child p)) { min-height: 0; margin-bottom: 8px; }
 .stageHead h2, .absent h2 { font: 620 20px/1.2 var(--text); }
 .stageHead p, .flowLead { color: var(--soft); max-width: 960px; margin-top: 3px; line-height: 1.4; }
 /* The page went to another time by itself: it says so where the eye starts. */
