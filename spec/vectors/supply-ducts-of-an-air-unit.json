@@ -1,6 +1,6 @@
 {
  "component": "supply-ducts-of-an-air-unit",
- "version": "0.2.0",
+ "version": "0.3.0",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -59,6 +59,11 @@
     ]
    },
    "expect": {
+    "H_cond_sou_ext": [
+     5.16129032258065,
+     3.38709677419355,
+     4.50819672131148
+    ],
     "omega_air_souffle": 0.0041,
     "W_vent": 163,
     "T_air_souffle": [
@@ -70,13 +75,6 @@
      1.21348242202732,
      1.21388950017549,
      1.2157123693075
-    ]
-   },
-   "intermediate": {
-    "H_cond_sou_ext": [
-     5.16129032258065,
-     3.38709677419355,
-     4.50819672131148
     ]
    }
   },
@@ -135,6 +133,11 @@
     ]
    },
    "expect": {
+    "H_cond_sou_ext": [
+     5.16129032258065,
+     3.38709677419355,
+     4.50819672131148
+    ],
     "omega_air_souffle": 0.0098,
     "W_vent": 163,
     "T_air_souffle": [
@@ -146,13 +149,6 @@
      1.18707617525801,
      1.18690096048135,
      1.1857394596595
-    ]
-   },
-   "intermediate": {
-    "H_cond_sou_ext": [
-     5.16129032258065,
-     3.38709677419355,
-     4.50819672131148
     ]
    }
   },
@@ -211,6 +207,11 @@
     ]
    },
    "expect": {
+    "H_cond_sou_ext": [
+     160,
+     105,
+     275
+    ],
     "omega_air_souffle": 0.0041,
     "W_vent": 163,
     "T_air_souffle": [
@@ -222,13 +223,6 @@
      1.30485321339824,
      1.3056390259113,
      1.30947533299569
-    ]
-   },
-   "intermediate": {
-    "H_cond_sou_ext": [
-     160,
-     105,
-     275
     ]
    }
   },
@@ -287,6 +281,11 @@
     ]
    },
    "expect": {
+    "H_cond_sou_ext": [
+     0,
+     0,
+     0
+    ],
     "omega_air_souffle": 0.0041,
     "W_vent": 163,
     "T_air_souffle": [
@@ -298,13 +297,6 @@
      1.20617495711835,
      1.20617495711835,
      1.20617495711835
-    ]
-   },
-   "intermediate": {
-    "H_cond_sou_ext": [
-     0,
-     0,
-     0
     ]
    }
   },
@@ -366,6 +358,11 @@
     ]
    },
    "expect": {
+    "H_cond_sou_ext": [
+     5.16129032258065,
+     3.38709677419355,
+     4.50819672131148
+    ],
     "omega_air_souffle": 0.0041,
     "W_vent": 163,
     "T_air_souffle": [
@@ -377,13 +374,6 @@
      1.21348242202732,
      1.21388950017549,
      1.28321167883212
-    ]
-   },
-   "intermediate": {
-    "H_cond_sou_ext": [
-     5.16129032258065,
-     3.38709677419355,
-     4.50819672131148
     ]
    }
   },
@@ -442,6 +432,11 @@
     ]
    },
    "expect": {
+    "H_cond_sou_ext": [
+     5.16129032258065,
+     3.38709677419355,
+     4.50819672131148
+    ],
     "omega_air_souffle": 0.0041,
     "W_vent": 163,
     "T_air_souffle": [
@@ -453,13 +448,6 @@
      1.21348242202732,
      1.21388950017549,
      1.20617495711835
-    ]
-   },
-   "intermediate": {
-    "H_cond_sou_ext": [
-     5.16129032258065,
-     3.38709677419355,
-     4.50819672131148
     ]
    }
   },
@@ -518,6 +506,11 @@
     ]
    },
    "expect": {
+    "H_cond_sou_ext": [
+     5.16129032258065,
+     3.38709677419355,
+     0
+    ],
     "omega_air_souffle": 0.0041,
     "W_vent": 163,
     "T_air_souffle": [
@@ -529,13 +522,6 @@
      1.21348242202732,
      1.21388950017549,
      1.20617495711835
-    ]
-   },
-   "intermediate": {
-    "H_cond_sou_ext": [
-     5.16129032258065,
-     3.38709677419355,
-     0
     ]
    }
   },
@@ -598,6 +584,11 @@
     ]
    },
    "expect": {
+    "H_cond_sou_ext": [
+     5.16129032258065,
+     3.38709677419355,
+     4.50819672131148
+    ],
     "omega_air_souffle": 0.0041,
     "W_vent": 163,
     "T_air_souffle": [
@@ -609,13 +600,6 @@
      1.28555758683729,
      1.28555758683729,
      1.28321167883212
-    ]
-   },
-   "intermediate": {
-    "H_cond_sou_ext": [
-     5.16129032258065,
-     3.38709677419355,
-     4.50819672131148
     ]
    }
   },
@@ -674,6 +658,11 @@
     ]
    },
    "expect": {
+    "H_cond_sou_ext": [
+     5.16129032258065,
+     3.38709677419355,
+     4.50819672131148
+    ],
     "omega_air_souffle": 0.0041,
     "W_vent": 163,
     "T_air_souffle": [
@@ -685,13 +674,6 @@
      1.21348242202732,
      1.21388950017549,
      1.28321167883212
-    ]
-   },
-   "intermediate": {
-    "H_cond_sou_ext": [
-     5.16129032258065,
-     3.38709677419355,
-     4.50819672131148
     ]
    }
   },
@@ -1205,14 +1187,14 @@
     "W_vent": 42,
     "W_aux_v_gr": [
      54
+    ],
+    "H_cond_sou_ext": [
+     2.9508196721311477
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      3.6
-    ],
-    "H_cond_sou_ext": [
-     2.9508196721311477
     ],
     "q_m_sou_cond": 0.0457,
     "q_max_tot": 150,
@@ -1288,16 +1270,16 @@
     "W_aux_v_gr": [
      37.56164383561644,
      16.438356164383563
+    ],
+    "H_cond_sou_ext": [
+     2.9508196721311477,
+     180
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      3.6,
      3.6
-    ],
-    "H_cond_sou_ext": [
-     2.9508196721311477,
-     180
     ],
     "q_m_sou_cond": 0.0657,
     "q_max_tot": 240,
@@ -1374,16 +1356,16 @@
     "W_aux_v_gr": [
      54,
      0
+    ],
+    "H_cond_sou_ext": [
+     2.9508196721311477,
+     2.9508196721311477
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      3.6,
      3.6
-    ],
-    "H_cond_sou_ext": [
-     2.9508196721311477,
-     2.9508196721311477
     ],
     "q_m_sou_cond": 0.0457,
     "q_max_tot": 300,
@@ -1460,16 +1442,16 @@
     "W_aux_v_gr": [
      246.23744292237444,
      107.76255707762557
+    ],
+    "H_cond_sou_ext": [
+     2.9508196721311477,
+     180
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      3.6,
      3.6
-    ],
-    "H_cond_sou_ext": [
-     2.9508196721311477,
-     180
     ],
     "q_m_sou_cond": 0.0657,
     "q_max_tot": 240,
@@ -1546,16 +1528,16 @@
     "W_aux_v_gr": [
      0,
      0
+    ],
+    "H_cond_sou_ext": [
+     2.9508196721311477,
+     2.9508196721311477
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      3.6,
      3.6
-    ],
-    "H_cond_sou_ext": [
-     2.9508196721311477,
-     2.9508196721311477
     ],
     "q_m_sou_cond": 0,
     "q_max_tot": 300,
@@ -1645,6 +1627,11 @@
      13.5,
      40.5,
      0
+    ],
+    "H_cond_sou_ext": [
+     2.9508196721311477,
+     2.9508196721311477,
+     2.9508196721311477
     ]
    },
    "intermediate": {
@@ -1652,11 +1639,6 @@
      3.6,
      3.6,
      3.6
-    ],
-    "H_cond_sou_ext": [
-     2.9508196721311477,
-     2.9508196721311477,
-     2.9508196721311477
     ],
     "q_m_sou_cond": 0,
     "q_max_tot": 600,
@@ -1760,13 +1742,13 @@
     "W_vent": 42,
     "W_aux_v_gr": [
      54
+    ],
+    "H_cond_sou_ext": [
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
-     0
-    ],
-    "H_cond_sou_ext": [
      0
     ],
     "q_m_sou_cond": 0.0457,
@@ -1830,14 +1812,14 @@
     "W_vent": 42,
     "W_aux_v_gr": [
      54
+    ],
+    "H_cond_sou_ext": [
+     300
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      6
-    ],
-    "H_cond_sou_ext": [
-     300
     ],
     "q_m_sou_cond": 0.0457,
     "q_max_tot": 150,
@@ -1900,13 +1882,13 @@
     "W_vent": 42,
     "W_aux_v_gr": [
      54
+    ],
+    "H_cond_sou_ext": [
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
-     0
-    ],
-    "H_cond_sou_ext": [
      0
     ],
     "q_m_sou_cond": 0.0457,
@@ -1970,14 +1952,14 @@
     "W_vent": 42,
     "W_aux_v_gr": [
      54
+    ],
+    "H_cond_sou_ext": [
+     2.9508196721311477
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      3.6
-    ],
-    "H_cond_sou_ext": [
-     2.9508196721311477
     ],
     "q_m_sou_cond": 0.0457,
     "q_max_tot": 150,
@@ -2040,14 +2022,14 @@
     "W_vent": 42,
     "W_aux_v_gr": [
      54
+    ],
+    "H_cond_sou_ext": [
+     2.9508196721311477
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      3.6
-    ],
-    "H_cond_sou_ext": [
-     2.9508196721311477
     ],
     "q_m_sou_cond": 0.0457,
     "q_max_tot": 150,
@@ -2796,13 +2778,13 @@
     "W_vent": 0,
     "W_aux_v_gr": [
      668.6
+    ],
+    "H_cond_sou_ext": [
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
-     0
-    ],
-    "H_cond_sou_ext": [
      0
     ],
     "q_m_sou_cond": 0.201,
@@ -2879,14 +2861,14 @@
     "W_aux_v_gr": [
      0,
      440.5
+    ],
+    "H_cond_sou_ext": [
+     0,
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
-     0,
-     0
-    ],
-    "H_cond_sou_ext": [
      0,
      0
     ],
@@ -2978,17 +2960,17 @@
      101.7,
      0,
      0
+    ],
+    "H_cond_sou_ext": [
+     11.25,
+     246.25,
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      11.7,
      4.925,
-     0
-    ],
-    "H_cond_sou_ext": [
-     11.25,
-     246.25,
      0
     ],
     "q_m_sou_cond": 0.199,
@@ -3067,16 +3049,16 @@
     "W_aux_v_gr": [
      213.95612903225808,
      124.44387096774193
+    ],
+    "H_cond_sou_ext": [
+     0,
+     6.453488372093023
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      0,
      11.1
-    ],
-    "H_cond_sou_ext": [
-     0,
-     6.453488372093023
     ],
     "q_m_sou_cond": 0.155,
     "q_max_tot": 523,
@@ -3140,14 +3122,14 @@
     "W_vent": 156.9,
     "W_aux_v_gr": [
      217.2
+    ],
+    "H_cond_sou_ext": [
+     0.28488372093023256
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      0.49
-    ],
-    "H_cond_sou_ext": [
-     0.28488372093023256
     ],
     "q_m_sou_cond": 0.123,
     "q_max_tot": 837,
@@ -3210,14 +3192,14 @@
     "W_vent": 41,
     "W_aux_v_gr": [
      473.7
+    ],
+    "H_cond_sou_ext": [
+     635
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      12.7
-    ],
-    "H_cond_sou_ext": [
-     635
     ],
     "q_m_sou_cond": 0.169,
     "q_max_tot": 39,
@@ -3306,17 +3288,17 @@
      157.02133333333333,
      0,
      65.17866666666667
+    ],
+    "H_cond_sou_ext": [
+     0,
+     28.96551724137931,
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      0,
      16.8,
-     0
-    ],
-    "H_cond_sou_ext": [
-     0,
-     28.96551724137931,
      0
     ],
     "q_m_sou_cond": 0.15,
@@ -3382,13 +3364,13 @@
     "W_vent": 84.6,
     "W_aux_v_gr": [
      596.9
+    ],
+    "H_cond_sou_ext": [
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
-     0
-    ],
-    "H_cond_sou_ext": [
      0
     ],
     "q_m_sou_cond": 0.29,
@@ -3452,14 +3434,14 @@
     "W_vent": 0,
     "W_aux_v_gr": [
      276
+    ],
+    "H_cond_sou_ext": [
+     300
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      6
-    ],
-    "H_cond_sou_ext": [
-     300
     ],
     "q_m_sou_cond": 0.173,
     "q_max_tot": 167,
@@ -3548,6 +3530,11 @@
      603.5,
      0,
      0
+    ],
+    "H_cond_sou_ext": [
+     399,
+     13.803846153846154,
+     36.27272727272727
     ]
    },
    "intermediate": {
@@ -3555,11 +3542,6 @@
      39.9,
      3.589,
      15.96
-    ],
-    "H_cond_sou_ext": [
-     399,
-     13.803846153846154,
-     36.27272727272727
     ],
     "q_m_sou_cond": 0.289,
     "q_max_tot": 66,
@@ -3650,6 +3632,11 @@
      153.07051070840197,
      318.8009884678748,
      226.72850082372324
+    ],
+    "H_cond_sou_ext": [
+     0,
+     0,
+     1675
     ]
    },
    "intermediate": {
@@ -3657,11 +3644,6 @@
      0,
      0,
      33.5
-    ],
-    "H_cond_sou_ext": [
-     0,
-     0,
-     1675
     ],
     "q_m_sou_cond": 0.607,
     "q_max_tot": 848,
@@ -3726,14 +3708,14 @@
     "W_vent": 151.4,
     "W_aux_v_gr": [
      471.9
+    ],
+    "H_cond_sou_ext": [
+     37.6275
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      30.102
-    ],
-    "H_cond_sou_ext": [
-     37.6275
     ],
     "q_m_sou_cond": 0.09,
     "q_max_tot": 399,
@@ -3822,6 +3804,11 @@
      32.09744801512287,
      132.06975425330813,
      52.132797731569
+    ],
+    "H_cond_sou_ext": [
+     30.322580645161292,
+     570,
+     5.555555555555555
     ]
    },
    "intermediate": {
@@ -3829,11 +3816,6 @@
      28.2,
      11.4,
      9.5
-    ],
-    "H_cond_sou_ext": [
-     30.322580645161292,
-     570,
-     5.555555555555555
     ],
     "q_m_sou_cond": 0,
     "q_max_tot": 1058,
@@ -3898,13 +3880,13 @@
     "W_vent": 533.7,
     "W_aux_v_gr": [
      554.2
+    ],
+    "H_cond_sou_ext": [
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
-     0
-    ],
-    "H_cond_sou_ext": [
      0
     ],
     "q_m_sou_cond": 0.147,
@@ -3981,16 +3963,16 @@
     "W_aux_v_gr": [
      0,
      380.1
+    ],
+    "H_cond_sou_ext": [
+     0,
+     87.185
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      0,
      34.874
-    ],
-    "H_cond_sou_ext": [
-     0,
-     87.185
     ],
     "q_m_sou_cond": 0.283,
     "q_max_tot": 63,
@@ -4067,16 +4049,16 @@
     "W_aux_v_gr": [
      483.58971061093246,
      236.01028938906754
+    ],
+    "H_cond_sou_ext": [
+     0,
+     1541.6
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      0,
      30.832
-    ],
-    "H_cond_sou_ext": [
-     0,
-     1541.6
     ],
     "q_m_sou_cond": 0.311,
     "q_max_tot": 886,
@@ -4140,14 +4122,14 @@
     "W_vent": 0,
     "W_aux_v_gr": [
      532
+    ],
+    "H_cond_sou_ext": [
+     2.65
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      3.498
-    ],
-    "H_cond_sou_ext": [
-     2.65
     ],
     "q_m_sou_cond": 0.273,
     "q_max_tot": 480,
@@ -4210,13 +4192,13 @@
     "W_vent": 0,
     "W_aux_v_gr": [
      188.5
+    ],
+    "H_cond_sou_ext": [
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
-     0
-    ],
-    "H_cond_sou_ext": [
      0
     ],
     "q_m_sou_cond": 0.079,
@@ -4280,13 +4262,13 @@
     "W_vent": 195.7,
     "W_aux_v_gr": [
      265.8
+    ],
+    "H_cond_sou_ext": [
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
-     0
-    ],
-    "H_cond_sou_ext": [
      0
     ],
     "q_m_sou_cond": 0.153,
@@ -4350,14 +4332,14 @@
     "W_vent": 0,
     "W_aux_v_gr": [
      285.5
+    ],
+    "H_cond_sou_ext": [
+     1955
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      39.1
-    ],
-    "H_cond_sou_ext": [
-     1955
     ],
     "q_m_sou_cond": 0.031,
     "q_max_tot": 353,
@@ -4446,6 +4428,11 @@
      144.36529680365297,
      143.76377473363775,
      107.07092846270929
+    ],
+    "H_cond_sou_ext": [
+     0,
+     0,
+     40
     ]
    },
    "intermediate": {
@@ -4453,11 +4440,6 @@
      0,
      0,
      36
-    ],
-    "H_cond_sou_ext": [
-     0,
-     0,
-     40
     ],
     "q_m_sou_cond": 0.657,
     "q_max_tot": 1173,
@@ -4522,13 +4504,13 @@
     "W_vent": 212.6,
     "W_aux_v_gr": [
      571.2
+    ],
+    "H_cond_sou_ext": [
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
-     0
-    ],
-    "H_cond_sou_ext": [
      0
     ],
     "q_m_sou_cond": 0.276,
@@ -4618,6 +4600,11 @@
      0,
      693.7039215686275,
      169.19607843137254
+    ],
+    "H_cond_sou_ext": [
+     0,
+     4.153846153846154,
+     1725
     ]
    },
    "intermediate": {
@@ -4625,11 +4612,6 @@
      0,
      5.4,
      34.5
-    ],
-    "H_cond_sou_ext": [
-     0,
-     4.153846153846154,
-     1725
     ],
     "q_m_sou_cond": 0.153,
     "q_max_tot": 631,
@@ -4694,14 +4676,14 @@
     "W_vent": 0,
     "W_aux_v_gr": [
      400.7
+    ],
+    "H_cond_sou_ext": [
+     14.711538461538462
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      3.825
-    ],
-    "H_cond_sou_ext": [
-     14.711538461538462
     ],
     "q_m_sou_cond": 0.041,
     "q_max_tot": 764,
@@ -4790,6 +4772,11 @@
      0,
      490.859940652819,
      64.240059347181
+    ],
+    "H_cond_sou_ext": [
+     0,
+     30,
+     663.75
     ]
    },
    "intermediate": {
@@ -4797,11 +4784,6 @@
      0,
      0.6,
      13.275
-    ],
-    "H_cond_sou_ext": [
-     0,
-     30,
-     663.75
     ],
     "q_m_sou_cond": 0.337,
     "q_max_tot": 473,
@@ -4866,14 +4848,14 @@
     "W_vent": 96.3,
     "W_aux_v_gr": [
      347.7
+    ],
+    "H_cond_sou_ext": [
+     888.75
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      17.775
-    ],
-    "H_cond_sou_ext": [
-     888.75
     ],
     "q_m_sou_cond": 0.239,
     "q_max_tot": 391,
@@ -4962,6 +4944,11 @@
      267.935817805383,
      59.072463768115945,
      182.49171842650102
+    ],
+    "H_cond_sou_ext": [
+     35,
+     1.953125,
+     15
     ]
    },
    "intermediate": {
@@ -4969,11 +4956,6 @@
      0.7,
      3.75,
      20.1
-    ],
-    "H_cond_sou_ext": [
-     35,
-     1.953125,
-     15
     ],
     "q_m_sou_cond": 0.483,
     "q_max_tot": 1587,
@@ -5038,13 +5020,13 @@
     "W_vent": 248.9,
     "W_aux_v_gr": [
      778.3
+    ],
+    "H_cond_sou_ext": [
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
-     0
-    ],
-    "H_cond_sou_ext": [
      0
     ],
     "q_m_sou_cond": 0.263,
@@ -5108,14 +5090,14 @@
     "W_vent": 218.1,
     "W_aux_v_gr": [
      512.2
+    ],
+    "H_cond_sou_ext": [
+     1790
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      35.8
-    ],
-    "H_cond_sou_ext": [
-     1790
     ],
     "q_m_sou_cond": 0.258,
     "q_max_tot": 282,
@@ -5204,17 +5186,17 @@
      429.0109375,
      456.6890625,
      0
+    ],
+    "H_cond_sou_ext": [
+     0.5032679738562091,
+     885,
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      0.77,
      17.7,
-     0
-    ],
-    "H_cond_sou_ext": [
-     0.5032679738562091,
-     885,
      0
     ],
     "q_m_sou_cond": 0.064,
@@ -5280,13 +5262,13 @@
     "W_vent": 366.5,
     "W_aux_v_gr": [
      646.8
+    ],
+    "H_cond_sou_ext": [
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
-     0
-    ],
-    "H_cond_sou_ext": [
      0
     ],
     "q_m_sou_cond": 0.179,
@@ -5350,14 +5332,14 @@
     "W_vent": 257.7,
     "W_aux_v_gr": [
      835.6
+    ],
+    "H_cond_sou_ext": [
+     18.717391304347824
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      21.525
-    ],
-    "H_cond_sou_ext": [
-     18.717391304347824
     ],
     "q_m_sou_cond": 0,
     "q_max_tot": 604,
@@ -5433,16 +5415,16 @@
     "W_aux_v_gr": [
      249.9074441687345,
      89.19255583126551
+    ],
+    "H_cond_sou_ext": [
+     0,
+     308.7
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      0,
      6.174
-    ],
-    "H_cond_sou_ext": [
-     0,
-     308.7
     ],
     "q_m_sou_cond": 0.403,
     "q_max_tot": 1281,
@@ -5532,6 +5514,11 @@
      0,
      166.84327485380118,
      325.05672514619886
+    ],
+    "H_cond_sou_ext": [
+     0.6521739130434783,
+     5.084444444444444,
+     15.523255813953488
     ]
    },
    "intermediate": {
@@ -5539,11 +5526,6 @@
      0.15,
      9.152,
      26.7
-    ],
-    "H_cond_sou_ext": [
-     0.6521739130434783,
-     5.084444444444444,
-     15.523255813953488
     ],
     "q_m_sou_cond": 0.342,
     "q_max_tot": 782,
@@ -5634,17 +5616,17 @@
      0,
      393.4719101123595,
      384.72808988764046
+    ],
+    "H_cond_sou_ext": [
+     7.931034482758621,
+     1065,
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      4.6,
      21.3,
-     0
-    ],
-    "H_cond_sou_ext": [
-     7.931034482758621,
-     1065,
      0
     ],
     "q_m_sou_cond": 0.089,
@@ -5736,6 +5718,11 @@
      50.36068548387097,
      199.5423387096774,
      221.39697580645162
+    ],
+    "H_cond_sou_ext": [
+     14.357142857142858,
+     0,
+     280
     ]
    },
    "intermediate": {
@@ -5743,11 +5730,6 @@
      20.1,
      0,
      5.6
-    ],
-    "H_cond_sou_ext": [
-     14.357142857142858,
-     0,
-     280
     ],
     "q_m_sou_cond": 0.496,
     "q_max_tot": 2111,
@@ -5812,14 +5794,14 @@
     "W_vent": 240.9,
     "W_aux_v_gr": [
      585.8
+    ],
+    "H_cond_sou_ext": [
+     27.5
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      4.95
-    ],
-    "H_cond_sou_ext": [
-     27.5
     ],
     "q_m_sou_cond": 0.034,
     "q_max_tot": 422,
@@ -5895,16 +5877,16 @@
     "W_aux_v_gr": [
      193.2,
      0
+    ],
+    "H_cond_sou_ext": [
+     0,
+     13.548387096774194
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      0,
      8.4
-    ],
-    "H_cond_sou_ext": [
-     0,
-     13.548387096774194
     ],
     "q_m_sou_cond": 0.138,
     "q_max_tot": 6,
@@ -5968,13 +5950,13 @@
     "W_vent": 29.5,
     "W_aux_v_gr": [
      263.3
+    ],
+    "H_cond_sou_ext": [
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
-     0
-    ],
-    "H_cond_sou_ext": [
      0
     ],
     "q_m_sou_cond": 0.273,
@@ -6051,14 +6033,14 @@
     "W_aux_v_gr": [
      442.7,
      0
+    ],
+    "H_cond_sou_ext": [
+     0,
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
-     0,
-     0
-    ],
-    "H_cond_sou_ext": [
      0,
      0
     ],
@@ -6150,6 +6132,11 @@
      172.8332179930796,
      168.0322952710496,
      179.43448673587082
+    ],
+    "H_cond_sou_ext": [
+     772.5,
+     29.610126582278482,
+     16.147540983606557
     ]
    },
    "intermediate": {
@@ -6157,11 +6144,6 @@
      15.45,
      23.392,
      29.55
-    ],
-    "H_cond_sou_ext": [
-     772.5,
-     29.610126582278482,
-     16.147540983606557
     ],
     "q_m_sou_cond": 0.867,
     "q_max_tot": 1154,
@@ -6226,13 +6208,13 @@
     "W_vent": 285.2,
     "W_aux_v_gr": [
      772.5
+    ],
+    "H_cond_sou_ext": [
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
-     0
-    ],
-    "H_cond_sou_ext": [
      0
     ],
     "q_m_sou_cond": 0.026,
@@ -6309,16 +6291,16 @@
     "W_aux_v_gr": [
      0,
      358.4
+    ],
+    "H_cond_sou_ext": [
+     0,
+     474.15
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      0,
      9.483
-    ],
-    "H_cond_sou_ext": [
-     0,
-     474.15
     ],
     "q_m_sou_cond": 0.309,
     "q_max_tot": 434,
@@ -6382,14 +6364,14 @@
     "W_vent": 245.3,
     "W_aux_v_gr": [
      508.9
+    ],
+    "H_cond_sou_ext": [
+     1935
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      38.7
-    ],
-    "H_cond_sou_ext": [
-     1935
     ],
     "q_m_sou_cond": 0.175,
     "q_max_tot": 125,
@@ -6478,17 +6460,17 @@
      324.3625628140704,
      122.33743718592964,
      0
+    ],
+    "H_cond_sou_ext": [
+     618.75,
+     304.95,
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      12.375,
      6.099,
-     0
-    ],
-    "H_cond_sou_ext": [
-     618.75,
-     304.95,
      0
     ],
     "q_m_sou_cond": 0.398,
@@ -6554,13 +6536,13 @@
     "W_vent": 193,
     "W_aux_v_gr": [
      542.1
+    ],
+    "H_cond_sou_ext": [
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
-     0
-    ],
-    "H_cond_sou_ext": [
      0
     ],
     "q_m_sou_cond": 0.097,
@@ -6650,16 +6632,16 @@
      155.21514195583597,
      180.24984227129337,
      458.13501577287064
+    ],
+    "H_cond_sou_ext": [
+     588.75,
+     0,
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      11.775,
-     0,
-     0
-    ],
-    "H_cond_sou_ext": [
-     588.75,
      0,
      0
     ],
@@ -6726,14 +6708,14 @@
     "W_vent": 69.5,
     "W_aux_v_gr": [
      344.5
+    ],
+    "H_cond_sou_ext": [
+     1264.3
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      25.286
-    ],
-    "H_cond_sou_ext": [
-     1264.3
     ],
     "q_m_sou_cond": 0.267,
     "q_max_tot": 47,
@@ -6809,16 +6791,16 @@
     "W_aux_v_gr": [
      439.78745762711867,
      373.61254237288136
+    ],
+    "H_cond_sou_ext": [
+     1179.7,
+     7.6
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      23.594,
      0.152
-    ],
-    "H_cond_sou_ext": [
-     1179.7,
-     7.6
     ],
     "q_m_sou_cond": 0.59,
     "q_max_tot": 419,
@@ -6908,15 +6890,15 @@
      7.06337543053961,
      142.75453501722157,
      173.98208955223882
+    ],
+    "H_cond_sou_ext": [
+     0,
+     0,
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
-     0,
-     0,
-     0
-    ],
-    "H_cond_sou_ext": [
      0,
      0,
      0
@@ -7010,15 +6992,15 @@
      0,
      444.8590405904059,
      134.7409594095941
+    ],
+    "H_cond_sou_ext": [
+     0,
+     0,
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
-     0,
-     0,
-     0
-    ],
-    "H_cond_sou_ext": [
      0,
      0,
      0
@@ -7112,17 +7094,17 @@
      0,
      0,
      362.5
+    ],
+    "H_cond_sou_ext": [
+     9.338235294117647,
+     798.75,
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      9.525,
      15.975,
-     0
-    ],
-    "H_cond_sou_ext": [
-     9.338235294117647,
-     798.75,
      0
     ],
     "q_m_sou_cond": 0.241,
@@ -7201,16 +7183,16 @@
     "W_aux_v_gr": [
      193.53848396501456,
      86.56151603498542
+    ],
+    "H_cond_sou_ext": [
+     0,
+     925.6
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      0,
      18.512
-    ],
-    "H_cond_sou_ext": [
-     0,
-     925.6
     ],
     "q_m_sou_cond": 0.343,
     "q_max_tot": 886,
@@ -7287,15 +7269,15 @@
     "W_aux_v_gr": [
      448.96603773584906,
      216.63396226415094
+    ],
+    "H_cond_sou_ext": [
+     12.537313432835822,
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      25.2,
-     0
-    ],
-    "H_cond_sou_ext": [
-     12.537313432835822,
      0
     ],
     "q_m_sou_cond": 0.424,
@@ -7360,14 +7342,14 @@
     "W_vent": 429.8,
     "W_aux_v_gr": [
      446
+    ],
+    "H_cond_sou_ext": [
+     952.5
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      19.05
-    ],
-    "H_cond_sou_ext": [
-     952.5
     ],
     "q_m_sou_cond": 0.297,
     "q_max_tot": 390,
@@ -7430,13 +7412,13 @@
     "W_vent": 129.3,
     "W_aux_v_gr": [
      306.9
+    ],
+    "H_cond_sou_ext": [
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
-     0
-    ],
-    "H_cond_sou_ext": [
      0
     ],
     "q_m_sou_cond": 0.135,
@@ -7500,13 +7482,13 @@
     "W_vent": 256.5,
     "W_aux_v_gr": [
      256.5
+    ],
+    "H_cond_sou_ext": [
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
-     0
-    ],
-    "H_cond_sou_ext": [
      0
     ],
     "q_m_sou_cond": 0.134,
@@ -7570,13 +7552,13 @@
     "W_vent": 209.7,
     "W_aux_v_gr": [
      581.6
+    ],
+    "H_cond_sou_ext": [
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
-     0
-    ],
-    "H_cond_sou_ext": [
      0
     ],
     "q_m_sou_cond": 0.213,
@@ -7640,14 +7622,14 @@
     "W_vent": 379.6,
     "W_aux_v_gr": [
      822.1
+    ],
+    "H_cond_sou_ext": [
+     1445
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
      28.9
-    ],
-    "H_cond_sou_ext": [
-     1445
     ],
     "q_m_sou_cond": 0.011,
     "q_max_tot": 687,
@@ -7710,13 +7692,13 @@
     "W_vent": 0,
     "W_aux_v_gr": [
      104.1
+    ],
+    "H_cond_sou_ext": [
+     0
     ]
    },
    "intermediate": {
     "A_cond_sou_ext": [
-     0
-    ],
-    "H_cond_sou_ext": [
      0
     ],
     "q_m_sou_cond": 0.186,

@@ -1,11 +1,11 @@
 from samples import pick
 
-GROUP = {'q_m_sou_cond_g': '1.3', 'q_m_sou_plein_g': '1.3', 'neutre_g': '0', 'q_m_rep_cond_g': '-1.25', 'Taux_AN_min': '0.3', 'theta_i_fin': '21'}
+GROUP = {'q_m_sou_cond_g': '1.3', 'q_m_sou_plein_g': '1.3', 'neutre_g': '0', 'q_m_rep_cond_g': '-1.25', 'Taux_AN_min': '0.3', 'theta_i_fin': '21', 'theta_i_moy_g': '20.6'}
 
 
 def unit(*groups, **changed):
     """One hour of one unit, with a list of what differs from GROUP for each group."""
-    given = {'theta_an': '5', 'T_ENC': '10', 'T_ENF': '18', 'Type_regul_AN': 'standard', 'type_ete': 'none', 'Aut_adiab': '0', 'occupied': '1', 'i_rafnoc_active': '0',
+    given = {'calcul': 'first', 'theta_an': '5', 'T_ENC': '10', 'T_ENF': '18', 'Type_regul_AN': 'standard', 'type_ete': 'none', 'Aut_adiab': '0', 'occupied': '1', 'i_rafnoc_active': '0',
              **{name: [str({**GROUP, **group}[name]) for group in groups] for name in GROUP}}
     return {**given, **{name: str(value) for name, value in changed.items()}}
 
@@ -19,10 +19,10 @@ def draw(rng):
         neutral = still or rng.random() < 0.3
         flow = 0 if still else (rng.randint(0, active) if neutral else rng.choice([active, rng.randint(-(-active * percent // 100), active)]))
         groups.append({'q_m_sou_cond_g': str(flow / 1000), 'q_m_sou_plein_g': str(active / 1000), 'neutre_g': '1' if neutral else '0', 'Taux_AN_min': str(percent / 100),
-                       'q_m_rep_cond_g': '0' if still or rng.random() < 0.15 else str(-rng.randint(1, 3000) / 1000), 'theta_i_fin': pick(rng, 15, 30)})
+                       'q_m_rep_cond_g': '0' if still or rng.random() < 0.15 else str(-rng.randint(1, 3000) / 1000), 'theta_i_fin': pick(rng, 15, 30), 'theta_i_moy_g': pick(rng, 15, 30)})
     way = rng.choice(['none', 'direct', 'indirect'])
     low = rng.randint(2, 15)
-    return unit(*groups, theta_an=pick(rng, -10, 35), T_ENC=low, T_ENF=low + rng.choice([0, 3, 8, 12]), Type_regul_AN=rng.choice(['standard', 'optimised', 'optimised']), type_ete=way,
+    return unit(*groups, calcul=rng.choice(['first', 'second']), theta_an=pick(rng, -10, 35), T_ENC=low, T_ENF=low + rng.choice([0, 3, 8, 12]), Type_regul_AN=rng.choice(['standard', 'optimised', 'optimised']), type_ete=way,
                 Aut_adiab='0' if way == 'none' else rng.choice(['0', '1']), occupied=rng.choice(['0', '1', '1']), i_rafnoc_active=rng.choice(['0'] * 9 + ['1']))
 
 
@@ -33,6 +33,9 @@ STILL = {'q_m_sou_cond_g': '0', 'neutre_g': '1', 'q_m_rep_cond_g': '0'}
 # Cases chosen for a reason. The name says which.
 NAMED = {
     'cold-day': unit({}, OTHER),
+    'second-calculation-with-optimised-control': unit({}, {**OTHER, 'theta_i_moy_g': '19'}, theta_an='20.2', Type_regul_AN='optimised', calcul='second'),
+    'second-calculation-without-outlets': unit({'q_m_rep_cond_g': '0'}, theta_an='20.8', Type_regul_AN='optimised', calcul='second'),
+    'refused-mean-at-absolute-zero': unit({'theta_i_moy_g': '-273'}),
     'mild-day': unit({}, OTHER, theta_an='15'),
     'warm-day': unit({}, OTHER, theta_an='20'),
     'warm-day-with-optimised-control': unit({}, OTHER, theta_an='20', Type_regul_AN='optimised'),

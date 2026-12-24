@@ -2,6 +2,7 @@
 # Before you add a line, ask whether a link is missing: a result that nobody takes is heat, air or electricity that a program can lose.
 
 goes-to:
+  results-of-an-air-handling-unit > supply-ducts-of-an-air-unit: 'It takes the place of a result of that component. The link is at energy-use-of-a-zone-or-building'
   balanced-ventilation-flows > ducts-for-extra-ventilation: 'The other way round. A_cond comes from there, as an entered project value for stronger ventilation'
   coil-for-hot-water > setpoint-of-a-tank: 'Only named beside it. Its theta_cons fixes a test point and is not the setpoint'
   cold-from-making-hot-water > heat-pump-in-an-hour: 'It takes the place of a result of that component. The link is at generation-totals'
@@ -43,7 +44,6 @@ goes-to:
   tank-totals > joule-generator: 'It takes the place of a result of that component. The link is at the taker'
   tank-totals-with-a-backup > tank-totals: 'Its results take the place of those of that component. The links are at the takers'
   unheated-space-factor > unheated-space-factor-default: 'Another way to the same result'
-  water-balance-with-drying > water-balance-of-a-group: 'It takes the place of a result of that component. The links are at the takers'
   water-heater-test-draws > generation-control: 'Only compared with it'
   water-heater-test-draws > tank-draw: 'For the simulated test only'
   water-heater-test-setup > heat-pump-at-full-load: 'For the simulated test only'
@@ -63,14 +63,15 @@ comes-from:
   light-of-common-parts.p_s_mob: 'Only a comparison. It is the input of zone-schedules too, from the same table'
   setpoint-of-a-tank.theta_max_ecs: 'The highest value of the year. A link carries no maximum over the hours'
   solar-air-heating-need.Cef_ch: 'The sum of a first calculation of the whole year, per square metre'
-  solar-heat-pump-in-an-hour.i_ecs_seule: 'The opposite of Aut_ch, while the machine warms a tank. A link takes a result as it is'
   unheated-space-factor.H_iu: 'Calculated once, with open shutters. The other result changes from hour to hour'
 
 untaken:
+  - reason: 'They say what the works on an existing building are, and which list of p. 70 has them. is_extension is made from genre'
+    results:
+      extension-of-a-building: [genre, liste]
   - reason: 'They say which homes are one building and what kind it is, before the calculation starts. A person puts them together, and how_to_use says how'
     results:
       contact-between-dwellings: [A_verticale, A_horizontale, accoles, superposes, meme_batiment]
-      extension-of-a-building: [genre, liste]
       kind-of-residential-building: [genre]
   - reason: 'Another result of the same component is made from it, and that one is taken or is final. It is an output so that a reader can follow the figure'
     inside: yes   # checked: another equation of the same component uses it
@@ -106,7 +107,7 @@ untaken:
       stale-air-of-an-air-unit: [theta_extr1]
       exchanger-of-an-air-unit: [delta_bypass, epsilon, theta_souf_ag]
       supply-fan-of-an-air-unit: [omega_souf_mel]
-      supply-ducts-of-an-air-unit: [W_vent]
+      results-of-an-air-handling-unit: [W_vent]
       balanced-ventilation-with-recirculated-air: [T_air_souffle_recalcule, q_m_spec_souffle_recalcule, W_vent_recalcule]
       buffer-space-heated-side: [H_et_th_int]
       pipes-inside-or-outside: [en_vc]
@@ -134,7 +135,7 @@ untaken:
       demand-and-temperature-for-cooling: [theta_dist_fr, Rat_bes_fr]
       demand-of-the-heat-modules-by-service: [Rat_surf_gr]
       demand-on-a-machine-that-cools: [Rat_pngen_fr]
-      demand-on-one-of-several-heaters: [Q_dem, i_ecs_fonction]
+      demand-on-one-of-several-heaters: [Q_dem, i_ecs_seule, i_ecs_fonction]
       demand-on-shared-solar-tanks: [Q_tot, Rat_surf]
       demand-shares-of-a-generation: [Q_req_tot_sr, Rat_bes_gen_dp]
       district-network-substation: [Q_cons, Q_ss]
@@ -284,6 +285,9 @@ untaken:
       balanced-ventilation-of-a-dwelling: [omega_extr1]
       flows-of-a-balanced-ventilation-unit: [Taux_AN, q_m_sou_spec, q_m_rep_spec]
       flows-of-an-air-handling-unit: [q_m_sou_spec, q_m_rep_spec]
+      active-flows-of-an-air-handling-unit: [q_m_sou_spec]
+      active-supply-air-of-an-air-handling-unit: [P_ZN, theta_bouches]
+      active-coils-of-an-air-handling-unit: [Q_latent]
       fresh-air-of-an-air-handling-unit: [Taux_AN]
       hours-of-an-air-handling-unit: [i_relance_CTA]
       cogeneration-unit: [eta_eff]
@@ -303,7 +307,8 @@ untaken:
       gas-radiator: [eta_eff]
       gas-water-heater: [eta_eff]
       warm-air-heater: [eta_eff]
-      heat-from-cold-rooms: [P_max, R_fonctecs, Q_prelec, W_aux_pro, phi_vc]
+      heat-from-cold-rooms: [P_max, R_fonctecs, Q_prelec, W_aux_pro, phi_vc, Q_rest]
+      refrigeration-tank-totals: [Q_rest_ecs, Q_cons]
       grey-water-recovery: [theta_eg_evac]
       grey-water-recovery-of-several-groups: [theta_eg_evac]
       ground-duct: [m_air_out_PC, omega_air_out_PC]
@@ -318,6 +323,9 @@ untaken:
       natural-draught-in-a-duct: [dP_extr]
       wood-stove: [eta_eff]
       zone-air-balance: [q_m_neuf, q_m_traversant]
+  - reason: 'Another result of the same component is made from it, by the reading that we follow and not by the printed formula'
+    results:
+      sun-and-sky-on-a-surface: [gamma_p_k]
   - reason: 'A result of our own or of the page that only checks or explains the calculation. Nothing takes it'
     results:
       loop-heater-with-computers: [W_non_compte]
@@ -330,7 +338,6 @@ untaken:
       extract-fan: [H_vent]
       flue-heat-exchanger-of-a-stove: [Rat_ch_Ech]
       generation-control: [Q_rep_1]
-      sun-and-sky-on-a-surface: [gamma_p_k]
       supply-fan: [H_vent]
       tank-warmed-through-pipes: [Q_sans_place]
       two-tanks-in-series: [Q_transfert]
@@ -355,8 +362,8 @@ untaken:
     results:
       compact-unit-in-an-hour: [phi_rejet]
       extract-fan: [Cvent]
-      heat-from-cold-rooms: [Q_rest, Q_cef_ecs]
-      refrigeration-tank-totals: [Q_rest_ecs, Q_cons]
+      heat-from-cold-rooms: [Q_cef_ecs]
+      heater-that-takes-turns: [i_ecs_seule]
       solar-water-heater-data: [V_ap, dtheta_reg]
       supply-fan: [Cvent]
       tank-draw-through-a-coil-with-a-separate-backup: [Q_rest_ECS]
@@ -364,6 +371,7 @@ untaken:
       tank-draw-with-a-separate-backup: [Q_rest_ECS]
   - reason: 'It has a taker in words that a link cannot express. The meaning of the input there says so'
     results:
+      results-of-an-air-handling-unit: [q_m_air_neuf]
       cold-from-making-hot-water: [C_ef_fr]
       two-part-store-draw: [encore]
       grey-water-lift-pump: [Q_relevage_em]

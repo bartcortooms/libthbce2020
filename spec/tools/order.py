@@ -27,6 +27,7 @@ KEYS = {'do', 'in', 'homes', 'at', 'if', 'each', 'for', 'first'}
 PARTS = ('ahead', 'ahead_end', 'once', 'hour', 'end')
 ELEMENTS, ELEMENT = {'wall': 'k', 'bridge': 'l', 'window': 'w'}, re.compile(r'[klw]\d+')
 SERVICES = {'heats-rooms': 'heating', 'makes-hot-water': 'hot-water'}
+USE = 'id_fonction'      # the input with the service, in a component without runs
 END = 8761
 components = {}
 
@@ -171,7 +172,7 @@ class Sources:
     def __init__(self, order, year):
         home, kind = order.years[year]['home'], order.years[year]['calculation']
         files = ['house.json'] if kind == 'Th-B' else ['house-dh.json'] if home == 'house' else ['house-cep.json'] + ([f'house-{home}.json'] if home not in ('element', 'heat-pump') else [])
-        self.order, self.year, self.words, last = order, year, {}, {}
+        self.order, self.year, self.words, self.files, last = order, year, {}, None, {}
         for file in files:
             last = read(file)
             self.words |= last.get('arrangements', {})
@@ -204,6 +205,18 @@ class Sources:
         without_group = '/'.join(p for p in parts if p not in ('g0', 'g1'))
         return any((name, use, key) in self.given for use in {tag, without_group, parts[-1]})
 
+    def use(self, name, tag):
+        """The service of a component without runs, if its id_fonction in the files names one and the same for every element. `serves` then asks for it. links.rs has the same rule."""
+        item = component(name)['inputs'].get(USE)
+        if component(name).get('runs') or not item or self.is_given(name, tag, USE):
+            return None
+        if self.files is None:
+            from values import Files
+            self.files = Files(self.order, self.year)
+        value = self.files.find(name, tag, USE, item)[1]
+        uses = set(listed(value))
+        return uses.pop() if len(uses) == 1 else None
+
     def belongs(self, other, tag, per):
         """Whether a result of another thing can be an element of a list here: the windows of this group, the generations of the house, the tank beside the collectors."""
         thing, group = tag.split('/')[0], other.split('/')[0]
@@ -214,14 +227,14 @@ class Sources:
             return group == thing
         return thing == '' or {thing, group} == {'collectors', 'hot-water'}
 
-    def means(self, name, tag, key, item, every=False, words_count=True):
-        """The addresses that the links of this input mean here: [(source, output, tags)]. With `take: one` those of the first source that holds, or of every one. Without `words_count` as if every word were true."""
+    def means(self, name, tag, key, item, every=False, words_count=True, serves_count=True):
+        """The addresses that the links of this input mean here: [(source, output, tags)]. With `take: one` those of the first source that holds, or of every one. Without `words_count` as if every word were true, without `serves_count` as if every source served every run."""
         now, thing, found = tag.split('/')[-1], tag.split('/')[0], []
+        services = [now, self.use(name, tag), *([SERVICES[w] for w in SERVICES if self.true(w, tag)] if now == thing else [])] if item.get('serves') else [now]
         for link in listed(item.get('from')):
             source, _, output = link.partition('.')
             output = output or key
-            services = [SERVICES[w] for w in SERVICES if self.true(w, tag)] if now == thing else []
-            if source not in self.all or not any(serves(item, key, source, output, run) for run in [now, *services]):
+            if source not in self.all or serves_count and not any(serves(item, key, source, output, run) for run in services):
                 continue
             only = item.get('only_with') or {}
             words = listed(only.get(f'{source}.{output}', only.get(source, []))) if isinstance(only, dict) else listed(only)

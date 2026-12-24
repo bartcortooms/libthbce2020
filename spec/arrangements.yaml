@@ -23,7 +23,6 @@ first-of-two-tanks: 'Two tanks stand in a row for the same water, and this is th
 second-of-two-tanks: 'Two tanks stand in a row for the same water, and this is the second one, with the backup heater. The water leaves it for the tap or the rooms.'
 four-equal-zones: 'The four zones of the tank are equally large. So it is without a backup heater inside, and with one that warms half of the tank (f_aux = 0.5, p. 1091).'
 heater-without-a-tank: 'The heater gives its heat for this service at once and not to a tank. Ask it for heating and for hot water apart: a boiler can warm a tank for one of them and serve the other directly (pp. 667 and 1156). The word is then true of its results for the other one only, and of the generation for that service. It is also true of a cascade whose last heater gives its heat at once behind a tank. For cooling it is always true.'
-heat-pump-without-limits: 'The heater is a heat pump, and no lack of extracted air limits its power.'
 hybrid-heat-pump: 'The heater is the heat pump of a hybrid product: a small electric heat pump and a gas or oil boiler with one control (sheet 16.4, p. 1430). The boiler of the product is not meant, nor a heat pump and a boiler that were bought apart.'
 co2-heat-pump: 'The heater is a CO2 heat pump of sheet 16.5. It makes hot water only and takes in water at the temperature of the mains (p. 1443). The one of sheet 16.21 is not meant.'
 on-the-return-of-the-heating: 'The heater is a heat pump water heater of sheet 16.12, which takes its heat from the water that comes back from a floor heating or another loop of 20 to 35 °C (p. 1590). A heat pump on the water loop of a building is not meant.'
@@ -88,5 +87,6 @@ air-flow-follows-the-need: 'The amount of air that this ventilation unit moves f
 air-flow-does-not-follow-the-need: 'The amount of air that this ventilation unit moves does not follow the need of the rooms (types 1 to 3 of p. 353). It can still differ between hours with and without people.'
 water-in-the-stale-air: 'The air handling unit cools by letting water evaporate in the stale air, which then cools the fresh air in the exchanger (Type_Humidification_Ete = 2, p. 375).'
 water-in-the-supply-air: 'The air handling unit cools by letting water evaporate in the supply air itself (Type_Humidification_Ete = 1, p. 384).'
+cooled-by-the-ground: 'The ground cools this group without a machine: emitter-cooled-by-the-ground runs for it (sheet 8.31).'
 season-with-cooling: 'The group is cooled, or the calculation is another one than Th-C. In Th-C a group without cooling has no cooling season of its own.'
 whole-year: The sums are those of the whole year and not of a month.

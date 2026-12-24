@@ -21,7 +21,7 @@ how_to_use: >
   Cold is counted below 0 in the pipes and above 0 here: Eq. 994 (p. 668) turns the sign.
   If several rules for the temperature apply with water, a constant temperature comes first, then the restart, then the cold left over. See the reading restart-or-rest-first.
   Several questions are the same as for heating, and have the same answer here. More reasons are in generation-control and temperature-of-a-generation.
-  Eq. 984 (p. 665) also compares the highest temperature of each machine with these temperatures. For cooling the lowest one would matter, as the 2012 text prints (Eq. 1036, p. 643). It is not checked here: the sheet of the machine stops it at its limits of use (Eq. 1297, p. 815).
+  Eq. 984 (p. 665) also compares the highest temperature of each machine with these temperatures. For cooling the lowest one would matter, as the 2012 text prints (Eq. 1036, p. 643). It is not checked here: the sheet of the machine stops it at its limits of use (Eq. 1297, p. 815). Check it yourself: if the machines cannot reach the lowest temperature of the networks, the text calls the installation incorrect (pp. 600 and 618).
   An input that has no effect must still be within the limits of the domain.
   Left out: water loops (Eqs. 986 and 987, p. 665), the shares of the groups in the demand (demand-of-a-group-on-the-generators), in the heat losses of the generation (Eqs. 988 and 989, p. 666), and the warnings for coolers that are too weak (pp. 688 and 689), which are in warnings-for-weak-coolers. Machines that take turns are in heater-that-takes-turns.
 
@@ -419,7 +419,8 @@ readings:
     chosen: nothing
     because: >
       Nothing was asked before the calculation starts. The state decides, so no formula changes. The same choice as for heating, and the year starts in
-      winter. Another sheet says it of its own remainders: they are 0 in the first step (p. 956).
+      winter. Another sheet sets its counters of hours to 0 in the first step (p. 956). Another sheet says it of its own remainders: they are 0 in the first
+      step (p. 956).
     in_2012: The table of names has no first value either (p. 634).
     status: No official answer known.
   last-machine-in-a-restart:

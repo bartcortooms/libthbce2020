@@ -282,8 +282,10 @@ readings:
         in: caller
     chosen: without-the-lowest-floors
     because: >
-      The sheet does not explain ATbat. The leak per m² that it is multiplied by is defined for the envelope without the lowest floors (p. 1361). Page 1361
-      defines the leak « par m² de surfaces déperditives de la zone excepté les planchers bas ».
+      The sheet does not explain ATbat. The leak per m² that it is multiplied by is defined for the envelope without the lowest floors (p. 1361). The words
+      are « m² de surfaces déperditives de la zone excepté les planchers bas ». Against it, AT without « perm » is the symbol of the whole envelope (Eq.
+      2392, p. 1360), and the area without the lowest floors is AT,perm (p. 1361). Page 1361 defines the leak « par m² de surfaces déperditives de la zone
+      excepté les planchers bas ».
     status: 'Page 1361 settles it.'
   several-networks:
     kind: gap

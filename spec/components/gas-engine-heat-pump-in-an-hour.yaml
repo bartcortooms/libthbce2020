@@ -14,7 +14,7 @@ how_to_use: >
   Run it once per use and per hour, after gas-engine-heat-pump-at-full-load. gas-engine-heat-pump-part-load-data gives its fixed data once a year.
   Q_cons is gas on the lower heating value, as for boilers. This sheet does not name the heating value, so enter a GUE of the same kind. For a machine that heats and cools see the reading rest-of-a-reversible-machine. The electricity is apart, in W_aux_pro and in Q_cef_1_50 or Q_cef_2_50, which is W_aux_pro again: count it once. It contains the fans of the indoor units and the pump for hot water.
   phi_rejet goes to the component of the source, for the next hour. Backup heaters take Q_rest.
-  A machine that warms the air of the rooms brings the refrigerant to them itself (p. 890), so its networks are without water: id_type air, no pipes and no pump.
+  A machine that warms the air of the rooms brings the refrigerant to them itself (p. 890), so its networks are without water: id_type air, no pipes and no pump. If its indoor units heat and cool independently, heat-moved-between-rooms follows after both runs. See the reading rooms-that-heat-and-cool-at-once.
   Q_ecs is there for the hot-water tank in the next hour (p. 911). See the reading who-takes-the-heat.
 
 constants:
@@ -272,6 +272,30 @@ readings:
     because: >
       Pages 676 and 677 call a machine that heats and cools for cooling without a demand only outside the heating season, and not for heating in an hour in which it cools. Page 819 says in words that the power at rest of an electric machine counts once. The same choice as in heat-pump-in-an-hour. demand-on-a-machine-that-cools gives the call for cooling.
     status: 'Pages 676 to 680 settle it.'
+  rooms-that-heat-and-cool-at-once:
+    kind: gap
+    question: Does the heat of the cooled rooms serve the others if a machine with a gas engine and refrigerant pipes heats some rooms and cools others in one hour?
+    where: Pages 890 and 891, with sheet 8.16, pp. 647 to 652, and Table 111, p. 666
+    options:
+      as-other-systems-with-refrigerant:
+        says: Yes, by heat-moved-between-rooms. Both runs are calculated in full. For each, give it Q_cons + W_aux_pro as Q_cons, and W_aux_pro. There Q_cef_1_50 − W_aux_pro_chaud is then the gas for heating, Q_cef_2_50 − W_aux_pro_froid that for cooling, and the two W_aux_pro are the electricity. Q_ecs is that of the run that counts.
+      heating-and-cooling-apart:
+        says: No. In an hour in which it cools, the machine gives no heat.
+        effect: elsewhere
+        in: caller
+    chosen: as-other-systems-with-refrigerant
+    because: >
+      Page 647 speaks of all systems with a variable flow of refrigerant (DRV) and names no kind of energy, and p. 890 describes this machine with the same words. Pages 668 and 677 send every such system to that sheet. Table 111 has one type for them, 509.
+      The formula there leaves the auxiliaries out and takes 60 % of what is consumed (Eq. 978, p. 650), which here is the gas.
+      Against it, sheet 8.25 never names sheet 8.16 or type 509: its list has the number 800, which is not in Table 111, with 503 as the usual value (p. 891), the type of an electric heat pump. The 60 % was probably meant for an electric compressor.
+      Two judges who saw only the pages chose this apart from each other, 68 and 72 % sure.
+      It holds only for indoor units that heat and cool independently. A machine for air and water is an ordinary one that heats or cools.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: heating-and-cooling-apart
+      against: 'Sheet 8.25 gives its machine another number (p. 891), and sheet 8.17 chooses the sheet on moved heat by the number 508 or 509 (p. 677).'
   five-degrees-below-the-limit:
     kind: wording
     question: Up to which temperature does the engine give heat for hot water?

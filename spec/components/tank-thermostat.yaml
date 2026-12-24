@@ -1,6 +1,6 @@
 id: tank-thermostat
 title: Thermostat and permitted hours of a storage tank
-version: 0.6.1
+version: 0.6.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -340,7 +340,7 @@ readings:
     in_2012: There is no day programme (pp. 978 and 983).
     status: The table settles it.
   zone-of-the-sensor:
-    kind: gap
+    kind: wording
     question: In which zone is the temperature sensor?
     where: Table 284, p. 1102, with Eq. 1947, p. 1156, and Figure 183, p. 1086
     options:
@@ -354,7 +354,7 @@ readings:
     because: >
       The table lists the zone from 1 to 4 without a conventional value. Figure 198 (p. 1158) names the sensor of a backup heater among the data entered, and not this one. Eq. 1947 fixes the zone of the heater only. Against it, Figure 183 draws a small circle on a line into zone 1, beside the exchanger, which looks like a sensor. The text under it does not explain it. If the data of the house say nothing, zone 1 is the best supported value. It matters much: cold water reaches a sensor at the bottom first and one at the top last. With a weak heater and the sensor at the top, the top zone cools while the lowest one warms. The water at the sensor is then not rising, and between the two limits the heater stops although most of the tank is cold.
     in_2012: 'The table gives no value either (p. 978). For another assembly, Eq. 1569 (p. 1050) puts both in zone 1.'
-    status: No official answer known.
+    status: 'Table 284 settles it: the zone is entered.'
   which-losses:
     kind: wording
     question: Which losses count in Eq. 1814, those of this hour or of the one before?
@@ -412,7 +412,7 @@ readings:
 domain:
   - { require: "type_prod_stockage != 'backup-inside-night-control' or type_gest_base != 'day'", because: 'with a night control of the element the heat pump works always or at night (Eqs. 1817 and 1818, p. 1111)' }
   - { require: V_z > 0, because: a zone holds water }
-  - { require: "V_p_h >= 0 and (type_prod_stockage == 'second-tank' or V_p_h <= 2 * N_zone * V_z)", because: 'there are at most four passes for each of the two services, each of at most one zone (Eq. 1950, p. 1157). Two tanks have more passes' }
+  - { require: "V_p_h >= 0 and (type_prod_stockage == 'second-tank' or V_p_h <= (2 * N_zone + 1) * V_z)", because: 'there are at most four passes for each of the two services (Eq. 1950, p. 1157, with equal zones) and one for a loop of hot water (p. 1139), each of at most one zone (p. 1159). Two tanks have more passes' }
   - { require: hleg >= 0 and hleg <= one_day and floor(hleg / one_hour) * one_hour == hleg, because: 'it is an hour of the day' }
   - { require: dtheta_base >= 0 and dtheta_base <= dtheta_max, because: Table 284 (p. 1102) gives these limits }
   - { require: z_reg_base == 1 or z_reg_base == 2 or z_reg_base == 3 or z_reg_base == 4, because: the tank has four zones }

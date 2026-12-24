@@ -1,30 +1,72 @@
 # State of each component
 
-Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA-256 `13c1aad3…`. On 23 December 2026 it was byte for byte the file on the ministry's site. Every formula was read from images of its pages. Two components come from another official document, the Règles Th-Bat in the version of 29 April 2026, to which Annexe III refers, and greenhouse-gas-of-energy comes from Annexe II. Each component names its source.
+This page says how each component was checked. **Reader, reviewer and judge mean AI agents here**, language models of one family. They worked apart from each other, but they can share a mistake. No review by a person is recorded.
+
+<!-- checked: written by tools/coverage.py -->
+- **Read blind:** 345 of 346 components, all but demand-of-a-group-on-the-generators.
+- **Reviewed:** 345 of 346 components, all but reference-area.
+- **Planted errors:** the tests notice every one in 249 components. In the others the column says how many they miss.
+- **Implemented blind:** 344 of 346 components, all but electricity-of-one-machine and reference-area.
+- **Compared with the library in `src/`:** 120 components, some of them in part. For the other 226 the library has nothing to compare, or nobody compared.
+<!-- end -->
+
+**Not checked at all:**
+
+- No result has been compared with the official calculation engine.
+- A year has been calculated for a few invented homes only, see [the whole year](#the-whole-year). A component that they do not use has been tested alone, with its written cases.
+- Text and links that changed after a review were not always read again. The [journal](JOURNAL.md) says where we know it.
+
+## What the columns say
+
+| Column | Meaning |
+| --- | --- |
+| Equations | The numbers that the component cites. [tools/coverage.py](tools/coverage.py) writes them from its `eq` fields, with words from [sheets.yaml](sheets.yaml). “Repeats” lists numbers that print the same equations again on another sheet, from [repeats.yaml](repeats.yaml) |
+| Read blind | How many cases an independent reader worked out from the official pages, without seeing the component. One reader often did several components of a sheet |
+| Reviewed | Whether a reviewer compared every statement with the pages |
+| Planted errors missed | We changed one formula or number at a time. This is how many of the changes that alter a result no test noticed. Swaps of `<` and `≤` are not in it. `mutate.py --comparisons` tries them apart: a case notices each one, or the sampler says why no case can. Errors of meaning are harder to find, see the [journal](JOURNAL.md) |
+| Implemented blind | Whether a program by someone who had only the text of the component gives the same. These programs calculate the chosen options. About one case in eleven follows another option: only our own tools and a [mechanical translation into Rust](tools/rust) calculate those. `compare.py` says how many it left out |
+| Library | How it compares with the library in `src/`, which was written before. “Has none” means that the library does not have this calculation |
+
+## The edition
+
+We read the official PDF of Annexe III, consolidated to 19 March 2026, SHA-256 `13c1aad3…`. On 23 December 2026 it was byte for byte the file on the ministry's site. Every formula was read from images of its pages. Two components come from another official document, the Règles Th-Bat in the version of 29 April 2026, to which Annexe III refers, and greenhouse-gas-of-energy comes from Annexe II. Each component names its source.
 
 **It is not the whole law.** The [order of 4 November 2026](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055088913) amends Annexe III too, and the ministry's PDF does not contain it yet. According to its title and the trade press it concerns digital radiators, in part 16. We have not read its text, so we cannot confirm that the components below are unaffected.
 
-**How to read “Equations”.** These are the numbers that the component cites. [tools/coverage.py](tools/coverage.py) writes them from its `eq` fields, with words from [sheets.yaml](sheets.yaml). “Repeats” lists numbers that print the same equations again on another sheet, from [repeats.yaml](repeats.yaml).
+## Where the draft was not blind to the reader
 
-**How to read “Read blind”.** The number counts the cases in the file of that component that an independent reader worked out from the pages. One reader often did several components of a sheet.
+The readers never saw a draft. But in five groups a summary of the reader reached the author before the draft was finished, so agreement shows less there: mixed emitters and cooling emitters (emitter-shares-*, cooling-coils-of-the-emitters, cooling-need-with-drying, equivalent-cooling-emitter-of-a-group, fans-of-the-emitters), extra ventilation (extra-ventilation, ducts-for-extra-ventilation), the ground duct (ground-duct, ground-duct-bypass-by-indoor-air, ground-temperature, outdoor-temperatures-of-the-year), gas heaters (gas-water-heater, gas-radiator) and natural ventilation (natural-and-hybrid-ventilation, natural-draught-in-a-duct, low-pressure-extract-fan). Whether it touched every one of these we did not record.
 
-**Where the draft was not blind to the reader.** The readers never saw a draft. But in five groups a summary of the reader reached the author before the draft was finished, so agreement shows less there: mixed emitters and cooling emitters (emitter-shares-*, cooling-coils-of-the-emitters, cooling-need-with-drying, equivalent-cooling-emitter-of-a-group, fans-of-the-emitters), extra ventilation (extra-ventilation, ducts-for-extra-ventilation), the ground duct (ground-duct, ground-duct-bypass-by-indoor-air, ground-temperature, outdoor-temperatures-of-the-year), gas heaters (gas-water-heater, gas-radiator) and natural ventilation (natural-and-hybrid-ventilation, natural-draught-in-a-duct, low-pressure-extract-fan). Whether it touched every one of these we did not record.
+## The whole year
+
+The Bbio, the energy use (Cep) and the summer comfort (degree-hours) of one invented house were each calculated by two programs that agree to rounding. They share the components and the order of the steps. So this shows that the parts fit, not that the readings are right.
+
+The same house was also calculated with a machine that cools, with a buffer tank, and with a wood stove, solar hot water and panels. So was a small block of flats with two groups. The totals changed on 24 December 2026, and an AI agent with only this folder, without results or programs, has found the new ones as well. For the buffer tank our own program was corrected after the comparison, so its agreement is weaker evidence.
+
+[YEAR.md](YEAR.md) has the results and `tools/rust/run.sh` repeats them.
+
+## The components
 
 | Component | Equations | Read blind | Reviewed | Planted errors missed | Implemented blind | Library |
 | --- | --- | --- | --- | --- | --- | --- |
+| [active-coils-of-an-air-handling-unit](components/active-coils-of-an-air-handling-unit.yaml) | 598–600, 602–613 | One reader, 60 cases | Yes, then corrected | 3 | Python, agrees | Has none |
+| [active-flows-of-an-air-handling-unit](components/active-flows-of-an-air-handling-unit.yaml) | 412, 433, 572–578, 581 | One reader, 24 cases | Yes, then corrected | 7 | Python, agrees | Has none |
+| [active-supply-air-of-an-air-handling-unit](components/active-supply-air-of-an-air-handling-unit.yaml) | 571, 575–576, 582–597, 601 | One reader, 65 cases | Yes, then corrected | 9 | Python, agrees | Has none |
 | [adaptive-comfort-period](components/adaptive-comfort-period.yaml) | 2, and the two searches on pp. 32–33 | One reader, 10 cases | Yes, then corrected | 0 of 64 | Python, agrees | Agrees, except that it refuses a year without a day of 16 °C |
 | [air-around-the-generation](components/air-around-the-generation.yaml) | and p. 670 without a number; repeats 1978, 2074 | One reader, 16 cases | Yes, then corrected | 0 of 67 | Python, agrees | Has it for gas boilers without cooling only: agrees there |
 | [air-entering-a-group](components/air-entering-a-group.yaml) | 173–174, and the lists above them | One reader, 36 cases | Yes, then corrected | 0 of 25 | Python, agrees | Agrees for air through windows and from the hall, the two parts that can be called alone. Its hourly loop gives air through inlets the outdoor temperature |
+| [air-for-the-balance-of-water](components/air-for-the-balance-of-water.yaml) | 173–174 | One reader, 8 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [air-handling-unit-flows](components/air-handling-unit-flows.yaml) | 391–398, 406–411, 415–420, 426–427, 432–439, 775; repeats 777, 3185 | One reader, 27 cases | Yes, then corrected | 29 of 1,353 | Python, agrees | Has none |
 | [air-inlets](components/air-inlets.yaml) | 141–146 | One reader, 23 cases | Yes, then corrected | 0 of 216 | Python, agrees | Agrees, except that it refuses a fixed inlet of size 0 |
 | [air-warming-window-factors](components/air-warming-window-factors.yaml) | 2563–2566 | One reader, 37 cases, 3 of them for options that are not chosen | Yes, then corrected | 0 of 687 | Python, agrees | Has none |
 | [air-warming-window-flow](components/air-warming-window-flow.yaml) | 403, 2554–2562 | One reader, 14 cases, 7 of them for options that are not chosen | Yes, then corrected | 1 of 353: a class of ducts in place of another | Python, agrees except on a later rule for a network without air | Has none |
 | [airing-flow-outside-homes](components/airing-flow-outside-homes.yaml) | 383–386, 400–402, 412–413, 428–429 | One reader, 2 cases | Yes, then corrected | 2 of 345 | Python, agrees, before one choice changed | Has none |
 | [artificial-lighting](components/artificial-lighting.yaml), dwellings only | 781, 784, 786, 789–790 | One reader, 22 cases | Yes, then corrected | 0 of 1,460 | Python, agrees | Agrees |
-| [fans-of-an-air-handling-unit](components/fans-of-an-air-handling-unit.yaml) | 457, 460–468 | One reader, 67 cases | Yes, then corrected | 0 | Python, agrees | Has none |
-| [flows-of-an-air-handling-unit](components/flows-of-an-air-handling-unit.yaml) | 132, 156, 412, 419, 421–431, 433, 442, 444–451, 453 | One reader, 88 cases | Yes, then corrected | 0 | Python, agrees | Has none |
+| [fans-of-an-air-handling-unit](components/fans-of-an-air-handling-unit.yaml) | 457, 460–468 | One reader, 60 cases | Yes, then corrected | 0 | Python, agrees | Has none |
+| [flows-of-an-air-handling-unit](components/flows-of-an-air-handling-unit.yaml) | 132, 156, 412, 419, 421–431, 433, 442, 444–451, 453; repeats 580 | One reader, 88 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [fresh-air-of-an-air-handling-unit](components/fresh-air-of-an-air-handling-unit.yaml) | 412, 430, 432–441, 452, 454–456; repeats 777 | One reader, 85 cases | Yes, then corrected | 1 | Python, agrees | Has none |
 | [hours-of-an-air-handling-unit](components/hours-of-an-air-handling-unit.yaml) | 849 | One reader, 38 cases | Yes, then corrected | 0 | Python, agrees | Has none |
+| [results-of-an-air-handling-unit](components/results-of-an-air-handling-unit.yaml) | 575, 613–614, 616–618 | One reader, 57 cases | Yes, then corrected | 7 | Python, agrees | Has none |
 | [rooms-and-lamps-of-other-uses](components/rooms-and-lamps-of-other-uses.yaml) | 782 | One reader, the whole of Table 78 and 92 cases | Yes, then corrected | 0 of 1,417 | Python, agrees | Offices in the Bbio: agrees, except the 50 lux of the meeting room |
 | [artificial-lighting-of-other-uses](components/artificial-lighting-of-other-uses.yaml) | 783–784, 786–788 | One reader, 137 cases | Yes, then corrected | 0 of 4,190 | Python, agrees | Offices in the Bbio: agrees |
 | [balance-of-a-water-loop](components/balance-of-a-water-loop.yaml) | 965–969, 971–972, 975, 977 | One reader, 88 cases | Yes, then corrected | 4 of 502: two about the temperature of a cooler that is off or absent | Python, agrees, updated from the new text after a correction | Has none |
@@ -104,12 +146,12 @@ Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA
 | [equivalent-cooling-emitter-of-a-group](components/equivalent-cooling-emitter-of-a-group.yaml) | 796–798, Tables 84, 86, 87 | One reader, 26 cases | Yes, then corrected | 0 of 264 | Python, agrees | Agrees on the emitters that it knows |
 | [equivalent-emitter-of-a-group](components/equivalent-emitter-of-a-group.yaml) | 795–799, Tables 82, 83, 85, 87, 88 | One reader, 31 cases | Yes, then corrected | 0 of 469 | Python, agrees | Agrees on the emitters that it knows. It has no general group of emitters, no detection of people and no ceiling height |
 | [escalators](components/escalators.yaml) | 2311–2314, 2316–2325, Table 310 | One reader, 66 cases | Yes, then corrected | 0 of 615 | Python, agrees | Has none |
-| [evaporative-cooler-of-an-air-unit](components/evaporative-cooler-of-an-air-unit.yaml) | 476–478, 483–486, 550–559, 566–567 | One reader, 40 cases | Yes, then corrected | 0 | Python, agrees except for two refusals added later | Has none |
+| [evaporative-cooler-of-an-air-unit](components/evaporative-cooler-of-an-air-unit.yaml) | 476–486, 550–559, 566–567, 615–616 | One reader, 40 cases | Yes, then corrected | 0 | Python, agrees except for two refusals added later | Has none |
 | [exchanger-for-cooling-with-the-ground](components/exchanger-for-cooling-with-the-ground.yaml) | 1571–1574, 1576–1582, 1587–1595 | One reader, 58 cases | Yes, then corrected | 7 of 864 | Python, agrees | Has none |
 | [exchanger-for-heating-in-an-hour](components/exchanger-for-heating-in-an-hour.yaml) | 1808, 1825–1829 | One reader, 14 cases | Yes, then corrected | 1 of 127: an hour without flow, for which the page gives nothing | Python, agrees | No counterpart found |
 | [exchanger-for-hot-water](components/exchanger-for-hot-water.yaml) | 1876–1878, 1880–1882 | One reader, 10 cases | Yes, twice, then corrected | 0 of 102 | Python, agrees | Has none |
 | [exchanger-for-hot-water-in-an-hour](components/exchanger-for-hot-water-in-an-hour.yaml) | 1886–1892, 1907–1908 | One reader, 12 cases | Yes, twice, then corrected | 0 of 170 | Python, agrees | Has none |
-| [exchanger-of-a-tank-heater](components/exchanger-of-a-tank-heater.yaml), a tank heated by a heat pump | 1945, where the warmer water behind the exchanger is from the 2012 edition: this one only says that it is warmer | Two readers, 15 cases | Yes, then corrected | 0 | Python, agrees | Agrees for one working machine |
+| [exchanger-of-a-tank-heater](components/exchanger-of-a-tank-heater.yaml), a tank heated by a heat pump | 1291, 1945, where the warmer water behind the exchanger is from the 2012 edition: this one only says that it is warmer | Two readers, 15 cases | Yes, then corrected | 0 | Python, agrees | Agrees for one working machine |
 | [exchanger-of-an-air-unit](components/exchanger-of-an-air-unit.yaml) | 396–398, 412, 492–514, 776 | One reader, 49 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [extension-of-a-building](components/extension-of-a-building.yaml) | None with a number | One reader, 24 cases | Yes, then corrected | 0 of 133 | Python, agrees | Has none |
 | [extra-ventilation](components/extra-ventilation.yaml), homes | 762–774 | One reader, 76 cases | Yes, then corrected | 0 of 580 | Python, agrees | Has none |
@@ -118,7 +160,7 @@ Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA
 | [extract-air-heat-pump-performance-table](components/extract-air-heat-pump-performance-table.yaml) | Tables 361–369 and others of sheet 16.6 | One reader, 14 cases | Yes, then corrected | 1 of 1,643 | Python, agrees | Has none |
 | [extract-air-heat-pump-source](components/extract-air-heat-pump-source.yaml) | 132, 2608–2609 | One reader, 11 cases | Yes, then corrected | 3 of 176: two constants of the air, and a limit of the domain | Python, agrees | Has none |
 | [extract-fan](components/extract-fan.yaml), dwellings only | 132, 640–642, 645–655, 779 | Two readers, 13 cases, two of them partly ours | Yes, then corrected | 0 of 430 | Python, agrees | The power of the fan agrees. It leaves out the temperature of the extracted air of a system without heat recovery on purpose; its formulas for the extract side with heat recovery agree |
-| [flows-of-a-balanced-ventilation-unit](components/flows-of-a-balanced-ventilation-unit.yaml) | 132, 156, 390–394, 412, 419–420, 429–432, 441–443, 451–453, 456–459, 779; repeats 777, 3185 | One reader, 17 cases | Yes, then corrected | 0 | Python, agrees | Has none |
+| [flows-of-a-balanced-ventilation-unit](components/flows-of-a-balanced-ventilation-unit.yaml) | 132, 156, 390–394, 412, 419–420, 429–432, 441–443, 451–453, 456–459, 779; repeats 580, 777, 3185 | One reader, 17 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [flue-heat-exchanger-of-a-stove](components/flue-heat-exchanger-of-a-stove.yaml) | 2567–2569 | One reader, 52 cases | Yes, then corrected | 3 of 996, in a figure that is only shown | Python, agrees | Has none |
 | [gas-absorption-heat-pump-at-full-load](components/gas-absorption-heat-pump-at-full-load.yaml) | None with a number | One reader, 73 cases | Yes, then corrected | 9 of 1,941 | Python, agrees | Has none |
 | [gas-absorption-heat-pump-gue-table](components/gas-absorption-heat-pump-gue-table.yaml) | None with a number | Two readers of the tables, 67 cases | Yes, then corrected | 74 of 6,812: mostly which cells were entered, and the order of rows and columns | Python, agrees | Has none |
@@ -354,8 +396,3 @@ Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA
 | [zone-schedules](components/zone-schedules.yaml) | 30–31, 45–49, 54–55, Tables 4–6 | One reader, 22 cases | Yes, then corrected | 0 of 682 | Python, agrees | Agrees. It has the timetables of homes and offices only, and numbers offices as the method of 2012 did |
 | [zone-wind-leaks](components/zone-wind-leaks.yaml) | 138–140, 150, Tables 22–24, 29 and 30 | One reader, 84 cases | Yes, then corrected | 0 of 715 | Python, agrees | Agrees for the five uses it has. It refuses a crossing zone with a mean height above 50 m, and a wall at exactly 30° from the vertical |
 
-*Planted errors* are single small changes to a formula or number that change a result. The counts leave out swaps of `<` and `≤`, which `mutate.py --comparisons` tries apart: each one is noticed by a case, or the sampler says why no case can. Errors of meaning are harder. See the [journal](JOURNAL.md).
-
-*Implemented blind* means a program by someone who had only the text of the component. Those programs calculate the chosen options. About one case in eight follows an option that is not chosen: only our own tools, and a [mechanical translation into Rust](tools/rust), calculate those. `compare.py` says how many it left out.
-
-*The whole year.* The Bbio, the energy use (Cep) and the summer comfort (degree-hours) of one invented house were each calculated by two programs that agree to rounding. They share the components and the order of the steps, so this shows that the parts fit, not that the readings are right. The same house was also calculated with a machine that cools, with a buffer tank, and with a wood stove, solar hot water and panels, and so was a small block of flats with two groups. The totals changed on 24 December 2026, and an AI agent with only this folder, without results or programs, has found the new ones as well. For the buffer tank our own program was corrected after the comparison, so its agreement is weaker evidence. [YEAR.md](YEAR.md) has the results and `tools/rust/run.sh` repeats them. No result here has been compared with the official calculation engine.

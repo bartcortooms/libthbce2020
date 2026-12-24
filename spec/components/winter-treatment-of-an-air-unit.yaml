@@ -71,7 +71,7 @@ inputs:
   q_m_sou_cond: { unit: kg/s, from: [flows-of-a-balanced-ventilation-unit, flows-of-an-air-handling-unit], take: one, run: neutral, meaning: 'mass that passes the supply fan (Eq. 430, p. 367)' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: 'outdoor air temperature in this hour, which steers the coil' }
   Aut_ch: { unit: '1', from: season-of-a-network, meaning: '1 if the unit is in its heating season (Eq. 409, p. 363)' }
-  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. If the project ties it to a ground water loop (Type_Surventilation_PH = 1, p. 347), also 1 while the pump of that loop runs outside the heating season, see stronger-ventilation-with-the-pump of ground-water-loop. It switches the coil and the humidifier off (Eq. 778, p. 469)' }
+  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. The pump of a ground water loop never starts it in the heating season. It switches the coil and the humidifier off (Eq. 778, p. 469)' }
   Is_prechaud: { unit: choice, one_of: ['0', '1'], meaning: '1 if the unit has a preheating coil that follows the outdoor temperature (Table 61, p. 345)' }
   T_ex_prechaud: { unit: degC, meaning: 'the coil works only while it is colder than this outdoors (Table 61, p. 346). Any number without the coil' }
   T_cons_prechaud: { unit: degC, meaning: 'temperature to which the coil warms the air (Table 61, p. 345). Any number without the coil' }

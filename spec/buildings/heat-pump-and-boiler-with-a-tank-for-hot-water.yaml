@@ -20,7 +20,7 @@ things:
   pump:
     is: "an electric heat pump: first of the cascade for the rooms, main heater of the tank"
     part_of: tank
-    words: [heats-rooms, makes-hot-water, main-heater, heat-pump-without-limits]
+    words: [heats-rooms, makes-hot-water, main-heater]
     words_for: { heating: [heater-without-a-tank, in-a-cascade] }
     runs: { heat-pump-hot-water-before-heating: all, heat-pump-in-an-hour: [heating], heat-pump-at-full-load: [heating, hot-water], yearly-efficiency-of-a-heater: all, exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], demand-on-one-of-several-heaters: [heating], yearly-energy-of-a-generation: [heater], source-electricity-by-use: all, electricity-of-one-machine: all, heat-pump-air-source-fans: all }
   boiler:

@@ -143,6 +143,11 @@ readings:
     chosen: the-others-count
     because: The page asks of each surface whether both its faces touch heated rooms, and the paragraph on joints explains when that fails. Against it, that paragraph says « ceux-ci », the two buildings, and not the wall.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: nothing-counts
+      against: 'Page 64 says that the two buildings, « ceux-ci », cannot count as touching if there is such a joint.'
   joint-open-on-one-side:
     kind: gap
     question: Does a wall count as shared if its joint is open to the outside but no air can pass through to the other side?

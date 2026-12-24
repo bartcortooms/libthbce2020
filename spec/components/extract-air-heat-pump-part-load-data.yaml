@@ -1,6 +1,6 @@
 id: extract-air-heat-pump-part-load-data
 title: What a heat pump on extracted air uses at rest, and how it works below full load
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -137,8 +137,9 @@ readings:
     options:
       smaller:
         says: Smaller, 0.9 times if justified and 0.8 times if declared, as printed.
+        effect: as-printed
       larger:
-        says: Larger, 1.1 times if justified, as in sheet 8.23. For declared we take 1.2 by the same step. No page has that number.
+        says: Larger, 1.1 times if justified, as in sheet 8.23. For declared we take 1.2, the printed step of 20 percent turned the other way. No page has that number for this share.
         sets:
           Taux_util: >
             Taux if Statut_taux == 'certified' else (1.1 * Taux if Statut_taux == 'justified' else (1.2 * Taux if Statut_taux == 'declared' else taux_defaut))
@@ -147,17 +148,18 @@ readings:
         sets:
           Taux_util: >
             Taux if Statut_taux == 'certified' else (Taux / f_justified if Statut_taux == 'justified' else (Taux / f_declared if Statut_taux == 'declared' else taux_defaut))
-    chosen: smaller
+    chosen: larger
     because: >
-      The factors are printed clearly behind each status, and the result can be calculated and is possible. But it rewards a maker who proves less, against every other correction of this sheet. Sheets 8.23 (p. 808) and 16.5 (p. 1446) multiply a justified share by 1.1. The two factors are those for a COP, where smaller is worse, so they were probably copied.
+      Reason A. FAQ RE2020 046 of the ministry says that a value without a certificate, justified or declared, is « dégradée », and Annexe II has a penalty for them, « une pénalisation plus ou moins importante » (§ 2.4.1, page numbered 40). This share is power that the machine uses, so a smaller one would reward a maker who proves less. Sheets 8.23 (p. 808) and 16.5 (p. 1446) multiply a justified share by 1.1. They have no factor for a declared one, but other power for auxiliaries that is only declared takes 1.2 (pp. 830 and 897). Against it, the factors are printed clearly behind each status, the result can be calculated and is possible, and Annexe II leaves it to the method to say which data are concerned and which penalties apply. The two factors are those for a COP, where smaller is worse, so they were probably copied.
       The effect is small: 2 % at rest of 1.3 kW is 26 W, and a factor changes that by a few watts.
+      Two judges who saw only the official texts chose this apart from each other, both 90 % sure of the direction, and 80 and 75 % of 1.2.
     in_2012: A justified share is multiplied by 1.1 (p. 791).
     status: 'The page is clear, and sheets 8.23 and 16.5 correct the other way. No official answer known.'
     doubt:
-      level: high
-      sign: probable-misprint
-      would_choose: larger
-      against: 'Two other sheets multiply a justified share by 1.1 (pp. 808 and 1446). A smaller share for less proof favours the machine, against every other correction in this sheet.'
+      level: medium
+      sign: judged-again
+      would_choose: smaller
+      against: 'Page 1471 prints 0.9 and 0.8 for this very share.'
   nominal-power:
     kind: gap
     question: To which power does the share at rest refer?
@@ -285,9 +287,9 @@ domain:
   - { require: LRcontmin_util <= 1, because: 'see the reading smallest-load-above-full-load' }
 
 properties:
-  - name: a justified share is nine tenths of a certified one, and a declared one eight tenths
+  - name: a justified share is eleven tenths of a certified one, and a declared one twelve tenths
     when: Statut_taux != 'default'
-    zero: "10 * Taux_util - (10 if Statut_taux == 'certified' else (9 if Statut_taux == 'justified' else 8)) * Taux"
+    zero: "10 * Taux_util - (10 if Statut_taux == 'certified' else (11 if Statut_taux == 'justified' else 12)) * Taux"
   - name: a default machine uses a fiftieth of its power at rest
     when: Statut_taux == 'default'
     zero: "50 * W_aux_0 - W_per_kW * (Pabs_pivot_ch_melange if air == 'mixed' else Pabs_pivot_ch_air_extrait)"

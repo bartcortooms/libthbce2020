@@ -10,7 +10,7 @@ summary: >
   The waste water of a building holds only so much heat. When little of it is left, the heat pump cannot give what it could with a full tank. This component says how much heat one machine can give in this hour with the heat that the tank of its source still has.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per hour, after the last run of heat-pump-at-full-load and before heat-pump-in-an-hour, which takes the smaller of this limit and the heat at full load. Choose waste-water there for its input air.
+  Run it once per hour, after the last run of heat-pump-at-full-load and before heat-pump-in-an-hour, which takes the smaller of this limit and the heat at full load. Choose waste-water there for its input air. If the machine warms a tank through an exchanger, run it twice, each time after heat-pump-at-full-load: the first result, at the temperature of the tank, goes to exchanger-of-a-tank-heater, with limited there, and the second to heat-pump-in-an-hour.
   Give it P_max_source_amont of waste-water-vat-heat for the system ERS, and P_max_amont of waste-water-tank for the system Facteur 7.
   heat-pump-in-an-hour then lowers the heat, and with it the electricity of the compressor: see its reading electricity-when-the-waste-water-is-the-limit.
 

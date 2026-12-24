@@ -18,6 +18,7 @@ how_to_use: >
   Run it only for an electric machine from extract air to fresh air, for heating or cooling, or from extract air to hot water, once per hour and per service, between the full-load performance and the load of the hour. Outdoor air and the air of an unheated space have no such limit: the sheet names only extract air. See the reading kinds-of-machine.
   Order within the hour: heat-pump-air-source; full load, which gives Pabs_pc and the product Pabs_pc × COP_pc; this component; then the smaller of that product and Pfou_source_amont_maxi (Eqs. 1291 and 1292, p. 813).
   heat-pump-at-full-load gives Pfou_pc_brut and Pabs_pc. heat-pump-in-an-hour takes Pfou_source_amont_maxi and does the comparison.
+  If the machine warms a tank through an exchanger, run it twice, each time after heat-pump-at-full-load: the first result, at the temperature of the tank, goes to exchanger-of-a-tank-heater, with limited there, and the second to heat-pump-in-an-hour.
   Equation 1291 prints Pprev in place of Pfou, a slip: Eq. 1292 and the sentence below them have Pfou.
   Equation 1291 lowers the heat of the machine and not its electricity, while Eq. 1455 assumes that both fall together. This changes the electricity in every hour in which the air is the limit. See the reading electricity-when-the-air-is-the-limit of heat-pump-in-an-hour.
 
@@ -176,7 +177,7 @@ readings:
     in_2012: Page 868 has the same two meanings.
     status: 'Table 243 settles it: it gives a highest temperature for cooling and a lowest for heating.'
   machine-for-several-services:
-    kind: gap
+    kind: wording
     question: Does the limit hold for a machine that makes hot water and also heats or cools?
     where: The conditions on Idfougen, p. 929, and Table 243, p. 916, against p. 753
     options:
@@ -189,7 +190,7 @@ readings:
     chosen: each-service
     because: >
       Page 753 numbers these machines 4 to 6, which p. 929 does not mention. But p. 813 gives the limit for every generator on extract air, by the kind of machine and with one line for each service, and has no condition on that number. The air is no warmer for a machine with two services.
-    status: No official answer known.
+    status: 'Page 813 settles it: the limit holds for every generator on extract air, with a line for each service.'
   standby-power:
     kind: contradiction
     question: Does the electricity in Eq. 1455 include the standby power of the machine?

@@ -15,14 +15,14 @@ summary: >
   This component gives both for one hour. The boiler must supply what the groups ask for plus these losses. It also says which part of the pump's electricity counts for each group.
 how_often: { is: hour, page: 608 }
 how_to_use: >
-  Run it once per hour for each shared network with water that heats, after pipes-between-groups, which gives its temperature and flow. Its Q_sys_ch then takes the place of Q_sys_ch of pipes-between-groups, which has no losses in it, in
+  Run it once per hour for each shared network with water that heats, after pipes-between-groups, which gives its temperature and flow. Its Q_sys_ch then takes the place of Q_sys_ch of pipes-between-groups, which has the losses of the pipes in the groups and not those of the shared pipes, in
   generation-control, temperature-of-a-generation and demand-of-a-group-on-the-generators. Without shared pipes, as in a house, it can be left out. With lengths of 0 and the pump none it changes nothing.
   Do not run it for heaters that warm the air directly. Such a network has no losses and no pump (Eqs. 919 and 920, p. 607).
   phi_pertes_vc_dp and phi_aux_vc_dp go to recovered-losses, which gives part of that heat back to the groups. W_aux_dp goes to energy-use-of-a-zone-or-building: for a group its own elements, for the building all of them.
   Rat_surf_dess_ch goes to demand-of-a-group-on-the-generators as Rat_surf_dess, added over the networks of the group. recovered-losses shares the losses by the whole floor areas of the groups, which is not the same if a group also has other heaters: see its reading area-share-of-heating-networks.
   Two pipes that heat in winter and cool in summer are described as two networks (p. 588). The page does not say how to enter their length and pump. Give them in full to each: each counts only in hours in which its own network runs.
   A network whose emitters have no share in the heating of their group serves no area. If that holds for all of them, the component refuses, also in an hour without demand.
-  Left out: the temperatures, the flow and the restart (Eqs. 888, 895 to 901, 903, 904, 906, 918 and 921, and the rest of Eqs. 905 and 907), which are in pipes-between-groups, cooling (Eqs. 909 to 917, pp. 600 to 602, and Eqs. 929 to 936, p. 609), which is in cooling-pipes-between-groups and losses-of-the-shared-cooling-pipes, and the networks of air handling units, which are in pipes-to-an-air-handling-unit and losses-of-the-pipes-to-an-air-handling-unit.
+  Left out: the temperatures, the flow and the restart (Eqs. 888, 895, 897, 898, 900, 903, 904, 906, 918 and 921, and the rest of Eqs. 905 and 907), which are in pipes-between-groups, the coil in the supply air (Eq. 899, p. 596), which is in balanced-ventilation-with-a-heat-pump and balanced-ventilation-with-recirculated-air, the fixed 100 °C as lowest temperature of a network for heating (Eq. 901, p. 597), which nothing for heating uses, cooling (Eqs. 896 and 909 to 917, pp. 595 and 600 to 602, and Eqs. 929 to 936, p. 609), which is in cooling-pipes-between-groups and losses-of-the-shared-cooling-pipes, and the networks of air handling units, which are in pipes-to-an-air-handling-unit and losses-of-the-pipes-to-an-air-handling-unit.
 
 indexes:
   ds: { meaning: 'one heating network inside a group, printed ds, that these shared pipes supply. Several can lie in one group. Pass them in the same order as to pipes-between-groups' }
@@ -307,7 +307,10 @@ readings:
             else Mod_pertes * (0.5 * min(1, q_eff / q_nom_ch) + 0.5 * min(1, q_eff / q_nom_ch) ** 2) ** (2 / 3)))
     chosen: as-printed
     because: >
-      The equation prints no limit, and the text does not speak of this case. It arises only if a group network with variable flow needs more than its design flow, or if a lowest flow is above it. The same question stands for the pump of a group, see more-than-the-design-flow of temperatures-of-the-heating-pipes.
+      The equation prints no limit, and the text does not speak of this case. It arises only if a group network with variable flow needs more than its
+      design flow, or if a lowest flow is above it. The same question stands for the pump of a group, see more-than-the-design-flow of
+      temperatures-of-the-heating-pipes. Against it, Eq. 1908 (p. 1138) limits the same kind of ratio to 1 for the pump of a tank, and calls the relation
+      similar to that of a heating pump.
     in_2012: The same equation (Eq. 968, p. 581).
     status: No official answer known.
   networks-that-take-turns:

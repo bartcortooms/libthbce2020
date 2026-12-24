@@ -191,7 +191,7 @@ readings:
     in_2012: The same equations (Eqs. 1438, 1451 and 1460, pp. 961, 964 and 966).
     status: No official answer known.
   wire-behind-a-central-tank:
-    kind: gap
+    kind: wording
     question: Does the water in a pipe with a wire also leave as warm as the central tank, if the homes have backup heaters?
     where: Eq. 1741, p. 1079, against Eq. 1753, p. 1083, with p. 1205
     options:
@@ -205,9 +205,9 @@ readings:
     because: >
       Eq. 1741 stands in the section on loops, and the section on wires has only Eq. 1753. The sheet of that solar system assumes a loop (p. 1205), so the case should not arise. Against it, the sentence above Eq. 1741 speaks of shared pipes without naming a loop, and water does not leave a tank warmer than the tank is.
     in_2012: The same equations in the same sections (Eqs. 1439 and 1451, pp. 961 and 964).
-    status: No official answer known.
+    status: 'Page 1205 settles it: these pipes are « supposée bouclée ».'
   heat-of-a-wire:
-    kind: gap
+    kind: wording
     question: Do the rooms get back a part of the heat that a pipe with a wire loses inside the heated volume?
     where: Pages 1083 and 1084, with Eq. 2361, p. 1339
     options:
@@ -219,10 +219,13 @@ readings:
         in: recovered-losses
     chosen: recovered
     because: >
-      The sheet calculates this loss apart for a wire too, Table 280 lists it as a result for every kind of network, and Eq. 2361 names no exception. The pipe gives the same heat to the rooms, whatever warms the water. Against it, pp. 1083 and 1084 say that these losses
-      are not added to the losses of the hot water pipes. The heading and sentence with Eq. 1761 show what follows from that: the generation does not have to supply them. The input decides there, so no formula changes here.
+      The sheet calculates this loss apart for a wire too, Table 280 lists it as a result for every kind of network, and Eq. 2361 names no exception. The
+      pipe gives the same heat to the rooms, whatever warms the water. Against it, pp. 1083 and 1084 say that these losses are not added to the losses of
+      the hot water pipes. The heading and sentence with Eq. 1761 show what follows from that: the generation does not have to supply them. The input
+      decides there, so no formula changes here. Page 1078 lets each group served recover the heat lost inside the heated volume, before it treats loops and
+      wires apart.
     in_2012: The same sentences and equations (pp. 964 to 966). We did not look up the sheet on recovered heat.
-    status: No official answer known.
+    status: 'Page 1078 settles it, in its part for every kind of network.'
   holidays-with-a-running-pump:
     kind: contradiction
     question: Do the pipes lose heat on days without hot water if the pump or the wire keeps working?

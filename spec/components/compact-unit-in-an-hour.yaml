@@ -263,7 +263,7 @@ readings:
     because: One number cannot lead to two paths. The words under it say cycles for the one and continuous for the other, and p. 751 gives 1 to a compressor that can slow down and 2 to one that cannot. A figure of the same form on p. 1809 has 2 at this place. With 1 for the minimum load the formulas for cycles are those of Eqs. 1301 and 1302.
     status: The text itself settles it. No official answer known.
   lines-that-the-figures-cut-off:
-    kind: gap
+    kind: wording
     question: What stands in the lines that the boxes of the figures cut off, and what are COP_pc_net, COP_LRcontmin_net and Pcompma_LR?
     where: The four boxes of pp. 1747, 1752 and 1757
     options:
@@ -275,7 +275,7 @@ readings:
           Pcompma_LR: 0 * Pabs_pc
     chosen: as-sheet-8.23
     because: Page 1742 takes the calculation at part load from section 8.23.3.7.4. The lines that can be seen are its formulas, and the sum of the last box has the cost of the starts by name. Page 1809 prints a figure of the same form whole for another machine, with these formulas, and 0 for the starts in continuous running.
-    status: 'No official answer known. Page 1809 prints a figure of the same form whole.'
+    status: 'Page 1742 settles it: the calculation at part load is that of section 8.23.3.7.4.'
   tables-for-the-rooms:
     kind: contradiction
     question: Which tables hold for heating and cooling, those for water or those for air?
@@ -365,7 +365,7 @@ readings:
       level: medium
       sign: outvoted
       would_choose: limited
-      against: 'Page 813 limits the power of every machine on extracted air, for heating, hot water and cooling. heat-pump-extract-air-limit does so for the units of sheet 16.18 that have no exchanger at work.'
+      against: 'Page 813 limits the power of every machine on extracted air, for heating, hot water and cooling. heat-pump-extract-air-limit does so for the units of sheet 16.18 that are entered as machines from extract air to fresh air.'
   hot-water-before-cooling:
     kind: contradiction
     question: Which comes first in an hour with a demand for both, hot water or cooling?

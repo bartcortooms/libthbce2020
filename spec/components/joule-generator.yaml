@@ -154,7 +154,9 @@ readings:
         effect: not-calculated
     chosen: refused
     because: >
-      Table 112 gives the demand no lower limit. A negative one would earn electricity, which a heater cannot do. A demand for heat is not negative. Only cold water above 40 °C would make that of hot-water-needs negative. The text does not ask for a check.
+      Table 112 gives the demand no lower limit. A negative one would earn electricity, which a heater cannot do. A demand for heat is not negative. Only
+      cold water above 40 °C would make that of hot-water-needs negative. The text does not ask for a check. For burners Table 123 (p. 711) gives the same
+      demand a minimum of 0.
     in_2012: Table 108, p. 672, and Eq. 1109, p. 674, are the same.
     status: No official answer known.
   what-is-taken-off:
@@ -187,7 +189,7 @@ readings:
     in_2012: Table 108, p. 673, and Eq. 1107, p. 674, have the same two names.
     status: The text itself settles it.
   what-becomes-of-the-rest:
-    kind: gap
+    kind: wording
     question: Does the heat that is left over go to another heater or to the next hour?
     where: Table 112, p. 691
     options:
@@ -201,9 +203,9 @@ readings:
       The description names both ways and no formula of the sheet uses the rest of the hour before. Sheet 8.17 calculates the demand carried over for all generators together (Eq. 1028, p. 677) and corrects the demand for it before the heater is called
       (p. 673). Adding it here too would count it twice.
     in_2012: Table 108, p. 673, has the same description.
-    status: No official answer known. Sheet 8.17 answers it for heaters without a tank.
+    status: 'Pages 673 and 681 settle it: sheet 8.17 carries the rest over.'
   use-of-the-demand:
-    kind: gap
+    kind: wording
     question: What if heat is asked for another use than the one the heater is for?
     where: id_fonction and id_fougen in Table 112, p. 690, with p. 674
     options:
@@ -221,7 +223,7 @@ readings:
       Table 112 has id_fonction for generators with several functions, and this heater has one (p. 692). Sheet 8.17 calls, for each use, the generators that take part in it (p. 674). It also says there that id_fonction
       steers the calculation, so the third option would hold if the two ever differed. The text asks for no check.
     in_2012: Table 108, p. 672, describes both in the same way.
-    status: No official answer known.
+    status: 'Pages 674 and 692 settle it together: a heater is called only for its own use.'
   functions-of-the-table:
     kind: contradiction
     question: May an electric heater of this sheet cool, or serve both rooms and hot water?

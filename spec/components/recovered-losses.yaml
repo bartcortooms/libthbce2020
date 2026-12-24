@@ -157,7 +157,7 @@ readings:
       would_choose: left-out
       against: 'The last sentence of §11.1.1 (p. 1334) says that the electricity used by the heater itself is not recoverable. Table 324 also lists a separate quantity for it, which no equation uses.'
   networks-of-air-handling-units:
-    kind: gap
+    kind: wording
     question: Do the pipes and pumps that supply air handling units warm the group?
     where: §11.1.3.2, p. 1338, with Eq. 944, p. 616, and Table 105, p. 621
     options:
@@ -176,7 +176,7 @@ readings:
       groups. Against it, neither the table of names nor any equation here mentions them. Homes without an air handling unit
       are not concerned.
     in_2012: This sheet has no term for them either (pp. 1122–1126).
-    status: No official answer known.
+    status: 'Pages 568 and 616 settle it together.'
   energy-or-power:
     kind: contradiction
     question: Is the heat recovered an energy or a power?
@@ -254,7 +254,7 @@ readings:
       would_choose: whole-groups
       against: 'Page 1338 shares the losses by the floor areas of the groups. Table 324 (p. 1335) defines only one ratio for shared networks, with the area of the group.'
   solar-pipes:
-    kind: gap
+    kind: wording
     question: Where does the heat lost by the pipes of a solar installation enter?
     where: The list on p. 1334 and the figure on p. 1035 against Eqs. 2355 to 2362
     options:
@@ -268,7 +268,7 @@ readings:
       Page 1334 lists this heat and the figure sends it to this sheet, but no equation names it. For solar installations with decentralised tanks, Eq. 2059 (p. 1196) puts it in the total of the generation. A
       separate term would count it twice there. Page 1170 says for every solar installation that this heat is added up with that of all other heaters of the generation.
     in_2012: The list is the same (p. 1121), and so is the sentence on the sum (p. 1002).
-    status: The words of p. 1170. This sheet does not repeat them.
+    status: 'Pages 1170 and 1196 settle it.'
   central-tank-of-a-cescai:
     kind: contradiction
     question: Does the heat lost by the central tank of a CESCAI, a solar installation with a central tank and heaters per dwelling, warm the groups?
@@ -315,7 +315,7 @@ readings:
       would_choose: served-area
       against: 'Page 591 defines ratios with the area that the network serves, separately for heating and cooling. Page 1039 also has a ratio with the areas of the heating emitters.'
   area-share-of-a-generation:
-    kind: gap
+    kind: contradiction
     question: How does a group count that a generation supplies for one service only, such as hot water?
     where: Table 324, p. 1335, and p. 1173
     options:
@@ -326,10 +326,11 @@ readings:
         effect: not-calculated
     chosen: in-full
     because: >
-      Table 324 has one ratio for all services together, and Eq. 2362 uses one. Against it, p. 1173 defines the same symbol for hot water only, in the sheet on solar installations with
-      decentralised tanks, with another one for heating. If every group gets all services, both are the same. The input decides, so no formula changes.
+      Table 324 has one ratio for all services together, and Eq. 2362 uses one. Against it, p. 1173 defines the same symbol for hot water only, in the sheet
+      on solar installations with decentralised tanks, with another one for heating. If every group gets all services, both are the same. The input decides,
+      so no formula changes. Page 666 calculates the ratio once, for the groups that the generation serves, by their floor areas.
     in_2012: The same words in the table of this sheet (p. 1122).
-    status: No official answer known.
+    status: 'Page 666 has one ratio for all services, and p. 1173 defines the same symbol for hot water only. No official answer known.'
   direct-geocooling:
     kind: contradiction
     question: Does the heat that direct geocooling exchanges with the rooms enter here, and is a share of it taken?
@@ -369,7 +370,7 @@ readings:
       would_choose: half-of-everything
       against: 'Eq. 1632 (p. 986) gives the heat of pipes and fan as one total, without a split. Page 1339 sends half of the heat of equipment in general to the air.'
   sign-of-cooling-pipes:
-    kind: gap
+    kind: wording
     question: Do cooling pipes and cold equipment cool the group or warm it?
     where: Eqs. 2356 and 2360, p. 1338, with Eq. 882, p. 587, and Eq. 931, p. 609
     options:
@@ -384,7 +385,7 @@ readings:
       This sheet adds heating and cooling pipes and says nothing of a sign. The two equations that calculate the losses of cooling pipes limit them to at most 0. A
       cold pipe takes heat from the room. Pages 567 and 631 speak of recoverable cold as well as heat. For geocooling, Eqs. 1605 and 1607 (p. 981) give a negative number for the pipes that
       bring the water and Eqs. 1621 (p. 984) and 1627 (p. 985) a positive one for those that take it back, though the water gets warmer in both. That is a fault of sheet 8.31. The readings sign-of-the-pipes-back of emitter-cooled-by-the-ground and sign-of-the-shared-pipes-back of return-from-emitters-cooled-by-the-ground make all four negative. The input decides, so no formula changes.
-    status: Follows from Eqs. 882 and 931. This sheet does not say it.
+    status: 'Eqs. 882 and 931 settle it: these losses are at most 0.'
 
 domain:
   - { require: phi_vent_loc_vc >= 0 and phi_th_BA_vc >= 0, because: a fan uses electricity and gives off heat }

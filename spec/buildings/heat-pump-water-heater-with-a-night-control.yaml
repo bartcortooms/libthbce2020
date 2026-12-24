@@ -35,7 +35,7 @@ things:
   pump:
     is: 'the heat pump on outdoor air, the main heater of the tank'
     part_of: tank
-    words: [makes-hot-water, main-heater, heat-pump-without-limits, not-in-a-cascade]
+    words: [makes-hot-water, main-heater, not-in-a-cascade]
     runs: { heat-pump-performance-table: [hot-water], heat-pump-part-load-data: [hot-water], heat-pump-air-source: all, heat-pump-at-full-load: [hot-water], heat-pump-in-an-hour: [hot-water], exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], source-electricity-by-use: all, electricity-of-one-machine: all, heat-pump-air-source-fans: all, yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: [heater] }
   element:
     is: 'the electric element in the tank'

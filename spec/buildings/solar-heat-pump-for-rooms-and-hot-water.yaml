@@ -27,7 +27,7 @@ things:
     is: 'the heat pump on that loop: main heater of the tank, and first of the cascade for the rooms'
     part_of: tank
     with: [loop]
-    words: [heats-rooms, makes-hot-water, main-heater, heat-pump-without-limits]
+    words: [heats-rooms, makes-hot-water, main-heater]
     words_for: { heating: [heater-without-a-tank, in-a-cascade] }
     runs: { solar-heat-pump-performance-table: all, heat-pump-part-load-data: [heating, hot-water], heat-pump-at-full-load: [heating, hot-water], exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], demand-on-one-of-several-heaters: [heating], solar-heat-pump-in-an-hour: all }
   element:
@@ -52,13 +52,14 @@ has_none:
   - { components: [tank-warmed-through-pipes], page: '1097, 1156', because: 'the heater gives its heat inside the tank, in the lowest zone (Eq. 1947), and not through water that enters higher up' }
   - { components: [exchanger-for-hot-water-in-an-hour, tank-that-keeps-a-loop-warm], page: '1138', because: 'no exchanger for hot water stands beside the tank, so there is no pump for one' }
   - { components: [tank-draw-for-heating-through-an-exchanger], page: '1118, 1120', because: 'no exchanger for the heating stands beside the tank, so there is no pump for one' }
-  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity, waste-water-heat-pump-pump], page: '1558, 1559, 1575, 1576', because: 'The source is a loop of solar collectors, not outdoor air, ground water, waste water or a tower. Its pumps count with the solar heat pump: see the readings electricity-of-the-pumps of solar-heat-pump-in-an-hour and pump-of-the-collectors' }
+  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity, waste-water-heat-pump-pump], page: '1558, 1559, 1575, 1576', because: 'The source is a loop of solar collectors, not outdoor air, ground water, waste water or a tower. Its pumps count with the solar heat pump: see the reading electricity-of-the-pumps of solar-heat-pump-in-an-hour' }
 left_out:
   - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'whether the building has a lift or an escalator is not described. Its electricity would come on top' }
   - { components: [fans-of-the-emitters, emitter-cooled-by-the-ground], page: '524, 971, 986', because: 'The file does not say whether the emitters have fans, or whether ground water cools the rooms. The electricity of such fans and pumps, and that cold, would come on top' }
   - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes], page: '595, 608, 609', because: 'The block counts as one group, and the file gives all heating pipes to that group. It describes no cooling. Shared pipes of either kind would add losses and a pump' }
 
 expected:
+  - { input: exchanger-of-a-tank-heater@pump/base.Pfou_source_amont_maxi, from: without-effect, page: '813, 1149, 1558', because: 'The flowchart of this machine gives no greatest heat from its loop (p. 1558), so source_limitee is unlimited and this number does not count' }
   - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_3_50, heat-of-several-heaters@generation/heating.Q_cef_engen_compte], zero: [tank-totals@tank.Q_cef_3_engen, tank-totals-with-a-backup@tank.Q_cef_3_engen_ap], page: '1389, 688, 670', because: 'one group, so the results are taken at once. The other parts are 0' }
   - { input: generation-control@generation/heating.Q_sys, from: [pipes-between-groups@building.Q_sys_ch], page: '656, 668' }
   - { input: generation-control@generation/heating.id_encl, from: without-effect, page: '670, 680', because: 'Heating is switched by the heating season Autch, not by this indicator.' }
@@ -176,7 +177,7 @@ expected:
   - { input: solar-heat-pump-in-an-hour@pump/hot-water.theta_avant, from: [loop-of-unglazed-collectors@loop.theta_boucle], page: '1558' }
   - { input: solar-heat-pump-in-an-hour@pump/heating.Q_req, from: [demand-on-one-of-several-heaters@pump/heating.Q_req], page: '680, 1559' }
   - { input: solar-heat-pump-in-an-hour@pump/heating.en_service, from: [demand-on-one-of-several-heaters@pump/heating.appel], page: '680' }
-  - { input: solar-heat-pump-in-an-hour@pump/heating.i_ecs_seule, from: without-effect, page: '1559', because: 'The flowchart for the rooms does not use idECS_seul, and it is not called outside the season.' }
+  - { input: solar-heat-pump-in-an-hour@pump/heating.Aut_ch, from: without-effect, page: '1558, 1559', because: 'The mark idECS_seul, which follows from the season, stands in the flowchart for hot water only (p. 1558). That for the rooms does not have it' }
   - { input: solar-heat-pump-in-an-hour@pump/heating.R_puis_dispo, from: [solar-heat-pump-in-an-hour@pump/hot-water.R_puis_reste], page: '1558, 1559', because: 'The rooms get the part of the hour that the hot water leaves, 1 - LR' }
   - { input: solar-heat-pump-in-an-hour@pump/heating.theta_aval, from: [temperature-of-a-generation@generation.theta_aval_ch], page: '671-672, 1559' }
   - { input: solar-heat-pump-in-an-hour@pump/heating.theta_avant, from: [solar-heat-pump-in-an-hour@pump/hot-water.theta_sortie_PAC], page: '1559' }

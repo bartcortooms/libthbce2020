@@ -199,7 +199,7 @@ readings:
     in_2012: Eqs. 909 and 910, pp. 544 and 545, have the same tests.
     status: The equations. No official answer known.
   return-out-of-season:
-    kind: gap
+    kind: wording
     question: Does a restart begin for people who return on a day on which the season is closed?
     where: §8.5.3.3, pp. 560–561, with Table 91, p. 557, and p. 554
     options:
@@ -214,7 +214,7 @@ readings:
       The page tests Autch,eff(j) and Autfr,eff(j), where j is the day of the simulation, while the return is up to six hours ahead. A return shortly after midnight on the first day out of season
       can therefore start the heating the evening before. The page does not mention this case. It concerns the last hours of a season only.
     in_2012: Page 544 has the same condition for heating and p. 545 for cooling.
-    status: No official answer known. The indicator with the day j supports the choice.
+    status: 'Page 560 settles it as printed: only the season of the calculated day is tested.'
   no-programmer:
     kind: gap
     question: What holds for heating without any programmer?

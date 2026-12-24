@@ -207,7 +207,7 @@ readings:
     in_2012: The same two descriptions, pp. 39 and 40, and the azimuth in Table 2, p. 44. It does not help.
     status: No official answer known.
   moment-of-the-sun-position:
-    kind: gap
+    kind: wording
     question: At which moment of the hour does the position of the sun hold?
     where: Table 1, pp. 28–29
     options:
@@ -225,7 +225,7 @@ readings:
       irradiances are averages over it. Table 1 also mixes UTC and UTC + 1. Do not mix it
       with a position calculated elsewhere.
     in_2012: The same lists, pp. 39–40, without a moment either.
-    status: No official answer known.
+    status: 'Table 1 and p. 31 settle it: the position comes with the weather. Which moment it stands for is not said.'
   sun-below-the-horizon:
     kind: gap
     question: What happens when the weather gives a sun below the horizon?

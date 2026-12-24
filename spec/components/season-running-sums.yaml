@@ -277,7 +277,7 @@ readings:
     in_2012: The same table (p. 82) and the same sums (pp. 84 and 89).
     status: The equations.
   autumn-in-a-group-heated-by-others:
-    kind: gap
+    kind: wording
     question: How does a group get its own heating season back in autumn if the season of another group already heats it?
     where: Eqs. 68 to 70 and 81, pp. 86 and 89, with Eqs. 839 and 840, p. 554
     options:
@@ -292,7 +292,7 @@ readings:
       The equations have no exception. In spring the sum waits until Aut_ch_eff is 0 (p. 86), so the text knows the case there, and in autumn it does not name it.
       The group is heated all the same, because Aut_ch_eff follows the generation (Eq. 839). Only its windows and shutters behave as between the seasons, and season-dates finds no start of its heating.
       Against it, p. 82 calls it the season of the group itself, and a group that takes heat from October to December has one.
-    status: No official answer known. The invented flats show it.
+    status: 'Eq. 81 settles it as printed. The invented flats show it.'
   clock-change:
     kind: gap
     question: What happens to the 672 hours when the clock changes?

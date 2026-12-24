@@ -59,7 +59,7 @@ readings:
     status: No official answer known.
 
   with-the-buffer-space:
-    kind: gap
+    kind: wording
     question: Does the reported loss of a wall or a bridge include the reduction by a buffer space?
     where: Eqs. 2402, 2403, 2405 and 2406, pp. 1361–1362, against Eqs. 295 and 296, p. 293, and Eqs. 304 and 305, p. 301
     options:
@@ -73,7 +73,7 @@ readings:
     because: >
       Eq. 287 (p. 287) adds up H_Th_k, the symbol of Eq. 295 and not that of Eq. 296, and Eqs. 2402 to 2405 take its results. For the bridges Eqs. 304 and 305 print the same symbol, and we do as for the walls.
       The section on the results says nothing about buffer spaces.
-    status: No official answer known.
+    status: 'Eqs. 287 and 295 settle it for walls: the sum is of the reduced losses. For bridges we do the same.'
 
 domain:
   - { require: count(group) >= 1, because: a zone has at least one group }

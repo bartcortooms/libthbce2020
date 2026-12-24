@@ -113,7 +113,7 @@ readings:
     in_2012: The steps are on pp. 147–148, Eq. 169 is on p. 146 and Eq. 286 with the mark prev on p. 195.
     status: Read in another sheet of the same text (5.5). No official answer known.
   mean-by-mass:
-    kind: gap
+    kind: wording
     question: Is the temperature of the mixture the mean by mass?
     where: Eq. (1), p. 158
     options:
@@ -128,7 +128,7 @@ readings:
       The page is explicit. Eq. 337 (p. 315) counts the vapour, so heat is not kept exactly when the giving groups differ in both temperature and humidity.
       For 1 kg at 25 °C with 0.012 and 1 kg at 18 °C with 0.006, the difference is 0.02 K.
     in_2012: Eq. 169, p. 146, is the same.
-    status: The formula as printed.
+    status: 'Eq. (1), p. 158, settles it as printed, and Eq. 130, p. 133, prints the same.'
   no-air-to-the-hall:
     kind: gap
     question: What is the air of the hall when no group gives any?

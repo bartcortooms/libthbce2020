@@ -17,7 +17,7 @@ how_to_use: >
   Run it once for each generation, the text's word for heaters that work together (p. 653). Rat_surf goes to recovered-losses as Rat_surf_gen: for each group its own element.
   List each group that the generation serves with at least one service, once. A group with several networks or services still counts once. Groups that the generation does not serve are not listed.
   The energy that the generation uses is not shared in this way, but by demand: see demand-shares-of-a-generation.
-  If no group that it serves lies in its building, all shares are 0 and the heat warms nobody. If the generation stands outside the heated volume, its phi_vc_tot in generation-totals is 0, and the shares have no effect. Only the losses of a solar-loop or a gas-water-heater stay in it, because their sheets do not ask for the place.
+  If no group that it serves lies in its building, all shares are 0 and the heat warms nobody. If the generation stands outside the heated volume, its phi_vc_tot in generation-totals is 0, and the shares have no effect. Only the losses of a solar-loop stay in it, because its sheet does not ask for the place.
 
 indexes:
   group: { meaning: 'one group of rooms that the generation serves' }

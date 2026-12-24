@@ -15,8 +15,8 @@ summary: >
   A unit with a constant flow takes the active flow while it is in use, and the neutral flow otherwise. A unit with a variable flow takes the neutral one. If water that evaporates cools its air, its flow rises with the temperature of the rooms.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per unit and per hour, after hours-of-an-air-handling-unit and cooling-season-of-an-air-unit, for a unit of type 2, 3 or 4 (p. 353). A unit of type 1 has flows-of-a-balanced-ventilation-unit. Then come fresh-air-of-an-air-handling-unit and fans-of-an-air-handling-unit, and after them the same chain as for type 1: stale-air-of-an-air-unit, exchanger-of-an-air-unit, supply-fan-of-an-air-unit, the coils and humidifiers, and supply-ducts-of-an-air-unit.
-  This is the first calculation of the hour. A unit of type 3 or 4 that then heats or cools calculates its flows once more (pp. 387 and 388), but not while stronger ventilation runs, and with direct evaporative cooling not in the cooling season (p. 387).
+  Run it once per unit and per hour, after hours-of-an-air-handling-unit and cooling-season-of-an-air-unit, for a unit of type 2, 3 or 4 (p. 353). A unit of type 1 has flows-of-a-balanced-ventilation-unit. Then come fresh-air-of-an-air-handling-unit and fans-of-an-air-handling-unit, and after them the same chain as for type 1: stale-air-of-an-air-unit, exchanger-of-an-air-unit, supply-fan-of-an-air-unit, the coils and humidifiers, and supply-ducts-of-an-air-unit. An evaporative cooler in the stale air (type_ete indirect) comes before the exchanger.
+  This is the first calculation of the hour. A unit of type 3 or 4 that then heats or cools has other flows in its second calculation, see active-flows-of-an-air-handling-unit (pp. 387 and 388), but not while stronger ventilation runs, and with direct evaporative cooling not in the cooling season (p. 387).
   A group that stands in the list more than once has a part of q_m_spec_repris in each entry: add them.
   Air drawn out is negative in all flows.
 

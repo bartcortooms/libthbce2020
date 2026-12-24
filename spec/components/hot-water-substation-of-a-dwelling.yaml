@@ -442,7 +442,7 @@ readings:
       would_choose: straight-to-the-group
       against: 'One of three judges reads the 50 % of p. 1537 as the final part: p. 1530 calls this heat the heat passed to the rooms, and the sum on p. 1339 has no term for modules.'
   electricity-of-the-modules:
-    kind: gap
+    kind: wording
     question: To which use does the electricity of the modules belong?
     where: Eqs. 2871 and 2872, p. 1537
     options:
@@ -454,8 +454,10 @@ readings:
         in: caller
     chosen: hot-water
     because: >
-      The page calls it auxiliaries of the generation, and hot water is all that these modules make. The reading own-electricity-of-a-generator there does the same for a heater. Against it, the title of the sheet says distribution. No page says where C_aux_gene goes. Cep has the same factor for both uses, so only the division over the uses changes.
-    status: No official answer known.
+      The page calls it auxiliaries of the generation, and hot water is all that these modules make. The reading own-electricity-of-a-generator there does
+      the same for a heater. Against it, the title of the sheet says distribution. No page says where C_aux_gene goes. Cep has the same factor for both
+      uses, so only the division over the uses changes. Page 631 counts the auxiliaries of a generation in the use that it serves.
+    status: 'Pages 631 and 1537 settle it together.'
 
 domain:
   - { require: count(ds_e) >= 1, because: 'a shared network supplies at least one network of a group (p. 1540)' }

@@ -1,0 +1,54 @@
+title: Rooms cooled by split units and heated by electric radiators
+about: 'One group of rooms. Split units blow cold air into them, with refrigerant and not water between the machine and the indoor units. In winter electric radiators heat the same rooms. The file follows only what the group asks of the two generations.'
+
+things:
+  building:
+    is: 'the building as a whole'
+    words: [one-group, emitters-without-pipes, not-in-the-homes]
+    runs: { legal-time: all }
+  group:
+    is: 'the rooms, one group'
+    part_of: building
+    with: [cold-generation, heat-generation, cold-network, heat-network]
+    words: [season-with-cooling]
+    runs: { heating-and-cooling-need: all, cooling-coils-of-the-emitters: all, water-balance-with-drying: all, cooling-need-with-drying: all, equivalent-emitter-of-a-group: all, equivalent-cooling-emitter-of-a-group: all, demand-of-a-group-on-the-generators: [heating, cooling] }
+  cold-generation:
+    is: 'the outdoor machine of the split units, a generation that only cools'
+    part_of: building
+    words: [cools-rooms, heater-without-a-tank, not-in-a-cascade]
+  heat-generation:
+    is: 'the electric radiators as a generation that only heats'
+    part_of: building
+    words: [heats-rooms, heater-without-a-tank, not-in-a-cascade]
+  cold-network:
+    is: 'the fictitious network of the split units, without water, pipes or losses'
+    part_of: [cold-generation, group]
+    words: [cools-rooms]
+    runs: { cooling-pipes-between-groups: all }
+  heat-network:
+    is: 'the fictitious network of the radiators'
+    part_of: [heat-generation, group]
+    words: [heats-rooms]
+    runs: { pipes-between-groups: all }
+  indoor-units:
+    is: 'the indoor units, as one emitter that only cools'
+    element: emitter
+    part_of: group
+    with: [cold-network]
+  radiators:
+    is: 'the electric radiators, as one emitter that only heats'
+    element: emitter
+    part_of: group
+    with: [heat-network]
+
+expected:
+  - { input: demand-of-a-group-on-the-generators@group/cooling.Q_sys_gr, from: cooling-need-with-drying@indoor-units.Q_sys_fr_tot_em, zero: [cooling-need-with-drying@radiators.Q_sys_fr_tot_em], page: '529, 585, 594', because: 'the coils of the units also dry the air (Eq. 828). Without water pipes the network passes that cold on as it is (Eq. 872)' }
+  - { input: demand-of-a-group-on-the-generators@group/cooling.Q_sys_ds_req, from: cooling-pipes-between-groups@cold-network.Q_sys_ds_req_fr, page: '593, 594' }
+  - { input: demand-of-a-group-on-the-generators@group/heating.Q_sys_gr, from: heating-and-cooling-need@radiators.Q_sys_ch_em, zero: [heating-and-cooling-need@indoor-units.Q_sys_ch_em], page: '585, 594', because: 'the heat of the radiators alone' }
+  - { input: demand-of-a-group-on-the-generators@group/heating.Q_sys_ds_req, from: pipes-between-groups@heat-network.Q_sys_ds_req_ch, page: '593, 594' }
+  - { input: demand-of-a-group-on-the-generators@group/cooling.Q_sys_dp, from: cooling-pipes-between-groups@cold-network.Q_sys_fr, page: '607, 668' }
+  - { input: demand-of-a-group-on-the-generators@group/heating.Q_sys_dp, from: pipes-between-groups@heat-network.Q_sys_ch, page: '607, 668' }
+  - { input: cooling-pipes-between-groups@cold-network.Q_sys_fr_ds, from: cooling-need-with-drying@indoor-units.Q_sys_fr_tot_em, page: '529, 585', because: 'the same cold for the only group of this network' }
+  - { input: pipes-between-groups@heat-network.Q_sys_ch_ds, from: heating-and-cooling-need@radiators.Q_sys_ch_em, page: '585, 593' }
+  - { input: cooling-pipes-between-groups@cold-network.Rat_eff_fr_ds, from: equivalent-cooling-emitter-of-a-group@indoor-units.Rat_eff_fr, page: '520, 593', because: 'one emitter, so the sum has one part' }
+  - { input: pipes-between-groups@heat-network.Rat_eff_ch_ds, from: equivalent-emitter-of-a-group@radiators.Rat_eff_ch, page: '520, 593', because: 'one emitter, so the sum has one part' }

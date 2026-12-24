@@ -379,7 +379,7 @@ readings:
       FAQ RE2020 008 of the ministry (on a page last changed on 20 October 2026) does not count hotels among the « bâtiments à usage d’habitation ». Lodging without a use of its own in RE2020 is housing if the private rooms have a kitchen.
     status: No official answer known on the figure. FAQ RE2020 008 of the ministry (on a page last changed on 20 October 2026) is evidence that hotels are left out.
   ten-metres-for-which-test:
-    kind: gap
+    kind: wording
     question: Do the 10 m also count when judging whether a far obstacle hides the road at all?
     where: §5.11.5.1 and the figure above it, p. 247
     options:
@@ -395,7 +395,7 @@ readings:
         in: caller
     chosen: both-tests
     because: The figure lowers the top by 10 m and draws both lines from there, the level one and the one to the road. The sentence adds 10 m to the height an obstacle needs to be counted, and does not tell the two tests apart.
-    status: No official answer known. The figure shows it.
+    status: 'The figure on p. 247 settles it.'
   high-obstacle-that-hides-nothing:
     kind: gap
     question: Is an obstacle very protective if it is higher than the storey and the road can be seen over it, as with a road on a viaduct?
@@ -487,7 +487,7 @@ readings:
     because: The page prescribes the first and allows the second for a window in a roof. It expects little difference, and none in class for a room with several windows. Near a limit there can be one.
     status: The page allows both.
   nearest-point-out-of-sight:
-    kind: gap
+    kind: wording
     question: Is the distance that to the nearest point of the road if that point is hidden?
     where: §5.11.4, p. 246
     options:
@@ -499,7 +499,7 @@ readings:
         in: caller
     chosen: nearest-point
     because: The sentence asks for the shortest distance to the nearest edge and makes no exception. Obstacles come in the next step, and act through the view.
-    status: No official answer known.
+    status: 'Page 246 settles it: the shortest distance, without a condition.'
   road-that-changes-category:
     kind: gap
     question: What if the category changes along a road?

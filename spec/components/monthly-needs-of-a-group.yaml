@@ -153,7 +153,7 @@ readings:
     in_2012: Eqs. 87, p. 108, and 204, p. 165, divide only by the area of the building or the zone. There the energy of such a group would count.
     status: No official answer known.
   light-outside-the-rooms:
-    kind: gap
+    kind: wording
     question: Does the light of shared halls, stairs and car parks count in Bbio?
     where: Eq. 2381, p. 1359, beside sheets 7.2 (p. 502) and 10.4 (p. 1327)
     options:
@@ -168,7 +168,7 @@ readings:
       separately (p. 1386).
       FAQ RE2020 004 of the ministry (last changed on 8 October 2026) goes further for blocks of flats. It says that unheated spaces « ne sont pas soumis au calcul de la performance énergétique », and names the Cep too. Sheets 10.3 and 10.4 do calculate the energy of car parks, and sheet 13.4 counts it (p. 1386). An answer does not replace the text, so both stand, and those sheets are followed as printed.
     in_2012: Eq. 91, p. 109, also adds only the lighting of the groups.
-    status: No page says it in words. FAQ RE2020 004 of the ministry (last changed on 8 October 2026) is evidence for the choice. For the Cep it contradicts the printed sheets on car parks, and both stand.
+    status: 'Pages 1356 and 1360 settle it: the needs of a zone are the sum of those of its groups.'
 
 domain:
   - { require: SHAB_gr >= 0 and SU_gr >= 0, because: an area is not negative }

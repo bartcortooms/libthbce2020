@@ -19,7 +19,7 @@ how_to_use: >
   (1) refrigeration-tank-losses. (2) Four times this component, each time followed by refrigeration-tank-zones in the run of the same name. (3) refrigeration-heat, run hot-water, and refrigeration-tank-zones, run hot-water.
   Then the rooms, with the same tank. It is warmed again between the two, unlike the tanks of the general sheet (pp. 1159 to 1161): (4) refrigeration-tank-heat-for-the-rooms and refrigeration-tank-zones, run rooms. (5) refrigeration-heat, run heating, and refrigeration-tank-zones, run heating.
   (6) refrigeration-tank-totals. A system for hot water only, and an hour outside the heating season, make steps 4 and 5 change nothing. Run them all the same: the last run gives the temperatures at the end of the hour.
-  The system is the main heater of the hot water tank, and always has a backup (p. 1836), which we take to stand in or behind the hot water tank and not in this one. For the rooms it is the first heater of the generation, before its backup (Table 422, p. 1837).
+  The system is the main heater of the hot water tank, and always has a backup (p. 1836), which we take to stand in or behind the hot water tank and not in this one. The sheet knows one hot water tank (p. 1836) and has no number of them. For several that work as one, enter one tank with their total volume, and 1 as Nb_assembl: the refrigeration would otherwise count once for each. For the rooms it is the first heater of the generation, before its backup (Table 422, p. 1837).
 
 constants:
   rho_w: { unit: kg/L, value: '1', table: '423', page: 1840, meaning: density of water }

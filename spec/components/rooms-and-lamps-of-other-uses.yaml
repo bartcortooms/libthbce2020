@@ -24,7 +24,7 @@ how_to_use: >
   Ratio_ecl_nat is entered by the rules of pp. 491 and 492: from the window, daylight reaches as deep as 2.5 times the height of the lintel above the work plane. In a deeper room only this part counts. See the reading deep-room-with-a-common-control. The share is 0 without windows, and 1 with roof windows spread evenly.
   Roof windows that are not spread evenly reach the part of the room whose distance from below their centre is less than 2.5 times their height above the work plane (p. 492).
   The table on pp. 24 to 26 calls the washrooms of the uses 18 and 25 “Sanitaires vestiaires”, and Table 78 “Sanitaires collectifs”: they are toilets here.
-  Pages 474 and 476 also list for shops an efficiency of 80 lm/W, a power of 20 W/m², 50 W/m² for light added in small shops, and the efficiency of the lamps. No formula of the sheet uses them.
+  Pages 474 and 476 also list for shops an efficiency of 80 lm/W, a power of 20 W/m², 50 W/m² for light added in small shops, and the efficiency of the lamps. No formula of the sheet uses them. See the reading weak-lamps-in-a-shop.
   In the PDF, green marks what the order of 19 March 2026 changed (legend, p. 1). In this sheet that is the minimum for shops (p. 481), two words on sports halls (p. 482) and the whole of Table 78.
 
 indexes:
@@ -115,7 +115,7 @@ inputs:
   baies_type_1: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether the halls of large volume in this group have roof windows spread evenly, printed type_baie 1 or GVU. No with only other windows, or without such a hall. Page 485 does not allow one hall with them and another without in one group. The name is ours' }
   P_ecl_tot_projet: { unit: W/m**2, per: local, meaning: 'power of all fixed lamps with their control, and of lamps at the desks, without the light that does not count (see how_to_use). It is the full power, without dimming (p. 470), printed Pecl_tot. No effect in the Bbio. For an office see P_ecl_mob' }
   P_ecl_aux_projet: { unit: W/m**2, per: local, meaning: 'power of the control while the lamps are off, without ballasts, transformers and drivers (pp. 486 and 487), printed Pecl_aux. No effect in the Bbio, or without a control that needs power' }
-  Gest_ecl_projet: { unit: choice, one_of: ['0', '1', '2', '3', '4'], per: local, meaning: 'control by presence (p. 487): 0 always on in occupied hours, 1 switch, 2 switch and clock, 3 on and off by a detector, 4 on by hand and off by a detector. With 3 and 4 the lamps must go out completely, at most 15 minutes after the last presence. In offices, meeting rooms, classrooms and multipurpose rooms a detector may switch them on only if somebody in the room did so by hand less than 6 hours before. A control that does not meet this is no 3 or 4: enter 1 or 2. No effect in the Bbio' }
+  Gest_ecl_projet: { unit: choice, one_of: ['0', '1', '2', '3', '4'], per: local, meaning: 'control by presence (p. 487): 0 always on in occupied hours, 1 switch, 2 switch and clock, 3 on and off by a detector, 4 on by hand and off by a detector. With 3 and 4 the lamps must go out completely, at most 15 minutes after the last presence. In offices, meeting rooms, classrooms and multipurpose rooms a detector may switch them on only if somebody in the room did so by hand less than 6 hours before. A control that does not meet this is no 3 or 4. The page does not say what it is then. Ours: 1 or 2 if there is a switch, otherwise 0. No effect in the Bbio' }
   Grad_ecl_projet: { unit: choice, one_of: ['0', '1', '2', '3', '4'], per: local, meaning: 'control by daylight (p. 477): 0 none and no switch, 1 switch, 2 dimmed to a constant light, 3 on and off at a threshold, 4 off at a threshold. No effect in the Bbio' }
   Fr_Grad_ecl_projet: { unit: choice, one_of: ['0', '1', '2'], per: local, meaning: 'whether the part of the room that daylight reaches has a control of its own (p. 476): 0 and 1 no, 2 yes. The table gives 0 to homes. No effect in the Bbio' }
   Ei_proj: { unit: lx, per: local, meaning: 'light that the project asks for in an office (p. 477). It is not Eiref of Table 78. No effect in other rooms: give 0' }
@@ -167,6 +167,23 @@ readings:
       sign: outvoted
       would_choose: as-declared
       against: 'Page 482 says that the lighting of all other rooms is an input, and no page prints conventional values for C.'
+  weak-lamps-in-a-shop:
+    kind: contradiction
+    question: Which power counts in the sales area of a shop if its fixed lamps are weak?
+    where: Page 474, with p. 476, against §7.1.3.2.2, p. 481
+    options:
+      at-least-4.5:
+        says: That of the project, and at least 4.5 W/m². The values of p. 474 have no effect.
+      added-lamps-below-20:
+        says: Below 20 W/m² people add lamps, as in an office. No page says how many.
+        effect: not-calculated
+    chosen: at-least-4.5
+    because: >
+      Page 474 says that below 20 W/m² a sales area needs added lamps, and gives 50 W/m² for those of small shops. No formula takes these numbers, or the efficiencies of lamps on p. 476. Page 481 prints a complete rule, and the order of 19 March 2026 wrote it, so it is the later text.
+      The sentence on added lamps on the same page stands under the heading for offices, and Table 77 defines its quantities for offices only (p. 477).
+      Against it, p. 95 still says that the method counts a part of the added lamps in sales areas.
+      Two judges who saw only the pages chose this apart from each other, both 90 % sure.
+    status: The text itself settles it.
   power-in-summer-comfort:
     kind: gap
     question: Do the minimum for shops and the lamps added in offices also count in Th-D?
@@ -206,7 +223,7 @@ readings:
       would_choose: none
       against: 'Page 491 says that Ratio_ecl_nat is the share with effective access. It gives that access to the part near the window on the condition that its lamps are controlled on their own, and p. 492 repeats the condition.'
   office-without-fixed-lamps:
-    kind: gap
+    kind: wording
     question: What does an office without fixed lamps get, if nobody gives their efficiency?
     where: Ecl_immo_projet, §7.1.3.2.3, p. 481
     options:
@@ -221,7 +238,7 @@ readings:
           complement: '1 if bureau == 1 and P_ecl_tot_projet < P_limite_bureau and P_ecl_tot_projet < Ei_proj * Eff_ecl_immo_projet else 0'
     chosen: no-light-from-no-lamps
     because: Page 481 says that the added lamps supply what the fixed ones do not. With any efficiency above 0 the formula gives 0 lux for a power of 0, so the result does not depend on the missing number.
-    status: No official answer known.
+    status: 'Page 481 settles it: added lamps supply what the fixed ones do not.'
   service-room-of-a-university:
     kind: gap
     question: Which values has the service room of a university (use 7)?
@@ -233,7 +250,10 @@ readings:
       as-in-other-uses:
         says: Those of the service rooms in all other uses.
     chosen: as-in-other-uses
-    because: Page 24 gives use 7 such a room, with 0.15 of the area, and the shares add up to 1 only with it. Table 78 has 15 service rooms in other uses, all with the same five numbers. Without them the default rooms of a university cannot be calculated.
+    because: >
+      Page 24 gives use 7 such a room, with 0.15 of the area, and the shares add up to 1 only with it. Table 78 has 15 service rooms in other uses, all with
+      the same five numbers. Without them the default rooms of a university cannot be calculated. For the list of rooms p. 69 likewise takes the nearest
+      room if one is missing.
     status: No official answer known.
   damaged-numbers:
     kind: error
@@ -313,7 +333,7 @@ readings:
       would_choose: as-declared
       against: 'Page 486 says that Pecl_aux covers all control systems, and names clocks first.'
   area-of-a-hall:
-    kind: error
+    kind: contradiction
     question: Which area divides the light of a hall without evenly spread roof windows?
     where: Einat(0), pp. 483 and 484, against the two areas on p. 482 and the remark on p. 485
     options:
@@ -324,8 +344,10 @@ readings:
       area-of-its-own:
         says: Aeclnat0, which p. 482 defines for this hall. A group has only one of the two, so here they have one name.
     chosen: area-of-its-own
-    because: As printed, the light of such a hall is divided by an area of 0, which cannot be calculated. Page 482 gives the area for exactly this case, and p. 485 uses it beside the other. The words “type 1 et/ou 0” in the first definition can also be read as both kinds of hall, and Table 77 (p. 478) gives that area for windows of type 0 or 1. The number is the same.
-    status: No official answer known.
+    because: As printed, the light of such a hall is divided by an area of 0, which cannot be calculated. Page 482 gives the area for exactly this case, and p. 485 uses it beside the other. The words “type 1 (GVU) et/ou 0 (GV)” in the first definition can also be read as both kinds of hall, and Table 77 (p. 478) gives that area for windows of type 0 or 1. The number is the same.
+    status: >
+      Page 478 gives Aeclnat01 for windows of type 0 or 1, and pp. 482 and 485 give this hall an area of its own. The number is the same. No official answer
+      known.
 domain:
   - { require: conventionnel == 1 or bureau == 0 or P_ecl_tot_projet == 0 or P_ecl_tot_projet >= P_limite_bureau or Eff_ecl_immo_projet > 0, per: local, because: 'below 10 W/m² the light of the fixed lamps of an office is their power divided by this (p. 481)' }
   - { require: 'sum_over(local, Ratio_local) <= 1 + 1 / 10 ** 9', because: 'the rooms are parts of the group. The billionth leaves room for rounding' }

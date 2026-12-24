@@ -1,0 +1,4005 @@
+{
+ "component": "active-coils-of-an-air-handling-unit",
+ "version": "0.1.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-01",
+   "origin": "independent-reading",
+   "why": "type 3, heat need in two of three groups (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 7800,
+    "tau": 1,
+    "theta_souf_CHFR": 23.026478262589173,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.85,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 9077.330939021082,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-02",
+   "origin": "independent-reading",
+   "why": "type 3, all groups (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 9300,
+    "tau": 1,
+    "theta_souf_CHFR": 23.86988643585987,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.85,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 10663.558968844702,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-03",
+   "origin": "independent-reading",
+   "why": "type 3, only a reported need: 583 gives the neutral air again (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 0,
+    "tau": 1,
+    "theta_souf_CHFR": 18.640755761581545,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.85,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-04",
+   "origin": "independent-reading",
+   "why": "as t3-heat-report-only (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 0,
+    "tau": 1,
+    "theta_souf_CHFR": 18.640755761581545,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.85,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "only-energy-left-over": "also-without",
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 828.9451839382547,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-05",
+   "origin": "independent-reading",
+   "why": "type 3 with both: the report changes nothing (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 7800,
+    "tau": 1,
+    "theta_souf_CHFR": 23.026478262589173,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.85,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 9077.330939021082,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-06",
+   "origin": "independent-reading",
+   "why": "air behind the fan warmer than needed: 599 limits at 0 (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 150,
+    "tau": 1,
+    "theta_souf_CHFR": 18.725096578908616,
+    "theta_souf2": 22.4,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.85,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-07",
+   "origin": "independent-reading",
+   "why": "air above 60 C, seventh hour: message (597) (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 101000,
+    "tau": 1,
+    "theta_souf_CHFR": 75.43023942847516,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.85,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 107634.96585872871,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-08",
+   "origin": "independent-reading",
+   "why": "as t3-heat-all (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 9300,
+    "tau": 1,
+    "theta_souf_CHFR": 23.906323486182487,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.85,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 10732.087437476559,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-09",
+   "origin": "independent-reading",
+   "why": "type 3 cooling, with drying (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -12100,
+    "tau": 1,
+    "theta_souf_CHFR": 18.62487437391188,
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "q_m_sou_cond": 1.85,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -19271.420380451378,
+    "omega_air_souffle": 0.009692485631844772,
+    "Q_latent": -6975.042854299016,
+    "trop_froid": 0
+   }
+  },
+  {
+   "id": "reader-10",
+   "origin": "independent-reading",
+   "why": "type 3 cooling, air already drier than the coil surface (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -12100,
+    "tau": 1,
+    "theta_souf_CHFR": 18.572856971963276,
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0071,
+    "q_m_sou_cond": 1.85,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -12304.559152801216,
+    "omega_air_souffle": 0.0071,
+    "Q_latent": 0,
+    "trop_froid": 0
+   }
+  },
+  {
+   "id": "reader-11",
+   "origin": "independent-reading",
+   "why": "type 3, only a reported cooling need (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": 0,
+    "tau": 1,
+    "theta_souf_CHFR": 25.362870258684374,
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "q_m_sou_cond": 1.85,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": 0,
+    "omega_air_souffle": 0.0112
+   }
+  },
+  {
+   "id": "reader-12",
+   "origin": "independent-reading",
+   "why": "coil surface 26 C above the air behind the fan 25.1 C: BP limited at 1 (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -12100,
+    "tau": 1,
+    "theta_souf_CHFR": 18.62487437391188,
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "q_m_sou_cond": 1.85,
+    "theta_dim_fr": 24,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -12296.37752615236,
+    "omega_air_souffle": 0.0112,
+    "Q_latent": 0,
+    "trop_froid": 3
+   }
+  },
+  {
+   "id": "reader-13",
+   "origin": "independent-reading",
+   "why": "coil surface equal to the air behind the fan: 606 divides by 0 (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -12100,
+    "tau": 1,
+    "theta_souf_CHFR": 18.62487437391188,
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "q_m_sou_cond": 1.85,
+    "theta_dim_fr": 23.1,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -12296.37752615236,
+    "omega_air_souffle": 0.0112,
+    "Q_latent": 0,
+    "trop_froid": 3
+   }
+  },
+  {
+   "id": "reader-14",
+   "origin": "independent-reading",
+   "why": "air to be colder than the coil surface: BP below 0, more drying than the whole stream (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -44000,
+    "tau": 1,
+    "theta_souf_CHFR": 0.8610670413298477,
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "q_m_sou_cond": 1.85,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -72140.47936585215,
+    "omega_air_souffle": 0.005556782892871509,
+    "Q_latent": -26110.319072117458,
+    "trop_froid": 3
+   }
+  },
+  {
+   "id": "reader-15",
+   "origin": "independent-reading",
+   "why": "as t3-cool-colder-than-coil (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -44000,
+    "tau": 1,
+    "theta_souf_CHFR": 0.8610670413298477,
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "q_m_sou_cond": 1.85,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "no-more-than-the-coil",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -62295.967813448406,
+    "omega_air_souffle": 0.007684474854444446,
+    "Q_latent": -16265.807519713717,
+    "trop_froid": 3
+   }
+  },
+  {
+   "id": "reader-16",
+   "origin": "independent-reading",
+   "why": "air behind the fan colder than needed: 603 limits at 0, 612 (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -500,
+    "tau": 1,
+    "theta_souf_CHFR": 25.084440676668983,
+    "theta_souf2": 20,
+    "omega_souf2": 0.0112,
+    "q_m_sou_cond": 1.85,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": 0,
+    "omega_air_souffle": 0.0112
+   }
+  },
+  {
+   "id": "reader-17",
+   "origin": "independent-reading",
+   "why": "type 4, share below 1, two groups (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 9000,
+    "tau": 0.3846802894015123,
+    "theta_souf_CHFR": 35.28528915848225,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 10022.351098895784,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-18",
+   "origin": "independent-reading",
+   "why": "need in one group, both supplied (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 4000,
+    "tau": 0.17096901751178326,
+    "theta_souf_CHFR": 35.28528915848225,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 4454.378266175904,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-19",
+   "origin": "independent-reading",
+   "why": "share above 1: 583, share 1 (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 29000,
+    "tau": 1,
+    "theta_souf_CHFR": 39.15353597727464,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 31952.487036001625,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-20",
+   "origin": "independent-reading",
+   "why": "need chosen near the greatest: continuity of 583 and 586 (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 23680,
+    "tau": 1,
+    "theta_souf_CHFR": 35.48129052488152,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 26352.602828492854,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-21",
+   "origin": "independent-reading",
+   "why": "reported need with a small need: share 1 at nominal temperature gives more than the need (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 9000,
+    "tau": 1,
+    "theta_souf_CHFR": 35.28528915848225,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 26053.71622884191,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-22",
+   "origin": "independent-reading",
+   "why": "as t4-heat-report-and-need (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 9000,
+    "tau": 1,
+    "theta_souf_CHFR": 25.348101945721552,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 10900.290767171653,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-23",
+   "origin": "independent-reading",
+   "why": "only a reported need, type 4 (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 0,
+    "tau": 1,
+    "theta_souf_CHFR": 35.28528915848225,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-24",
+   "origin": "independent-reading",
+   "why": "as t4-heat-report-only (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 0,
+    "tau": 1,
+    "theta_souf_CHFR": 35.28528915848225,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "only-energy-left-over": "also-without",
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 26053.71622884191,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-25",
+   "origin": "independent-reading",
+   "why": "as t4-heat-report-only (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 0,
+    "tau": 1,
+    "theta_souf_CHFR": 19.13565663152266,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "only-energy-left-over": "also-without",
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 1426.8024461981665,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-26",
+   "origin": "independent-reading",
+   "why": "reported need and share above 1 (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 29000,
+    "tau": 1,
+    "theta_souf_CHFR": 39.15353597727464,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 31952.487036001625,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-27",
+   "origin": "independent-reading",
+   "why": "as t4-heat-share-below-1 (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 9000,
+    "tau": 0.3853356538878932,
+    "theta_souf_CHFR": 35.28528915848225,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 10039.425779250412,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-28",
+   "origin": "independent-reading",
+   "why": "as t4-heat-share-above-1 (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 29000,
+    "tau": 1,
+    "theta_souf_CHFR": 39.153516419685076,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 31952.45721222259,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-29",
+   "origin": "independent-reading",
+   "why": "one group with long bare ducts: 595 is not the inverse (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 9000,
+    "tau": 0.3846802894015123,
+    "theta_souf_CHFR": 39.48469707693627,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 12485.753396382455,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-30",
+   "origin": "independent-reading",
+   "why": "as t4-heat-ducts-very-different (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 9000,
+    "tau": 0.3846802894015123,
+    "theta_souf_CHFR": 38.40570471928771,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 11852.808870769297,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-31",
+   "origin": "independent-reading",
+   "why": "third group without supply outlets, only extraction (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 9000,
+    "tau": 0.3755228811339566,
+    "theta_souf_CHFR": 35.28528915848225,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 9783.766582501235,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-32",
+   "origin": "independent-reading",
+   "why": "as t4-heat-group-without-outlets (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 9000,
+    "tau": 0.3853356538878932,
+    "theta_souf_CHFR": 35.28528915848225,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 10039.425779250412,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-33",
+   "origin": "independent-reading",
+   "why": "nominal 18 C below the rooms: greatest heat not positive, taken as share above 1 (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 9000,
+    "tau": 1,
+    "theta_souf_CHFR": 26.18086851099316,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 12170.1939906522,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-34",
+   "origin": "independent-reading",
+   "why": "wheel stopped by the bypass in the second calculation (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 9000,
+    "tau": 0.3846802894015123,
+    "theta_souf_CHFR": 35.28528915848225,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 10022.351098895784,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-35",
+   "origin": "independent-reading",
+   "why": "as t4-heat-exchanger-differs (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 9000,
+    "tau": 0.3846802894015123,
+    "theta_souf_CHFR": 35.28528915848225,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 10022.351098895784,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-36",
+   "origin": "independent-reading",
+   "why": "as t4-heat-exchanger-differs-2 (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 2900,
+    "tau": 0.12395253769604285,
+    "theta_souf_CHFR": 35.28528915848225,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 3229.4242429775304,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-37",
+   "origin": "independent-reading",
+   "why": "wheel running only in the second calculation (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 2900,
+    "tau": 0.12395253769604285,
+    "theta_souf_CHFR": 35.28528915848225,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 3229.4242429775304,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-38",
+   "origin": "independent-reading",
+   "why": "pump of the ground water loop in both parts of the hour (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 9000,
+    "tau": 0.3846802894015123,
+    "theta_souf_CHFR": 35.28528915848225,
+    "theta_souf2": 18.2,
+    "omega_souf2": 0.0058,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 10022.351098895784,
+    "omega_air_souffle": 0.0058
+   }
+  },
+  {
+   "id": "reader-39",
+   "origin": "independent-reading",
+   "why": "type 4 cooling with drying (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -8000,
+    "tau": 0.4817482258806974,
+    "theta_souf_CHFR": 13.793990436989267,
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -13143.605922986493,
+    "omega_air_souffle": 0.008567777422870477,
+    "Q_latent": -4757.1591902922255,
+    "trop_froid": 0
+   }
+  },
+  {
+   "id": "reader-40",
+   "origin": "independent-reading",
+   "why": "as t4-cool-share-below-1 (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -8000,
+    "tau": 0.427515944466846,
+    "theta_souf_CHFR": 13.793990436989267,
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -11663.978812985075,
+    "omega_air_souffle": 0.008567777422870477,
+    "Q_latent": -4221.627179838476,
+    "trop_froid": 0
+   }
+  },
+  {
+   "id": "reader-41",
+   "origin": "independent-reading",
+   "why": "share above 1: 584 (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -21000,
+    "tau": 1,
+    "theta_souf_CHFR": 10.79026180269698,
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -34531.60347045071,
+    "omega_air_souffle": 0.007868460631858571,
+    "Q_latent": -12498.269939582571,
+    "trop_froid": 0
+   }
+  },
+  {
+   "id": "reader-42",
+   "origin": "independent-reading",
+   "why": "as t4-cool-share-above-1 (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -21000,
+    "tau": 1,
+    "theta_souf_CHFR": 10.79026180269698,
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -34531.60347045071,
+    "omega_air_souffle": 0.007868460631858571,
+    "Q_latent": -12498.269939582571,
+    "trop_froid": 0
+   }
+  },
+  {
+   "id": "reader-43",
+   "origin": "independent-reading",
+   "why": "share between the two signs of 592 (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -16200,
+    "tau": 0.9755401574084122,
+    "theta_souf_CHFR": 13.793990436989267,
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -26615.801994047648,
+    "omega_air_souffle": 0.008567777422870477,
+    "Q_latent": -9633.247360341757,
+    "trop_froid": 0
+   }
+  },
+  {
+   "id": "reader-44",
+   "origin": "independent-reading",
+   "why": "as t4-cool-near-1 (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -16200,
+    "tau": 0.8657197875453632,
+    "theta_souf_CHFR": 13.793990436989267,
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -23619.557096294775,
+    "omega_air_souffle": 0.008567777422870477,
+    "Q_latent": -8548.795039172914,
+    "trop_froid": 0
+   }
+  },
+  {
+   "id": "reader-45",
+   "origin": "independent-reading",
+   "why": "air behind the fan makes outlets colder than nominal without cooling (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -4500,
+    "tau": 0.24101149702517627,
+    "theta_souf_CHFR": 12.299985216631754,
+    "theta_souf2": 12.3,
+    "omega_souf2": 0.0078,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -0.006124170223649989,
+    "omega_air_souffle": 0.007799999257456188,
+    "Q_latent": -0.0006713744267548761,
+    "trop_froid": 0
+   }
+  },
+  {
+   "id": "reader-46",
+   "origin": "independent-reading",
+   "why": "as t4-cool-already-colder (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -4500,
+    "tau": 0.24101149702517627,
+    "theta_souf_CHFR": 12.3,
+    "theta_souf2": 12.3,
+    "omega_souf2": 0.0078,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": 0,
+    "omega_air_souffle": 0.0078
+   }
+  },
+  {
+   "id": "reader-47",
+   "origin": "independent-reading",
+   "why": "as before with unequal ducts: 595 sets a coil load where none is needed, or 603 limits it (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -4500,
+    "tau": 0.2625313038219856,
+    "theta_souf_CHFR": 12.14870064476344,
+    "theta_souf2": 12.3,
+    "omega_souf2": 0.0078,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -68.27383069676065,
+    "omega_air_souffle": 0.007792400486940798,
+    "Q_latent": -7.484655434524847,
+    "trop_froid": 0
+   }
+  },
+  {
+   "id": "reader-48",
+   "origin": "independent-reading",
+   "why": "type 4 cooling without drying (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -8000,
+    "tau": 0.485614947714906,
+    "theta_souf_CHFR": 13.793990436989267,
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.007,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -8390.461575964287,
+    "omega_air_souffle": 0.007,
+    "Q_latent": 0,
+    "trop_froid": 0
+   }
+  },
+  {
+   "id": "reader-49",
+   "origin": "independent-reading",
+   "why": "reported cooling need with a small need (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -8000,
+    "tau": 1,
+    "theta_souf_CHFR": 13.793990436989267,
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -27283.143386689804,
+    "omega_air_souffle": 0.008567777422870477,
+    "Q_latent": -9874.782998101406,
+    "trop_froid": 0
+   }
+  },
+  {
+   "id": "reader-50",
+   "origin": "independent-reading",
+   "why": "as t4-cool-report-and-need (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -8000,
+    "tau": 1,
+    "theta_souf_CHFR": 19.677406402539216,
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -13085.55399875954,
+    "omega_air_souffle": 0.00993753217576146,
+    "Q_latent": -4736.148042630881,
+    "trop_froid": 0
+   }
+  },
+  {
+   "id": "reader-51",
+   "origin": "independent-reading",
+   "why": "only a reported cooling need (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": 0,
+    "tau": 1,
+    "theta_souf_CHFR": 13.793990436989267,
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": 0,
+    "omega_air_souffle": 0.0112
+   }
+  },
+  {
+   "id": "reader-52",
+   "origin": "independent-reading",
+   "why": "as t4-cool-report-only (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": 0,
+    "tau": 1,
+    "theta_souf_CHFR": 13.793990436989267,
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "only-energy-left-over": "also-without",
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -27283.143386689804,
+    "omega_air_souffle": 0.008567777422870477,
+    "Q_latent": -9874.782998101406,
+    "trop_froid": 0
+   }
+  },
+  {
+   "id": "reader-53",
+   "origin": "independent-reading",
+   "why": "share above 1 and air colder than the coil surface (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -31500,
+    "tau": 1,
+    "theta_souf_CHFR": 3.6121834720551753,
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 0
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -51853.41265912435,
+    "omega_air_souffle": 0.00619728746178316,
+    "Q_latent": -18767.676087120475,
+    "trop_froid": 1
+   }
+  },
+  {
+   "id": "reader-54",
+   "origin": "independent-reading",
+   "why": "as t4-cool-colder-than-coil (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -31500,
+    "tau": 1,
+    "theta_souf_CHFR": 3.6121834720551753,
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 0
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "no-more-than-the-coil",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -46274.22915555554,
+    "omega_air_souffle": 0.007684474854444446,
+    "Q_latent": -13188.492583551662,
+    "trop_froid": 1
+   }
+  },
+  {
+   "id": "reader-55",
+   "origin": "independent-reading",
+   "why": "indirect evaporation running, pump in both parts (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -8000,
+    "tau": 0.4817482258806974,
+    "theta_souf_CHFR": 13.793990436989267,
+    "theta_souf2": 22.6,
+    "omega_souf2": 0.0112,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -10972.442755965427,
+    "omega_air_souffle": 0.008743035868986754,
+    "Q_latent": -4440.418374047281,
+    "trop_froid": 0
+   }
+  },
+  {
+   "id": "reader-56",
+   "origin": "independent-reading",
+   "why": "pump of the ground water loop, cooling (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -8000,
+    "tau": 0.4817482258806974,
+    "theta_souf_CHFR": 13.793990436989267,
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0112,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -13143.605922986493,
+    "omega_air_souffle": 0.008567777422870477,
+    "Q_latent": -4757.1591902922255,
+    "trop_froid": 0
+   }
+  },
+  {
+   "id": "reader-57",
+   "origin": "independent-reading",
+   "why": "heat need in A, cooling need in B, same hour (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 6000,
+    "tau": 0.28837730220368074,
+    "theta_souf_CHFR": 35.28528915848225,
+    "theta_souf2": 20.4,
+    "omega_souf2": 0.0075,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 6565.875991912412,
+    "omega_air_souffle": 0.0075
+   }
+  },
+  {
+   "id": "reader-58",
+   "origin": "independent-reading",
+   "why": "heat need in A, cooling need in B, same hour (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -2500,
+    "tau": 0.24660962675782797,
+    "theta_souf_CHFR": 13.990992632560733,
+    "theta_souf2": 20.4,
+    "omega_souf2": 0.0075,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -2417.5480938993783,
+    "omega_air_souffle": 0.0075,
+    "Q_latent": 0,
+    "trop_froid": 0
+   }
+  },
+  {
+   "id": "reader-59",
+   "origin": "independent-reading",
+   "why": "heat need in A, cooling need in B, same hour (heating)",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 2500,
+    "tau": 0.12015720925153364,
+    "theta_souf_CHFR": 35.28528915848225,
+    "theta_souf2": 20.4,
+    "omega_souf2": 0.0075,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_chaud_rec": 2735.781663296839,
+    "omega_air_souffle": 0.0075
+   }
+  },
+  {
+   "id": "reader-60",
+   "origin": "independent-reading",
+   "why": "heat need in A, cooling need in B, same hour (cooling)",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -7000,
+    "tau": 0.6905069549219184,
+    "theta_souf_CHFR": 13.990992632560733,
+    "theta_souf2": 20.4,
+    "omega_souf2": 0.0075,
+    "q_m_sou_cond": 1.5,
+    "theta_dim_fr": 8,
+    "trop_froid_1": 2
+   },
+   "readings": {
+    "air-colder-than-the-coil-can-make-it": "as-printed",
+    "air-colder-than-the-coil": "as-printed"
+   },
+   "expect": {
+    "Q_froid_rec": -6769.134662918259,
+    "omega_air_souffle": 0.0075,
+    "Q_latent": 0,
+    "trop_froid": 0
+   }
+  },
+  {
+   "id": "cools-and-dries",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -4000,
+    "tau": 0.6,
+    "theta_souf_CHFR": 15,
+    "theta_souf2": 24,
+    "omega_souf2": 0.011,
+    "q_m_sou_cond": 1.4,
+    "theta_dim_fr": 9,
+    "trop_froid_1": 0
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": -11790.917460726574,
+    "Q_latent": -4033.374660726574,
+    "omega_air_souffle": 0.009080113354312287,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 1436.582,
+    "Q_sensible": -7757.5428,
+    "theta_batt": 11,
+    "BP": 0.3076923076923077,
+    "delta_omega_fr": -0.0019198866456877125
+   }
+  },
+  {
+   "id": "cools-dry-air",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -4000,
+    "tau": 0.6,
+    "theta_souf_CHFR": 15,
+    "theta_souf2": 24,
+    "omega_souf2": 0.006,
+    "q_m_sou_cond": 1.4,
+    "theta_dim_fr": 9,
+    "trop_froid_1": 0
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": -7688.3688,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.006,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 1423.772,
+    "Q_sensible": -7688.3688,
+    "theta_batt": 11,
+    "BP": 0.3076923076923077,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "heats",
+   "origin": "evaluator",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 4000,
+    "tau": 0.6,
+    "theta_souf_CHFR": 32,
+    "theta_souf2": 18,
+    "omega_souf2": 0.006,
+    "q_m_sou_cond": 1.4,
+    "theta_dim_fr": 9,
+    "trop_froid_1": 0
+   },
+   "expect": {
+    "Q_chaud_rec": 11959.6848,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.006,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 1423.772,
+    "Q_sensible": 0,
+    "theta_batt": 11,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "air-already-warm-enough",
+   "origin": "evaluator",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 4000,
+    "tau": 0.6,
+    "theta_souf_CHFR": 32,
+    "theta_souf2": 35,
+    "omega_souf2": 0.006,
+    "q_m_sou_cond": 1.4,
+    "theta_dim_fr": 9,
+    "trop_froid_1": 0
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.006,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 1423.772,
+    "Q_sensible": 0,
+    "theta_batt": 11,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "air-already-cold-enough",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -4000,
+    "tau": 0.6,
+    "theta_souf_CHFR": 15,
+    "theta_souf2": 13,
+    "omega_souf2": 0.011,
+    "q_m_sou_cond": 1.4,
+    "theta_dim_fr": 9,
+    "trop_froid_1": 0
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.011,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 1436.582,
+    "Q_sensible": 0,
+    "theta_batt": 11,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "only-heat-left-over",
+   "origin": "evaluator",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 0,
+    "tau": 0.6,
+    "theta_souf_CHFR": 32,
+    "theta_souf2": 18,
+    "omega_souf2": 0.006,
+    "q_m_sou_cond": 1.4,
+    "theta_dim_fr": 9,
+    "trop_froid_1": 0
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.006,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 1423.772,
+    "Q_sensible": 0,
+    "theta_batt": 11,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "only-cold-left-over",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": 0,
+    "tau": 0.6,
+    "theta_souf_CHFR": 15,
+    "theta_souf2": 24,
+    "omega_souf2": 0.011,
+    "q_m_sou_cond": 1.4,
+    "theta_dim_fr": 9,
+    "trop_froid_1": 0
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.011,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 1436.582,
+    "Q_sensible": 0,
+    "theta_batt": 11,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "air-as-cold-as-the-coil",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -4000,
+    "tau": 0.6,
+    "theta_souf_CHFR": 9,
+    "theta_souf2": 11,
+    "omega_souf2": 0.011,
+    "q_m_sou_cond": 1.4,
+    "theta_dim_fr": 9,
+    "trop_froid_1": 0
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": -1723.8984,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.011,
+    "trop_froid": 1
+   },
+   "intermediate": {
+    "C_cond": 1436.582,
+    "Q_sensible": -1723.8984,
+    "theta_batt": 11,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "air-colder-than-the-coil",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -4000,
+    "tau": 0.6,
+    "theta_souf_CHFR": 9,
+    "theta_souf2": 10.5,
+    "omega_souf2": 0.0095,
+    "q_m_sou_cond": 1.4,
+    "theta_dim_fr": 9,
+    "trop_froid_1": 0
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": -1289.4651,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0095,
+    "trop_froid": 1
+   },
+   "intermediate": {
+    "C_cond": 1432.739,
+    "Q_sensible": -1289.4651,
+    "theta_batt": 11,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "colder-than-the-coil-can-make-it",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -4000,
+    "tau": 0.6,
+    "theta_souf_CHFR": 10,
+    "theta_souf2": 24,
+    "omega_souf2": 0.011,
+    "q_m_sou_cond": 1.4,
+    "theta_dim_fr": 9,
+    "trop_froid_1": 6
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": -18341.427161130225,
+    "Q_latent": -6274.138361130226,
+    "omega_air_souffle": 0.008013509662263558,
+    "trop_froid": 7
+   },
+   "intermediate": {
+    "C_cond": 1436.582,
+    "Q_sensible": -12067.2888,
+    "theta_batt": 11,
+    "BP": -0.07692307692307693,
+    "delta_omega_fr": -0.0029864903377364417
+   }
+  },
+  {
+   "id": "just-as-cold-as-the-coil",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -4000,
+    "tau": 0.6,
+    "theta_souf_CHFR": 11,
+    "theta_souf2": 24,
+    "omega_souf2": 0.011,
+    "q_m_sou_cond": 1.4,
+    "theta_dim_fr": 9,
+    "trop_froid_1": 3
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": -17031.325221049494,
+    "Q_latent": -5825.985621049495,
+    "omega_air_souffle": 0.008226830400673305,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 1436.582,
+    "Q_sensible": -11205.3396,
+    "theta_batt": 11,
+    "BP": 0,
+    "delta_omega_fr": -0.0027731695993266957
+   }
+  },
+  {
+   "id": "refused-heats-with-a-need-for-cold",
+   "origin": "evaluator",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": -4000,
+    "tau": 0.6,
+    "theta_souf_CHFR": 15,
+    "theta_souf2": 24,
+    "omega_souf2": 0.011,
+    "q_m_sou_cond": 1.4,
+    "theta_dim_fr": 9,
+    "trop_froid_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-cools-with-a-need-for-heat",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": 100,
+    "tau": 0.6,
+    "theta_souf_CHFR": 15,
+    "theta_souf2": 24,
+    "omega_souf2": 0.011,
+    "q_m_sou_cond": 1.4,
+    "theta_dim_fr": 9,
+    "trop_froid_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-than-an-hour",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -4000,
+    "tau": 1.1,
+    "theta_souf_CHFR": 15,
+    "theta_souf2": 24,
+    "omega_souf2": 0.011,
+    "q_m_sou_cond": 1.4,
+    "theta_dim_fr": 9,
+    "trop_froid_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-time",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -4000,
+    "tau": -0.1,
+    "theta_souf_CHFR": 15,
+    "theta_souf2": 24,
+    "omega_souf2": 0.011,
+    "q_m_sou_cond": 1.4,
+    "theta_dim_fr": 9,
+    "trop_froid_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-air",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -4000,
+    "tau": 0.6,
+    "theta_souf_CHFR": 15,
+    "theta_souf2": 24,
+    "omega_souf2": 0.011,
+    "q_m_sou_cond": 0,
+    "theta_dim_fr": 9,
+    "trop_froid_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-frozen-coil",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -4000,
+    "tau": 0.6,
+    "theta_souf_CHFR": 15,
+    "theta_souf2": 24,
+    "omega_souf2": 0.011,
+    "q_m_sou_cond": 1.4,
+    "theta_dim_fr": -1,
+    "trop_froid_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-air-far-too-dry",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -4000,
+    "tau": 0.6,
+    "theta_souf_CHFR": 15,
+    "theta_souf2": 24,
+    "omega_souf2": -1,
+    "q_m_sou_cond": 1.4,
+    "theta_dim_fr": 9,
+    "trop_froid_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-count",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -4000,
+    "tau": 0.6,
+    "theta_souf_CHFR": 15,
+    "theta_souf2": 24,
+    "omega_souf2": 0.011,
+    "q_m_sou_cond": 1.4,
+    "theta_dim_fr": 9,
+    "trop_froid_1": -1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 19229,
+    "tau": 0,
+    "theta_souf_CHFR": 23,
+    "theta_souf2": 25.9,
+    "omega_souf2": 0.0142,
+    "q_m_sou_cond": 4.4,
+    "theta_dim_fr": 6.8,
+    "trop_froid_1": 5
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0142,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 4540.7384,
+    "Q_sensible": 0,
+    "theta_batt": 8.8,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 17962,
+    "tau": 0.9,
+    "theta_souf_CHFR": 58.3,
+    "theta_souf2": 31.6,
+    "omega_souf2": 0.0044,
+    "q_m_sou_cond": 0.8,
+    "theta_dim_fr": 8.1,
+    "trop_froid_1": 2
+   },
+   "expect": {
+    "Q_chaud_rec": 19494.135648,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0044,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 811.2416,
+    "Q_sensible": 0,
+    "theta_batt": 10.1,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -2235,
+    "tau": 0.8,
+    "theta_souf_CHFR": 9.6,
+    "theta_souf2": 18.8,
+    "omega_souf2": 0.0174,
+    "q_m_sou_cond": 2.4,
+    "theta_dim_fr": 16.6,
+    "trop_froid_1": 2
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": -863515.6108850501,
+    "Q_latent": -845183.1697970502,
+    "omega_air_souffle": -0.1586094232717434,
+    "trop_froid": 3
+   },
+   "intermediate": {
+    "C_cond": 2490.8208,
+    "Q_sensible": -18332.441088,
+    "theta_batt": 18.6,
+    "BP": -45,
+    "delta_omega_fr": -0.1760094232717434
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": 0,
+    "tau": 0,
+    "theta_souf_CHFR": 11.5,
+    "theta_souf2": 31.1,
+    "omega_souf2": 0.0155,
+    "q_m_sou_cond": 4.7,
+    "theta_dim_fr": 7.8,
+    "trop_froid_1": 2
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0155,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 4861.5155,
+    "Q_sensible": 0,
+    "theta_batt": 9.8,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -15565,
+    "tau": 1,
+    "theta_souf_CHFR": 18.9,
+    "theta_souf2": 10,
+    "omega_souf2": 0.0077,
+    "q_m_sou_cond": 3.5,
+    "theta_dim_fr": 13.7,
+    "trop_froid_1": 2
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0077,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 3570.3185,
+    "Q_sensible": 0,
+    "theta_batt": 15.7,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": 0,
+    "tau": 0,
+    "theta_souf_CHFR": 15.8,
+    "theta_souf2": 9,
+    "omega_souf2": 0.006,
+    "q_m_sou_cond": 5.4,
+    "theta_dim_fr": 17.5,
+    "trop_froid_1": 6
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.006,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 5491.692,
+    "Q_sensible": 0,
+    "theta_batt": 19.5,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 6995,
+    "tau": 1,
+    "theta_souf_CHFR": 24.6,
+    "theta_souf2": 17,
+    "omega_souf2": 0.0033,
+    "q_m_sou_cond": 1.6,
+    "theta_dim_fr": 9.8,
+    "trop_froid_1": 5
+   },
+   "expect": {
+    "Q_chaud_rec": 12306.39424,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0033,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 1619.2624,
+    "Q_sensible": 0,
+    "theta_batt": 11.8,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -4731,
+    "tau": 1,
+    "theta_souf_CHFR": 24.1,
+    "theta_souf2": 16.5,
+    "omega_souf2": 0.0115,
+    "q_m_sou_cond": 0.3,
+    "theta_dim_fr": 14.8,
+    "trop_froid_1": 3
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0115,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 308.1135,
+    "Q_sensible": 0,
+    "theta_batt": 16.8,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 13443,
+    "tau": 0.2,
+    "theta_souf_CHFR": 23.9,
+    "theta_souf2": 11.3,
+    "omega_souf2": 0.0164,
+    "q_m_sou_cond": 1,
+    "theta_dim_fr": 14.9,
+    "trop_froid_1": 7
+   },
+   "expect": {
+    "Q_chaud_rec": 2610.75024,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0164,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 1036.012,
+    "Q_sensible": 0,
+    "theta_batt": 16.9,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -16052,
+    "tau": 0.8,
+    "theta_souf_CHFR": 11.1,
+    "theta_souf2": 17,
+    "omega_souf2": 0.0059,
+    "q_m_sou_cond": 6,
+    "theta_dim_fr": 6.9,
+    "trop_froid_1": 3
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": -28795.69104,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0059,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 6100.782,
+    "Q_sensible": -28795.69104,
+    "theta_batt": 8.9,
+    "BP": 0.2716049382716049,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -15986,
+    "tau": 0.7,
+    "theta_souf_CHFR": 13.6,
+    "theta_souf2": 14.1,
+    "omega_souf2": 0.0137,
+    "q_m_sou_cond": 1,
+    "theta_dim_fr": 6.6,
+    "trop_froid_1": 2
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": -1430.6886661338515,
+    "Q_latent": -1069.8138161338516,
+    "omega_air_souffle": 0.013088922250451903,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 1031.071,
+    "Q_sensible": -360.87485,
+    "theta_batt": 8.6,
+    "BP": 0.9090909090909091,
+    "delta_omega_fr": -0.0006110777495480959
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 4587,
+    "tau": 1,
+    "theta_souf_CHFR": 34.8,
+    "theta_souf2": 14.3,
+    "omega_souf2": 0.0021,
+    "q_m_sou_cond": 0.2,
+    "theta_dim_fr": 11.6,
+    "trop_froid_1": 6
+   },
+   "expect": {
+    "Q_chaud_rec": 4140.3563,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0021,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 201.9686,
+    "Q_sensible": 0,
+    "theta_batt": 13.6,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": 0,
+    "tau": 0,
+    "theta_souf_CHFR": 12.6,
+    "theta_souf2": 27.9,
+    "omega_souf2": 0.0066,
+    "q_m_sou_cond": 2.1,
+    "theta_dim_fr": 7.2,
+    "trop_froid_1": 0
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0066,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 2137.9638,
+    "Q_sensible": 0,
+    "theta_batt": 9.2,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 1832,
+    "tau": 0.7,
+    "theta_souf_CHFR": 58.2,
+    "theta_souf2": 14.4,
+    "omega_souf2": 0.0133,
+    "q_m_sou_cond": 5.8,
+    "theta_dim_fr": 13.2,
+    "trop_froid_1": 3
+   },
+   "expect": {
+    "Q_chaud_rec": 183223.123692,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0133,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 5975.9662,
+    "Q_sensible": 0,
+    "theta_batt": 15.2,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -19223,
+    "tau": 0,
+    "theta_souf_CHFR": 25.4,
+    "theta_souf2": 23,
+    "omega_souf2": 0.0156,
+    "q_m_sou_cond": 2.5,
+    "theta_dim_fr": 11.8,
+    "trop_froid_1": 5
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0156,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 2586.37,
+    "Q_sensible": 0,
+    "theta_batt": 13.8,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -2175,
+    "tau": 0,
+    "theta_souf_CHFR": 17.1,
+    "theta_souf2": 15.7,
+    "omega_souf2": 0.0117,
+    "q_m_sou_cond": 4.6,
+    "theta_dim_fr": 13.1,
+    "trop_froid_1": 4
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0117,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 4726.0906,
+    "Q_sensible": 0,
+    "theta_batt": 15.1,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -10697,
+    "tau": 0,
+    "theta_souf_CHFR": 9.8,
+    "theta_souf2": 25.7,
+    "omega_souf2": 0.0065,
+    "q_m_sou_cond": 0.1,
+    "theta_dim_fr": 15.8,
+    "trop_froid_1": 0
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0065,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 101.7895,
+    "Q_sensible": 0,
+    "theta_batt": 17.8,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": 0,
+    "tau": 0.5,
+    "theta_souf_CHFR": 23.4,
+    "theta_souf2": 25.9,
+    "omega_souf2": 0.0116,
+    "q_m_sou_cond": 4.8,
+    "theta_dim_fr": 7.4,
+    "trop_froid_1": 0
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0116,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 4930.6944,
+    "Q_sensible": 0,
+    "theta_batt": 9.4,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 16893,
+    "tau": 1,
+    "theta_souf_CHFR": 19.1,
+    "theta_souf2": 12.6,
+    "omega_souf2": 0.0067,
+    "q_m_sou_cond": 0.8,
+    "theta_dim_fr": 14.1,
+    "trop_froid_1": 3
+   },
+   "expect": {
+    "Q_chaud_rec": 5294.9572,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0067,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 814.6088,
+    "Q_sensible": 0,
+    "theta_batt": 16.1,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": 0,
+    "tau": 0.1,
+    "theta_souf_CHFR": 23.1,
+    "theta_souf2": 26.3,
+    "omega_souf2": 0.0069,
+    "q_m_sou_cond": 4.7,
+    "theta_dim_fr": 16.1,
+    "trop_froid_1": 2
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0069,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 4787.5469,
+    "Q_sensible": 0,
+    "theta_batt": 18.1,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -18118,
+    "tau": 0.9,
+    "theta_souf_CHFR": 11.8,
+    "theta_souf2": 17.7,
+    "omega_souf2": 0.013,
+    "q_m_sou_cond": 2.2,
+    "theta_dim_fr": 8.7,
+    "trop_froid_1": 2
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": -32645.74628538781,
+    "Q_latent": -20615.739505387806,
+    "omega_air_souffle": 0.008836869392568667,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 2265.538,
+    "Q_sensible": -12030.00678,
+    "theta_batt": 10.7,
+    "BP": 0.15714285714285714,
+    "delta_omega_fr": -0.004163130607431332
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -17443,
+    "tau": 0.5,
+    "theta_souf_CHFR": 9.8,
+    "theta_souf2": 33.8,
+    "omega_souf2": 0.0076,
+    "q_m_sou_cond": 2.1,
+    "theta_dim_fr": 16.3,
+    "trop_froid_1": 3
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": -25701.6816,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0076,
+    "trop_froid": 4
+   },
+   "intermediate": {
+    "C_cond": 2141.8068,
+    "Q_sensible": -25701.6816,
+    "theta_batt": 18.3,
+    "BP": -0.5483870967741935,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -4059,
+    "tau": 0,
+    "theta_souf_CHFR": 10.2,
+    "theta_souf2": 30.6,
+    "omega_souf2": 0.0039,
+    "q_m_sou_cond": 4.7,
+    "theta_dim_fr": 7.5,
+    "trop_froid_1": 7
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0039,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 4761.7439,
+    "Q_sensible": 0,
+    "theta_batt": 9.5,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -9926,
+    "tau": 0,
+    "theta_souf_CHFR": 18.8,
+    "theta_souf2": 19.5,
+    "omega_souf2": 0.0054,
+    "q_m_sou_cond": 2.6,
+    "theta_dim_fr": 5.3,
+    "trop_froid_1": 3
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0054,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 2641.2932,
+    "Q_sensible": 0,
+    "theta_batt": 7.3,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -16298,
+    "tau": 0.3,
+    "theta_souf_CHFR": 13.8,
+    "theta_souf2": 32.9,
+    "omega_souf2": 0.0137,
+    "q_m_sou_cond": 1.1,
+    "theta_dim_fr": 9.6,
+    "trop_froid_1": 1
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": -10296.826523728234,
+    "Q_latent": -3797.9860107282343,
+    "omega_air_souffle": 0.009098221304534871,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 1134.1781,
+    "Q_sensible": -6498.840513,
+    "theta_batt": 11.6,
+    "BP": 0.10328638497652583,
+    "delta_omega_fr": -0.004601778695465128
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -6729,
+    "tau": 1,
+    "theta_souf_CHFR": 10.1,
+    "theta_souf2": 8.3,
+    "omega_souf2": 0.0172,
+    "q_m_sou_cond": 0.7,
+    "theta_dim_fr": 10.5,
+    "trop_froid_1": 5
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0172,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 726.2332,
+    "Q_sensible": 0,
+    "theta_batt": 12.5,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -4364,
+    "tau": 0,
+    "theta_souf_CHFR": 23.7,
+    "theta_souf2": 30.5,
+    "omega_souf2": 0.0022,
+    "q_m_sou_cond": 5.8,
+    "theta_dim_fr": 10.9,
+    "trop_froid_1": 4
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0022,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 5858.1508,
+    "Q_sensible": 0,
+    "theta_batt": 12.9,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -19638,
+    "tau": 0,
+    "theta_souf_CHFR": 24.9,
+    "theta_souf2": 32.7,
+    "omega_souf2": 0.0064,
+    "q_m_sou_cond": 5.4,
+    "theta_dim_fr": 13.9,
+    "trop_froid_1": 5
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0064,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 5495.6448,
+    "Q_sensible": 0,
+    "theta_batt": 15.9,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -8032,
+    "tau": 1,
+    "theta_souf_CHFR": 25.2,
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0098,
+    "q_m_sou_cond": 1.4,
+    "theta_dim_fr": 9.2,
+    "trop_froid_1": 1
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0098,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 1433.5076,
+    "Q_sensible": 0,
+    "theta_batt": 11.2,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -17012,
+    "tau": 0.2,
+    "theta_souf_CHFR": 21.6,
+    "theta_souf2": 32.4,
+    "omega_souf2": 0.0179,
+    "q_m_sou_cond": 4.2,
+    "theta_dim_fr": 5.4,
+    "trop_froid_1": 7
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": -19843.39425639689,
+    "Q_latent": -10419.790752396888,
+    "omega_air_souffle": 0.01294017880828769,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 4362.7794,
+    "Q_sensible": -9423.603504,
+    "theta_batt": 7.4,
+    "BP": 0.568,
+    "delta_omega_fr": -0.004959821191712309
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 0,
+    "tau": 0.1,
+    "theta_souf_CHFR": 45.6,
+    "theta_souf2": 28,
+    "omega_souf2": 0.0036,
+    "q_m_sou_cond": 2.1,
+    "theta_dim_fr": 7.7,
+    "trop_froid_1": 3
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0036,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 2126.4348,
+    "Q_sensible": 0,
+    "theta_batt": 9.7,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -7358,
+    "tau": 1,
+    "theta_souf_CHFR": 14.7,
+    "theta_souf2": 31.7,
+    "omega_souf2": 0.0175,
+    "q_m_sou_cond": 1.3,
+    "theta_dim_fr": 17.9,
+    "trop_froid_1": 6
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": -35852.447165017285,
+    "Q_latent": -12912.094665017288,
+    "omega_air_souffle": 0.013528636340842958,
+    "trop_froid": 7
+   },
+   "intermediate": {
+    "C_cond": 1349.4325,
+    "Q_sensible": -22940.3525,
+    "theta_batt": 19.9,
+    "BP": -0.4406779661016949,
+    "delta_omega_fr": -0.003971363659157042
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -17021,
+    "tau": 1,
+    "theta_souf_CHFR": 14.3,
+    "theta_souf2": 14.3,
+    "omega_souf2": 0.0068,
+    "q_m_sou_cond": 3.2,
+    "theta_dim_fr": 16.4,
+    "trop_froid_1": 0
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0068,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 3259.0208,
+    "Q_sensible": 0,
+    "theta_batt": 18.4,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -13889,
+    "tau": 0,
+    "theta_souf_CHFR": 25.8,
+    "theta_souf2": 26.8,
+    "omega_souf2": 0.0092,
+    "q_m_sou_cond": 1.2,
+    "theta_dim_fr": 13,
+    "trop_froid_1": 6
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0092,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 1227.4032,
+    "Q_sensible": 0,
+    "theta_batt": 15,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -9717,
+    "tau": 0,
+    "theta_souf_CHFR": 8.2,
+    "theta_souf2": 10.9,
+    "omega_souf2": 0.0085,
+    "q_m_sou_cond": 3.1,
+    "theta_dim_fr": 17.3,
+    "trop_froid_1": 7
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0085,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 3166.8205,
+    "Q_sensible": 0,
+    "theta_batt": 19.3,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -3891,
+    "tau": 0,
+    "theta_souf_CHFR": 17.6,
+    "theta_souf2": 9.2,
+    "omega_souf2": 0.0077,
+    "q_m_sou_cond": 5.7,
+    "theta_dim_fr": 12.1,
+    "trop_froid_1": 6
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0077,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 5814.5187,
+    "Q_sensible": 0,
+    "theta_batt": 14.1,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -10898,
+    "tau": 0.2,
+    "theta_souf_CHFR": 12.6,
+    "theta_souf2": 22.7,
+    "omega_souf2": 0.0175,
+    "q_m_sou_cond": 1.8,
+    "theta_dim_fr": 5.5,
+    "trop_froid_1": 0
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": -10376.7326835838,
+    "Q_latent": -6602.4737835838005,
+    "omega_air_souffle": 0.01016685127772913,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 1868.445,
+    "Q_sensible": -3774.2589,
+    "theta_batt": 7.5,
+    "BP": 0.3355263157894737,
+    "delta_omega_fr": -0.00733314872227087
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 0,
+    "tau": 1,
+    "theta_souf_CHFR": 13.5,
+    "theta_souf2": 33.2,
+    "omega_souf2": 0.01,
+    "q_m_sou_cond": 5.8,
+    "theta_dim_fr": 6.7,
+    "trop_froid_1": 6
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.01,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 5940.94,
+    "Q_sensible": 0,
+    "theta_batt": 8.7,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -18245,
+    "tau": 0.7,
+    "theta_souf_CHFR": 14.9,
+    "theta_souf2": 12.9,
+    "omega_souf2": 0.0169,
+    "q_m_sou_cond": 2.9,
+    "theta_dim_fr": 14.6,
+    "trop_froid_1": 1
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0169,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 3007.0883,
+    "Q_sensible": 0,
+    "theta_batt": 16.6,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": 0,
+    "tau": 0.3,
+    "theta_souf_CHFR": 9.2,
+    "theta_souf2": 31.8,
+    "omega_souf2": 0.0169,
+    "q_m_sou_cond": 4.4,
+    "theta_dim_fr": 15.4,
+    "trop_froid_1": 0
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0169,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 4562.4788,
+    "Q_sensible": 0,
+    "theta_batt": 17.4,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -6046,
+    "tau": 0,
+    "theta_souf_CHFR": 15.8,
+    "theta_souf2": 28.1,
+    "omega_souf2": 0.0055,
+    "q_m_sou_cond": 5,
+    "theta_dim_fr": 5.1,
+    "trop_froid_1": 4
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0055,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 5080.325,
+    "Q_sensible": 0,
+    "theta_batt": 7.1,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -19320,
+    "tau": 0.4,
+    "theta_souf_CHFR": 19.3,
+    "theta_souf2": 17.3,
+    "omega_souf2": 0.0083,
+    "q_m_sou_cond": 3.8,
+    "theta_dim_fr": 10.1,
+    "trop_froid_1": 2
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0083,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 3880.5182,
+    "Q_sensible": 0,
+    "theta_batt": 12.1,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -17748,
+    "tau": 0.3,
+    "theta_souf_CHFR": 11.7,
+    "theta_souf2": 20.2,
+    "omega_souf2": 0.0174,
+    "q_m_sou_cond": 3.8,
+    "theta_dim_fr": 9.1,
+    "trop_froid_1": 3
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": -34336.98377490958,
+    "Q_latent": -24280.294794909583,
+    "omega_air_souffle": 0.008884004715689309,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 3943.7996,
+    "Q_sensible": -10056.68898,
+    "theta_batt": 11.1,
+    "BP": 0.06593406593406594,
+    "delta_omega_fr": -0.008515995284310691
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 15238,
+    "tau": 0,
+    "theta_souf_CHFR": 35.7,
+    "theta_souf2": 11.8,
+    "omega_souf2": 0.0128,
+    "q_m_sou_cond": 2.7,
+    "theta_dim_fr": 7.8,
+    "trop_froid_1": 0
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0128,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 2779.4448,
+    "Q_sensible": 0,
+    "theta_batt": 9.8,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -2901,
+    "tau": 0.7,
+    "theta_souf_CHFR": 24.2,
+    "theta_souf2": 33.2,
+    "omega_souf2": 0.0053,
+    "q_m_sou_cond": 1.9,
+    "theta_dim_fr": 6.2,
+    "trop_froid_1": 7
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": -12157.91703,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0053,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 1929.8281,
+    "Q_sensible": -12157.91703,
+    "theta_batt": 8.2,
+    "BP": 0.64,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -16810,
+    "tau": 0.1,
+    "theta_souf_CHFR": 8.3,
+    "theta_souf2": 27.4,
+    "omega_souf2": 0.0064,
+    "q_m_sou_cond": 1,
+    "theta_dim_fr": 17.3,
+    "trop_froid_1": 2
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": -1943.82992,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0064,
+    "trop_froid": 3
+   },
+   "intermediate": {
+    "C_cond": 1017.712,
+    "Q_sensible": -1943.82992,
+    "theta_batt": 19.3,
+    "BP": -1.3580246913580247,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -18230,
+    "tau": 0,
+    "theta_souf_CHFR": 12.4,
+    "theta_souf2": 19.4,
+    "omega_souf2": 0.0122,
+    "q_m_sou_cond": 2.3,
+    "theta_dim_fr": 6.3,
+    "trop_froid_1": 0
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0122,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 2365.1498,
+    "Q_sensible": 0,
+    "theta_batt": 8.3,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 835,
+    "tau": 1,
+    "theta_souf_CHFR": 30,
+    "theta_souf2": 16.5,
+    "omega_souf2": 0.0105,
+    "q_m_sou_cond": 2.8,
+    "theta_dim_fr": 16.9,
+    "trop_froid_1": 7
+   },
+   "expect": {
+    "Q_chaud_rec": 38753.127,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0105,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 2870.602,
+    "Q_sensible": 0,
+    "theta_batt": 18.9,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": 0,
+    "tau": 0.2,
+    "theta_souf_CHFR": 17.9,
+    "theta_souf2": 28.2,
+    "omega_souf2": 0.0059,
+    "q_m_sou_cond": 0.5,
+    "theta_dim_fr": 12,
+    "trop_froid_1": 6
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0059,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 508.3985,
+    "Q_sensible": 0,
+    "theta_batt": 14,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -6126,
+    "tau": 1,
+    "theta_souf_CHFR": 10.5,
+    "theta_souf2": 31.4,
+    "omega_souf2": 0.0106,
+    "q_m_sou_cond": 1.9,
+    "theta_dim_fr": 7.6,
+    "trop_froid_1": 0
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": -54948.292620516906,
+    "Q_latent": -14229.738040516904,
+    "omega_air_souffle": 0.0076054634902845385,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 1948.2562,
+    "Q_sensible": -40718.55458,
+    "theta_batt": 9.6,
+    "BP": 0.04128440366972477,
+    "delta_omega_fr": -0.002994536509715462
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -3758,
+    "tau": 1,
+    "theta_souf_CHFR": 10.9,
+    "theta_souf2": 30.4,
+    "omega_souf2": 0.0087,
+    "q_m_sou_cond": 1.3,
+    "theta_dim_fr": 10.5,
+    "trop_froid_1": 0
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": -25905.69735,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0087,
+    "trop_froid": 1
+   },
+   "intermediate": {
+    "C_cond": 1328.4973,
+    "Q_sensible": -25905.69735,
+    "theta_batt": 12.5,
+    "BP": -0.0893854748603352,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -16517,
+    "tau": 1,
+    "theta_souf_CHFR": 13.8,
+    "theta_souf2": 23.8,
+    "omega_souf2": 0.0024,
+    "q_m_sou_cond": 3.7,
+    "theta_dim_fr": 12.6,
+    "trop_froid_1": 6
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": -37384.504,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0024,
+    "trop_froid": 7
+   },
+   "intermediate": {
+    "C_cond": 3738.4504,
+    "Q_sensible": -37384.504,
+    "theta_batt": 14.6,
+    "BP": -0.08695652173913043,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 12250,
+    "tau": 1,
+    "theta_souf_CHFR": 58.1,
+    "theta_souf2": 8.5,
+    "omega_souf2": 0.0062,
+    "q_m_sou_cond": 2.7,
+    "theta_dim_fr": 11.8,
+    "trop_froid_1": 3
+   },
+   "expect": {
+    "Q_chaud_rec": 136242.97632,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0062,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 2746.8342,
+    "Q_sensible": 0,
+    "theta_batt": 13.8,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -1306,
+    "tau": 0.3,
+    "theta_souf_CHFR": 22.9,
+    "theta_souf2": 13.1,
+    "omega_souf2": 0.0107,
+    "q_m_sou_cond": 3.9,
+    "theta_dim_fr": 15.9,
+    "trop_froid_1": 1
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0107,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 3999.7659,
+    "Q_sensible": 0,
+    "theta_batt": 17.9,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -17812,
+    "tau": 0,
+    "theta_souf_CHFR": 10,
+    "theta_souf2": 26.4,
+    "omega_souf2": 0.0174,
+    "q_m_sou_cond": 4.1,
+    "theta_dim_fr": 13.3,
+    "trop_froid_1": 1
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0174,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 4255.1522,
+    "Q_sensible": 0,
+    "theta_batt": 15.3,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 10271,
+    "tau": 0.8,
+    "theta_souf_CHFR": 14.8,
+    "theta_souf2": 21.5,
+    "omega_souf2": 0.0176,
+    "q_m_sou_cond": 3.5,
+    "theta_dim_fr": 11.5,
+    "trop_froid_1": 7
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0176,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 3633.728,
+    "Q_sensible": 0,
+    "theta_batt": 13.5,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 11863,
+    "tau": 0,
+    "theta_souf_CHFR": 48.2,
+    "theta_souf2": 28.5,
+    "omega_souf2": 0.0032,
+    "q_m_sou_cond": 1.6,
+    "theta_dim_fr": 14.6,
+    "trop_froid_1": 1
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0032,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 1618.9696,
+    "Q_sensible": 0,
+    "theta_batt": 16.6,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 2842,
+    "tau": 0,
+    "theta_souf_CHFR": 16,
+    "theta_souf2": 13.2,
+    "omega_souf2": 0.0137,
+    "q_m_sou_cond": 4.2,
+    "theta_dim_fr": 5.3,
+    "trop_froid_1": 4
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0137,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 4330.4982,
+    "Q_sensible": 0,
+    "theta_batt": 7.3,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -16240,
+    "tau": 0,
+    "theta_souf_CHFR": 8.4,
+    "theta_souf2": 15.9,
+    "omega_souf2": 0.0102,
+    "q_m_sou_cond": 0.9,
+    "theta_dim_fr": 17.2,
+    "trop_froid_1": 2
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0102,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 922.1994,
+    "Q_sensible": 0,
+    "theta_batt": 19.2,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 0,
+    "tau": 1,
+    "theta_souf_CHFR": 51.2,
+    "theta_souf2": 25.1,
+    "omega_souf2": 0.0033,
+    "q_m_sou_cond": 5,
+    "theta_dim_fr": 6.7,
+    "trop_froid_1": 5
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0033,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 5060.195,
+    "Q_sensible": 0,
+    "theta_batt": 8.7,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -598,
+    "tau": 1,
+    "theta_souf_CHFR": 19.6,
+    "theta_souf2": 11.2,
+    "omega_souf2": 0.0161,
+    "q_m_sou_cond": 3.1,
+    "theta_dim_fr": 10.6,
+    "trop_froid_1": 3
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0161,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 3209.9353,
+    "Q_sensible": 0,
+    "theta_batt": 12.6,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -6783,
+    "tau": 0,
+    "theta_souf_CHFR": 10.6,
+    "theta_souf2": 28,
+    "omega_souf2": 0.0173,
+    "q_m_sou_cond": 5.2,
+    "theta_dim_fr": 11.5,
+    "trop_froid_1": 6
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0173,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 5395.8268,
+    "Q_sensible": 0,
+    "theta_batt": 13.5,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -3433,
+    "tau": 1,
+    "theta_souf_CHFR": 11.9,
+    "theta_souf2": 11.9,
+    "omega_souf2": 0.0114,
+    "q_m_sou_cond": 4.4,
+    "theta_dim_fr": 11,
+    "trop_froid_1": 1
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0114,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 4518.1928,
+    "Q_sensible": 0,
+    "theta_batt": 13,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": 0,
+    "tau": 0.4,
+    "theta_souf_CHFR": 10.9,
+    "theta_souf2": 24.8,
+    "omega_souf2": 0.0179,
+    "q_m_sou_cond": 3,
+    "theta_dim_fr": 12.4,
+    "trop_froid_1": 1
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0179,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 3116.271,
+    "Q_sensible": 0,
+    "theta_batt": 14.4,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 0,
+    "tau": 1,
+    "theta_souf_CHFR": 47,
+    "theta_souf2": 21.5,
+    "omega_souf2": 0.0152,
+    "q_m_sou_cond": 4,
+    "theta_dim_fr": 10.2,
+    "trop_froid_1": 2
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0152,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 4135.264,
+    "Q_sensible": 0,
+    "theta_batt": 12.2,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -17874,
+    "tau": 0,
+    "theta_souf_CHFR": 13.8,
+    "theta_souf2": 14.5,
+    "omega_souf2": 0.0066,
+    "q_m_sou_cond": 5.5,
+    "theta_dim_fr": 17.9,
+    "trop_froid_1": 0
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0066,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 5599.429,
+    "Q_sensible": 0,
+    "theta_batt": 19.9,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 18653,
+    "tau": 1,
+    "theta_souf_CHFR": 48.4,
+    "theta_souf2": 12.1,
+    "omega_souf2": 0.0145,
+    "q_m_sou_cond": 0.5,
+    "theta_dim_fr": 15.4,
+    "trop_froid_1": 6
+   },
+   "expect": {
+    "Q_chaud_rec": 18740.51025,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0145,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 516.2675,
+    "Q_sensible": 0,
+    "theta_batt": 17.4,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "sens": "heating",
+    "Q_besoin": 18488,
+    "tau": 0,
+    "theta_souf_CHFR": 28.5,
+    "theta_souf2": 17.1,
+    "omega_souf2": 0.0162,
+    "q_m_sou_cond": 1.4,
+    "theta_dim_fr": 16,
+    "trop_froid_1": 1
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0162,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 1449.9044,
+    "Q_sensible": 0,
+    "theta_batt": 18,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": 0,
+    "tau": 0.7,
+    "theta_souf_CHFR": 22.3,
+    "theta_souf2": 9,
+    "omega_souf2": 0.0106,
+    "q_m_sou_cond": 5.2,
+    "theta_dim_fr": 5.1,
+    "trop_froid_1": 6
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0106,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 5332.0696,
+    "Q_sensible": 0,
+    "theta_batt": 7.1,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": 0,
+    "tau": 1,
+    "theta_souf_CHFR": 23.7,
+    "theta_souf2": 31.4,
+    "omega_souf2": 0.0031,
+    "q_m_sou_cond": 4.2,
+    "theta_dim_fr": 14.8,
+    "trop_froid_1": 1
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0031,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 4249.0266,
+    "Q_sensible": 0,
+    "theta_batt": 16.8,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "sens": "cooling",
+    "Q_besoin": -1641,
+    "tau": 0,
+    "theta_souf_CHFR": 24.1,
+    "theta_souf2": 11.3,
+    "omega_souf2": 0.0156,
+    "q_m_sou_cond": 4.8,
+    "theta_dim_fr": 13.2,
+    "trop_froid_1": 7
+   },
+   "expect": {
+    "Q_chaud_rec": 0,
+    "Q_froid_rec": 0,
+    "Q_latent": 0,
+    "omega_air_souffle": 0.0156,
+    "trop_froid": 0
+   },
+   "intermediate": {
+    "C_cond": 4965.8304,
+    "Q_sensible": 0,
+    "theta_batt": 15.2,
+    "BP": 1,
+    "delta_omega_fr": 0
+   }
+  }
+ ]
+}

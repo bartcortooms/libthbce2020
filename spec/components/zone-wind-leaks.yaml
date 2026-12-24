@@ -323,7 +323,9 @@ readings:
         effect: elsewhere
         in: [opaque-walls, group-windows]
     chosen: facade
-    because: Page 146 leaves out equality. The sheets that calculate the areas count a slope of 60° from the horizontal, so 30° from the vertical, as vertical.
+    because: >
+      Page 146 leaves out equality. The sheets that calculate the areas count a slope of 60° from the horizontal, so 30° from the vertical, as vertical. The
+      method Th-Bat has the same limit in its definition of a vertical wall (page 7 of its PDF).
     in_2012: Page 181 leaves it out too.
     status: Read in other sheets of the same text (5.14 and 5.16).
   zone-without-facade-or-roof:

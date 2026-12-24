@@ -1,6 +1,6 @@
 id: gas-absorption-heat-pump-in-an-hour
 title: Heat or cold, gas and electricity of a gas absorption heat pump in one hour
-version: 0.1.2
+version: 0.2.0
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -16,7 +16,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per use and per hour, after gas-absorption-heat-pump-at-full-load. gas-absorption-heat-pump-part-load-data gives its fixed data once a year.
-  Q_cons is gas, or the fuel of the machine, on the lower heating value. The electricity is apart, in W_aux_pro and in Q_cef_1_50, Q_cef_2_50 or Q_cef_3_50, which is W_aux_pro again: count it once. An electric heat pump has all its electricity in Q_cons, so take care where both kinds are sources.
+  Q_cons is gas, or the fuel of the machine, on the lower heating value. Page 825 numbers the kinds of energy: gas 10, which is the value by convention, fuel oil 20, coal 30, wood 40, electricity 50 and a heat network 60. Count the results with engen in the name under the energy of the machine. The electricity is apart, in W_aux_pro and in Q_cef_1_50, Q_cef_2_50 or Q_cef_3_50, which is W_aux_pro again: count it once. An electric heat pump has all its electricity in Q_cons, so take care where both kinds are sources.
   phi_rejet goes to the component of the source, for the next hour. Backup heaters take Q_rest. A machine with limits of use (Lim_Theta) needs such a backup (p. 837). A machine that makes hot water always has a tank (p. 822).
   The machine has no losses for the rooms, so pass 0 for phi_vc: see the reading losses-to-the-rooms.
 
@@ -30,7 +30,8 @@ inputs:
   Q_req: { unit: Wh, from: [demand-on-one-of-several-heaters, heater-that-takes-turns, generation-control, exchanger-of-a-tank-heater, demand-on-a-machine-that-cools], take: one, serves: { exchanger-of-a-tank-heater: [heating, hot-water], demand-on-one-of-several-heaters: [heating, hot-water], generation-control: [heating, hot-water], demand-on-a-machine-that-cools: cooling }, run: { exchanger-of-a-tank-heater: base, demand-on-one-of-several-heaters: same, heater-that-takes-turns: same, generation-control: same }, only_with: { demand-on-one-of-several-heaters: heater-without-a-tank, heater-that-takes-turns: heater-without-a-tank, generation-control: heater-without-a-tank, exchanger-of-a-tank-heater: main-heater }, meaning: 'heat asked of all equal machines together in this hour, with what was left from earlier. For cooling it is the heat to take out of the rooms, above 0. For a tank it is what the thermostat asks for one tank, which exchanger-of-a-tank-heater passes on' }
   en_service: { unit: '1', from: [heater-that-takes-turns.appel, demand-on-one-of-several-heaters.appel, generation-control.appel, tank-thermostat, demand-on-a-machine-that-cools.appel], take: one, serves: { tank-thermostat: [heating, hot-water], generation-control.appel: [heating, hot-water], demand-on-one-of-several-heaters.appel: [heating, hot-water], demand-on-a-machine-that-cools.appel: cooling }, run: { generation-control: same, demand-on-one-of-several-heaters: same, heater-that-takes-turns: same }, only_with: { heater-that-takes-turns.appel: heater-without-a-tank, demand-on-one-of-several-heaters.appel: heater-without-a-tank, generation-control.appel: heater-without-a-tank }, meaning: '1 if the machine is called in this hour, as in the heating season. 0 if it is not called, and then nothing may be asked. For a tank it is 1 in every hour. See the reading electricity-out-of-season' }
   R_puis_dispo: { unit: '1', from: [demand-on-one-of-several-heaters.R_pui_dispo, heater-that-takes-turns.R_pui_dispo, demand-on-a-machine-that-cools.R_pui_dispo], take: one, serves: { demand-on-one-of-several-heaters.R_pui_dispo: [heating, hot-water], demand-on-a-machine-that-cools.R_pui_dispo: cooling }, run: { demand-on-one-of-several-heaters: same, heater-that-takes-turns: same }, meaning: 'part of the hour in which the machine is free for this use (pp. 675 to 677). 1 for a machine that has served no other use in this hour, and then no other component is needed. See the reading hour-shared-with-hot-water' }
-  i_ecs_seule: { unit: '1', from: [demand-on-one-of-several-heaters, heater-that-takes-turns], take: one, serves: {}, run: { demand-on-one-of-several-heaters: hot-water, heater-that-takes-turns: hot-water }, only_with: { demand-on-one-of-several-heaters: heater-without-a-tank, heater-that-takes-turns: heater-without-a-tank }, meaning: '1 if the machine can only make hot water in this hour. 0 if it also has a run for the heating or for cooling that counts its power at rest, even without a demand. For a machine that warms a tank enter 1 when Aut_ch of season-of-a-generation is 0, and Aut_fr too if the machine cools, and 0 otherwise (pp. 675 and 819), or always 1 if it never heats rooms. No effect in the other runs, for example 0. See the reading power-at-rest-of-two-uses' }
+  services: { unit: choice, one_of: [hot-water-only, heating-and-hot-water], meaning: 'whether the machine only makes hot water, or heats rooms too: 3 or 4 of idfougen of the machine (p. 657). The page has no number for a machine that makes hot water and cools. No effect in the runs heating and cooling. The words are ours' }
+  Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of the generation, otherwise 0. No effect with hot-water-only, or in the runs heating and cooling' }
   R_dim: { unit: '1', meaning: 'number of equal machines (p. 825)' }
   theta_amont: { unit: degC, from: [heat-pump-air-source, heat-pump-water-source, heat-pump-soil-source, cooling-tower-water], take: one, serves: { cooling-tower-water: cooling }, meaning: 'temperature of the source, as in gas-absorption-heat-pump-at-full-load. Here it counts only for the limits of use' }
   theta_aval: { unit: degC, from: [temperature-of-a-generation.theta_aval_ch, temperature-of-a-generation.theta_aval_ecs, exchanger-of-a-tank-heater, demand-and-temperature-for-cooling.theta_aval_fr], take: one, serves: { exchanger-of-a-tank-heater: [heating, hot-water], temperature-of-a-generation.theta_aval_ch: heating, temperature-of-a-generation.theta_aval_ecs: hot-water, demand-and-temperature-for-cooling.theta_aval_fr: cooling }, run: { exchanger-of-a-tank-heater: base }, only_with: { temperature-of-a-generation.theta_aval_ch: heater-without-a-tank, temperature-of-a-generation.theta_aval_ecs: heater-without-a-tank, exchanger-of-a-tank-heater: main-heater }, meaning: 'mean temperature of the water that is heated or cooled, the same as in the last run of gas-absorption-heat-pump-at-full-load in this hour. Here it counts only for the limits of use. See the reading temperature-that-is-tested' }
@@ -59,6 +60,7 @@ runs:
   cooling: { meaning: 'to cool the rooms, with cooling as id_fougen' }
 
 equations:
+  i_ecs_seule: { unit: '1', basis: 'Lines printed without a number, before the call of the machine for hot water', page: '675, 678', is: "1 if services == 'hot-water-only' or Aut_ch == 0 else 0", meaning: '1 if the machine can only make hot water in this hour. In the heating season it is 0 for a machine that also heats rooms, even without a demand for them. It counts only in the run hot-water. See the reading power-at-rest-of-two-uses' }
   Q_req_act: { unit: Wh, eq: '1339', page: 830, is: Q_req / R_dim, meaning: 'heat asked of one machine' }
   t_dispo: { unit: h, basis: 'Rpui_dispo, pp. 675 to 677. The name is ours', is: one_hour, meaning: 'time in which the machine can work for this use. All powers below are those of this time. See the reading hour-shared-with-hot-water' }
   hors_am: { unit: '1', basis: 'The tests of Lim_Theta, which have no number', page: '837, 876', is: "1 if (theta_amont > Theta_max_am if id_fougen == 'cooling' else theta_amont < Theta_min_am) else 0", meaning: '1 if the source is past its limit: too cold to heat, or too hot to cool. The name is ours, as are the next two' }
@@ -199,14 +201,10 @@ readings:
       cooling it then multiplies the load of the heater by it, so that load must be the one in the time that is left. This sheet does not list the number
       among its inputs and does not use it. With the option whole-hour one machine could burn gas at full power for two hours in one. Eq. 1293 (p. 813) does
       the same reduction for an electric machine. That sheet also takes off 15 minutes to change from hot water to cooling. This one says nothing of it, and
-      we do not add it. Page 667 gives the heating the part 1 − Rfonct_ecs of the hour, for any heater that makes both.
+      we do not add it. Page 667 gives the heating the part 1 − Rfonct_ecs of the hour, for any heater that makes both, and p. 676 gives cooling the same
+      part. Page 667 gives the heating the part 1 − Rfonct_ecs of the hour, for any heater that makes both.
     in_2012: The pages that we looked at (pp. 857 to 862) have no such time either.
     status: 'Page 667 settles it for every heater.'
-    doubt:
-      level: medium
-      sign: inferred-both-ways
-      would_choose: whole-hour
-      against: 'The sheet of this machine has no input for the time that is left, while the sheet of the electric machines has one and an equation for it (p. 813).'
   electricity-out-of-season:
     kind: contradiction
     question: Does a machine that is not called in this hour, as a machine that only heats in summer, use its electricity at rest?
@@ -361,7 +359,7 @@ readings:
     status: No official answer known.
 
 domain:
-  - { require: i_ecs_seule == 0 or i_ecs_seule == 1, because: it is an indicator }
+  - { require: Aut_ch == 0 or Aut_ch == 1, because: it is an indicator }
   - { require: Q_req >= 0, because: a machine that heats is asked for heat }
   - { require: en_service == 0 or en_service == 1, because: it is an indicator }
   - { require: en_service == 1 or Q_req == 0, because: 'nothing is asked of a machine that is switched off' }

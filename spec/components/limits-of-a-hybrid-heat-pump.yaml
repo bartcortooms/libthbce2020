@@ -14,7 +14,7 @@ how_to_use: >
   Run it once for the heat pump of a hybrid product. The heat pump is that of sheet 8.23, from outdoor air to water, and the boiler that of combustion-boiler. This component adds the only data in which their heating differs from two separate machines. Give the results to heat-pump-in-an-hour, in its run for heating. The machine may cool too (p. 1430), but the sheet says nothing more about it: its limits for cooling are those of the maker.
 
   The rooms: the generation is a cascade. The heat pump is asked first and the boiler for the rest, through demand-on-one-of-several-heaters. Below the limit the rest is everything. Above it both can work in the same hour (p. 1430). See the reading heat-pump-first.
-  Hot water, one of three kinds (p. 1431):
+  Hot water, one of three kinds (p. 1431). Page 1430 says that both machines make it. That is true of the third kind only:
   1. The boiler makes it while it is used. The heat pump has no part in it. The boiler makes hot water first and heats with the time that is left, as any boiler for both.
   2. The boiler warms a tank. The heat pump has no part in it. The boiler is then the only and main heater of that tank, and still the second of the cascade for the rooms. See the reading tank-of-the-boiler.
   3. The heat pump warms a tank first and the boiler adds what is missing. The heat pump is the main heater of the tank and the boiler its backup, inside the same tank. See the reading boiler-in-or-after-the-tank. The heat pump makes its hot water with heat-pump-hot-water-before-heating, and its table of powers is that of hot-water-table-of-a-hybrid-heat-pump.

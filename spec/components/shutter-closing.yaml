@@ -490,7 +490,7 @@ readings:
     in_2012: Eq. 359, p. 261, prints the same.
     status: The text itself. The only reading with a meaning.
   two-indicators-of-occupancy:
-    kind: gap
+    kind: wording
     question: What if the two indicators of occupancy disagree?
     where: Eqs. 183 and 188 to 193, pp. 192 and 208 to 212, with Table 33, p. 180
     options:
@@ -505,7 +505,7 @@ readings:
       Each equation names its indicator. Table 33 describes both as following the conventional scenarios, so they should agree. If the zone were
       occupied while i_occ_gpm is −1, the night values would hold in daylight.
     in_2012: Pages 262, 278 and 282 use the two in the same places.
-    status: No official answer known. No effect if the scenarios agree.
+    status: 'Eqs. 49 to 53 (p. 62) settle it: the two always agree.'
   day-of-an-overruled-window:
     kind: contradiction
     question: Who decides between day and night where someone overrules the automatic control?
@@ -709,7 +709,7 @@ readings:
     in_2012: The method has no such rule.
     status: The text itself, read as a whole.
   uses-without-a-row:
-    kind: gap
+    kind: wording
     question: What holds for the uses that Figure 34 does not list?
     where: Table 33, p. 182, against §5.9.3.3.1 and Figure 34, pp. 195 and 196
     options:
@@ -718,7 +718,7 @@ readings:
     chosen: refuse
     because: 'No page of this sheet gives them a family or a share. The sentence above Figure 34 speaks of 4 uses, which fits neither number.'
     in_2012: Figure 29, p. 266, has another list, numbered up to 38 with gaps, and speaks of 34 uses.
-    status: No official answer known.
+    status: 'Table 4 (p. 57) settles it: there are 28 uses.'
 
 domain:
   - { require: is_confort_adaptatif == 0 or is_confort_adaptatif == 1, because: it is a yes or no }

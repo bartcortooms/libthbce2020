@@ -3,10 +3,10 @@
  "arrangements": {
   "about": "The words of only_with that are true of the house, of each generation and of the heater of the tank. arrangements.yaml explains them. A word that is not here is not true.",
   "house": ["one-group", "emitter-on-this-network", "taps-on-this-system", "networks-of-this-group", "networks-on-this-shared-network", "systems-of-this-group", "in-this-generation", "machine-on-this-source", "borders-this-space", "part-of-this-whole", "for-the-same-whole", "not-for-solar-air", "panels-on-the-building", "not-in-the-homes", "not-on-a-shared-solar-loop", "not-behind-a-central-solar-tank"],
-  "heating": ["heats-rooms", "main-heater", "heater-without-a-tank", "heat-pump-without-limits", "not-in-a-cascade"],
+  "heating": ["heats-rooms", "main-heater", "heater-without-a-tank", "not-in-a-cascade"],
   "hot-water": ["makes-hot-water", "hot-water-only", "main-heater", "run-of-the-main-heater", "four-equal-zones", "not-in-a-cascade"],
   "element": [],
-  "heat-pump": ["heat-pump-without-limits"]
+  "heat-pump": []
  },
  "replaced": {
   "about": "In place of the values of the Bbio in house.json.",
@@ -336,7 +336,9 @@
    "Type_Raccordement_Base": "exchanger",
    "origine_UA_hx": "unknown",
    "R_dim": 1,
-   "UA_hx_saisi": 0
+   "UA_hx_saisi": 0,
+   "source_limitee": "unlimited",
+   "Pfou_source_amont_maxi": 0
   },
   "heat-pump-at-full-load": {
    "N_amont": 5,

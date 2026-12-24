@@ -1,0 +1,55 @@
+id: air-for-the-balance-of-water
+title: Air for the balance of water after a second calculation
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.3.3.5.8.4, Eq. 613, p. 395, with 5.6, Eqs. 173 and 174, p. 159, and 8.3, Eq. 829, p. 546
+  sheet: 6.3 C_VEN_CTA et Double_flux, for 8.3 C_Emi_Bilan hydrique
+summary: >
+  An air handling unit that heats or cools the rooms can blow in more air than the calculation of the rooms began with, and a cold coil can dry it. This component puts the new air in the place of the first, so that the balance of water of the group knows both.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for a group that a unit of type 3 or 4 serves, after results-of-an-air-handling-unit. Its two results take the place of sum_Qma and sum_omega_Qma of air-entering-a-group in water-balance-with-drying, and only there. The balance of heat of the group does not change.
+  The order in an hour is this. First water-balance-of-a-group, with the air of air-entering-a-group: its result goes to the run active of stale-air-of-an-air-unit and nowhere else. Then the second calculation of the unit, results-of-an-air-handling-unit, this component, and water-balance-with-drying, which counts.
+  In an hour without a second calculation the results are those of air-entering-a-group.
+  For summer comfort the balance with the first air stays as it is, and this component is not needed. No group is cooled there (p. 1399), so no coil dries the air.
+  Only the air of the unit changes. Leaks, windows and air from other groups and the hall stay as in the first calculation, because no page calculates them again. As much air leaves as enters (p. 546).
+  The mass of the first air comes from its volume with Eq. 157, and that of the second calculation with Eq. 574, each as its own sheet prints it. The two densities can differ a little.
+
+indexes:
+  system: { meaning: 'an air handling unit that serves the group. A unit of type 1 or 2 has no second calculation, so its air stays the same. If a unit has several sets of ducts to the group, once for each set' }
+
+inputs:
+  sum_Qma: { unit: kg/s, from: air-entering-a-group, meaning: 'all air that enters the group, with the air of the first calculation of the unit (Eq. 173, p. 159)' }
+  sum_omega_Qma: { unit: kg/s, from: air-entering-a-group, meaning: 'water vapour that enters with it (Eq. 174, pp. 159–160). Can be slightly negative, because the outdoor humidity can' }
+  q_m_spec_ZN: { unit: kg/s, per: system, from: supply-ducts-of-an-air-unit.q_m_spec_souffle, run: neutral, collect: { own: group }, only_with: systems-of-this-group, meaning: 'air that the unit blows into the group in the first calculation. It is in the first sum' }
+  omega_ZN: { unit: '1', per: system, from: supply-ducts-of-an-air-unit.omega_air_souffle, run: neutral, only_with: systems-of-this-group, meaning: 'its humidity, in kg of water vapour per kg of dry air' }
+  q_m_spec_souffle: { unit: kg/s, per: system, from: [results-of-an-air-handling-unit, supply-ducts-of-an-air-unit], take: one, serves: {}, run: { supply-ducts-of-an-air-unit: neutral }, collect: { own: group }, only_with: systems-of-this-group, meaning: 'air that the unit blows into the group as mean over the hour, both calculations together' }
+  omega_air_souffle: { unit: '1', per: system, from: [results-of-an-air-handling-unit, supply-ducts-of-an-air-unit], take: one, serves: {}, run: { supply-ducts-of-an-air-unit: neutral }, collect: { own: group }, only_with: systems-of-this-group, meaning: its humidity }
+
+equations:
+  Q_ma_eau: { unit: kg/s, eq: '173', page: 159, basis: 'Eq. 173 with the air of both calculations. See the reading air-for-the-balance-of-water of results-of-an-air-handling-unit', is: 'sum_Qma + sum_over(system, q_m_spec_souffle - q_m_spec_ZN)', meaning: 'all air that enters the group in this hour, for Eq. 829. As much leaves (p. 546). The name is ours' }
+  Q_omega_eau: { unit: kg/s, eq: '174', page: '159, 160', basis: 'Eq. 174 in the same way', is: 'sum_omega_Qma + sum_over(system, q_m_spec_souffle * omega_air_souffle - q_m_spec_ZN * omega_ZN)', meaning: 'water vapour that enters with it. The name is ours' }
+
+outputs: [Q_ma_eau, Q_omega_eau]
+
+domain:
+  - { require: count(system) > 0, because: without a unit the first sums stand }
+  - { require: q_m_spec_ZN >= 0 and q_m_spec_souffle >= 0, per: system, because: supply is positive }
+  - { require: 'sum_Qma >= sum_over(system, q_m_spec_ZN) * (1 - 0.000000001)', because: 'the sum holds the air of the unit. A difference by rounding does not count' }
+
+properties:
+  - name: without a second calculation the first sums stand
+    when: 'max_over(system, abs(q_m_spec_souffle - q_m_spec_ZN)) == 0 and max_over(system, abs(omega_air_souffle - omega_ZN)) == 0'
+    true: Q_ma_eau == sum_Qma and Q_omega_eau == sum_omega_Qma
+  - name: twice the air brings twice the water
+    scale: { by: '2', of: [sum_Qma, sum_omega_Qma, q_m_spec_ZN, q_m_spec_souffle], grows: [Q_ma_eau, Q_omega_eau] }
+  - name: more water in the air of the unit is more water for the group
+    rises: { by: '0.001', of: [omega_air_souffle], outputs: [Q_omega_eau] }
+
+readings: {}
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Sums and products. Nothing is rounded.

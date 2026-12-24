@@ -400,7 +400,7 @@ readings:
       Ue already counts the ground and the space below, not only the wall (pp. 243 and 253), so a b below 1 would count them twice. Page 20 sets b to 1 for these walls, in the mean loss of the envelope. The reading crawl-space-or-basement of
       unheated-space-factor chooses the same. That no sun and no sky reach such a wall is ours: no page read here says it. Against the choice, p. 291 does not say which spaces are buffer spaces. No formula changes.
       For a floor, Incl_k is downward and beta_k 180, which leaves Ue as it is.
-    status: The Th-Bat rules for the loss. No official answer known for sun and sky.
+    status: 'Settled in part by the Th-Bat rules: U and b. No official answer known for sun and sky.'
 
 domain:
   - { require: is_confort_adaptatif == 0 or is_confort_adaptatif == 1, because: it is an indicator }

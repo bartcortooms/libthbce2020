@@ -19,7 +19,7 @@ def draw(rng):
         rooms.append((rng.choice(['0.1', '0.2', '0.3']), '1' if hall == 'yes' and roof == 'yes' else rng.choice(['0', '0.15', '0.4', '0.6', '0.85', '1']), rng.choice(['2', '6', '10', '14']), rng.choice(['0', '0.3', '1']),
                       rng.choice(['0.5', '0.7', '0.9', '1']), rng.choice(['50', '70', '100', '200', '300', '500', '700', '900']), rng.choice('012334'), rng.choice('122'), hall))
     lux, area = rng.choice([0, 60, 150, 400, 900, 5000]), rng.randint(50, 2000)
-    return group(rooms, {name: str(round(rng.uniform(0, lux * area * 0.5))) for name in LIGHT if roof == 'yes' or not name.endswith('_1')}, str(area), roof, rng.choice('01111'))
+    return group(rooms, {name: str(round(rng.uniform(0, lux * area * 0.5))) for name in LIGHT if roof == 'yes' or not name.endswith('_1')}, str(area), roof, rng.choice(['0', '1', '1', '1', '0.5']))
 
 
 def lit(lux, need='300', grad='1', split='1', day='1', aux='0.5', power='8'):
@@ -55,7 +55,7 @@ NAMED = {
     'control-of-homes-with-a-dark-part': lit(500, split='0', day='0.6', grad='2'),
     'room-without-daylight-beside-one-with': group([CLASS, ('0.2', '0', '6', '0', '0.7', '200', '2', '2', 'no')], DAY),
     'control-that-uses-more-than-the-lamps': lit(3000, aux='2'), 'room-without-lamps': lit(200, power='0', aux='0'), 'most-light-needed': lit(3000, '2800', '4'),
-    'refused-no-floor': group([CLASS], DAY, area='0'), 'refused-no-rooms': group([], DAY), 'refused-half-an-hour': group([CLASS], DAY, on='0.5'),
+    'refused-no-floor': group([CLASS], DAY, area='0'), 'refused-no-rooms': group([], DAY), 'half-an-hour-by-day': group([CLASS], DAY, on='0.5'), 'half-an-hour-by-night': group([('1', '1', '8', '0', '0.9', '300', '1', '1', 'no')], on='0.5'), 'refused-less-than-no-hour': group([CLASS], DAY, on='-0.1'), 'refused-more-than-an-hour': group([CLASS], DAY, on='1.1'),
     **{f'refused-negative-light-{name[3]}-of-type-{name[5]}': wrong(name, '-1') for name in LIGHT},
     'refused-negative-share': wrong('Ratio_local', ['-0.1']), 'refused-share-above-one': wrong('Ratio_local', ['1.1']),
     'refused-negative-daylight': wrong('Ratio_ecl_nat', ['-0.1']), 'refused-daylight-above-one': wrong('Ratio_ecl_nat', ['1.1']),

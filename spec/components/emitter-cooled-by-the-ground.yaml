@@ -225,7 +225,7 @@ readings:
         in: caller
     chosen: every-hour
     because: >
-      Page 984 counts the standby in all other hours and names no exception. Against it, p. 525 lets the fans of ordinary emitters run in their seasons only. If the same fan coils heat in winter, their electricity then counts here and in fans-of-the-emitters. Two judges who saw only the pages chose this apart from each other, 66 and 55 % sure. A standby of 5 W makes 44 kWh in a whole year.
+      Page 984 counts the standby in all other hours and names no exception. Against it, p. 525 lets the fans of ordinary emitters run in their seasons only. If the same fan coils heat in winter, an hour in which their fan turns counts its power in fans-of-the-emitters and the standby here. A fan that turns is not on standby, but no page takes one off the other. Two other judges read that as printed too, 77 and 70 % sure. Two judges who saw only the pages chose this apart from each other, 66 and 55 % sure. A standby of 5 W makes 44 kWh in a whole year.
     status: No official answer known. No effect without a standby power.
     doubt:
       level: medium

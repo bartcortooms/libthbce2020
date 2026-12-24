@@ -405,7 +405,9 @@ readings:
         says: Go on along the line from 7 to 9, which can pass 1. Not calculated here.
         effect: not-calculated
     chosen: refuse
-    because: The tables end there, and the last column would make the space warmer than it is. No kind of space in Table 6 is above 9, so only a large known flow leads there.
+    because: >
+      The tables end there, and the last column would make the space warmer than it is. No kind of space in Table 6 is above 9, so only a large known flow
+      leads there. For the tables of another chapter p. 203 forbids to extrapolate and keeps the value at the limit. That would be the last column here.
     status: No official answer known.
 
 domain:

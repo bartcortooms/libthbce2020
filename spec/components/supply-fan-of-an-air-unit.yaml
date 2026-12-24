@@ -14,7 +14,7 @@ summary: >
   Behind the heat exchanger of an air unit, a mixing box can add stale air from the rooms to the fresh air. The supply fan then warms the mixture. This component gives the temperature and the humidity after each of the two.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per unit and per hour, for every kind of unit of sheet 6.3, after exchanger-of-an-air-unit. A balanced unit of a home or a small office (type 1) has no mixing box: all its supplied air is fresh.
+  Run it once per unit and per hour, for every kind of unit of sheet 6.3, after exchanger-of-an-air-unit. In an hour in which a unit of type 3 or 4 heats or cools, run it once more as active (p. 389): its air then goes to active-supply-air-of-an-air-handling-unit and active-coils-of-an-air-handling-unit. A balanced unit of a home or a small office (type 1) has no mixing box: all its supplied air is fresh.
   theta_souf2 and omega_souf2 go to supply-ducts-of-an-air-unit, unless a coil or a humidifier follows the fan: winter-treatment-of-an-air-unit, precooling-coil-of-an-air-unit or evaporative-cooler-of-an-air-unit.
   Page 380 puts the supply fan between the mixing box and the coil that heats the fresh air.
 
@@ -26,9 +26,9 @@ constants:
 
 inputs:
   boite_melange: { unit: choice, one_of: ['0', '1'], meaning: '1 if the unit has a mixing box, so if it can recirculate air (p. 380). 0 for type 1. The name is ours' }
-  q_m_sou_cond: { unit: kg/s, from: [flows-of-a-balanced-ventilation-unit, flows-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: 'mass that passes the supply fan (Eq. 430, p. 367)' }
-  q_m_air_neuf: { unit: kg/s, from: [flows-of-a-balanced-ventilation-unit, fresh-air-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: 'the part of it that is fresh air (Eqs. 432 to 440, pp. 368 and 369)' }
-  Pvent_sou: { unit: W, from: [flows-of-a-balanced-ventilation-unit, fans-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: electric power of the supply fan in this hour }
+  q_m_sou_cond: { unit: kg/s, from: [flows-of-a-balanced-ventilation-unit, flows-of-an-air-handling-unit, active-flows-of-an-air-handling-unit], take: one, serves: { flows-of-a-balanced-ventilation-unit: neutral, flows-of-an-air-handling-unit: neutral, active-flows-of-an-air-handling-unit: active }, run: same, meaning: 'mass that passes the supply fan (Eq. 430, p. 367)' }
+  q_m_air_neuf: { unit: kg/s, from: [flows-of-a-balanced-ventilation-unit, fresh-air-of-an-air-handling-unit], take: one, serves: { flows-of-a-balanced-ventilation-unit: neutral }, run: same, meaning: 'the part of it that is fresh air (Eqs. 432 to 440, pp. 368 and 369)' }
+  Pvent_sou: { unit: W, from: [flows-of-a-balanced-ventilation-unit, fans-of-an-air-handling-unit, active-flows-of-an-air-handling-unit], take: one, serves: { flows-of-a-balanced-ventilation-unit: neutral, fans-of-an-air-handling-unit: neutral, active-flows-of-an-air-handling-unit: active }, run: same, meaning: electric power of the supply fan in this hour }
   theta_souf1: { unit: degC, from: exchanger-of-an-air-unit, run: same, meaning: fresh air behind the exchanger }
   omega_souf1: { unit: '1', from: exchanger-of-an-air-unit, run: same, meaning: its humidity in kg of water vapour per kg of dry air }
   theta_extr2: { unit: degC, from: stale-air-of-an-air-unit, run: same, meaning: 'stale air behind the extract fan, before any humidifier in the stale air. It has no effect without a mixing box' }
@@ -36,6 +36,7 @@ inputs:
 
 runs:
   neutral: { page: 358, meaning: 'the first calculation of the hour, before the needs of the rooms are known: "Modélisation en hypothèse zone neutre". A unit of type 1 has no other. The name is ours' }
+  active: { page: '358, 387', meaning: 'the second calculation, of an hour in which a unit of type 3 or 4 heats or cools the rooms. Leave it out in other hours, such as those with stronger ventilation (p. 387). The name is ours' }
 
 equations:
   theta_souf_mel:

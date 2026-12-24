@@ -174,7 +174,7 @@ readings:
       The second printed line has names and no formula, so it cannot be calculated. Table 304 (p. 1272) defines both sums for the whole cycle of draws, and its length as that of stage E. Equation 2245 subtracts the power of stage D for each hour after the 24th, which only makes sense if the electricity of those hours was added. Nothing is drawn then, so the heat does not change.
     status: No official answer known.
   part-of-the-last-hour:
-    kind: gap
+    kind: wording
     question: Which part of its last hour does the heat pump need to finish the heating?
     where: The ratio RatfoncECS, pp. 1282 and 1283
     options:
@@ -190,7 +190,7 @@ readings:
     chosen: load
     because: >
       The page describes the ratio as the part of the hour in which the compressor works at full load, and gives no equation. At full power the heat asked takes that part of an hour. Both lines of Eq. 2239 are then the same formula. The time of a start, 0.5 minutes to 26 minutes in the formulas of the electricity (Eq. 1302, p. 816), only adds electricity there.
-    status: No official answer known.
+    status: 'Pages 1282 and 1283 settle it: the ratio is the part of an hour at full load.'
   several-partial-hours:
     kind: contradiction
     question: What if the heat pump works for a part of the hour in more than one hour of the first heating?
@@ -246,7 +246,7 @@ readings:
       The equations look for a stop from the hour in which 24 hours are over, and a stop between hours 24 and 25 is one. The words describe the same two cases, and one can see the compressor as working when hour 24 ends. The third option adds hour 24 twice if the test goes on, and gives a test shorter than the 24 hours of p. 1284.
     status: No official answer known.
   hour-that-ends-stage-E:
-    kind: gap
+    kind: wording
     question: Does the hour in which the compressor is found to stand still count in the length of stage E?
     where: The lines before Eq. 2245, p. 1285
     options:
@@ -260,7 +260,7 @@ readings:
     because: >
       The equation takes the length before it adds this hour, and nothing contradicts that. Table 304 (p. 1272) gives tTTC as the length of the cycle of draws without more detail.
       It is the same for a cycle in stage D: see the reading hour-of-the-stop.
-    status: No official answer known.
+    status: 'Page 1285 settles it as printed.'
   heat-that-is-asked-twice:
     kind: gap
     question: If the tank cannot give all the heat in an hour, does the rest count again in the next one?

@@ -20,7 +20,7 @@ how_to_use: >
   Page 1162 calls the second an error message and does not say whether the calculation stops. Here it does not. Both change no energy. See accuracy for what rounding does to them. A tank with a coil or an exchanger for hot water has a rule of its own: more than 12 hours with a rest on end stop the calculation (pp. 1140 and 1145), see tank-that-keeps-a-loop-warm. They do not go to generation-totals, whose warnings are about heaters without a tank (reading rest-of-a-tank there).
   A tank for heating only: give 0 for Q_req_ECS and Q_w_sto_unit_report, and heating as id_fou_sto. For hot water only give 0 for Q_req_CH and Q_w_sto_unit_report_ch, and hot-water. Q_fou_CH and Q_cef_1_50 then go where Q_fou_ECS and Q_cef_3_50 go for hot water.
   A heater that burns gas, oil or wood has other as id_engen: its fuel comes out as Q_cef_1_engen and Q_cef_3_engen, which go to energy-use-of-a-zone-or-building, and the electricity of its auxiliaries as Q_cef_1_50 and Q_cef_3_50. They replace what the sheet of that heater gives for the tank (note under Eq. 1960, p. 1163). What the same heater gives to the rooms without the tank is not in them.
-  This is a tank with one heater. For a heat pump or a boiler exchanger-of-a-tank-heater has the order of the hour. The Q_cons of a heat pump is all that the machine itself uses, also at rest. The fans or pumps at its source are not in it and go to generation-totals. See the readings power-at-rest-of-a-heat-pump and pumps-and-fans-at-the-source.
+  This is a tank with one heater. For a heat pump or a boiler exchanger-of-a-tank-heater has the order of the hour. The Q_cons of a heat pump is all that the machine itself uses, also at rest. The fans or pumps at its source are not in it and go to generation-totals, except the pump to the collectors of solar-heat-pump-in-an-hour, which is in its Q_elec. See the readings power-at-rest-of-a-heat-pump and pumps-and-fans-at-the-source.
   Eq. 1960 is introduced for a tank with a backup heater inside (p. 1163). We use it without its backup terms. In 2012 Eq. 1516 (p. 1008) is that formula for one heater. For a solar tank with a backup inside, that backup is its only heater: Q_cons is what it uses, theta_c_base is 55, and there is no term for the sun. For a tank with two heaters, or two tanks in a row, run this component for the main heater and the first tank, and then tank-totals-with-a-backup, which adds the backup and the second tank. A separate heater behind the tank, which warms the water as it flows, has results of its own, and Q_rest_CH and Q_rest_ECS are what the tank leaves to it. The message about a tank that stays too cool is not for that arrangement (p. 1162): leave alerte_insuff out there.
 
 constants:
@@ -168,7 +168,7 @@ readings:
     in_2012: Eq. 1516, p. 1008, adds the two in the same way.
     status: No official answer known.
   machines-and-tanks:
-    kind: gap
+    kind: wording
     question: If there are several equal tanks and several equal machines, which number multiplies the electricity?
     where: nb_assembl in Eq. 1960, p. 1163, and Rdim in Eqs. 1295 and 1327, pp. 814 and 820
     options:
@@ -180,16 +180,18 @@ readings:
         in: caller
     chosen: each-its-own
     because: >
-      Eq. 1952 (p. 1159) divides the demand by the number of tanks, so everything up to Eq. 1960 is for one tank with its heater. The heat asked of the machine is what the thermostat of one tank asks, and Eq. 1295 divides it by Rdim. No page says how the two numbers go together. With one machine for each tank Rdim is 1.
+      Eq. 1952 (p. 1159) divides the demand by the number of tanks, so everything up to Eq. 1960 is for one tank with its heater. The heat asked of the
+      machine is what the thermostat of one tank asks, and Eq. 1295 divides it by Rdim. No page says how the two numbers go together. With one machine for
+      each tank Rdim is 1. Page 1190 multiplies by « Rdim*nbsto_b ».
     in_2012: Eq. 1516, p. 1008, has the same factor for the tanks.
-    status: No official answer known. No effect with one tank and one machine.
+    status: 'Pages 1163 and 1190 settle it.'
   pumps-and-fans-at-the-source:
-    kind: gap
+    kind: wording
     question: Does the electricity of the fans or pumps at the source of a heat pump count if the machine warms a tank?
     where: Eq. 1960, p. 1163, and its first note, against §8.17.3.8, p. 687
     options:
       in-the-generation:
-        says: Yes, but not here. generation-totals adds it.
+        says: Yes, but not here. generation-totals adds it. Only the pump to the collectors of a solar heat pump is here, in Q_elec.
       nowhere:
         says: No. Eq. 1960 replaces what the machine hands over and does not name it. Pass 0 for W_aux_am_gnr to generation-totals.
         effect: elsewhere
@@ -199,7 +201,7 @@ readings:
       Page 687 adds it for every machine with such a source, after all heaters have been calculated, and makes no exception for a tank. Page 667 lets a tank steer its heater, but keeps both in the generation. So it is added once, after Eq. 1960. Against it, the step of p. 687 needs the load of the machine, which the sheet of the tank does not list among its results (pp. 1153 and 1154).
       heat-pump-in-an-hour gives that load. All equal tanks have the same one, so give the fans and pumps of all of them to the component of the source. How they are divided over heating and hot water is the question of tank-for-both-services in source-electricity-by-use.
     in_2012: Page 670 has the same step for every machine with a source, and Eq. 1516 (p. 1008) does not name this electricity either.
-    status: No official answer known.
+    status: 'Page 687 settles it: this electricity is added for every generator with such a source.'
   from-or-after-a-week:
     kind: contradiction
     question: Does the message come after 168 hours or after 169?

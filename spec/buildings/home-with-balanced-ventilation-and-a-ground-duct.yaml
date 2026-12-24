@@ -17,7 +17,7 @@ things:
     part_of: building
     with: [group, duct]
     words: []
-    runs: { flows-of-a-balanced-ventilation-unit: all, stale-air-of-an-air-unit: all, exchanger-of-an-air-unit: all, supply-fan-of-an-air-unit: all, supply-ducts-of-an-air-unit: all, season-of-a-network: all }
+    runs: { flows-of-a-balanced-ventilation-unit: all, stale-air-of-an-air-unit: [neutral], exchanger-of-an-air-unit: [neutral], supply-fan-of-an-air-unit: [neutral], supply-ducts-of-an-air-unit: all, season-of-a-network: all }
   duct:
     is: 'the duct in the ground'
     part_of: building
@@ -32,7 +32,7 @@ things:
     runs: { heat-pump-air-source: all, heat-pump-extract-air-limit: all }
 
 has_none:
-  - { components: [hours-of-an-air-handling-unit, flows-of-an-air-handling-unit, fresh-air-of-an-air-handling-unit, fans-of-an-air-handling-unit], page: '353, 355', because: 'the unit is a balanced one that blows in fresh air only (type 1)' }
+  - { components: [hours-of-an-air-handling-unit, flows-of-an-air-handling-unit, fresh-air-of-an-air-handling-unit, fans-of-an-air-handling-unit, active-flows-of-an-air-handling-unit, active-supply-air-of-an-air-handling-unit, active-coils-of-an-air-handling-unit, results-of-an-air-handling-unit, air-for-the-balance-of-water], page: '353, 355', because: 'the unit is a balanced one that blows in fresh air only (type 1)' }
   - { components: [winter-treatment-of-an-air-unit, evaporative-cooler-of-an-air-unit, precooling-coil-of-an-air-unit], page: '375, 376, 380, 383, 384', because: 'the unit has no coil or humidifier behind its fan, and none in the stale air' }
   - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
   - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'a single home has no lift or escalator' }

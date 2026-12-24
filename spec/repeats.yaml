@@ -25,6 +25,12 @@
 '6.1':
   376: { page: 324, kind: repeats, of: 375, compare: identical, reading: bbio-ventilation.temperature-of-the-extracted-air, note: 'The sentence above it needs the temperature of the air behind the duct. The equation of the duct stands there twice' }
 
+'6.3':
+  521: { page: 380, kind: says, in: winter-treatment-of-an-air-unit.Q_prechaud, prints: 'τCH/FR = 100 %', note: 'The coil of a unit of type 1 or 2 works for the whole hour' }
+  538: { page: 383, kind: says, in: precooling-coil-of-an-air-unit.Q_prefroid, prints: 'τCH/FR = 100 %', note: 'The same for the coil that cools' }
+  579: { page: 388, kind: repeats, of: 452, compare: names }
+  580: { page: 388, kind: repeats, of: 453, compare: names }
+
 '6.5':
   636: { page: 407, kind: setting, in: extract-fan.Pvent, prints: 'Extraction, not homes: if Ivent is true, Pvent = Pventocc' }
   637: { page: 407, kind: setting, in: extract-fan.Pvent, prints: 'Extraction, not homes: if Ivent is false, Pvent = Pventinocc' }

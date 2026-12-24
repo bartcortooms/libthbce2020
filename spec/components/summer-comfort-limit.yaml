@@ -298,7 +298,7 @@ readings:
     in_2012: The method has neither the maximum nor the correction.
     status: The equation. No official answer known.
   day-of-the-running-mean:
-    kind: gap
+    kind: wording
     question: Whose running mean holds in the hour after midnight in legal time, when the day in UTC has not ended?
     where: Eq. 2543, with the index j, and Eqs. 2544 and 2545, with h, p. 1401
     options:
@@ -314,7 +314,7 @@ readings:
       moves it to legal time. The setpoint and occupancy do follow legal time (p. 56). It makes no difference in homes, where the limit is
       the setpoint in those one or two hours.
     in_2012: Eq. 49 and Eq. 50 (p. 75) leave the same question.
-    status: No official answer known.
+    status: 'Pages 29 and 32 settle it: the day of the mean is that of UTC.'
 
 domain:
   - { require: Hleg >= 0 and Hleg <= one_day and Hleg / one_hour == floor(Hleg / one_hour), because: the time step is one hour and legal time differs from UTC by whole hours }

@@ -35,7 +35,7 @@ things:
   pump:
     is: 'the heat pumps on waste water, the only heaters of the tanks'
     part_of: tank
-    words: [makes-hot-water, main-heater, heat-pump-without-limits, in-a-cascade]
+    words: [makes-hot-water, main-heater, in-a-cascade]
     runs: { waste-water-heat-pump-performance-table: all, waste-water-heat-pump-limit: all, waste-water-heat-pump-pump: all, heat-pump-part-load-data: all, heat-pump-at-full-load: [hot-water], heat-pump-in-an-hour: [hot-water], yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: [heater], electricity-of-one-machine: all }
   waste:
     is: 'the tank of waste water in the cellar, whose level goes up and down too'
@@ -124,7 +124,7 @@ expected:
   - { input: yearly-efficiency-of-a-heater@pump.Q_fou_ecs, from: [heat-pump-in-an-hour@pump/hot-water.Q_fou], page: '956 Eq. 1521; 958', because: 'heat supplied by the heat pump in all hours of the year' }
   - { input: gas-water-heater@heater.Q_req, from: [demand-on-one-of-several-heaters@heater/hot-water.Q_req], page: '678, 722', because: 'The gas water heater is second in the cascade and is asked for what the tanks could not give. The page prints Rreq = Rrest for this; see the reading what-the-next-heater-is-asked of demand-on-one-of-several-heaters' }
   - { input: demand-on-one-of-several-heaters@heater/hot-water.Q_req_tot_ar, from: [generation-control@water-generation/hot-water.Q_req_tot_ar], page: '678', because: 'total demand with the energy carried over' }
-  - { input: demand-on-one-of-several-heaters@heater/hot-water.Q_req_tot_sr, from: [generation-control@water-generation/hot-water.Q_req_tot_sr], page: '668, 678', because: 'This is the demand for hot water of this hour alone, without what was left over (Eq. 995). It has no effect here: a cascade starts with the whole demand (Eq. 1029, by the reading name-in-the-first-step of demand-on-one-of-several-heaters) and tests only that' }
+  - { input: demand-on-one-of-several-heaters@heater/hot-water.Q_req_tot_sr, from: [generation-control@water-generation/hot-water.Q_req_tot_sr], page: '668, 678', because: 'This is the demand for hot water of this hour alone, without what was left over (Eq. 995). It has no effect here: a cascade starts with the whole demand (Eq. 1029, by the reading name-in-the-first-step of demand-on-one-of-several-heaters), and each heater tests only what reaches it' }
   - { input: demand-on-one-of-several-heaters@heater/hot-water.Q_rest_prec, from: [tank-totals@tank.Q_rest_ECS], page: '678, 1159', because: 'The next heater gets what the tanks, first of the cascade, could not give in the same hour. Eq. 1953 prints the rest of one tank; by the reading several-tanks of tank-totals it is taken for both' }
   - { input: heating-and-cooling-need@group.Aut_ch_pro, from: [running-season-of-a-group@group.Aut_ch_eff], page: '506; 554-555 Eqs. 840-841', because: 'Th-C uses the effective season, set after the season of the group (season-of-the-day.Aut_ch_pro), which serves the Bbio run' }
   - { input: heating-and-cooling-need@group.Aut_fr_pro, from: [running-season-of-a-group@group.Aut_fr_eff], page: '506, 524, 554-555', because: 'Th-C uses the effective cooling season of the group (Eq. 809). It is 0 in every hour, because nothing cools the rooms here' }

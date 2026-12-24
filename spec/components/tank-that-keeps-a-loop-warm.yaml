@@ -16,7 +16,7 @@ how_to_use: >
   V_p counts as water drawn for tank-thermostat, like that of the draws (its reading water-for-a-loop). Q_w_sto_unit_report and W_circ_prim go to tank-totals, in the place of those of the draws and of exchanger-for-hot-water-in-an-hour.
   Without a loop, or with an electric heater in the loop, Q_rechauf_boucle is 0. The component then only passes on what the draws left, and counts the hours.
   A separate heater behind the tank gives what is left over in the same hour. The count of hours and the message then have no meaning (p. 1141).
-  Two tanks in a row (p. 1140, only with an exchanger beside them): the water leaves the top of the second tank. If the loop has a connection of its own, it comes back in zone 1 of the second tank and not in zone 3, and the first does not move. Give 0 as Is_retour_boucle_separe then, and run only the second tank. Otherwise it comes back in zone 1 of the first, as after a draw, and two-tanks-in-series gives what passes between them. V_z is then V_z_min of passes-of-a-tank.
+  Two tanks in a row (p. 1140, only with an exchanger beside them): the water leaves the top of the second tank. If the loop has a connection of its own, it comes back in zone 1 of the second tank and not in zone 3, and the first does not move. Give 0 as Is_retour_boucle_separe then, and run only the second tank. Otherwise it comes back in zone 1 of the first, as after a draw, and two-tanks-in-series gives in its run loop what passes between them: theta_entrant_secondaire is then theta_entrant of tank-zones for the second tank. V_z is then V_z_min of passes-of-a-tank.
   Results are for one tank, or one pair of tanks.
 
 constants:

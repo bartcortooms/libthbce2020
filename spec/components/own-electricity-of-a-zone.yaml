@@ -51,8 +51,11 @@ readings:
         effect: not-calculated
     chosen: by-use
     because: >
-      Table 332 (p. 1366) lists the solar electricity attributed to a zone, the monthly and yearly results of a zone need it (pp. 1373 to 1375), and no equation gives it. Between the buildings of a project Eq. 2525 (p. 1393) divides by the use of electricity in the hour, and Eq. 2536 (p. 1394) lowers the import of a zone in proportion to its use. With this choice, and without cogeneration,
-      what a zone uses less what it imports is exactly its own electricity. Against it, electricity made together with heat is divided by the demand for heat (Eq. 1492, p. 950), and other shares of a zone go by area (p. 1326).
+      Table 332 (p. 1366) lists the solar electricity attributed to a zone, the monthly and yearly results of a zone need it (pp. 1373 to 1375), and no
+      equation gives it. Between the buildings of a project Eq. 2525 (p. 1393) divides by the use of electricity in the hour, and Eq. 2536 (p. 1394) lowers
+      the import of a zone in proportion to its use. With this choice, and without cogeneration, what a zone uses less what it imports is exactly its own
+      electricity. Against it, electricity made together with heat is divided by the demand for heat (Eq. 1492, p. 950), and other shares of a zone go by
+      area (p. 1326). Eq. 2536 has the same share of own electricity for all zones, which fits this choice only.
     status: No official answer known. The results of the building do not depend on it.
 
 domain:

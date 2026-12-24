@@ -226,8 +226,9 @@ readings:
         effect: not-calculated
     chosen: nobody
     because: >
-      The parts depend only on the nominal powers, and nothing passes on what one machine leaves. The same choice as for heating. Page 651 says that passing
-      on what is left « n’est utilisé qu’en mode de gestion en cascade ».
+      The parts depend only on the nominal powers, and nothing passes on what one machine leaves. The same choice as for heating. In the loops for cooling
+      the step « Report de puissance » stands in the cascade (p. 679) and not here (p. 676). Page 651 says of the same step in a loop for heating « n’est
+      utilisé qu’en mode de gestion en cascade ». Page 651 says that passing on what is left « n’est utilisé qu’en mode de gestion en cascade ».
     in_2012: The same equations (Eqs. 1066 and 1071, pp. 654 and 657).
     status: 'Page 651 settles it.'
   order-that-does-not-begin-with-1:

@@ -207,8 +207,9 @@ readings:
         in: caller
     chosen: by-the-user-as-for-the-default
     because: >
-      The page wants W/K as input and sends the reader of both bullets to Tables 282 and 283. Table 282 gives losses in kWh per day and the standards that measure them. It prints Eq. 1768 only after the default.
-      If the test had a difference of 45 K, both options are the same. The input decides, so no formula changes.
+      The page wants W/K as input and sends the reader of both bullets to Tables 282 and 283. Table 282 gives losses in kWh per day and the standards that
+      measure them. It prints Eq. 1768 only after the default. If the test had a difference of 45 K, both options are the same. The input decides, so no
+      formula changes. Page 1659 converts the loss of another tank in this way, and calls the 45 °C an assumption.
     in_2012: The same reference to the table (p. 970), without any equation for the conversion (pp. 970 and 971).
     status: No official answer known.
   who-adds-ten-per-cent:

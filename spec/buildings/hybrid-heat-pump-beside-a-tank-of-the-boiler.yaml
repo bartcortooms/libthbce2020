@@ -20,7 +20,7 @@ things:
   pump:
     is: 'the heat pump of the hybrid product: first for the rooms. It has no part in the hot water'
     part_of: generation
-    words: [heats-rooms, heat-pump-without-limits, hybrid-heat-pump, heater-without-a-tank, in-a-cascade]
+    words: [heats-rooms, hybrid-heat-pump, heater-without-a-tank, in-a-cascade]
     runs: { limits-of-a-hybrid-heat-pump: all, heat-pump-performance-table: [heating], heat-pump-part-load-data: [heating], heat-pump-air-source: all, heat-pump-at-full-load: [heating], heat-pump-in-an-hour: [heating], demand-on-one-of-several-heaters: [heating], yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: [heater], source-electricity-by-use: all, electricity-of-one-machine: all, heat-pump-air-source-fans: all }
   boiler:
     is: 'the condensing gas boiler of the hybrid product: second for the rooms, and the only heater of the tank'

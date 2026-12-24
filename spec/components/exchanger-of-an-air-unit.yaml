@@ -15,8 +15,8 @@ summary: >
   In mild weather a bypass leads the fresh air past it. If the stale air could freeze in it, a coil warms the fresh air first, or the exchanger stops.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per unit and per hour, for every kind of unit of sheet 6.3, after stale-air-of-an-air-unit. A unit without an exchanger runs it too, with none.
-  Its fresh air goes on to supply-fan-of-an-air-unit. W_ech goes to supply-ducts-of-an-air-unit. Q_ag is a demand for heat on the network of the coil against frost and goes to pipes-to-an-air-handling-unit. That an electric coil goes the same way is ours: the pages do not name one.
+  Run it once per unit and per hour, for every kind of unit of sheet 6.3, after stale-air-of-an-air-unit. A unit without an exchanger runs it too, with none. In an hour in which a unit of type 3 or 4 heats or cools, run it once more as active (p. 389).
+  Its fresh air goes on to supply-fan-of-an-air-unit. W_ech goes to supply-ducts-of-an-air-unit. Q_ag is a demand for heat on the network of the coil against frost and goes to pipes-to-an-air-handling-unit. For a unit of type 3 or 4, results-of-an-air-handling-unit says which of the two calculations gives these values. That an electric coil goes the same way is ours: the pages do not name one.
   T_air_extrait and q_m_air_extrait serve a heat pump that takes heat from the air that leaves the unit. Without one they change nothing.
   A ground duct or a ground water loop gives theta_an. A unit has one of them at most (Eq. 386, p. 359), and both name the balanced unit among those that they serve.
 
@@ -31,14 +31,14 @@ constants:
   one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The equations leave it out' }
 
 inputs:
-  theta_extr3: { unit: degC, from: [evaporative-cooler-of-an-air-unit.theta_out, stale-air-of-an-air-unit.theta_extr2], take: one, serves: {}, run: { evaporative-cooler-of-an-air-unit: stale-air, stale-air-of-an-air-unit: same }, only_with: { evaporative-cooler-of-an-air-unit.theta_out: water-in-the-stale-air }, meaning: 'stale air where it enters the exchanger. Without a humidifier in the stale air it is the air behind the extract fan (Eq. 485, p. 376). Table 61 (p. 349) describes it as air behind the exchanger, against Eqs. 512 and 513' }
-  theta_i_bypass: { unit: degC, from: stale-air-of-an-air-unit, run: same, meaning: 'mean indoor temperature at the end of the previous hour, which steers the bypass. Printed θi,fin' }
-  theta_an: { unit: degC, from: [ground-duct, ground-water-loop, outdoor-climate.theta_ext], take: one, serves: {}, run: { ground-duct: flow-of-this-hour, ground-water-loop: flow-of-this-hour }, collect: { own: unit }, meaning: 'fresh air that enters the unit in this hour (Eqs. 487 to 491, pp. 376 and 377). Without a ground duct or a ground water loop it is the outdoor air' }
+  theta_extr3: { unit: degC, from: [evaporative-cooler-of-an-air-unit.theta_out, stale-air-of-an-air-unit.theta_extr2], take: one, serves: {}, run: same, only_with: { evaporative-cooler-of-an-air-unit.theta_out: water-in-the-stale-air }, meaning: 'stale air where it enters the exchanger. Without a humidifier in the stale air it is the air behind the extract fan (Eq. 485, p. 376). Table 61 (p. 349) describes it as air behind the exchanger, against Eqs. 512 and 513' }
+  theta_i_bypass: { unit: degC, from: stale-air-of-an-air-unit, run: same, meaning: 'mean indoor temperature that steers the bypass, printed θi,fin: at the end of the previous hour, weighted by the flows of the calculation that is running' }
+  theta_an: { unit: degC, from: [ground-duct, ground-water-loop, outdoor-climate.theta_ext], take: one, serves: {}, run: { ground-duct: same, ground-water-loop: same }, names: { neutral: flow-of-this-hour, active: flow-of-the-second-calculation }, collect: { own: unit }, meaning: 'fresh air that enters the unit in this hour (Eqs. 487 to 491, pp. 376 and 377). Without a ground duct or a ground water loop it is the outdoor air' }
   we: { unit: '1', from: outdoor-climate, meaning: 'kg of water vapour per kg of dry outdoor air, printed ωext. Can come out slightly below 0' }
-  q_m_air_neuf: { unit: kg/s, from: [flows-of-a-balanced-ventilation-unit, fresh-air-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: 'mass flow of fresh air (Eqs. 432 to 440, pp. 368 and 369)' }
-  q_m_air_extrait: { unit: kg/s, from: [flows-of-a-balanced-ventilation-unit, fresh-air-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: 'mass flow of stale air that the unit throws out, not negative (Eqs. 455 and 456, p. 372, which give it below 0)' }
+  q_m_air_neuf: { unit: kg/s, from: [flows-of-a-balanced-ventilation-unit, fresh-air-of-an-air-handling-unit], take: one, serves: { flows-of-a-balanced-ventilation-unit: neutral }, run: same, meaning: 'mass flow of fresh air (Eqs. 432 to 440, pp. 368 and 369)' }
+  q_m_air_extrait: { unit: kg/s, from: [flows-of-a-balanced-ventilation-unit, fresh-air-of-an-air-handling-unit], take: one, serves: { flows-of-a-balanced-ventilation-unit: neutral }, run: same, meaning: 'mass flow of stale air that the unit throws out, not negative (Eqs. 455 and 456, p. 372, which give it below 0)' }
   Aut_ch: { unit: '1', from: season-of-a-network, meaning: '1 in the heating season of the unit, otherwise 0. Printed Autch,eff (Table 61, p. 343). Equation 409 (p. 363) takes it for all controls of the unit, also for the settings of the bypass. If its groups differ, see season-of-a-network' }
-  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. If the project ties it to a ground water loop (Type_Surventilation_PH = 1, p. 347), also 1 while the pump of that loop runs outside the heating season, see stronger-ventilation-with-the-pump of ground-water-loop. 0 in a building without this function' }
+  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. An hour in which only the pump of a ground water loop asks for more air (Type_Surventilation_PH = 1, p. 347) does not count here: see stronger-ventilation-with-the-pump of ground-water-loop. 0 in a building without this function' }
   Aut_adiab_indirect: { unit: '1', from: cooling-season-of-an-air-unit, meaning: '1 in an hour in which a humidifier cools the stale air (indirect evaporative cooling, Eq. 493, p. 377), otherwise 0. 0 for a unit without one. The name is ours' }
   type_echangeur: { unit: choice, one_of: [none, simplified, detailed], meaning: 'none without an exchanger, simplified for one given by its efficiency, detailed for one given by its UA value. See the reading codes-of-the-exchanger' }
   epsilon_saisi: { unit: '1', meaning: 'simplified only: efficiency as documented, 0 to 1 (Table 61, p. 346), the share of the temperature difference that the fresh air recovers. See the reading flow-of-the-efficiency. Otherwise any number from 0 to 1 will do, such as 0' }
@@ -56,6 +56,7 @@ inputs:
 
 runs:
   neutral: { page: 358, meaning: 'the first calculation of the hour, before the needs of the rooms are known: "Modélisation en hypothèse zone neutre". A unit of type 1 has no other. The name is ours' }
+  active: { page: '358, 387', meaning: 'the second calculation, of an hour in which a unit of type 3 or 4 heats or cools the rooms. Leave it out in other hours, such as those with stronger ventilation (p. 387). The name is ours' }
 
 equations:
   delta_bypass:

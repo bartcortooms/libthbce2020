@@ -21,7 +21,7 @@ how_to_use: >
   1. The tank, if there is one, with the heaters that warm it.
   2. Hot water that is heated while it is used, first the heater with priority 1, then the next.
   3. Heating, in the same order. Each heater has the part of the hour that its own hot water has left.
-  Calculate the heater after each run of this component and before the next one, because the next heater is asked for what this one could not give. Give the heater Q_req and R_pui_dispo, and i_ecs_seule if its sheet asks for it. If appel is 0, do not calculate it: every result of this heater for this service is then 0 (p. 668).
+  Calculate the heater after each run of this component and before the next one, because the next heater is asked for what this one could not give. Give the heater Q_req and R_pui_dispo. A heater whose sheet uses i_ecs_seule finds it itself, from the same season. If appel is 0, do not calculate it: every result of this heater for this service is then 0 (p. 668).
   A demand that is still open when a service goes out of its season is a question of generation-control: see its reading demand-outside-the-season.
   After the last heater, heat-of-several-heaters adds up and says what goes to the next hour.
 

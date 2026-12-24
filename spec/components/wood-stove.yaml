@@ -196,8 +196,11 @@ readings:
         effect: not-calculated
     chosen: own
     because: >
-      Eq. 1026 divides by power and knows nothing of emitters. The shares of sheet 8.2 would then still shape the equivalent emitter, but no longer decide how much wood is used. A stove of 6 kW beside 3 kW of radiators would get two thirds of the demand, whatever the rooms.
-      Page 532 speaks of the stove beside other systems, each with its generation and emission. Against it, p. 653 calls a generation the heaters that supply energy together for a use, and sheet 8.22 does not say.
+      Eq. 1026 divides by power and knows nothing of emitters. The shares of sheet 8.2 would then still shape the equivalent emitter, but no longer decide
+      how much wood is used. A stove of 6 kW beside 3 kW of radiators would get two thirds of the demand, whatever the rooms. Page 532 speaks of the stove
+      beside other systems, each with its generation and emission. Against it, p. 653 calls a generation the heaters that supply energy together for a use,
+      and sheet 8.22 does not say. Page 664 also keeps heaters of air and heaters of water out of one generation, except electric backups, so a stove cannot
+      share one with a boiler and radiators.
     in_2012: Page 656 divides the demand in the same way.
     status: No official answer known.
   heat-that-is-released-later:
@@ -299,7 +302,9 @@ readings:
         says: The minimum lets it through, and the energy of the wood is negative. The domain excludes this.
         effect: not-calculated
     chosen: refused
-    because: Table 141 gives the demand no lower limit. A demand for heat is not negative. joule-generator refuses it too.
+    because: >
+      Table 141 gives the demand no lower limit. A demand for heat is not negative. joule-generator refuses it too. Eq. 810 (p. 524) already cuts off the
+      need of the emitters at 0.
     in_2012: Table 127, p. 709, and Eq. 1199, p. 711, are the same.
     status: No official answer known.
   what-becomes-of-the-rest:

@@ -131,7 +131,7 @@ outputs: [theta_comp, Q_sol_int, dtheta_ce, Q_sol, P_p, Q_cef_1_50, Q_cef_3_50, 
 
 readings:
   demand-or-heat-given:
-    kind: gap
+    kind: wording
     question: Does the heating share the electricity of the pump in an hour in which the tank gives it nothing?
     where: Eqs. 2135 and 2151, pp. 1228 and 1239
     options:
@@ -146,7 +146,7 @@ readings:
       Both equations print the demand, and so does the sentence on p. 1170. In winter the heating asks far more than the tank can give, and then gets nearly all the electricity of the pump although another heater warms the rooms. The total does not change.
       The demand is that of the generation, so heat that was left over from the hour before counts again.
     in_2012: Eqs. 1732 and 1747 (PDF pp. 1111 and 1120) print the demand too.
-    status: No official answer known. The equations are clear.
+    status: 'Page 1170 and Eqs. 2135 and 2151 settle it.'
   losses-while-the-pump-stands-still:
     kind: error
     question: Do the pipes warm the building in an hour in which the pump does not run?
@@ -272,7 +272,7 @@ readings:
     in_2012: Eq. 1503, p. 1000, and Table 222, p. 999, are the same.
     status: No official answer known. The physics leaves one answer.
   other-uses-of-the-tank:
-    kind: gap
+    kind: wording
     question: Where is the electricity of the pump counted if the tank is not only for hot water?
     where: Eq. 1972 and the sentence below it, p. 1170, with id_fousto in Table 292, p. 1165
     options:
@@ -286,7 +286,7 @@ readings:
     because: >
       The sheet has a rule for 3 and 4 only, and Table 292 allows 1 to 5. The pump uses electricity whatever the tank serves, and the rule for 4 follows the use too. For the heaters of a tank, Eq. 1960 with note 2 (p. 1163) counts it for the heating if the tank serves only that. This component calculates 3 and 4 and returns P_p for the others, so no formula changes.
     in_2012: Page 1001 has the same two rules, and Table 221, p. 997, the same five uses.
-    status: No official answer known.
+    status: 'Eq. 1960 with note 2 (p. 1163) settles it for the heaters of a tank, and we do the same for the pump.'
   second-order-loss-of-a-cold-loop:
     kind: wording
     question: What is the sign of the second-order loss when the loop is colder than the outdoor air?
@@ -390,7 +390,7 @@ readings:
       would_choose: parameters-only
       against: 'Table 292 gives the three limits and lists them among the parameters of the product. The same column gives 55 °C for the setpoint of a tank (p. 1102), and p. 1156 fixes that for hot water alone only.'
   angle-factor:
-    kind: gap
+    kind: wording
     question: What is the factor for the angle of the sunlight, and does it change during the day?
     where: K_theta in Table 292, p. 1165, with Eqs. 1964 to 1967, p. 1168
     options:
@@ -404,7 +404,7 @@ readings:
     because: >
       The table lists it among the parameters of the product and not among the hourly inputs, and Eqs. 1964 to 1967 write no hour behind it. Against it, pp. 1177 and 1222 name it together with the hourly sunlight. Its value depends on the angle in reality. The sheet gives no default. The input decides, so no formula changes.
     in_2012: Table 221, p. 997, is the same.
-    status: No official answer known.
+    status: 'Table 292 settles it: it is a value of the product, not of the hour.'
   pipes-outside-the-heated-volume:
     kind: gap
     question: Do the losses inside the building count as heat for the rooms if the tank and pipes stand outside the heated volume?

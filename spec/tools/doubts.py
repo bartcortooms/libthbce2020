@@ -3,7 +3,7 @@
     python3 spec/tools/doubts.py            write spec/DOUBTS.md
     python3 spec/tools/doubts.py --check    fail if it is out of date
 
-FORMAT.md explains `doubt` and questions.yaml. option_effects.py measures the effects.
+PROCESS.md explains `doubt` and questions.yaml. option_effects.py measures the effects.
 """
 import json
 import re
@@ -14,7 +14,7 @@ from thspec import read_yaml
 
 SPEC = Path(__file__).resolve().parent.parent
 
-# The sign of a doubt, the level that follows from it, and what it means. FORMAT.md has the full rule.
+# The sign of a doubt, the level that follows from it, and what it means. PROCESS.md has the full rule.
 SIGNS = {
     'second-reader': ('high', 'a second reader chose otherwise, or we call our own choice uncertain'),
     'probable-misprint': ('high', 'we follow the print, but something else was probably meant'),
@@ -188,14 +188,15 @@ def signed(number):
 # --- The page ------------------------------------------------------------------------------------------------------
 HEAD = """# Where our choice could reasonably change
 
-The official text of Th-BCE 2020 leaves questions open. We chose an answer to each. This page lists the choices for which there is **real evidence for another answer**, the most important first. Use it to decide what to change when new evidence arrives, for example about the official engine.
+The official text of Th-BCE 2020 leaves questions open. We chose an answer to each. This page lists the choices for which there is **real evidence for another answer**, the most important first. The last section has the choices without such evidence that change a result most. Use it to decide what to change when new evidence arrives, for example about the official engine.
 
 - **A doubt is about the evidence, not about the size of the effect.** The two are shown apart.
-- **The effect** is the change in the yearly results of invented houses when only this answer changes. It says where an answer matters, never which answer is right. Bbio is the need for heating, cooling and light in points, Cep the use of primary energy in kWh/m², DH the discomfort in summer in degree-hours.
+- **The effect** is the change in the yearly results of invented houses when only this answer changes. It says where an answer matters, never which answer is right. Bbio is the need for heating, cooling and light in points, Cep the use of primary energy in kWh/m², DH the discomfort in summer in degree-hours. “Cep +0.09 on 81” means that a Cep of 81 becomes 81.09.
 - **Not measured** means that our houses do not have the equipment. **Not calculated** means that no formula exists for that answer. Neither means that there is no effect.
+- **A reader or judge** is an AI agent that saw only the official pages. All are language models of one family.
 - **Changes together** names the readings that rest on the same question. The effect is then that of all of them, as far as our houses use them and they have a formula.
 
-This file is written by `tools/doubts.py`. Change the component, [questions.yaml](questions.yaml) or the measurement, not this file. [FORMAT.md](FORMAT.md#doubt) has the rule for the levels.
+This file is written by `tools/doubts.py`. Change the component, [questions.yaml](questions.yaml) or the measurement, not this file. [PROCESS.md](PROCESS.md#doubt) has the rule for the levels.
 """
 
 

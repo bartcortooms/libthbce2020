@@ -204,7 +204,7 @@ outputs: [id_ch, id_fr, Q_sys_ch_recalcule, Q_sys_fr_recalcule, T_air_souffle_re
 
 readings:
   fan-with-several-speeds:
-    kind: gap
+    kind: wording
     question: Which flows and fan powers hold for a unit whose fans have several speeds while it heats?
     where: 'Page 1702, against configurations A and B on pp. 1704 and 1705'
     options:
@@ -216,8 +216,10 @@ readings:
         in: caller
     chosen: nominal-flow
     because: >
-      Page 1702 lets the sheet cover fans with one speed and with several. The procedure on pp. 1704 and 1705 then has a constant flow while the unit heats, and defines q as the nominal volume flow of that mode. The inputs hold one flow for each mode. Against it, real fans turn slower at a small load.
-    status: No official answer known.
+      Page 1702 lets the sheet cover fans with one speed and with several. The procedure on pp. 1704 and 1705 then has a constant flow while the unit heats,
+      and defines q as the nominal volume flow of that mode. The inputs hold one flow for each mode. Against it, real fans turn slower at a small load. Page
+      1718 fixes both flows before the first hour (Eqs. 3188 to 3192).
+    status: 'Pages 1704, 1705 and 1723 settle it: one constant flow and one fan power while the unit heats.'
   open-bypass:
     kind: contradiction
     question: Does the exchanger work while its bypass is open, or while it is closed?

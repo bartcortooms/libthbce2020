@@ -25,6 +25,8 @@ struct Plan { sources: Vec<Source>, outs: Vec<usize> }
 /// The two words that hold for a pair: an emitter and its network, a loop of collectors and its tank.
 const EMITTER: &str = "emitter-on-this-network";
 const LOOP: &str = "loop-of-this-tank";
+/// The input with the service, in a component without runs.
+const USE: &str = "id_fonction";
 /// Of a list with a network for each group, the one of this group.
 const OF_THE_GROUP: &str = "networks-of-this-group";
 type Data = HashMap<String, HashMap<String, Val>>;
@@ -110,7 +112,19 @@ impl World {
         let whole = self.whole(usage).or_else(|| if words.contains(&LOOP) { self.loop_of(usage) } else { None });
         tags(usage, tag).into_iter().chain(whole.into_iter().flat_map(|b| tags(b, b))).find_map(|t| self.ids.get(&address(of, &t, out)).copied().filter(|i| good(&self.slots[*i])))
     }
-    fn resolve(&self, c: &'static Component, tag: &str, i: &Input, picked: Option<&[&'static str]>) -> Source {
+    /// The service of a component without runs, if its id_fonction in the data names one and the same for every element. order.py has the same rule.
+    fn use_of(&self, c: &Component, tag: &str) -> Option<&'static str> {
+        if !c.runs.is_empty() || !c.inputs.iter().any(|i| i.name == USE) { return None; }
+        let (usage, now) = (tag.split('/').next().unwrap(), tag.rsplit('/').next().unwrap());
+        let scopes = [tag.to_string(), usage.into(), format!("{}#{tag}", c.name), format!("{}#{usage}", c.name), format!("{}#{now}", c.name), c.name.into(), "*".into()];
+        match scopes.iter().find_map(|s| self.data.get(s)?.get(USE))? {
+            Val::W(t) => Some(t),
+            Val::Ws(l) if l.windows(2).all(|p| p[0] == p[1]) => l.first().copied(),
+            _ => None,
+        }
+    }
+    /// `of_call`: the call itself brings id_fonction, and the data do not say the service.
+    fn resolve(&self, c: &'static Component, tag: &str, i: &Input, picked: Option<&[&'static str]>, of_call: bool) -> Source {
         let usage = tag.split('/').next().unwrap();
         let me = address(c.name, tag, i.name);
         let now = tag.rsplit('/').next().unwrap();
@@ -131,13 +145,14 @@ impl World {
         }
         // a generation with a name of its own serves what its words say
         let service = |n: usize| now == usage && self.members.get("gen").map_or(false, |l| l.contains(&now)) && !now.is_empty() && [("heats-rooms", "heating"), ("makes-hot-water", "hot-water")].iter().any(|(word, s)| i.serves[n].contains(s) && is(word));
-        let serves = |n: usize| (i.serves[n].is_empty() || i.serves[n].contains(&now) || service(n)) && i.only[n].iter().all(|word| is(word));
+        let uses = if of_call { None } else { self.use_of(c, tag) };
+        let serves = |n: usize| (i.serves[n].is_empty() || i.serves[n].contains(&now) || uses.map_or(false, |s| i.serves[n].contains(&s)) || service(n)) && i.only[n].iter().all(|word| is(word));
         // links that all hold for other runs or arrangements give nothing, also no first value: `meaning` says what to take, and the call must bring it
         let elsewhere = picked.is_none() && !i.from.is_empty() && (0..i.from.len()).all(|n| !serves(n));
         // the same input for each group, where this run is for all of them
         let of_groups = |w: &World| {
             if w.groups.is_empty() || w.group(tag).is_some() || picked.is_some() { return None; }
-            let all: Vec<Source> = w.groups.iter().map(|g| w.resolve(c, forever(&join(g, if tag.is_empty() { "" } else { now })), i, None)).collect();
+            let all: Vec<Source> = w.groups.iter().map(|g| w.resolve(c, forever(&join(g, if tag.is_empty() { "" } else { now })), i, None, of_call)).collect();
             if all.iter().any(|s| matches!(s, Source::Fixed(_) | Source::Hourly | Source::First | Source::Missing)) { None } else { Some(Source::Groups(all)) }
         };
         if i.step == "run" && matches!(i.per, "gr" | "group") { if let Some(s) = of_groups(self) { return s; } }
@@ -290,13 +305,14 @@ impl World {
         }
         let mut sources = std::mem::take(&mut self.plans.get_mut(&(name, tag)).unwrap().sources);
         let mut values = vec![];
+        let of_call = given.iter().any(|g| g.0 == USE);
         for (i, s) in c.inputs.iter().zip(&mut sources) {
             let g = given.iter().find(|g| g.0 == i.name).map(|g| &g.1);
             if let (Some(v), Some(all)) = (g, &mut self.given) { all.entry(format!("{me}.{}", i.name)).and_modify(|e| e.1 |= e.0 != *v).or_insert((v.clone(), false)); }
             if let Some(v) = g { if !matches!(v, Val::From(_)) { values.push(v.clone()); continue; } }
             // a state has no source before the first hour has ended, a list over time none before its first entry
             let open = matches!(s, Source::Missing | Source::First) || !i.window.is_empty() && matches!(s, Source::Fixed(_));
-            if let Some(Val::From(l)) = g { *s = self.resolve(c, tag, i, Some(l)); } else if open { *s = self.resolve(c, tag, i, None); }
+            if let Some(Val::From(l)) = g { *s = self.resolve(c, tag, i, Some(l), of_call); } else if open { *s = self.resolve(c, tag, i, None, of_call); }
             if let (Source::First, Some(x), Some(all)) = (&*s, self.first.get(i.first), &mut self.given) { all.entry(i.first.into()).or_insert((Val::N(*x), false)); }
             values.push(self.value(i, s, &me).ok_or_else(|| format!("hour {}: {me} lacks {}", self.h, i.name))?);
         }

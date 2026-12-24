@@ -117,13 +117,13 @@ readings:
     chosen: by-generation
     because: >
       Sheet 8.4 is the calculation. Page 551 compares the groups « desservis par une même génération », and lets their seasons differ if a network can be shut off (idraccord_reseaugen = 0, Table 90, p. 552). Neither would mean anything with one season for the whole building.
-      Against it, p. 102 says that the seasons are found for each group and then made the same for the whole building (« harmonisées pour l'ensemble du bâtiment »). That page describes how the sheets are joined and has no formula. In a building with one generation and a permanent connection both are the same.
+      Against it, p. 102 says that the seasons are found for each group and then made the same for the whole building (« harmonisées pour l'ensemble du bâtiment »). Page 161 also speaks of the seasons « au niveau du bâtiment ». Both pages describe how the sheets are joined and have no formula. In a building with one generation and a permanent connection both are the same.
     status: No official answer known.
     doubt:
       level: medium
       sign: outvoted
       would_choose: whole-building
-      against: 'Page 102 says that the seasons of the groups are made the same for the whole building.'
+      against: 'Page 102 says that the seasons of the groups are made the same for the whole building, and p. 161 speaks of seasons of the building.'
   which-clock:
     kind: wording
     question: In which time is the first hour of the day counted?

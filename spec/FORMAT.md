@@ -1,6 +1,8 @@
 # How to read a component
 
-A component is one calculation of the method, small enough to be read, implemented and tested alone. Each is a YAML file in `components/`. This page is all you need to implement one, in any language.
+A component is one calculation of the method, small enough to be read, implemented and tested alone. Each is a YAML file in `components/`.
+
+**To implement one component,** read as far as [Functions](#functions), then [Units](#units), [Rounding](#rounding) and [Test cases](#test-cases). **To join several,** read also [How often](#how-often), [Links](#links) and [Time](#time), and then [YEAR.md](YEAR.md). The rules for writing a component are in [PROCESS.md](PROCESS.md).
 
 ## The parts of a component
 
@@ -15,7 +17,7 @@ A component is one calculation of the method, small enough to be read, implement
 | `how_often` | When the component runs. See [How often](#how-often) |
 | `runs` | Only on a component that is calculated several times for the same hour, day or building, with other inputs: its runs, each with a name |
 | `outputs` | The names whose values a test case checks |
-| `readings` | Places where the text is unclear, incomplete or contradictory. `kind` is `error`, `contradiction`, `gap` or `wording`; [ISSUES.md](ISSUES.md) lists them all and explains the kinds. See [Gaps](#gaps) before you write one |
+| `readings` | Places where the text is unclear, incomplete or contradictory. `kind` is `error`, `contradiction`, `gap` or `wording`; [ISSUES.md](ISSUES.md) lists them all and explains the kinds. See [PROCESS.md](PROCESS.md#gaps) before you write one |
 | `domain` | Conditions that must hold. Refuse anything outside them, never return a number. A condition can use a name from `equations`: check it as soon as that name is calculated, and the others first |
 | `properties` | Statements that are true of every result, whatever the inputs |
 | `accuracy` | How far a result may lie from the expected one. Its `basis` can also hold a rule for the caller about rounding, so read it |
@@ -36,56 +38,11 @@ A component is one calculation of the method, small enough to be read, implement
 
 `in_2012` says what the previous official method, Th-BCE 2012 (arrêté du 30 avril 2013), prints at the same place. The 2020 text grew out of it. It is evidence of what the authors meant, not a rule for 2020.
 
-`doubt` marks a choice that could reasonably change. See [Doubt](#doubt). It changes nothing in the calculation.
+`doubt` marks a choice that could reasonably change. It changes nothing in the calculation. [DOUBTS.md](DOUBTS.md) lists them with their effects, and [PROCESS.md](PROCESS.md#doubt) says when a reading gets one. [`questions.yaml`](questions.yaml) lists the questions on which several readings rest, so that they change together.
 
 **To implement a component, start from every `is`, then apply the `sets` of each chosen option.** Two chosen options never replace the same formula. To follow another option, swap its `sets`. If it then sets a formula that the chosen option of another reading sets too, the reading that stands later in the file counts. If your implementation departs from a chosen option, say so by the name of the reading.
 
 `eq` holds numbers only, as in `12, 14 to 16`. Words beside them go to `basis`, `table` or `section`. An equation that cites no equation number gives a `basis` instead: the text prints no such formula, and `is` holds ours.
-
-### Gaps
-
-A `gap` says in public that an official text leaves something out. It is one only after a search of the whole document, Annexe II and the Th-Bat rules included, and not of the sheet alone:
-
-1. by the symbol, in every spelling that the text uses, also in the tables of symbols
-2. by the words for the thing and for the case, in French
-3. in the sheets that calculate the same for another machine, and in those that give or take the value.
-
-Name in `because` the passages that bear on the question, with their pages, also those that speak against the choice. If a passage answers the question, the reading is `wording`, and `status` names the passage. If another passage says something else, it is a `contradiction`. A formula that gives an answer without a condition is an answer too. Where the text settles only a part, `status` says what stays open, and does not use the word settled. `check.py` refuses a gap that calls itself settled.
-
-An `error` needs a result that cannot be right when the print is followed. A misprint on which no result depends, or a wrong unit in a table whose formulas are right, is `wording`.
-
-### Doubt
-
-A reading has a `doubt` only if there is evidence for another option. Most have none: that nobody has given an official answer is not a doubt.
-
-```yaml
-doubt:
-  level: high
-  sign: conflict
-  would_choose: cooling-season-only
-  against: 'Pages 989 and 999 let fans run in the cooling season only, without an exception for summer comfort.'
-```
-
-`against` gives the strongest evidence for the option `would_choose`, with its page. `sign` says what kind of evidence it is, and `level` follows from it. First leave out every option that cannot be calculated, breaks the units or the conservation of energy, gives the same results, follows a plain slip of the print (a sum that never empties, a condition that is never true), or is ruled out by an official answer. Then take the first line that fits:
-
-| `sign` | `level` | When |
-| --- | --- | --- |
-| `second-reader` | `high` | A second reader chose the other option, or the reading calls our choice uncertain while a passage points to the other |
-| `probable-misprint` | `high` | We follow the print, and the reading says why something else was probably meant |
-| `conflict` | `high` | A direct passage in force says the other option, and at most one says ours |
-| `judged-again` | `medium` | It was `high` by one of the lines above. A judge who saw only the question, the options in random order and the pages then chose as we do, at least 80 % sure |
-| `outvoted` | `medium` | A direct passage in force says the other option, but two or more separate ones say ours |
-| `medium-confidence` | `medium` | The reading states medium confidence |
-| `inferred-both-ways` | `medium` | No direct passage for either. One in force elsewhere points to the other option |
-| `other-document` | `medium` | Nothing in force points to either. The method of 2012 or the report of the expert group of 2019 points to the other |
-
-*In force* is Annexe III, the other annexes, the Th-Bat rules and the answers and guides of the ministry. *Direct* means about this very quantity in this very case. A direct passage for ours, with only an inference or an older document against it, is no doubt. The size of the effect plays no part in the level. What a program does is never evidence for a doubt.
-
-### Questions that several readings share
-
-[`questions.yaml`](questions.yaml) lists questions on which several readings rest, so that they change together. `answers` are the possible answers, `follows` the one that we follow, and `members` says which option of each reading belongs to which answer. A member whose chosen option is another one says why under `otherwise`. An answer that a member leaves out has no option there. A question with one member says in plain words what that reading asks.
-
-[DOUBTS.md](DOUBTS.md) puts doubts, questions and measured effects together.
 
 ## Notation
 
@@ -146,7 +103,7 @@ An equation can have the unit `choice` too. Its formula then gives one of the wo
 - `from: group-heat-balance.theta_i_mean` is its output `theta_i_mean`, which has another name here.
 - `run: without-power` says which of the `runs` of that component. If it has any, every link to it names one. Of a component without `runs` that is calculated once per service, `heating`, `cooling` and `hot-water` name the calculation for that service: the power at rest of a machine comes from its data for heating, also in the hours in which it makes hot water. `run: same` is the run with the name of the one being calculated here, or of the service if this component has no `runs`. `names: { co2-rooms: heating }` beside it says which run of the source that is where it has another name: the run `co2-rooms` here takes the run `heating` there. It holds for every source with `run: same` in that input, and a run that it does not name keeps its own name. `run: { tank-draw: draw-1 }` names one for each source. `run: { heat-pump-in-an-hour: { hot-water: makes-hot-water, heating: rooms-only } }` names several runs of a source, each with its word, or a list of words, as in `only_with`: read it as one source for each run, in this order.
 - `from: [tank-totals, joule-generator, combustion-boiler]` names several components, and `take` says how many count. With `take: one` one of them gives the value, or the value of each element: of those that the project has for this service, heater, group or element, the first in the list. Here a tank comes before the heater in it. This holds between sources: a later one adds nothing for an element that an earlier one served. Results of one source all count. A thing and what is `part_of` it are one element, and so are a network and the emitters or rooms on it. The pipes to an air handling unit are always an element of their own. All other things are elements beside each other, each with its own first source: one network can take it from the pipes of the radiators and the next from those of an air handling unit. If an earlier source holds for some of the emitters on a network and a later one for the whole network, `tools/follow.py` refuses and names both. With `take: all` every source that the project has counts, joined in the order of the list, or added if `collect` says `sum`. `run` counts for those that have runs.
-- `serves: { pipes-between-groups.Q_sys_ch: heating, tank-draw: [draw-1, draw-2] }` says in which `runs` of the component being calculated a source counts, written as in `from`. A source that is not named there serves every run, so `serves: {}`, which names none, says that **every source serves every run**. In a run that no source serves, `meaning` says what to take. A component without `runs` that is calculated once per service uses the words `heating`, `cooling` and `hot-water`. Take away the sources that do not serve the run first, and then let `take` choose.
+- `serves: { pipes-between-groups.Q_sys_ch: heating, tank-draw: [draw-1, draw-2] }` says in which `runs` of the component being calculated a source counts, written as in `from`. A source that is not named there serves every run, so `serves: {}`, which names none, says that **every source serves every run**. In a run that no source serves, `meaning` says what to take. A component without `runs` that is calculated once per service uses the words `heating`, `cooling` and `hot-water`. In one that is calculated once for a group or a house, the service is that of `id_fonction`, if all its elements have the same one. Take away the sources that do not serve the run first, and then let `take` choose.
 - `only_with: makes-hot-water` says in which arrangement a link holds, in a word of [`arrangements.yaml`](arrangements.yaml). **Do not follow the link unless the word is true** of what is being calculated: this heater, tank, generation, group or building. Of a list, `[makes-hot-water, heater-without-a-tank]`, all words must be true. One word or list counts for all sources. `only_with: { combustion-boiler.Q_fou: main-heater }` gives it for each source, written as in `from`, and a source that is not named there holds in every arrangement. A link that does not hold does not count for `take`, and `meaning` says what to take instead, mostly 0 or an empty list. A condition that changes from hour to hour is no arrangement: it stands in `meaning` only.
 - **A result belongs to the thing that it was calculated for:** a heater, a tank, a generation, a wall. Keep that with it, and take it only for the same thing. An electric heater of a room is no source for hot water, although the project has one. `run: hot-water` is the run of this same machine, and never that of another one that makes the hot water. If a link means another thing, its word in `arrangements.yaml` says so.
 - An input of energy that another component calculates has a `from`. Words in `meaning` alone are refused: a program does not read them.
@@ -194,30 +151,26 @@ Of a sum, or a list of all sources, without a word for what belongs, `tools/foll
 
 **Every energy has a source.** For each input in Wh or W, also per m², that a component calculates during the year, a building file runs one of its sources, or says with a page why there is none: a line with `from: nothing`, or a row in `has_none` or `left_out` that names all components of the link. `follow.py` fails on any other, because a forgotten component leaves a year without that heat and no number shows it.
 
-**A reason must hold by itself.** Somebody reads it with only its page and the description of the building. In one reading of all reasons, a third had a weak reason or a wrong page, nearly always by one of these:
-
-- The page has the formula or the sentence, not a page near it, and is of the same case: with or without a cascade, for a zone or a building, for pipes with water or a fictitious network.
-- It names what this building has, and says which case holds. “Each fuel, if there is any” or “no hot water, or it comes from a tank” says neither.
-- It does not lean on another line, as “the same for zone 2” does.
-- Where the page is silent, open or prints something else, it names our reading and the component that has it. An empty `because` is for a page that says it plainly.
-- In `left_out` it says what would come on top. What the building surely lacks goes in `has_none`.
-
-Use a line for a heater, because new kinds of heaters join the links, and a row for a thing that the building lacks altogether. What a person enters, such as areas and nominal powers, is only counted, and `--nothing` lists it. An input without any `from` is not checked.
+What a person enters, such as areas and nominal powers, is only counted, and `--nothing` lists it. An input without any `from` is not checked.
 
 ### Buildings with data
 
-Three buildings also have every value and three hours of results, for generations that no known home has: [`year/buildings/`](year/buildings). `NAME.yaml` has the data, `NAME.json` the results. The things and links are those of `buildings/NAME.yaml`. Two programs, the second written from this folder without the results, agree on every value to 1e-6. That shows that the parts fit, not that a reading is right.
+Four buildings also have every value and hours of results: [`year/buildings/`](year/buildings). Three have generations that no known home has. The fourth is an office with rooms of its own. `NAME.yaml` has the data, `NAME.json` the results. The things and links are those of `buildings/NAME.yaml`. Two programs, the second written from this folder without the results, agree on every value to 1e-6. That shows that the parts fit, not that a reading is right.
 
 | Field | Meaning |
 | --- | --- |
 | `home`, `rooms` | The known home whose rooms, emitters, pipes, ventilation and taps this building has. `rooms` names the things here that stand for them, with their values and with the entries of `given.json` for that home. For every other thing nothing of the home counts, not its equipment, `not_there` or `given.json`. A result of the rooms stands at the thing whose `runs` name the component, otherwise at the last of `rooms` |
 | `runs`, `things` | Components and things beside those of `buildings/NAME.yaml`. A table of a machine is a thing of its own for each use, because a machine has several |
-| `order` | As in [`order.yaml`](year/order.yaml), for the equipment. The steps of the home come first: of `once` those without an @, and of `hour` all that stand before `extract-fan`. `midnight` stands where the home has season-of-a-generation and running-season-of-a-group. Everything else of the home is left out, `end` too. `ahead` stays, because restart-of-heating needs it. `without` takes away one more step |
+| `order` | As in [`order.yaml`](year/order.yaml), for the equipment. The steps of the home come first: of `once` those without an @ that the building does not list itself, and of `hour` all that stand before `extract-fan`. `midnight` stands where the home has season-of-a-generation and running-season-of-a-group. Everything else of the home is left out, `end` too. `ahead` stays, because restart-of-heating needs it. `without` takes away one more step |
 | `given` | Rules that come before the links, as in `given.json`. See below |
-| `data` | Values with their `source`: a page, or `invented`. The address `at` is a thing, or thing/run. A value here comes before every value of the home, for the rooms too |
+| `data` | Values with their `source`: a page, or `invented`. The address `at` is a thing, or thing/run. The names in `rooms` stand for each other in an address. One number for an input with `per` holds for every element, as in the house files. A value here comes before every value of the home, for the rooms too |
+| `house`, `timetables` | Files with the building itself, in the form of [`house.json`](year/house.json) and [`scenarios.json`](year/scenarios.json), in place of these two. Nothing of the known home counts then, except the order of its steps, the entries of `given.json` that name its year, and the weather. A table of the timetables with `rooms` has one timetable for each kind of room, in the order of `Rat_loc` |
+| `calculations` | One `home`, `order`, `given`, `hours` and `checks` for each of `Th-B`, `Th-D` and `Th-C`, in the order in which they run. The other fields hold for all. `NAME.json` then has the results under `calculations` too. In the Bbio the building has no equipment, and all steps of the home stay but its `end` |
+| `in` | In a row of `given` or `data`: the calculations for which it holds. Without it, all |
+| `instead` | In `order`: calculations that take the place of a step of the home, there where it stands |
 | `hours`, `checks` | Which three hours the results show, and what is counted over the year, with the rules of [`checks.json`](year/checks.json) |
 
-In a formula of `given`, `[component@thing/run.name]` is a result of this hour. `[tank-zones@tank.name]`, without the run, is what the last run left. A result with one number for each heater or group is a list, also if there is one: `[name][0]` is its first number. **A list is never equal to a number,** so `[name] == 1` is false without a warning in most languages. **Where the data give a word for each element of a list,** as `poste` does, a rule names the results in that order. The order of the links means nothing. `all_of` makes one list, `year('…')` is the sum over the year and `hours('…')` has its 8760 values.
+In a formula of `given`, `[component@thing/run.name]` is a result of this hour. `[tank-zones@tank.name]`, without the run, is what the last run left. A result with one number for each heater or group is a list, also if there is one: `[name][0]` is its first number. **A list is never equal to a number,** so `[name] == 1` is false without a warning in most languages. **Where the data give a word for each element of a list,** as `poste` does, a rule names the results in that order. The order of the links means nothing. `all_of` makes one list, `year('…')` is the sum over the year and `hours('…')` has its 8760 values. `of('Th-D', '…')` is a result at the end of the year of a calculation that ran before.
 
 | Key in `given` | Meaning |
 | --- | --- |
@@ -230,14 +183,29 @@ In the results `start` has every input that comes from an earlier hour, `standin
 
 **First compare the heat of each tank:** what the heaters give it in the year is what it gives plus its losses, here within 4 kWh. If the state of tank-zones is taken from the run `heating` alone, the Cep of the boiler is 26.7 instead of 82.9, while the heat asked and given still agree. **Then the heating:** given and asked are equal. With `[hors_compte] == 1`, without `[0]`, the tank gives 7145 kWh where 4505 are asked, and the Cep is 108.3.
 
+**In a building that stands empty at night also follow the air and the water vapour:** in every hour what the unit blows in, what it draws out and what passes the leaks add up to 0, and the humidity moves towards that of all air that enters.
+
+**What changes the results of the office without a warning.** The effects are those on its own Bbio of 94.5, DH of 451 and Cep of 65.5.
+
+| Mistake | Effect |
+| --- | --- |
+| 1000 W in the trial runs, which is 10 W/m² for the 100 m² of the known home. The office has 4800 W | Bbio +24.1, Cep +17.4 |
+| The losses of the tank as 0, because the words main-heater and run-of-the-main-heater were looked for at the tank and not at its heater | Cep −6.3 |
+| The draws 2 to 4 start from the tank of the hour before, not from the draw before | Cep −5.1 |
+| The last 25 hours as in week 4 of December. They take week 1 of January, so an office that is closed at the end of December opens again for one day | Bbio −1.3, Cep −1.4 |
+| `theta_op_1` of window-opening from the first element of `theta`, not from the one that its text names | Bbio +0.2, DH +10 |
+| The period of adaptive comfort left at 0 | DH 0 |
+
 ```sh
-python3 spec/tools/join.py boiler-with-one-tank-for-both-services --hours      # the three hours. Without --hours also the year, in about two minutes
+python3 spec/tools/join.py boiler-with-one-tank-for-both-services --hours      # its hours. Without --hours also the year, in two minutes or more
 python3 spec/tools/join.py boiler-with-one-tank-for-both-services --sources    # where every input comes from, and what has no value or is used by nothing
 ```
 
 ### Time
 
 A state holds the result of the hour before. `step` says so where it is another one: `2 hours`, `day` for the day before, or `run` for the last run made before this one, whenever that was. An input with `step: run` takes it from an earlier run too. It has an `initial` if there can be none.
+
+**With `step: day` the result of the day before counts,** the one made on UTC day j − 1. If the source has already run today, its new result is not meant. [`joins.json`](year/joins.json) has a small case where that matters.
 
 **With `step: run` the last run counts, whatever its name.** `run` beside it names only one such run, mostly the one that closes the hour before. So tank-zones starts its run draw-2 from draw-1, and draw-1 from `heating` of the hour before, although every link there says `run: heating`. It must be a run for the same thing: the same tank. If `heating` of the hour before is taken for every run, the water drawn is lost, and nothing stops.
 

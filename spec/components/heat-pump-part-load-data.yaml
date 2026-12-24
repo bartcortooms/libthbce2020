@@ -282,7 +282,7 @@ readings:
     in_2012: It is a warning. Its text says that the data do not allow a correct calculation, nor a verdict on conformity (p. 787).
     status: No official answer known.
   content-of-the-power-at-rest:
-    kind: gap
+    kind: wording
     question: What does the power of the auxiliaries without load contain?
     where: Waux,0 and Taux, Eq. 1277, p. 808, with Taux in the table on p. 752
     options:
@@ -294,10 +294,13 @@ readings:
         in: caller
     chosen: whole-machine
     because: >
-      Equation 1324 (p. 818) sets all the power that a machine absorbs at rest equal to Waux,0, so nothing else can count what is left out. Page 815 puts the auxiliaries whose power follows the compressor with the compressor. Fans and pumps on the side of the source can have components of their own: do not count them twice.
-      Against it, no page lists what belongs to it. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 29), a proposal from before the text, says that what this power is and how to measure it is vague for all generators, and asks for a definition. We found none.
+      Equation 1324 (p. 818) sets all the power that a machine absorbs at rest equal to Waux,0, so nothing else can count what is left out. Page 815 puts
+      the auxiliaries whose power follows the compressor with the compressor. Fans and pumps on the side of the source can have components of their own: do
+      not count them twice. Against it, no page lists what belongs to it. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 29), a proposal
+      from before the text, says that what this power is and how to measure it is vague for all generators, and asks for a definition. We found none. Page
+      1690 calls Waux,0 the power that the heat pump absorbs without load.
     in_2012: Page 794 has the same words for the power, in W.
-    status: No official answer known.
+    status: 'Eq. 1324 and p. 1690 settle it.'
 
 domain:
   - { require: "usage != 'hot-water' or several_uses == 'no'", because: 'hot water from a machine that also heats or cools has no correction for part load (pp. 809 and 810). W_aux_0 comes from the run for heating' }

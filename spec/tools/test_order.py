@@ -24,6 +24,25 @@ class TestOrder(unittest.TestCase):
                 faults = values.without_value(Order())
                 self.assertTrue(any(fault.startswith(name) and 'a word of only_with is not true' in fault for fault in faults), faults)
 
+    def test_a_component_without_runs_has_the_service_of_its_id_fonction(self):
+        name = 'demand-of-a-group-on-the-generators'
+        for year, tag, source in (('element', '', 'pipes-between-groups'), ('flats', 'g1', 'losses-of-the-shared-heating-pipes'), ('dh', '', 'heating-and-cooling-need')):
+            with self.subTest(year):
+                sources = Sources(self.order, year)
+                self.assertEqual(sources.use(name, tag), 'heating')
+                self.assertEqual([link[0] for link in sources.means(name, tag, 'Q_sys_dp', order.component(name)['inputs']['Q_sys_dp'])], [source])
+        # two services in one list: neither holds for every element, and given.json brings the values
+        self.assertIsNone(Sources(self.order, 'cooled').use(name, ''))
+        with patch.object(values.Files, 'find', lambda *_: ('', ['heating', 'cooling'])):
+            self.assertIsNone(Sources(self.order, 'element').use(name, ''))
+
+    def test_an_input_that_serves_leaves_without_a_source_is_seen(self):
+        """As it was on 24 December 2026: the demand for heat of twelve years had no source, and nothing said so."""
+        with patch.object(Sources, 'use', lambda *_: None):
+            faults = values.without_value(self.order)
+        for key in ('Q_sys_gr', 'Q_sys_ds_req', 'Q_sys_dp'):
+            self.assertTrue(any(fault.startswith(f'demand-of-a-group-on-the-generators.{key}: ') and '`serves` keeps it for another run' in fault for fault in faults), faults)
+
     def test_the_order_and_the_files_fit(self):
         self.assertEqual(order.check(self.order), [])
         self.assertEqual(order.with_year_py(self.order, 10), [])

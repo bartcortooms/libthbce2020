@@ -1,6 +1,6 @@
 id: fans-of-an-air-handling-unit
 title: Power of the two fans of an air handling unit
-version: 0.1.0
+version: 0.1.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -16,7 +16,7 @@ how_often: { is: hour }
 how_to_use: >
   Run it once per unit and per hour, for a unit of type 2, 3 or 4 (p. 353), after flows-of-an-air-handling-unit. A unit of type 1 has flows-of-a-balanced-ventilation-unit.
   The powers go to stale-air-of-an-air-unit, supply-fan-of-an-air-unit and supply-ducts-of-an-air-unit, which makes the electricity of them.
-  This is the first calculation of the hour. A unit of type 3 or 4 that then heats or cools takes the powers of the active flow (Eq. 581, p. 388).
+  This is the first calculation of the hour. A unit of type 3 or 4 that then heats or cools takes the powers of the active flow for that (Eq. 581, p. 388): see active-flows-of-an-air-handling-unit.
   At which flow the project gives the powers is asked in flow-of-the-fan-power of flows-of-a-balanced-ventilation-unit.
 
 indexes:
@@ -56,8 +56,8 @@ runs:
   neutral: { page: 358, meaning: 'the first calculation of the hour, before the needs of the rooms are known: "Modélisation en hypothèse zone neutre". The name is ours' }
 
 equations:
-  R_rep: { unit: '1', eq: '467', page: 373, is: '(s_per_h * sum_over(group, q_m_rep_cond_g / rho_i_fin) - sum_over(group, q_repZN_cond)) / (sum_over(group, q_repCH_cond) - sum_over(group, q_repZN_cond))', meaning: 'how far the flow on this side has gone from the neutral to the active one, 0 to 1. See the reading two-equal-flows' }
-  R_sou: { unit: '1', eq: '467', page: '374', is: '(s_per_h * sum_over(group, q_m_sou_cond_g / rho_air_souffle_1) - sum_over(group, q_souZN_cond)) / (sum_over(group, q_souCH_cond) - sum_over(group, q_souZN_cond))', meaning: 'how far the flow on this side has gone from the neutral to the active one, 0 to 1. See the reading two-equal-flows' }
+  R_rep: { unit: '1', eq: '467', page: 373, is: '(s_per_h * sum_over(group, q_m_rep_cond_g / rho_i_fin) - sum_over(group, q_repZN_cond)) / (sum_over(group, q_repCH_cond) - sum_over(group, q_repZN_cond))', meaning: 'how far the flow on this side has gone from the neutral to the active one, 0 to 1 for a steered flow (see domain). For any other it has no effect. See the reading two-equal-flows' }
+  R_sou: { unit: '1', eq: '467', page: '374', is: '(s_per_h * sum_over(group, q_m_sou_cond_g / rho_air_souffle_1) - sum_over(group, q_souZN_cond)) / (sum_over(group, q_souCH_cond) - sum_over(group, q_souZN_cond))', meaning: 'how far the flow on this side has gone from the neutral to the active one, 0 to 1 for a steered flow (see domain). For any other it has no effect. See the reading two-equal-flows' }
   Pvent_rep:
     unit: W
     eq: 457 and 460 to 468
@@ -144,6 +144,8 @@ domain:
   - { require: q_souZN_cond >= 0 and q_m_sou_cond_g >= 0 and q_repZN_cond <= 0 and q_m_rep_cond_g <= 0, per: group, because: supply is counted positive and extraction negative }
   - { require: "type_centrale != '4' or (q_souCH_cond >= q_souZN_cond and q_repCH_cond <= q_repZN_cond)", per: group, because: 'the neutral flow is the smaller of the two (Figure 73, p. 366)' }
   - { require: rho_i_fin > 0 and rho_air_souffle_1 > 0, per: group, because: they are densities of air }
+  - { require: "regle == 0 or (s_per_h * sum_over(group, q_m_sou_cond_g / rho_air_souffle_1) >= sum_over(group, q_souZN_cond) - 1e-9 * sum_over(group, q_souCH_cond) and s_per_h * sum_over(group, q_m_sou_cond_g / rho_air_souffle_1) <= sum_over(group, q_souCH_cond) * (1 + 1e-9))", because: 'a steered flow lies between the neutral and the active one (« entre », pp. 357 and 366, and Figure 73), and Eq. 466 gives the power between those two. See flow-that-is-kept of flows-of-an-air-handling-unit, of which the option as-printed can give other flows. The billionth is ours, for rounding' }
+  - { require: "regle == 0 or (s_per_h * sum_over(group, q_m_rep_cond_g / rho_i_fin) <= sum_over(group, q_repZN_cond) - 1e-9 * sum_over(group, q_repCH_cond) and s_per_h * sum_over(group, q_m_rep_cond_g / rho_i_fin) >= sum_over(group, q_repCH_cond) * (1 + 1e-9))", because: 'the same for the extracted air, which counts as negative' }
 
 properties:
   - name: a unit with a constant flow has one power in use

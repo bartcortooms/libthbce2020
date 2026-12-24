@@ -265,7 +265,7 @@ readings:
     in_2012: Page 1136 prints the same.
     status: Settled by the print of p. 1349.
   own-correction-for-weak-light:
-    kind: gap
+    kind: wording
     question: May the user give a Γ of his own?
     where: Γ in Table 327, p. 1347, against Table 329, p. 1350
     options:
@@ -278,7 +278,7 @@ readings:
     because: >
       Page 1350 says that Γ is set by convention from the technology, and names no way to support another value. Against it, Table 327 gives it limits from 0 to infinity, and the title of Table 329 speaks of default values.
     in_2012: Page 1135 prints the same table. Page 1134 gives Γ no limits.
-    status: No official answer known.
+    status: 'Page 1350 settles it by convention, and Table 327 sends the reader to Table 329.'
   one-way-for-all-three:
     kind: gap
     question: Can the peak power be certified while μ or the NOCT is only declared?

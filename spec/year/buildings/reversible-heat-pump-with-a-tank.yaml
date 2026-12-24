@@ -285,8 +285,8 @@ data:
     values: { hrel_ech: 0.4 }
   - at: pump/base
     component: exchanger-of-a-tank-heater
-    source: "an exchanger in the lower part (Table 281, p. 1088), with an unknown coefficient. UA_hx_saisi then has no effect"
-    values: { Type_Raccordement_Base: exchanger, origine_UA_hx: unknown, UA_hx_saisi: 0 }
+    source: "an exchanger in the lower part (Table 281, p. 1088), with an unknown coefficient. UA_hx_saisi then has no effect. The source is outdoor air, which does not limit the machine, so Pfou_source_amont_maxi has no effect either"
+    values: { Type_Raccordement_Base: exchanger, origine_UA_hx: unknown, UA_hx_saisi: 0, source_limitee: unlimited, Pfou_source_amont_maxi: 0 }
   - at: pump/base
     component: exchanger-of-a-tank-heater
     source: "the one machine, and the tank of tank-losses"

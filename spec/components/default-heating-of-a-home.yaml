@@ -269,7 +269,7 @@ readings:
     where: The remark in bold on p. 1003, with Eqs. 1669 and 1670, p. 1015
     options:
       calculate-with-it:
-        says: Calculate with it. Heat that is missing is asked again in the next hour, and generation-totals counts those hours.
+        says: Calculate with it. Heat that is missing is asked again in the next hour, and generation-totals counts those hours, except while the heating restarts after an absence.
       refuse-it:
         says: Refuse a power that does not meet article R. 171-11 of the code de la construction et de l'habitation. That needs a calculation of the heat losses, which neither the chapter nor this specification has.
         effect: not-calculated

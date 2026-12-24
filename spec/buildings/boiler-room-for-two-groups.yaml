@@ -5,19 +5,19 @@ things:
   building:
     is: 'the block as a whole, with the weather, the calendar and the shared pipes'
     words: [not-in-the-homes]
-    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, pipes-between-groups: all, losses-of-the-shared-heating-pipes: all, hot-water-pipes-between-groups: all, season-day-totals: all, season-running-sums: all }
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-a-network: all, reference-area: all, pipes-between-groups: all, losses-of-the-shared-heating-pipes: all, hot-water-pipes-between-groups: all }
   lower:
     is: 'the first group, the flats on the lower floors'
     part_of: building
     with: [generation]
     words: []
-    runs: { heating-and-cooling-need: all, demand-shares-of-a-generation: [heating, hot-water], losses-of-the-heating-pipes: all, hot-water-needs: all, hot-water-pipes-of-a-group: all, demand-of-a-group-on-the-generators: all }
+    runs: { season-day-totals: all, season-running-sums: all, season-of-the-day: all, running-season-of-a-group: all, heating-and-cooling-need: all, demand-shares-of-a-generation: [heating, hot-water], losses-of-the-heating-pipes: all, hot-water-needs: all, hot-water-pipes-of-a-group: all, demand-of-a-group-on-the-generators: all }
   upper:
     is: 'the second group, the flats on the upper floors'
     part_of: building
     with: [generation]
     words: []
-    runs: { heating-and-cooling-need: all, demand-shares-of-a-generation: [heating, hot-water], losses-of-the-heating-pipes: all, hot-water-needs: all, hot-water-pipes-of-a-group: all, demand-of-a-group-on-the-generators: all }
+    runs: { season-day-totals: all, season-running-sums: all, season-of-the-day: all, running-season-of-a-group: all, heating-and-cooling-need: all, demand-shares-of-a-generation: [heating, hot-water], losses-of-the-heating-pipes: all, hot-water-needs: all, hot-water-pipes-of-a-group: all, demand-of-a-group-on-the-generators: all }
   generation:
     is: 'the boiler room'
     part_of: building
@@ -57,6 +57,19 @@ has_none:
   - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity, waste-water-heat-pump-pump], page: '687', because: 'no machine here takes heat from outdoor air, water or the soil through a fan or pump of its own' }
 
 expected:
+  - { input: exchanger-of-a-tank-heater@boiler/base.Pfou_source_amont_maxi, from: without-effect, page: '813, 1149', because: 'No source limits this heater, so source_limitee is unlimited and this number does not count' }
+  - { input: season-day-totals@lower.Q_sys_ch, from: [heating-and-cooling-need@lower.Q_sys_ch_brut], page: '80, 81, 87', because: 'The season is tested for each group by itself, with its own needs before the season is applied (Table 8). In the Bbio the end of the season follows from them (Eq. 71). The needs of the upper group have no part in it' }
+  - { input: season-day-totals@lower.Q_req_gen_ch, from: [demand-of-a-group-on-the-generators@lower.Q_req_gen_ch], page: '81, 87, 1389', because: 'For the energy use the season of a group is tested with what this group asks of all its generators (Eq. 2499), not with what the plant room gives to both' }
+  - { input: season-running-sums@lower.Aut_ch_eff, from: [running-season-of-a-group@lower.Aut_ch_eff], page: '86, 554', because: 'A new cold sum starts in spring only if the heating of this group has really stopped. If the networks of the plant room are always connected, the other group can keep it on (Eqs. 839 and 840)' }
+  - { input: season-day-totals@upper.Q_sys_ch, from: [heating-and-cooling-need@upper.Q_sys_ch_brut], page: '80, 81, 87', because: 'The season is tested for each group by itself, with its own needs before the season is applied (Table 8). In the Bbio the end of the season follows from them (Eq. 71). The needs of the lower group have no part in it' }
+  - { input: season-day-totals@upper.Q_req_gen_ch, from: [demand-of-a-group-on-the-generators@upper.Q_req_gen_ch], page: '81, 87, 1389', because: 'For the energy use the season of a group is tested with what this group asks of all its generators (Eq. 2499), not with what the plant room gives to both' }
+  - { input: season-running-sums@upper.Aut_ch_eff, from: [running-season-of-a-group@upper.Aut_ch_eff], page: '86, 554', because: 'A new cold sum starts in spring only if the heating of this group has really stopped. If the networks of the plant room are always connected, the other group can keep it on (Eqs. 839 and 840)' }
+  - { input: season-of-a-generation@generation.Aut_ch_pro, from: [season-of-the-day@lower.Aut_ch_pro, season-of-the-day@upper.Aut_ch_pro], page: '554', because: 'The generation is in season as long as one of the groups that it heats is (Eq. 839), so it needs the own season of both' }
+  - { input: running-season-of-a-group@lower.Aut_ch, from: [season-of-a-generation@generation.Aut_ch], page: '554, 555', because: 'Where the networks of the plant room are always connected, the heating of the group follows the season of the generation (Eq. 840). Otherwise it keeps its own (Eq. 841). Which holds is data of the project' }
+  - { input: heating-and-cooling-need@lower.Aut_ch_pro, from: [running-season-of-a-group@lower.Aut_ch_eff], page: '80, 524, 554', because: 'For the energy use the season in which the heating can really run counts, and not the own season of the group' }
+  - { input: running-season-of-a-group@upper.Aut_ch, from: [season-of-a-generation@generation.Aut_ch], page: '554, 555', because: 'Where the networks of the plant room are always connected, the heating of the group follows the season of the generation (Eq. 840). Otherwise it keeps its own (Eq. 841). Which holds is data of the project' }
+  - { input: heating-and-cooling-need@upper.Aut_ch_pro, from: [running-season-of-a-group@upper.Aut_ch_eff], page: '80, 524, 554', because: 'For the energy use the season in which the heating can really run counts, and not the own season of the group' }
+  - { input: season-of-a-network@building.Aut_ch_eff, from: [running-season-of-a-group@lower.Aut_ch_eff, running-season-of-a-group@upper.Aut_ch_eff], page: '555', because: 'The shared pipes are in season while one of their groups is (Eq. 842)' }
   - { input: generation-totals@generation.Q_rep_ch, from: heat-of-several-heaters@generation/heating.Q_rep, page: '673, 681', because: 'The generation has a tank, so it is a cascade (p. 673). For the rooms this cascade has one step: one heater, or a tank together with the machines that warm it. What that step leaves is the heat still missing (Eq. 1034)' }
   - { input: pipes-between-groups@building.Q_sys_ch_ds, from: [losses-of-the-heating-pipes@lower.Q_sys_ch_ds, losses-of-the-heating-pipes@upper.Q_sys_ch_ds], page: '586, 593', because: 'Eq. 889 adds up over the networks of the groups, each with the losses of its pipes (Eq. 880)' }
   - { input: demand-shares-of-a-generation@lower/heating.Q_sys, from: [losses-of-the-shared-heating-pipes@building.Q_sys_ch], page: '608, 656, 668', because: 'one shared network; the list is over networks, not groups (Eq. 993); with the losses of the shared pipes (Eq. 928)' }

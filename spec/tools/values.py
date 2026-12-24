@@ -11,7 +11,7 @@ import re
 import subprocess
 import sys
 
-from order import Order, Sources, component, listed, read
+from order import Order, Sources, address, component, listed, read
 
 ELEMENTS = {'wall': ('walls', 'k'), 'bridge': ('bridges', 'l'), 'window': ('windows', 'w')}
 KINDS = {letter: (rows, f'every_{one}') for one, (rows, letter) in ELEMENTS.items()}
@@ -141,7 +141,7 @@ def check(order):
 
 def without_value(order):
     """Inputs for which nothing brings a value: no entry of given.json (also in_place_of_a_component), no source that is calculated in this year, no file and no `initial`. A step that is missing in order.yaml shows here,
-    and so does a word that is missing in the `arrangements` of a house: then the source runs, and the input may not take it."""
+    and so does a word that is missing in the `arrangements` of a house, or a source that `serves` keeps for another run: then the source runs, and the input may not take it."""
     found = {}
     for year in order.years:
         files, sources = Files(order, year), Sources(order, year)
@@ -158,6 +158,8 @@ def without_value(order):
                     kept_out = sources.means(name, tag, key, item, every=True, words_count=False)
                     if kept_out:
                         found.setdefault(f'{name}.{key}: {", ".join(dict.fromkeys(source for source, _, _ in kept_out))} runs, but a word of only_with is not true here. Is it missing in `arrangements` of the house?', []).append(year)
+                    elif kept_out := sources.means(name, tag, key, item, every=True, words_count=False, serves_count=False):
+                        found.setdefault(f'{name}.{key}: {", ".join(dict.fromkeys(source for source, _, _ in kept_out))} runs, but `serves` keeps it for another run than {address(name, tag)}, and nothing else gives a value', []).append(year)
     return [f'{name} ({", ".join(sorted(set(years)))})' for name, years in sorted(found.items())]
 
 
