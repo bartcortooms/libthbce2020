@@ -13,7 +13,8 @@ goes-to:
   ducts-for-extra-ventilation > extra-ventilation: 'extra-ventilation says in which hours the flow counts. The flow itself goes to the component of the system'
   gas-engine-heat-pump-power-tables > gas-engine-heat-pump-at-full-load: 'The tables are linked. Pabs_p goes to the other component of the sentence'
   grey-water-recovery > hot-water-needs: 'It takes the place of a result of that component. The link is at the pipes that follow'
-  ground-duct > balanced-ventilation-of-a-dwelling: 'It replaces theta_ext in two equations only, and that input serves others too. So a link would change more than the page does'
+  flows-of-a-balanced-ventilation-unit > ground-duct: 'The flow is that of the hour before in one run and of this hour in the other. A link has one step for all runs'
+  flows-of-a-balanced-ventilation-unit > ground-water-loop: 'The flow is that of the hour before in one run and of this hour in the other. A link has one step for all runs'
   ground-temperature-of-the-month > water-heater-on-heating-water-source: 'The other way round. The three numbers come from there, and theta_b goes to the machine'
   heat-modules-for-heating-and-hot-water > hot-water-substation-of-a-dwelling: 'Only a reading there is named'
   heat-pump-in-an-hour > cooling-tower-electricity: 'By way of source-electricity-by-use, which is linked'
@@ -48,6 +49,7 @@ goes-to:
 
 comes-from:
   balanced-ventilation-of-a-dwelling.Dugd: 'One list from two runs of the same component, for every group. A link takes one run'
+  flows-of-a-balanced-ventilation-unit.Dugd: 'One list from two runs of the same component, for every group. A link takes one run'
   buffer-space-heated-side.H_ges_set: 'From a run of its own with b_therm_b = 1, only for the windows towards the space'
   emitter-cooled-by-the-ground.phi_crois_raf: 'From a run of its own with another setpoint'
   escalators.NB: 'The highest sum of the year. A link carries no maximum over the hours'
@@ -90,6 +92,11 @@ untaken:
       artificial-lighting: [Einat_2, C2]
       balance-of-a-water-loop: [Q_transfert_BE, Q_sys_BE_ch, Q_sys_BE_fr]
       balanced-ventilation-of-a-dwelling: [W_ech]
+      flows-of-a-balanced-ventilation-unit: [q_m_rep_cond]
+      stale-air-of-an-air-unit: [theta_extr1]
+      exchanger-of-an-air-unit: [delta_bypass, epsilon, theta_souf_ag]
+      supply-fan-of-an-air-unit: [omega_souf_mel]
+      supply-ducts-of-an-air-unit: [W_vent]
       balanced-ventilation-with-recirculated-air: [T_air_souffle_recalcule, q_m_spec_souffle_recalcule, W_vent_recalcule]
       buffer-space-heated-side: [H_et_th_int]
       pipes-inside-or-outside: [en_vc]
@@ -262,6 +269,7 @@ untaken:
       two-part-store-totals: [tau_charge]
       air-inlets: all
       balanced-ventilation-of-a-dwelling: [omega_extr1]
+      flows-of-a-balanced-ventilation-unit: [Taux_AN, q_m_sou_spec, q_m_rep_spec]
       cogeneration-unit: [eta_eff]
       cold-store-co2-heat-pump: [tau_charge]
       cold-store-water-heat-pump: [tau_charge]
@@ -349,7 +357,6 @@ untaken:
       demand-of-the-heat-modules-by-service: [Rat_bes_gr]
       emitter-shares-with-an-air-unit: [Rat_s_A]
       gas-engine-heat-pump-in-an-hour: [Q_ecs]
-      ground-water-loop: [W_elec_PH_S]
       heat-modules-for-heating-and-hot-water: [phi_recup]
       heat-moved-between-rooms: [W_aux_pro]
       hot-water-pipes-between-groups: [Rat_besoins_prim_e]

@@ -1,6 +1,112 @@
 # Questions on which our choices rest, so that readings with the same question change together. FORMAT.md explains the fields.
 # A question with one member says in plain words what that reading asks. DOUBTS.md uses these words.
 
+frost-in-an-exchanger-without-a-coil:
+  question: 'When the stale air could freeze in the heat exchanger of a ventilation unit and no coil prevents it, does the exchanger stop?'
+  answers:
+    stops: 'Yes, in every season.'
+    never: 'No.'
+    only-in-the-heating-season: 'Yes, but only in the heating season.'
+    only-with-a-bypass: 'Yes, but only if the air can go past it.'
+  follows: stops
+  members:
+    balanced-ventilation-of-a-dwelling.frost-without-a-coil: { stops: stops, never: never, only-in-the-heating-season: only-in-the-heating-season, only-with-a-bypass: only-with-a-bypass }
+    exchanger-of-an-air-unit.frost-without-a-coil: { stops: stops, never: never, only-in-the-heating-season: only-in-the-heating-season, only-with-a-bypass: only-with-a-bypass }
+
+electricity-of-an-exchanger-in-frost:
+  question: 'A rotary heat exchanger stops because of frost. Does its motor still count as running?'
+  answers:
+    as-printed: 'Yes. The page on frost changes other values but not this one.'
+    nothing: 'No, as when the air goes past it.'
+  follows: as-printed
+  members:
+    balanced-ventilation-of-a-dwelling.power-of-an-exchanger-in-frost: { as-printed: as-printed, nothing: nothing }
+    exchanger-of-an-air-unit.power-of-an-exchanger-in-frost: { as-printed: as-printed, nothing: nothing }
+
+faster-fans-and-an-exchanger-without-a-bypass:
+  question: 'On warm nights the fans can run faster to cool the rooms. Does the air then go past the heat exchanger, even if the unit has no way around it?'
+  answers:
+    always-past-it: 'Yes, by convention.'
+    only-with-a-bypass: 'No. Without a way around it the exchanger goes on working.'
+  follows: always-past-it
+  members:
+    balanced-ventilation-of-a-dwelling.exchanger-without-a-bypass: { always-past-it: always-past-it, only-with-a-bypass: only-with-a-bypass }
+    exchanger-of-an-air-unit.exchanger-without-a-bypass: { always-past-it: always-past-it, only-with-a-bypass: only-with-a-bypass }
+
+flow-at-which-the-exchanger-is-measured:
+  question: 'At which air flow is the efficiency of a heat exchanger entered for a home?'
+  answers:
+    normal-flow: 'At the normal flow.'
+    weekly-mean: 'At the mean flow of the week.'
+    high-flow: 'At the high flow.'
+  follows: weekly-mean
+  members:
+    balanced-ventilation-of-a-dwelling.flow-of-the-efficiency: { normal-flow: normal-flow, weekly-mean: weekly-mean, high-flow: high-flow }
+    exchanger-of-an-air-unit.flow-of-the-efficiency: { normal-flow: normal-flow, weekly-mean: weekly-mean, high-flow: high-flow }
+
+air-that-opens-the-bypass:
+  question: 'The bypass of a heat exchanger opens only above a certain temperature. Is that the temperature outdoors, or that of the fresh air behind a duct in the ground?'
+  answers:
+    fresh-air: 'That of the fresh air where it enters the unit.'
+    outdoor-air: 'That outdoors.'
+  follows: fresh-air
+  members:
+    balanced-ventilation-of-a-dwelling.fresh-or-outdoor-air-for-the-bypass: { fresh-air: fresh-air, outdoor-air: outdoor-air }
+    exchanger-of-an-air-unit.fresh-or-outdoor-air-for-the-bypass: { fresh-air: fresh-air, outdoor-air: outdoor-air }
+
+one-efficiency-or-two:
+  question: 'Has a heat exchanger one efficiency for the whole year, or one for heating and one for cooling?'
+  answers:
+    one: 'One.'
+    two: 'Two.'
+  follows: one
+  members:
+    balanced-ventilation-of-a-dwelling.heating-and-cooling-efficiency: { one: one, two: two }
+    exchanger-of-an-air-unit.heating-and-cooling-efficiency: { one: one, two: two }
+
+mass-of-the-air-of-a-ventilation-unit:
+  question: 'Two sheets turn the volume of the air of a ventilation unit into a mass, with slightly different densities. Which mass enters the air balance of the rooms?'
+  answers:
+    sheet-5-6: 'That of the sheet on the air balance.'
+    sheet-6-3: 'That of the sheet on the ventilation unit.'
+  follows: sheet-5-6
+  members:
+    balanced-ventilation-of-a-dwelling.mass-flow-of-the-group: { sheet-5-6: sheet-5-6, sheet-6-3: sheet-6-3 }
+    flows-of-a-balanced-ventilation-unit.mass-flow-of-the-group: { sheet-5-6: sheet-5-6, sheet-6-3: sheet-6-3 }
+    supply-ducts-of-an-air-unit.mass-flow-of-the-group: { sheet-5-6: sheet-5-6, sheet-6-3: sheet-6-3 }
+
+ducts-outside-the-rooms:
+  question: 'How much of the ducts of a ventilation unit loses heat?'
+  answers:
+    the-rest: 'The part outside the heated volume.'
+    all: 'All of it.'
+  follows: the-rest
+  members:
+    balanced-ventilation-of-a-dwelling.ducts-outside: { the-rest: the-rest, all: all }
+    stale-air-of-an-air-unit.ducts-outside: { the-rest: the-rest, all: all }
+    supply-ducts-of-an-air-unit.ducts-outside: { the-rest: the-rest, all: all }
+
+temperature-that-opens-the-bypass:
+  question: 'A ventilation unit serves several groups of rooms. Which indoor temperature decides that the fresh air goes past the heat exchanger?'
+  answers:
+    mean-by-flow: 'The mean of the groups, weighted by the air drawn out of each.'
+    coolest-group: 'That of the coolest group.'
+    plain-mean: 'The plain mean.'
+  follows: mean-by-flow
+  members:
+    balanced-ventilation-of-a-dwelling.temperature-for-the-bypass: { mean-by-flow: mean-by-flow, coolest-group: coolest-group, plain-mean: plain-mean }
+    stale-air-of-an-air-unit.temperature-for-the-bypass: { mean-by-flow: mean-by-flow, coolest-group: coolest-group, plain-mean: plain-mean }
+
+power-of-the-supply-fan-on-warm-nights:
+  question: 'Which power has the supply fan while the fans run faster to cool the rooms?'
+  answers:
+    its-own: 'Its own.'
+    of-the-other-fan: 'That of the extract fan.'
+  follows: its-own
+  members:
+    balanced-ventilation-of-a-dwelling.power-of-the-supply-fan: { its-own: its-own, of-the-other-fan: that-of-the-extract-fan }
+    flows-of-a-balanced-ventilation-unit.power-of-the-supply-fan: { its-own: its-own, of-the-other-fan: as-printed }
+
 cooling-season-of-a-group-without-cooling:
   question: 'When it is only the summer comfort that is judged, or when a home has no cooling system, does the home still have a cooling season?'
   answers:
@@ -1270,6 +1376,7 @@ flow-that-gives-the-power-of-a-fan:
   follows: through-the-fan
   members:
     balanced-ventilation-of-a-dwelling.flow-of-the-fan-power: { through-the-fan: through-the-fan, at-the-rooms: asked-of-the-terminals }
+    flows-of-a-balanced-ventilation-unit.flow-of-the-fan-power: { through-the-fan: through-the-fan, at-the-rooms: asked-of-the-terminals }
     extract-fan.flow-of-the-fan-power: { through-the-fan: through-the-fan, at-the-rooms: asked-of-the-terminals }
     low-pressure-extract-fan.flow-of-the-fan-power: { through-the-fan: through-the-fan, at-the-rooms: asked-of-the-terminals }
     supply-fan.flow-of-the-fan-power: { through-the-fan: through-the-fan, at-the-rooms: asked-of-the-terminals }
@@ -1295,6 +1402,7 @@ eighty-per-cent-of-a-fan:
     extract-fan.heat-or-efficiency: { heat: heat, efficiency: efficiency }
     low-pressure-extract-fan.heat-or-efficiency: { heat: heat, efficiency: efficiency }
     supply-fan.heat-or-efficiency: { heat: heat, efficiency: efficiency }
+    stale-air-of-an-air-unit.heat-or-efficiency: { heat: heat, efficiency: efficiency }
 
 fan-of-a-duct-in-the-ground:
   question: 'Fresh air can first pass through a duct in the ground. Is there a separate fan for it in the electricity of the ventilation?'
@@ -1340,6 +1448,7 @@ fan-that-moves-no-air:
     extract-fan.system-without-air: { refused: refused, power-only: power-only }
     supply-fan.system-without-air: { refused: refused, power-only: power-only }
     low-pressure-extract-fan.duct-without-air: { refused: refused, power-only: power-only }
+    supply-ducts-of-an-air-unit.hour-without-air: { refused: as-printed, power-only: goes-on, otherwise: 'Outside homes a unit can stand still every night, and page 345 has a power for those hours. A refusal would stop the year. The sheets of the other fans have no such hours.' }
 
 exchanger-with-unequal-flows:
   question: 'An exchanger warms the fresh air with the stale air, and the two flows are not equal. How much does the stale air cool?'
@@ -1350,6 +1459,7 @@ exchanger-with-unequal-flows:
   follows: same-heat-with-a-limit
   members:
     balanced-ventilation-of-a-dwelling.unequal-flows: { same-heat-with-a-limit: same-heat-with-a-limit, same-heat: same-heat, as-printed: as-printed }
+    exchanger-of-an-air-unit.unequal-flows: { same-heat-with-a-limit: same-heat-with-a-limit, same-heat: same-heat, as-printed: as-printed }
     balanced-ventilation-with-a-heat-pump.unequal-flows: { same-heat-with-a-limit: same-heat-with-a-limit, same-heat: same-heat, as-printed: as-printed }
     heat-pump-of-a-ventilation-unit.unequal-flows: { same-heat-with-a-limit: same-heat-with-a-limit, same-heat: same-heat, as-printed: as-printed }
     cooling-machine-of-a-ventilation-unit.unequal-flows: { same-heat-with-a-limit: same-heat-with-a-limit, same-heat: same-heat, as-printed: as-printed }
@@ -1366,6 +1476,8 @@ group-without-air-in-a-ventilation-system:
     extract-fan.group-without-air: { does-not-count: does-not-count, as-printed: as-printed }
     supply-fan.group-without-air: { does-not-count: does-not-count, as-printed: as-printed, as-around-the-ducts: as-around-the-ducts }
     balanced-ventilation-of-a-dwelling.group-without-air: { does-not-count: does-not-count, as-printed: as-printed, as-around-the-ducts: as-around-the-ducts }
+    stale-air-of-an-air-unit.group-without-air: { does-not-count: does-not-count, as-printed: as-printed }
+    supply-ducts-of-an-air-unit.group-without-air: { does-not-count: does-not-count, as-printed: as-printed, as-around-the-ducts: as-around-the-ducts }
     balanced-ventilation-with-a-heat-pump.group-without-air: { does-not-count: does-not-count, as-printed: as-printed }
     balanced-ventilation-with-recirculated-air.group-without-air: { does-not-count: does-not-count, as-printed: as-printed }
 
@@ -1377,6 +1489,7 @@ first-density-of-the-supplied-air:
   follows: must-be-given
   members:
     balanced-ventilation-of-a-dwelling.first-hour: { must-be-given: supplied-by-the-caller, reference: reference }
+    flows-of-a-balanced-ventilation-unit.first-hour: { must-be-given: supplied-by-the-caller, reference: reference }
     supply-fan.first-hour: { must-be-given: supplied-by-the-caller, reference: reference }
 
 watts-or-watt-hours-of-a-fan:
@@ -1398,6 +1511,7 @@ ventilation-unit-for-several-zones:
   follows: zone-by-zone
   members:
     balanced-ventilation-of-a-dwelling.unit-for-several-zones: { zone-by-zone: by-floor-area, as-a-whole: by-supplied-air }
+    flows-of-a-balanced-ventilation-unit.unit-for-several-zones: { zone-by-zone: zone-by-zone, as-a-whole: as-a-whole }
     supply-fan.system-for-several-zones: { zone-by-zone: each-zone, as-a-whole: whole-system }
 
 high-kitchen-flow-spread-or-by-the-hour:
@@ -1431,6 +1545,7 @@ hour-that-is-partly-occupied:
   members:
     bbio-ventilation-flows.partly-occupied: { occupied: occupied-above-zero, empty: only-one-is-occupied, mean: weighted }
     ventilation-flows-outside-homes.partly-occupied: { occupied: occupied-above-zero, empty: only-one-is-occupied, mean: weighted }
+    flows-of-a-balanced-ventilation-unit.partly-occupied: { occupied: occupied-above-zero, empty: only-one-is-occupied, mean: weighted }
 
 constant-flow-of-the-imaginary-ventilation:
   question: 'Page 324 calls the ventilation flow in the calculation of needs (Bbio) constant. May it still differ between hours with and without people?'
@@ -1461,6 +1576,7 @@ sign-of-the-air-that-a-fan-hands-on:
   follows: positive
   members:
     balanced-ventilation-of-a-dwelling.sign-of-the-extracted-air: { positive: positive, negative: as-printed }
+    flows-of-a-balanced-ventilation-unit.sign-of-the-extracted-air: { positive: positive, negative: as-printed }
     extract-fan.sign-of-the-extracted-air: { positive: positive, negative: as-printed }
 
 main-test-point-with-indoor-air:

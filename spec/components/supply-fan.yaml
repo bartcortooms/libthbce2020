@@ -15,7 +15,7 @@ summary: >
   It also gives the mass, the temperature and the humidity of the air that reaches each group. The fan warms the air a little. The ducts outside the heated volume then exchange heat with their surroundings and lose air through leaks.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per supply system and per hour, with all groups that the system serves and all its inlets. If these lie in several zones, see the reading system-for-several-zones. A system that also draws air out has balanced-ventilation-of-a-dwelling instead, and one that only draws air out has extract-fan.
+  Run it once per supply system and per hour, with all groups that the system serves and all its inlets. If these lie in several zones, see the reading system-for-several-zones. A system that also draws air out has balanced-ventilation-of-a-dwelling or the chain that begins with flows-of-a-balanced-ventilation-unit instead, and one that only draws air out has extract-fan.
   The volume flows, the ducts and Dugd come from the run supply of balanced-ventilation-flows. Its equations hold for a system that only blows air in too: Table 56 (p. 328) has the same Isouf of 1 for it, and Table 60 (p. 340) the same pressure. Do not make its run extract.
   Pass q_m_spec_souffle to zone-air-balance, where this system draws nothing out, and with T_air_souffle and omega_air_souffle to air-entering-a-group, as an entry system. Keep rho_air_souffle for the next hour.
   Cvent_g is a part of the electricity for ventilation of the group in Eq. 2504 (p. 1390). Do not count Cvent as well: with Cvent_pc it is the sum of the groups. The heat of the fan is already in T_air_souffle, so do not add it to the gains of a group.

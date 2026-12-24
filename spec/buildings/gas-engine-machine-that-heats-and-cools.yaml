@@ -58,7 +58,7 @@ has_none:
 left_out:
   - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'whether the building has a lift or an escalator is not described. Its electricity would come on top' }
   - { components: [artificial-lighting], page: '485', because: 'the light of the offices is not described. The component covers homes only' }
-  - { components: [extract-fan, balanced-ventilation-of-a-dwelling, balanced-ventilation-with-a-heat-pump, balanced-ventilation-with-recirculated-air, low-pressure-extract-fan, natural-and-hybrid-ventilation, supply-fan], page: '1390', because: 'the ventilation of the offices is not described. Its fans would come on top. Most of these components cover homes only' }
+  - { components: [extract-fan, balanced-ventilation-of-a-dwelling, supply-ducts-of-an-air-unit, balanced-ventilation-with-a-heat-pump, balanced-ventilation-with-recirculated-air, low-pressure-extract-fan, natural-and-hybrid-ventilation, supply-fan], page: '1390', because: 'the ventilation of the offices is not described. Its fans would come on top. Most of these components cover homes only' }
 
 expected:
   - { input: cooling-pipes-between-groups@group.Q_sys_fr_ds, from: [cooling-need-with-drying@group.Q_sys_fr_tot_em], page: '890, 527, 529, 585', because: 'The refrigerant itself goes to the indoor units, so there is no water network, and their coils dry the air (9 °C). The cold with that share (Eq. 828) is passed on without losses (Eq. 872)' }

@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 238 |
-| Contradictions | Two places in the text disagree | 830 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1152 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 511 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 241 |
+| Contradictions | Two places in the text disagree | 841 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1171 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 517 |
 
 ## Errors
 
@@ -787,6 +787,18 @@ Status: Units. It changes no temperature.
 
 Status: Units. It changes no temperature.
 
+### How warm is the stale air behind the exchanger if the two flows are not equal?
+
+[Heat exchanger of an air unit, with its bypass and its protection against frost](components/exchanger-of-an-air-unit.yaml), `unequal-flows` · Eq. 513, p. 380, next to Eq. 512, and Eq. 506, p. 379
+
+- `as-printed`: It loses as many kelvins as the fresh air gains.
+- `same-heat`: It loses as much heat as the fresh air gains, without a limit. The threshold for frost follows from that too.
+- `same-heat-with-a-limit` **(chosen)**: It loses as much heat as the fresh air gains, and that is never more than the stale air can give. It leaves no colder than the fresh air enters. The threshold for frost, and with it the work of the coil, follow from that too.
+
+In 2012: Eqs. 675 and 702 weigh the two flows for the stale air in the detailed method. Eq. 676, p. 416, does not for an exchanger with a fixed efficiency.
+
+Status: Shown from the equations. No official correction known.
+
 ### Does a share at rest with less proof become smaller or larger?
 
 [What a heat pump on extracted air uses at rest, and how it works below full load](components/extract-air-heat-pump-part-load-data.yaml), `correction-of-the-share-at-rest` · The list for Statut_Taux_Ch, p. 1471, against p. 808
@@ -827,6 +839,15 @@ Status: Shown from the equation. No official correction known.
 - `positive` **(chosen)**: No. Take the size of the flow.
 
 In 2012: Eqs. 773 and 774, p. 436, are the same.
+
+Status: Shown from the equations. No official correction known.
+
+### Is the flow of the extracted air negative where the exchanger and a heat pump take it?
+
+[Mass of air through a balanced ventilation unit, and the power of its fans](components/flows-of-a-balanced-ventilation-unit.yaml), `sign-of-the-extracted-air` · Eq. 456, p. 372, against Eq. 499, p. 378, and Eqs. 1453 and 1454, p. 929
+
+- `as-printed`: Yes, like every flow that leaves.
+- `positive` **(chosen)**: No. Its size counts.
 
 Status: Shown from the equations. No official correction known.
 
@@ -1109,6 +1130,15 @@ Status: No official answer known.
 - `without-a-temperature`: As printed: the last product has Pabs_pivot alone, without 65.
 
 Status: Shown from the units and the result. No official correction known.
+
+### By which flow is the humidity of the mixed stale air divided?
+
+[Stale air on its way from the rooms to the exchanger of an air unit](components/stale-air-of-an-air-unit.yaml), `divisor-of-the-humidity` · qm,rep,rep in Eq. 473, p. 374
+
+- `through-the-fan` **(chosen)**: By the flow through the fan, the sum of the weights above it, as in Eq. 472.
+- `out-of-the-groups`: By the flow drawn out of the groups, qm,rep,spec.
+
+Status: Algebra. No official correction known.
 
 ### Over what is the power of the fan divided?
 
@@ -2785,10 +2815,20 @@ Status: No official answer known.
 - `stops` **(chosen)**: Yes, in every season. In that hour nothing warms the fresh air before the supply fan.
 - `never`: No. The section is only for units with a coil, as its title says.
 - `only-in-the-heating-season`: Yes, but only in the heating season, the only time in which the section is called.
+- `only-with-a-bypass`: Yes, but only an exchanger that has a bypass or can stop. Another one goes on in frost.
 
 In 2012: Page 409 describes this kind of system without a coil against frost, and pp. 414 and 415 calculate it without a check for frost. For larger units p. 418 has no check either if the coil is absent. So the rule is new in 2020, and the 2012 text speaks for the second option.
 
 Status: No official answer known.
+
+### Which temperature must lie above the first setting of the bypass, that of the fresh air at the unit or that outdoors?
+
+[Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `fresh-or-outdoor-air-for-the-bypass` · Eq. 494, p. 378, and the conditions on p. 377, against the first sentence of §6.3.3.4.6.2 on that page and θext,bypass in Table 61, p. 345
+
+- `fresh-air` **(chosen)**: That of the fresh air at the unit, θan.
+- `outdoor-air`: That of the outdoor air. This component has no ground duct and no ground water loop, so both are the same.
+
+Status: The conditions and the equation support the choice. No official answer known.
 
 ### Which mass flows enter the air balance, those of sheet 6.3 or those of sheet 5.6?
 
@@ -4917,6 +4957,39 @@ Status: Conservation of energy, and the other equation of the sheet. No official
 
 Status: No official answer known. It depends on how-warm-is-the-water-sent-in of tank-warmed-through-pipes.
 
+### Does the exchanger stop when it could freeze and no coil prevents that?
+
+[Heat exchanger of an air unit, with its bypass and its protection against frost](components/exchanger-of-an-air-unit.yaml), `frost-without-a-coil` · The words before Eq. 509 against the title and the first paragraph of §6.3.3.4.6.4, all on p. 379
+
+- `stops` **(chosen)**: Yes, in every season. In that hour nothing warms the fresh air before the supply fan. Outside the heating season this also holds for a unit with a coil, which then rests.
+- `never`: No. The section is only for units with a coil, as its title says.
+- `only-in-the-heating-season`: Yes, but only in the heating season, the only time in which the section is called.
+- `only-with-a-bypass`: Yes, but only an exchanger that has a bypass or can stop. Another one goes on in frost.
+
+In 2012: Page 409 lists a balanced unit without a coil against frost. For larger units p. 418 has no check for frost if the coil is absent.
+
+Status: No official answer known.
+
+### Which temperature must lie above the first setting of the bypass, that of the fresh air at the unit or that outdoors?
+
+[Heat exchanger of an air unit, with its bypass and its protection against frost](components/exchanger-of-an-air-unit.yaml), `fresh-or-outdoor-air-for-the-bypass` · Eq. 494, p. 378, and the conditions on p. 377, against the first sentence of §6.3.3.4.6.2 on that page and θext,bypass in Table 61, p. 345
+
+- `fresh-air` **(chosen)**: That of the fresh air at the unit, θan, behind a ground duct or a water loop if there is one.
+- `outdoor-air`: That of the outdoor air. Without a ground duct or a water loop both are the same. Not calculated here, because this component does not know the outdoor temperature.
+
+In 2012: Page 413 speaks of the outdoor temperature.
+
+Status: The conditions and the equation support the choice. No official answer known.
+
+### Does the air go past the exchanger while stronger ventilation runs, if the unit has no bypass?
+
+[Heat exchanger of an air unit, with its bypass and its protection against frost](components/exchanger-of-an-air-unit.yaml), `exchanger-without-a-bypass` · Eq. 776 and the sentence above it, p. 469, against Eq. 492 and §6.3.3.4.6.2, p. 377
+
+- `always-past-it` **(chosen)**: Yes, by convention. Every exchanger is out of use while the function runs.
+- `only-with-a-bypass`: No. The exchanger then goes on exchanging heat, and warms the fresh air. A coil against frost rests (Eq. 778, p. 469).
+
+Status: Page 469 as printed, with p. 356. No official answer known.
+
 ### When may a summer-only function run in a home without a cooling system?
 
 [When ventilation runs faster to cool the rooms](components/extra-ventilation.yaml), `season-of-an-uncooled-group` · Eq. 762, p. 466, with p. 90, against p. 461 and Eq. 411, p. 363
@@ -5107,6 +5180,54 @@ Status: The text itself settles it. No official answer known.
 In 2012: Table 65, p. 434, says the same of Cvent_g, and Eq. 765, p. 436, leaves the fan out too.
 
 Status: No official correction known. No effect on a home without a ground duct.
+
+### Outside homes, which power belongs to an hour whose indicator lies between 0 and 1?
+
+[Mass of air through a balanced ventilation unit, and the power of its fans](components/flows-of-a-balanced-ventilation-unit.yaml), `partly-occupied` · Eqs. 458 and 459, p. 372, with the schedules of the uses
+
+- `occupied-above-zero` **(chosen)**: That of an hour with people.
+- `only-one-is-occupied`: That of an hour without people, unless the indicator is exactly 1.
+- `weighted`: A mean of the two powers, weighted with the indicator.
+
+Status: No official answer known.
+
+### Which power does the supply fan have while stronger ventilation runs?
+
+[Mass of air through a balanced ventilation unit, and the power of its fans](components/flows-of-a-balanced-ventilation-unit.yaml), `power-of-the-supply-fan` · Eq. 457, p. 372, against Eq. 779, p. 469
+
+- `as-printed`: That of the extract fan, as Eq. 457 prints it.
+- `its-own` **(chosen)**: Its own, Pvent_rafnoc_souf.
+
+Status: Two places on these pages support the choice. No official answer known.
+
+### Which mass flows enter the air balance, those of sheet 6.3 or those of sheet 5.6?
+
+[Mass of air through a balanced ventilation unit, and the power of its fans](components/flows-of-a-balanced-ventilation-unit.yaml), `mass-flow-of-the-group` · Eq. 451, p. 371, against Eq. 156, p. 155
+
+- `sheet-5-6` **(chosen)**: Those of sheet 5.6, with the density of moist air. Sheet 6.3 keeps its own flows for the unit.
+- `sheet-6-3`: Those of sheet 6.3, with dry air at 20 °C as reference.
+
+Status: No official answer known.
+
+### At which temperature does air weigh 1.2 kg/m³?
+
+[Mass of air through a balanced ventilation unit, and the power of its fans](components/flows-of-a-balanced-ventilation-unit.yaml), `reference-temperature` · Table 61, p. 352, against Table 21, p. 141
+
+- `each-sheet-its-own` **(chosen)**: At 20 °C in the equations of sheet 6.3, and at 19 °C in those of sheet 5.6.
+- `nineteen`: At 19 °C everywhere.
+
+In 2012: Table 63, p. 408, has 20 °C in this sheet too.
+
+Status: No official answer known.
+
+### How is a unit calculated that serves several zones?
+
+[Mass of air through a balanced ventilation unit, and the power of its fans](components/flows-of-a-balanced-ventilation-unit.yaml), `unit-for-several-zones` · The first paragraph of chapter 6, p. 321, against the sums over all groups of the unit in Eqs. 430 and 452, pp. 367 and 371
+
+- `zone-by-zone` **(chosen)**: Once for each zone, with its groups and its part of the powers of the fans by floor area. No formula changes.
+- `as-a-whole`: Once for the unit, with the groups of all zones. No formula changes.
+
+Status: No official answer known.
 
 ### What is the floor area of the exchanger if not every room of part B, or of zone C, gets its air?
 
@@ -5855,6 +5976,26 @@ Status: No official answer known.
 - `each-case-as-printed` **(chosen)**: The formulas for a tested machine, where the matrix names them. The second table for a declared value or the default, where the page gives only that table.
 - `formulas`: The formulas in all cases.
 - `tables`: The printed tables in all cases.
+
+Status: No official answer known.
+
+### Which mass flows enter the air balance, those of sheet 6.3 or those of sheet 5.6?
+
+[Supply ducts of an air unit, the air that enters the rooms, and the electricity of the unit](components/supply-ducts-of-an-air-unit.yaml), `mass-flow-of-the-group` · Eq. 429, p. 367, against Eq. 157, p. 155
+
+- `sheet-5-6` **(chosen)**: Those of sheet 5.6, with the density of moist air at the temperature of this hour. Sheet 6.3 keeps its own flows for the unit.
+- `sheet-6-3`: Those of sheet 6.3, with the density of the previous hour.
+
+Status: No official answer known.
+
+### At which temperature does air weigh 1.2 kg/m³?
+
+[Supply ducts of an air unit, the air that enters the rooms, and the electricity of the unit](components/supply-ducts-of-an-air-unit.yaml), `reference-temperature` · Table 61, p. 352, against Table 21, p. 141
+
+- `each-sheet-its-own` **(chosen)**: At 20 °C in the equations of sheet 6.3, and at 19 °C in those of sheet 5.6.
+- `nineteen`: At 19 °C everywhere.
+
+In 2012: Table 63, p. 408, has 20 °C in this sheet too.
 
 Status: No official answer known.
 
@@ -11407,7 +11548,7 @@ Status: Read in the sheet and in the previous official text. No official answer 
 
 In 2012: Eqs. 652 and 672, pp. 411 and 415, have this formula in the same sheet.
 
-Status: Read in sheet 6.5 and in the previous official text.
+Status: Read in the sheets of two neighbouring systems and in the previous official text.
 
 ### What do the equations give for a group that the unit only supplies, or only extracts from?
 
@@ -11454,13 +11595,13 @@ Status: No official answer known.
 
 [Air that a heat-recovery unit blows into a dwelling](components/balanced-ventilation-of-a-dwelling.yaml), `flow-of-the-efficiency` · The sentence on the efficiency of the exchanger, p. 360, with εsaisi in Table 61, p. 346
 
-- `normal-flow` **(chosen)**: At the normal flow. No formula changes. The caller takes the efficiency at the normal flow that passes the unit.
-- `weekly-mean`: At the mean flow of Eq. 403, which the calculation has in every hour. No formula changes. The caller takes the efficiency at that flow.
+- `weekly-mean` **(chosen)**: At the mean flow of the week, which the calculation has in every hour (Eq. 403). No formula changes. The caller takes the efficiency at that flow.
+- `normal-flow`: At the normal flow. No formula changes. The caller takes the efficiency at the normal flow that passes the unit.
 - `high-flow`: At the high flow. No formula changes. The caller takes the efficiency at that flow, where it is normally lowest.
 
 In 2012: We found no such sentence.
 
-Status: No official answer known. Uncertain.
+Status: No official answer known. Read on the same page.
 
 ### What do the equations give for a group that the unit only supplies, or only extracts from?
 
@@ -13972,6 +14113,45 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### What does the exchanger do in an hour in which one of the two flows is 0?
+
+[Heat exchanger of an air unit, with its bypass and its protection against frost](components/exchanger-of-an-air-unit.yaml), `hour-without-air` · Eqs. 499, 500 and 505, pp. 378 and 379, which divide by a flow
+
+- `as-printed`: The detailed method has no value for it, so such an hour cannot be calculated.
+- `goes-on` **(chosen)**: It passes no heat, because one of the two airs is missing. Its electricity stays as Eqs. 496 and 497 give it.
+
+In 2012: Eq. 675 weighs the flows and has the same division.
+
+Status: No official answer known.
+
+### Is a UA value also lowered if no certificate or test supports it?
+
+[Heat exchanger of an air unit, with its bypass and its protection against frost](components/exchanger-of-an-air-unit.yaml), `support-for-the-UA-value` · Eqs. 396 to 398, pp. 360 and 361, which name only εsaisi, with UAsaisi in Table 61, p. 346, and UA in Eq. 500, p. 378
+
+- `as-entered` **(chosen)**: No. The value counts as it is entered.
+- `like-an-efficiency`: Yes, by the same 0.9 or 0.8, without a ceiling.
+
+Status: No official answer known.
+
+### At which flow is the efficiency of the exchanger entered?
+
+[Heat exchanger of an air unit, with its bypass and its protection against frost](components/exchanger-of-an-air-unit.yaml), `flow-of-the-efficiency` · The sentence on the efficiency of the exchanger, p. 360, with εsaisi in Table 61, p. 346
+
+- `weekly-mean` **(chosen)**: At the flow of an hour with people, and in a home at the mean flow of the week, which the calculation has in every hour. No formula changes. The caller takes the efficiency at that flow.
+- `normal-flow`: In a home, at the normal flow. No formula changes. The caller takes the efficiency at that flow.
+- `high-flow`: In a home, at the high flow. No formula changes. The caller takes the efficiency at that flow.
+
+Status: No official answer known. Read on the same page.
+
+### Does a rotary exchanger use electricity in an hour in which it stops because of frost?
+
+[Heat exchanger of an air unit, with its bypass and its protection against frost](components/exchanger-of-an-air-unit.yaml), `power-of-an-exchanger-in-frost` · Eq. 509, p. 379, against Eqs. 496 and 497, p. 378
+
+- `as-printed` **(chosen)**: Yes. Only the open bypass of Eq. 494 sets its electricity to 0.
+- `nothing`: No. It stands still, as with an open bypass.
+
+Status: No official answer known.
+
 ### Does the function depend on whether people are there, or on whether the heating or the cooling runs?
 
 [When ventilation runs faster to cool the rooms](components/extra-ventilation.yaml), `other-conditions` · The title of Figure 81, p. 467, and Table 75, p. 462, against Eq. 766, p. 466
@@ -14216,6 +14396,44 @@ Status: No official answer known.
 - `asked-of-the-terminals`: The flow asked of the outlets, without excess and leaks. No formula changes. The caller takes the power at that flow, which is lower.
 
 In 2012: Page 382 has the same words on the flow of the fan, and p. 432 the same names of the powers.
+
+Status: No official answer known.
+
+### What does the unit do in an hour in which it blows in no air?
+
+[Mass of air through a balanced ventilation unit, and the power of its fans](components/flows-of-a-balanced-ventilation-unit.yaml), `hour-without-air` · Eq. 441, p. 369, which divides by the flow, with Pvent,inocc in Table 61, p. 345
+
+- `as-printed`: The equation has no value, so such an hour cannot be calculated.
+- `goes-on` **(chosen)**: The hour is calculated. No air is all fresh air, and the fans use the power that is given for it.
+
+In 2012: Page 416 gives such units a share of fresh air of 0 in empty hours, because they are switched off then.
+
+Status: No official answer known.
+
+### How much of the leaks of the ducts is outside the heated volume?
+
+[Mass of air through a balanced ventilation unit, and the power of its fans](components/flows-of-a-balanced-ventilation-unit.yaml), `leaks-outside` · qfuite,hvc in Table 61, p. 344, and Eqs. 429 and 451, pp. 367 and 371
+
+- `the-rest` **(chosen)**: The flow of the fan less that which is drawn out of the group or reaches it.
+- `all`: All leaks of the ducts, wherever they are.
+
+Status: Read in the sheet of a neighbouring system.
+
+### At which flow are the powers of the fans entered, that of the outlets and inlets or that of the fan with excess and leaks?
+
+[Mass of air through a balanced ventilation unit, and the power of its fans](components/flows-of-a-balanced-ventilation-unit.yaml), `flow-of-the-fan-power` · The powers in Table 61, pp. 344 and 345, with the words above Eq. 430 of sheet 6.2, p. 341
+
+- `through-the-fan` **(chosen)**: The flow that passes each fan, with the excess Cdep and all leaks of its ducts. No formula changes. The caller takes the power at that flow.
+- `asked-of-the-terminals`: The flow asked of the outlets or inlets, without excess and leaks. No formula changes. The caller takes the power at that flow, which is lower.
+
+Status: No official answer known.
+
+### What density does the supplied air have before the first hour?
+
+[Mass of air through a balanced ventilation unit, and the power of its fans](components/flows-of-a-balanced-ventilation-unit.yaml), `first-hour` · ρair_souffle(h−1) in Eq. 420, p. 365
+
+- `supplied-by-the-caller` **(chosen)**: The component asks for it.
+- `reference`: That of air at 20 °C, 1.2 kg/m³. No formula changes.
 
 Status: No official answer known.
 
@@ -15749,6 +15967,111 @@ Status: No official answer known.
 - `table-of-the-heating`: The one of a machine that only heats rooms, with its pivot at 32.5 °C (pp. 1560 to 1562). Take heat-pump-performance-table with heating-solar-loop for the run heating.
 
 Status: No official answer known.
+
+### What do the equations give in an hour in which the unit draws out no air at all?
+
+[Stale air on its way from the rooms to the exchanger of an air unit](components/stale-air-of-an-air-unit.yaml), `hour-without-air` · Eqs. 472 and 473, p. 374, which divide by the flow
+
+- `as-printed`: They have no value, so such an hour cannot be calculated.
+- `goes-on` **(chosen)**: The air that stands in the unit has the plain mean of the entries in the list of groups. No heat depends on it.
+
+Status: No official answer known.
+
+### From which flow on does the extract fan warm the air?
+
+[Stale air on its way from the rooms to the exchanger of an air unit](components/stale-air-of-an-air-unit.yaml), `lowest-flow-of-the-extract-fan` · Eq. 474, p. 375, which divides by the flow, against the line below Eq. 519, p. 380, and §6.3.3.5.4.2, p. 388
+
+- `as-printed`: From any flow above 0. A flow of 0 has no value, and a minute one gives an absurd temperature.
+- `only-above-zero`: From any flow above 0. Without flow it warms nothing.
+- `as-the-supply-fan` **(chosen)**: From 0.000001 kg/s on, as p. 380 prints it for the supply fan. Below that it warms nothing.
+
+Status: Taken from the rule for the supply fan. No official answer known.
+
+### What do the equations give for a group from which the unit draws no air?
+
+[Stale air on its way from the rooms to the exchanger of an air unit](components/stale-air-of-an-air-unit.yaml), `group-without-air` · Eqs. 469 and 470, p. 374, which divide by the flow of the group
+
+- `as-printed`: They have no value.
+- `does-not-count` **(chosen)**: The group adds nothing to the stale air. Its own temperature stands in the place of the others and has no effect.
+
+In 2012: Eqs. 648 and 649, p. 411, divide by the flow too.
+
+Status: Algebra.
+
+### Which indoor temperature opens the bypass of a unit that serves several groups?
+
+[Stale air on its way from the rooms to the exchanger of an air unit](components/stale-air-of-an-air-unit.yaml), `temperature-for-the-bypass` · §6.3.3.4.6.2, p. 377, "température intérieure moyenne", with the symbol θi,fin of a group in Eq. 494, p. 378
+
+- `mean-by-flow` **(chosen)**: The mean of the groups, weighted by the mass that each sends to the extract fan. In an hour without any flow, the plain mean of the entries in the list.
+- `coolest-group`: The bypass opens only if every group meets the conditions.
+- `plain-mean`: The plain mean of the entries in the list. A group with several sets of ducts counts once for each.
+
+In 2012: Eq. 659, p. 413, gives this mean for the same rule.
+
+Status: Read in the sheet and in the previous official text. No official answer known for 2020.
+
+### How much of the ducts is outside the heated volume?
+
+[Stale air on its way from the rooms to the exchanger of an air unit](components/stale-air-of-an-air-unit.yaml), `ducts-outside` · Acond,rep,ext in Table 61, p. 348, and Eq. 395, p. 360
+
+- `the-rest` **(chosen)**: The share that is not in the heated volume, 1 − Ratfuitevc.
+- `all`: All ducts, if nothing else is known.
+
+In 2012: Eq. 652, p. 411, has this formula in the same sheet.
+
+Status: Read in sheet 6.5 and in the previous official text.
+
+### What if a group has several ducts on one side, with different lengths or insulation?
+
+[Stale air on its way from the rooms to the exchanger of an air unit](components/stale-air-of-an-air-unit.yaml), `several-ducts-in-a-group` · The indices g and s in Eqs. 395, 469 and 470, pp. 360 and 374, with the note on p. 340
+
+- `each-on-its-own` **(chosen)**: Each has its own loss. The group then stands in the list once for each set of ducts, with the flow, the area and the resistance of that set, and the same rooms. No formula changes.
+- `taken-together`: They count as one duct, with their total flow and area. No formula changes.
+
+Status: Settled by the text.
+
+### Who gets the electricity of an hour in which the unit blows no air into any group?
+
+[Supply ducts of an air unit, the air that enters the rooms, and the electricity of the unit](components/supply-ducts-of-an-air-unit.yaml), `hour-without-air` · Eq. 570, p. 386, which divides by the flow
+
+- `as-printed`: The equation has no value, so such an hour cannot be calculated.
+- `goes-on` **(chosen)**: The groups share it in proportion to the highest flows blown into them, which do not change during the year.
+- `equal-parts`: Every entry in the list of groups gets the same part.
+- `no-electricity`: No group gets any. What the unit uses in that hour is not counted.
+
+Status: No official answer known.
+
+### What does Eq. 562 give for a group that gets no air from the unit?
+
+[Supply ducts of an air unit, the air that enters the rooms, and the electricity of the unit](components/supply-ducts-of-an-air-unit.yaml), `group-without-air` · Eq. 562, p. 385, which divides by the flow of the group
+
+- `as-printed`: It has no value.
+- `does-not-count` **(chosen)**: The temperature of the air that leaves the unit. There is none of it.
+- `as-around-the-ducts`: The temperature around the ducts.
+
+In 2012: Eq. 670, p. 415, divides by the flow too.
+
+Status: Algebra.
+
+### How much of the ducts is outside the heated volume?
+
+[Supply ducts of an air unit, the air that enters the rooms, and the electricity of the unit](components/supply-ducts-of-an-air-unit.yaml), `ducts-outside` · Acond,souf,ext in Table 61, p. 348, and Eq. 395, p. 360
+
+- `the-rest` **(chosen)**: The share that is not in the heated volume, 1 − Ratfuitevc.
+- `all`: All ducts, if nothing else is known.
+
+In 2012: Eq. 672, p. 415, has this formula in the same sheet.
+
+Status: Read in sheet 6.5 and in the previous official text.
+
+### What if a group has several ducts on one side, with different lengths or insulation?
+
+[Supply ducts of an air unit, the air that enters the rooms, and the electricity of the unit](components/supply-ducts-of-an-air-unit.yaml), `several-ducts-in-a-group` · The indices g and s in Eqs. 395 and 562, pp. 360 and 385, with the note on p. 340
+
+- `each-on-its-own` **(chosen)**: Each has its own loss. The group then stands in the list once for each set of ducts, with the flow, the area and the resistance of that set, and the same rooms. No formula changes.
+- `taken-together`: They count as one duct, with their total flow and area. No formula changes.
+
+Status: Settled by the text.
 
 ### Which calculations use this sheet?
 
@@ -20184,6 +20507,17 @@ In 2012: Table 1, p. 39, has the same minimum, and Eqs. 1, 2, 5, 7 and 10, pp. 4
 
 Status: No official answer known.
 
+### What does the mixing box give in an hour in which the unit blows in no air?
+
+[Mixing box and supply fan of an air unit](components/supply-fan-of-an-air-unit.yaml), `hour-without-air` · Eqs. 515 and 516, p. 380, which divide by the flow
+
+- `as-printed`: They have no value, so such an hour cannot be calculated.
+- `goes-on` **(chosen)**: The air is that behind the exchanger, as without a box. No heat or water depends on it.
+
+In 2012: Page 419 mixes only above 0.01 m³/h.
+
+Status: No official answer known.
+
 ### What if more heat is owed than the water of the networks can carry in this hour?
 
 [Heat that a tank gives to the rooms through an exchanger beside it](components/tank-draw-for-heating-through-an-exchanger.yaml), `more-than-the-networks-carry` · Eq. 1831, p. 1118, with Eqs. 1828 and 1829
@@ -24052,6 +24386,48 @@ Status: Settled by that sentence.
 
 Status: The text itself settles it.
 
+### Does Eq. 505, which lowers the efficiency if more air is blown in than drawn out, also hold for the simplified method?
+
+[Heat exchanger of an air unit, with its bypass and its protection against frost](components/exchanger-of-an-air-unit.yaml), `efficiency-at-unequal-flows` · Eq. 505, p. 379, after the last case of the detailed method and without a heading of its own, against Eq. 498, p. 378
+
+- `detailed-method-only` **(chosen)**: No. The simplified method uses the efficiency of its documents as it is.
+- `both-methods`: Yes.
+
+In 2012: Page 415 separates the two. Eq. 667 weighs the flows for the detailed method, and Eq. 668 does not for the simplified one.
+
+Status: Settled by the text. The previous official text agrees.
+
+### Has the exchanger one efficiency, or one for heating and one for cooling?
+
+[Heat exchanger of an air unit, with its bypass and its protection against frost](components/exchanger-of-an-air-unit.yaml), `heating-and-cooling-efficiency` · εmodeCH_saisi, εmodeFR_saisi, idstatut_echangeur_ch and idstatut_echangeur_fr, pp. 360 and 361, against Table 61, p. 346
+
+- `one` **(chosen)**: One efficiency with one status, all year.
+- `two`: One for each. No formula changes. The caller then gives the value for the season.
+
+In 2012: Page 412 has one efficiency, with the same three kinds of support.
+
+Status: Settled by the table and the equations.
+
+### Which code stands for an exchanger that is given by an efficiency, 0 or 1?
+
+[Heat exchanger of an air unit, with its bypass and its protection against frost](components/exchanger-of-an-air-unit.yaml), `codes-of-the-exchanger` · Eqs. 496 and 498, p. 378, against idniveau_detail_echangeur in Table 61, p. 346
+
+- `as-the-equations` **(chosen)**: 1. In the equations type_échangeur is 0 without an exchanger, 1 for the simplified and 2 for the detailed method.
+- `as-the-table`: 0. In the table 0 is the simplified and 1 the detailed method. This component uses words, so all results are the same.
+
+In 2012: Pages 414 and 415 have the reverse of the table, 0 for the detailed and 1 for the simplified method.
+
+Status: Settled by the text.
+
+### Do the temperatures still decide about the bypass while stronger ventilation runs?
+
+[Heat exchanger of an air unit, with its bypass and its protection against frost](components/exchanger-of-an-air-unit.yaml), `temperatures-while-the-bypass-is-open` · Eq. 492 against « Sinon » and Eqs. 494 and 495, pp. 377 and 378, and Eq. 776, p. 469
+
+- `do-not-count` **(chosen)**: No. The air goes past the exchanger in every such hour.
+- `decide-again`: Yes. Equations 494 and 495 come after Eq. 492 and replace its value.
+
+Status: Page 469 settles it.
+
 ### Does the function still run in the hour that begins at the end time?
 
 [When ventilation runs faster to cool the rooms](components/extra-ventilation.yaml), `last-hour-of-the-period` · Eqs. 768 and 769, p. 467, and Table 75, p. 463
@@ -24746,6 +25122,24 @@ Status: No official answer known.
 - `load-of-the-free-part`: No. The load is that of the free part of the hour, as in the general sheet. That the starts then count for that part only is our addition: Eq. 1302 has no such factor.
 
 Status: The page itself settles it. No official answer known.
+
+### Is the 0.8 of a fan the share of its electricity that becomes heat in the air, or its efficiency?
+
+[Stale air on its way from the rooms to the exchanger of an air unit](components/stale-air-of-an-air-unit.yaml), `heat-or-efficiency` · ηel,vent and Pel in Table 61, p. 352, "Rendement des ventilateurs", with Eq. 474, p. 375
+
+- `heat` **(chosen)**: The share that warms the air. The other 20 % does not reach it.
+- `efficiency`: The efficiency of the fan. The printed equation still multiplies by it, so no formula changes.
+
+Status: Settled by the equation. No effect on the results.
+
+### Do the supply ducts still exchange heat with their surroundings while stronger ventilation runs?
+
+[Supply ducts of an air unit, the air that enters the rooms, and the electricity of the unit](components/supply-ducts-of-an-air-unit.yaml), `ducts-after-the-fan` · Eq. 778, p. 469, against Eqs. 560 and 562, p. 385
+
+- `True`: Yes. Equation 562 holds as in any hour.
+- `False`: No. The air reaches the rooms with the temperature behind the fan. Not calculated here, because this component does not know these hours.
+
+Status: The definitions support the choice.
 
 ### Is Dugd in Eq. 640 one number for the system or one for each inlet?
 

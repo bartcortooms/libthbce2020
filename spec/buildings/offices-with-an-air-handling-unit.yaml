@@ -114,7 +114,8 @@ left_out:
   - { components: [group-windows], page: '307', because: 'the windows with their blinds are not described. The sun through them would come on top' }
   - { components: [light-of-common-parts], page: '502', because: 'halls and stairs that the floors share are not described. Their light would come on top' }
   - { components: [heat-pump-in-an-hour, compact-unit-in-an-hour, gas-absorption-heat-pump-in-an-hour, gas-engine-heat-pump-in-an-hour, district-network-substation, exchanger-for-cooling-with-the-ground], page: '677, 679', because: 'the machine that cools is not described, only what the coil of the unit asks of its generation. Its electricity would come on top' }
-  - { components: [balanced-ventilation-with-recirculated-air, balanced-ventilation-with-a-heat-pump, extract-fan, supply-fan, balanced-ventilation-of-a-dwelling, low-pressure-extract-fan, natural-and-hybrid-ventilation], page: '386, 395', because: 'of the air handling unit only the coils and their pipes are described. The electricity of its fans would come on top' }
+  - { components: [balanced-ventilation-with-recirculated-air, balanced-ventilation-with-a-heat-pump, extract-fan, supply-fan, balanced-ventilation-of-a-dwelling, supply-ducts-of-an-air-unit, low-pressure-extract-fan, natural-and-hybrid-ventilation], page: '386, 395', because: 'of the air handling unit only the coils and their pipes are described. The electricity of its fans would come on top' }
+  - { components: [exchanger-of-an-air-unit], page: '379', because: 'the heat exchanger of the unit, which says how much heat the coil against frost needs, is not described' }
 
 expected:
   - { input: recovered-losses@lower.phi_dec_vc_gnr, from: nothing, page: '1338', because: 'the boiler stands in the boiler room and not in a group' }

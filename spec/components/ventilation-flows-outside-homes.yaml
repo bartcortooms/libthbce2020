@@ -151,10 +151,14 @@ readings:
           q_regul: I_vent * Crdbnr * q_max + (1 - I_vent) * q_min
     chosen: occupied-above-zero
     because: >
-      The page knows only true and false, and the reading indicators-or-shares of zone-schedules found fractions for shops and two industrial uses. Page 331 calls the indicator true when the zone is occupied for ventilation, and an hour with a fraction still has people in it.
-      A weighted mean fits a fraction better, but no page gives that formula. bbio-ventilation-flows makes the same choice.
+      The page knows only true and false, and the reading indicators-or-shares of zone-schedules found fractions for shops and two industrial uses. Page 331 calls the indicator true when the zone is occupied for ventilation. An hour that is occupied for a part of it is occupied, so it counts as one with people. A mean fits a fraction better and would give an hour with the share 0.5 half of the difference between the two values, but no page has that formula.
     in_2012: Page 373 also has only true and false.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: only-one-is-occupied
+      against: 'Two judges who saw only the question, the options and the pages chose this option (57 and 72 % sure). Pages 337, 365 and 372 test the indicator with the value 1 and treat every other hour as empty.'
   flow-that-the-project-gives:
     kind: wording
     question: Is the flow that the project enters the one asked of the terminals, or the one that the installation really moves?

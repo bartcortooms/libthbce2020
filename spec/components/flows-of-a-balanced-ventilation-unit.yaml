@@ -1,0 +1,376 @@
+id: flows-of-a-balanced-ventilation-unit
+title: Mass of air through a balanced ventilation unit, and the power of its fans
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.3.3 for Type_ventilation_mecaniq = 1, Eqs. 390 to 394, 412, 419, 420, 429 to 432, 441 to 443, 451 to 453 and 456 to 459, with 5.6.3.1.1 and 5.6.3.4.2, Eqs. 132 and 156, and 6.12.3.8, Eq. 779
+  sheet: 6.3 C_VEN_CTA et Double_flux
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Balanced ventilation draws stale air out of the rooms with one fan and blows fresh air in with another. This component turns the volumes of air of one hour into masses, for each group of rooms and for the whole unit. It also gives the power of the two fans in that hour.
+  It is for a unit without recirculated air (type 1 of the sheet), in a home or in another building, such as a small office.
+how_often: { is: hour }
+how_to_use: >
+  It is the first of a chain of components that follow the air through one unit. Run it once per unit and per hour, with all groups that the unit serves, then stale-air-of-an-air-unit, exchanger-of-an-air-unit, supply-fan-of-an-air-unit and supply-ducts-of-an-air-unit.
+  A home whose unit has no coil, no ground duct, no ground water loop and an exchanger given by its efficiency can use balanced-ventilation-of-a-dwelling instead: one component that gives the same results. Never use both for one unit.
+  It is for the installed unit, not for the Bbio: see the reading system-in-th-d of extract-ventilation-of-a-dwelling.
+  The volume flows come from balanced-ventilation-flows for a home and from ventilation-flows-outside-homes for another building, one run for the air drawn out and one for the air blown in.
+  A group that stands in the list more than once has a part of q_m_spec_repris in each entry: add them.
+  Give q_m_air_neuf to ground-duct or ground-water-loop as the flow of this hour in their second run, and as that of the hour before in their first run in the next hour.
+  Air drawn out is negative in all flows but q_m_air_extrait.
+
+indexes:
+  group: { meaning: 'a group of rooms that the unit serves. If it has ducts with different lengths or insulation, once for each set of ducts: see several-ducts-in-a-group of supply-ducts-of-an-air-unit' }
+  terminal: { meaning: 'an outlet or an inlet of the unit, with its duct, in any group' }
+
+constants:
+  h_week: { unit: h, value: '168', eq: 391 and 393, page: 360, meaning: 'the printed 168, hours in a week. The name is ours' }
+  s_per_h: { unit: s/h, value: '3600', eq: '156, 419, 420, 442 and 443', page: '155, 365, 369', meaning: seconds in an hour }
+  rho_ref: { unit: kg/m**3, value: '1.2', table: 61 and 21, page: '352, 141', meaning: 'reference density of air, in sheets 6.3 and 5.6' }
+  theta_ref: { unit: degC, value: '20', table: '61', page: 352, meaning: temperature at which sheet 6.3 gives air that density }
+  theta_ref_56: { unit: degC, value: '19', table: '21', page: 141, meaning: 'the same in sheet 5.6, printed θref as well. See the reading reference-temperature' }
+  T_0: { unit: K, value: '273', eq: 132 and 412, page: '142, 364', meaning: 'the printed 273 that turns °C into kelvins. Not 273.15' }
+  M_a: { unit: g, value: '28.976', table: '21', page: 141, meaning: mass of one mole of air }
+  M_w: { unit: g, value: '18', table: '21', page: 141, meaning: mass of one mole of water }
+
+inputs:
+  usage: { unit: choice, one_of: [home, other], meaning: 'home for a house or collective housing, other for every other use. It decides how the powers of the fans are given (pp. 344, 345 and 360). The words are ours' }
+  q_spec_repris: { unit: m**3/h, per: group, from: [balanced-ventilation-flows.q_spec, ventilation-flows-outside-homes.q_spec], take: one, serves: {}, run: extract, meaning: 'air drawn out of the group in this hour, with the leaks of the ducts in the heated volume, negative (sheet 6.2, p. 341). 0 for a group without outlets. Page 341 prints Eqs. 428 to 431 for other systems than balanced units. Why a unit of type 1 takes them is asked in section-for-balanced-units of ventilation-flows-outside-homes and section-for-homes of balanced-ventilation-flows' }
+  q_repris_cond: { unit: m**3/h, per: group, from: [balanced-ventilation-flows.q_cond, ventilation-flows-outside-homes.q_cond], take: one, serves: {}, run: extract, meaning: 'the same with all leaks, as it passes the fan, negative. Printed qrep,cond here, and qrep_rafnoc_cond while stronger ventilation runs' }
+  q_spec_souffle: { unit: m**3/h, per: group, from: [balanced-ventilation-flows.q_spec, ventilation-flows-outside-homes.q_spec], take: one, serves: {}, run: supply, meaning: 'air blown into the group, with the leaks of the ducts in the heated volume. 0 for a group without inlets' }
+  q_souffle_cond: { unit: m**3/h, per: group, from: [balanced-ventilation-flows.q_cond, ventilation-flows-outside-homes.q_cond], take: one, serves: {}, run: supply, meaning: 'the same with all leaks, as it passes the fan. Printed qsou_cond here, and qsou_raf,noc_cond while stronger ventilation runs' }
+  Dugd: { unit: h, per: terminal, meaning: 'home only: hours per week at the high flow (Table 61, p. 344). Give one list: Dugd of both runs of balanced-ventilation-flows, for every group. An empty list in another building' }
+  Pvent_base_rep: { unit: W, meaning: 'home only: electric power of the extract fan at the normal flow (Table 61, p. 344). See the reading flow-of-the-fan-power. In another building any number that is not negative will do, such as 0' }
+  Pvent_pointe_rep: { unit: W, meaning: the same at the high flow }
+  Pvent_base_sou: { unit: W, from: flue-heat-exchanger-of-a-stove, only_with: supply-air-through-a-flue-exchanger, meaning: 'home only: electric power of the supply fan at the normal flow. In the assembly ALLIANCE, with a heat exchanger in the flue of a stove, it is 10 % higher (p. 1421)' }
+  Pvent_pointe_sou: { unit: W, from: flue-heat-exchanger-of-a-stove, only_with: supply-air-through-a-flue-exchanger, meaning: the same at the high flow }
+  Pvent_occ_rep: { unit: W, meaning: 'other uses only: electric power of the extract fan in an hour with people (Table 61, p. 345, printed Pvent,rep,occ). In a home any number that is not negative will do, such as 0' }
+  Pvent_inocc_rep: { unit: W, meaning: 'the same in an hour without people. 0 if the unit then stands still. Table 61 prints Pvent,rep,in and Eq. 459 Pvent_rep_inocc' }
+  Pvent_occ_sou: { unit: W, meaning: 'other uses only: electric power of the supply fan in an hour with people' }
+  Pvent_inocc_sou: { unit: W, meaning: 'the same in an hour without people' }
+  I_vent: { unit: '1', from: zone-schedules, meaning: '1 in an hour when the zone counts as occupied for ventilation, otherwise 0 (Table 61, p. 343, printed isvent). No effect in a home. See the readings partly-occupied and unit-for-several-zones' }
+  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. If the project ties it to a ground water loop (Type_Surventilation_PH = 1, p. 347), also 1 while the pump of that loop runs outside the heating season, see stronger-ventilation-with-the-pump of ground-water-loop. 0 in a building without this function. Sheet 6.3 prints irafinocc_activé' }
+  P_vent_rafnoc_rep: { unit: W, meaning: 'electric power of the extract fan while that function runs (Table 75, p. 463). Without the function any number that is not negative will do, such as 0' }
+  P_vent_rafnoc_souf: { unit: W, meaning: the same for the supply fan }
+
+state:
+  theta_i_fin: { unit: degC, per: group, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour (Table 61, p. 343)', initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance } }
+  omega_i_fin: { unit: '1', per: group, from: [water-balance-with-drying.omega_i_end, water-balance-of-a-group.omega_i_end], take: one, serves: {}, meaning: 'kg of water vapour per kg of dry air in the group at the end of the previous hour (Table 61, p. 343)', initial: { is: omega_i_first, because: Not stated in this sheet. The reading first-hour of water-balance-of-a-group chooses the outdoor air of the first hour } }
+  rho_air_souffle_1: { unit: kg/m**3, per: group, from: supply-ducts-of-an-air-unit.rho_air_souffle, run: neutral, meaning: 'density of the air blown into the group in the previous hour, printed ρair_souffle(h−1)', initial: { is: rho_air_souffle_first, because: Not stated on the pages read. See the reading first-hour } }
+
+runs:
+  neutral: { page: 358, meaning: 'the first calculation of the hour, before the needs of the rooms are known: "Modélisation en hypothèse zone neutre". A unit of type 1 has no other. The name is ours' }
+
+equations:
+  occupied: { unit: '1', basis: 'Eqs. 458 and 459, p. 372, know only hours with and without people', is: 1 if I_vent == 1 else 0, meaning: '1 in an hour with people. The name is ours. See the reading partly-occupied' }
+  Dugd_max: { unit: h, eq: '390', page: 360, is: "max_over(terminal, Dugd) if usage == 'home' else 0 * h_week", meaning: 'home only: hours per week in which the fans run at the high flow, those of the terminal that has the most. Printed Dugd again. The 0 in another building is ours and is not used' }
+  Pvent_occ_home_sou: { unit: W, eq: 391 and 392, page: 360, is: ((h_week - Dugd_max) * Pvent_base_sou + Dugd_max * Pvent_pointe_sou) / h_week, meaning: 'home only: mean power of the supply fan over the week. It holds with and without people, because Eq. 392 makes the two equal. Printed Pvent,occ,sou and Pvent,inocc,sou' }
+  Pvent_occ_home_rep: { unit: W, eq: 393 and 394, page: 360, is: ((h_week - Dugd_max) * Pvent_base_rep + Dugd_max * Pvent_pointe_rep) / h_week, meaning: the same for the extract fan }
+  Pvent_rep:
+    unit: W
+    eq: '457 to 459 and 779'
+    page: '372, 469'
+    is: "P_vent_rafnoc_rep if i_rafnoc_active == 1 else (Pvent_occ_home_rep if usage == 'home' else (Pvent_occ_rep if occupied == 1 else Pvent_inocc_rep))"
+    meaning: power of the extract fan in this hour
+  Pvent_sou:
+    unit: W
+    eq: '457 to 459'
+    page: '372'
+    is: "P_vent_rafnoc_rep if i_rafnoc_active == 1 else (Pvent_occ_home_sou if usage == 'home' else (Pvent_occ_sou if occupied == 1 else Pvent_inocc_sou))"
+    meaning: 'power of the supply fan in this hour. Equation 457 prints the power of the extract fan here. See the reading power-of-the-supply-fan'
+  rho_i_fin: { unit: kg/m**3, per: group, eq: '412', page: 364, is: rho_ref * (T_0 + theta_ref) / (T_0 + theta_i_fin), meaning: 'density of the air of the group as sheet 6.3 has it, without regard to its humidity' }
+  q_m_sou_cond_g: { unit: kg/s, per: group, eq: 419 and 420, page: 365, is: 1 / s_per_h * rho_air_souffle_1 * q_souffle_cond, meaning: mass that passes the supply fan for this group }
+  q_sou_fuites_hvc: { unit: m**3/h, per: group, basis: 'Eq. 3184, p. 1717. It equals Eq. 431 less Eq. 429 of sheet 6.2, p. 341', is: q_souffle_cond - q_spec_souffle, meaning: 'air that leaks out of the supply ducts outside the heated volume (Table 61, p. 344, printed qsou,fuite,hvc). See the reading leaks-outside' }
+  q_m_sou_spec_g: { unit: kg/s, per: group, eq: '429', page: 367, is: 'max(0, q_m_sou_cond_g - 1 / s_per_h * rho_air_souffle_1 * q_sou_fuites_hvc)', meaning: mass that reaches the group }
+  q_m_sou_cond: { unit: kg/s, eq: '430', page: 367, is: 'sum_over(group, q_m_sou_cond_g)', meaning: mass that passes the supply fan }
+  q_m_sou_spec: { unit: kg/s, eq: '431', page: 368, is: 'sum_over(group, q_m_sou_spec_g)', meaning: mass that reaches the groups }
+  q_m_air_neuf: { unit: kg/s, eq: '432', page: 368, is: q_m_sou_cond, meaning: 'mass of fresh air that enters the unit: all that is blown in. The density of the fresh air of Eq. 418 has no use in a unit of type 1' }
+  Taux_AN: { unit: '1', eq: '441', page: 369, is: q_m_air_neuf / q_m_sou_cond, meaning: 'share of fresh air in the air blown in. Always 1 in a unit of type 1. See the reading hour-without-air' }
+  q_m_rep_cond_g: { unit: kg/s, per: group, eq: 442 and 443, page: 369, is: 1 / s_per_h * rho_i_fin * q_repris_cond, meaning: 'mass that passes the extract fan for this group, negative' }
+  q_rep_fuites_hvc: { unit: m**3/h, per: group, basis: 'Eq. 3184, p. 1717. It equals Eq. 430 less Eq. 428 of sheet 6.2, p. 341', is: q_repris_cond - q_spec_repris, meaning: 'air that leaks into the extract ducts outside the heated volume, negative (Table 61, p. 344, printed qrep,fuite,hvc)' }
+  q_m_rep_spec_g: { unit: kg/s, per: group, eq: '451', page: 371, is: 'min(0, q_m_rep_cond_g - 1 / s_per_h * rho_i_fin * q_rep_fuites_hvc)', meaning: 'mass drawn out of the group, negative. The equation weighs the leaks with the density of the room' }
+  q_m_rep_cond: { unit: kg/s, eq: '452', page: 371, is: 'sum_over(group, q_m_rep_cond_g)', meaning: 'mass that passes the extract fan, negative' }
+  q_m_rep_spec: { unit: kg/s, eq: '453', page: 372, is: 'sum_over(group, q_m_rep_spec_g)', meaning: 'mass drawn out of the groups, negative' }
+  q_m_air_extrait: { unit: kg/s, eq: '456', page: 372, is: q_m_rep_cond, meaning: 'mass of stale air that the unit throws out. See the reading sign-of-the-extracted-air' }
+  rho_int:
+    unit: kg/m**3
+    per: group
+    eq: '132'
+    page: 142
+    is: rho_ref * (T_0 + theta_ref_56) / (T_0 + theta_i_fin) * ((1 + omega_i_fin) / (1 + omega_i_fin * (M_a / M_w)))
+    meaning: density of the air of the group as sheet 5.6 has it, with its humidity
+  q_m_spec_repris: { unit: kg/s, per: group, eq: '156', page: 155, is: rho_int * s_per_h**(-1) * q_spec_repris, meaning: 'mass drawn out of the group for the air balance of the zone, negative. See the reading mass-flow-of-the-group' }
+
+outputs: [Pvent_rep, Pvent_sou, q_m_sou_cond_g, q_m_sou_spec_g, q_m_sou_cond, q_m_sou_spec, q_m_air_neuf, Taux_AN, q_m_rep_cond_g, q_m_rep_spec_g, q_m_rep_cond, q_m_rep_spec, q_m_air_extrait, q_m_spec_repris]
+
+readings:
+  hour-without-air:
+    kind: gap
+    question: What does the unit do in an hour in which it blows in no air?
+    where: Eq. 441, p. 369, which divides by the flow, with Pvent,inocc in Table 61, p. 345
+    options:
+      as-printed:
+        says: The equation has no value, so such an hour cannot be calculated.
+        effect: as-printed
+      goes-on:
+        says: The hour is calculated. No air is all fresh air, and the fans use the power that is given for it.
+        with: { stale-air-of-an-air-unit: { hour-without-air: goes-on }, supply-ducts-of-an-air-unit: { hour-without-air: goes-on } }
+        sets:
+          Taux_AN: 1 if q_m_sou_cond == 0 else q_m_air_neuf / q_m_sou_cond
+    chosen: goes-on
+    because: >
+      Reason B: a division by zero in ordinary use. Outside homes a unit can stand still while nobody is there, night after night: Table 61 has its own power for those hours, and sheet 6.2 its own flow. The sheet has a value for the supply fan in this case (p. 380), so it expects it.
+      A home never stands still. balanced-ventilation-of-a-dwelling refuses the case.
+    in_2012: Page 416 gives such units a share of fresh air of 0 in empty hours, because they are switched off then.
+    status: No official answer known.
+  partly-occupied:
+    kind: contradiction
+    question: Outside homes, which power belongs to an hour whose indicator lies between 0 and 1?
+    where: Eqs. 458 and 459, p. 372, with the schedules of the uses
+    options:
+      occupied-above-zero:
+        says: That of an hour with people.
+        sets:
+          occupied: 1 if I_vent > 0 else 0
+      only-one-is-occupied:
+        says: That of an hour without people, unless the indicator is exactly 1.
+        effect: as-printed
+      weighted:
+        says: A mean of the two powers, weighted with the indicator.
+        sets:
+          Pvent_rep: "P_vent_rafnoc_rep if i_rafnoc_active == 1 else (Pvent_occ_home_rep if usage == 'home' else I_vent * Pvent_occ_rep + (1 - I_vent) * Pvent_inocc_rep)"
+          Pvent_sou: "P_vent_rafnoc_souf if i_rafnoc_active == 1 else (Pvent_occ_home_sou if usage == 'home' else I_vent * Pvent_occ_sou + (1 - I_vent) * Pvent_inocc_sou)"
+    chosen: occupied-above-zero
+    because: >
+      Equation 458 prints the condition isvent(h) = 1, and Table 61 (p. 343) explains only the value 1. But the schedules have fractions for shops and for the two industrial uses: see indicators-or-shares of zone-schedules. Taken word for word, such an hour has the power of an empty one.
+      Reason A: Page 331 calls the indicator true when the zone is occupied for ventilation. An hour that is occupied for a part of it is occupied, so it counts as one with people. A mean fits a fraction better and would give an hour with the share 0.5 half of the difference between the two values, but no page has that formula.
+      The power must follow the same answer as the flow (p. 336 tests the flow with true and false), and ventilation-flows-outside-homes answers so. Against it, a fraction does not meet the printed condition, and pp. 337 (Eqs. 406 to 408) and 365 test the flows of units with recirculated air with the value 1 too.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: only-one-is-occupied
+      against: 'Two judges who saw only the question, the options and the pages chose this option (57 and 72 % sure). Pages 337, 365 and 372 test the indicator with the value 1 and treat every other hour as empty.'
+  power-of-the-supply-fan:
+    kind: contradiction
+    question: Which power does the supply fan have while stronger ventilation runs?
+    where: Eq. 457, p. 372, against Eq. 779, p. 469
+    options:
+      as-printed:
+        says: That of the extract fan, as Eq. 457 prints it.
+        effect: as-printed
+      its-own:
+        says: Its own, Pvent_rafnoc_souf.
+        sets:
+          Pvent_sou: "P_vent_rafnoc_souf if i_rafnoc_active == 1 else (Pvent_occ_home_sou if usage == 'home' else (Pvent_occ_sou if occupied == 1 else Pvent_inocc_sou))"
+    chosen: its-own
+    because: >
+      Reason A. Equation 779 gives each fan its own power for the same hours, and Table 75 (p. 463) asks for both. Against it, Eq. 457 is clear, but its second line repeats the right-hand side of the first.
+    status: Two places on these pages support the choice. No official answer known.
+  mass-flow-of-the-group:
+    kind: contradiction
+    question: Which mass flows enter the air balance, those of sheet 6.3 or those of sheet 5.6?
+    where: Eq. 451, p. 371, against Eq. 156, p. 155
+    options:
+      sheet-5-6:
+        says: Those of sheet 5.6, with the density of moist air. Sheet 6.3 keeps its own flows for the unit.
+      sheet-6-3:
+        says: Those of sheet 6.3, with dry air at 20 °C as reference.
+        with: { supply-ducts-of-an-air-unit: { mass-flow-of-the-group: sheet-6-3 } }
+        sets:
+          q_m_spec_repris: q_m_rep_spec_g
+    chosen: sheet-5-6
+    because: >
+      Equation 156 stands in the sheet of the air balance and names balanced ventilation. All other flows of the balance use the same densities, and the balance compares them. Against it, Figure 72 (p. 358) hands mass flows from sheet 6.3 to the thermal calculation. The two differ by 0.3 % for the reference and 0.6 % for the humidity at 0.01 kg/kg. balanced-ventilation-of-a-dwelling makes the same choice.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: sheet-6-3
+      against: 'The figure on page 358 hands the mass flows calculated in the ventilation sheet to the thermal calculation. We take those of the air balance sheet instead.'
+  reference-temperature:
+    kind: contradiction
+    question: At which temperature does air weigh 1.2 kg/m³?
+    where: Table 61, p. 352, against Table 21, p. 141
+    options:
+      each-sheet-its-own:
+        says: At 20 °C in the equations of sheet 6.3, and at 19 °C in those of sheet 5.6.
+      nineteen:
+        says: At 19 °C everywhere.
+        with: { supply-ducts-of-an-air-unit: { reference-temperature: nineteen } }
+        sets:
+          rho_i_fin: rho_ref * (T_0 + theta_ref_56) / (T_0 + theta_i_fin)
+    chosen: each-sheet-its-own
+    because: Each table gives the value for its own equations. The difference is 0.3 % of the mass flow.
+    in_2012: Table 63, p. 408, has 20 °C in this sheet too.
+    status: No official answer known.
+  leaks-outside:
+    kind: gap
+    question: How much of the leaks of the ducts is outside the heated volume?
+    where: qfuite,hvc in Table 61, p. 344, and Eqs. 429 and 451, pp. 367 and 371
+    options:
+      the-rest:
+        says: The flow of the fan less that which is drawn out of the group or reaches it.
+      all:
+        says: All leaks of the ducts, wherever they are.
+        effect: not-calculated
+    chosen: the-rest
+    because: >
+      The table describes the flow and gives no formula. The sheet on a balanced unit with a heat pump has one for the same symbol: the share 1 − Ratfuitevc of all leaks (Eq. 3184, p. 1717). The flow of the fan less that of the group is the same number. With it Eqs. 429 and 451 return the flows of the group of sheet 6.2 (p. 341). With all leaks the same air would count as lost although it reaches the group.
+    status: Read in the sheet of a neighbouring system.
+  sign-of-the-extracted-air:
+    kind: error
+    question: Is the flow of the extracted air negative where the exchanger and a heat pump take it?
+    where: Eq. 456, p. 372, against Eq. 499, p. 378, and Eqs. 1453 and 1454, p. 929
+    options:
+      as-printed:
+        says: Yes, like every flow that leaves.
+        effect: as-printed
+      positive:
+        says: No. Its size counts.
+        sets:
+          q_m_air_extrait: abs(q_m_rep_cond)
+    chosen: positive
+    because: >
+      Reason C. Equation 499 makes a heat capacity flow of it and takes the smallest and the largest of that and the flow of fresh air. A negative one would always be the smallest, and the exchanger would have a negative size. Equation 1454 finds the largest power that can be taken from the air, which would be below 0. Equations 469 and 474 take the size of the flow in words of their own.
+    status: Shown from the equations. No official correction known.
+  unit-for-several-zones:
+    kind: contradiction
+    question: How is a unit calculated that serves several zones?
+    where: The first paragraph of chapter 6, p. 321, against the sums over all groups of the unit in Eqs. 430 and 452, pp. 367 and 371
+    options:
+      zone-by-zone:
+        says: Once for each zone, with its groups and its part of the powers of the fans by floor area. No formula changes.
+      as-a-whole:
+        says: Once for the unit, with the groups of all zones. No formula changes.
+        effect: elsewhere
+        in: caller
+    chosen: zone-by-zone
+    because: >
+      Page 321 models ventilation per zone and gives this rule for collective housing. The sheet has one indicator of occupation for a unit, and zones can differ in it. Against it, the sums name no zones, the rule by floor area is printed for homes only, and each zone then has a bypass of its own. A unit for one zone does not meet the question. The rule also settles which powers hold if one unit serves homes and other rooms: those are different zones, and the powers for homes are given in another way (p. 360).
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: as-a-whole
+      against: 'The sums on pages 367 and 371 run over all groups that the unit serves and do not mention zones.'
+  flow-of-the-fan-power:
+    kind: gap
+    question: At which flow are the powers of the fans entered, that of the outlets and inlets or that of the fan with excess and leaks?
+    where: The powers in Table 61, pp. 344 and 345, with the words above Eq. 430 of sheet 6.2, p. 341
+    options:
+      through-the-fan:
+        says: The flow that passes each fan, with the excess Cdep and all leaks of its ducts. No formula changes. The caller takes the power at that flow.
+      asked-of-the-terminals:
+        says: The flow asked of the outlets or inlets, without excess and leaks. No formula changes. The caller takes the power at that flow, which is lower.
+        effect: elsewhere
+        in: caller
+    chosen: through-the-fan
+    because: >
+      Page 341 calls the flow with excess and all leaks the one « vu par le ventilateur, à utiliser pour le dimensionnement », for balanced units too (above Eq. 436). Equation 474 also spreads the heat of the fan over that flow. Against it, Table 61 says only "en débit de base et débit de pointe", and p. 332 uses these words for flows of an outlet.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: asked-of-the-terminals
+      against: 'The table on page 344 asks for the fan power at the base and the peak flow. Page 332 uses those words for the flows of an outlet, without excess and leaks.'
+  first-hour:
+    kind: gap
+    question: What density does the supplied air have before the first hour?
+    where: ρair_souffle(h−1) in Eq. 420, p. 365
+    options:
+      supplied-by-the-caller:
+        says: The component asks for it.
+      reference:
+        says: That of air at 20 °C, 1.2 kg/m³. No formula changes.
+        effect: elsewhere
+        in: caller
+    chosen: supplied-by-the-caller
+    because: >
+      We found no first value in the sheet. The density at the temperature of the first indoor air is a natural value to supply. Its effect is gone after an hour or two.
+      A note on p. 1724 starts the same quantity with ρref, in the sheet of units with a heat pump and for its own recalculation.
+    status: No official answer known.
+
+domain:
+  - { require: q_spec_repris <= 0, per: group, because: 'what leaves is negative (p. 136)' }
+  - { require: q_repris_cond <= q_spec_repris, per: group, because: 'the leaks outside the heated volume add to the flow (p. 341)' }
+  - { require: q_spec_souffle >= 0, per: group, because: supply is counted positive }
+  - { require: q_souffle_cond >= q_spec_souffle, per: group, because: 'the leaks outside the heated volume add to the flow (p. 341)' }
+  - { require: count(group) > 0, because: a unit serves at least one group }
+  - { require: "usage == 'other' or count(terminal) > 0", because: Eq. 390 takes the largest of the terminals }
+  - { require: Dugd >= 0 and Dugd <= h_week, per: terminal, because: 'Table 61 (p. 344) gives these limits' }
+  - { require: Pvent_base_rep >= 0 and Pvent_pointe_rep >= 0 and Pvent_base_sou >= 0 and Pvent_pointe_sou >= 0, because: 'Table 61 (p. 344) has the lower bound 0' }
+  - { require: Pvent_occ_rep >= 0 and Pvent_inocc_rep >= 0 and Pvent_occ_sou >= 0 and Pvent_inocc_sou >= 0, because: 'Table 61 (p. 345) has the lower bound 0' }
+  - { require: P_vent_rafnoc_rep >= 0 and P_vent_rafnoc_souf >= 0, because: 'Table 75 (p. 463) has the lower bound 0' }
+  - { require: I_vent >= 0 and I_vent <= 1, because: 'zone-schedules gives 0, 1 or a share between' }
+  - { require: i_rafnoc_active == 0 or i_rafnoc_active == 1, because: it says yes or no }
+  - { require: theta_i_fin > -T_0, per: group, because: Eqs. 132 and 412 divide by the temperature in kelvins }
+  - { require: omega_i_fin > -(M_w / M_a), per: group, because: Eq. 132 divides by 1 + ω × Ma/Mw }
+  - { require: rho_air_souffle_1 > 0, per: group, because: it is the density of air }
+
+properties:
+  - name: in a home the fans use the high power in their hours of the week and the normal power in the others
+    when: usage == 'home' and i_rafnoc_active == 0
+    zero: (Pvent_rep + Pvent_sou) * h_week - (h_week - Dugd_max) * (Pvent_base_rep + Pvent_base_sou) - Dugd_max * (Pvent_pointe_rep + Pvent_pointe_sou)
+  - name: each fan of a home stays between its own two powers
+    when: usage == 'home' and i_rafnoc_active == 0
+    true: >
+      min(Pvent_base_rep, Pvent_pointe_rep) * (1 - 0.000000000001) <= Pvent_rep and Pvent_rep <= max(Pvent_base_rep, Pvent_pointe_rep) * (1 + 0.000000000001)
+      and min(Pvent_base_sou, Pvent_pointe_sou) * (1 - 0.000000000001) <= Pvent_sou and Pvent_sou <= max(Pvent_base_sou, Pvent_pointe_sou) * (1 + 0.000000000001)
+  - name: no terminal has more hours at the high flow than the fans, and one has as many
+    when: usage == 'home'
+    true: 'sum_over(terminal, 1 if Dugd == Dugd_max else 0) >= 1 and sum_over(terminal, 1 if Dugd > Dugd_max else 0) == 0'
+  - name: a home does not look at the occupation or at the powers of other buildings
+    when: usage == 'home'
+    scale: { by: '1/2', of: [I_vent, Pvent_occ_rep, Pvent_inocc_rep, Pvent_occ_sou, Pvent_inocc_sou] }
+  - name: another building does not look at the powers of a home
+    when: usage == 'other'
+    scale: { by: '1/2', of: [Dugd, Pvent_base_rep, Pvent_pointe_rep, Pvent_base_sou, Pvent_pointe_sou] }
+  - name: while people are there the power for empty hours does not count
+    when: I_vent == 1
+    scale: { by: '3', of: [Pvent_inocc_rep, Pvent_inocc_sou] }
+  - name: in an empty hour that for people does not count
+    when: I_vent == 0
+    scale: { by: '3', of: [Pvent_occ_rep, Pvent_occ_sou] }
+  - name: stronger ventilation uses its own two powers and no other
+    when: i_rafnoc_active == 1
+    true: Pvent_rep == P_vent_rafnoc_rep and Pvent_sou == P_vent_rafnoc_souf
+  - name: in other hours these do not count
+    when: i_rafnoc_active == 0
+    scale: { by: '3', of: [P_vent_rafnoc_rep, P_vent_rafnoc_souf] }
+  - name: air leaves with a minus sign and enters with a plus sign, and the fans move at least what the group gives or gets
+    per: group
+    true: q_m_rep_spec_g <= 0 and q_m_rep_cond_g <= q_m_rep_spec_g and q_m_sou_spec_g >= 0 and q_m_sou_cond_g >= q_m_sou_spec_g and q_m_spec_repris <= 0
+  - name: the mass that reaches the group is its volume times the density
+    per: group
+    zero: q_m_sou_spec_g * s_per_h - rho_air_souffle_1 * q_spec_souffle
+  - name: and so for the air drawn out, at the temperature of the group
+    per: group
+    zero: q_m_rep_spec_g * s_per_h * (T_0 + theta_i_fin) - rho_ref * (T_0 + theta_ref) * q_spec_repris
+  - name: the unit throws out what it draws out
+    zero: q_m_air_extrait + sum_over(group, q_m_rep_cond_g)
+  - name: and takes in what it blows in
+    zero: q_m_air_neuf - sum_over(group, q_m_sou_cond_g)
+  - name: the totals of the groups
+    zero: q_m_sou_spec + q_m_rep_spec - sum_over(group, q_m_sou_spec_g + q_m_rep_spec_g)
+  - name: all supplied air is fresh, also when there is none
+    zero: Taux_AN - 1
+  - name: at the same pressure the group holds as many moles of moist air as of dry air
+    per: group
+    zero: >
+      q_m_spec_repris / (1 + omega_i_fin) * (1 / M_a + omega_i_fin / M_w) * (T_0 + theta_i_fin)
+      - q_spec_repris / s_per_h * rho_ref / M_a * (T_0 + theta_ref_56)
+  - name: twice the air is twice the mass
+    scale:
+      by: '2'
+      of: [q_spec_repris, q_repris_cond, q_spec_souffle, q_souffle_cond]
+      grows: [q_m_sou_cond_g, q_m_sou_spec_g, q_m_sou_cond, q_m_sou_spec, q_m_air_neuf, q_m_rep_cond_g, q_m_rep_spec_g, q_m_rep_cond, q_m_rep_spec, q_m_air_extrait, q_m_spec_repris]
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Sums, products and quotients. Nothing is rounded.
