@@ -7,7 +7,23 @@ import type { XY } from './plan-house.ts'
 import type { Fields } from './plan-import-outline.ts'
 import type { HomeLevel, HomeOpening, HomeWall } from './plan-import-home.ts'
 
+/** What only the visitor can say. Areas are in words. */
+export type Question =
+  | { kind: 'space'; key: string; areaM2: string; where: string; counted: boolean }
+  | { kind: 'whole'; key: string; areaM2: string }
+  | { kind: 'slopes' }
+  | { kind: 'garage'; drawn: boolean }
+/** What they said: whether the closed spaces without a room are in the house, and whether the upper floor is under the roof. */
+export interface ImportAnswers {
+  spaces?: Record<string, boolean>
+  slopes?: boolean
+}
 export interface Lists {
+  /** The few of the simplified and unused things that change the figures most, each in one short sentence. */
+  short: string[]
+  questions: Question[]
+  /** What is asked without a control of its own, and what stays assumed. */
+  rest: string[]
   read: string[]
   simplified: string[]
   unused: string[]
@@ -119,8 +135,39 @@ function tellGarage({ rooms }: HomeLevel, found: Roomed, garage: ReadonlySet<num
       : L(`${quoted(named)} n’est pas fermé par des murs.`, `${quoted(named)} is not closed by walls.`)
   )
 }
+/** Where the largest of these spaces lies on the sheet, in words. */
+function placeOf({ xs, ys, areas, space }: Fields, spaces: readonly number[]) {
+  const largest = spaces.toSorted((a, b) => areas[b] - areas[a])[0],
+    wide = xs.length - 1,
+    mean = [0, 0]
+  space.forEach((number, k) => {
+    if (number !== largest) return
+    const [i, j] = [k % wide, Math.floor(k / wide)],
+      share = ((xs[i + 1] - xs[i]) * (ys[j + 1] - ys[j])) / areas[largest]
+    mean[0] += (share * (xs[i] + xs[i + 1])) / 2
+    mean[1] += (share * (ys[j] + ys[j + 1])) / 2
+  })
+  const third = (value: number, lines: readonly number[]) =>
+      Math.min(2, Math.max(0, Math.floor((3 * (value - lines[0])) / (lines.at(-1)! - lines[0])))),
+    [across, up] = [third(mean[0], xs), third(mean[1], ys)],
+    height = [L('en bas', 'at the bottom'), '', L('en haut', 'at the top')][up],
+    side = [L('à gauche', 'on the left'), '', L('à droite', 'on the right')][across]
+  return [height, side].filter(Boolean).join(' ') || L('au milieu', 'in the middle')
+}
+/** Something to ask that has no control beside the plan. */
+export function askOnly(lists: Lists, words: string) {
+  lists.ask.push(words)
+  lists.rest.push(words)
+}
 /** Sorts the closed spaces of a level. What stays in doubt is asked, whether it is counted or not. */
-export function sortSpaces(level: HomeLevel, fields: Fields, lean: number, floor: string, lists: Lists): Sorted {
+export function sortSpaces(
+  level: HomeLevel,
+  fields: Fields,
+  lean: number,
+  { name: floor, key }: { name: string; key: string },
+  lists: Lists,
+  said: ImportAnswers['spaces'] = {}
+): Sorted {
   const found = roomed(level, fields, lean),
     { areas } = fields,
     spaces = areas.map((_, i) => i).slice(1),
@@ -147,6 +194,7 @@ export function sortSpaces(level: HomeLevel, fields: Fields, lean: number, floor
   if (!lived.length) {
     const areaM2 = sum(spaces.filter(space => !garage.has(space) && !outside.has(space)))
     if (!areaM2) return { garage, outside, doubts: [] }
+    lists.questions.push({ kind: 'whole', key: key + '-whole', areaM2: squareMetres(areaM2) })
     lists.ask.push(
       L(
         `${floor} : aucune pièce n’est dessinée. Les ${squareMetres(areaM2)} fermés par des murs sont-ils tous dans la maison, sans jardin clos ni terrasse ?`,
@@ -164,16 +212,34 @@ export function sortSpaces(level: HomeLevel, fields: Fields, lean: number, floor
   // Windows of a room that look onto a closed space without one: a garden behind its wall.
   const seen = new Set(pairs.flatMap(([a, b]) => (hasRoom(a) === hasRoom(b) ? [] : [hasRoom(a) ? b : a]))),
     left = open.filter(space => seen.has(space)),
-    kept = open.filter(space => !left.includes(space))
-  for (const space of left) outside.add(space)
+    kept = open.filter(space => !left.includes(space)),
+    [ofLeft, ofKept] = [said[key + '-left'], said[key + '-kept']]
+  if (!ofLeft) for (const space of left) outside.add(space)
+  if (ofKept === false) for (const space of kept) outside.add(space)
   if (left.length)
+    lists.questions.push({
+      kind: 'space',
+      key: key + '-left',
+      areaM2: squareMetres(sum(left)),
+      where: placeOf(fields, left),
+      counted: false
+    })
+  if (kept.length)
+    lists.questions.push({
+      kind: 'space',
+      key: key + '-kept',
+      areaM2: squareMetres(sum(kept)),
+      where: placeOf(fields, kept),
+      counted: true
+    })
+  if (left.length && ofLeft === undefined)
     lists.ask.push(
       L(
         `${floor} : ${squareMetres(sum(left))} fermés par des murs n’ont pas de pièce, et des fenêtres de la maison y donnent : sans doute un jardin clos. Ils ne sont pas comptés. Est-ce juste ?`,
         `${floor}: ${squareMetres(sum(left))} closed by walls have no room, and windows of the house look onto them: probably a walled garden. They are not counted. Is that right?`
       )
     )
-  if (kept.length)
+  if (kept.length && ofKept === undefined)
     lists.ask.push(
       L(
         `${floor} : ${squareMetres(sum(kept))} fermés par des murs n’ont pas de pièce. Ils sont comptés dans la maison. Est-ce juste ?`,
@@ -183,8 +249,8 @@ export function sortSpaces(level: HomeLevel, fields: Fields, lean: number, floor
   return {
     ...{ garage, outside },
     doubts: [
-      ...left.map(space => ({ areaM2: areas[space], counted: false })),
-      ...kept.map(space => ({ areaM2: areas[space], counted: true }))
+      ...(ofLeft === undefined ? left.map(space => ({ areaM2: areas[space], counted: false })) : []),
+      ...(ofKept === undefined ? kept.map(space => ({ areaM2: areas[space], counted: true })) : [])
     ]
   }
 }

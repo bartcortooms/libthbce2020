@@ -471,3 +471,34 @@ export function cornersOfFit({ x: [x0, x1], y: [y0, y1], cut }: Fit): XY[] {
   })
 }
 export const rounded = (pts: readonly XY[], [x0, y0]: XY): XY[] => pts.map(([x, y]) => [cm(x - x0), cm(y - y0)])
+/** The walls of a shape that stand where the drawing has them, from corner to corner. */
+export function asDrawn({ fields, holds }: Body, fit: Fit): boolean[] {
+  const pts = cornersOfFit(fit),
+    near = 0.04,
+    held = (x: number, y: number) => {
+      const k = fieldAt(fields, [x, y])
+      return k >= 0 && Boolean(holds[k])
+    },
+    way = (i: number): XY => {
+      const [[ax, ay], [bx, by]] = [pts[i], pts[next(i, pts.length)]]
+      return [Math.sign(bx - ax), Math.sign(by - ay)]
+    }
+  return pts.map(([ax, ay], i) => {
+    const [bx, by] = pts[next(i, pts.length)],
+      [tx, ty] = way(i),
+      long = Math.abs(bx - ax) + Math.abs(by - ay),
+      // Just inside the line and just outside it. Outside is to the right of the way round.
+      along = (on: number, out: number) => held(ax + tx * on + ty * out, ay + ty * on - tx * out),
+      [before, after] = [way((i + pts.length - 1) % pts.length), way(next(i, pts.length))],
+      leftTurn = (a: XY, b: XY) => a[0] * b[1] - a[1] * b[0] > 0,
+      steps = Math.max(2, Math.ceil(long / 0.1))
+    for (let step = 0; step <= steps; step++) {
+      const on = near + ((long - 2 * near) * step) / steps
+      if (!along(on, -near) || along(on, near)) return false
+    }
+    // It ends where the plan has its corners.
+    return (
+      !(leftTurn(before, [tx, ty]) && along(-near, -near)) && !(leftTurn([tx, ty], after) && along(long + near, -near))
+    )
+  })
+}

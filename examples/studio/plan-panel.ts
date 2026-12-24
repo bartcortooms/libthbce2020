@@ -19,6 +19,7 @@ import {
   sideOf,
   thickOf
 } from './plan-house.ts'
+import { importBrief } from './plan-import-brief.ts'
 import { giveLength, typed } from './plan-lengths.ts'
 import { insist, place } from './plan-openings.ts'
 import { cut, remove } from './plan-pull.ts'
@@ -421,7 +422,9 @@ const thickLine = (plan: Plan) =>
 function wholePanel(plan: Plan) {
   const guesses = openingsHere(plan).filter(({ assumed }) => assumed).length,
     count = L(`${guesses} ouverture${guesses > 1 ? 's' : ''}`, `${guesses} opening${guesses > 1 ? 's' : ''}`)
+  const brief = importBrief(frontLine())
   return [
+    brief,
     head(
       L('Votre plan', 'Your plan'),
       L('Touchez un mur, un coin ou une fenêtre pour le changer.', 'Touch a wall, a corner or a window to change it.'),
@@ -432,7 +435,7 @@ function wholePanel(plan: Plan) {
       h('span', h('b', L('Plan papier', 'Paper plan')), L(' : vous avez les cotes', ': you have the lengths')),
       button(L('Taper le tour', 'Type the round'), 'walk', beginWalk)
     ),
-    frontLine(),
+    brief ? null : frontLine(),
     garageLine(plan),
     thickLine(plan),
     guesses

@@ -42,6 +42,7 @@ import { garageLine, guessesOf, lostWords, placesWindows, wallsLine, windowsLine
 import { rangeBox, undecided } from './own-range.ts'
 import { asksRecharge, hasTank, hoursOpen, rechargeable, rechargeHours } from './own-water.ts'
 import { mostLiving, reach } from './rooms.ts'
+import { openFiles } from './open.ts'
 import { phone } from './screen.ts'
 import type { WaterWord } from './equipment.ts'
 import type { Answer, Answers, Beside, Corner, Decision, Described, Own, SideName } from './own.ts'
@@ -221,6 +222,15 @@ function dropPlan() {
   dropped = own
   draw()
 }
+/** Chooses the file of a plan. What is wrong with it is said where every file is opened. */
+const chooseHome = () => {
+  const input: HTMLInputElement = h('input', {
+    type: 'file',
+    accept: '.sh3d',
+    onchange: () => void openFiles([...input.files!])
+  })
+  input.click()
+}
 /** The way to the plan, beside the questions it takes over. */
 const planEntry = ({ plan }: Described) => [
   h(
@@ -232,6 +242,16 @@ const planEntry = ({ plan }: Described) => [
     ),
     ' ',
     h('small', L('murs, fenêtres et porte à leur place', 'walls, windows and door in their place'))
+  ),
+  h(
+    'p.withNote.toPlan',
+    h(
+      'button.second',
+      { type: 'button', 'data-key': 'open-plan', onclick: chooseHome },
+      L('Ouvrir un plan Sweet Home 3D', 'Open a Sweet Home 3D plan')
+    ),
+    ' ',
+    h('small', L('fichier .sh3d, qui reste chez vous', '.sh3d file, which stays with you'))
   ),
   plan
     ? h(

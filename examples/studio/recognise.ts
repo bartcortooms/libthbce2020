@@ -12,6 +12,8 @@ import type { Inputs } from './types.ts'
 export type Found =
   | { kind: 'rsee'; text: string }
   | { kind: 'weather' }
+  /** The plan of a Sweet Home 3D file, taken out of it. */
+  | { kind: 'home' }
   | { kind: 'saved'; study: Study }
   | { kind: 'declaration'; inputs: Inputs }
 
@@ -65,8 +67,8 @@ const refusals = {
     ),
   unknown: () =>
     L(
-      'Ce n’est ni une étude RE2020 (.xml), ni une maison enregistrée (.json), ni une année météo (.csv).',
-      'This is neither an RE2020 study (.xml), nor a saved house (.json), nor a weather year (.csv).'
+      'Ce n’est ni une étude RE2020 (.xml), ni un plan Sweet Home 3D (.sh3d), ni une maison enregistrée (.json), ni une année météo (.csv).',
+      'This is neither an RE2020 study (.xml), nor a Sweet Home 3D plan (.sh3d), nor a saved house (.json), nor a weather year (.csv).'
     )
 }
 const refuse = (why: keyof typeof refusals, cause?: unknown): never => {
@@ -91,6 +93,11 @@ const extensions: [names: string, why: 'pdf' | 'image' | 'document' | 'workbook'
   ['xls xlsx xlsm ods numbers', 'workbook'],
   ['zip 7z rar', 'zip']
 ]
+/** Whether the bytes behind this start can be a Sweet Home 3D file: its name says so, or it is an archive of no other kind. */
+export const canBeHome = (name: string, start: string) =>
+  extension(name) === 'sh3d' ||
+  (start.startsWith('PK\x03\x04') &&
+    !extensions.some(([names, why]) => why !== 'zip' && names.split(' ').includes(extension(name))))
 /** Throws for a file that is no text at all. An office document is an archive inside: its name tells it from one. */
 export function refuseBinary(name: string, start: string) {
   const sign = signs.find(([bytes]) => start.startsWith(bytes))?.[1],
@@ -132,12 +139,17 @@ function weatherOf(
       : {}
 }
 
+/** An XML file: the text of a plan, taken out of its archive or not, or else a study. */
+function markup(text: string): Found {
+  if (!whole(text)) return refuse('cut')
+  return /^\uFEFF?\s*(<\?[^>]*\?>\s*)?<home[\s>]/.test(text) ? { kind: 'home' } : { kind: 'rsee', text }
+}
 /** What the text of a file holds. Throws with the reason, in the language of the page, when it cannot be opened. */
 export function recognise(name: string, text: string): Found {
   const start = text.replace(/^\uFEFF?\s*/, '').slice(0, 1),
     kind = extension(name)
   if (!start) return refuse('damaged')
-  if (start === '<') return whole(text) ? { kind: 'rsee', text } : refuse('cut')
+  if (start === '<') return markup(text)
   if (start !== '{' && start !== '[') {
     if (kind === 'json') return refuse('damaged')
     if (kind === 'xml') return refuse('damaged')

@@ -1,38 +1,16 @@
 // Reading a house drawn in Sweet Home 3D. Every home here is written by hand after the DTD of the program: none is a real one.
-import { Buffer } from 'node:buffer'
-import { deflateRawSync } from 'node:zlib'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import { setLanguage } from '../examples/studio/i18n.ts'
+import { describedBy, write } from '../examples/studio/own.ts'
 import { areaOf, indexOf, sideOf } from '../examples/studio/plan-house.ts'
 import { importSweetHome3D, planOfHome } from '../examples/studio/plan-import.ts'
+import { houseOfHome, ownOf, turnTo } from '../examples/studio/plan-import-brief.ts'
 import { readHome } from '../examples/studio/plan-import-home.ts'
-import { homeXmlOf, most } from '../examples/studio/plan-import-zip.ts'
+import { holdsHome, homeXmlOf, most } from '../examples/studio/plan-import-zip.ts'
 import { planText, readPlan } from '../examples/studio/plan-text.ts'
+import { canBeHome, recognise } from '../examples/studio/recognise.ts'
+import { box, compass, home, opening, ring, room, tag, wall, zip } from './sweet-home-fixture.js'
 
-// ---- A home in centimetres, y down, as the program writes it
-const attributes = values =>
-  Object.entries(values)
-    .map(([name, value]) => ` ${name}='${value}'`)
-    .join('')
-const tag = (name, values, inside = '') => `<${name}${attributes(values)}>${inside}</${name}>`
-const wall = (xStart, yStart, xEnd, yEnd, more = {}) =>
-  tag('wall', { id: 'w', xStart, yStart, xEnd, yEnd, height: 250, thickness: 20, ...more })
-/** Walls from point to point, back to the first. */
-const ring = (points, more) => points.map(([x, y], i) => wall(x, y, ...points[(i + 1) % points.length], more)).join('')
-const room = (name, points, more = {}) =>
-  tag('room', { name, ...more }, points.map(([x, y]) => `<point x='${x}' y='${y}'/>`).join(''))
-const opening = (name, x, y, width, height, elevation, more = {}) =>
-  tag('doorOrWindow', { name, x, y, width, depth: 20, height, elevation, ...more })
-const home = (inside, more = {}) =>
-  `<?xml version='1.0'?>\n${tag('home', { version: 7400, name: 'a.sh3d', wallHeight: 250, ...more }, inside)}`
-const compass = degrees => tag('compass', { x: 0, y: 0, diameter: 100, northDirection: (degrees * Math.PI) / 180 })
-/** 10 by 8 m outside: centre lines of walls of 20 cm. */
-const box = [
-  [10, 10],
-  [990, 10],
-  [990, 790],
-  [10, 790]
-]
 /** French puts spaces that do not break a line before its signs. */
 const plain = text => text.replace(/[\u00a0\u202f]/g, ' ')
 const said = result => plain([...result.read, ...result.simplified, ...result.unused, ...result.ask].join('\n'))
@@ -44,39 +22,6 @@ const refusal = xml => {
     return plain(error.message)
   }
   throw new Error('It was not refused.')
-}
-
-// ---- A zip
-function zip(entries, { count } = {}) {
-  const parts = [],
-    directory = []
-  let at = 0
-  for (const [name, text, { packed = true, method = packed ? 8 : 0, stated } = {}] of entries) {
-    const raw = Buffer.from(text),
-      data = packed ? deflateRawSync(raw) : raw,
-      title = Buffer.from(name),
-      local = Buffer.alloc(30),
-      central = Buffer.alloc(46)
-    local.writeUInt32LE(0x04034b50, 0)
-    local.writeUInt16LE(method, 8)
-    local.writeUInt16LE(title.length, 26)
-    central.writeUInt32LE(0x02014b50, 0)
-    central.writeUInt16LE(method, 10)
-    central.writeUInt32LE(data.length, 20)
-    central.writeUInt32LE(stated ?? raw.length, 24)
-    central.writeUInt16LE(title.length, 28)
-    central.writeUInt32LE(at, 42)
-    parts.push(local, title, data)
-    directory.push(central, title)
-    at += 30 + title.length + data.length
-  }
-  const end = Buffer.alloc(22),
-    size = directory.reduce((sum, part) => sum + part.length, 0)
-  end.writeUInt32LE(0x06054b50, 0)
-  end.writeUInt16LE(count ?? entries.length, 10)
-  end.writeUInt32LE(size, 12)
-  end.writeUInt32LE(at, 16)
-  return new Uint8Array(Buffer.concat([...parts, ...directory, end]))
 }
 
 describe('the file', () => {
@@ -169,6 +114,14 @@ describe('the outline', () => {
     expect(said(result)).toMatch('35 cm supposés, pris sur l’intérieur')
     expect(said(result)).not.toMatch('Murs extérieurs : ')
   })
+  it('knows the walls that stand as drawn, and not the one that was simplified', () => {
+    const jut = [[10, 10], [990, 10], [990, 790], [700, 790], [700, 850], [500, 850], [500, 790], [10, 790]], // prettier-ignore
+      { plan, ...rest } = planOfHome(home(ring(jut))),
+      sure = plan.walls.map(({ given }, i) => [sideOf(plan, i), given === true])
+    expect(Object.fromEntries(sure)).toEqual({ front: false, right: true, back: true, left: true })
+    expect(said(rest)).toMatch('ramené à un rectangle : 1,3 m² retirés.')
+    expect(planOfHome(home(ring(box))).plan.walls.every(({ given }) => given)).toBe(true)
+  })
   it('keeps an L, whichever corner is missing', () => {
     const corners = [
       [10, 10],
@@ -215,7 +168,7 @@ describe('the outline', () => {
       circle = Array.from({ length: 2 }, (_, i) =>
         wall(i ? 900 : 100, 500, i ? 100 : 900, 500, { arcExtent: Math.PI * 0.999 })
       ).join('')
-    expect(refusal(home(ring(t)))).toMatch(/trop loin \(.* m² ajoutés et .* m² retirés, soit \d+ %/)
+    expect(refusal(home(ring(t)))).toMatch(/trop loin \(.* m² (ajoutés|retirés), soit \d+ %/)
     expect(refusal(home(circle))).toMatch('trop loin')
   })
   it('takes a curved wall on the side that it bulges to', () => {
@@ -487,5 +440,92 @@ describe('the words', () => {
       [3, -2]
     ])
     expect(north).toBeCloseTo(270, 6)
+  })
+})
+
+describe('the house that the page opens', () => {
+  const lounge = room('Séjour', [[20, 20], [980, 20], [980, 780], [20, 780]]), // prettier-ignore
+    drawn =
+      compass(20) +
+      ring(box) +
+      lounge +
+      opening('Fenêtre', 300, 790, 120, 135, 90) +
+      opening('Porte', 990, 200, 95, 215, 0, { angle: Math.PI / 2 }),
+    questions = result => result.questions.map(({ kind }) => kind)
+  it('has the answers of the file, and assumes the others', () => {
+    const own = ownOf(planOfHome(home(drawn)))
+    expect(own).toMatchObject({ storeys: 'one', ceiling: 2.5, front: 340, area: 73 })
+    expect(Object.keys(own).sort()).toEqual(['area', 'ceiling', 'front', 'plan', 'storeys'])
+    expect(readPlan(own.plan).thick).toBe(0.2)
+  })
+  it('turns so that the front is at the bottom, and stays the same house', () => {
+    const result = planOfHome(home(drawn)),
+      sides = plan => plan.openings.map(({ kind, wall }) => kind + ' ' + sideOf(plan, indexOf(plan, wall)))
+    expect(sides(result.plan)).toEqual(['window front', 'door right'])
+    const seen = { right: ['window left', 'door front'], back: ['window back', 'door left'], left: ['window right', 'door back'] } // prettier-ignore
+    for (const [side, openings] of Object.entries(seen)) {
+      const plan = turnTo(result.plan, side)
+      expect(sides(plan)).toEqual(openings)
+      expect(areaOf(plan.pts)).toBeCloseTo(80, 6)
+      // Each wall looks where it did: the window faces 340° whatever is called the front.
+      const { surfaces, answers } = describedBy({ own: write(ownOf(result, side)) }),
+        turns = { front: 0, left: 90, back: 180, right: 270 }
+      expect((answers.front + turns[openings[0].split(' ')[1]]) % 360).toBe(340)
+      expect(surfaces.windowsM2).toBeCloseTo(1.2 * 1.35, 6)
+    }
+    expect(turnTo(result.plan, 'front')).toBe(result.plan)
+  })
+  it('counts a closed space or not, as the visitor says', () => {
+    const more = ring([[990, 10], [1290, 10], [1290, 790], [990, 790]]), // prettier-ignore
+      xml = home(drawn.replace(/<doorOrWindow name='Porte'.*?<\/doorOrWindow>/, '') + more),
+      first = planOfHome(xml)
+    expect(areaOf(first.plan.pts)).toBeCloseTo(104, 6)
+    const [{ key, counted }] = first.questions
+    expect([key, counted]).toEqual(['down-kept', true])
+    const out = planOfHome(xml, { spaces: { [key]: false } })
+    expect(areaOf(out.plan.pts)).toBeCloseTo(80, 6)
+    expect(out.facts.doubts).toEqual([])
+    expect(questions(out)).toEqual(questions(first))
+    expect(areaOf(planOfHome(xml, { spaces: { [key]: true } }).plan.pts)).toBeCloseTo(104, 6)
+  })
+  it('has its upper floor under the slopes when the visitor says so', () => {
+    const on = id => ({ level: id }),
+      floors = (upper, more = '') =>
+        home(
+          tag('level', { id: 'g', name: 'Rez', elevation: 0, floorThickness: 12, height: 250 }) +
+            tag('level', { id: 'u', name: 'Combles', elevation: 262, floorThickness: 12, height: 250 }) +
+            ring(box, on('g')) +
+            ring(upper, { ...on('u'), height: 100 }) +
+            room('Chambre', upper, on('u')) +
+            more
+        ),
+      gable = opening('Fenêtre', 10, 400, 100, 120, 90, { ...on('u'), angle: Math.PI / 2 }),
+      eaves = opening('Fenêtre', 500, 790, 100, 120, 90, on('u')),
+      xml = floors(box, gable + eaves)
+    expect(questions(planOfHome(xml))).toContain('slopes')
+    const result = planOfHome(xml, { slopes: true })
+    expect(result.facts.storeys).toBe('slopes')
+    expect(result.plan.openings.map(({ level }) => level)).toEqual(['slopes'])
+    expect(plain(result.short.join())).toMatch('Étage : 1 ouverture laissée de côté (1,2 m²).')
+    expect(ownOf(result).storeys).toBe('slopes')
+    const small = [[10, 10], [490, 10], [490, 790], [10, 790]] // prettier-ignore
+    expect(() => planOfHome(floors(small), { slopes: true })).toThrow('un rectangle seulement')
+  })
+  it('leads on from a house that the page does not calculate', () => {
+    const cross = [[10, 10], [1510, 10], [1510, 510], [1010, 510], [1010, 1210], [510, 1210], [510, 510], [10, 510]] // prettier-ignore
+    expect(() => houseOfHome(home(ring(cross)))).toThrow(/trop loin.*dessiner un plan plus simple/)
+    const open = home(ring(box).replace(/<wall.*?<\/wall>/, ''))
+    expect(() => houseOfHome(open)).toThrow(/Sweet Home 3D|pas de murs/)
+  })
+  it('is recognised by what the file holds', () => {
+    const plan = zip([['Home.xml', home(drawn)]]),
+      other = zip([['a.txt', 'x']])
+    expect([plan, zip([['Home', 'java']]), other, new Uint8Array(3)].map(holdsHome)).toEqual([true, true, false, false])
+    expect(canBeHome('a.sh3d', '')).toBe(true)
+    expect(canBeHome('a.zip', 'PK\x03\x04')).toBe(true)
+    expect(canBeHome('a.docx', 'PK\x03\x04')).toBe(false)
+    expect(canBeHome('a.xml', '<?xml')).toBe(false)
+    expect(recognise('Home.xml', home(drawn)).kind).toBe('home')
+    expect(() => recognise('Home.xml', home(drawn).slice(0, 300))).toThrow('incomplet')
   })
 })

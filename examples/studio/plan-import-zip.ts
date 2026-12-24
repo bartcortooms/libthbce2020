@@ -78,6 +78,14 @@ async function unpack(view: DataView, { flags, method, packed, at }: Entry, limi
     words += text.decode(value, { stream: true })
   }
 }
+/** Whether a zip holds a home of Sweet Home 3D, new or old. */
+export function holdsHome(bytes: Uint8Array) {
+  try {
+    return entriesOf(new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), ['Home.xml', 'Home']).size > 0
+  } catch {
+    return false
+  }
+}
 /** The text of `Home.xml`. Refuses anything else, in words for the visitor. */
 export async function homeXmlOf(bytes: Uint8Array, limits = most): Promise<string> {
   if (bytes.byteLength > limits.file) return tooLarge()

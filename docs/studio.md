@@ -280,7 +280,17 @@ Refused, with the reason: an upper floor over the open air, a garage as high as 
 
 #### A plan from Sweet Home 3D
 
-No page offers this yet. `importSweetHome3D` in `plan-import.ts` takes the bytes of an `.sh3d` file and returns a drawn plan, with lists of what was read, what was simplified, what could not be used and what is left to ask. It refuses with a reason in words.
+**Ouvrir un plan Sweet Home 3D · Open a Sweet Home 3D plan** stands beside **Dessiner le plan · Draw the plan**. The file can also be dropped on the page, or chosen where a [study is opened](#opening-and-saving). It serves someone who has drawn their house already, and would not draw it twice. The file is read in the browser and sent nowhere.
+
+The house takes the place of the one that was described, which can be taken back, and opens on its plan. Beside the plan, **Lu dans votre fichier · Read from your file** says in short lines what was simplified or left out, with its size. Then it asks what only the visitor knows:
+
+- which side of the drawing is the front, and where it looks. The plan turns so that the front is at the bottom
+- whether a closed space without a room is in the house, and whether the upper floor is under the slopes of the roof. The answer reads the plan again. It is refused once the plan was changed by hand, because the change would be lost
+- whether there is a garage within the walls, and what the file does not say of a garage
+
+**Tout ce qui a changé ou manque · All that changed or is missing** has the rest. What was read is dark on the plan and what is assumed is grey, as everywhere. These notes and questions go when the page is reloaded; the house stays.
+
+In the code, `importSweetHome3D` in `plan-import.ts` takes the bytes of an `.sh3d` file and returns a drawn plan, with lists of what was read, what was simplified, what could not be used and what is left to ask. It refuses with a reason in words. `plan-import-brief.ts` is what the page shows of it.
 
 What we know of the format, and from where:
 
@@ -296,6 +306,7 @@ The choices that are ours:
 - Refused too are a third storey with rooms, an upper floor over the open air, and rooms that are not 2.30 to 3.20 m high. An attic or a basement with rooms is left out, and asked about.
 - The plan takes the thickness that most of the outer walls have, by their length, and says so when they differ. One outside 15 to 60 cm is no wall of a house: 35 cm stays assumed, and the list says so. A new wall of the program is 7.5 cm. The insulation stays assumed at any thickness.
 - The area of the drawn rooms is passed on in `facts.roomsM2`, but the page takes no more than the inside of the plan, and the list says so when that is less.
+- With an upper floor under the slopes, only windows on the gables are taken, and only over a rectangle.
 - A garage is one only if a room is named so. A compass that points up is as in a new file, so it counts as not answered.
 - A door is taken for solid or glazed by its name, because the format has no field for it. This is asked, not said to be read.
 - A window higher than the ceiling is cut there, and goes on upstairs when there is a floor.
@@ -376,6 +387,7 @@ A slab with heating pipes takes another surface resistance in the method. Its ro
 
 **Ouvrir une étude RE2020 · Open an RE2020 study**, in the menu of the houses, takes a file. It can also be dropped anywhere on the page. It is recognised by its content:
 
+- a house plan drawn in Sweet Home 3D (.sh3d), which becomes [your described house](#a-plan-from-sweet-home-3d)
 - an RE2020 study exported by a tool ([RSEE import](rsee.md#in-the-atelier)). When it describes several houses the page asks which one to open.
 - a house saved here, of this version or an earlier one, or the results of a year. A house saved before shutters were a setting keeps what it had: shutters with the certified heat pump or the former package of panels with shutters, none otherwise
 - a `House`, `Drawing`, `Shell` or `ShellDrawing` declaration as JSON. Its text can also be pasted.

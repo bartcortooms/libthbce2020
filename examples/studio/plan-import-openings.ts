@@ -2,9 +2,9 @@
 import { fixed, L } from './i18n.ts'
 import { along, cm, lengthOf, outward, reach, thickOf } from './plan-house.ts'
 import { turn } from './plan-import-outline.ts'
-import { isDoor, isGarage, isGlazed, many, sidesOf } from './plan-import-spaces.ts'
+import { askOnly, isDoor, isGarage, isGlazed, many, sidesOf } from './plan-import-spaces.ts'
 import { trouble } from './plan-openings.ts'
-import type { Floor, Opening, OpeningKind, Plan, XY } from './plan-house.ts'
+import type { Floor, Level, Opening, OpeningKind, Plan, XY } from './plan-house.ts'
 import type { HomeLevel, HomeOpening } from './plan-import-home.ts'
 import type { Body } from './plan-import-outline.ts'
 import type { Lists } from './plan-import-spaces.ts'
@@ -114,13 +114,13 @@ function besideOthers(floor: Floor, opening: Opening) {
 function putOpening(
   floor: Floor,
   drawn: HomeOpening,
-  { out, at, level, ceiling }: { out: XY; at: XY; level: 'ground' | 'two'; ceiling: number },
+  { out, at, level, ceiling }: { out: XY; at: XY; level: Level; ceiling: number },
   counts: Counts
 ): string | undefined {
   const kind = kindOf(drawn),
     wall = planWall(floor, at, out)
   if (!wall) return L('Loin des murs simplifiés.', 'Far from the simplified walls.')
-  if (kind === 'door' && level === 'two')
+  if (kind === 'door' && level !== 'ground')
     return L(
       'Porte pleine à l’étage : la page n’en calcule pas.',
       'Solid door upstairs: the page does not calculate one.'
@@ -167,7 +167,8 @@ function tell(
     ...(bays ? [L(`${bays} pour ${bays > 1 ? 'vitrées' : 'vitrée'}`, `${bays} for glazed`)] : [])
   ].join(L(' et ', ' and '))
   if (guess)
-    lists.ask.push(
+    askOnly(
+      lists,
       L(
         `${floorName} : portes supposées d’après leur nom, ${guess}. Est-ce juste ?`,
         `${floorName}: doors assumed by their names, ${guess}. Is that right?`
@@ -184,6 +185,14 @@ function tell(
   say(lists.unused, counts.garage, ['porte de garage', 'portes de garage'], ['garage door', 'garage doors'])
   say(lists.unused, counts.outside, ['ouverture hors de la maison', 'ouvertures hors de la maison'], ['opening outside the house', 'openings outside the house']) // prettier-ignore
   say(lists.unused, counts.loose, ['ouverture qui n’est dans aucun mur (une fenêtre de toit, peut-être)', 'ouvertures qui ne sont dans aucun mur (des fenêtres de toit, peut-être)'], ['opening that is in no wall (a roof window, perhaps)', 'openings that are in no wall (roof windows, perhaps)']) // prettier-ignore
+  const [lost, lostM2] = [...refused.values()].reduce(([n, m2], { count, areaM2 }) => [n + count, m2 + areaM2], [0, 0])
+  if (lost)
+    lists.short.push(
+      L(
+        `${floorName} : ${many(lost, ['ouverture laissée', 'ouvertures laissées'])} de côté (${fixed(lostM2, 1)} m²).`,
+        `${floorName}: ${many(lost, ['opening', 'openings'])} left out (${fixed(lostM2, 1)} m²).`
+      )
+    )
   for (const [why, { count, areaM2 }] of refused)
     lists.unused.push(
       L(
@@ -195,7 +204,7 @@ function tell(
 export function addOpenings(
   plan: Plan,
   storey: Drawn,
-  { level, name, lean, origin, ceiling }: { level: 'ground' | 'two'; name: string; lean: number; origin: XY; ceiling: number }, // prettier-ignore
+  { level, name, lean, origin, ceiling }: { level: Level; name: string; lean: number; origin: XY; ceiling: number }, // prettier-ignore
   lists: Lists
 ): Glass {
   const floor = (level === 'two' && plan.upper) || plan,
@@ -224,8 +233,12 @@ export function addOpenings(
   tell(name, made, counts, refused, lists)
   // Without any, the windows stay assumed: a plan that shows none is not a house without windows.
   if (made.length) plan.placed.push(level)
-  else
+  else {
     lists.ask.push(L(`${name} : aucune fenêtre lue. Où sont-elles ?`, `${name}: no window was read. Where are they?`))
+    lists.short.push(
+      L(`${name} : aucune fenêtre lue, elles sont supposées.`, `${name}: no window was read, they are assumed.`)
+    )
+  }
   glass.read = made.length
   glass.readM2 = made.reduce((sum, { w, h }) => sum + w * h, 0)
   return glass

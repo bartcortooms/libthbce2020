@@ -4,6 +4,7 @@ import { fill, h, s } from './dom.ts'
 import { L, language } from './i18n.ts'
 import { go, state } from './store.ts'
 import { write } from './own.ts'
+import { fromFile, saidOfFile } from './plan-import-brief.ts'
 import { putLengths } from './plan-lengths.ts'
 import { panel } from './plan-panel.ts'
 import { listen } from './plan-pull.ts'
@@ -41,10 +42,15 @@ function drawTop() {
     h('h2', { tabIndex: -1 }, L('Le plan de votre maison', 'The plan of your house')),
     h(
       'p',
-      L(
-        'Il part de vos réponses. En gris : ce qui est supposé.',
-        'It starts from your answers. In grey: what is assumed.'
-      )
+      fromFile()
+        ? L(
+            'Il part de votre fichier. En gris : ce qui est supposé.',
+            'It starts from your file. In grey: what is assumed.'
+          )
+        : L(
+            'Il part de vos réponses. En gris : ce qui est supposé.',
+            'It starts from your answers. In grey: what is assumed.'
+          )
     ),
     h(
       'button.primary.toYear',
@@ -121,7 +127,7 @@ function drawAll(pulling = false) {
     drawn = { ...described, plan },
     shutters = Boolean(state.inputs.shutters),
     sketch = JSON.stringify([write(described.own), shutters, language(), phone()]),
-    now = JSON.stringify([sketch, desk, canUndo(), canRedo(), gaveWay(), W, H])
+    now = JSON.stringify([sketch, desk, canUndo(), canRedo(), gaveWay(), saidOfFile(), W, H])
   // New figures draw the page again: what is under the pointer or being filled in stays when the plan did not change.
   if (!pulling && now === shownNow) return
   shownNow = pulling ? '' : now
