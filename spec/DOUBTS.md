@@ -11,11 +11,11 @@ The official text of Th-BCE 2020 leaves questions open. We chose an answer to ea
 
 This file is written by `tools/doubts.py`. Change the component, [questions.yaml](questions.yaml) or the measurement, not this file. [PROCESS.md](PROCESS.md#doubt) has the rule for the levels.
 
-Of 3,021 readings 648 have a doubt: 177 high and 471 medium. Readings that rest on the same question count as one here, which leaves 579.
+Of 3,021 readings 649 have a doubt: 177 high and 472 medium. Readings that rest on the same question count as one here, which leaves 580.
 
 ## Which of these change a result?
 
-34 of the 579 change a yearly result of one of our buildings by 1% or more. These are the 20 largest. The first column is the number of the full entry below. **Another building can react otherwise**, above all one with other equipment.
+34 of the 580 change a yearly result of one of our buildings by 1% or more. These are the 20 largest. The first column is the number of the full entry below. **Another building can react otherwise**, above all one with other equipment.
 
 | Entry | Question | Doubt | Largest change |
 | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ The others:
 | --- | --- |
 | 35 | Measured: less than 1% in every building |
 | 59 | Measured, but none of our buildings comes where it matters |
-| 205 | No number: none of our buildings has this equipment or this use |
+| 206 | No number: none of our buildings has this equipment or this use |
 | 168 | No number: it is about an input, which the project or the program gives |
 | 19 | No number: the difference lies in another component |
 | 57 | No number: the other answer has no formula |
@@ -62,7 +62,7 @@ The others:
 | medium | `judged-again` | It was a high doubt, and a judge who saw only the pages chose as we do, at least 80 % sure | 70 |
 | medium | `outvoted` | One passage in force says otherwise about the same thing, two or more say what we follow | 228 |
 | medium | `medium-confidence` | We state medium confidence ourselves | 36 |
-| medium | `inferred-both-ways` | No passage says it directly, and one elsewhere points the other way | 133 |
+| medium | `inferred-both-ways` | No passage says it directly, and one elsewhere points the other way | 134 |
 | medium | `other-document` | Only the method of 2012 or the preparatory report of 2019 points to an answer, and to the other one | 4 |
 
 Measured: three invented houses in invented weather. base is the house of YEAR.md, heavy the same with thick walls that store much heat, large-windows the same with windows of twice the size. The results with a stove are those of the home of house-stove.json: a pellet stove, electric radiators, sun for the hot water, and solar panels. And seven more invented buildings in invented weather, for the options with a doubt only: a home with cooling, one with a tank for the heating, a small block of flats (YEAR.md), and the four of year/buildings: an office with electric radiators, and homes with a boiler, a reversible heat pump and a solar tank. In the last three only the doubts that the first three houses do not reach were measured.
@@ -1118,6 +1118,7 @@ It can be larger in another building.
 | Which value has Dfou0 for hot water?<br>[solar-heat-pump-in-an-hour.time-of-a-start-for-hot-water](components/solar-heat-pump-in-an-hour.yaml) = `by-the-emitter` | 26, the value of the general sheet for hot water. | Table 382 (p. 1546) lists an emitter type with hot water in its name among the entries of this machine. | medium, `inferred-both-ways` | No number: this is about an input. The difference lies in what the project or the program gives. |
 | Which table counts when a machine for hot water also heats rooms?<br>[solar-heat-pump-performance-table.table-for-the-rooms](components/solar-heat-pump-performance-table.yaml) = `table-of-the-heating` | This one, for both uses. | The general sheet on heat pumps gives the heating and the hot water of one machine two tables, and pages 1560 to 1562 have a table for heating with the same collectors. | medium, `inferred-both-ways` | Not calculated: the difference lies elsewhere (What an electric heat pump gives and uses at full load in one hour). |
 | What is the mean humidity of the rooms in an hour?<br>[stale-air-of-an-air-unit.mean-humidity-of-the-hour](components/stale-air-of-an-air-unit.yaml) = `end-of-this-hour` | The mean of the humidity at the start and at the end of the hour. | Table 89 (p. 545) describes ωi,g,moy(h) as « Humidité absolue intérieure moyenne du groupe à la fin du temps h ». | medium, `inferred-both-ways` | Not measured: our buildings do not have this. |
+| The second calculation needs the humidity of the rooms in this hour, and the balance of water that gives it needs the air of the second calculation. Which comes first?<br>[stale-air-of-an-air-unit.order-of-the-balance-of-water](components/stale-air-of-an-air-unit.yaml) = `no-new-humidity` | The balance is made with the air of the first calculation (water-balance-of-a-group), then the second calculation, and then the balance once more with its air (water-balance-with-drying). The last one counts. | Page 543 puts one balance of water after the emission. The second calculation of the hour comes before it, so it can only know the humidity of the hour before. | medium, `inferred-both-ways` | Not measured: our buildings do not have this. |
 | Which mass of fresh air does the ground duct get from this system?<br>[supply-fan.air-for-the-ground-duct](components/supply-fan.yaml) = `density-of-the-fresh-air` | The sum in Eq. 672, with the density of the air as it is blown in. | Page 409 gives a formula for the density of the fresh air beside the sentence on the air for the ground duct. No printed formula uses that density, so this may be its purpose. | medium, `inferred-both-ways` | Not measured: our buildings do not have this. |
 | At which temperature does air weigh 1.2 kg/m³ in this sheet?<br>[supply-fan.reference-temperature](components/supply-fan.yaml) = `twenty` | At 19 °C, as in sheet 5.6 (Table 21, p. 141). | The sheet on balanced ventilation uses 20 °C (Table 61, p. 352). It is the nearer relative, with the same sentences on fresh air and the same formula for the density of the supplied air (p. 385). | medium, `inferred-both-ways` | Not measured: our buildings do not have this. |
 | Does the heater of a tank stay off on a day on which no water is heated, as in the holidays of a school, or outside the heating season for a tank for the heating?<br>[tank-thermostat.days-without-hot-water](components/tank-thermostat.yaml) = `switched-off` | No. Only the programme and the thermostat decide. The tank keeps losing heat, and the heater replaces it. | Pages 674 and 678 switch off the heaters for hot water outside its period. A tank stands first in a chain of heaters (p. 673) and counts as one of them (p. 674), and p. 678 switches off all heaters of the chain. | medium, `inferred-both-ways` | No number: this is about an input. The difference lies in what the project or the program gives. |

@@ -172,6 +172,8 @@ class Building:
             return bool(set(self.tanks_of(thing)) & set(self.tanks_of(other)))
         if word in BELONGS:         # candidates() asks it of the calculation itself, and not of a heater in it
             return True
+        if thing in self.running(AIR_UNIT):         # these pipes go to the coils of a unit (sheet 8.11), and not to emitters
+            return False
         if other not in self.emitters or not listed(self.things[other].get('with')):
             return True
         return self.on(other, thing)

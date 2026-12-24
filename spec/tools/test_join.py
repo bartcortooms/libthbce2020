@@ -119,6 +119,32 @@ class Buildings(unittest.TestCase):
             join.read_json = kept
         self.assertEqual([tag for _, tag, _ in links], [f'l{n}' for n in range(12)])
 
+    def test_an_office_with_two_ventilation_units(self):
+        found = results('office-heated-and-cooled-by-its-air-units')
+        groups, total = ('east', 'west', 'meeting-rooms'), lambda x: sum(x) if isinstance(x, list) else x
+        checks = found['Th-C']['checks']
+        self.assertAlmostEqual(checks['gas of the boiler, kWh'], total(found['Th-C']['year']['cep-of-a-building@building']['O_Cef_gaz_annuel']) * 360, places=3)
+        for part in ('Th-D', 'Th-C'):
+            for kind, hour in found[part]['hours'].items():
+                rows = {row['step']: row for row in hour['expected']}
+                out = lambda step: rows[step]['results']
+                air = out('zone-air-balance@building')
+                blown = [*out('supply-ducts-of-an-air-unit@sides-unit/neutral')['q_m_spec_souffle'], *out('supply-ducts-of-an-air-unit@meeting-unit/neutral')['q_m_spec_souffle']]
+                drawn = [*out('supply-ducts-of-an-air-unit@sides-unit/neutral')['q_m_spec_repris'], *out('flows-of-an-air-handling-unit@meeting-unit/neutral')['q_m_spec_repris']]
+                with self.subTest(part, hour=kind):
+                    self.assertAlmostEqual(sum(air['q_m_hall']), 0, places=9)
+                    for n, group in enumerate(groups):              # the air of each group, with that of the hall
+                        self.assertAlmostEqual(air['q_m_def'][n] + air['q_m_EA'][n] + air['q_m_hall'][n] + blown[n] + drawn[n], 0, places=9)
+                    for unit, side in (('sides', groups[:2]), ('meeting', groups[2:])):         # the heat from the rooms to the pipes, each network with its own unit
+                        for run, pipes, need, coil in (('heating', 'warm', 'Q_sys_ch', 'Q_chaud_rec'), ('cooling', 'cold', 'Q_sys_fr', 'Q_froid_rec'))[:2 if part == 'Th-C' else 1]:
+                            if rows[f'active-coils-of-an-air-handling-unit@{unit}-unit/{run}'].get('inputs'):       # empty in an hour without that need
+                                self.assertAlmostEqual(out(f'active-supply-air-of-an-air-handling-unit@{unit}-unit/{run}')['Q_besoin'], sum(out(f'heating-and-cooling-need@{g}')[need] for g in side), places=6)
+                            asked = out(f'pipes-to-an-air-handling-unit@{pipes}-pipes-{unit}')['Q_sys']
+                            lost = out(f'losses-of-the-pipes-to-an-air-handling-unit@{pipes}-pipes-{unit}')
+                            self.assertAlmostEqual(out(f'active-coils-of-an-air-handling-unit@{unit}-unit/{run}')[coil], asked, places=6)
+                            self.assertAlmostEqual(lost['Q_sys'], asked + lost['phi_pertes_vc'] + lost['phi_pertes_hvc'], places=6)
+                            self.assertEqual(rows[f'temperatures-of-the-{run}-pipes@{pipes}-pipes-{unit}']['inputs'][need + '_em'], [asked])
+
     def test_what_is_wrong_is_noticed(self):
         data = read('boiler-with-one-tank-for-both-services')
 

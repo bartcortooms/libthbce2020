@@ -537,6 +537,56 @@ The 561 kWh, 1.2 kWh/m², are the losses of the boiler at rest for the heating, 
 
 **People must move about in the timetables.** With `p_mob` 0 in every hour, as in `scenarios.json`, the light of the halls is 0 without a warning. Here it takes 5.3 kWh/m² of electricity. The lift refuses to calculate: its use in the year would be 0.
 
+## An office that its ventilation units heat and cool
+
+[`office-heated-and-cooled-by-its-air-units`](year/buildings/office-heated-and-cooled-by-its-air-units.yaml) has one zone with three groups: rooms on the east side, rooms on the west side, and meeting rooms. One unit serves both sides and changes its flow with the need. Another, with a constant flow, serves the meeting rooms. A gas boiler and a cooling machine feed the coils of both, through four networks of pipes. There are no radiators. The building is invented, and hot water is left out.
+
+Its Bbio is 117.6 points. Its DH is 254.6 (east), 219.1 (west) and 313.3 (meeting rooms). Its Cep is 112.4.
+
+**The order of an hour** in Th-C, where it differs from the homes above:
+
+1. restart-of-heating of every group, before the units. hours-of-an-air-handling-unit takes `i_relance` of its groups.
+2. The first calculation of both units, with the run `neutral`: hours, flows, fans, exchanger, supply air.
+3. The air balance of the zone with the hall, then each group up to heating-and-cooling-need.
+4. The second calculation of a unit, with the run `active`, only if its groups ask for heat or cold: flows, exchanger, fans, supply air, coils. In the other hours the results of the first one count.
+5. The water balance of each group, with the air that the unit really blew in.
+6. The pipes of each unit, the boiler and the machine, then the energy.
+
+**Balances.** In every hour of the year these agree to rounding: the air of each group with the hall, the water of each group, the need of the rooms and what the air brings them, the coils and their pipes, the pipes with their losses and the boiler or the machine, and gas and electricity by group and by use. Over the year of Th-C:
+
+| | Heat, kWh | Cold, kWh |
+| --- | --- | --- |
+| The rooms need | 13 820 | 3 471 |
+| The coils give | 14 912 | 4 524, of which 627 dry the air |
+| With the losses of the pipes, asked of the boiler or the machine | 15 578 | 4 670 |
+| Energy used | 15 948 gas | 1 335 electricity |
+
+The fans use 7 199 kWh, more than the cooling and the light together. In 51 hours the boiler cannot give all that is asked, and the rest waits for the next hour. Nothing is left at the end of the year.
+
+**What changes the results without a warning.** Two spells of eleven days, in winter and in summer, each from the same state. Two numbers are winter and summer, one number is the season in which it counts most.
+
+| Mistake | Effect |
+| --- | --- |
+| The groups in the air drawn out in the order of the links, meeting rooms first. `q_m_spec_souffle` and `q_m_spec_repris` name the units in different orders | Winter: gas +1.5 %. Summer: need for cold −1.4 %. Cep of the year +0.22 |
+| The unit for both sides has type 4. Only the fans get type 3 | Fans +102 % and +108 % |
+| Only the supply air gets type 3 | Fans +125 % and +39 % |
+| Only the flows get type 3 | Gas +13 %, electricity of the machine −20 % |
+| `calcul: first` in the second calculation of the stale air | Gas +4.7 %, machine −1.5 % |
+| The water balance gets the air of the first calculation, not that behind the coils | Machine +14 % |
+| The pipes of a unit that changes its flow get the word `balanced` | Gas −73 % |
+| The unit for both sides has the fan powers of the other unit in the second calculation only | Fans −28 % and −16 % |
+| Air is used again in one of the two groups of a unit only | Gas +4.6 %, machine +3.2 % |
+| `Is_froid` 0 in the unit for both sides | Machine −72 % |
+| The temperatures of the pipes of one unit follow what both units ask | Pumps +70 %, gas +1.1 %. The links now name the unit |
+| The losses of the pipes take the shares of both networks | Pumps +100 %. The links now name the network |
+| extra-ventilation gets the temperature of the first group for both | Cep of the year −0.11, DH +1.4, −0.5 and −2.7 |
+
+The calculation stops by itself if the coils have the wrong `sens`, if a unit that mixes air has `boite_melange` 0, if the pipes do not know their coil, or if restart-of-heating runs after the units.
+
+**How far to trust it.** An AI agent wrote a second program from this folder. It got the building and the state at the start of nine hours, but no results and no order. The nine hours agreed at once. The years of Th-D and Th-C did not: it found a Cep of 112.394 and we had 112.284. **The second program was right.** Ours gave extra-ventilation of the unit for both sides the temperature of the east side twice, and never that of the west side. The nine hours could not show it, because their start values came from the same program. After the repair the 30 million hourly results that both programs give agree to 5e-9, and all results of the years to 1e-8. So compare whole years too, not single hours alone. This shows that the parts fit. It does not show that a reading is right.
+
+The cooling lump sum is 0 here, because the groups are cooled. So nothing tests the way from the DH to the Cep.
+
 ## What a builder still has to decide
 
 No field of the components says this. For the invented house this page or the data do.

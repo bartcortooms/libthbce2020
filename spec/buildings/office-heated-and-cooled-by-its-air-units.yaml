@@ -1,52 +1,52 @@
 title: An office that two ventilation units heat and cool with their air
-about: 'An office of one zone with three groups of rooms and two ventilation units. Nothing else heats or cools the rooms. The first unit serves the east and the west side. It blows in more air when the rooms need heat or cold (type 4 of p. 353). The second serves the meeting rooms with a flow that does not follow the need (type 3), and warms or cools that air. Each unit has a coil with warm water and a coil with cold water, both for the need of the rooms, a heat exchanger with a bypass, and valves that mix in air of the rooms. No water evaporates in them, and none has a coil against frost. A gas boiler warms the water for both units and a separate machine cools it, each through pipes of its own for each unit.'
+about: 'An office of one zone with three groups of rooms and two ventilation units. Nothing else heats or cools the rooms. The first unit serves the east and the west side. It blows in more air when the rooms need heat or cold (type 4 of p. 353). The second serves the meeting rooms with a flow that does not follow the need (type 3), and warms or cools that air. Each unit has a coil with warm water and a coil with cold water, both for the need of the rooms, a heat exchanger with a bypass, and valves that mix in air of the rooms. No water evaporates in them, and none has a coil against frost. A gas boiler warms the water for both units, and an electric machine on outdoor air cools it, each through pipes of its own for each unit. year/buildings has its data and three years.'
 
 things:
   building:
     is: 'the office as a whole, which is one zone, with the weather and the calendar'
     words: [whole-year, not-in-the-homes, several-groups]
-    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, reference-area: all, zone-air-balance: all, imaginary-hall: all, energy-use-of-a-zone-or-building: all }
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, reference-area: all, zone-air-balance: all, imaginary-hall: all, energy-use-of-a-zone-or-building: all, own-electricity-of-a-building: all, cooling-lump-sum: all, cep-of-a-building: all }
   east:
     is: 'the rooms on the east side'
     part_of: building
     with: [sides-unit, warm-pipes-sides, cold-pipes-sides, boiler-room, cooler-generation]
     words: [season-with-cooling]
-    runs: { restart-of-heating: all, water-balance-of-a-group: all, air-for-the-balance-of-water: all, ducts-for-extra-ventilation: [extract, supply], air-handling-unit-flows: [extract, supply], group-heat-balance: all, heating-and-cooling-need: all, equivalent-emitter-of-a-group: all, equivalent-cooling-emitter-of-a-group: all, water-balance-with-drying: all, air-entering-a-group: all, running-season-of-a-group: all, season-of-the-day: all }
+    runs: { restart-of-heating: all, water-balance-of-a-group: all, air-for-the-balance-of-water: all, ducts-for-extra-ventilation: [extract, supply], air-handling-unit-flows: [extract, supply], group-heat-balance: all, heating-and-cooling-need: all, equivalent-emitter-of-a-group: all, equivalent-cooling-emitter-of-a-group: all, water-balance-with-drying: all, air-entering-a-group: all, running-season-of-a-group: all, season-of-the-day: all, recovered-losses: all, demand-of-a-group-on-the-generators: all }
   air-for-the-east:
     is: 'the warm or cold air of the ventilation unit, the only emitter of the rooms on the east side'
     element: emitter
     part_of: east
-    with: [sides-unit, warm-pipes-sides, cold-pipes-sides]
+    with: [sides-unit]
     words: []
   west:
     is: 'the rooms on the west side'
     part_of: building
     with: [sides-unit, warm-pipes-sides, cold-pipes-sides, boiler-room, cooler-generation]
     words: [season-with-cooling]
-    runs: { restart-of-heating: all, water-balance-of-a-group: all, air-for-the-balance-of-water: all, ducts-for-extra-ventilation: [extract, supply], air-handling-unit-flows: [extract, supply], group-heat-balance: all, heating-and-cooling-need: all, equivalent-emitter-of-a-group: all, equivalent-cooling-emitter-of-a-group: all, water-balance-with-drying: all, air-entering-a-group: all, running-season-of-a-group: all, season-of-the-day: all }
+    runs: { restart-of-heating: all, water-balance-of-a-group: all, air-for-the-balance-of-water: all, ducts-for-extra-ventilation: [extract, supply], air-handling-unit-flows: [extract, supply], group-heat-balance: all, heating-and-cooling-need: all, equivalent-emitter-of-a-group: all, equivalent-cooling-emitter-of-a-group: all, water-balance-with-drying: all, air-entering-a-group: all, running-season-of-a-group: all, season-of-the-day: all, recovered-losses: all, demand-of-a-group-on-the-generators: all }
   air-for-the-west:
     is: 'the warm or cold air of the ventilation unit, the only emitter of the rooms on the west side'
     element: emitter
     part_of: west
-    with: [sides-unit, warm-pipes-sides, cold-pipes-sides]
+    with: [sides-unit]
     words: []
   meeting-rooms:
     is: 'the meeting rooms'
     part_of: building
     with: [meeting-unit, warm-pipes-meeting, cold-pipes-meeting, boiler-room, cooler-generation]
     words: [season-with-cooling]
-    runs: { restart-of-heating: all, water-balance-of-a-group: all, air-for-the-balance-of-water: all, ducts-for-extra-ventilation: [extract, supply], air-handling-unit-flows: [extract, supply], group-heat-balance: all, heating-and-cooling-need: all, equivalent-emitter-of-a-group: all, equivalent-cooling-emitter-of-a-group: all, water-balance-with-drying: all, air-entering-a-group: all, running-season-of-a-group: all, season-of-the-day: all }
+    runs: { restart-of-heating: all, water-balance-of-a-group: all, air-for-the-balance-of-water: all, ducts-for-extra-ventilation: [extract, supply], air-handling-unit-flows: [extract, supply], group-heat-balance: all, heating-and-cooling-need: all, equivalent-emitter-of-a-group: all, equivalent-cooling-emitter-of-a-group: all, water-balance-with-drying: all, air-entering-a-group: all, running-season-of-a-group: all, season-of-the-day: all, recovered-losses: all, demand-of-a-group-on-the-generators: all }
   air-for-the-meeting-rooms:
     is: 'the warm or cold air of the ventilation unit, the only emitter of the meeting rooms'
     element: emitter
     part_of: meeting-rooms
-    with: [meeting-unit, warm-pipes-meeting, cold-pipes-meeting]
+    with: [meeting-unit]
     words: []
   sides-unit:
     is: 'the ventilation unit of the east and the west side: type 4 of p. 353, whose flow follows the need of the rooms'
     part_of: building
-    with: [east, west, warm-pipes-sides, cold-pipes-sides, boiler-room, cooler-generation]
-    words: [air-flow-follows-the-need]
+    with: [east, west, warm-pipes-sides, cold-pipes-sides, boiler-room, cooler-generation, cooler]
+    words: [air-flow-follows-the-need, season-with-cooling]
     runs: { hours-of-an-air-handling-unit: all, flows-of-an-air-handling-unit: all, fresh-air-of-an-air-handling-unit: all, fans-of-an-air-handling-unit: all, stale-air-of-an-air-unit: all, exchanger-of-an-air-unit: all, supply-fan-of-an-air-unit: all, supply-ducts-of-an-air-unit: all, extra-ventilation: all, season-of-a-network: all, cooling-season-of-an-air-unit: all, active-flows-of-an-air-handling-unit: all, active-supply-air-of-an-air-handling-unit: all, active-coils-of-an-air-handling-unit: all, results-of-an-air-handling-unit: all }
   warm-pipes-sides:
     is: 'the pipes that bring warm water from the boiler room to the warm coil of the unit for the two sides'
@@ -63,8 +63,8 @@ things:
   meeting-unit:
     is: 'the ventilation unit of the meeting rooms: type 3 of p. 353, whose flow does not follow the need'
     part_of: building
-    with: [meeting-rooms, warm-pipes-meeting, cold-pipes-meeting, boiler-room, cooler-generation]
-    words: [air-flow-does-not-follow-the-need]
+    with: [meeting-rooms, warm-pipes-meeting, cold-pipes-meeting, boiler-room, cooler-generation, cooler]
+    words: [air-flow-does-not-follow-the-need, season-with-cooling]
     runs: { hours-of-an-air-handling-unit: all, flows-of-an-air-handling-unit: all, fresh-air-of-an-air-handling-unit: all, fans-of-an-air-handling-unit: all, stale-air-of-an-air-unit: all, exchanger-of-an-air-unit: all, supply-fan-of-an-air-unit: all, supply-ducts-of-an-air-unit: all, extra-ventilation: all, season-of-a-network: all, cooling-season-of-an-air-unit: all, active-flows-of-an-air-handling-unit: all, active-supply-air-of-an-air-handling-unit: all, active-coils-of-an-air-handling-unit: all, results-of-an-air-handling-unit: all }
   warm-pipes-meeting:
     is: 'the pipes that bring warm water from the boiler room to the warm coil of the unit for the meeting rooms'
@@ -83,7 +83,7 @@ things:
     part_of: building
     with: [warm-pipes-sides, warm-pipes-meeting]
     words: [heats-rooms, heater-without-a-tank, not-in-a-cascade]
-    runs: { season-of-a-generation: all, temperature-of-a-generation: all, generation-control: [heating], generation-totals: all, heat-of-several-heaters: [heating] }
+    runs: { season-of-a-generation: all, air-around-the-generation: all, floor-area-shares-of-a-generation: all, temperature-of-a-generation: all, generation-control: [heating], generation-totals: all, heat-of-several-heaters: [heating] }
   boiler:
     is: 'the gas boiler, the only heater of the boiler room'
     part_of: boiler-room
@@ -123,8 +123,36 @@ things:
     is: 'the generation with the machine that cools, for the cold coils of both units'
     part_of: building
     with: [cold-pipes-sides, cold-pipes-meeting]
-    words: [not-in-a-cascade]
-    runs: { season-of-a-generation: all, demand-and-temperature-for-cooling: all }
+    words: [cools-rooms, heater-without-a-tank, not-in-a-cascade]
+    runs: { season-of-a-generation: all, floor-area-shares-of-a-generation: all, demand-and-temperature-for-cooling: all, generation-totals: all }
+  cooler:
+    is: 'the electric machine that cools the water, with outdoor air on its other side. It does not heat'
+    part_of: cooler-generation
+    words: [cools-rooms, heater-without-a-tank, not-in-a-cascade]
+    runs: { cooling-machine-performance-table: all, heat-pump-part-load-data: [cooling], heat-pump-air-source: all, demand-on-a-machine-that-cools: all, heat-pump-at-full-load: [cooling], heat-pump-in-an-hour: [cooling], source-electricity-by-use: all, heat-pump-air-source-fans: all }
+  electricity-of-the-cooler:
+    is: 'the electricity that the machine uses, to be shared between the groups'
+    part_of: cooler-generation
+    words: [counts-electricity]
+    runs: { energy-of-a-generation-by-group: [cooling] }
+  cooler-for-the-east:
+    is: 'the share of the east side in the machine that cools'
+    part_of: cooler-generation
+    with: [east, cold-pipes-sides, cold-pipes-meeting]
+    words: []
+    runs: { demand-shares-of-a-generation: [cooling] }
+  cooler-for-the-west:
+    is: 'the share of the west side in it'
+    part_of: cooler-generation
+    with: [west, cold-pipes-sides, cold-pipes-meeting]
+    words: []
+    runs: { demand-shares-of-a-generation: [cooling] }
+  cooler-for-the-meeting-rooms:
+    is: 'the share of the meeting rooms in it'
+    part_of: cooler-generation
+    with: [meeting-rooms, cold-pipes-sides, cold-pipes-meeting]
+    words: []
+    runs: { demand-shares-of-a-generation: [cooling] }
 
 has_none:
   - { components: [flows-of-a-balanced-ventilation-unit], page: '353, 365', because: 'both units change their flow or take in air of the rooms again (types 3 and 4)' }
@@ -143,14 +171,13 @@ has_none:
 
 left_out:
   - { components: [hot-water-pipes-of-a-group, hot-water-pipes-between-groups, loop-heater-with-computers, pipes-to-the-hot-water-substations], page: '688, 1339, 1390', because: 'the hot water with its pipes is left out. It would come on top' }
-  - { components: [group-gains], page: '316, 320', because: 'the heat of people, equipment and light, and where the heat of the emitters goes, are left out (Eqs. 346 to 348 and 372)' }
-  - { components: [group-windows], page: '307, 316', because: 'The windows with their blinds are not described, because the file is about the air. The sun and the cold sky through them would come on top (Eqs. 343, 346 and 348)' }
-  - { components: [long-heat-storage], page: '312, 318', because: 'the slow storage of heat in the building is not described. It is 0 in the calculation of consumption, and counts for the summer comfort only' }
-  - { components: [season-running-sums], page: '87, 90, 92', because: 'The file does not add up the needs and the hours of discomfort of the last four weeks. Without these sums the days on which the seasons start and end are not calculated' }
-  - { components: [electricity-of-appliances], page: '1391', because: 'the appliances are not described. Their electricity would come on top' }
+  - { components: [group-gains], page: '316, 320', because: 'the heat of people, equipment and light, and where the heat of the emitters goes, are left out (Eqs. 346 to 348 and 372). The year of this building has it, from its house file' }
+  - { components: [group-windows], page: '307, 316', because: 'The windows with their blinds are not described, because the file is about the air. The sun and the cold sky through them would come on top (Eqs. 343, 346 and 348). The year of this building has it, from its house file' }
+  - { components: [long-heat-storage], page: '312, 318', because: 'the slow storage of heat in the building is not described. It is 0 in the calculation of consumption, and counts for the summer comfort only. The year of this building has it, from its house file' }
+  - { components: [season-running-sums], page: '87, 90, 92', because: 'The file does not add up the needs and the hours of discomfort of the last four weeks. Without these sums the days on which the seasons start and end are not calculated. The year of this building has it, from its house file' }
+  - { components: [electricity-of-appliances], page: '1391', because: 'the appliances are not described. Their electricity would come on top. The year of this building has it, from its house file' }
   - { components: [artificial-lighting, artificial-lighting-of-other-uses], page: '486, 501', because: 'The lamps are not described. Their electricity (Eq. 786) and the heat that they give to the rooms (p. 501) would come on top' }
-  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity], page: '687', because: 'the machine that cools is not described. The electricity at its source would come on top (Eq. 1055 and the lines beside it). The boiler has none' }
-  - { components: [heat-pump-in-an-hour, compact-unit-in-an-hour, gas-absorption-heat-pump-in-an-hour, gas-engine-heat-pump-in-an-hour, district-network-substation, exchanger-for-cooling-with-the-ground, electricity-of-one-machine], page: '664, 666, 676, 687', because: 'the file does not say what kind of machine cools, only what the cold coils ask of its generation. So the cold that it gives, and what is left for the next hour, are unknown, and the energy that it uses would come on top' }
+  - { components: [electricity-of-one-machine], page: '687', because: 'it only counts the machine apart, for its efficiency over the year. The electricity goes into the total of its generation' }
 
 expected:
   - { input: group-heat-balance@east/without-power|convective-power|radiant-power.phi_sys_conv, from: nothing, page: '319', because: 'these three runs take 0 or a trial power of 10 W per m², which the page gives' }
@@ -165,7 +192,7 @@ expected:
   - { input: combustion-boiler@boiler.Q_req_ecs, from: nothing, page: '675', because: '0: hot water is left out' }
   - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ecs, from: nothing, page: '956', because: 'no hot water' }
   - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_fr, from: nothing, page: '956', because: 'the boiler does not cool' }
-  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [energy-of-a-generation-by-group@gas-of-the-boiler-room/heating.Q_cef_gen_gr, energy-of-a-generation-by-group@electricity-of-the-boiler-room/heating.Q_cef_gen_gr], page: '688, 948, 1389', because: 'Eq. 2497 adds up what the generation uses for each group, by kind of energy' }
+  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [energy-of-a-generation-by-group@gas-of-the-boiler-room/heating.Q_cef_gen_gr, energy-of-a-generation-by-group@electricity-of-the-boiler-room/heating.Q_cef_gen_gr, energy-of-a-generation-by-group@electricity-of-the-cooler/cooling.Q_cef_gen_gr], page: '688, 948, 1389', because: 'Eq. 2497 adds up what the generation uses for each group, by kind of energy' }
   - { input: air-for-the-balance-of-water@east.q_m_spec_ZN, from: supply-ducts-of-an-air-unit@sides-unit/neutral.q_m_spec_souffle, page: '155, 159', because: 'the unit that serves these rooms' }
   - { input: air-for-the-balance-of-water@east.omega_ZN, from: supply-ducts-of-an-air-unit@sides-unit/neutral.omega_air_souffle, page: '159, 385', because: 'the unit that serves these rooms' }
   - { input: air-for-the-balance-of-water@east.q_m_spec_souffle, from: results-of-an-air-handling-unit@sides-unit.q_m_spec_souffle, page: '395, 546', because: 'the unit that serves these rooms' }
@@ -383,3 +410,77 @@ expected:
   - { input: demand-and-temperature-for-cooling@cooler-generation.A_dess_fr, from: [pipes-to-an-air-handling-unit@cold-pipes-sides.A_dess_fr, pipes-to-an-air-handling-unit@cold-pipes-meeting.A_dess_fr], page: '615 to 618' }
   - { input: demand-and-temperature-for-cooling@cooler-generation.Aut_fr, from: season-of-a-generation@cooler-generation.Aut_fr, page: '554' }
   - { input: energy-use-of-a-zone-or-building@building.W_ventmoy, from: [results-of-an-air-handling-unit@sides-unit.W_aux_v_gr, results-of-an-air-handling-unit@meeting-unit.W_aux_v_gr], page: '386, 395', because: 'the part of each group' }
+  # the machine that cools
+  - { input: active-flows-of-an-air-handling-unit@sides-unit/active.Q_req_tot_ar_fr_1, from: demand-and-temperature-for-cooling@cooler-generation.Q_req_tot_ar_fr, page: '343, 666', because: 'the generation of the cold coil, in the hour before' }
+  - { input: active-flows-of-an-air-handling-unit@sides-unit/active.Q_fou_fr_1, from: heat-pump-in-an-hour@cooler/cooling.Q_fou, page: '343, 818', because: 'the one machine that cools, in the hour before' }
+  - { input: active-flows-of-an-air-handling-unit@meeting-unit/active.Q_req_tot_ar_fr_1, from: demand-and-temperature-for-cooling@cooler-generation.Q_req_tot_ar_fr, page: '343, 666', because: 'the generation of the cold coil, in the hour before' }
+  - { input: active-flows-of-an-air-handling-unit@meeting-unit/active.Q_fou_fr_1, from: heat-pump-in-an-hour@cooler/cooling.Q_fou, page: '343, 818', because: 'the one machine that cools, in the hour before' }
+  - { input: demand-and-temperature-for-cooling@cooler-generation.Q_fou_fr_1, from: [heat-pump-in-an-hour@cooler/cooling.Q_fou], page: '664, 666', because: 'the one machine that cools' }
+  - { input: heat-pump-air-source@cooler.T_air_extrait, from: without-effect, page: '915', because: 'the machine stands in outdoor air' }
+  - { input: heat-pump-at-full-load@cooler/cooling.theta_amont, from: heat-pump-air-source@cooler.theta_amont, page: '919', because: 'outdoor air (Eq. 1405)' }
+  - { input: heat-pump-in-an-hour@cooler/cooling.theta_amont, from: heat-pump-air-source@cooler.theta_amont, page: '919', because: 'outdoor air (Eq. 1405)' }
+  - { input: heat-pump-at-full-load@cooler/cooling.theta_aval, from: demand-and-temperature-for-cooling@cooler-generation.theta_aval_fr, page: '672', because: 'the cold water' }
+  - { input: heat-pump-in-an-hour@cooler/cooling.theta_aval, from: demand-and-temperature-for-cooling@cooler-generation.theta_aval_fr, page: '672', because: 'the cold water' }
+  - { input: heat-pump-at-full-load@cooler/cooling.COP_util_1, from: cooling-machine-performance-table@cooler.EER_util_1, page: '794', because: 'the machine only cools' }
+  - { input: heat-pump-part-load-data@cooler/cooling.Pabs_pivot_usage, from: cooling-machine-performance-table@cooler.Pabs_pivot, page: '808', because: 'the machine only cools' }
+  - { input: demand-on-a-machine-that-cools@cooler.P_ngen_fr, from: nothing, page: '678', because: 'the power of the machine, which its maker gives. The link is for cooling with the ground' }
+  - { input: demand-on-a-machine-that-cools@cooler.Q_rest_prec, from: nothing, page: '678', because: '0: the only machine that cools' }
+  - { input: demand-on-a-machine-that-cools@cooler.R_fonctecs, from: nothing, page: '679', because: '0: the machine makes no hot water' }
+  - { input: demand-on-a-machine-that-cools@cooler.Aut_ch, from: season-of-a-generation@cooler-generation.Aut_ch, page: '679, 554', because: 'of its own generation, which does not heat: 0' }
+  - { input: heat-pump-in-an-hour@cooler/cooling.Q_req, from: demand-on-a-machine-that-cools@cooler.Q_req, page: '679' }
+  - { input: heat-pump-in-an-hour@cooler/cooling.en_service, from: demand-on-a-machine-that-cools@cooler.appel, page: '679, 680' }
+  - { input: heat-pump-in-an-hour@cooler/cooling.R_puis_dispo, from: demand-on-a-machine-that-cools@cooler.R_pui_dispo, page: '679, 814' }
+  - { input: heat-pump-in-an-hour@cooler/cooling.Pfou_source_amont_maxi, from: without-effect, page: '813', because: 'the machine works on outdoor air. Eq. 1291 has this limit for extracted air only' }
+  - { input: source-electricity-by-use@cooler.tau_charge_fr, from: heat-pump-in-an-hour@cooler/cooling.tau_charge, page: '687, 820' }
+  - { input: source-electricity-by-use@cooler.tau_charge_ch, from: nothing, page: '687', because: '0: the machine does not heat' }
+  - { input: source-electricity-by-use@cooler.tau_charge_ecs, from: nothing, page: '687', because: '0: the machine makes no hot water' }
+  - { input: source-electricity-by-use@cooler.R_pui_dispo, from: demand-on-a-machine-that-cools@cooler.R_pui_dispo, page: '679, 687' }
+  - { input: heat-pump-air-source-fans@cooler.phi_rejet_gnr_previous, from: [heat-pump-in-an-hour@cooler/cooling.phi_rejet], page: '821, 926' }
+  - { input: generation-totals@cooler-generation.Q_cef_2_50, from: [heat-pump-in-an-hour@cooler/cooling.Q_cef_2_50], page: '688, 820' }
+  - { input: generation-totals@cooler-generation.W_aux_am_gnr, from: [heat-pump-air-source-fans@cooler.W_aux_am_gnr], page: '687, 926' }
+  - { input: generation-totals@cooler-generation.part_aux_fr, from: [source-electricity-by-use@cooler.part_aux_fr], page: '687' }
+  - { input: generation-totals@cooler-generation.Q_cef_1_50, from: nothing, page: '688', because: '0: this generation heats no rooms' }
+  - { input: generation-totals@cooler-generation.Q_cef_3_50, from: nothing, page: '688', because: '0: this generation makes no hot water' }
+  - { input: generation-totals@cooler-generation.phi_vc, from: nothing, page: '688, 753', because: '0: the sheet of the machine gives no losses towards the heated volume' }
+  - { input: generation-totals@cooler-generation.Q_rep_ch, from: nothing, page: '688', because: '0: this generation heats no rooms' }
+  - { input: generation-totals@cooler-generation.Q_rep_ecs, from: nothing, page: '688', because: '0: this generation makes no hot water' }
+  - { input: generation-totals@cooler-generation.id_relance_ch, from: nothing, page: '688', because: '0: this generation heats no rooms' }
+  - { input: generation-totals@boiler-room.W_aux_am_gnr, from: nothing, page: '687', because: '0: a boiler has no fan or pump at a source' }
+  - { input: energy-of-a-generation-by-group@electricity-of-the-cooler/cooling.Q_cef, from: [generation-totals@cooler-generation.Q_cef_gen_2_50], page: '688, 948' }
+  - { input: energy-of-a-generation-by-group@electricity-of-the-cooler/cooling.Rat_bes, from: [demand-shares-of-a-generation@cooler-for-the-east/cooling.Rat_bes, demand-shares-of-a-generation@cooler-for-the-west/cooling.Rat_bes, demand-shares-of-a-generation@cooler-for-the-meeting-rooms/cooling.Rat_bes], page: '682, 947' }
+  - { input: demand-shares-of-a-generation@cooler-for-the-east/cooling.Q_sys, from: [losses-of-the-pipes-to-an-air-handling-unit@cold-pipes-sides.Q_sys_fr, losses-of-the-pipes-to-an-air-handling-unit@cold-pipes-meeting.Q_sys_fr], page: '682, 620', because: 'the pipes to both units' }
+  - { input: demand-shares-of-a-generation@cooler-for-the-east/cooling.Rat_bes_dp_gr, from: [pipes-to-an-air-handling-unit@cold-pipes-sides.Rat_bes_fr, pipes-to-an-air-handling-unit@cold-pipes-meeting.Rat_bes_fr], page: '682, 612' }
+  - { input: recovered-losses@east.phi_dec_vc_gnr, from: nothing, page: '1338', because: 'no heater stands in the rooms of this group. The boiler counts in its generation' }
+  - { input: recovered-losses@east.phi_vc_tot, from: [generation-totals@boiler-room.phi_vc_tot, generation-totals@cooler-generation.phi_vc_tot], page: '688, 1338' }
+  - { input: recovered-losses@east.Rat_surf_gen, from: [floor-area-shares-of-a-generation@boiler-room.Rat_surf, floor-area-shares-of-a-generation@cooler-generation.Rat_surf], page: '1338, 658' }
+  - { input: recovered-losses@east.phi_pertes_vc_dp, from: [losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-sides.phi_pertes_vc, losses-of-the-pipes-to-an-air-handling-unit@cold-pipes-sides.phi_pertes_vc], page: '1338, 620', because: 'the pipes to the unit of this group' }
+  - { input: recovered-losses@east.phi_aux_vc_dp, from: [losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-sides.phi_aux_vc, losses-of-the-pipes-to-an-air-handling-unit@cold-pipes-sides.phi_aux_vc], page: '1338, 620', because: 'the pipes to the unit of this group' }
+  - { input: recovered-losses@east.Rat_surf_dp, from: [pipes-to-an-air-handling-unit@warm-pipes-sides.Rat_surf, pipes-to-an-air-handling-unit@cold-pipes-sides.Rat_surf], page: '1338, 612', because: 'the pipes to the unit of this group' }
+  - { input: demand-shares-of-a-generation@cooler-for-the-west/cooling.Q_sys, from: [losses-of-the-pipes-to-an-air-handling-unit@cold-pipes-sides.Q_sys_fr, losses-of-the-pipes-to-an-air-handling-unit@cold-pipes-meeting.Q_sys_fr], page: '682, 620', because: 'the pipes to both units' }
+  - { input: demand-shares-of-a-generation@cooler-for-the-west/cooling.Rat_bes_dp_gr, from: [pipes-to-an-air-handling-unit@cold-pipes-sides.Rat_bes_fr, pipes-to-an-air-handling-unit@cold-pipes-meeting.Rat_bes_fr], page: '682, 612' }
+  - { input: recovered-losses@west.phi_dec_vc_gnr, from: nothing, page: '1338', because: 'no heater stands in the rooms of this group. The boiler counts in its generation' }
+  - { input: recovered-losses@west.phi_vc_tot, from: [generation-totals@boiler-room.phi_vc_tot, generation-totals@cooler-generation.phi_vc_tot], page: '688, 1338' }
+  - { input: recovered-losses@west.Rat_surf_gen, from: [floor-area-shares-of-a-generation@boiler-room.Rat_surf, floor-area-shares-of-a-generation@cooler-generation.Rat_surf], page: '1338, 658' }
+  - { input: recovered-losses@west.phi_pertes_vc_dp, from: [losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-sides.phi_pertes_vc, losses-of-the-pipes-to-an-air-handling-unit@cold-pipes-sides.phi_pertes_vc], page: '1338, 620', because: 'the pipes to the unit of this group' }
+  - { input: recovered-losses@west.phi_aux_vc_dp, from: [losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-sides.phi_aux_vc, losses-of-the-pipes-to-an-air-handling-unit@cold-pipes-sides.phi_aux_vc], page: '1338, 620', because: 'the pipes to the unit of this group' }
+  - { input: recovered-losses@west.Rat_surf_dp, from: [pipes-to-an-air-handling-unit@warm-pipes-sides.Rat_surf, pipes-to-an-air-handling-unit@cold-pipes-sides.Rat_surf], page: '1338, 612', because: 'the pipes to the unit of this group' }
+  - { input: demand-shares-of-a-generation@cooler-for-the-meeting-rooms/cooling.Q_sys, from: [losses-of-the-pipes-to-an-air-handling-unit@cold-pipes-sides.Q_sys_fr, losses-of-the-pipes-to-an-air-handling-unit@cold-pipes-meeting.Q_sys_fr], page: '682, 620', because: 'the pipes to both units' }
+  - { input: demand-shares-of-a-generation@cooler-for-the-meeting-rooms/cooling.Rat_bes_dp_gr, from: [pipes-to-an-air-handling-unit@cold-pipes-sides.Rat_bes_fr, pipes-to-an-air-handling-unit@cold-pipes-meeting.Rat_bes_fr], page: '682, 612' }
+  - { input: recovered-losses@meeting-rooms.phi_dec_vc_gnr, from: nothing, page: '1338', because: 'no heater stands in the rooms of this group. The boiler counts in its generation' }
+  - { input: recovered-losses@meeting-rooms.phi_vc_tot, from: [generation-totals@boiler-room.phi_vc_tot, generation-totals@cooler-generation.phi_vc_tot], page: '688, 1338' }
+  - { input: recovered-losses@meeting-rooms.Rat_surf_gen, from: [floor-area-shares-of-a-generation@boiler-room.Rat_surf, floor-area-shares-of-a-generation@cooler-generation.Rat_surf], page: '1338, 658' }
+  - { input: recovered-losses@meeting-rooms.phi_pertes_vc_dp, from: [losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-meeting.phi_pertes_vc, losses-of-the-pipes-to-an-air-handling-unit@cold-pipes-meeting.phi_pertes_vc], page: '1338, 620', because: 'the pipes to the unit of this group' }
+  - { input: recovered-losses@meeting-rooms.phi_aux_vc_dp, from: [losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-meeting.phi_aux_vc, losses-of-the-pipes-to-an-air-handling-unit@cold-pipes-meeting.phi_aux_vc], page: '1338, 620', because: 'the pipes to the unit of this group' }
+  - { input: recovered-losses@meeting-rooms.Rat_surf_dp, from: [pipes-to-an-air-handling-unit@warm-pipes-meeting.Rat_surf, pipes-to-an-air-handling-unit@cold-pipes-meeting.Rat_surf], page: '1338, 612', because: 'the pipes to the unit of this group' }
+  - { input: own-electricity-of-a-building@building.P_ond, from: nothing, page: '1391, 1392', because: 'no solar panels' }
+  - { input: own-electricity-of-a-building@building.P_ond_projet, from: nothing, page: '1391, 1392', because: 'no solar panels' }
+  - { input: own-electricity-of-a-building@building.W_elec_tous_usages_autre, from: nothing, page: '1391, 1392', because: 'there is no other building' }
+  - { input: own-electricity-of-a-building@building.Q_ef_prelec, from: nothing, page: '1391, 1392', because: 'the boiler makes no electricity' }
+  - { input: temperatures-of-the-heating-pipes@warm-pipes-sides.Q_sys_ch_em, from: pipes-to-an-air-handling-unit@warm-pipes-sides.Q_sys_ch, page: '617', because: 'the sheet of the group is used with what the coils of this unit ask (Eq. 939, p. 615), and not with the needs of the rooms or with the pipes of the other unit' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-sides.Rat_surf, from: pipes-to-an-air-handling-unit@warm-pipes-sides.Rat_surf, page: '616, 620', because: 'the shares of the groups in this network (Eq. 944)' }
+  - { input: temperatures-of-the-cooling-pipes@cold-pipes-sides.Q_sys_fr_em, from: pipes-to-an-air-handling-unit@cold-pipes-sides.Q_sys_fr, page: '617', because: 'the sheet of the group is used with what the coils of this unit ask (Eq. 940, p. 615), and not with the needs of the rooms or with the pipes of the other unit' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@cold-pipes-sides.Rat_surf, from: pipes-to-an-air-handling-unit@cold-pipes-sides.Rat_surf, page: '616, 620', because: 'the shares of the groups in this network (Eq. 944)' }
+  - { input: temperatures-of-the-heating-pipes@warm-pipes-meeting.Q_sys_ch_em, from: pipes-to-an-air-handling-unit@warm-pipes-meeting.Q_sys_ch, page: '617', because: 'the sheet of the group is used with what the coils of this unit ask (Eq. 939, p. 615), and not with the needs of the rooms or with the pipes of the other unit' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-meeting.Rat_surf, from: pipes-to-an-air-handling-unit@warm-pipes-meeting.Rat_surf, page: '616, 620', because: 'the shares of the groups in this network (Eq. 944)' }
+  - { input: temperatures-of-the-cooling-pipes@cold-pipes-meeting.Q_sys_fr_em, from: pipes-to-an-air-handling-unit@cold-pipes-meeting.Q_sys_fr, page: '617', because: 'the sheet of the group is used with what the coils of this unit ask (Eq. 940, p. 615), and not with the needs of the rooms or with the pipes of the other unit' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@cold-pipes-meeting.Rat_surf, from: pipes-to-an-air-handling-unit@cold-pipes-meeting.Rat_surf, page: '616, 620', because: 'the shares of the groups in this network (Eq. 944)' }
