@@ -1,6 +1,6 @@
 // What a visitor sees of a plan that was read from a Sweet Home 3D file, beside that plan: in a few lines what was simplified or
 // left out, and what the file does not say and only they can know. An answer that changes what counts as the house reads the file
-// again. The file itself is never kept: only the text of its plan, for as long as the page is open.
+// again. The file itself is never kept: only its walls, rooms, doors and windows, with the house, so that a reload finds them.
 import { cross } from './controls.ts'
 import { h, type Child } from './dom.ts'
 import { L, language } from './i18n.ts'
@@ -8,20 +8,20 @@ import { describedInputs } from './model.ts'
 import { describedBy, limits, objection, write } from './own.ts'
 import { give } from './own-form.ts'
 import { boxOf, cm, Refused, refuse } from './plan-house.ts'
-import { planOfHome } from './plan-import.ts'
+import { readHome } from './plan-import-home.ts'
+import { planOfDrawing } from './plan-import.ts'
 import { withPlan } from './plan-own.ts'
 import { goTo } from './plan-state.ts'
 import { draw, onScreen, state } from './store.ts'
+import type { Home3D } from './plan-import-home.ts'
 import type { PlanImport } from './plan-import.ts'
 import type { ImportAnswers, Question } from './plan-import-spaces.ts'
 import type { Own, SideName } from './own.ts'
 import type { Plan, XY } from './plan-house.ts'
 
-interface Brief {
-  /** Which house of the page it is about. */
-  content: string
-  xml: string
-  result: PlanImport
+/** Kept with the house, so nothing here is a sentence: those are made again in the language of the page. */
+export interface Brief {
+  drawing: Home3D
   answers: ImportAnswers
   /** Questions that only lead to a word of advice. */
   noted: Record<string, boolean>
@@ -29,12 +29,12 @@ interface Brief {
   front?: SideName | undefined
   /** What the page was given: a plan that was changed since is not read again. */
   given: Own
-  spoken: string
-  fault?: { key: string; words: string } | undefined
-  more: boolean
-  closed: boolean
+  more?: boolean
+  closed?: boolean
 }
-let brief: Brief | undefined
+/** Why the last answer was not taken, for this house and in this language. */
+let refused: { key: string; words: string; of: Brief; as: string } | undefined
+const faultNow = () => (refused && refused.of === here() && refused.as === language() ? refused : undefined)
 
 // ---- From the file to a description
 const quarter: Record<SideName, { bearing: number; turn: (p: XY) => XY }> = {
@@ -70,10 +70,9 @@ export function ownOf({ plan, facts }: PlanImport, side: SideName = 'front'): Ow
     why = objection(own)
   return why ? refuse(why) : own
 }
-function calculable(xml: string) {
+function calculable(drawing: Home3D) {
   try {
-    const result = planOfHome(xml)
-    return { result, given: ownOf(result) }
+    return ownOf(planOfDrawing(drawing))
   } catch (error) {
     // Some reasons say already what to do in Sweet Home 3D.
     if (!(error instanceof Refused) || error.message.includes('Sweet Home')) throw error
@@ -88,21 +87,25 @@ function calculable(xml: string) {
 }
 /** The house of a `Home.xml`, for the page to open. Throws `Refused` with the reason. */
 export function houseOfHome(xml: string) {
-  const { result, given } = calculable(xml),
-    content = 'sweet home ' + write(given)
-  brief = {
-    ...{ content, xml, result, given, answers: {}, noted: {} },
-    ...{ spoken: language(), more: false, closed: false }
-  }
-  return { content, inputs: describedInputs(given) }
+  const drawing = readHome(xml),
+    given = calculable(drawing),
+    brief: Brief = { drawing, given, answers: {}, noted: {} }
+  return { brief, content: 'sweet home ' + write(given), inputs: describedInputs(given) }
 }
-const here = () => (brief && onScreen().content === brief.content ? brief : undefined)
+const here = () => onScreen().brief
 /** The house on screen began as a file. */
 export const fromFile = () => Boolean(here())
 /** Changes when these notes do: the editor draws itself again only for what is new. */
 export const saidOfFile = () => {
   const now = here()
-  return now && JSON.stringify([now.answers, now.noted, now.front, now.fault, now.closed])
+  return now && JSON.stringify([now.answers, now.noted, now.front, now.closed, faultNow()?.words])
+}
+let told: { drawing: Home3D; as: string; result: PlanImport } | undefined
+/** What is to be said of the file, read once for each language and answer. */
+function resultOf({ drawing, answers }: Brief) {
+  const as = language() + JSON.stringify(answers)
+  if (told?.drawing !== drawing || told.as !== as) told = { drawing, as, result: planOfDrawing(drawing, answers) }
+  return told.result
 }
 
 // ---- The answers
@@ -112,7 +115,7 @@ const without = (own: Own, keys: readonly string[]) =>
   Object.fromEntries(Object.entries(own).filter(([key]) => !keys.includes(key))) as Own
 /** Reads the file again with one more answer. What was said elsewhere on the page stays. */
 function again(key: string, patch: Partial<Brief>) {
-  const was = brief!,
+  const was = here()!,
     { own } = describedBy(state.inputs)
   try {
     if (outline(own) !== outline(was.given))
@@ -123,8 +126,7 @@ function again(key: string, patch: Partial<Brief>) {
         )
       )
     const next = { ...was, ...patch },
-      result = planOfHome(next.xml, next.answers),
-      given = ownOf(result, next.front),
+      given = ownOf(planOfDrawing(next.drawing, next.answers), next.front),
       kept = without(own, [
         ...['plan', 'width', 'depth', 'corner', 'cutWidth', 'cutDepth', 'storeys'],
         ...(own.area === was.given.area ? ['area'] : [])
@@ -135,26 +137,25 @@ function again(key: string, patch: Partial<Brief>) {
       why = objection(whole)
     if (why) refuse(why)
     give(() => whole)
-    brief = { ...next, result, given: whole, fault: undefined }
+    onScreen().brief = { ...next, given: whole }
+    refused = undefined
   } catch (error) {
     if (!(error instanceof Refused)) throw error
-    brief = { ...was, fault: { key, words: error.message } }
+    refused = { key, words: error.message, of: was, as: language() }
   }
   draw()
 }
 const note = (patch: Partial<Brief>) => {
-  Object.assign(brief!, { fault: undefined }, patch)
+  refused = undefined
+  Object.assign(here()!, patch)
   draw()
 }
 
 // ---- What is on screen
-const row = (key: string, words: Child, control: Child, more?: Child) => {
-  const { fault } = brief!
-  return [
-    h('div.planLine', h('span', words), control),
-    fault?.key === key ? h('p.bad', { role: 'alert' }, fault.words) : more ? h('p.planNote', more) : null
-  ]
-}
+const row = (key: string, words: Child, control: Child, more?: Child) => [
+  h('div.planLine', h('span', words), control),
+  faultNow()?.key === key ? h('p.bad', { role: 'alert' }, faultNow()!.words) : more ? h('p.planNote', more) : null
+]
 const yesNo = (key: string, words: string, now: boolean | undefined, act: (yes: boolean) => void) =>
   h(
     'div.seg',
@@ -174,11 +175,11 @@ const yesNo = (key: string, words: string, now: boolean | undefined, act: (yes: 
   )
 /** A question that the file cannot be read again for: the answer leads to what can be done. */
 function advised(key: string, words: string, bad: boolean, advice: string) {
-  const now = brief!.noted[key]
+  const now = here()!.noted[key]
   return row(
     key,
     words,
-    yesNo(key, words, now, yes => note({ noted: { ...brief!.noted, [key]: yes } })),
+    yesNo(key, words, now, yes => note({ noted: { ...here()!.noted, [key]: yes } })),
     now === bad ? advice : undefined
   )
 }
@@ -188,7 +189,7 @@ const named = () =>
     'In Sweet Home 3D, draw the rooms and name them (“terrace”, “garage”…). Save, then open the file again.'
   )
 function asked(question: Question): Child {
-  const { answers } = brief!
+  const { answers } = here()!
   if (question.kind === 'space') {
     const { key, areaM2, where, counted } = question,
       said = answers.spaces?.[key],
@@ -249,7 +250,7 @@ function asked(question: Question): Child {
       )
 }
 function frontRow() {
-  const { front } = brief!,
+  const { front } = here()!,
     { own } = describedBy(state.inputs)
   // The neighbours that were given for a side would have to turn too.
   if ((['front', 'back', 'left', 'right'] as const).some(name => own[`${name}Beside`] !== undefined)) return null
@@ -293,12 +294,7 @@ const list = (title: string, lines: readonly string[]) =>
 export function importBrief(north: Child): Child[] | undefined {
   const now = here()
   if (!now || now.closed) return
-  if (now.spoken !== language()) {
-    now.result = planOfHome(now.xml, now.answers)
-    now.spoken = language()
-    now.fault = undefined
-  }
-  const { short, questions, simplified, unused, rest } = now.result
+  const { short, questions, simplified, unused, rest } = resultOf(now)
   return [
     h(
       'section.planBrief',

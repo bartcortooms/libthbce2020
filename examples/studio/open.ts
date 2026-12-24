@@ -58,9 +58,9 @@ const savedHouse = (
 
 /** A house drawn in Sweet Home 3D. It becomes the visitor's described house, and opens on its plan. */
 function homeHouse(xml: string): Entered {
-  const { content, inputs } = houseOfHome(xml)
+  const { brief, content, inputs } = houseOfHome(xml)
   return {
-    made: { origin: 'described', name: '', content, inputs, files: {} },
+    made: { origin: 'described', name: '', content, inputs, files: {}, brief },
     view: { drawing: true }
   }
 }

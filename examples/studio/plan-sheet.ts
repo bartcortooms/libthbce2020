@@ -22,7 +22,7 @@ import { cornersOf } from './plan-garage.ts'
 import { gable, inRoof } from './plan-openings.ts'
 import { kindName, spotName, wallName } from './plan-words.ts'
 import { desk, levelNow, roomNow, seen } from './plan-state.ts'
-import { joinedSpan } from './own.ts'
+import { joinedSpan, onCompass } from './own.ts'
 import type { Floor, Opening, Plan, XY } from './plan-house.ts'
 
 /** Room around the house for its lengths, in pixels. */
@@ -357,10 +357,10 @@ function northDial() {
       'aria-pressed': undefined,
       'aria-valuemin': 0,
       'aria-valuemax': 355,
-      'aria-valuenow': front,
+      'aria-valuenow': onCompass(front),
       'aria-valuetext': L(
-        `Le devant regarde ${facing(front)}, ${front}°${given ? '' : ', supposé'}`,
-        `The front faces ${facing(front)}, ${front}°${given ? '' : ', assumed'}`
+        `Le devant regarde ${facing(front)}, ${onCompass(front)}°${given ? '' : ', supposé'}`,
+        `The front faces ${facing(front)}, ${onCompass(front)}°${given ? '' : ', assumed'}`
       )
     },
     s('circle.hit', { r: 24 }),

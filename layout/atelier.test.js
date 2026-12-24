@@ -3275,7 +3275,7 @@ describe('A house drawn in Sweet Home 3D', () => {
         { timeout: 120000 },
         async () => {
           const { page, errors, close } = await visit(size, language)
-          await chooseBeside(page, house(compass(20)))
+          await chooseBeside(page, house(compass(20) + opening('Porte de garage', 700, 790, 240, 200, 0)))
           await page.locator('.planBrief').waitFor()
           await calculated(page)
           await sound(page, 'the plan of a file')
@@ -3320,12 +3320,22 @@ describe('A house drawn in Sweet Home 3D', () => {
     const { page, close } = await visit(widths[2]),
       other = ring([[990, 10], [1290, 10], [1290, 790], [990, 790]]), // prettier-ignore
       area = async () => (await page.locator('.planArea').textContent()).replace(/\s/g, ' ')
-    await chooseBeside(page, house(other))
+    await chooseBeside(page, house(compass(25) + other))
+    // The bottom of the sheet looks to 155° on a compass.
+    expect(await page.locator('#plan-front').innerText()).toMatch('au sud-est, 155°')
     await page.locator('[data-key="import-down-kept-no"]').click()
     const without = await area()
     await page.locator('[data-key="import-down-kept-yes"]').click()
     const whole = await area()
     expect(whole).not.toBe(without)
+    // The notes, the answer and what can still be answered are found again.
+    await page.waitForTimeout(600)
+    await page.reload()
+    await page.locator('.planBrief').waitFor()
+    expect(await page.locator('[data-key="import-down-kept-yes"]').getAttribute('aria-pressed')).toBe('true')
+    await page.locator('[data-key="import-down-kept-no"]').click()
+    expect(await area()).toBe(without)
+    await page.locator('[data-key="import-down-kept-yes"]').click()
     await page.locator('#plan-thick').fill('30')
     await page.keyboard.press('Enter')
     const thicker = await area()

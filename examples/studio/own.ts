@@ -454,6 +454,8 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
 /** What the plan holds for each storey of a house. */
 export const levelsOf = ({ storeys }: Pick<Answers, 'storeys'>): Level[] =>
   storeys === 'one' ? ['ground'] : ['ground', storeys]
+/** A direction of the method, clockwise from the south, as a compass gives it: from the north. */
+export const onCompass = (fromSouth: number) => (((fromSouth + 180) % 360) + 360) % 360
 export const roomFor = (
   { ceiling, pitch }: Pick<Answers, 'ceiling' | 'pitch'>,
   plan: Pick<Floor, 'thick'> | undefined

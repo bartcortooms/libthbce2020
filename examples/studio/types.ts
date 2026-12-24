@@ -1,5 +1,6 @@
 // The shapes that the modules of the Atelier share: the house as its settings, a calculated year, and what is on
 // screen. What a report holds is typed by the library. Types that only one module and its callers need stand there.
+import type { Brief } from './plan-import-brief.ts'
 import type {
   BbioHour,
   BioclimaticDeclaration,
@@ -314,6 +315,8 @@ export interface House extends Base {
   /** What was opened: the same content is not opened twice. */
   content: string
   study?: OpenedStudy | undefined
+  /** What was read of a Sweet Home 3D file, with the answers to what it does not say. */
+  brief?: Brief | undefined
   run?: Run | undefined
   before?: Run | undefined
   /** The house it is compared with, while the year of that one is not calculated. */

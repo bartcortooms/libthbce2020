@@ -3,7 +3,7 @@ import { h, type Child } from './dom.ts'
 import { cross } from './controls.ts'
 import { fixed, L } from './i18n.ts'
 import { state } from './store.ts'
-import { backOf } from './own.ts'
+import { backOf, onCompass } from './own.ts'
 import { shifted, shiftKey, shiftQuestion, wayChoice } from './own-neighbour.ts'
 import { addGarage, garagePanel } from './plan-garage-panel.ts'
 import {
@@ -326,7 +326,7 @@ function frontSelect() {
       onchange: event => answerHere({ front: Number(event.target.value) })
     },
     given ? null : h('option', { value: '', selected: true }, facing(front) + L(' ? (supposé)', '? (assumed)')),
-    front % step ? h('option', { value: front, selected: true }, `${facing(front)}, ${front}°`) : null,
+    front % step ? h('option', { value: front, selected: true }, `${facing(front)}, ${onCompass(front)}°`) : null,
     list.map(value => h('option', { value, selected: given && value === front }, facing(value)))
   )
 }
@@ -362,10 +362,10 @@ function northPanel() {
         )
       : field(
           'angle',
-          L('Angle depuis le sud, vers l’ouest', 'Angle from the south, towards the west'),
-          answers.front,
+          L('Direction du devant, depuis le nord', 'Direction of the front, from the north'),
+          onCompass(answers.front),
           '°',
-          value => answerHere({ front: (((Math.round(value / 5) * 5) % 360) + 360) % 360 }),
+          value => answerHere({ front: onCompass(Math.round(value / 5) * 5) }),
           { digits: 0, guess: own.front === undefined }
         )
   ]

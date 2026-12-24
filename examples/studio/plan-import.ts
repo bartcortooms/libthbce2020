@@ -320,11 +320,11 @@ function addGarage(
   storey: Storey,
   origin: XY,
   ceiling: number,
-  { two, named }: { two: boolean; named: boolean },
+  { two, named, hinted }: { two: boolean; named: boolean; hinted: boolean },
   lists: Lists
 ) {
   if (!storey.garage.size) {
-    if (!named) {
+    if (!named && hinted) {
       lists.questions.push({ kind: 'garage', drawn: false })
       lists.ask.push(
         L(
@@ -581,8 +581,10 @@ function underSlopes({ pts, upper }: Plan) {
 }
 
 /** The plan of the house in a `Home.xml`. Throws `Refused`, with the reason in words. */
-export function planOfHome(xml: string, said: ImportAnswers = {}): PlanImport {
-  const home = readHome(xml),
+export const planOfHome = (xml: string, said?: ImportAnswers) => planOfDrawing(readHome(xml), said)
+/** The same from what was read of the file. That stays as it is. */
+export function planOfDrawing(drawing: Home3D, said: ImportAnswers = {}): PlanImport {
+  const home = structuredClone(drawing),
     lists: Lists = { read: [], simplified: [], unused: [], ask: [], short: [], questions: [], rest: [] },
     lean = leaning(home.levels.flatMap(({ walls }) => walls)),
     levels = chosen(home, lean, lists),
@@ -613,8 +615,13 @@ export function planOfHome(xml: string, said: ImportAnswers = {}): PlanImport {
     )
   const insideM2 = areaOf(innerOf(plan)) + (upper ? areaOf(innerOf(plan.upper ?? plan)) : 0),
     roomsM2 = roomsOf(storeys, lean, insideM2, lists),
-    named = home.levels.some(({ rooms }) => rooms.some(({ name }) => isGarage(name)))
-  addGarage(plan, ground, origin, ceiling, { two: Boolean(upper), named }, lists)
+    named = home.levels.some(({ rooms }) => rooms.some(({ name }) => isGarage(name))),
+    // Only what the file shows is a reason to ask for a garage: its door, or a space or a room without a name.
+    hinted =
+      levels.ground.openings.some(({ words }) => isGarage(words)) ||
+      levels.ground.rooms.some(({ name }) => !name.trim()) ||
+      lists.questions.some(({ kind }) => kind === 'space' || kind === 'whole')
+  addGarage(plan, ground, origin, ceiling, { two: Boolean(upper), named, hinted }, lists)
   cutAtCeiling(levels.ground, levels.upper, ceiling, lists)
   const glass = storeys.map((storey, i) =>
       addOpenings(

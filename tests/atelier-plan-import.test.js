@@ -1,7 +1,9 @@
 // Reading a house drawn in Sweet Home 3D. Every home here is written by hand after the DTD of the program: none is a real one.
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import { setLanguage } from '../examples/studio/i18n.ts'
-import { describedBy, write } from '../examples/studio/own.ts'
+import { compileShape, simulate, siteOf, teachingClimate } from '../dist/index.js'
+import { declare, describedInputs } from '../examples/studio/model.ts'
+import { describedBy, onCompass, write } from '../examples/studio/own.ts'
 import { areaOf, indexOf, sideOf } from '../examples/studio/plan-house.ts'
 import { importSweetHome3D, planOfHome } from '../examples/studio/plan-import.ts'
 import { houseOfHome, ownOf, turnTo } from '../examples/studio/plan-import-brief.ts'
@@ -268,6 +270,38 @@ describe('openings, storeys and orientation', () => {
     // North to the right of the sheet: its bottom looks east, which is 270° clockwise from the south.
     expect(planOfHome(home(compass(90) + ring(box))).facts.front).toBe(270)
   })
+  it('gives the front the sun of the direction that the drawing shows', async () => {
+    // North leans 25° to the right of the top of the sheet, so the
+    // top looks to 25° west of north, which is 335° on a compass, and the bottom the other way, to 155°.
+    const { plan, facts } = planOfHome(home(compass(25) + ring(box) + opening('Fenêtre', 300, 790, 120, 135, 90))),
+      own = ownOf({ plan, facts })
+    expect(onCompass(own.front)).toBe(155)
+    const house = declare(describedInputs(own)),
+      climate = teachingClimate(siteOf(house)),
+      study = compileShape(house, climate),
+      { hours } = await simulate(study, {
+        indicators: ['bbio'],
+        hours: Array.from({ length: 48 }, (_, i) => 4000 + i)
+      }),
+      off = { 155: 0, 205: 0, 335: 0 }
+    let sunny = 0
+    for (const { hour, groups } of hours.bbio) {
+      const sun = climate.hour('Th-BC', hour),
+        [height, way] = [sun.solarElevationRad, sun.solarAzimuthRad + Math.PI],
+        { irradianceWm2 } = groups[0].bays.find(bay => bay.areaM2 > 1.6 && bay.areaM2 < 1.63),
+        // Half the sky, and half of what a ground that reflects 0.2 sends back.
+        level = sun.directNormalWm2 * Math.sin(height) + sun.diffuseHorizontalWm2,
+        beam = irradianceWm2 - sun.diffuseHorizontalWm2 / 2 - 0.1 * level
+      if (sun.directNormalWm2 > 100) sunny++
+      for (const bearing of Object.keys(off)) {
+        const facing = Math.cos(height) * Math.cos(way - (bearing * Math.PI) / 180)
+        off[bearing] = Math.max(off[bearing], Math.abs(beam - sun.directNormalWm2 * Math.max(0, facing)))
+      }
+    }
+    expect(sunny).toBeGreaterThan(5)
+    expect(off[155]).toBeLessThan(1)
+    expect(Math.min(off[205], off[335])).toBeGreaterThan(100)
+  })
   const level = (id, name, elevation, height = 250) => tag('level', { id, name, elevation, floorThickness: 12, height })
   const on = id => ({ level: id })
   it('takes the ground floor and one upper floor', () => {
@@ -404,11 +438,22 @@ describe('the garage', () => {
     expect(said(result)).toMatch('1 porte de garage')
     expect(planText(readPlan(planText(result.plan)))).toBe(planText(result.plan))
   })
-  it('is heated, and asked about, when no room is', () => {
-    const result = planOfHome(home(walls + room('Atelier', space)))
-    expect(areaOf(result.plan.pts)).toBeCloseTo(112, 6)
-    expect(result.plan.garage).toBeUndefined()
-    expect(said(result)).toMatch('Aucune pièce ne s’appelle « garage »')
+  it('is asked about only when the file gives a reason', () => {
+    const asks = more => {
+      const result = planOfHome(home(walls + more))
+      expect(areaOf(result.plan.pts)).toBeCloseTo(112, 6)
+      expect(result.plan.garage).toBeUndefined()
+      expect(said(result).includes('Aucune pièce ne s’appelle « garage »')).toBe(
+        result.questions.some(({ kind }) => kind === 'garage')
+      )
+      return result.questions.some(({ kind }) => kind === 'garage')
+    }
+    const living = room('Séjour', [[20, 20], [980, 20], [980, 780], [20, 780]]) // prettier-ignore
+    expect(asks(living + room('Atelier', space))).toBe(false)
+    expect(asks(living + room('Atelier', space) + opening('Garage door', 1200, 790, 240, 200, 0))).toBe(true)
+    expect(asks(living + room('', space))).toBe(true)
+    // A closed space without a room.
+    expect(asks(living)).toBe(true)
   })
   it('stays in the house when no wall separates it', () => {
     const result = planOfHome(home(ring(long) + room('Garage', space)))
