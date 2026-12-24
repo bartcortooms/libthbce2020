@@ -1,6 +1,6 @@
 # What of Annexe III is covered
 
-**2,252 of 3,387 equation numbers are cited (about 66 %). 27 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**2,254 of 3,387 equation numbers are cited (about 67 %). 26 of the 124 sheets in the table have nothing: no component and no cited equation.**
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026. STATUS.md may not list the newest components yet.
 
@@ -126,7 +126,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 16.2 | Chimney heat exchanger on a wood stove (Poujoulat) | 1417–1428 | 0 of 3 | – | 2567–2569 | Nothing written yet. |
 | 16.3 | Heat pumps for three uses (Aldes T.One, Hitachi Triple C) | 1429–1429 | 0 of 1 | – | 2570 | Nothing written. The sheet refers to 8.23 and sets one parameter. |
 | 16.4 | Hybrid heat pumps, electric and gas | 1430–1436 | none | – | – | Nothing written. Rules for the data, with formulas that have no numbers. |
-| 16.5 | CO₂ heat pumps for hot water | 1437–1447 | 0 of 12 | – | 2571–2582 | Nothing written yet. |
+| 16.5 | CO₂ heat pumps for hot water | 1437–1447 | 2 of 12 | [co2-heat-pump-performance-table](components/co2-heat-pump-performance-table.yaml) | 2571, 2574–2582 | Every numbered equation is cited. The electric element for breakdowns (p. 1438) is not calculated. |
 | 16.6 | Heat pumps on extracted air for heating and hot water (NIBE) | 1448–1472 | 0 of 21 | – | 2583–2603 | Nothing written yet. |
 | 16.7 | Heat source of the NIBE heat pumps | 1473–1480 | 0 of 10 | – | 2604–2613 | Nothing written yet. |
 | 16.8 | Shared pipes with a heat module in each home, for heating and hot water (*MTA mixte*) | 1481–1525 | 135 of 210 | [demand-of-the-heat-modules-by-service](components/demand-of-the-heat-modules-by-service.yaml), [heat-modules-for-heating-and-hot-water](components/heat-modules-for-heating-and-hot-water.yaml), [heating-through-heat-modules](components/heating-through-heat-modules.yaml) | 2614–2638, 2640, 2648, 2659–2660, 2700–2702, 2705–2726, 2728, 2737, 2739–2741, 2749, 2754, 2769–2770, 2812–2823 | Networks that mix kinds of module. Most other numbers (2619–2640, 2707–2728, 2812–2823 and some more) repeat equations that hot-water-substation-of-a-dwelling and pipes-to-the-hot-water-substations calculate, or are steps of an iteration. |
@@ -165,7 +165,7 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 Counted on 23 December 2026.
 
 - The equation numbers of the Annexe run from 1 to 3,387. 834 of them are in part 16.
-- 2,252 are cited by at least one of the 228 components, about 66 %.
+- 2,254 are cited by at least one of the 229 components, about 67 %.
 
 A script takes the numbers at the right margin of the PDF’s text, sheet by sheet, and compares them with the single numbers, lists and ranges under `eq` in each component.
 

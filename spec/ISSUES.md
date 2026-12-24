@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 191 |
-| Contradictions | Two places in the text disagree | 649 |
-| Gaps | The text does not say what to do, or leaves something undefined | 824 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 394 |
+| Contradictions | Two places in the text disagree | 654 |
+| Gaps | The text does not say what to do, or leaves something undefined | 826 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 397 |
 
 ## Errors
 
@@ -2853,6 +2853,51 @@ Status: Settled by Annexe II.
 - `mean-of-the-timetable`: The mean of the hourly number over the year, or over the hours with people. Pass that.
 
 Status: Annexe II. No official answer known on which number of the timetable is meant.
+
+### Which coefficients belong to the air, and which to the water?
+
+[Performance of a CO2 heat pump for hot water at full load, for all pairs of temperatures](components/co2-heat-pump-performance-table.yaml), `names-of-the-two-lists` · The headings of Tables 359 and 360 and Eqs. 2572 and 2573, pp. 1444 and 1445, against Figure 217 and Table 358, p. 1444
+
+- `as-their-temperatures-say` **(chosen)**: Those for −7, 2, 20 and 35 °C belong to the air, and those for 2, 10, 20 and 26 °C to the water. In the equations the first number of a cell is then its column in Figure 217, and the second its row.
+- `as-their-headings-say`: Those for −7, 2, 20 and 35 °C go to the rows of Figure 217, one after the other, because the heading and the name say aval and the first number of a cell is its row. Water at 2 °C then has half the COP of water at 15 °C, and air at −7 °C 1.26 times that at 7 °C. It is not written out, because sheet 16.21 rules it out.
+
+Status: Pages 783 and 1801 settle it. No official correction known.
+
+### Is the coefficient for water, printed Cnnam_COP(15, 2) = 1.26, the COP at 2 °C divided by that at 15 °C, or the other way round?
+
+[Performance of a CO2 heat pump for hot water at full load, for all pairs of temperatures](components/co2-heat-pump-performance-table.yaml), `direction-of-the-coefficients` · Tables 359 and 360 against Eq. 2573, p. 1445, and the definition on p. 1441
+
+- `cold-water-is-better` **(chosen)**: The COP at 2 °C is 1.26 times that at 15 °C. The equation multiplies by Cnnam_COP(2, 15), which is this number.
+- `cold-water-is-worse`: The COP at 15 °C is 1.26 times that at 2 °C, as the order in the table means by the definition on p. 1441. The equation then divides.
+
+Status: Pages 1801 and 1802 settle it. No official correction known.
+
+### Which empty cells are completed first, those for other air at the pivot water, or those for other water at the pivot air?
+
+[Performance of a CO2 heat pump for hot water at full load, for all pairs of temperatures](components/co2-heat-pump-performance-table.yaml), `order-of-filling` · The sentence above Eq. 2572 and Eqs. 2572 and 2573, p. 1445, against Figure 217, p. 1444
+
+- `air-first` **(chosen)**: First the cells for water at 15 °C, with the coefficients of the air. Then for each air temperature the other waters, starting from the cell at 15 °C.
+- `water-first`: First the cells for air at 7 °C, with the coefficients of the water. Then for each water temperature the other airs, all from the cell at 7 °C, also for 35 °C. This is the order of sheet 8.23 (Eqs. 1256 and 1257, p. 783).
+
+Status: No official answer known.
+
+### Does the last column stand for air at 25 or at 35 °C?
+
+[Performance of a CO2 heat pump for hot water at full load, for all pairs of temperatures](components/co2-heat-pump-performance-table.yaml), `air-of-the-last-column` · Figure 217 against Tables 358, 359 and 360, pp. 1444 and 1445
+
+- `at-35` **(chosen)**: At 35 °C.
+- `at-25`: At 25 °C, as in the figure. The cells are the same, but the hours with air above 20 °C change: give 25 to heat-pump-at-full-load for the last column.
+
+Status: Four places settle it. No official correction known.
+
+### Can the maker set temperatures beyond which the machine stops?
+
+[Performance of a CO2 heat pump for hot water at full load, for all pairs of temperatures](components/co2-heat-pump-performance-table.yaml), `limits-of-use` · Lim_θ_ecs against θmax_av_ecs and θmin_am_ecs, pp. 1439 and 1440
+
+- `none` **(chosen)**: No. Enter none in heat-pump-in-an-hour.
+- `as-other-machines`: Yes, as in sheet 8.23 (p. 751). Enter either or both, with the two temperatures.
+
+Status: The list settles it. No official answer known.
 
 ### Which status decides on the electric power of the auxiliaries of a machine with a burner?
 
@@ -9513,6 +9558,25 @@ Status: The sentence and Annexe II. No official answer known.
 - `count-as-zero`: The zone counts as empty. To calculate it, pass 0. Its energy is then shared among the people of the other zones.
 
 Status: No official answer known.
+
+### How is the cell with air at 35 °C completed? The equation starts from the cell at 20 °C with a coefficient that no table gives.
+
+[Performance of a CO2 heat pump for hot water at full load, for all pairs of temperatures](components/co2-heat-pump-performance-table.yaml), `coefficient-from-20-to-35-degrees` · The last line of Eq. 2572, Cnnav_COP(35,20), against Table 359, which has Cnnav_COP(35, 7) = 1.5, p. 1445
+
+- `ratio-of-the-two` **(chosen)**: From the cell at 20 °C, with the coefficient from 7 to 35 °C divided by that from 7 to 20 °C: 1.5 / 1.25 = 1.2 for the COP, and 1.28 / 1.13 for the power.
+- `from-the-pivot`: From the pivot, with 1.5 for the COP and 1.28 for the power, as Table 359 names the temperatures.
+- `number-of-the-table-on-20-degrees`: From the cell at 20 °C, with the 1.5 of the table. Without entered values the COP at 35 °C is then 1.875 times that at 7 °C.
+
+Status: No official answer known.
+
+### Is a power that was tested and not certified, or only declared, corrected as the COP is?
+
+[Performance of a CO2 heat pump for hot water at full load, for all pairs of temperatures](components/co2-heat-pump-performance-table.yaml), `status-of-the-power` · Page 1444, which corrects the values of performance, and p. 1445 on the powers
+
+- `as-entered` **(chosen)**: No. It is used as it was entered.
+- `corrected-as-the-cop`: Yes. The caller then corrects each entered power before giving it here. The page prints no factor for a power.
+
+Status: Page 758 settles it. No official answer known.
 
 ### Do the greatest values with declared or no data also hold for a condensing machine?
 
@@ -17753,6 +17817,34 @@ Status: Settled by Annexe II.
 - `full-factor`: Hot water has no line, and counts with the factor 1.
 
 Status: Settled by p. 1371.
+
+### Does the largest useful COP of 2.2 limit more than a declared COP at the pivot, and is it applied before or after the reduction of 20 %?
+
+[Performance of a CO2 heat pump for hot water at full load, for all pairs of temperatures](components/co2-heat-pump-performance-table.yaml), `cap-on-the-cop` · Val_util_max, pp. 1443 and 1444, and the correction of the status, which p. 1444 leaves to sheet 8.23
+
+- `declared-pivot-after-the-reduction` **(chosen)**: It limits only a declared COP, after the reduction. The default is 0.8 times 2.2, so 1.76.
+- `before-the-reduction`: It limits a declared COP before the reduction, which then never counts for more than 1.76.
+- `every-cell`: No cell of the table counts for more than 2.2, also when it was measured. COP_pivot is then the value before this limit.
+
+Status: Pages 763 and 1800 settle it. No official answer known.
+
+### Do the empty cells start from a justified COP as it was entered, or after its reduction by 10 %?
+
+[Performance of a CO2 heat pump for hot water at full load, for all pairs of temperatures](components/co2-heat-pump-performance-table.yaml), `start-of-the-defaults` · Eqs. 2572 and 2573, p. 1445
+
+- `after-the-reduction` **(chosen)**: After it. A justified COP of 3 at the pivot gives 0.5 times 2.7 with air at −7 °C.
+- `as-entered`: As entered. The same COP gives 0.5 times 3. This is not written out.
+
+Status: The equations settle it. No official answer known.
+
+### Does an exchanger between the machine and the tank, or the water in the tank, raise the temperature with which the table is read?
+
+[Performance of a CO2 heat pump for hot water at full load, for all pairs of temperatures](components/co2-heat-pump-performance-table.yaml), `temperature-behind-the-exchanger` · Eq. 2571, p. 1443, and p. 1437, against pp. 1149 and 1161
+
+- `cold-water-from-the-mains` **(chosen)**: No. It is the temperature of the cold water in every hour, theta_cw of outdoor-climate.
+- `tank-and-exchanger`: Yes, as for every other heater of a tank: theta_aval of exchanger-of-a-tank-heater.
+
+Status: The equation settles it. No official answer known.
 
 ### Which efficiency of the engine goes into the default for the engine with its burner?
 

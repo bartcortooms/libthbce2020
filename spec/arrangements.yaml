@@ -19,6 +19,7 @@ backup-in-the-tank: 'A backup heater inside the tank warms its upper part. The m
 four-equal-zones: 'The four zones of the tank are equally large. So it is without a backup heater inside, and with one that warms half of the tank (f_aux = 0.5, p. 1091).'
 heater-without-a-tank: 'The heater gives its heat for this service at once and not to a tank. Ask it for heating and for hot water apart: a boiler can warm a tank for one of them and serve the other directly (pp. 667 and 1156). The word is then true of its results for the other one only, and of the generation for that service. It is also true of a cascade whose last heater gives its heat at once behind a tank. For cooling it is always true.'
 heat-pump-without-limits: 'The heater is a heat pump, and no lack of extracted air limits its power.'
+co2-heat-pump: 'The heater is a CO2 heat pump of sheet 16.5. It makes hot water only and takes in water at the temperature of the mains (p. 1443). The one of sheet 16.21 is not meant.'
 burns-wood: The cogeneration unit burns wood.
 
 heater-before-this-one: 'The generation is a cascade, or its heaters take turns, and this is not its first heater. The link then means the result of the heater just before this one, never that of this one.'
