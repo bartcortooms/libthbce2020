@@ -9,7 +9,6 @@ Each version says what it changes in **calculated results** and in **declaration
 - **A house whose upper floor is smaller than its ground floor** is calculated by `compileShape`, with a flat roof or an unheated attic over the rest of the ground floor. It was refused before. (AMB-093)
 - **A wall against an unheated garage** is calculated by `compileShape`, with the coefficient b of the garage from Annexe IV §1.5.2 and its shade on the windows. (AMB-094)
 - **Atelier: the windows of a described house.** The wall around a window now takes its part of the sun and the light (Annexe IV §3.3.2 and §3.3.3). A described house changes, the example houses do not.
-- **Atelier: the hot water of a described house.** Pumps and tanks take the values of usual certified products, pipes the default length, and the form asks when the tank heats. Until that is answered the range counts every choice. A pellet stove stays possible above 100 m². The example houses do not change ([values and sources](docs/studio.md#the-hot-water-of-a-described-house)).
 - **The reveal of a window beside an inside corner** is now part of its near masks, in drawings and in `compileShape`, from the declared distance between the glazing and the face of the wall. It was left out, so these windows received too much sun and light. A house with such a window changes. (AMB-095)
 
 The 21 examples keep their results.
