@@ -14,7 +14,8 @@ how_to_use: >
   It takes the place of tank-draw for the hot water. The order of one hour is that of tank-draw, with these changes: flow-of-hot-water-draws and exchanger-for-hot-water-in-an-hour come first, and in each pass tank-zones takes V_p of this component and theta_retour_ballon as theta_entrant. Water leaves zone 4 (Figure 193, p. 1132) and comes back in zone 1 (Table 287, p. 1133).
   If the tank also serves the heating, the runs rooms-1 to rooms-4 follow. tank-totals takes Q_w_sto_unit_report of draw-4, or that of tank-that-keeps-a-loop-warm for a network with a loop.
   The passes can always all be done: one with nothing to draw takes nothing. Page 1140 stops the calculation if heat is owed for more than 12 hours on end. tank-that-keeps-a-loop-warm counts them. It comes after the last pass and also takes the heat for a loop of hot water, if there is one: that is not in these passes (Eq. 1883).
-  Left out: a separate heater that warms the water further (Eqs. 1914 to 1920, p. 1141), a second tank for the backup heater, a backup heater inside that warms another part than half of the tank, which allows more passes (Eq. 1950, p. 1157).
+  With a separate heater that warms the water further (Eqs. 1914 to 1920, p. 1141) use tank-draw-through-an-exchanger-with-a-separate-backup.
+  Left out: a second tank for the backup heater, a backup heater inside that warms another part than half of the tank, which allows more passes (Eq. 1950, p. 1157).
 
 constants:
   rho_e: { unit: kg/m**3, value: '998', table: '286', page: 1128, meaning: 'density of water in this sheet. Eq. 1899 prints ρw, for the same water' }

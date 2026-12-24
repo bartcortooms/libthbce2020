@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 160 |
-| Contradictions | Two places in the text disagree | 584 |
-| Gaps | The text does not say what to do, or leaves something undefined | 773 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 365 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 162 |
+| Contradictions | Two places in the text disagree | 587 |
+| Gaps | The text does not say what to do, or leaves something undefined | 777 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 366 |
 
 ## Errors
 
@@ -1496,6 +1496,25 @@ Status: Geometry. No official answer known.
 - `as-printed`: Yes, if the coil is large or the water runs slowly.
 
 Status: Conservation of energy and the direction of heat. No official answer known.
+
+### Can the water leave a zone warmer than the zone itself?
+
+[Hot water that a coil in a tank warms first and a separate heater completes](components/tank-draw-through-a-coil-with-a-separate-backup.yaml), `water-warmer-than-the-tank` · Eqs. 1934 and 1936, p. 1144
+
+- `never` **(chosen)**: No. It is warmed at most to the temperature of the zone.
+- `as-printed`: Yes, if the coil is large or the water runs slowly.
+
+Status: Conservation of energy and the direction of heat. No official answer known.
+
+### How much water does the pump take from a tank that is only lukewarm?
+
+[Hot water that an exchanger beside a tank warms first and a separate heater completes](components/tank-draw-through-an-exchanger-with-a-separate-backup.yaml), `volume-of-lukewarm-water` · Eq. 1917, p. 1141, as Eq. 1846, p. 1119
+
+- `while-the-water-runs` **(chosen)**: Its flow, for the time in which the hot water that is asked runs through the exchanger.
+- `one-hour`: Its flow for a whole hour, however little water is asked. Leave out the pass if nothing is missing, because it would still draw.
+- `time-of-the-draws`: Its flow for t_puis, the time of the draws of the hour.
+
+Status: Units, and conservation of energy. No official answer known.
 
 ### What is drawn for heating networks that need water exactly as warm as it comes back, from a zone of the same temperature?
 
@@ -6795,6 +6814,33 @@ Status: No official answer known. The effect is small.
 ### What is still missing if a later pass finds the top of the tank too cool?
 
 [Water that an exchanger for hot water draws from a tank of heating water](components/tank-draw-through-an-exchanger.yaml), `rest-of-a-stopped-draw` · Eq. 1903, p. 1137, against Eq. 1899
+
+- `what-was-left` **(chosen)**: What the pass before left.
+- `demand-of-the-hour`: The whole demand of the hour, as Eq. 1903 prints it.
+
+Status: Conservation of energy. No official answer known.
+
+### By which flow is the heat divided to find how far the water of the tank cools?
+
+[Hot water that an exchanger beside a tank warms first and a separate heater completes](components/tank-draw-through-an-exchanger-with-a-separate-backup.yaml), `which-flow-cools` · Eqs. 1894 and 1895, p. 1136, against Eq. 1915, p. 1141
+
+- `flow-of-the-tank-side` **(chosen)**: By the flow on the side of the tank, for warm and for lukewarm water. That water gives the heat.
+- `as-printed`: By that flow for lukewarm water, and by the flow of the hot water for water that is warm enough.
+
+Status: Conservation of energy, and the other equations. No official answer known.
+
+### With a pump of constant speed, from which temperature does the water of a warm tank cool?
+
+[Hot water that an exchanger beside a tank warms first and a separate heater completes](components/tank-draw-through-an-exchanger-with-a-separate-backup.yaml), `water-after-the-valve` · Eq. 1894, p. 1136, with the sentence above it, against Eq. 1831, p. 1118
+
+- `after-the-valve` **(chosen)**: From theta_entree_ech, the temperature after the valve that mixes cooler water into it. Lukewarm water needs no valve.
+- `as-printed`: From the temperature of the top of the tank.
+
+Status: The text and the other sheet. No official answer known.
+
+### What is still missing if a later pass finds the tank no warmer than the cold water?
+
+[Hot water that an exchanger beside a tank warms first and a separate heater completes](components/tank-draw-through-an-exchanger-with-a-separate-backup.yaml), `rest-of-a-stopped-draw` · Eq. 1903, p. 1137, against Eqs. 1899 and 1803
 
 - `what-was-left` **(chosen)**: What the pass before left.
 - `demand-of-the-hour`: The whole demand of the hour, as Eq. 1903 prints it.
@@ -14372,6 +14418,42 @@ Status: No official answer known.
 
 Status: The text settles it.
 
+### After how many passes does the hour end if heat is still missing?
+
+[Hot water that a coil in a tank warms first and a separate heater completes](components/tank-draw-through-a-coil-with-a-separate-backup.yaml), `number-of-passes` · pp. 1145 and 1146, with Eq. 1950, p. 1157, and p. 1159
+
+- `four` **(chosen)**: After four. The heater behind the tank gives what is left.
+- `until-nothing-is-missing`: Only when nothing is missing. Go on with the same formulas after draw-4.
+
+Status: The text supports it. No official answer known.
+
+### Does the draw end after a pass whose water left the coil too cool?
+
+[Hot water that a coil in a tank warms first and a separate heater completes](components/tank-draw-through-a-coil-with-a-separate-backup.yaml), `passes-of-lukewarm-water` · 9.12.3.3.5, pp. 1145 and 1146, against Eq. 1920, p. 1141
+
+- `goes-on` **(chosen)**: No. The next pass treats the heat that no pass has treated yet, and each pass leaves its part to the heater.
+- `stops`: Yes, as for an exchanger beside the tank. Leave out the later passes. The heater gives Q_reste of that pass.
+
+Status: The text supports it. No official answer known.
+
+### If a zone cannot give its whole share, is that heat asked again in the next pass, or is it for the heater?
+
+[Hot water that a coil in a tank warms first and a separate heater completes](components/tank-draw-through-a-coil-with-a-separate-backup.yaml), `balance-of-a-pass` · Eqs. 1940, p. 1145, and 1942 and 1943, p. 1146
+
+- `for-the-heater` **(chosen)**: For the heater, whether the water leaves the coil warm enough or not.
+- `asked-again`: In a pass whose water is warm enough it is asked again, as without a separate heater.
+
+Status: The text supports it. No official answer known. It hardly ever matters.
+
+### What happens if the top of the tank is no warmer than the water that enters the exchanger?
+
+[Hot water that an exchanger beside a tank warms first and a separate heater completes](components/tank-draw-through-an-exchanger-with-a-separate-backup.yaml), `tank-that-is-no-warmer` · The cases on p. 1141, with Eqs. 1900 to 1904, p. 1137
+
+- `nothing-drawn` **(chosen)**: Nothing is drawn, the draw stops, and the heater gives all that is missing.
+- `coldest-case-as-lukewarm`: The page has no such case. Go on with that of lukewarm water, which would cool the hot water.
+
+Status: The text supports it.
+
 ### Are the four zones equal if the backup heater stands outside the tank?
 
 [Water drawn from a tank that a separate heater completes](components/tank-draw-with-a-separate-backup.yaml), `zones-of-a-tank-for-preheating` · The list on p. 1091, with Eq. 1950, p. 1157
@@ -18967,6 +19049,15 @@ Status: The equation. No official answer known.
 In 2012: Eq. 1481 (p. 981) prints “more than”.
 
 Status: The text itself settles it for this tank.
+
+### Does the draw also stop after one pass of lukewarm water if the zone was too small for all of it?
+
+[Hot water that an exchanger beside a tank warms first and a separate heater completes](components/tank-draw-through-an-exchanger-with-a-separate-backup.yaml), `one-pass-of-lukewarm-water` · Eq. 1920, p. 1141
+
+- `stops` **(chosen)**: Yes. The heater gives the rest, though the tank still holds lukewarm water.
+- `goes-on`: No. Another pass follows while the top is warmer than the cold water.
+
+Status: The text itself settles it.
 
 ### Which number multiplies the energy that is left?
 

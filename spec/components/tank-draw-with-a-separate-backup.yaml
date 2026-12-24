@@ -23,7 +23,8 @@ how_to_use: >
   Then the sun warms the tank: solar-loop, and tank-zones in the run heating.
   All results but Q_rest_ECS are for one tank.
   The first pass for the heating starts from what the hot water has left, see first-pass-for-the-heating in tank-draw. What serves only the other service must still be given, as there.
-  Left out: a tank with an exchanger for the hot water (p. 1108) and shared networks with a loop (Eq. 1951, p. 1159).
+  A tank of heating water that makes hot water has tank-draw-through-a-coil-with-a-separate-backup or tank-draw-through-an-exchanger-with-a-separate-backup.
+  Left out: shared networks with a loop (Eq. 1951, p. 1159).
 
 constants:
   rho_w: { unit: kg/L, value: '1', table: '294', page: 1176, meaning: density of water }

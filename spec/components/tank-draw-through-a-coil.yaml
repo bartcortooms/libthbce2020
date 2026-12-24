@@ -15,7 +15,8 @@ how_to_use: >
   (5) tank-thermostat, the heater, the run heating of tank-zones, and tank-totals, as in how_to_use of tank-draw. tank-totals takes Q_w_sto_unit_report of draw-4, or that of tank-that-keeps-a-loop-warm for a network with a loop.
   The passes can always all be done: one with nothing to draw takes nothing. Without hot water that is warm enough, the heat stays owed until the next hour.
   Page 1145 stops the calculation if heat is owed for more than 12 hours on end. Page 1095 only warns for other tanks. tank-that-keeps-a-loop-warm counts them. It comes after the last pass and also takes the heat for a loop of hot water, if there is one: that is not in these passes (Eq. 1883).
-  Left out: a separate heater that warms the water further (Eqs. 1941 to 1944, pp. 1145 and 1146), and a backup heater inside that warms another part than half of the tank, which allows more passes (Eq. 1950, p. 1157).
+  With a separate heater that warms the water further (Eqs. 1941 to 1944, pp. 1145 and 1146) use tank-draw-through-a-coil-with-a-separate-backup.
+  Left out: a backup heater inside that warms another part than half of the tank, which allows more passes (Eq. 1950, p. 1157).
 
 constants:
   rho_e: { unit: kg/m**3, value: '998', table: '286', page: 1128, meaning: 'density of water in this sheet. The equations print ρw. tank-zones uses 1 kg/L, which changes the temperatures by 0.2 % of their fall and loses no heat' }
