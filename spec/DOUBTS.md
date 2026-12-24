@@ -9,7 +9,7 @@ The official text of Th-BCE 2020 leaves questions open. We chose an answer to ea
 
 This file is written by `tools/doubts.py`. Change the component, [questions.yaml](questions.yaml) or the measurement, not this file. [FORMAT.md](FORMAT.md#doubt) has the rule for the levels.
 
-Of 2,173 readings 467 have a doubt: 119 high and 348 medium. Readings that rest on the same question count as one here, which leaves 419.
+Of 2,174 readings 468 have a doubt: 119 high and 349 medium. Readings that rest on the same question count as one here, which leaves 420.
 
 | Level | Sign | Meaning | Readings |
 | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ Of 2,173 readings 467 have a doubt: 119 high and 348 medium. Readings that rest 
 | high | `conflict` | Another passage in force says otherwise about the same thing, and at most one says what we follow | 73 |
 | medium | `judged-again` | It was a high doubt, and a judge who saw only the pages chose as we do, at least 80 % sure | 49 |
 | medium | `outvoted` | One passage in force says otherwise about the same thing, two or more say what we follow | 182 |
-| medium | `medium-confidence` | We state medium confidence ourselves | 16 |
+| medium | `medium-confidence` | We state medium confidence ourselves | 17 |
 | medium | `inferred-both-ways` | No passage says it directly, and one elsewhere points the other way | 100 |
 | medium | `other-document` | Only the method of 2012 or the preparatory report of 2019 points to an answer, and to the other one | 1 |
 
@@ -519,6 +519,7 @@ It can be larger in another building.
 | Which share of an automatic window do people operate if they cannot overrule the control?<br>[window-opening.automatic-without-override](components/window-opening.yaml) = `as-eq-247` | None. The control operates the whole window. | Equation 247 (p. 264) gives the share that people operate without a difference for controls that cannot be overruled. Page 260 describes only two kinds of control. | medium, `outvoted` | Measured, but our houses never come where it matters. |
 | Do the windows of a cooled group open during the cooling season?<br>[window-opening.cooled-groups](components/window-opening.yaml) = `as-the-equations` | No, on no day of the cooling season of the group, except in Th-B. | Equations 240 and 246 (pp. 260 and 264) calculate the opening of the windows without any condition on cooling or on the cooling season. | medium, `outvoted` | Measured, but our houses never come where it matters. |
 | What if the groups of a zone have different permeabilities?<br>[zone-wind-leaks.groups-with-different-permeability](components/zone-wind-leaks.yaml) = `own-value` | Add up the leaks of the zone and share them out by area, as printed. Every group then gets the same leakage per m². | Page 136 says in bold that the permeability is defined for the group, and Eq. 150 (p. 151) gives each group its own symbol. | medium, `outvoted` | Measured, but our houses never come where it matters. |
+| Some heat is still missing when the heating is switched off for the season. Is it kept until the next season?<br>`missing-heat-when-the-season-ends`, 2 places, among them [generation-control.demand-outside-the-season](components/generation-control.yaml) | Yes. It waits, and it still counts as missing. | Page 80 says that outside the season all heating is off and that needs which the emitters may still pass on do not count. | medium, `medium-confidence` | Measured, but our houses never come where it matters. |
 | Must a home with two fans blow in as much air as it draws out?<br>`as-much-air-in-as-out`, 2 places, among them [balanced-ventilation-flows.flow-of-the-inlets](components/balanced-ventilation-flows.yaml) | The text gives no such rule. Both flows are entered. | Page 333 sets the air drawn out equal to the air blown in, under a heading that names balanced ventilation, but for flows a home lacks. Page 1767 asks for the same flows on both sides for one product. | medium, `inferred-both-ways` | Measured, but our houses never come where it matters. |
 | The tables for heating and cooling go by the height of the room. One column ends below 8 m and the next starts above 8 m. Where does a ceiling of exactly 8 m belong?<br>`ceiling-of-exactly-eight-metres`, 2 places, among them [equivalent-emitter-of-a-group.ceiling-of-eight-metres](components/equivalent-emitter-of-a-group.yaml) | In the column for 6 to 8 m. | In Table 82 (p. 514) the third column ends below 8 m. Ceilings of exactly 4 or 6 m belong to the higher column there, which suggests the same at 8 m. | medium, `inferred-both-ways` | Measured, but our houses never come where it matters. |
 | Moist air is a little lighter than dry air. Does the density of the indoor air that leaves through the ventilation follow its humidity?<br>`humidity-in-the-density-of-indoor-air`, 3 places, among them [extract-fan.density-of-the-air](components/extract-fan.yaml) | Yes. | The only formula for the density of indoor air in this sheet (p. 408) leaves out the humidity. It stands under the heading for systems that blow air in. | medium, `inferred-both-ways` | No change in Cep, Cep with a heat pump for hot water. |

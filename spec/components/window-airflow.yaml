@@ -38,6 +38,7 @@ constants:
   Cw: { unit: '1', value: '0.001', table: '41', page: 259, meaning: weight of the wind in a group that air does not cross }
   Cst: { unit: m/(K*s**2), value: '0.0035', table: '41', page: 259, meaning: weight of the difference in temperature }
   dCp: { unit: '1', value: '0.75', table: '41', page: 259, meaning: 'difference between the pressure coefficients of the sides that face the wind and of those that do not. Also p. 270' }
+  dCp_15_50: { unit: '1', value: '0.95', table: '23', page: 145, meaning: 'the same difference for a zone between 15 and 50 m high with normal exposure, 0.45 + 0.50. Used only by an option of the reading tall-buildings-and-windy-sites. The name is ours' }
   Cd_go: { unit: '1', value: '0.6', table: '41', page: 259, meaning: discharge coefficient of large openings. Also p. 270 }
   V_ventmax: { unit: m/s, value: '3', table: '41', page: 259, meaning: 'largest wind speed that counts where air crosses the group. Also p. 271. Eq. 251 has no such limit' }
   rho_ref: { unit: kg/m**3, value: '1.2', table: '41', page: 259, meaning: density of air at theta_ref }
@@ -265,15 +266,19 @@ readings:
   tall-buildings-and-windy-sites:
     kind: gap
     question: Which dCp holds for windows 15 m above the ground or higher, or on a site that is not normally exposed to wind?
-    where: The note on dCp, p. 270
+    where: The note on dCp, p. 270, with Table 23, p. 145
     options:
       always-this-value:
         says: 0.75 as well.
-      another-value:
-        says: Another one. The text gives none, so this option is not calculated here.
-        effect: not-calculated
+      as-in-table-23:
+        says: That of Table 23, by the mean height of the zone. It is 0.95 from 15 to 50 m, and the formula here is for such a zone. Below 15 m it is 0.75 as well.
+        sets:
+          Qv_traversant: 's_per_h * max(Cd_go * Sors * min(V_ventc, V_ventmax) * dCp_15_50**0.5, Aouv / 2 * tirage**0.5)'
     chosen: always-this-value
-    because: The note says for which buildings the value was made, and gives no other. The same item calls it conventional, and so does Table 41 (p. 259).
+    because: >
+      The note says for which buildings the value was made, and gives no other. The same item calls it conventional, and so does Table 41 (p. 259). The sheet has no input for the height of the zone or for the exposure of the site.
+      Against it, Table 23 (p. 145) gives the coefficients of both sides by height, and for a normal exposure below 15 m they differ by exactly 0.75: 0.25 + 0.50. From 15 to 50 m they differ by 0.45 + 0.50 = 0.95, which gives 13 % more air where the wind drives it. Above 50 m the table has only an open site, with 1.50, while p. 145 sets every site to normal. The table belongs to the sheets on vents and leaks, and no page sends the reader from here to there.
+      Homes below 15 m are the same in both. Two judges who saw only the pages chose the one value apart from each other, 77 and 88 % sure.
     in_2012: The method has no such coefficient.
     status: No official answer known.
   several-houses:

@@ -119,8 +119,14 @@ readings:
       The text switches off the heater and says nothing of the demand. Eq. 1028 follows as a step of its own, for every service, and with a supply of 0 it keeps all of it. Against it, heat that was missing in spring is of no use to the rooms in autumn. The missing heat also lets
       the hours of a weak heater count on, so generation-totals gives a false warning after 73 hours of summer.
       The two differ only if something is missing in the last hour of the season, or if heat is asked while the heater is off. heating-and-cooling-need asks for nothing outside the season. In homes water is heated every day.
+      Page 80 says that outside the effective season all systems are off and that « les besoins éventuels transmis par les émetteurs ne sont pas pris en compte ». That speaks of new needs in those hours and not of heat still missing from before, but it can be read as dropping both. Two judges who saw only the pages chose that it waits, apart from each other, 70 and 78 % sure.
     in_2012: The same words and the same equation (pp. 655 and 656, and Eq. 1071, p. 657).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: it-is-dropped
+      against: 'Page 80 says that outside the season all heating is off and that needs which the emitters may still pass on do not count.'
   only-heater-that-cooled:
     kind: error
     question: What is asked of the only heater of the rooms in an hour in which it cools?

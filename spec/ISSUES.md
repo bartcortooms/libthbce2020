@@ -9,7 +9,7 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 204 |
 | Contradictions | Two places in the text disagree | 697 |
 | Gaps | The text does not say what to do, or leaves something undefined | 865 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 407 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 408 |
 
 ## Errors
 
@@ -6193,7 +6193,7 @@ Status: No official answer known.
 [Hot water that the dwellings of a group need in one hour](components/hot-water-needs.yaml), `area-of-collective-housing` · Eqs. 1682 and 1687, pp. 1055–1056, against Eqs. 33 and 34, p. 60
 
 - `whole-group`: Yes. The area is the useful area of the group, as Table 276 and Eq. 1682 print. To calculate it, pass that area as A_gr.
-- `dwellings-only` **(chosen)**: No. Only the area of the dwellings counts, as in the scenarios, where Eq. 33 multiplies by the share of the dwelling room. Pass the area of the dwellings as A_gr. A_gr_em is then smaller too, and sheet 9.7 may need the whole area.
+- `dwellings-only` **(chosen)**: No. Only the area of the dwellings counts, as in the scenarios, where Eq. 33 multiplies by the share of the dwelling room. Pass the area of the dwellings as A_gr. A_gr_em is then smaller too, but sheet 9.7 takes the whole area: see area-of-the-default-length in hot-water-pipes-of-a-group.
 
 In 2012: The same two calculations: Eqs. 1414 and 1419, pp. 946–947, with the useful area, Eqs. 25 and 26, p. 66, with the habitable area, and Figure 137, p. 913, with the same unused input. It does not settle the question.
 
@@ -17788,10 +17788,10 @@ Status: No official answer known.
 
 ### Which dCp holds for windows 15 m above the ground or higher, or on a site that is not normally exposed to wind?
 
-[Outdoor air through open windows](components/window-airflow.yaml), `tall-buildings-and-windy-sites` · The note on dCp, p. 270
+[Outdoor air through open windows](components/window-airflow.yaml), `tall-buildings-and-windy-sites` · The note on dCp, p. 270, with Table 23, p. 145
 
 - `always-this-value` **(chosen)**: 0.75 as well.
-- `another-value`: Another one. The text gives none, so this option is not calculated here.
+- `as-in-table-23`: That of Table 23, by the mean height of the zone. It is 0.95 from 15 to 50 m, and the formula here is for such a zone. Below 15 m it is 0.75 as well.
 
 In 2012: The method has no such coefficient.
 
@@ -20458,6 +20458,17 @@ Status: The text itself settles it.
 In 2012: The same note and equation (p. 962).
 
 Status: The text itself settles it, and FAQ RE2020 048 of the ministry (last changed on 19 June 2024) confirms it.
+
+### Which floor area gives the default length of the pipes in a home, the useful area of the group or the living area?
+
+[Heat lost by the hot water pipes inside a group](components/hot-water-pipes-of-a-group.yaml), `area-of-the-default-length` · Eq. 1729 and « surface de plancher », p. 1071, with Table 278, p. 1068, and Eq. 1674, p. 1046
+
+- `useful-area` **(chosen)**: The useful area of the group, with halls and stairs, times the share that the emitter serves.
+- `living-area`: The living area, as hot-water-needs takes it for the number of adults. Pass its A_gr_em as it is.
+
+In 2012: The same equation (Eq. 1427, p. 953).
+
+Status: The definitions of the symbol settle it. No official answer known on the words of p. 1071.
 
 ### Does one calculation cover the network or one group?
 
