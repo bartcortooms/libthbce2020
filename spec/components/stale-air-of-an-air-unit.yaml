@@ -125,7 +125,7 @@ readings:
         effect: not-calculated
     chosen: mean-of-start-and-end
     because: >
-      Page 388 asks for ωi,moy(h) in place of the value at the end of the hour before, and Table 89 lists it as a result, but no equation gives it. The mean of both ends is the simplest that uses the values that exist. It counts for air that the unit blows in again, and for water that evaporates in the stale air. Page 358 speaks of the mean of the hour and sets it apart from the value at the end of the hour before. Against it, Table 89 describes the symbol as a mean « à la fin du temps h ». Two judges who saw only the pages chose this apart from each other, 68 and 65 % sure.
+      Page 388 asks for ωi,moy(h) in place of the value at the end of the hour before, and Table 89 lists it as a result, but no equation gives it. The mean of both ends is the simplest that uses the values that exist. A function on p. 547 gives the mean over a time, along the curve of the balance, but the page uses it for the time of drying only (pp. 549 and 550). It counts for air that the unit blows in again, and for water that evaporates in the stale air. Page 358 speaks of the mean of the hour and sets it apart from the value at the end of the hour before. Against it, Table 89 describes the symbol as a mean « à la fin du temps h ». Two judges who saw only the pages chose this apart from each other, 68 and 65 % sure.
     status: No official answer known.
     doubt:
       level: medium

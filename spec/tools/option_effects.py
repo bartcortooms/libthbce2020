@@ -1,10 +1,13 @@
 """What every option that we did not choose does to the yearly results of invented houses: writes year/effects.json, which doubts.py shows.
+With --doubts, what the options with a doubt do in the other buildings that have a year: writes year/effects-doubts.json, which doubts.py shows too.
 
     python3 spec/tools/option_effects.py                      all results, all options (over an hour)
     python3 spec/tools/option_effects.py --only DH            one result, the others stay as they are
     python3 spec/tools/option_effects.py --only DH --part FOLDER     the same in FOLDER/DH.json, also if components have changed since: to measure everything in turns
     python3 spec/tools/option_effects.py --join FOLDER        effects.json from the parts of all results
     python3 spec/tools/option_effects.py --questions          the answers of questions.yaml only (ten minutes)
+    python3 spec/tools/option_effects.py --doubts             the other homes (minutes) and the buildings of year/buildings (hours, with join.py)
+    python3 spec/tools/option_effects.py --doubts --only Cep-cooled     some of them, the others stay as they are
     python3 spec/tools/option_effects.py --compare 5 [component.reading=option ...]    calculate the Bbio of these options, or of 5 of the file, with year.py too
 
 The program is the translation of the components in tools/rust: build it first with spec/tools/rust/run.sh, from the same components.
@@ -16,16 +19,27 @@ import random
 import subprocess
 import sys
 import tempfile
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
-from doubts import load_components, load_questions
+from doubts import load_components, load_questions, measured_for
 
 SPEC = Path(__file__).resolve().parent.parent
 FILE = SPEC / 'year' / 'effects.json'
 # The name of a result: the run of the program, and the line that it prints
 RUNS = {'Bbio': ('bbio', 'Bbio_pts'), 'Cep-element': ('element', 'O_Cep_annuel'), 'Cep-heat-pump': ('heat-pump', 'O_Cep_annuel'), 'DH': ('dh', 'DH'), 'Cep-stove': ('stove', 'O_Cep_annuel'), 'DH-stove': ('dh-stove', 'DH')}
 HOUSES = ('base', 'heavy', 'large-windows')
+# The same for --doubts, with one house each: more homes, and the results that a building of year/buildings gives
+OTHER_FILE = SPEC / 'year' / 'effects-doubts.json'
+OTHER_RUNS = {'Cep-cooled': ('cooled', 'O_Cep_annuel'), 'DH-cooled': ('dh-cooled', 'DH'), 'Cep-buffer': ('buffer', 'O_Cep_annuel'), 'DH-buffer': ('dh-buffer', 'DH'),
+              'Cep-flats': ('flats', 'O_Cep_annuel'), 'DH-flats': ('dh-flats', 'DH[0]'), 'DH-flats-second': ('dh-flats', 'DH[1]')}
+OFFICE = 'office-with-electric-radiators'       # of the other three only what the houses of effects.json do not reach: a year takes one or two minutes
+BUILDINGS = {OFFICE: {'Bbio-office': ('Th-B', 'Bbio_pts'), 'DH-office': ('Th-D', 'DH'), 'Cep-office': ('Th-C', 'O_Cep_annuel')},
+             'boiler-with-one-tank-for-both-services': {'Cep-boiler': ('', 'O_Cep_annuel')}, 'reversible-heat-pump-with-a-tank': {'Cep-reversible': ('', 'O_Cep_annuel')},
+             'solar-tank-with-a-backup-inside': {'Cep-solar-tank': ('', 'O_Cep_annuel')}}
+OTHER_ABOUT = ('seven more invented buildings in invented weather, for the options with a doubt only: a home with cooling, one with a tank for the heating, a small block of flats '
+               '(YEAR.md), and the four of year/buildings: an office with electric radiators, and homes with a boiler, a reversible heat pump and a solar tank. '
+               'In the last three only the doubts that the first three houses do not reach were measured.')
 ABOUT = ('three invented houses in invented weather. base is the house of YEAR.md, heavy the same with thick walls that store much heat, '
          'large-windows the same with windows of twice the size. The results with a stove are those of the home of house-stove.json: '
          'a pellet stove, electric radiators, sun for the hot water, and solar panels.')
@@ -37,7 +51,9 @@ def lines(program, run, folder, *what):
 
 
 def value(found, name):
-    return next(float(l.split(' = ')[1]) for l in found if l.startswith(f'{name} = '))
+    """The number of a line NAME = NUMBER. NAME[1] is the second one of a list, such as that of the second group of rooms."""
+    name, _, at = name.partition('[')
+    return next(float(l.split(' = ')[1].split(',')[int(at.rstrip(']') or 0)]) for l in found if l.startswith(f'{name} = '))
 
 
 def together(option, components):
@@ -63,11 +79,11 @@ def answers(questions, components):
     return found
 
 
-def measure(program, data, result, components, questions, only_questions, folder):
-    """(the usual result per house, {option: {house: change}}, {answer: {house: change}}) for one result."""
-    run, name = RUNS[result]
+def measure(program, data, result, components, questions, only_questions, folder, houses=HOUSES, wanted=None):
+    """(the usual result per house, {option: {house: change}}, {answer: {house: change}}) for one result. `wanted` leaves out all other options and answers."""
+    run, name = {**RUNS, **OTHER_RUNS}[result]
     usual, reached, possible = {}, {}, set()
-    for house in HOUSES:
+    for house in houses:
         data.write(SPEC, Path(folder) / f'{run}-{house}', run, house)
         found = lines(program, run, Path(folder) / f'{run}-{house}', 'reached')
         if found is None:
@@ -88,13 +104,163 @@ def measure(program, data, result, components, questions, only_questions, folder
         return 'no-result' if found is None else round(value(found, name) - usual[house], 4)
 
     chosen = {f'{c}.{k}={r["chosen"]}' for c, d in components.items() for k, r in (d.get('readings') or {}).items()}
-    singles = {} if only_questions else {o: together(o, components) for o in sorted(possible - chosen)}
-    joint = {a: options for a, options in answers(questions, components).items() if any(o in possible for o in options)}
+    singles = {} if only_questions else {o: together(o, components) for o in sorted(possible - chosen) if wanted is None or o in wanted}
+    joint = {a: options for a, options in answers(questions, components).items() if any(o in possible for o in options) and (wanted is None or a in wanted)}
     with ThreadPoolExecutor(3) as pool:
-        jobs = [(house, options) for options in [*singles.values(), *joint.values()] for house in HOUSES]
+        jobs = [(house, options) for options in [*singles.values(), *joint.values()] for house in houses]
         changes = iter(list(pool.map(change, jobs)))
-    rows = [{house: next(changes) for house in HOUSES} for _ in range(len(singles) + len(joint))]
+    rows = [{house: next(changes) for house in houses} for _ in range(len(singles) + len(joint))]
     return usual, dict(zip(singles, rows)), dict(zip(joint, rows[len(singles):]))
+
+
+# --- The buildings of year/buildings, with join.py
+def in_building(name, kind, options, before, tries=()):
+    """(the results at the end of the year, the `tries` that give another result in their component in any hour), or None if the calculation stops."""
+    import fast
+    import join
+    from thspec import Component, SpecError
+    chosen, others = {}, {}
+    for option in options:
+        member, choice = option.split('=')
+        chosen.setdefault(member.split('.')[0], {})[member.split('.')[1]] = choice
+    for option in tries:
+        others.setdefault(option.split('.')[0], []).append(option)
+    reached = set()
+
+    class Joined(join.Join):
+        def load(self, component):
+            new = component not in self.items
+            items = super().load(component)
+            if new and (component in chosen or component in others):
+                c = Component.load(component)
+                usual = self.made[component] = fast.compiled(c, chosen.get(component))
+                left = {o: fast.compiled(c, {o.split('=')[0].split('.')[1]: o.split('=')[1]}) for o in others.get(component, ())}
+                if left:
+                    def run(given):
+                        found = usual(given)
+                        for option, other in list(left.items()):
+                            try:
+                                same = other(given) == found
+                            except fast.Refused:
+                                same = False
+                            if not same:
+                                reached.add(option)
+                                del left[option]
+                        return found
+                    self.made[component] = run
+            return items
+    home = join.Joined(join.calculations(join.read(name))[kind])
+    try:
+        year = Joined(home)
+        year.before = before
+        end = year.whole()
+    except (join.NoValue, fast.Refused, SpecError, IndexError):      # IndexError: a week or a month that a timetable does not have
+        return None
+    return {'year': {join.full_address(home, *step): join.tidy(end[join.address(*step)]) for step in home.steps('end')}}, reached
+
+
+def result_of(end, key):
+    return next(found[key] for found in end['year'].values() if key in found)
+
+
+def usual_building(name):
+    """({calculation: results}, {calculation: the options that it reaches}) with the chosen options."""
+    components, before, reached = load_components(), {}, {}
+    single, both = with_formula(components, load_questions())
+    tries = sorted({o for of in (*single.values(), *both.values()) for o in of})
+    for kind, _ in BUILDINGS[name].values():
+        before[kind], reached[kind] = in_building(name, kind, (), before, tries)
+    return before, reached
+
+
+def has_formula(option):
+    from thspec import Component
+    member, choice = option.split('=')
+    component, key = member.split('.')
+    c = Component.load(component)
+    return c.equations({key: choice}) != c.equations()
+
+
+def with_formula(components, questions):
+    """({option: the options to calculate}, {answer: the same}) of the doubts, as far as they have a formula."""
+    options, wanted = measured_for(components, questions)
+    single = {o: [x for x in together(o, components) if has_formula(x)] for o in options if has_formula(o)}
+    both = {a: [o for o in of if has_formula(o)] for a, of in answers(questions, components).items() if a in wanted}
+    return single, {a: of for a, of in both.items() if of}
+
+
+def changed_building(job):
+    """{result: change} of one building with some options. The summer comfort goes into the energy use, so that one follows if the first changes."""
+    name, options, usual, reached = job
+    before, found = dict(usual), {}
+    for result, (kind, key) in BUILDINGS[name].items():
+        if not reached[kind] & set(options) and before == usual:
+            found[result] = 'not-reached'
+            continue
+        end = in_building(name, kind, options, before)
+        if end is None:
+            found[result] = 'no-result'
+            continue
+        found[result] = round(result_of(end[0], key) - result_of(usual[kind], key), 4)
+        if found[result]:
+            before[kind] = end[0]
+    return found
+
+
+def buildings(names, components, questions, workers):
+    """The parts of the file for these buildings: (results, options, answers)."""
+    results, options, joint = {}, {}, {}
+    single, both = with_formula(components, questions)
+    houses = json.loads(FILE.read_text(encoding='utf8'))
+    known = {what for of in (houses['options'], houses['answers']) for what, found in of.items() if any(not isinstance(c, str) for h in found.values() for c in h.values())}
+    with ProcessPoolExecutor(workers) as pool:
+        for name, (usual, reached) in zip(names, pool.map(usual_building, names)):
+            results |= {r: {'base': round(result_of(usual[kind], key), 4)} for r, (kind, key) in BUILDINGS[name].items()}
+            any_of = set().union(*reached.values())
+            print(f'{name}: {({r: results[r]["base"] for r in BUILDINGS[name]})}, {len(any_of)} options reached', flush=True)
+            jobs = [(target, what, of) for target, all_of in ((options, single), (joint, both)) for what, of in all_of.items() if any_of & set(of) and (name == OFFICE or what not in known)]
+            for (target, what, _), found in zip(jobs, pool.map(changed_building, [(name, of, usual, reached) for *_, of in jobs])):
+                print(f'  {what}: {found}', flush=True)
+                for result, change in found.items():
+                    target.setdefault(what, {})[result] = {'base': change}
+    return results, options, joint
+
+
+def doubts(asked, components, questions):
+    """year/effects-doubts.json."""
+    data = json.loads(OTHER_FILE.read_text(encoding='utf8')) if OTHER_FILE.exists() else {}
+    versions, wanted = {name: item['version'] for name, item in components.items()}, set().union(*measured_for(components, questions))
+    everything = [*OTHER_RUNS, *(r for b in BUILDINGS.values() for r in b)]
+    if asked.only and data.get('versions') != versions:
+        print('the components have changed since: what is not measured now is left out')
+    keep = data if asked.only and data.get('versions') == versions else {}
+    now = asked.only or everything
+    results, options, joint = keep.get('results', {}), keep.get('options', {}), keep.get('answers', {})
+    for found in (*options.values(), *joint.values()):
+        for result in now:
+            found.pop(result, None)
+    parts = []
+    homes = [r for r in now if r in OTHER_RUNS]
+    if homes:
+        sys.path.insert(0, str(asked.rust.resolve()))
+        import data as houses
+        with tempfile.TemporaryDirectory() as folder:
+            for result in homes:
+                usual, singles, both = measure(asked.program.resolve(), houses, result, components, questions, False, folder, ('base',), wanted)
+                parts.append(({result: {h: round(v, 4) for h, v in usual.items()}}, {o: {result: c} for o, c in singles.items()}, {o: {result: c} for o, c in both.items()}))
+                print(f'{result}: {parts[-1][0][result]}, {len(singles)} options, {len(both)} answers', flush=True)
+    names = [name for name, of in BUILDINGS.items() if set(of) & set(now)]
+    if names:
+        parts.append(buildings(names, components, questions, asked.workers))
+    for part in parts:
+        results |= part[0]
+        for all_of, new in ((options, part[1]), (joint, part[2])):
+            for what, changes in new.items():
+                all_of.setdefault(what, {}).update(changes)
+    # an option that no building reaches says nothing here
+    seen = lambda all_of: {k: v for k, v in all_of.items() if any(c != 'not-reached' for of in v.values() for c in of.values())}
+    write({**whole(versions, {r: results[r] for r in everything if r in results}, seen(options), seen(joint)), 'about': OTHER_ABOUT}, OTHER_FILE)
+    return 0
 
 
 def whole(versions, results, options, joint):
@@ -144,7 +310,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--rust', type=Path, default=SPEC / 'tools' / 'rust', help='another folder with data.py, which knows the houses')
     parser.add_argument('--program', type=Path, default=SPEC / 'tools' / 'rust' / 'build' / 'thbce')
-    parser.add_argument('--only', choices=RUNS, action='append')
+    parser.add_argument('--only', choices=[*RUNS, *OTHER_RUNS, *(r for b in BUILDINGS.values() for r in b)], action='append')
+    parser.add_argument('--doubts', action='store_true')
+    parser.add_argument('--workers', type=int, default=2, help='so many years of year/buildings side by side')
     parser.add_argument('--part', type=Path, metavar='FOLDER')
     parser.add_argument('--join', type=Path, metavar='FOLDER')
     parser.add_argument('--questions', action='store_true')
@@ -157,8 +325,12 @@ def main():
         return join(asked.join)
     if asked.part and asked.questions:
         parser.error('--part has the options and the answers')
-    if not asked.program.exists():
+    if any((r in RUNS) == asked.doubts for r in asked.only or ()):
+        parser.error('--doubts has other results than the usual run')
+    if not asked.program.exists() and not (asked.doubts and asked.only and not set(asked.only) & set(OTHER_RUNS)):
         parser.error(f'{asked.program} does not exist: run spec/tools/rust/run.sh first')
+    if asked.doubts:
+        return doubts(asked, load_components(), load_questions())
     sys.path.insert(0, str(asked.rust.resolve()))
     import data as houses
     components, questions = load_components(), load_questions()

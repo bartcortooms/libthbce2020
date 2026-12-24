@@ -105,7 +105,7 @@ readings:
     chosen: up-to-the-setpoint
     because: >
       For a machine that stands still the page prints it, and there Qreq_act is the demand after the reduction. For a machine that runs it prints nothing, and we go on in the same way, as Eq. 1296 (p. 814) does for other heat pumps. Two judges who saw only the pages chose this for both cases.
-      Against it, heat above the setpoint is missing too, and a backup has to give it (p. 1542). If 3000 Wh are asked, 1500 Wh of them up to the setpoint, and the source is too cold, 1500 Wh are missing here and 3000 Wh with the other option.
+      Against it, heat above the setpoint is missing too, and a backup has to give it (p. 1542). Another sheet calls Qrest what remains for another generator (p. 754). If 3000 Wh are asked, 1500 Wh of them up to the setpoint, and the source is too cold, 1500 Wh are missing here and 3000 Wh with the other option.
       It changes this result only. The tank does not use it: it finds its own rest from its temperatures.
     status: No official answer known.
   compressor-that-slows-down:

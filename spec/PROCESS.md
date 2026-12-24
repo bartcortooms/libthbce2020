@@ -87,7 +87,7 @@ doubt:
 
 [`questions.yaml`](questions.yaml) lists questions on which several readings rest, so that they change together. `answers` are the possible answers, `follows` the one that we follow, and `members` says which option of each reading belongs to which answer. A member whose chosen option is another one says why under `otherwise`. An answer that a member leaves out has no option there. A question with one member says in plain words what that reading asks.
 
-[DOUBTS.md](DOUBTS.md) puts doubts, questions and measured effects together.
+[DOUBTS.md](DOUBTS.md) puts doubts, questions and measured effects together. The effects are in `year/effects.json`, with every option in three houses, and in `year/effects-doubts.json`, with only the options of a doubt in seven more buildings. `tools/option_effects.py` measures both.
 
 ## Rules for the text of a component
 

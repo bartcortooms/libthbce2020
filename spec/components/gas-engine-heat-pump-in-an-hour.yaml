@@ -285,7 +285,7 @@ readings:
         in: caller
     chosen: as-other-systems-with-refrigerant
     because: >
-      Page 647 speaks of all systems with a variable flow of refrigerant (DRV) and names no kind of energy, and p. 890 describes this machine with the same words. Pages 668 and 677 send every such system to that sheet. Table 111 has one type for them, 509.
+      Page 647 speaks of all systems with a variable flow of refrigerant (DRV) and names no kind of energy, and p. 890 describes this machine with the same words. Pages 668 and 677 send every such system to that sheet. Table 111 has one type for them, 509. Annexe II (page numbered 45) also says of DRV systems that the smaller need is met by what the generator rejects, and names no kind of energy.
       The formula there leaves the auxiliaries out and takes 60 % of what is consumed (Eq. 978, p. 650), which here is the gas.
       Against it, sheet 8.25 never names sheet 8.16 or type 509: its list has the number 800, which is not in Table 111, with 503 as the usual value (p. 891), the type of an electric heat pump. The 60 % was probably meant for an electric compressor.
       Two judges who saw only the pages chose this apart from each other, 68 and 72 % sure.

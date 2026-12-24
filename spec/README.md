@@ -80,6 +80,7 @@ python3 spec/tools/how_many.py                       # a number of equal machine
 python3 spec/tools/coverage.py                       # writes the counts and tables of STATUS.md, COVERAGE.md and this page
 python3 spec/tools/issues.py                         # writes ISSUES.md
 python3 spec/tools/doubts.py                         # writes DOUBTS.md
+python3 spec/tools/option_effects.py --help          # measures for it what another answer changes in a year. Hours
 python3 -m unittest discover -s spec/tools
 ```
 

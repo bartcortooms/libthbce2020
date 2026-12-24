@@ -103,7 +103,7 @@ readings:
           refroidit: "1 if permis == 1 and Is_froid == '1' and Aut_fr == 1 and (sum_over(group, Q_sys_fr) < 0 or isreport_fr == 1) and not (Is_chaud == '1' and Aut_ch == 1 and (sum_over(group, Q_sys_ch) > 0 or isreport_ch == 1)) else 0"
     chosen: each-by-itself
     because: >
-      The pages have two conditions and two sets of equations, each with its own sum over the groups, and nothing that puts one before the other. So no need is lost. One air stream cannot be warm and cold at once, and the pages do not say how it shares the hour. For another system, a unit with a heat pump, p. 1722 lets cooling go first.
+      The pages have two conditions and two sets of equations, each with its own sum over the groups, and nothing that puts one before the other. So no need is lost. One air stream cannot be warm and cold at once, and the pages do not say how it shares the hour. For a unit with a heat pump p. 1722 lets cooling go first, and for heat pumps so does p. 811. Within one group p. 521 lets heating go first.
       Two judges who saw only the pages chose this apart from each other, 65 and 57 % sure.
     in_2012: One unit has groups that heat, groups that cool and groups in neither state in the same hour, each with its own flow (8.3.3.5.2, p. 393).
     status: Read in the conditions. No official answer known.
