@@ -1,0 +1,1239 @@
+{
+ "component": "compact-unit-air-for-hot-water",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-ecs-01-full-ecs",
+   "why": "demand above power, full load, outdoor air added. The reader starts from a density of the outdoor air. This humidity gives it",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 9.0,
+    "q_m_air_extrait": 0.05,
+    "theta_ext": 3.0,
+    "we": -0.0005611165671040078,
+    "Qv_air_evap_tot": 420.0
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 275.631399317406,
+    "theta_amont": 5.03753641217422
+   }
+  },
+  {
+   "id": "reader-ecs-01-full-47-b-ecs",
+   "why": "same data, other reading; 47b: outdoor air only when ECS alone. The reader starts from a density of the outdoor air. This humidity gives it",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 9.0,
+    "q_m_air_extrait": 0.05,
+    "theta_ext": 3.0,
+    "we": -0.0005611165671040078,
+    "Qv_air_evap_tot": 420.0
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 0.0,
+    "theta_amont": 9.0
+   },
+   "readings": {
+    "hours-with-outdoor-air": "hot-water-only"
+   }
+  },
+  {
+   "id": "reader-ecs-01-full-37-b-ecs",
+   "why": "same data, other reading; 37b: rho 1.2. The reader starts from a density of the outdoor air. This humidity gives it",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 9.0,
+    "q_m_air_extrait": 0.05,
+    "theta_ext": 3.0,
+    "we": -0.0005611165671040078,
+    "Qv_air_evap_tot": 420.0
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 270.0,
+    "theta_amont": 5.06540447504303
+   },
+   "readings": {
+    "density-of-the-stale-air": "reference"
+   }
+  },
+  {
+   "id": "reader-ecs-04-cycling-alone-ecs",
+   "why": "below LRcontmin, id 1. The reader starts from a density of the outdoor air. This humidity gives it",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "T_air_extrait": 9.0,
+    "q_m_air_extrait": 0.05,
+    "theta_ext": 3.0,
+    "we": -0.0005611165671040078,
+    "Qv_air_evap_tot": 420.0
+   },
+   "expect": {
+    "i_ecs_seule": 1,
+    "Qv_air_exterieur_add": 275.631399317406,
+    "theta_amont": 5.03753641217422
+   }
+  },
+  {
+   "id": "reader-ecs-05-at-lrcontmin-ecs",
+   "why": "demand exactly LRcontmin x Pfou_pc at the pivot (600 of 1500). The reader starts from a density of the outdoor air. This humidity gives it",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "T_air_extrait": 7.0,
+    "q_m_air_extrait": 0.05,
+    "theta_ext": 7.0,
+    "we": 0.0018777383684538812,
+    "Qv_air_evap_tot": 420.0
+   },
+   "expect": {
+    "i_ecs_seule": 1,
+    "Qv_air_exterieur_add": 276.655290102389,
+    "theta_amont": 7.0
+   }
+  },
+  {
+   "id": "reader-ecs-15-lim2-both-ecs",
+   "why": "Lim 2, both passed: stops. The reader starts from a density of the outdoor air. This humidity gives it",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "T_air_extrait": 6.5,
+    "q_m_air_extrait": 0.05,
+    "theta_ext": 7.0,
+    "we": 0.0018777383684538812,
+    "Qv_air_evap_tot": 420.0
+   },
+   "expect": {
+    "i_ecs_seule": 1,
+    "Qv_air_exterieur_add": 276.911262798635,
+    "theta_amont": 6.82894256732102
+   }
+  },
+  {
+   "id": "reader-ecs-17-no-added-air-ecs",
+   "why": "extract flow above evaporator flow. The reader starts from a density of the outdoor air. This humidity gives it",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 9.0,
+    "q_m_air_extrait": 0.05,
+    "theta_ext": 3.0,
+    "we": -0.0005611165671040078,
+    "Qv_air_evap_tot": 120.0
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 0.0,
+    "theta_amont": 9.0
+   }
+  },
+  {
+   "id": "reader-ecs-17-no-added-air-42-b-ecs",
+   "why": "same data, other reading; 42b: negative added flow. The reader starts from a density of the outdoor air. This humidity gives it",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 9.0,
+    "q_m_air_extrait": 0.05,
+    "theta_ext": 3.0,
+    "we": -0.0005611165671040078,
+    "Qv_air_evap_tot": 120.0
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": -24.3686006825939,
+    "theta_amont": 10.2457993872532
+   },
+   "readings": {
+    "more-stale-air-than-the-total": "negative-flow"
+   }
+  },
+  {
+   "id": "reader-ecs-18-edges-ecs",
+   "why": "below -7 upstream and above 65 downstream: held. The reader starts from a density of the outdoor air. This humidity gives it",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": -9.0,
+    "q_m_air_extrait": 0.05,
+    "theta_ext": -18.0,
+    "we": 0.15532989221880109,
+    "Qv_air_evap_tot": 420.0
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 284.846416382253,
+    "theta_amont": -15.0097181325763
+   }
+  },
+  {
+   "id": "reader-ecs-19-edges-hot-ecs",
+   "why": "above 35 upstream and below 5 downstream: held. The reader starts from a density of the outdoor air. This humidity gives it",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 38.0,
+    "q_m_air_extrait": 0.05,
+    "theta_ext": 41.0,
+    "we": -0.16594226578092586,
+    "Qv_air_evap_tot": 420.0
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 260.784982935154,
+    "theta_amont": 39.9436556245231
+   }
+  },
+  {
+   "id": "reader-ecs-20-isolated-ecs",
+   "why": "given cells away from the pivot, order of filling matters. The reader starts from a density of the outdoor air. This humidity gives it",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 1.0,
+    "q_m_air_extrait": 0.05,
+    "theta_ext": -3.0,
+    "we": 0.03720370965629716,
+    "Qv_air_evap_tot": 420.0
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 279.726962457338,
+    "theta_amont": -1.65484233803399
+   }
+  },
+  {
+   "id": "reader-fr-01-partly-recovered-ecs",
+   "why": "ECS and cooling in one hour, heat pump completes. The reader starts from a density of the outdoor air. This humidity gives it",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 27.5,
+    "q_m_air_extrait": 0.055,
+    "theta_ext": 29.0,
+    "we": 0.00037464171763737974,
+    "Qv_air_evap_tot": 420.0
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 250.776450511945,
+    "theta_amont": 28.3925146546651
+   }
+  },
+  {
+   "id": "reader-fr-15-id1-ecs",
+   "why": "id_ECS_seule 1 in the cooling season (p675): auxiliaries in both calls. The reader starts from a density of the outdoor air. This humidity gives it",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "T_air_extrait": 27.5,
+    "q_m_air_extrait": 0.055,
+    "theta_ext": 29.0,
+    "we": 0.00037464171763737974,
+    "Qv_air_evap_tot": 420.0
+   },
+   "expect": {
+    "i_ecs_seule": 1,
+    "Qv_air_exterieur_add": 250.776450511945,
+    "theta_amont": 28.3925146546651
+   }
+  },
+  {
+   "id": "reader-ch-01-after-ecs-ecs",
+   "why": "heating limited by Rpuis_dispo. The reader starts from a density of the outdoor air. This humidity gives it",
+   "origin": "independent-reading",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 5.5,
+    "q_m_air_extrait": 0.05,
+    "theta_ext": -4.0,
+    "we": -0.009176021358293738,
+    "Qv_air_evap_tot": 420.0
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 277.423208191126,
+    "theta_amont": -0.853288164078949
+   }
+  },
+  {
+   "id": "spring",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "T_air_extrait": 15,
+    "q_m_air_extrait": 0.04,
+    "theta_ext": 10,
+    "we": 0.005,
+    "Qv_air_evap_tot": 300
+   },
+   "expect": {
+    "i_ecs_seule": 1,
+    "Qv_air_exterieur_add": 182.04778156996588,
+    "theta_amont": 11.952685361493142
+   },
+   "intermediate": {
+    "rho_ext": 1.234417666252313,
+    "rho_air_extrait": 1.2208333333333334,
+    "Qv_air_extrait": 117.95221843003414,
+    "Qm_air_exterieur_add": 0.06242305490889114,
+    "Qm_air_mel": 0.10242305490889114
+   }
+  },
+  {
+   "id": "heating-season",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 6,
+    "q_m_air_extrait": 0.04,
+    "theta_ext": -3,
+    "we": 0.0025,
+    "Qv_air_evap_tot": 300
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 185.73378839590444,
+    "theta_amont": 0.3690760225477377
+   },
+   "intermediate": {
+    "rho_ext": 1.2958073176615885,
+    "rho_air_extrait": 1.260215053763441,
+    "Qv_air_extrait": 114.26621160409556,
+    "Qm_air_exterieur_add": 0.0668542228167839,
+    "Qm_air_mel": 0.10685422281678389
+   }
+  },
+  {
+   "id": "cooling-season",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "T_air_extrait": 26,
+    "q_m_air_extrait": 0.04,
+    "theta_ext": 31,
+    "we": 0.011,
+    "Qv_air_evap_tot": 300
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 177.54266211604096,
+    "theta_amont": 28.926819727828683
+   },
+   "intermediate": {
+    "rho_ext": 1.1450347596954402,
+    "rho_air_extrait": 1.1759197324414716,
+    "Qv_air_extrait": 122.45733788395904,
+    "Qm_air_exterieur_add": 0.05647014429214714,
+    "Qm_air_mel": 0.09647014429214713
+   }
+  },
+  {
+   "id": "both-seasons",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "T_air_extrait": 15,
+    "q_m_air_extrait": 0.04,
+    "theta_ext": 10,
+    "we": 0.005,
+    "Qv_air_evap_tot": 300
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 182.04778156996588,
+    "theta_amont": 11.952685361493142
+   },
+   "intermediate": {
+    "rho_ext": 1.234417666252313,
+    "rho_air_extrait": 1.2208333333333334,
+    "Qv_air_extrait": 117.95221843003414,
+    "Qm_air_exterieur_add": 0.06242305490889114,
+    "Qm_air_mel": 0.10242305490889114
+   }
+  },
+  {
+   "id": "more-stale-air-than-the-evaporator-needs",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 15,
+    "q_m_air_extrait": 0.12,
+    "theta_ext": 10,
+    "we": 0.005,
+    "Qv_air_evap_tot": 300
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 0,
+    "theta_amont": 15
+   },
+   "intermediate": {
+    "rho_ext": 1.234417666252313,
+    "rho_air_extrait": 1.2208333333333334,
+    "Qv_air_extrait": 353.85665529010237,
+    "Qm_air_exterieur_add": 0,
+    "Qm_air_mel": 0.12
+   }
+  },
+  {
+   "id": "no-stale-air",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "T_air_extrait": 15,
+    "q_m_air_extrait": 0,
+    "theta_ext": 10,
+    "we": 0.005,
+    "Qv_air_evap_tot": 300
+   },
+   "expect": {
+    "i_ecs_seule": 1,
+    "Qv_air_exterieur_add": 300,
+    "theta_amont": 10
+   },
+   "intermediate": {
+    "rho_ext": 1.234417666252313,
+    "rho_air_extrait": 1.2208333333333334,
+    "Qv_air_extrait": 0,
+    "Qm_air_exterieur_add": 0.10286813885435941,
+    "Qm_air_mel": 0.10286813885435941
+   }
+  },
+  {
+   "id": "dry-air-at-the-reference",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.04,
+    "theta_ext": 20,
+    "we": 0,
+    "Qv_air_evap_tot": 300
+   },
+   "expect": {
+    "i_ecs_seule": 1,
+    "Qv_air_exterieur_add": 180,
+    "theta_amont": 20
+   },
+   "intermediate": {
+    "rho_ext": 1.1959044368600682,
+    "rho_air_extrait": 1.2,
+    "Qv_air_extrait": 120,
+    "Qm_air_exterieur_add": 0.05979522184300341,
+    "Qm_air_mel": 0.0997952218430034
+   }
+  },
+  {
+   "id": "refused-no-air-at-the-evaporator",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "T_air_extrait": 15,
+    "q_m_air_extrait": 0.04,
+    "theta_ext": 10,
+    "we": 0.005,
+    "Qv_air_evap_tot": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-flow",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "T_air_extrait": 15,
+    "q_m_air_extrait": -0.04,
+    "theta_ext": 10,
+    "we": 0.005,
+    "Qv_air_evap_tot": 300
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-season",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0.5,
+    "Aut_fr": 0,
+    "T_air_extrait": 15,
+    "q_m_air_extrait": 0.04,
+    "theta_ext": 10,
+    "we": 0.005,
+    "Qv_air_evap_tot": 300
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-cooling-season",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Aut_fr": 0.5,
+    "T_air_extrait": 15,
+    "q_m_air_extrait": 0.04,
+    "theta_ext": 10,
+    "we": 0.005,
+    "Qv_air_evap_tot": 300
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "T_air_extrait": 25.1,
+    "q_m_air_extrait": 0.025,
+    "theta_ext": 24.6,
+    "we": 0.0111,
+    "Qv_air_evap_tot": 269
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 192.69453924914677,
+    "theta_amont": 24.74268792037407
+   },
+   "intermediate": {
+    "rho_ext": 1.1695898543781351,
+    "rho_air_extrait": 1.179469976517947,
+    "Qv_air_extrait": 76.30546075085324,
+    "Qm_air_exterieur_add": 0.06260377169440873,
+    "Qm_air_mel": 0.08760377169440872
+   }
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 12.6,
+    "q_m_air_extrait": 0.051,
+    "theta_ext": 22.6,
+    "we": 0.0117,
+    "Qv_air_evap_tot": 245
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 95.8641638225256,
+    "theta_amont": 16.406509429748382
+   },
+   "intermediate": {
+    "rho_ext": 1.1770849791397962,
+    "rho_air_extrait": 1.23109243697479,
+    "Qv_air_extrait": 149.1358361774744,
+    "Qm_air_exterieur_add": 0.031344518687025424,
+    "Qm_air_mel": 0.08234451868702543
+   }
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.115,
+    "theta_ext": 17.8,
+    "we": 0.0121,
+    "Qv_air_evap_tot": 206
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 0,
+    "theta_amont": 20
+   },
+   "intermediate": {
+    "rho_ext": 1.1962312107319477,
+    "rho_air_extrait": 1.2,
+    "Qv_air_extrait": 345,
+    "Qm_air_exterieur_add": 0,
+    "Qm_air_mel": 0.115
+   }
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.088,
+    "theta_ext": 8,
+    "we": 0.0046,
+    "Qv_air_evap_tot": 276
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 12,
+    "theta_amont": 19.460197330683002
+   },
+   "intermediate": {
+    "rho_ext": 1.2435030618377172,
+    "rho_air_extrait": 1.2,
+    "Qv_air_extrait": 264,
+    "Qm_air_exterieur_add": 0.004145010206125724,
+    "Qm_air_mel": 0.09214501020612573
+   }
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 0.8,
+    "q_m_air_extrait": 0.073,
+    "theta_ext": 11,
+    "we": 0,
+    "Qv_air_evap_tot": 427
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 222.35085324232082,
+    "theta_amont": 6.009542340805502
+   },
+   "intermediate": {
+    "rho_ext": 1.2338028169014084,
+    "rho_air_extrait": 1.2841490138787437,
+    "Qv_air_extrait": 204.64914675767918,
+    "Qm_air_exterieur_add": 0.07620475251966864,
+    "Qm_air_mel": 0.14920475251966864
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 9.3,
+    "q_m_air_extrait": 0.017,
+    "theta_ext": -0.5,
+    "we": 0.0039,
+    "Qv_air_evap_tot": 155
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 105.86245733788395,
+    "theta_amont": 2.544407999409862
+   },
+   "intermediate": {
+    "rho_ext": 1.2828326642053598,
+    "rho_air_extrait": 1.2454835281615302,
+    "Qv_air_extrait": 49.13754266211604,
+    "Qm_air_exterieur_add": 0.037723282829467755,
+    "Qm_air_mel": 0.054723282829467756
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 6.1,
+    "q_m_air_extrait": 0.055,
+    "theta_ext": -11.9,
+    "we": 0,
+    "Qv_air_evap_tot": 489
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 331.82764505119457,
+    "theta_amont": -6.359967528858817
+   },
+   "intermediate": {
+    "rho_ext": 1.3420145538108004,
+    "rho_air_extrait": 1.259763525618058,
+    "Qv_air_extrait": 157.17235494880546,
+    "Qm_air_exterieur_add": 0.12369931361540765,
+    "Qm_air_mel": 0.17869931361540764
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "T_air_extrait": 4.2,
+    "q_m_air_extrait": 0.083,
+    "theta_ext": 7.7,
+    "we": 0,
+    "Qv_air_evap_tot": 253
+   },
+   "expect": {
+    "i_ecs_seule": 1,
+    "Qv_air_exterieur_add": 17.427303754266212,
+    "theta_amont": 4.437529668982902
+   },
+   "intermediate": {
+    "rho_ext": 1.2483078019237621,
+    "rho_air_extrait": 1.2683982683982684,
+    "Qv_air_extrait": 235.5726962457338,
+    "Qm_air_exterieur_add": 0.006042955345262717,
+    "Qm_air_mel": 0.08904295534526271
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 20.3,
+    "q_m_air_extrait": 0.117,
+    "theta_ext": 24.9,
+    "we": 0,
+    "Qv_air_evap_tot": 128
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 0,
+    "theta_amont": 20.3
+   },
+   "intermediate": {
+    "rho_ext": 1.1762336354481369,
+    "rho_air_extrait": 1.1987725877940676,
+    "Qv_air_extrait": 351.35938566552903,
+    "Qm_air_exterieur_add": 0,
+    "Qm_air_mel": 0.117
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.105,
+    "theta_ext": -4.8,
+    "we": 0.0037,
+    "Qv_air_evap_tot": 120
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 0,
+    "theta_amont": 20
+   },
+   "intermediate": {
+    "rho_ext": 1.3035574801285161,
+    "rho_air_extrait": 1.2,
+    "Qv_air_extrait": 315,
+    "Qm_air_exterieur_add": 0,
+    "Qm_air_mel": 0.105
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "T_air_extrait": 2.5,
+    "q_m_air_extrait": 0.118,
+    "theta_ext": 18.1,
+    "we": 0.0021,
+    "Qv_air_evap_tot": 227
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 0,
+    "theta_amont": 2.5
+   },
+   "intermediate": {
+    "rho_ext": 1.2021738675749338,
+    "rho_air_extrait": 1.2762250453720507,
+    "Qv_air_extrait": 332.85665529010237,
+    "Qm_air_exterieur_add": 0,
+    "Qm_air_mel": 0.118
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "T_air_extrait": 15.8,
+    "q_m_air_extrait": 0.012,
+    "theta_ext": 30.3,
+    "we": 0,
+    "Qv_air_evap_tot": 186
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 150.5160409556314,
+    "theta_amont": 27.41456006916021
+   },
+   "intermediate": {
+    "rho_ext": 1.155291790306627,
+    "rho_air_extrait": 1.2174515235457064,
+    "Qv_air_extrait": 35.4839590443686,
+    "Qm_air_exterieur_add": 0.04830276289597139,
+    "Qm_air_mel": 0.06030276289597139
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "T_air_extrait": 15.8,
+    "q_m_air_extrait": 0.021,
+    "theta_ext": -11.4,
+    "we": 0.0121,
+    "Qv_air_evap_tot": 182
+   },
+   "expect": {
+    "i_ecs_seule": 1,
+    "Qv_air_exterieur_add": 119.90307167235495,
+    "theta_amont": -2.651257087413289
+   },
+   "intermediate": {
+    "rho_ext": 1.3297554896056973,
+    "rho_air_extrait": 1.2174515235457064,
+    "Qv_air_extrait": 62.09692832764505,
+    "Qm_air_exterieur_add": 0.044289379938027604,
+    "Qm_air_mel": 0.06528937993802761
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 5.6,
+    "q_m_air_extrait": 0.039,
+    "theta_ext": 15.3,
+    "we": 0.0113,
+    "Qv_air_evap_tot": 481
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 369.7501706484642,
+    "theta_amont": 12.978956628212474
+   },
+   "intermediate": {
+    "rho_ext": 1.207175538190396,
+    "rho_air_extrait": 1.262024407753051,
+    "Qv_air_extrait": 111.24982935153584,
+    "Qm_air_exterieur_add": 0.123987044791264,
+    "Qm_air_mel": 0.162987044791264
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "T_air_extrait": 15,
+    "q_m_air_extrait": 0.118,
+    "theta_ext": -0.4,
+    "we": 0,
+    "Qv_air_evap_tot": 473
+   },
+   "expect": {
+    "i_ecs_seule": 1,
+    "Qv_air_exterieur_add": 125.04095563139931,
+    "theta_amont": 10.772692302256539
+   },
+   "intermediate": {
+    "rho_ext": 1.285399853264857,
+    "rho_air_extrait": 1.2208333333333334,
+    "Qv_air_extrait": 347.9590443686007,
+    "Qm_air_exterieur_add": 0.04464656278352727,
+    "Qm_air_mel": 0.16264656278352727
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 8,
+    "q_m_air_extrait": 0.055,
+    "theta_ext": -11.2,
+    "we": 0.0027,
+    "Qv_air_evap_tot": 200
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 41.75767918088737,
+    "theta_amont": 3.778843990177004
+   },
+   "intermediate": {
+    "rho_ext": 1.336232230789773,
+    "rho_air_extrait": 1.2512455516014236,
+    "Qv_air_extrait": 158.24232081911262,
+    "Qm_air_exterieur_add": 0.01549943244568911,
+    "Qm_air_mel": 0.07049943244568911
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.019,
+    "theta_ext": 29.5,
+    "we": 0.0083,
+    "Qv_air_evap_tot": 314
+   },
+   "expect": {
+    "i_ecs_seule": 1,
+    "Qv_air_exterieur_add": 257,
+    "theta_amont": 27.71781391479447
+   },
+   "intermediate": {
+    "rho_ext": 1.1525618305247154,
+    "rho_air_extrait": 1.2,
+    "Qv_air_extrait": 57,
+    "Qm_air_exterieur_add": 0.0822801084569033,
+    "Qm_air_mel": 0.1012801084569033
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "T_air_extrait": 13.3,
+    "q_m_air_extrait": 0.079,
+    "theta_ext": -7.7,
+    "we": 0,
+    "Qv_air_evap_tot": 379
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 147.41945392491468,
+    "theta_amont": 4.765690442895151
+   },
+   "intermediate": {
+    "rho_ext": 1.3207689408217114,
+    "rho_air_extrait": 1.2280824310164165,
+    "Qv_air_extrait": 231.58054607508532,
+    "Qm_air_exterieur_add": 0.05408528778247906,
+    "Qm_air_mel": 0.13308528778247905
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.041,
+    "theta_ext": 8,
+    "we": 0,
+    "Qv_air_evap_tot": 417
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 294,
+    "theta_amont": 11.444502578668063
+   },
+   "intermediate": {
+    "rho_ext": 1.2469750889679716,
+    "rho_air_extrait": 1.2,
+    "Qv_air_extrait": 123,
+    "Qm_air_exterieur_add": 0.10183629893238434,
+    "Qm_air_mel": 0.14283629893238434
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.071,
+    "theta_ext": -3,
+    "we": 0,
+    "Qv_air_evap_tot": 473
+   },
+   "expect": {
+    "i_ecs_seule": 1,
+    "Qv_air_exterieur_add": 260,
+    "theta_amont": 6.913287866296935
+   },
+   "intermediate": {
+    "rho_ext": 1.2977777777777777,
+    "rho_air_extrait": 1.2,
+    "Qv_air_extrait": 213,
+    "Qm_air_exterieur_add": 0.09372839506172839,
+    "Qm_air_mel": 0.1647283950617284
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.075,
+    "theta_ext": 12.6,
+    "we": 0.0107,
+    "Qv_air_evap_tot": 477
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 252,
+    "theta_amont": 16.06157822835694
+   },
+   "intermediate": {
+    "rho_ext": 1.219021305919652,
+    "rho_air_extrait": 1.2,
+    "Qv_air_extrait": 225,
+    "Qm_air_exterieur_add": 0.08533149141437564,
+    "Qm_air_mel": 0.16033149141437564
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.095,
+    "theta_ext": 9.5,
+    "we": 0,
+    "Qv_air_evap_tot": 412
+   },
+   "expect": {
+    "i_ecs_seule": 1,
+    "Qv_air_exterieur_add": 127,
+    "theta_amont": 16.688830024703115
+   },
+   "intermediate": {
+    "rho_ext": 1.240353982300885,
+    "rho_air_extrait": 1.2,
+    "Qv_air_extrait": 285,
+    "Qm_air_exterieur_add": 0.04375693215339233,
+    "Qm_air_mel": 0.13875693215339233
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Aut_fr": 1,
+    "T_air_extrait": 5.9,
+    "q_m_air_extrait": 0.053,
+    "theta_ext": -6.7,
+    "we": 0,
+    "Qv_air_evap_tot": 165
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 13.651535836177475,
+    "theta_amont": 4.815843841276154
+   },
+   "intermediate": {
+    "rho_ext": 1.31580923770184,
+    "rho_air_extrait": 1.260666905700968,
+    "Qv_air_extrait": 151.3484641638225,
+    "Qm_air_exterieur_add": 0.0049896713783500095,
+    "Qm_air_mel": 0.05798967137835001
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 3,
+    "q_m_air_extrait": 0.041,
+    "theta_ext": 25.5,
+    "we": 0,
+    "Qv_air_evap_tot": 145
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 29.13651877133106,
+    "theta_amont": 7.2329210742385985
+   },
+   "intermediate": {
+    "rho_ext": 1.1738693467336683,
+    "rho_air_extrait": 1.2739130434782608,
+    "Qv_air_extrait": 115.86348122866895,
+    "Qm_air_exterieur_add": 0.009500685071165459,
+    "Qm_air_mel": 0.05050068507116546
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "T_air_extrait": 7.8,
+    "q_m_air_extrait": 0.095,
+    "theta_ext": 10,
+    "we": 0,
+    "Qv_air_evap_tot": 115
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 0,
+    "theta_amont": 7.8
+   },
+   "intermediate": {
+    "rho_ext": 1.2381625441696114,
+    "rho_air_extrait": 1.2521367521367521,
+    "Qv_air_extrait": 273.1331058020478,
+    "Qm_air_exterieur_add": 0,
+    "Qm_air_mel": 0.095
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 0,
+    "Aut_fr": 0,
+    "T_air_extrait": 0.1,
+    "q_m_air_extrait": 0.02,
+    "theta_ext": -3.4,
+    "we": 0,
+    "Qv_air_evap_tot": 469
+   },
+   "expect": {
+    "i_ecs_seule": 1,
+    "Qv_air_exterieur_add": 413.0750853242321,
+    "theta_amont": -2.9861219711671128
+   },
+   "intermediate": {
+    "rho_ext": 1.2997032640949555,
+    "rho_air_extrait": 1.2874404979860856,
+    "Qv_air_extrait": 55.924914675767916,
+    "Qm_air_exterieur_add": 0.14913195464227963,
+    "Qm_air_mel": 0.16913195464227965
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 11.3,
+    "q_m_air_extrait": 0.064,
+    "theta_ext": -1.6,
+    "we": 0,
+    "Qv_air_evap_tot": 462
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 275.701023890785,
+    "theta_amont": 3.4688921202591887
+   },
+   "intermediate": {
+    "rho_ext": 1.2910832719233603,
+    "rho_air_extrait": 1.2367217727752373,
+    "Qv_air_extrait": 186.298976109215,
+    "Qm_air_exterieur_add": 0.09887582777709311,
+    "Qm_air_mel": 0.1628758277770931
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 20,
+    "q_m_air_extrait": 0.027,
+    "theta_ext": -4,
+    "we": 0,
+    "Qv_air_evap_tot": 126
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 45,
+    "theta_amont": 10.971399123937129
+   },
+   "intermediate": {
+    "rho_ext": 1.3026022304832714,
+    "rho_air_extrait": 1.2,
+    "Qv_air_extrait": 81,
+    "Qm_air_exterieur_add": 0.01628252788104089,
+    "Qm_air_mel": 0.043282527881040894
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Aut_ch": 1,
+    "Aut_fr": 0,
+    "T_air_extrait": 11.1,
+    "q_m_air_extrait": 0.094,
+    "theta_ext": -4.8,
+    "we": 0.0057,
+    "Qv_air_evap_tot": 220
+   },
+   "expect": {
+    "i_ecs_seule": 0,
+    "Qv_air_exterieur_add": 0,
+    "theta_amont": 11.1
+   },
+   "intermediate": {
+    "rho_ext": 1.3019879810974573,
+    "rho_air_extrait": 1.2375923970432947,
+    "Qv_air_extrait": 273.43412969283276,
+    "Qm_air_exterieur_add": 0,
+    "Qm_air_mel": 0.094
+   }
+  }
+ ]
+}

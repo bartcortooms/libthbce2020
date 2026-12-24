@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 199 |
-| Contradictions | Two places in the text disagree | 685 |
-| Gaps | The text does not say what to do, or leaves something undefined | 859 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 406 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 204 |
+| Contradictions | Two places in the text disagree | 697 |
+| Gaps | The text does not say what to do, or leaves something undefined | 865 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 407 |
 
 ## Errors
 
@@ -351,6 +351,53 @@ Status: No official answer known. The 2012 text agrees.
 In 2012: Eq. 53, p. 76, prints the same factor in all four lines.
 
 Status: No official answer known. Two editions print it.
+
+### Are the flows of air multiplied, as printed, or subtracted and added?
+
+[Air that reaches the hot-water heat pump of a compact ventilation unit](components/compact-unit-air-for-hot-water.yaml), `signs-between-the-flows` · The formulas for Qv_air_exterieur_add and Qm_air_mel, p. 1743
+
+- `subtracted-and-added` **(chosen)**: The outdoor air is the total less the stale air, and the mixture is the sum of the two.
+- `multiplied`: Both are products. A flow times a flow has the wrong unit, so this cannot be calculated.
+
+Status: The units settle it. No official answer known.
+
+### How much cold reaches the rooms if a part of it comes with the hot water?
+
+[What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating](components/compact-unit-in-an-hour.yaml), `cold-that-is-handed-on` · Qfou in the box of results for cooling, p. 1752, with Qfou_rejet_ECS on p. 1748
+
+- `what-was-used` **(chosen)**: That of the unit and the part of the cold from the hot water that was needed.
+- `all-that-was-left`: That of the unit and all the cold that the hot water left, also if that is more than was asked.
+- `unit-alone`: Only that of the unit. The rooms then lack the cold from the hot water.
+- `multiplied`: The two are multiplied, as printed. The result has no unit of energy and is 0 in every hour without hot water. This is not calculated here.
+
+Status: The units settle that it is no product. No official answer known.
+
+### Is the heat of all units multiplied by their number once more?
+
+[What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating](components/compact-unit-in-an-hour.yaml), `heat-at-the-source-of-several-units` · Φrejet and Φrejet_exp_ECS, pp. 1747, 1752 and 1757
+
+- `heat-of-one-unit` **(chosen)**: No. The heat and the electricity in the brackets are those of one unit. For cooling the cold from the hot water stays out too, because that heat is in the tank.
+- `as-printed`: Yes. Qfou in the brackets already has the number of units. With two units more heat leaves the source than there is.
+
+Status: The balance settles it. No official answer known. No effect on heating and hot water with one unit.
+
+### Which of the two paths does a compressor take that only switches on and off?
+
+[What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating](components/compact-unit-in-an-hour.yaml), `two-kinds-of-compressor` · The two boxes « Fonc_compr = 1 », pp. 1747, 1752 and 1757
+
+- `the-path-for-cycles` **(chosen)**: That for cycles. The number there should be 2.
+- `no-path`: None. Both boxes print 1, so a compressor with the number 2 cannot be calculated.
+
+Status: The text itself settles it. No official answer known.
+
+### What is the greatest power that the exchanger of the tank gets?
+
+[What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating](components/compact-unit-in-an-hour.yaml), `greatest-power-for-the-tank` · Pmax = Qfou, pp. 1747, 1752 and 1757, with p. 1149
+
+- `full-load` **(chosen)**: The power at full load. exchanger-of-a-tank-heater takes Pfou_pc_brut of heat-pump-at-full-load.
+- `what-was-given`: The heat that was given, as printed. This is not calculated here.
+
+Status: No official answer known.
 
 ### Is half of the design difference added or subtracted?
 
@@ -3226,6 +3273,116 @@ Status: Settled by the equations and Table 8.
 In 2012: Eq. 50, p. 75, prints the setpoint of the hour. That edition has no other sheet with this limit.
 
 Status: The equation of this sheet. No official answer known.
+
+### Does the unit add outdoor air in every hour with hot water, or only when it makes nothing but hot water?
+
+[Air that reaches the hot-water heat pump of a compact ventilation unit](components/compact-unit-air-for-hot-water.yaml), `hours-with-outdoor-air` · The formulas on p. 1743, against p. 1742
+
+- `every-hour` **(chosen)**: In every hour.
+- `hot-water-only`: Only outside the seasons for heating and cooling.
+
+Status: No official answer known.
+
+### When does the unit count as one that only makes hot water?
+
+[Air that reaches the hot-water heat pump of a compact ventilation unit](components/compact-unit-air-for-hot-water.yaml), `season-for-hot-water-only` · The two boxes for a machine without demand, p. 1743, with idECS_seule on p. 1737, against p. 675
+
+- `neither-season` **(chosen)**: When it is neither the heating nor the cooling season.
+- `not-the-heating-season`: When it is not the heating season, also while the unit cools.
+
+Status: No official answer known.
+
+### How much cold does the hot water leave for the rooms, the heat less all or less 60 % of the electricity of the compressor?
+
+[What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating](components/compact-unit-in-an-hour.yaml), `cold-from-the-hot-water` · Φrejet_exp_ECS, p. 1747, against Φrejet in the same box, with p. 650
+
+- `less-60-percent` **(chosen)**: The heat for the water less 60 % of the electricity of the compressor.
+- `less-all`: The heat less all of it. The cold is then smaller.
+
+In 2012: Page 627 has the formula of p. 650 for the other direction (Eq. 1032).
+
+Status: No official answer known.
+
+### Is the load for heating and cooling counted against the whole hour or against the time that hot water left?
+
+[What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating](components/compact-unit-in-an-hour.yaml), `load-after-hot-water` · LR, pp. 1752 and 1757, against Eqs. 1293 and 1299, pp. 813 and 816
+
+- `whole-hour` **(chosen)**: Against the whole hour. A unit that works at full power in the half hour that is left has a load of 0.5.
+- `time-left`: Against the time that is left, as in sheet 8.23. This is not calculated here.
+
+Status: No official answer known. No effect in an hour without hot water.
+
+### Which power at rest is taken from the power at full load to get that of the compressor?
+
+[What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating](components/compact-unit-in-an-hour.yaml), `power-at-rest-while-it-makes-hot-water` · Pcomp_pc with Paux_ECS, Waux_Fr and Waux_Ch, pp. 1747, 1752 and 1757, against Eq. 1305, p. 816
+
+- `part-of-this-service` **(chosen)**: The part that belongs to this service in this hour. The compressor then has a little more power at a small load.
+- `whole-power-at-rest`: All of it, as in sheet 8.23.
+
+Status: No official answer known.
+
+### Under which use is the electricity for cooling and heating counted?
+
+[What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating](components/compact-unit-in-an-hour.yaml), `row-of-the-use` · Qcef(3 ; 50) on pp. 1752 and 1757, against p. 753 and the title of each figure
+
+- `its-own` **(chosen)**: Cooling under cooling (2) and heating under heating (1).
+- `hot-water`: Both under hot water (3), as printed. This is not calculated here.
+
+Status: Table 403 settles it. No official answer known.
+
+### Is hot water calculated with the loss of a machine at part load?
+
+[What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating](components/compact-unit-in-an-hour.yaml), `part-load-for-hot-water` · Page 1747, against pp. 809, 810 and 817
+
+- `with-the-loss` **(chosen)**: Yes. The data for part load have a set of their own for hot water.
+- `always-at-full-load`: No, as for other machines with several services. Enter 1 for LRcontmin_util and Ccp_util and 0 for D_eq.
+
+Status: The text itself settles it. No official answer known.
+
+### Which tables hold for heating and cooling, those for water or those for air?
+
+[What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating](components/compact-unit-in-an-hour.yaml), `tables-for-the-rooms` · Tables 408 and 412, pp. 1749 and 1754, against pp. 1736, 1742 and 1705
+
+- `air-as-sheet-16.18` **(chosen)**: Those for air, with the results of the conversion of sheet 16.18.
+- `water-as-printed`: Those for water, printed for this unit, with rows from 23.5 to 60 °C for heating and 4 to 26 °C for cooling. They have the numbers of heating-water of heat-pump-performance-table and cooling-water of cooling-machine-performance-table.
+
+Status: No official answer known.
+
+### Do the rooms get the cold of the hot water in an hour in which hot water needs the unit at full power all the time?
+
+[What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating](components/compact-unit-in-an-hour.yaml), `hour-full-of-hot-water` · Qreq_corr and the case Rpuis_dispo = 0, p. 1748, against p. 676
+
+- `still-counted` **(chosen)**: Yes. It lowers the demand, and the rest of the demand is still missing.
+- `not-called`: No. The unit is not called for cooling when no time is left, and the whole demand goes on to the next hour.
+
+Status: No official answer known.
+
+### Does the heat at the source contain the power at rest?
+
+[What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating](components/compact-unit-in-an-hour.yaml), `power-at-rest-in-the-heat-at-the-source` · Φrejet, pp. 1747, 1752 and 1757, against Eqs. 1332 to 1334, p. 820
+
+- `with-it` **(chosen)**: Yes, all the electricity of the unit counts, as printed.
+- `without-it`: No, only that of the compressor, as in sheet 8.23. This is not calculated here.
+
+Status: No official answer known.
+
+### Is the heat limited by what the stale air can give?
+
+[What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating](components/compact-unit-in-an-hour.yaml), `limit-of-the-air` · The three boxes for full load, pp. 1743, 1748 and 1753, against Eqs. 1291 and 1292, p. 813
+
+- `no-limit` **(chosen)**: No. Do not run heat-pump-extract-air-limit for this unit.
+- `limited`: Yes, as for other machines on extracted air. The smaller of the two powers is given here as Pfou_pc_brut.
+
+Status: No official answer known.
+
+### Which comes first in an hour with a demand for both, hot water or cooling?
+
+[What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating](components/compact-unit-in-an-hour.yaml), `hot-water-before-cooling` · Qreq_corr, p. 1748, against p. 667
+
+- `hot-water` **(chosen)**: Hot water. Its cold then lowers the demand for cooling in the same hour.
+- `cooling-alone`: Cooling, and the unit then makes no hot water in that hour. This is not calculated here.
+
+Status: Page 1748 settles it for this unit. No official answer known.
 
 ### Is 0.8 the part of the air that the coil cools, or the part that passes it by?
 
@@ -10137,6 +10294,62 @@ Status: No official answer known.
 In 2012: Table 7, p. 71, says as little. Figure 6, p. 75, draws the limits for a setpoint of 28 °C, where Figure 13, p. 76, now has 26 °C.
 
 Status: Read from Eq. 30 and p. 1402. No official answer known.
+
+### What if the ventilation gives more air than the unit needs at the evaporator?
+
+[Air that reaches the hot-water heat pump of a compact ventilation unit](components/compact-unit-air-for-hot-water.yaml), `more-stale-air-than-the-total` · The formula for Qv_air_exterieur_add, p. 1743
+
+- `no-outdoor-air` **(chosen)**: No outdoor air is added, and all the stale air passes.
+- `negative-flow`: The flow of outdoor air is below 0, and the mixture is warmer than the stale air while it is colder outside.
+
+Status: Table 403 settles it. No official answer known.
+
+### With which density does the mass of the stale air become a volume?
+
+[Air that reaches the hot-water heat pump of a compact ventilation unit](components/compact-unit-air-for-hot-water.yaml), `density-of-the-stale-air` · ρair_extrait, pp. 1741 and 1743
+
+- `at-its-temperature` **(chosen)**: That of dry air at the temperature behind the exchanger.
+- `reference`: The reference density, 1.2 kg/m³.
+
+Status: No official answer known.
+
+### What is the common power at rest?
+
+[What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating](components/compact-unit-in-an-hour.yaml), `common-power-at-rest` · Paux_commune, pp. 1743 to 1757, which Table 403 does not have
+
+- `from-the-heating` **(chosen)**: The share at rest of the heating times the power absorbed at the pivot for heating.
+- `one-for-each-service`: One value for each service, from its own pivot.
+
+Status: Pages 1686 and 1764 settle it. No official answer known.
+
+### What stands in the lines that the boxes of the figures cut off, and what are COP_pc_net, COP_LRcontmin_net and Pcompma_LR?
+
+[What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating](components/compact-unit-in-an-hour.yaml), `lines-that-the-figures-cut-off` · The four boxes of pp. 1747, 1752 and 1757
+
+- `as-sheet-8.23` **(chosen)**: What sheet 8.23 has there (Eqs. 1302, 1306, 1307, 1309 and 1316), and for COP_LRcontmin_net the product of COP_pc_net and CCP_net.
+- `no-cost-of-the-starts`: The same, but the starts cost nothing, because no formula for them can be seen.
+
+Status: Page 1809 settles it for a figure of the same form. No official answer known.
+
+### Is the electricity of the fan for the added outdoor air a part of Q_cons, and where is it counted?
+
+[What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating](components/compact-unit-in-an-hour.yaml), `fan-for-the-added-air` · Waux_pro, p. 1747, with Eq. 1960, p. 1163
+
+- `on-top` **(chosen)**: It comes on top. Q_cons_sto holds both.
+- `inside`: It is a part of Q_cons already.
+
+Status: No official answer known.
+
+### Does the unit use its power at rest for heating and cooling outside their seasons?
+
+[What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating](components/compact-unit-in-an-hour.yaml), `runs-out-of-season` · The boxes for a machine without demand, pp. 1748 and 1753, with p. 819
+
+- `not-called` **(chosen)**: No. The unit is not called for that service, and its results are 0.
+- `in-every-hour`: Yes, in both runs of every hour. The power at rest is then counted twice.
+
+In 2012: Page 789 says that a machine is off outside its season and absorbs 0 then.
+
+Status: No official answer known.
 
 ### Which emitters can dry the air?
 
@@ -18651,6 +18864,15 @@ Status: The text itself settles it.
 In 2012: Pages 71 and 74 have the same symbol and words.
 
 Status: Table 52 and p. 319 settle the symbol. No official answer known on the words of p. 79.
+
+### Does the unit lose time to change from hot water to cooling?
+
+[What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating](components/compact-unit-in-an-hour.yaml), `time-to-change-over` · RECS-REF, p. 1740, against Eq. 1294, p. 814
+
+- `no-time` **(chosen)**: No. The time is 0 for this unit.
+- `a-quarter`: A quarter of an hour, as in sheet 8.23. This is not calculated here.
+
+Status: The text itself settles it. No official answer known.
 
 ### Does Qsys_fr in Eqs. 820 and 822 include the cold that dries the air?
 

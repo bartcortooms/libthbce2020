@@ -11,6 +11,7 @@ summary: >
   This component does the hot water. It says how much heat the machine gives, how much electricity that takes, how much heat it draws from the air, the water or the soil, and which part of the hour is gone.
 how_often: { is: hour }
 how_to_use: >
+  Not for the unit of sheet 16.19: that is compact-unit-in-an-hour, in its run for hot water.
   Run it once per hour for the hot water of a machine that also heats, before its heating and after heat-pump-at-full-load for hot water. Use it all year, also in summer, when the machine makes hot water only. A machine that never heats rooms is for heat-pump-in-an-hour.
   Such a machine takes its heat from outdoor air, ground water, brine or the soil (Table 148, p. 760). The machine of sheet 16.6 takes it from extracted air, alone or mixed with outdoor air: extract-air-heat-pump-source and extract-air-heat-pump-at-full-load come before this component.
   Then give tau_charge to demand-on-one-of-several-heaters as R_fonctecs. It gives back the part of the hour that is left, and heat-pump-in-an-hour does the heating with that part.

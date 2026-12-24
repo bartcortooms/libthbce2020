@@ -78,9 +78,9 @@ inputs:
 
 state:
   Q_req_tot_ar_ch_1: { unit: Wh, from: generation-control.Q_req_tot_ar, run: heating, meaning: 'heat asked of the generation in the hour before, with what was left over then', initial: { is: 0, because: Before the first hour nothing was asked } }
-  Q_fou_ch_1: { unit: Wh, from: [heat-of-several-heaters.Q_fou_tot, heat-pump-in-an-hour.Q_fou], take: one, run: heating, meaning: heat that the generation gave in the hour before, initial: { is: 0, because: Before the first hour nothing was given } }
+  Q_fou_ch_1: { unit: Wh, from: [heat-of-several-heaters.Q_fou_tot, heat-pump-in-an-hour.Q_fou, compact-unit-in-an-hour.Q_fou], take: one, run: heating, meaning: heat that the generation gave in the hour before, initial: { is: 0, because: Before the first hour nothing was given } }
   Q_req_tot_ar_fr_1: { unit: Wh, from: demand-and-temperature-for-cooling.Q_req_tot_ar_fr, meaning: 'the same as the first for cold, a positive number. 0 for a unit that only heats', initial: { is: 0, because: Before the first hour nothing was asked } }
-  Q_fou_fr_1: { unit: Wh, from: heat-pump-in-an-hour.Q_fou, run: cooling, meaning: 'cold that the machine gave in the hour before, a positive number', initial: { is: 0, because: Before the first hour nothing was given } }
+  Q_fou_fr_1: { unit: Wh, from: [heat-pump-in-an-hour.Q_fou, compact-unit-in-an-hour.Q_fou], take: one, run: cooling, meaning: 'cold that the machine gave in the hour before, a positive number', initial: { is: 0, because: Before the first hour nothing was given } }
   rho_air_souffle_recalcule_1: { unit: kg/m**3, from: balanced-ventilation-with-a-heat-pump.rho_air_souffle_recalcule, meaning: 'density of the air behind the supply fan in the hour before, printed ρair_souffle(recalculé)(h−1)', initial: { is: 1.2, because: 'The note at Eq. 3231 (p. 1724) gives the reference density as first value' } }
 
 functions:
