@@ -32,7 +32,7 @@ things:
   cooler:
     is: 'the cooler, the cold side of the same heat pump, with the correction for the cold that comes with the hot water'
     part_of: generation
-    words: [cools-rooms, not-in-a-cascade, cools-while-making-hot-water, heater-without-a-tank]
+    words: [cools-rooms, not-in-a-cascade, cools-while-making-hot-water, heater-without-a-tank, not-for-a-water-loop]
     runs: { heat-pump-air-source: all, heat-pump-at-full-load: [cooling], heat-pump-in-an-hour: [cooling], demand-on-a-machine-that-cools: all, source-electricity-by-use: all, electricity-of-one-machine: all, heat-pump-air-source-fans: all, demand-shares-of-a-generation: [cooling], cold-from-making-hot-water-data: all, cold-from-making-hot-water: all }
 
 has_none:

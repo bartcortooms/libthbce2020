@@ -19,7 +19,7 @@ from follow import ADDRESS, Building, component_of
 from order import ELEMENT, Order, Sources, address, component, listed
 from order import join as inside_of, surfaces
 from order import read as read_json
-from thspec import ROOT, Component
+from thspec import ROOT, Component, serves
 from values import ELEMENTS, OF_HOUSE, Files, own
 from year import weather as mild_weather
 
@@ -52,11 +52,12 @@ FIRST = {'theta_i_first': lambda j: 19, 'theta_mq_first': lambda j: 18, 'theta_o
 # The rules that given.json has in words
 RULES = [
     ('air-entering-a-group', '', 'omega_o', 'all_of(0, 0, 0)'),
-    ('air-entering-a-group', '', 'theta_o', 'all_of(0, [outdoor-climate.theta_ext], 0)'),
+    ('air-entering-a-group', '', 'theta_o', 'all_of(0, own([zone-air-balance.T_neuf_EA]), 0)'),       # given.json has theta_ext here. Nothing reads this number for an inlet
     ('air-entering-a-group', '', 'q_m', 'all_of(own([zone-air-balance.q_m_neuf_def]), own([zone-air-balance.q_m_neuf_EA]), [window-airflow.Qma_j])'),
 ]
 FROM_THE_HALL = {'origin': lambda j: 'hall', 'q_m': lambda j: j.now['zone-air-balance', '']['q_m_hall'][j.home.groups.index(j.group)],      # and one more for a group that takes air from the hall
                  'theta_o': lambda j: j.now['imaginary-hall', '']['theta_hall'], 'omega_o': lambda j: j.now['imaginary-hall', '']['omega_hall']}
+OF_THE_HALL = {'zone-air-balance.q_m_hall', 'imaginary-hall.theta_hall', 'imaginary-hall.omega_hall'}      # what these add to the rules above
 IN_BBIO = {'omega_o': '[bbio-ventilation.omega_air_souffle]', 'theta_o': '[bbio-ventilation.T_air_souffle]', 'q_m': '[bbio-ventilation.q_m_spec_souffle]'}      # the fourth flow there
 
 
@@ -231,7 +232,7 @@ class Joined(Home):
         if named != sorted(named):
             raise SystemExit(f'{data["building"]}: the groups stand in another order in the file of the house')
         self.absent = {self.step(one) for one in listed(data.get('without'))}       # calculations of the building that this one has not: nothing takes a result of them
-        self.takes = {}
+        self.takes, self.not_from = {}, {}
         for item in data.get('given') or []:       # a rule of the building, before every link
             if 'all_0' in item:                    # not calculated in an hour in which this holds: every result is 0
                 self.idle[self.step(item['all_0'])] = Rule(re.sub(r"(?<=\[)([\w-]+(?:@[\w/-]+)?\.\w+)(?=\])", self.inside, item['if']))
@@ -245,6 +246,8 @@ class Joined(Home):
                     name, tag = self.step(head.partition('/')[0] + (f'/{run}' if run else ''))
                     if 'is' in item:
                         self.own[name, tag, key] = Rule(re.sub(r"(?<=[\['])([\w-]+(?:@[\w/-]+)?\.\w+)(?=[\]'])", self.inside, str(item['is'])))
+                    for source in listed(item.get('not_from')):        # a source that the known home keeps away, and why that is right here
+                        self.not_from[name, tag, key, source] = str(item.get('because') or '').strip()
                     if 'first_pass' in item:
                         first = item['first_pass']
                         self.first[name, tag, key] = Rule(re.sub(r"(?<=[\['])([\w-]+(?:@[\w/-]+)?\.\w+)(?=[\]'])", self.inside, first)) if isinstance(first, str) else first
@@ -372,6 +375,34 @@ class Joined(Home):
         if self.of_the_house(full[0]) and not emitter:
             return self.files.find(name, tag, key, item)
         return (TIMETABLE, None) if key in self.files.hourly else (None, None)
+
+
+    def kept_away(self, name, tag, key, item, emitter=None):
+        """(what keeps them away, sources): what this building has for an input, while a file of the known homes decides and does not take it. Nothing if the building's own file gives the input.
+
+        The words of `only_with` do not count here: a word that is missing in the building is a way to lose a source."""
+        rule, sources = self.rule(name, tag, key), listed(item.get('from'))
+        if (name, tag, key) in self.own or not sources:
+            return '', []
+        links = self.links(name, tag, key, item, emitter) if rule is None else []
+        place, value = self.value(name, tag, key, item, emitter) if rule is None and not links else (None, None)
+        if rule is not None:
+            by = 'a rule of given.json'
+            taken = {f'{source}.{output}' for source, output in re.findall(r'\[([\w-]+)(?:@[\w/-]+)?\.(\w+)\]', rule.text)} if isinstance(rule, Rule) else set()
+            taken |= OF_THE_HALL if name == 'air-entering-a-group' else set()
+        elif links and not any(source in self.building.places for source, *_ in links):
+            by, taken = 'a step of order.yaml', {f'{source}.{output}' for source, _, output in links}
+        elif value is not None and place.startswith('house') and not isinstance(self.files, OwnFiles):
+            by, taken = place, set()
+        else:
+            return '', []
+        calculated = {source for source, _ in self.calculated}
+        if rule is not None:
+            here = calculated | set(self.building.places)
+        else:          # a number or a step of the home can be right beside what the house itself has, but not without a word beside a machine of this building
+            here = {source for source, places in self.building.places.items() if source in calculated and not all(self.of_the_house(thing) for thing, _ in places)}
+        full = [(source, output or key) for source, _, output in (one.partition('.') for one in sources)]
+        return by, [f'{source}.{output}' for source, output in full if source in here and f'{source}.{output}' not in taken and serves(item, key, source, output, tag.rpartition('/')[2])]
 
 
 class Join:
@@ -866,7 +897,7 @@ def asked(home, name, tag, c):
 
 
 def sources_of(data):
-    home, lines, faults, used = Joined(data), [], [], set()
+    home, lines, faults, used, needed = Joined(data), [], [], set(), set()
     for part, hour in (('once', 0), ('hour', 1), ('hour', 9), ('hour', 33), ('hour', 25), ('end', 0)):
         steps = home.of_hour(hour) if part == 'hour' else home.steps(part)
         for at, (step, tag) in enumerate(steps):
@@ -882,6 +913,9 @@ def sources_of(data):
                 place, value = home.value(step, tag, key, item, emitter) if rule is None else (None, None)
                 if place and hasattr(home.files, 'label'):
                     place = place.replace('house-flats.json', home.files.label).replace('house.json', home.files.label)
+                by, away = home.kept_away(step, tag, key, item, emitter)
+                needed |= {(step, tag, key, source) for source in away}
+                faults += [f'{where}.{key}: {by} keeps away {source}, which this building has. Give the input in given with `is`, or say there with `not_from` and `because` why it does not count' for source in away if not home.not_from.get((step, tag, key, source))]
                 first_pass = (step, tag, key) in home.first and (step, tag) in steps[at + 1:]
                 if part == 'hour' and not state and not item.get('step') and not first_pass:
                     faults += [f'{where}.{key}: {full_address(home, source, t)}.{output} comes later in the hour, or not at all' for source, t, output in links
@@ -918,6 +952,7 @@ def sources_of(data):
                         faults.append(f'{where}.{key}: its links stand in the order {", ".join(lists[key])}, and those of {first} in the order {", ".join(lists[first])}. Name them in given')
     faults += [f'data: {one}@{scope}.{key} is used by nothing' for scope, one, key in home.values.keys() - used]
     faults += [f'given: {full_address(home, step, tag)}.{key}: there is no such input' for step, tag, key in {**home.own, **home.first} if key not in component(step)['inputs'] and key not in (component(step).get('state') or {})]
+    faults += [f'given: {full_address(home, step, tag)}.{key}: not_from {source}, and nothing keeps it away' for step, tag, key, source in home.not_from.keys() - needed]
     faults += [f'data: {row["at"]}, {row["component"]}: no source' for row in home.data['data'] if not str(row.get('source', '')).strip()]
     return list(dict.fromkeys(lines)), sorted(set(faults))
 

@@ -72,6 +72,9 @@ calculations:      # in this order: the Cep needs the DH
         - recovered-losses@one-sided-flats
       end: [summer-degree-hours@crossing-flats, summer-degree-hours@one-sided-flats]
     given:
+      # the generations have no say in the summer comfort: p. 554 applies its rule to the energy use only
+      - { input: [running-season-of-a-group@crossing-flats.Aut_ch, running-season-of-a-group@one-sided-flats.Aut_ch], not_from: season-of-a-generation.Aut_ch, because: 'p. 554, and the reading summer-comfort of running-season-of-a-group: the group keeps its own season' }
+      - { input: [running-season-of-a-group@crossing-flats.Aut_fr, running-season-of-a-group@one-sided-flats.Aut_fr], not_from: season-of-a-generation.Aut_fr, because: 'p. 554, and the reading summer-comfort of running-season-of-a-group: the group keeps its own season' }
       # in the summer comfort the boiler room has a season while one of the groups has (ours, as in the known flats)
       - { input: [generation-control@generation/heating.Aut_ch, generation-control@generation/hot-water.Aut_ch, air-around-the-generation@generation.Aut_ch, combustion-boiler@boiler.Aut_ch], is: 'max([running-season-of-a-group@crossing-flats.Aut_ch_eff], [running-season-of-a-group@one-sided-flats.Aut_ch_eff])' }
       - { input: air-around-the-generation@generation.Aut_fr, is: 0 }

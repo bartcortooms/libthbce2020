@@ -135,6 +135,10 @@ data:
     component: recovered-losses
     source: "the floor has no fans"
     values: { W_aux_vent_em: [] }
+  - at: group
+    component: recovered-losses
+    source: "the tank stands beside its own generation, and generation-totals has its losses and those of its heaters already (p. 1338 is about tanks in the homes)"
+    values: { phi_dec_vc_sto: [], phi_dec_vc_gnr: [] }
   - at: building
     component: energy-use-of-a-zone-or-building
     source: "the emitters have no fans of their own (p. 524)"

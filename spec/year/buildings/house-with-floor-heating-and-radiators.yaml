@@ -71,6 +71,9 @@ calculations:      # in this order: the Cep needs the DH
     hours:
       warm: { after: 4400, first_with: '[heat-pump-hot-water-before-heating@pump/hot-water.Q_fou] > 0' }
     given:
+      # the generations have no say in the summer comfort: p. 554 applies its rule to the energy use only
+      - { input: running-season-of-a-group@group.Aut_ch, not_from: season-of-a-generation.Aut_ch, because: 'p. 554, and the reading summer-comfort of running-season-of-a-group: the group keeps its own season' }
+      - { input: running-season-of-a-group@group.Aut_fr, not_from: season-of-a-generation.Aut_fr, because: 'p. 554, and the reading summer-comfort of running-season-of-a-group: the group keeps its own season' }
       - { input: [group-heat-balance@group/convective-power.phi_sys_conv, group-gains@group/radiant-power.phi_sys_rad], is: 1080 }      # 10 W/m² × 108 m² (p. 319)
       # which table each use of the machine takes
       - { for: heat-pump-at-full-load@pump/heating, takes: [heat-pump-performance-table@heating-data] }

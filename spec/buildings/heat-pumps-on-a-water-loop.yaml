@@ -9,12 +9,12 @@ things:
   generation:
     is: "the loop with all that is on it, a generation of its own (p. 637)"
     part_of: building
-    words: [heats-rooms, cools-rooms, heats-or-cools]
-    runs: { demand-shares-of-a-generation: [heating, cooling], temperature-of-a-generation: all, demand-and-temperature-for-cooling: all, ground-temperature-of-the-month: all, heat-pump-water-source: all, balance-of-a-water-loop: all, generation-totals: all, heat-pump-source-pumps: all }
+    words: [heats-rooms, cools-rooms, heats-or-cools, on-a-water-loop]
+    runs: { demand-shares-of-a-generation: [heating, cooling], temperature-of-a-generation: all, demand-and-temperature-for-cooling: all, ground-temperature-of-the-month: all, heat-pump-water-source: all, balance-of-a-water-loop: all, generation-totals: all, warnings-for-weak-coolers: all, heat-pump-source-pumps: all }
   pump:
     is: "the heat pump of the group"
     part_of: generation
-    words: [heats-rooms, cools-rooms, heats-or-cools, on-a-water-loop]
+    words: [heats-rooms, cools-rooms, heats-or-cools, on-a-water-loop, not-for-a-water-loop]
     words_for: { heating: [heater-without-a-tank] }
     runs: { demand-on-heat-pumps-of-a-water-loop: all, heat-pump-at-full-load: [heating, cooling], heat-pump-in-an-hour: [heating, cooling], source-electricity-by-use: all, electricity-of-one-machine: all }
   boiler:
@@ -39,6 +39,9 @@ left_out:
   - { components: [hot-water-pipes-between-groups, loop-heater-with-computers], page: '688, 1339, 1390', because: 'the hot water with its pipes is left out. It would come on top' }
 
 expected:
+  - { input: warnings-for-weak-coolers@generation.Q_req_tot_ar_fr, from: balance-of-a-water-loop@generation.Q_tot_froid, page: '643, 644, 673, 688', because: 'Page 673 has the steps after the calculation done for a loop too. What is left over there is what its tower could not take away (p. 644)' }
+  - { input: warnings-for-weak-coolers@generation.Q_fou_fr, from: cooling-tower-on-a-water-loop@tower.Q_fou, page: '644', because: 'the heat that the tower takes out of the loop. The heat pump on the loop cools the rooms, and its rest waits for the group alone (p. 639)' }
+  - { input: demand-and-temperature-for-cooling@generation.Q_fou_fr_1, from: heat-pump-in-an-hour@pump/cooling.Q_fou, page: '639, 673', because: 'the cold given to the rooms. The tower gives them none. With air this has no effect on the temperature (Eq. 1013, p. 672)' }
   - { input: cooling-pipes-between-groups@building.Q_sys_fr_ds, from: cooling-need-with-drying@building.Q_sys_fr_tot_em, page: '759, 527, 529, 585', because: 'the machine cools the air of the rooms itself, so its coil dries it. The cold with that share (Eq. 828) passes a fictitious network (Eq. 872)' }
   - { input: demand-on-heat-pumps-of-a-water-loop@pump.Q_req_gr_ch, from: demand-shares-of-a-generation@generation/heating.Q_req_gr, page: '633, 639' }
   - { input: demand-on-heat-pumps-of-a-water-loop@pump.Q_req_gr_fr, from: demand-shares-of-a-generation@generation/cooling.Q_req_gr, page: '633, 638' }
