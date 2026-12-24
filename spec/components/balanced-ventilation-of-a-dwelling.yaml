@@ -60,7 +60,7 @@ inputs:
   R_rep: { unit: m**2*K/W, per: group, meaning: 'thermal resistance of the extract ducts outside the heated volume (Table 61, p. 344). We saw no default value' }
   R_sou: { unit: m**2*K/W, per: group, meaning: the same for the supply ducts }
   Dugd: { unit: h, per: terminal, meaning: 'hours per week at the high flow (Table 61, p. 344). Give one list: Dugd of both runs of balanced-ventilation-flows, for every group' }
-  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. If the project ties it to a ground water loop (Type_Surventilation_PH = 1, p. 347), also 1 while the pump of that loop runs outside the heating season, see stronger-ventilation-with-the-pump of ground-water-loop. 0 in a home without this function. Sheet 6.3 prints irafinocc_activé' }
+  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. 0 in a home without this function. Sheet 6.3 prints irafinocc_activé' }
   Pvent_base_rep: { unit: W, meaning: 'electric power of the extract fan at the normal flow (Table 61, p. 344). See the reading flow-of-the-fan-power' }
   Pvent_pointe_rep: { unit: W, meaning: the same at the high flow }
   Pvent_base_sou: { unit: W, from: flue-heat-exchanger-of-a-stove, only_with: supply-air-through-a-flue-exchanger, meaning: 'electric power of the supply fan at the normal flow. In the assembly ALLIANCE, with a heat exchanger in the flue of a stove, it is 10 % higher (p. 1421)' }

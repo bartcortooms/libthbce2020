@@ -15,7 +15,8 @@ how_to_use: >
   If the tank also serves the heating, the runs rooms-1 to rooms-4 follow. tank-totals takes Q_w_sto_unit_report of draw-4, or that of tank-that-keeps-a-loop-warm for a network with a loop.
   The passes can always all be done: one with nothing to draw takes nothing. Page 1140 stops the calculation if heat is owed for more than 12 hours on end. tank-that-keeps-a-loop-warm counts them. It comes after the last pass and also takes the heat for a loop of hot water, if there is one: that is not in these passes (Eq. 1883).
   With a separate heater that warms the water further (Eqs. 1914 to 1920, p. 1141) use tank-draw-through-an-exchanger-with-a-separate-backup.
-  Left out: a second tank for the backup heater, a backup heater inside that warms another part than half of the tank, which allows more passes (Eq. 1950, p. 1157).
+  With a second tank behind the first for the backup heater (p. 1140) the water leaves the top of that second tank: take its temperature, and V_z_min of passes-of-a-tank as V_z. two-tanks-in-series says what passes between the two.
+  Left out: a backup heater inside that warms another part than half of the tank, which allows more passes (Eq. 1950, p. 1157).
 
 constants:
   rho_e: { unit: kg/m**3, value: '998', table: '286', page: 1128, meaning: 'density of water in this sheet. Eq. 1899 prints ρw, for the same water' }

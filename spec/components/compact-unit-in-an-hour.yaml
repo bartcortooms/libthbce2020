@@ -365,7 +365,7 @@ readings:
       level: medium
       sign: outvoted
       would_choose: limited
-      against: 'Page 813 limits the power of every machine on extracted air, for heating, hot water and cooling. heat-pump-extract-air-limit does so for the units of sheet 16.18 that have no exchanger at work.'
+      against: 'Page 813 limits the power of every machine on extracted air, for heating, hot water and cooling. heat-pump-extract-air-limit does so for the units of sheet 16.18 that are entered as machines from extract air to fresh air.'
   hot-water-before-cooling:
     kind: contradiction
     question: Which comes first in an hour with a demand for both, hot water or cooling?

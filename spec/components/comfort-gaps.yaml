@@ -141,7 +141,7 @@ readings:
       Equation 30 gives three cooling setpoints to each zone and does not ask whether it is cooled. Page 1402 says that the setpoint belongs to the zone because it comes with the scenarios of occupation, and p. 1399 calculates
       the summer comfort for all groups, cooled or not. Bbio needs the setpoint for every group: Annexe II of the same arrêté (§5.2.1, page numbered 93) counts the need for cooling even without a system. The official workbook of
       scenarios of 29 April 2026 has one cooling setpoint per use, normally 26 °C, also in homes, and nothing for a group without cooling. Against it, p. 978 still says 28 °C for homes. In Th-C a group
-      without cooling has no season (p. 90). The choice then moves only the season that extra-ventilation and ceiling-fans borrow for it.
+      without cooling has no season (p. 90). The choice then moves only the season that extra-ventilation, ceiling-fans and cooling-season-of-an-air-unit borrow for it.
       For the degree-hours the guide of the ministries starts from « 26°C » in every building and names no 28 °C for homes without cooling
       (Guide RE2020 of the ministries and Cerema, version of September 2026, p. 73). It does not speak of this sheet.
     in_2012: Table 7, p. 71, says as little. Figure 6, p. 75, draws the limits for a setpoint of 28 °C, where Figure 13, p. 76, now has 26 °C.

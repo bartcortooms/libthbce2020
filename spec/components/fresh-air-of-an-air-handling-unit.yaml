@@ -37,7 +37,7 @@ inputs:
   type_ete: { unit: choice, one_of: [none, direct, indirect], meaning: 'evaporative cooling of the unit, printed Type_Humidification_Ete: none (0), direct (1) or indirect (2). See code-of-the-indirect-way of cooling-season-of-an-air-unit' }
   Aut_adiab: { unit: '1', from: cooling-season-of-an-air-unit, meaning: '1 in an hour in which evaporative cooling is allowed (p. 363), otherwise 0' }
   occupied: { unit: '1', from: hours-of-an-air-handling-unit, meaning: '1 in an hour with people, otherwise 0. See the reading free-cooling-while-nobody-is-there' }
-  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. If the project ties it to a ground water loop (Type_Surventilation_PH = 1, p. 347), also 1 while the pump of that loop runs outside the heating season, see stronger-ventilation-with-the-pump of ground-water-loop. 0 in a building without this function' }
+  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. An hour in which only the pump of a ground water loop asks for more air (Type_Surventilation_PH = 1, p. 347) does not count here: see stronger-ventilation-with-the-pump of ground-water-loop. 0 in a building without this function' }
 
 state:
   theta_i_fin: { unit: degC, per: group, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour (Table 61, p. 343)', initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance } }

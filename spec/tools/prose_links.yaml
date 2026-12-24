@@ -303,7 +303,8 @@ untaken:
       gas-radiator: [eta_eff]
       gas-water-heater: [eta_eff]
       warm-air-heater: [eta_eff]
-      heat-from-cold-rooms: [P_max, R_fonctecs, Q_prelec, W_aux_pro, phi_vc]
+      heat-from-cold-rooms: [P_max, R_fonctecs, Q_prelec, W_aux_pro, phi_vc, Q_rest]
+      refrigeration-tank-totals: [Q_rest_ecs, Q_cons]
       grey-water-recovery: [theta_eg_evac]
       grey-water-recovery-of-several-groups: [theta_eg_evac]
       ground-duct: [m_air_out_PC, omega_air_out_PC]
@@ -318,6 +319,9 @@ untaken:
       natural-draught-in-a-duct: [dP_extr]
       wood-stove: [eta_eff]
       zone-air-balance: [q_m_neuf, q_m_traversant]
+  - reason: 'Another result of the same component is made from it, by the reading that we follow and not by the printed formula'
+    results:
+      sun-and-sky-on-a-surface: [gamma_p_k]
   - reason: 'A result of our own or of the page that only checks or explains the calculation. Nothing takes it'
     results:
       loop-heater-with-computers: [W_non_compte]
@@ -330,7 +334,6 @@ untaken:
       extract-fan: [H_vent]
       flue-heat-exchanger-of-a-stove: [Rat_ch_Ech]
       generation-control: [Q_rep_1]
-      sun-and-sky-on-a-surface: [gamma_p_k]
       supply-fan: [H_vent]
       tank-warmed-through-pipes: [Q_sans_place]
       two-tanks-in-series: [Q_transfert]
@@ -355,8 +358,7 @@ untaken:
     results:
       compact-unit-in-an-hour: [phi_rejet]
       extract-fan: [Cvent]
-      heat-from-cold-rooms: [Q_rest, Q_cef_ecs]
-      refrigeration-tank-totals: [Q_rest_ecs, Q_cons]
+      heat-from-cold-rooms: [Q_cef_ecs]
       solar-water-heater-data: [V_ap, dtheta_reg]
       supply-fan: [Cvent]
       tank-draw-through-a-coil-with-a-separate-backup: [Q_rest_ECS]

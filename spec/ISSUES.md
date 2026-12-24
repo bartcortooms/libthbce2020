@@ -10,7 +10,7 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 235 |
 | Contradictions | Two places in the text disagree | 1013 |
-| Gaps | The text does not say what to do, or leaves something undefined | 893 |
+| Gaps | The text does not say what to do, or leaves something undefined | 895 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 840 |
 
 ## Errors
@@ -13025,6 +13025,18 @@ Status: No official answer known.
 
 Status: No official answer known.
 
+### What holds in an hour whose lighting index lies between 0 and 1?
+
+[Artificial lighting of a group in a building that is no home](components/artificial-lighting-of-other-uses.yaml), `hour-with-light-in-part` · Eq. 788, p. 487, with Eq. 54, p. 63, and the workbook to which p. 1409 refers
+
+- `in-proportion` **(chosen)**: The lamps are allowed for that part of the hour. With 0.5 they use half as much as in a whole hour.
+- `a-whole-hour`: Every value above 0 is an hour in which light is allowed, and counts as a whole one.
+- `not-allowed`: Only 1 allows light. With 0.5 the lamps stay off.
+
+In 2012: Eq. 860, p. 491, multiplies the power of the lamps by the index.
+
+Status: No official answer known for 2020. The previous official text has the chosen product.
+
 ### Which value holds if the daylight is exactly at a threshold?
 
 [Artificial lighting of a group in a building that is no home](components/artificial-lighting-of-other-uses.yaml), `exactly-at-a-threshold` · Points C, D, F, H and I of Table 79, pp. 496 and 497
@@ -19657,6 +19669,17 @@ Status: Open for direct humidification. No official answer known.
 In 2012: Eq. 49 and Eq. 50 (p. 75) leave the same question.
 
 Status: No official answer known.
+
+### How does an hour count whose lighting index lies between 0 and 1?
+
+[Hours of the year in which daylight is enough in a group of rooms](components/daylight-autonomy.yaml), `hour-with-light-in-part` · Eq. 785, p. 485, with Eq. 54, p. 63, and the workbook to which p. 1409 refers
+
+- `in-proportion` **(chosen)**: For that part among the hours with light allowed, and for the rest among those without.
+- `a-whole-hour`: As a whole hour in which light is allowed.
+
+In 2012: Eq. 858 (p. 490) prints 0 and 1 only.
+
+Status: No official answer known. It informs only.
 
 ### What is the share if light is never allowed by day?
 

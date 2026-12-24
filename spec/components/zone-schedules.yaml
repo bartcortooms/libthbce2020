@@ -127,7 +127,7 @@ readings:
     because: >
       The workbook has fractions for lifts in most uses, for ventilation in shops, for lighting in shops and the night part of hospitals, and for both in one week of the two industrial uses. Page 502 calls the
       same mobility an indicator too, but Eq. 2306 (p. 1308) divides it by its yearly total, which spreads the energy over the hours and needs shares to do it well.
-      Against it, Table 3 says Bool for all of them. Sheets that test I_ecl or I_vent for 0 or 1 must decide what a half means.
+      Against it, Table 3 says Bool for all of them. Sheets that test I_ecl or I_vent for 0 or 1 must decide what a half means: for the light see the reading hour-with-light-in-part of artificial-lighting-of-other-uses.
     in_2012: 'Tables 5 and 6 and the products for ventilation and lighting are the same (Eqs. 37 and 46, pp. 67 and 69). There is no mobility.'
     status: The official workbook settles that there are fractions, not what they do in the other sheets.
     doubt:

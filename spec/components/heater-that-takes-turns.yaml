@@ -24,7 +24,7 @@ how_to_use: >
   4. For heating and hot water run heat-of-several-heaters after the last heater, with without-priority as the mode, because the rule for a restart (p. 670) names a cascade only. For cooling demand-and-temperature-for-cooling takes the rest in the next hour, and warnings-for-weak-coolers counts it.
   Do this for every heater in every hour, also for one that is off, because the count goes on.
   If the heaters make heat and hot water, run this component twice for each heater, first hot-water and then heating, before you go to the next heater. Both runs need the demand for both services as this heater found it, before it made hot water, so that both find the same count. Only R_fonctecs is new in the second run.
-  If appel is 0, do not calculate the heater for this service: all its results for it are 0 (p. 668), and what it was asked goes on to the next heater. combustion-boiler takes both demands at once and finds the time that is left by itself. If allume is 1, give it Q_req of both runs, and leave it out otherwise.
+  If appel is 0, do not calculate the heater for this service: all its results for it are 0 (p. 668), and what it was asked goes on to the next heater. combustion-boiler takes both demands at once and finds the time that is left by itself. If allume is 1, give it Q_req of both runs, and leave it out otherwise. If hot water is still asked on a day without hot water, give combustion-boiler and cogeneration-unit 1 as id_encl in that hour: see the reading days-without-hot-water.
 
   Example with 30, 20 and 10 kW. A demand of 8 kWh is for the third heater, 15 kWh for the second, 25 kWh for the first, 38 kWh for the first and the third, 45 kWh for the first and the second, and 55 kWh for all three (Figure 109, p. 655). That is after the 20 hours. The figure shows no delay. Before that, a strong heater that is still on takes the demand first.
   A demand that is exactly at the limit counts as small enough. The limits use the nominal powers. A heat pump that can give less in the cold may leave a rest although a stronger heater is off.
@@ -295,7 +295,7 @@ readings:
           appel_ecs: 1 if i_ecs_fonction == 1 and id_encl == 1 else 0
     chosen: it-is-made
     because: >
-      The page opens the loop with « ou » between the two seasons, and the call for hot water tests nothing more. The call for heating does test its season. Against it, p. 670 says that hot water is only made in its period, and heaters for hot water alone are off outside it (p. 682).
+      The page opens the loop with « ou » between the two seasons and closes it with « et » between their opposites, so « ou » is no slip. The call for hot water tests nothing more. Two judges who saw only the pages chose this apart from each other, 72 and 76 % sure. The call for heating does test its season. Against it, p. 670 says that hot water is only made in its period, and heaters for hot water alone are off outside it (p. 682).
       It matters only if hot water is still missing at the end of a period: on a day without hot water nothing new is asked. In homes water is heated every day.
     in_2012: The same condition (p. 667).
     status: No official answer known.

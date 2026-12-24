@@ -22,7 +22,7 @@ how_to_use: >
   528), which cooling-coils-of-the-emitters does.
 
   Give the emitters in the same list and order as the two components on the equivalent emitter. The sheet speaks of ducted or cased emitters like fan coils, with at least three speeds (p. 524). Give every other emitter Gest_VCV none. Do not count a fan twice whose
-  electricity is already in the power of a heat pump or of direct geocooling.
+  electricity is already in the power of a heat pump. For fan coils that the ground cools and that also heat, give id_em_froid 0 here: emitter-cooled-by-the-ground has their fans for the cooling, and their standby in all other hours, also those of the heating.
 
 indexes:
   emitter: 'an emitter of the group (index em): a kind of appliance with the rooms that it serves'

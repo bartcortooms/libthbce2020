@@ -43,7 +43,7 @@ inputs:
   q_m_sou_cond: { unit: kg/s, from: [flows-of-a-balanced-ventilation-unit, flows-of-an-air-handling-unit], take: one, run: neutral, meaning: 'mass that passes the supply fan (Eq. 430, p. 367)' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: 'outdoor air temperature in this hour, which steers the coil' }
   Aut_fr: { unit: '1', from: cooling-season-of-an-air-unit, meaning: '1 if the unit is in its cooling season (Eq. 410, p. 363)' }
-  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. If the project ties it to a ground water loop (Type_Surventilation_PH = 1, p. 347), also 1 while the pump of that loop runs outside the heating season, see stronger-ventilation-with-the-pump of ground-water-loop. It switches the coil off (p. 383, and Eq. 778, p. 469)' }
+  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. An hour in which only the pump of a ground water loop asks for more air (Type_Surventilation_PH = 1, p. 347) does not count here: see stronger-ventilation-with-the-pump of ground-water-loop. It switches the coil off (p. 383, and Eq. 778, p. 469)' }
   T_ex_prefroid: { unit: degC, meaning: 'the coil works only while it is warmer than this outdoors (Table 61, p. 346)' }
   T_cons_prefroid: { unit: degC, meaning: 'temperature to which the coil cools the air (Table 61, p. 345)' }
   theta_dim_fr: { unit: degC, meaning: 'mean design temperature of the fluid in the coil, 0 °C or more (Table 61, p. 346)' }

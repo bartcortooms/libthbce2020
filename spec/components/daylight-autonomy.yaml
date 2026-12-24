@@ -1,6 +1,6 @@
 id: daylight-autonomy
 title: Hours of the year in which daylight is enough in a group of rooms
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -29,7 +29,7 @@ constants:
   cent: { unit: '1', value: '100', eq: '785', page: 485, meaning: 'turns a share into percent. It is printed below Eq. 785' }
 
 inputs:
-  I_ecl: { unit: '1', per: hour, from: zone-schedules, meaning: '1 in an hour in which light is allowed, otherwise 0 (Eq. 54, p. 63)' }
+  I_ecl: { unit: '1', per: hour, from: zone-schedules, meaning: '1 in an hour in which light is allowed, otherwise 0 (Eq. 54, p. 63), or a share between (reading hour-with-light-in-part)' }
   Jour_astro: { unit: '1', per: hour, from: sun-and-sky-on-a-surface, meaning: '1 if the sun is above the horizon, otherwise 0 (Eq. 18, p. 41). It is the same for every surface' }
   Einat_0: { unit: lx, per: hour, from: artificial-lighting-of-other-uses, meaning: 'daylight in large rooms from windows that do not light them evenly, printed Einat(0) (p. 484). 0 without such rooms' }
   Einat_1: { unit: lx, per: hour, from: artificial-lighting-of-other-uses, meaning: 'daylight in large rooms from roof windows that light them evenly, printed Einat(1) (p. 483). 0 without such rooms' }
@@ -40,10 +40,10 @@ inputs:
 
 equations:
   Einat_groupe: { unit: lx, per: hour, eq: '785', page: 485, is: Einat_0 + Einat_1 + Einat_2, meaning: 'daylight that is compared. The name is ours. See the reading large-and-ordinary-rooms' }
-  Nbh_occ_nuit: { unit: h, eq: '785', page: 485, is: 'sum_over(hour, 1 if I_ecl == 1 and Jour_astro == 0 else 0) * one_hour', meaning: 'hours of the night in which light is allowed' }
-  Nbh_occ_Einat_sup: { unit: h, eq: '785', page: 485, is: 'sum_over(hour, 1 if I_ecl == 1 and Jour_astro > 0 and Einat_groupe >= Seuil_auto_lumi else 0) * one_hour', meaning: 'hours of the day in which light is allowed and daylight is enough. See the reading exactly-enough' }
-  Nbh_occ_Einat_inf: { unit: h, eq: '785', page: 485, is: 'sum_over(hour, 1 if I_ecl == 1 and Jour_astro > 0 and Einat_groupe < Seuil_auto_lumi else 0) * one_hour', meaning: 'hours of the day in which light is allowed and daylight is not enough' }
-  Nbh_ecl_non_aut: { unit: h, eq: '785', page: 485, is: 'sum_over(hour, 1 if I_ecl == 0 else 0) * one_hour', meaning: 'hours in which no light is allowed, by day or by night' }
+  Nbh_occ_nuit: { unit: h, eq: '785', page: 485, is: 'sum_over(hour, I_ecl if Jour_astro == 0 else 0) * one_hour', meaning: 'hours of the night in which light is allowed. See the reading hour-with-light-in-part' }
+  Nbh_occ_Einat_sup: { unit: h, eq: '785', page: 485, is: 'sum_over(hour, I_ecl if Jour_astro > 0 and Einat_groupe >= Seuil_auto_lumi else 0) * one_hour', meaning: 'hours of the day in which light is allowed and daylight is enough. See the reading exactly-enough' }
+  Nbh_occ_Einat_inf: { unit: h, eq: '785', page: 485, is: 'sum_over(hour, I_ecl if Jour_astro > 0 and Einat_groupe < Seuil_auto_lumi else 0) * one_hour', meaning: 'hours of the day in which light is allowed and daylight is not enough' }
+  Nbh_ecl_non_aut: { unit: h, eq: '785', page: 485, is: 'sum_over(hour, 1 - I_ecl) * one_hour', meaning: 'hours in which no light is allowed, by day or by night' }
   Taux_occ_einat_sup: { unit: '1', basis: 'Printed without a number below Eq. 785, p. 485', is: cent * Nbh_occ_Einat_sup / (Nbh_occ_Einat_sup + Nbh_occ_Einat_inf) if Nbh_occ_Einat_sup + Nbh_occ_Einat_inf > 0 else 0, meaning: 'share of the hours of the day with light allowed in which daylight is enough, in percent: from 0 to 100. See the reading never-used-by-day' }
   Taux_eclnat: { unit: '1', basis: 'Printed without a number on p. 485, with the areas of p. 482, which are all Agr times these two shares', is: 'sum_over(local, Ratio_local * Ratio_ecl_nat)', meaning: 'part of the floor of the group that daylight reaches. Agr cancels. See the readings each-room-once and part-of-a-large-room' }
   Taux_fond_local: { unit: '1', basis: 'Printed without a number on p. 485', is: 'sum_over(local, Ratio_local * (1 - Ratio_ecl_nat) if Ratio_ecl_nat > 0 else 0)', meaning: 'part of the floor of the group that daylight does not reach, in rooms with daylight. See the reading back-of-a-deep-room' }
@@ -57,6 +57,25 @@ equations:
 outputs: [Nbh_occ_nuit, Nbh_occ_Einat_sup, Nbh_occ_Einat_inf, Nbh_ecl_non_aut, Taux_occ_einat_sup, Taux_eclnat, Taux_fond_local, Taux_pas_eclnat, Grp_sans_acces, Grp_acces_mixte, Grp_acces_total]
 
 readings:
+  hour-with-light-in-part:
+    kind: gap
+    question: How does an hour count whose lighting index lies between 0 and 1?
+    where: Eq. 785, p. 485, with Eq. 54, p. 63, and the workbook to which p. 1409 refers
+    options:
+      in-proportion:
+        says: For that part among the hours with light allowed, and for the rest among those without.
+      a-whole-hour:
+        says: As a whole hour in which light is allowed.
+        sets:
+          Nbh_occ_nuit: 'sum_over(hour, 1 if I_ecl > 0 and Jour_astro == 0 else 0) * one_hour'
+          Nbh_occ_Einat_sup: 'sum_over(hour, 1 if I_ecl > 0 and Jour_astro > 0 and Einat_groupe >= Seuil_auto_lumi else 0) * one_hour'
+          Nbh_occ_Einat_inf: 'sum_over(hour, 1 if I_ecl > 0 and Jour_astro > 0 and Einat_groupe < Seuil_auto_lumi else 0) * one_hour'
+          Nbh_ecl_non_aut: 'sum_over(hour, 1 if I_ecl == 0 else 0) * one_hour'
+    chosen: in-proportion
+    because: >
+      The equation prints a count for 0 and one for 1, and the workbook has 0.5 for the light of a shop from 6 to 7. This is the choice of the reading with the same name in artificial-lighting-of-other-uses, where two judges made it for the electricity of the lamps. For 0 and 1 the formulas here give the printed counts.
+    in_2012: 'Eq. 858 (p. 490) prints 0 and 1 only.'
+    status: No official answer known. It informs only.
   large-and-ordinary-rooms:
     kind: contradiction
     question: What is compared if a group has large rooms and ordinary rooms?
@@ -82,8 +101,8 @@ readings:
       'no':
         says: 'No. The words say that it must pass the threshold.'
         sets:
-          Nbh_occ_Einat_sup: 'sum_over(hour, 1 if I_ecl == 1 and Jour_astro > 0 and Einat_groupe > Seuil_auto_lumi else 0) * one_hour'
-          Nbh_occ_Einat_inf: 'sum_over(hour, 1 if I_ecl == 1 and Jour_astro > 0 and Einat_groupe <= Seuil_auto_lumi else 0) * one_hour'
+          Nbh_occ_Einat_sup: 'sum_over(hour, I_ecl if Jour_astro > 0 and Einat_groupe > Seuil_auto_lumi else 0) * one_hour'
+          Nbh_occ_Einat_inf: 'sum_over(hour, I_ecl if Jour_astro > 0 and Einat_groupe <= Seuil_auto_lumi else 0) * one_hour'
     chosen: 'yes'
     because: The equation is exact, and the words are a description.
     in_2012: Eq. 858 (p. 490) and its sentence are the same.
@@ -150,7 +169,7 @@ readings:
     status: The formula settles it.
 
 domain:
-  - { require: I_ecl == 0 or I_ecl == 1, per: hour, because: 'it is an indicator' }
+  - { require: I_ecl >= 0 and I_ecl <= 1, per: hour, because: 'zone-schedules gives 0, 1 or a share between' }
   - { require: Jour_astro == 0 or Jour_astro == 1, per: hour, because: 'it is an indicator (Eq. 18, p. 41)' }
   - { require: Einat_0 >= 0, per: hour, because: light is not negative }
   - { require: Einat_1 >= 0, per: hour, because: light is not negative }

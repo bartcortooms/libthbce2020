@@ -16,7 +16,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   It is the first of a chain of components that follow the air through one unit. Run it once per unit and per hour, with all groups that the unit serves, then stale-air-of-an-air-unit, exchanger-of-an-air-unit, supply-fan-of-an-air-unit and supply-ducts-of-an-air-unit.
-  A home whose unit has no coil, no ground duct, no ground water loop and an exchanger given by its efficiency can use balanced-ventilation-of-a-dwelling instead: one component that gives the same results. Never use both for one unit.
+  A home whose unit has no coil, no humidifier, no evaporative cooling, no ground duct, no ground water loop and an exchanger given by its efficiency can use balanced-ventilation-of-a-dwelling instead: one component that gives the same results. Never use both for one unit.
   It is for the installed unit, not for the Bbio: see the reading system-in-th-d of extract-ventilation-of-a-dwelling.
   The volume flows come from balanced-ventilation-flows for a home and from ventilation-flows-outside-homes for another building, one run for the air drawn out and one for the air blown in.
   A group that stands in the list more than once has a part of q_m_spec_repris in each entry: add them.

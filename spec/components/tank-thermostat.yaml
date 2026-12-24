@@ -1,6 +1,6 @@
 id: tank-thermostat
 title: Thermostat and permitted hours of a storage tank
-version: 0.6.1
+version: 0.6.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -412,7 +412,7 @@ readings:
 domain:
   - { require: "type_prod_stockage != 'backup-inside-night-control' or type_gest_base != 'day'", because: 'with a night control of the element the heat pump works always or at night (Eqs. 1817 and 1818, p. 1111)' }
   - { require: V_z > 0, because: a zone holds water }
-  - { require: "V_p_h >= 0 and (type_prod_stockage == 'second-tank' or V_p_h <= 2 * N_zone * V_z)", because: 'there are at most four passes for each of the two services, each of at most one zone (Eq. 1950, p. 1157). Two tanks have more passes' }
+  - { require: "V_p_h >= 0 and (type_prod_stockage == 'second-tank' or V_p_h <= (2 * N_zone + 1) * V_z)", because: 'there are at most four passes for each of the two services and one for a loop of hot water (p. 1139), each of at most one zone (Eq. 1950, p. 1157). Two tanks have more passes' }
   - { require: hleg >= 0 and hleg <= one_day and floor(hleg / one_hour) * one_hour == hleg, because: 'it is an hour of the day' }
   - { require: dtheta_base >= 0 and dtheta_base <= dtheta_max, because: Table 284 (p. 1102) gives these limits }
   - { require: z_reg_base == 1 or z_reg_base == 2 or z_reg_base == 3 or z_reg_base == 4, because: the tank has four zones }

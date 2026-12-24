@@ -81,7 +81,7 @@ inputs:
   Toph_1limb_auto: { unit: degC, meaning: 'operative temperature below which it counts as cool. No conventional value' }
 
 state:
-  theta_op_1: { unit: degC, from: heating-and-cooling-need.theta, collect: { own: temperature }, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1). It is the line θop,fin of theta there (Eq. 825, p. 528): that of group-heat-balance, less the variations of the emitter that runs. In Th-B they are 0. See the reading which-temperature', initial: { is: theta_op_first, because: Not stated in this sheet } }
+  theta_op_1: { unit: degC, from: [group-heat-balance.theta_op_end, heating-and-cooling-need.theta], take: one, run: { group-heat-balance: real-power }, only_with: { group-heat-balance.theta_op_end: cooled-by-the-ground }, collect: { own: temperature }, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1). It is the line θop,fin of theta there (Eq. 825, p. 528): that of group-heat-balance, less the variations of the emitter that runs. In Th-B they are 0. See the reading which-temperature', initial: { is: theta_op_first, because: Not stated in this sheet } }
   branche_previous: { unit: '1', from: shutter-automation.branche, meaning: 'branche of the previous hour', initial: { is: 0, because: Not stated. See the reading first-hour } }
   Rprot1_auto_previous: { unit: '1', from: shutter-automation.Rprot1_auto, meaning: 'Rprot1_auto of the previous hour. Used by one option of the reading what-is-remembered', initial: { is: Rprot1_auto_first, because: 'Not stated, and a matter for the caller' } }
 

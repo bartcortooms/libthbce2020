@@ -187,7 +187,7 @@ readings:
     chosen: any-season
     because: >
       Eq. 201 prints two conditions and no season of the group. Page 216 calls the period itself a season. shutter-closing and venetian-blinds take the same for Table 34.
-      With the seasons of season-of-the-day the options seldom differ: a group enters its cooling season on the first day of the period at the latest, at 9 h, if the period starts by day 245.
+      With the seasons of season-of-the-day the options seldom differ: a group enters its cooling season on the first day of the period at the latest, at 9 h, if the period starts on day 8 to 245.
     in_2012: Eq. 382 (p. 287) names no season either.
     status: No official answer known.
   screen-at-night:

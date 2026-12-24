@@ -1,6 +1,6 @@
 {
  "component": "daylight-autonomy",
- "version": "0.1.1",
+ "version": "0.1.2",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -1094,11 +1094,106 @@
    "expect": "refused"
   },
   {
-   "id": "refused-half-allowed",
+   "id": "half-allowed",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
-     0.5
+     0.5,
+     0.5,
+     0.5,
+     1
+    ],
+    "Jour_astro": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "Einat_0": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Einat_2": [
+     100,
+     400,
+     0,
+     400
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": {
+    "Nbh_occ_nuit": 0.5,
+    "Nbh_occ_Einat_sup": 1.5,
+    "Nbh_occ_Einat_inf": 0.5,
+    "Nbh_ecl_non_aut": 1.5,
+    "Taux_occ_einat_sup": 75,
+    "Taux_eclnat": 1,
+    "Taux_fond_local": 0,
+    "Taux_pas_eclnat": 0,
+    "Grp_sans_acces": 0,
+    "Grp_acces_mixte": 0,
+    "Grp_acces_total": 1
+   },
+   "intermediate": {
+    "Einat_groupe": [
+     100,
+     400,
+     0,
+     400
+    ],
+    "avec": 1,
+    "partiel": 0
+   }
+  },
+  {
+   "id": "refused-less-than-not-allowed",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     -0.1
+    ],
+    "Jour_astro": [
+     1
+    ],
+    "Einat_0": [
+     0
+    ],
+    "Einat_1": [
+     0
+    ],
+    "Einat_2": [
+     100
+    ],
+    "Seuil_auto_lumi": 300,
+    "Ratio_local": [
+     1
+    ],
+    "Ratio_ecl_nat": [
+     1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-than-allowed",
+   "origin": "evaluator",
+   "given": {
+    "I_ecl": [
+     1.1
     ],
     "Jour_astro": [
      1
@@ -1457,7 +1552,7 @@
    "expect": "refused"
   },
   {
-   "id": "random-21",
+   "id": "random-23",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -1523,7 +1618,7 @@
    }
   },
   {
-   "id": "random-22",
+   "id": "random-24",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -1631,7 +1726,7 @@
    }
   },
   {
-   "id": "random-23",
+   "id": "random-25",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -1703,7 +1798,7 @@
    }
   },
   {
-   "id": "random-24",
+   "id": "random-26",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -1809,7 +1904,7 @@
    }
   },
   {
-   "id": "random-25",
+   "id": "random-27",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -1917,7 +2012,7 @@
    }
   },
   {
-   "id": "random-26",
+   "id": "random-28",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -1971,7 +2066,7 @@
    }
   },
   {
-   "id": "random-27",
+   "id": "random-29",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -2031,7 +2126,7 @@
    }
   },
   {
-   "id": "random-28",
+   "id": "random-30",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -2133,7 +2228,7 @@
    }
   },
   {
-   "id": "random-29",
+   "id": "random-31",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -2225,7 +2320,7 @@
    }
   },
   {
-   "id": "random-30",
+   "id": "random-32",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -2273,7 +2368,7 @@
    }
   },
   {
-   "id": "random-31",
+   "id": "random-33",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -2351,7 +2446,7 @@
    }
   },
   {
-   "id": "random-32",
+   "id": "random-34",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -2451,7 +2546,7 @@
    }
   },
   {
-   "id": "random-33",
+   "id": "random-35",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -2505,7 +2600,7 @@
    }
   },
   {
-   "id": "random-34",
+   "id": "random-36",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -2613,7 +2708,7 @@
    }
   },
   {
-   "id": "random-35",
+   "id": "random-37",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -2677,7 +2772,7 @@
    }
   },
   {
-   "id": "random-36",
+   "id": "random-38",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -2733,7 +2828,7 @@
    }
   },
   {
-   "id": "random-37",
+   "id": "random-39",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -2823,7 +2918,7 @@
    }
   },
   {
-   "id": "random-38",
+   "id": "random-40",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -2907,7 +3002,7 @@
    }
   },
   {
-   "id": "random-39",
+   "id": "random-41",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -3017,7 +3112,7 @@
    }
   },
   {
-   "id": "random-40",
+   "id": "random-42",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -3069,7 +3164,7 @@
    }
   },
   {
-   "id": "random-41",
+   "id": "random-43",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -3179,7 +3274,7 @@
    }
   },
   {
-   "id": "random-42",
+   "id": "random-44",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -3239,7 +3334,7 @@
    }
   },
   {
-   "id": "random-43",
+   "id": "random-45",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -3291,7 +3386,7 @@
    }
   },
   {
-   "id": "random-44",
+   "id": "random-46",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -3363,7 +3458,7 @@
    }
   },
   {
-   "id": "random-45",
+   "id": "random-47",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -3453,7 +3548,7 @@
    }
   },
   {
-   "id": "random-46",
+   "id": "random-48",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -3573,7 +3668,7 @@
    }
   },
   {
-   "id": "random-47",
+   "id": "random-49",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -3679,7 +3774,7 @@
    }
   },
   {
-   "id": "random-48",
+   "id": "random-50",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -3763,7 +3858,7 @@
    }
   },
   {
-   "id": "random-49",
+   "id": "random-51",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -3855,7 +3950,7 @@
    }
   },
   {
-   "id": "random-50",
+   "id": "random-52",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -3955,7 +4050,7 @@
    }
   },
   {
-   "id": "random-51",
+   "id": "random-53",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -4057,7 +4152,7 @@
    }
   },
   {
-   "id": "random-52",
+   "id": "random-54",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -4147,7 +4242,7 @@
    }
   },
   {
-   "id": "random-53",
+   "id": "random-55",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -4243,7 +4338,7 @@
    }
   },
   {
-   "id": "random-54",
+   "id": "random-56",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -4329,7 +4424,7 @@
    }
   },
   {
-   "id": "random-55",
+   "id": "random-57",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -4413,7 +4508,7 @@
    }
   },
   {
-   "id": "random-56",
+   "id": "random-58",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -4481,7 +4576,7 @@
    }
   },
   {
-   "id": "random-57",
+   "id": "random-59",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -4529,7 +4624,7 @@
    }
   },
   {
-   "id": "random-58",
+   "id": "random-60",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -4619,7 +4714,7 @@
    }
   },
   {
-   "id": "random-59",
+   "id": "random-61",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -4701,7 +4796,7 @@
    }
   },
   {
-   "id": "random-60",
+   "id": "random-62",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -4785,7 +4880,7 @@
    }
   },
   {
-   "id": "random-61",
+   "id": "random-63",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -4891,7 +4986,7 @@
    }
   },
   {
-   "id": "random-62",
+   "id": "random-64",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -4965,7 +5060,7 @@
    }
   },
   {
-   "id": "random-63",
+   "id": "random-65",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -5055,7 +5150,7 @@
    }
   },
   {
-   "id": "random-64",
+   "id": "random-66",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -5131,7 +5226,7 @@
    }
   },
   {
-   "id": "random-65",
+   "id": "random-67",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -5213,7 +5308,7 @@
    }
   },
   {
-   "id": "random-66",
+   "id": "random-68",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -5283,7 +5378,7 @@
    }
   },
   {
-   "id": "random-67",
+   "id": "random-69",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -5349,7 +5444,7 @@
    }
   },
   {
-   "id": "random-68",
+   "id": "random-70",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -5469,7 +5564,7 @@
    }
   },
   {
-   "id": "random-69",
+   "id": "random-71",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -5571,7 +5666,7 @@
    }
   },
   {
-   "id": "random-70",
+   "id": "random-72",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -5661,7 +5756,7 @@
    }
   },
   {
-   "id": "random-71",
+   "id": "random-73",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -5739,7 +5834,7 @@
    }
   },
   {
-   "id": "random-72",
+   "id": "random-74",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -5853,7 +5948,7 @@
    }
   },
   {
-   "id": "random-73",
+   "id": "random-75",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -5971,7 +6066,7 @@
    }
   },
   {
-   "id": "random-74",
+   "id": "random-76",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -6027,7 +6122,7 @@
    }
   },
   {
-   "id": "random-75",
+   "id": "random-77",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -6095,7 +6190,7 @@
    }
   },
   {
-   "id": "random-76",
+   "id": "random-78",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -6143,7 +6238,7 @@
    }
   },
   {
-   "id": "random-77",
+   "id": "random-79",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -6247,7 +6342,7 @@
    }
   },
   {
-   "id": "random-78",
+   "id": "random-80",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -6359,7 +6454,7 @@
    }
   },
   {
-   "id": "random-79",
+   "id": "random-81",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -6479,7 +6574,7 @@
    }
   },
   {
-   "id": "random-80",
+   "id": "random-82",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -6563,7 +6658,7 @@
    }
   },
   {
-   "id": "random-81",
+   "id": "random-83",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -6619,7 +6714,7 @@
    }
   },
   {
-   "id": "random-82",
+   "id": "random-84",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -6669,7 +6764,7 @@
    }
   },
   {
-   "id": "random-83",
+   "id": "random-85",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -6771,7 +6866,7 @@
    }
   },
   {
-   "id": "random-84",
+   "id": "random-86",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -6861,7 +6956,7 @@
    }
   },
   {
-   "id": "random-85",
+   "id": "random-87",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -6957,7 +7052,7 @@
    }
   },
   {
-   "id": "random-86",
+   "id": "random-88",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -7031,7 +7126,7 @@
    }
   },
   {
-   "id": "random-87",
+   "id": "random-89",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -7127,7 +7222,7 @@
    }
   },
   {
-   "id": "random-88",
+   "id": "random-90",
    "origin": "evaluator",
    "given": {
     "I_ecl": [
@@ -7226,156 +7321,6 @@
     ],
     "avec": 4,
     "partiel": 0
-   }
-  },
-  {
-   "id": "random-89",
-   "origin": "evaluator",
-   "given": {
-    "I_ecl": [
-     1,
-     0
-    ],
-    "Jour_astro": [
-     1,
-     1
-    ],
-    "Einat_0": [
-     0,
-     355
-    ],
-    "Einat_1": [
-     0,
-     354
-    ],
-    "Einat_2": [
-     530,
-     362
-    ],
-    "Seuil_auto_lumi": 478.1,
-    "Ratio_local": [
-     1
-    ],
-    "Ratio_ecl_nat": [
-     0
-    ]
-   },
-   "expect": {
-    "Nbh_occ_nuit": 0,
-    "Nbh_occ_Einat_sup": 1,
-    "Nbh_occ_Einat_inf": 0,
-    "Nbh_ecl_non_aut": 1,
-    "Taux_occ_einat_sup": 100,
-    "Taux_eclnat": 0,
-    "Taux_fond_local": 0,
-    "Taux_pas_eclnat": 1,
-    "Grp_sans_acces": 1,
-    "Grp_acces_mixte": 0,
-    "Grp_acces_total": 0
-   },
-   "intermediate": {
-    "Einat_groupe": [
-     530,
-     1071
-    ],
-    "avec": 0,
-    "partiel": 1
-   }
-  },
-  {
-   "id": "random-90",
-   "origin": "evaluator",
-   "given": {
-    "I_ecl": [
-     0,
-     1,
-     1,
-     1,
-     1,
-     0,
-     1,
-     1
-    ],
-    "Jour_astro": [
-     1,
-     1,
-     0,
-     1,
-     1,
-     0,
-     1,
-     0
-    ],
-    "Einat_0": [
-     0,
-     350,
-     0,
-     0,
-     513,
-     0,
-     257,
-     0
-    ],
-    "Einat_1": [
-     0,
-     293,
-     0,
-     0,
-     0,
-     0,
-     82,
-     0
-    ],
-    "Einat_2": [
-     54,
-     211,
-     0,
-     520,
-     207,
-     0,
-     102,
-     0
-    ],
-    "Seuil_auto_lumi": 185.2,
-    "Ratio_local": [
-     0.17,
-     0.26,
-     0.5,
-     0.07
-    ],
-    "Ratio_ecl_nat": [
-     0.3,
-     0.8,
-     0.5,
-     0.5
-    ]
-   },
-   "expect": {
-    "Nbh_occ_nuit": 2,
-    "Nbh_occ_Einat_sup": 4,
-    "Nbh_occ_Einat_inf": 0,
-    "Nbh_ecl_non_aut": 2,
-    "Taux_occ_einat_sup": 100,
-    "Taux_eclnat": 0.544,
-    "Taux_fond_local": 0.456,
-    "Taux_pas_eclnat": 0,
-    "Grp_sans_acces": 0,
-    "Grp_acces_mixte": 1,
-    "Grp_acces_total": 0
-   },
-   "intermediate": {
-    "Einat_groupe": [
-     54,
-     854,
-     0,
-     520,
-     720,
-     0,
-     441,
-     0
-    ],
-    "avec": 4,
-    "partiel": 4
    }
   }
  ]
