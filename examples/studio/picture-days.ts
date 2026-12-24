@@ -27,7 +27,7 @@ export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: b
   const beside = W >= 740,
     side = beside ? Math.round(Math.min(400, W * 0.33)) : Math.min(W, 420)
   function chart(lanes: Lane[]) {
-    let point: ((row: number | undefined) => void) | undefined
+    const linked: { point?: (row: number | undefined) => void } = {}
     const drawn = lanesChart({
       W: beside ? W - side - 26 : W,
       from,
@@ -37,7 +37,7 @@ export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: b
       lanes,
       off: s.summer && state.fig === 'dh' ? (r: number) => !s.summer.counted[r] : undefined,
       onPick: at => go({ near: 2, hour: at }),
-      onPoint: row => point?.(row)
+      onPoint: row => linked.point?.(row)
     })
     const model = heliodon({
       run,
@@ -48,7 +48,7 @@ export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: b
       rows: { from, to },
       onHour: drawn.point
     })
-    point = model?.point
+    if (model) linked.point = model.point
     return model ? h('div.withModel', { class: beside ? 'beside' : '' }, drawn, model.node) : drawn
   }
   const span = (series: Series, size = 1000) => sum(series, from, to) / size

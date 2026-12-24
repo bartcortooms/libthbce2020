@@ -15,7 +15,7 @@ import { largestLoss, opensIn } from './losses.ts'
 import { season } from './lanes.ts'
 import { massing } from './model.ts'
 import { choices } from './options.ts'
-import { lightOf, monthsBetween, seasonsPicture } from './picture-seasons.ts'
+import { lightOf, monthsBetween, seasonsPicture, seasonThickness } from './picture-seasons.ts'
 import { head, inTypical } from './picture-words.ts'
 import { phone, roomFor, within } from './screen.ts'
 import { total } from './sum.ts'
@@ -172,7 +172,8 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
             W: size,
             H: tall,
             plain,
-            full: thickness(size, tall),
+            full: seasonThickness(size, H, narrow && phone()),
+            most: thickness(size, tall),
             name: span,
             sun: item => sunOf(item, state.period).sun,
             onPick: choose,

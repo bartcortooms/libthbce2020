@@ -146,14 +146,16 @@ describe('The page keeps still', () => {
       { timeout: 120000 },
       async () => {
         const { page, close } = await visit(size),
-          before = await top(page, '#image .frame')
+          tall = () => page.locator('#verdict').evaluate(node => node.offsetHeight),
+          [before, headline] = [await top(page, '#image .frame'), await tall()]
         // The weakest walls exceed two ceilings, which makes the longest headline.
         await choose(page, 'wall', 0)
         expect(Math.abs((await top(page, '#image .frame')) - before)).toBeLessThanOrEqual(4)
         await page.locator('button.back').click()
         await choose(page, 'roof', 0)
         expect(Math.abs((await top(page, '#image .frame')) - before)).toBeLessThanOrEqual(4)
-        expect(await page.locator('#verdict').evaluate(node => node.offsetHeight)).toBeLessThanOrEqual(52)
+        // The figures under the headline stay in their place as well.
+        expect(await tall()).toBe(headline)
         expect(
           await page
             .locator('.tab .standing')
@@ -478,7 +480,11 @@ describe('The example and the house of the visitor', () => {
           return boxes.flatMap(([a, x], i) =>
             boxes
               .slice(i + 1)
-              .flatMap(([b, y]) => (x.right > y.left + 1 && y.right > x.left + 1 ? [a + ' / ' + b] : []))
+              .flatMap(([b, y]) =>
+                x.right > y.left + 1 && y.right > x.left + 1 && x.bottom > y.top + 1 && y.bottom > x.top + 1
+                  ? [a + ' / ' + b]
+                  : []
+              )
           )
         })
         expect(over).toEqual([])
@@ -790,9 +796,9 @@ describe('The visitor’s own house', () => {
         const first = await value(page)
         await sound(page, 'the first questions')
         // On a computer the house stands beside its plan, and follows the answers.
-        const windows = () => page.locator('.ownViews .house3d .window').count(),
-          drawn = await windows()
-        expect(drawn > 0).toBe(!isPhone(size[0]))
+        const windows = () => page.locator('.ownViews .house3d').getAttribute('data-windows').then(Number)
+        expect(await page.locator('.ownViews .house3d').count()).toBe(isPhone(size[0]) ? 0 : 1)
+        const drawn = isPhone(size[0]) ? 0 : await windows()
         await page.locator('#own-storeys').selectOption('two')
         if (!isPhone(size[0])) expect(await windows()).toBeGreaterThan(drawn)
         await page.locator('[data-key="more-shape"]').click()
@@ -1221,8 +1227,9 @@ describe('The plan of the visitor’s house', () => {
         await sound(page, 'the questions')
         expect(await page.locator('.own .plan .garage.guess').count()).toBe(1)
         if (!isPhone(size[0])) {
-          expect(await page.locator('.own .house3d .guess').count()).toBeGreaterThan(2)
-          expect(await page.locator('.own .house3d .garage').count()).toBe(1)
+          const model = page.locator('.own .house3d')
+          expect(Number(await model.getAttribute('data-assumed'))).toBeGreaterThan(2)
+          expect(await model.getAttribute('data-garage')).toBe('')
         }
         expect(errors).toEqual([])
         await close()
@@ -1765,7 +1772,7 @@ const words = page =>
   page.evaluate(() => {
     const sizes = new Set(),
       faults = []
-    for (const svg of document.querySelectorAll('#image .frame > svg, #image .half > svg')) {
+    for (const svg of document.querySelectorAll('#image .frame > svg, #image .names, #image svg.lanes')) {
       const frame = svg.getBoundingClientRect(),
         scale = frame.width / svg.viewBox.baseVal.width,
         texts = [...svg.querySelectorAll('text')].filter(node => node.textContent.trim() && !node.closest('.house3d'))
@@ -1849,11 +1856,11 @@ it('shows the keyboard on the house as a thin line around its picture', { timeou
     const house = document.activeElement
     return [
       house.matches('.house3d'),
-      getComputedStyle(house).outlineStyle,
-      getComputedStyle(house.closest('.flow')).outline
+      getComputedStyle(house).outline,
+      house.getBoundingClientRect().width === house.closest('.flowBox').getBoundingClientRect().width
     ]
   })
-  expect(seen).toEqual([true, 'none', expect.stringMatching(/^2px solid/)])
+  expect(seen).toEqual([true, expect.stringMatching(/solid 2px|^2px solid/), true])
   await close()
 })
 describe('The first screen of a laptop', () => {
@@ -2117,7 +2124,7 @@ describe('At the edges', () => {
     }
   )
   it(
-    'four exceeded ceilings leave room for the changes and margins beside the headline',
+    'four exceeded ceilings leave room for the changes and margins under the headline',
     { timeout: 60000 },
     async () => {
       for (const size of [widths[2], widths[3]]) {
@@ -2129,10 +2136,17 @@ describe('At the edges', () => {
         const parts = await page.evaluate(() =>
           [...document.querySelectorAll('.verdictLine h1, .verdictLine > details > summary')]
             .map(part => part.getBoundingClientRect())
-            .map(({ left, right }) => [left, right])
+            .map(({ left, right, top, bottom }) => ({ left, right, top, bottom }))
         )
-        for (let i = 1; i < parts.length; i++)
-          expect(parts[i][0], size[0] + ' part ' + i).toBeGreaterThanOrEqual(parts[i - 1][1])
+        // One stands under the other, and all of them over the figures.
+        const figures = await page.locator('#tabs').evaluate(node => node.getBoundingClientRect().top)
+        expect(parts.length).toBe(2)
+        expect(parts[1].top, size[0] + ' px').toBeGreaterThanOrEqual(parts[0].bottom - 1)
+        for (const { left, right, bottom } of parts) {
+          expect(left).toBeGreaterThanOrEqual(0)
+          expect(right).toBeLessThanOrEqual(await page.locator('#rail').evaluate(node => node.offsetWidth))
+          expect(bottom).toBeLessThanOrEqual(figures + 1)
+        }
         await close()
       }
     }
@@ -2301,8 +2315,8 @@ describe('A changed figure', () => {
     const { page, close } = await visit(widths[2])
     expect(await page.locator('.former, .formerKey').count()).toBe(0)
     await choose(page, 'wall', 3)
-    // The walls, the heating and the air in winter, the walls in summer.
-    expect(await page.locator('#image path.former').count()).toBeGreaterThanOrEqual(3)
+    // The walls and the heating in winter, and the walls in summer where the picture is large.
+    expect(await page.locator('#image path.former').count()).toBeGreaterThanOrEqual(2)
     expect(await page.locator('#image path.former').count()).toBeLessThan(8)
     expect(await page.locator('.formerKey').count()).toBe(1)
     await page.locator('#tab-cep').click()
@@ -2321,7 +2335,7 @@ describe('What a figure judges', () => {
         const { page, close } = await visit(size, language)
         for (const fig of ['bbio', 'dh', 'cep']) {
           await page.locator('#tab-' + fig).click()
-          const told = page.locator(isPhone(size[0]) ? '.judgesHere' : `#tab-${fig} .judges`)
+          const told = page.locator('.judgesHere')
           expect(await told.innerText()).toMatch(language === 'fr' ? / juge / : / judges /)
           expect(await told.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1)
         }
@@ -2583,16 +2597,12 @@ describe('One scale, and what it says', () => {
   const sun = (page, season = '') =>
     page.evaluate(where => {
       const picture = document.querySelector('#image ' + where),
-        [x, y] = picture
-          .querySelector('.stream[data-part="sun"] path')
-          .getAttribute('d')
-          .match(/L([\d.]+) ([\d.]+)C.+ ([\d.]+) ([\d.]+)Z$/)
-          .slice(3),
-        [, x0, y0] = /M([\d.]+) ([\d.]+)/.exec(
-          picture.querySelector('.stream[data-part="sun"] path').getAttribute('d')
-        ),
+        // The band begins with the two corners of its tail.
+        path = picture.querySelector('.stream[data-part="sun"] path').getAttribute('d'),
+        [, upper] = /^M\S+ [\d.]+L\S+ ([\d.]+)/.exec(path),
+        [, lower] = /L\S+ ([\d.]+)Z$/.exec(path),
         words = picture.querySelector('.name[data-part="sun"] .val').firstChild.textContent
-      return { thick: Math.hypot(x - x0, y - y0), kwh: Number(words.replace(/\D/g, '')) }
+      return { thick: lower - upper, kwh: Number(words.replace(/\D/g, '')) }
     }, season)
   it(
     'draws winter, summer and each alone at one thickness per kWh, and says that a month is wider',
@@ -2629,15 +2639,21 @@ describe('One scale, and what it says', () => {
   })
   it('points at the same part in both seasons, and turns the house in both', { timeout: 60000 }, async () => {
     const { page, close } = await visit(widths[2])
-    await page.locator('.winter .stream[data-part="sun"]').hover()
+    // At its tail: the middle of its box lies beside a band that bends.
+    await page.locator('.winter .stream[data-part="sun"]').hover({ position: { x: 24, y: 12 } })
     expect(await page.locator('.summer .stream[data-part="sun"]').getAttribute('class')).toContain('on')
-    const roof = () =>
-        page.locator('.house3d [data-id="roof"] path').evaluateAll(nodes => nodes.map(node => node.getAttribute('d'))),
-      before = await roof()
+    // The needle beside each house turns with it, and so does what is drawn.
+    const needles = () => page.locator('.half .compass').evaluateAll(nodes => nodes.map(node => node.innerHTML)),
+      drawn = () => page.locator('.half canvas').evaluateAll(nodes => nodes.map(node => node.toDataURL())),
+      [before, model] = [await needles(), await drawn()]
+    expect(before[0]).toBe(before[1])
     await page.locator('.winter .house3d').press('ArrowRight')
-    const after = await roof()
-    expect(after).not.toEqual(before)
-    expect(after.slice(0, after.length / 2)).toEqual(after.slice(after.length / 2))
+    const after = await needles()
+    expect(after[0]).not.toBe(before[0])
+    expect(after[1]).toBe(after[0])
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
+    const turned = await drawn()
+    for (const i of [0, 1]) expect(turned[i] === model[i], 'house ' + i).toBe(false)
     await close()
   })
   it('keeps what the drawing says of itself off its words', { timeout: 60000 }, async () => {
@@ -2663,7 +2679,8 @@ describe('One scale, and what it says', () => {
       }
   })
   it('fills the gable above an unheated attic', { timeout: 60000 }, async () => {
-    const { page, close } = await visit(widths[2])
+    // In lines, as a browser without WebGL shows it: what stands in a model is read in tests/atelier-model.test.js.
+    const { page, close } = await visit(widths[2], 'fr', 'reduce', '?traits')
     await page.locator('[data-key="set-example"]').click()
     const count = await page.getByRole('radio').count()
     let found = 0
@@ -2681,6 +2698,43 @@ describe('One scale, and what it says', () => {
     ).not.toBe('rgb(0, 0, 0)')
     await close()
   })
+})
+
+describe('The house under the sun of an hour', () => {
+  for (const size of [widths[0], widths[2]])
+    it(`${size[0]} px: follows the hour, by day and by night`, { timeout: 60000 }, async () => {
+      const { page, errors, close } = await visit(size),
+        caption = () => page.locator('.heliodon figcaption').innerText(),
+        model = () => page.locator('.heliodon canvas').evaluate(node => node.toDataURL())
+      for (const figure of ['bbio', 'dh']) {
+        await page.locator('#tab-' + figure).click()
+        for (const zoom of zooms.fr.slice(3)) {
+          await page.getByRole('button', { name: zoom, exact: true }).click()
+          expect(await caption(), figure + zoom).toMatch(/Volets (ouverts|fermés)/)
+        }
+      }
+      // From midnight on, hour by hour: the sun is down, then it rises.
+      await page.locator('#year-band').focus()
+      const down = [],
+        drawn = new Set()
+      for (let i = 0; i < 24; i++) {
+        await page.keyboard.press('ArrowDown')
+        down.push(/couché/.test(await caption()))
+        drawn.add(await model())
+      }
+      expect(new Set(down).size).toBe(2)
+      expect(drawn.size).toBeGreaterThan(8)
+      expect(errors).toEqual([])
+      await close()
+    })
+  it('gives way to a drawing in lines without WebGL, and to nothing where the house has no shape', async () => {
+    const { page, errors, close } = await visit(widths[2], 'fr', 'reduce', '?traits')
+    expect(await page.locator('.half svg.house3d').count()).toBe(2)
+    await page.getByRole('button', { name: 'Trois jours', exact: true }).click()
+    expect(await page.locator('.heliodon').count()).toBe(0)
+    expect(errors).toEqual([])
+    await close()
+  }, 60000)
 })
 
 describe('The year adding up', () => {

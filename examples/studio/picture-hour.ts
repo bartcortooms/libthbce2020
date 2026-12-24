@@ -49,28 +49,30 @@ export function oneHour(run: ShownRun, before: ShownRun | undefined, narrow: boo
     )
   /** The day of the hour, and the house under the sun of it. */
   function day(lanes: Lane[]) {
-    let point: ((row: number | undefined) => void) | undefined
+    const linked: { point?: (row: number | undefined) => void } = {}
+    // On a low screen both take less, so that the model stands above the year.
+    const low = !narrow && innerHeight < 820
     const drawn = lanesChart({
       W: second,
       from: startOf(legal(hour)[0]),
       count: 24,
       hour,
       narrow: true,
-      lanes,
+      lanes: low ? lanes.map(lane => ({ ...lane, height: Math.round(lane.height * 0.64) })) : lanes,
       off: state.fig === 'dh' ? (r: number) => !s.summer.counted[r] : undefined,
       onPick: at => go({ hour: at }),
-      onPoint: row => point?.(row)
+      onPoint: row => linked.point?.(row)
     })
     const model = heliodon({
       run,
       W: second,
-      H: Math.round(Math.min(280, second * 0.62)),
+      H: Math.round(Math.min(low ? 180 : 280, second * 0.62)),
       hour,
       warm: state.fig === 'dh',
       rows: dayRows(hour),
       onHour: drawn.point
     })
-    point = model?.point
+    if (model) linked.point = model.point
     return h('div.dayOf', drawn, model?.node)
   }
   if (state.fig === 'bbio') {

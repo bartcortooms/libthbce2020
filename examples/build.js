@@ -106,7 +106,9 @@ const packed = Object.fromEntries(
   )
 )
 const weather = '<script id="open-weather" type="application/json">' + JSON.stringify(packed) + '</script>'
-const fontNotice = '<script type="text/plain" id="font-licenses">' + licences.join('\n') + '</script>'
+// What others wrote and the page carries comes with its licence: the typefaces, and the library that draws the model.
+licences.push('three.js\n' + (await readFile('node_modules/three/LICENSE', 'utf8')))
+const notices = '<script type="text/plain" id="licenses">' + licences.join('\n') + '</script>'
 
 /** Years side by side: one less than the processors, and no more than four, so that the computer stays usable. */
 const threads = Math.max(1, Math.min(4, availableParallelism() - 1))
@@ -186,6 +188,6 @@ const known = Object.entries({ 'known-results': results, 'example-study': study,
 await page(
   'studio',
   'studio',
-  fontNotice + weather + known + '<script id="studio-worker" type="application/json">' + worker + '</script>',
+  notices + weather + known + '<script id="studio-worker" type="application/json">' + worker + '</script>',
   style => style.replace('/*@fonts*/', () => embedded).replace('/*@palette*/', cssVariables)
 )

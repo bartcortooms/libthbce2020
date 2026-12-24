@@ -240,8 +240,8 @@ function inLines(massing: Massing, { azimuth, paint, onHover, onSelect, onTurn, 
       node.replaceChildren(drawn.svg)
     },
     repaint: () => drawn?.repaint(),
-    light: (_sun: Sun, _closed?: number) => {},
-    mark: (_on: ((id: string) => boolean) | undefined) => {},
+    light() {},
+    mark() {},
     face(next: number) {
       azimuth = next
       drawn?.face(next)

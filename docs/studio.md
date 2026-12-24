@@ -6,17 +6,19 @@ The studio opens in French. Choose **EN** in the header for English. The choice 
 
 ## How the page is organised
 
-One large picture leads, with its time under it and one companion beside it: the settings of the house, or the calculation. The house is recalculated in a web worker after each change. There is no run button. Until the new year is ready the previous picture stays, faded and uncovered. When the figures of the new house are already known (from the list of settings or the house of the opening), the tabs and the headline show them at once: what is pale is still the previous house. A screen reader is told the same in words.
+On a computer the page has two parts. A column on the left holds the house: what it achieves, its three figures, and under them its settings or the calculation. The rest of the screen is one large picture, with the year under it. The figure on screen has the colour of the picture that it opens. On a phone the picture comes first, and the settings and the calculation open from the foot of the screen.
+
+The house of the opening is there at once: its year is calculated when the page is built, with the code and weather of the page itself, and written into it. Every other house is recalculated in a web worker after each change. There is no run button. Until the new year is ready the previous picture stays, faded and uncovered. When the figures of the new house are already known (from the list of settings or the house of the opening), the tabs and the headline show them at once: what is pale is still the previous house. A screen reader is told the same in words.
 
 Each figure is a calculation of its own, so the wait shows in the tabs: a thin line fills under each figure while it is calculated, one after the other. Then the new year is written once across the strip, from January to December. Who asks the browser for less motion sees the lines and the new year without the writing.
 
 | Area | What it holds |
 | --- | --- |
-| Headline | Whether this house stays under its thermal ceilings, then its type and place. A DH between 350 and its ceiling is named there, because its tab is orange. A house you describe begins with **Estimation · Estimate**, and is only said to be under or over a ceiling when [no gap seen so far](#describe-your-own-house) would turn that around. A house of your own is called **Votre maison · Your house** everywhere. From the example the way to it stands beside the headline, and back. When three or four ceilings are exceeded it names them. On a computer it has room for two lines at all times, so a change does not push the picture down. **Origine et limites · Origin and limits**, in the header, gives the weather source, the known differences, the assumptions and the versions. |
+| Headline | Whether this house stays under its thermal ceilings, then its type and place. A DH between 350 and its ceiling is named there, because its tab is orange. A house you describe begins with **Estimation · Estimate**, and is only said to be under or over a ceiling when [no gap seen so far](#describe-your-own-house) would turn that around. A house of your own is called **Votre maison · Your house** everywhere. From the example the way to it stands beside the headline, and back. When three or four ceilings are exceeded it names them. It stands in the column, so a longer sentence never moves the picture. **Origine et limites · Origin and limits**, in the header, gives the weather source, the known differences, the assumptions and the versions. |
 | Figures | Bbio, DH and Cep are the tabs that open the pictures. Each names what the figure measures (**Besoin du bâti · Building need**, **Inconfort d’été · Summer discomfort**, **Énergie consommée · Energy used**) says in a few words what it judges, and shows its value, unit and ceiling. A phone says it for the figure on screen, over the picture. Cep has two ceilings, its own and that of Cep,nr: the page shows the one the house is closest to, or exceeds the most, and the tab takes the name Cep,nr when it is that one. After a change the figure before stands first, smaller: 842 → 961. Between 350 and its ceiling, DH is orange and the tab gives both thresholds. Where an estimate cannot conclude, the tab says so and its bar is grey. |
 | Picture | The chosen figure over the year, a season, a month, three days, one hour or any days you choose. |
 | The year | A band of 8,760 hours under every picture, one column per day and one row per hour of legal time. It is the one control for time: see below. The whole year lies in the page, right under its picture. Closer than that it holds to the foot of the screen. The buttons under it lay other hourly series over the same year. |
-| Beside the picture | One companion at a time, for the same house and the same moment. **Changer la maison · Change the house** is the list of settings, ordered by what each can still gain on the figure on screen, with what you changed and the answer to the change you are trying. See [below](#change-the-house). **Le calcul · Calculation** holds the sums that lead from the picture to the figure. See [below](#the-calculation-behind-the-picture). The ✕ gives the whole width to the picture, and the two buttons then stand beside the headline. On a phone both open from the foot of the screen, as a sheet. |
+| Beside the picture | One companion at a time, for the same house and the same moment. **Changer la maison · Change the house** is the list of settings, ordered by what each can still gain on the figure on screen, with what you changed and the answer to the change you are trying. See [below](#change-the-house). **Le calcul · Calculation** holds the sums that lead from the picture to the figure. See [below](#the-calculation-behind-the-picture). The ✕ closes it, and the two buttons then stand under the headline. On a phone both open from the foot of the screen, as a sheet. |
 
 On a computer the picture, its sum and the whole year fit on the first screen, from 1280 × 720 and at 1024 × 768, with either companion. On a low screen the words between them give way: they stand over the accounts, in **Le calcul · Calculation**. The picture keeps its height.
 
@@ -45,6 +47,14 @@ Dotted terms open a short definition in place. **Glossaire · Glossary** in the 
 
 ## The pictures
 
+**A scale model under the sun.** The house is drawn as an architect would build it for a study of sunlight: a model of white card on a grey table, with thin ink lines. It is built from the same dimensions as the calculation, so its walls and windows have the areas that are counted, and [a test](../tests/atelier-model.test.js) compares them. Its colour in the heat balance is what each square metre loses. The rest stays white.
+
+The shadows are true. The light comes from where the sun stands over this place, by the [function](../examples/weather/sun.ts) that also gives the open weather years their sun. In the year of Bbio the winter model has the light of 21 December and the summer model that of 21 June, one hour of the afternoon each, and the picture says so. With shutters and a roof edge the same window is in full sun in one and in shade in the other.
+
+**Following the sun.** In three days and in one hour the model stands beside the charts, on the circle of the horizon and with the way of the sun over that day. Point at an hour of a chart, and the light goes there. **Suivre le soleil · Follow the sun** lets the days pass. The shutters come down as far as the calculation has them closed in that hour, in the year of the figure on screen. The words under the model give the height and side of the sun. The shadows are those of a clear sky: clouds are not drawn, and the page says so, because how much sun came in is in the chart.
+
+Drag a model to turn it, or use the left and right arrows. A study has no shape, so it has no model. A browser without WebGL shows the house in lines instead, and `?traits` in the address asks for that.
+
 | | The year | Three days | One hour |
 | --- | --- | --- | --- |
 | **Bbio** | The [heat budget](budget.md) of the winter beside that of the summer, as flows through the same drawn house, coloured by heat lost per square metre. A season or a month can be seen alone. | The temperature held, the one the house would take on its own, and the need between them | The [three thermal nodes](method.md) of Th-B with the heat they exchange. Supply air that is not at the outside temperature has an arrow of its own |
@@ -65,7 +75,7 @@ Dotted terms open a short definition in place. **Glossaire · Glossary** in the 
 
 Under each yearly picture a bar adds the parts up to the figure and marks the ceiling. **Voir l’année s’additionner · Watch the year add up** sweeps the year once: the picture, the bar and the figure grow together. The headline and the line above the bar give the dates covered so far and the total they make, and the picture stays in view with the year. When a part of the year is shown, the bar is still that of the whole year and says so. It jumps to the end when the device asks for reduced motion.
 
-Windows with roller shutters show the first slats under the lintel, and windows without them do not. Drag the drawing to turn it. Select a wall, window or roof to open its setting. A shell has no DH or Cep, and the page says so in place of the picture. An imported study has areas but no plan. The heat picture then shows a plain symbol, the same for every study, and each flow meets it at its part. Point at a flow or a part for the study’s total area and its loss per m², which also gives the part its colour. The surfaces of the file are drawn unfolded beside it.
+Windows with roller shutters show the first slats under the lintel, and windows without them do not. Select a wall, window or roof to open its setting. A shell has no DH or Cep, and the page says so in place of the picture. An imported study has areas but no plan. The heat picture then shows a plain symbol, the same for every study, and each flow meets it at its part. Point at a flow or a part for the study’s total area and its loss per m², which also gives the part its colour. The surfaces of the file are drawn unfolded beside it.
 
 ## The calculation behind the picture
 
@@ -184,7 +194,7 @@ The page says that the result is an estimate and not certified, and that an olde
 
 #### Draw the plan
 
-**Dessiner le plan · Draw the plan**, under the first questions, puts the plan in the place of the questions and the settings. It serves someone with a paper plan, or who knows where the windows are.
+**Dessiner le plan · Draw the plan**, under the first questions, puts the plan in the place of the questions. The settings make way until it is finished, the three figures stay. It serves someone with a paper plan, or who knows where the windows are.
 
 - **It starts from the answers.** Walls and windows stand where the calculation has them. What nobody said is grey, and becomes dark when it is typed, pulled or confirmed.
 - **Every length is a field** beside its wall. Typed round the house in the order of the tab key, a length never changes one typed before. A wall, a corner, a window, a door and the north can be pulled, or moved with the arrow keys (0.10 m, with Shift 1 m).
@@ -325,6 +335,10 @@ Sources, licences and how each file was converted are in [examples/weather](../e
 **Your own files.** Open them, or choose **Vos années météo… · Your weather years…** under **Climat · Climate**: the raw Th-BC file, and for an equipped house the Th-D file as well. The ministry's workbook (.xlsx) opens as it is: the two sheets of the house's zone are found by their names, such as `H2b_Th-BC`, and a zone it does not hold is refused. The sheet also gives an example .csv to download, the page's own open year of that place. Each is checked before it is used, and a fault is given with its row or column. Semicolons and decimal commas, as a French spreadsheet writes them, are read too. To compare two sites, change the site in the declaration and choose the files of the second one. A site label alone does not bring its weather. Files stay on the device. Check their provenance yourself: a filename does not establish a climate zone. See the [weather guide](climate.md).
 
 The method counts zero-based UTC rows of the weather year, starting at midnight on 1 January. The page shows legal time, which schedules and the summer comfort limit use: UTC+1 in winter and UTC+2 in summer. One hour also gives its UTC hour and row number.
+
+## Drawing the model
+
+The model is drawn with [three.js](https://threejs.org) (MIT licence), which is built into the page. It places the camera, casts the shadows and finds the part under the pointer. In `examples/studio`, `model-parts.ts` makes the pieces of a house, `model-view.ts` lights and draws them, `standing.ts` puts a model on the page and `heliodon.ts` lets the sun go round it. `daylight.ts` says where the sun is. A lit face has exactly the colour of the legend, and a shaded one is that colour times one constant.
 
 ## Fonts
 

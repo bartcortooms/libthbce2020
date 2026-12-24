@@ -96,7 +96,7 @@ export const turnAll = (next: number) => (azimuth = next)
 function placesOf(W: number, H: number) {
   const small = W < 860,
     // The words keep their size: what is left is for the house, and for the bands on their way to it.
-    words = small ? Math.max(92, Math.min(110, W * 0.24)) : Math.min(300, W * 0.24),
+    words = small ? Math.max(78, Math.min(110, W * 0.27)) : Math.min(300, W * 0.24),
     head = small ? 30 : 40,
     foot = small ? 26 : 34,
     room = small ? Math.min(W - 2 * words - 4, 460) : Math.min(W - 1.8 * words, W * 0.52),
@@ -141,6 +141,7 @@ export function flowPicture({
   W,
   H,
   full,
+  most: widest = full,
   plain,
   name,
   sun,
@@ -154,6 +155,8 @@ export function flowPicture({
   H: number
   /** The thickness of all the heat of the fullest season: two pictures with the same one share their scale. */
   full: number
+  /** The thickness there is room for, when that is more: a month can then have a wider scale. */
+  most?: number
   /** The house has no shape: a symbol stands in its place. */
   plain: boolean
   /** What the picture shows, for who cannot see it. */
@@ -374,7 +377,7 @@ export function flowPicture({
   /** Gives each band of a side its place at the edge and against the house. */
   function place(list: Stream[]) {
     const top = small ? 4 : 12,
-      foot = H - (small ? 5 : 10),
+      foot = H - (small ? 14 : 10),
       whole = list.reduce((acc, item) => acc + item.size, 0),
       taken = list.reduce((acc, item) => acc + Math.max(1.5, item.room) + line, 0),
       free = Math.max(0, foot - top - taken),
@@ -438,17 +441,47 @@ export function flowPicture({
         down: [mid + room / 2 + gap + 2, low - 3, 'start']
       }[side] as [number, number, 'start' | 'end'],
       node = text(x, y, words + (small ? '' : wayOf(item.id, item.enters)) + ' ', 'word', anchor)
-    node.append(s('tspan.val', n(item.value, 0) + (small ? '' : ' kWh')))
-    if (!change) return node
-    // Beside the house there may be no room for a longer line: the change then stands on its band, or under a thin one.
-    const long = (words + ' ' + n(item.value, 0) + change).length * 7.3 + 8,
-      crowded =
-        small && (side === 'left' || side === 'right') && long > house.x && Math.abs(y - level) < house.width * 0.36,
-      below = room > 17 ? item.at + 4.5 : item.at + room / 2 + 13
-    node.append(
-      s('tspan.change', crowded ? { x: x + (side === 'left' ? 10 : -10), y: below } : { dx: small ? 4 : 6 }, change)
-    )
+    // Where the picture is small a longer line would run into the house or over its band. What changed then stands on the
+    // band, or under a thin one, and beside the house so does an amount that has no room.
+    const amount = n(item.value, 0) + (small ? '' : ' kWh'),
+      flat = small && (side === 'left' || side === 'right'),
+      beside = flat && Math.abs(y - level) < house.width * 0.36,
+      apart = beside && (words + ' ' + amount).length * 6.7 > house.x + 6,
+      next = {
+        x: x + (side === 'left' ? 10 : -10),
+        y: room > 17 ? item.at + 4.5 : item.at + room / 2 + 13
+      }
+    node.append(s('tspan.val', apart ? next : {}, amount))
+    if (change)
+      node.append(
+        s(
+          // On the red of heating and the blue of cooling the words are white.
+          'tspan.change' + (flat && isNeed(item.id) && item.size > 17 ? '.onNeed' : ''),
+          flat && !apart ? next : { dx: small ? 4 : 6 },
+          change
+        )
+      )
     return node
+  }
+  /** One stream: its band, how wide it was, and its name. */
+  function draw(item: Stream, side: Side, name: string, most: boolean) {
+    streams.set(item.id, item)
+    const act = acts(item.id) ? '.act' : '',
+      need = isNeed(item.id),
+      part = { 'data-part': item.id }
+    if (item.size)
+      (side === 'up' || side === 'down' ? poles : bands).append(
+        s(
+          'g.stream' + (need ? '.strong' : '') + act,
+          part,
+          s('path', {
+            fill: palette[tones[item.id] ?? (most ? 'flow-loss-most' : 'flow-loss')],
+            d: shapeOf(item, side, item.size)
+          })
+        )
+      )
+    labels.append(s('g.name' + ((need && item.size) || most ? '.strong' : '') + act, part, label(item, side, name)))
+    return item.former ? [s('path.former', { d: shapeOf(item, side, item.former), ...part })] : []
   }
   function paint(values: Balance) {
     const full = pathNames(false, open()),
@@ -457,37 +490,12 @@ export function flowPicture({
       largest = mostOf(values),
       formers: SVGElement[] = []
     streams = new Map()
-    bands.replaceChildren()
-    poles.replaceChildren()
-    labels.replaceChildren()
+    for (const group of [bands, poles, labels]) group.replaceChildren()
     for (const [side, list] of Object.entries(sides) as [Side, Stream[]][]) {
       if (side === 'left' || side === 'right') place(list)
-      for (const item of list) {
-        // A need that is not there is worth its zero. Nothing else is said of what does not cross the house.
-        if (!item.size && !item.former && !isNeed(item.id)) continue
-        streams.set(item.id, item)
-        const act = acts(item.id) ? '.act' : '',
-          most = !item.enters && item.id === largest
-        if (item.former) formers.push(s('path.former', { d: shapeOf(item, side, item.former), 'data-part': item.id }))
-        if (item.size)
-          (side === 'up' || side === 'down' ? poles : bands).append(
-            s(
-              'g.stream' + (isNeed(item.id) ? '.strong' : '') + act,
-              { 'data-part': item.id },
-              s('path', {
-                fill: palette[tones[item.id] ?? (most ? 'flow-loss-most' : 'flow-loss')],
-                d: shapeOf(item, side, item.size)
-              })
-            )
-          )
-        labels.append(
-          s(
-            'g.name' + ((isNeed(item.id) && item.size) || most ? '.strong' : '') + act,
-            { 'data-part': item.id },
-            label(item, side, words[item.id])
-          )
-        )
-      }
+      // A need that is not there is worth its zero. Nothing else is said of what does not cross the house.
+      for (const item of list.filter(({ size, former, id }) => size || former || isNeed(id)))
+        formers.push(...draw(item, side, words[item.id], !item.enters && item.id === largest))
     }
     // Over every band, so that none hides how wide its neighbour was.
     bands.append(...formers)
@@ -556,7 +564,7 @@ export function flowPicture({
         ofMonth = most(singles),
         short = isRange(part) ? lengthOf(part) <= 31 && here <= ofMonth * 1.0001 : part.length === 1,
         wider = short
-          ? Math.max(1, Math.floor(total / ofMonth))
+          ? Math.max(1, Math.floor((total * widest) / (ofMonth * full)))
           : here > total * 1.0001
             ? 1 / Math.ceil(here / total)
             : 1

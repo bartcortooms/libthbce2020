@@ -3,7 +3,7 @@ import { h, el, fill } from './dom.ts'
 import { L, n, signed, fixed, language, setLanguage } from './i18n.ts'
 import { state, ahead, go, shown, reference, draw, emit, onScreen, stale } from './store.ts'
 import { phone } from './screen.ts'
-import { figuresOf, judges, mains, names, digits, visible, tightest, asOne, verdict, allowanceFrom } from './figures.ts'
+import { figuresOf, mains, names, digits, visible, tightest, asOne, verdict, allowanceFrom } from './figures.ts'
 import { figuresFor } from './results.ts'
 import { between, bothEnds, drawnEnd, endsFor } from './ends.ts'
 import { distancesToMaxima, type Report } from '../../dist/index.js'
@@ -523,10 +523,9 @@ export function renderTabs() {
         was = before?.values[named],
         // A range leaves no room for the figure before: the trial has both.
         moved = ends.length < 2 && value !== undefined && was !== undefined && visible(key, value - was)
-      const label = h('span.tabName', { title: meta[named].name }, meta[key].name, ' ', h('small', short)),
-        judged = h('span.judges', h('small', short), ' ', judges()[named][0], h('span', judges()[named][1]))
+      const label = h('span.tabName', { title: meta[named].name }, meta[key].name, ' ', h('small', short))
       const stand = item && stands?.find(found => found.key === tightest(item, key).key)?.stand
-      if (value === undefined) return tab(key, label, judged, h('span.standing', missingWords(study, run, item)))
+      if (value === undefined) return tab(key, label, h('span.standing', missingWords(study, run, item)))
       const words = standing(key, whole, stand)
       // While the figures are old: what they were judged gives its place to why they are pale.
       words.append(h('span.again', L('Calcul en cours…', 'Calculating…')))
@@ -550,7 +549,6 @@ export function renderTabs() {
             : null,
           h('b#value-' + key, ends.length > 1 ? between(ends, named) : fixed(value, digits[key]))
         ),
-        judged,
         gauge(key, whole, before, stand),
         words
       )

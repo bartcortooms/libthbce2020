@@ -100,7 +100,7 @@ void main() {
   #include <worldpos_vertex>
   #include <shadowmap_vertex>
   vWay = normalize(mat3(modelMatrix) * normal);
-  vSpot = worldPosition.xyz;
+  vSpot = (modelMatrix * vec4(transformed, 1.)).xyz;
 }`
 const shadows = /* glsl */ `
 #include <common>
@@ -285,6 +285,7 @@ function build(model: Model, rotation: number) {
   ground.renderOrder = -1
   scene.add(ground)
 
+  // Always, also when it is down and `day` takes its shadows away: without them the shaders are other ones.
   sun.castShadow = true
   sun.shadow.mapSize.set(2048, 2048)
   sun.shadow.bias = -0.0008
@@ -448,7 +449,6 @@ export function modelView(massing: Massing) {
       made.shared.sun.value.copy(way)
       made.shared.day.value = Math.min(1, Math.max(0, sun[0] / 4))
       made.sun.position.copy(made.sun.target.position).addScaledVector(way, model.radius * 5)
-      made.sun.castShadow = sun[0] > 0
       setShutters(closed)
       for (const { piece, mesh } of made.parts)
         if (piece.id && (piece.stuff === 'face' || piece.stuff === 'glass'))

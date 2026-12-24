@@ -1269,6 +1269,11 @@ describe('Atelier pictures add up to the figure beside them', () => {
       expect(total(everyMonth.map(month => cepAccount(run, { months: [month] }).total))).toBeCloseTo(hourly.total, 3)
       expect(hourly.total + (allowance?.points ?? 0)).toBeCloseTo(values.cep, 1)
       expect(bought.apart).toBe(['pellet', 'logs'].includes(patch.heat))
+      // The shutters of the model on screen are as far down as those of the calculation.
+      for (const { shut } of [run.curves.need, run.curves.summer]) {
+        expect(shut.every(share => share >= 0 && share <= 1)).toBe(true)
+        expect(shut.some(share => share > 0)).toBe(Boolean(run.inputs.shutters))
+      }
       const hot = dhAccount(run)
       expect(total(hot.rows.map(row => row.degreeHours))).toBeCloseTo(values.dh, 1)
       expect(hot.hours).toBe(run.curves.summer.excess.filter(value => value > 0).length)
