@@ -74,6 +74,15 @@ async function openRow(page, setting) {
   if (!(await row.isVisible())) await page.locator('.unmoved summary').click()
   await row.click()
 }
+/** A sentence of the picture, wherever it stands: on a low screen it can give way to the accounts. It is there once. */
+async function said(page, words) {
+  const found = page
+    .locator('.stageHead p, .flowLead, .sum > p, .sumFoot > strong, .fromPicture > p')
+    .filter({ hasText: words })
+  expect(await found.count(), String(words)).toBe(1)
+  expect(await found.isVisible(), String(words)).toBe(true)
+  return found.innerText()
+}
 async function choose(page, setting, choice) {
   await openRow(page, setting)
   await page.getByRole('radio').nth(choice).click()
@@ -1743,10 +1752,19 @@ describe('The year chooses the time', () => {
     await pull(page, 'start', 92, 71)
     await becomes(page, 'Du 13 mars au 3 juin')
     // Figures and words are those of these days.
-    expect(await page.locator('.stageHead p').innerText()).toMatch(/^Du 13 mars au 3 juin d’une année type/)
+    await said(page, /^Du 13 mars au 3 juin d’une année type/)
     await beside(page, 'calc')
     expect(await page.locator('#numbers').innerText()).toMatch(/Du 13 mars au 3 juin, la maison fait/)
-    expect(await page.locator('.sum > p').innerText()).toContain('Sur l’année entière')
+    // The bar says that it is that of the whole year, and what its points are is said once.
+    await said(page, /Sur l’année entière/)
+    await said(page, /Bbio, en points/)
+    expect(await page.locator('.sum').innerText()).toContain('Sur l’année entière')
+    // No name of a peak is cut beside a long date.
+    expect(
+      await page
+        .locator('.peaks .chip')
+        .evaluateAll(all => all.filter(chip => chip.scrollWidth > chip.clientWidth + 1).length)
+    ).toBe(0)
     // The frame moves with its length: 83 days.
     await drag(page, await spot(page, 100), await spot(page, 130))
     await becomes(page, 'Du 12 avril au 3 juillet')
@@ -1809,7 +1827,7 @@ describe('The year chooses the time', () => {
     await becomes(page, 'Du 15 novembre au 30 avril')
     await pull(page, 'end', 120, 17)
     await becomes(page, 'Du 15 novembre au 17 janvier')
-    const need = await page.locator('.stageHead p').innerText()
+    const need = await said(page, /^Du 15 novembre au 17 janvier/)
     for (const figure of ['dh', 'cep']) {
       await page.locator('#tab-' + figure).click()
       expect(await shown(page)).toBe('Du 15 novembre au 17 janvier')
@@ -1820,7 +1838,7 @@ describe('The year chooses the time', () => {
     await close()
     const { page: again, close: end } = await visit(widths[2], 'fr', 'reduce', link)
     await becomes(again, 'Du 15 novembre au 17 janvier')
-    expect(await again.locator('.stageHead p').innerText()).toBe(need)
+    expect(await said(again, /^Du 15 novembre au 17 janvier/)).toBe(need)
     await end()
   })
   it('by keyboard alone, and says what is shown', { timeout: 60000 }, async () => {
@@ -1949,7 +1967,7 @@ describe('One scale, and what it says', () => {
       const alone = await sun(page)
       expect(alone.kwh).toBe(summer.kwh)
       expect(Math.abs(alone.thick / alone.kwh / each - 1)).toBeLessThan(0.01)
-      expect(await page.locator('.sum > p').innerText()).toContain('Sur l’année entière')
+      await said(page, /Sur l’année entière/)
       await page.locator('.months button').first().click()
       expect(await page.locator('.turnHint').innerText()).toMatch(/bandes \d+ fois plus larges que pour une saison/)
       await close()
@@ -1964,7 +1982,7 @@ describe('One scale, and what it says', () => {
     expect(winter.top).toBeGreaterThan(0)
     expect(summer.bottom).toBeLessThanOrEqual(foot.top)
     expect(winter.width).toBe(summer.width)
-    expect(await page.locator('.flowLead').innerText()).toMatch(/Mai, entre les deux, ajoute \d+ kWh de froid/)
+    await said(page, /Mai, entre les deux, ajoute \d+ kWh de froid/)
     await close()
   })
   it('points at the same part in both seasons, and turns the house in both', { timeout: 60000 }, async () => {
