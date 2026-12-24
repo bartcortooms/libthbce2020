@@ -5,7 +5,10 @@ import { Buffer } from 'node:buffer'
 import { URL } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { chromium } from 'playwright'
-import { compared } from '../examples/studio/own.ts'
+import { defaults } from '../examples/studio/model.ts'
+import { compared, write } from '../examples/studio/own.ts'
+import { snapshot } from '../examples/studio/studies.ts'
+import { rowOf } from '../examples/studio/tools.ts'
 import { syntheticRsee } from '../tests/rsee-fixture.js'
 
 const address = new URL('../dist/studio.html', import.meta.url).href
@@ -2823,6 +2826,51 @@ describe('The house under the sun of an hour', () => {
         ])
         expect(foot, figure + ', ' + width).toBeLessThanOrEqual(year)
       }
+    await close()
+  })
+  it('takes the sun of a side by what stands before it, only when that is counted', { timeout: 120000 }, async () => {
+    const { page, errors, close } = await visit(widths[2]),
+      plain = { width: 10, depth: 8, storeys: 'two' }
+    /** The model, its marks and its words at an hour of a described house. */
+    async function seen(more, day, clock) {
+      const study = snapshot(true, {
+        inputs: { ...defaults, example: 'mine', own: write({ ...plain, ...more }) },
+        before: undefined,
+        fig: 'bbio',
+        near: 2,
+        hour: rowOf(day, clock),
+        period: 'year'
+      })
+      await page.goto('about:blank')
+      await page.goto(address + '#study=' + encodeURIComponent(JSON.stringify(study)))
+      await calculated(page)
+      return {
+        picture: await page.locator('.heliodon canvas').evaluate(node => node.toDataURL()),
+        words: await page.locator('.heliodon figcaption').innerText(),
+        marks: await page
+          .locator('.heliodon .nearby')
+          .evaluateAll(nodes => nodes.map(node => node.getAttribute('class')))
+      }
+    }
+    const house = { rightBeside: 'house', rightAway: 6 },
+      trees = { frontBeside: 'trees', frontAway: 6 },
+      joined = { rightBeside: 'joined', rightShift: 3 }
+    // The right side looks to the east: it has its sun in the morning.
+    const [alone, morning] = [await seen({}, 171, 9), await seen(house, 171, 9)]
+    expect(morning.picture).not.toBe(alone.picture)
+    expect(alone.marks).toEqual([])
+    expect(morning.marks).toEqual(['nearby'])
+    expect(morning.words).toMatch(/Arc gris\s: maison voisine/)
+    expect((await seen(house, 171, 17)).picture).toBe((await seen({}, 171, 17)).picture)
+    // Trees in front: with leaves on in October, bare in December, both with a low sun from the south.
+    const [autumn, winter] = [await seen(trees, 290, 13), await seen(trees, 354, 13)]
+    expect(autumn.picture).not.toBe((await seen({}, 290, 13)).picture)
+    expect(winter.picture).toBe((await seen({}, 354, 13)).picture)
+    expect(autumn.words).toMatch(/Points\s: arbres/)
+    expect(winter.words).toMatch(/arbres sans feuilles, sans ombre/)
+    expect(winter.marks).toHaveLength(11)
+    expect((await seen(joined, 171, 9)).words).toMatch(/Traits fins\s: maison accolée/)
+    expect(errors).toEqual([])
     await close()
   })
   it('gives way to a drawing in lines without WebGL, and to nothing where the house has no shape', async () => {

@@ -1,10 +1,13 @@
 // The scale model of the Atelier: what is drawn has the sizes that the calculation counts, and the light that falls on
 // it comes from where the sun stands.
 import { describe, expect, it } from 'vitest'
-import { exampleHouse } from '../dist/index.js'
+import { declareShape, exampleHouse, siteOf, teachingClimate } from '../dist/index.js'
 import { defaults, declare, massing } from '../examples/studio/model.ts'
 import { areaOf, facing, modelOf } from '../examples/studio/model-parts.ts'
+import { describedMassing } from '../examples/studio/own-massing.ts'
+import { describedBy, write } from '../examples/studio/own.ts'
 import { pathOf, solstice, sunAt } from '../examples/studio/daylight.ts'
+import { shades } from '../examples/studio/model-view.ts'
 import { shuffle, unshuffle } from '../examples/studio/opening.ts'
 import { rowOf } from '../examples/studio/tools.ts'
 
@@ -146,6 +149,65 @@ describe('a window in the roof', () => {
   it('is grey as long as nobody said that it is there', () => {
     expect(of('window:2', 'glass')[0].guess).toBe(true)
     expect(of('window:1', 'glass')[0].guess).toBeUndefined()
+  })
+})
+
+describe('what takes the sun of a house', () => {
+  const inputs = own => ({ ...defaults, example: 'mine', own: write(own) }),
+    modelFor = own => modelOf(describedMassing(describedBy(inputs(own)))),
+    own = { width: 10, depth: 8, storeys: 'one', rightBeside: 'house', rightAway: 6, frontBeside: 'trees', frontAway: 9 },
+    { veils, pieces } = modelFor(own),
+    veilOf = id => veils[pieces.find(piece => piece.id === id && piece.stuff === 'face').veil]
+  it('stands as far off and as high as it is counted, before its own side only', () => {
+    expect(veils).toHaveLength(2)
+    expect(veilOf('wall:0')).toMatchObject({ height: 8, leaves: { fromHour: 2520, toHour: 7296 } })
+    expect(veilOf('wall:0').limit - veilOf('wall:0').side).toBeCloseTo(9, 9)
+    expect(veilOf('wall:1')).toMatchObject({ height: 7 })
+    // 10 m to the right wall and 6 m more.
+    expect(veilOf('wall:1').limit).toBeCloseTo(16, 9)
+    for (const id of ['wall:2', 'wall:3']) expect(veilOf(id)).toBeUndefined()
+    // A pane has the shade of its wall, and so has the frame around it.
+    for (const { id, veil } of pieces.filter(({ id }) => id?.startsWith('window:')))
+      expect(veil).toBe(pieces.find(piece => piece.id === id && piece.stuff === 'glass').veil)
+  })
+  it('has the horizon that the calculation writes for the lowest windows of that side', () => {
+    const house = declare(inputs(own)),
+      { windows } = declareShape(house, teachingClimate(siteOf(house))).building.envelope,
+      masks = windows.flatMap(({ baySolar }) => baySolar.azimuthalMasks ?? []),
+      { windows: bays } = describedMassing(describedBy(inputs(own))),
+      [front, right] = [0, 1].map(edge => bays.find(bay => bay.edge === edge)),
+      middleOf = id => {
+        const heights = pieces.find(piece => piece.id === id && piece.stuff === 'glass').points.map(([, , z]) => z)
+        return (Math.min(...heights) + Math.max(...heights)) / 2
+      }
+    for (const [id, kind] of [['wall:0', 'deciduous'], ['wall:1', 'permanent']]) {
+      // What hides the sun from the middle of a window: Eq. 22, from the drawn distance and height and that window alone.
+      const { height, limit, side } = veilOf(id),
+        eye = kind === 'permanent' ? middleOf('window:' + right.index) : middleOf('window:' + front.index),
+        drawn = Array.from({ length: 36 }, (_, i) => {
+          const across = Math.cos(((10 * i - 175) * Math.PI) / 180)
+          return across > 0 ? (Math.atan(((height - eye) * across) / (limit - side)) * 180) / Math.PI : 0
+        }),
+        gap = Math.min(...masks.filter(mask => mask.kind === kind).map(({ horizon }) => Math.max(...horizon.map((value, i) => Math.abs(value - drawn[i])))))
+      expect(Math.max(...drawn)).toBeGreaterThan(20)
+      expect(gap).toBeLessThan(1e-9)
+    }
+  })
+  it('gives shade with leaves on, and none without', () => {
+    const [trees, house] = [veilOf('wall:0'), veilOf('wall:1')]
+    expect([354, 171].map(day => shades(trees, rowOf(day, 12)))).toEqual([false, true])
+    expect([354, 171].map(day => shades(house, rowOf(day, 12)))).toEqual([true, true])
+  })
+  it('is a box with a shadow where a joined house stands forward', () => {
+    const { beside, veils } = modelFor({ width: 10, depth: 8, storeys: 'one', rightBeside: 'joined', rightShift: 2 }),
+      points = beside.flatMap(piece => piece.points),
+      range = axis => [Math.min, Math.max].map(end => end(...points.map(point => point[axis])))
+    expect(veils).toEqual([])
+    // Ours is set back by 2 m: the other one stands out as far in front, 7 m wide and 7 m high, against the wall at 10 m.
+    expect(range(0)).toEqual([expect.closeTo(10.01, 9), expect.closeTo(17, 9)])
+    expect(range(1)[0]).toBeCloseTo(-2, 9)
+    expect(range(2)[1]).toBeCloseTo(7, 9)
+    expect(modelFor({ width: 10, depth: 8, storeys: 'one', rightBeside: 'joined' }).beside).toEqual([])
   })
 })
 

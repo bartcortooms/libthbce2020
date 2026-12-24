@@ -12,7 +12,7 @@ const place = ({ house }: Pick<Run, 'house'>) => {
   return [latitude, longitude] as const
 }
 /** The sun at an hour of the year in UTC. */
-export const sunAt = (run: Pick<Run, 'house'>, utc: number): Sun => sun(...place(run), utc)
+export const sunAt = (run: Pick<Run, 'house'>, utc: number): Sun => [...sun(...place(run), utc), utc]
 /** The way of the sun over a legal day, from hour to hour while it is up. */
 export function pathOf(run: Pick<Run, 'house'>, day: number): Sun[] {
   const from = startOf(day)

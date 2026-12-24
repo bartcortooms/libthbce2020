@@ -53,7 +53,7 @@ Dotted terms open a short definition in place. **Glossaire · Glossary** in the 
 
 The shadows are true. The light comes from where the sun stands over this place, by the [function](../examples/weather/sun.ts) that also gives the open weather years their sun. In the year of Bbio the winter model has the light of 21 December and the summer model that of 21 June, one hour of the afternoon each, and the picture says so. With shutters and a roof edge the same window is in full sun in one and in shade in the other.
 
-**Following the sun.** In three days and in one hour the model stands beside the charts, on the circle of the horizon and with the way of the sun over that day. Point at an hour of a chart, and the light goes there. **Suivre le soleil · Follow the sun** lets the days pass. The shutters come down as far as the calculation has them closed in that hour, in the year of the figure on screen. The words under the model give the height and side of the sun. The shadows are those of a clear sky: clouds are not drawn, and the page says so, because how much sun came in is in the chart.
+**Following the sun.** In three days and in one hour the model stands beside the charts, on the circle of the horizon and with the way of the sun over that day. Point at an hour of a chart, and the light goes there. **Suivre le soleil · Follow the sun** lets the days pass. A house or trees nearby have a mark on the horizon, and take the sun of the side they stand before ([below](#shade-from-what-is-nearby)). The shutters come down as far as the calculation has them closed in that hour, in the year of the figure on screen. The words under the model give the height and side of the sun. The shadows are those of a clear sky: clouds are not drawn, and the page says so, because how much sun came in is in the chart.
 
 Drag a model to turn it, or use the left and right arrows. A study has no shape, so it has no model. A browser without WebGL shows the house in lines instead, and `?traits` in the address asks for that.
 
@@ -222,6 +222,14 @@ The page says that the result is an estimate and not certified, and that an olde
 **De combien votre maison est-elle décalée de sa voisine ? · How far is your house set back from its neighbour?** stands under the joined house of each side. In the plan it stands with the wall that this house is against. Zero, the first value, is two houses in line.
 
 The other house is assumed as deep as this one, 7 m wide and 7 m high. So the same length of wall is free, and the same heat is lost, whether this house stands back or in front. The shade is not the same: the other house stands out before the front windows or before those at the back. That is why a second answer follows once the first is not zero, and why the plan can draw what is true. A window in the roof gets none of this shade ([AMB-097](choices-envelope.md)). No window is assumed in the free part of the wall. Two houses that share less than 1 m of wall are refused with that reason.
+
+#### Shade from what is nearby
+
+The calculation takes a house or trees at a distance as a wall without end, parallel to the side they stand before, and counts its shade for that side only ([AMB-085](choices-envelope.md)). The model does the same, with the same distance and height, and [a test](../tests/atelier-model.test.js) compares both. The line of shade on a wall is therefore where the calculation has it. An ordinary block beside the house would show another one, also on sides where nothing is counted.
+
+What gives the shade stands too far off for the picture. In three days and in one hour the horizon has a mark in its place: an arc for a house, dots for trees. Trees have leaves from mid-April to the end of October. The rest of the year their dots are open and they give no shade, as in the calculation. A joined house that is not in line is drawn by the lines it begins with, and casts the shadow of the whole. In the pictures of a year, a season or a month there is no horizon: a sentence under them says that this shade is in them.
+
+Two differences remain. The calculation takes the height of the obstacle in steps of 10° around the house and from the middle of a window or wall, the drawing at every point. And the drawing also shows shade on the tiles, where the calculation counts it for the windows in the roof only, and not at all when it comes from a joined house.
 
 #### The living room around a stove
 

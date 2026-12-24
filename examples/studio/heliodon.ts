@@ -8,10 +8,11 @@ import { palette } from './color.ts'
 import { pathOf, sunAt } from './daylight.ts'
 import { facing, turnAll } from './flow.ts'
 import { planOf } from './losses.ts'
-import { hasModel, wayTo } from './model-view.ts'
+import { hasModel, shades, wayTo } from './model-view.ts'
 import { still } from './screen.ts'
 import { standHouse } from './standing.ts'
 import { around as wrap, legal, startOf } from './tools.ts'
+import type { Veil } from './model-parts.ts'
 import type { ModelView, Sun } from './model-view.ts'
 import type { NeedRun, Run, Series } from './types.ts'
 
@@ -28,7 +29,11 @@ const windOf = (from: number) => winds()[((Math.round(from / 45) % 8) + 8) % 8]
 const shutOf = (run: Run, warm: boolean): Series | undefined =>
   (warm ? run.curves.summer?.shut : undefined) ?? run.curves.need?.shut ?? run.curves.summer?.shut
 
-function wordsOf([height, from]: Sun, shut: number, hasShutters: boolean) {
+interface Near {
+  veils: readonly Veil[]
+  joined: boolean
+}
+function wordsOf([height, from, hour]: Sun, shut: number, hasShutters: boolean, near: Near) {
   const up = height > 0.5,
     share = Math.round(100 * shut)
   const sun = up
@@ -44,9 +49,32 @@ function wordsOf([height, from]: Sun, shut: number, hasShutters: boolean) {
         ? L('Volets fermés', 'Shutters closed')
         : L(`Volets fermés à ${share}\u00a0%`, `Shutters ${share}% closed`)
   // What the drawing leaves out, as long as there is a sun to hide.
-  return [sun, [shutters, up ? L('Nuages non dessinés', 'Clouds not drawn') : ''].filter(Boolean).join('. ')].filter(
-    Boolean
-  )
+  return [
+    sun,
+    up ? aroundWords(near.veils, near.joined, hour) : '',
+    [shutters, up ? L('Nuages non dessinés', 'Clouds not drawn') : ''].filter(Boolean).join('. ')
+  ].filter(Boolean)
+}
+
+/** What the marks on the horizon and beside the house are. */
+function aroundWords(veils: readonly Veil[], joined: boolean, hour?: number) {
+  const houses = veils.filter(({ leaves }) => !leaves).length,
+    trees = veils.find(({ leaves }) => leaves)
+  return [
+    houses > 1
+      ? L('Arcs gris : maisons voisines', 'Grey arcs: houses nearby')
+      : houses
+        ? L('Arc gris : maison voisine', 'Grey arc: a house nearby')
+        : '',
+    !trees
+      ? ''
+      : shades(trees, hour)
+        ? L('Points : arbres', 'Dots: trees')
+        : L('Points vides : arbres sans feuilles, sans ombre', 'Open dots: bare trees, no shade'),
+    joined ? L('Traits fins : maison accolée', 'Thin lines: the joined house') : ''
+  ]
+    .filter(Boolean)
+    .join('. ')
 }
 
 interface Asked {
@@ -61,6 +89,17 @@ interface Asked {
   /** Tells the chart beside it which hour is on screen. */
   onHour: (row: number | undefined) => void
 }
+/** A mark on the horizon where something stands before a side: an arc for a house, dots for trees, open ones when bare. */
+function markOf(view: ModelView, i: number, place: (way: Vector3) => number[], hour: number) {
+  const veil = view.model.veils[i],
+    way = view.ways[i],
+    middle = (Math.atan2(-way.x, -way.y) * 180) / Math.PI,
+    spots = Array.from({ length: 11 }, (_, k) => place(wayTo([0, middle + k * 7 - 35])))
+  if (!veil.leaves) return [s('path.nearby', { d: line(spots) })]
+  return spots.map(([cx, cy]) => s('circle.' + (shades(veil, hour) ? 'nearby' : 'nearby.bare'), { cx, cy, r: 2.6 }))
+}
+const line = (spots: number[][]) =>
+  spots.map(([x, y], i) => (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1)).join('')
 let kept: { key: string; made: ReturnType<typeof build> } | undefined
 /** One model stays on screen from one hour to the next, so that the sun goes on from where it was. */
 export function heliodon(asked: Asked) {
@@ -107,9 +146,7 @@ function build({ run: first, W, H }: Asked) {
   function around(view: ModelView) {
     const reach = view.model.radius * dome,
       place = (way: Vector3, by = reach) => view.spot(way.clone().multiplyScalar(by)),
-      ring = Array.from({ length: 73 }, (_, i) => place(wayTo([0, i * 5]))),
-      line = (spots: number[][]) =>
-        spots.map(([x, y], i) => (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1)).join('')
+      ring = Array.from({ length: 73 }, (_, i) => place(wayTo([0, i * 5])))
     const corners = [
       [0, 'S'],
       [90, L('O', 'W')],
@@ -119,6 +156,7 @@ function build({ run: first, W, H }: Asked) {
     const sun = sunAt(asked.run, now)
     back.replaceChildren(
       s('path.horizon', { d: line(ring) + 'Z' }),
+      ...view.model.veils.flatMap((_, i) => markOf(view, i, place, now)),
       ...corners.map(([from, name]) => {
         const [x, y] = place(wayTo([0, from]), reach * 1.09)
         return s('text.corner', { x, y: y + 4, 'text-anchor': 'middle' }, name)
@@ -147,7 +185,10 @@ function build({ run: first, W, H }: Asked) {
     const row = wrap(Math.round(at))
     fill(
       words,
-      wordsOf(sunAt(asked.run, row - 0.5), shut?.[row] ?? 0, Boolean(shape.shutters)).map(item => h('span', item))
+      wordsOf(sunAt(asked.run, row - 0.5), shut?.[row] ?? 0, Boolean(shape.shutters), {
+        veils: house.veils,
+        joined: Boolean(shape.beside?.length)
+      }).map(item => h('span', item))
     )
   }
   /** Goes to an hour. The light sweeps there when it is near. */

@@ -185,6 +185,7 @@ function inCard(massing: Massing, options: Standing) {
   })
   return {
     node: node as Element,
+    veils: view.model.veils,
     /** The room of the picture, and that of the house in it. */
     size(W: number, H: number, box: Box, around?: number) {
       view.size(W, H, box, around)
@@ -242,6 +243,7 @@ function inLines(massing: Massing, { azimuth, paint, onHover, onSelect, onTurn, 
       })
       node.replaceChildren(drawn.svg)
     },
+    veils: [],
     repaint: () => drawn?.repaint(),
     light() {},
     mark() {},

@@ -15,6 +15,7 @@ import {
   LineBasicMaterial,
   LineSegments,
   Mesh,
+  MeshBasicMaterial,
   PCFShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
@@ -26,6 +27,7 @@ import {
   UniformsUtils,
   Vector2,
   Vector3,
+  Vector4,
   WebGLRenderer
 } from 'three'
 import { palette } from './color.ts'
@@ -34,11 +36,11 @@ import { PLINTH_DEPTH } from './house-scene.ts'
 import { facing, modelOf } from './model-parts.ts'
 import type { Rgb } from './color.ts'
 import type { Massing } from './model.ts'
-import type { Model, Piece, Vec } from './model-parts.ts'
+import type { Model, Piece, Vec, Veil } from './model-parts.ts'
 
 const rad = Math.PI / 180
-/** Where the sun stands, in degrees: its height, and its direction from the south, positive to the west. */
-export type Sun = readonly [height: number, from: number]
+/** Where the sun stands, in degrees: its height, its direction from the south, positive to the west, and at which hour of the year. */
+export type Sun = readonly [height: number, from: number, hour?: number]
 /** What the model shows at one moment. */
 export interface Sight {
   /** How the model is turned, in degrees: at 0 one looks to the north. */
@@ -110,7 +112,17 @@ const shadows = /* glsl */ `
 #include <lights_pars_begin>
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>`
+/** The most screens that the ground can be in the shade of. */
+const most = 8
+/** Whether the sun of a place is behind a wall without end: its direction out, how far it stands and how high it is. */
+const veiled = /* glsl */ `
+float veiled(vec4 veil, vec3 spot, vec3 sun) {
+  float across = dot(veil.xy, sun.xy), before = veil.z - dot(veil.xy, spot.xy);
+  if (veil.w <= 0. || across < 1e-4 || before <= 0.) return 0.;
+  return smoothstep(-.04, .04, veil.w - spot.z - sun.z * before / across);
+}`
 const card = /* glsl */ `
+uniform vec4 veil;
 uniform vec3 colour;
 uniform vec3 shade;
 uniform vec3 sun;
@@ -119,16 +131,21 @@ uniform float foot;
 varying vec3 vWay;
 varying vec3 vSpot;
 ${shadows}
+${veiled}
 void main() {
   vec3 way = normalize(vWay) * (gl_FrontFacing ? 1. : -1.);
   float towards = dot(way, sun);
-  float lit = day * smoothstep(0., .12, towards) * getShadowMask();
+  float lit = day * smoothstep(0., .12, towards) * getShadowMask() * (1. - veiled(veil, vSpot, sun));
   // In the shade the sky still gives more to what looks up.
   vec3 dim = shade * mix(.9, 1.04, way.z * .5 + .5);
   float ground = mix(.93, 1., smoothstep(foot - .1, foot + .9, vSpot.z));
   gl_FragColor = vec4(colour * mix(dim * ground, vec3(mix(.955, 1., clamp(towards * 1.4, 0., 1.))), lit), 1.);
 }`
 const table = /* glsl */ `
+uniform vec4 veils[${most}];
+uniform float sides[${most}];
+uniform float around;
+uniform vec3 sun;
 uniform vec3 colour;
 uniform float day;
 uniform float reach;
@@ -138,6 +155,7 @@ uniform int corners;
 varying vec3 vWay;
 varying vec3 vSpot;
 ${shadows}
+${veiled}
 float apart(vec2 p) {
   float d = dot(p - plan[0], p - plan[0]), s = 1.;
   for (int i = 0; i < 24; i++) {
@@ -153,7 +171,11 @@ float apart(vec2 p) {
 }
 void main() {
   float far = length(vSpot.xy) / reach;
-  float fallen = day * (1. - getShadowMask()) * .3 * (1. - smoothstep(rim.x, rim.y, far));
+  float taken = 1. - getShadowMask();
+  // Only before the side that it stands in front of, where its shade is counted, and where the horizon shows what it is.
+  for (int i = 0; i < ${most}; i++)
+    if (around > 0. && dot(veils[i].xy, vSpot.xy) > sides[i]) taken = max(taken, veiled(veils[i], vSpot, sun));
+  float fallen = day * taken * .3 * (1. - smoothstep(rim.x, rim.y, far));
   // Close to the house the table sees less sky.
   float close = .2 * exp(-max(0., apart(vSpot.xy)) * 1.9);
   float dark = 1. - (1. - fallen) * (1. - close);
@@ -222,6 +244,7 @@ function build(model: Model, rotation: number) {
       shade: { value: triple(palette.shade) },
       sun: { value: new Vector3(0, 0, 1) },
       day: { value: 1 },
+      around: { value: 0 },
       foot: { value: -PLINTH_DEPTH }
     },
     parts: Part[] = [],
@@ -231,9 +254,19 @@ function build(model: Model, rotation: number) {
   plot.rotation.z = -rotation * rad
   plot.add(house)
   scene.add(plot)
+  // The screens in the measures of the scene, where the house is turned.
+  const turned = model.veils.map(({ out }) => new Vector2(...out).rotateAround(new Vector2(), -rotation * rad)),
+    moved = model.veils.map(({ out }) => out[0] * model.centre[0] + out[1] * model.centre[1]),
+    veils = model.veils.map(({ limit, height }, i) => new Vector4(turned[i].x, turned[i].y, limit - moved[i], height)),
+    none = new Vector4()
   for (const piece of model.pieces) {
     const material = new ShaderMaterial({
-        uniforms: { ...lights(), ...shared, colour: { value: triple(palette[stuffs[piece.stuff] ?? 'card']) } },
+        uniforms: {
+          ...lights(),
+          ...shared,
+          veil: { value: piece.veil === undefined ? none : veils[piece.veil] },
+          colour: { value: triple(palette[stuffs[piece.stuff] ?? 'card']) }
+        },
         vertexShader: vertex,
         fragmentShader: card,
         lights: true,
@@ -259,6 +292,14 @@ function build(model: Model, rotation: number) {
       inked('ink', 0.16)
     )
   )
+  // A joined house is there by its edges and by its shadow.
+  const unseen = new MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: DoubleSide })
+  for (const piece of model.beside) {
+    const mesh = new Mesh(fillOf(piece), unseen)
+    mesh.castShadow = true
+    house.add(mesh)
+  }
+  house.add(linesOf(model.stubs.flat(2), inked('mark', 0.9)))
   // The table, which only shows what falls on it.
   const outline = model.pieces.filter(({ id, stuff }) => id === 'floor' && stuff === 'face').at(-1)!.points,
     plan = Array.from({ length: 24 }, (_, i) => flatOf(outline[i] ?? outline[0]))
@@ -269,6 +310,8 @@ function build(model: Model, rotation: number) {
       uniforms: {
         ...lights(),
         ...shared,
+        veils: { value: Array.from({ length: most }, (_, i) => veils[i] ?? none) },
+        sides: { value: Array.from({ length: most }, (_, i) => (veils[i] ? model.veils[i].side - moved[i] : 0)) },
         colour: { value: triple(palette.ink) },
         reach: { value: model.radius },
         rim: { value: rim },
@@ -295,13 +338,19 @@ function build(model: Model, rotation: number) {
   sun.shadow.bias = -0.0008
   sun.shadow.normalBias = 0.025
   sun.shadow.radius = 2.2
-  const span = Math.max(model.radius, model.top) * 1.12,
+  const reach = Math.max(
+      0,
+      ...model.beside.flatMap(({ points }) =>
+        points.map(([x, y]) => Math.hypot(x - model.centre[0], y - model.centre[1]))
+      )
+    ),
+    span = Math.max(model.radius, model.top, reach) * 1.12,
     { camera } = sun.shadow
   Object.assign(camera, { left: -span, right: span, top: span, bottom: -span, near: 0.1, far: model.radius * 24 })
   camera.updateProjectionMatrix()
   scene.add(sun, sun.target)
   sun.target.position.set(0, 0, model.top / 2)
-  return { scene, house, plot, sun, shared, parts, rim }
+  return { scene, house, plot, sun, shared, parts, rim, veils, turned }
 }
 /** Towards the sun, with x to the east and y to the north. */
 export const wayTo = ([height, from]: Sun) =>
@@ -310,6 +359,10 @@ export const wayTo = ([height, from]: Sun) =>
     -Math.cos(from * rad) * Math.cos(height * rad),
     Math.sin(height * rad)
   )
+
+/** Trees without leaves give no shade. Where no hour is given they have them. */
+export const shades = ({ leaves }: Pick<Veil, 'leaves'>, hour?: number) =>
+  !leaves || hour === undefined || (hour > leaves.fromHour && hour < leaves.toHour)
 
 const shut = 0.13
 export type ModelView = ReturnType<typeof modelView>
@@ -441,6 +494,8 @@ export function modelView(massing: Massing) {
   return {
     canvas,
     model,
+    /** The directions of the screens, as the house stands. */
+    ways: made.turned,
     spot,
     inHouse,
     hidden,
@@ -454,6 +509,7 @@ export function modelView(massing: Massing) {
         canvas.style.height = tall + 'px'
       }
       ;[width, height, box, dome] = [wide, tall, place, around]
+      made.shared.around.value = dome
       if (dome) made.rim.set(dome * 0.7, dome)
     },
     draw({ azimuth, tilt = 27, sun, shut: closed = 0, colour, on }: Sight) {
@@ -466,6 +522,7 @@ export function modelView(massing: Massing) {
       made.shared.day.value = Math.min(1, Math.max(0, sun[0] / 4))
       made.sun.position.copy(made.sun.target.position).addScaledVector(way, model.radius * 5)
       setShutters(closed)
+      model.veils.forEach((veil, i) => (made.veils[i].w = shades(veil, sun[2]) ? veil.height : 0))
       for (const { piece, mesh } of made.parts)
         if (piece.id && (piece.stuff === 'face' || piece.stuff === 'glass'))
           mesh.material.uniforms.colour.value = triple(colour(piece.id))

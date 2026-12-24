@@ -16,7 +16,7 @@ import { wingsOf } from './model.ts'
 import { along, inside, lengthOf, next, outward, prev } from './plan-house.ts'
 import { stepsOf, turns } from './plan-upper.ts'
 import type { Corner, Plane } from './house-scene.ts'
-import type { Bay, Massing, Point, Skylight } from './model.ts'
+import { edgeOf, type Bay, type Massing, type Point, type Screen, type Skylight } from './model.ts'
 import type { Floor } from './plan-house.ts'
 
 export type Vec = [x: number, y: number, z: number]
@@ -36,6 +36,8 @@ export interface Piece {
   guess?: boolean
   /** The shutter of a window: its foot comes down as it closes, and goes `aside` by so much for each metre on a slope. */
   falls?: { from: number; to: number; aside?: Point }
+  /** The number of what takes its sun. */
+  veil?: number
   /** Without a line around it: it goes on in the piece beside it. */
   plain?: boolean
 }
@@ -51,7 +53,75 @@ export interface Model {
   centre: Point
   radius: number
   top: number
+  /** Joined houses that are not in line with ours: their shadow, and the lines they begin with. */
+  beside: Piece[]
+  stubs: Course['points'][]
+  veils: Veil[]
 }
+/**
+ * What takes the sun of one side, as the calculation counts it: a wall without end, parallel to that side. It stands where
+ * `out` · place = `limit`. The windows and walls of its own side are in its shade, and no others.
+ */
+export interface Veil extends Pick<Screen, 'height' | 'leaves'> {
+  out: Point
+  /** Where the side itself stands, on the same measure. */
+  side: number
+  limit: number
+}
+function veilsOf(massing: Massing): (Veil & { edge: number })[] {
+  const { screens = [], footprint } = massing,
+    orient = polygonArea(footprint) >= 0 ? 1 : -1
+  return screens.map(({ edge, distance, ...rest }) => {
+    const [a, b] = edgeOf(massing, edge),
+      out = normal(a, b, orient),
+      side = a[0] * out[0] + a[1] * out[1]
+    return { ...rest, edge, out, side, limit: side + distance }
+  })
+}
+/** Tells every piece what stands before it: that of its own wall, or of the wall below its slope. */
+function putVeils(pieces: Piece[], massing: Massing) {
+  const veils = veilsOf(massing),
+    openings = [...massing.windows, ...(massing.skylights ?? [])]
+  if (veils.length)
+    for (const piece of pieces) {
+      const [kind, number] = piece.id?.split(':') ?? [],
+        edge =
+          kind === 'wall' ? Number(number) : kind === 'window' ? openings.find(({ index }) => index === Number(number))?.edge : undefined, // prettier-ignore
+        [x, y] = facing(piece.points),
+        flat = Math.hypot(x, y)
+      const i = veils.findIndex(veil =>
+        edge === undefined ? flat > 0.05 && (x * veil.out[0] + y * veil.out[1]) / flat > 0.999 : veil.edge === edge
+      )
+      if (i >= 0) piece.veil = i
+    }
+  return veils
+}
+/** The houses that are joined to ours, just off its wall: they cast a shadow. */
+function besideOf({ beside = [] }: Massing) {
+  const bench = new Bench()
+  for (const { corners, height } of beside) {
+    const [a, b, c, d] = corners,
+      deep = Math.hypot(b[0] - a[0], b[1] - a[1])
+    bench.slab(undefined, 'neutral', [lerp(a, b, 0.01 / deep), b, c, lerp(d, c, 0.01 / deep)], -PLINTH_DEPTH, height)
+  }
+  return bench.pieces
+}
+/** Only their beginning is drawn: where they stand against ours, and the first metres from there. */
+const stubsOf = ({ beside = [] }: Massing) =>
+  beside.flatMap(({ corners: [a, b, c, d], height }) => {
+    const part = 2.2 / Math.hypot(b[0] - a[0], b[1] - a[1]),
+      ends: [Point, Point][] = [
+        [a, lerp(a, b, part)],
+        [d, lerp(d, c, part)]
+      ],
+      [low, high] = [-PLINTH_DEPTH, height],
+      along = ends.flatMap(([from, to]) => [low, high].map((z): Course['points'] => [at(from, z), at(to, z)]))
+    return [
+      ...along,
+      ...ends.map(([p]): Course['points'] => [at(p, low), at(p, high)]),
+      [at(a, high), at(d, high)] as Course['points']
+    ]
+  })
 
 const lerp = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
 const at = ([x, y]: Point, z: number): Vec => [x, y, z]
@@ -464,11 +534,15 @@ export function modelOf(massing: Massing): Model {
   if (garage) putGarage(bench, massing)
   const [xs, ys] = [0, 1].map(axis => footprint.map(point => point[axis])),
     centre: Point = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2],
-    all = bench.pieces.flatMap(({ points }) => points)
+    all = bench.pieces.flatMap(({ points }) => points),
+    veils = putVeils(bench.pieces, massing)
   return {
     pieces: bench.pieces,
     courses: bench.courses,
     centre,
+    veils,
+    beside: besideOf(massing),
+    stubs: stubsOf(massing),
     radius: Math.max(...all.map(([x, y]) => Math.hypot(x - centre[0], y - centre[1]))),
     top: Math.max(...all.map(([, , z]) => z))
   }

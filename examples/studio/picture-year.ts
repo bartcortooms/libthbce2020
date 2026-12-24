@@ -11,7 +11,8 @@ import { energyPicture, sizeOf } from './energy-flow.ts'
 import { annual, flowsOf } from './energy.ts'
 import { sunOf } from './daylight.ts'
 import { flowPicture, thickness } from './flow.ts'
-import { largestLoss, opensIn } from './losses.ts'
+import { largestLoss, opensIn, planOf } from './losses.ts'
+import { hasModel } from './model-view.ts'
 import { season } from './lanes.ts'
 import { massing } from './model.ts'
 import { choices } from './options.ts'
@@ -112,6 +113,7 @@ function seasonsLead(run: NeedRun) {
 
 /** Which loss is the largest, beside what the colour of the house says: a dark part can be a small one. */
 function largestWords(run: NeedRun, part: Part, when: string) {
+  const { screens, beside } = planOf(run)?.shape ?? {}
   const largest = largestLoss(run, part)
   if (!largest) return []
   const { id, value, share, densest } = largest,
@@ -128,7 +130,11 @@ function largestWords(run: NeedRun, part: Part, when: string) {
           : L(
               `Par m², la plus forte passe par ${names[densest]} : la couleur le montre.`,
               `For each m², the strongest goes through ${names[densest]}: the colour shows it.`
-            ))
+            )),
+      // The model stands alone in this picture: what takes the sun of a wall is not in sight.
+      hasModel() && (screens?.length || beside?.length)
+        ? L(' Les ombres tiennent compte du voisinage.', ' The shadows include what is nearby.')
+        : ''
     )
   ]
 }

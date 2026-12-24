@@ -219,6 +219,14 @@ export interface Skylight {
   to: number
   areaM2: number
 }
+export interface Screen {
+  edge: number
+  distance: number
+  /** Above the ground floor. */
+  height: number
+  /** The hours of the year between which trees have leaves. Without leaves they give no shade. */
+  leaves?: { fromHour: number; toHour: number }
+}
 /** What a house looks like. With a `ridge` it has a gable; `attic` says that the space under it is not heated. */
 export interface Massing {
   footprint: Point[]
@@ -246,6 +254,10 @@ export interface Massing {
    * beyond ours. What it does not cover of the edge is an outdoor wall of ours.
    */
   joinedSpan?: Map<number, readonly [from: number, to: number]>
+  /** What stands at some metres before an edge and takes its sun, counted as a wall without end that is parallel to it. */
+  screens?: Screen[]
+  /** Joined houses that are not in line with ours. They can shade every wall. */
+  beside?: { corners: Point[]; height: number }[]
   /** The number of its first edge, for a volume that stands on another one. */
   first?: number
   /** An upper floor smaller than the ground floor. Its edges and windows are counted on from those below. */
@@ -337,23 +349,37 @@ export function shapeMassing(shape: HouseShape): Massing {
       joined: above.joined!.map(edge => edge + first),
       joinedSpan: new Map([...above.joinedSpan!].map(([edge, part]) => [edge + first, part]))
     },
+    screens: [...main.screens!, ...above.screens!.map(screen => ({ ...screen, edge: screen.edge + first }))],
+    beside: [...main.beside!, ...above.beside!],
     lower: {},
     ...(shape.garage ? { garage: garageBox(shape) } : {})
   }
 }
-function garageBox({ garage, outline, sides }: HouseShape) {
-  const { sideId, startM, widthM, depthM, heightM } = garage!,
-    i = sides.findIndex(({ id }) => id === sideId),
-    [a, b] = [outline[i], outline[(i + 1) % outline.length]],
+interface Against {
+  startM: number
+  widthM: number
+  depthM: number
+  heightM: number
+}
+/** What stands against a side: its corners, counterclockwise from the house. */
+function boxOn({ outline }: Pick<HouseShape, 'outline'>, i: number, { startM, widthM, depthM, heightM }: Against) {
+  const [a, b] = [outline[i], outline[(i + 1) % outline.length]],
     length = Math.hypot(b.xM - a.xM, b.yM - a.yM),
     [x, y] = [(b.xM - a.xM) / length, (b.yM - a.yM) / length],
     at = (u: number, v: number): Point => [a.xM + x * u + y * v, a.yM + y * u - x * v]
   return {
     corners: [at(startM, 0), at(startM, depthM), at(startM + widthM, depthM), at(startM + widthM, 0)],
-    height: heightM,
-    slope: 0
+    height: heightM
   }
 }
+const garageBox = (shape: HouseShape) => ({
+  ...boxOn(
+    shape,
+    shape.sides.findIndex(({ id }) => id === shape.garage!.sideId),
+    shape.garage!
+  ),
+  slope: 0
+})
 type HeatedGable = Extract<HouseShape['roof'], { kind: 'HEATED_GABLE' }>
 const lying = ({ windows = [], pitchDegrees }: HeatedGable, sides: HouseShape['sides'], wallM: number, first: number) =>
   windows.map(({ sideId, startM, upM, widthM, heightM }, i): Skylight => {
@@ -408,6 +434,17 @@ function volume({
     schematic: false,
     floors,
     joined: sides.flatMap(({ beyond }, i) => (beyond === 'OUTSIDE' ? [] : [i])),
+    screens: sides.flatMap(({ obstacle }, edge) =>
+      obstacle
+        ? [
+            {
+              ...{ edge, distance: obstacle.distanceM, height: obstacle.heightM },
+              ...(obstacle.leaves ? { leaves: obstacle.leaves } : {})
+            }
+          ]
+        : []
+    ),
+    beside: sides.flatMap(({ neighbour }, i) => (neighbour ? [boxOn({ outline }, i, neighbour)] : [])),
     joinedSpan: new Map(
       sides.flatMap(({ neighbour }, i) =>
         neighbour ? [[i, [neighbour.startM, neighbour.startM + neighbour.widthM]] as const] : []
