@@ -62,6 +62,10 @@ untaken:
   - reason: 'Another result of the same component is made from it, and that one is taken or is final. It is an output so that a reader can follow the figure'
     inside: yes   # checked: another equation of the same component uses it
     results:
+      loop-of-unglazed-collectors: [theta_entree_capteur, theta_sortie_capteur]
+      solar-heat-pump-in-an-hour: [Q_cons, phi_sout, W_aux_pro]
+      solar-heat-pump-performance-table: [COP_pivot]
+      two-part-store-totals: [W_aux_pro]
       air-around-the-generation: [theta_amb_vc]
       air-warming-window-factors: [ETA_sp, ETA_ap, DSw2_sp_c, DSw2_sp_e, DSw2_ap, DSw3_sp, DSw3_ap]
       air-warming-window-flow: [Q_extrait, Q_def_etanch]
@@ -228,6 +232,9 @@ untaken:
       yearly-energy-of-a-generation: [C_ef_gaz, C_ef_fod, C_ef_cha, C_ef_boi, C_ef_ele, C_ef_rdch, C_ep_rdch, C_ef_rdfr, C_ep_rdfr, C_ep_ch, C_ep_fr, C_ep_ecs, C_ep_gaz, C_ep_fod, C_ep_cha, C_ep_boi, C_ep_ele, C_ef_rdc, C_ep_rdc]
   - reason: 'The text lists it as a result of its sheet, or it is a figure to show. No sheet and no component calculates with it'
     results:
+      solar-heat-pump-in-an-hour: [COP_LR]
+      two-part-store-heat-pump: [COP_LR]
+      two-part-store-totals: [tau_charge]
       air-inlets: all
       balanced-ventilation-of-a-dwelling: [omega_extr1]
       cogeneration-unit: [eta_eff]
@@ -279,6 +286,7 @@ untaken:
       two-tanks-in-series: [Q_transfert]
   - reason: 'A warning, or a sign that the calculation must stop. It goes to the user, not to another component'
     results:
+      two-part-store-totals: [alerte_report]
       cold-store-totals: [alerte_report]
       limits-of-a-water-heater-on-solar-panels: [hors_domaine]
       hot-water-pipes-of-a-group: [Alerte_temp_e]
@@ -308,6 +316,7 @@ untaken:
       tank-draw-with-a-separate-backup: [Q_rest_ECS]
   - reason: 'It has a taker in words that a link cannot express. The meaning of the input there says so'
     results:
+      two-part-store-draw: [encore]
       demand-of-the-heat-modules-by-service: [Rat_bes_gr]
       emitter-shares-with-an-air-unit: [Rat_s_A]
       gas-engine-heat-pump-in-an-hour: [Q_ecs]

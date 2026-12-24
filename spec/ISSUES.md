@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 220 |
-| Contradictions | Two places in the text disagree | 768 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1016 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 446 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 223 |
+| Contradictions | Two places in the text disagree | 776 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1034 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 459 |
 
 ## Errors
 
@@ -972,6 +972,24 @@ Status: No official answer known.
 - `as-printed`: By Cep alone, in kWh/m². For a house of 100 m² the share is then 100,000 times too large.
 
 Status: No official answer known. Settled by the units.
+
+### For which part of the hour do the pumps run for the heating?
+
+[Heat and electricity of a heat pump on solar collectors in one hour](components/solar-heat-pump-in-an-hour.yaml), `time-of-the-pumps` · Waux_pro in the box of results, pp. 1559 and 1564
+
+- `share-times-load` **(chosen)**: For the free part of the hour times the load, as printed.
+- `load`: For the load, as for hot water (p. 1558).
+
+Status: No official answer known.
+
+### What is the power absorbed with hot water at 55 °C?
+
+[COP and power of a heat pump on solar collectors that makes hot water](components/solar-heat-pump-performance-table.yaml), `line-of-the-power` · Eqs. 2901 and 2922, pp. 1556 and 1569
+
+- `on-the-line` **(chosen)**: The value on the line through 45 and 65 °C, as Eq. 2898 has for the COP.
+- `without-a-temperature`: As printed: the last product has Pabs_pivot alone, without 65.
+
+Status: Shown from the units and the result. No official correction known.
 
 ### Over what is the power of the fan divided?
 
@@ -2098,6 +2116,15 @@ Status: Units and conservation of energy. No official answer known.
 In 2012: Eq. 1056, p. 650, prints both names with ecs.
 
 Status: No official answer known. The 2012 text agrees.
+
+### Does the top zone of each tank lose heat?
+
+[Zones and heat losses of a hot water store in two parts](components/two-part-store-losses.yaml), `fourth-zone` · The loop over z in the flowchart of step 2, p. 1572
+
+- `four-zones` **(chosen)**: Yes. All four zones lose heat.
+- `as-drawn`: No new value. The counter rises before the test z = 4, so the loop stops after zone 3, and Pe4 keeps the value of the first hour.
+
+Status: Shown from the same step. No official correction known.
 
 ### Are the values of Table 6 in W/(m.K) or in W/(m²K)?
 
@@ -5160,6 +5187,15 @@ Status: No official answer known.
 
 Status: The sentences settle it. No official answer known.
 
+### With which temperature of the source are the COP and the power read from the table?
+
+[Solar collectors that warm the source of a heat pump](components/loop-of-unglazed-collectors.yaml), `temperature-of-the-source` · θamont = Tentree_PAC in the flowcharts, pp. 1558, 1559, 1564, 1575 and 1576, against the columns of the tables, pp. 1554 to 1569, and p. 923
+
+- `at-the-entry` **(chosen)**: With that of the liquid at the entry of the machine, as printed.
+- `mean-of-the-liquid`: With the mean of the liquid that comes in and goes out, as for other machines on water (Eq. 1427, p. 923). With 5 K of cooling it is 2.5 K lower.
+
+Status: No official answer known.
+
 ### Which part of the ducts loses heat outside the heated rooms, 0.75 or the part that the leaks use?
 
 [How much heat and air the ducts of a solar air system lose](components/solar-air-ducts.yaml), `part-outside` · Eq. 3298, p. 1773, against p. 1759 and Eq. 3302, p. 1774
@@ -5259,6 +5295,34 @@ Status: No official answer known.
 
 - `one` **(chosen)**: One, which blows warm air and meets the whole need.
 - `two`: Two: the warm air, and one like the main heating of the house. The sheet does not say how to join their results.
+
+Status: No official answer known.
+
+### Is the power at rest taken off the heat that the machine draws from the liquid?
+
+[Heat and electricity of a heat pump on solar collectors in one hour](components/solar-heat-pump-in-an-hour.yaml), `power-at-rest-and-the-source` · Φrejet in the boxes of results, pp. 1558, 1559 and 1564, and Φsout, pp. 1575 and 1576, against Eqs. 1332 and 1333, p. 820
+
+- `taken-off` **(chosen)**: Yes, as printed: the heat given less all electricity.
+- `not-taken-off`: No. Only the electricity of the compressor becomes heat in the water, as in the general sheet.
+
+Status: No official answer known.
+
+### Do the starts and stops for hot water cost electricity if the machine also heats rooms?
+
+[Heat and electricity of a heat pump on solar collectors in one hour](components/solar-heat-pump-in-an-hour.yaml), `starts-with-hot-water-and-heating` · Pcompma_LR in the flowchart of p. 1558, against 8.23.3.6.2, p. 809
+
+- `as-in-the-flowchart` **(chosen)**: Yes, as printed for both kinds of machine.
+- `no-cost`: No, as the general sheet says for a machine with two or three uses.
+
+Status: No official answer known.
+
+### Which coefficients count for cold water and for a cold source, those of the formulas or those of the printed tables?
+
+[COP and power of a heat pump on solar collectors that makes hot water](components/solar-heat-pump-performance-table.yaml), `formula-or-table` · Eqs. 2900 and 2902, pp. 1554 and 1556, against the matrices of coefficients on pp. 1554 to 1557, and the same on pp. 1567 to 1569
+
+- `each-case-as-printed` **(chosen)**: The formulas for a tested machine, where the page tells how to calculate them. The second table for a declared value or the default, where the page gives only that table.
+- `formulas`: The formulas in all cases.
+- `tables`: The printed tables in all cases.
 
 Status: No official answer known.
 
@@ -6402,6 +6466,15 @@ Status: No official answer known. Table 245 agrees with the choice.
 
 - `water-at-51` **(chosen)**: That of 51 °C, and 23.5 °C comes fourth, as in the table.
 - `water-at-23.5`: That of 23.5 °C, and 51 °C comes fourth, as in the figure.
+
+Status: No official answer known.
+
+### Which power does a machine on solar collectors absorb with a source at −6.5 °C?
+
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `coldest-column-of-a-solar-loop` · Eq. 2906 against the table below it, p. 1562
+
+- `by-the-equation` **(chosen)**: 0.85 times that of the pivot.
+- `by-the-table`: 0.80 times.
 
 Status: No official answer known.
 
@@ -9369,6 +9442,33 @@ Status: No official answer known.
 In 2012: The same prints: a sum without a condition on p. 350, "vertical" and m² in Table 51, p. 340, and neither in Table 53, p. 349.
 
 Status: No official answer known. The choice changes L_gr_pt only.
+
+### Is a draw at least or at most as large as the smallest zone?
+
+[Hot water taken from a store in two parts](components/two-part-store-draw.yaml), `largest-or-smallest` · MAX in the box of the drawn volume, p. 1571, against Table 383, p. 1551, and Eq. 2912, p. 1565
+
+- `at-most` **(chosen)**: At most. The draws go on until all is given.
+- `at-least`: At least, as printed: one draw gives everything, and never less than a whole zone.
+
+Status: Shown from Table 383 and from the balance of the tanks. No official correction known.
+
+### How many draws can one hour have, Nbiter or one more?
+
+[Hot water taken from a store in two parts](components/two-part-store-draw.yaml), `number-of-draws` · The test i ≤ Nbiter after draw i, p. 1571, against Table 383, p. 1550, and pp. 1105 and 1159
+
+- `as-many` **(chosen)**: Nbiter.
+- `one-more`: One more. After draw Nbiter the test still holds, so another follows if heat is missing.
+
+Status: No official answer known.
+
+### Which temperature has the water when the losses of the first hour are calculated?
+
+[Zones and heat losses of a hot water store in two parts](components/two-part-store-losses.yaml), `first-hour` · Eqs. 2915 to 2918, p. 1566, against Eqs. 2919 and 2920, p. 1567, and step 2, p. 1572
+
+- `fifty` **(chosen)**: 50 °C, as Eqs. 2915 and 2917 print.
+- `setpoint`: 55 °C, the temperature with which the tanks start. Pass 55 in the first hour.
+
+Status: No official answer known.
 
 ### Can the factor worked out beforehand be negative?
 
@@ -13779,6 +13879,15 @@ In 2012: The 2012 text does not have this water heater.
 
 Status: No official answer known.
 
+### Does the liquid run in an hour in which the heat pump does not work?
+
+[Solar collectors that warm the source of a heat pump](components/loop-of-unglazed-collectors.yaml), `loop-of-a-machine-at-rest` · Tcharge_PAC(h−1) in the inputs of the loop, p. 1544, which no formula uses
+
+- `always` **(chosen)**: Yes. The formulas are used in every hour, whatever the machine did.
+- `with-the-machine`: No, or for a part of the hour only. The sheet has no formula for that.
+
+Status: No official answer known.
+
 ### Which hours of the year count in the degree-hours?
 
 [How cold a year is, for the share of the heating that solar air takes over](components/solar-air-degree-hours.yaml), `which-hours` · Nb.Degré.Heure.Chaud, p. 1770
@@ -14050,6 +14159,60 @@ Status: No official answer known.
 
 - `as-usual` **(chosen)**: No. They are calculated like any others, with solar-panels.
 - `more`: Yes. The sheet gives no formula for it.
+
+Status: No official answer known.
+
+### What changes for a machine whose compressor can slow down?
+
+[Heat and electricity of a heat pump on solar collectors in one hour](components/solar-heat-pump-in-an-hour.yaml), `compressor-that-slows-down` · Fonc_compr in Table 382, p. 1548, against the flowcharts on pp. 1558, 1559, 1564, 1575 and 1576
+
+- `nothing` **(chosen)**: Nothing. Every machine is calculated as one that switches on and off.
+- `as-in-the-general-sheet`: It follows Eqs. 1305 to 1318 (pp. 816 and 817) of the sheet on heat pumps.
+
+Status: No official answer known.
+
+### Where does the electricity of the two pumps enter the totals?
+
+[Heat and electricity of a heat pump on solar collectors in one hour](components/solar-heat-pump-in-an-hour.yaml), `electricity-of-the-pumps` · Qcef(3;50), Qcef(1;50) and Waux_pro in the boxes of results, pp. 1558, 1559 and 1564
+
+- `with-the-machine` **(chosen)**: Together with that of the machine, for the use for which it ran.
+- `nowhere`: Nowhere. Only Qcef is added up, and it does not hold the pumps.
+
+Status: No official answer known.
+
+### What does the run for heating use outside the heating season?
+
+[Heat and electricity of a heat pump on solar collectors in one hour](components/solar-heat-pump-in-an-hour.yaml), `heating-outside-the-season` · Step 3, p. 1559, with idECS_seul in step 2, p. 1558
+
+- `nothing` **(chosen)**: Nothing. The machine is not in service for the rooms, and the hot water has all the power at rest.
+- `power-at-rest`: The power at rest for the free part of the hour, as in the season. Pass 1 for en_service.
+
+Status: No official answer known.
+
+### What are the limits of the temperature of the source if the maker gives none?
+
+[Heat and electricity of a heat pump on solar collectors in one hour](components/solar-heat-pump-in-an-hour.yaml), `limits-of-the-source` · Thetamin_am and Thetamax_am, pp. 1558, 1559, 1564, 1575 and 1576, which no table of the sheet lists
+
+- `from-the-maker` **(chosen)**: The user must enter them, as p. 751 asks for the lowest one of other heat pumps.
+- `as-in-2017`: −10 and 75 °C, the conventional values of the order of 2017. Pass them.
+
+Status: No official answer known.
+
+### Which value has Dfou0 for hot water?
+
+[Heat and electricity of a heat pump on solar collectors in one hour](components/solar-heat-pump-in-an-hour.yaml), `time-of-a-start-for-hot-water` · Dfou0 on p. 1558, with Typo_emetteur_ECS in Table 382, p. 1546, and Table 216, p. 809
+
+- `hot-water` **(chosen)**: 26, the value of the general sheet for hot water.
+- `by-the-emitter`: The value of the emitters, from 2 to 32. Pass the one of the run heating.
+
+Status: No official answer known.
+
+### Which table counts when a machine for hot water also heats rooms?
+
+[COP and power of a heat pump on solar collectors that makes hot water](components/solar-heat-pump-performance-table.yaml), `table-for-the-rooms` · 16.10.3.2.2, pp. 1553 to 1557, with the flowchart for heating on p. 1559
+
+- `this-table` **(chosen)**: This one, for both uses.
+- `table-of-the-heating`: The one of a machine that only heats rooms, with its pivot at 32.5 °C (pp. 1560 to 1562). Take heat-pump-performance-table with heating-solar-loop for the run heating.
 
 Status: No official answer known.
 
@@ -15553,6 +15716,16 @@ Status: No official answer known.
 
 - `as-here` **(chosen)**: As for all machines of sheet 8.23: first the column of the pivot, and then every row from that column.
 - `as-for-a-co2-heat-pump`: As for the CO2 heat pumps of sheet 16.5: first the row of the pivot, and then every column from that row. It differs only if some cells beside the pivot are entered.
+
+Status: No official answer known.
+
+### What are the COP and the power in the other rows for a machine on solar collectors that only heats rooms?
+
+[Performance of an electric heat pump at full load, for all pairs of temperatures](components/heat-pump-performance-table.yaml), `rows-for-a-solar-loop` · 16.10.3.3.2.2 and 16.10.3.3.2.3, pp. 1560 to 1562, which print coefficients for the columns only
+
+- `as-for-other-machines` **(chosen)**: As for every heating machine that gives its heat to water: 1.1 at 23.5 °C and 0.8 for each further row, and 1.09, 0.9, 0.915 and 0.91 for the power.
+- `by-the-degree`: By 2 % of the COP and 1 % of the power for each degree from 32.5 °C, as sheet 16.10 has for hot water (Eqs. 2900 and 2903).
+- `not-calculated`: Nothing. The user must enter a value for every row.
 
 Status: No official answer known.
 
@@ -19187,6 +19360,97 @@ In 2012: §7.21.3.2, p. 346, prints the same value 0 and the same sentence, and 
 
 Status: No official answer known.
 
+### Which water counts as drawn from the stock?
+
+[Heat that a store in two parts asks of the heat pump](components/two-part-store-demand.yaml), `draw-from-the-stock` · Vp_stock in step 3 bis, p. 1573
+
+- `the-same` **(chosen)**: The hot water drawn from the store. As much runs through both tanks.
+- `its-own`: A volume of its own. The sheet gives no formula for it.
+
+Status: Follows from step 1. No official answer known.
+
+### Which heat did the zone lose in the hour before the first one?
+
+[Heat that a store in two parts asks of the heat pump](components/two-part-store-demand.yaml), `loss-before-the-first-hour` · Pe1(h−1) in steps 3 and 3 bis, pp. 1572 and 1573, with Eqs. 2915 to 2918, p. 1566
+
+- `as-in-the-first-hour` **(chosen)**: As much as in the first hour, for water of 50 °C.
+- `none`: Nothing. Pass 0. The heater then stays off in the first hour.
+
+Status: No official answer known.
+
+### Which temperature of the water does the backup heater see?
+
+[Heat that a store in two parts asks of its backup heater](components/two-part-store-demand-of-the-backup.yaml), `temperature-for-the-backup` · θaval,app in Table 383, p. 1549, and UAhx, p. 1551
+
+- `mean-of-zone-3` **(chosen)**: The mean of zone 3 at the start of the hour and after the heat pump. An exchanger adds to it as for any tank.
+- `after-the-heat-pump`: That of zone 3 after the heat pump alone.
+
+Status: No official answer known.
+
+### Which heat did the zone lose in the hour before the first one?
+
+[Heat that a store in two parts asks of its backup heater](components/two-part-store-demand-of-the-backup.yaml), `loss-before-the-first-hour` · Pe3_strat(h−1) in step 8, p. 1574, with Eqs. 2915 to 2918, p. 1566
+
+- `as-in-the-first-hour` **(chosen)**: As much as in the first hour, for water of 50 °C.
+- `none`: Nothing. Pass 0. The heater then stays off in the first hour.
+
+Status: No official answer known.
+
+### How is the hour calculated if the machine takes its heat from ground water or the soil?
+
+[Heat pump that fills a hot water store in two parts, in one hour](components/two-part-store-heat-pump.yaml), `other-sources` · Page 1543, which names steps G4 to G6 for such a system, and Type_système in Table 383, p. 1549
+
+- `not-here` **(chosen)**: This specification does not calculate it.
+- `with-the-general-sheets`: As the order of 28 August 2017 prints it: the general sheet on heat pumps is called for each of the two tanks, and the second result is cut to the time that is left (Bulletin officiel MTES–MCT n° 2017/14, p. 24).
+
+Status: No official answer known.
+
+### How are the results of the store added up?
+
+[Energy use of a hot water store in two parts](components/two-part-store-totals.yaml), `sums-that-are-not-printed` · Qcons, Qcef, Tcharge, Waux_pro and Φvc in Table 383, pp. 1549 to 1551, which no formula of the sheet gives
+
+- `as-other-tanks` **(chosen)**: As for an ordinary tank with a backup: the electricity of the machine, of the auxiliaries and of an electric backup together, and a fuel apart.
+- `not-calculated`: Nothing is printed, so nothing can be calculated.
+
+Status: No official answer known.
+
+### Does the electricity of the pump between the collectors and the heat pump count?
+
+[Energy use of a hot water store in two parts](components/two-part-store-totals.yaml), `pump-of-the-collectors` · Pcircu_prim in Table 381, p. 1545, and the results of steps 5 and 6, pp. 1575 and 1576, which have only Pcircu_second
+
+- `with-the-load` **(chosen)**: Yes, for the part of the hour in which the machine runs.
+- `not-counted`: No. No formula for the store names it.
+- `whole-hour`: Yes, for the whole hour, because the formulas let the liquid run in every hour.
+
+Status: No official answer known.
+
+### Which heat does the generation count as given?
+
+[Energy use of a hot water store in two parts](components/two-part-store-totals.yaml), `heat-that-counts-as-given` · Qfou and Qrest in Table 383, p. 1549, with Eq. 1028, p. 677
+
+- `heat-that-the-hot-water-got` **(chosen)**: What the hot water got: what was asked less what is still missing.
+- `heat-of-the-heaters`: What the heaters put into the store, as the table describes Qfou. In an hour in which the store is refilled that is more than was asked. It is not written out.
+
+Status: Shown from the equations. No official answer known.
+
+### What does the procedure that mixes the zones do?
+
+[Temperatures of a hot water store in two parts](components/two-part-store-zones.yaml), `mixing` · Calcul_melange_zones in steps 1, 7 and 10, pp. 1571, 1573 and 1574
+
+- `as-an-ordinary-tank` **(chosen)**: What Eq. 1778 does for an ordinary tank, in each of the two tanks apart, with the volumes of their zones.
+- `over-both-tanks`: The same over all eight zones. A stock warmer than the bottom of the strategic tank would then mix with it.
+
+Status: No official answer known.
+
+### Is there a highest temperature for the water in the store?
+
+[Temperatures of a hot water store in two parts](components/two-part-store-zones.yaml), `no-highest-temperature` · Steps 1, 7 and 10, against Eq. 1779, p. 1095
+
+- `none` **(chosen)**: No. The sheet has none.
+- `as-an-ordinary-tank`: Yes, a value of the project, as Eq. 1779 has for an ordinary tank.
+
+Status: No official answer known.
+
 ### Does the second tank lose its heat before the backup decides, or in the same step as the backup heats it?
 
 [Water that passes from a first tank into a second one](components/two-tanks-in-series.yaml), `losses-of-the-second-tank` · Steps 3 and 4 of §9.14.3.2.2, pp. 1160 and 1161, with §9.14.3.2.3, p. 1161, and the note on p. 1097
@@ -22189,6 +22453,24 @@ Status: The definition of the name settles it. For the limit of the heating we t
 
 Status: The text itself settles it. No official answer known.
 
+### With which temperature do the pipes from the collectors to the heat pump lose heat?
+
+[Solar collectors that warm the source of a heat pump](components/loop-of-unglazed-collectors.yaml), `second-half-of-the-pipes` · Eq. 2897, p. 1553
+
+- `leaving-the-heat-pump` **(chosen)**: With the one at which the liquid left the heat pump, as printed. Both pipes then lose the same.
+- `leaving-the-collectors`: With the one that the liquid has there, at the exit of the collectors.
+
+Status: No official answer known.
+
+### Is the wind that of the weather file or the one corrected for the surroundings?
+
+[Solar collectors that warm the source of a heat pump](components/loop-of-unglazed-collectors.yaml), `which-wind` · Vvent(h) in Table 381, p. 1544
+
+- `weather-file` **(chosen)**: The one of the file, at a height of 10 m.
+- `corrected`: The corrected one, 0.9 times as strong. Pass V_ventc of outdoor-climate.
+
+Status: No official answer known.
+
 ### Is it the temperature of the weather file, or the one corrected for the altitude of the house?
 
 [How cold a year is, for the share of the heating that solar air takes over](components/solar-air-degree-hours.yaml), `temperature-at-the-site` · Te on p. 1770
@@ -22225,6 +22507,42 @@ Status: Settled by the words per column and by Eq. 3300.
 - `what-counts`: Psysteme, the smaller of the need and what it can give. It is never above the need, so the fan always runs the whole hour.
 
 Status: Settled by the words on p. 1779.
+
+### Is the power of the pumps for one machine or for all?
+
+[Heat and electricity of a heat pump on solar collectors in one hour](components/solar-heat-pump-in-an-hour.yaml), `pumps-of-several-machines` · Waux_pro, pp. 1558, 1559 and 1564, with Tables 381 and 382, pp. 1545 and 1546
+
+- `for-all` **(chosen)**: For all, as printed: the electricity is not multiplied by the number of machines.
+- `for-one`: For one machine. Pass the power times the number of machines.
+
+Status: The page itself settles it. No official answer known.
+
+### From which temperature does the heating cool the liquid of the loop?
+
+[Heat and electricity of a heat pump on solar collectors in one hour](components/solar-heat-pump-in-an-hour.yaml), `start-of-the-heating` · Tsortie_PAC = Tsortie_PAC − … in the box of results, pp. 1559 and 1564
+
+- `after-the-hot-water` **(chosen)**: From the one that the hot water left, and without hot water from the one at which the liquid reached the machine.
+- `of-the-hour-before`: From the one of the hour before, for a machine that only heats rooms. It is the only earlier value with that name.
+
+Status: No official answer known.
+
+### Which power at rest is taken off the power at full load to find that of the compressor?
+
+[Heat and electricity of a heat pump on solar collectors in one hour](components/solar-heat-pump-in-an-hour.yaml), `power-taken-off-the-compressor` · Pcomp_pc, pp. 1558, 1559 and 1564, against p. 1575
+
+- `the-part-of-this-use` **(chosen)**: The part that counts for this use, Paux_ECS or Paux_CH, as printed.
+- `all-of-it`: All of it, as for a store in two parts.
+
+Status: No official answer known.
+
+### Does a machine that heats for all the time that hot water leaves still pay for starts?
+
+[Heat and electricity of a heat pump on solar collectors in one hour](components/solar-heat-pump-in-an-hour.yaml), `starts-in-a-part-of-the-hour` · Pcompma_LR in the flowcharts, pp. 1559 and 1564, against Eqs. 1293 and 1302, pp. 813 and 816
+
+- `load-of-the-hour` **(chosen)**: Yes. The load is that of the whole hour, as printed.
+- `load-of-the-free-part`: No. The load is that of the free part of the hour, as in the general sheet, and the starts count for that part.
+
+Status: The page itself settles it. No official answer known.
 
 ### Is Dugd in Eq. 640 one number for the system or one for each inlet?
 
@@ -24615,6 +24933,69 @@ Status: The text settles it.
 - `product-with-the-length`: Drp *l is Drp × l. This gives I_sr,l the unit W/m that Table 50 prints. Eq. 300 would then contain the length twice, and Eq. 306 would give W·m. The option cannot be calculated here, because its units do not close.
 
 In 2012: Eqs. 458 and 463, pp. 346–347, print the star as a superscript with l on the line after it, and Table 52, p. 344, has the same names. It does not help.
+
+Status: No official answer known.
+
+### Does a stock whose bottom is at exactly 50 °C and rising go on being heated?
+
+[Heat that a store in two parts asks of the heat pump](components/two-part-store-demand.yaml), `exactly-five-kelvin-below` · Second test of step 3 bis, p. 1573, against step 3, p. 1572, step 8, p. 1574, and Eq. 1813, p. 1110
+
+- `not-the-stock` **(chosen)**: No. The page prints < for the stock and ≤ for the strategic tank.
+- `both-tanks`: Yes, as the strategic tank and an ordinary tank.
+
+Status: No official answer known.
+
+### Does the backup only work when the source is too cold or too warm for the heat pump?
+
+[Heat that a store in two parts asks of its backup heater](components/two-part-store-demand-of-the-backup.yaml), `when-the-backup-works` · Page 1543, against the flowchart of step 8, p. 1574
+
+- `whenever-it-is-cool` **(chosen)**: No. It works in every hour in which zone 3 is too cool, as the flowchart has it.
+- `only-with-an-extreme-source`: Yes. In all other hours it stays off, also if the heat pump is too weak.
+
+Status: The page itself settles it. No official answer known.
+
+### Who adds the heat that the store could not give in the hour before, the generation or the store?
+
+[Hot water taken from a store in two parts](components/two-part-store-draw.yaml), `energy-left-over` · The first box of step 1, p. 1571, with Eq. 1016, p. 673
+
+- `the-store` **(chosen)**: The store, as printed. Qreq_ecs is then the demand of this hour alone.
+- `the-generation`: The generation. Qreq_ecs has it already, and the store does not add it.
+
+Status: The step itself settles it. No official answer known.
+
+### Which water enters the stock if the hot water runs round in a loop of pipes?
+
+[Hot water taken from a store in two parts](components/two-part-store-draw.yaml), `water-that-comes-in` · Teau in step 1, p. 1571, against Eq. 1773, p. 1093, and Eq. 1951, p. 1159
+
+- `from-the-mains` **(chosen)**: Cold water from the mains, as printed.
+- `with-the-return`: A mixture with the water that comes back from the loop, as for an ordinary tank. Pass its temperature as theta_cw.
+
+Status: The step itself settles it. No official answer known.
+
+### Does the machine pay for a start when it goes from one tank to the other?
+
+[Heat pump that fills a hot water store in two parts, in one hour](components/two-part-store-heat-pump.yaml), `starts-of-two-tanks` · Pcompma_LR in steps 5 and 6, pp. 1575 and 1576
+
+- `each-tank-apart` **(chosen)**: Yes. Each step counts its starts with its own part of the hour, as printed.
+- `load-of-the-free-part`: Not if it fills the stock for all the time that is left. The load of the stock is then that of the free part, as in the general sheet.
+
+Status: The steps themselves settle it. No official answer known.
+
+### Do the losses count with the temperatures at the start of the hour or after the draws?
+
+[Zones and heat losses of a hot water store in two parts](components/two-part-store-losses.yaml), `time-of-the-losses` · Step 2, p. 1572
+
+- `start-of-the-hour` **(chosen)**: Those at the end of the hour before, as printed.
+- `after-the-draws`: Those after the draws. Pass the results of the last draw of two-part-store-zones.
+
+Status: The step itself settles it. No official answer known.
+
+### Does the count of hours with missing hot water start again after an hour in which nothing was missing?
+
+[Energy use of a hot water store in two parts](components/two-part-store-totals.yaml), `count-that-never-falls` · Step 1, p. 1571, with Nbhreport in Table 383, p. 1550
+
+- `never` **(chosen)**: No. After 25 such hours in the year, wherever they fall, the calculation must stop.
+- `hours-in-a-row`: Yes. Only 25 hours one after the other stop it.
 
 Status: No official answer known.
 

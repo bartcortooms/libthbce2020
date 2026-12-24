@@ -7,7 +7,7 @@ heats-rooms: This heater, machine, tank or generation heats rooms.
 cools-rooms: This machine or generation cools rooms.
 makes-hot-water: This heater, machine, tank or generation makes hot water.
 rooms-only: This tank serves the heating and nothing else.
-hot-water-only: This tank makes hot water and serves nothing else.
+hot-water-only: 'This tank makes hot water and serves nothing else. Of a loop of solar collectors: its heat pump does so.'
 heating-draws-from-the-tank: 'The water of the heating comes from this tank, alone or beside hot water, so the last draw of an hour is the run rooms-4. Not meant is a coil in the tank that warms the rooms.'
 
 on-a-water-loop: 'The machine is a heat pump on the water loop of the building (type 507). It is asked by demand-on-heat-pumps-of-a-water-loop and not by the control of other generations.'
@@ -25,6 +25,8 @@ heat-pump-without-limits: 'The heater is a heat pump, and no lack of extracted a
 hybrid-heat-pump: 'The heater is the heat pump of a hybrid product: a small electric heat pump and a gas or oil boiler with one control (sheet 16.4, p. 1430). The boiler of the product is not meant, nor a heat pump and a boiler that were bought apart.'
 co2-heat-pump: 'The heater is a CO2 heat pump of sheet 16.5. It makes hot water only and takes in water at the temperature of the mains (p. 1443). The one of sheet 16.21 is not meant.'
 on-the-return-of-the-heating: 'The heater is a heat pump water heater of sheet 16.12, which takes its heat from the water that comes back from a floor heating or another loop of 20 to 35 °C (p. 1590). A heat pump on the water loop of a building is not meant.'
+strategic-part-of-a-store: 'This is the calculation of the machine for the strategic tank of a hot water store in two parts (sheet 16.10, p. 1543), the one that the hot water leaves.'
+stock-part-of-a-store: 'The same for the stock tank of such a store, the one that the cold water enters. A machine at full load is calculated once for each of the two.'
 burns-wood: The cogeneration unit burns wood.
 stands-for-a-flue-exchanger: 'The heater is the imaginary wood stove that stands for the heat exchanger in the flue of a real one (sheet 16.2). The real stove is not meant.'
 supply-air-through-a-flue-exchanger: 'The supply fan of this ventilation unit also moves the air through a heat exchanger in the flue of a wood stove (assembly ALLIANCE of sheet 16.2).'

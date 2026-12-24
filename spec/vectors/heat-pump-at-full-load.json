@@ -1,6 +1,6 @@
 {
  "component": "heat-pump-at-full-load",
- "version": "0.1.3",
+ "version": "0.1.4",
  "absolute": 1e-09,
  "relative": true,
  "cases": [

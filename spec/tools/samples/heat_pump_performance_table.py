@@ -1,7 +1,7 @@
 from samples import pick
 
 # The rows of each printed table, and the order in which rows and columns are entered (the pivot first).
-TO_WATER = ('heating-water', 'heating-ground-water-to-water', 'heating-brine-to-water', 'heating-soil-to-water')
+TO_WATER = ('heating-solar-loop', 'heating-water', 'heating-ground-water-to-water', 'heating-brine-to-water', 'heating-soil-to-water')
 TO_AIR = ('heating-air', 'heating-ground-water-to-air', 'heating-loop-to-air')
 TAPS = ('dhw-outdoor', 'dhw-extract', 'dhw-ambient', 'dhw-ground-water', 'dhw-soil', 'dhw-brine', 'store-water')
 ROWS = {
@@ -18,7 +18,7 @@ FIRST_COLUMNS = {
     'heating-water': [4, 2, 3, 5, 1], 'heating-air': [4, 2, 3, 5, 1], 'dhw-outdoor': [3, 2, 4, 1, 5],
     'dhw-extract': [4, 3, 5, 2, 6, 1], 'dhw-ambient': [3, 4, 2, 5, 6, 1],
     **{system: [2, 1, 3, 4] for system in ('heating-ground-water-to-water', 'heating-ground-water-to-air', 'dhw-ground-water')},
-    **{system: [2, 3, 4, 1, 5] for system in ('heating-brine-to-water', 'dhw-brine')}, 'heating-loop-to-air': [3, 2, 4, 1, 5],
+    **{system: [2, 3, 4, 1, 5] for system in ('heating-brine-to-water', 'dhw-brine')}, 'heating-loop-to-air': [3, 2, 4, 1, 5], 'heating-solar-loop': [3, 4, 2, 5, 1],
     **{system: [3, 2, 1, 4] for system in ('heating-soil-to-water', 'heating-soil-to-soil', 'dhw-soil')},
     'heating-extract-to-air': [4, 3, 5, 2, 1], 'store-co2': [3, 4, 1, 2, 5], 'store-water': [2, 3, 4, 5, 6, 1],
 }

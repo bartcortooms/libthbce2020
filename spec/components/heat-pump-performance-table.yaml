@@ -1,6 +1,6 @@
 id: heat-pump-performance-table
 title: Performance of an electric heat pump at full load, for all pairs of temperatures
-version: 0.1.6
+version: 0.1.7
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -18,6 +18,7 @@ how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once per machine and per use, before the first hour of the year. A machine that heats rooms and water has two pairs of tables, so run it twice. It covers electric machines on air, water and soil. For heating: outdoor air to water and
   to room air, ground water to water and to room air, brine (water with antifreeze, from probes in the ground) to water, a water loop to room air, refrigerant pipes in the soil to water or to soil, and extracted air to the fresh air that is blown in. For hot water: outdoor air, extracted air, ambient air, ground water, brine and soil. It also has the two heat pumps around a tank with a cold reserve (sheet 16.21): store-co2, a CO2 heat pump on outdoor air, and store-water, which takes heat from the cold water of the tank.
+  The kind heating-solar-loop is a heat pump on unglazed solar collectors that only heats rooms (sheet 16.10, pp. 1560 to 1562). One that makes hot water has solar-heat-pump-performance-table.
   A machine for heating and hot water has the same source in both runs (Table 148, p. 760). A machine from extracted air to fresh air (heating-extract-to-air) stands in the ventilation unit of a home. If that unit also has a heat exchanger that works while it heats, or mixes in room air or outdoor air, enter it as heating-air with the results of heat-pump-of-a-ventilation-unit (pp. 1705 to 1708). An exchanger that the air passes by while the unit heats does not count (p. 1706). The tables for cooling are in cooling-machine-performance-table and cooling-machine-on-water-table.
   A list holds one value for each row of the printed table, in any order. Column 1 is the coldest source: −15, −7, 2, 7 and 20 °C for heating, −7, 2, 7, 20 and 35 °C for hot water from outdoor air and for store-co2,
   and 5, 10, 15, 20, 25 and 30 °C for hot water from extracted and ambient air. Heating from extracted air has the first five of these. Table T_amont has them all, also those of water and soil. The numbers of rows and columns are those of the page. Most tables have five columns, those of ground water and soil four, and those of hot water from extracted and ambient air and of store-water six (table N_amont). The outputs for a column that a table does not have are 0: do not use them as a COP or as a power. The next step finds the values of each hour by linear interpolation between four cells (p. 756). It is not done here.
@@ -38,30 +39,30 @@ tables:
     by: [Sys_Thermo]
     table: text above Figures 117 to 131
     eq: 3158 to 3163
-    page: '1688, 1689, 762, 766, 768, 770, 772, 774, 776, 778, 780, 782, 784, 786, 788, 790, 792, 1797, 1800'
+    page: '1560, 1688, 1689, 762, 766, 768, 770, 772, 774, 776, 778, 780, 782, 784, 786, 788, 790, 792, 1797, 1800'
     meaning: 'largest useful COP at the pivot when nothing was measured'
-    values: { heating-water: '3.5', heating-air: '3.5', dhw-outdoor: '2.7', dhw-extract: '3.2', dhw-ambient: '3.1', heating-ground-water-to-water: '4.7', heating-brine-to-water: '3.7', heating-ground-water-to-air: '3.5', heating-loop-to-air: '4', heating-soil-to-water: '3.8', heating-soil-to-soil: '3.8', dhw-ground-water: '3.7', dhw-soil: '3.0', dhw-brine: '3.7', heating-extract-to-air: '2.5', store-co2: '2.2', store-water: '3.7' }
+    values: { heating-water: '3.5', heating-air: '3.5', dhw-outdoor: '2.7', dhw-extract: '3.2', dhw-ambient: '3.1', heating-ground-water-to-water: '4.7', heating-brine-to-water: '3.7', heating-ground-water-to-air: '3.5', heating-loop-to-air: '4', heating-soil-to-water: '3.8', heating-soil-to-soil: '3.8', dhw-ground-water: '3.7', dhw-soil: '3.0', dhw-brine: '3.7', heating-extract-to-air: '2.5', store-co2: '2.2', store-water: '3.7', heating-solar-loop: '4.7' }
   j_pivot:
     unit: '1'
     by: [Sys_Thermo]
     table: text below Figures 117 to 131, and Eq. 1238 for heating with water
-    page: '762, 763, 766, 768, 770, 772, 774, 776, 778, 780, 782, 784, 786, 788, 790, 792, 1796, 1800'
+    page: '1560, 762, 763, 766, 768, 770, 772, 774, 776, 778, 780, 782, 784, 786, 788, 790, 792, 1796, 1800'
     meaning: 'column of the pivot. It stands for 7 °C with outdoor air, 20 °C with extracted air, 15 °C with ambient air, 8.5 °C with ground water, −1.5 °C with brine, 18.5 °C with a loop and 4 °C with soil. See the readings pivot-of-ambient-air, pivot-of-ground-water-to-air and pivot-of-hot-water-from-soil'
-    values: { heating-water: '4', heating-air: '4', dhw-outdoor: '3', dhw-extract: '4', dhw-ambient: '3', heating-ground-water-to-water: '2', heating-brine-to-water: '2', heating-ground-water-to-air: '2', heating-loop-to-air: '3', heating-soil-to-water: '3', heating-soil-to-soil: '3', dhw-ground-water: '2', dhw-soil: '3', dhw-brine: '2', heating-extract-to-air: '4', store-co2: '3', store-water: '2' }
+    values: { heating-water: '4', heating-air: '4', dhw-outdoor: '3', dhw-extract: '4', dhw-ambient: '3', heating-ground-water-to-water: '2', heating-brine-to-water: '2', heating-ground-water-to-air: '2', heating-loop-to-air: '3', heating-soil-to-water: '3', heating-soil-to-soil: '3', dhw-ground-water: '2', dhw-soil: '3', dhw-brine: '2', heating-extract-to-air: '4', store-co2: '3', store-water: '2', heating-solar-loop: '3' }
   N_aval:
     unit: '1'
     by: [Sys_Thermo]
     table: Figures 117 to 131
-    page: '762, 766, 768, 770, 772, 774, 776, 778, 780, 782, 784, 786, 788, 790, 792, 1796, 1800'
+    page: '1560, 762, 766, 768, 770, 772, 774, 776, 778, 780, 782, 784, 786, 788, 790, 792, 1796, 1800'
     meaning: 'number of rows of the printed table'
-    values: { heating-water: '5', heating-air: '5', dhw-outdoor: '7', dhw-extract: '7', dhw-ambient: '7', heating-ground-water-to-water: '5', heating-brine-to-water: '5', heating-ground-water-to-air: '5', heating-loop-to-air: '5', heating-soil-to-water: '5', heating-soil-to-soil: '1', dhw-ground-water: '7', dhw-soil: '7', dhw-brine: '7', heating-extract-to-air: '5', store-co2: '6', store-water: '7' }
+    values: { heating-water: '5', heating-air: '5', dhw-outdoor: '7', dhw-extract: '7', dhw-ambient: '7', heating-ground-water-to-water: '5', heating-brine-to-water: '5', heating-ground-water-to-air: '5', heating-loop-to-air: '5', heating-soil-to-water: '5', heating-soil-to-soil: '1', dhw-ground-water: '7', dhw-soil: '7', dhw-brine: '7', heating-extract-to-air: '5', store-co2: '6', store-water: '7', heating-solar-loop: '5' }
   N_amont:
     unit: '1'
     by: [Sys_Thermo]
     table: Figures 117 to 131
-    page: '762, 766, 768, 770, 772, 774, 776, 778, 780, 782, 784, 786, 788, 790, 792, 1796, 1800'
+    page: '1560, 762, 766, 768, 770, 772, 774, 776, 778, 780, 782, 784, 786, 788, 790, 792, 1796, 1800'
     meaning: 'number of its columns'
-    values: { heating-water: '5', heating-air: '5', dhw-outdoor: '5', dhw-extract: '6', dhw-ambient: '6', heating-ground-water-to-water: '4', heating-brine-to-water: '5', heating-ground-water-to-air: '4', heating-loop-to-air: '5', heating-soil-to-water: '4', heating-soil-to-soil: '4', dhw-ground-water: '4', dhw-soil: '4', dhw-brine: '5', heating-extract-to-air: '5', store-co2: '5', store-water: '6' }
+    values: { heating-water: '5', heating-air: '5', dhw-outdoor: '5', dhw-extract: '6', dhw-ambient: '6', heating-ground-water-to-water: '4', heating-brine-to-water: '5', heating-ground-water-to-air: '4', heating-loop-to-air: '5', heating-soil-to-water: '4', heating-soil-to-soil: '4', dhw-ground-water: '4', dhw-soil: '4', dhw-brine: '5', heating-extract-to-air: '5', store-co2: '5', store-water: '6', heating-solar-loop: '5' }
   T_aval:
     unit: '1'
     by: [theta_aval]
@@ -73,14 +74,14 @@ tables:
     unit: '1'
     by: [Sys_Thermo]
     table: text below Figures 117 to 131
-    page: '762, 766, 768, 770, 772, 774, 776, 778, 780, 782, 784, 786, 788, 790, 792, 1796, 1800'
+    page: '1561, 762, 766, 768, 770, 772, 774, 776, 778, 780, 782, 784, 786, 788, 790, 792, 1796, 1800'
     meaning: 'downstream temperature of the pivot. Only the properties use it. See the reading pivot-of-soil-to-water'
-    values: { heating-water: '32.5', heating-air: '20', dhw-outdoor: '45', dhw-extract: '45', dhw-ambient: '45', heating-ground-water-to-water: '32.5', heating-brine-to-water: '32.5', heating-ground-water-to-air: '20', heating-loop-to-air: '20', heating-soil-to-water: '32.5', heating-soil-to-soil: '35', dhw-ground-water: '45', dhw-soil: '45', dhw-brine: '45', heating-extract-to-air: '7', store-co2: '15', store-water: '45' }
+    values: { heating-water: '32.5', heating-air: '20', dhw-outdoor: '45', dhw-extract: '45', dhw-ambient: '45', heating-ground-water-to-water: '32.5', heating-brine-to-water: '32.5', heating-ground-water-to-air: '20', heating-loop-to-air: '20', heating-soil-to-water: '32.5', heating-soil-to-soil: '35', dhw-ground-water: '45', dhw-soil: '45', dhw-brine: '45', heating-extract-to-air: '7', store-co2: '15', store-water: '45', heating-solar-loop: '32.5' }
   T_amont:
     unit: '1'
     by: [Sys_Thermo, column]
     table: Figures 117 to 131
-    page: '762, 766, 768, 770, 772, 774, 776, 778, 780, 782, 784, 786, 788, 790, 792, 1796, 1800'
+    page: '1560, 762, 766, 768, 770, 772, 774, 776, 778, 780, 782, 784, 786, 788, 790, 792, 1796, 1800'
     meaning: 'the same for the upstream temperature of each column. For water it is the mean of the water that comes in and goes out. For soil it is that of the test bath, as in heat-pump-soil-source: see the reading second-column-of-soil'
     values:
       heating-water: { '1': '-15', '2': '-7', '3': '2', '4': '7', '5': '20' }
@@ -100,11 +101,12 @@ tables:
       heating-extract-to-air: { '1': '5', '2': '10', '3': '15', '4': '20', '5': '25' }
       store-co2: { '1': '-7', '2': '2', '3': '7', '4': '20', '5': '35' }
       store-water: { '1': '3.5', '2': '8.5', '3': '13.5', '4': '18.5', '5': '28.5', '6': '48.5' }
+      heating-solar-loop: { '1': '-6.5', '2': '-1.5', '3': '8.5', '4': '18.5', '5': '48.5' }
   rang_aval:
     unit: '1'
     by: [Sys_Thermo, theta_aval]
     table: Figures 117 to 131, each with the table below it
-    page: '762, 766, 768, 770, 772, 774, 776, 778, 780, 782, 784, 786, 788, 790, 792, 1796, 1800'
+    page: '1561, 762, 766, 768, 770, 772, 774, 776, 778, 780, 782, 784, 786, 788, 790, 792, 1796, 1800'
     meaning: 'order in which the rows are entered, printed priorité. 1 is the pivot. See the readings third-row-of-soil-to-water and fifth-column-of-extract-air'
     values:
       heating-water: { '23.5': '4', '32.5': '1', '42.5': '2', '51': '3', '60': '5' }
@@ -124,11 +126,12 @@ tables:
       heating-extract-to-air: { '-15': '5', '-7': '2', '2': '3', '7': '1', '20': '4' }
       store-co2: { '2': '4', '10': '2', '15': '1', '20': '3', '26': '5', '50': '6' }
       store-water: { '5': '7', '15': '5', '25': '3', '35': '2', '45': '1', '55': '4', '65': '6' }
+      heating-solar-loop: { '23.5': '4', '32.5': '1', '42.5': '2', '51': '3', '60': '5' }
   rang_amont:
     unit: '1'
     by: [Sys_Thermo, column]
     table: Figures 117 to 131, each with the table below it
-    page: '762, 766, 768, 770, 772, 774, 776, 778, 780, 782, 784, 786, 788, 790, 792, 1796, 1800'
+    page: '1561, 762, 766, 768, 770, 772, 774, 776, 778, 780, 782, 784, 786, 788, 790, 792, 1796, 1800'
     meaning: 'the same for the columns. The 7 is ours: that table has no such column, so nothing is ever entered there'
     values:
       heating-water: { '1': '5', '2': '2', '3': '3', '4': '1', '5': '4', '6': '7' }
@@ -148,6 +151,7 @@ tables:
       heating-extract-to-air: { '1': '5', '2': '4', '3': '2', '4': '1', '5': '3', '6': '7' }
       store-co2: { '1': '3', '2': '4', '3': '1', '4': '2', '5': '5', '6': '7' }
       store-water: { '1': '6', '2': '1', '3': '2', '4': '3', '5': '4', '6': '5' }
+      heating-solar-loop: { '1': '5', '2': '3', '3': '1', '4': '2', '5': '4', '6': '7' }
   Cnnav_COP:
     unit: '1'
     by: [Sys_Thermo, theta_aval]
@@ -172,11 +176,13 @@ tables:
       heating-extract-to-air: { '-15': '1.30', '-7': '1.20', '2': '1.1', '20': '0.80' }
       store-co2: { '2': '1.26', '10': '1.10', '20': '0.90', '26': '0.78', '50': '0.30' }
       store-water: { '5': '1.8', '15': '1.6', '25': '1.4', '35': '1.2', '55': '0.8', '65': '0.6' }
+      heating-solar-loop: { '23.5': '1.1', '42.5': '0.8', '51': '0.8', '60': '0.8' }
   Cnnam_COP:
     unit: '1'
     by: [Sys_Thermo, column]
     table: 151, 154, 157, 160, 163, 166, 169, 172, 175, 178, 181, 184, 187, 190 and 193
-    page: '763, 766, 767, 769, 771, 773, 775, 777, 779, 780, 783, 785, 787, 789, 791, 793, 1798, 1801'
+    eq: '2905'
+    page: '1561, 763, 766, 767, 769, 771, 773, 775, 777, 779, 780, 783, 785, 787, 789, 791, 793, 1798, 1801'
     meaning: 'COP of a column divided by the COP of the pivot column. For heating from outdoor air, column 1 (−15 °C) is divided by column 2 (−7 °C). Two kinds of number are ours: 1 for the pivot column itself, and 0 where the table has no such column'
     values:
       heating-water: { '1': '0.80', '2': '0.50', '3': '0.80', '4': '1', '5': '1.25', '6': '0' }
@@ -196,6 +202,7 @@ tables:
       heating-extract-to-air: { '1': '0.70', '2': '0.80', '3': '0.90', '4': '1', '5': '1.10', '6': '0' }
       store-co2: { '1': '0.50', '2': '0.80', '3': '1', '4': '1.25', '5': '1.50', '6': '0' }
       store-water: { '1': '0.90', '2': '1', '3': '1.10', '4': '1.20', '5': '1.40', '6': '1.80' }
+      heating-solar-loop: { '1': '0.70', '2': '0.80', '3': '1', '4': '1.20', '5': '1.80', '6': '0' }
   Cnnav_Pabs:
     unit: '1'
     by: [Sys_Thermo, theta_aval]
@@ -220,11 +227,13 @@ tables:
       heating-extract-to-air: { '-15': '1.22', '-7': '1.14', '2': '1.05', '20': '0.87' }
       store-co2: { '2': '1.13', '10': '1.05', '20': '0.95', '26': '0.89', '50': '0.65' }
       store-water: { '5': '1.40', '15': '1.30', '25': '1.20', '35': '1.10', '55': '0.90', '65': '0.80' }
+      heating-solar-loop: { '23.5': '1.09', '42.5': '0.9', '51': '0.915', '60': '0.91' }
   Cnnam_Pabs:
     unit: '1'
     by: [Sys_Thermo, column]
     table: 152, 155, 158, 161, 164, 167, 170, 173, 176, 179, 182, 185, 188, 191 and 194
-    page: '765, 767, 769, 771, 773, 775, 777, 779, 781, 783, 785, 787, 789, 791, 793, 1799, 1802'
+    eq: '2906'
+    page: '1562, 765, 767, 769, 771, 773, 775, 777, 779, 781, 783, 785, 787, 789, 791, 793, 1799, 1802'
     meaning: 'the same as Cnnam_COP for the power absorbed, with the same two numbers of ours. See the reading power-with-a-warmer-source'
     values:
       heating-water: { '1': '0.92', '2': '0.86', '3': '0.95', '4': '1', '5': '1.13', '6': '0' }
@@ -244,8 +253,9 @@ tables:
       heating-extract-to-air: { '1': '0.85', '2': '0.90', '3': '0.95', '4': '1', '5': '1.05', '6': '0' }
       store-co2: { '1': '0.86', '2': '0.95', '3': '1', '4': '1.13', '5': '1.28', '6': '0' }
       store-water: { '1': '0.95', '2': '1', '3': '1.05', '4': '1.10', '5': '1.20', '6': '1.40' }
+      heating-solar-loop: { '1': '0.85', '2': '0.90', '3': '1', '4': '1.10', '5': '1.40', '6': '0' }
 inputs:
-  Sys_Thermo: { unit: choice, one_of: [heating-water, heating-air, dhw-outdoor, dhw-extract, dhw-ambient, heating-ground-water-to-water, heating-brine-to-water, heating-ground-water-to-air, heating-loop-to-air, heating-soil-to-water, heating-soil-to-soil, dhw-ground-water, dhw-soil, dhw-brine, heating-extract-to-air, store-co2, store-water], from: heat-pump-water-heater-data, meaning: 'type of machine and use. Heating from outdoor air to water (printed Sys_Thermo_Ch = 1) or to room air (2), and from extracted air to fresh air (3). Hot water from outdoor air (Sys_Thermo_Ecs = 1), extracted air (2) or ambient air (3). Then come heating from ground water to water (4), brine to water (5), ground water to room air (6), a water loop to room air (7), soil to water (8) and soil to soil (9), and hot water from ground water (4), soil (5) and brine (6), as in Tables 145 and 147 (pp. 759 and 760). store-co2 and store-water are the two machines of sheet 16.21 (pp. 1796 to 1803). The link gives only hot water from air. The list on p. 753 has 1 for water, 2 for air and 3 for soil as the number of the fluid, IdFluide_amont. The pages for hot water print 1 for air (pp. 782, 784 and 786), and those for machines on water print 2 for water (for example p. 770). No formula here uses that number' }
+  Sys_Thermo: { unit: choice, one_of: [heating-water, heating-air, dhw-outdoor, dhw-extract, dhw-ambient, heating-ground-water-to-water, heating-brine-to-water, heating-ground-water-to-air, heating-loop-to-air, heating-soil-to-water, heating-soil-to-soil, dhw-ground-water, dhw-soil, dhw-brine, heating-extract-to-air, store-co2, store-water, heating-solar-loop], from: heat-pump-water-heater-data, meaning: 'type of machine and use. Heating from outdoor air to water (printed Sys_Thermo_Ch = 1) or to room air (2), and from extracted air to fresh air (3). Hot water from outdoor air (Sys_Thermo_Ecs = 1), extracted air (2) or ambient air (3). Then come heating from ground water to water (4), brine to water (5), ground water to room air (6), a water loop to room air (7), soil to water (8) and soil to soil (9), and hot water from ground water (4), soil (5) and brine (6), as in Tables 145 and 147 (pp. 759 and 760). store-co2 and store-water are the two machines of sheet 16.21 (pp. 1796 to 1803). The link gives only hot water from air. The list on p. 753 has 1 for water, 2 for air and 3 for soil as the number of the fluid, IdFluide_amont. The pages for hot water print 1 for air (pp. 782, 784 and 786), and those for machines on water print 2 for water (for example p. 770). No formula here uses that number' }
   Statut_donnees: { unit: choice, one_of: [measured, none], from: heat-pump-water-heater-data, meaning: 'whether certified or justified values exist, printed Statut_données_PC: 1 is measured, 2 is none (p. 750)' }
   Statut_val_pivot: { unit: choice, one_of: [declared, default], meaning: 'without measured values: whether the maker declares a COP at the pivot (1) or not (2) (p. 750). No effect if Statut_donnees is measured' }
   Val_COP: { unit: '1', meaning: 'COP at the pivot that the maker declares, before any correction. No effect in the other cases, but it must still be a number that is not negative, for example 0' }
@@ -785,6 +795,41 @@ readings:
     because: >
       The table has five columns, and the printed list goes to six. Line 5 repeats the four temperatures of line 4 and ends with a comma, so a temperature seems to be missing there. The hot-water table for extracted air has 30 °C as its fifth (Table 180, p. 784), and this table has no such column. Both ways of counting enter the same cells, so no result depends on it.
     status: Shown from the figure. No official correction known.
+  rows-for-a-solar-loop:
+    kind: gap
+    question: What are the COP and the power in the other rows for a machine on solar collectors that only heats rooms?
+    where: '16.10.3.3.2.2 and 16.10.3.3.2.3, pp. 1560 to 1562, which print coefficients for the columns only'
+    options:
+      as-for-other-machines:
+        says: 'As for every heating machine that gives its heat to water: 1.1 at 23.5 °C and 0.8 for each further row, and 1.09, 0.9, 0.915 and 0.91 for the power.'
+      by-the-degree:
+        says: 'By 2 % of the COP and 1 % of the power for each degree from 32.5 °C, as sheet 16.10 has for hot water (Eqs. 2900 and 2903).'
+        effect: not-calculated
+      not-calculated:
+        says: 'Nothing. The user must enter a value for every row.'
+        effect: not-calculated
+    chosen: as-for-other-machines
+    because: 'The section says that empty cells are filled with coefficients explained below, and then explains only those for the source. Its rows, their priorities and its pivot are those of the general sheet, where all four tables for heating with water have the same coefficients for the rows (Tables 151, 160, 163 and 172, pp. 763 to 779, and those for the power). Its largest useful COP of 4.7 is that of ground water to water (p. 770). The first matrix (p. 1560) names the rows 25, 35, 45, 55 and 65. Those are the temperatures of the water that leaves, and the tables after it give the means, 23.5 to 60 °C.'
+    status: No official answer known.
+  coldest-column-of-a-solar-loop:
+    kind: contradiction
+    question: Which power does a machine on solar collectors absorb with a source at −6.5 °C?
+    where: 'Eq. 2906 against the table below it, p. 1562'
+    options:
+      by-the-equation:
+        says: '0.85 times that of the pivot.'
+      by-the-table:
+        says: '0.80 times.'
+        sets:
+          Pabs_util_1: "Pabs_1 if Pabs_1 > 0 else (Pabs_util_2 if Sys_Thermo == 'heating-water' or Sys_Thermo == 'heating-air' else Pabs_col) * (0.80 if Sys_Thermo == 'heating-solar-loop' else Cnnam_Pabs[Sys_Thermo, '1'])"
+    chosen: by-the-equation
+    because: 'The page says that the coefficients are calculated with 1 % for each degree, prints the equation, and calls the table its result. 15 K below 8.5 °C give 0.85. The other three numbers of the table follow from the equation, and the four COP coefficients from Eq. 2905 (p. 1561). The rule of p. 758 is the same. Against it, the same 0.80 stands at four more places of the sheet (pp. 1556 and 1557, and twice on p. 1569), and in the order of 28 August 2017 on the same systems.'
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: by-the-table
+      against: 'The number 0.80 is printed five times in the sheet, and again in the older order on the same machines.'
   power-with-a-warmer-source:
     kind: contradiction
     question: Does the power absorbed follow the coefficients of the tables where these differ from the rule of 1 % for each degree?

@@ -1,6 +1,6 @@
 # What of Annexe III is covered
 
-**2,385 of 3,387 equation numbers are cited (about 70 %). 13 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**2,416 of 3,387 equation numbers are cited (about 71 %). 12 of the 124 sheets in the table have nothing: no component and no cited equation.**
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026. STATUS.md may not list the newest components yet.
 
@@ -131,7 +131,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 16.7 | Heat source of the NIBE heat pumps | 1473–1480 | 2 of 10 | [extract-air-heat-pump-source](components/extract-air-heat-pump-source.yaml) | 2604–2607, 2610–2613 | The other numbers repeat the sources of 8.26 or are named in a text. |
 | 16.8 | Shared pipes with a heat module in each home, for heating and hot water (*MTA mixte*) | 1481–1525 | 135 of 210 | [demand-of-the-heat-modules-by-service](components/demand-of-the-heat-modules-by-service.yaml), [heat-modules-for-heating-and-hot-water](components/heat-modules-for-heating-and-hot-water.yaml), [heating-through-heat-modules](components/heating-through-heat-modules.yaml) | 2614–2638, 2640, 2648, 2659–2660, 2700–2702, 2705–2726, 2728, 2737, 2739–2741, 2749, 2754, 2769–2770, 2812–2823 | Networks that mix kinds of module. Most other numbers (2619–2640, 2707–2728, 2812–2823 and some more) repeat equations that hot-water-substation-of-a-dwelling and pipes-to-the-hot-water-substations calculate, or are steps of an iteration. |
 | 16.9 | Shared pipes with a heat module in each home, hot water only (*MTA ECS*) | 1526–1541 | 60 of 68 | [hot-water-substation-of-a-dwelling](components/hot-water-substation-of-a-dwelling.yaml), [pipes-to-the-hot-water-substations](components/pipes-to-the-hot-water-substations.yaml) | 2824–2826, 2836, 2838–2840, 2886 | Parts of the module and the pipes. Modules that also heat rooms are not covered. |
-| 16.10 | Heat pumps on water or glycol, with unglazed solar collectors (Heliopac) | 1542–1576 | 0 of 34 | – | 2892–2925 | Nothing written yet. |
+| 16.10 | Heat pumps on water or glycol, with unglazed solar collectors (Heliopac) | 1542–1576 | 31 of 34 | [loop-of-unglazed-collectors](components/loop-of-unglazed-collectors.yaml), [solar-heat-pump-in-an-hour](components/solar-heat-pump-in-an-hour.yaml), [solar-heat-pump-performance-table](components/solar-heat-pump-performance-table.yaml), [two-part-store-demand](components/two-part-store-demand.yaml), [two-part-store-demand-of-the-backup](components/two-part-store-demand-of-the-backup.yaml), [two-part-store-draw](components/two-part-store-draw.yaml), [two-part-store-heat-pump](components/two-part-store-heat-pump.yaml), [two-part-store-losses](components/two-part-store-losses.yaml), [two-part-store-totals](components/two-part-store-totals.yaml), [two-part-store-zones](components/two-part-store-zones.yaml) | 2893, 2919–2920 | Eqs. 2893, 2919 and 2920 are starting values, which the components give as such. |
 | 16.11 | Heat pump for several uses, Acquarevia+ | 1577–1589 | 0 of 11 | – | 2926–2936 | Nothing written yet. |
 | 16.12 | Water heater on the return of a floor heating (AUER Edel Eau) | 1590–1605 | 15 of 41 | [water-heater-on-heating-water-effect-on-the-rooms](components/water-heater-on-heating-water-effect-on-the-rooms.yaml), [water-heater-on-heating-water-part-load-data](components/water-heater-on-heating-water-part-load-data.yaml), [water-heater-on-heating-water-performance-table](components/water-heater-on-heating-water-performance-table.yaml), [water-heater-on-heating-water-source](components/water-heater-on-heating-water-source.yaml) | 2941, 2952–2976 | Eqs. 2941 and 2952–2976 repeat the hour of 8.23, which heat-pump-in-an-hour calculates. |
 | 16.13 | Heat pumps on waste water | 1606–1662 | 1 of 156 | – | 2978–2988, 2990–3133 | Nothing written. Eq. 2989 is cited by hot-water-needs, for a constant of one option. |
@@ -165,7 +165,7 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 Counted on 23 December 2026.
 
 - The equation numbers of the Annexe run from 1 to 3,387. 834 of them are in part 16.
-- 2,385 are cited by at least one of the 268 components, about 70 %.
+- 2,416 are cited by at least one of the 278 components, about 71 %.
 
 A script takes the numbers at the right margin of the PDF’s text, sheet by sheet, and compares them with the single numbers, lists and ranges under `eq` in each component.
 

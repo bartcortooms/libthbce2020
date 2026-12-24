@@ -1,0 +1,144 @@
+id: two-part-store-losses
+title: Zones and heat losses of a hot water store in two parts
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.10.3.4.1 (Eqs. 2908 to 2918) and 16.10.3.4.4, step 2 (p. 1572)'
+  sheet: 16.10 C_GEN_THERMODYNAMIQUE_heliopac
+summary: >
+  A hot water store for a block of flats can have two parts in a row. Cold water enters the stock tank, water from the top of the stock enters the strategic tank, and the hot water leaves at the top of that one. Each is counted as four zones, one above the other. A backup heater warms the two upper zones of the strategic tank.
+  This component gives the size of the zones, the greatest number of draws in an hour, and the heat that each zone loses to the room.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour, before the first draw. The losses use the temperatures at the end of the hour before, and the run heat-pump of two-part-store-zones takes them off. two-part-store-draw describes the order of the whole hour.
+  Each part can be several tanks: enter their total volume and loss coefficient. One tank with four connections can also hold both parts (p. 1542). Then divide its loss coefficient by volume. The sheet does not say how, and the order of 28 August 2017 does (Bulletin officiel MTES–MCT n° 2017/14, p. 32).
+
+constants:
+  N_zone: { unit: '1', value: '4', eq: '2908', page: 1565, meaning: number of zones of each tank. The names of the numbers in this list are ours where the page gives none }
+  f_aux: { unit: '1', value: '0.33', table: '383', page: 1552, meaning: 'part of the strategic tank that the backup warms, its two upper zones' }
+  f_justified: { unit: '1', value: '1.1', section: 16.10.3.4.1.1, page: '1565, 1566', meaning: factor on a loss coefficient that was tested and not certified }
+
+inputs:
+  V_tot_strat: { unit: L, meaning: 'volume of the strategic tank (Table 383, p. 1549)' }
+  V_tot_stock: { unit: L, meaning: the same for the stock }
+  Statut_UA_strat: { unit: choice, one_of: [certified, justified], meaning: 'proof of the loss coefficient of the strategic tank: 0 or 1 (p. 1549). The sheet has no default' }
+  Statut_UA_stock: { unit: choice, one_of: [certified, justified], meaning: the same for the stock }
+  UA_strat: { unit: W/K, meaning: 'loss coefficient of the strategic tank, entered by the user (p. 1549)' }
+  UA_stock: { unit: W/K, meaning: the same for the stock }
+  theta_amb: { unit: degC, from: air-around-the-generation, meaning: 'temperature of the air around the tanks in this hour, printed Tamb (p. 1548)' }
+
+state:
+  theta_strat_1_prev: { unit: degC, from: two-part-store-zones.theta_strat_1, run: backup, meaning: 'temperature of zone 1 of the strategic tank at the end of the hour before, printed T1_strat(h−1). Zone 1 is at the bottom', initial: { is: 50, because: 'Eqs. 2915 and 2917, p. 1566. See the reading first-hour' } }
+  theta_strat_2_prev: { unit: degC, from: two-part-store-zones.theta_strat_2, run: backup, meaning: 'the same for zone 2', initial: { is: 50, because: 'The same' } }
+  theta_strat_3_prev: { unit: degC, from: two-part-store-zones.theta_strat_3, run: backup, meaning: 'the same for zone 3', initial: { is: 50, because: 'The same' } }
+  theta_strat_4_prev: { unit: degC, from: two-part-store-zones.theta_strat_4, run: backup, meaning: 'the same for zone 4', initial: { is: 50, because: 'The same' } }
+  theta_stock_1_prev: { unit: degC, from: two-part-store-zones.theta_stock_1, run: backup, meaning: 'temperature of zone 1 of the stock tank at the end of the hour before, printed T1_stock(h−1). Zone 1 is at the bottom', initial: { is: 50, because: 'Eqs. 2915 and 2917, p. 1566. See the reading first-hour' } }
+  theta_stock_2_prev: { unit: degC, from: two-part-store-zones.theta_stock_2, run: backup, meaning: 'the same for zone 2', initial: { is: 50, because: 'The same' } }
+  theta_stock_3_prev: { unit: degC, from: two-part-store-zones.theta_stock_3, run: backup, meaning: 'the same for zone 3', initial: { is: 50, because: 'The same' } }
+  theta_stock_4_prev: { unit: degC, from: two-part-store-zones.theta_stock_4, run: backup, meaning: 'the same for zone 4', initial: { is: 50, because: 'The same' } }
+
+equations:
+  V_stock: { unit: L, eq: '2908', page: 1565, is: V_tot_stock / N_zone, meaning: 'volume of each zone of the stock, printed V1_stock to V4_stock' }
+  V_strat_1: { unit: L, eq: '2909', page: 1565, is: (1 - f_aux) * V_tot_strat / 2, meaning: 'volume of zone 1 of the strategic tank, and of zone 2' }
+  V_strat_3: { unit: L, eq: '2910', page: 1565, is: f_aux * V_tot_strat / 2, meaning: 'volume of zone 3, and of zone 4' }
+  V_z_min: { unit: L, eq: '2911', page: 1565, is: 'min(V_stock, V_strat_1, V_strat_3)', meaning: 'volume of the smallest zone of both tanks, printed Vz_min' }
+  Nb_iter: { unit: '1', eq: '2912', page: 1565, is: floor((V_tot_stock + V_tot_strat) / V_z_min), meaning: 'number that limits the draws in an hour, printed Nbiter. two-part-store-draw says how' }
+  UA_strat_utile: { unit: W/K, page: 1566, basis: Figure without a number, is: "UA_strat if Statut_UA_strat == 'certified' else f_justified * UA_strat", meaning: loss coefficient of the strategic tank that the calculation uses }
+  UA_stock_utile: { unit: W/K, page: 1565, basis: Figure without a number, is: "UA_stock if Statut_UA_stock == 'certified' else f_justified * UA_stock", meaning: the same for the stock }
+  U_stock: { unit: W/K, eq: '2913', page: 1566, is: UA_stock_utile * V_stock / V_tot_stock, meaning: 'part of each zone of the stock, printed Uz_stock' }
+  U_strat_1: { unit: W/K, eq: '2914', page: 1566, is: UA_strat_utile * V_strat_1 / V_tot_strat, meaning: 'part of zone 1 of the strategic tank, and of zone 2, printed Uz_strat' }
+  U_strat_3: { unit: W/K, eq: '2914', page: 1566, is: UA_strat_utile * V_strat_3 / V_tot_strat, meaning: 'part of zone 3, and of zone 4' }
+  Pe_strat_1: { unit: W, eq: '2917', page: '1566, 1572', is: U_strat_1 * (theta_strat_1_prev - theta_amb), meaning: 'heat that zone 1 of the strategic tank loses, printed Pe1_strat. Below 0 if the air is warmer' }
+  Pe_strat_2: { unit: W, eq: '2917', page: '1566, 1572', is: U_strat_1 * (theta_strat_2_prev - theta_amb), meaning: 'heat that zone 2 of the strategic tank loses, printed Pe2_strat. Below 0 if the air is warmer' }
+  Pe_strat_3: { unit: W, eq: '2917', page: '1566, 1572', is: U_strat_3 * (theta_strat_3_prev - theta_amb), meaning: 'heat that zone 3 of the strategic tank loses, printed Pe3_strat. Below 0 if the air is warmer' }
+  Pe_strat_4: { unit: W, eq: '2917', page: '1566, 1572', is: U_strat_3 * (theta_strat_4_prev - theta_amb), meaning: 'heat that zone 4 of the strategic tank loses, printed Pe4_strat. Below 0 if the air is warmer' }
+  Pe_strat: { unit: W, eq: '2918', page: '1566, 1572', is: Pe_strat_1 + Pe_strat_2 + Pe_strat_3 + Pe_strat_4, meaning: heat that the whole strategic tank loses }
+  Pe_stock_1: { unit: W, eq: '2915', page: '1566, 1572', is: U_stock * (theta_stock_1_prev - theta_amb), meaning: 'heat that zone 1 of the stock tank loses, printed Pe1_stock. Below 0 if the air is warmer' }
+  Pe_stock_2: { unit: W, eq: '2915', page: '1566, 1572', is: U_stock * (theta_stock_2_prev - theta_amb), meaning: 'heat that zone 2 of the stock tank loses, printed Pe2_stock. Below 0 if the air is warmer' }
+  Pe_stock_3: { unit: W, eq: '2915', page: '1566, 1572', is: U_stock * (theta_stock_3_prev - theta_amb), meaning: 'heat that zone 3 of the stock tank loses, printed Pe3_stock. Below 0 if the air is warmer' }
+  Pe_stock_4: { unit: W, eq: '2915', page: '1566, 1572', is: U_stock * (theta_stock_4_prev - theta_amb), meaning: 'heat that zone 4 of the stock tank loses, printed Pe4_stock. Below 0 if the air is warmer' }
+  Pe_stock: { unit: W, eq: '2916', page: '1566, 1572', is: Pe_stock_1 + Pe_stock_2 + Pe_stock_3 + Pe_stock_4, meaning: heat that the whole stock tank loses }
+
+outputs: [V_stock, V_strat_1, V_strat_3, V_z_min, Nb_iter, Pe_strat_1, Pe_strat_2, Pe_strat_3, Pe_strat_4, Pe_strat, Pe_stock_1, Pe_stock_2, Pe_stock_3, Pe_stock_4, Pe_stock]
+
+readings:
+  first-hour:
+    kind: contradiction
+    question: Which temperature has the water when the losses of the first hour are calculated?
+    where: 'Eqs. 2915 to 2918, p. 1566, against Eqs. 2919 and 2920, p. 1567, and step 2, p. 1572'
+    options:
+      fifty:
+        says: '50 °C, as Eqs. 2915 and 2917 print.'
+      setpoint:
+        says: '55 °C, the temperature with which the tanks start. Pass 55 in the first hour.'
+        effect: elsewhere
+        in: caller
+    chosen: fifty
+    because: 'The text says in words and in four equations that the losses of the first step are for 50 °C. The tanks themselves start at 55 °C (Eqs. 2919 and 2920), and step 2 takes the temperature of the hour before, which would be 55. The equations are for this very case. It concerns one hour.'
+    status: No official answer known.
+  fourth-zone:
+    kind: error
+    question: Does the top zone of each tank lose heat?
+    where: 'The loop over z in the flowchart of step 2, p. 1572'
+    options:
+      four-zones:
+        says: 'Yes. All four zones lose heat.'
+      as-drawn:
+        says: 'No new value. The counter rises before the test z = 4, so the loop stops after zone 3, and Pe4 keeps the value of the first hour.'
+        effect: not-calculated
+    chosen: four-zones
+    because: >
+      The box after the loop adds up four losses, and step 7 (p. 1573) takes one from each of the four zones. As drawn the fourth has no value in this hour, so the sum cannot be calculated as meant. Eqs. 2915 and 2917 (p. 1566) name z from 1 to 4 for the first hour. We found nothing that speaks for a top without losses.
+    status: Shown from the same step. No official correction known.
+  time-of-the-losses:
+    kind: wording
+    question: Do the losses count with the temperatures at the start of the hour or after the draws?
+    where: 'Step 2, p. 1572'
+    options:
+      start-of-the-hour:
+        says: 'Those at the end of the hour before, as printed.'
+      after-the-draws:
+        says: 'Those after the draws. Pass the results of the last draw of two-part-store-zones.'
+        effect: elsewhere
+        in: caller
+    chosen: start-of-the-hour
+    because: 'Step 2 prints Tz(h−1) in its formula and among its inputs, although it stands after the draws.'
+    status: The step itself settles it. No official answer known.
+
+domain:
+  - { require: V_tot_strat > 0 and V_tot_stock > 0, because: 'both tanks hold water. The two parts are needed for this way of working (p. 1542)' }
+  - { require: UA_strat >= 0 and UA_stock >= 0, because: 'a loss coefficient is not negative (p. 1549)' }
+
+properties:
+  - name: the zones fill the tanks
+    zero: abs(4 * V_stock - V_tot_stock) + abs(2 * (V_strat_1 + V_strat_3) - V_tot_strat)
+  - name: the upper zones of the strategic tank are the smaller ones
+    true: V_strat_3 < V_strat_1 and V_z_min <= V_strat_3 and V_z_min <= V_stock
+  - name: the smallest zones fill the store once, and not once more
+    true: Nb_iter * V_z_min <= V_tot_stock + V_tot_strat and (Nb_iter + 1) * V_z_min > V_tot_stock + V_tot_strat
+  - name: the zones share the loss coefficient
+    zero: abs(4 * U_stock - UA_stock_utile) + abs(2 * (U_strat_1 + U_strat_3) - UA_strat_utile)
+  - name: a tank at one temperature loses its coefficient times the difference
+    when: theta_strat_1_prev == theta_strat_2_prev and theta_strat_2_prev == theta_strat_3_prev and theta_strat_3_prev == theta_strat_4_prev
+    zero: Pe_strat - UA_strat_utile * (theta_strat_1_prev - theta_amb)
+  - name: the same for the stock
+    when: theta_stock_1_prev == theta_stock_2_prev and theta_stock_2_prev == theta_stock_3_prev and theta_stock_3_prev == theta_stock_4_prev
+    zero: Pe_stock - UA_stock_utile * (theta_stock_1_prev - theta_amb)
+  - name: the loss of the stock follows its mean temperature
+    zero: 4 * Pe_stock - UA_stock_utile * (theta_stock_1_prev + theta_stock_2_prev + theta_stock_3_prev + theta_stock_4_prev - 4 * theta_amb)
+  - name: two zones of the stock differ in loss as they differ in temperature
+    true: 4 * (Pe_stock_4 - Pe_stock_1) == UA_stock_utile * (theta_stock_4_prev - theta_stock_1_prev) and 4 * (Pe_stock_3 - Pe_stock_2) == UA_stock_utile * (theta_stock_3_prev - theta_stock_2_prev)
+  - name: zones 1 and 2 of the strategic tank differ in loss as they differ in temperature
+    zero: Pe_strat_2 - Pe_strat_1 - U_strat_1 * (theta_strat_2_prev - theta_strat_1_prev)
+  - name: and zones 3 and 4
+    zero: Pe_strat_4 - Pe_strat_3 - U_strat_3 * (theta_strat_4_prev - theta_strat_3_prev)
+  - name: a certified value is used as it is, and a justified one is a tenth higher
+    true: "(Statut_UA_strat == 'justified' or UA_strat_utile == UA_strat) and (Statut_UA_strat == 'certified' or 10 * UA_strat_utile == 11 * UA_strat) and (Statut_UA_stock == 'justified' or UA_stock_utile == UA_stock) and (Statut_UA_stock == 'certified' or 10 * UA_stock_utile == 11 * UA_stock)"
+  - name: only differences of temperature matter
+    shift: { by: '7', of: [theta_strat_1_prev, theta_strat_2_prev, theta_strat_3_prev, theta_strat_4_prev, theta_stock_1_prev, theta_stock_2_prev, theta_stock_3_prev, theta_stock_4_prev, theta_amb], outputs: [] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed
