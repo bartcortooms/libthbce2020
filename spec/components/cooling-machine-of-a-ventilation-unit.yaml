@@ -154,7 +154,7 @@ readings:
       Pages 1729 and 1735 name the type stale air and fresh air, and p. 1735 sends the results to §8.23.3.5.3, whose tables carry that name (p. 798). The number of the type, 3, is the same everywhere, and for a machine that also heats p. 1705 says fresh air too. Against it, the other name is printed for every arrangement that cools.
     status: Settled by the reference on p. 1735. The names on pp. 1705 to 1708 are probably a slip.
   one-upstream-temperature:
-    kind: gap
+    kind: wording
     question: What is the final table if the machine has the same upstream temperature at all five outdoor temperatures?
     where: Step 3, p. 1735
     options:
@@ -166,9 +166,12 @@ readings:
         in: caller
     chosen: no-change-upstream
     because: >
-      Between columns with one temperature the interpolation divides 0 by 0 (reason B). With one column there is nothing between which to interpolate, and sheet 8.23 keeps the value at the edge outside the table. This happens in a unit that mixes room air into the supply air and has no exchanger and no outdoor air in its stale air. In every hour its machine then takes its heat to air near the temperature of the rooms, close to the column of the test.
-      The page does not mention the case.
-    status: No official answer known.
+      Between columns with one temperature the interpolation divides 0 by 0 (reason B). With one column there is nothing between which to interpolate, and
+      sheet 8.23 keeps the value at the edge outside the table. This happens in a unit that mixes room air into the supply air and has no exchanger and no
+      outdoor air in its stale air. In every hour its machine then takes its heat to air near the temperature of the rooms, close to the column of the test.
+      The page does not mention the case. Page 1733 sends these steps to the calculation of § 8.23.3.7, and Eq. 1283 there (p. 811) holds the value of the
+      last column.
+    status: 'Pages 811 and 1733 settle it.'
   power-of-the-fans-in-the-test:
     kind: wording
     question: Is the power that pushes the air through the machine part of the power of the fans here, or of that of the test?
@@ -301,7 +304,7 @@ readings:
       Page 1735 says that the procedure is that for heating, and p. 1733 asks for the interpolation of sheet 8.23. That keeps the value at the edge. Behind an exchanger of 80 % the downstream temperatures run from about 23 to 31 °C, so four of the five final rows are such rows.
     status: Settled by the reference of the page.
   heat-of-the-supply-fan:
-    kind: gap
+    kind: wording
     question: Must the machine also take away the heat of the supply fan, on top of the cold of the test?
     where: Eq. 3271, p. 1732, and Eqs. 3277 and 3278, p. 1734
     options:
@@ -313,7 +316,7 @@ readings:
     chosen: as-printed
     because: >
       The equations are clear and take off the exchanger only. Whether the cold of the test is net of the fan depends on the standard NF EN 13141-7, which we have not read. If it is, the EER of the machine alone comes out too low by the power of the fan divided by that of the unit, about 0.1.
-    status: No official answer known.
+    status: 'Eqs. 3277 and 3278 settle it as printed. No official answer known on whether the test is net of the fan.'
 
 domain:
   - { require: 'count(row) == 5 and distinct(t_an)', because: 'the calculation has five temperatures of fresh air (p. 1734)' }

@@ -226,7 +226,7 @@ readings:
       Both equations and the text of pp. 446 and 447 use this hour, and p. 440 says that the control follows the temperatures of the same step. The caption of the figure names yet another temperature, that of the building, which no equation has. The drawing agrees with the equations in all else. Two judges who saw only the pages chose this apart from each other, both 93 % sure.
     status: The equations settle it. No official correction known.
   stronger-ventilation-with-the-pump:
-    kind: gap
+    kind: contradiction
     question: When does a unit with stronger ventilation in summer blow more air because of the loop?
     where: Page 440, against sheet 6.12, pp. 466 to 468, and Eq. 419, p. 365
     options:
@@ -240,7 +240,9 @@ readings:
     because: >
       Reason A. The tables on pp. 347 and 402 define this kind of stronger ventilation as synchronised with the pump of the loop, pp. 361 and 406 repeat it beside the equations of the coil, and p. 440 says that the flows and the fan powers of stronger ventilation then apply. It can triple the air on a hot day. The loop takes the flows of the hour before (p. 364), so nothing runs in a circle. The rule that opens the bypass stays as it is (p. 440). The input decides, so no formula changes. We take these hours as hours of stronger ventilation in every respect: the coil for cold and the evaporative cooling of the unit then rest too (pp. 363 and 383 look at the same mark). Page 440 speaks of the flows and the fans only.
       Against it, no equation does this: Eqs. 419, 775 and 779 look only at the mark of Eq. 766, which follows the clock and the temperatures. A judge who saw only the pages chose this, 80 % sure.
-    status: No official answer known. No effect without stronger ventilation.
+    status: >
+      Pages 347, 402 and 440 say the chosen option, and Eqs. 419, 775 and 779 have no such rule. No official answer known. No effect without stronger
+      ventilation.
     doubt:
       level: medium
       sign: outvoted

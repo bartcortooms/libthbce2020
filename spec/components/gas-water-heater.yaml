@@ -45,7 +45,7 @@ inputs:
   grand_et_rapide: { unit: choice, one_of: ['yes', 'no'], meaning: 'yes if the tank holds more than 200 litres and is hot in less than 45 minutes (Table 127, p. 717). It only matters for the default loss of a heater with a tank. The name is ours' }
   P_ngen: { unit: kW, meaning: 'useful nominal power of one heater (Table 123, p. 711)' }
   R_dim: { unit: '1', meaning: 'number of equal heaters (Table 123, p. 711). 1 if nothing else is known' }
-  id_raccord_gnr: { unit: choice, one_of: [permanent, isolated], meaning: 'whether the heater stays connected when it does not work (0) or can be shut off (1) (Table 123, p. 711). See the reading connection-of-a-single-heater' }
+  id_raccord_gnr: { unit: choice, one_of: [permanent, isolated], meaning: 'whether the heater stays connected when it does not work (0) or can be shut off (1) (Table 123, p. 711). As the backup in the homes of a shared solar installation isolated by convention (Table 294, p. 1173, and Eq. 1993). See the reading connection-of-a-single-heater' }
   id_pos_gen: { unit: '1', meaning: '1 if the heater is in the heated volume, 0 if not (Table 123, p. 711)' }
   id_pertes_parois: { unit: choice, one_of: [no-fan, fan, flue-damper], meaning: 'what keeps air from passing through the heater at rest (Table 131, p. 725): nothing (1), a fan in the path of the air or the flue gas (2), or a damper in the flue (3). See the reading fan-and-damper' }
   statut_R_pn: { unit: choice, one_of: [certified, default], meaning: 'where R_pn comes from (p. 721): certified by an accredited body by EN 89 or EN 26, or unknown. The page has no other way for these heaters, so without a certificate the default counts. The name is ours' }

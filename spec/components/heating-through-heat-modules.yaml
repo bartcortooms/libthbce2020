@@ -166,7 +166,7 @@ readings:
       For hot water the page takes 5 K below the departure (Eq. 2635, p. 1492). It has no such line for heating.
     status: No official answer known. The choice changes no other result.
   direct-modules-that-do-not-mix:
-    kind: gap
+    kind: wording
     question: How much water of the shared pipes does a direct module take if it mixes in no water of its own return?
     where: Eq. 2642 with the three arrangements above it, p. 1493
     options:
@@ -180,7 +180,7 @@ readings:
     because: >
       Two of the three arrangements have the same flow in the module and in the emitters, constant or variable, and the page prints one equation after all three. Without mixing, the emitters receive the water of the shared pipes as it is. If their network is described so, with the same departure temperature, the equation gives the flow of the emitters by itself.
       With a colder departure and the whole flow, the water would bring more heat than the network takes. So for such modules enter the departure of the shared pipes for the network of the group.
-    status: No official answer known.
+    status: 'Eq. 2642 settles it as printed. No official answer known on whether it was meant for all three.'
   return-of-several-networks:
     kind: contradiction
     question: How are the returns of several heating networks averaged for direct modules?

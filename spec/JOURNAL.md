@@ -475,3 +475,5 @@ The other sheets that nobody is writing now are sorted too, 96 numbers. 45 equat
 Some faults of the files themselves came out. In solar air beside electric radiators one network served two generations, so the heat of the rooms was asked twice: there are two networks now. Two blocks of flats had no light in their halls and stairs, which the method gives every block (Eq. 792). The generation of two groups with one exchanger has a tank and is now a cascade (p. 673), so heat during a restart no longer counts there. In some files the season runs once for a block of two groups, where the pages want it for each group: that is still so, and the reasons now say it.
 
 No result of a published year comes from these files, but their joins are what a reader copies, so a wrong reason there does harm.
+
+**Our claims, part five.** The first 218 gaps of the new components are read against the whole document. In 52 of them (24 %) the text gives the answer, and it is the one that we had chosen. 26 more have passages on both sides and are contradictions now. No value changes. A check refuses an input with a conventional value that does not say so.

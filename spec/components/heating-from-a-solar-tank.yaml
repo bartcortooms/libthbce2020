@@ -149,7 +149,7 @@ readings:
       Page 1217 says that each kind of installation has a control of its own, and Eq. 2120 stands under the other kind. Figure 204 lists the control value among the data for this kind, but no equation uses it there.
     status: No official answer known. The equations are clear.
   temperature-that-the-heating-needs:
-    kind: gap
+    kind: wording
     question: Which temperature of the heating networks must the tank exceed?
     where: Eq. 2117, p. 1217, with Table 296, p. 1215
     options:
@@ -172,7 +172,7 @@ readings:
       Table 296 calls it the highest temperature of the networks connected to the generation. That is close to what Table 110 (p. 661) calls the result of Eq. 980, and the symbol has no hour behind it. Against it, the sentence above Eq. 2116 speaks of the temperature that the generation expects, which can change with the hour.
       In mild weather a network that follows the outdoor temperature needs cooler water, and the solar tank would then help more often. The input decides, so no formula changes.
     in_2012: Eq. 1715, p. 1101, is the same.
-    status: No official answer known.
+    status: 'Table 296 and Eq. 980 settle it together.'
   temperature-that-the-control-sees:
     kind: contradiction
     question: Does the control look at the tank as it was at the end of the hour before, or after the hot water of this hour was drawn?
@@ -210,7 +210,7 @@ readings:
     in_2012: The same sentence and Eq. 1718, p. 1102.
     status: No official answer known. The equation is clear.
   zones-below-the-coil:
-    kind: gap
+    kind: contradiction
     question: Can the coil use the heat of the zones below it?
     where: Eq. 2116, p. 1217, against step 3, p. 1225
     options:
@@ -224,7 +224,7 @@ readings:
     because: >
       The sum of Eq. 2116 is clear, and the text above it speaks of the lower part of the tank. Step 3 takes the heat from zone 2 alone, which can then become colder than zone 1. The tank mixes the two afterwards (Eq. 1778, pp. 1094–1095), so no heat is lost. If both zones were warm enough, their mixture still is. If only zone 2 was, it is not cooled below the temperature that the heating needs.
     in_2012: Eq. 1714, p. 1101, and step 3, p. 1108, are the same.
-    status: No official answer known. The equation is clear.
+    status: 'Eq. 2116 and the words above it say the chosen option. Step 3 takes all the heat from one zone. No official answer known.'
   tank-outside-the-two-volumes:
     kind: gap
     question: Does the straight line also hold for a tank below 200 or above 2000 litres?
@@ -242,7 +242,7 @@ readings:
     in_2012: Eq. 1716, p. 1101, is the same.
     status: No official answer known.
   heat-that-passes-the-coil:
-    kind: gap
+    kind: wording
     question: Which heat decides how much warmer the tank must be than the network?
     where: Eq. 2117, p. 1217
     options:
@@ -255,7 +255,7 @@ readings:
     because: >
       The equation prints the demand. It makes the tank give a little less than it could. For 3000 Wh and 500 litres the difference is at most 1 K. With connected there is no question, because the coil then gives all or nothing.
     in_2012: Eq. 1715, p. 1101, is the same.
-    status: No official answer known. The equation is clear.
+    status: 'Eq. 2117 settles it as printed.'
   heat-over-one-hour:
     kind: wording
     question: How can a heat in Wh divided by W/K be a temperature?

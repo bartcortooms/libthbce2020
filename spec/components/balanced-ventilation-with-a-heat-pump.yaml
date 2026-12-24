@@ -403,7 +403,7 @@ readings:
       The equation is clear. The two differ little: 100 m³/h at 20 °C with 10 m³/h at 0 °C gives 18.2 °C by volume and 18.1 °C by mass.
     status: Settled by the print.
   fresh-air-from-a-ground-duct:
-    kind: gap
+    kind: wording
     question: Which temperature has the fresh air if it comes through a duct in the ground?
     where: Figure 229, p. 1722, against Eqs. 488 to 491, p. 377
     options:
@@ -415,9 +415,9 @@ readings:
     chosen: outdoor-air
     because: >
       The figure sets the temperature of the fresh air equal to that outdoors, and sheet 16.18 never names such a duct.
-    status: No official answer known. It has no effect for a unit without a ground duct.
+    status: 'Figure 229 settles it as printed. No effect for a unit without a ground duct.'
   motor-of-the-exchanger:
-    kind: gap
+    kind: wording
     question: Is the motor of a rotary exchanger counted while the unit heats or cools?
     where: Eq. 3222, p. 1723, against Eq. 497, p. 378
     options:
@@ -429,7 +429,7 @@ readings:
     chosen: not-counted
     because: >
       Equation 3222 adds the two fans and nothing else, and Table 401 lists no power for the exchanger. It calls the exchanger static, which has no motor. For a unit with a rotary one, the electricity of the motor is then missing in the hours in which it heats.
-    status: No official answer known. It does not matter for a plate exchanger.
+    status: 'Eq. 3222 settles it as printed. No effect for a plate exchanger.'
   frost:
     kind: gap
     question: Does the exchanger stop for frost while the unit heats?
@@ -455,7 +455,7 @@ readings:
       would_choose: as-in-the-first-calculation
       against: 'Sheet 6.3 checks for frost in both of its calculations (pp. 379 and 389).'
   density-after-an-hour-without-demand:
-    kind: gap
+    kind: wording
     question: Which density counts as that of the hour before, if the unit only ventilated then?
     where: Eq. 3231, p. 1724, and Eqs. 3215 to 3218, pp. 1722 and 1723
     options:
@@ -468,9 +468,9 @@ readings:
     chosen: air-of-the-first-calculation
     because: >
       Page 1722 says that all recalculated variables equal those of the first calculation in such an hour. The list below it does not name this density. It matters only for the warming by the supply fan, by a few hundredths of a kelvin.
-    status: No official answer known. It hardly matters.
+    status: 'Page 1722 settles it. It hardly matters.'
   air-before-the-condenser:
-    kind: gap
+    kind: wording
     question: Which air does Eq. 899 take for a unit that calculates its hour twice?
     where: Eq. 899, p. 596, and p. 758
     options:
@@ -482,9 +482,11 @@ readings:
           theta_i_aval_eq: sum_over(group, q_m_spec_souffle * T_air_souffle) / sum_over(group, q_m_spec_souffle)
     chosen: second-calculation
     because: >
-      Page 758 defines the downstream temperature as that of the air that enters the machine. While the unit heats, that is the air of the second calculation, and p. 1712 lists it as the result to use for the systems. Equation 899 itself prints no mark for either.
-      The equation takes the air at the inlets of the rooms, behind the ducts, although the machine stands before them. We follow it. With ducts in the heated volume there is no difference.
-    status: No official answer known. Without an exchanger the two differ by the warming of the fan only.
+      Page 758 defines the downstream temperature as that of the air that enters the machine. While the unit heats, that is the air of the second
+      calculation, and p. 1712 lists it as the result to use for the systems. Equation 899 itself prints no mark for either. The equation takes the air at
+      the inlets of the rooms, behind the ducts, although the machine stands before them. We follow it. With ducts in the heated volume there is no
+      difference. Page 1712 describes the air of the second calculation with the same words as the input of Eq. 899 (p. 589).
+    status: 'Pages 758 and 1712 settle it together.'
   season-of-each-mode:
     kind: wording
     question: Can the unit cool on a day of its heating season, or heat on a day of its cooling season?

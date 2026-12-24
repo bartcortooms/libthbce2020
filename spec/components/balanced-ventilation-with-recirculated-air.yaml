@@ -537,7 +537,7 @@ readings:
       The equations add the leaks and can be calculated. Table 401 describes the flow in brackets as that "au niveau de la centrale". Mass is conserved either way, so we follow the equations. Page 1718 uses the same words for the other flows and adds the leaks too. With the default area the leaks are 0.4 % of the flow in class C, and 9 % if the class is not known.
     status: Settled by the equations.
   fresh-air-from-a-ground-duct:
-    kind: gap
+    kind: wording
     question: Which temperature has the fresh air if it comes through a duct in the ground?
     where: Figure 229, p. 1722, against Eqs. 488 to 491, p. 377
     options:
@@ -549,9 +549,9 @@ readings:
     chosen: outdoor-air
     because: >
       The figure sets the temperature of the fresh air equal to that outdoors, and sheet 16.18 never names such a duct.
-    status: No official answer known. It has no effect for a unit without a ground duct.
+    status: 'Figure 229 settles it as printed. No effect for a unit without a ground duct.'
   motor-of-the-exchanger:
-    kind: gap
+    kind: wording
     question: Is the motor of a rotary exchanger counted while the unit recirculates?
     where: Eq. 3248, p. 1726, against Eq. 497, p. 378
     options:
@@ -563,7 +563,7 @@ readings:
     chosen: not-counted
     because: >
       Equation 3248 adds the two fans and nothing else, and Table 401 calls the exchanger static, which has no motor.
-    status: No official answer known. It does not matter for a plate exchanger.
+    status: 'Eq. 3248 settles it as printed. No effect for a plate exchanger.'
 
 domain:
   - { require: 'id_ch * (1 - id_ch) == 0 and id_fr * (1 - id_fr) == 0', because: each says yes or no }

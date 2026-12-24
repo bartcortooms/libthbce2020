@@ -102,7 +102,9 @@ readings:
         effect: not-calculated
     chosen: by-floor-area
     because: >
-      Eq. 2068 has no other case, so it cannot be calculated in such an hour, and at night there are many. The backup heaters then often work. Eq. 1984 prints a second case for the same share in the twin sheet: the floor areas. Eq. 1989 has it for heating, and Eqs. 996 to 998 (pp. 668 and 669) for any other generation. No passage says it for a central tank.
+      Eq. 2068 has no other case, so it cannot be calculated in such an hour, and at night there are many. The backup heaters then often work. Eq. 1984
+      prints a second case for the same share in the twin sheet: the floor areas. Eq. 1989 has it for heating, and Eqs. 996 to 998 (pp. 668 and 669) for any
+      other generation. No passage says it for a central tank. A note on p. 1079 has the same rule for the pipes shared by several groups.
     in_2012: Neither sheet has a second case (Eq. 1616, p. 1073, and Eq. 1664, p. 1088).
     status: No official answer known.
   area-for-the-losses:

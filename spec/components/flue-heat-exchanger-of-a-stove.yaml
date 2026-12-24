@@ -249,7 +249,7 @@ readings:
       would_choose: whole-part
       against: 'Tables 350 to 354 print SB and SC, the whole floor area of the part, under the shares to apply.'
   night-rooms-without-another-heater:
-    kind: gap
+    kind: contradiction
     question: What provides the rest of the heating of part B if there are only the stove and the exchanger, as in Table 350?
     where: Table 350, p. 1424, against Tables 351 and 352, pp. 1425 and 1426
     options:
@@ -265,9 +265,11 @@ readings:
           Rat_t_Ech_B: "Rat_t_autre_B if autre_en_B == 'no' else min(Ratt_Ech, Rat_t_autre_B)"
     chosen: shares-as-printed
     because: >
-      Table 350 lists every emitter of the house, with those of zone C and of the bathroom, and none for the rest of part B. Table 351 differs from it only by an electric heater in the air duct, which has just that rest. The method allows shares that add up to less than 1 (pp. 519 and 520), and the need of the group is still met.
-      Against it, the list on p. 1420 puts a backup heater behind the exchanger in part B. For a house that has one, take autre_en_B yes.
-    status: No official answer known.
+      Table 350 lists every emitter of the house, with those of zone C and of the bathroom, and none for the rest of part B. Table 351 differs from it only
+      by an electric heater in the air duct, which has just that rest. The method allows shares that add up to less than 1 (pp. 519 and 520), and the need
+      of the group is still met. Against it, the list on p. 1420 puts a backup heater behind the exchanger in part B. For a house that has one, take
+      autre_en_B yes. Page 1419 also says that one or more other heaters give the rest.
+    status: 'Table 350 prints the chosen option, and pp. 1419 and 1420 speak for another heater. No official answer known.'
     doubt:
       level: high
       sign: conflict
@@ -380,7 +382,7 @@ readings:
       would_choose: in-turn
       against: 'Page 1419 announces an order of priority of the generators, and p. 1420 prints it as a numbered list.'
   hour-in-which-it-is-too-weak:
-    kind: gap
+    kind: wording
     question: Who gives the heat if the share of the exchanger asks for more than its power in an hour?
     where: Pmoy_Ech, p. 1421, with Eqs. 1028 and 1237, pp. 677 and 747
     options:
@@ -392,7 +394,7 @@ readings:
     chosen: the-next-hour
     because: >
       What is left over stays in the same generation (Eq. 1028). Such hours come after a night or an absence, when the rooms are warmed up again. In steady weather as cold as that of the heat losses in Eq. 2569 the share follows from the power itself, so the exchanger is just strong enough. No page passes the rest to another generation.
-    status: No official answer known. It follows from the general rules.
+    status: 'Pages 677 and 747 settle it for every generation.'
   hours-of-the-fan:
     kind: gap
     question: When does the fan of the exchanger use electricity, and where does it count?
@@ -586,7 +588,7 @@ readings:
       Table 351 gives it 0.5 − Rat_Ech, the same as another heater has in Table 352, and calls it an emitter without a link to the main one. The tables for a stove without a thermostat (pp. 1427 and 1428) have no column for it. Page 1418 says that it can be linked to the wood, but p. 536 leaves wood stoves out of the rules for linked emitters, and p. 1423 announces the tables for the kit without a link.
     status: No official answer known.
   exchanger-beyond-100-m2-only:
-    kind: gap
+    kind: contradiction
     question: May the exchanger warm only rooms that the stove does not serve?
     where: Pages 1419 and 1420, with Tables 352 and 354, pp. 1426 and 1428
     options:
@@ -597,7 +599,7 @@ readings:
         says: No. The exchanger always serves part B, and zone C only besides.
     chosen: not-covered
     because: Page 1419 puts the emitter in part B, and in the zone beyond the 100 m² only where that applies (le cas échéant). The lists on p. 1420 do the same, and every one of Tables 350 to 354 has the exchanger in part B. The same holds for a house without a part B, of which the sheet says nothing. Against it, Eqs. 2568 and 2569 speak of the bedrooms that get the air, wherever they lie, and could be calculated.
-    status: No official answer known.
+    status: 'Pages 1419 and 1420 say the chosen option, and Eqs. 2568 and 2569 could be calculated without it. No official answer known.'
   alliance-without-its-heater:
     kind: contradiction
     question: Can the assembly ALLIANCE be calculated if part B has no other heater?
@@ -678,7 +680,7 @@ readings:
     because: Page 1421 names the class for this emitter, and p. 1012 gives C too to an electric heater that blows warm air. Page 513 gives the general rule, with blown air in B2. The special rule goes before the general one.
     status: The text itself settles it.
   heat-that-goes-to-the-air:
-    kind: gap
+    kind: wording
     question: Which part of the heat of this emitter goes straight to the air?
     where: Point 2, pp. 1420 and 1421, with Table 85, p. 515
     options:
@@ -690,7 +692,7 @@ readings:
           convection: "'floor-or-stove'"
     chosen: as-warm-air
     because: Point 2 calls it an emission by blown air and gives no number. Table 85 has a row for blown warm air, and p. 1012 gives the same 0.95 to a heater that blows warm air. Against it, its heater is a wood stove by type.
-    status: No official answer known.
+    status: 'Point 2 on p. 1420 and Table 85 settle it together.'
   ducts-outside-the-heated-rooms:
     kind: contradiction
     question: Do the ducts of the warm air lose heat and air?

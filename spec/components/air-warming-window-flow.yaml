@@ -154,7 +154,7 @@ readings:
       would_choose: high
       against: 'The sentence below Table 60 (p. 340) counts mechanical systems with a single flow as high pressure, and lists only natural ventilation by duct and hybrid ventilation as low pressure.'
   sashes-with-different-inlets:
-    kind: gap
+    kind: wording
     question: How is the air divided over sashes whose inlets differ?
     where: Eqs. 2561 and 2562, p. 1412
     options:
@@ -167,9 +167,9 @@ readings:
     chosen: equally
     because: >
       The equations divide by the number of sashes, and the page has no flow for one sash apart. Against it, an inlet with twice the module lets in twice the air at the same pressure.
-    status: No official answer known.
+    status: 'Eq. 2562 settles it as printed. No official answer known on whether it was meant for inlets that differ.'
   inlets-that-adapt:
-    kind: gap
+    kind: contradiction
     question: Which flow at 4 Pa has an inlet that follows humidity or keeps its flow constant?
     where: Eqs. 2554 and 2555, p. 1411, with the curves on pp. 147 and 148
     options:
@@ -181,7 +181,7 @@ readings:
     chosen: square-root
     because: >
       The page has one formula for all inlets, although it allows ventilation that follows humidity (p. 1410). It does not say which module such an inlet has. Against it, sheet 5.6 lets an inlet that regulates itself leave the square root above a pressure ΔP1 of its own (pp. 147 and 148). At 4 Pa that matters only if ΔP1 is below 4 Pa. The question then remains for inlets that follow humidity.
-    status: No official answer known.
+    status: 'Eq. 2555 has one formula for all inlets. Sheet 5.6 has other curves. No official answer known.'
   hours-of-use:
     kind: contradiction
     question: How much of the time is a building other than a home in use here?
@@ -212,7 +212,7 @@ readings:
       Page 1410 speaks of all these inlets together (l'ensemble), and Eq. 2562 compares them with all leaks of the building and divides by the number of sashes. The later paragraph says that a sash with several inlets counts with all of them.
     status: No official answer known.
   whole-building:
-    kind: gap
+    kind: wording
     question: Is the flow found for the whole building, or for each home?
     where: 'p. 1411, "Le débit total extrait Qextrait pour le bâtiment étudié"'
     options:
@@ -225,7 +225,7 @@ readings:
     chosen: building
     because: >
       The page names the building for the air drawn out, and the symbol of the area, ATbat, has it too. Against it, air hardly passes from one flat to another, so a flat with few of these windows draws more through each.
-    status: No official answer known.
+    status: 'Page 1411 settles it as printed.'
   hybrid-outside-homes:
     kind: contradiction
     question: Can a building without homes have these windows with hybrid ventilation?
@@ -252,10 +252,11 @@ readings:
         effect: not-calculated
     chosen: each-part
     because: >
-      The page has one formula for homes and one for other uses, and does not say what to do with both. Parts with other uses have outlets and an envelope of their own, so each can be calculated by itself.
+      The page has one formula for homes and one for other uses, and does not say what to do with both. Parts with other uses have outlets and an envelope
+      of their own, so each can be calculated by itself. Annexe II makes a zone for each kind of use (page numbered 12), which fits.
     status: No official answer known.
   one-flow-for-the-year:
-    kind: gap
+    kind: wording
     question: Does the flow through the sash follow the hours?
     where: 16.1.3.1, pp. 1410 to 1412, with the flows of sheet 5.6 (p. 139) and note 2, p. 337
     options:
@@ -267,9 +268,9 @@ readings:
     chosen: one-mean
     because: >
       The formulas take a mean over the day or the week and give one number, and its results are data of the window (p. 1415). Against it, the hourly flow is known, and with hybrid ventilation it is a result of the calculation whenever the fan rests (p. 337).
-    status: No official answer known.
+    status: 'Eqs. 2556 and 2557 and p. 1415 settle it as printed.'
   area-of-the-envelope:
-    kind: gap
+    kind: wording
     question: Do the lowest floors count in the area that leaks?
     where: ATbat in Eq. 2560, p. 1412
     options:
@@ -281,8 +282,9 @@ readings:
         in: caller
     chosen: without-the-lowest-floors
     because: >
-      The sheet does not explain ATbat. The leak per m² that it is multiplied by is defined for the envelope without the lowest floors (p. 1361).
-    status: No official answer known.
+      The sheet does not explain ATbat. The leak per m² that it is multiplied by is defined for the envelope without the lowest floors (p. 1361). Page 1361
+      defines the leak « par m² de surfaces déperditives de la zone excepté les planchers bas ».
+    status: 'Page 1361 settles it.'
   several-networks:
     kind: gap
     question: What is the flow of a building with several duct networks?
@@ -298,7 +300,7 @@ readings:
       The page gives the air drawn out of the building and does not limit the number of networks. Flows add up, and Cfr only turns the leaks of a network into a factor. With one network nothing changes.
     status: No official answer known.
   controls-of-the-flow:
-    kind: gap
+    kind: contradiction
     question: Is the flow lower in a building that adapts its ventilation to its use?
     where: Eqs. 2557 and 2559, p. 1412, with the first Table 57, p. 335
     options:
@@ -311,7 +313,7 @@ readings:
     chosen: not-counted
     because: >
       The equation has no such factor, and the page says that it takes the flow of Table 56, which is the one before controls. Against it, the ventilation of the building does have the factor (Eq. 400, p. 336).
-    status: No official answer known.
+    status: 'Eq. 2557 has no factor, and Eq. 400 has one for the same ventilation. No official answer known.'
 
 domain:
   - { require: SMEA_20Pa > 0 and SMEA_np20Pa >= 0, because: 'the windows have inlets, and a module is not negative' }

@@ -257,7 +257,7 @@ readings:
     because: The sheet has no input for a limit and no line for it. Page 908 takes from sheet 8.23 only the way to find a value between two temperatures.
     status: No official answer known.
   rest-of-a-reversible-machine:
-    kind: gap
+    kind: wording
     question: In which run does a machine that heats and cools use its power at rest, on days when both are in season?
     where: Eq. 1388, p. 910, with pp. 676 to 680 and 819
     options:
@@ -270,7 +270,7 @@ readings:
     chosen: heating-unless-it-cools
     because: >
       Pages 676 and 677 call a machine that heats and cools for cooling without a demand only outside the heating season, and not for heating in an hour in which it cools. Page 819 says in words that the power at rest of an electric machine counts once. The same choice as in heat-pump-in-an-hour. demand-on-a-machine-that-cools gives the call for cooling.
-    status: No official answer known.
+    status: 'Pages 676 to 680 settle it.'
   five-degrees-below-the-limit:
     kind: wording
     question: Up to which temperature does the engine give heat for hot water?
@@ -285,7 +285,7 @@ readings:
     because: The first line of the equation says so. The sentence says that nothing is possible beyond 75 °C, which is true of both.
     status: The text itself settles it. No official answer known.
   who-takes-the-heat:
-    kind: gap
+    kind: wording
     question: What happens to the heat for hot water after this sheet?
     where: Eq. 1401 and the words below it, p. 911
     options:
@@ -298,9 +298,9 @@ readings:
     because: >
       The page says that the heat can warm the tank in the next hour, because the calculation does not know it earlier. We searched the sheets on tanks and on the control of the generation (pp. 653 to 690 and 912 to 1060) and found no input for such heat, nor a line on what is not used. Page 911 names no zone and no temperature of the tank either.
       As long as nothing takes the heat, the option for hot water has one effect only: its pump costs electricity. Tell the user.
-    status: No official answer known.
+    status: 'Page 911 settles it. How much the tank takes is not said.'
   electricity-out-of-season:
-    kind: gap
+    kind: wording
     question: Does a machine that is not called in this hour use its electricity at rest?
     where: Eqs. 1388 and 1397, pp. 910 and 911, with pp. 676 and 677
     options:
@@ -311,8 +311,11 @@ readings:
         sets:
           W_aux_pro: (Paux_LR * one_hour + W_pompe_ecs) * R_dim
     chosen: nothing
-    because: Pages 676 and 677 switch the generators off outside the season and do not call their sheet, so then no result exists. Page 819 says it in words for an electric machine. The same choice as in heat-pump-in-an-hour.
-    status: No official answer known.
+    because: >
+      Pages 676 and 677 switch the generators off outside the season and do not call their sheet, so then no result exists. Page 819 says it in words for an
+      electric machine. The same choice as in heat-pump-in-an-hour. Page 668 sets all hourly results of a machine to 0 at the start of the hour, and only a
+      call raises them.
+    status: 'Pages 668, 676 and 677 settle it.'
   electricity-in-the-table:
     kind: gap
     question: Does the electricity of the machine stand in the table of consumptions?

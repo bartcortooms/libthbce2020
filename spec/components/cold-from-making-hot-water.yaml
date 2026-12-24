@@ -131,7 +131,7 @@ readings:
     because: 'The equation has no limit. The cold that is missing is made in a later hour, and the demand of that hour does not contain it here: see the reading cold-left-over. So over the year the cold is counted once. With the limit its electricity would be lost.'
     status: The page itself settles it. No official answer known.
   time-for-hot-water:
-    kind: gap
+    kind: contradiction
     question: Has the cooler the whole hour, although the same machine also makes hot water?
     where: 'Pp. 1582 and 1583, with p. 679'
     options:
@@ -143,7 +143,7 @@ readings:
         in: caller
     chosen: whole-hour
     because: 'The sheet enters two separate machines, and p. 679 takes off only the time in which the same machine makes hot water. While the real machine makes hot water it can cool as well, which is the point of the sheet. Against it, Table 384 (p. 1578) lists the part of the hour that is available among the inputs of this machine. The general sheet has that input for every machine, and no equation of this sheet uses it.'
-    status: No official answer known.
+    status: 'Page 1583 enters two machines, and Table 384 speaks against it. No official answer known.'
     doubt:
       level: medium
       sign: inferred-both-ways

@@ -117,8 +117,10 @@ readings:
         effect: as-printed
     chosen: extracted-air-alone
     because: >
-      The page has no condition. A flow of outdoor air below 0 is impossible, and so is a mixture outside the range of its two parts: with 500 m³/h at 20 °C and 0 °C outside the print gives 28.6 °C. The table for the mixture stays in use, because the text ties it to the outdoor temperature only.
-      The case is rare. The machine is made for homes of 200 m² at most, or larger ones with a backup (p. 1448).
+      The page has no condition. A flow of outdoor air below 0 is impossible, and so is a mixture outside the range of its two parts: with 500 m³/h at 20 °C
+      and 0 °C outside the print gives 28.6 °C. The table for the mixture stays in use, because the text ties it to the outdoor temperature only. The case
+      is rare. The machine is made for homes of 200 m² at most, or larger ones with a backup (p. 1448). Page 1449 also lets the share of extracted air in
+      the mixture go no higher than 100 %.
     status: No official answer known.
   density-of-several-groups:
     kind: gap

@@ -302,7 +302,7 @@ readings:
       would_choose: only-sides-with-warm-water
       against: 'Eq. 2789 (p. 1519), for a module that only makes hot water, takes the temperature at rest of the side that is not used. Eq. 2793 on the same page takes that of a draw while no tap is open.'
   heating-exchanger-that-is-not-kept-warm:
-    kind: gap
+    kind: contradiction
     question: What temperature has a heating exchanger that no flow keeps warm, while no room is heated?
     where: Eq. 2753, p. 1514, with Eqs. 2748, 2789 and 2797, pp. 1514, 1519 and 1520
     options:
@@ -315,7 +315,7 @@ readings:
     chosen: as-printed
     because: >
       The equation multiplies by the indicator, and 0 °C is no temperature of the exchanger. But only a maximum uses it, where the warmer side wins, and a side without water should not warm the pipes. Against it, the hot water side has a rule for this case (Eq. 2748) and the heating side has none. The difference is a watt or two for each module.
-    status: No official answer known.
+    status: 'Eq. 2753 is clear, and Eq. 2748 has another rule on the hot water side. No official answer known.'
   heating-that-waits:
     kind: contradiction
     question: How long does an alternate module heat if its networks need only a part of the hour?

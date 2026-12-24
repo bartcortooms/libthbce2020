@@ -117,8 +117,13 @@ readings:
           delta_theta_cond: delta_theta_Cond_FR
     chosen: as-in-cooling
     because: >
-      Equation 1436 itself contains ΔθCond_FR, the difference in cooling. The two lines below define another symbol, ΔθCond, for heat below and above 0, and leave out 0. Page 927 says that towers serve cooling only, so no other difference can be meant. The third option therefore differs only for a use that is not foreseen. The machine warms the water in its first hour too, and the tables of performances are made for the mean of the water in and out (p. 770). Pumps that follow the load (Eq. 1449, p. 928) keep this difference the same at every load.
-      Against it, the sources in the ground have the same two lines, and there heat-pump-water-source takes no difference after a rest. But Eqs. 1427 and 1439 (pp. 923 and 925) contain ΔθCond, not ΔθCond_FR, and those sources heat as well. With 5 K the other option makes the source 2.5 K colder in the first hour of each run, which favours machines that start often.
+      Equation 1436 itself contains ΔθCond_FR, the difference in cooling. The two lines below define another symbol, ΔθCond, for heat below and above 0, and
+      leave out 0. Page 927 says that towers serve cooling only, so no other difference can be meant. The third option therefore differs only for a use that
+      is not foreseen. The machine warms the water in its first hour too, and the tables of performances are made for the mean of the water in and out (p.
+      770). Pumps that follow the load (Eq. 1449, p. 928) keep this difference the same at every load. Against it, the sources in the ground have the same
+      two lines, and there heat-pump-water-source takes no difference after a rest. But Eqs. 1427 and 1439 (pp. 923 and 925) contain ΔθCond, not ΔθCond_FR,
+      and those sources heat as well. With 5 K the other option makes the source 2.5 K colder in the first hour of each run, which favours machines that
+      start often. Page 927 uses towers only for machines that cool, so heat taken from the water should not occur at all.
     in_2012: Equation 1282 (p. 876) has ΔθCond_FR, and no lines below it.
     status: No official answer known.
     doubt:

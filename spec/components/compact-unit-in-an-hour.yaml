@@ -394,7 +394,7 @@ readings:
     because: Table 403 gives the time as 0, and the figure for cooling has no term for it. The unit has a heat pump of its own for hot water.
     status: The text itself settles it. No official answer known.
   fan-for-the-added-air:
-    kind: gap
+    kind: contradiction
     question: Is the electricity of the fan for the added outdoor air a part of Q_cons, and where is it counted?
     where: Waux_pro, p. 1747, with Eq. 1960, p. 1163
     options:
@@ -408,9 +408,9 @@ readings:
     because: >
       No term of Pabs_LR has this flow, and Eq. 1960 adds Waux_pro to the electricity of the heater. In sheet 8.23 Waux_pro is the power at rest, which Q_cons contains, and there we do not add it. Here it is another quantity with the same name.
       Against it, p. 758 says that the measured power contains all or a part of the power that moves the air at the evaporator.
-    status: No official answer known.
+    status: 'The equations on p. 1747 keep it apart, and p. 758 speaks against it. No official answer known.'
   runs-out-of-season:
-    kind: gap
+    kind: wording
     question: Does the unit use its power at rest for heating and cooling outside their seasons?
     where: The boxes for a machine without demand, pp. 1748 and 1753, with p. 819
     options:
@@ -421,9 +421,12 @@ readings:
         effect: elsewhere
         in: caller
     chosen: not-called
-    because: Page 819 counts the power at rest for one service only, and lets the control of the generation decide. In mid-season it is in the run for hot water (p. 1743). When both are in season, it is in the run for heating, and in that for cooling only in an hour with a demand for cold (reading rest-of-a-reversible-machine of heat-pump-in-an-hour).
+    because: >
+      Page 819 counts the power at rest for one service only, and lets the control of the generation decide. In mid-season it is in the run for hot water
+      (p. 1743). When both are in season, it is in the run for heating, and in that for cooling only in an hour with a demand for cold (reading
+      rest-of-a-reversible-machine of heat-pump-in-an-hour). Pages 676 to 680 switch a machine off for a use whose season is not on.
     in_2012: Page 789 says that a machine is off outside its season and absorbs 0 then.
-    status: No official answer known.
+    status: 'Pages 676 to 680 and 819 settle it.'
 
 domain:
   - { require: Q_req >= 0, because: 'it is an amount of heat or cold' }

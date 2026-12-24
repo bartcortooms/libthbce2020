@@ -94,7 +94,7 @@ readings:
     because: 'The steps for hot water add it, also when the machine stands still, and the steps for heating leave it out in both cases. The hot water comes first in every hour, so the whole hour has it once.'
     status: The steps settle it. No official answer known.
   minimum-load-of-1:
-    kind: gap
+    kind: wording
     question: What holds for a compressor that can slow down but has a minimum load of 1?
     where: 'The factor (1 − LR) / (1 − LRLRcontmin) and the test before it, pp. 1810 and 1817'
     options:
@@ -107,8 +107,11 @@ readings:
         says: 'At full load it is counted as one that slows down, and the formula divides 0 by 0.'
         effect: not-calculated
     chosen: as-on-off
-    because: 'At full load both sets of formulas should give the full power, and the one for switching on and off does. Below it the page already takes that one. heat-pump-in-an-hour has the same reading.'
-    status: No official answer known.
+    because: >
+      At full load both sets of formulas should give the full power, and the one for switching on and off does. Below it the page already takes that one.
+      heat-pump-in-an-hour has the same reading. Page 1789 says of this minimum load « = 1 si machine tout ou rien », so a machine with 1 is one that
+      switches on and off.
+    status: 'Page 1789 settles it.'
 
 domain:
   - { require: Aut_ch == 0 or Aut_ch == 1, because: it is an indicator }

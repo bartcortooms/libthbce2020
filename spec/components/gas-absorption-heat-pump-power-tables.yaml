@@ -589,7 +589,7 @@ readings:
       Page 824 gives the electricity at the pivot a status of its own, and p. 830 lists its four cases by themselves. Page 836 uses that status only without measured values. With a measured GUE and no measured electricity its lines leave the pivot, and with it all other cells, at 0 W. A machine that needs no electricity at work is not what the page means, so we go on with the status at the pivot. Page 830 asks for the gas beside a measured GUE, and not for the electricity.
     status: No official answer known.
   step-that-is-missing:
-    kind: gap
+    kind: wording
     question: Which electric power has a machine on brine for high temperatures in the row at 60 °C, if it was not measured?
     where: ValPaux(1,5), which no line on p. 852 fills, with Figure 151, p. 851
     options:
@@ -604,7 +604,7 @@ readings:
       Page 852 fills the rows at 30, 35 and 50 °C and stops there. Without the fifth line the electricity falls to 0 between 50 and 60 °C, which is impossible for a machine with a burner and a pump.
       Figure 151 has the row and prints its coefficient. The same step for the gas of this machine is on p. 851, and for the electricity of the other machines with a row at 60 °C on pp. 842 and 858.
     in_2012: The same line is missing (p. 823).
-    status: Shown from the figure. No official correction known.
+    status: 'Figure 151 and the rule on p. 852 settle it. Only a line of the list is missing.'
   names-in-the-lines-for-the-gas:
     kind: error
     question: What do the lines for the gas test where they name ValCOP?

@@ -181,7 +181,7 @@ readings:
     in_2012: The same sentence (p. 859). For a machine outdoors the losses followed the air, and for one indoors they were fixed at 40 K (p. 862).
     status: The equation settles it. No official answer known.
   hour-shared-with-hot-water:
-    kind: gap
+    kind: wording
     question: What does the machine do for the heating or the cooling if hot water took a part of the hour?
     where: The whole of §8.24.3.6, which has no such time, with pp. 675 to 677
     options:
@@ -195,10 +195,13 @@ readings:
         effect: as-printed
     chosen: time-left
     because: >
-      The control of the generators calls every heater with Rpui_dispo, the part of the hour that hot water has left (pp. 675 to 677). For heating and cooling it then multiplies the load of the heater by it, so that load must be the one in the time that is left. This sheet does not list the number among its inputs and does not use it.
-      With the option whole-hour one machine could burn gas at full power for two hours in one. Eq. 1293 (p. 813) does the same reduction for an electric machine. That sheet also takes off 15 minutes to change from hot water to cooling. This one says nothing of it, and we do not add it.
+      The control of the generators calls every heater with Rpui_dispo, the part of the hour that hot water has left (pp. 675 to 677). For heating and
+      cooling it then multiplies the load of the heater by it, so that load must be the one in the time that is left. This sheet does not list the number
+      among its inputs and does not use it. With the option whole-hour one machine could burn gas at full power for two hours in one. Eq. 1293 (p. 813) does
+      the same reduction for an electric machine. That sheet also takes off 15 minutes to change from hot water to cooling. This one says nothing of it, and
+      we do not add it. Page 667 gives the heating the part 1 − Rfonct_ecs of the hour, for any heater that makes both.
     in_2012: The pages that we looked at (pp. 857 to 862) have no such time either.
-    status: No official answer known. No effect on a machine that has served no other use in the hour.
+    status: 'Page 667 settles it for every heater.'
     doubt:
       level: medium
       sign: inferred-both-ways

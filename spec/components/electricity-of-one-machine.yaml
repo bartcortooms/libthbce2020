@@ -40,7 +40,7 @@ outputs: [Q_cef_gnr_1_50, Q_cef_gnr_2_50, Q_cef_gnr_3_50, W_aux]
 
 readings:
   power-at-rest-of-two-calls:
-    kind: gap
+    kind: contradiction
     question: A machine makes hot water and heats in the same hour. Does its power at rest count once or twice among its auxiliaries?
     where: Eq. 1054, p. 687, with pp. 675 to 680, against p. 819
     options:
@@ -52,9 +52,12 @@ readings:
           W_aux: max(W_aux_pro_ch, W_aux_pro_fr, W_aux_pro_ecs) + W_aux_am_gnr
     chosen: each-call
     because: >
-      The pages add up the auxiliaries of each call of the machine (pp. 675 to 680), and Eq. 1054 adds those at the source to that sum. Equation 1337 (p. 820) gives the power at rest of the whole hour in each call, so a heat pump that is called twice reports it twice.
-      Against it, p. 819 says that this power counts only once. But it speaks of the electricity absorbed, and that is right here with both options: the consumption does not come from W_aux. Only the yearly auxiliaries of the machine, which are shown and not added to anything, differ. See the reading second-result-beside-hot-water of heat-pump-in-an-hour.
-    status: No official answer known.
+      The pages add up the auxiliaries of each call of the machine (pp. 675 to 680), and Eq. 1054 adds those at the source to that sum. Equation 1337 (p.
+      820) gives the power at rest of the whole hour in each call, so a heat pump that is called twice reports it twice. Against it, p. 819 says that this
+      power counts only once. But it speaks of the electricity absorbed, and that is right here with both options: the consumption does not come from W_aux.
+      Only the yearly auxiliaries of the machine, which are shown and not added to anything, differ. See the reading second-result-beside-hot-water of
+      heat-pump-in-an-hour. Page 820 also introduces Eq. 1337 as a result « à l’issue du calcul de l’ensemble des modes ».
+    status: 'Pages 675 to 680 add it for each call, and pp. 819 and 820 count it once. No official answer known. It changes only a sum that is shown.'
 
 domain:
   - { require: Q_cef_ch >= 0 and Q_cef_fr >= 0 and Q_cef_ecs >= 0, because: a machine does not use a negative amount of energy }

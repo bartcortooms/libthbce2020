@@ -258,7 +258,7 @@ readings:
       would_choose: summer-data
       against: 'The two other lines for summer start from the summer data, and Th-D has a first part of its own (p. 222). Two people who read only the pages took this one for a slip.'
   protection-in-summer:
-    kind: gap
+    kind: wording
     question: Does a window with its protection in place also get the supplements in Th-D?
     where: The three lines for Th-D, p. 1416, and Tables 346 and 347, p. 1415
     options:
@@ -271,8 +271,10 @@ readings:
           Sw3_ap_e: Sw3_ap_e_base
     chosen: supplements-too
     because: >
-      The tables have a row for summer with a protection, with the same numbers as in winter. Without the supplements that row would have no use. The page explains only what is different in summer, and that is the bare window.
-    status: No official answer known.
+      The tables have a row for summer with a protection, with the same numbers as in winter. Without the supplements that row would have no use. The page
+      explains only what is different in summer, and that is the bare window. Page 238 gives a window behind its protection the same solar factor in Th-D as
+      in the other calculations.
+    status: 'Table 346 and Eq. 216 (p. 238) settle it.'
   season-of-the-supplements:
     kind: wording
     question: Do the rows for winter and summer follow the calculation or the date?
@@ -288,7 +290,7 @@ readings:
       Page 1416 says that Th-D needs other solar factors than Th-B and Th-C, and calls them those of summer. The method treats every window in this way (Eqs. 223 and 224).
     status: No official answer known.
   windows-in-the-bbio:
-    kind: gap
+    kind: contradiction
     question: Do these values also hold in the calculation of the Bbio?
     where: p. 1416, with the ventilation of the Bbio, pp. 324 and 325
     options:
@@ -301,7 +303,7 @@ readings:
     chosen: also-there
     because: >
       Page 1416 speaks of the solar factors used for Th-B and Th-C together. Against it, the Bbio assumes balanced ventilation that already gets half of the heat back (pp. 324 and 325). We infer that its fresh air does not come through the windows, so that the heat of the same air is credited twice. The page does not name the U-value.
-    status: No official answer known.
+    status: 'Page 1416 says the chosen option. What we infer from pp. 324 and 325 speaks against it. No official answer known.'
   venetian-blind:
     kind: gap
     question: Which supplements does a window with a venetian blind get?
@@ -314,7 +316,8 @@ readings:
         effect: not-calculated
     chosen: every-value
     because: >
-      The sheet speaks of a movable protection and excludes none. It has one supplement for all heights of the sun. This changes nothing here: the caller adds DSw2_ap and DSw3_ap.
+      The sheet speaks of a movable protection and excludes none. It has one supplement for all heights of the sun. This changes nothing here: the caller
+      adds DSw2_ap and DSw3_ap. Page 225 lists the venetian blind as one of the kinds of movable protection.
     status: No official answer known.
   window-door-with-two-sashes:
     kind: gap
@@ -332,7 +335,7 @@ readings:
       The page has one type for window doors and does not count their sashes. The height of the glass, along which the air is warmed, sets a door apart.
     status: No official answer known.
   sashes-of-different-size:
-    kind: gap
+    kind: wording
     question: What is the area of one sash if the two are not equally large?
     where: 'Apariéto, p. 1416'
     options:
@@ -345,7 +348,7 @@ readings:
     chosen: each-its-own
     because: >
       The page defines the area as that of one sash with its part of the frame. It gives half the window for a window with two sashes "in general", which fits sashes of the same size. For the U-value the heat of the whole window is the same both ways, as long as no value stops at 0.
-    status: No official answer known.
+    status: 'The definition on p. 1416 settles it.'
   one-sash-of-two:
     kind: gap
     question: What if air passes only one of the two sashes of a window?
@@ -376,7 +379,7 @@ readings:
       Page 1416 says that the factors without a prime are those of the window without air that passes, and the default of Eq. 215 is one of these. The sheet has supplements of its own for winter.
     status: No official answer known.
   temperature-of-the-air:
-    kind: gap
+    kind: wording
     question: At which temperature does the air from these windows enter the room in the air balance?
     where: 16.1.3, p. 1410, with p. 142
     options:
@@ -388,8 +391,9 @@ readings:
         in: air-entering-a-group
     chosen: outdoor
     because: >
-      Page 1410 says that the heat that the air recovers is put into the U-value, and that of the sun into the solar factor. Eqs. 2565 and 2566 take off just the heat that warms the air.
-    status: No official answer known.
+      Page 1410 says that the heat that the air recovers is put into the U-value, and that of the sun into the solar factor. Eqs. 2565 and 2566 take off
+      just the heat that warms the air. Page 142 takes the outdoor temperature for all fresh air that does not come through a buffer space.
+    status: 'Pages 142 and 1410 settle it.'
 
 domain:
   - { require: Q_ouvrant >= 0 and Q_ouvrant <= Q_40, because: 'the tables hold from 0 to 40 m³/h. See the reading flow-above-40' }

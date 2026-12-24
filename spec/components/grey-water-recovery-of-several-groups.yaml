@@ -114,7 +114,7 @@ equations:
 outputs: [theta_eg_ech, debit_eg_prim, debit_ef_prim, theta_ep, theta_eg_evac, V_ec_em, Q_w_em, theta_entrant]
 readings:
   drains-of-the-groups:
-    kind: gap
+    kind: contradiction
     question: Does the waste water also cool in the drain of its own group, before the shared drain?
     where: Tables 301 and 302, pp. 1258 to 1262
     options:
@@ -129,7 +129,7 @@ readings:
       Eq. 2203 mixes the temperatures with the index 2nd-e, which Table 301 (p. 1259) describes as those after the losses in the drain of the group. In Figure 205 (p. 1241) the waste water runs through the drain of the group before the ways of the two types part.
       Against it, the introduction on p. 1258, both lengths in Table 301 and the texts above Eqs. 2193 and 2195 speak only of recovery inside a group (Type_recup 1), so for a shared exchanger no length is defined.
       If the drains of the groups are short, it matters little: 0.16 % of the difference with the air per metre in the heated volume, 0.30 % outside it.
-    status: No official answer known. Two judges, who saw only the pages, disagree.
+    status: 'Figure 205 and Table 301 say the chosen option, and the introduction on p. 1258 speaks against it. No official answer known.'
     doubt:
       level: high
       sign: second-reader
@@ -157,7 +157,7 @@ readings:
       would_choose: all-three
       against: 'Page 1242 says that recovery for several groups and recovery inside one group can both take different forms by the position of the exchanger, and then names all three positions.'
   one-position:
-    kind: gap
+    kind: wording
     question: Can the preheated water of one shared exchanger go to the taps in one group and to the heater in another?
     where: The position of the exchanger, p. 1242, which has the index of the emitter
     options:
@@ -169,9 +169,9 @@ readings:
     chosen: the-same-for-all
     because: >
       One exchanger warms one pipe of cold water. The index allows a position for each group, and the text says nothing about groups with different positions. With the choice only-the-heater above the question does not arise. If one of them had the position taps, the loop of p. 1252 would also be needed over all of them, which no page describes.
-    status: No official answer known. No effect with only-the-heater.
+    status: 'It follows from the remark in Figure 205, « Type_recup = 0 implique que T_position = 1 »: see the reading position-of-a-shared-exchanger.'
   loop-of-several-groups:
-    kind: gap
+    kind: wording
     question: With the position taps, is the loop between flow and temperature done for each group alone or for all together?
     where: The loop on p. 1252, which has the indexes of one group, and Eq. 2202, p. 1263
     options:
@@ -183,7 +183,9 @@ readings:
     chosen: together
     because: >
       Both give the same temperature. Only the cold share of the mixed water runs through the exchanger, so there is always less of it than of waste water, in each group and in the sum. The last factor of Eq. 2218 is then 1 and the flow has no influence.
-    status: Shown from the equations. Two judges chose differently, both with low confidence. No effect with only-the-heater.
+    status: >
+      No result depends on it, as the equations show, and with only-the-heater the case does not arise. Two judges chose differently, both with low
+      confidence.
   cold-water-at-the-taps:
     kind: contradiction
     question: Which water flows through the exchanger with the position taps, the cold water that the taps mix in or the hot water?

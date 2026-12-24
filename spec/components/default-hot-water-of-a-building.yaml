@@ -190,7 +190,10 @@ readings:
         effect: elsewhere
         in: caller
     chosen: hot-water-taps-by-group
-    because: The page speaks of « émetteurs en eau chaude sanitaire », so a cold tap is none. It says « dans le projet » and names no group, but the taps are described for each group (p. 1045), and every group with a need must have some.
+    because: >
+      The page speaks of « émetteurs en eau chaude sanitaire », so a cold tap is none. It says « dans le projet » and names no group, but the taps are
+      described for each group (p. 1045), and every group with a need must have some. Annexe II calls these emitters « les dispositifs finaux de fourniture
+      d’eau chaude sanitaire » (§ 2.3.12).
     status: No official answer known. The largest difference is 5 % of the hot water before savings (Table 273, p. 1046).
   bath-in-the-project:
     kind: wording
@@ -232,7 +235,11 @@ readings:
         says: Without a power the heaters cannot be calculated.
         effect: not-calculated
     chosen: enter-one
-    because: The page gives every other property of the heater and not this one, and the sheet on electric heaters has no default for it. With enough power the electricity hardly depends on it, because an electric heater has no losses of its own. More power does not give more water, because the four passes of an hour draw at most the 15 litres of the tank (Eq. 1950, p. 1157), and what is missing is asked again in the next hour.
+    because: >
+      The page gives every other property of the heater and not this one, and the sheet on electric heaters has no default for it. With enough power the
+      electricity hardly depends on it, because an electric heater has no losses of its own. More power does not give more water, because the four passes of
+      an hour draw at most the 15 litres of the tank (Eq. 1950, p. 1157), and what is missing is asked again in the next hour. For another heater that the
+      method assumes, the default electric heating, p. 1012 has the user enter the power.
     status: No official answer known. Little effect as long as the power is enough.
   place-of-the-heaters:
     kind: gap

@@ -103,7 +103,7 @@ outputs: [Rprot2]
 
 readings:
   switched-off-screen:
-    kind: gap
+    kind: wording
     question: What does a screen do that Eq. 201 has switched off?
     where: Eq. 201 and the paragraph above it, p. 216, against Eqs. 198 to 200, pp. 214 and 215
     options:
@@ -118,7 +118,7 @@ readings:
       The text calls the screen switched off (désactivée). Eqs. 203 and 204 print Rprot2,b = 0 after a hot day for a shutter and a roller blind.
       shutter-closing has the matching reading second-protection-switched-off.
     in_2012: No screen is switched off after a hot day. Eq. 382 (p. 287) sets Rprot2 to 0 in the whole summer comfort calculation (Th-E), because the first protection is then closed.
-    status: No official answer known.
+    status: 'Pages 216 and 217 settle it. Only the name in Eqs. 198 to 200 was not changed.'
   venetian-blind-after-a-hot-day:
     kind: contradiction
     question: Is the screen behind a venetian blind also switched off in the summer comfort calculation, and when?
@@ -157,7 +157,7 @@ readings:
     in_2012: The rule is new. In 2012 the screen has no effect in summer comfort (Eq. 382, p. 287).
     status: No official answer known.
   energy-calculations-after-a-hot-day:
-    kind: gap
+    kind: wording
     question: Does Eq. 201 also switch the screen off in the calculations of needs and of energy use?
     where: Eq. 201, p. 216, which does not name a calculation, against the heading of §5.9.3.6 and Table 33, p. 180
     options:
@@ -172,7 +172,7 @@ readings:
       §5.9.3.5, the section for the needs and the energy use, has Eqs. 198 to 200 and no such rule. Page 216 gives as the reason that the screen has no part in
       the comfort calculated in this mode, and Table 33 describes the period as one of Th-D.
     in_2012: The rule of 2012 (Eq. 382, p. 287) also stands in the section for summer comfort only.
-    status: No official answer known.
+    status: 'The headings on pp. 214 and 216 settle it.'
   hot-days-outside-the-cooling-season:
     kind: gap
     question: Does a hot day also switch the screen off when the group is not in its cooling season?
@@ -191,7 +191,7 @@ readings:
     in_2012: Eq. 382 (p. 287) names no season either.
     status: No official answer known.
   screen-at-night:
-    kind: gap
+    kind: wording
     question: Is the screen also closed by light that reaches the window at night?
     where: Figures 56 to 58, p. 215, headed "jour", against Eq. 198, p. 214
     options:
@@ -207,7 +207,7 @@ readings:
       They differ only where the clock of an automatic control calls an hour with light night.
       Figures 33 and 41 to 43-3 (pp. 194, 203 and 204) put the limits of a venetian blind in a column of their own, outside day and night.
     in_2012: The same equation and figures (pp. 285 and 286).
-    status: No official answer known. No effect without an automatic control with a clock.
+    status: 'Eq. 198 settles it as printed. The options agree in nearly every hour.'
   several-buffer-spaces:
     kind: gap
     question: Which reduction of the light holds for a window that several buffer spaces touch?

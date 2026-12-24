@@ -209,7 +209,7 @@ readings:
     in_2012: Table 63, p. 408, has 20 °C in this sheet too.
     status: No official answer known.
   leaks-outside:
-    kind: gap
+    kind: wording
     question: How much of the leaks of the ducts is outside the heated volume?
     where: qfuite,hvc in Table 61, p. 344, and Eqs. 429 and 451, pp. 367 and 371
     options:
@@ -221,7 +221,7 @@ readings:
     chosen: the-rest
     because: >
       The table describes the flow and gives no formula. The sheet on a balanced unit with a heat pump has one for the same symbol: the share 1 − Ratfuitevc of all leaks (Eq. 3184, p. 1717). The flow of the fan less that of the group is the same number. With it Eqs. 429 and 451 return the flows of the group of sheet 6.2 (p. 341). With all leaks the same air would count as lost although it reaches the group.
-    status: Read in the sheet of a neighbouring system.
+    status: 'Eq. 3184 (p. 1717) settles it.'
   sign-of-the-extracted-air:
     kind: error
     question: Is the flow of the extracted air negative where the exchanger and a heat pump take it?
@@ -271,7 +271,10 @@ readings:
         in: caller
     chosen: through-the-fan
     because: >
-      Page 341 calls the flow with excess and all leaks the one « vu par le ventilateur, à utiliser pour le dimensionnement », for balanced units too (above Eq. 436). Equation 474 also spreads the heat of the fan over that flow. Against it, Table 61 says only "en débit de base et débit de pointe", and p. 332 uses these words for flows of an outlet.
+      Page 341 calls the flow with excess and all leaks the one « vu par le ventilateur, à utiliser pour le dimensionnement », for balanced units too (above
+      Eq. 436). Equation 474 also spreads the heat of the fan over that flow. Against it, Table 61 says only "en débit de base et débit de pointe", and p.
+      332 uses these words for flows of an outlet. For units with a variable flow, Eqs. 466 and 467 (pp. 373 and 374) set the entered powers beside the
+      flows with excess and leaks.
     status: No official answer known.
     doubt:
       level: medium

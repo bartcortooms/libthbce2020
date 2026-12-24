@@ -114,6 +114,35 @@ def cut_texts(component):
     return faults
 
 
+# The inputs with a value in the column “Conv.” of the official tables, read in all of them. See FORMAT.md, Links.
+CONVENTIONAL = {
+    'daylight-autonomy.Seuil_auto_lumi': '300 lx',
+    'gas-engine-heat-pump-in-an-hour.theta_ECS_max': '75',
+    'gas-engine-heat-pump-in-an-hour.theta_aval_ecs_nom': '55',
+    'gas-water-heater.id_raccord_gnr': 'isolated',
+    'heat-modules-for-heating-and-hot-water.dT_reseau_mixte': '5',
+    'permission-to-cool-with-the-ground.dtheta_hyst': '1 K',
+    'permission-to-cool-with-the-ground.dtheta_source': '3 K',
+    'solar-loop.I_sr_min': '200 W/m²',
+    'solar-loop.UA_hx': '100 W/K for each m² of collector',
+    'solar-loop.alpha_p': '0.5',
+    'sun-and-sky-on-a-surface.alb': '0.2',
+    'sun-and-sky-on-a-surface.alb_ecl': '0.2',
+    'temperatures-of-the-heating-pipes.theta_dep_ch_min': '20 °C',
+    'temperatures-of-the-heating-pipes.theta_ext_lim_ch': '15 °C',
+}
+
+
+def conventional(component):
+    """Which inputs with a conventional value do not say so."""
+    faults = []
+    for place, value in CONVENTIONAL.items():
+        owner, name = place.split('.')
+        if owner == component.id and f'{value} by convention' not in component.data['inputs'].get(name, {}).get('meaning', ''):
+            faults.append(f'{place}: its meaning must say: {value} by convention')
+    return faults
+
+
 def settled_gaps(component):
     """A gap whose status says that something settles it is none: FORMAT.md, Gaps."""
     return [f'{component.id}: the gap {name} calls itself settled: {reading["status"]}' for name, reading in (component.data.get('readings') or {}).items()
@@ -420,7 +449,7 @@ def connections(component):
 def check(component, tries=None, seed=1):
     # A component that solves a balance is slow to calculate. mutate.py tries it further.
     tries = tries or (60 if any('zero' in item for item in component.data['equations'].values()) else 200)
-    faults = cut_texts(component) + settled_gaps(component) + component.check()
+    faults = cut_texts(component) + settled_gaps(component) + component.check() + conventional(component)
     if not faults:
         wrong, missing = notation(component)
         faults = [*connections(component), *wrong, *(f'missing: {text}' for text in missing)]

@@ -134,7 +134,7 @@ readings:
     in_2012: Eqs. 532, 533, 536 and 537 (pp. 374 and 375) are the same for units with a variable air flow. Other units had flows of their own on each side (Eqs. 522 to 525, p. 373).
     status: The equations are followed as printed.
   rate-for-several-terminals:
-    kind: gap
+    kind: contradiction
     question: What is the smallest share of fresh air of a group with several inlets?
     where: Eqs. 393 and 397, p. 333, and Eq. 433, p. 368
     options:
@@ -146,8 +146,11 @@ readings:
         in: caller
     chosen: of-the-sums
     because: >
-      Page 331 defines the flows for the group, and Eq. 433 multiplies the share by the flow of the group from this system. The inlets of a group get the same mixture. Against it, p. 333 calls it the share « de la bouche », of the inlet. Both options give the same fresh air if all inlets have the same Cdep, the same Crdbnr and ducts in proportion to their active flow, and no share is above 1.
-    status: Read in the equations.
+      Page 331 defines the flows for the group, and Eq. 433 multiplies the share by the flow of the group from this system. The inlets of a group get the
+      same mixture. Against it, p. 333 calls it the share « de la bouche », of the inlet. Both options give the same fresh air if all inlets have the same
+      Cdep, the same Crdbnr and ducts in proportion to their active flow, and no share is above 1. Page 331 says « Les débits volumiques sont définis au
+      niveau du groupe », and in the next line « pour chaque bouche, on définit un débit minimal et un débit maximal ».
+    status: 'Eq. 433 and p. 333 differ. No official answer known. No effect if all inlets are alike.'
   reduction-by-a-control:
     kind: wording
     question: In which of these units does a control of the flow, such as a CO2 sensor, count for nothing?
@@ -227,7 +230,10 @@ readings:
           dP_ZN: 0 if q_CH_dep == 0 and q_ZN_dep == 0 else dP_haute
     chosen: each-flow-its-own
     because: >
-      The condition names a flow without CH or ZN, and these units have none. It says that ducts without a flow are without pressure. A unit that the clock has stopped, with a neutral flow of 0, would otherwise still move the air of its leaks. Against it, the page prints one name for the leaks in the equations for both flows, and there is one calculation of them.
+      The condition names a flow without CH or ZN, and these units have none. It says that ducts without a flow are without pressure. A unit that the clock
+      has stopped, with a neutral flow of 0, would otherwise still move the air of its leaks. Against it, the page prints one name for the leaks in the
+      equations for both flows, and there is one calculation of them. The sheet on another system prints the same leaks among the values « indépendantes du
+      pas de temps de simulation » (p. 1717), which speaks for one value too.
     in_2012: Pages 380 and 382 have the same condition and the same name in both.
     status: No official answer known.
   leaks-with-the-extra-flow:
@@ -243,8 +249,12 @@ readings:
           q_fuites_rafnoc: q_fuites_ZN
     chosen: at-the-usual-pressure
     because: >
-      Page 468 takes the leaks from sheet 6.2. That prints one name for them, and by the reading leaks-at-a-flow-of-zero we calculate two values, which differ only if one of the flows is 0. The value at the active flow fits here, because the ducts are under pressure while the function runs.
-      Against it, the functions for the night (1 and 2) often run when the unit would otherwise be at its neutral flow. For a system with one flow, ventilation-flows-outside-homes gives no leaks in that case, because there the condition on p. 339 names the flow that is 0. Here it names a flow that the unit does not have.
+      Page 468 takes the leaks from sheet 6.2. That prints one name for them, and by the reading leaks-at-a-flow-of-zero we calculate two values, which
+      differ only if one of the flows is 0. The value at the active flow fits here, because the ducts are under pressure while the function runs. Against
+      it, the functions for the night (1 and 2) often run when the unit would otherwise be at its neutral flow. For a system with one flow,
+      ventilation-flows-outside-homes gives no leaks in that case, because there the condition on p. 339 names the flow that is 0. Here it names a flow that
+      the unit does not have. Page 465 calculates the area of the ducts once, at the start, from the larger of the usual and the extra flow. That fits leaks
+      which do not follow the flow of the hour.
     status: No official answer known.
     doubt:
       level: medium

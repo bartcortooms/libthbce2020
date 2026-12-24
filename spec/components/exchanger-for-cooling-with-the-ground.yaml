@@ -230,7 +230,7 @@ readings:
       would_choose: by-the-pages-after-it
       against: 'Page 970 names base and complement with the number 1, and p. 969 alternating with the number 2.'
   nominal-power-without-an-exchanger:
-    kind: gap
+    kind: wording
     question: What is the nominal power if there is no exchanger?
     where: Section 8.30.3.7, p. 970, against Eq. 1588
     options:
@@ -243,7 +243,7 @@ readings:
     chosen: from-the-nominal-flow
     because: >
       Page 970 asks for this power with the nominal flow of the water circuit if there is no exchanger. The flow on the side of the ground is then that of the building (Eq. 1584), and Eqs. 1585 and 1586 give the temperatures.
-    status: Page 970 names the flow. That the water leaves as cold as the ground, so that the efficiency is 1, follows from Eq. 1585.
+    status: 'Page 970 settles it. That the water leaves as cold as the ground, so that the efficiency is 1, follows from Eq. 1585.'
 
 domain:
   - { require: Q_req >= 0, because: the demand for cold is counted as positive }

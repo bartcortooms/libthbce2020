@@ -15,7 +15,7 @@ import yaml
 import samples
 import vectors
 from chain import broken_links
-from check import arranged, arrangement_faults, broken_properties, change, cut_texts, circles, flat, how_often, in_words, joins, notation, options, serving, settled_gaps, times
+from check import arranged, arrangement_faults, broken_properties, change, cut_texts, circles, conventional, flat, how_often, in_words, joins, notation, options, serving, settled_gaps, times
 from compare import at_a_limit
 from doubts import Effects, doubt_faults, question_faults, render
 from mutate import Replayed, comparisons, mutants, notices
@@ -113,6 +113,14 @@ class CutTexts(unittest.TestCase):
         cut = yaml.load('a: { unit: m, meaning: width, inside }', Loader=yaml.BaseLoader)
         self.assertEqual(cut_texts(SimpleNamespace(id='toy', data=whole)), [])
         self.assertIn('inside', cut_texts(SimpleNamespace(id='toy', data=cut))[0])
+
+
+class Conventional(unittest.TestCase):
+    def test_an_input_with_a_conventional_value_must_say_so(self):
+        def faults(meaning):
+            return conventional(SimpleNamespace(id='solar-loop', data={'inputs': {name: {'meaning': meaning} for name in ('UA_hx', 'alpha_p', 'I_sr_min')}}))
+        self.assertEqual(len(faults('share of the power of the pump')), 3)
+        self.assertEqual(len(faults('share of the power of the pump, 0.5 by convention (Table 292)')), 2)
 
 
 class SettledGaps(unittest.TestCase):

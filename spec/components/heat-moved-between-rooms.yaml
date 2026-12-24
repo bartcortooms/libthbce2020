@@ -119,7 +119,7 @@ readings:
       Against it, p. 650 calls these machines reversible too, and p. 813 names no exception.
     status: No official answer known. Page 668 supports the choice.
   machine-in-a-cascade:
-    kind: gap
+    kind: contradiction
     question: Does this sheet also hold for a machine in a cascade?
     where: Pages 680 and 681, against p. 651 and the note on p. 677
     options:
@@ -134,7 +134,7 @@ readings:
       Only the loop without priority has the note that sends these machines to this sheet (p. 677). But p. 651 takes the demand by the way in which the heaters work together, and hands on what is left “only in a cascade”. Page 668 speaks of these machines without a condition.
       Against it, the loop of the cascade (p. 680) calls no machine that has cooled, without an exception.
     in_2012: The loop of the cascade has the same note as the other one (p. 660).
-    status: No official answer known. The 2012 text agrees.
+    status: 'Page 651 says the chosen option, and the loop on p. 680 speaks against it. No official answer known.'
   electricity-that-becomes-heat:
     kind: contradiction
     question: Is the power at rest part of the electricity of which 60 % becomes useful heat?
@@ -201,7 +201,7 @@ readings:
     in_2012: Eq. 1033, pp. 628 and 629, is the same.
     status: The text itself settles it.
   cold-without-its-own-electricity:
-    kind: gap
+    kind: wording
     question: What if the rooms ask for more cold than the machine makes while it works for the heating?
     where: The first branch of Eq. 979, p. 651, and the note in it
     options:
@@ -212,10 +212,13 @@ readings:
         effect: not-calculated
     chosen: cold-costs-nothing
     because: >
-      The note on p. 651 keeps the cold as it was, because the cold side of the machine provides it, and the lines above it set the electricity for cooling to 0 without a condition. The energy still balances: the surplus of heat goes outside. It happens for example if the power of the machine limits the heating: with 10000 Wh of cold, 12000 Wh of heat asked and 6000 Wh given with 1500 Wh of electricity, the page counts 1500 Wh for both.
-      Against it, no machine moves the other 5500 Wh out without electricity.
+      The note on p. 651 keeps the cold as it was, because the cold side of the machine provides it, and the lines above it set the electricity for cooling
+      to 0 without a condition. The energy still balances: the surplus of heat goes outside. It happens for example if the power of the machine limits the
+      heating: with 10000 Wh of cold, 12000 Wh of heat asked and 6000 Wh given with 1500 Wh of electricity, the page counts 1500 Wh for both. Against it, no
+      machine moves the other 5500 Wh out without electricity. Annexe II says of these machines that the smaller need is « satisfait intégralement par le
+      rejet du générateur, et les consommations associées annulées » (page numbered 45).
     in_2012: Eq. 1033, p. 628, has the same note.
-    status: No official answer known.
+    status: 'Annexe II and p. 651 settle it.'
   electricity-under-one-service:
     kind: wording
     question: Is the electricity of an hour with both services shared between heating and cooling?
@@ -230,7 +233,7 @@ readings:
     because: Figure 106 and both branches say which consumption is cancelled and which is kept. The total is the same.
     status: The text itself settles it.
   electricity-at-the-source:
-    kind: gap
+    kind: contradiction
     question: Under which service count the pumps or fans of the source if the machine cooled but works for the heating?
     where: Eq. 1055, p. 687, with Eq. 979, p. 651
     options:
@@ -244,7 +247,7 @@ readings:
     because: >
       The first line of Eq. 1055 asks only whether the machine has cooled, and this sheet does not change that mark. The total is the same.
       Against it, the sentence above Eq. 1054 shares this electricity by the load of each service, and Eq. 979 sets the load for cooling to 0.
-    status: No official answer known.
+    status: 'Eq. 1055 is clear, and the sentence above Eq. 1054 speaks against it. No official answer known.'
     doubt:
       level: high
       sign: conflict

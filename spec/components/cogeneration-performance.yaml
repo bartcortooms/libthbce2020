@@ -181,7 +181,9 @@ readings:
         effect: not-calculated
     chosen: refused
     because: >
-      The table has a column for gas and LPG and one for oil under the combustion engine, and none for wood. Against it, the two columns hold the same values, and those of Stirling engines and turbines do not depend on the fuel.
+      The table has a column for gas and LPG and one for oil under the combustion engine, and none for wood. Against it, the two columns hold the same
+      values, and those of Stirling engines and turbines do not depend on the fuel. Against it too, p. 733 gives the values of the tables to every machine
+      without better data and leaves no fuel out.
     status: No official answer known.
   engine-inside-the-default:
     kind: wording
@@ -200,7 +202,7 @@ readings:
       The sentence above the equations takes the values of the table above, and the caption makes the results greatest values, to which p. 733 then applies the factor. Against it, the equations write the symbols that p. 733 uses for the values of the machine. With the default for both, the second option would lower the engine twice.
     status: The text itself settles it.
   certified-values:
-    kind: gap
+    kind: wording
     question: What becomes of a certified value?
     where: Status 3 in §8.21.3.1.3, p. 734
     options:
@@ -211,8 +213,10 @@ readings:
         effect: not-calculated
     chosen: as-entered
     because: >
-      The page describes the certificate and ends without a rule. The factors come closer to 1 with better proof, 0.8 and 0.9, and only a declared value is held against the tables. The boiler sheet uses a certified value as it is (p. 700).
-    status: No official answer known.
+      The page describes the certificate and ends without a rule. The factors come closer to 1 with better proof, 0.8 and 0.9, and only a declared value is
+      held against the tables. The boiler sheet uses a certified value as it is (p. 700). Annexe II says for all data that a certified value is used « sans
+      modification » (§ 2.4.1, page numbered 40).
+    status: 'Annexe II settles it.'
   kilowatts-or-watts:
     kind: error
     question: Are the electric powers of the auxiliaries in kW or in W?

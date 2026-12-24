@@ -154,7 +154,7 @@ readings:
       Page 637 allows a loop with a heater, a cooler or both, and p. 632 describes one with both. The temperature of the loop follows the month and not the balance, so the text has no place where the missing heat would be felt. The energy of such a loop comes out too low, and nothing in the sheet warns of it. Q_req_chaud and Q_req_froid show how much it is.
     status: No official answer known.
   demand-outside-the-season:
-    kind: gap
+    kind: contradiction
     question: What happens to heat that the loop needs, or must lose, while its heater or cooler is switched off?
     where: pp. 642, 643 and 645
     options:
@@ -167,15 +167,20 @@ readings:
           Q_attente_froid: 0 * Q_tot_froid
     chosen: it-waits
     because: >
-      The remainder is written only in the step that calls the machine (pp. 643, 644 and 646). On other days no equation changes it. Dropped heat would leave the loop out of balance. The machines on the loop heat only while their group is in its heating season, and then the generation is too, so on a day without a call no new heat is needed, and the same holds for cooling: only a remainder can wait.
-      Against it, Table 108 names Qrep as the remainder of the time step before. Two judges chose as we do, 80 % and 82 % sure.
+      The remainder is written only in the step that calls the machine (pp. 643, 644 and 646). On other days no equation changes it. Dropped heat would
+      leave the loop out of balance. The machines on the loop heat only while their group is in its heating season, and then the generation is too, so on a
+      day without a call no new heat is needed, and the same holds for cooling: only a remainder can wait. Against it, Table 108 names Qrep as the remainder
+      of the time step before. Two judges chose as we do, 80 % and 82 % sure. Against it too, p. 80 says that outside the season the needs passed on by the
+      emitters « ne sont pas pris en compte ».
     in_2012: The same steps (pp. 621 to 623).
-    status: No official answer known. No effect if the heater and the cooler are strong enough.
+    status: >
+      Pages 643, 644 and 646 say the chosen option, and p. 80 speaks for the other. No official answer known. No effect if the heater and the cooler are
+      strong enough.
     doubt:
       level: medium
       sign: judged-again
       would_choose: it-is-dropped
-      against: 'The remainder is written only in the step that calls the machine (pp. 643 and 644), so nothing is written in an hour without a call.'
+      against: 'The remainder is written only in the step that calls the machine (pp. 643 and 644), so nothing is written in an hour without a call. Page 80 leaves needs outside the season out of account.'
 
 domain:
   - { require: count(gnr) >= 1, because: 'a loop has at least one heat pump (p. 637)' }

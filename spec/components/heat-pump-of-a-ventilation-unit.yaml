@@ -459,7 +459,7 @@ readings:
       Page 1733 asks for the interpolation of sheet 8.23, and that keeps the value at the edge. Many cells lie outside. An hour between an inner cell and such a cell is then off by up to about 4 %.
     status: Settled by the reference of the page.
   heat-of-the-supply-fan:
-    kind: gap
+    kind: wording
     question: Is the heat of the supply fan a part of the heat that the test gives to the heat pump?
     where: Eqs. 3271 to 3273, p. 1732
     options:
@@ -471,7 +471,7 @@ readings:
     chosen: as-printed
     because: >
       The equations are clear and take off the exchanger only. Whether the heat of the test holds that of the fan depends on the standard NF EN 13141-7, which we have not read. If it does, the COP of the heat pump alone comes out too high by the power of the fan divided by that of the unit, about 0.1.
-    status: No official answer known.
+    status: 'Eqs. 3272 and 3273 settle it as printed. No official answer known on whether the test is net of the fan.'
 
 domain:
   - { require: 'count(row) == 5 and distinct(t_an)', because: 'the calculation has five temperatures of fresh air (p. 1731)' }

@@ -227,8 +227,10 @@ readings:
         in: caller
     chosen: one-after-the-other
     because: >
-      As printed, two results have the same name, and the heat or the water of the first would be counted and lost. The page describes the winter treatment first.
-      Two judges who saw only the pages chose a chain apart from each other, 62 and 64 % sure. On a day with one season both ways give the same.
+      As printed, two results have the same name, and the heat or the water of the first would be counted and lost. The page describes the winter treatment
+      first. Two judges who saw only the pages chose a chain apart from each other, 62 and 64 % sure. On a day with one season both ways give the same. Page
+      363 makes the use of this device depend on the season, « période de chauffage ou non ». So the text did not mean the two to meet, but the condition
+      printed there lets them.
     in_2012: Equation 717, p. 422, takes the air behind the humidifier for the cold coil.
     status: No official answer known.
     doubt:
@@ -251,7 +253,7 @@ readings:
       Reason C: several sections write to the same names, θsouf3, ωsouf3 and qeau,ETE. Taken one after the other, Eqs. 557 and 558 would undo the coil and the humidifier of winter in every hour, after their heat was counted, and Eq. 559 would leave the pump of Eq. 566 without water. Equations 560 and 561 (p. 385) take the air « en sortie de l’humidificateur, de la batterie de pré-refroidissement ou du dispositif de rafraichissement adiabatique », so of the device that the unit has.
     status: 'No official answer known. The conservation of energy allows the chosen option only.'
   entered-efficiency:
-    kind: gap
+    kind: contradiction
     question: Is the efficiency of a humidifier for summer always 80 %, or does the project give it?
     where: ηhum_indir and ηhum_dir in Table 61, p. 347, with pp. 375 and 384
     options:
@@ -262,9 +264,11 @@ readings:
         effect: not-calculated
     chosen: always-80
     because: >
-      Table 61 has 0.8 in its column of conventional values, which p. 16 explains as the value that holds by convention, where there is one. The efficiency of the winter humidifier stands in the same column with the same number, and p. 382 says that it is fixed. Against it, pp. 375 and 384 begin with « Connaissant le rendement nominal », which sounds like data of a product, and the table gives limits.
-      Two judges who saw only the pages chose this apart from each other, 66 and 62 % sure.
-    status: No official answer known.
+      Table 61 has 0.8 in its column of conventional values, which p. 16 explains as the value that holds by convention, where there is one. The efficiency
+      of the winter humidifier stands in the same column with the same number, and p. 382 says that it is fixed. Against it, pp. 375 and 384 begin with «
+      Connaissant le rendement nominal », which sounds like data of a product, and the table gives limits. Two judges who saw only the pages chose this
+      apart from each other, 66 and 62 % sure. Annexe II calls a conventional value « d’utilisation obligatoire, non modifiable » (§ 2.2, page numbered 18).
+    status: 'Table 61 and Annexe II say the chosen option. The words on pp. 375 and 384 and the limits of the table speak against it. No official answer known.'
 
 domain:
   - { require: active == 0 or active == 1, because: it says yes or no }

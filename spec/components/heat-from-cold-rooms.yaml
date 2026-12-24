@@ -189,7 +189,7 @@ readings:
     in_2012: The annex of 2018 prints the same (pp. 11 and 12).
     status: The text itself settles it.
   electricity-of-the-cold-production:
-    kind: gap
+    kind: wording
     question: Who bears the electricity of the compressors that cool the cold rooms?
     where: 16.23 as a whole, with Eqs. 3372 and 3380, p. 1835
     options:
@@ -202,7 +202,7 @@ readings:
     because: >
       Equation 3380 sets the final energy for hot water equal to Qcons, which is the electricity of the pump and the control. The heat of a cold room comes off anyway (p. 1825), and the sheet asks for no performance of the compressors. Whether the exchanger makes them use more or less electricity is not said. Two judges who saw only the pages chose this apart from each other, 92 and 92 % sure.
     in_2012: The annex of 2018 has the same result (p. 12).
-    status: No official answer known. The formulas leave no other way.
+    status: 'Eqs. 3372 and 3380 settle it as printed.'
   heat-that-nobody-asks:
     kind: wording
     question: What happens to heat that the condenser gives and the tank does not ask?
@@ -217,7 +217,7 @@ readings:
     because: The minimum of Eq. 3366 takes no more than what is asked, and no result carries the rest. The exchanger stands before a condenser that works on air (p. 1825), which still takes what is left. The store of this system is the tank.
     status: The text itself settles it.
   what-the-backup-must-give:
-    kind: gap
+    kind: wording
     question: Is the heat that is left over asked of the backup, or does the backup look at the tank?
     where: Eq. 3374, p. 1835, with p. 1825 and step 4 on p. 1161
     options:
@@ -232,7 +232,7 @@ readings:
       Page 1825 makes this machine the base of a tank and asks for a backup on that tank. Page 1161 lets the backup of a tank work only if the base could not warm the water at its sensor. So it sees what is missing in the water. A backup behind the tank warms the water that leaves it, and sees it too. Asking for Q_rest too would count it twice. Two judges who saw only the pages chose this apart from each other, 92 and 93 % sure.
       Table 421 (p. 1827) says that Qrest is what is still to be given, and not by whom.
     in_2012: The annex of 2018 has the same words (p. 6).
-    status: No official answer known. The general sheet on tanks answers it.
+    status: 'Pages 1161 and 1825 settle it together.'
   where-the-heat-enters:
     kind: contradiction
     question: Where does the warmed water enter the tank?

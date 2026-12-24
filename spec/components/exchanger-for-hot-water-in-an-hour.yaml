@@ -46,7 +46,7 @@ outputs: [qv_prim, eps_eff, theta_entree_ech, W_circ_prim]
 
 readings:
   more-than-the-nominal-flow:
-    kind: gap
+    kind: wording
     question: Can a pump with variable speed give more than its nominal flow?
     where: Eq. 1887, p. 1135, with Eq. 1908, p. 1138
     options:
@@ -59,7 +59,7 @@ readings:
     chosen: as-printed
     because: >
       Eq. 1887 has a lower limit and no upper one. Eq. 1908 limits the power to the nominal one, so its author knew of larger flows. It happens only if the exchanger is too small for the draws of the home.
-    status: No official answer known.
+    status: 'Eqs. 1887 and 1908 settle it as printed.'
   factor-3600:
     kind: wording
     question: What does the factor 3600 in the number of transfer units do?

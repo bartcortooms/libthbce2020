@@ -483,7 +483,9 @@ readings:
         effect: not-calculated
     chosen: nothing
     because: >
-      Reason B. No table of the sheet has the name, no status gives a default, and Eq. 1220 for an hour at rest leaves it out. In Figure 116 the line of the losses starts at the loss at rest alone. Against it, p. 739 speaks of a use by a pilot flame at rest that is not zero.
+      Reason B. No table of the sheet has the name, no status gives a default, and Eq. 1220 for an hour at rest leaves it out. In Figure 116 the line of the
+      losses starts at the loss at rest alone. Against it, p. 739 speaks of a use by a pilot flame at rest that is not zero. For other burners p. 717 adds a
+      pilot flame to the consumption at rest, as a value of the machine.
     status: No official answer known.
   rest-of-several-machines:
     kind: error
