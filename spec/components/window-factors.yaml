@@ -23,6 +23,7 @@ how_to_use: >
   The same rules say how the reveal of a window counts. Beside a fin or below an overhang it is part of that near mask, and the factors stay as they are (pp. 205 and 221). Without one, the factors of the product are first lowered:
   the solar factors by Tables 29 and 30 (pp. 205 and 206), unless the glass lies less than 5 cm behind the outer face of the wall or Ks is above 25, and the light factors by Tables 44 and 45 (p. 220), unless the wall is thinner than 5 cm.
   Page 219 speaks of near masks for the light in general, but p. 220 has these tables for a window without one. We found no default for the position of the glass.
+  The links to air-warming-window-factors are for a window that lets fresh air in between its panes (sheet 16.1): give bare_factors_c as given there. The third part then also holds the heat of the sun that the fresh air brings in. For all others the factors come from the product.
   For a shutter or a roller blind, give one
   set of factors. For a venetian blind in Th-B or Th-C, give a list for six heights of the sun. In Th-D, give one set for
   vertical slats. Give 0 for the data that your window does not need, and an empty list. Conditions c and e are the two sets of conditions
@@ -55,17 +56,17 @@ inputs:
   gamma_p_b: { unit: '1', from: sun-and-sky-on-a-surface, meaning: 'corrected height of the sun in degrees (profile angle, Eq. 6). Printed γ′. It can lie outside the table: see the reading heights-outside-the-table' }
   bare_factors_c: { unit: choice, one_of: [given, default], meaning: 'whether the solar factors of the bare window under conditions c are known, or follow from those under conditions e (Eq. 215). Give the parts of the Th-S rules if you can: see the reading parts-of-the-default' }
   Sw1_sp_c: { unit: '1', meaning: 'bare window, conditions c: share of the sunlight that enters as short-wave radiation. The three have no effect where the default is used' }
-  Sw2_sp_c: { unit: '1', meaning: 'bare window, conditions c: share of the sunlight that the window gives to the room by long-wave radiation and convection' }
-  Sw3_sp_c: { unit: '1', meaning: 'bare window, conditions c: share of the sunlight that comes in through a ventilated air gap on the inside' }
-  Sw1_sp_e: { unit: '1', meaning: 'the same as Sw1_sp_c under conditions e' }
-  Sw2_sp_e: { unit: '1', meaning: 'the same as Sw2_sp_c under conditions e' }
-  Sw3_sp_e: { unit: '1', meaning: 'the same as Sw3_sp_c under conditions e' }
+  Sw2_sp_c: { unit: '1', from: air-warming-window-factors, meaning: 'bare window, conditions c: share of the sunlight that the window gives to the room by long-wave radiation and convection' }
+  Sw3_sp_c: { unit: '1', from: air-warming-window-factors, meaning: 'bare window, conditions c: share of the sunlight that comes in through a ventilated air gap on the inside' }
+  Sw1_sp_e: { unit: '1', from: air-warming-window-factors, meaning: 'the same as Sw1_sp_c under conditions e' }
+  Sw2_sp_e: { unit: '1', from: air-warming-window-factors, meaning: 'the same as Sw2_sp_c under conditions e' }
+  Sw3_sp_e: { unit: '1', from: air-warming-window-factors, meaning: 'the same as Sw3_sp_c under conditions e' }
   Sw1_ap_c: { unit: '1', meaning: 'the same as Sw1_sp_c with a shutter or a roller blind in place. If the three are not known, those under conditions e (Eq. 216). See the reading protected-window-in-th-bc' }
-  Sw2_ap_c: { unit: '1', meaning: 'the same as Sw2_sp_c with a shutter or a roller blind in place' }
-  Sw3_ap_c: { unit: '1', meaning: 'the same as Sw3_sp_c with a shutter or a roller blind in place' }
+  Sw2_ap_c: { unit: '1', from: air-warming-window-factors, meaning: 'the same as Sw2_sp_c with a shutter or a roller blind in place' }
+  Sw3_ap_c: { unit: '1', from: air-warming-window-factors, meaning: 'the same as Sw3_sp_c with a shutter or a roller blind in place' }
   Sw1_ap_e: { unit: '1', meaning: 'the same as Sw1_ap_c under conditions e' }
-  Sw2_ap_e: { unit: '1', meaning: 'the same as Sw2_ap_c under conditions e' }
-  Sw3_ap_e: { unit: '1', meaning: 'the same as Sw3_ap_c under conditions e' }
+  Sw2_ap_e: { unit: '1', from: air-warming-window-factors, meaning: 'the same as Sw2_ap_c under conditions e' }
+  Sw3_ap_e: { unit: '1', from: air-warming-window-factors, meaning: 'the same as Sw3_ap_c under conditions e' }
   Tli_ap: { unit: '1', meaning: 'light transmission of the window with a shutter or a roller blind in place, the same for direct, diffuse and reflected light (Eqs. 214 and 217)' }
   Tlid_ap: { unit: '1', meaning: 'the part of Tli_ap that turns direct light into diffuse light. 0 if it is not known (Eq. 218, p. 239)' }
   gamma_s: { unit: '1', per: height, meaning: 'height of the sun in degrees that the values below belong to' }

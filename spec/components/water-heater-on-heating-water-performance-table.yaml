@@ -217,6 +217,7 @@ readings:
     chosen: from-0
     because: >
       Two of the three lists count from 0, and one of them stands beside the calculation. This specification uses words, so no formula changes. A program that reads numbers must know which list they follow: with the wrong one a justified value becomes a certified one.
+      Two judges who saw only the pages chose this apart from each other, 70 and 66 % sure.
     status: No official answer known.
   other-measured-cells:
     kind: contradiction
@@ -243,7 +244,9 @@ readings:
         says: First the row of the pivot, and then every column. Each cell is the pivot times the same two factors, and no other cell is entered, so the order changes nothing.
         effect: none
     chosen: column-first
-    because: The equations go this way. The sentence starts with the upstream temperatures, but its brackets say the same as the equations.
+    because: >
+      The equations go this way. The sentence starts with the upstream temperatures, but its brackets say the same as the equations.
+      Two judges who saw only the pages chose this apart from each other, both 93 % sure.
     status: No effect as long as only the pivot is entered.
   names-of-the-factors:
     kind: wording

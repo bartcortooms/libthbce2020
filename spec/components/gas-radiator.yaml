@@ -109,7 +109,7 @@ equations:
   W_auxact: { unit: Wh, eq: '1137, 1156', page: '721, 724', is: 'R_puis_dispo * (tau_charge * (Waux_nom - Wveille) + Wveille) * one_hour if Aut_ch == 1 else 0 * Wveille * one_hour', meaning: 'electricity that one appliance uses. Without a demand only Wveille is left (Eq. 1156). See the reading outside-the-season' }
   phi_threact: { unit: Wh, eq: '1164', page: 725, is: id_pos_gen * (Q_PX * p_Qpg_fonct + W_auxact), meaning: 'heat from one appliance to the rooms, beside the heat that it gives. The share of the losses at rest (Table 131) has no effect, because there are none. See the reading electricity-in-the-heat' }
   Q_fou: { unit: Wh, eq: '1169', page: 726, is: Q_fouact * R_dim, meaning: heat given by all appliances }
-  Q_rest: { unit: Wh, eq: '1148, 1171', page: '723, 726', is: Q_req - Q_fou, meaning: 'heat still to be given. generation-control adds it to the demand of the next hour' }
+  Q_rest: { unit: Wh, eq: '1148, 1171', page: '723, 726', is: Q_req - Q_fou, meaning: 'heat still to be given. generation-control finds the same number from Q_fou and adds it to the demand of the next hour' }
   Q_cons: { unit: Wh, eq: '1166', page: 726, is: Q_consact * R_dim, meaning: 'gas used, on PCI' }
   W_aux_pro: { unit: Wh, eq: '1167', page: 726, is: W_auxact * R_dim, meaning: electricity used }
   phi_vc: { unit: Wh, eq: '1170', page: 726, is: R_dim * phi_threact, meaning: losses and electricity that warm the rooms }

@@ -16,7 +16,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it after temperatures-of-the-heating-pipes, once per hour for each network. Do not run it for heaters without water pipes: their losses and electricity are 0, and their demand goes on
-  unchanged (Eqs. 872 and 873, p. 585). phi_pertes_vc_ds and phi_aux_vc_ds go to recovered-losses, which gives all of that heat back to the group in the next hour. W_aux_ds goes to
+  unchanged (Eqs. 872 and 873, p. 585). phi_pertes_vc_ds and phi_aux_vc_ds go to recovered-losses, which gives all the heat of the pipes and 60 % of that of the pump back to the group in the next hour. W_aux_ds goes to
   energy-use-of-a-zone-or-building. Q_sys_ch_ds goes to pipes-between-groups, for the pipes shared by several groups (sheets 8.9 and 8.10). A house with its own boiler or heat pump has none. The text then describes them as pipes of
   length 0 without pumps (note on p. 595), and not as a network without water (note on p. 607). Eq. 928 (p. 608) then adds nothing. So run pipes-between-groups for such a house too. Its Q_sys_ch is what generation-control takes.
   losses-of-the-cooling-pipes has the cooling (Eqs. 881 to 887, p. 587). The heading on p. 586 gives heating pipes the type 0, but Table 98 (p. 585) and Table 97 (p. 583) give them 1.

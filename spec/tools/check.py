@@ -337,7 +337,7 @@ def joins(component):
             if there and there != item.get('per') and there not in collect.values():
                 missing.append(f'{label}: {source} gives {output} per {there}: no collect')
             wrong = [index for word, index in collect.items() if word != 'sum' and index != there]
-            if collect.get('sum') == 'run' and not Component.load(path).data.get('runs'):
+            if collect.get('sum') == 'run' and isinstance(item['from'], str) and not Component.load(path).data.get('runs'):
                 faults.append(f'{label}: {source} has no runs to add up')
             if wrong and isinstance(item['from'], str):
                 faults.append(f'{label}: {source} does not give {output} per {", ".join(wrong)}')

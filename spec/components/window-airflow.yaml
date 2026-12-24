@@ -76,7 +76,7 @@ inputs:
   beta_b: { unit: '1', per: window, meaning: 'slope in degrees: 0 faces up, 90 is vertical' }
   V_ventc: { unit: m/s, from: outdoor-climate, meaning: 'wind speed at a height of 10 m after the local correction, Ventc on p. 41. Table 41 (p. 256) says neither, and prints its unit as h' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }
-  q_m_aeration: { unit: kg/s, per: system, meaning: 'mass flow of outdoor air from airing the group by opening windows. Printed qm,aération^gr,s. An empty list if the group is not aired in this way' }
+  q_m_aeration: { unit: kg/s, per: system, from: ventilation-by-opening-windows, meaning: 'mass flow of outdoor air from airing the group by opening windows. Printed qm,aération^gr,s. An empty list if the group is not aired in this way' }
 
 state:
   theta_i_fin: { unit: degC, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour, θi,fin(h−1)', initial: { is: theta_i_first, because: Not stated in this sheet. The reading first-hour of zone-air-balance is about the same value } }

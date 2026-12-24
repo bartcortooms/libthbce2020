@@ -52,7 +52,7 @@ readings:
       warms-the-house:
         says: Yes, with the highest flow of 400 m³/h.
       not-into-the-rooms:
-        says: No. The fan runs on to cool the collectors, and the house gets nothing.
+        says: No. The fan runs on to cool the collectors, and the house gets nothing. Its electricity then counts for the whole hour, by Eq. 3311.
         sets:
           P_systeme_pot: "0 * B_chauffage if mode == 'heats-the-house' and T_soufflage - T_consigne > dT_max else Cp_therm_vol * Q_utile * (T_soufflage - T_ext)"
           insufflation: "1 if mode == 'heats-the-house' and Q_soufflage > 0 and T_soufflage - T_consigne <= dT_max else 0"

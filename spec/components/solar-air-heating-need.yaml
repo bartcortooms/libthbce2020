@@ -10,7 +10,7 @@ summary: >
   A house can blow in air that was warmed behind solar panels on its roof. The method first calculates the house without that system, with an imaginary electric heating. This component spreads the heating of that year over the hours: the colder it is outside, the more heat the house needs. It also says whether the system may warm the house in this hour, or only cool the panels.
 how_often: { is: hour }
 how_to_use: >
-  The sheet is for one new house, attached or not, below 900 m (p. 1758), that has another heating too. It works in three steps (p. 1765): a first calculation of a whole year, a calculation for the solar air alone, hour by hour, and a second calculation of a whole year.
+  The sheet is for one new house, attached or not, below 900 m (p. 1758), that has another heating too (p. 1759). It works in three steps (p. 1765): a first calculation of a whole year, a calculation for the solar air alone, hour by hour, and a second calculation of a whole year.
 
   First calculation (pp. 1766 to 1769). Calculate the house as it is, except for this. Heating: one direct electric heater for heating only (joule-generator), of 50 kW, or more if that is not enough. One emitter that blows warm air, for all rooms and all of the need, of class B2, with a control that can stop the heat completely, without presence detection, with nothing lost behind it, without a fan, in rooms lower than 4 m. No losses in the pipes.
   Ventilation: balanced, with the regulatory flows of the project drawn out and the same flows blown in, whatever the project really has. Its exchanger has an efficiency of 0, no electricity of its own and no protection against frost. The fan for the supply has a power of 0, the fan for the extraction that of the project. No ground duct and no buffer space. Hot water, panels with their inverters, and all the rest are those of the project.
@@ -119,7 +119,7 @@ readings:
         in: caller
     chosen: not-taken-off
     because: >
-      The first calculation has one aim, the heating need of the house (p. 1765), and that need does not depend on who makes the electricity. Against it, p. 1769 calls the number the Cep of heating, and Cep counts the energy that is imported (Eq. 2463, p. 1375). Page 1768 tells us to describe the photovoltaic panels in the first calculation. Only houses with such panels are concerned.
+      The first calculation has one aim, the heating need of the house (p. 1765), and that need does not depend on who makes the electricity. Against it, p. 1769 calls the number the Cep of heating, p. 1770 the consumption by the regulation, and Cep counts the energy that is imported (Eq. 2463, p. 1375). Page 1768 tells us to describe the photovoltaic panels in the first calculation. Only houses with such panels are concerned.
     status: No official answer known.
   need-above-14:
     kind: gap

@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 217 |
-| Contradictions | Two places in the text disagree | 742 |
-| Gaps | The text does not say what to do, or leaves something undefined | 947 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 433 |
+| Contradictions | Two places in the text disagree | 749 |
+| Gaps | The text does not say what to do, or leaves something undefined | 965 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 436 |
 
 ## Errors
 
@@ -2381,6 +2381,71 @@ Status: No official answer known for 2020. The previous official text prints the
 In 2012: Table 22, p. 173, has the same bounds.
 
 Status: No official answer known for 2020. The previous official text prints the same.
+
+### Can the U-value or the second part of the solar factor fall below 0?
+
+[U-value and solar factors of a window that warms fresh air](components/air-warming-window-factors.yaml), `below-zero` · Eqs. 2565 and 2566 and the lines below them, p. 1416, against Table 35, pp. 221 to 224
+
+- `stops-at-zero` **(chosen)**: No. They stop at 0.
+- `as-printed`: Yes. window-factors and window-heat-and-light then refuse the window.
+- `refused`: No. The sheet does not hold for such a window, and this component gives no result.
+
+Status: No official answer known. Medium confidence.
+
+### Which formula gives ΔSw3 without a protection for a flow of 0 to 5 m³/h?
+
+[U-value and solar factors of a window that warms fresh air](components/air-warming-window-factors.yaml), `two-rows-for-a-small-flow` · Table 347, p. 1415, with the text on p. 1414
+
+- `straight-line` **(chosen)**: The straight line of the first row.
+- `polynomial`: The polynomial of the second row, for every flow.
+
+Status: No official answer known.
+
+### How much of the time does the ventilation of a home run at its high flow?
+
+[Air that enters through one sash of windows that warm fresh air](components/air-warming-window-flow.yaml), `hours-at-the-high-flow` · Eqs. 2556 and 2558, p. 1412, against the second Table 57, p. 336
+
+- `a-twelfth` **(chosen)**: A twelfth, 14 hours a week, in every home.
+- `table-57`: The hours of Table 57 and note 3 (p. 337): 14 or 7 for a control with extraction, added up if several controls work the same outlets, and 28 for hybrid ventilation in flats. The factor 1.03 stays.
+- `table-57-without-the-factor`: The same hours, without the 1.03.
+
+Status: No official answer known.
+
+### Does all air that leaks into the ducts come in through the windows, or only what leaks inside the heated rooms?
+
+[Air that enters through one sash of windows that warm fresh air](components/air-warming-window-flow.yaml), `leaks-of-the-ducts` · Eqs. 2558 and 2559, p. 1412, against Eq. 428, p. 341
+
+- `all-leaks` **(chosen)**: All of it, as the page prints it.
+- `in-the-heated-rooms`: Only the part Ratfuitevc of the ducts that lies in the heated rooms.
+
+Status: No official answer known.
+
+### Which pressure do the ducts of mechanical extraction at low pressure have?
+
+[Air that enters through one sash of windows that warm fresh air](components/air-warming-window-flow.yaml), `low-pressure-extraction` · Table 60 and the text below it, p. 340, against sheet 6.4, p. 396
+
+- `low` **(chosen)**: 20 Pa.
+- `high`: 160 Pa in flats and 80 Pa in a house, as with every other fan.
+
+Status: No official answer known. Medium confidence.
+
+### How much of the time is a building other than a home in use here?
+
+[Air that enters through one sash of windows that warm fresh air](components/air-warming-window-flow.yaml), `hours-of-use` · Eq. 2557, p. 1412, with Eqs. 400 and 402, p. 336
+
+- `a-third` **(chosen)**: A third, in every building.
+- `by-the-schedule`: As long as the schedule of its use says, as in the ventilation of the building.
+
+Status: No official answer known.
+
+### Can a building without homes have these windows with hybrid ventilation?
+
+[Air that enters through one sash of windows that warm fresh air](components/air-warming-window-flow.yaml), `hybrid-outside-homes` · p. 1410 against pp. 411 and 425
+
+- `homes-only` **(chosen)**: No.
+- `every-building`: Yes. The pages then give no pressure for its ducts.
+
+Status: No official answer known.
 
 ### Which curve gives C2 in a dwelling with a manual switch?
 
@@ -4996,7 +5061,7 @@ Status: No official answer known.
 [Heat that solar air gives a house in an hour, and the electricity of its fan](components/solar-air-heat-and-fan.yaml), `very-warm-air` · The third line on p. 1775, against the list on p. 1776 and Eq. 3307, p. 1777
 
 - `warms-the-house` **(chosen)**: Yes, with the highest flow of 400 m³/h.
-- `not-into-the-rooms`: No. The fan runs on to cool the collectors, and the house gets nothing.
+- `not-into-the-rooms`: No. The fan runs on to cool the collectors, and the house gets nothing. Its electricity then counts for the whole hour, by Eq. 3311.
 
 Status: No official answer known.
 
@@ -9999,6 +10064,169 @@ In 2012: Page 183 prints the same condition, also without a consequence.
 
 Status: No official answer known for 2020. The previous official text prints the same.
 
+### What if more than 40 m³/h passes a sash?
+
+[U-value and solar factors of a window that warms fresh air](components/air-warming-window-factors.yaml), `flow-above-40` · Tables 344 to 347, pp. 1414 and 1415
+
+- `refused` **(chosen)**: The sheet does not cover it.
+- `values-at-40`: The values at 40 m³/h hold. The caller gives 40 as Q_ouvrant. No formula changes.
+- `polynomials-go-on`: The polynomials go on.
+
+Status: No official answer known.
+
+### Does a window with its protection in place also get the supplements in Th-D?
+
+[U-value and solar factors of a window that warms fresh air](components/air-warming-window-factors.yaml), `protection-in-summer` · The three lines for Th-D, p. 1416, and Tables 346 and 347, p. 1415
+
+- `supplements-too` **(chosen)**: Yes, those with a protection.
+- `no-supplements`: No. The page has lines for the bare window only.
+
+Status: No official answer known.
+
+### Do these values also hold in the calculation of the Bbio?
+
+[U-value and solar factors of a window that warms fresh air](components/air-warming-window-factors.yaml), `windows-in-the-bbio` · p. 1416, with the ventilation of the Bbio, pp. 324 and 325
+
+- `also-there` **(chosen)**: Yes.
+- `not-there`: No. The caller gives the values of the window without air in Th-B. No formula changes.
+
+Status: No official answer known.
+
+### Which supplements does a window with a venetian blind get?
+
+[U-value and solar factors of a window that warms fresh air](components/air-warming-window-factors.yaml), `venetian-blind` · Tables 346 and 347, p. 1415, with Eq. 212, pp. 236 and 237
+
+- `every-value` **(chosen)**: Those with a protection, on every value of its lists: for each height of the sun, and for direct, diffuse and reflected sunlight.
+- `not-covered`: The sheet is not for windows with a venetian blind.
+
+Status: No official answer known.
+
+### Which column holds for a window door with two sashes?
+
+[U-value and solar factors of a window that warms fresh air](components/air-warming-window-factors.yaml), `window-door-with-two-sashes` · The three types on p. 1413
+
+- `window-door` **(chosen)**: That of the window door.
+- `two-sashes`: That of the window with two sashes. The caller gives two-sashes. No formula changes.
+
+Status: No official answer known.
+
+### What is the area of one sash if the two are not equally large?
+
+[U-value and solar factors of a window that warms fresh air](components/air-warming-window-factors.yaml), `sashes-of-different-size` · Apariéto, p. 1416
+
+- `each-its-own` **(chosen)**: Its own area, with its part of the frame. The caller describes the two sashes as two windows.
+- `half-the-window`: Half the window. The caller gives that as A_parieto. No formula changes.
+
+Status: No official answer known.
+
+### What if air passes only one of the two sashes of a window?
+
+[U-value and solar factors of a window that warms fresh air](components/air-warming-window-factors.yaml), `one-sash-of-two` · Apariéto, p. 1416, "en général"
+
+- `two-windows` **(chosen)**: Describe the two sashes as two windows. Only the one with air gets these values.
+- `whole-window`: Describe one window, with its whole area as A_parieto. The U-value then falls by the same heat. The solar factors would need a rule that the page does not have.
+
+Status: No official answer known.
+
+### Does the default solar factor for winter follow before or after the supplements?
+
+[U-value and solar factors of a window that warms fresh air](components/air-warming-window-factors.yaml), `default-before-the-air` · The remarks on p. 1416, with Eq. 215, p. 238
+
+- `before` **(chosen)**: Before. Eq. 215 gives the factor of the window without air, and then the winter supplements are added.
+- `after`: After. window-factors takes 0.1 off the factor that already has the summer supplements.
+
+Status: No official answer known.
+
+### At which temperature does the air from these windows enter the room in the air balance?
+
+[U-value and solar factors of a window that warms fresh air](components/air-warming-window-factors.yaml), `temperature-of-the-air` · 16.1.3, p. 1410, with p. 142
+
+- `outdoor` **(chosen)**: At the outdoor temperature, like the air of any inlet.
+- `warmed`: Warmed by the window. The heat would then count twice.
+
+Status: No official answer known.
+
+### Do the windows get another flow in the calculation of the Bbio?
+
+[Air that enters through one sash of windows that warm fresh air](components/air-warming-window-flow.yaml), `flow-in-the-bbio` · 16.1.3, pp. 1410 to 1416, with p. 338 (Eq. 414) and Table 59, p. 339
+
+- `same-flow` **(chosen)**: No. One flow holds in every calculation.
+- `bbio-flow`: Yes. In the Bbio Cd is 1 and the ducts do not leak. The caller runs this component again with evaluation, a Cd_eval of 1 and an A_cond_rep of 0. Homes take their hygiene flows (p. 331), and extract as ventilation, because the hours at the high flow are 14 there (p. 336) and the 1.03 is for 28. Other buildings take the flows of p. 334. No formula changes.
+
+Status: No official answer known.
+
+### How is the air divided over sashes whose inlets differ?
+
+[Air that enters through one sash of windows that warm fresh air](components/air-warming-window-flow.yaml), `sashes-with-different-inlets` · Eqs. 2561 and 2562, p. 1412
+
+- `equally` **(chosen)**: Every sash gets the same.
+- `by-module`: In proportion to the modules of their inlets. The caller multiplies Q_ouvrant for each sash by its module and divides by the mean module. No formula changes.
+
+Status: No official answer known.
+
+### Which flow at 4 Pa has an inlet that follows humidity or keeps its flow constant?
+
+[Air that enters through one sash of windows that warm fresh air](components/air-warming-window-flow.yaml), `inlets-that-adapt` · Eqs. 2554 and 2555, p. 1411, with the curves on pp. 147 and 148
+
+- `square-root` **(chosen)**: That of a plain opening with the same module at 20 Pa.
+- `own-curve`: That of its own curve. The sheet has no data for it.
+
+Status: No official answer known.
+
+### Is the flow found for the whole building, or for each home?
+
+[Air that enters through one sash of windows that warm fresh air](components/air-warming-window-flow.yaml), `whole-building` · p. 1411, "Le débit total extrait Qextrait pour le bâtiment étudié"
+
+- `building` **(chosen)**: For the whole building.
+- `each-home`: For each home by itself. The caller gives the outlets, inlets, sashes and envelope of one home. No formula changes.
+
+Status: No official answer known.
+
+### Which formula holds for a building with homes and other uses?
+
+[Air that enters through one sash of windows that warm fresh air](components/air-warming-window-flow.yaml), `homes-and-other-uses` · Eqs. 2556 and 2557, p. 1412
+
+- `each-part` **(chosen)**: Each for its own part. The caller runs this component for the homes and for the rest, each with its own outlets, inlets, sashes and envelope.
+- `not-covered`: None. The sheet is for buildings of one kind of use.
+
+Status: No official answer known.
+
+### Does the flow through the sash follow the hours?
+
+[Air that enters through one sash of windows that warm fresh air](components/air-warming-window-flow.yaml), `one-flow-for-the-year` · 16.1.3.1, pp. 1410 to 1412, with the flows of sheet 5.6 (p. 139) and note 2, p. 337
+
+- `one-mean` **(chosen)**: No. One mean flow holds in all hours, also while hybrid ventilation runs without its fan.
+- `hour-by-hour`: Yes. The air balance finds in every hour how much air enters through the inlets.
+
+Status: No official answer known.
+
+### Do the lowest floors count in the area that leaks?
+
+[Air that enters through one sash of windows that warm fresh air](components/air-warming-window-flow.yaml), `area-of-the-envelope` · ATbat in Eq. 2560, p. 1412
+
+- `without-the-lowest-floors` **(chosen)**: No.
+- `whole-envelope`: Yes. The caller gives A_T_zn of envelope-of-a-zone. No formula changes.
+
+Status: No official answer known.
+
+### What is the flow of a building with several duct networks?
+
+[Air that enters through one sash of windows that warm fresh air](components/air-warming-window-flow.yaml), `several-networks` · Eqs. 2556 to 2559, p. 1412
+
+- `added-up` **(chosen)**: The flows of the networks, each with its own Cd and leaks, added up.
+- `one-of-them`: The sheet is for a building with one network only.
+
+Status: No official answer known.
+
+### Is the flow lower in a building that adapts its ventilation to its use?
+
+[Air that enters through one sash of windows that warm fresh air](components/air-warming-window-flow.yaml), `controls-of-the-flow` · Eqs. 2557 and 2559, p. 1412, with the first Table 57, p. 335
+
+- `not-counted` **(chosen)**: No.
+- `counted`: Yes. While the building is in use, the flow is multiplied by the 0.9 or 0.8 of that table. The caller gives Q_v_occ so. No formula changes.
+
+Status: No official answer known.
+
 ### Does the power of 1 W/m² also hold in Th-C and Th-D?
 
 [Artificial lighting of a group of dwelling rooms](components/artificial-lighting.yaml), `power-outside-Th-B` · §7.1.3.1, p. 481, against §7.1.3.2, pp. 481–482
@@ -13013,7 +13241,7 @@ Status: No official answer known.
 
 - `off-after-100-steps` **(chosen)**: 0. The system is off in this hour.
 - `last-step`: The flow of the last step.
-- `lowest-flow`: The lowest flow, 100 m³/h.
+- `lowest-flow`: The lowest flow, 100 m³/h. The air has another temperature at that flow than in the last step, and this component does not calculate it.
 
 Status: No official answer known.
 
@@ -19644,6 +19872,33 @@ Status: Settled by p. 271.
 In 2012: Eq. 251, p. 183, prints the same hyphen, set apart from the formula, with its number in the margin. The curve (Figure 14, p. 182) is positive there too.
 
 Status: No official answer known for 2020. The previous official text prints the same.
+
+### Does the first part of the solar factor in Th-D come from the winter or the summer data of the window?
+
+[U-value and solar factors of a window that warms fresh air](components/air-warming-window-factors.yaml), `first-part-in-summer` · Sw1e′sp = Sw1sp, p. 1416
+
+- `winter-data` **(chosen)**: From the winter data, as printed.
+- `summer-data`: From the summer data, like the two other parts.
+
+Status: No official answer known.
+
+### Do the rows for winter and summer follow the calculation or the date?
+
+[U-value and solar factors of a window that warms fresh air](components/air-warming-window-factors.yaml), `season-of-the-supplements` · Table 346, p. 1415, and p. 1416
+
+- `calculation` **(chosen)**: The calculation. Winter for Th-B and Th-C, the whole year long, and summer for Th-D.
+- `date`: The time of the year.
+
+Status: No official answer known.
+
+### Is SMEA the sum over all these windows of the building or over one sash?
+
+[Air that enters through one sash of windows that warm fresh air](components/air-warming-window-flow.yaml), `sum-of-the-modules` · Eq. 2554 and the paragraph below Table 343, p. 1411
+
+- `building` **(chosen)**: Over the building.
+- `one-sash`: Over the inlets of one sash. The flow of that sash is then divided by the number of sashes once more.
+
+Status: No official answer known.
 
 ### In which unit is Pngen in the two equations for the temperature?
 

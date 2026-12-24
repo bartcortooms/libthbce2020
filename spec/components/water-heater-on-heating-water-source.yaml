@@ -106,7 +106,9 @@ readings:
         says: Yes, as for a machine on extracted air (p. 813). No page gives a number for it.
         effect: not-calculated
     chosen: no-limit
-    because: The equations of the sheet have no such term. The general sheet limits the power only for extracted air (Eq. 1291, p. 813).
+    because: >
+      The equations of the sheet have no such term. The general sheet limits the power only for extracted air (Eq. 1291, p. 813).
+      Two judges who saw only the pages chose this apart from each other, 93 and 90 % sure.
     status: No official answer known.
   water-cooled-by-the-machine:
     kind: contradiction

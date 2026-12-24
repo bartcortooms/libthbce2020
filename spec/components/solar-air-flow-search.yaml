@@ -156,9 +156,8 @@ readings:
         sets:
           Q_soufflage: 0 * Q_min if Q_final == 0 else Q_n1
       lowest-flow:
-        says: The lowest flow, 100 m³/h.
-        sets:
-          Q_soufflage: "Q_min if resultat == 'given-up' else (0 * Q_min if Q_final == 0 else Q_n1)"
+        says: 'The lowest flow, 100 m³/h. The air has another temperature at that flow than in the last step, and this component does not calculate it.'
+        effect: not-calculated
     chosen: off-after-100-steps
     because: >
       In weak sunlight no flow fits. At 100 m³/h, the lowest flow of the control, the air is too cool to start the fan. With hardly any flow it is warm enough to start it. The search then goes on without an end. We tried 20,000 invented hours in the mode for heating: in 6 % it did not end, and in the others we saw at most a few dozen steps.
@@ -257,7 +256,7 @@ readings:
           T_mode: "T_air_collecteur if mode == 'heats-the-house' else T_PV_moy"
     chosen: enters-the-rooms
     because: >
-      Page 1774 says that Tair,soufflé, the result of Eq. 3295, is called Tair from there on, and p. 1775 compares this Tair with the room. Page 1777 calls the result Tsoufflage, blown air. The sheet calculates the losses of the ducts, and only this reading uses them. Against it, the table on p. 1771 calls Tsortietherm the air that leaves the collector.
+      Page 1774 says that Tair,soufflé, the result of Eq. 3295, is called Tair from there on, and p. 1775 compares this Tair with the room. Page 1777 calls the result Tsoufflage, blown air. The sheet calculates the losses of the ducts, and only this reading uses all of them. Against it, the table on p. 1771 calls Tsortietherm the air that leaves the collector.
     status: No official answer known.
   flow-of-a-column:
     kind: wording
@@ -298,7 +297,7 @@ readings:
           q_m_souf: rho_ref * (T_0 + theta_ref) / (T_0 + T_air_collecteur) * Q_n1 / s_per_h
     chosen: outdoor-air
     because: >
-      The page asks for the temperature of the moment and does not say of which air. Only the outdoor air is known before the calculation. With one density the same mass passes each collector and each duct, so no air is lost on the way. Eq. 564 gives the density of air without its humidity, in the sheet to which this one refers for the ducts. Against it, the fan stands where the air is warm, and a cubic metre holds less mass there.
+      The page asks for the temperature of the moment and does not say of which air. Only the outdoor air is known before the calculation. With one density the same mass passes each collector and each duct, so no air is lost on the way. Eq. 564 gives the density of air without its humidity, in the sheet to which this one refers for the ducts. Against it, Eq. 564 takes the temperature of the air that is blown in, and Eq. 664 (p. 410) uses such a density for the losses of a duct. The fan stands where the air is warm, and a cubic metre holds less mass there.
     status: No official answer known.
   specific-heat-of-air:
     kind: gap
@@ -316,7 +315,7 @@ readings:
           T_air_souffle: T_air_collecteur - (T_air_collecteur - T_LNC) * (1 - exp(-(H_souf / (C_pa_1004 * q_m_souf))))
     chosen: value-1006
     because: >
-      The sheet gives no number. Sheet 6.3, to which it refers for the ducts, has 1006 (Table 61, p. 352), and so do most others. The sheets on ground ducts have 1008 (Table 69, p. 436) and 1004 (Table 71, p. 443).
+      The sheet gives no number. Sheet 6.3, to which it refers for the ducts, has 1006 (Table 61, p. 352), and so do most others. The sheet on ground ducts has 1008 (Table 69, p. 436), and the one on water loops in the ground has 1004 (Table 71, p. 443).
     status: No official answer known.
   efficiency-out-of-range:
     kind: gap
@@ -347,7 +346,7 @@ readings:
         in: caller
     chosen: weather-file
     because: >
-      Page 1770 names the wind speed among the weather data of the RE 2020, and the symbol is not that of the corrected wind, Ventc (p. 41). Against it, the sheets on photovoltaic panels take a corrected one (pp. 1341 and 1347). A wind of 4 m/s then gives an efficiency 0.02 higher.
+      Page 1770 names the wind speed among the weather data of the RE 2020, and the symbol is not that of the corrected wind, Ventc (p. 41). Against it, two tables on photovoltaic panels take a corrected one (pp. 1341 and 1347). A third does not say that it is corrected (p. 1344). A wind of 4 m/s then gives an efficiency 0.02 higher.
     status: No official answer known.
   which-sunlight:
     kind: gap
@@ -444,9 +443,9 @@ properties:
   - name: the first step never ends the search
     when: passe == 0
     true: resultat == 'goes-on' and Q_n1 == 200 * ecart_Q
-  - name: once the search has ended the fan runs at 100 m³/h or almost, or not at all
+  - name: once the search has ended the fan runs at 100 m³/h or almost, or hardly or not at all
     when: resultat == 'found' and Q_soufflage > 0
-    true: Q_soufflage > 98 * ecart_Q
+    true: Q_soufflage > 98 * ecart_Q or Q_soufflage < ecart_Q
   - name: a search that is given up leaves the fan off
     when: resultat == 'given-up'
     zero: Q_soufflage

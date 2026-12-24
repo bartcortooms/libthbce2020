@@ -79,7 +79,7 @@ readings:
           P_moy_ventil: 'sum_over(hour, C_ventil) / (max(1, sum_over(hour, 1 if C_ventil > 0 * one_hour * P_systeme else 0)) * one_hour)'
     chosen: whole-year
     because: >
-      The page writes the mean of Cventil(h) without a condition. The first part of the calculation gives the consumption of a year (p. 1778). The 5.48 W of Figure 234 is far below the 21 W that the fan takes at its lowest flow, so its hours of rest count. Against it, the second calculation runs the fans only while the setpoint is not reached (p. 1781). Multiplied by those hours only, the mean of the year gives less electricity than was found.
+      The page writes the mean of Cventil(h) without a condition. The first part of the calculation gives the consumption of a year (p. 1778). The 5.48 W of Figure 234 is far below the 21 W that the fan takes at its lowest flow. Hours of rest explain that, though hours in which it runs only for a part do so too. Against it, the second calculation runs the fans only while the setpoint is not reached (p. 1781). Multiplied by those hours only, the mean of the year gives less electricity than was found.
     status: No official answer known.
   energy-of-the-solar-heat:
     kind: gap

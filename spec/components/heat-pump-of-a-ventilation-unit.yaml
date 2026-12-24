@@ -57,7 +57,7 @@ inputs:
   Q_recycl_souf: { unit: m**3/h, meaning: 'air of the rooms that the unit adds to the fresh air before the heat pump. 0 if it does not' }
   Q_recycl_rep: { unit: m**3/h, meaning: 'outdoor air that it adds to the stale air before the heat pump. 0 if it does not' }
   epsilon: { unit: '1', meaning: 'efficiency of the exchanger while the unit heats, certified or justified, 0 to 1. 0 without an exchanger. See the reading status-of-the-efficiency' }
-  W_souf: { unit: W, meaning: power of the supply fan while the unit heats }
+  W_souf: { unit: W, meaning: 'power of the supply fan while the unit heats, without the part that pushes the air through the machine (p. 1704). See the reading power-of-the-fans-in-the-test of cooling-machine-of-a-ventilation-unit' }
   W_rep: { unit: W, meaning: the same for the extract fan }
   COP_20_7: { unit: '1', meaning: 'COP of the whole unit at full load, with 20 °C in the rooms and 7 °C outdoors. This test must be there' }
   Pabs_20_7: { unit: kW, meaning: electric power absorbed in that test }

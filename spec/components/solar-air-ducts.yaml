@@ -129,7 +129,7 @@ readings:
           R_souffle: 'log((r + ep) / r) * (r + ep) / lambda_gaine if L_souf > 0 else 0 * R_surface'
     chosen: tube
     because: >
-      Page 1773 describes the outer area of the duct and gives its radius, its insulation and its length, which is enough for the area. Page 1774 gives the tenth for the leaks. Against it, the two symbols differ in one letter only, and p. 1774 calls the tenth the area of the supply duct by the method.
+      Page 1773 describes the outer area of the duct and gives its radius, its insulation and its length, which is enough for the area. Page 1774 gives the tenth for the leaks. Against it, the two symbols are nearly the same, and p. 1774 calls the tenth the area of the supply duct by the method. The method itself uses one area for both: that of Eqs. 421 and 423 (pp. 339 and 340) for the leaks, and Acond,souf in Eq. 667 (p. 410) for the loss of heat.
     status: No official answer known.
   area-for-the-leaks:
     kind: contradiction

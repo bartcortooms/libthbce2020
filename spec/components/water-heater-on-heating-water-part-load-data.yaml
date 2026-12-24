@@ -253,7 +253,9 @@ readings:
     chosen: it-stops
     because: >
       The message itself says that these data do not allow a correct calculation. The divisor of Eq. 2957 is then below 0, and the COP at the minimum load would be negative. Against it, the page only speaks of a message.
+      Two judges who saw only the pages both chose the message, 78 and 74 % sure: where the text wants a stop, it says so (pp. 1140 and 1145). One of them adds that going on needs a rule that the text does not give, because Eq. 2957 then divides by a negative number or by 0. We keep the stop for that reason (reason C), and because heat-pump-part-load-data and extract-air-heat-pump-part-load-data do the same with the same warning.
     status: No official answer known. It changes no result of data that pass.
+    doubt: { level: medium, sign: outvoted, would_choose: only-a-message, against: 'The page asks for a message and not for a stop. Two judges chose that. A change should be made in the three components with this warning together.' }
   heat-asked-in-an-hour:
     kind: error
     question: Which heat does a machine give that goes on and off, the least of its power and of what?
@@ -267,6 +269,7 @@ readings:
     chosen: heat-asked
     because: >
       The sheet gives Qres_act no meaning. Equation 2954 (p. 1601) has the same formula with Qreq_act, and so has the general sheet for both ways of running (Eq. 1298, p. 816), whose algorithms this sheet takes over (reason A).
+      Two judges who saw only the pages chose this apart from each other, both 97 % sure.
     in_2012: The same formula has Qreq_act (p. 788).
     status: Equations 1298 and 2954 settle it.
   cop-below-full-load:
@@ -283,6 +286,7 @@ readings:
     because: >
       The right side is a COP times a number near 1, and Eq. 2960 needs COP_LR_net (reason B). The general sheet prints that name before the same formula (Eq. 1308, p. 817), and so does sheet 16.6 (Eq. 2585, p. 1468).
       Equation 2956 has two more names for the heat at full load, with and without “brut”. They differ only for a machine stopped by its limits, which gives nothing anyway.
+      Two judges who saw only the pages chose this apart from each other, both 98 % sure.
     in_2012: The formula has COP_LR_net (Eq. 1214, p. 787).
     status: Equation 1308 settles it.
   check-of-the-general-sheet:

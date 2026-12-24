@@ -57,6 +57,8 @@ def exists(component):
 
 # What the `meaning` of these inputs adds to their link
 TWO_HOURS_AGO = {'window-opening.theta_op_2'}
+# The link holds for the entries of the list with these words only. The others are for the user, or take any number
+ONLY_ENTRIES = {f'air-entering-a-group.{name}': ('origin', {'system', 'hall'}) for name in ('theta_o', 'omega_o')}
 
 
 class Links(year.Components):
@@ -83,7 +85,11 @@ class Links(year.Components):
         def followed(given):
             for name, (item, state, sources) in links.items():
                 key = f'{component.id}.{name}'
-                found = self.follow(key, item, sources, state, given[name])
+                value = given[name]
+                if key in ONLY_ENTRIES:
+                    other, words = ONLY_ENTRIES[key]
+                    value = [one for one, word in zip(value, given[other], strict=True) if word in words]
+                found = self.follow(key, item, sources, state, value)
                 if found is None:
                     self.unknown.add(key)
                     continue

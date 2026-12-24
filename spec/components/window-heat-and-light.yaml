@@ -37,9 +37,9 @@ constants:
 inputs:
   A_b: { unit: m**2, meaning: 'area of the window (p. 225)' }
   beta_b: { unit: '1', meaning: 'slope in degrees: 0 faces up, 90 is vertical' }
-  U_sp_vert: { unit: W/(m**2*K), meaning: 'thermal transmittance of the window without its protection in place, in vertical position' }
+  U_sp_vert: { unit: W/(m**2*K), from: air-warming-window-factors, meaning: 'thermal transmittance of the window without its protection in place, in vertical position. The link here and at U_ap_vert is for a window that lets fresh air in between its panes (sheet 16.1). For all others the value comes from the product' }
   U_sp_horiz: { unit: W/(m**2*K), meaning: the same in horizontal position }
-  U_ap_vert: { unit: W/(m**2*K), meaning: 'thermal transmittance of the window with its first protection in place, in vertical position. No effect without a protection' }
+  U_ap_vert: { unit: W/(m**2*K), from: air-warming-window-factors, meaning: 'thermal transmittance of the window with its first protection in place, in vertical position. No effect without a protection' }
   U_ap_horiz: { unit: W/(m**2*K), meaning: the same in horizontal position }
   other_side:
     unit: choice
