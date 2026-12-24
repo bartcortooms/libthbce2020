@@ -13,6 +13,7 @@ import { oneHour } from './picture-hour.ts'
 import { leave, yearOfEnergy, yearOfHeat, yearOfNeed } from './picture-year.ts'
 import { fitFirstScreen, forgetWords } from './first-screen.ts'
 import { ownForm } from './own-form.ts'
+import { drawPlan } from './plan-editor.ts'
 import { whyNodes } from './reasons.ts'
 import { endReplay } from './replay.ts'
 import { breadth, isNarrow } from './screen.ts'
@@ -82,6 +83,13 @@ export function renderStage() {
   document.body.dataset.near = String(state.near)
   root.dataset.narrow = isNarrow() as unknown as string
   document.body.dataset.describing = String(state.describing)
+  document.body.dataset.drawing = String(state.describing && state.drawing)
+  if (state.describing && state.drawing) {
+    leave()
+    root.style.minHeight = ''
+    drawPlan(root)
+    return renderYear()
+  }
   if (state.describing) {
     leave()
     const form = ownForm()

@@ -39,7 +39,7 @@ function glazed(clear: WindowType): WindowType {
  * by area: the walls keep their U, and what they lose has these two in it.
  */
 function withDoorAndBoxes(wall: House['envelope']['wall'], inputs: Inputs) {
-  const { surfaces, shape } = describedBy(inputs),
+  const { surfaces, shape, doorM2 } = describedBy(inputs),
     area = surfaces.walls.reduce((sum, { netM2 }) => sum + netM2, 0),
     along = shape.levels.flatMap(({ openings }) => openings).reduce((sum, { widthM }) => sum + widthM, 0),
     boxM2 = inputs.shutters ? along * typicalBox.heightM : 0,
@@ -47,14 +47,12 @@ function withDoorAndBoxes(wall: House['envelope']['wall'], inputs: Inputs) {
   if (!area) return wall
   return {
     ...wall,
-    uValue:
-      uValue +
-      ((typicalDoor.uValue - uValue) * typicalDoor.areaM2 + (typicalBox.uValue.inWall - uValue) * boxM2) / area,
+    uValue: uValue + ((typicalDoor.uValue - uValue) * doorM2 + (typicalBox.uValue.inWall - uValue) * boxM2) / area,
     source:
       wall.source +
       ' · ' +
       note(
-        `wall U = ${uValue} averaged with a door of ${typicalDoor.areaM2} m² (Ud = ${typicalDoor.uValue}) and ` +
+        `wall U = ${uValue} averaged with a door of ${Number(doorM2.toFixed(2))} m² (Ud = ${typicalDoor.uValue}) and ` +
           `${boxM2.toFixed(1)} m² of shutter boxes (Uc = ${typicalBox.uValue.inWall})`
       )
   }

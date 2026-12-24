@@ -269,6 +269,8 @@ export interface View {
   beside: '' | 'change' | 'calc'
   /** The questions about the visitor's house stand in the place of the picture. */
   describing: boolean
+  /** Its plan is drawn, in the place of those questions. */
+  drawing: boolean
   sheet: Sheet
 }
 /** The house as it was before a trial, with what it was compared with. */

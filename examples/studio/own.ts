@@ -1,9 +1,12 @@
 // A house that a visitor describes. Only the answers that were given are kept: everything else is assumed here, from
 // them, and stays marked as such. From both comes a shape in metres, which the library measures and the pictures draw.
-// A plan editor or an import can give such a shape as well.
+// The plan that a visitor draws is an answer as well: it then holds the walls, and the windows once one is placed.
 import { measureShape } from '../../dist/index.js'
 import { departments, zoneOf } from './departments.ts'
+import { indexOf, inner, measuresOf, sideOf, trouble, wallM } from './plan-house.ts'
+import { planText, readPlan } from './plan-text.ts'
 import type { HouseShape, ShapeOpening, ShapePoint, ShapeSurfaces } from '../../dist/index.js'
+import type { Level, Opening, Plan as DrawnPlan } from './plan-house.ts'
 import type { Inputs, Zone } from './types.ts'
 
 /** The sides of the house for somebody who stands in front of it. */
@@ -70,6 +73,8 @@ export type Decision = (typeof decisions)[number]
 export const askedInForm: readonly Decision[] = ['shutters', 'water']
 /** What is written of a described house: the answers that were given, and the settings that are decided. */
 export interface Own extends Partial<Answers> {
+  /** The drawn plan, in the text of plan-text.ts. It takes the place of the answers in `drawnKeys`. */
+  plan?: string
   decided?: Decision[]
 }
 
@@ -84,7 +89,8 @@ export const limits: Record<NumberAnswer, readonly [min: number, max: number, st
   pitch: [15, 55, 1],
   ceiling: [2.3, 3.2, 0.05],
   area: [30, 400, 1],
-  front: [0, 315, 45],
+  /** The questions offer steps of 45°, the plan steps of 5°. */
+  front: [0, 355, 5],
   rooms: [2, 7, 1],
   frontGlass: [0, 60, 0.5],
   rightGlass: [0, 60, 0.5],
@@ -127,10 +133,15 @@ export function rounded(key: NumberAnswer, value: number) {
   return Number((min + Math.round((Math.min(max, Math.max(min, value)) - min) / step) * step).toFixed(2))
 }
 
+/** The answers that a drawn plan gives in their place. The windows of the sides stay until one is placed on the plan. */
+export const lengthKeys = ['width', 'depth', 'corner', 'cutWidth', 'cutDepth'] as const
+export const glassKeys = ['frontGlass', 'rightGlass', 'backGlass', 'leftGlass'] as const
+
 /** One text for one description, so that two houses that are the same compare as the same. */
 export const write = (own: Own) =>
   JSON.stringify({
     ...Object.fromEntries(answerKeys.filter(key => own[key] !== undefined).map(key => [key, own[key]])),
+    ...(own.plan ? { plan: own.plan } : {}),
     ...(own.decided?.length ? { decided: decisions.filter(key => own.decided!.includes(key)) } : {})
   })
 /** The description without what is decided: that changes no figure. */
@@ -149,15 +160,15 @@ export function read(text: string): Own {
     const good =
       key === 'decided'
         ? Array.isArray(value) && value.every(item => decisions.includes(item as Decision))
-        : answerKeys.includes(key as Answer) && fits(key as Answer, value)
+        : key === 'plan'
+          ? typeof value === 'string' && planText(readPlan(value)) === value
+          : answerKeys.includes(key as Answer) && fits(key as Answer, value)
     if (!good) throw new RangeError('Unknown answer: ' + key)
   }
   return own
 }
 
 // ---- What is assumed of the rest
-/** Outside to inside of a wall. The example houses have the same. */
-export const wallM = 0.35
 export const floorM = 0.3
 /** Rooms under the slopes start above a low wall. */
 export const kneeM = 1
@@ -272,14 +283,29 @@ const usualWet = (rooms: number): Wet => (rooms > 5 ? 'two' : 'one')
 /** Width and depth of a house of some 80 to 110 m². */
 const sizes: Record<Storeys, readonly [number, number]> = { one: [12, 9], two: [9, 8], slopes: [10, 8] }
 /** Every answer: the ones given, and what is assumed of the others. What cannot stand beside another answer gives way. */
-export function settle(own: Own): Answers {
-  const { storeys = 'one', front = 0 } = own,
-    { width = sizes[storeys][0], depth = sizes[storeys][1] } = own,
-    corner = storeys === 'slopes' ? 'none' : (own.corner ?? 'none'),
-    cutWidth = wing(own.cutWidth ?? Math.round(width * 4) / 10, width),
-    cutDepth = wing(own.cutDepth ?? Math.round(depth * 4) / 10, depth),
+export const settle = (own: Own): Answers => settled(own).answers
+/** The walls of the questions, or those of a drawn plan. */
+function lengthsOf(own: Own, drawn: DrawnPlan | undefined): Plan & Pick<Answers, 'storeys'> {
+  const lengths = drawn && measuresOf(drawn),
+    // Rooms under the slopes need a rectangle, whatever a file says.
+    storeys = own.storeys === 'slopes' && drawn && drawn.pts.length > 4 ? 'two' : (own.storeys ?? 'one'),
+    { width = sizes[storeys][0], depth = sizes[storeys][1] } = lengths ?? own
+  return {
+    storeys,
+    width,
+    depth,
+    corner: storeys === 'slopes' ? 'none' : ((lengths ?? own).corner ?? 'none'),
+    cutWidth: lengths?.cutWidth ?? wing(own.cutWidth ?? Math.round(width * 4) / 10, width),
+    cutDepth: lengths?.cutDepth ?? wing(own.cutDepth ?? Math.round(depth * 4) / 10, depth)
+  }
+}
+/** The answers without the windows that stand on a drawn plan. */
+function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
+  const { front = 0 } = own,
+    lengths = lengthsOf(own, drawn),
+    { storeys } = lengths,
     pitch = own.pitch ?? (storeys === 'slopes' ? 45 : 35),
-    plan = { width, depth, corner, cutWidth, cutDepth, storeys, pitch },
+    plan = { ...lengths, pitch },
     most = total(floorsOf(plan)),
     area = Math.min(own.area ?? Math.round(most * kept), Math.floor(most)),
     { rooms = Math.min(7, Math.max(2, Math.round(area / 25) + 1)) } = own
@@ -314,6 +340,74 @@ export function settle(own: Own): Answers {
   }
   for (const name of free) answers[`${name}Glass`] = Math.min(given(name), mostGlass(answers, name))
   return answers
+}
+
+// ---- The windows that stand on a drawn plan
+/** What the plan holds for each storey of a house. */
+export const levelsOf = ({ storeys }: Pick<Answers, 'storeys'>): Level[] =>
+  storeys === 'one' ? ['ground'] : ['ground', storeys]
+export const roomFor = ({ ceiling, pitch }: Pick<Answers, 'ceiling' | 'pitch'>) => ({ ceiling, pitch, knee: kneeM })
+/** Whether a joined house stands against a wall. It does not reach into the missing corner of an L. */
+export const isJoined = (answers: Answers, plan: DrawnPlan, i: number) =>
+  answers[`${sideOf(plan, i)}Beside`] === 'joined' && !inner(plan, i)
+/** The openings of the plan that this house has, and those that it cannot have as it stands. */
+function standing(plan: DrawnPlan, answers: Answers) {
+  const here = levelsOf(answers),
+    all = plan.openings.filter(
+      ({ level, wall }) => here.includes(level) && !isJoined(answers, plan, indexOf(plan, wall))
+    ),
+    left = all.filter(opening => trouble(plan, opening, roomFor(answers)))
+  return { kept: all.filter(opening => !left.includes(opening)), left }
+}
+const asWindow = (plan: DrawnPlan, { id, wall, kind, at, w, h, sill }: Opening): ShapeOpening => {
+  const i = indexOf(plan, wall),
+    aside = inner(plan, i)
+  return {
+    id,
+    sideId: sideOf(plan, i) + (aside ? '-inner' : ''),
+    typeId: (kind === 'bay' ? 'clear' : 'casement') + (aside ? '-corner' : ''),
+    startM: at,
+    sillM: sill,
+    widthM: w,
+    heightM: h
+  }
+}
+interface Settled {
+  answers: Answers
+  /** The windows of each storey, and the part of them that the visitor did not place on a plan. */
+  openings: ShapeOpening[][]
+  plan: DrawnPlan | undefined
+  /** Openings of the plan that are not counted, because the house no longer has room for them. */
+  left: Opening[]
+  /** The entrance doors, in m². */
+  doorM2: number
+}
+function settled(own: Own): Settled {
+  const plan = own.plan ? readPlan(own.plan) : undefined,
+    answers = assume(own, plan),
+    openings = windowsOf(answers, layOut(answers).sides)
+  if (!plan?.placed.length) return { answers, openings, plan, left: [], doorM2: typicalDoor.areaM2 }
+  const { kept, left } = standing(plan, answers),
+    doors = kept.filter(({ kind }) => kind === 'door')
+  levelsOf(answers).forEach((level, i) => {
+    if (plan.placed.includes(level))
+      openings[i] = kept
+        .filter(opening => opening.level === level && opening.kind !== 'door')
+        .map(opening => asWindow(plan, opening))
+  })
+  for (const name of sideNames)
+    answers[`${name}Glass`] = total(
+      openings
+        .flat()
+        .filter(({ sideId }) => sideId.split('-')[0] === name)
+        .map(({ widthM, heightM }) => widthM * heightM)
+    )
+  return {
+    ...{ answers, openings, plan, left },
+    doorM2: doors.length
+      ? total(doors.map(({ w, h, assumed }) => (assumed ? typicalDoor.areaM2 : w * h)))
+      : typicalDoor.areaM2
+  }
 }
 
 // ---- The windows, placed on the walls
@@ -411,12 +505,11 @@ function windowsOf(answers: Answers, sides: Side[]) {
 }
 
 /** The described house as a shape of the library. */
-export function shapeOf(answers: Answers): HouseShape {
+export function shapeOf(answers: Answers, openings = windowsOf(answers, layOut(answers).sides)): HouseShape {
   const { outline, sides } = layOut(answers),
     { storeys, ceiling, area, rooms, pitch, cutWidth, cutDepth } = answers,
     floors = floorsOf(answers),
-    byFloor = roomsBy(rooms, floors.length),
-    openings = windowsOf(answers, sides)
+    byFloor = roomsBy(rooms, floors.length)
   const levels = floors.map((floor, i) => ({
     heightM: storeys === 'slopes' && i === 1 ? kneeM : ceiling,
     habitableM2: (area * floor) / total(floors),
@@ -460,23 +553,24 @@ export function shapeOf(answers: Answers): HouseShape {
 }
 
 // ---- What the rest of the page asks
-interface Described {
+export interface Described extends Omit<Settled, 'openings'> {
   own: Own
-  answers: Answers
   shape: HouseShape
   surfaces: ShapeSurfaces
   /** Habitable area of each floor. */
   floors: number[]
+}
+export function describe(own: Own): Described {
+  const { openings, ...rest } = settled(own),
+    shape = shapeOf(rest.answers, openings)
+  return { own, ...rest, shape, surfaces: measureShape(shape), floors: shape.levels.map(level => level.habitableM2) }
 }
 const recent = new Map<string, Described>()
 /** The description behind the settings of a house. The last ones stay, because the page asks for them all the time. */
 export function describedBy({ own: text }: Pick<Inputs, 'own'>): Described {
   const known = recent.get(text)
   if (known) return known
-  const own = read(text || '{}'),
-    answers = settle(own),
-    shape = shapeOf(answers),
-    made = { own, answers, shape, surfaces: measureShape(shape), floors: shape.levels.map(level => level.habitableM2) }
+  const made = describe(read(text || '{}'))
   if (recent.size >= 20) recent.delete(recent.keys().next().value!)
   recent.set(text, made)
   return made

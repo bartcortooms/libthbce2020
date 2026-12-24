@@ -96,6 +96,7 @@ A study or a declaration of your own has at most its climate to set, and the pag
 
 - **A figure is there before the first answer.** Every question has an assumed value and says so. An answer replaces it, and **supposer · assume** gives it back. The headline and the list count what is still assumed.
 - **Three questions come first**: department, outside dimensions, storeys. Four folded parts hold the rest: orientation, shape and roof; windows and neighbours on each side; shutters and hot water; area, rooms and altitude. Insulation and the other equipment are the settings beside them, and are asked nowhere else: each row says whether its value is assumed, and a choice decides it.
+- **The plan can be drawn.** See [below](#draw-the-plan).
 - **What is not decided gives a range.** Each open setting is calculated at every choice, then the best of all together and the worst of all together. Both ends are calculated years.
 - **Automatic shutters give a range, never one figure.** They close by a light and a temperature that somebody sets, the method has no usual value for them, and a visitor rarely knows them. The house is calculated at both ends of what products offer: 10 000 lux and 24 °C, or 80 000 lux and 26 °C. The tabs, the list of choices and the answer to a trial give the lowest and the highest. The headline says so when the setting decides whether a ceiling is exceeded. The pictures and the accounts can only show one year: they show shutters that close often, and say it.
 - **How far it can be is said under the figures.** Against [real studies](any-shape.md#how-close-the-form-of-the-atelier-comes-to-a-real-study) of houses described this way, the Bbio was from 37 % too low to 13 % too high, and the DH from 10 % too low to 175 % too high.
@@ -108,7 +109,7 @@ A study or a declaration of your own has at most its climate to set, and the pag
 | Shape | A rectangle or an L, sides of 5 to 20 m outside | Walls of 35 cm, areas and junctions from [`measureShape`](any-shape.md) |
 | Storeys | One, a full upper floor, or rooms under the slopes | Rooms under the slopes: a rectangle, a front that faces a cardinal point, a knee wall of 1 m, no roof windows |
 | Roof | Flat, or pitched over an unheated attic | |
-| Windows | An area for each side | Spread evenly over the walls and floors of that side, and never more than they take |
+| Windows | An area for each side, or drawn on the plan | Spread evenly over the walls and floors of that side, and never more than they take |
 | Beside each side | Nothing, a joined house, a house or trees at a distance | A party wall loses nothing. A house of 7 m or trees of 8 m, bare in winter, hide part of the sky |
 | Shutters | None, by hand, motorised, automatic | A motor changes how often people close them. Automatic ones are calculated at both ends of their setting |
 | Hot water | The heat pump of the heating, a heat pump water heater, an electric tank, gas | Tanks of 200 L. While the heating is only assumed, it follows the answer: gas is then a boiler for both |
@@ -117,7 +118,27 @@ A study or a declaration of your own has at most its climate to set, and the pag
 
 The equipment of the example is fitted into the rooms. A humidity-controlled system is offered where one is assessed for these rooms. A stove heats 100 m² at most and a split 100 m² a floor. When an answer rules out the present equipment, the page takes other equipment and says why.
 
-The page says that the result is an estimate and not certified, and that an older house is judged by the rules for new ones, which is not its DPE. The answers are kept as data in `examples/studio/own.ts`, apart from the form. They become a `HouseShape` of the library, which a plan editor or an import could write as well.
+The page says that the result is an estimate and not certified, and that an older house is judged by the rules for new ones, which is not its DPE. The answers are kept as data in `examples/studio/own.ts`, apart from the form. They become a `HouseShape` of the library, which an import could write as well.
+
+#### Draw the plan
+
+**Dessiner le plan · Draw the plan**, under the first questions, puts the plan in the place of the questions and the settings. It serves someone with a paper plan, or who knows where the windows are.
+
+- **It starts from the answers.** Walls and windows stand where the calculation has them. What nobody said is grey, and becomes dark when it is typed, pulled or confirmed.
+- **Every length is a field** beside its wall. Typed round the house in the order of the tab key, a length never changes one typed before. A wall, a corner, a window, a door and the north can be pulled, or moved with the arrow keys (0.10 m, with Shift 1 m).
+- **Taper le tour · Type the round** goes round a paper plan: a length and a direction for each wall. The page works out the last two and asks whether the plan says the same.
+- **It is the same description as the form.** A rectangle whose windows were not touched goes back to the questions. Of a plan that says more, the form shows the lengths and the windows in words, without fields that would write over them. **Revenir aux questions courtes · Back to the short questions** turns the windows into an area for each side again, and can be taken back.
+- **The figures follow** by the calculation of the form, with its town, insulation, equipment and shutters.
+- **What cannot be done says why**, in one line under the plan: a second missing corner, an L with rooms under the slopes, two windows in one place. An opening that no longer fits after an answer in the form is red, is not counted, and the page says so.
+
+| On the plan | What the calculation does with it |
+| --- | --- |
+| Outline | A rectangle or an L, wings of 2 m at least, walls of 40 m at most. An upper floor has the same walls |
+| Windows and sliding doors | Where they stand, with their width, height and sill. The two kinds are the casements and the sliding windows of the form |
+| Entrance door | Its area is averaged into the U of the walls, with the assumed Ud. Its place has no effect. With none on the plan the assumed door is counted |
+| Until one opening is changed | The openings are assumed again for each new outline |
+
+A garage, an upper floor with walls of its own and roof windows are not offered yet. In `examples/studio`, `plan-house.ts` holds the geometry, `plan-text.ts` the short text in which a plan is saved, `plan-own.ts` the way between questions and plan, and the other `plan-*.ts` what is on screen.
 
 ### Try a change
 

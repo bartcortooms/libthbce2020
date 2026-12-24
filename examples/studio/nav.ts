@@ -8,6 +8,7 @@ interface Step {
   fig: View['fig']
   beside: View['beside']
   describing: boolean
+  drawing: boolean
   open: boolean
 }
 const where = (): Step => ({
@@ -15,13 +16,20 @@ const where = (): Step => ({
   fig: state.fig,
   beside: state.beside,
   describing: state.describing,
+  drawing: state.drawing,
   open: phone() && state.sheet === 'house'
 })
 const words = { bbio: 'bbio', dh: 'dh', cep: 'cep' },
   beside = { '': 'image', change: 'changer', calc: 'calcul' }
 const address = (step: Step) =>
   '#/' +
-  [step.house ? 'ma-maison' : 'exemple', step.describing ? 'decrire' : '', words[step.fig], beside[step.beside]]
+  [
+    step.house ? 'ma-maison' : 'exemple',
+    step.describing ? 'decrire' : '',
+    step.drawing ? 'plan' : '',
+    words[step.fig],
+    beside[step.beside]
+  ]
     .filter(Boolean)
     .join('/')
 const { hash } = globalThis.location ?? { hash: '' }
@@ -47,10 +55,10 @@ export function keepStep() {
 }
 addEventListener('popstate', ({ state: entry }) => {
   if (!entry?.step) return
-  const { house, fig, beside, describing, open } = entry.step as Step
+  const { house, fig, beside, describing, drawing = false, open } = entry.step as Step
   if (house !== state.house && state.houses.some(({ id }) => id === house)) show(house)
   Object.assign(state, entry.moment)
   // The step on screen is that of the entry: nothing new is written.
-  go({ fig, beside, describing, panel: '', sheet: open ? 'house' : '' })
+  go({ fig, beside, describing, drawing, panel: '', sheet: open ? 'house' : '' })
   last = JSON.stringify(where())
 })

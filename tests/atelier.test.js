@@ -1968,7 +1968,8 @@ describe('A described house', () => {
     for (const text of [
       '{"width":3}',
       '{"width":"10"}',
-      '{"front":30}',
+      '{"front":32}',
+      '{"plan":"e1200"}',
       '{"place":"99"}',
       '{"x":1}',
       '[]',
