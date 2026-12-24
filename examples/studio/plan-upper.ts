@@ -164,7 +164,7 @@ export interface LowerFacts {
   rise: number
   most: number
   outerM2: number
-  /** Of its edge along the outer walls, inside, what does not lie under the eaves but along an end of the slopes. */
+  /** Of its edge along the outer walls, inside, what does not lie under the eaves but along an open end of the slopes. */
   gableM: number
   /** For each upper wall that steps back, the part of it that this roof hides. */
   hidden: { wall: number; areaM2: number }[]
@@ -218,8 +218,9 @@ export function lowerFacts(upper: Floor, ground: Floor, lower: LowerRoof, above:
             free = !corner || !turns(upper, steps, i, u > 0.005)
           // Beside a part that goes less far, only the difference is seen.
           if (!free) return
+          if (corner && above.joined(way, at)) return
           gableM += Math.max(0, depth - (beside?.depth ?? wallM))
-          if (!(corner && above.joined(way, at))) gables += (Math.max(0, depth - (beside?.depth ?? 0)) * rise) / 2
+          gables += (Math.max(0, depth - (beside?.depth ?? 0)) * rise) / 2
         }
       end(from, [-t[0], -t[1]], close(list[k - 1]?.to ?? -1, from) ? list[k - 1] : undefined)
       end(to, t, close(list[k + 1]?.from ?? -1, to) ? list[k + 1] : undefined)

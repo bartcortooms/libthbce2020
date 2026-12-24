@@ -2325,7 +2325,18 @@ describe('A described house', () => {
     expect([1, 2, 3, 4, 5].map(inertia => psi(two, { inertia }).intermediateFloor)).toEqual([
       0.16, 0.16, 0.26, 0.26, 0.26
     ])
-    for (const { source } of Object.values(of(two)))
+    // Between two houses: half of 0.39 at the fronts, half of 0.215 under an attic. What is left of the roof is eaves.
+    const row = { ...two, leftBeside: 'joined', rightBeside: 'joined' }
+    expect(psi(row)).toMatchObject({ partyWallCorner: 0.195, partyWallRoof: 0.1075, wallFloor: 0.16, wallRoof: 0.04 })
+    expect(psi(row)).not.toHaveProperty('partyWallFloor')
+    // One gable of 7.3 m in an open edge of 23.9 m.
+    expect(psi({ ...two, leftBeside: 'joined' }).wallRoof).toBeCloseTo(0.04 + (0.03 * 7.3) / 23.9, 9)
+    expect(psi({ ...row, roof: 'flat' }).partyWallRoof).toBe(0.01)
+    expect(psi({ ...row, storeys: 'slopes' })).toMatchObject({
+      partyWallRoof: 0.025,
+      wallRoof: expect.closeTo(0.04, 9)
+    })
+    for (const { source } of [...Object.values(of(two)), ...Object.values(of(row))])
       expect(source).toMatch(/Th-U 5\/5.* p\. \d+|Avis Technique|of our own/)
   })
   // Worked out by hand from the tables of Annexe IV. 1.2 × 1.2 m: Ks = 0.6 / 0.2 = 3 and K = 0.6 / 0.35 = 1.714.

@@ -24,6 +24,21 @@ export const usual = {
   /** With 6 cm of insulation behind it; 2 to 10 cm give 0.13 to 0. The lintel and the jambs have 0 (p. 79). */
   sill: { psi: 0.04, source: thU + 'p. 78' }
 } as const
+/**
+ * A wall that two houses share: one wall of masonry, 20 cm thick. The guide "Exemples de solutions acoustiques" of the ministry
+ * (January 2014) shows it in three of its four solutions for terraced houses of masonry and concrete, and two leaves with a gap in
+ * the other. Th-U has no coefficient for two leaves. ψ is that of the whole junction, for both houses.
+ */
+export const shared = {
+  /** With a front of masonry of 15 to 30 cm: 0.36 to 0.41. */
+  facade: { psi: 0.39, source: thU + 'p. 72' },
+  /** 0.05 where the wall stops under the light ceiling, 0.38 where it rises into the attic. The guide has both. */
+  attic: { psi: 0.215, source: thU + 'p. 67, middle of the two cases' },
+  /** The wall stops under the slopes. */
+  slope: { psi: 0.05, source: thU + 'p. 67' },
+  /** The wall stops under a slab that is insulated above. */
+  flatRoof: { psi: 0.02, source: thU + 'p. 66' }
+} as const
 /** Values of our own: no source was found for these three. */
 export const ours = {
   ridge: { psi: 0.05, source: 'teaching value of our own' },
@@ -39,23 +54,26 @@ function junction({ psi, source }: { psi: number; source: string }) {
   return { psiValue: psi, sfC: sun, sfE: sun, source: 'Atelier described house — ' + source }
 }
 /**
- * The share of the edge of a pitched roof that lies along its gables. It is read from the floor under that roof, which for a
- * drawn house can be smaller than the ground floor.
+ * The share of the outdoor edge of a pitched roof that lies along its gables. It is read from the floor under that roof, which
+ * for a drawn house can be smaller than the ground floor. The edge along a joined house has a coefficient of its own.
  */
 function gableShare(inputs: Inputs) {
   const { answers, surfaces, shape } = describedBy(inputs),
-    { wallRoof, ridge } = surfaces.bridgesM
-  if (answers.storeys === 'slopes') return 1 - (2 * ridge) / wallRoof
-  const floor = { pts: (shape.levels.at(-1)!.outline ?? shape.outline).map(({ xM, yM }): XY => [xM, yM]) },
+    { wallRoof, ridge } = surfaces.bridgesM,
+    open = wallRoof - (surfaces.partyBridgesM?.wallRoof ?? 0),
+    top = shape.levels.at(-1)!,
+    floor = { pts: (top.outline ?? shape.outline).map(({ xM, yM }): XY => [xM, yM]) },
     count = floor.pts.length,
     lengths = floor.pts.map((_, i) => lengthOf(floor, i)),
     hollow = floor.pts.findIndex((_, i) => inside(floor, i)),
     // Where the roof ends: the short sides of a rectangle, or the end of each wing of an L.
-    ends =
-      hollow < 0
-        ? [Math.min(...lengths), Math.min(...lengths)]
-        : [lengths[(hollow + count - 2) % count], lengths[(hollow + 1) % count]]
-  return ends.reduce((sum, end) => sum + end - 2 * wallM, 0) / wallRoof
+    across = lengths[0] >= lengths[1] ? [1, 3] : [0, 2],
+    ends = (hollow < 0 ? across : [(hollow + count - 2) % count, (hollow + 1) % count]).filter(
+      i => (top.sides ?? shape.sides)[i].beyond === 'OUTSIDE'
+    ),
+    // Under slopes over heated rooms the edge of a gable goes up to the ridge and down.
+    edge = (i: number) => (answers.storeys === 'slopes' ? (wallRoof - 2 * ridge) / 2 : lengths[i] - 2 * wallM)
+  return open > 1e-9 ? ends.reduce((sum, i) => sum + edge(i), 0) / open : 0
 }
 const slopedEdge = (share: number) => ({
   psi: usual.eaves.psi + (usual.gable.psi - usual.eaves.psi) * share,
@@ -73,7 +91,12 @@ function besideHouse(inputs: Inputs, floor: { psi: number; source: string }) {
     ...(lower && surfaces.step
       ? {
           lowerWallRoof: junction(
-            lower.kind === 'flat' ? ours.flatRoof : slopedEdge(lower.gableM / surfaces.step.lowerWallRoofM)
+            lower.kind === 'flat'
+              ? ours.flatRoof
+              : slopedEdge(
+                  lower.gableM /
+                    Math.max(1e-9, surfaces.step.lowerWallRoofM - (surfaces.partyBridgesM?.lowerWallRoof ?? 0))
+                )
           ),
           // The upper wall stands on the edge of the floor between the levels, with the lower ceiling on its other side.
           roofStep: junction({ ...floor, source: floor.source + ', taken for the foot of an upper wall too' })
@@ -81,6 +104,14 @@ function besideHouse(inputs: Inputs, floor: { psi: number; source: string }) {
       : {}),
     ...(shape.garage ? { garageEdge: junction(ours.garageEdge) } : {})
   }
+}
+/** Each house takes half (Annexe IV §5.3: ψ1 = ψ2 = 0.5 ψ). The slab has no value for this place, and keeps that of an outdoor wall. */
+const half = ({ psi, source }: { psi: number; source: string }) =>
+  junction({ psi: psi / 2, source: source + ', half for each house' })
+function besideNeighbour({ answers, surfaces }: ReturnType<typeof describedBy>) {
+  if (!surfaces.partyBridgesM) return {}
+  const top = answers.storeys === 'slopes' ? shared.slope : answers.roof === 'attic' ? shared.attic : shared.flatRoof
+  return { partyWallCorner: half(shared.facade), partyWallRoof: half(top) }
 }
 export function junctionsOf(inputs: Inputs): ShapedHouse['envelope']['junctions'] {
   // A light or very light construction has a light floor between its levels.
@@ -92,6 +123,7 @@ export function junctionsOf(inputs: Inputs): ShapedHouse['envelope']['junctions'
     insideCorner: junction(usual.insideCorner),
     intermediateFloor: junction(floor),
     ridge: junction(ours.ridge),
-    ...besideHouse(inputs, floor)
+    ...besideHouse(inputs, floor),
+    ...besideNeighbour(describedBy(inputs))
   }
 }

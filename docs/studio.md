@@ -113,7 +113,7 @@ A study or a declaration of your own has at most its climate to set, and the pag
 | Storeys | One, a full upper floor, or rooms under the slopes | Rooms under the slopes: a rectangle, a front that faces a cardinal point, a knee wall of 1 m, no roof windows |
 | Roof | Flat, or pitched over an unheated attic | |
 | Windows | An area for each side, or drawn on the plan | Spread evenly over the walls and floors of that side, and never more than they take |
-| Beside each side | Nothing, a joined house, a house or trees at a distance | A party wall loses nothing. A house of 7 m or trees of 8 m, bare in winter, hide part of the sky |
+| Beside each side | Nothing, a joined house, a house or trees at a distance | A party wall loses nothing, only its edges do. A house of 7 m or trees of 8 m, bare in winter, hide part of the sky |
 | Shutters | None, by hand, motorised, automatic | A motor changes how often people close them. Automatic ones are calculated at both ends of their setting |
 | Hot water | The heat pump of the heating, a heat pump water heater, an electric tank, gas | Tanks of 200 L. While the heating is only assumed, it follows the answer: gas is then a boiler for both |
 | When the tank heats | At any time, at night from 0 to 5 h, in the afternoon from 11 to 17 h | The three programmes of the method (Annexe III, Eqs. 1810 to 1812). Not asked for the heat pump water heater, nor for an electric tank above 100 m²: a few hours a day may leave them cold, and the calculation then stops ([below](#the-hot-water-of-a-described-house)) |
@@ -138,6 +138,10 @@ Heat escapes where walls, floors and roof meet. The form does not ask how these 
 | Inside corner | 0.16 | By the insulation of the wall: 0.14 to 0.18 | Th-U 5/5, p. 70 |
 | Window sill | 0.04 | 6 cm of insulation behind it; 2 to 10 cm give 0.13 to 0 | Th-U 5/5, p. 78 |
 | Lintel and jambs | 0 | Window in line with the insulation | Th-U 5/5, p. 79 |
+| Shared wall and front | 0.195 | Half of 0.39, masonry of 20 cm on masonry: 0.36 to 0.41 | Th-U 5/5, p. 72 |
+| Shared wall and light ceiling under an attic | 0.11 | Half of 0.215, between a wall that stops under the ceiling (0.05) and one that rises into the attic (0.38) | Th-U 5/5, p. 67 |
+| Shared wall and slope, or flat roof | 0.025 and 0.01 | Half of 0.05 and 0.02, the wall stops under it | Th-U 5/5, pp. 67 and 66 |
+| Shared wall and ground slab | 0.16 | That of an outdoor wall, **no source used** for this place | |
 | Ridge | 0.05 | **Our own teaching value**, no source found | |
 | Edge of a flat roof | 0.18 | **Our own teaching value**, that of the example house | |
 | Drawn house: wall and lower roof | 0.04 and 0.07, or 0.18 | As for the main roof, by the eaves and the ends of the lower slopes, or a flat roof | As above |
@@ -147,6 +151,8 @@ Heat escapes where walls, floors and roof meet. The form does not ask how these 
 The lengths of eaves and gables come from the floor under each roof as it is drawn: an upper floor of its own shape has its own gables.
 
 **How they were chosen.** The details come from the [solution for single houses](https://www.ecologie.gouv.fr/sites/default/files/documents/dgaln_solution_technique_maison_individuelle-2.pdf) that the ministry approved in 2008 (pp. 6 and 7), without those it gives no points. Where the form does not know a dimension, the value is the middle of the published range. A legal limit is never taken as a usual value, nor are the defaults of Annexe IV §5.3, which the text calls unfavourable. No study of a real house was used to choose.
+
+**A wall shared with a joined house** is taken as one wall of masonry, 20 cm thick, and each house counts half of its junctions, as Annexe IV §5.3 divides them (ψ1 = ψ2 = 0.5 ψ). The ministry's [examples of acoustic solutions](https://www.ecologie.gouv.fr/sites/default/files/documents/dgaln_exemples_de_solutions_acoustiques_janvier_2014.pdf) of 2014 show a single wall in solutions 12, 13 and 15 for terraced houses, and two leaves with 3 cm of soft material between them in solution 14. We found no source that says which is more common, and Th-U gives no coefficient for two leaves. For the slab on the ground it has no cross wall. Only the default of Annexe IV §5.3 exists there (0.24, so 0.12 for each house), and defaults are not used here. The floor between the levels loses nothing along the shared wall.
 
 **What the sources are worth.** Th-U 5/5 is an older edition of the rules (*Règles Th-U, fascicule 5/5, Ponts thermiques*, 2001, for the regulation of 2000), read in an [unofficial copy](http://goldfinger.007.free.fr/RT2000/Th-U/Regles%20TH-U%205_5.pdf). Its values are defaults too, but one for each detail and thickness. The [Avis Technique](https://www.rector.fr/wp-inside/uploads/2022/12/atec-rupteurs-thermomax-thermosten-3-1-16-8868_v3.pdf) covers the products of one maker. The ministry's list says which details are accepted and not how common they are. A floor between levels without thermal breaks (0.72 to 0.78, Th-U 5/5, p. 47) would exceed the 0.6 that [article 22](https://aida.ineris.fr/reglementation/arrete-040821-relatif-exigences-performance-energetique-environnementale) allows on average.
 

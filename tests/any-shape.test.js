@@ -146,14 +146,20 @@ describe('house of any shape', () => {
     expect(measureShape(shape).atticOuterM2).toBeCloseTo((10 * 2 + 2) / Math.cos(Math.PI / 4) + 2, 9)
   })
 
-  it('takes a party wall out of the losses, and keeps the floor and its junctions whole', async () => {
+  it('takes a party wall and the floor behind it out of the losses, and keeps the other junctions', async () => {
     const free = plan(), joined = plan({ west: { beyond: 'HEATED_NEIGHBOUR' } })
     free.levels[1].openings.pop()
     joined.levels[1].openings.pop()
     const [a, b] = [measureShape(free), measureShape(joined)]
     expect(b.partyWallsM2).toBeCloseTo(9 * 4.9, 9)
     expect(a.grossWallsM2 - b.grossWallsM2).toBeCloseTo(9 * 4.9, 9)
-    expect(b.bridgesM).toEqual(a.bridgesM)
+    // Of the 38 m around the floor between the levels, 9 m lie between two heated houses (Annexe IV §1.3.4).
+    expect(a.bridgesM.intermediateFloor).toBeCloseTo(38, 9)
+    expect(b.bridgesM.intermediateFloor).toBeCloseTo(29, 9)
+    // The slab touches the ground, the ceiling the attic, and both corners an outdoor wall.
+    expect({ ...b.bridgesM, intermediateFloor: 0 }).toEqual({ ...a.bridgesM, intermediateFloor: 0 })
+    expect(a.partyBridgesM).toBeUndefined()
+    expect(b.partyBridgesM).toEqual({ wallFloor: expect.closeTo(9, 9), wallRoof: expect.closeTo(9, 9), corners: expect.closeTo(2 * 4.9, 9), lowerWallRoof: 0 })
     const house = exampleHouse('air-water'), climate = teachingClimate(siteOf(house))
     const walls = declareShape(shaped({ ...house, inertia: { ...house.inertia } }, joined), climate).building.envelope.walls
     expect(walls.map(wall => wall.name)).not.toContain('west')
@@ -161,6 +167,29 @@ describe('house of any shape', () => {
     const [alone, between] = [await figures(compileShape(shaped(house, free), climate)), await figures(compileShape(shaped(house, joined), climate))]
     expect(between[0]).toBeLessThan(alone[0])
     expect(between[2]).toBeLessThan(alone[2])
+  })
+
+  it('gives a house in a row its own junctions along both neighbours', () => {
+    // 8 × 10 m outside, so 7.3 × 9.3 m inside, on two storeys of 2.5 m.
+    const beside = { beyond: 'HEATED_NEIGHBOUR' }, two = [1, 2].map(i => ({ heightM: 2.5, habitableM2: 60, mainRooms: 2, openings: [opening('w' + i, 'south', 'clear', 4, 2)] }))
+    const house = roof => box(7.3, 9.3, { sides: sides(names, { west: beside, east: beside }), intermediateFloorM: 0.3, levels: two, roof })
+    const { bridgesM, partyBridgesM } = measureShape(house({ kind: 'FLAT' }))
+    expect(bridgesM).toMatchObject({ wallFloor: expect.closeTo(33.2, 9), wallRoof: expect.closeTo(33.2, 9), intermediateFloor: expect.closeTo(14.6, 9), outsideCorners: 20 })
+    expect(partyBridgesM).toEqual({ wallFloor: expect.closeTo(18.6, 9), wallRoof: expect.closeTo(18.6, 9), corners: 20, lowerWallRoof: 0 })
+    const example = exampleHouse('air-water'), climate = teachingClimate(siteOf(example))
+    const lost = patch => {
+      const input = shaped(example, house({ kind: 'FLAT' }))
+      Object.assign(input.envelope, { junctions: { ...junctions, ...patch } })
+      return declareShape(input, climate).building.envelope.linearThermalBridges.reduce((total, { psiValue, length }) => total + psiValue * length, 0)
+    }
+    expect(lost({})).toBeCloseTo(33.2 * 0.18 + 33.2 * 0.12 + 20 * 0.08 + 14.6 * 0.2, 9)
+    expect(lost({ partyWallRoof: junction(0.1, 0, 'half'), partyWallCorner: junction(0.19, 0, 'half') }))
+      .toBeCloseTo(14.6 * 0.18 + 18.6 * 0.1 + 33.2 * 0.12 + 20 * 0.19 + 14.6 * 0.2, 9)
+    expect(lost({ partyWallFloor: junction(0.12, 0, 'the same') })).toBeCloseTo(lost({}), 9)
+    // Under slopes of 40° with the ridge from east to west, the neighbours stand against the gables: two rakes each.
+    const slopes = measureShape(house({ kind: 'HEATED_GABLE', pitchDegrees: 40, ridgeAlong: 'x' }))
+    expect(slopes.partyBridgesM.wallRoof).toBeCloseTo(4 * 4.65 / Math.cos(pitch), 9)
+    expect(slopes.bridgesM.wallRoof - slopes.partyBridgesM.wallRoof).toBeCloseTo(2 * 7.3, 9)
   })
 
   it('turns the house, and lays the shade of a neighbour in front of one side', async () => {

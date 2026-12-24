@@ -2,6 +2,21 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.6.0
+
+### Calculated results
+
+- **A house of two levels with a party wall** loses less through `compileShape`: the floor between the levels no longer counts as a junction where a heated neighbour stands against both levels (Annexe IV §1.3.4). A house of 8 × 10 m between two neighbours had 33.2 m of it and has 14.6 m. (AMB-084)
+- **Atelier: a described house with a joined house beside it** takes published coefficients for the edges of the shared wall, half for each house. The example houses do not change.
+
+The 21 examples keep their results.
+
+### Declarations and interface
+
+Added:
+
+- `ShapeEnvelope.junctions` accepts `partyWallFloor`, `partyWallRoof` and `partyWallCorner`. Without them these edges keep the junction of an outdoor wall. `measureShape` returns their lengths as `partyBridgesM`.
+
 ## 0.5.0
 
 ### Calculated results
