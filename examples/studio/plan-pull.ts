@@ -155,6 +155,8 @@ export function listen(svg: SVGElement, redraw: () => void) {
       ...{ from: metresAt(event), plan: seen().plan, moved: false }
     }
     svg.setPointerCapture(event.pointerId)
+    // The arrow keys go on with what the hand took. Leaving a length may have drawn the plan again, so it is looked up.
+    svg.querySelector<SVGElement>(`[data-key="${node.dataset.key}"]`)?.focus({ preventScroll: true })
   })
   svg.addEventListener('pointermove', event => {
     if (!drag || (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 4)) return

@@ -1063,6 +1063,13 @@ describe('The plan of the visitor’s house', () => {
     await page.locator('[data-key="plan-undo"]').click()
     await calculated(page)
     expect((await lengths(page))[0]).toBe('12,00')
+    // The arrow keys go on with the window that was clicked.
+    const bay = page.locator('[data-key="plan-opening-g0"]')
+    await bay.click()
+    const before = (await bay.boundingBox()).x
+    await page.keyboard.press('ArrowLeft')
+    await calculated(page)
+    expect((await bay.boundingBox()).x).toBeLessThan(before)
     expect(errors).toEqual([])
     await close()
   })

@@ -168,13 +168,22 @@ function dropPlan() {
   draw()
 }
 /** The way to the plan, beside the questions it takes over. */
-const planEntry = ({ plan }: Described) => [
+const planEntry = ({ plan, left }: Described) => [
   h(
     'button.second.wide.toPlan',
     { type: 'button', 'data-key': 'draw-plan', onclick: openPlan },
     plan ? L('Modifier le plan', 'Edit the plan') : L('Dessiner le plan', 'Draw the plan'),
     h('small', L('murs, fenêtres et porte à leur place', 'walls, windows and door in their place'))
   ),
+  left.length
+    ? h(
+        'p.fromPlan.bad',
+        L(
+          'Une ouverture du plan n’a plus sa place dans cette maison. Elle n’est pas comptée.',
+          'An opening of the plan no longer fits this house. It is not counted.'
+        )
+      )
+    : null,
   plan
     ? h(
         'p.fromPlan',
