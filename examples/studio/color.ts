@@ -49,6 +49,7 @@ export const palette = {
   'flow-people': '#ddd5dc',
   'flow-mass': '#dadee3',
   'flow-loss': '#cbd8e4',
+  'flow-loss-most': '#a3bbd1',
   // Behind the two seasons
   'in-winter': '#f1f5fa',
   'in-summer': '#fdf8ec',

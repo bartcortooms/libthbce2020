@@ -3,28 +3,39 @@
 import { h } from './dom.ts'
 import { L, language, n, upper } from './i18n.ts'
 import { adopt, describe, draw, fromHere, go, state } from './store.ts'
+import { palette } from './color.ts'
 import { departments } from './departments.ts'
-import { allowed, equipmentKeys, equipmentWords, refusal } from './equipment.ts'
-import { describedInputs } from './model.ts'
+import { allowed, equipmentKeys, equipmentWords, refusal, waterBy, waterWord } from './equipment.ts'
+import { drawHouse } from './house3d.ts'
+import { defaults, describedInputs, shapeMassing } from './model.ts'
 import { titles } from './options.ts'
 import {
   answerKeys,
+  askedInForm,
+  controlRange,
+  decide,
   decisions,
   describedBy,
   heights,
   limits,
   mostGlass,
   rounded,
+  read,
   sideNames,
+  typicalBox,
+  typicalDoor,
+  typicalGlazing,
   write,
   zoneFor
 } from './own.ts'
 import { planOf, sideWords } from './own-plan.ts'
 import { rangeBox, undecided } from './own-range.ts'
 import { phone } from './screen.ts'
-import type { Answer, Answers, Beside, Corner, Own, SideName } from './own.ts'
+import type { HouseShape } from '../../dist/index.js'
+import type { WaterWord } from './equipment.ts'
+import type { Answer, Answers, Beside, Corner, Decision, Own, SideName } from './own.ts'
 import type { Child } from './dom.ts'
-import type { Inputs } from './types.ts'
+import type { Inputs, Shutters } from './types.ts'
 
 /** The questions of the house on screen again. */
 export function openMine() {
@@ -60,12 +71,19 @@ function give(change: (own: Own, inputs: Inputs) => Own, also: Partial<Inputs> =
     return { ...inputs, ...also, zone, own: write(own) }
   }
   follow(next(state.inputs), allowed(next(state.inputs)))
+  // The answer on hot water can bring its heating along.
+  if (also.heat && also.heat !== state.inputs.heat)
+    moved.unshift(titles(state.inputs).heat + L(' : ', ': ') + equipmentWords('heat', next(state.inputs))[0] + '.')
   describe(inputs => allowed(next(inputs)))
 }
 const answer = (patch: Partial<Answers>) => give(own => ({ ...own, ...patch }))
 /** Back to what the page assumes. */
 const forget = (keys: readonly Answer[]) =>
   give(own => Object.fromEntries(Object.entries(own).filter(([key]) => !keys.includes(key as Answer))) as Own)
+
+/** An answer that is a setting of the page as well, or that setting back at what the page assumes. */
+const settle = (key: Decision, patch: Partial<Inputs>, known: boolean) =>
+  give(own => read(decide(write(own), key, known)), patch)
 
 // ---- The questions
 type NumberAnswer = Exclude<keyof typeof limits, never>
@@ -337,6 +355,97 @@ function insideQuestions(own: Own, answers: Answers) {
   ]
 }
 
+/** The same mark for a setting. */
+const markSetting = (own: Own, key: Decision, back: Partial<Inputs>) =>
+  own.decided?.includes(key)
+    ? h(
+        'button.link.given',
+        {
+          type: 'button',
+          'data-key': 'forget-' + key,
+          title: L('Reprendre la valeur supposée', 'Take the assumed value again'),
+          'aria-label': L('Reprendre la valeur supposée', 'Take the assumed value again'),
+          onclick: () => settle(key, back, false)
+        },
+        L('supposer', 'assume')
+      )
+    : h('span.assumed', L('supposé', 'assumed'))
+/** The choices of such a setting. Taking one decides it. */
+const pick = <Value extends string | boolean>(
+  key: Decision,
+  now: Value,
+  options: readonly Option<Value>[],
+  patchOf: (value: Value) => Partial<Inputs>
+) =>
+  h(
+    'select',
+    {
+      id: 'own-' + key,
+      onchange: event =>
+        settle(key, patchOf(options[(event.target as unknown as HTMLSelectElement).selectedIndex][0]), true)
+    },
+    options.map(([value, words]) => h('option', { value: String(value), selected: value === now }, words))
+  )
+function shutterQuestion(own: Own, inputs: Inputs) {
+  const { closesOften: often, closesSeldom: seldom } = controlRange,
+    lux = (value: number) => n(value, 0)
+  return question(
+    L('Volets roulants', 'Roller shutters'),
+    'own-shutters',
+    pick<Shutters>(
+      'shutters',
+      inputs.shutters,
+      [
+        [false, L('aucun', 'none')],
+        [true, L('à la main', 'by hand')],
+        ['motor', L('motorisés', 'motorised')],
+        ['auto', L('automatiques', 'automatic')]
+      ],
+      shutters => ({ shutters })
+    ),
+    markSetting(own, 'shutters', { shutters: defaults.shutters }),
+    inputs.shutters === 'auto'
+      ? L(
+          `Tout dépend de leur réglage. Chaque chiffre est donc donné deux fois : s’ils se ferment souvent (${lux(often.eclimAutoLux)}\u00a0lux, ${often.tophLimHighC}\u00a0°C) et s’ils se ferment rarement (${lux(seldom.eclimAutoLux)}\u00a0lux, ${seldom.tophLimHighC}\u00a0°C).`,
+          `It all depends on their setting. So each figure is given twice: if they close often (${lux(often.eclimAutoLux)}\u00a0lux, ${often.tophLimHighC}\u00a0°C) and if they seldom close (${lux(seldom.eclimAutoLux)}\u00a0lux, ${seldom.tophLimHighC}\u00a0°C).`
+        )
+      : null
+  )
+}
+function waterQuestion(own: Own, inputs: Inputs) {
+  const free = !own.decided?.includes('heat'),
+    now = waterWord(inputs),
+    all: Option<WaterWord>[] = [
+      ['same', L('la pompe du chauffage', 'the heating heat pump')],
+      ['heat-pump', L('ballon thermodynamique', 'heat pump water heater')],
+      ['tank', L('ballon électrique', 'electric tank')],
+      ['gas', L('gaz', 'gas')]
+    ],
+    options = all.filter(([word]) => waterBy(word, inputs, free)),
+    // What goes with the heating by itself, as the page assumes it.
+    usual = options.find(([word]) => word === (inputs.heat === 'gas' ? 'gas' : 'same')) ?? options[0]
+  return question(
+    L('Eau chaude', 'Hot water'),
+    'own-water',
+    pick('water', now, options, word => waterBy(word, inputs, free)!),
+    markSetting(own, 'water', waterBy(usual[0], inputs, free)!),
+    [
+      now === 'gas'
+        ? L('sans ballon, supposé', 'no tank, assumed')
+        : L('ballon de 200 L supposé', '200 L tank, assumed'),
+      options.length < all.length ? L(' ; selon le chauffage décidé', '; as the decided heating allows') : null
+    ]
+  )
+}
+/** What the form counts and does not ask, in words. */
+const productWords = (inputs: Inputs) => {
+  const { solar, light } = typicalGlazing
+  return L(
+    `Supposés aussi : un vitrage courant (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), une porte d’entrée de ${n(typicalDoor.areaM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` et un coffre de volet dans le mur au-dessus de chaque fenêtre (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. La porte${inputs.shutters ? ' et les coffres comptent' : ' compte'} avec les murs.`,
+    `Assumed as well: common glazing (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), an entrance door of ${n(typicalDoor.areaM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` and a shutter box in the wall above each window (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. The door${inputs.shutters ? ' and the boxes count' : ' counts'} with the walls.`
+  )
+}
+
 // ---- The form
 /** How many values of this house are assumed: answers that nobody gave, and settings that are not decided. */
 export function assumed(inputs: Inputs) {
@@ -364,7 +473,7 @@ export const assumedWords = (inputs: Inputs) => {
     : L('rien de supposé', 'nothing assumed')
 }
 const openSettings = (inputs: Inputs) => {
-  const count = undecided(inputs).length
+  const count = undecided(inputs).filter(key => !askedInForm.includes(key)).length
   return count
     ? L(`${count} encore supposé${count > 1 ? 's' : ''}.`, `${count} still assumed.`)
     : L('Tout est décidé.', 'All decided.')
@@ -389,10 +498,32 @@ const honest = () =>
   h(
     'p.honest',
     L(
-      'Une estimation, pas un résultat certifié. Près d’un plafond, elle ne dit pas si la maison passe : pour 34 bâtiments neufs réels décrits ainsi, le Bbio était jusqu’à 30 % environ trop haut ou trop bas, et le DH toujours trop haut, de 11 à 147 %. Une maison ancienne est jugée ici selon les règles du neuf : ce n’est pas son DPE.',
-      'An estimate, not a certified result. Near a ceiling it does not say whether the house passes: for 34 real new buildings described this way, the Bbio was up to about 30% too high or too low, and the DH always too high, by 11 to 147%. An older house is judged here by the rules for new ones: this is not its DPE.'
+      'Une estimation, pas un résultat certifié. Près d’un plafond, elle ne dit pas si la maison passe : pour 34 bâtiments neufs réels décrits ainsi, le Bbio allait de 37\u00a0% trop bas à 13\u00a0% trop haut, et le DH de 10\u00a0% trop bas à 175\u00a0% trop haut. Une maison ancienne est jugée ici selon les règles du neuf : ce n’est pas son DPE.',
+      'An estimate, not a certified result. Near a ceiling it does not say whether the house passes: for 34 real new buildings described this way, the Bbio went from 37% too low to 13% too high, and the DH from 10% too low to 175% too high. An older house is judged here by the rules for new ones: this is not its DPE.'
     )
   )
+/** The described house standing up, drawn from the answers alone: its storeys, its roof and its windows. */
+let facing = -34
+function viewOf(shape: HouseShape, shutters: boolean) {
+  const { svg } = drawHouse(
+    { ...shapeMassing(shape), shutters },
+    {
+      azimuth: facing,
+      size: [330, 217],
+      label: L(
+        'La maison décrite, vue de l’extérieur. Flèches gauche et droite pour la tourner.',
+        'The described house, seen from outside. Left and right arrows turn it.'
+      ),
+      paint: id => ({
+        label: '',
+        colour: palette[id.startsWith('window') ? 'opening' : id.startsWith('wall') ? 'shell' : 'raised'],
+        selected: false
+      }),
+      onTurn: next => (facing = next)
+    }
+  )
+  return svg
+}
 let last: { name: string; node: HTMLElement } | undefined
 /**
  * The questions. New figures only draw the range again: a field that is being filled in, or a list that is open, stays.
@@ -434,14 +565,25 @@ export function ownForm() {
       ),
       done(L('Voir ses images', 'See its pictures'))
     ),
-    h('div.ownPlan', planOf(answers, shape), range),
+    h(
+      'div.ownPlan',
+      h('div.ownViews', planOf(answers, shape), small ? null : viewOf(shape, Boolean(inputs.shutters))),
+      range
+    ),
     h(
       'div.ownAsk',
       moved.length ? h('p.follows', { role: 'status' }, moved.join(' ')) : null,
       h('h3', L('Lieu et taille', 'Place and size')),
       firstQuestions(own, answers),
       more('shape', L('Orientation, forme et toit', 'Orientation, shape and roof'), shapeQuestions(own, answers)),
-      more('sides', L('Fenêtres et voisins', 'Windows and neighbours'), sideQuestions(own, answers)),
+      more('sides', L('Fenêtres et voisins', 'Windows and neighbours'), [
+        sideQuestions(own, answers),
+        h('small', productWords(inputs))
+      ]),
+      more('daily', L('Volets et eau chaude', 'Shutters and hot water'), [
+        shutterQuestion(own, inputs),
+        waterQuestion(own, inputs)
+      ]),
       more('inside', L('Surface, pièces et altitude', 'Area, rooms and altitude'), insideQuestions(own, answers)),
       small
         ? h(

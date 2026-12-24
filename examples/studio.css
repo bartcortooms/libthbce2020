@@ -109,6 +109,7 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 #toast { position: fixed; left: 22px; bottom: 18px; z-index: 30; display: grid; gap: 8px; max-width: min(560px, calc(100vw - 24px)); }
 .toastNote { display: flex; align-items: center; gap: 4px 14px; padding: 6px 6px 6px 16px; font-size: 13.5px; background: var(--paper); border: 1px solid var(--edge); border-left: 3px solid var(--accent); border-radius: 5px; box-shadow: 0 6px 22px rgb(23 32 43 / .18); }
 .toastNote span { flex: 1; overflow-wrap: anywhere; } .toastNote .link { flex: none; }
+.largest { font-size: 13px; color: var(--soft); margin-top: 4px; } @media (min-width: 960px) and (max-height: 830px) { .largest { margin-top: 1px; line-height: 1.35; } } .largest b { color: var(--ink); font-weight: 600; }
 .caveat { font-size: 12.5px; color: var(--soft); margin-top: 5px; max-width: 900px; }
 .warning { margin-bottom: 6px; color: var(--over); font-size: 13.5px; }
 
@@ -131,6 +132,7 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 .gauge > i.over { background: var(--over); }
 .gauge > i.warm { background: var(--excess); }
 .gauge > i.plain { background: var(--mark); }
+.gauge > i.upTo { top: 0; bottom: 0; opacity: .45; }
 /* While the year adds up, what speaks of the whole year steps back and keeps its place. */
 .replaying .verdictLine > :not(h1), .replaying .tab[aria-selected="true"] .tabValue em { visibility: hidden; }
 .replaying .stageHead p, .replaying .flowLead { opacity: .45; }
@@ -140,7 +142,7 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 .standing { grid-column: 1 / -1; font-size: 12.5px; color: var(--soft); }
 .standing b { color: var(--good); font-weight: 600; }
 .standing.over { color: var(--soft); }
-.standing.over b { color: var(--over); }
+.standing.over b { color: var(--over); } .standing b.either { color: var(--ink); }
 .standing small { font-size: 12px; color: var(--faint); }
 
 /* It opens over the page: the picture keeps its place. */
@@ -156,6 +158,7 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 .legend { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: 4px 22px; font-size: 12px; }
 .turnHint { color: var(--accent); }
 [data-narrow="true"] .legend { position: static; flex-direction: column-reverse; align-items: stretch; margin: 2px 0 6px; } [data-narrow="true"] .turnHint { text-align: center; }
+@media (min-width: 960px) { [data-narrow="true"] .legend { flex-direction: row; align-items: center; } }
 
 /* The stage */
 #stage { position: relative; background: var(--paper); border: 1px solid var(--edge); border-right: 0; padding: 12px 22px 10px 20px; }
@@ -176,7 +179,7 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 [data-stale="true"] :is(.strip > *, .stripFoot, #numbers) { opacity: .45; } [data-work="on"][data-stale="true"] #image { opacity: .65; }
 [data-stale="true"]:not([data-ahead="true"]) .tab > :not(.tabName), [data-stale="true"] .exactly { opacity: .45; }
 .stageHead { display: flex; justify-content: space-between; gap: 26px; align-items: flex-start; min-height: 66px; }
-.stageHead:not(:has(p)) { min-height: 0; }
+.stageHead:not(:has(p)) { min-height: 0; margin-bottom: 8px; }
 .stageHead h2, .absent h2 { font: 620 20px/1.2 var(--text); }
 .stageHead p, .flowLead { color: var(--soft); max-width: 960px; margin-top: 3px; line-height: 1.4; }
 .stageHead strong, .flowLead strong { color: var(--ink); }
@@ -207,7 +210,7 @@ svg text { font: 13px var(--ui); fill: var(--ink); }
 .halves.rows { grid-template-columns: 1fr; gap: 6px; }
 .rows figcaption { position: absolute; inset: 0 auto auto 0; gap: 7px; height: auto; padding: 3px 0 0 8px; font-size: 12px; line-height: 1.25; }
 .rows .compass { display: none; }
-.legend:is(.halves + *) { position: static; margin-top: 6px; }
+.legend:is(.halves + *) { position: static; margin-top: 6px; } @media (min-width: 960px) and (max-height: 830px) { .legend:is(.halves + *) { margin-top: 3px; } }
 .stageHead h2 b { font-weight: inherit; white-space: nowrap; } .stageHead h2 .hot { color: var(--heating); } .stageHead h2 .cold { color: var(--cooling); }
 .flow .faint .word { font-weight: 500; fill: var(--soft); font-size: 13px; }
 .flow .name.strong .word { font-weight: 700; }
@@ -234,6 +237,8 @@ svg .change { fill: var(--accent); font-weight: 600; }
 .house3d .reveal { fill: var(--reveal); stroke: rgb(23 32 43 / .7); }
 .house3d .glass { stroke: none; }
 .house3d .frame { fill: none; stroke: var(--paper); stroke-width: 1.8px; }
+.house3d .shutter { fill: var(--track); }
+.ownViews .house3d .el { cursor: grab; } .ownViews .house3d .ring { display: none; }
 .house3d .ring { fill: none; stroke: none; pointer-events: none; }
 .house3d .el { cursor: pointer; }
 .house3d .el:hover .ring, .house3d .el:focus-visible .ring { stroke: var(--accent); stroke-width: 2.5px; }
@@ -278,6 +283,7 @@ svg .note { font-size: 12.5px; font-weight: 600; }
 .sum > p { font-size: 13px; color: var(--soft); } .sum > p > strong { color: var(--ink); }
 .sumBar { position: relative; height: 26px; margin: 22px 0 0; background: var(--ground); border-radius: 4px; }
 /* The mark of the house before hangs under the bar, in the row of the names. The row is always there: a change does not move the year. */
+@media (min-width: 960px) { [data-narrow="true"] .freeStart { position: relative; } [data-narrow="true"] .freeStart .sumFoot > strong { position: absolute; top: -18px; left: 0; font-size: 12px; } }
 .sumFoot { display: flex; align-items: baseline; gap: 4px 14px; min-height: 22px; padding-top: 4px; font-size: 13px; } .withBefore + .sumFoot { max-width: var(--was); } .withBefore.early + .sumFoot { padding-top: 21px; max-width: none; }
 @media (max-width: 959px) { .sumFoot { min-height: 0; padding-top: 8px; } .withBefore + .sumFoot { padding-top: 23px; max-width: none; } }
 .sumParts { position: absolute; inset: 0 auto 0 0; display: flex; gap: 2px; overflow: hidden; border-radius: 4px; transition: width .6s; }
@@ -308,6 +314,7 @@ svg .note { font-size: 12.5px; font-weight: 600; }
 /* The dates and the lengths keep their room: beside them a long name of a peak ends in dots. */
 .timeHead h2, .stepper, .peaks .play { flex: none; } .peaks { min-width: 0; } .peaks .chip { min-width: 34px; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 1400px) { .timeHead { column-gap: 10px; } .widths .long { display: none; } .widths .short { display: inline !important; } }
+@media (min-width: 960px) and (max-width: 1400px) { .timeHead h2 { font-size: 16px; } .peaks .chip { padding-inline: 6px; } .widths button { padding-inline: 7px !important; } }
 .widths { font-size: 13px; } .widths button { padding: 3px 10px; } .widths .short { display: none; }
 .stripFoot { margin-top: 9px; }
 .bandHead { display: flex; align-items: center; gap: 4px 16px; min-height: 22px; flex-wrap: wrap; font-size: 12.5px; }
@@ -356,8 +363,8 @@ svg .note { font-size: 12.5px; font-weight: 600; }
 @media (min-width: 960px) {
   @container stage (max-width: 699px) {
     .timeHead { flex-wrap: wrap; } .timeHead h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .peaks .chip { flex: none; }
-    .stageHead { min-height: 0; margin-bottom: 8px; } .frame.two { display: block; }
-    #image .own { grid-template-columns: minmax(0, 1fr); } #image .ownPlan { position: static; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 0 24px; align-items: start; } #image .plan { margin: 0; max-height: 250px; }
+    .stageHead h2 { font-size: 18px; } .stageHead { min-height: 0; margin-bottom: 8px; } .frame.two { display: block; }
+    #image .own { grid-template-columns: minmax(0, 1fr); } #image .ownPlan { position: static; } .ownViews { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; align-items: center; } #image .plan { margin: 0; max-height: 250px; } .ownViews .house3d { height: 200px; }
   }
 }
 /* A low screen: the year is lower, so that it does not lie over the foot of the picture. */
@@ -450,7 +457,7 @@ small.foot { display: block; color: var(--faint); margin-top: 10px; }
 .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; }
 .accounts .src, .src { font-size: 12px; color: var(--faint); margin-top: 6px; }
 .checks { margin-top: 18px; border-top: 1px solid var(--rule); }
-summary { cursor: pointer; }
+summary { cursor: pointer; } #sheet .fold[open] > summary { margin-bottom: 8px; }
 .checks > details + details { border-top: 1px solid var(--hair); }
 .checks summary { list-style: none; display: flex; gap: 4px 10px; align-items: baseline; padding: 8px 0; }
 .checks summary::-webkit-details-marker { display: none; }
@@ -552,7 +559,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .ownPlan { position: sticky; top: 10px; } .ownAsk h3 { font-size: 12.5px; font-weight: 600; color: var(--faint); margin: 8px 0 4px; }
 .decide { padding: 11px 0; border-top: 1px solid var(--hair); font-size: 13.5px; color: var(--soft); } .decide b { color: var(--ink); font-weight: 600; } .decide small { display: block; font-weight: 400; color: var(--faint); }
 .guessed { color: var(--faint); } .knownHere { font-size: 13px; }
-.plan { display: block; width: 100%; max-width: 640px; min-height: 230px; max-height: calc(100vh - 380px); margin: 10px auto 6px; } .plan text { font-size: 8.5px; fill: var(--soft); } .plan .size { font-size: 9.5px; font-weight: 600; fill: var(--ink); } .plan .needle { fill: var(--soft); }
+.plan { display: block; width: 100%; max-width: 640px; max-height: max(180px, calc(50vh - 190px)); margin: 6px auto 0; } .ownViews .house3d { display: block; width: 100%; height: max(180px, calc(50vh - 195px)); margin-top: 6px; } .ownViews .compass { display: none; } .plan text { font-size: 8.5px; fill: var(--soft); } .plan .size { font-size: 9.5px; font-weight: 600; fill: var(--ink); } .plan .needle { fill: var(--soft); }
 .plan .walls { fill: var(--shell); stroke: var(--ink); stroke-width: 2; stroke-linejoin: miter; } .plan .bay { stroke: var(--opening); stroke-width: 3.5; } .plan .neighbour { fill: var(--track); stroke: var(--edge); } .plan .tree { fill: var(--tint); stroke: var(--less); }
 .ask { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 0 10px; align-content: center; align-items: center; min-height: 48px; padding: 4px 0; border-top: 1px solid var(--hair); font-size: 13.5px; } .ask > label { font-weight: 600; line-height: 1.25; } .ask > .field { grid-column: 2; grid-row: 1 / span 2; }
 .ask .field { display: flex; align-items: center; gap: 5px; min-width: 0; white-space: nowrap; } .ask select { width: 100%; min-width: 0; flex: 1 1 0; text-overflow: ellipsis; } .ask input { width: 64px; border: 1px solid var(--edge); border-radius: 5px; padding: 6px 7px; background: var(--paper); font: inherit; } .ask [aria-invalid="true"] { border-color: var(--over); }
@@ -570,6 +577,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .leverHead { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 14px; font-size: 12.5px; color: var(--soft); align-items: end; }
 .leverHead > div { display: flex; justify-content: space-between; } .leverHead em { font-style: normal; font-size: 12px; } .toLess { color: var(--less); } .toLess::before { content: "‹ "; } .toMore { color: var(--more); } .toMore::after { content: " ›"; }
 /* It keeps its height, so the list does not move when the last value arrives. */
+.house p.drawnEnd, #numbers .drawnEnd, .trial .drawnEnd { font-size: 12px; color: var(--soft); margin: 0 0 6px; }
 .leverState { min-height: 19px; font-size: 12px !important; line-height: 19px; margin: 0 0 3px !important; color: var(--faint) !important; }
 .lever { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 0 14px; width: calc(100% + 32px); margin: 0 -16px; padding: 0 16px; min-height: 47px; border-top: 1px solid var(--hair); align-content: center; font-size: 13.5px; text-align: left; }
 .lever:hover { background: var(--tint); } .lever.changed { box-shadow: inset 3px 0 var(--accent); }
@@ -614,8 +622,11 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .twoLimit { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); }
 .besideKeys { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 3px 0 0 114px; font-size: 12px; color: var(--soft); }
 .besideKeys i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; } .besideKeys .link { margin-left: auto; font-size: 12.5px; }
-.studyOnly { display: grid; justify-items: start; align-content: start; max-width: 780px; padding: 8px 0 30px; } .studyOnly > p { max-width: 640px; font-size: 14px; }
+.studyOnly { display: grid; justify-items: start; align-content: start; padding: 8px 0 30px; } .studyOnly > p { max-width: 640px; font-size: 14px; }
 .studyOnly .twoBars { width: 100%; margin: 24px 0 8px; } .studyOnly .twoBar { min-height: 50px; } .studyOnly .twoTrack { height: 26px; } .studyOnly .cannot { margin: 20px 0 12px; }
+/* One total in several ways. The words stand after the block, or under it on a phone. */
+.sameTotal { width: 100%; margin: 26px 0 0; padding-top: 18px; border-top: 1px solid var(--rule); } .sameTotal h3 { font: 620 17px/1.2 var(--text); } .sameTotal figcaption p { max-width: 640px; margin: 3px 0 12px; }
+.sameRow { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 0 12px; align-items: center; padding: 5px 0; font-size: 13.5px; } .sameRow > b { font-weight: 600; } .sameBlock { display: flex; align-items: center; gap: 10px; } .sameBlock i { flex: none; border-radius: 2px; } .sameBlock span { color: var(--soft); }
 .heatScale { position: relative; width: 100%; height: 112px; margin-top: 18px; font-size: 12.5px; }
 .heatZones { position: absolute; inset: 34px 0 auto; height: 16px; display: flex; background: var(--hair); } .heatZones i { height: 100%; } .heatZones .calm { background: var(--track-fill); } .heatZones .warm { background: var(--excess-pale); }
 .heatScale > span { position: absolute; padding-left: 6px; white-space: nowrap; border-left: 1px solid var(--mark); color: var(--soft); }
@@ -734,10 +745,11 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
   [data-width="year"] .timeHead h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .short .grip[data-edge="end"] { margin-left: 5px; }
   .grip::after { inset: -8px -6px; } .short .grip[data-edge="start"]::after { inset: -8px 0 -8px -14px; } .short .grip[data-edge="end"]::after { inset: -8px -14px -8px 0; }
-  .stripFoot .peaks { margin: 0 0 6px; flex-wrap: wrap; } .stepper .round { width: 40px; }
+  .stripFoot .peaks { margin: 7px 0 6px; flex-wrap: wrap; } .stepper .round { width: 40px; }
   /* The operation leaves its column and stands under the name of its row. */
   .account .hideS, .steps tr > :nth-child(2):not(:last-child) { display: none; } .opS { display: block; } .account th, .account td { padding-left: 9px; } .account.monthly th, .account.monthly td { padding-left: 10px; }
 }
+@media (max-width: 700px) { .sameRow { grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 7px 0; } .sameBlock { flex-wrap: wrap; gap: 2px 10px; } }
 @media (max-width: 480px) { .verdictLine h1 { font-size: 16.5px; } .widths { font-size: 12.5px; } .widths button { padding-inline: 5px; } }
 @media (max-width: 380px) { .tab { --side: 6px; padding-inline: 6px; } .tabName { font-size: 11px; letter-spacing: -.2px; } .tabName small { font-size: 10px; margin: 0; } #foot button { font-size: 13px; } #top nav { gap: 7px; } #top .link { font-size: 12.5px; } #top .seg button { padding-inline: 5px; } .widths { font-size: 12px; } .widths button { padding-inline: 3px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

@@ -205,8 +205,12 @@ describe('The page keeps still', () => {
       await beside(page, 'calc')
       const places = () =>
         page.evaluate(() =>
-          [...document.querySelectorAll('#numbers .lead, #numbers .accounts tr, #image .frame, .stripFoot')].map(node =>
-            Math.round(node.getBoundingClientRect().top + scrollY)
+          // The accounts scroll in their own column, and a click may bring its row into sight: they are read from its top.
+          [...document.querySelectorAll('#numbers .lead, #numbers .accounts tr, #image .frame, .stripFoot')].map(
+            node => {
+              const from = node.closest('#numbers')?.getBoundingClientRect().top ?? -scrollY
+              return Math.round(node.getBoundingClientRect().top - from)
+            }
           )
         )
       const before = await places()
@@ -745,6 +749,23 @@ describe('A study that the visitor received', () => {
       // Both come from the same calculation of the same envelope.
       const [its, ours] = (await page.locator('.twoBar b').allInnerTexts()).map(text => Number(text.replace(',', '.')))
       expect(Math.abs(its - ours)).toBeLessThan(0.02 * its)
+      // Its DH and its Cep are shown as blocks of one area: a length times a height is the figure, whatever the mix.
+      for (const [figure, count] of [
+        ['dh', 3],
+        ['cep', 2]
+      ]) {
+        await page.locator('#tab-' + figure).click()
+        const areas = await page.locator('.sameBlock i').evaluateAll(blocks =>
+          blocks.map(block => {
+            const { width, height } = block.getBoundingClientRect()
+            return width * height
+          })
+        )
+        expect(areas).toHaveLength(count)
+        for (const area of areas) expect(Math.abs(area / areas[0] - 1), figure).toBeLessThan(0.02)
+        await sound(page, 'the study, ' + figure)
+      }
+      await page.locator('#tab-bbio').click()
       // The page says so again after a reload.
       await page.reload()
       await calculated(page)
@@ -769,7 +790,12 @@ describe('The visitor’s own house', () => {
         await describeIt(page, size)
         const first = await value(page)
         await sound(page, 'the first questions')
+        // On a computer the house stands beside its plan, and follows the answers.
+        const windows = () => page.locator('.ownViews .house3d .window').count(),
+          drawn = await windows()
+        expect(drawn > 0).toBe(!isPhone(size[0]))
         await page.locator('#own-storeys').selectOption('two')
+        if (!isPhone(size[0])) expect(await windows()).toBeGreaterThan(drawn)
         await page.locator('[data-key="more-shape"]').click()
         await page.locator('#own-corner').selectOption('front-right')
         await page.locator('#own-front').selectOption('45')
@@ -835,13 +861,54 @@ describe('The visitor’s own house', () => {
     expect(await page.locator('.own .follows').innerText()).toMatch(/Ventilation\s:\ssimple flux à débit fixe/)
     await close()
   })
+  for (const size of [widths[0], widths[2]])
+    it(
+      size[0] + ' px: gives automatic shutters as a range, and asks what heats the water',
+      { timeout: 240000 },
+      async () => {
+        const { page, errors, close } = await visit(size),
+          ranged = () =>
+            page.waitForFunction(
+              () =>
+                ['bbio', 'dh', 'cep'].every(key =>
+                  /^[\d\s,]+–[\d\s,]+$/.test(document.getElementById('value-' + key)?.textContent)
+                ),
+              null,
+              { timeout: 100000 }
+            )
+        await describeIt(page, size)
+        await page.locator('[data-key="more-daily"]').click()
+        await page.locator('#own-shutters').selectOption('auto')
+        await calculated(page)
+        await ranged()
+        expect(await page.locator('[data-key="forget-shutters"]').count()).toBe(1)
+        await sound(page, 'the form with a range')
+        // Nobody has decided the heating: gas for the water brings its boiler, and the page says so.
+        await page.locator('#own-water').selectOption('gas')
+        await calculated(page)
+        expect(await page.locator('.own .follows').innerText()).toMatch(/Chauffage\s:\schaudière gaz/)
+        expect(await page.locator('#own-water').inputValue()).toBe('gas')
+        await page.locator('[data-key="described"]').click()
+        await ranged()
+        expect(await page.locator('#image .caveat').innerText()).toMatch(/se fermer souvent/)
+        const cut = await page.evaluate(() =>
+          [...document.querySelectorAll('.tab .tabValue')]
+            .filter(node => node.getBoundingClientRect().right > node.closest('.tab').getBoundingClientRect().right)
+            .map(node => node.innerText)
+        )
+        expect(cut).toEqual([])
+        await sound(page, 'the pictures with a range')
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
   it('stands beside the example, takes trials and is found again after a reload', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[3])
     await describeIt(page, widths[3])
     await page.locator('#own-place').selectOption('67')
     await calculated(page)
     // How far it was from real studies is said where the figures are read.
-    expect(await page.locator('.honest').innerText()).toMatch(/Près d’un plafond.*30\s% environ.*DH toujours trop haut/)
+    expect(await page.locator('.honest').innerText()).toMatch(/Près d’un plafond.*37\s% trop bas.*DH de 10\s% trop bas/)
     // What is chosen beside the questions is an answer, and no change to measure.
     await choose(page, 'roof', 3)
     await page.locator('[data-key="keep"]').click()
@@ -1168,6 +1235,43 @@ describe('Before the picture is ready', () => {
   )
 })
 
+describe('A year that cannot be calculated', () => {
+  it('is judged by nothing, says so and leads back or on', { timeout: 60000 }, async () => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }),
+      page = await context.newPage()
+    page.setDefaultTimeout(10000)
+    // The calculation stops as when the browser has no memory left for it.
+    await page.addInitScript(() => {
+      window.stopped = true
+      const send = Worker.prototype.postMessage
+      Worker.prototype.postMessage = function (...message) {
+        if (window.stopped) setTimeout(() => this.onerror?.({ message: 'No memory left' }))
+        else send.apply(this, message)
+      }
+    })
+    await page.goto(address)
+    const again = page.getByRole('button', { name: 'Réessayer' })
+    await again.waitFor()
+    expect(await page.locator('.absent').innerText()).toContain('No memory left.')
+    await page.evaluate(() => (window.stopped = false))
+    await again.click()
+    await calculated(page)
+    const line = await page.locator('h1').innerText()
+    await page.locator('[data-key="set-wall"]').click()
+    await page.evaluate(() => (window.stopped = true))
+    await page.locator('#aside input[type="range"]').fill('0.27')
+    const back = page.getByRole('button', { name: 'Revenir à la maison d’avant' })
+    await back.waitFor()
+    // The figures on screen are still those of the house before, and so is the headline.
+    expect(await page.locator('h1').innerText()).toBe(line)
+    await sound(page, 'a failed change')
+    await back.click()
+    await calculated(page)
+    expect(await page.locator('#busy').innerText()).toBe('')
+    await context.close()
+  })
+})
+
 describe('While a year is calculated', () => {
   const places = page =>
       page.evaluate(() =>
@@ -1416,6 +1520,63 @@ describe('The first screen of a laptop', () => {
         expect(errors).toEqual([])
         await close()
       })
+})
+
+describe('Beside the calculation', () => {
+  for (const language of ['fr', 'en'])
+    it('the whole year stays on the first screen at 1024 px, ' + language, { timeout: 90000 }, async () => {
+      const { page, errors, close } = await visit([1024, 768], language)
+      await beside(page, 'calc')
+      for (const figure of ['bbio', 'dh', 'cep']) {
+        await page.locator('#tab-' + figure).click()
+        for (const zoom of zooms[language].slice(0, 3)) {
+          await page.getByRole('button', { name: zoom, exact: true }).click()
+          await page.evaluate(() => scrollTo(0, 0))
+          const foot = await page.locator('.strip').evaluate(node => node.getBoundingClientRect().bottom)
+          expect(foot, figure + ', ' + zoom).toBeLessThanOrEqual(768)
+        }
+        await page.getByRole('button', { name: zooms[language][0], exact: true }).click()
+      }
+      // The names of a season stay apart in its narrower column.
+      await page.locator('#tab-bbio').click()
+      const touching = await page.locator('.half').evaluateAll(halves =>
+        halves.flatMap(half => {
+          const boxes = [...half.querySelectorAll('.name text')].map(node => node.getBoundingClientRect())
+          return boxes.filter((x, i) =>
+            boxes.some(
+              (y, j) => i < j && x.left < y.right && y.left < x.right && x.top < y.bottom - 5 && y.top < x.bottom - 5
+            )
+          )
+        })
+      )
+      expect(touching).toHaveLength(0)
+      expect(errors).toEqual([])
+      await close()
+    })
+})
+
+describe('The largest loss', () => {
+  for (const size of [widths[0], widths[2]])
+    it(`${size[0]} px: is named under the picture, and is the largest one in it`, { timeout: 90000 }, async () => {
+      const { page, close } = await visit(size)
+      const agrees = async where => {
+        const said = await page.locator('.largest').innerText(),
+          number = text => Number(text.replace(/\D/g, '')),
+          losses = await page
+            .locator('.half.winter .name')
+            .evaluateAll(names =>
+              names
+                .filter(({ dataset }) => ['roof', 'air', 'windows', 'walls', 'bridges', 'floor'].includes(dataset.part))
+                .map(name => [...name.querySelector('.val').childNodes].find(node => node.nodeType === 3).textContent)
+            )
+        expect(number(/, ([\d\s]+)kWh/.exec(said)[1]), where).toBe(Math.max(...losses.map(number)))
+      }
+      await agrees('on opening')
+      if (isPhone(size[0])) await openSettings(page)
+      await choose(page, 'wall', 0)
+      await agrees('with poor walls')
+      await close()
+    })
 })
 
 describe('The top of a phone', () => {

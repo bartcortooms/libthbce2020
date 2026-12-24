@@ -1,11 +1,11 @@
 // The settings of the house as choices: plain words, the value the calculation uses, and what each choice changes.
 import { L, n } from './i18n.ts'
 import { defaults, houses, isDrawn, largestBay } from './model.ts'
-import { steps, inertiaNames, relevant } from './changes.ts'
+import { steps, inertiaNames, relevant, shutterWords } from './changes.ts'
 import { equipmentKeys, equipmentWords, offers, refusal, sizeOffer, sizes } from './equipment.ts'
 import { climateNames } from './climates.ts'
 import { zones, climates, cityOf, stationOf, figuresOf } from './weather.ts'
-import { facts, placeName, siteOf } from './own.ts'
+import { controlRange, facts, placeName, siteOf } from './own.ts'
 import { closedBehind } from './glazing.ts'
 import type { Example, Inputs, NumberSetting, Patch, Setting, WeatherFiles } from './types.ts'
 import type { SteppedSetting } from './changes.ts'
@@ -174,10 +174,23 @@ const inWords: Record<Exclude<Offered, EquipmentKey>, (inputs: Inputs) => Words>
   roof: ({ roof }) => [stepWord('roof', roof), 'U = ' + n(roof, 2) + U],
   glass: ({ glass }) => [stepWord('glass', glass), 'Uw = ' + n(glass, 2) + U],
   q4: ({ q4 }) => [stepWord('q4', q4), 'Q4Pa-surf = ' + n(q4, 2) + ' m³/(h·m²)'],
-  shutters: ({ shutters, protectedU }) =>
-    shutters
-      ? [L('oui', 'yes'), L('Uw volet fermé = ', 'Uw shutter closed = ') + n(protectedU, 2) + U]
-      : [L('non', 'no'), L('fenêtres sans protection', 'windows without protection')],
+  shutters: inputs => {
+    const { shutters, protectedU } = inputs,
+      { closesOften: often, closesSeldom: seldom } = controlRange,
+      end = ({ eclimAutoLux, tophLimHighC }: typeof often | typeof seldom) =>
+        '(' + n(eclimAutoLux, 0) + '\u00a0lux, ' + tophLimHighC + '\u00a0°C)'
+    return [
+      shutterWords(inputs),
+      !shutters
+        ? L('fenêtres sans protection', 'windows without protection')
+        : shutters === true || shutters === 'motor'
+          ? L('Uw volet fermé = ', 'Uw shutter closed = ') + n(protectedU, 2) + U
+          : L(
+              `calculés deux fois : fermés souvent ${end(often)} et rarement ${end(seldom)}`,
+              `calculated twice: closed often ${end(often)} and seldom ${end(seldom)}`
+            )
+    ]
+  },
   inertia: ({ inertia }) => [
     inertiaNames()[inertia - 1],
     L('classe d’inertie quotidienne ', 'daily inertia class ') + inertia + L(' sur 5', ' of 5')
@@ -235,7 +248,8 @@ const patches: Partial<Record<Offered, (inputs: Inputs) => Patch[]>> = {
   roof: () => steps().roof.map(([roof]) => ({ roof })),
   q4: () => steps().q4.map(([q4]) => ({ q4 })),
   glass: inputs => steps().glass.map(([glass]) => ({ glass, protectedU: closedBehind(inputs, glass) })),
-  shutters: () => [true, false].map(shutters => ({ shutters })),
+  shutters: ({ example }) =>
+    (example === 'mine' ? ([true, 'motor', 'auto', false] as const) : [true, false]).map(shutters => ({ shutters })),
   inertia: () => [1, 2, 3, 4, 5].map(inertia => ({ inertia })),
   bay: inputs => [3, 6, 8.5, 11, 13.5, 16].filter(bay => bay <= largestBay(inputs.example)).map(bay => ({ bay })),
   width: () => [7, 10, 13, 16].map(width => ({ width })),

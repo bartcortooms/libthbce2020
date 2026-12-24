@@ -2,9 +2,10 @@
 // figure, and the band of the year under both says when.
 import { el, fill, h, tooltip } from './dom.ts'
 import { L } from './i18n.ts'
-import { ahead, backToShown, change, go, houseBefore, reference, shown, stale, state } from './store.ts'
+import { ahead, backToShown, change, go, houseBefore, reference, retry, shown, stale, state } from './store.ts'
 import { backTo } from './houses.ts'
 import { caveats } from './changes.ts'
+import { drawnEnd } from './ends.ts'
 import { available, mains, names } from './figures.ts'
 import { jumps } from './jumps.ts'
 import { threeDays } from './picture-days.ts'
@@ -43,6 +44,7 @@ const chooseWeather = () =>
     { type: 'button', onclick: () => go({ sheet: 'weather' }) },
     L('Choisir vos années météo…', 'Choose your weather years…')
   )
+const again = () => h('button.primary', { type: 'button', onclick: retry }, L('Réessayer', 'Try again'))
 const waitingWords = () =>
   state.notice ||
   L(
@@ -109,7 +111,7 @@ export function renderStage() {
               : L('L’année se calcule', 'The year is being calculated')
         ),
         h('p', state.error || waitingWords()),
-        state.notice ? chooseWeather() : state.error ? null : h('progress.unseen', { max: 1, value: state.progress })
+        state.notice ? chooseWeather() : state.error ? again() : h('progress.unseen', { max: 1, value: state.progress })
       )
     )
     return renderYear()
@@ -140,7 +142,10 @@ export function renderStage() {
     if (study) (parts[0] as Element).querySelector('h2')?.after(whosePicture())
   }
   // What a difference also includes is said under the picture it is read in.
-  const notes = other ? caveats(other, run) : []
+  const notes = [
+    ...(other ? caveats(other, run) : []),
+    drawnEnd(run.inputs) || (other ? drawnEnd(other.inputs) : '')
+  ].filter(Boolean)
   fill(root, studyLead(), parts, state.near ? adds(run) : null, notes.length ? h('p.caveat', notes.join(' ')) : null)
   renderYear(run, other)
   if (state.near || !fitFirstScreen(root)) steady(root)
@@ -208,7 +213,7 @@ export function renderBusy() {
     h(
       'button.link',
       { type: 'button', onclick: backToShown },
-      earlier ? backTo(earlier) : L('Revenir à cette maison', 'Go back to that house')
+      earlier ? backTo(earlier) : L('Revenir à la maison d’avant', 'Go back to the previous house')
     )
   )
 }

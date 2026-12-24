@@ -30,6 +30,7 @@ const EAVES = 0.4,
   VERGE = 0.3,
   SLAB = 0.24 // roof overhang at the eaves and gable ends, roof thickness
 const REVEAL = 0.2 // window set back from the wall face
+const SHUTTER = 0.3 // the part of a roller shutter that is always seen, under the lintel
 const LIGHT = [-0.82, -0.57] // in the view plan, towards the light: from the front left
 const CAST = [0.38, 0.2] // ground shadow offset per metre of height, in the view plan
 
@@ -162,8 +163,17 @@ function overWings(footprint: Point[], height: number, pitch: number): Plane[] {
   ]
 }
 
-/** The house as SVG parts, seen from an azimuth. `uid` keeps its patterns apart from those of another drawing. */
-export function scene(massing: Massing, azimuth: number, uid: string, size: [width: number, height: number]) {
+/**
+ * The house as SVG parts, seen from an azimuth. `uid` keeps its patterns apart from those of another drawing, and `dial`
+ * moves the north out of the way of what stands around the house, in pixels.
+ */
+export function scene(
+  massing: Massing,
+  azimuth: number,
+  uid: string,
+  size: [width: number, height: number],
+  dial: [right: number, down: number] = [0, 0]
+) {
   const { footprint, height, windows, ridge, ridgeAxis } = massing
   const orient = polygonArea(footprint) >= 0 ? 1 : -1
   const xs = footprint.map(p => p[0]),
@@ -379,6 +389,24 @@ export function scene(massing: Massing, azimuth: number, uid: string, size: [wid
           s('path.frame', { d: path(pane) + bars.join('') })
         )
       )
+      if (massing.shutters) {
+        // Its first slats, a little in front of the glass: with them the house has shutters, without them it has none.
+        const front = (p: Point): Point => [p[0] - out[0] * 0.05, p[1] - out[1] * 0.05],
+          [s0, s1] = [front(p0), front(p1)],
+          low = zHigh - Math.min(SHUTTER, bay.height / 3)
+        node.append(
+          s(
+            'g',
+            { 'clip-path': `url(#${clip})` },
+            s('path.trim.shutter', { d: path([P(s0, low), P(s1, low), P(s1, zHigh), P(s0, zHigh)]) }),
+            s('path.course', {
+              d: [1, 2]
+                .map(k => line([P(s0, low + ((zHigh - low) * k) / 3), P(s1, low + ((zHigh - low) * k) / 3)]))
+                .join('')
+            })
+          )
+        )
+      }
       node.parts.push(opening)
       if (bay.sill > 0.3) {
         const dir: Point = [(b[0] - a[0]) / length, (b[1] - a[1]) / length]
@@ -514,7 +542,7 @@ export function scene(massing: Massing, azimuth: number, uid: string, size: [wid
   // North on a small dial in the corner, turning with the site. It has one size on the screen, whatever the house.
   const px = Math.max(width / size[0], (maxY - minY) / size[1]),
     r = 17 * px
-  const centre = [minX + r + 12 * px, maxY - r * sinE - 11 * px]
+  const centre = [minX + r + (12 + dial[0]) * px, maxY - r * sinE - (11 - dial[1]) * px]
   const north = spin([0, 1], turn)
   const at = (along: number, side: number): Point => [
     centre[0] + (north[0] * along + north[1] * side) * r,

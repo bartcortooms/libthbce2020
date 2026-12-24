@@ -4,6 +4,7 @@ import { request } from './worker.ts'
 import { figuresFor, want } from './results.ts'
 import { mains, tightest } from './figures.ts'
 import { choices, possible, settingsOf } from './options.ts'
+import { bothEnds, otherEnd } from './ends.ts'
 import { state, emit } from './store.ts'
 import type { Choice, Offered } from './options.ts'
 import type { Probe } from './results.ts'
@@ -39,10 +40,13 @@ export function effectOf(key: Offered, fig: Figure, { inputs, files }: Home): Ef
     value = home?.values[fig]
   if (value === undefined) return
   const own = shareOf(home!, fig, value),
-    all = possible(key, inputs).map(item => ({
-      ...item,
-      figures: figuresFor({ ...inputs, ...item.patch }, files, fig)
-    })),
+    // Automatic shutters are one choice and two years.
+    all = possible(key, inputs)
+      .flatMap(item => {
+        const other = key === 'shutters' && otherEnd({ ...inputs, ...item.patch })
+        return other ? [item, { ...item, patch: { shutters: other.shutters } }] : [item]
+      })
+      .map(item => ({ ...item, figures: figuresFor({ ...inputs, ...item.patch }, files, fig) })),
     points = all
       .filter(({ figures }) => figures?.values[fig] !== undefined)
       .map(item => ({ ...item, share: shareOf(item.figures!, fig, value) })) as Point[]
@@ -86,10 +90,18 @@ export function orderOf(effects: Effect[]): Order {
   }
 }
 
-const probesOf = (key: Offered, { inputs, files }: Home, fig?: Figure): Probe[] =>
+/** The years behind the choices of a setting. `ends` asks for both of a house with automatic shutters. */
+const probesOf = (key: Offered, { inputs, files }: Home, fig?: Figure, ends = key === 'shutters'): Probe[] =>
   choices(key, inputs)
     .filter(item => !item.blocked)
-    .map(item => ({ inputs: { ...inputs, ...item.patch }, files, fig }))
+    .map(item => ({ ...inputs, ...item.patch }))
+    .flatMap(house => (ends ? bothEnds(house) : [house]))
+    .map(house => ({ inputs: house, files, fig }))
+/** The other year of a house with automatic shutters: without it the page has only half of each figure. */
+const missingEnd = ({ inputs, files }: Home): Probe[] => {
+  const other = otherEnd(inputs)
+  return other ? [{ inputs: other, files }] : []
+}
 /** How many years the list of a house still misses on one figure. */
 export const lacking = (home: Home, fig: Figure) =>
   new Set(
@@ -119,7 +131,9 @@ export function look(
   ]
   want(
     [
-      ...(open ? [...probesOf(open, home, fig), ...probesOf(open, home)] : []),
+      ...(trial ? missingEnd(trial) : []),
+      ...missingEnd(home),
+      ...(open ? [...probesOf(open, home, fig, true), ...probesOf(open, home, undefined, true)] : []),
       ...list(home, fig),
       ...last,
       ...(trial ? list(trial, fig) : []),

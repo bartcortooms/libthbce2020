@@ -66,6 +66,8 @@ export const decisions = [
   'solar'
 ] as const
 export type Decision = (typeof decisions)[number]
+/** Of these, what a person knows without an engineer. The form asks it, so the list beside the form does not. */
+export const askedInForm: readonly Decision[] = ['shutters', 'water']
 /** What is written of a described house: the answers that were given, and the settings that are decided. */
 export interface Own extends Partial<Answers> {
   decided?: Decision[]

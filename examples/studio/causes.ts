@@ -263,7 +263,9 @@ export function causeOf(key: Setting, a: Run, b: Run, fig: Figure): Cause {
       before[item] === undefined || after[item] === undefined ? 0 : visible(item, after[item] - before[item])
   if (!went(fig)) {
     const other = mains.filter(item => item !== fig && went(item)),
-      { short } = names()[other[0] ?? fig]
+      { short } = names()[other[0] ?? fig],
+      // With or without its equipment, a house gains or loses these figures.
+      only = mains.filter(item => (before[item] === undefined) !== (after[item] === undefined))
     return {
       words: [
         unmoved(key, fig),
@@ -278,7 +280,12 @@ export function causeOf(key: Setting, a: Run, b: Run, fig: Figure): Cause {
               )
               .join(', ') +
             '.'
-          : L('Aucun des chiffres ne bouge.', 'None of the figures moves.')
+          : only.length
+            ? L(
+                `Sans équipements, pas de ${only.map(item => names()[item].short).join(' ni de ')}.`,
+                `Without equipment there is no ${only.map(item => names()[item].short).join(' or ')}.`
+              )
+            : L('Aucun des chiffres ne bouge.', 'None of the figures moves.')
       ]
         .filter(Boolean)
         .join(' '),

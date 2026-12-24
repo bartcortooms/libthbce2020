@@ -1,12 +1,12 @@
 // A change on trial: what it is, then what it did to the figure on screen, why, in which steps, and
 // whether to keep it. It stands with the settings and not over the picture, which stays where it is.
 import { el, h } from './dom.ts'
-import { L, n, rich } from './i18n.ts'
+import { L, rich } from './i18n.ts'
 import { fromHere, giveBack, go, keep, stale, state } from './store.ts'
 import { causeOf } from './causes.ts'
 import { fall } from './fall.ts'
-import { available, digits, figuresOf, names, tightest } from './figures.ts'
-import { figuresFor } from './results.ts'
+import { available, figuresOf, names, tightest } from './figures.ts'
+import { between, endLine, endsFor } from './ends.ts'
 import { jumps } from './jumps.ts'
 import { direction } from './lessons.ts'
 import { titles, wordsFor } from './options.ts'
@@ -23,40 +23,50 @@ function changeOf({ setting, from, to }: Trial) {
     at = a[0] === b[0] ? 1 : 0
   return h('p.trialOf', titles(from)[key] + L(' : ', ': '), a[at], ' → ', h('b', b[at]))
 }
-/** The figures of the two houses, before their years are there if they are known. */
-function pairOf({ from, to, origin, stage }: Trial, fig: Figure): (Figures | undefined)[] {
+/** The figures of the two houses, before their years are there if they are known: one for each end of the shutters. */
+function pairOf({ from, to, origin, stage }: Trial, fig: Figure): (Figures | undefined)[][] {
   const { files } = origin,
     known = (run: Run | undefined) => run && figuresOf(run.report)
   return [
-    known(state.before) ?? figuresFor(from, files, fig),
-    (stage === 'done' && !stale() ? known(state.run) : undefined) ?? figuresFor(to, files, fig)
+    endsFor(from, files, fig, known(state.before)),
+    endsFor(to, files, fig, stage === 'done' && !stale() ? known(state.run) : undefined)
   ]
 }
-const verdictOf = (fig: Figure, a: number, b: number) => {
+const verdictOf = (fig: Figure, way: number) => {
   const { short } = names()[fig]
   return [
     L(`Le ${short} baisse`, `${short} falls`),
     L(`Le ${short} ne change presque pas`, `${short} hardly changes`),
     L(`Le ${short} monte`, `${short} rises`)
-  ][direction(a, b) + 1]
+  ][way + 1]
 }
 /** The answer in one line, for the heading, for a screen reader and for the bar at the foot of a phone. */
 export function answerLine(fig = state.fig) {
   const { trial } = state
   if (!trial) return
   const [a, b] = pairOf(trial, fig),
-    [x, y] = [a?.values[fig], b?.values[fig]],
-    d = digits[fig]
-  if (x === undefined || y === undefined) return
-  const flat = n(x, d) === n(y, d)
+    values = [a, b].map(ends => ends.map(item => item?.values[fig]))
+  if (values.flat().includes(undefined)) return
+  const [from, to] = [a, b].map(ends => between(ends, fig)),
+    flat = from === to,
+    // Each end is compared with the same end of the other house, or with its only year.
+    ways = Array.from({ length: Math.max(a.length, b.length) }, (_, i) =>
+      direction(values[0][i] ?? values[0][0]!, values[1][i] ?? values[1][0]!)
+    ),
+    same = ways.every(way => way === ways[0])
   return {
     words: flat
       ? L(`Le ${names()[fig].short} ne change pas`, `${names()[fig].short} does not change`)
-      : verdictOf(fig, x, y),
-    from: flat ? undefined : n(x, d),
-    to: n(y, d),
-    way: direction(x, y),
-    over: tightest(b!, fig).over
+      : same
+        ? verdictOf(fig, ways[0])
+        : L(
+            `Le ${names()[fig].short} dépend du réglage des volets`,
+            `${names()[fig].short} depends on the shutter setting`
+          ),
+    from: flat ? undefined : from,
+    to,
+    way: same ? ways[0] : 0,
+    over: b.some(item => tightest(item!, fig).over)
   }
 }
 /** The way to the view where a cause shows. The peaks are those of the house before, so both houses show the same days. */
@@ -176,6 +186,7 @@ export function trialPanel() {
     trial,
     title(line, Boolean(years && !both)),
     cause ? h('p.cause', rich(cause.words)) : years ? without() : coming(Boolean(line)),
+    both ? (endLine(trial.to) ?? endLine(trial.from)) : null,
     both ? fall(both[0], both[1], fig) : null,
     replies(cause?.look ? lookAt(cause.look, both![0]) : null)
   )

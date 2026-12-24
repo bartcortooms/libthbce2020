@@ -158,7 +158,7 @@ export function declare(inputs: Inputs): Declared {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let house: any =
     type === 'shell' ? exampleShell() : drawn ? equipped(drawings[type](), equipment(inputs)) : equipment(inputs)
-  if (inputs.shutters) house = shuttered(house, inputs.protectedU)
+  if (inputs.shutters) house = shuttered(house, inputs.protectedU, inputs.shutters)
   if (type === 'shell' && inputs.filing) house.bbioFiling = filed(inputs)
   // The example houses stand at the reference weather station of the chosen zone.
   house.site = { ...house.site, ...siteOfZone(inputs.zone) }
@@ -224,6 +224,8 @@ export interface Massing {
   floors?: number[]
   /** Rise of the slopes for each metre, for a roof over an L. */
   pitch?: number
+  /** Every window has a roller shutter. */
+  shutters?: boolean
   /** Edges against a heated neighbour: they lose no heat. */
   joined?: number[]
 }
@@ -265,7 +267,7 @@ export const describedInputs = (own: Own): Inputs => ({
   zone: zoneFor(own)
 })
 /** The massing of a house that is given by its shape. */
-function shapeMassing({
+export function shapeMassing({
   outline,
   sides,
   levels,

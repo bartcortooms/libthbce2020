@@ -139,8 +139,12 @@ export function total(run: ShownRun, before: ShownRun | undefined) {
   const near = known.map(([x]) => x).find(x => x > value && x - value < top * (small ? 0.17 : 0.075)) ?? value
   return h(
     'section.sum',
-    { style: { '--was': was === undefined ? '' : `calc(${at(was)} - 12px)` } },
-    h('p', whole ? h('strong', whole + '. ') : null, rich(sentence(run, fig)), ' ', toNumbers()),
+    // Over the start of the bar there is room for a word, unless a ceiling is named there.
+    {
+      class: fig === 'cep' && Math.min(...known.map(([x]) => x)) > 0.4 * top ? 'freeStart' : '',
+      style: { '--was': was === undefined ? '' : `calc(${at(was)} - 12px)` }
+    },
+    h('p', whole ? h('strong', whole + '. ') : null, rich(sentence(run, fig) + '.'), ' ', toNumbers()),
     h(
       'div.sumBar',
       {

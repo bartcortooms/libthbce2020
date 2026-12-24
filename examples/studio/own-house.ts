@@ -1,5 +1,5 @@
 // The described house as a declaration: its shape, with the constructions and the equipment of the example house.
-import { describedBy, siteOf } from './own.ts'
+import { describedBy, siteOf, typicalBox, typicalDoor, typicalGlazing } from './own.ts'
 import { fit } from './fitted.ts'
 import type { House, ShapedHouse } from '../../dist/index.js'
 import type { Inputs } from './types.ts'
@@ -21,6 +21,44 @@ function junctionsOf(house: House) {
   } as ShapedHouse['envelope']['junctions']
 }
 type WindowType = ShapedHouse['envelope']['windowTypes'][string]
+/** The glazing of the catalogues in the place of that of the lesson: Sw in winter and in summer, and TLw. */
+function glazed(clear: WindowType): WindowType {
+  const { solar, light } = typicalGlazing,
+    // One sixth of the sun that comes in is first absorbed by the window, as in the example.
+    parts = { sw1: (solar * 5) / 6, sw2: solar / 6, sw3: 0 },
+    { bareLight } = clear as { bareLight: { tliSp: number; tlidSp: number } }
+  return {
+    ...clear,
+    assembledSolarFactors: { c: parts, e: parts },
+    bareLight: { ...bareLight, tliSp: light, tlidSp: (bareLight.tlidSp * light) / bareLight.tliSp },
+    source: clear.source + ' · ' + note(`Sw = ${solar} and TLw = ${light}, the median of nine product lines`)
+  } as WindowType
+}
+/**
+ * The entrance door and the boxes of the shutters. The shape has no place for them, so they are counted in the walls,
+ * by area: the walls keep their U, and what they lose has these two in it.
+ */
+function withDoorAndBoxes(wall: House['envelope']['wall'], inputs: Inputs) {
+  const { surfaces, shape } = describedBy(inputs),
+    area = surfaces.walls.reduce((sum, { netM2 }) => sum + netM2, 0),
+    along = shape.levels.flatMap(({ openings }) => openings).reduce((sum, { widthM }) => sum + widthM, 0),
+    boxM2 = inputs.shutters ? along * typicalBox.heightM : 0,
+    { uValue } = wall as { uValue: number }
+  if (!area) return wall
+  return {
+    ...wall,
+    uValue:
+      uValue +
+      ((typicalDoor.uValue - uValue) * typicalDoor.areaM2 + (typicalBox.uValue.inWall - uValue) * boxM2) / area,
+    source:
+      wall.source +
+      ' · ' +
+      note(
+        `wall U = ${uValue} averaged with a door of ${typicalDoor.areaM2} m² (Ud = ${typicalDoor.uValue}) and ` +
+          `${boxM2.toFixed(1)} m² of shutter boxes (Uc = ${typicalBox.uValue.inWall})`
+      )
+  }
+}
 /** The large windows slide and the others are casements. Beside an inside corner the method wants the light of the whole product. */
 function windowTypes(clear: WindowType, side: number) {
   const casement: WindowType = {
@@ -29,7 +67,7 @@ function windowTypes(clear: WindowType, side: number) {
       openingType: 'française',
       source: clear.source + ' · Studio assumption for casement windows: maximum opening fraction = ' + side / 100
     },
-    besideCorner = { tlw: 0.7, glazingPosition: 'OTHER', glazingToExteriorPlaneM: 0.1 } as const
+    besideCorner = { tlw: typicalGlazing.light, glazingPosition: 'OTHER', glazingToExteriorPlaneM: 0.1 } as const
   return {
     clear,
     casement,
@@ -52,7 +90,7 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
     limits: { maxima },
     shape,
     envelope: {
-      wall,
+      wall: withDoorAndBoxes(wall, inputs),
       // The same insulation as the example houses: R = 4.49 m²·K/W.
       slab: { ...slab, effectiveFloorResistance: 4.49 },
       ...(shape.roof.kind === 'UNHEATED_ATTIC'
@@ -66,7 +104,7 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
             }
           }
         : { roof }),
-      windowTypes: windowTypes(envelope.windowTypes.clear as WindowType, inputs.side),
+      windowTypes: windowTypes(glazed(envelope.windowTypes.clear as WindowType), inputs.side),
       junctions: junctionsOf(house)
     }
   } as unknown as ShapedHouse

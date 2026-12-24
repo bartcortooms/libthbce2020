@@ -2,7 +2,8 @@
 // language, what went wrong and what to do, and keeps the library's own words as the detail.
 import { L } from './i18n.ts'
 
-const detail = (message: string) => ' ' + L('Détail du calcul, en anglais : ', 'Detail: ') + message
+const detail = (message: string) =>
+  ' ' + L('Détail du calcul, en anglais : ', 'Detail: ') + message.replace(/[.\s]*$/, '.')
 /** A value that the library does not take, from a file that could be read. */
 export const refusedValue = (message: string) =>
   L('L’Atelier ne peut pas utiliser une valeur de cette maison.', 'The Atelier cannot use a value of this house.') +
@@ -20,8 +21,5 @@ export function plain(message: string, ownWeather?: boolean) {
         'These weather files do not suit this house, or cannot be read. Check their zone and format.'
       ) + detail(message)
     )
-  return (
-    L('Le calcul refuse une valeur de cette maison.', 'The calculation refuses a value of this house.') +
-    detail(message)
-  )
+  return L('Le calcul s’est arrêté sur cette maison.', 'The calculation stopped on this house.') + detail(message)
 }

@@ -202,6 +202,80 @@ function heatScale({ dh, dhMax }: RseeFileResults) {
         )
   )
 }
+/** The same total in several ways: every block has the same area, a length times a height. None is said to be the study's. */
+function sameTotal(title: string, tone: Colour, step: number, rows: Row[], note: string) {
+  const longest = Math.max(...rows.map(({ long }) => long))
+  return h(
+    'figure.sameTotal',
+    h('figcaption', h('h3', title), h('p', note)),
+    rows.map(({ name, long, high, words }) =>
+      h(
+        'div.sameRow',
+        h('b', name),
+        h(
+          'div.sameBlock',
+          h('i', {
+            'aria-hidden': 'true',
+            style: { width: (64 * long) / longest + '%', height: step * high + 'px', background: palette[tone] }
+          }),
+          h('span', words)
+        )
+      )
+    )
+  )
+}
+interface Row {
+  name: string
+  long: number
+  high: number
+  words: string
+}
+/** A DH as three summers of the same total. Too small, it holds no hours to compare. */
+function threeSummers({ dh }: RseeFileResults) {
+  if (!(dh! >= 24)) return null
+  return sameTotal(
+    L(`Trois étés qui font ${n(dh, 0)} °C·h`, `Three summers that make ${n(dh, 0)} °C·h`),
+    'excess-pale',
+    18,
+    [1, 2, 4].map(degrees => ({
+      name: L(`${degrees} °C de trop`, `${degrees} °C too many`),
+      long: dh! / degrees,
+      high: degrees,
+      words:
+        L(`pendant ${n(dh! / degrees, 0)} heures`, `for ${n(dh! / degrees, 0)} hours`) +
+        // Whole days are only said where there are some.
+        (dh! / degrees >= 36
+          ? L(`, soit ${n(dh! / degrees / 24, 0)} jours et nuits`, `, or ${n(dh! / degrees / 24, 0)} days and nights`)
+          : '')
+    })),
+    L(
+      'La même surface à chaque fois. Le DH ne retient que le total : il ne dit pas si la maison a un peu chaud longtemps ou très chaud quelques jours.',
+      'The same area each time. DH only keeps the total: it does not say whether the house is a little too hot for long or very hot for a few days.'
+    )
+  )
+}
+/** A Cep as what is bought, by the energy that is bought. The factors are those of the method. */
+function twoEnergies({ cep, referenceSurfaceM2: area }: RseeFileResults) {
+  if (!(cep! > 0)) return null
+  const bought = (perM2: number) =>
+    L(`${n(perM2, 0)} kWh achetés par m²`, `${n(perM2, 0)} kWh bought per m²`) +
+    (area! > 0
+      ? L(`, soit ${n(perM2 * area!, 0)} kWh par an`, `, or ${n(perM2 * area!, 0)} kWh a year`)
+      : L(' et par an', ' and year'))
+  return sameTotal(
+    L(`Un même Cep de ${n(cep, 1)}, deux énergies`, `One Cep of ${n(cep, 1)}, two energies`),
+    'edge',
+    30,
+    [
+      { name: L('Tout électrique', 'All electric'), long: cep! / 2.3, high: 2.3, words: bought(cep! / 2.3) },
+      { name: L('Tout au gaz', 'All gas'), long: cep!, high: 1, words: bought(cep!) }
+    ],
+    L(
+      'La même surface à chaque fois : un kWh d’électricité compte pour 2,3, un kWh de gaz pour 1. Ce sont les kWh du calcul, pour des occupants types, et non ceux d’une facture.',
+      'The same area each time: a kWh of electricity counts as 2.3, a kWh of gas as 1. These are the kWh of the calculation, for typical occupants, and not those of a bill.'
+    )
+  )
+}
 const pictures: Record<Exclude<Figure, 'bbio'>, (file: RseeFileResults) => Child> = {
   dh: file => (file.dh === undefined ? null : heatScale(file)),
   cep: ({ cep, cepMax, cepNr, cepNrMax }) =>
@@ -238,6 +312,7 @@ export function studyPicture(fig: Exclude<Figure, 'bbio'>) {
     h('h2', titleOf(fig, file)),
     h('p', meaningOf(fig, file)),
     pictures[fig](file),
+    fig === 'dh' ? threeSummers(file) : twoEnergies(file),
     h('p.cannot', cannot(fig, missing)),
     button(
       fig === 'dh'

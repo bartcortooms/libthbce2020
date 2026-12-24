@@ -48,6 +48,16 @@ export const pathNames = (short: boolean, open = true): Record<Path, string> => 
     : {})
 })
 
+/** The same in the middle of a sentence, for the ways that heat leaves by. */
+export const lossNames = (open: boolean): Partial<Record<Path, string>> => ({
+  air: open ? L('l’air et les fenêtres ouvertes', 'air and open windows') : L('l’air renouvelé', 'air renewal'),
+  walls: L('les murs', 'the walls'),
+  roof: L('le toit ou plafond', 'the roof or ceiling'),
+  floor: L('le sol', 'the floor'),
+  windows: L('les fenêtres', 'the windows'),
+  bridges: L('les jonctions', 'the junctions')
+})
+
 /** sign +1 supplies heat to the rooms, −1 removes it. Loss and storage lines are stored positive. */
 type Component = HeatBudgetLine['component']
 const paths: [id: Path, sign: 1 | -1, ...components: Component[]][] = [

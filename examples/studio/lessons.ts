@@ -219,7 +219,7 @@ export const lessons = (): Lesson[] => [
     holds: (a, b) => {
       const [shut, bare] = a.inputs.shutters ? [a, b] : [b, a]
       return (
-        a.inputs.shutters !== b.inputs.shutters &&
+        Boolean(a.inputs.shutters) !== Boolean(b.inputs.shutters) &&
         value(shut, 'dh') < value(bare, 'dh') &&
         through(shut, 'sun') < through(bare, 'sun') &&
         annual(shut).used.heating > annual(bare).used.heating

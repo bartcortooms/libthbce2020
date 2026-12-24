@@ -4,7 +4,7 @@ import { L, n } from './i18n.ts'
 import { palette } from './color.ts'
 import { carriers, useNames, maker } from './energy.ts'
 import { spread, text } from './tools.ts'
-import { roomFor, within } from './screen.ts'
+import { phone, roomFor, within } from './screen.ts'
 import type { Flows } from './energy.ts'
 import type { Colour } from './color.ts'
 import type { Carrier, EnergyRun, Use } from './types.ts'
@@ -60,7 +60,9 @@ export const sizeOf = (x: Flows) => carriers.reduce((acc, carrier) => acc + x.so
  */
 export function energyPicture({ W, run, flows: f, full, before, narrow }: EnergyView) {
   const tight = !narrow && W < 960,
-    H = Math.round(narrow ? 352 : roomFor(326, within(326, W * 0.31, 440))),
+    // Beside the accounts on a computer the year stands under it on the first screen: its bands are a little shorter.
+    short = narrow && !phone(),
+    H = Math.round(narrow ? (short ? 328 : 352) : roomFor(326, within(326, W * 0.31, 440))),
     unit = f.hourly ? 'Wh' : 'kWh',
     u = f.hourly ? 1 : 1000,
     show = (value: number) => n(value / u, 0) + ' ' + unit
@@ -73,7 +75,8 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
     end = W - (tight ? 224 : 238),
     centre = start + (end - start) * 0.53,
     half = within(88, (end - start) * 0.147, 120)
-  const A = narrow ? { a: 52, m0: 158, m1: 202, b: 308 } : { a: start, m0: centre - half, m1: centre + half, b: end },
+  const upright = short ? { a: 52, m0: 146, m1: 190, b: 284 } : { a: 52, m0: 158, m1: 202, b: 308 },
+    A = narrow ? upright : { a: start, m0: centre - half, m1: centre + half, b: end },
     t = 9
   const stream = (
     a0: number,

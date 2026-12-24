@@ -77,7 +77,7 @@ const readings: Partial<Record<Setting, (inputs: Inputs) => Reading>> = {
     number: String(inertia),
     unit: ''
   }),
-  shutters: ({ shutters }) => plain(shutters ? L('oui', 'yes') : L('non', 'no')),
+  shutters: inputs => plain(shutterWords(inputs)),
   protectedU: ({ protectedU }) => plain(n(protectedU, 2), uUnit),
   width: ({ width, size }) => plain(n(width, 1) + ' × ' + n((80 * size) / defaults.size / width, 2), 'm'),
   size: ({ size }) => plain(n(size, 0), 'm²'),
@@ -100,6 +100,18 @@ const readings: Partial<Record<Setting, (inputs: Inputs) => Reading>> = {
 const isMachine = (key: Setting): key is EquipmentKey => equipmentKeys.includes(key as EquipmentKey)
 const reading = (key: Setting, inputs: Inputs): Reading =>
   isMachine(key) ? plain(equipmentWords(key, inputs)[0]) : (readings[key]?.(inputs) ?? plain(L('modifiée', 'edited')))
+
+/** How the shutters are worked is asked of the visitor's own house only. */
+export const shutterWords = ({ shutters, example }: Inputs) =>
+  !shutters
+    ? L('non', 'no')
+    : shutters === 'motor'
+      ? L('motorisés', 'motorised')
+      : shutters !== true
+        ? L('automatiques', 'automatic')
+        : example === 'mine'
+          ? L('à la main', 'by hand')
+          : L('oui', 'yes')
 
 /** One setting that differs. */
 export interface Change {

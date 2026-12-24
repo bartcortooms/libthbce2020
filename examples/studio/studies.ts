@@ -136,7 +136,7 @@ function readControls(saved: unknown, fromLink: boolean): Inputs {
     ['open', 'csv'].includes(input.climate) &&
       zones.includes(input.zone) &&
       climates.includes(input.future) &&
-      typeof input.shutters === 'boolean'
+      (typeof input.shutters === 'boolean' || (mine && ['motor', 'auto'].includes(input.shutters)))
   )
   checkNumbers(input)
   check(input.bay <= largestBay(input.example))
