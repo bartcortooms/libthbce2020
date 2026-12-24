@@ -10,6 +10,7 @@ Each version says what it changes in **calculated results** and in **declaration
 - **A house of two levels with a party wall** loses less through `compileShape`: the floor between the levels no longer counts as a junction where a heated neighbour stands against both levels (Annexe IV §1.3.4). A house of 8 × 10 m between two neighbours had 33.2 m of it and has 14.6 m. (AMB-084)
 - **Atelier: a described house with a joined house beside it** takes published coefficients for the edges of the shared wall, half for each house. The example houses do not change.
 - **Atelier: a described house with a stove** assumes the living room from published sizes, or takes the answer to a new question. It was a fixed share before.
+- **A heated floor with a small constant flow** and a water temperature that follows the weather gets its DH and Cep. Some of these houses stopped with “Temperature … is outside valid range”: a trial state in the search for the state before the first hour asked for water above 100 °C. A house that had a result keeps it. (AMB-039, [#151](https://github.com/bartcortooms/libthbce2020/issues/151))
 
 Windows in the slopes change no declaration that was accepted before. The 21 examples keep their results.
 
