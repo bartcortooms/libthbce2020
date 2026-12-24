@@ -100,9 +100,17 @@ function admission(stage: { issues?: readonly Reason[], error?: unknown }, clima
   return { status: 'ready' }
 }
 
+/** AMB-095. The factors of a window have its reveal in them already. */
+function refuseCountedReveals(building: { envelope?: { windows?: readonly { revealNearMask?: { kind?: string } }[] } } | undefined) {
+  const index = building?.envelope?.windows?.findIndex?.(window => window?.revealNearMask?.kind === 'contiguous-reveal') ?? -1
+  if (index >= 0) invalid('building.envelope.windows[' + index + '].revealNearMask',
+    'The solar and light factors have the reveal in them (Annexe IV §3.3.2.3.2 and §3.3.3.2.2), so a separate reveal would count twice. Declare none.')
+}
+
 function prepareHouse(request: Request, climate: Climate,
   information?: { derived: CompactResidentialDerived, provenance: CompactResidentialProvenance }): Study {
   requireScenario(request)
+  refuseCountedReveals(request.building)
   const plan = prepareEvaluation(request)
   plan.getBuilding()
   const study: Study = Object.freeze({
@@ -239,6 +247,7 @@ export function compileBioclimatic(input: BioclimaticDeclaration, climate: Clima
       invalid('assumptions', 'Declare each assumption with its path, basis, source and description.')
     }
     const raw = captured as unknown as Pick<Request, 'building' | 'bbio'>
+    refuseCountedReveals(raw.building)
     const prepared = prepareResidentialBbio(raw, () => authorResidentialBuilding(raw.building, raw.bbio?.sharedZoneBbio))
     const noEquipment: Admission = { status: 'unsupported', issues: [{ code: 'MISSING_INPUT', path: 'installation',
       message: 'A bioclimatic study has no installed equipment.' }] }

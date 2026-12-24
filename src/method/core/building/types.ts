@@ -519,6 +519,12 @@ export interface WindowEquivalentContourMasks {
   left: { kind: 'none' } | (NearMask & { kind: 'vertical-left' });
   right: { kind: 'none' } | (NearMask & { kind: 'vertical-right' });
   head: { kind: 'none' } | (NearMask & { kind: 'horizontal-head' });
+  /**
+   * AMB-095. The reveal of this bay: `depth` from the outer face of the wall to the glazing (d_pext of Formule 201), with
+   * the bay's own width and height. The masks above are then measured from the outer face of the wall.
+   * Without it they are taken as declared: measured from the glazing and with the reveal in them.
+   */
+  reveal?: { depth: Meters; width: Meters; height: Meters };
 }
 
 export type WindowRevealNearMask =

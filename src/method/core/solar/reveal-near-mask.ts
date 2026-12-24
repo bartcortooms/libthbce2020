@@ -12,9 +12,9 @@ import type {
   WindowEquivalentContourMasks,
   WindowRevealNearMask,
 } from '../building/types.js';
-import { calculateNearMaskFactors, validateNearMasks, type NearMask, type EQ20_HEAD_CLEARANCE_ASSUMPTION } from './near-mask.js';
+import { calculateNearMaskFactors, EQ20_HEAD_CLEARANCE_ASSUMPTION, validateNearMasks, type NearMask } from './near-mask.js';
 import type { SurfaceIrradiance } from './types.js';
-import type { Degrees, Radians } from '../../utils/units.js';
+import { meters, type Degrees, type Radians } from '../../utils/units.js';
 
 /**
  * Source-defined front-face cosine branch threshold for direct reveal factors.
@@ -94,7 +94,7 @@ function requirePositiveFiniteLength(value: unknown, field: string, context: str
 
 /** REQ-028/041: complete authored equivalent geometry, never inferred from a reveal. */
 export function equivalentContourMasks(input: WindowEquivalentContourMasks, context: string): readonly NearMask[] {
-  const allowed = ['kind', 'physicalInstallation', 'left', 'right', 'head'];
+  const allowed = ['kind', 'physicalInstallation', 'left', 'right', 'head', 'reveal'];
   if (Object.keys(input).some(key => !allowed.includes(key))) {
     throw new Error(`${context}: complete equivalent masks must not carry separate reveal or extra mask geometry.`);
   }
@@ -115,6 +115,12 @@ export function equivalentContourMasks(input: WindowEquivalentContourMasks, cont
     }
   }
   validateNearMasks(masks, context);
+  if (input.reveal !== undefined) {
+    const { reveal } = input;
+    if (typeof reveal !== 'object' || reveal === null || Object.keys(reveal).some(key => !['depth', 'width', 'height'].includes(key)))
+      throw new Error(`${context}: the reveal of complete equivalent masks takes depth, width and height only.`);
+    for (const key of ['depth', 'width', 'height'] as const) requirePositiveFiniteLength(reveal[key], key, context);
+  }
   if (input.physicalInstallation !== 'overhang' && !masks.some(mask => mask.kind !== 'horizontal-head' && mask.depth > 0)) {
     throw new Error(`${context}: physical lateral projections require a positive equivalent side projection.`);
   }
@@ -122,6 +128,24 @@ export function equivalentContourMasks(input: WindowEquivalentContourMasks, cont
     throw new Error(`${context}: physical overhang requires a positive equivalent head projection.`);
   }
   return masks;
+}
+
+/**
+ * AMB-095, Annexe IV §3.3.2.3.2: the equivalent masks take in the reveal (« englobant l'impact du tableau des baies »).
+ * On each edge of the bay the obstacle and the reveal stand on the same side of the glazing, one behind the other, so the
+ * wider of the two shadows counts (Annexe III Eqs. 19 and 20) and the smaller of the two views of the sky (Eq. 21).
+ * An obstacle reaches the glazing from its own depth and that of the reveal.
+ */
+function edgeFactors(input: RevealNearMaskFactorInput, carrier: WindowEquivalentContourMasks, kind: NearMask['kind']): { direct: number; diffuse: number } {
+  const declared = equivalentContourMasks(carrier, input.context).filter(mask => mask.kind === kind);
+  const of = (masks: readonly NearMask[]) => calculateNearMaskFactors({ masks, inclination: input.inclination, relativeSolarAzimuth: input.relativeSolarAzimuth,
+    solarHeight: input.solarHeight, context: input.context, onEngineeringAssumption: input.onEngineeringAssumption });
+  const { reveal } = carrier;
+  if (reveal === undefined) return of(declared);
+  const obstacle = of(declared.map(mask => mask.depth > 0 ? { ...mask, depth: meters(mask.depth + reveal.depth) } : mask));
+  const own = { depth: reveal.depth, clearance: meters(0), width: reveal.width };
+  const edge = of([kind === 'horizontal-head' ? { ...own, kind, height: reveal.height, engineeringAssumption: EQ20_HEAD_CLEARANCE_ASSUMPTION } : { ...own, kind }]);
+  return { direct: Math.min(obstacle.direct, edge.direct), diffuse: Math.min(obstacle.diffuse, edge.diffuse) };
 }
 
 /** REQ-028/033/041. A complete contour declaration excludes additional near masks. */
@@ -211,41 +235,19 @@ export function validateWindowRevealAndBareBayGeometry(
         throw new Error(`${context}: complete equivalent mask dimensions must equal the same bare-bay width/height.`);
       }
     }
+    const { reveal } = nearMask, { width, height } = bareLight.integration;
+    if (reveal !== undefined && (reveal.width !== width || reveal.height !== height))
+      throw new Error(`${context}: the reveal must have the width and height of the same bare bay.`);
     return;
   }
   if (nearMask.kind !== 'contiguous-reveal') return;
-  // A declared Tli_sp/Tlid_sp pair is already integrated and carries no
-  // Annexe IV geometry. Its independent Annexe III reveal declaration must
-  // not force invented product dimensions.
-  if (bareLight.kind === 'declared-integrated') return;
-
-  if (bareLight.kind !== 'product-tlw' || bareLight.integration.kind !== 'transparent') {
-    const receivedKind = bareLight.kind === 'product-tlw' ? bareLight.integration.kind : bareLight.kind;
-    throw new Error(
-      `${context}: contiguous reveal geometry requires product-TLw transparent integration ` +
-        `for the same physical bay; received bareLight.kind=${receivedKind}.`
-    );
-  }
-
-  const conflicts: string[] = [];
-  if (nearMask.width !== bareLight.integration.width) {
-    conflicts.push(
-      `revealNearMask.width=${String(nearMask.width)} m conflicts with ` +
-        `bareLight.integration.width=${String(bareLight.integration.width)} m`
-    );
-  }
-  if (nearMask.height !== bareLight.integration.height) {
-    conflicts.push(
-      `revealNearMask.height=${String(nearMask.height)} m conflicts with ` +
-        `bareLight.integration.height=${String(bareLight.integration.height)} m`
-    );
-  }
-  if (conflicts.length > 0) {
-    throw new Error(
-      `${context}: Annexe III reveal lp/hp and Annexe IV bare-bay L/H must use ` +
-        `the same physical bay dimensions; ${conflicts.join('; ')}.`
-    );
-  }
+  // AMB-095. Annexe IV §§3.3.2.3.2 and 3.3.3.2.2 put a reveal alone in the factors of the bay, through Fbati, and only the
+  // masks of projections in the hourly calculation. Declared Tli_sp has Fbati in it, and the library applies it to a product TLw.
+  // An hourly reveal beside either would count the reveal twice.
+  throw new Error(
+    `${context}: a contiguous reveal is already in the light and solar factors of the bay (Annexe IV §3.3.2.3.2 and §3.3.3.2.2), ` +
+      `so it would count twice. Declare revealNearMask.kind='none' with factors that have the reveal in them.`
+  );
 }
 
 function normalizeSignedRadians(angle: number): number {
@@ -282,18 +284,9 @@ export function calculateRevealNearMaskFactors(
   }
   if (input.nearMask.kind === 'none') return IDENTITY_FACTORS;
   if (input.nearMask.kind === 'equivalent-contour-inclusive') {
-    const masks = equivalentContourMasks(input.nearMask, input.context);
-    const factor = (kind: NearMask['kind']) => calculateNearMaskFactors({
-      masks: masks.filter(mask => mask.kind === kind),
-      inclination: input.inclination,
-      relativeSolarAzimuth: input.relativeSolarAzimuth,
-      solarHeight: input.solarHeight,
-      context: input.context,
-      onEngineeringAssumption: input.onEngineeringAssumption,
-    });
-    const left = factor('vertical-left');
-    const right = factor('vertical-right');
-    const head = factor('horizontal-head');
+    const left = edgeFactors(input, input.nearMask, 'vertical-left');
+    const right = edgeFactors(input, input.nearMask, 'vertical-right');
+    const head = edgeFactors(input, input.nearMask, 'horizontal-head');
     return { leftDirect: left.direct, rightDirect: right.direct, headDirect: head.direct,
       leftDiffuse: 1, rightDiffuse: 1, headDiffuse: head.diffuse,
       direct: left.direct * right.direct * head.direct, diffuse: head.diffuse, reflected: 1 };

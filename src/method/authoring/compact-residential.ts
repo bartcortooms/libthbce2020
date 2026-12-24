@@ -146,6 +146,11 @@ type CompactRoofChoice =
 export interface CompactEquivalentHeadBay {
   /** Index into `envelope.windows`. */
   windowIndex: number;
+  /**
+   * AMB-095. From the outer face of the wall to the glazing, metres, positive. The library then puts the reveal in the masks,
+   * and the depths below run from the outer face of the wall. Without it they are used as they are.
+   */
+  revealDepthM?: number;
   /** d_hm: equivalent head depth (Annexe III Tableau 2), metres, positive. */
   headDepthM: number;
   /** d_hp: distance between the bay head and the equivalent head, metres, nonnegative (AMB-043). */

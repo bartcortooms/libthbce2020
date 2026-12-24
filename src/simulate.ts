@@ -6,7 +6,7 @@ import { evaluateComposedResidential } from './method/authoring/residential-comp
 import { evaluateResidentialBbio } from './method/authoring/residential-evaluation-house.js'
 import { residentialAssumptionsUsed } from './method/authoring/residential-evaluation-trace.js'
 import { residentialAssumptionWarnings } from './method/authoring/residential-assumption-paths.js'
-import type { ResidentialIndicator, ResidentialUnsupported } from './method/authoring/residential-evaluation-types.js'
+import type { ResidentialAssumption, ResidentialIndicator, ResidentialUnsupported } from './method/authoring/residential-evaluation-types.js'
 
 export const version = '0.5.0'
 
@@ -26,6 +26,20 @@ function selection(study: Study, input: SimulationOptions['indicators']): readon
     throw new TypeError('Select a nonempty list of unique indicators from ' + indicators.join(', ') + '.')
   }
   return input.slice()
+}
+
+interface DeclaredWindows { envelope: { windows: readonly { revealNearMask?: { kind: string, reveal?: unknown }, baySolar?: { nearMasks?: readonly { depth: number }[] } }[] } }
+/**
+ * AMB-095. The near masks of a window take in its reveal (Annexe IV §3.3.2.3.2). A declaration can give them without saying how
+ * deep the reveal is. They are then used as they are, and the report says so.
+ */
+function withRevealsUncounted(assumptions: readonly ResidentialAssumption[], building: DeclaredWindows): ResidentialAssumption[] {
+  return [...assumptions, ...building.envelope.windows.flatMap(({ revealNearMask, baySolar }, i): ResidentialAssumption[] => {
+    const field = revealNearMask?.kind === 'equivalent-contour-inclusive' ? revealNearMask.reveal === undefined && 'revealNearMask'
+      : baySolar?.nearMasks?.some(({ depth }) => depth > 0) && 'baySolar.nearMasks'
+    return field ? [{ inputPath: 'building.envelope.windows[' + i + '].' + field, basis: 'CALLER_ASSUMPTION', source: 'AMB-095',
+      description: 'No reveal is counted beside the declared near masks. They are used as if the reveal were part of them.' }] : []
+  })]
 }
 
 /**
@@ -52,7 +66,7 @@ export async function simulate(study: Study, options: SimulationOptions = {}): P
     const { scenario, actualEquipment, assumptions, assumptionWarnings, limits } = result
     // Detach small public summaries. Device checkpoints and the full weather
     // years stay internal and are never cloned or serialized into the report.
-    return { ...metadata, ...structuredClone({ scenario, actualEquipment, assumptions, assumptionWarnings, limits,
+    return { ...metadata, ...structuredClone({ scenario, actualEquipment, assumptions: withRevealsUncounted(assumptions, request.building), assumptionWarnings, limits,
       ...measures(result) }), ...finish(result) }
   }
 
@@ -74,6 +88,6 @@ export async function simulate(study: Study, options: SimulationOptions = {}): P
   }
   const limits: Report['limits'] = state.ceiling === undefined ? {}
     : { bbio: { status: 'computed', value: structuredClone(state.ceiling) } }
-  return { ...metadata, assumptions, assumptionWarnings: residentialAssumptionWarnings(state.input),
+  return { ...metadata, assumptions: withRevealsUncounted(assumptions, state.input.building), assumptionWarnings: residentialAssumptionWarnings(state.input),
     limits, ...structuredClone(measures(raw)), ...finish(raw) }
 }
