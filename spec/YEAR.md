@@ -361,11 +361,11 @@ As in the Bbio, compare the hours of a day from the state that the file gives fo
 | DH | 1e-5 °C·h |
 | Changes of season, first hour with a window open, hours above the limit, adaptive period | Equal |
 
-**The results changed on 24 December 2026,** when 23 choices were corrected (see the [journal](JOURNAL.md)). The DH went from 487.667 to 476.058 °C·h, the Cep from 81.397 to 81.268 and from 55.130 to 55.002. The new values come from the Rust program alone. What follows was tested with the version before it.
+**The results changed on 24 December 2026,** when 23 choices were corrected (see the [journal](JOURNAL.md)). The DH went from 487.667 to 476.058 °C·h, the Cep from 81.397 to 81.268 and from 55.130 to 55.002. In the same night another AI agent built all six years, those of `cooled` and `buffer` too, from this folder with the results and the programs removed. Its first results agree with these to 1e-12, except for `buffer`. There it had let the losses of the tank warm the rooms twice. It found that by itself, by listing the source of every input, and its corrected result agrees as well. It calculated with the unrounded `DH` where our data have it to one decimal, which makes up to 0.0005 in the Cep. What follows was tested with the version before.
 
 **How far to trust them.** Two programs, written apart from each other, gave the same Cep, the same DH and the same hours to rounding. They share the components and the order of the steps above, so this shows that the parts fit, not that a reading or a rule of ours is right. For the `DH` of the energy house one of them let the heating restart, which the reading `other-calculations` of restart-of-heating excludes. With the readings of 23 December that gave 496.712 instead of 496.699.
 
-On 23 December 2026 an AI agent built the first four years again from this folder alone, with the results and the programs removed. Every total agreed to rounding. It had to guess in about ten places and guessed as we do. This page, the data and [`given.json`](year/given.json) now answer those questions. Nobody has built the years from the corrected text yet.
+On 23 December 2026 an AI agent built the first four years again from this folder alone, with the results and the programs removed. Every total agreed to rounding. It had to guess in about ten places and guessed as we do. This page, the data and [`given.json`](year/given.json) now answer those questions. The agent of 24 December worked from the text with those answers.
 
 Not shown: one invented house in one invented year. No published Cep or DH has been compared.
 
