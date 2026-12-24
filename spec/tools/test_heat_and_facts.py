@@ -3,7 +3,8 @@ import re
 import unittest
 from collections import defaultdict
 
-from join import FOLDER, calculations, read, results, sources
+from join import FOLDER, calculations, Joined, read, results, sources
+from order import component
 
 NAMES = sorted(p.stem for p in FOLDER.glob('*.yaml'))
 WATER = 1.163       # Wh for each litre and kelvin (p. 1091)
@@ -147,6 +148,33 @@ def heat_faults(rows):
                 yield f'{tank} loses {row["results"]["phi_pertes"]} Wh, and {lost} Wh are taken from its water'
 
 
+def table_faults(data):
+    """Where the rows or columns of heat-pump-at-full-load are not those of the table that its values come from. The heat still balances then, but the temperatures belong to other values."""
+    home, full = Joined(data), component('heat-pump-at-full-load')
+    inputs = full['inputs']
+    for name, tag in dict.fromkeys(home.steps('hour')):
+        if name != 'heat-pump-at-full-load':
+            continue
+        for source, there, _ in home.links(name, tag, 'COP_util_1', inputs['COP_util_1']):
+            table = component(source)
+            rows = home.value(source, there, 'theta_aval', table['inputs'].get('theta_aval', {}))[1]
+            kind = next((home.value(source, there, key, table['inputs'][key])[1] for key in ('Sys_Thermo', 'Sys_Thermo_Fr') if key in table['inputs']), None)
+            found = home.value(name, tag, 'Val_theta_aval', inputs['Val_theta_aval'])[1]
+            if rows and found and [*map(float, rows)] != [*map(float, found)]:
+                yield f'{name}@{tag} has the rows {found}, and {source}@{there} {rows}'
+            tables = table.get('tables', {})
+            if 'T_amont' not in tables:
+                continue
+            wanted = tables['T_amont']['values']
+            if tables['T_amont']['by'] == ['column']:
+                wanted = {kind: wanted}
+            count = next((tables[n]['values'] for n in ('N_amont', 'nb_amont') if n in tables), {})
+            printed = {k: [float(v) for v in columns.values()][:int(count.get(k, 9))] for k, columns in wanted.items() if kind in (None, k)}      # every kind if a link gives the kind
+            columns = [home.value(name, tag, key, inputs[key])[1] for key in (f'Val_theta_amont_{n}' for n in range(1, 7))]
+            if None not in columns and not any([*map(float, columns)][:len(right)] == right for right in printed.values()):
+                yield f'{name}@{tag} has the columns {columns}, and {source}@{there} {printed}'
+
+
 class HeatAndFacts(unittest.TestCase):
     def test_the_heat_in_a_tank_comes_from_somewhere(self):
         for name in NAMES:
@@ -177,6 +205,23 @@ class HeatAndFacts(unittest.TestCase):
             with self.subTest(component):
                 self.assertNotEqual(right, wrong)
                 self.assertNotEqual(list(exchanged_uses({**lines, f'{component}.poste': wrong})), [])
+
+    def test_the_table_of_a_machine_has_the_same_rows_and_columns_in_both_places(self):
+        for name in NAMES:
+            for part, data in calculations(read(name)).items():
+                with self.subTest(name, calculation=part):
+                    self.assertEqual(list(table_faults(data)), [])
+
+    def test_rows_in_another_order_are_noticed(self):
+        for name, key in (('reversible-heat-pump-with-a-tank', 'Val_theta_aval'), ('home-with-split-units-and-a-water-heater-on-stale-air', 'Val_theta_aval'), ('home-with-split-units-and-a-water-heater-on-stale-air', 'Val_theta_amont_2')):
+            data = [*calculations(read(name)).values()][-1]
+            for row in data['data']:
+                if row['component'] == 'heat-pump-at-full-load' and key in row['values']:
+                    right = row['values'][key]
+                    row['values'][key] = sorted(right, reverse=True) if isinstance(right, list) else right + 1
+                    with self.subTest(name, at=row['at'], key=key):
+                        self.assertEqual(len(list(table_faults(data))), 1)
+                    row['values'][key] = right
 
     def test_a_wrong_fact_is_noticed(self):
         for component, key, value in (('tank-losses', 'V_tot', 500), ('tank-draw', 'theta_c_base', 60), ('exchanger-of-a-tank-heater', 'P_max', 15), ('combustion-boiler', 'type_chaudiere', 'classic'),

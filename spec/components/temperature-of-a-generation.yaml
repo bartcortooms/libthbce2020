@@ -1,6 +1,6 @@
 id: temperature-of-a-generation
 title: Temperature at which the heaters must work
-version: 0.3.2
+version: 0.3.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -270,6 +270,7 @@ domain:
   - { require: Q_sys_ch >= 0, per: dp, because: 'it is a need for heat, zero or positive (Eq. 810, p. 524)' }
   - { require: i_relance == 0 or i_relance == 1, per: dp, because: it is an indicator }
   - { require: A_dess_ch >= 0, per: dp, because: it is a floor area }
+  - { require: "id_type == 'air' or theta_dist_ch_max > 0", because: 'water in pipes that heat has a design temperature above 0 °C (Eq. 900, p. 597). Networks with air have 0 here (Eq. 895, p. 595), so with 0 the word water is wrong, or the design temperature is missing' }
   - { require: A_dess_tot > 0, because: 'Eq. 990 divides by it' }
   - { require: theta_wm_ch >= 0 and theta_wm_ch <= theta_wm_max, because: 'the limits of Table 110 (p. 658)' }
   - { require: theta_wm_ecs >= 0 and theta_wm_ecs <= theta_wm_max, because: 'the limits of Table 110 (p. 658)' }

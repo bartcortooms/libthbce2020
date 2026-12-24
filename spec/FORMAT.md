@@ -217,12 +217,12 @@ In the results `start` has every input that comes from an earlier hour, `standin
 
 The same tests follow the heat through every tank, in each hour of the results: each run starts from what the run before it left, and what comes in less the losses is what the tank holds more. In this order hot water comes first, then the coil for the rooms, the sun and the boiler.
 
-**What changes the results of the home with split units without a warning.** Its Cep is 74.00 and its DH 485.4. In every case the heat that is asked and given still agrees.
+**What changes the results of the home with split units without a warning.** Its Cep is 74.00 and its DH 485.4. In every case the heat that is asked and given still agrees. `tools/test_heat_and_facts.py` finds the rows in another order in the buildings here, by comparing them with the table that the values come from. The wrong `id_type` is refused since version 0.3.3 of temperature-of-a-generation. For another program they are worth a look.
 
 | Mistake | Effect |
 | --- | --- |
 | Each calculation of the tank starts from the end of the hour before | Cep −10.7. The balance of the tank shows it |
-| `id_type` of temperature-of-a-generation is `water` for a generation that warms air | Cep −6.4 |
+| `id_type` of temperature-of-a-generation is `water` for a generation that warms air. Refused now | Cep −6.4 |
 | `Val_theta_aval` of heat-pump-at-full-load in ascending order, not in that of the rows of the table: for heating | Cep −5.7 |
 | The same for hot water | Cep +4.4 |
 | `Rat_t_ch` of the radiator in the bathroom is 0.6, as in the hall, although it is alone there | Cep −2.1 |

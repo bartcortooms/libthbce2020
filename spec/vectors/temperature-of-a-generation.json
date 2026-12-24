@@ -1,6 +1,6 @@
 {
  "component": "temperature-of-a-generation",
- "version": "0.3.2",
+ "version": "0.3.3",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -2692,6 +2692,137 @@
    }
   },
   {
+   "id": "refused-water-with-the-design-temperature-of-air",
+   "origin": "evaluator",
+   "given": {
+    "i_relance": [
+     0
+    ],
+    "Q_sys_ch": [
+     3000
+    ],
+    "A_dess_ch": [
+     100
+    ],
+    "theta_max_ch": [
+     0
+    ],
+    "theta_moy": [
+     31
+    ],
+    "theta_i_aval_eq": [
+     19.5
+    ],
+    "id_type": "water",
+    "id_gestion_ch": "as-the-networks",
+    "theta_wm_ch": 50,
+    "theta_wm_ecs": 55,
+    "theta_aval_ch_1": 33,
+    "Q_req_tot_ar_ch": 3000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "one-network-with-a-design-temperature",
+   "origin": "evaluator",
+   "given": {
+    "i_relance": [
+     0,
+     0
+    ],
+    "Q_sys_ch": [
+     3000,
+     0
+    ],
+    "A_dess_ch": [
+     100,
+     20
+    ],
+    "theta_max_ch": [
+     35,
+     0
+    ],
+    "theta_moy": [
+     31,
+     20
+    ],
+    "theta_i_aval_eq": [
+     19.5,
+     21.5
+    ],
+    "id_type": "water",
+    "id_gestion_ch": "as-the-networks",
+    "theta_wm_ch": 50,
+    "theta_wm_ecs": 55,
+    "theta_aval_ch_1": 33,
+    "Q_req_tot_ar_ch": 3000
+   },
+   "expect": {
+    "id_relance_ch": 0,
+    "theta_dist_ch_max": 35,
+    "Rat_bes_ch": [
+     1,
+     0
+    ],
+    "theta_aval_ch": 31,
+    "theta_aval_ecs": 55
+   },
+   "intermediate": {
+    "Q_req_tot_sr_ch": 3000,
+    "A_dess_tot": 120,
+    "Rat_surf_dess_ch": [
+     0.8333333333333334,
+     0.16666666666666666
+    ]
+   }
+  },
+  {
+   "id": "air-with-a-design-temperature-of-0",
+   "origin": "evaluator",
+   "given": {
+    "i_relance": [
+     0
+    ],
+    "Q_sys_ch": [
+     3000
+    ],
+    "A_dess_ch": [
+     100
+    ],
+    "theta_max_ch": [
+     0
+    ],
+    "theta_moy": [
+     31
+    ],
+    "theta_i_aval_eq": [
+     19.5
+    ],
+    "id_type": "air",
+    "id_gestion_ch": "as-the-networks",
+    "theta_wm_ch": 50,
+    "theta_wm_ecs": 55,
+    "theta_aval_ch_1": 33,
+    "Q_req_tot_ar_ch": 3000
+   },
+   "expect": {
+    "id_relance_ch": 0,
+    "theta_dist_ch_max": 0,
+    "Rat_bes_ch": [
+     1
+    ],
+    "theta_aval_ch": 19.5,
+    "theta_aval_ecs": 55
+   },
+   "intermediate": {
+    "Q_req_tot_sr_ch": 3000,
+    "A_dess_tot": 100,
+    "Rat_surf_dess_ch": [
+     1
+    ]
+   }
+  },
+  {
    "id": "refused-constant-too-cold",
    "origin": "evaluator",
    "given": {
@@ -2983,7 +3114,7 @@
    "expect": "refused"
   },
   {
-   "id": "random-36",
+   "id": "random-39",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -3037,7 +3168,7 @@
    }
   },
   {
-   "id": "random-37",
+   "id": "random-40",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -3083,7 +3214,7 @@
    }
   },
   {
-   "id": "random-38",
+   "id": "random-41",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -3137,7 +3268,7 @@
    }
   },
   {
-   "id": "random-39",
+   "id": "random-42",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -3191,7 +3322,7 @@
    }
   },
   {
-   "id": "random-40",
+   "id": "random-43",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -3245,7 +3376,7 @@
    }
   },
   {
-   "id": "random-41",
+   "id": "random-44",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -3291,7 +3422,7 @@
    }
   },
   {
-   "id": "random-42",
+   "id": "random-45",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -3353,7 +3484,7 @@
    }
   },
   {
-   "id": "random-43",
+   "id": "random-46",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -3399,7 +3530,7 @@
    }
   },
   {
-   "id": "random-44",
+   "id": "random-47",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -3461,7 +3592,7 @@
    }
   },
   {
-   "id": "random-45",
+   "id": "random-48",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -3515,7 +3646,7 @@
    }
   },
   {
-   "id": "random-46",
+   "id": "random-49",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -3577,7 +3708,7 @@
    }
   },
   {
-   "id": "random-47",
+   "id": "random-50",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -3623,7 +3754,7 @@
    }
   },
   {
-   "id": "random-48",
+   "id": "random-51",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -3677,7 +3808,7 @@
    }
   },
   {
-   "id": "random-49",
+   "id": "random-52",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -3739,7 +3870,7 @@
    }
   },
   {
-   "id": "random-50",
+   "id": "random-53",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -3793,7 +3924,7 @@
    }
   },
   {
-   "id": "random-51",
+   "id": "random-54",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -3839,7 +3970,7 @@
    }
   },
   {
-   "id": "random-52",
+   "id": "random-55",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -3893,7 +4024,7 @@
    }
   },
   {
-   "id": "random-53",
+   "id": "random-56",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -3955,7 +4086,7 @@
    }
   },
   {
-   "id": "random-54",
+   "id": "random-57",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -4001,7 +4132,7 @@
    }
   },
   {
-   "id": "random-55",
+   "id": "random-58",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -4063,7 +4194,7 @@
    }
   },
   {
-   "id": "random-56",
+   "id": "random-59",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -4125,7 +4256,7 @@
    }
   },
   {
-   "id": "random-57",
+   "id": "random-60",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -4179,7 +4310,7 @@
    }
   },
   {
-   "id": "random-58",
+   "id": "random-61",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -4241,7 +4372,7 @@
    }
   },
   {
-   "id": "random-59",
+   "id": "random-62",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -4295,7 +4426,7 @@
    }
   },
   {
-   "id": "random-60",
+   "id": "random-63",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -4357,7 +4488,7 @@
    }
   },
   {
-   "id": "random-61",
+   "id": "random-64",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -4403,7 +4534,7 @@
    }
   },
   {
-   "id": "random-62",
+   "id": "random-65",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -4457,7 +4588,7 @@
    }
   },
   {
-   "id": "random-63",
+   "id": "random-66",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -4503,7 +4634,7 @@
    }
   },
   {
-   "id": "random-64",
+   "id": "random-67",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -4557,7 +4688,7 @@
    }
   },
   {
-   "id": "random-65",
+   "id": "random-68",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -4603,7 +4734,7 @@
    }
   },
   {
-   "id": "random-66",
+   "id": "random-69",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -4649,7 +4780,7 @@
    }
   },
   {
-   "id": "random-67",
+   "id": "random-70",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -4711,7 +4842,7 @@
    }
   },
   {
-   "id": "random-68",
+   "id": "random-71",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -4765,7 +4896,7 @@
    }
   },
   {
-   "id": "random-69",
+   "id": "random-72",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -4827,7 +4958,7 @@
    }
   },
   {
-   "id": "random-70",
+   "id": "random-73",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -4873,7 +5004,7 @@
    }
   },
   {
-   "id": "random-71",
+   "id": "random-74",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -4927,7 +5058,7 @@
    }
   },
   {
-   "id": "random-72",
+   "id": "random-75",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -4989,7 +5120,7 @@
    }
   },
   {
-   "id": "random-73",
+   "id": "random-76",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -5035,7 +5166,7 @@
    }
   },
   {
-   "id": "random-74",
+   "id": "random-77",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -5081,7 +5212,7 @@
    }
   },
   {
-   "id": "random-75",
+   "id": "random-78",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -5143,7 +5274,7 @@
    }
   },
   {
-   "id": "random-76",
+   "id": "random-79",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -5189,7 +5320,7 @@
    }
   },
   {
-   "id": "random-77",
+   "id": "random-80",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -5243,7 +5374,7 @@
    }
   },
   {
-   "id": "random-78",
+   "id": "random-81",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -5297,7 +5428,7 @@
    }
   },
   {
-   "id": "random-79",
+   "id": "random-82",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -5343,7 +5474,7 @@
    }
   },
   {
-   "id": "random-80",
+   "id": "random-83",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -5405,7 +5536,7 @@
    }
   },
   {
-   "id": "random-81",
+   "id": "random-84",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -5451,7 +5582,7 @@
    }
   },
   {
-   "id": "random-82",
+   "id": "random-85",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -5505,7 +5636,7 @@
    }
   },
   {
-   "id": "random-83",
+   "id": "random-86",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -5559,7 +5690,7 @@
    }
   },
   {
-   "id": "random-84",
+   "id": "random-87",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -5605,7 +5736,7 @@
    }
   },
   {
-   "id": "random-85",
+   "id": "random-88",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -5651,7 +5782,7 @@
    }
   },
   {
-   "id": "random-86",
+   "id": "random-89",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -5697,7 +5828,7 @@
    }
   },
   {
-   "id": "random-87",
+   "id": "random-90",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -5743,7 +5874,7 @@
    }
   },
   {
-   "id": "random-88",
+   "id": "random-91",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -5797,7 +5928,7 @@
    }
   },
   {
-   "id": "random-89",
+   "id": "random-92",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -5859,7 +5990,7 @@
    }
   },
   {
-   "id": "random-90",
+   "id": "random-93",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -5905,7 +6036,7 @@
    }
   },
   {
-   "id": "random-91",
+   "id": "random-94",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -5951,7 +6082,7 @@
    }
   },
   {
-   "id": "random-92",
+   "id": "random-95",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -5997,7 +6128,7 @@
    }
   },
   {
-   "id": "random-93",
+   "id": "random-96",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -6043,7 +6174,7 @@
    }
   },
   {
-   "id": "random-94",
+   "id": "random-97",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -6089,7 +6220,7 @@
    }
   },
   {
-   "id": "random-95",
+   "id": "random-98",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -6143,7 +6274,7 @@
    }
   },
   {
-   "id": "random-96",
+   "id": "random-99",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -6205,7 +6336,7 @@
    }
   },
   {
-   "id": "random-97",
+   "id": "random-100",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -6259,7 +6390,7 @@
    }
   },
   {
-   "id": "random-98",
+   "id": "random-101",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -6305,7 +6436,7 @@
    }
   },
   {
-   "id": "random-99",
+   "id": "random-102",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -6351,7 +6482,7 @@
    }
   },
   {
-   "id": "random-100",
+   "id": "random-103",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -6397,7 +6528,7 @@
    }
   },
   {
-   "id": "random-101",
+   "id": "random-104",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -6443,7 +6574,7 @@
    }
   },
   {
-   "id": "random-102",
+   "id": "random-105",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -6489,7 +6620,7 @@
    }
   },
   {
-   "id": "random-103",
+   "id": "random-106",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -6535,7 +6666,7 @@
    }
   },
   {
-   "id": "random-104",
+   "id": "random-107",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -6581,7 +6712,7 @@
    }
   },
   {
-   "id": "random-105",
+   "id": "random-108",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -6627,7 +6758,7 @@
    }
   },
   {
-   "id": "random-106",
+   "id": "random-109",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -6689,7 +6820,7 @@
    }
   },
   {
-   "id": "random-107",
+   "id": "random-110",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -6735,7 +6866,7 @@
    }
   },
   {
-   "id": "random-108",
+   "id": "random-111",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -6789,7 +6920,7 @@
    }
   },
   {
-   "id": "random-109",
+   "id": "random-112",
    "origin": "evaluator",
    "given": {
     "i_relance": [
@@ -6851,7 +6982,7 @@
    }
   },
   {
-   "id": "random-110",
+   "id": "random-113",
    "origin": "evaluator",
    "given": {
     "i_relance": [
