@@ -1,6 +1,6 @@
 // The windows and doors of a drawn plan: how large they are, what they need around them, and why one cannot stand somewhere.
 import { L } from './i18n.ts'
-import { along, cm, indexOf, measuresOf, metres, reach, refuse, wallM } from './plan-house.ts'
+import { along, cm, indexOf, measuresOf, metres, reach, refuse } from './plan-house.ts'
 import { coveredBy, heightOf } from './plan-garage.ts'
 import type { Floor, Level, Opening, OpeningKind } from './plan-house.ts'
 
@@ -17,6 +17,8 @@ export interface Room {
   /** The slope of the roof over the rooms upstairs, and the height of the wall where it begins. */
   pitch: number
   knee: number
+  /** The thickness of the outer walls, inside which a slope begins to count. */
+  thick: number
 }
 /** Whether a wall upstairs goes up to the ridge, under the slopes. The ridge runs along the longer side. */
 export function gable(plan: Pick<Floor, 'pts'>, i: number) {
@@ -30,13 +32,13 @@ const steep = ({ pitch }: Room) => (pitch * Math.PI) / 180
 /** A roof window seen from above and from the side: how far its edges lie inside the wall, and how high above the floor. */
 export function inRoof({ sill, h }: Pick<Opening, 'sill' | 'h'>, room: Room) {
   const angle = steep(room),
-    from = wallM + (sill - room.knee) / Math.tan(angle)
+    from = room.thick + (sill - room.knee) / Math.tan(angle)
   return { from, to: from + h * Math.cos(angle), top: sill + h * Math.sin(angle) }
 }
 /** The height of the ridge above the floor upstairs, inside. */
 const ridgeOf = (plan: Pick<Floor, 'pts'>, room: Room) => {
   const { width, depth } = measuresOf(plan)
-  return room.knee + (Math.min(width, depth) / 2 - wallM) * Math.tan(steep(room))
+  return room.knee + (Math.min(width, depth) / 2 - room.thick) * Math.tan(steep(room))
 }
 /** Two openings that take the same place. In a slope one can lie above the other. */
 const meets = (one: Opening, other: Opening, room: Room) =>

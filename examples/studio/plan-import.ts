@@ -15,7 +15,10 @@ import {
   outward,
   Refused,
   refuse,
+  setThick,
   sound,
+  thickFits,
+  thickLimits,
   wallM
 } from './plan-house.ts'
 import { readHome } from './plan-import-home.ts'
@@ -52,14 +55,9 @@ export interface ImportFacts {
   turned: number
   /** Each floor as it was drawn, and as the plan has it. */
   floors: { drawnM2: number; planM2: number; openings: Glass }[]
-  /**
-   * The rooms as drawn, between the walls, when they fill the house. The page draws thicker walls and takes no more than its own
-   * inside: `insideM2`.
-   */
+  /** The rooms as drawn, between the walls, when they fill the house. The page takes no more than the inside of the plan. */
   roomsM2?: number
   insideM2: number
-  /** How thick most outer walls are drawn. The page has one thickness for every house. */
-  wallM?: number
   /** Closed spaces that may or may not be the house. A figure before they are answered can be wrong by them. */
   doubts: Doubt[]
 }
@@ -206,14 +204,14 @@ function leftOut({ level, fields, body, garage, outside }: Storey, lean: number,
 const nearestOf = (lines: readonly number[], value: number) =>
   lines.reduce((best, line) => (Math.abs(line - value) < Math.abs(best - value) ? line : best), Infinity)
 /** Puts the walls upstairs right above those below where they nearly are. */
-function settleUpper(ground: Storey, upper: Storey): { fit: Fit; moved: number } {
+function settleUpper(ground: Storey, upper: Storey, least: number): { fit: Fit; moved: number } {
   const lines = ({ x, y, cut }: Fit) => [cut ? [...x, cut.x] : x, cut ? [...y, cut.y] : y],
     [xs, ys] = lines(ground.fit)
   let moved = 0
   const onto = (list: number[], value: number) => {
       const line = nearestOf(list, value),
         off = Math.abs(line - value)
-      if (off >= leastStep) return value
+      if (off >= least) return value
       moved = Math.max(moved, off)
       return line
     },
@@ -232,12 +230,13 @@ const floorFrom = (fit: Fit, origin: XY, exact: boolean): Floor => {
 const sameFit = (one: Fit, other: Fit) => JSON.stringify(cornersOfFit(one)) === JSON.stringify(cornersOfFit(other))
 /** Adds the upper floor to the plan. One like the ground floor needs no outline of its own. */
 function addUpper(plan: Plan, ground: Storey, upper: Storey, origin: XY, lists: Lists) {
-  const { fit, moved } = settleUpper(ground, upper),
+  const { fit, moved } = settleUpper(ground, upper, leastStep(plan)),
     measure = against(upper.body),
     change = (its: Fit) => sizeOf(measure(its)) / upper.body.areaM2
   upper.fit = fit
   if (!sameFit(fit, ground.fit)) {
     plan.upper = floorFrom(fit, origin, sizeOf(upper.change) < 0.1)
+    if (plan.thick !== undefined) plan.upper.thick = plan.thick
     const why = upperTrouble(plan)
     if (why && change(ground.fit) > mostChange)
       refuse(
@@ -316,7 +315,7 @@ function addGarage(
     return
   }
   const box = garageBox(storey, origin),
-    thick = usualThickness(storey) ?? 0.2,
+    thick = thicknesses(storey)[0]?.[0] ?? 0.2,
     overlap = ({ wall, at, w }: Garage) => Math.min(at + w, lengthOf(plan, indexOf(plan, wall))) - Math.max(0, at),
     works = (garage: Garage) => garageFits(garage) && !garageTrouble({ ...plan, garage }, () => false, ceiling, two),
     [garage] = plan.pts
@@ -344,33 +343,44 @@ function addGarage(
 }
 
 // ---- The rest of what the file says
-/** The thickness of most of the outer walls. */
-function usualThickness({ fields: { xs, ys, wall }, fit: { x, y } }: Storey) {
+/** How thick the outer walls are drawn, by the length of each: the usual one first. */
+function thicknesses({ fields: { xs, ys, wall }, body: { holds } }: Storey) {
   const found = new Map<number, number>(),
     wide = xs.length - 1
   wall.forEach((thick, k) => {
+    if (!thick || !holds[k]) return
     const [i, j] = [k % wide, Math.floor(k / wide)],
-      upright = Math.abs(xs[i] - x[0]) < 0.005 || Math.abs(xs[i + 1] - x[1]) < 0.005,
-      level = Math.abs(ys[j] - y[0]) < 0.005 || Math.abs(ys[j + 1] - y[1]) < 0.005,
-      long = (upright ? ys[j + 1] - ys[j] : 0) + (level ? xs[i + 1] - xs[i] : 0)
-    if (thick && long) found.set(cm(thick), (found.get(cm(thick)) ?? 0) + long)
+      open = (to: number) => Number(!holds[to]),
+      long = (open(k - 1) + open(k + 1)) * (ys[j + 1] - ys[j]) + (open(k - wide) + open(k + wide)) * (xs[i + 1] - xs[i])
+    if (long) found.set(cm(thick), (found.get(cm(thick)) ?? 0) + long)
   })
-  return [...found].sort((a, b) => b[1] - a[1])[0]?.[0]
+  const whole = [...found.values()].reduce((sum, long) => sum + long, 0)
+  // What is left of a corner or of the end of a wall is none of them.
+  return [...found].filter(([, long]) => long > whole / 20).sort((a, b) => b[1] - a[1])
 }
-function tellThickness(plan: Plan, storey: Storey, lists: Lists) {
-  const thick = usualThickness(storey)
-  if (thick === undefined || Math.abs(thick - wallM) < 0.03) return thick
-  const area = areaOf(plan.pts),
-    // The inside of a right-angled outline: its edge goes in by the thickness, and four corners more go out than in.
-    edge = plan.pts.reduce((sum, _, i) => sum + lengthOf(plan, i), 0),
-    drawn = area - edge * thick + 4 * thick * thick
-  lists.simplified.push(
-    L(
-      `Murs extérieurs dessinés à ${fixed(thick * 100, 0)} cm, repris à ${fixed(wallM * 100, 0)} cm comme partout sur la page. Les mesures dehors restent, l’intérieur du rez-de-chaussée passe de ${fixed(drawn, 1)} à ${fixed(areaOf(innerOf(plan)), 1)} m².`,
-      `Outer walls drawn ${fixed(thick * 100, 0)} cm thick, taken as ${fixed(wallM * 100, 0)} cm as everywhere on the page. The outside measures stay, the inside of the ground floor goes from ${fixed(drawn, 1)} to ${fixed(areaOf(innerOf(plan)), 1)} m².`
+/** Gives the plan the thickness of the drawn walls. One that no outer wall of a house has stays assumed. */
+function giveThickness(plan: Plan, storey: Storey, lists: Lists) {
+  const all = thicknesses(storey).map(([thick]) => thick),
+    [usual] = all,
+    words = (thick: number) => fixed(thick * 100, 0) + ' cm'
+  if (usual === undefined) return
+  if (!thickFits(usual))
+    return void lists.simplified.push(
+      L(
+        `Murs extérieurs dessinés à ${words(usual)}, ce qui n’est pas un mur de maison (${thickLimits[0] * 100} à ${thickLimits[1] * 100} cm) : ${words(wallM)} supposés, pris sur l’intérieur.`,
+        `Outer walls drawn ${words(usual)} thick, which is no wall of a house (${thickLimits[0] * 100} to ${thickLimits[1] * 100} cm): ${words(wallM)} assumed, taken from the inside.`
+      )
     )
-  )
-  return thick
+  setThick(plan, usual)
+  lists.read.push(L(`Murs extérieurs : ${words(usual)}.`, `Outer walls: ${words(usual)}.`))
+  const [thin, stout] = [Math.min(...all), Math.max(...all)]
+  if (stout - thin > 0.03)
+    lists.simplified.push(
+      L(
+        `Murs extérieurs de ${words(thin)} à ${words(stout)} : ${words(usual)} pour tous, l’épaisseur la plus courante.`,
+        `Outer walls of ${words(thin)} to ${words(stout)}: ${words(usual)} for all, the most common thickness.`
+      )
+    )
 }
 /** The area of the drawn rooms. Nothing when part of the house has no room, or when parts are too low to count. */
 function roomsOf(storeys: readonly Storey[], lean: number, insideM2: number, lists: Lists) {
@@ -395,8 +405,8 @@ function roomsOf(storeys: readonly Storey[], lean: number, insideM2: number, lis
   if (sum > insideM2)
     lists.simplified.push(
       L(
-        `Avec ses murs plus épais, la page n’a que ${fixed(insideM2, 1)} m² à l’intérieur : elle ne prend pas plus comme surface habitable.`,
-        `With its thicker walls the page has only ${fixed(insideM2, 1)} m² inside: it takes no more as the habitable area.`
+        `Le plan n’a que ${fixed(insideM2, 1)} m² entre ses murs : la page ne prend pas plus comme surface habitable.`,
+        `The plan has only ${fixed(insideM2, 1)} m² between its walls: the page takes no more as the habitable area.`
       )
     )
   return sum
@@ -531,6 +541,7 @@ export function planOfHome(xml: string): PlanImport {
   leftOut(ground, lean, lists)
   const origin: XY = [ground.fit.x[0], ground.fit.y[0]],
     plan: Plan = { ...floorFrom(ground.fit, origin, sizeOf(ground.change) < 0.1), placed: [] }
+  giveThickness(plan, ground, lists)
   sound(plan)
   const ceiling = ceilingOf(ground, levels.upper, down, lists),
     upper = levels.upper && storeyOf(levels.upper, up, lean, ground, lists),
@@ -547,8 +558,7 @@ export function planOfHome(xml: string): PlanImport {
         `House drawn askew: turned by ${fixed(Math.abs(lean), 1)}°, and its orientation with it.`
       )
     )
-  const thick = tellThickness(plan, ground, lists),
-    insideM2 = areaOf(innerOf(plan)) + (upper ? areaOf(innerOf(plan.upper ?? plan)) : 0),
+  const insideM2 = areaOf(innerOf(plan)) + (upper ? areaOf(innerOf(plan.upper ?? plan)) : 0),
     roomsM2 = roomsOf(storeys, lean, insideM2, lists),
     named = home.levels.some(({ rooms }) => rooms.some(({ name }) => isGarage(name)))
   addGarage(plan, ground, origin, ceiling, { two: Boolean(upper), named }, lists)
@@ -564,7 +574,6 @@ export function planOfHome(xml: string): PlanImport {
       ...{ storeys: upper ? 'two' : 'one', ceiling, turned: lean, insideM2 },
       ...(front === undefined ? {} : { front }),
       ...(roomsM2 === undefined ? {} : { roomsM2 }),
-      ...(thick === undefined ? {} : { wallM: thick }),
       floors: storeys.map(({ body, fit }, i) => ({
         ...{ drawnM2: body.areaM2, planM2: areaOf(cornersOfFit(fit)) },
         openings: glass[i]

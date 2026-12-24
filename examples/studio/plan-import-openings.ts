@@ -1,6 +1,6 @@
 // The doors and windows of a drawn floor, on the walls of its plan.
 import { fixed, L } from './i18n.ts'
-import { along, cm, lengthOf, outward, reach } from './plan-house.ts'
+import { along, cm, lengthOf, outward, reach, thickOf } from './plan-house.ts'
 import { turn } from './plan-import-outline.ts'
 import { isDoor, isGarage, isGlazed, many, sidesOf } from './plan-import-spaces.ts'
 import { trouble } from './plan-openings.ts'
@@ -137,7 +137,7 @@ function putOpening(
     return L('Dimensions hors de ce que la page prend.', 'A size that the page does not take.')
   if (off > 0.5) return L('Dépasse du mur simplifié.', 'Goes past the simplified wall.')
   if (besideOthers(floor, opening)) counts.trimmed++
-  const why = trouble(floor, opening, { ceiling, pitch: 45, knee: 1 })
+  const why = trouble(floor, opening, { ceiling, pitch: 45, knee: 1, thick: thickOf(floor) })
   if (why) return why
   floor.openings.push(opening)
   if (off > 0.02) counts.moved++

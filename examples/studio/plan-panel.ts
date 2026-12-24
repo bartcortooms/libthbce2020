@@ -5,7 +5,19 @@ import { state } from './store.ts'
 import { backOf } from './own.ts'
 import { shifted, shiftKey, shiftQuestion, wayChoice } from './own-neighbour.ts'
 import { addGarage, garagePanel } from './plan-garage-panel.ts'
-import { indexOf, inner, inside, lengthOf, known, metres, refuse, Refused, sideOf } from './plan-house.ts'
+import {
+  indexOf,
+  inner,
+  inside,
+  lengthOf,
+  known,
+  metres,
+  refuse,
+  Refused,
+  setThick,
+  sideOf,
+  thickOf
+} from './plan-house.ts'
 import { giveLength, typed } from './plan-lengths.ts'
 import { insist, place } from './plan-openings.ts'
 import { cut, remove } from './plan-pull.ts'
@@ -406,6 +418,16 @@ const garageLine = ({ garage }: Plan) =>
         )
       : button(L('Ajouter', 'Add'), 'garage-add', () => addGarage())
   )
+/** One thickness for the whole house. It says nothing of the insulation, which has its own question. */
+const thickLine = (plan: Plan) =>
+  field(
+    'thick',
+    L('Épaisseur des murs extérieurs', 'Thickness of the outer walls'),
+    thickOf(plan) * 100,
+    'cm',
+    (value, place) => attemptOwn(() => tried((_, whole) => setThick(whole, value / 100)), place),
+    { digits: 0, guess: plan.thick === undefined }
+  )
 function wholePanel(plan: Plan) {
   const guesses = openingsHere(plan).filter(({ assumed }) => assumed).length,
     count = L(`${guesses} ouverture${guesses > 1 ? 's' : ''}`, `${guesses} opening${guesses > 1 ? 's' : ''}`)
@@ -422,6 +444,7 @@ function wholePanel(plan: Plan) {
     ),
     frontLine(),
     garageLine(plan),
+    thickLine(plan),
     guesses
       ? h(
           'div.planLine',

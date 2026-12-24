@@ -9,17 +9,18 @@ import {
   innerOf,
   inside,
   lengthOf,
+  metres,
   moveWall,
   next,
   outward,
   prev,
   reach,
-  wallM
+  thickOf
 } from './plan-house.ts'
 import type { Floor, LowerRoof, Plan, XY } from './plan-house.ts'
 
 /** How far a wall steps back at least: more than the thickness of the wall below. */
-export const leastStep = 0.4
+export const leastStep = (ground: Pick<Floor, 'thick'>) => cm(Math.max(0.4, thickOf(ground) + 0.05))
 /** The smallest upper floor, outside: a room of 5 m² or so. */
 export const leastUpperM2 = 9
 type Points = readonly XY[]
@@ -89,17 +90,18 @@ export const stepsOf = (upper: Floor, ground: Points): Step[][] =>
 const same = (one: Points, other: Points) =>
   one.length === other.length && one.every(([x, y]) => other.some(([u, v]) => close(x, u) && close(y, v)))
 /** Why the page cannot calculate this upper floor, in words. */
-export function upperTrouble({ pts, upper }: Plan) {
+export function upperTrouble(plan: Plan) {
+  const { pts, upper } = plan
   if (!upper) return
   if (beyond(upper.pts, pts) > 1e-6)
     return L(
       'L’étage dépasserait du rez-de-chaussée : la page ne calcule pas de pièces au-dessus du vide.',
       'The upper floor would go past the ground floor: the page does not calculate rooms above the open air.'
     )
-  if (stepsOf(upper, pts).some(list => list.some(({ depth }) => depth < leastStep - 0.005)))
+  if (stepsOf(upper, pts).some(list => list.some(({ depth }) => depth < leastStep(plan) - 0.005)))
     return L(
-      'Un mur de l’étage est au-dessus du mur du bas, ou en retrait de 0,40 m au moins.',
-      'A wall of the upper floor stands above the wall below, or steps back by 0.40 m at least.'
+      `Un mur de l’étage est au-dessus du mur du bas, ou en retrait de ${metres(leastStep(plan))} m au moins.`,
+      `A wall of the upper floor stands above the wall below, or steps back by ${metres(leastStep(plan))} m at least.`
     )
 }
 
@@ -111,7 +113,8 @@ export function raise(plan: Plan) {
   plan.upper = {
     pts: [...plan.pts],
     walls: plan.walls.map(({ id, given }) => ({ id, ...(given ? { given } : {}) })),
-    openings: plan.openings.filter(isUp)
+    openings: plan.openings.filter(isUp),
+    ...(plan.thick === undefined ? {} : { thick: plan.thick })
   }
   plan.openings = plan.openings.filter(opening => !isUp(opening))
 }
@@ -219,7 +222,7 @@ export function lowerFacts(upper: Floor, ground: Floor, lower: LowerRoof, above:
           // Beside a part that goes less far, only the difference is seen.
           if (!free) return
           if (corner && above.joined(way, at)) return
-          gableM += Math.max(0, depth - (beside?.depth ?? wallM))
+          gableM += Math.max(0, depth - (beside?.depth ?? thickOf(ground)))
           gables += (Math.max(0, depth - (beside?.depth ?? 0)) * rise) / 2
         }
       end(from, [-t[0], -t[1]], close(list[k - 1]?.to ?? -1, from) ? list[k - 1] : undefined)

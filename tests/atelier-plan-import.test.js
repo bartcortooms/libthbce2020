@@ -152,8 +152,22 @@ describe('the outline', () => {
       [0, 8]
     ])
     expect(result.facts.floors).toMatchObject([{ drawnM2: expect.closeTo(80, 6), planM2: expect.closeTo(80, 6) }])
-    // 9.6 by 7.6 m as drawn, 9.3 by 7.3 m with walls of 35 cm.
-    expect(said(result)).toMatch('passe de 73,0 à 67,9 m²')
+    expect(result.plan.thick).toBe(0.2)
+    expect(result.facts.insideM2).toBeCloseTo(9.6 * 7.6, 6)
+    expect(said(result)).toMatch('Murs extérieurs : 20 cm.')
+  })
+  it('takes the thickness that most outer walls have, and says when they differ', () => {
+    const [front, ...others] = box.map(([x, y], i) => [x, y, ...box[(i + 1) % 4]]),
+      { plan, ...mixed } = planOfHome(home(wall(...front, { thickness: 36 }) + others.map(at => wall(...at)).join('')))
+    expect(plan.thick).toBe(0.2)
+    expect(said(mixed)).toMatch('Murs extérieurs de 20 cm à 36 cm : 20 cm pour tous')
+    expect(readPlan(planText(plan)).thick).toBe(0.2)
+  })
+  it('does not take the thin wall of a new file for one of a house', () => {
+    const result = planOfHome(home(ring(box, { thickness: 7.5 })))
+    expect(result.plan.thick).toBeUndefined()
+    expect(said(result)).toMatch('35 cm supposés, pris sur l’intérieur')
+    expect(said(result)).not.toMatch('Murs extérieurs : ')
   })
   it('keeps an L, whichever corner is missing', () => {
     const corners = [
@@ -416,8 +430,7 @@ describe('what is house and what is garden', () => {
   it('takes the drawn rooms for the area only when they fill the house', () => {
     const { facts } = planOfHome(home(ring(box) + lounge))
     expect(facts.roomsM2).toBeCloseTo(9.6 * 7.6, 6)
-    expect(facts.insideM2).toBeCloseTo(9.3 * 7.3, 6)
-    expect(facts.wallM).toBe(0.2)
+    expect(facts.insideM2).toBeCloseTo(9.6 * 7.6, 6)
     const half = planOfHome(home(ring(box) + room('Salon', [[20, 20], [500, 20], [500, 780], [20, 780]]))) // prettier-ignore
     expect(half.facts.roomsM2).toBeUndefined()
     expect(said(half)).toMatch('Quelle est la surface habitable ?')
