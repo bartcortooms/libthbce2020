@@ -38,8 +38,13 @@ function sunAndSky (g) {
 
 describe('the sun and the sky on a surface', () => {
   const { absolute, cases: all } = cases('sun-and-sky-on-a-surface')
-  // The library follows the chosen reading of every ambiguity but one, so it is not compared with the others.
-  for (const { id, given, expect: wanted } of all.filter(item => !item.readings)) {
+  // The library follows the chosen reading of every ambiguity but two, so it is not compared with the others.
+  // A known difference. It puts the height of the sun in degrees into the formulas for light, and the specification puts
+  // it in radians, as the method prints them. Direct light is therefore compared on the cases for degrees only.
+  const LIGHT = ['E_Dn', 'Erp', 'Errp']
+  const inDegrees = item => Object.entries(item.readings ?? {}).flat().join() === 'unit-of-the-sun-height-in-the-illuminance,degrees'
+  it('compares direct light on enough cases', () => { expect(all.filter(inDegrees).length).toBeGreaterThan(5) })
+  for (const { id, given, expect: wanted, readings } of all.filter(item => !item.readings || inDegrees(item))) {
     if (wanted === 'refused') {
       it(`refuses ${id}`, () => { expect(() => sunAndSky(given)).toThrow() })
       continue
@@ -53,7 +58,7 @@ describe('the sun and the sky on a surface', () => {
       // The library has no gamma_p_k. It decides about day and night inside its hourly loop, out of reach here.
       const { gamma_p_b: profile, ...found } = sunAndSky(given)
       // The independent reader's cases expect some of the results only.
-      for (const [name, value] of Object.entries(found).filter(([name]) => name in wanted)) {
+      for (const [name, value] of Object.entries(found).filter(([name]) => name in wanted && (readings || !LIGHT.includes(name)))) {
         expect(Math.abs(value - wanted[name]), name).toBeLessThan(absolute * Math.max(1, Math.abs(wanted[name])))
       }
       // A known difference. With the sun behind a window the library's function follows Eq. 6 as printed, which gives 0

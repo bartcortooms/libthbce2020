@@ -1,6 +1,6 @@
 id: shading-by-horizon
 title: Shading by the horizon and by deciduous trees
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -14,6 +14,7 @@ summary: >
   Hills, buildings and trees raise the horizon that a surface sees. The circle around the surface is cut into 36 sectors
   of 10°, each with one height of the horizon. For one surface and one hour, this component finds the sector in which the
   sun stands and says whether the sun is above the horizon there. Trees that lose their leaves count from April to September only.
+how_often: { is: hour }
 how_to_use: >
   Run it once per surface and per hour, with the same gamma, psi and alpha as in sun-and-sky-on-a-surface and
   shading-by-masks. It serves every surface, at any slope, and solar collectors too (p. 49). The two factors go to
@@ -110,6 +111,8 @@ readings:
         says: From alpha, as for every slope. The caller chooses alpha and describes the sectors from it.
       from-the-south:
         says: From the south, whatever alpha is. This is the same as giving alpha = 0 here.
+        effect: elsewhere
+        in: caller
     chosen: from-alpha
     because: >
       The figure counts from the projection of the line at right angles to the surface. A horizontal surface has none, although page 49
@@ -135,6 +138,11 @@ readings:
       described. Against it, Table 2 has one γi, whose words include natural masks, and page 50 only refers to the calculation of §3.2.3.14.1.
     in_2012: Table 2, p. 45, and pp. 55 and 56 are the same.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: the-same-list
+      against: 'Table 2 (p. 36) lists only one set of heights, described in words that include natural masks. Page 50 refers the trees to the calculation for the horizon.'
   ends-of-the-leafy-season:
     kind: contradiction
     question: Do the trees have leaves in the first hour of the season, 2161?
@@ -181,6 +189,7 @@ readings:
         says: Nothing. The 36 sectors of 10° follow from the text and Figure 10.
       free-edges:
         says: The user gives the angles of the sectors, which need not be 10° apart.
+        effect: not-calculated
     chosen: not-used
     because: >
       Table 2 lists Az as the angle of the sectors, in degrees and without limits, but no sentence or formula of the sheet uses it. Table 326 (p. 1344), for solar
@@ -197,6 +206,7 @@ readings:
         says: Accept −180 to 360 degrees for the surface and any azimuth for the sun, and bring their difference back into one turn.
       table-only:
         says: Refuse a surface azimuth outside 0 to 360 degrees, as Table 2 gives it, and a sun azimuth outside −π to π.
+        effect: not-calculated
     chosen: any-way-of-counting
     because: >
       The same choice as in sun-and-sky-on-a-surface. The difference must be brought back in any case: even within the limits of
@@ -211,7 +221,7 @@ domain:
   - { require: floor(h / first_hour) == h / first_hour, because: the hours have whole numbers }
   - { require: count(sector) == 36, because: page 49 defines 36 sectors }
   - { require: i >= 1 and i <= 36 and floor(i) == i, per: sector, because: the sectors have the numbers 1 to 36 }
-  - { require: 'sum_over(sector, 2 ** (i - 1)) == 2 ** 36 - 1', because: 'every number occurs once. 36 powers of two from 1 to 2³⁵ add up to this only if they all differ' }
+  - { require: distinct(i), because: every number occurs once }
   - { require: gamma_i >= 0 and gamma_i <= 90, per: sector, because: Table 2 (p. 36) gives these limits }
   - { require: gamma_i_cad >= 0 and gamma_i_cad <= 90, per: sector, because: Table 2 (p. 36) gives these limits }
 

@@ -1,0 +1,1915 @@
+{
+ "component": "ground-temperature-of-the-month",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-probe-heating-variable",
+   "why": "Two machines heating on a probe, variable-speed pump, load above 0.3",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 1,
+    "id_mois_mini": 2,
+    "theta_min_source": 8.0,
+    "theta_max_source": 14.0
+   },
+   "expect": {
+    "theta_b": 8.40192378864668
+   }
+  },
+  {
+   "id": "reader-probe-cooling-variable",
+   "why": "Heat rejected into the probe: positive sign, summer",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 7,
+    "id_mois_mini": 2,
+    "theta_min_source": 8.0,
+    "theta_max_source": 14.0
+   },
+   "expect": {
+    "theta_b": 13.5980762113533
+   }
+  },
+  {
+   "id": "reader-probe-load-below",
+   "why": "Weighted load around 0.3 (0.296, 0.3, 0.305), just above 0 and 0",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 3,
+    "id_mois_mini": 2,
+    "theta_min_source": 8.0,
+    "theta_max_source": 14.0
+   },
+   "expect": {
+    "theta_b": 8.40192378864668
+   }
+  },
+  {
+   "id": "reader-probe-permanent-1",
+   "why": "Permanent pump: full power also in an hour without load Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 11,
+    "id_mois_mini": 2,
+    "theta_min_source": 8.0,
+    "theta_max_source": 14.0
+   },
+   "expect": {
+    "theta_b": 11.0
+   }
+  },
+  {
+   "id": "reader-probe-zero-mode-1",
+   "why": "No heat exchanged in the hour before: sign of Dtheta_cond not printed. Work, stop, first hour after the stop Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 12,
+    "id_mois_mini": 2,
+    "theta_min_source": 8.0,
+    "theta_max_source": 14.0
+   },
+   "expect": {
+    "theta_b": 9.5
+   }
+  },
+  {
+   "id": "reader-probe-first-hour-cooling-mode-1",
+   "why": "First hour of a cooling season Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 6,
+    "id_mois_mini": 2,
+    "theta_min_source": 8.0,
+    "theta_max_source": 14.0
+   },
+   "expect": {
+    "theta_b": 12.5
+   }
+  },
+  {
+   "id": "reader-probe-constant-ground",
+   "why": "theta_min = theta_max: constant temperature (note p. 920)",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 9,
+    "id_mois_mini": 2,
+    "theta_min_source": 8.0,
+    "theta_max_source": 8.0
+   },
+   "expect": {
+    "theta_b": 8.0
+   }
+  },
+  {
+   "id": "reader-probe-months-1",
+   "why": "Lowest month December: December, January, March, June, December Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 12,
+    "id_mois_mini": 12,
+    "theta_min_source": 8.0,
+    "theta_max_source": 14.0
+   },
+   "expect": {
+    "theta_b": 8.0
+   }
+  },
+  {
+   "id": "reader-probe-months-2",
+   "why": "Lowest month December: December, January, March, June, December Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 1,
+    "id_mois_mini": 12,
+    "theta_min_source": 8.0,
+    "theta_max_source": 14.0
+   },
+   "expect": {
+    "theta_b": 8.40192378864668
+   }
+  },
+  {
+   "id": "reader-probe-months-3",
+   "why": "Lowest month December: December, January, March, June, December Hour 3.",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 3,
+    "id_mois_mini": 12,
+    "theta_min_source": 8.0,
+    "theta_max_source": 14.0
+   },
+   "expect": {
+    "theta_b": 11.0
+   }
+  },
+  {
+   "id": "reader-probe-months-4",
+   "why": "Lowest month December: December, January, March, June, December Hour 4.",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 6,
+    "id_mois_mini": 12,
+    "theta_min_source": 8.0,
+    "theta_max_source": 14.0
+   },
+   "expect": {
+    "theta_b": 14.0
+   }
+  },
+  {
+   "id": "reader-probe-opposite-modes-signed-1",
+   "why": "One machine heats, the other cools: ratio negative and above 1; then the two cancel out exactly Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 4,
+    "id_mois_mini": 2,
+    "theta_min_source": 8.0,
+    "theta_max_source": 14.0
+   },
+   "expect": {
+    "theta_b": 9.5
+   }
+  },
+  {
+   "id": "reader-probe-management-3-none",
+   "why": "id_gest_captage = 3, allowed by the table and not described",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 2,
+    "id_mois_mini": 2,
+    "theta_min_source": 8.0,
+    "theta_max_source": 14.0
+   },
+   "expect": {
+    "theta_b": 8.0
+   }
+  },
+  {
+   "id": "reader-groundwater-cooling",
+   "why": "Type 5, cooling, on/off",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 8,
+    "id_mois_mini": 2,
+    "theta_min_source": 8.0,
+    "theta_max_source": 14.0
+   },
+   "expect": {
+    "theta_b": 14.0
+   }
+  },
+  {
+   "id": "reader-exchanger-new-season-1",
+   "why": "A cooling season starts right after a heating season: Tdepart back to 12 degC and heat to 0 Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 5,
+    "id_mois_mini": 2,
+    "theta_min_source": 8.0,
+    "theta_max_source": 14.0
+   },
+   "expect": {
+    "theta_b": 11.0
+   }
+  },
+  {
+   "id": "reader-loop-heating-loop",
+   "why": "Water loop: which minimum and maximum in (1438)",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 3,
+    "id_mois_mini": 1,
+    "theta_min_source": 16.0,
+    "theta_max_source": 28.0
+   },
+   "expect": {
+    "theta_b": 19.0
+   }
+  },
+  {
+   "id": "reader-loop-heating-source",
+   "why": "Water loop: which minimum and maximum in (1438)",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 3,
+    "id_mois_mini": 1,
+    "theta_min_source": 9.0,
+    "theta_max_source": 13.0
+   },
+   "expect": {
+    "theta_b": 10.0
+   }
+  },
+  {
+   "id": "reader-loop-cooling",
+   "why": "Water loop, cooling, permanent pump",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 8,
+    "id_mois_mini": 1,
+    "theta_min_source": 16.0,
+    "theta_max_source": 28.0
+   },
+   "expect": {
+    "theta_b": 27.1961524227066
+   }
+  },
+  {
+   "id": "reader-loop-zero-mode",
+   "why": "Water loop, no heat exchanged in the hour before, no load now",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 10,
+    "id_mois_mini": 1,
+    "theta_min_source": 16.0,
+    "theta_max_source": 28.0
+   },
+   "expect": {
+    "theta_b": 22.0
+   }
+  },
+  {
+   "id": "reader-ground-heating-1",
+   "why": "Two machines on ground coils; theta_f in the segment -5..0 Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 2,
+    "id_mois_mini": 2,
+    "theta_min_source": 4.0,
+    "theta_max_source": 12.0
+   },
+   "expect": {
+    "theta_b": 4.0
+   }
+  },
+  {
+   "id": "reader-ground-heating-2",
+   "why": "Two machines on ground coils; theta_f in the segment -5..0 Hour 2.",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 3,
+    "id_mois_mini": 2,
+    "theta_min_source": 4.0,
+    "theta_max_source": 12.0
+   },
+   "expect": {
+    "theta_b": 4.53589838486225
+   }
+  },
+  {
+   "id": "reader-ground-first-hours-1",
+   "why": "First hours of the year: no heat before (8.27 does not say so itself) Hour 1.",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 1,
+    "id_mois_mini": 2,
+    "theta_min_source": 4.0,
+    "theta_max_source": 12.0
+   },
+   "expect": {
+    "theta_b": 4.53589838486225
+   }
+  },
+  {
+   "id": "reader-ground-warm-summer-clamp",
+   "why": "Hot water in August with little heat taken: theta_f above 10 without any cooling",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 8,
+    "id_mois_mini": 2,
+    "theta_min_source": 4.0,
+    "theta_max_source": 12.0
+   },
+   "expect": {
+    "theta_b": 12.0
+   }
+  },
+  {
+   "id": "reader-ground-no-operation",
+   "why": "An hour without operation after an hour without heat",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 5,
+    "id_mois_mini": 2,
+    "theta_min_source": 4.0,
+    "theta_max_source": 12.0
+   },
+   "expect": {
+    "theta_b": 8.0
+   }
+  },
+  {
+   "id": "coldest-month",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 2,
+    "id_mois_mini": 2,
+    "theta_min_source": 8,
+    "theta_max_source": 14
+   },
+   "expect": {
+    "theta_b": 8
+   },
+   "intermediate": {
+    "A": 11,
+    "B": 3,
+    "phi": 3.6651914291880923
+   }
+  },
+  {
+   "id": "month-after-the-coldest",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 3,
+    "id_mois_mini": 2,
+    "theta_min_source": 8,
+    "theta_max_source": 14
+   },
+   "expect": {
+    "theta_b": 8.401923788646684
+   },
+   "intermediate": {
+    "A": 11,
+    "B": 3,
+    "phi": 3.6651914291880923
+   }
+  },
+  {
+   "id": "month-before-the-coldest",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 1,
+    "id_mois_mini": 2,
+    "theta_min_source": 8,
+    "theta_max_source": 14
+   },
+   "expect": {
+    "theta_b": 8.401923788646684
+   },
+   "intermediate": {
+    "A": 11,
+    "B": 3,
+    "phi": 3.6651914291880923
+   }
+  },
+  {
+   "id": "quarter-of-a-year-later",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 5,
+    "id_mois_mini": 2,
+    "theta_min_source": 8,
+    "theta_max_source": 14
+   },
+   "expect": {
+    "theta_b": 11
+   },
+   "intermediate": {
+    "A": 11,
+    "B": 3,
+    "phi": 3.6651914291880923
+   }
+  },
+  {
+   "id": "warmest-month",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 8,
+    "id_mois_mini": 2,
+    "theta_min_source": 8,
+    "theta_max_source": 14
+   },
+   "expect": {
+    "theta_b": 14
+   },
+   "intermediate": {
+    "A": 11,
+    "B": 3,
+    "phi": 3.6651914291880923
+   }
+  },
+  {
+   "id": "coldest-in-december-seen-from-january",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 1,
+    "id_mois_mini": 12,
+    "theta_min_source": 6,
+    "theta_max_source": 13
+   },
+   "expect": {
+    "theta_b": 6.468911086754464
+   },
+   "intermediate": {
+    "A": 9.5,
+    "B": 3.5,
+    "phi": -1.5707963267948966
+   }
+  },
+  {
+   "id": "soil-below-zero",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 1,
+    "id_mois_mini": 1,
+    "theta_min_source": -3,
+    "theta_max_source": 12
+   },
+   "expect": {
+    "theta_b": -3
+   },
+   "intermediate": {
+    "A": 4.5,
+    "B": 7.5,
+    "phi": 4.188790204786391
+   }
+  },
+  {
+   "id": "water-that-is-always-the-same",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 7,
+    "id_mois_mini": 2,
+    "theta_min_source": 12,
+    "theta_max_source": 12
+   },
+   "expect": {
+    "theta_b": 12
+   },
+   "intermediate": {
+    "A": 12,
+    "B": 0,
+    "phi": 3.6651914291880923
+   }
+  },
+  {
+   "id": "loop-that-is-coldest-in-summer",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 12,
+    "id_mois_mini": 7,
+    "theta_min_source": 20,
+    "theta_max_source": 30
+   },
+   "expect": {
+    "theta_b": 29.330127018922195
+   },
+   "intermediate": {
+    "A": 25,
+    "B": 5,
+    "phi": 1.0471975511965979
+   }
+  },
+  {
+   "id": "refused-month-0",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 0,
+    "id_mois_mini": 2,
+    "theta_min_source": 8,
+    "theta_max_source": 14
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-month-13",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 13,
+    "id_mois_mini": 2,
+    "theta_min_source": 8,
+    "theta_max_source": 14
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-month",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 2.5,
+    "id_mois_mini": 2,
+    "theta_min_source": 8,
+    "theta_max_source": 14
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-coldest-month-0",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 3,
+    "id_mois_mini": 0,
+    "theta_min_source": 8,
+    "theta_max_source": 14
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-coldest-month-13",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 3,
+    "id_mois_mini": 13,
+    "theta_min_source": 8,
+    "theta_max_source": 14
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-coldest-half-month",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 3,
+    "id_mois_mini": 1.5,
+    "theta_min_source": 8,
+    "theta_max_source": 14
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-lowest-above-highest",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 3,
+    "id_mois_mini": 2,
+    "theta_min_source": 14,
+    "theta_max_source": 8
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 5,
+    "id_mois_mini": 10,
+    "theta_min_source": 14.8,
+    "theta_max_source": 14.8
+   },
+   "expect": {
+    "theta_b": 14.8
+   },
+   "intermediate": {
+    "A": 14.8,
+    "B": 0,
+    "phi": -0.5235987755982989
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 1,
+    "id_mois_mini": 10,
+    "theta_min_source": 13.2,
+    "theta_max_source": 18.3
+   },
+   "expect": {
+    "theta_b": 15.75
+   },
+   "intermediate": {
+    "A": 15.75,
+    "B": 2.55,
+    "phi": -0.5235987755982989
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 11,
+    "id_mois_mini": 6,
+    "theta_min_source": 14.1,
+    "theta_max_source": 17.5
+   },
+   "expect": {
+    "theta_b": 17.272243186433546
+   },
+   "intermediate": {
+    "A": 15.8,
+    "B": 1.7,
+    "phi": 1.5707963267948966
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 6,
+    "id_mois_mini": 1,
+    "theta_min_source": -0.7,
+    "theta_max_source": 6.3
+   },
+   "expect": {
+    "theta_b": 5.8310889132455355
+   },
+   "intermediate": {
+    "A": 2.8,
+    "B": 3.5,
+    "phi": 4.188790204786391
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 10,
+    "id_mois_mini": 3,
+    "theta_min_source": 13.1,
+    "theta_max_source": 24.5
+   },
+   "expect": {
+    "theta_b": 23.7363448015713
+   },
+   "intermediate": {
+    "A": 18.8,
+    "B": 5.7,
+    "phi": 3.141592653589793
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 9,
+    "id_mois_mini": 5,
+    "theta_min_source": -1,
+    "theta_max_source": 0.6
+   },
+   "expect": {
+    "theta_b": 0.2
+   },
+   "intermediate": {
+    "A": -0.2,
+    "B": 0.8,
+    "phi": 2.0943951023931957
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 10,
+    "id_mois_mini": 12,
+    "theta_min_source": 0.4,
+    "theta_max_source": 13.4
+   },
+   "expect": {
+    "theta_b": 3.65
+   },
+   "intermediate": {
+    "A": 6.9,
+    "B": 6.5,
+    "phi": -1.5707963267948966
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 6,
+    "id_mois_mini": 1,
+    "theta_min_source": 8.8,
+    "theta_max_source": 19.9
+   },
+   "expect": {
+    "theta_b": 19.156440991003635
+   },
+   "intermediate": {
+    "A": 14.35,
+    "B": 5.55,
+    "phi": 4.188790204786391
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 5,
+    "id_mois_mini": 3,
+    "theta_min_source": -2.6,
+    "theta_max_source": 9.1
+   },
+   "expect": {
+    "theta_b": 0.325
+   },
+   "intermediate": {
+    "A": 3.25,
+    "B": 5.85,
+    "phi": 3.141592653589793
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 1,
+    "id_mois_mini": 7,
+    "theta_min_source": 14.4,
+    "theta_max_source": 25.3
+   },
+   "expect": {
+    "theta_b": 25.3
+   },
+   "intermediate": {
+    "A": 19.85,
+    "B": 5.45,
+    "phi": 1.0471975511965979
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 10,
+    "id_mois_mini": 3,
+    "theta_min_source": -2.5,
+    "theta_max_source": -1.5
+   },
+   "expect": {
+    "theta_b": -1.5669872981077806
+   },
+   "intermediate": {
+    "A": -2,
+    "B": 0.5,
+    "phi": 3.141592653589793
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 5,
+    "id_mois_mini": 4,
+    "theta_min_source": 6.6,
+    "theta_max_source": 17.5
+   },
+   "expect": {
+    "theta_b": 7.330161549374809
+   },
+   "intermediate": {
+    "A": 12.05,
+    "B": 5.45,
+    "phi": 2.6179938779914944
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 1,
+    "id_mois_mini": 9,
+    "theta_min_source": 4.9,
+    "theta_max_source": 19.6
+   },
+   "expect": {
+    "theta_b": 15.925
+   },
+   "intermediate": {
+    "A": 12.25,
+    "B": 7.35,
+    "phi": 0
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 5,
+    "id_mois_mini": 7,
+    "theta_min_source": 6.5,
+    "theta_max_source": 21
+   },
+   "expect": {
+    "theta_b": 10.125
+   },
+   "intermediate": {
+    "A": 13.75,
+    "B": 7.25,
+    "phi": 1.0471975511965979
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 5,
+    "id_mois_mini": 11,
+    "theta_min_source": 7.2,
+    "theta_max_source": 14.4
+   },
+   "expect": {
+    "theta_b": 14.4
+   },
+   "intermediate": {
+    "A": 10.8,
+    "B": 3.6,
+    "phi": -1.0471975511965979
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 9,
+    "id_mois_mini": 5,
+    "theta_min_source": 0.7,
+    "theta_max_source": 9.1
+   },
+   "expect": {
+    "theta_b": 7
+   },
+   "intermediate": {
+    "A": 4.9,
+    "B": 4.2,
+    "phi": 2.0943951023931957
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 6,
+    "id_mois_mini": 6,
+    "theta_min_source": 10.8,
+    "theta_max_source": 14
+   },
+   "expect": {
+    "theta_b": 10.8
+   },
+   "intermediate": {
+    "A": 12.4,
+    "B": 1.6,
+    "phi": 1.5707963267948966
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 8,
+    "id_mois_mini": 6,
+    "theta_min_source": 6.5,
+    "theta_max_source": 17.4
+   },
+   "expect": {
+    "theta_b": 9.225
+   },
+   "intermediate": {
+    "A": 11.95,
+    "B": 5.45,
+    "phi": 1.5707963267948966
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 7,
+    "id_mois_mini": 3,
+    "theta_min_source": 10.7,
+    "theta_max_source": 25.4
+   },
+   "expect": {
+    "theta_b": 21.725
+   },
+   "intermediate": {
+    "A": 18.05,
+    "B": 7.35,
+    "phi": 3.141592653589793
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 5,
+    "id_mois_mini": 3,
+    "theta_min_source": 7.2,
+    "theta_max_source": 21.3
+   },
+   "expect": {
+    "theta_b": 10.725
+   },
+   "intermediate": {
+    "A": 14.25,
+    "B": 7.05,
+    "phi": 3.141592653589793
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 11,
+    "id_mois_mini": 3,
+    "theta_min_source": 6.7,
+    "theta_max_source": 7.7
+   },
+   "expect": {
+    "theta_b": 7.45
+   },
+   "intermediate": {
+    "A": 7.2,
+    "B": 0.5,
+    "phi": 3.141592653589793
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 11,
+    "id_mois_mini": 12,
+    "theta_min_source": 10.7,
+    "theta_max_source": 10.7
+   },
+   "expect": {
+    "theta_b": 10.7
+   },
+   "intermediate": {
+    "A": 10.7,
+    "B": 0,
+    "phi": -1.5707963267948966
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 7,
+    "id_mois_mini": 8,
+    "theta_min_source": 1.8,
+    "theta_max_source": 12.6
+   },
+   "expect": {
+    "theta_b": 2.523462819564031
+   },
+   "intermediate": {
+    "A": 7.2,
+    "B": 5.4,
+    "phi": 0.5235987755982989
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 4,
+    "id_mois_mini": 11,
+    "theta_min_source": 8.7,
+    "theta_max_source": 22.5
+   },
+   "expect": {
+    "theta_b": 21.575575286112628
+   },
+   "intermediate": {
+    "A": 15.6,
+    "B": 6.9,
+    "phi": -1.0471975511965979
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 5,
+    "id_mois_mini": 5,
+    "theta_min_source": 3.7,
+    "theta_max_source": 12.7
+   },
+   "expect": {
+    "theta_b": 3.7
+   },
+   "intermediate": {
+    "A": 8.2,
+    "B": 4.5,
+    "phi": 2.0943951023931957
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 12,
+    "id_mois_mini": 4,
+    "theta_min_source": -2.9,
+    "theta_max_source": 2.2
+   },
+   "expect": {
+    "theta_b": 0.925
+   },
+   "intermediate": {
+    "A": -0.35,
+    "B": 2.55,
+    "phi": 2.6179938779914944
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 11,
+    "id_mois_mini": 11,
+    "theta_min_source": 0.2,
+    "theta_max_source": 12
+   },
+   "expect": {
+    "theta_b": 0.2
+   },
+   "intermediate": {
+    "A": 6.1,
+    "B": 5.9,
+    "phi": -1.0471975511965979
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 10,
+    "id_mois_mini": 8,
+    "theta_min_source": 4.3,
+    "theta_max_source": 9.4
+   },
+   "expect": {
+    "theta_b": 5.575
+   },
+   "intermediate": {
+    "A": 6.85,
+    "B": 2.55,
+    "phi": 0.5235987755982989
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 9,
+    "id_mois_mini": 1,
+    "theta_min_source": 8.9,
+    "theta_max_source": 20.5
+   },
+   "expect": {
+    "theta_b": 17.6
+   },
+   "intermediate": {
+    "A": 14.7,
+    "B": 5.8,
+    "phi": 4.188790204786391
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 11,
+    "id_mois_mini": 12,
+    "theta_min_source": -0.7,
+    "theta_max_source": 11.9
+   },
+   "expect": {
+    "theta_b": 0.14403995615803653
+   },
+   "intermediate": {
+    "A": 5.6,
+    "B": 6.3,
+    "phi": -1.5707963267948966
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 7,
+    "id_mois_mini": 7,
+    "theta_min_source": -2.1,
+    "theta_max_source": -2.1
+   },
+   "expect": {
+    "theta_b": -2.1
+   },
+   "intermediate": {
+    "A": -2.1,
+    "B": 0,
+    "phi": 1.0471975511965979
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 10,
+    "id_mois_mini": 7,
+    "theta_min_source": 0.1,
+    "theta_max_source": 3.4
+   },
+   "expect": {
+    "theta_b": 1.75
+   },
+   "intermediate": {
+    "A": 1.75,
+    "B": 1.65,
+    "phi": 1.0471975511965979
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 7,
+    "id_mois_mini": 10,
+    "theta_min_source": 10.4,
+    "theta_max_source": 11.4
+   },
+   "expect": {
+    "theta_b": 10.9
+   },
+   "intermediate": {
+    "A": 10.9,
+    "B": 0.5,
+    "phi": -0.5235987755982989
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 10,
+    "id_mois_mini": 9,
+    "theta_min_source": -3.5,
+    "theta_max_source": -1.7
+   },
+   "expect": {
+    "theta_b": -3.3794228634059946
+   },
+   "intermediate": {
+    "A": -2.6,
+    "B": 0.9,
+    "phi": 0
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 9,
+    "id_mois_mini": 1,
+    "theta_min_source": 5.6,
+    "theta_max_source": 5.6
+   },
+   "expect": {
+    "theta_b": 5.6
+   },
+   "intermediate": {
+    "A": 5.6,
+    "B": 0,
+    "phi": 4.188790204786391
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 3,
+    "id_mois_mini": 8,
+    "theta_min_source": -3.6,
+    "theta_max_source": 0.6
+   },
+   "expect": {
+    "theta_b": 0.31865334794732114
+   },
+   "intermediate": {
+    "A": -1.5,
+    "B": 2.1,
+    "phi": 0.5235987755982989
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 4,
+    "id_mois_mini": 7,
+    "theta_min_source": -2.3,
+    "theta_max_source": 6.3
+   },
+   "expect": {
+    "theta_b": 2
+   },
+   "intermediate": {
+    "A": 2,
+    "B": 4.3,
+    "phi": 1.0471975511965979
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 10,
+    "id_mois_mini": 5,
+    "theta_min_source": 8.7,
+    "theta_max_source": 14.7
+   },
+   "expect": {
+    "theta_b": 14.298076211353315
+   },
+   "intermediate": {
+    "A": 11.7,
+    "B": 3,
+    "phi": 2.0943951023931957
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 6,
+    "id_mois_mini": 4,
+    "theta_min_source": 6.9,
+    "theta_max_source": 16.4
+   },
+   "expect": {
+    "theta_b": 9.275
+   },
+   "intermediate": {
+    "A": 11.65,
+    "B": 4.75,
+    "phi": 2.6179938779914944
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 12,
+    "id_mois_mini": 1,
+    "theta_min_source": 5.3,
+    "theta_max_source": 12.7
+   },
+   "expect": {
+    "theta_b": 5.795706005997577
+   },
+   "intermediate": {
+    "A": 9,
+    "B": 3.7,
+    "phi": 4.188790204786391
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 6,
+    "id_mois_mini": 10,
+    "theta_min_source": 5.6,
+    "theta_max_source": 5.6
+   },
+   "expect": {
+    "theta_b": 5.6
+   },
+   "intermediate": {
+    "A": 5.6,
+    "B": 0,
+    "phi": -0.5235987755982989
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 10,
+    "id_mois_mini": 3,
+    "theta_min_source": 6.4,
+    "theta_max_source": 16.4
+   },
+   "expect": {
+    "theta_b": 15.730127018922193
+   },
+   "intermediate": {
+    "A": 11.4,
+    "B": 5,
+    "phi": 3.141592653589793
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 5,
+    "id_mois_mini": 12,
+    "theta_min_source": 2.5,
+    "theta_max_source": 7
+   },
+   "expect": {
+    "theta_b": 6.698557158514987
+   },
+   "intermediate": {
+    "A": 4.75,
+    "B": 2.25,
+    "phi": -1.5707963267948966
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 5,
+    "id_mois_mini": 7,
+    "theta_min_source": -0.6,
+    "theta_max_source": 8.5
+   },
+   "expect": {
+    "theta_b": 1.675
+   },
+   "intermediate": {
+    "A": 3.95,
+    "B": 4.55,
+    "phi": 1.0471975511965979
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 12,
+    "id_mois_mini": 9,
+    "theta_min_source": 4.8,
+    "theta_max_source": 13.5
+   },
+   "expect": {
+    "theta_b": 9.15
+   },
+   "intermediate": {
+    "A": 9.15,
+    "B": 4.35,
+    "phi": 0
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 12,
+    "id_mois_mini": 1,
+    "theta_min_source": 8.6,
+    "theta_max_source": 18.9
+   },
+   "expect": {
+    "theta_b": 9.28996917051014
+   },
+   "intermediate": {
+    "A": 13.75,
+    "B": 5.15,
+    "phi": 4.188790204786391
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 5,
+    "id_mois_mini": 9,
+    "theta_min_source": 10.2,
+    "theta_max_source": 17.4
+   },
+   "expect": {
+    "theta_b": 15.6
+   },
+   "intermediate": {
+    "A": 13.8,
+    "B": 3.6,
+    "phi": 0
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 3,
+    "id_mois_mini": 3,
+    "theta_min_source": 5.4,
+    "theta_max_source": 5.4
+   },
+   "expect": {
+    "theta_b": 5.4
+   },
+   "intermediate": {
+    "A": 5.4,
+    "B": 0,
+    "phi": 3.141592653589793
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 7,
+    "id_mois_mini": 11,
+    "theta_min_source": 7,
+    "theta_max_source": 14.8
+   },
+   "expect": {
+    "theta_b": 12.85
+   },
+   "intermediate": {
+    "A": 10.9,
+    "B": 3.9,
+    "phi": -1.0471975511965979
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 6,
+    "id_mois_mini": 1,
+    "theta_min_source": 13.4,
+    "theta_max_source": 19.7
+   },
+   "expect": {
+    "theta_b": 19.277980021920982
+   },
+   "intermediate": {
+    "A": 16.55,
+    "B": 3.15,
+    "phi": 4.188790204786391
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 6,
+    "id_mois_mini": 4,
+    "theta_min_source": 12,
+    "theta_max_source": 16.3
+   },
+   "expect": {
+    "theta_b": 13.075
+   },
+   "intermediate": {
+    "A": 14.15,
+    "B": 2.15,
+    "phi": 2.6179938779914944
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 6,
+    "id_mois_mini": 5,
+    "theta_min_source": -2.9,
+    "theta_max_source": -2.9
+   },
+   "expect": {
+    "theta_b": -2.9
+   },
+   "intermediate": {
+    "A": -2.9,
+    "B": 0,
+    "phi": 2.0943951023931957
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 6,
+    "id_mois_mini": 2,
+    "theta_min_source": 1,
+    "theta_max_source": 5.9
+   },
+   "expect": {
+    "theta_b": 4.675
+   },
+   "intermediate": {
+    "A": 3.45,
+    "B": 2.45,
+    "phi": 3.6651914291880923
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 9,
+    "id_mois_mini": 1,
+    "theta_min_source": -1.5,
+    "theta_max_source": 5.9
+   },
+   "expect": {
+    "theta_b": 4.05
+   },
+   "intermediate": {
+    "A": 2.2,
+    "B": 3.7,
+    "phi": 4.188790204786391
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 4,
+    "id_mois_mini": 7,
+    "theta_min_source": 13.7,
+    "theta_max_source": 17.3
+   },
+   "expect": {
+    "theta_b": 15.5
+   },
+   "intermediate": {
+    "A": 15.5,
+    "B": 1.8,
+    "phi": 1.0471975511965979
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 5,
+    "id_mois_mini": 12,
+    "theta_min_source": 9.5,
+    "theta_max_source": 16.2
+   },
+   "expect": {
+    "theta_b": 15.75118510267787
+   },
+   "intermediate": {
+    "A": 12.85,
+    "B": 3.35,
+    "phi": -1.5707963267948966
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 3,
+    "id_mois_mini": 5,
+    "theta_min_source": 0.2,
+    "theta_max_source": 13.8
+   },
+   "expect": {
+    "theta_b": 3.6
+   },
+   "intermediate": {
+    "A": 7,
+    "B": 6.8,
+    "phi": 2.0943951023931957
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 8,
+    "id_mois_mini": 12,
+    "theta_min_source": 3.9,
+    "theta_max_source": 3.9
+   },
+   "expect": {
+    "theta_b": 3.9
+   },
+   "intermediate": {
+    "A": 3.9,
+    "B": 0,
+    "phi": -1.5707963267948966
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 3,
+    "id_mois_mini": 9,
+    "theta_min_source": 9,
+    "theta_max_source": 11.7
+   },
+   "expect": {
+    "theta_b": 11.7
+   },
+   "intermediate": {
+    "A": 10.35,
+    "B": 1.35,
+    "phi": 0
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 4,
+    "id_mois_mini": 7,
+    "theta_min_source": 6.4,
+    "theta_max_source": 12.1
+   },
+   "expect": {
+    "theta_b": 9.25
+   },
+   "intermediate": {
+    "A": 9.25,
+    "B": 2.85,
+    "phi": 1.0471975511965979
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 9,
+    "id_mois_mini": 1,
+    "theta_min_source": 8.4,
+    "theta_max_source": 8.4
+   },
+   "expect": {
+    "theta_b": 8.4
+   },
+   "intermediate": {
+    "A": 8.4,
+    "B": 0,
+    "phi": 4.188790204786391
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 11,
+    "id_mois_mini": 8,
+    "theta_min_source": -1.5,
+    "theta_max_source": -1.5
+   },
+   "expect": {
+    "theta_b": -1.5
+   },
+   "intermediate": {
+    "A": -1.5,
+    "B": 0,
+    "phi": 0.5235987755982989
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 6,
+    "id_mois_mini": 4,
+    "theta_min_source": -2.7,
+    "theta_max_source": 5.7
+   },
+   "expect": {
+    "theta_b": -0.6
+   },
+   "intermediate": {
+    "A": 1.5,
+    "B": 4.2,
+    "phi": 2.6179938779914944
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 12,
+    "id_mois_mini": 4,
+    "theta_min_source": -2.3,
+    "theta_max_source": -2.3
+   },
+   "expect": {
+    "theta_b": -2.3
+   },
+   "intermediate": {
+    "A": -2.3,
+    "B": 0,
+    "phi": 2.6179938779914944
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 4,
+    "id_mois_mini": 7,
+    "theta_min_source": 3.9,
+    "theta_max_source": 11.1
+   },
+   "expect": {
+    "theta_b": 7.5
+   },
+   "intermediate": {
+    "A": 7.5,
+    "B": 3.6,
+    "phi": 1.0471975511965979
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 12,
+    "id_mois_mini": 6,
+    "theta_min_source": 13.6,
+    "theta_max_source": 17.3
+   },
+   "expect": {
+    "theta_b": 17.3
+   },
+   "intermediate": {
+    "A": 15.45,
+    "B": 1.85,
+    "phi": 1.5707963267948966
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 10,
+    "id_mois_mini": 12,
+    "theta_min_source": 2.1,
+    "theta_max_source": 11.4
+   },
+   "expect": {
+    "theta_b": 4.425
+   },
+   "intermediate": {
+    "A": 6.75,
+    "B": 4.65,
+    "phi": -1.5707963267948966
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 10,
+    "id_mois_mini": 6,
+    "theta_min_source": 11.3,
+    "theta_max_source": 16.8
+   },
+   "expect": {
+    "theta_b": 15.425
+   },
+   "intermediate": {
+    "A": 14.05,
+    "B": 2.75,
+    "phi": 1.5707963267948966
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 12,
+    "id_mois_mini": 3,
+    "theta_min_source": 9.7,
+    "theta_max_source": 22.6
+   },
+   "expect": {
+    "theta_b": 16.15
+   },
+   "intermediate": {
+    "A": 16.15,
+    "B": 6.45,
+    "phi": 3.141592653589793
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 2,
+    "id_mois_mini": 10,
+    "theta_min_source": 3.1,
+    "theta_max_source": 3.1
+   },
+   "expect": {
+    "theta_b": 3.1
+   },
+   "intermediate": {
+    "A": 3.1,
+    "B": 0,
+    "phi": -0.5235987755982989
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 1,
+    "id_mois_mini": 8,
+    "theta_min_source": 13.8,
+    "theta_max_source": 13.8
+   },
+   "expect": {
+    "theta_b": 13.8
+   },
+   "intermediate": {
+    "A": 13.8,
+    "B": 0,
+    "phi": 0.5235987755982989
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 9,
+    "id_mois_mini": 1,
+    "theta_min_source": 11.5,
+    "theta_max_source": 18
+   },
+   "expect": {
+    "theta_b": 16.375
+   },
+   "intermediate": {
+    "A": 14.75,
+    "B": 3.25,
+    "phi": 4.188790204786391
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 10,
+    "id_mois_mini": 12,
+    "theta_min_source": 0.7,
+    "theta_max_source": 0.7
+   },
+   "expect": {
+    "theta_b": 0.7
+   },
+   "intermediate": {
+    "A": 0.7,
+    "B": 0,
+    "phi": -1.5707963267948966
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "IMOIS": 3,
+    "id_mois_mini": 8,
+    "theta_min_source": 4.5,
+    "theta_max_source": 10
+   },
+   "expect": {
+    "theta_b": 9.631569860407206
+   },
+   "intermediate": {
+    "A": 7.25,
+    "B": 2.75,
+    "phi": 0.5235987755982989
+   }
+  }
+ ]
+}

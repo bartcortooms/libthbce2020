@@ -14,6 +14,7 @@ summary: >
   The calculation assumes the same way of life for every building of one use. For each hour a timetable says whether people are
   there, which temperatures they set, and whether ventilation, lighting and hot water run. One table describes the week and another the weeks of the
   year. This component combines the two for one hour.
+how_often: { is: hour }
 how_to_use: >
   Run it once per zone and per hour. The timetables and setpoints are not in the PDF: p. 1409 refers to a workbook with one sheet
   per use. legal-time gives the place in its tables: the month m, the week s of the month, the weekday jsem and the hour h_jour, in legal time. Each input
@@ -101,6 +102,11 @@ readings:
       Against it, Table 3 says Bool for all of them. Sheets that test I_ecl or I_vent for 0 or 1 must decide what a half means.
     in_2012: 'Tables 5 and 6 and the products for ventilation and lighting are the same (Eqs. 37 and 46, pp. 67 and 69). There is no mobility.'
     status: The official workbook settles that there are fractions, not what they do in the other sheets.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: logical-and
+      against: 'Table 3 (pp. 52 and 53) defines these factors as yes or no values. Page 58 describes ventilation and lighting as on or off, and combines the factors with a table for the logical AND.'
   half-a-week:
     kind: contradiction
     question: What holds in a week whose factor for occupation, heating or cooling is one half?
@@ -110,8 +116,12 @@ readings:
         says: Nothing that the text defines. The component refuses it.
       whole-week:
         says: The week counts as an ordinary one. To calculate it, pass 1.
+        effect: elsewhere
+        in: caller
       holidays:
         says: The week counts as one of holidays. To calculate it, pass 0 for the occupation and −1 for heating and cooling.
+        effect: elsewhere
+        in: caller
     chosen: undefined
     because: >
       The workbook has 0.5 in the last week of December for these factors, in these two uses only. The two tables have no such row, and Eq. 30 then gives no setpoint. The half probably
@@ -128,6 +138,8 @@ readings:
       zero-as-short:
         says: >
           0, from Table 3, put through Table 5 as it is printed. The setpoint in holidays is then that of less than 48 hours. To calculate it, pass 0.
+        effect: elsewhere
+        in: caller
       zero:
         says: 0, because Table 3 lets the factor run from 0 to 1 and calls it holidays or not. The setpoint is then that of more than 48 hours too.
         sets:
@@ -184,6 +196,8 @@ readings:
         says: Week 1 of month 1, as if the count started again. Pass its factors as the p_a_ inputs. The day and the hour stay those of legal-time, a Monday and one hour of a Tuesday.
       last-week-of-december:
         says: Week 4 of month 12, as if that week were longer. Pass its factors.
+        effect: elsewhere
+        in: caller
     chosen: first-week-of-january
     because: >
       The table has 52 weeks and legal-time gives no month or week after them, see its reading days-after-week-52. Page 56 obtains the month and the week by counting on from the first hour, and after the last week of a cycle comes the first.

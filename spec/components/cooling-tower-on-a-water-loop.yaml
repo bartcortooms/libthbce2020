@@ -1,0 +1,129 @@
+id: cooling-tower-on-a-water-loop
+title: Cooling tower that cools a water loop
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.15.1 to 8.15.3
+  sheet: 8.15 C_Gen_Transferts Entre Generateurs Sur Boucle D’eau
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  When the heat pumps on a water loop give more heat to it than they take, a cooling tower can bring the rest to the outdoor air. This component says how much heat the tower takes away in one hour, what is left for the next, and how much electricity its pumps and fans use.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour, in the energy calculation (Th-C), after balance-of-a-water-loop and cooling-tower-water, only for a loop that is cooled by a tower (idtour 1 or 2, p. 634). Another cooler has a sheet of its own.
+  The tower gives results like a machine that cools (p. 644): pass Q_cef_2_50 to generation-totals as one more element of the generation, with 0 for the electricity at its source. Do not run cooling-tower-electricity as well. That is for a tower to which cooling machines give their heat without a loop (p. 928).
+  Of cooling-tower-water only theta_es_tour is used here. The water that evaporates is not calculated in the text.
+
+constants:
+  rho_eau: { unit: kg/m**3, value: '1000', table: '108', page: 636, meaning: density of water }
+  C_pe: { unit: J/(kg*K), value: '4180', table: '108', page: 636, meaning: heat capacity of water }
+  s_per_h: { unit: s/h, value: '3600', basis: 'Ours. Eq. 972 lacks it, see the reading seconds-or-hours', meaning: seconds in an hour }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. Eqs. 972 and 973 set energies in Wh equal to powers in W' }
+
+inputs:
+  q_v_nom_tour: { unit: m**3/h, meaning: 'nominal flow of the water through the tower (p. 634), from the project. It has no default' }
+  P_pompes_tour: { unit: W, meaning: 'electric power of the pumps in the circuit of the tower (p. 634)' }
+  P_vent_tour: { unit: W, meaning: 'electric power of its fans (p. 634). 0 for a tower without fans' }
+  theta_amont: { unit: degC, from: heat-pump-water-source, meaning: 'temperature with which the water of the loop enters the tower (p. 643), printed θamont with SA above it. See the reading temperature-of-the-loop' }
+  theta_es_tour: { unit: degC, from: cooling-tower-water, meaning: 'temperature of the water that leaves the tower in this hour (Eq. 1435, p. 925). It can be warmer than the loop: the tower then does nothing' }
+  Q_req: { unit: Wh, from: balance-of-a-water-loop.Q_req_froid, meaning: 'heat to be taken away in this hour, with what was left over from the hour before (first line of Eq. 972). 0 outside the cooling season' }
+
+equations:
+  P_max: { unit: W, eq: '972', page: 643, is: 'q_v_nom_tour * rho_eau * C_pe * max(0, theta_amont - theta_es_tour) / s_per_h', meaning: 'largest power of the tower in this hour. The 3600 is not printed. See the reading seconds-or-hours' }
+  Q_fou: { unit: Wh, eq: '972', page: 644, is: 'min(Q_req, P_max * one_hour)', meaning: heat that the tower takes away }
+  tau_charge: { unit: '1', eq: '972', page: 644, is: Q_fou / (P_max * one_hour) if P_max > 0 else 0, meaning: 'load of the tower. The page divides 0 by 0 if the tower can take nothing away. See the reading tower-that-cannot-cool' }
+  Q_rest: { unit: Wh, eq: '972', page: 644, is: Q_req - Q_fou, meaning: 'heat that is left, asked again in the next hour' }
+  W_pompes_tour: { unit: Wh, eq: '973', page: 644, is: P_pompes_tour * tau_charge * one_hour, meaning: electricity of the pumps }
+  W_vent_tour: { unit: Wh, eq: '973', page: 644, is: P_vent_tour * tau_charge * one_hour, meaning: electricity of the fans }
+  Q_cef_2_50: { unit: Wh, eq: '973, 974', page: 644, is: W_pompes_tour + W_vent_tour, meaning: 'electricity of the tower, all of it for cooling, printed Qcons and Qcef(2;5). The number of electricity is 50 in the other sheets' }
+
+outputs: [Q_fou, tau_charge, Q_rest, W_pompes_tour, W_vent_tour, Q_cef_2_50]
+
+readings:
+  seconds-or-hours:
+    kind: error
+    question: Does the product of flow, density and heat capacity take the 3600 seconds of an hour into account?
+    where: Eq. 972, p. 643, with Table 108, pp. 634 and 635
+    options:
+      left-out:
+        says: No, as printed. The largest power is then 3600 times too large, and the pumps and fans use next to nothing.
+        effect: not-calculated
+      divided:
+        says: Yes. The product is divided by 3600.
+    chosen: divided
+    because: >
+      Reason C, broken units. Table 108 gives the flow in m³/h and the power in W. For 10 m³/h and 5 K the product is 209 million J/h, which is 58 kW. Read as watts it would be 209 MW. Equation 1411 (p. 921) divides a flow in m³/h by 3600 in the same kind of product.
+      Against it, the equation is explicit. Two judges who saw only the pages chose as we do, both 98 % sure.
+    in_2012: Eq. 1029 (p. 623) prints the same.
+    status: Shown from the units. No official correction known.
+  temperature-of-the-loop:
+    kind: wording
+    question: With which temperature does the water of the loop enter the tower?
+    where: Eq. 972, p. 643, with Eq. 1439, p. 925
+    options:
+      of-the-source:
+        says: With θamont, the temperature that the sheet of the sources gives the heat pumps, half a difference above or below that of the month.
+      of-the-month:
+        says: With θbe, that of the month.
+        effect: elsewhere
+        in: caller
+    chosen: of-the-source
+    because: >
+      The equation prints θamont with SA above it, source amont, and the sentence before it names θamont(h) too. Against it, that sentence calls it the mean temperature of the loop, Table 108 (p. 633) describes θamont as the one that goes with the temperature of the month, and Eqs. 969 and 975 use θbe for the loop. Whether the difference is added or taken away follows the heat of all machines together in the hour before: see heat-pump-water-source. The two differ by half the difference of the temperatures at the machines. The input decides, so no formula changes.
+    in_2012: The same symbol and sentence (pp. 622 and 623).
+    status: The symbol in the equation decides. A second reader took θbe. No official answer known.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: of-the-month
+      against: 'Page 643 calls it the mean temperature of the loop, and Eqs. 969 and 975 use θbe for the loop.'
+  tower-that-cannot-cool:
+    kind: gap
+    question: What is the load of the tower if the water that leaves it is as warm as the loop?
+    where: Eqs. 972 and 973, p. 644
+    options:
+      no-load:
+        says: '0. Its pumps and fans stand still.'
+      full-load:
+        says: '1 if heat is asked. They run without effect.'
+        sets:
+          tau_charge: Q_fou / (P_max * one_hour) if P_max > 0 else (1 if Q_req > 0 else 0)
+    chosen: no-load
+    because: >
+      The page divides 0 by 0 (reason B). A tower that takes nothing away has no load, and pumps and fans follow the load. The heat stays for the next hour in both options. Two judges chose as we do, 95 % and 85 % sure.
+    in_2012: The same equation (p. 623).
+    status: No official answer known.
+
+domain:
+  - { require: q_v_nom_tour >= 0 and P_pompes_tour >= 0 and P_vent_tour >= 0, because: 'Table 108 (p. 634) starts at 0' }
+  - { require: Q_req >= 0, because: balance-of-a-water-loop gives no negative demand }
+
+properties:
+  - name: what is asked is taken away or left
+    zero: Q_req - Q_fou - Q_rest
+  - name: nothing is negative and the load is at most 1
+    true: Q_fou >= 0 and Q_rest >= 0 and tau_charge >= 0 and tau_charge <= 1 and Q_cef_2_50 >= 0
+  - name: something is left only at full load, or if the tower can do nothing
+    when: Q_rest > 0
+    true: tau_charge == 1 or Q_fou == 0
+  - name: at full load a cubic metre of water per hour that cools by a kelvin takes away 1161 W, at part load that much less
+    when: theta_amont > theta_es_tour
+    zero: s_per_h * Q_fou - tau_charge * q_v_nom_tour * one_hour * rho_eau * C_pe * (theta_amont - theta_es_tour)
+  - name: a tower that is not colder than the loop does nothing
+    when: theta_es_tour >= theta_amont
+    true: Q_fou == 0 and Q_cef_2_50 == 0 and tau_charge == 0
+  - name: the whole tower uses electricity in proportion to its load
+    zero: Q_cef_2_50 - (P_pompes_tour + P_vent_tour) * tau_charge * one_hour
+  - name: pumps and fans have the same load
+    zero: W_pompes_tour * P_vent_tour - W_vent_tour * P_pompes_tour
+  - name: twice the tower and twice the heat, twice the results
+    scale: { by: '2', of: [q_v_nom_tour, Q_req, P_pompes_tour, P_vent_tour], grows: [Q_fou, Q_rest, W_pompes_tour, W_vent_tour, Q_cef_2_50] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

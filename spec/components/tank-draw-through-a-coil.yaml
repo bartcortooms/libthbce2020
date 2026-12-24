@@ -1,0 +1,182 @@
+id: tank-draw-through-a-coil
+title: Heat that a coil for hot water takes from a tank of heating water
+version: 0.2.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.12.3.3.4.1
+  sheet: 9.12 C_STO_Accumulateur_ECS en eau technique
+summary: >
+  Cold water runs through a coil in a tank of heating water, from the bottom to the top, and leaves as hot water. No water leaves the tank, but each of its four zones gives some of its heat.
+  While hot water is drawn the tank cools, so the method takes the heat of one hour in passes of at most 2 °C for the whole tank. This component does one pass. It says how warm the water leaves the coil, how much heat each zone gives, and how much is still missing.
+how_often: { is: hour }
+how_to_use: >
+  It takes the place of tank-draw for the hot water. The order of one hour: (1) generation-control and flow-of-hot-water-draws. (2) tank-losses. (3) Four times: this component, then tank-zones in the run of the same name, with Q_inj_1 to Q_inj_4 of this component, which are 0 or less, and with 0 for V_p. (4) If the tank also serves the heating, the runs rooms-1 to rooms-4 of tank-draw and tank-zones.
+  (5) tank-thermostat, the heater, the run heating of tank-zones, and tank-totals, as in how_to_use of tank-draw. tank-totals takes Q_w_sto_unit_report of draw-4, or that of tank-that-keeps-a-loop-warm for a network with a loop.
+  The passes can always all be done: one with nothing to draw takes nothing. Without hot water that is warm enough, the heat stays owed until the next hour.
+  Page 1145 stops the calculation if heat is owed for more than 12 hours on end. Page 1095 only warns for other tanks. tank-that-keeps-a-loop-warm counts them. It comes after the last pass and also takes the heat for a loop of hot water, if there is one: that is not in these passes (Eq. 1883).
+  With a separate heater that warms the water further (Eqs. 1941 to 1944, pp. 1145 and 1146) use tank-draw-through-a-coil-with-a-separate-backup.
+  Left out: a backup heater inside that warms another part than half of the tank, which allows more passes (Eq. 1950, p. 1157).
+
+constants:
+  rho_e: { unit: kg/m**3, value: '998', table: '286', page: 1128, meaning: 'density of water in this sheet. The equations print ρw. tank-zones uses 1 kg/L, which changes the temperatures by 0.2 % of their fall and loses no heat' }
+  c_e: { unit: Wh/(kg*K), value: '1.163', table: '286', page: 1128, meaning: specific heat of water }
+  L_per_m3: { unit: L/m**3, value: '1000', basis: Units, meaning: litres in a cubic metre }
+  baisse: { unit: K, value: '2', eq: '1931', page: 1144, meaning: 'fall of the temperature of the whole tank in one pass, at most. The name is ours' }
+  moitie: { unit: '1', value: '0.5', eq: '1934, 1936', page: 1144, meaning: 'number in the two equations. The name is ours' }
+  N_zone: { unit: '1', value: '4', eq: '1921', page: 1142, meaning: number of zones }
+
+inputs:
+  passage: { unit: choice, one_of: [first, later], meaning: 'whether this is the first pass of the hour, as in tank-draw. The name is ours' }
+  Q_req_ECS: { unit: Wh, from: generation-control.Q_req, run: hot-water, meaning: 'heat asked of all the tanks for hot water in this hour, with what was left over. No effect in a later pass. See energy-left-over of tank-draw' }
+  Q_rechauf_boucle: { unit: Wh, from: hot-water-pipes-between-groups, meaning: 'the part of it that the tanks give to a loop of hot water, printed Qwrechauboucle (Table 286, p. 1125). 0 without a loop. No effect in a later pass' }
+  Nb_assembl: { unit: '1', meaning: 'number of identical tanks, as in tank-draw. 1 in a house' }
+  qv_aval: { unit: m**3/h, from: flow-of-hot-water-draws, meaning: flow of the hot water in the coil }
+  theta_retour_aval: { unit: degC, from: flow-of-hot-water-draws, meaning: 'temperature at which the water enters the coil, at the bottom. Printed θentrant in Eqs. 1935 and 1937' }
+  theta_depart_aval: { unit: degC, from: flow-of-hot-water-draws, meaning: temperature that it must have when it leaves }
+  UA_ech_z: { unit: W/K, from: coil-for-hot-water, meaning: heat that the part of the coil in one zone passes for each degree }
+  V_z: { unit: L, from: tank-losses, meaning: volume of each zone }
+  Q_report_before: { unit: Wh, from: tank-draw-through-a-coil.Q_w_sto_unit_report, run: draw-1, step: run, meaning: 'heat still missing after the pass before. The link is that of draw-2. draw-3 takes it from draw-2, and draw-4 from draw-3. No effect in the first pass' }
+
+runs:
+  draw-1: { page: 1144, meaning: 'the first pass. passage is first, and the tank is as it was at the end of the previous hour' }
+  draw-2: { page: 1144, meaning: 'the second. passage is later, and the tank is as draw-1 of tank-zones left it' }
+  draw-3: { page: 1144, meaning: the third in the same way }
+  draw-4: { page: '1129, 1157', meaning: 'the fourth and last, see the reading number-of-passes. The names are those of tank-draw' }
+
+state:
+  theta_b1_before: { unit: degC, from: tank-zones.theta_b1, serves: { tank-zones.theta_b1: draw-1 }, run: heating, step: run, meaning: 'temperature of zone 1, at the bottom, before this pass. The link holds for draw-1. The next passes take it from the run of tank-zones before them', initial: { is: 50, because: note on p. 1092 } }
+  theta_b2_before: { unit: degC, from: tank-zones.theta_b2, serves: { tank-zones.theta_b2: draw-1 }, run: heating, step: run, meaning: 'the same for zone 2', initial: { is: 50, because: note on p. 1092 } }
+  theta_b3_before: { unit: degC, from: tank-zones.theta_b3, serves: { tank-zones.theta_b3: draw-1 }, run: heating, step: run, meaning: 'the same for zone 3', initial: { is: 50, because: note on p. 1092 } }
+  theta_b4_before: { unit: degC, from: tank-zones.theta_b4, serves: { tank-zones.theta_b4: draw-1 }, run: heating, step: run, meaning: 'the same for zone 4', initial: { is: 50, because: note on p. 1092 } }
+
+functions:
+  chauffe:
+    of: { theta_zone: degC, theta_eau: degC, NUT: '1' }
+    unit: K
+    eq: 1934 and 1936
+    page: 1144
+    is: 'max(0 * (theta_zone - theta_eau), (theta_zone - theta_eau) / (1 / NUT + moitie))'
+    meaning: 'warming of the water in the part of the coil that lies in one zone. The two equations written once. The name is ours. See the reading water-warmer-than-the-tank'
+
+equations:
+  Q_w_sto_unit: { unit: Wh, eq: '1793, 1796, 1883', page: '1105, 1106, 1135', is: (Q_req_ECS - Q_rechauf_boucle) / Nb_assembl if passage == 'first' else Q_report_before, meaning: 'heat still to be given at the start of this pass, for one tank, printed Q_w-sto-unit(i)' }
+  NUT_ech_z: { unit: '1', eq: '1930', page: 1144, is: UA_ech_z / (qv_aval * rho_e * c_e), meaning: 'number of transfer units of the coil in one zone. All four are equal' }
+  Q_iter: { unit: Wh, eq: '1931', page: 1144, is: N_zone * V_z / L_per_m3 * rho_e * c_e * baisse, meaning: 'greatest heat of one pass. The volume is that of the whole tank' }
+  Q_w: { unit: Wh, eq: '1932', page: 1144, is: 'min(Q_w_sto_unit, Q_iter)', meaning: heat to give in this pass }
+  Q_max_1: { unit: Wh, eq: '1933', page: 1144, is: 'V_z / L_per_m3 * rho_e * c_e * max(0 * baisse, theta_b1_before - theta_retour_aval)', meaning: 'greatest heat that zone 1 can give, down to the temperature of the cold water' }
+  Q_max_2: { unit: Wh, eq: '1935', page: 1144, is: 'V_z / L_per_m3 * rho_e * c_e * max(0 * baisse, theta_b2_before - theta_retour_aval)', meaning: 'greatest heat that zone 2 can give, down to the temperature of the cold water' }
+  Q_max_3: { unit: Wh, eq: '1935', page: 1144, is: 'V_z / L_per_m3 * rho_e * c_e * max(0 * baisse, theta_b3_before - theta_retour_aval)', meaning: 'greatest heat that zone 3 can give, down to the temperature of the cold water' }
+  Q_max_4: { unit: Wh, eq: '1935', page: 1144, is: 'V_z / L_per_m3 * rho_e * c_e * max(0 * baisse, theta_b4_before - theta_retour_aval)', meaning: 'greatest heat that zone 4 can give, down to the temperature of the cold water' }
+  dtheta_deb_1: { unit: K, eq: '1934', page: 1144, is: 'chauffe(theta_b1_before, theta_retour_aval, NUT_ech_z)', meaning: 'warming of the water in zone 1' }
+  dtheta_deb_2: { unit: K, eq: '1936', page: 1144, is: 'chauffe(theta_b2_before, theta_retour_aval + dtheta_deb_1, NUT_ech_z)', meaning: 'warming of the water in zone 2' }
+  dtheta_deb_3: { unit: K, eq: '1936', page: 1144, is: 'chauffe(theta_b3_before, theta_retour_aval + dtheta_deb_1 + dtheta_deb_2, NUT_ech_z)', meaning: 'warming of the water in zone 3' }
+  dtheta_deb_4: { unit: K, eq: '1936', page: 1144, is: 'chauffe(theta_b4_before, theta_retour_aval + dtheta_deb_1 + dtheta_deb_2 + dtheta_deb_3, NUT_ech_z)', meaning: 'warming of the water in zone 4' }
+  theta_sortie: { unit: degC, eq: '1937', page: 1144, is: theta_retour_aval + dtheta_deb_1 + dtheta_deb_2 + dtheta_deb_3 + dtheta_deb_4, meaning: 'temperature at which the water leaves the coil, printed θsortie,ballon' }
+  Q_prel_1: { unit: Wh, eq: '1938, 1939', page: 1145, is: 'min(Q_max_1, dtheta_deb_1 / (theta_sortie - theta_retour_aval) * Q_w) if theta_sortie >= theta_depart_aval else 0 * Q_w', meaning: 'heat that zone 1 gives in this pass, printed Qprelevee[z] and Qprel[z]. Nothing if the water leaves the coil too cool' }
+  Q_prel_2: { unit: Wh, eq: '1938, 1939', page: 1145, is: 'min(Q_max_2, dtheta_deb_2 / (theta_sortie - theta_retour_aval) * Q_w) if theta_sortie >= theta_depart_aval else 0 * Q_w', meaning: 'the same for zone 2' }
+  Q_prel_3: { unit: Wh, eq: '1938, 1939', page: 1145, is: 'min(Q_max_3, dtheta_deb_3 / (theta_sortie - theta_retour_aval) * Q_w) if theta_sortie >= theta_depart_aval else 0 * Q_w', meaning: 'the same for zone 3' }
+  Q_prel_4: { unit: Wh, eq: '1938, 1939', page: 1145, is: 'min(Q_max_4, dtheta_deb_4 / (theta_sortie - theta_retour_aval) * Q_w) if theta_sortie >= theta_depart_aval else 0 * Q_w', meaning: 'the same for zone 4' }
+  Q_w_sto_unit_report: { unit: Wh, eq: '1940', page: 1145, is: Q_w_sto_unit - (Q_prel_1 + Q_prel_2 + Q_prel_3 + Q_prel_4), meaning: heat still missing after this pass }
+  Q_inj_1: { unit: Wh, basis: 'Table 281, p. 1087: heat that an exchanger takes out of a zone is below 0', is: 0 * Q_w - Q_prel_1, meaning: 'the heat taken from zone 1, with the sign that tank-zones expects' }
+  Q_inj_2: { unit: Wh, basis: 'Table 281, p. 1087: heat that an exchanger takes out of a zone is below 0', is: 0 * Q_w - Q_prel_2, meaning: 'the same for zone 2' }
+  Q_inj_3: { unit: Wh, basis: 'Table 281, p. 1087: heat that an exchanger takes out of a zone is below 0', is: 0 * Q_w - Q_prel_3, meaning: 'the same for zone 3' }
+  Q_inj_4: { unit: Wh, basis: 'Table 281, p. 1087: heat that an exchanger takes out of a zone is below 0', is: 0 * Q_w - Q_prel_4, meaning: 'the same for zone 4' }
+  V_p_coil: { unit: L, basis: 'Ours, for Eq. 1813, p. 1110', is: '(Q_prel_1 + Q_prel_2 + Q_prel_3 + Q_prel_4) / (rho_e * c_e * (theta_depart_aval - theta_retour_aval)) * L_per_m3', meaning: 'hot water that ran through the coil in this pass. It tells tank-thermostat that hot water was drawn: see draw-through-a-coil there. No water leaves the tank' }
+
+outputs: [theta_sortie, Q_prel_1, Q_prel_2, Q_prel_3, Q_prel_4, Q_inj_1, Q_inj_2, Q_inj_3, Q_inj_4, Q_w_sto_unit_report, V_p_coil]
+
+readings:
+  water-warmer-than-the-tank:
+    kind: error
+    question: Can the water leave a zone warmer than the zone itself?
+    where: Eqs. 1934 and 1936, p. 1144
+    options:
+      never:
+        says: No. It is warmed at most to the temperature of the zone.
+        sets:
+          dtheta_deb_1: 'min(chauffe(theta_b1_before, theta_retour_aval, NUT_ech_z), max(0 * baisse, theta_b1_before - (theta_retour_aval)))'
+          dtheta_deb_2: 'min(chauffe(theta_b2_before, theta_retour_aval + dtheta_deb_1, NUT_ech_z), max(0 * baisse, theta_b2_before - (theta_retour_aval + dtheta_deb_1)))'
+          dtheta_deb_3: 'min(chauffe(theta_b3_before, theta_retour_aval + dtheta_deb_1 + dtheta_deb_2, NUT_ech_z), max(0 * baisse, theta_b3_before - (theta_retour_aval + dtheta_deb_1 + dtheta_deb_2)))'
+          dtheta_deb_4: 'min(chauffe(theta_b4_before, theta_retour_aval + dtheta_deb_1 + dtheta_deb_2 + dtheta_deb_3, NUT_ech_z), max(0 * baisse, theta_b4_before - (theta_retour_aval + dtheta_deb_1 + dtheta_deb_2 + dtheta_deb_3)))'
+      as-printed:
+        says: Yes, if the coil is large or the water runs slowly.
+        effect: as-printed
+    chosen: never
+    because: >
+      The two equations take the mean of the water before and after the zone as its temperature inside it. That is close for a small coil. But with more than 2 transfer units in one zone the result exceeds the whole difference, and with a very large coil it is twice that. Heat would then flow from cold to warm: a tank at 50 °C would give water at 53 °C.
+      For one draw in a house this happens with coils above about 40 kW. The limit changes nothing below. The exact formula, 1 − exp(−NUT), would change every tank, and nothing on the page asks for it.
+    status: Conservation of energy and the direction of heat. No official answer known.
+  number-of-passes:
+    kind: gap
+    question: After how many passes does the hour end if heat is still missing?
+    where: §9.12.3.3.4.1, pp. 1143 to 1145, with Figure 190, p. 1129, and p. 1159, against Eq. 1905, p. 1137
+    options:
+      four:
+        says: After four, as for the other tanks.
+      until-nothing-is-missing:
+        says: Only when nothing is missing or the water leaves too cool. Go on with the same formulas after draw-4.
+        effect: elsewhere
+        in: caller
+    chosen: four
+    because: >
+      Page 1159 describes the loop for every kind of tank, and allows no more than Nb_iter,vp passes. Equation 1905, for an exchanger beside the tank, lists the ends of the loop without that one. Figure 190 shows the end of the loop as pass Nb_iter_vp, and that is 4 for a tank with one heater (Eq. 1950, p. 1157). Four passes give at most 8 °C of the tank in one hour: 1.9 kWh for 200 L. A larger demand stays owed for the next hour.
+    status: No official answer known.
+  heat-carried-from-pass-to-pass:
+    kind: gap
+    question: Does the next pass start from what the last one left, and who sets its temperatures?
+    where: Eqs. 1932 and 1940, pp. 1144 and 1145, with p. 1129
+    options:
+      as-for-other-tanks:
+        says: It starts from Q_w_sto_unit_report, and tank-zones gives the temperatures.
+      demand-of-the-hour:
+        says: Every pass starts from the demand of the hour. The same heat is then given again.
+        effect: not-calculated
+    chosen: as-for-other-tanks
+    because: 'Page 1129 says so in words, and Eq. 1796 (p. 1106) for the other tanks.'
+    status: The text settles it.
+
+domain:
+  - { require: Q_rechauf_boucle >= 0 and Q_req_ECS >= Q_rechauf_boucle and Q_report_before >= 0, because: a tank is asked for heat and not for cold. The heat for a loop is a part of what is asked }
+  - { require: Nb_assembl >= 1 and floor(Nb_assembl) == Nb_assembl, because: it is a number of tanks }
+  - { require: qv_aval > 0, because: 'flow-of-hot-water-draws always gives at least one draw. Eq. 1930 divides by it' }
+  - { require: UA_ech_z > 0 and V_z > 0, because: the tank holds water and a coil }
+  - { require: theta_retour_aval < theta_depart_aval, because: the water is heated }
+
+properties:
+  - name: heat is either given or still missing
+    zero: Q_w_sto_unit - Q_w_sto_unit_report - Q_prel_1 - Q_prel_2 - Q_prel_3 - Q_prel_4
+  - name: the first pass starts with the heat asked, shared among the tanks
+    when: passage == 'first'
+    zero: (Q_w_sto_unit_report + Q_prel_1 + Q_prel_2 + Q_prel_3 + Q_prel_4) * Nb_assembl - (Q_req_ECS - Q_rechauf_boucle)
+  - name: a later pass starts with what the pass before it left
+    when: passage == 'later'
+    zero: Q_w_sto_unit_report + Q_prel_1 + Q_prel_2 + Q_prel_3 + Q_prel_4 - Q_report_before
+  - name: the water leaves no zone warmer than that zone, unless it came in warmer
+    true: 'theta_retour_aval + dtheta_deb_1 <= max(theta_b1_before, theta_retour_aval) and theta_retour_aval + dtheta_deb_1 + dtheta_deb_2 <= max(theta_b2_before, theta_retour_aval + dtheta_deb_1) and theta_retour_aval + dtheta_deb_1 + dtheta_deb_2 + dtheta_deb_3 <= max(theta_b3_before, theta_retour_aval + dtheta_deb_1 + dtheta_deb_2)'
+  - name: the volume counted as drawn carries the heat that the zones gave
+    zero: V_p_coil / L_per_m3 * rho_e * c_e * (theta_depart_aval - theta_retour_aval) - Q_prel_1 - Q_prel_2 - Q_prel_3 - Q_prel_4
+  - name: a pass never gives too much
+    true: Q_prel_1 >= 0 and Q_prel_2 >= 0 and Q_prel_3 >= 0 and Q_prel_4 >= 0 and Q_w_sto_unit_report <= Q_w_sto_unit
+  - name: no zone gets colder than the cold water
+    true: Q_prel_1 <= Q_max_1 and Q_prel_2 <= Q_max_2 and Q_prel_3 <= Q_max_3 and Q_prel_4 <= Q_max_4
+  - name: the water leaves no warmer than the warmest zone
+    true: 'theta_sortie <= max(theta_retour_aval, theta_b1_before, theta_b2_before, theta_b3_before, theta_b4_before)'
+  - name: water that is not warm enough takes no heat
+    when: theta_sortie < theta_depart_aval
+    true: Q_w_sto_unit_report == Q_w_sto_unit and V_p_coil == 0
+  - name: a pass takes at most 2 degrees from the tank
+    true: Q_prel_1 + Q_prel_2 + Q_prel_3 + Q_prel_4 <= Q_iter
+  - name: a larger demand never means less heat
+    rises: { by: '300', of: [Q_req_ECS, Q_report_before], outputs: [Q_prel_1, Q_prel_2, Q_prel_3, Q_prel_4, Q_w_sto_unit_report] }
+  - name: a slower flow or a larger coil never cools the water
+    rises: { by: '50', of: [UA_ech_z], outputs: [theta_sortie] }
+  - name: only differences of temperature matter
+    shift: { by: '-3', of: [theta_b1_before, theta_b2_before, theta_b3_before, theta_b4_before, theta_retour_aval, theta_depart_aval], outputs: [theta_sortie] }
+  - name: twice the tank, the coil, the flow and the heat give the same temperature
+    scale: { by: '2', of: [V_z, UA_ech_z, qv_aval, Q_req_ECS, Q_rechauf_boucle, Q_report_before], grows: [Q_prel_1, Q_prel_2, Q_prel_3, Q_prel_4, Q_inj_1, Q_inj_2, Q_inj_3, Q_inj_4, Q_w_sto_unit_report, V_p_coil] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: 'Rounding only. A program in double precision may leave 1e-12 Wh where the exact rest is 0, or take no heat where the water leaves within 1e-12 °C of the temperature to deliver.'

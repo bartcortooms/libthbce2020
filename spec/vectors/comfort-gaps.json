@@ -1,6 +1,6 @@
 {
  "component": "comfort-gaps",
- "version": "0.1.2",
+ "version": "0.1.3",
  "absolute": 1e-09,
  "cases": [
   {
@@ -25,9 +25,6 @@
     "dtheta_op_inc_C2_fr": 0,
     "i_inconf_C3_fr": 0,
     "dtheta_op_inc_C3_fr": 0
-   },
-   "readings": {
-    "factor-of-the-warm-gap": "as-printed"
    },
    "intermediate": {
     "theta_op_inc_max_C1": 26,
@@ -87,9 +84,6 @@
     "i_inconf_C3_fr": 0,
     "dtheta_op_inc_C3_fr": 0
    },
-   "readings": {
-    "factor-of-the-warm-gap": "as-printed"
-   },
    "intermediate": {
     "theta_op_inc_max_C1": 26.030225,
     "theta_op_inc_max_C2": 27.030225,
@@ -119,9 +113,6 @@
     "i_inconf_C3_fr": 1,
     "dtheta_op_inc_C3_fr": 0.8782875
    },
-   "readings": {
-    "factor-of-the-warm-gap": "as-printed"
-   },
    "intermediate": {
     "theta_op_inc_max_C1": 27.693425,
     "theta_op_inc_max_C2": 28.693425,
@@ -132,6 +123,9 @@
    "id": "reader-hot-all-own",
    "why": "occupied, above every limit",
    "origin": "independent-reading",
+   "readings": {
+    "factor-of-the-warm-gap": "whole-gap"
+   },
    "given": {
     "i_occ_zone": 1,
     "theta_iich": 19,
@@ -180,9 +174,6 @@
     "i_inconf_C3_fr": 0,
     "dtheta_op_inc_C3_fr": 0
    },
-   "readings": {
-    "factor-of-the-warm-gap": "as-printed"
-   },
    "intermediate": {
     "theta_op_inc_max_C1": 27.693425,
     "theta_op_inc_max_C2": 28.693425,
@@ -193,6 +184,9 @@
    "id": "reader-hot-c1-only-own",
    "why": "occupied, between the limits of C1 and C2",
    "origin": "independent-reading",
+   "readings": {
+    "factor-of-the-warm-gap": "whole-gap"
+   },
    "given": {
     "i_occ_zone": 1,
     "theta_iich": 19,
@@ -241,9 +235,6 @@
     "i_inconf_C3_fr": 0,
     "dtheta_op_inc_C3_fr": 0
    },
-   "readings": {
-    "factor-of-the-warm-gap": "as-printed"
-   },
    "intermediate": {
     "theta_op_inc_max_C1": 27.693425,
     "theta_op_inc_max_C2": 28.693425,
@@ -254,6 +245,9 @@
    "id": "reader-hot-setpoint-only-own",
    "why": "above theta_iifr but below every category limit",
    "origin": "independent-reading",
+   "readings": {
+    "factor-of-the-warm-gap": "whole-gap"
+   },
    "given": {
     "i_occ_zone": 1,
     "theta_iich": 19,
@@ -302,9 +296,6 @@
     "i_inconf_C3_fr": 1,
     "dtheta_op_inc_C3_fr": 0.6196875
    },
-   "readings": {
-    "factor-of-the-warm-gap": "as-printed"
-   },
    "intermediate": {
     "theta_op_inc_max_C1": 26,
     "theta_op_inc_max_C2": 26.660625,
@@ -315,6 +306,9 @@
    "id": "reader-mixed-max-own",
    "why": "C1 limited by theta_iifr, C2 and C3 adaptive",
    "origin": "independent-reading",
+   "readings": {
+    "factor-of-the-warm-gap": "whole-gap"
+   },
    "given": {
     "i_occ_zone": 1,
     "theta_iich": 19,
@@ -362,9 +356,6 @@
     "dtheta_op_inc_C2_fr": 0,
     "i_inconf_C3_fr": -1,
     "dtheta_op_inc_C3_fr": 0
-   },
-   "readings": {
-    "factor-of-the-warm-gap": "as-printed"
    },
    "intermediate": {
     "theta_op_inc_max_C1": 30,
@@ -424,9 +415,6 @@
     "i_inconf_C3_fr": -1,
     "dtheta_op_inc_C3_fr": 0
    },
-   "readings": {
-    "factor-of-the-warm-gap": "as-printed"
-   },
    "intermediate": {
     "theta_op_inc_max_C1": 30,
     "theta_op_inc_max_C2": 30,
@@ -455,9 +443,6 @@
     "dtheta_op_inc_C2_fr": 0,
     "i_inconf_C3_fr": 0,
     "dtheta_op_inc_C3_fr": 0
-   },
-   "readings": {
-    "factor-of-the-warm-gap": "as-printed"
    },
    "intermediate": {
     "theta_op_inc_max_C1": 26,
@@ -488,9 +473,6 @@
     "i_inconf_C3_fr": 1,
     "dtheta_op_inc_C3_fr": 0.85
    },
-   "readings": {
-    "factor-of-the-warm-gap": "as-printed"
-   },
    "intermediate": {
     "theta_op_inc_max_C1": 26,
     "theta_op_inc_max_C2": 26,
@@ -501,6 +483,9 @@
    "id": "reader-first-day-own",
    "why": "j=1: theta_rm=0, so every limit is theta_iifr",
    "origin": "independent-reading",
+   "readings": {
+    "factor-of-the-warm-gap": "whole-gap"
+   },
    "given": {
     "i_occ_zone": 1,
     "theta_iich": 19,
@@ -549,9 +534,6 @@
     "i_inconf_C3_fr": 1,
     "dtheta_op_inc_C3_fr": 1.3232875
    },
-   "readings": {
-    "factor-of-the-warm-gap": "as-printed"
-   },
    "intermediate": {
     "theta_op_inc_max_C1": 31.653425,
     "theta_op_inc_max_C2": 32.653425,
@@ -562,6 +544,9 @@
    "id": "reader-rm-above-30-own",
    "why": "theta_rm > 30: the sheet prints no bound of validity, the line continues",
    "origin": "independent-reading",
+   "readings": {
+    "factor-of-the-warm-gap": "whole-gap"
+   },
    "given": {
     "i_occ_zone": 1,
     "theta_iich": 19,
@@ -610,9 +595,6 @@
     "i_inconf_C3_fr": 1,
     "dtheta_op_inc_C3_fr": 1.1
    },
-   "readings": {
-    "factor-of-the-warm-gap": "as-printed"
-   },
    "intermediate": {
     "theta_op_inc_max_C1": 26,
     "theta_op_inc_max_C2": 26,
@@ -623,6 +605,9 @@
    "id": "reader-hot-c1-only-own-running-mean-0",
    "why": "sheet 3.1 Eq. 1 literal (p.32, \"Si IHJ = 1\"): theta_rm is 0 every day",
    "origin": "independent-reading",
+   "readings": {
+    "factor-of-the-warm-gap": "whole-gap"
+   },
    "given": {
     "i_occ_zone": 1,
     "theta_iich": 19,
@@ -671,9 +656,6 @@
     "i_inconf_C3_fr": 0,
     "dtheta_op_inc_C3_fr": 0
    },
-   "readings": {
-    "factor-of-the-warm-gap": "as-printed"
-   },
    "intermediate": {
     "theta_op_inc_max_C1": 27.73,
     "theta_op_inc_max_C2": 28.73,
@@ -702,9 +684,6 @@
     "dtheta_op_inc_C2_fr": 0,
     "i_inconf_C3_fr": 0,
     "dtheta_op_inc_C3_fr": 0
-   },
-   "readings": {
-    "factor-of-the-warm-gap": "as-printed"
    },
    "intermediate": {
     "theta_op_inc_max_C1": 27.73,
@@ -735,9 +714,6 @@
     "i_inconf_C3_fr": 0,
     "dtheta_op_inc_C3_fr": 0
    },
-   "readings": {
-    "factor-of-the-warm-gap": "as-printed"
-   },
    "intermediate": {
     "theta_op_inc_max_C1": 27.73,
     "theta_op_inc_max_C2": 28.73,
@@ -766,9 +742,6 @@
     "dtheta_op_inc_C2_fr": 0,
     "i_inconf_C3_fr": 0,
     "dtheta_op_inc_C3_fr": 0
-   },
-   "readings": {
-    "factor-of-the-warm-gap": "as-printed"
    },
    "intermediate": {
     "theta_op_inc_max_C1": 27.73,
@@ -799,9 +772,6 @@
     "i_inconf_C3_fr": 0,
     "dtheta_op_inc_C3_fr": 0
    },
-   "readings": {
-    "factor-of-the-warm-gap": "as-printed"
-   },
    "intermediate": {
     "theta_op_inc_max_C1": 27.73,
     "theta_op_inc_max_C2": 28.73,
@@ -830,9 +800,6 @@
     "dtheta_op_inc_C2_fr": 1.435,
     "i_inconf_C3_fr": 1,
     "dtheta_op_inc_C3_fr": 0.935
-   },
-   "readings": {
-    "factor-of-the-warm-gap": "as-printed"
    },
    "intermediate": {
     "theta_op_inc_max_C1": 27.73,
@@ -863,9 +830,6 @@
     "i_inconf_C3_fr": -1,
     "dtheta_op_inc_C3_fr": 0
    },
-   "readings": {
-    "factor-of-the-warm-gap": "as-printed"
-   },
    "intermediate": {
     "theta_op_inc_max_C1": 30,
     "theta_op_inc_max_C2": 30,
@@ -894,9 +858,6 @@
     "dtheta_op_inc_C2_fr": 0,
     "i_inconf_C3_fr": -1,
     "dtheta_op_inc_C3_fr": 0
-   },
-   "readings": {
-    "factor-of-the-warm-gap": "as-printed"
    },
    "intermediate": {
     "theta_op_inc_max_C1": 30,
@@ -995,6 +956,9 @@
    "id": "reader-hour-4-of-a-day-own",
    "why": "hour 4 of eight on a day with a running mean of 21 °C",
    "origin": "independent-reading",
+   "readings": {
+    "factor-of-the-warm-gap": "whole-gap"
+   },
    "given": {
     "i_occ_zone": 1,
     "theta_iich": 19,
@@ -1024,6 +988,9 @@
    "id": "reader-hour-5-of-a-day-own",
    "why": "hour 5 of eight on a day with a running mean of 21 °C",
    "origin": "independent-reading",
+   "readings": {
+    "factor-of-the-warm-gap": "whole-gap"
+   },
    "given": {
     "i_occ_zone": 1,
     "theta_iich": 19,
@@ -1053,6 +1020,9 @@
    "id": "reader-hour-6-of-a-day-own",
    "why": "hour 6 of eight on a day with a running mean of 21 °C",
    "origin": "independent-reading",
+   "readings": {
+    "factor-of-the-warm-gap": "whole-gap"
+   },
    "given": {
     "i_occ_zone": 1,
     "theta_iich": 19,
@@ -1209,10 +1179,10 @@
     "i_inconf_C2_fr": 1,
     "i_inconf_C3_fr": 1,
     "dtheta_op_inc_cons_ch": 0,
-    "dtheta_op_inc_cons_fr": 2,
-    "dtheta_op_inc_C1_fr": 2,
-    "dtheta_op_inc_C2_fr": 2,
-    "dtheta_op_inc_C3_fr": 1.9
+    "dtheta_op_inc_cons_fr": 1,
+    "dtheta_op_inc_C1_fr": 1,
+    "dtheta_op_inc_C2_fr": 1,
+    "dtheta_op_inc_C3_fr": 0.95
    },
    "intermediate": {
     "theta_op_inc_max_C1": 26,
@@ -1237,7 +1207,7 @@
     "i_inconf_C2_fr": 0,
     "i_inconf_C3_fr": 0,
     "dtheta_op_inc_cons_ch": 0,
-    "dtheta_op_inc_cons_fr": 1,
+    "dtheta_op_inc_cons_fr": 0.5,
     "dtheta_op_inc_C1_fr": 0,
     "dtheta_op_inc_C2_fr": 0,
     "dtheta_op_inc_C3_fr": 0
@@ -1265,8 +1235,8 @@
     "i_inconf_C2_fr": 0,
     "i_inconf_C3_fr": 0,
     "dtheta_op_inc_cons_ch": 0,
-    "dtheta_op_inc_cons_fr": 2,
-    "dtheta_op_inc_C1_fr": 0.6,
+    "dtheta_op_inc_cons_fr": 1,
+    "dtheta_op_inc_C1_fr": 0.3,
     "dtheta_op_inc_C2_fr": 0,
     "dtheta_op_inc_C3_fr": 0
    },
@@ -1293,9 +1263,9 @@
     "i_inconf_C2_fr": 1,
     "i_inconf_C3_fr": 0,
     "dtheta_op_inc_cons_ch": 0,
-    "dtheta_op_inc_cons_fr": 3,
-    "dtheta_op_inc_C1_fr": 1.6,
-    "dtheta_op_inc_C2_fr": 0.6,
+    "dtheta_op_inc_cons_fr": 1.5,
+    "dtheta_op_inc_C1_fr": 0.8,
+    "dtheta_op_inc_C2_fr": 0.3,
     "dtheta_op_inc_C3_fr": 0
    },
    "intermediate": {
@@ -1321,10 +1291,10 @@
     "i_inconf_C2_fr": 1,
     "i_inconf_C3_fr": 1,
     "dtheta_op_inc_cons_ch": 0,
-    "dtheta_op_inc_cons_fr": 5,
-    "dtheta_op_inc_C1_fr": 3.6,
-    "dtheta_op_inc_C2_fr": 2.6,
-    "dtheta_op_inc_C3_fr": 1.6
+    "dtheta_op_inc_cons_fr": 2.5,
+    "dtheta_op_inc_C1_fr": 1.8,
+    "dtheta_op_inc_C2_fr": 1.3,
+    "dtheta_op_inc_C3_fr": 0.8
    },
    "intermediate": {
     "theta_op_inc_max_C1": 27.4,
@@ -1349,10 +1319,10 @@
     "i_inconf_C2_fr": 1,
     "i_inconf_C3_fr": 1,
     "dtheta_op_inc_cons_ch": 0,
-    "dtheta_op_inc_cons_fr": 1,
-    "dtheta_op_inc_C1_fr": 1,
-    "dtheta_op_inc_C2_fr": 1,
-    "dtheta_op_inc_C3_fr": 0.24
+    "dtheta_op_inc_cons_fr": 0.5,
+    "dtheta_op_inc_C1_fr": 0.5,
+    "dtheta_op_inc_C2_fr": 0.5,
+    "dtheta_op_inc_C3_fr": 0.12
    },
    "intermediate": {
     "theta_op_inc_max_C1": 26,
@@ -1517,10 +1487,10 @@
     "i_inconf_C2_fr": 1,
     "i_inconf_C3_fr": 1,
     "dtheta_op_inc_cons_ch": 0,
-    "dtheta_op_inc_cons_fr": 2,
-    "dtheta_op_inc_C1_fr": 2,
-    "dtheta_op_inc_C2_fr": 2,
-    "dtheta_op_inc_C3_fr": 2
+    "dtheta_op_inc_cons_fr": 1,
+    "dtheta_op_inc_C1_fr": 1,
+    "dtheta_op_inc_C2_fr": 1,
+    "dtheta_op_inc_C3_fr": 1
    },
    "intermediate": {
     "theta_op_inc_max_C1": 26,
@@ -1625,10 +1595,10 @@
     "i_inconf_C2_fr": 1,
     "i_inconf_C3_fr": 1,
     "dtheta_op_inc_cons_ch": 0,
-    "dtheta_op_inc_cons_fr": 3.9,
-    "dtheta_op_inc_C1_fr": 3.9,
-    "dtheta_op_inc_C2_fr": 3.9,
-    "dtheta_op_inc_C3_fr": 3.9
+    "dtheta_op_inc_cons_fr": 1.95,
+    "dtheta_op_inc_C1_fr": 1.95,
+    "dtheta_op_inc_C2_fr": 1.95,
+    "dtheta_op_inc_C3_fr": 1.95
    },
    "intermediate": {
     "theta_op_inc_max_C1": 28,
@@ -1681,10 +1651,10 @@
     "i_inconf_C2_fr": 1,
     "i_inconf_C3_fr": 1,
     "dtheta_op_inc_cons_ch": 0,
-    "dtheta_op_inc_cons_fr": 5.1,
-    "dtheta_op_inc_C1_fr": 5.1,
-    "dtheta_op_inc_C2_fr": 5.1,
-    "dtheta_op_inc_C3_fr": 5.1
+    "dtheta_op_inc_cons_fr": 2.55,
+    "dtheta_op_inc_C1_fr": 2.55,
+    "dtheta_op_inc_C2_fr": 2.55,
+    "dtheta_op_inc_C3_fr": 2.55
    },
    "intermediate": {
     "theta_op_inc_max_C1": 30,
@@ -1709,10 +1679,10 @@
     "i_inconf_C2_fr": 1,
     "i_inconf_C3_fr": 1,
     "dtheta_op_inc_cons_ch": 0,
-    "dtheta_op_inc_cons_fr": 0.3,
-    "dtheta_op_inc_C1_fr": 0.3,
-    "dtheta_op_inc_C2_fr": 0.3,
-    "dtheta_op_inc_C3_fr": 0.3
+    "dtheta_op_inc_cons_fr": 0.15,
+    "dtheta_op_inc_C1_fr": 0.15,
+    "dtheta_op_inc_C2_fr": 0.15,
+    "dtheta_op_inc_C3_fr": 0.15
    },
    "intermediate": {
     "theta_op_inc_max_C1": 30,
@@ -1737,10 +1707,10 @@
     "i_inconf_C2_fr": 1,
     "i_inconf_C3_fr": 1,
     "dtheta_op_inc_cons_ch": 0,
-    "dtheta_op_inc_cons_fr": 0.2,
-    "dtheta_op_inc_C1_fr": 0.2,
-    "dtheta_op_inc_C2_fr": 0.2,
-    "dtheta_op_inc_C3_fr": 0.008
+    "dtheta_op_inc_cons_fr": 0.1,
+    "dtheta_op_inc_C1_fr": 0.1,
+    "dtheta_op_inc_C2_fr": 0.1,
+    "dtheta_op_inc_C3_fr": 0.004
    },
    "intermediate": {
     "theta_op_inc_max_C1": 30,
@@ -1793,10 +1763,10 @@
     "i_inconf_C2_fr": 1,
     "i_inconf_C3_fr": 1,
     "dtheta_op_inc_cons_ch": 0,
-    "dtheta_op_inc_cons_fr": 3.5,
-    "dtheta_op_inc_C1_fr": 3.5,
-    "dtheta_op_inc_C2_fr": 3.5,
-    "dtheta_op_inc_C3_fr": 3.5
+    "dtheta_op_inc_cons_fr": 1.75,
+    "dtheta_op_inc_C1_fr": 1.75,
+    "dtheta_op_inc_C2_fr": 1.75,
+    "dtheta_op_inc_C3_fr": 1.75
    },
    "intermediate": {
     "theta_op_inc_max_C1": 28,
@@ -1821,10 +1791,10 @@
     "i_inconf_C2_fr": 1,
     "i_inconf_C3_fr": 1,
     "dtheta_op_inc_cons_ch": 0,
-    "dtheta_op_inc_cons_fr": 10,
-    "dtheta_op_inc_C1_fr": 9.194,
-    "dtheta_op_inc_C2_fr": 8.194,
-    "dtheta_op_inc_C3_fr": 7.194
+    "dtheta_op_inc_cons_fr": 5,
+    "dtheta_op_inc_C1_fr": 4.597,
+    "dtheta_op_inc_C2_fr": 4.097,
+    "dtheta_op_inc_C3_fr": 3.597
    },
    "intermediate": {
     "theta_op_inc_max_C1": 26.806,
@@ -1877,10 +1847,10 @@
     "i_inconf_C2_fr": 1,
     "i_inconf_C3_fr": 1,
     "dtheta_op_inc_cons_ch": 0,
-    "dtheta_op_inc_cons_fr": 8,
-    "dtheta_op_inc_C1_fr": 5.016,
-    "dtheta_op_inc_C2_fr": 4.016,
-    "dtheta_op_inc_C3_fr": 3.016
+    "dtheta_op_inc_cons_fr": 4,
+    "dtheta_op_inc_C1_fr": 2.508,
+    "dtheta_op_inc_C2_fr": 2.008,
+    "dtheta_op_inc_C3_fr": 1.508
    },
    "intermediate": {
     "theta_op_inc_max_C1": 28.984,
@@ -1905,10 +1875,10 @@
     "i_inconf_C2_fr": 1,
     "i_inconf_C3_fr": 1,
     "dtheta_op_inc_cons_ch": 0,
-    "dtheta_op_inc_cons_fr": 11.1,
-    "dtheta_op_inc_C1_fr": 10.591,
-    "dtheta_op_inc_C2_fr": 9.591,
-    "dtheta_op_inc_C3_fr": 8.591
+    "dtheta_op_inc_cons_fr": 5.55,
+    "dtheta_op_inc_C1_fr": 5.2955,
+    "dtheta_op_inc_C2_fr": 4.7955,
+    "dtheta_op_inc_C3_fr": 4.2955
    },
    "intermediate": {
     "theta_op_inc_max_C1": 26.509,

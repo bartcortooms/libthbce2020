@@ -1,0 +1,246 @@
+id: heat-of-several-heaters
+title: Heat that several heaters gave together, and what is left
+version: 0.1.3
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.17.3.5.6, 8.17.3.7.2.1 and 8.17.3.7.2.2
+  sheet: 8.17 C_GEN_Gestion/régulation de la génération
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  After all heaters of a house have worked for an hour, this component adds up the heat that they gave and says how much is still missing. That is asked again in the next hour.
+  While the heating restarts after an absence, the text leaves one heater of a cascade out of the count: the last one, normally the backup. If only one heater warms the rooms, it is that one, and its heat comes after the restart.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per service and per hour, after the last heater: demand-on-one-of-several-heaters and the sheet of each heater come first. A generation is the text's word for heaters that work together (p. 653).
+  Give Q_fou_tot to generation-control in the next hour, as its Q_fou_1 for the same service. Give Q_rep to generation-totals, as Q_rep_ch or Q_rep_ecs, and the energies that count in place of those of the heaters.
+  A heater that was not switched on gave 0 and used 0 (p. 668). A tank counts as a heater of its service: its Q_fou is Q_fou_ECS of tank-totals, or Q_fou_CH for the heating. For the warnings of generation-totals, what a tank could not give does not count: see its reading rest-of-a-tank.
+  Run it for a single heater too. In a cascade, which every generation with a tank is (pp. 667 and 673), the only heater for the rooms then gives nothing that counts in an hour of a restart. generation-control asks for that heat again in the next hour. See the reading only-heater-in-a-restart.
+  The rule of the restart names only the heat and the consumption. The heater does not work for the heating in that hour, so take 0 for that part of its losses into the rooms, its load and the electricity of the pumps of its source too, as for a heater that was not switched on. What belongs to hot water that it makes in the same hour stays. They are no inputs here. See the reading not-called-or-not-counted.
+  If that heater is a tank, it gives nothing to the rooms in that hour, and its own heater does not work either: give 0 for the demand to tank-draw and tank-totals, and 0 for Q_req_sto and en_service. The tank still loses heat. That its heater rests is ours, because the page would leave out its electricity but not the heat that it puts into the tank. hors_compte does not depend on the heat, so a first pass with 0 for Q_fou and Q_cef_50 gives it before the draws.
+  In rounded arithmetic the sum of the heat can lie a little above or below the demand where nothing is missing. This component accepts a little above, and gives 0. For the rest, the caller decides: generation-totals counts every hour with a Q_rep above 0, so give it 0 for a Q_rep below about 1e-9 of the demand. Give generation-control at most the demand for Q_fou_1.
+  Heaters that take turns (mode 3, pp. 681–687) come from heater-that-takes-turns. Eqs. 1042, 1046 and 1052 take what the last of them leaves, which is the same number as here.
+  Left out: cooling, and the sharing among groups.
+
+constants:
+  tolerance: { unit: '1', value: '1e-9', basis: 'Ours. The heat of several heaters is a sum of rounded numbers', meaning: 'part of the demand by which the sum may lie above it' }
+
+indexes:
+  gnr: heaters of the generation that serve this service, all of them, also those that were not switched on
+
+inputs:
+  id_fonction: { unit: choice, one_of: [heating, hot-water], meaning: the service of this run }
+  id_type_priorite: { unit: choice, one_of: [without-priority, cascade], meaning: 'how the heaters work together, as in demand-on-one-of-several-heaters. For heaters that take turns (3) enter without-priority: the rule for a restart (p. 670) names a cascade only' }
+  id_relance_ch: { unit: '1', from: temperature-of-a-generation, meaning: '1 while the heating of at least one group restarts after an absence (Eq. 1005, p. 670). No effect on hot water, for example 0' }
+  id_priorite: { unit: '1', per: gnr, meaning: 'place of the heater in the order for this service, a whole number from 1 (p. 657). No effect without priority' }
+  Q_req_tot_ar: { unit: Wh, from: generation-control, run: same, meaning: 'demand of the generation for this service, with what was left over from the hour before' }
+  Q_fou: { unit: Wh, per: gnr, from: [heating-from-a-solar-tank.Q_puise_ch_SSC, combustion-boiler.Q_fou_ch, cogeneration-unit.Q_fou_ch, combustion-boiler.Q_fou_ecs, cogeneration-unit.Q_fou_ecs, heat-pump-hot-water-before-heating, heat-pump-in-an-hour, compact-unit-in-an-hour, gas-absorption-heat-pump-in-an-hour, gas-engine-heat-pump-in-an-hour, tank-totals.Q_fou_ECS, tank-totals.Q_fou_CH, joule-generator, gas-water-heater, wood-stove, gas-radiator, district-network-substation], take: one, serves: { gas-engine-heat-pump-in-an-hour: heating, heating-from-a-solar-tank.Q_puise_ch_SSC: heating, tank-totals.Q_fou_ECS: hot-water, tank-totals.Q_fou_CH: heating, heat-pump-hot-water-before-heating: hot-water, combustion-boiler.Q_fou_ch: heating, cogeneration-unit.Q_fou_ch: heating, combustion-boiler.Q_fou_ecs: hot-water, cogeneration-unit.Q_fou_ecs: hot-water, gas-water-heater: hot-water, wood-stove: heating, gas-radiator: heating, compact-unit-in-an-hour: heating }, run: { gas-engine-heat-pump-in-an-hour: heating, gas-absorption-heat-pump-in-an-hour: same, heat-pump-in-an-hour: same, heat-pump-hot-water-before-heating: same, compact-unit-in-an-hour: heating }, only_with: { gas-engine-heat-pump-in-an-hour: heater-without-a-tank, gas-absorption-heat-pump-in-an-hour: heater-without-a-tank, combustion-boiler.Q_fou_ch: heater-without-a-tank, cogeneration-unit.Q_fou_ch: heater-without-a-tank, combustion-boiler.Q_fou_ecs: heater-without-a-tank, cogeneration-unit.Q_fou_ecs: heater-without-a-tank, heat-pump-hot-water-before-heating: heater-without-a-tank, heat-pump-in-an-hour: heater-without-a-tank, compact-unit-in-an-hour: heater-without-a-tank }, meaning: 'heat that the heater gave for this service in this hour' }
+  Q_cef_50: { unit: Wh, per: gnr, from: [heat-pump-in-an-hour.Q_cef_1_50, compact-unit-in-an-hour.Q_cef_1_50, heat-pump-hot-water-before-heating.Q_cef_3_50, heat-pump-in-an-hour.Q_cef_3_50, gas-absorption-heat-pump-in-an-hour.Q_cef_1_50, gas-engine-heat-pump-in-an-hour.Q_cef_1_50, gas-absorption-heat-pump-in-an-hour.Q_cef_3_50, combustion-boiler.Q_cef_1_50, cogeneration-unit.Q_cef_1_50, combustion-boiler.Q_cef_3_50, cogeneration-unit.Q_cef_3_50, tank-totals-with-a-backup.Q_cef_3_50, tank-totals-with-a-backup.Q_cef_1_50, tank-totals.Q_cef_3_50, tank-totals.Q_cef_1_50, joule-generator.Q_cef_1_50, joule-generator.Q_cef_3_50, gas-water-heater.Q_cef_3_50, wood-stove.Q_cef_1_50, gas-radiator.Q_cef_1_50], take: one, serves: { gas-engine-heat-pump-in-an-hour.Q_cef_1_50: heating, gas-absorption-heat-pump-in-an-hour.Q_cef_1_50: heating, gas-absorption-heat-pump-in-an-hour.Q_cef_3_50: hot-water, tank-totals-with-a-backup.Q_cef_3_50: hot-water, tank-totals-with-a-backup.Q_cef_1_50: heating, tank-totals.Q_cef_3_50: hot-water, tank-totals.Q_cef_1_50: heating, heat-pump-in-an-hour.Q_cef_1_50: heating, heat-pump-hot-water-before-heating.Q_cef_3_50: hot-water, heat-pump-in-an-hour.Q_cef_3_50: hot-water, joule-generator.Q_cef_1_50: heating, joule-generator.Q_cef_3_50: hot-water, gas-water-heater.Q_cef_3_50: hot-water, wood-stove.Q_cef_1_50: heating, gas-radiator.Q_cef_1_50: heating, combustion-boiler.Q_cef_1_50: heating, cogeneration-unit.Q_cef_1_50: heating, combustion-boiler.Q_cef_3_50: hot-water, cogeneration-unit.Q_cef_3_50: hot-water, compact-unit-in-an-hour.Q_cef_1_50: heating }, run: { gas-engine-heat-pump-in-an-hour: heating, gas-absorption-heat-pump-in-an-hour: same, heat-pump-in-an-hour: same, heat-pump-hot-water-before-heating: same, compact-unit-in-an-hour: heating }, only_with: { gas-engine-heat-pump-in-an-hour.Q_cef_1_50: heater-without-a-tank, gas-absorption-heat-pump-in-an-hour.Q_cef_1_50: heater-without-a-tank, gas-absorption-heat-pump-in-an-hour.Q_cef_3_50: heater-without-a-tank, heat-pump-in-an-hour.Q_cef_1_50: heater-without-a-tank, heat-pump-hot-water-before-heating.Q_cef_3_50: heater-without-a-tank, heat-pump-in-an-hour.Q_cef_3_50: heater-without-a-tank, combustion-boiler.Q_cef_1_50: heater-without-a-tank, cogeneration-unit.Q_cef_1_50: heater-without-a-tank, combustion-boiler.Q_cef_3_50: heater-without-a-tank, cogeneration-unit.Q_cef_3_50: heater-without-a-tank, compact-unit-in-an-hour.Q_cef_1_50: heater-without-a-tank }, meaning: 'electricity that the heater used for this service. The number 50 is electricity' }
+  Q_cef_engen: { unit: Wh, per: gnr, from: [combustion-boiler.Q_cef_1_engen, cogeneration-unit.Q_cef_1_engen, combustion-boiler.Q_cef_3_engen, cogeneration-unit.Q_cef_3_engen, gas-absorption-heat-pump-in-an-hour.Q_cef_1_engen, gas-engine-heat-pump-in-an-hour.Q_cef_1_engen, gas-absorption-heat-pump-in-an-hour.Q_cef_3_engen, tank-totals.Q_cef_1_engen, tank-totals.Q_cef_3_engen, gas-water-heater.Q_cef_3_engen, wood-stove.Q_cef_1_40, gas-radiator.Q_cef_1_engen, district-network-substation.Q_cef_1_60, district-network-substation.Q_cef_3_60], take: one, serves: { gas-engine-heat-pump-in-an-hour.Q_cef_1_engen: heating, wood-stove.Q_cef_1_40: heating, gas-radiator.Q_cef_1_engen: heating, district-network-substation.Q_cef_1_60: heating, district-network-substation.Q_cef_3_60: hot-water, gas-absorption-heat-pump-in-an-hour.Q_cef_1_engen: heating, gas-absorption-heat-pump-in-an-hour.Q_cef_3_engen: hot-water, tank-totals.Q_cef_1_engen: heating, tank-totals.Q_cef_3_engen: hot-water, combustion-boiler.Q_cef_1_engen: heating, cogeneration-unit.Q_cef_1_engen: heating, combustion-boiler.Q_cef_3_engen: hot-water, cogeneration-unit.Q_cef_3_engen: hot-water, gas-water-heater.Q_cef_3_engen: hot-water }, only_with: { gas-engine-heat-pump-in-an-hour.Q_cef_1_engen: heater-without-a-tank, gas-absorption-heat-pump-in-an-hour.Q_cef_1_engen: heater-without-a-tank, gas-absorption-heat-pump-in-an-hour.Q_cef_3_engen: heater-without-a-tank, combustion-boiler.Q_cef_1_engen: heater-without-a-tank, cogeneration-unit.Q_cef_1_engen: heater-without-a-tank, combustion-boiler.Q_cef_3_engen: heater-without-a-tank, cogeneration-unit.Q_cef_3_engen: heater-without-a-tank }, run: { gas-engine-heat-pump-in-an-hour: heating, gas-absorption-heat-pump-in-an-hour: same }, meaning: 'gas, oil, wood, heat of a network or another energy that it used for this service. 0 for an electric heater. For a tank it is that of tank-totals, for all its tanks. If a backup in the tank burns the same fuel, add Q_cef_1_engen_ap or Q_cef_3_engen_ap of tank-totals-with-a-backup' }
+
+runs:
+  heating: { page: '677, 681', meaning: 'for heating. The names of the runs are ours' }
+  hot-water: { page: '675, 679', meaning: 'for hot water' }
+
+equations:
+  id_exclu: { unit: '1', basis: 'The last line of §8.17.3.5.6, p. 670. The name is ours', is: 'max_over(gnr, id_priorite)', meaning: 'number of the heater that does not count in a restart: the last one, normally the backup, or the only one. See the reading highest-number-or-highest-priority' }
+  hors_compte: { unit: '1', per: gnr, basis: '§8.17.3.5.6, p. 670. The name is ours', is: "1 if id_type_priorite == 'cascade' and id_fonction == 'heating' and id_relance_ch == 1 and id_priorite == id_exclu else 0", meaning: '1 if the heat and the consumption of this heater do not count in this hour. See the reading only-heater-in-a-restart' }
+  Q_fou_compte: { unit: Wh, per: gnr, basis: '§8.17.3.5.6, p. 670. The name is ours', is: Q_fou if hors_compte == 0 else 0 * Q_fou, meaning: heat of the heater that counts }
+  Q_cef_50_compte: { unit: Wh, per: gnr, basis: '§8.17.3.5.6, p. 670. The name is ours', is: Q_cef_50 if hors_compte == 0 else 0 * Q_cef_50, meaning: electricity of the heater that counts }
+  Q_cef_engen_compte: { unit: Wh, per: gnr, basis: '§8.17.3.5.6, p. 670. The name is ours', is: Q_cef_engen if hors_compte == 0 else 0 * Q_cef_engen, meaning: fuel of the heater that counts }
+  Q_fou_physique: { unit: Wh, basis: 'The sum in Eq. 1028, p. 677. The name is ours', is: 'sum_over(gnr, Q_fou)', meaning: heat that all heaters gave }
+  Q_fou_tot: { unit: Wh, basis: 'The sum in Eq. 1028, p. 677, with §8.17.3.5.6, p. 670. The name is ours', is: 'sum_over(gnr, Q_fou_compte)', meaning: heat of all heaters that counts }
+  Q_rep:
+    unit: Wh
+    eq: '1028, 1034'
+    page: '677, 681'
+    is: max(0, Q_req_tot_ar - Q_fou_physique)
+    meaning: 'heat that is still missing at the end of the hour, printed Qrep. Eq. 1034 takes for a cascade what the last heater leaves, Qrest. That is the same number, because each heater leaves what it was asked less what it gave, and a heater that is not switched on leaves the demand as it was. The 0 is ours, for a remainder of rounding. See the reading demand-in-a-restart'
+
+outputs: [hors_compte, Q_fou_compte, Q_cef_50_compte, Q_cef_engen_compte, Q_fou_tot, Q_rep]
+
+readings:
+  demand-in-a-restart:
+    kind: gap
+    question: What becomes of the demand on the heater that does not count during a restart?
+    where: §8.17.3.5.6, p. 670, with Eq. 1034, p. 681
+    options:
+      asked-again:
+        says: Its heat was not given, so the demand is asked again in the next hour.
+        sets:
+          Q_rep: max(0, Q_req_tot_ar - Q_fou_tot)
+      given-for-nothing:
+        says: The heater works, and what it gives is not asked again. Neither that heat nor its consumption appears in the results. In this option pass Q_req_tot_ar less Q_rep to generation-control in place of Q_fou_tot.
+        effect: as-printed
+    chosen: asked-again
+    because: >
+      The page only says that the heat and the consumption are not taken into account. If the demand were met all the same, the house would get heat that is counted nowhere, and the balance of energy would be broken. Asked again, the demand waits for the next hours.
+      Eq. 1059 (p. 688) does not count hours of a restart as hours with weak heaters, which fits heat that is missing then. The report of expert group GE7 of 11 March 2019 (p. 35), which made proposals for the RE2020 before this text existed, is no rule but suggests what was meant: what the main heaters
+      cannot give during the restart is postponed, and the test for heat postponed too long could be adapted so as not to count it. That is this choice and the exception in Eq. 1059. Against it, Eq. 1034 takes what the last heater of the cascade leaves, and the rule does not name that value. As Eq. 1034 prints, only what the last heater could not give would be asked again.
+      generation-control has chosen the same, in its reading heater-left-out-in-a-restart.
+    in_2012: The rule is not there (p. 649).
+    status: No official answer known.
+  not-called-or-not-counted:
+    kind: gap
+    question: Does the heater that is left out in a restart work without being counted, or does it not work at all?
+    where: §8.17.3.5.6, p. 670
+    options:
+      not-counted:
+        says: Its sheet is calculated, and its heat and its consumption are then left out. Its losses, its load and the pumps of its source stay as calculated, and the caller passes them on.
+        effect: elsewhere
+        in: caller
+      not-called:
+        says: It does not work for the heating in this hour. The caller takes 0 for what the heating would add to its losses, its load and its pumps too.
+    chosen: not-called
+    because: >
+      The page names the heat and the consumption, which are the same in both options, and says nothing of the rest. If the losses stayed, a boiler that uses no fuel would still warm the rooms, with heat from nowhere. The report of expert group GE7 of 11 March 2019 (p. 35), which made proposals for the RE2020 before this text existed, is no rule but suggests what was meant: the last heater is not
+      activated during a restart. Against it, p. 670 speaks of heat given and of consumption that are not taken into account, not of a heater that is switched off. An electric backup has no losses, so there the choice changes nothing. The inputs decide, so no formula changes.
+    in_2012: The rule is not there (p. 649).
+    status: No official answer known.
+  only-heater-in-a-restart:
+    kind: gap
+    question: Does the rule for the restart also hold for a cascade with only one heater for the rooms?
+    where: §8.17.3.5.6, p. 670, with p. 673
+    options:
+      not-for-a-single-heater:
+        says: No. The only heater for the rooms always counts, also in a restart.
+        sets:
+          hors_compte: "1 if id_type_priorite == 'cascade' and id_fonction == 'heating' and id_relance_ch == 1 and id_priorite == id_exclu and count(gnr) > 1 else 0"
+      as-printed:
+        says: Yes. The only heater has the highest number, so its heat does not count while the heating restarts. It is asked again in the next hour.
+    chosen: as-printed
+    because: >
+      Page 670 sets two conditions, a cascade and a restart. Both hold for a heat pump that warms a tank and the rooms, because a generation with a tank must be a cascade (pp. 667 and 673). The result can be calculated, and no energy is lost: what does not count is asked again. The rule was probably written for a heat pump with a backup, but no official text makes an exception for a single heater.
+      Against it, “plus élevé” compares, and an order needs two heaters (p. 654). The report of expert group GE7 (see demand-in-a-restart) leaves out the last heater beside main heaters, as a backup that is there for safety. It also speaks of heating without a backup, and for that it only proposes to adapt the test for heat postponed too long. And in a restart p. 672 runs the generation at its highest temperature, unless that is constant, which makes little sense if none of its heat counts. It is a close call.
+      The energy balance closes only if the heater is taken as not running in that hour, because the page leaves out its consumption too. The effect can be large. The heat pump for the rooms of an invented house was put in a cascade on its own. All its heat was then made later, within 12 hours, and the energy use fell from 81.3 to 77.5 kWh/m². That is not a gain of the machine: Eqs. 1010 and 1012 (pp. 671 and 672) ask for the hottest water in a restart, and for cooler water in the hours after it. With the hottest water there too, the result would be 3.2 higher than with the other option. With given-for-nothing in demand-in-a-restart it would be 13.9 lower.
+    in_2012: The rule is not there (p. 649).
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: not-for-a-single-heater
+      against: 'During a restart, the heat of the heater with the highest number does not count (p. 670). Highest compares heaters, so the rule was probably written for a backup. Page 672 also asks for the hottest water then, pointless if no heat counts.'
+  highest-number-or-highest-priority:
+    kind: contradiction
+    question: Which heater does not count during a restart, the last one or the first?
+    where: §8.17.3.5.6, p. 670
+    options:
+      the-last:
+        says: The one with the highest number, which works last.
+      the-first:
+        says: The one with the highest priority, which has the lowest number and works first.
+        sets:
+          id_exclu: 'min_over(gnr, id_priorite)'
+    chosen: the-last
+    because: >
+      The last line names the highest value of idpriorite_ch, and the order goes up from number 1 (pp. 678 to 681), so that is the backup. Leaving out the first would lock the heat pump and let the backup do the restart. The first line of the paragraph looks for the highest idrelance_ch, which is a value of the generation and the same for all its heaters. It cannot choose one.
+      The report of expert group GE7 (see demand-in-a-restart) also names the last heater in the order of priority.
+    in_2012: The rule is not there (p. 649).
+    status: No official answer known.
+  heat-under-the-name-of-cooling:
+    kind: error
+    question: Does the heat that a cascade gives to the rooms count as heating or as cooling?
+    where: The updates after the call of the heater, p. 680, against p. 677
+    options:
+      heating:
+        says: As heating.
+      cooling-as-printed:
+        says: As cooling. Page 680 adds it to Qfou_fr, and Qfou_ch stays 0. This is not calculated here.
+        effect: not-calculated
+    chosen: heating
+    because: >
+      The lines stand in the step for heating (Eq. 1033), and the consumption beside them goes to the cell of heating, Qcef(1;en). The same lines without priority (p. 677) print Qfou_ch. What is still missing would not change, because Eq. 1034 does not use the heat.
+    in_2012: Page 661 prints Qfou_ch.
+    status: No official answer known. The 2012 text agrees.
+  one-rest-for-two-services:
+    kind: gap
+    question: In a cascade, is what is missing kept apart for hot water and heating?
+    where: Eqs. 1029, 1030 and 1034, pp. 678 and 681
+    options:
+      apart:
+        says: Yes. Each service begins with its own demand and ends with its own rest.
+      one-value:
+        says: No. The first step stands once before both, and the last once after both, so Qrest is that of the last heater for heating, for both services. This is not calculated here.
+        effect: not-calculated
+    chosen: apart
+    because: >
+      All three equations have the mark of the service, [po.], so they are meant for each. With one value, hot water that is missing would be forgotten or replaced by missing heating. For heaters that take turns, Eq. 1052 (p. 687) has a rest for each service.
+    in_2012: The same steps (Eqs. 1072 and 1079, pp. 658 and 661).
+    status: No official answer known.
+  heater-that-gives-more:
+    kind: gap
+    question: What happens if the heaters give more than they were asked for?
+    where: Eq. 1028, p. 677
+    options:
+      refused:
+        says: It is refused.
+      less-in-the-next-hour:
+        says: The rest is negative, as the equation gives, and lowers the demand of the next hour. This is not calculated here.
+        effect: not-calculated
+      nothing-is-left:
+        says: The rest is 0. This is not calculated here.
+        effect: not-calculated
+    chosen: refused
+    because: >
+      A tiny excess from rounding is accepted. A heater gives at most what it is asked, or less if it is too weak (p. 654, and for example Eq. 1067, p. 692), so more is a mistake in the inputs. generation-control refuses it too. The domain decides, so no formula changes.
+    in_2012: The same equation (Eq. 1071, p. 657).
+    status: No official answer known.
+
+domain:
+  - { require: count(gnr) >= 1, because: 'at least one heater must be able to do the service (p. 664)' }
+  - { require: id_relance_ch == 0 or id_relance_ch == 1, because: it is an indicator }
+  - { require: id_priorite >= 1 and floor(id_priorite) == id_priorite, per: gnr, because: 'it is a whole number from 1 (p. 657)' }
+  - { require: "id_type_priorite == 'without-priority' or sum_over(gnr, 1 if id_priorite == id_exclu else 0) == 1", because: 'in a cascade each heater has its own place, so one of them is the last. Two equal numbers before the last are refused by demand-on-one-of-several-heaters' }
+  - { require: Q_fou >= 0, per: gnr, because: a heater gives heat and takes none }
+  - { require: Q_cef_50 >= 0, per: gnr, because: a consumption is not negative }
+  - { require: Q_cef_engen >= 0, per: gnr, because: a consumption is not negative }
+  - { require: Q_req_tot_ar >= 0, because: a heater is asked for heat and not for cold }
+  - { require: Q_fou_physique <= Q_req_tot_ar * (1 + tolerance), because: 'the heaters together are asked for the demand at most, and none gives more than it is asked. The tolerance is for rounding' }
+
+properties:
+  - name: heat that was asked is either given or asked again
+    zero: Q_fou_tot + Q_rep - Q_req_tot_ar
+  - name: without a restart all heat counts
+    when: id_relance_ch == 0
+    zero: Q_fou_tot - sum_over(gnr, Q_fou)
+  - name: without a restart all electricity and fuel counts
+    when: id_relance_ch == 0
+    zero: sum_over(gnr, Q_cef_50_compte) - sum_over(gnr, Q_cef_50) + sum_over(gnr, Q_cef_engen_compte) - sum_over(gnr, Q_cef_engen)
+  - name: a restart of the heating does not touch hot water
+    when: "id_fonction == 'hot-water'"
+    true: sum_over(gnr, hors_compte) == 0
+  - name: without priority every heater counts
+    when: "id_type_priorite == 'without-priority'"
+    true: sum_over(gnr, hors_compte) == 0
+  - name: in a restart exactly one heater of a cascade is left out, also if it is the only one
+    when: "id_type_priorite == 'cascade' and id_fonction == 'heating' and id_relance_ch == 1"
+    true: sum_over(gnr, hors_compte) == 1
+  - name: the only heater of a cascade gives nothing that counts in a restart, and all is asked again
+    when: "id_type_priorite == 'cascade' and id_fonction == 'heating' and id_relance_ch == 1 and count(gnr) == 1"
+    true: Q_fou_tot == 0 and Q_rep == Q_req_tot_ar
+  - name: the first of several heaters in a cascade counts, also in a restart
+    when: id_priorite == 1 and count(gnr) > 1
+    per: gnr
+    true: hors_compte == 0
+  - name: a heater that does not count uses nothing and gives nothing
+    when: hors_compte == 1
+    per: gnr
+    true: Q_fou_compte == 0 and Q_cef_50_compte == 0 and Q_cef_engen_compte == 0
+  - name: what a heater that counts uses is counted whole
+    when: hors_compte == 0
+    per: gnr
+    true: Q_fou_compte == Q_fou and Q_cef_50_compte == Q_cef_50 and Q_cef_engen_compte == Q_cef_engen
+  - name: nothing it returns is negative
+    true: Q_fou_tot >= 0 and Q_rep >= 0
+  - name: twice the energy everywhere is twice every result
+    scale: { by: '2', of: [Q_req_tot_ar, Q_fou, Q_cef_50, Q_cef_engen], grows: [Q_fou_compte, Q_cef_50_compte, Q_cef_engen_compte, Q_fou_tot, Q_rep] }
+  - name: more demand leaves more to give
+    rises: { by: '250', of: [Q_req_tot_ar] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

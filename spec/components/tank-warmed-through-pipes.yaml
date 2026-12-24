@@ -1,0 +1,268 @@
+id: tank-warmed-through-pipes
+title: A tank that its heater warms through pipes at the top and the bottom
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.9.3.2.5.2
+  sheet: 9.9 C_STO_Ballon_de_stockage
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Many buffer tanks have no coil. The heat pump or boiler takes water from the bottom of the tank, warms it and sends it back in at the top. That water pushes the rest down, so the tank fills with hot water from the top.
+  This component calculates how the heat of one hour spreads over the four zones of the tank.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour, for a tank with one heater that is connected by pipes (Type_Raccordement_Base 1, Table 281, p. 1088), after the heater has said how much heat it gives, and before the run heating of tank-zones. That run takes Q_inj_1 to Q_inj_4 from here, takes off the losses, mixes zones that are upside down and applies the maximum. So the losses must not be taken off a second time.
+  The order of the hour: tank-losses, the draws, tank-thermostat, tank-temperature-at-the-exchanger with a height of 0, exchanger-of-a-tank-heater with pipes, the heater, this component, tank-zones, tank-totals.
+  For a tank whose heater has an exchanger, or an electric element inside, do not run it: all heat then goes into zone 1.
+  Everything here is for one tank. No page counts the electricity of a pump between the heater and the tank: enter it with the pumps of the heater if there is one. Left out: a tank with a backup heater, whose zones may have different volumes (p. 1098). See the reading which-tanks.
+
+constants:
+  rho_w: { unit: kg/L, value: '1', table: '281', page: 1090, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '281', page: 1090, meaning: specific heat of water }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step }
+
+inputs:
+  Q_fou_sto_base: { unit: Wh, from: [heat-pump-in-an-hour.Q_fou, gas-absorption-heat-pump-in-an-hour.Q_fou, gas-engine-heat-pump-in-an-hour.Q_fou, heat-pump-hot-water-before-heating.Q_fou, combustion-boiler.Q_fou_ecs, cogeneration-unit.Q_fou_ecs, combustion-boiler.Q_fou_ch, cogeneration-unit.Q_fou_ch], take: one, run: { gas-engine-heat-pump-in-an-hour: heating, gas-absorption-heat-pump-in-an-hour: { hot-water: makes-hot-water, heating: rooms-only }, heat-pump-in-an-hour: { hot-water: makes-hot-water, heating: rooms-only }, heat-pump-hot-water-before-heating: hot-water }, only_with: { gas-engine-heat-pump-in-an-hour.Q_fou: rooms-only, heat-pump-hot-water-before-heating.Q_fou: makes-hot-water, combustion-boiler.Q_fou_ecs: makes-hot-water, cogeneration-unit.Q_fou_ecs: makes-hot-water, combustion-boiler.Q_fou_ch: rooms-only, cogeneration-unit.Q_fou_ch: rooms-only }, meaning: 'heat that the heater gives to one tank in this hour, printed Qfou,sto,base (Table 281, p. 1087). A heat pump gives it in its run hot-water for a tank that makes hot water, alone or beside the heating, and in its run heating for a tank for the rooms only' }
+  theta_injecte_base: { unit: degC, from: [coil-for-hot-water.theta_cons, exchanger-for-hot-water.theta_cons, setpoint-of-a-tank.theta_c_base], take: one, only_with: { coil-for-hot-water.theta_cons: hot-water-only, exchanger-for-hot-water.theta_cons: hot-water-only }, meaning: 'temperature of the water that the heater sends into the top of the tank, printed θinjecté,base (Table 281, p. 1087). See the reading how-warm-is-the-water-sent-in' }
+  V_z: { unit: L, from: tank-losses, meaning: volume of each zone }
+  phi_pertes_1: { unit: W, from: tank-losses, meaning: 'heat lost by zone 1, at the bottom, in this hour' }
+  phi_pertes_2: { unit: W, from: tank-losses, meaning: the same for zone 2 }
+  phi_pertes_3: { unit: W, from: tank-losses, meaning: the same for zone 3 }
+  phi_pertes_4: { unit: W, from: tank-losses, meaning: 'the same for zone 4, at the top' }
+  theta_b1_drawn: { unit: degC, from: tank-zones.theta_b1, run: { tank-zones: { draw-4: hot-water-only, rooms-4: heating-draws-from-the-tank } }, meaning: 'temperature of zone 1 after the last draw of this hour. It is the run draw-4 of a tank for hot water only, and rooms-4 if the heating draws from the tank. If a tank serves no heating, and tank-that-keeps-a-loop-warm is used, it is the run loop. If nothing was drawn, it is the temperature at the end of the previous hour. The same holds for the next three. The names with drawn are ours' }
+  theta_b2_drawn: { unit: degC, from: tank-zones.theta_b2, run: { tank-zones: { draw-4: hot-water-only, rooms-4: heating-draws-from-the-tank } }, meaning: the same for zone 2 }
+  theta_b3_drawn: { unit: degC, from: tank-zones.theta_b3, run: { tank-zones: { draw-4: hot-water-only, rooms-4: heating-draws-from-the-tank } }, meaning: the same for zone 3 }
+  theta_b4_drawn: { unit: degC, from: tank-zones.theta_b4, run: { tank-zones: { draw-4: hot-water-only, rooms-4: heating-draws-from-the-tank } }, meaning: the same for zone 4 }
+
+functions:
+  cooled:
+    of: { theta: degC, phi: W, V: L }
+    unit: degC
+    eq: 1786
+    page: 1097
+    is: theta - phi * one_hour / (rho_w * c_w * V)
+    meaning: 'temperature of a zone after its losses, without heat. The name is ours'
+  pushed_down:
+    of: { theta: degC, theta_above: degC, v: L, V: L }
+    unit: degC
+    eq: 1788 and 1789
+    page: '1098, 1099'
+    is: (v * theta_above + (V - v) * theta) / V
+    meaning: 'temperature of a zone after the volume v came down from above, at the temperature that the zone above had before. Eq. 1789 as printed. With v = V it is Eq. 1788. The name is ours'
+
+equations:
+  theta_p1: { unit: degC, eq: '1786', page: '1097, 1098', is: 'cooled(theta_b1_drawn, phi_pertes_1, V_z)', meaning: 'zone 1 after the losses, which go first (p. 1098). The names theta_p, theta_s, v and v_rest with a number are ours. The text calls every step θb(i)' }
+  theta_p2: { unit: degC, eq: '1786', page: '1097, 1098', is: 'cooled(theta_b2_drawn, phi_pertes_2, V_z)', meaning: the same for zone 2 }
+  theta_p3: { unit: degC, eq: '1786', page: '1097, 1098', is: 'cooled(theta_b3_drawn, phi_pertes_3, V_z)', meaning: the same for zone 3 }
+  theta_p4: { unit: degC, eq: '1786', page: '1097, 1098', is: 'cooled(theta_b4_drawn, phi_pertes_4, V_z)', meaning: the same for zone 4 }
+  v_inj:
+    unit: L
+    eq: '1787'
+    page: 1098
+    is: Q_fou_sto_base / (1 / 3600 * rho_w * c_w * (theta_injecte_base - theta_p1)) if theta_injecte_base > theta_p1 else 0 * V_z
+    meaning: 'water that would bring this heat if all of it replaced water as cool as zone 1. 0 if zone 1 is as warm as the water sent in, see the reading bottom-as-warm-as-the-water-sent-in. The condition is ours. See also the reading factor-3600'
+  v_1: { unit: L, eq: '1788', page: 1098, is: 'min(v_inj, V_z)', meaning: 'water that comes in during the first pass. The page has one loop for whole zones, and one more pass for the rest. Here these are up to four equal passes: one that is not a whole zone is the last' }
+  theta_s1_1: { unit: degC, eq: '1788, 1789', page: '1098, 1099', is: 'pushed_down(theta_p1, theta_p2, v_1, V_z)', meaning: 'zone 1 after the first pass' }
+  theta_s2_1: { unit: degC, eq: '1788, 1789', page: '1098, 1099', is: 'pushed_down(theta_p2, theta_p3, v_1, V_z)', meaning: the same for zone 2 }
+  theta_s3_1: { unit: degC, eq: '1788, 1789', page: '1098, 1099', is: 'pushed_down(theta_p3, theta_p4, v_1, V_z)', meaning: the same for zone 3 }
+  theta_s4_1: { unit: degC, eq: '1788, 1789', page: '1098, 1099', is: 'pushed_down(theta_p4, theta_injecte_base, v_1, V_z)', meaning: 'the same for zone 4, which takes the water sent in' }
+  v_rest_1: { unit: L, eq: '1788', page: 1098, is: 'v_inj - v_1 if theta_s1_1 < theta_injecte_base else 0 * V_z', meaning: 'water still to come after the first pass. 0 if zone 1 has become as warm as the water sent in' }
+  v_2: { unit: L, eq: '1788', page: 1098, is: 'min(v_rest_1, V_z)', meaning: 'water of the second pass. The page fills zone n = 3 with the water sent in. Zone 4 already has that temperature, so pushing all zones down gives the same' }
+  theta_s1_2: { unit: degC, eq: '1788, 1789', page: '1098, 1099', is: 'pushed_down(theta_s1_1, theta_s2_1, v_2, V_z)', meaning: zone 1 after the second pass }
+  theta_s2_2: { unit: degC, eq: '1788, 1789', page: '1098, 1099', is: 'pushed_down(theta_s2_1, theta_s3_1, v_2, V_z)', meaning: the same for zone 2 }
+  theta_s3_2: { unit: degC, eq: '1788, 1789', page: '1098, 1099', is: 'pushed_down(theta_s3_1, theta_s4_1, v_2, V_z)', meaning: the same for zone 3 }
+  theta_s4_2: { unit: degC, eq: '1788, 1789', page: '1098, 1099', is: 'pushed_down(theta_s4_1, theta_injecte_base, v_2, V_z)', meaning: the same for zone 4 }
+  v_rest_2: { unit: L, eq: '1788', page: 1098, is: 'v_rest_1 - v_2 if theta_s1_2 < theta_injecte_base else 0 * V_z', meaning: water still to come after the second pass }
+  v_3: { unit: L, eq: '1788', page: 1098, is: 'min(v_rest_2, V_z)', meaning: water of the third pass }
+  theta_s1_3: { unit: degC, eq: '1788, 1789', page: '1098, 1099', is: 'pushed_down(theta_s1_2, theta_s2_2, v_3, V_z)', meaning: zone 1 after the third pass }
+  theta_s2_3: { unit: degC, eq: '1788, 1789', page: '1098, 1099', is: 'pushed_down(theta_s2_2, theta_s3_2, v_3, V_z)', meaning: the same for zone 2 }
+  theta_s3_3: { unit: degC, eq: '1788, 1789', page: '1098, 1099', is: 'pushed_down(theta_s3_2, theta_s4_2, v_3, V_z)', meaning: the same for zone 3 }
+  theta_s4_3: { unit: degC, eq: '1788, 1789', page: '1098, 1099', is: 'pushed_down(theta_s4_2, theta_injecte_base, v_3, V_z)', meaning: the same for zone 4 }
+  v_rest_3: { unit: L, eq: '1788', page: 1098, is: 'v_rest_2 - v_3 if theta_s1_3 < theta_injecte_base else 0 * V_z', meaning: water still to come after the third pass }
+  v_4: { unit: L, eq: '1788', page: 1098, is: 'min(v_rest_3, V_z)', meaning: 'water of the fourth and last pass. After four whole zones the tank is full of the water sent in' }
+  theta_s1_4: { unit: degC, eq: '1788, 1789', page: '1098, 1099', is: 'pushed_down(theta_s1_3, theta_s2_3, v_4, V_z)', meaning: zone 1 after the last pass }
+  theta_s2_4: { unit: degC, eq: '1788, 1789', page: '1098, 1099', is: 'pushed_down(theta_s2_3, theta_s3_3, v_4, V_z)', meaning: the same for zone 2 }
+  theta_s3_4: { unit: degC, eq: '1788, 1789', page: '1098, 1099', is: 'pushed_down(theta_s3_3, theta_s4_3, v_4, V_z)', meaning: the same for zone 3 }
+  theta_s4_4: { unit: degC, eq: '1788, 1789', page: '1098, 1099', is: 'pushed_down(theta_s4_3, theta_injecte_base, v_4, V_z)', meaning: the same for zone 4 }
+  Q_inj_1: { unit: Wh, basis: 'Ours: the heat that makes Eq. 1786 give the temperatures of Eqs. 1788 and 1789', is: rho_w * c_w * V_z * (theta_s1_4 - theta_p1), meaning: 'heat that zone 1 gains, before its losses are taken off' }
+  Q_inj_2: { unit: Wh, basis: The same, is: rho_w * c_w * V_z * (theta_s2_4 - theta_p2), meaning: the same for zone 2 }
+  Q_inj_3: { unit: Wh, basis: The same, is: rho_w * c_w * V_z * (theta_s3_4 - theta_p3), meaning: the same for zone 3 }
+  Q_inj_4: { unit: Wh, basis: The same, is: rho_w * c_w * V_z * (theta_s4_4 - theta_p4), meaning: 'the same for zone 4. It is below 0 if the water sent in is cooler than the top of the tank' }
+  Q_sans_place: { unit: Wh, basis: Ours, is: Q_fou_sto_base - (Q_inj_1 + Q_inj_2 + Q_inj_3 + Q_inj_4), meaning: 'heat of the heater that the tank did not take. With the thermostat of this method and water at the setpoint it is 0, apart from rounding. A program should warn the user if it is more: the water sent in is then too cool for the heat. The name is ours' }
+
+outputs: [Q_inj_1, Q_inj_2, Q_inj_3, Q_inj_4, Q_sans_place]
+
+readings:
+  volume-after-a-whole-zone:
+    kind: error
+    question: How much water is still to come after a pass that filled a whole zone?
+    where: Eqs. 1787 and 1788, p. 1098
+    options:
+      from-the-heat-that-is-left:
+        says: As much as the heat that is left needs, with the temperature that zone 1 has now.
+        sets:
+          v_rest_1: 'max(0 * V_z, (Q_fou_sto_base - rho_w * c_w * v_1 * (theta_injecte_base - theta_p1)) / (rho_w * c_w * (theta_injecte_base - theta_s1_1))) if theta_s1_1 < theta_injecte_base else 0 * V_z'
+          v_rest_2: >
+            max(0 * V_z, (Q_fou_sto_base - rho_w * c_w * (v_1 * (theta_injecte_base - theta_p1) + v_2 * (theta_injecte_base - theta_s1_1)))
+            / (rho_w * c_w * (theta_injecte_base - theta_s1_2))) if theta_s1_2 < theta_injecte_base else 0 * V_z
+          v_rest_3: >
+            max(0 * V_z, (Q_fou_sto_base - rho_w * c_w * (v_1 * (theta_injecte_base - theta_p1) + v_2 * (theta_injecte_base - theta_s1_1) + v_3 * (theta_injecte_base - theta_s1_2)))
+            / (rho_w * c_w * (theta_injecte_base - theta_s1_3))) if theta_s1_3 < theta_injecte_base else 0 * V_z
+      as-printed:
+        says: What is left of the first volume, minus one zone. The water that leaves the tank is counted at the temperature that zone 1 had at the start.
+        effect: as-printed
+    chosen: from-the-heat-that-is-left
+    because: >
+      After one whole zone, the water that leaves at the bottom is that of the former zone 2, which is warmer. Each litre sent in then brings less heat than Eq. 1787 assumes, and the rest of the heat disappears. A tank at 20, 40, 52 and 55 °C that is heated to 55 °C would take 81 % of the heat, although the heater has used the energy for all of it. Nothing on the page counts what is lost.
+      The page introduces a quantity of energy still available, Qdisponible, starts it at the heat of the heater and then never uses it. This reading uses it. Up to one zone of water, both options are the same.
+    status: Conservation of energy. No official answer known.
+  how-warm-is-the-water-sent-in:
+    kind: gap
+    question: How warm is the water that the heater sends into the tank?
+    where: θinjecté,base in Table 281, p. 1087, and below Eq. 1787, p. 1098
+    options:
+      at-the-setpoint:
+        says: As warm as the setpoint of the tank.
+      another-temperature:
+        says: As warm as the user enters. Pass that value.
+        effect: elsewhere
+        in: caller
+    chosen: at-the-setpoint
+    because: >
+      The table calls it an input of the tank, and no sheet calculates it. The thermostat asks for the heat that brings the whole tank to its setpoint (Eq. 1815, p. 1110). Only water at the setpoint can do that: cooler water leaves heat without a place, and warmer water stops before the bottom is warm. The setpoint is also the temperature that the heater aims at (p. 1156).
+    status: No official answer known.
+  factor-3600:
+    kind: error
+    question: What does the factor 1/3600 in the volume do?
+    where: Eq. 1787, p. 1098, and Eq. 1777, p. 1094
+    options:
+      left-out:
+        says: Nothing. Leave it out.
+        sets:
+          v_inj: Q_fou_sto_base / (rho_w * c_w * (theta_injecte_base - theta_p1)) if theta_injecte_base > theta_p1 else 0 * V_z
+      as-printed:
+        says: The volume is 3600 times as large, so any heat fills the whole tank.
+        effect: as-printed
+    chosen: left-out
+    because: The heat is in Wh, and Table 281 (p. 1090) gives the specific heat in Wh/(kg·K). The factor belongs to a specific heat in joules. Eq. 1786 of the same sheet has no such factor. Eq. 1777 has it too, for a coil.
+    status: Units. No official answer known.
+  zone-below-the-bottom:
+    kind: error
+    question: What happens to zone 0, which the last pass counts down to?
+    where: Eq. 1789, p. 1099
+    options:
+      stop-at-zone-1:
+        says: There is none. Stop after zone 1, as the loop of Eq. 1788 does.
+      as-printed:
+        says: Calculate it too.
+        effect: not-calculated
+    chosen: stop-at-zone-1
+    because: The tank has the zones 1 to 4 (Table 281, p. 1087). The last line of the same loop says k > 0. If four whole zones came in, zone 1 is as warm as the water sent in, and Eq. 1788 sets the volume to 0.
+    status: The text settles it.
+  bottom-as-warm-as-the-water-sent-in:
+    kind: gap
+    question: How much water comes in if the bottom of the tank is already as warm as that water, or warmer?
+    where: Eq. 1787, p. 1098
+    options:
+      none:
+        says: None. The heat of the heater then has no place.
+      as-printed:
+        says: The formula divides by 0, or gives a volume below 0, with which Eq. 1789 makes the top zone hotter than any water.
+        effect: not-calculated
+    chosen: none
+    because: Eq. 1788 sets the volume to 0 as soon as the bottom reaches the temperature of the water sent in. The page has no such condition for the start. The thermostat asks for no heat in such an hour if the water sent in is at the setpoint.
+    status: No official answer known.
+  bottom-before-or-after-the-losses:
+    kind: wording
+    question: Which temperature of zone 1 gives the volume, that before the losses or that after them?
+    where: θb(i−1) in Eq. 1787, p. 1098
+    options:
+      after-the-losses:
+        says: That after them.
+      before-the-losses:
+        says: That after the draws, before the losses. The tank then does not gain exactly the heat of the heater.
+        effect: not-calculated
+    chosen: after-the-losses
+    because: The page takes the losses off first and calculates the volume next, and every step raises i. The difference in the bottom zone is what it loses in an hour, 0.1 to 0.5 K.
+    status: The text settles it.
+  mixing-before-the-water-comes-in:
+    kind: wording
+    question: Do zones that the losses have turned upside down mix before the hot water comes in?
+    where: §9.9.3.2.5.3, p. 1099, with the list on p. 1092
+    options:
+      only-at-the-end:
+        says: No. They mix once, after the water has come in.
+      also-before:
+        says: Yes, and once more at the end.
+        effect: not-calculated
+    chosen: only-at-the-end
+    because: The paragraph on mixing follows the last formula and comes once. The losses of an hour turn two zones around only if they are almost equally warm.
+    status: The text settles it.
+  zones-of-the-pipes:
+    kind: gap
+    question: May the pipes end in other zones than the lowest and the highest?
+    where: zp,base and Zinj,base in Table 281, p. 1089, against Eqs. 1788 and 1789, pp. 1098 and 1099
+    options:
+      top-and-bottom:
+        says: No. The heater takes its water from zone 1 and sends it into zone 4, the conventional values.
+      as-entered:
+        says: Yes, each from 1 to 4, as the table allows.
+        effect: not-calculated
+    chosen: top-and-bottom
+    because: Page 1098 says that the water leaves, by convention, from the lowest zone, and that the piston moves the water of all zones. The paragraph is about pipes at the top and the bottom. The equations fill the tank from zone 4 down, and the number of the upper pipe stands in none of them.
+    status: No official answer known. No effect with the conventional values.
+  which-tanks:
+    kind: contradiction
+    question: For which tanks do these formulas not hold?
+    where: p. 1098, against Table 291, p. 1155
+    options:
+      no-backup-in-the-tank:
+        says: For a tank with a backup heater inside, because its zones may have different volumes.
+      no-second-tank:
+        says: For two tanks, as the number 2 says in Table 291.
+        effect: elsewhere
+        in: caller
+    chosen: no-backup-in-the-tank
+    because: Page 1098 names the kind of assembly in words, base and backup in one tank, and gives the reason. The number that it adds, 2, is that of a second tank in Table 291, where a backup inside is 1. The words and the reason agree. The same table lets a tank with a backup inside be connected by pipes, but no page then says how the heat spreads. With f_aux 0.5 the zones are equal and the reason does not hold, but the page makes no exception. It does not concern a tank with one heater.
+    status: The text settles it.
+
+domain:
+  - { require: Q_fou_sto_base >= 0, because: 'a heater gives heat (Eq. 1815, p. 1110)' }
+  - { require: V_z > 0, because: a zone holds water }
+
+properties:
+  - name: the tank takes all the heat unless its bottom is as warm as the water sent in
+    true: Q_sans_place == 0 or theta_s1_4 >= theta_injecte_base
+  - name: no heat gets lost from pass to pass
+    zero: Q_inj_1 + Q_inj_2 + Q_inj_3 + Q_inj_4 - rho_w * c_w * (v_1 * (theta_injecte_base - theta_p1) + v_2 * (theta_injecte_base - theta_s1_1) + v_3 * (theta_injecte_base - theta_s1_2) + v_4 * (theta_injecte_base - theta_s1_3))
+  - name: heat never has no place in an ordered tank that gets no more than Eq. 1815 asks
+    when: theta_p1 <= theta_p2 and theta_p2 <= theta_p3 and theta_p3 <= theta_p4 and theta_p4 <= theta_injecte_base and Q_fou_sto_base <= rho_w * c_w * V_z * (4 * theta_injecte_base - theta_p1 - theta_p2 - theta_p3 - theta_p4)
+    true: Q_sans_place == 0
+  - name: without heat no zone changes
+    when: Q_fou_sto_base == 0
+    true: Q_inj_1 == 0 and Q_inj_2 == 0 and Q_inj_3 == 0 and Q_inj_4 == 0
+  - name: a tank that is as warm at the bottom as the water sent in takes nothing
+    when: theta_p1 >= theta_injecte_base
+    true: Q_inj_1 == 0 and Q_inj_2 == 0 and Q_inj_3 == 0 and Q_inj_4 == 0
+  - name: a full first zone moves the water down by one zone
+    when: v_inj == V_z
+    true: theta_s1_4 == theta_p2 and theta_s2_4 == theta_p3 and theta_s3_4 == theta_p4 and theta_s4_4 == theta_injecte_base
+  - name: after four whole zones the tank holds only the water sent in
+    when: v_4 == V_z
+    true: theta_s1_4 == theta_injecte_base and theta_s2_4 == theta_injecte_base and theta_s3_4 == theta_injecte_base and theta_s4_4 == theta_injecte_base
+  - name: only differences of temperature matter
+    shift: { by: '5', of: [theta_injecte_base, theta_b1_drawn, theta_b2_drawn, theta_b3_drawn, theta_b4_drawn], outputs: [] }
+  - name: twice the tank with twice the heat and losses gains twice as much
+    scale: { by: '2', of: [V_z, Q_fou_sto_base, phi_pertes_1, phi_pertes_2, phi_pertes_3, phi_pertes_4], grows: [Q_inj_1, Q_inj_2, Q_inj_3, Q_inj_4, Q_sans_place] }
+  - name: more heat cools no zone of an ordered tank
+    when: theta_p1 <= theta_p2 and theta_p2 <= theta_p3 and theta_p3 <= theta_p4 and theta_p4 <= theta_injecte_base
+    rises: { by: '300', of: [Q_fou_sto_base] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: 'Rounding only. A tank that is brought to its setpoint divides two differences near 0 in the last pass. min(…, V_z) keeps the result inside the zone, and Q_sans_place may be 1e-11 Wh instead of 0.'

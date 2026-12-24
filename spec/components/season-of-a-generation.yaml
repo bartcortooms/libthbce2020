@@ -12,6 +12,7 @@ source:
     pages: pages of the PDF
 summary: >
   Each group of rooms has its own heating season and its own cooling season. A boiler or heat pump that serves several groups must stay ready as long as one of them is in season. This component decides that for one generation.
+how_often: { is: day, page: 554 }
 how_to_use: >
   Run it once per generation and per day, in the energy calculation (Th-C) only, at the first hour of the day in UTC. The result holds for the whole day. See the readings hour-of-the-change and which-clock. A generation is a set of heaters or coolers that work together for one or more services (p. 653).
   Then run running-season-of-a-group for each group: that says whether the group itself is heated or cooled.
@@ -25,9 +26,9 @@ indexes:
 inputs:
   id_desservi_ch: { unit: '1', per: gr, meaning: '1 if this generation heats the group, otherwise 0 (Table 90, p. 552). It counts through heat emitters and also through an air handling unit (p. 554). See the reading who-is-served. Equipment without pipes, such as electric radiators, has an imaginary network (p. 588)' }
   id_desservi_fr: { unit: '1', per: gr, meaning: the same for cooling }
-  i_clim: { unit: '1', per: gr, meaning: '1 if the group has a cooling system, otherwise 0 (Table 90, p. 552). The same as in season-of-the-day' }
-  Aut_ch_pro: { unit: '1', per: gr, from: season-of-the-day, meaning: '1 if the group is in its own heating season, otherwise 0. Take the decision that holds at the first hour of the day in UTC, made at 9 h the day before. On day 1 it is 1 (p. 85). See the reading hour-of-the-change' }
-  Aut_fr_pro: { unit: '1', per: gr, from: season-of-the-day, meaning: 'the same for cooling. On day 1 it is 0 (p. 90)' }
+  i_clim: { unit: '1', per: gr, meaning: '1 if the group has a cooling system, otherwise 0 (Table 90, p. 552). The same as in season-of-the-day. In Th-D 0 for every group (p. 1399)' }
+  Aut_ch_pro: { unit: '1', per: gr, from: season-of-the-day, step: run, initial: { is: 1, because: p. 85 }, meaning: '1 if the group is in its own heating season, otherwise 0. Take the decision that holds at the first hour of the day in UTC, made at 9 h the day before. See the reading hour-of-the-change' }
+  Aut_fr_pro: { unit: '1', per: gr, from: season-of-the-day, step: run, initial: { is: 0, because: p. 90 }, meaning: the same for cooling }
 
 equations:
   Aut_ch: { unit: '1', eq: '839', page: 554, is: 'max_over(gr, id_desservi_ch * Aut_ch_pro)', meaning: '1 on a day on which the generation may heat rooms, otherwise 0. Printed Autch with gen above it' }
@@ -45,8 +46,11 @@ readings:
         says: At the first hour of the next day, as p. 554 says. Take the decision that holds then. The equipment starts and stops 16 hours after the clock shows 9 in winter time, and 17 in summer time.
       with-the-decision:
         says: At once. Run this right after season-of-the-day, at 9 h, with the decision of day j. The result holds until 9 h the next day.
+        effect: elsewhere
+        in: caller
       from-midnight-with-the-decision-of-the-day:
         says: At the first hour of day j, with the decision of day j, as the index of Eq. 839 reads. That decision needs the hours up to 9 h, so it is not known yet and this cannot be calculated, except on days with a fixed season such as the first eight weeks.
+        effect: not-calculated
     chosen: first-hour-of-the-day
     because: >
       Page 554 fixes the hour with a formula, IHJ(h) = 1, and Table 90 lists IHJ as an input, which this sheet uses for nothing else. Page 88 fixes the other hour just as clearly, so both can only hold if the equipment follows later.
@@ -55,6 +59,11 @@ readings:
       The choice also reaches the seasons of the groups. Eq. 78 (p. 88) and p. 86 let a group start again in spring only after its equipment has really stopped (Autch,eff of the days before). With first-hour-of-the-day that comes one day later.
     in_2012: The same sentence and formula (p. 538). The sums behind the season of a group were made at the first hour of the day too (p. 84), so the question did not arise.
     status: No official answer known. Uncertain.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: with-the-decision
+      against: 'Eq. 839 (p. 554) uses the same day on both sides, while we take the decision of the day before. Page 554 also puts this step after the groups. The reading calls our choice uncertain.'
   who-is-served:
     kind: gap
     question: When does a generation serve a group for heating, or for cooling?
@@ -64,6 +73,8 @@ readings:
         says: If some path from the generation to the group can do it. The network between groups must have the function (idfonction_ch or idfonction_fr with dp above), and so must the network inside the group (with ds above) if the path goes to emitters. On a path through an air handling unit there is only the first.
       first-network-only:
         says: If a network between groups that leads to it has the function, whatever the network inside the group can do.
+        effect: elsewhere
+        in: caller
     chosen: whole-path
     because: >
       The page uses the two indicators without a formula. Table 90 lists the functions of both kinds of network as inputs of this sheet, and no formula of the sheet uses them, so they seem to be meant for this. Page 588 says that a network inside a group hangs on one network between groups with the same function, and that
@@ -79,12 +90,19 @@ readings:
         says: No. Only the own seasons of its groups count, as printed. Equations 839 to 841 are calculated once.
       repeated:
         says: Yes. Calculate again with Aut_ch_eff and Aut_fr_eff of the groups in the place of Aut_ch_pro and Aut_fr_pro, until nothing changes.
+        effect: elsewhere
+        in: caller
     chosen: own-seasons-only
     because: >
       The formula prints the own season, and p. 551 says that a generation stays on while a group is in its own season ("saison propre"). Against it, the same page says that all groups on a permanent connection share one season. If a group hangs on two such generations and only one is in season, the groups of the other
       do not follow. The network of the other generation is then in season (Eq. 842) without its generation. If every group has at most one generation for each service, both options are the same. The input decides, so no formula changes.
     in_2012: The same sentences (p. 535) and formulas (p. 538).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: repeated
+      against: 'Page 551 says that all groups on a permanent connection share one season. With two linked generations, the formula calculated once does not give that.'
   which-clock:
     kind: wording
     question: In which time is the first hour of the day counted?

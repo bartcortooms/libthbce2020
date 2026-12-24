@@ -1,0 +1,498 @@
+id: demand-and-temperature-for-cooling
+title: Cold that is asked of the coolers, and the temperature at which they work
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.17.3.1, 8.17.3.3, 8.17.3.5.2, 8.17.3.5.3, 8.17.3.5.5, 8.17.3.5.10 and 8.17.3.5.12
+  sheet: 8.17 C_GEN_Gestion/régulation de la génération
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  An air conditioner that is too weak cannot take all the heat out of the rooms in one hour, and the rest is asked again in the next. This component adds that rest to the cold asked for in this hour.
+  It also gives the temperature of what the coolers cool: the air of the rooms, or the water of the pipes, as the average of what leaves the cooler and what comes back. The less cold it must be, the less electricity a cooler uses.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each generation that cools rooms, the text's word for the machines that work together (p. 653), in the energy calculation (Th-C). It is to cooling what generation-control and temperature-of-a-generation are to heating. Run it in every hour of the year, also outside the cooling season.
+  The order of an hour: cooling-pipes-between-groups, this component, demand-on-a-machine-that-cools, and then the sheet of the machine, for example heat-pump-at-full-load and heat-pump-in-an-hour. Give theta_aval_fr to the machine as its downstream temperature, and keep the results named under state for the next hour.
+  An air conditioner without water pipes has id_type air. Its groups have a fictitious network, without losses or pump (pp. 574 and 585). Eq. 853 (p. 574) writes 0 °C and 0 for its water, Eq. 873 (p. 585) 0 Wh for losses and pump, and what is asked passes unchanged (Eq. 872, p. 585). cooling-pipes-between-groups does all that when it takes the demand of the emitters directly, and gives theta_i_aval_eq. Of the inputs per network, only that, Q_sys_fr, i_relance and A_dess_fr count then.
+  Cold is counted below 0 in the pipes and above 0 here: Eq. 994 (p. 668) turns the sign.
+  If several rules for the temperature apply with water, a constant temperature comes first, then the restart, then the cold left over. See the reading restart-or-rest-first.
+  Several questions are the same as for heating, and have the same answer here. More reasons are in generation-control and temperature-of-a-generation.
+  Eq. 984 (p. 665) also compares the highest temperature of each machine with these temperatures. For cooling the lowest one would matter, as the 2012 text prints (Eq. 1036, p. 643). It is not checked here: the sheet of the machine stops it at its limits of use (Eq. 1297, p. 815).
+  An input that has no effect must still be within the limits of the domain.
+  Left out: networks of air handling units, so do not use this for a generation that also serves one: its demand would be too low. Also left out are water loops (Eqs. 986 and 987, p. 665), the shares of the groups in the demand (demand-of-a-group-on-the-generators), in the heat losses of the generation (Eqs. 988 and 989, p. 666), and the warnings for coolers that are too weak (pp. 688 and 689), which are in warnings-for-weak-coolers. Machines that take turns are in heater-that-takes-turns.
+
+indexes:
+  dp: { meaning: 'one network between the groups and this generation that cools, printed dp. A house without such pipes has one too, with a length of 0. Networks of air handling units are left out. See the reading one-shared-network-or-several' }
+  gnr: 'machines of this generation that cool, also those that were not switched on. Equal machines count as one'
+
+constants:
+  theta_wm_max: { unit: degC, value: '100', table: '110', page: 658, meaning: 'highest value that the table allows for theta_wm_fr. The name is ours' }
+
+inputs:
+  id_type: { unit: choice, one_of: [air, water], meaning: 'what the coolers cool: the air of the rooms (fictitious networks, idtype = 0) or water (1). All cooling networks of a generation are of the same type (p. 664)' }
+  id_gestion_fr: { unit: choice, one_of: [constant, as-the-networks], meaning: 'whether the coolers keep a constant temperature (1) or follow the networks (2) (Table 110, p. 658). No effect with air' }
+  theta_wm_fr: { unit: degC, meaning: 'constant temperature of the coolers, the average of departure and return (Table 110, p. 658, and p. 671). It counts only with constant, and only with water. Otherwise pass any value from 0 to 100 °C' }
+  Aut_fr: { unit: '1', from: season-of-a-generation, meaning: '1 in the cooling season of the generation. Only an option that is not chosen uses it, see demand-outside-the-season' }
+  i_relance: { unit: '1', per: dp, from: cooling-pipes-between-groups, meaning: '1 if a restart after an absence is running in a group that the network supplies (Eq. 888, p. 593)' }
+  Q_sys_fr: { unit: Wh, per: dp, from: [losses-of-the-shared-cooling-pipes, cooling-pipes-between-groups], take: one, meaning: 'cold that the network asks for in this hour, with the losses of the pipes, zero or negative (Eqs. 919 and 936, pp. 607 and 609)' }
+  A_dess_fr: { unit: m**2, per: dp, from: cooling-pipes-between-groups, meaning: 'floor area that the network serves (Eq. 890, p. 593)' }
+  theta_min_fr: { unit: degC, per: dp, from: cooling-pipes-between-groups, meaning: 'lowest temperature of the network under design conditions (Eq. 910, p. 600). In the chosen option of that component it is the average of departure and return, not the value as printed. Sheet 8.17 prints it θmax_fr. See the reading name-of-the-design-temperature. No effect with air' }
+  delta_fonct: { unit: '1', per: dp, from: cooling-pipes-between-groups, meaning: '1 if water flows in the network in this hour, otherwise 0. No effect with air' }
+  theta_moy: { unit: degC, per: dp, from: cooling-pipes-between-groups, meaning: 'average water temperature of the network in this hour (Eq. 929, p. 609). 26 °C if no water flows. No effect with air' }
+  theta_i_aval_eq: { unit: degC, per: dp, from: [balanced-ventilation-with-recirculated-air, balanced-ventilation-with-a-heat-pump, cooling-pipes-between-groups], take: one, meaning: 'air temperature that coolers on this network see (Eq. 898, p. 595). No effect with water' }
+
+state:
+  Q_req_tot_ar_fr_1: { unit: Wh, from: demand-and-temperature-for-cooling.Q_req_tot_ar_fr, meaning: Q_req_tot_ar_fr of the hour before, initial: { is: 0, because: See the reading first-hour } }
+  Q_fou_fr_1: { unit: Wh, per: gnr, from: [heat-pump-in-an-hour.Q_fou, compact-unit-in-an-hour.Q_fou, district-network-substation.Q_fou, exchanger-for-cooling-with-the-ground.Q_fou], take: one, run: { heat-pump-in-an-hour: cooling, compact-unit-in-an-hour: cooling }, meaning: 'cold that each machine gave in the hour before, a positive number. 0 if it was not switched on (p. 668)', initial: { is: 0, because: See the reading first-hour } }
+  Q_req_fr_1: { unit: Wh, from: demand-and-temperature-for-cooling.Q_req_tot_sr_fr, meaning: 'demand of the hour before without what was left over, printed Qreq_fr(h−1). With one group Eq. 1003 (p. 669) makes it Q_req_tot_sr_fr. It has no effect in the chosen option of what-is-carried-over', initial: { is: 0, because: See the reading first-hour } }
+  theta_aval_fr_1: { unit: degC, from: demand-and-temperature-for-cooling.theta_aval_fr, meaning: theta_aval_fr of the hour before, initial: { is: 26, because: 'The text gives none. Any value will do: it counts only if cold was left over, and at the start nothing is' } }
+
+equations:
+  Q_rep_fr_1: { unit: Wh, eq: '1028, 1034', page: '677, 681', is: 'Q_req_tot_ar_fr_1 - sum_over(gnr, Q_fou_fr_1)', meaning: 'cold that was still missing at the end of the hour before, printed Qrep_fr. In a cascade Eq. 1034 takes what the last machine leaves, which is the same number. See the reading rest-of-a-group. We calculate it one hour later, because it needs the results of the machines' }
+  Q_req_tot_sr_fr: { unit: Wh, eq: '994', page: 668, is: '-1 * sum_over(dp, Q_sys_fr)', meaning: 'cold asked of the generation in this hour alone, zero or positive' }
+  Q_req_tot_ar_fr: { unit: Wh, eq: '1015', page: 673, is: Q_req_tot_sr_fr + Q_req_fr_1, meaning: 'the same with what was left over. See the reading what-is-carried-over' }
+  id_relance_fr: { unit: '1', eq: '1006', page: 670, is: 'max_over(dp, i_relance)', meaning: '1 if a restart is running in at least one group that the generation cools. See the readings restart-named-heating here and restart-of-heating-too in cooling-pipes-between-groups' }
+  theta_dist_fr: { unit: degC, eq: '981', page: 665, is: 'max_over(dp, theta_min_fr)', meaning: 'temperature of all networks together under design conditions, printed θdist_fr_max. With air it says nothing. See the reading warmest-or-coldest-design' }
+  constante_convient: { unit: '1', eq: '984', page: 665, is: "1 if id_type == 'air' or id_gestion_fr != 'constant' or theta_wm_fr >= theta_dist_fr else 0", meaning: '1 if a constant temperature fits the networks. The name is ours. See the reading constant-that-is-cold-enough' }
+  A_dess_tot: { unit: m**2, eq: '991', page: 666, is: 'sum_over(dp, A_dess_fr)', meaning: floor area that the generation cools. The name is ours }
+  Rat_surf_dess_fr: { unit: '1', per: dp, eq: '991', page: 666, is: A_dess_fr / A_dess_tot, meaning: share of the network in that area }
+  Rat_bes_fr: { unit: '1', per: dp, eq: '997', page: 669, is: -1 * Q_sys_fr / Q_req_tot_sr_fr if Q_req_tot_sr_fr > 0 else Rat_surf_dess_fr, meaning: share of the network in the demand of this hour }
+  en_marche: { unit: '1', basis: 'Ours, to find the networks at rest', is: 'max_over(dp, delta_fonct)', meaning: 1 if water flows in at least one network }
+  theta_moy_basse: { unit: degC, basis: 'Ours, for networks at rest', is: 'min_over(dp, theta_moy)', meaning: temperature of the coldest network }
+  theta_compte: { unit: degC, per: dp, basis: 'θmoy in the last line of Eq. 1011, p. 672. The name is ours', is: theta_moy, meaning: 'temperature with which the network counts. A network at rest that must not count gets that of the coldest one, which never decides the highest. See the reading networks-at-rest' }
+  theta_reseaux: { unit: degC, eq: '1011', page: 672, is: 'max_over(dp, theta_compte)', meaning: 'temperature of all networks together in this hour, the last line of the equation. The name is ours. See the readings networks-that-heat and warmest-or-coldest-network' }
+  theta_aval_fr:
+    unit: degC
+    eq: '1011, 1013'
+    page: 672
+    is: >
+      sum_over(dp, Rat_bes_fr * theta_i_aval_eq) if id_type == 'air'
+      else (theta_wm_fr if id_gestion_fr == 'constant'
+      else (theta_dist_fr if id_relance_fr == 1
+      else (theta_aval_fr_1 if Q_req_tot_sr_fr == 0 and Q_req_tot_ar_fr > 0
+      else theta_reseaux)))
+    meaning: 'temperature at which the coolers work in this hour: the average of departure and return of the water, or the air temperature. See the readings restart-warmer-than-the-pipes and new-demand-with-a-rest'
+
+outputs: [Q_rep_fr_1, Q_req_tot_sr_fr, Q_req_tot_ar_fr, id_relance_fr, theta_dist_fr, Rat_bes_fr, theta_aval_fr]
+
+readings:
+  networks-that-heat:
+    kind: error
+    question: Do the coolers follow the cooling networks or the heating networks?
+    where: The last line of Eq. 1011, p. 672
+    options:
+      cooling-networks:
+        says: The cooling networks.
+      heating-networks:
+        says: The heating networks, because the line prints idfonction = 1. This is not calculated here.
+        effect: not-calculated
+    chosen: cooling-networks
+    because: >
+      This departs from the print, because it often cannot be calculated: machines that only cool have no heating network, and the highest value of an empty list does not exist. Table 110 (p. 657) says that 1 is heating and 2 cooling, and describes the second mode of the coolers as the average temperature of the networks, under cooling (p. 658). Eqs. 981, 1006 and 1013 print 2.
+    in_2012: Eq. 1058, p. 651, prints idfonction = 2.
+    status: Shown from the table. No official correction known. The 2012 text agrees.
+  networks-at-rest:
+    kind: contradiction
+    question: Does a cooling network in which no water flows decide the temperature of the coolers?
+    where: The last line of Eq. 1011, p. 672, with Eq. 916, p. 601, against the definition on p. 671
+    options:
+      only-those-that-run:
+        says: No, as long as water flows in another one.
+        sets:
+          theta_compte: theta_moy if delta_fonct == 1 or en_marche == 0 else theta_moy_basse
+      all-networks:
+        says: Yes, with 26 °C. That is warmer than the water in any ordinary cooling network, so one network at rest would decide for all.
+        effect: as-printed
+    chosen: only-those-that-run
+    because: >
+      This departs from the print, because the definition on p. 671 contradicts it: the operating temperature is the average of departure and return at the generation. No water of a network at rest passes there, and its 26 °C is a convention (Eq. 916, p. 601). With it a cooler would seem to work at 26 °C while its water is at 9 °C.
+      Against it, the equation takes all networks of the generation and names no exception. For heating the question hardly arises: a network at rest has 20 °C, colder than one that runs, so the maximum passes over it.
+      With one network there is no difference.
+    in_2012: Eq. 1058, p. 651, takes the lowest temperature, and a network at rest hardly ever has that.
+    status: No official answer known.
+  warmest-or-coldest-network:
+    kind: wording
+    question: If water flows in several cooling networks, do the coolers work at the temperature of the warmest or of the coldest?
+    where: The last line of Eq. 1011, p. 672
+    options:
+      warmest:
+        says: Of the warmest, as printed.
+      coldest:
+        says: Of the coldest.
+        sets:
+          theta_reseaux: min_over(dp, theta_compte)
+    chosen: warmest
+    because: >
+      The equation prints max, and no other passage says which network decides in an ordinary hour. The result is odd and favours the cooler, but it can be calculated and breaks no balance.
+      Against it, max may come from the line for heating: the same line also prints idfonction = 1, which we call an error in networks-that-heat. Water for the warmest network is not cold enough for the others, and a shared network takes the lowest departure of its groups (Eq. 916, p. 601). In a restart we do take the coldest design temperature, because there Table 110 contradicts the print: see warmest-or-coldest-design.
+      With one shared network, as in a house, there is no difference.
+    in_2012: Eq. 1058, p. 651, prints MIN.
+    status: No official answer known. The 2012 text speaks for the other option.
+  name-of-the-design-temperature:
+    kind: contradiction
+    question: Which design temperature of a cooling network does the generation take?
+    where: Eq. 981, p. 665, with Table 110, p. 656, and Eq. 910, p. 600
+    options:
+      lowest:
+        says: The lowest one, θmin_fr of sheet 8.9.
+      highest:
+        says: The highest one, as the name θmax_fr says. No sheet gives it, so it is not calculated here.
+        effect: not-calculated
+    chosen: lowest
+    because: >
+      Table 110 (p. 656) has the name θmax_fr, and describes it as the minimum temperature of the shared network for cooling. That is what Eq. 910 (p. 600) gives under the name θmin_fr. Sheet 8.9 has no θmax_fr.
+      In a restart the value takes the place of the average water temperature, and p. 671 defines the operating temperature as an average of departure and return. That speaks for the average in sign-in-the-lowest-temperature of cooling-pipes-between-groups, and against a value below the departure. The word minimum could also mean the departure itself.
+    in_2012: The table of names (p. 633) has θmin_fr, with the same description.
+    status: The text itself settles it.
+  warmest-or-coldest-design:
+    kind: contradiction
+    question: With several networks, does the warmest or the coldest design temperature count in a restart?
+    where: Eq. 981, p. 665, against Table 110, p. 661
+    options:
+      coldest:
+        says: The coldest.
+        sets:
+          theta_dist_fr: min_over(dp, theta_min_fr)
+      warmest:
+        says: The warmest.
+        effect: as-printed
+    chosen: coldest
+    because: >
+      This departs from the print, because Table 110 contradicts it. The table has no θdist_fr_max. In its place, between the maxima for heating and hot water, it has θdist_fr_min, the minimum temperature of the cooling networks, and no equation gives that. Both cannot be true.
+      Against it, Eqs. 981, 984 and 1011 all print max, and p. 671 says for heating and cooling together that a restart means operation at the maximum temperature. With one shared network there is no difference.
+    in_2012: Eqs. 1036 and 1058 (pp. 643 and 651) print θdist_fr_min.
+    status: No official answer known. The 2012 text agrees.
+  constant-that-is-cold-enough:
+    kind: contradiction
+    question: Must a constant temperature of the coolers be above or below that of the networks?
+    where: Eq. 984, p. 665, against the words on p. 664
+    options:
+      cold-enough:
+        says: Below, or the same. Otherwise it is refused.
+        sets:
+          constante_convient: "1 if id_type == 'air' or id_gestion_fr != 'constant' or theta_wm_fr <= theta_dist_fr else 0"
+      warm-enough:
+        says: Above, or the same. Water at 7 °C is then refused for a network that needs 9.5 °C, and water at 40 °C is accepted.
+        effect: as-printed
+    chosen: cold-enough
+    because: >
+      This departs from the print, because the words on p. 664 contradict it: the range of the generation must fit the extreme temperatures of the networks. For cooling Table 110 names the lowest (pp. 656 and 661), and a temperature above it does not reach it. The equation has the form of the one for heating (Eq. 983), and its second half even tests idgestion_ch.
+      It decides which buildings are refused, and changes no result.
+    in_2012: Eq. 1036, p. 643, prints θdist_fr_min ≥ θwm_fr.
+    status: No official answer known. The 2012 text agrees.
+  restart-named-heating:
+    kind: wording
+    question: Does a restart of heating or one of cooling change the temperature of the coolers?
+    where: The words in brackets in Eq. 1011, p. 672, against Eq. 1006, p. 670
+    options:
+      cooling:
+        says: One in a group that a cooling network supplies.
+      heating:
+        says: One of heating, as the words in brackets say. This is not calculated here.
+        effect: not-calculated
+    chosen: cooling
+    because: The equation tests idrelance_fr, which Eq. 1006 takes from the cooling networks. The words in brackets are those of Eq. 1010.
+    in_2012: Eq. 1058, p. 651, has the word for cooling in brackets.
+    status: The text itself settles it. The 2012 text agrees.
+  restart-warmer-than-the-pipes:
+    kind: contradiction
+    question: Can the coolers work at a higher temperature during a restart than the pipes ask for?
+    where: Eq. 1011, p. 672
+    options:
+      as-printed:
+        says: Yes. During a restart the temperature is always that of the design.
+      not-above-the-pipes:
+        says: No. The lower of the two counts.
+        sets:
+          theta_aval_fr: >
+            sum_over(dp, Rat_bes_fr * theta_i_aval_eq) if id_type == 'air'
+            else (theta_wm_fr if id_gestion_fr == 'constant'
+            else (min(theta_dist_fr, theta_reseaux) if id_relance_fr == 1
+            else (theta_aval_fr_1 if Q_req_tot_sr_fr == 0 and Q_req_tot_ar_fr > 0
+            else theta_reseaux)))
+    chosen: as-printed
+    because: >
+      The equation is explicit. With water that always leaves at 7 °C and a design return of 12 °C, the design average is 9.5 °C. In an hour with a small demand the water comes back at 8 °C, and its average is 7.5 °C. The same choice as for heating, see restart-colder-than-the-pipes in temperature-of-a-generation.
+    in_2012: The same rule (Eq. 1058, p. 651).
+    status: No official answer known.
+  restart-or-rest-first:
+    kind: contradiction
+    question: Which temperature counts if cold was left over while the temperature is constant or a restart is running?
+    where: The sentence at the end of p. 671, against the order of the conditions in Eq. 1011, p. 672
+    options:
+      restart-first:
+        says: The constant one or that of the restart. The temperature of the hour before is kept only without them.
+      rest-first:
+        says: That of the hour before, whatever else applies.
+        sets:
+          theta_aval_fr: >
+            sum_over(dp, Rat_bes_fr * theta_i_aval_eq) if id_type == 'air'
+            else (theta_aval_fr_1 if Q_req_tot_sr_fr == 0 and Q_req_tot_ar_fr > 0
+            else (theta_wm_fr if id_gestion_fr == 'constant'
+            else (theta_dist_fr if id_relance_fr == 1
+            else theta_reseaux)))
+    chosen: restart-first
+    because: The equation prints the order of its conditions. The sentence names no exceptions, but does not say that it goes before them.
+    in_2012: The same sentence (p. 650) and the same order (Eq. 1058, p. 651).
+    status: The text itself settles it.
+  new-demand-with-a-rest:
+    kind: wording
+    question: Is the temperature of the hour before also kept if there is new demand beside the cold left over?
+    where: Eq. 1011, p. 672, against the sentence at the end of p. 671
+    options:
+      only-without-new-demand:
+        says: No. With new demand the temperature is that of this hour, for all the cold.
+      with-any-rest:
+        says: Yes, as soon as cold is left over.
+        sets:
+          theta_aval_fr: >
+            sum_over(dp, Rat_bes_fr * theta_i_aval_eq) if id_type == 'air'
+            else (theta_wm_fr if id_gestion_fr == 'constant'
+            else (theta_dist_fr if id_relance_fr == 1
+            else (theta_aval_fr_1 if Q_req_tot_ar_fr > Q_req_tot_sr_fr
+            else theta_reseaux)))
+    chosen: only-without-new-demand
+    because: The sentence is shorter than the equation, and does not name the condition. The equation does. The same choice as for heating.
+    in_2012: The same sentence (p. 650) and the same condition (Eq. 1058, p. 651).
+    status: The text itself settles it.
+  order-of-the-demand:
+    kind: wording
+    question: Which demand decides whether there is only cold left over, that of this hour or that of the hour before?
+    where: Eq. 1011, p. 672, with Eq. 1015, p. 673
+    options:
+      this-hour:
+        says: That of this hour. Eq. 1015 is calculated before Eq. 1011, although it stands after it.
+      hour-before:
+        says: The value that Eq. 1015 gave in the hour before, as the order on the pages would have it.
+        sets:
+          theta_aval_fr: >
+            sum_over(dp, Rat_bes_fr * theta_i_aval_eq) if id_type == 'air'
+            else (theta_wm_fr if id_gestion_fr == 'constant'
+            else (theta_dist_fr if id_relance_fr == 1
+            else (theta_aval_fr_1 if Q_req_tot_sr_fr == 0 and Q_req_tot_ar_fr_1 > 0
+            else theta_reseaux)))
+    chosen: this-hour
+    because: Eq. 1011 prints the demand of hour h, and nothing in Eq. 1015 depends on the temperature. The same choice as for heating.
+    in_2012: The same order (Eq. 1058, p. 651, and Eqs. 1061 to 1063, p. 652).
+    status: The text itself settles it.
+  rest-with-air:
+    kind: wording
+    question: Do coolers that cool the air also keep the temperature of the hour before, if there is only cold left over?
+    where: The sentence at the end of p. 671, against Eq. 1013, p. 672
+    options:
+      air-of-this-hour:
+        says: No. They see the air of this hour, weighted by floor area.
+      kept:
+        says: Yes, as with water.
+        sets:
+          theta_aval_fr: >
+            theta_aval_fr_1 if (id_type == 'air' or id_gestion_fr != 'constant' and id_relance_fr == 0) and Q_req_tot_sr_fr == 0 and Q_req_tot_ar_fr > 0
+            else (sum_over(dp, Rat_bes_fr * theta_i_aval_eq) if id_type == 'air'
+            else (theta_wm_fr if id_gestion_fr == 'constant'
+            else (theta_dist_fr if id_relance_fr == 1 else theta_reseaux)))
+    chosen: air-of-this-hour
+    because: The sentence stands in the part on water networks, and Eq. 1013 has no such case. The same choice as for heating.
+    in_2012: The sentence stands in the same part (p. 650), and Eq. 1060 (p. 651) has no such case.
+    status: The text itself settles it.
+  demand-or-average-of-the-groups:
+    kind: contradiction
+    question: With air, does each network count by its demand, or do all groups count, whatever they ask for?
+    where: Eq. 1013, p. 672, against §8.17.3.5.10, p. 671
+    options:
+      by-demand:
+        says: By demand. Without any demand, by floor area.
+      by-area:
+        says: Always by floor area.
+        sets:
+          theta_aval_fr: >
+            sum_over(dp, Rat_surf_dess_fr * theta_i_aval_eq) if id_type == 'air'
+            else (theta_wm_fr if id_gestion_fr == 'constant'
+            else (theta_dist_fr if id_relance_fr == 1
+            else (theta_aval_fr_1 if Q_req_tot_sr_fr == 0 and Q_req_tot_ar_fr > 0
+            else theta_reseaux)))
+    chosen: by-demand
+    because: Page 671 speaks of the average air temperature of all groups served, and names no weights. Eq. 1013 prints the share in the demand. With one shared network there is no difference. The same choice as for heating.
+    in_2012: The same words (p. 650) and the same equation (Eq. 1060, p. 651).
+    status: No official answer known.
+  one-shared-network-or-several:
+    kind: gap
+    question: Do two groups of a house that share a cooler have one network between them and the cooler, or one each?
+    where: §8.9.1, p. 588
+    options:
+      one:
+        says: One, with a length of 0. The water of the groups mixes, or their air counts by floor area.
+      one-each:
+        says: One for each network of a group. The warmest network that runs then decides, or the air counts by demand.
+        effect: elsewhere
+        in: caller
+    chosen: one
+    because: >
+      The text allows both. The same choice as for heating, with its reasons in temperature-of-a-generation. If each group really has its own pipes up to the cooler, or its own indoor unit, one each is as good a description. With one group there is no difference. The lists of inputs decide, so no formula changes.
+    in_2012: The same introduction (p. 572).
+    status: No official answer known.
+  what-is-carried-over:
+    kind: error
+    question: What is added to the demand of this hour, the whole demand of the hour before or only the part that was not met?
+    where: Eq. 1015, p. 673, against the sentence above it, Eq. 1028, p. 677, and Table 110, p. 657
+    options:
+      unmet-part:
+        says: Only the part that was not met, Qrep_fr(h−1).
+        sets:
+          Q_req_tot_ar_fr: Q_req_tot_sr_fr + Q_rep_fr_1
+      whole-demand:
+        says: The whole demand of the hour before without what was left over then, as Eq. 1003 (p. 669) defines the name.
+        effect: as-printed
+      whole-demand-with-the-rest:
+        says: The whole demand of the hour before, with what was left over then. Eq. 1015 prints the name with gen alone above it, and it is defined only for a generation and a group.
+        sets:
+          Q_req_tot_ar_fr: Q_req_tot_sr_fr + Q_req_tot_ar_fr_1
+    chosen: unmet-part
+    because: >
+      This departs from the print, because Table 110 (p. 657) names Qrep_fr(h−1) as the demand carried over to hour h, and the sentence above the equation speaks of energy carried over. As printed, cold that was given would be asked for again in the next hour, and no demand would use the result of Eq. 1028.
+      generation-control has the same choice for heating, with more reasons.
+    in_2012: Eqs. 1061 to 1063, p. 652, print Qrep(h−1), under the same sentence.
+    status: No official answer known. The 2012 text agrees.
+  rest-of-a-group:
+    kind: contradiction
+    question: Is the cold left over that of one group or of the whole generation?
+    where: Eqs. 1028 and 1034, pp. 677 and 681
+    options:
+      of-the-generation:
+        says: Of the whole generation. It counts once for all groups.
+      of-each-group:
+        says: Of each group, as the name on the left side says. With several groups the same cold is then carried over several times. This is not calculated here.
+        effect: not-calculated
+    chosen: of-the-generation
+    because: >
+      The name has a group above it, but the right side takes the demand and the cold of the whole generation, without a share. With a rest for each group cold would come from nothing, which breaks the conservation of energy. With one group there is no difference.
+    in_2012: Eq. 1071, p. 657, has no group in the name.
+    status: No official answer known. The 2012 text agrees.
+  remainder-of-rounding:
+    kind: gap
+    question: What is left if the machines gave a little more than they were asked, only through rounding?
+    where: Eq. 1028, p. 677
+    options:
+      nothing:
+        says: Nothing. The domain accepts at most a billionth more.
+        sets:
+          Q_rep_fr_1: max(0, Q_req_tot_ar_fr_1 - sum_over(gnr, Q_fou_fr_1))
+      as-printed:
+        says: The small negative number.
+        effect: as-printed
+    chosen: nothing
+    because: The page does not speak of rounding. generation-control does the same for heating.
+    status: Our choice. It changes no result by more than rounding.
+  demand-outside-the-season:
+    kind: gap
+    question: What happens to cold that is still missing when the cooling season ends?
+    where: pp. 676 and 679, with Eqs. 1028 and 1034, pp. 677 and 681
+    options:
+      it-waits:
+        says: It stays, hour after hour, until the coolers work again.
+      it-is-dropped:
+        says: It is dropped. Outside the season nothing is taken over from the hour before.
+        sets:
+          Q_rep_fr_1: max(0, Q_req_tot_ar_fr_1 - sum_over(gnr, Q_fou_fr_1)) if Aut_fr == 1 else 0 * Q_req_tot_ar_fr_1
+    chosen: it-waits
+    because: >
+      The text switches off the machines and says nothing of the demand. The next step carries over what was not given, for every service. Against it, cold that was missing in one hot spell is of no use in the next. What waits at the end of the year is never given.
+      The same choice as for heating. The two differ only if something is missing in the last hour of a season.
+    in_2012: The same words for cooling (p. 654) and the same equation (Eq. 1071, p. 657).
+    status: No official answer known.
+  first-hour:
+    kind: gap
+    question: What is left over before the first hour of the calculation?
+    where: Table 110, p. 657, and Eq. 1015, p. 673
+    options:
+      nothing:
+        says: Nothing. Pass 0 for the demands and the cold of the hour before.
+      warm-up:
+        says: What a calculation of the hours before gives. Pass those values.
+        effect: elsewhere
+        in: caller
+    chosen: nothing
+    because: Nothing was asked before the calculation starts. The state decides, so no formula changes. The same choice as for heating, and the year starts in winter.
+    in_2012: The table of names has no first value either (p. 634).
+    status: No official answer known.
+  last-machine-in-a-restart:
+    kind: wording
+    question: Does the last machine of a cascade count while cooling restarts after an absence?
+    where: §8.17.3.5.6, p. 670
+    options:
+      it-counts:
+        says: Yes. All cold that is given counts.
+      left-out:
+        says: No, as for heating. Pass 0 for its cold, and leave out its electricity.
+        effect: elsewhere
+        in: caller
+    chosen: it-counts
+    because: The title of the paragraph names heating, and it tests idrelance_ch and names the consumption and the priority for heating. Nothing like it is printed for cooling. The input decides, so no formula changes.
+    in_2012: There is no such rule, for heating or cooling (p. 649).
+    status: The text itself settles it.
+
+domain:
+  - { require: Q_sys_fr <= 0, per: dp, because: 'a need for cold is zero or negative (Eq. 810, p. 524)' }
+  - { require: i_relance == 0 or i_relance == 1, per: dp, because: it is an indicator }
+  - { require: delta_fonct == 0 or delta_fonct == 1, per: dp, because: it is an indicator }
+  - { require: Aut_fr == 0 or Aut_fr == 1, because: it is an indicator }
+  - { require: A_dess_fr >= 0, per: dp, because: it is a floor area }
+  - { require: A_dess_tot > 0, because: 'Eq. 991 divides by it' }
+  - { require: theta_wm_fr >= 0 and theta_wm_fr <= theta_wm_max, because: 'the limits of Table 110 (p. 658)' }
+  - { require: constante_convient == 1, because: 'a constant temperature must be enough for all networks (Eq. 984, p. 665). See the reading constant-that-is-cold-enough' }
+  - { require: Q_req_fr_1 >= 0, because: 'it is a demand, and Eq. 994 made it positive' }
+  - { require: Q_req_tot_ar_fr_1 >= 0, because: it is a demand }
+  - { require: Q_fou_fr_1 >= 0, per: gnr, because: 'the cold that a machine gives is counted above 0 (Eqs. 994 and 1028)' }
+  - { require: 'sum_over(gnr, Q_fou_fr_1) <= Q_req_tot_ar_fr_1 + Q_req_tot_ar_fr_1 * 1e-9', because: 'a machine gives at most what it is asked (Eq. 1298, p. 816). The billionth is ours, for rounding' }
+
+properties:
+  - name: no cold is lost or counted twice from one hour to the next
+    when: sum_over(gnr, Q_fou_fr_1) <= Q_req_tot_ar_fr_1
+    zero: Q_req_tot_ar_fr + sum_over(gnr, Q_fou_fr_1) - Q_req_tot_ar_fr_1 + sum_over(dp, Q_sys_fr)
+  - name: a remainder of rounding is never taken off the next demand
+    true: Q_rep_fr_1 >= 0 and Q_req_tot_ar_fr >= Q_req_tot_sr_fr and Q_req_tot_sr_fr >= 0
+  - name: a constant temperature is constant, and never warmer than a network needs under design conditions
+    when: "id_type == 'water' and id_gestion_fr == 'constant'"
+    per: dp
+    true: theta_aval_fr == theta_wm_fr and theta_aval_fr <= theta_min_fr
+  - name: a restart uses the design temperature of a network, and none is colder
+    when: "id_type == 'water' and id_gestion_fr == 'as-the-networks' and max_over(dp, i_relance) == 1"
+    true: theta_aval_fr == min_over(dp, theta_min_fr)
+  - name: cold left over is given at the temperature of the hour before
+    when: "id_type == 'water' and id_gestion_fr == 'as-the-networks' and max_over(dp, i_relance) == 0 and min_over(dp, Q_sys_fr) == 0 and Q_req_tot_ar_fr > 0"
+    zero: theta_aval_fr - theta_aval_fr_1
+  - name: with new demand the coolers are no colder than any network that runs
+    when: "id_type == 'water' and id_gestion_fr == 'as-the-networks' and id_relance_fr == 0 and Q_req_tot_sr_fr > 0 and delta_fonct == 1"
+    per: dp
+    true: theta_aval_fr >= theta_moy
+  - name: with new demand the coolers work at the temperature of a network that runs
+    when: "id_type == 'water' and id_gestion_fr == 'as-the-networks' and max_over(dp, i_relance) == 0 and min_over(dp, Q_sys_fr) < 0 and max_over(dp, delta_fonct) == 1"
+    true: sum_over(dp, 1 if delta_fonct == 1 and theta_moy >= theta_aval_fr else 0) >= 1
+  - name: without any demand the coolers are as warm as the warmest pipes at rest
+    when: "id_type == 'water' and id_gestion_fr == 'as-the-networks' and max_over(dp, i_relance) == 0 and Q_req_tot_ar_fr == 0 and max_over(dp, delta_fonct) == 0"
+    true: theta_aval_fr == max_over(dp, theta_moy)
+  - name: coolers on the air work between the coldest and the warmest air
+    when: "id_type == 'air'"
+    true: theta_aval_fr >= min_over(dp, theta_i_aval_eq) - abs(theta_aval_fr) / 10 ** 9 and theta_aval_fr <= max_over(dp, theta_i_aval_eq) + abs(theta_aval_fr) / 10 ** 9
+  - name: the air counts by demand
+    when: "id_type == 'air' and Q_req_tot_sr_fr > 0"
+    zero: sum_over(dp, Q_sys_fr * (theta_aval_fr - theta_i_aval_eq))
+  - name: without demand the air counts by area
+    when: "id_type == 'air' and Q_req_tot_sr_fr == 0"
+    zero: sum_over(dp, A_dess_fr * (theta_aval_fr - theta_i_aval_eq))
+  - name: the shares add up to 1
+    zero: sum_over(dp, Rat_bes_fr) - 1
+  - name: twice the cold everywhere is twice the demand at the same temperature
+    scale: { by: '2', of: [Q_sys_fr, Q_req_tot_ar_fr_1, Q_fou_fr_1, Q_req_fr_1], grows: [Q_rep_fr_1, Q_req_tot_sr_fr, Q_req_tot_ar_fr] }
+  - name: only the proportions of the areas matter
+    scale: { by: '3', of: [A_dess_fr] }
+  - name: more demand never lowers the demand on the machines
+    rises: { by: '-250', of: [Q_sys_fr], outputs: [Q_req_tot_sr_fr, Q_req_tot_ar_fr] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

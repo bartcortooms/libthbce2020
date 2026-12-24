@@ -1,0 +1,202 @@
+id: heat-pump-water-source
+title: Temperature of the water that a heat pump draws on
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.26.3.2, 8.26.3.3.2.1, 8.26.3.3.2.3 and 8.26.3.3.3, with 8.17.3.5.9
+  sheet: 8.26 C_Gen_Sources amont des générateurs thermodynamiques
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A heat pump can take its heat from water: water with antifreeze that runs through probes in the ground, ground water that is pumped up, or a loop of water in the building. This component gives the temperature that the machine works with: the mean of the water that comes in and the water that goes out.
+  Probes that gave heat in the hour before are a little colder.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per source and per hour, before the full-load performance of the heat pump, in the place of heat-pump-air-source. All machines on the same source get the same temperature (Eq. 1440, p. 926, and Eq. 1008, p. 671).
+  theta_amont goes to heat-pump-at-full-load and to the limits of use of the machine. For ground water behind an exchanger run heat-pump-ground-water-exchanger first. The electricity of the pumps is in heat-pump-source-pumps.
+  Refrigerant pipes in the soil are another kind of source, with its own sheet: heat-pump-soil-source. A cooling tower serves machines that only cool (p. 927) and has its own component, cooling-tower-water (Eqs. 1428 to 1436, pp. 924 and 925).
+  It also serves cooling with the ground and no machine. The exchanger then counts as a generator: exchanger-for-cooling-with-the-ground (sheet 8.30) in a building with a cooling system, and permission-to-cool-with-the-ground with return-from-emitters-cooled-by-the-ground (sheet 8.31) in one without.
+
+indexes:
+  generator: { meaning: 'a heat pump on this source, or a number of equal ones that the method treats as one' }
+
+inputs:
+  source: { unit: choice, one_of: [probes, water-loop, ground-water, ground-water-with-exchanger], meaning: 'where the water comes from, printed idamont-eau-type: 1, 3, 5 or 4 (Table 243, pp. 914 and 915). See the reading sea-and-lake' }
+  theta_b: { unit: degC, from: ground-temperature-of-the-month, meaning: 'temperature of the natural ground, the ground water or the loop in this month. No effect behind an exchanger, where it is already in T_retour_amont' }
+  T_retour_amont: { unit: degC, from: heat-pump-ground-water-exchanger, meaning: 'temperature of the water that comes from the exchanger to the machine. No effect on another source' }
+  R_b: { unit: K*m/W, meaning: 'resistance between the fluid in the probes and the natural ground, for one metre of L (Table 243, p. 916). No effect on another source' }
+  L: { unit: m, meaning: 'length of the pipe in the ground, of all probes together. No effect on another source. See the reading length-of-several-probes' }
+  delta_theta_Evap_CH: { unit: K, meaning: 'by how much the water cools in the machine when it heats rooms or water. 5 K by default (p. 923). One value for all machines, because Eq. 1440 gives them one temperature. See the readings name-of-the-difference and difference-of-5-K' }
+  delta_theta_Cond_FR: { unit: K, meaning: 'by how much the water warms in the machine when it cools rooms. 5 K by default (p. 923)' }
+
+state:
+  phi_rejet_gnr_previous:
+    unit: W
+    per: generator
+    from: [heat-pump-in-an-hour.phi_rejet, gas-absorption-heat-pump-in-an-hour.phi_rejet, heat-pump-hot-water-before-heating.phi_rejet]
+    take: all
+    collect: { sum: run }
+    meaning: 'heat that the machine gave to the source in the hour before, in W. For an exchanger that cools with the ground and no machine it is phi_rejet of exchanger-for-cooling-with-the-ground or of return-from-emitters-cooled-by-the-ground. Page 821 (Eq. 1338) prints Wh for the hour, the same number. Negative when it heats rooms or water, positive when it cools rooms'
+    initial: { is: 0, because: 'The text gives none for probes and loops. For ground water behind an exchanger it is 0 at the first hour of a season (note on p. 922), also if the machine ran just before. Give 0 there for the other sources too' }
+
+equations:
+  phi_rejet: { unit: W, eq: '1404', page: 919, is: 'sum_over(generator, phi_rejet_gnr_previous)', meaning: heat given to the source by all machines in the hour before }
+  theta_f:
+    unit: degC
+    eq: '1410, 1423, 1425, 1426'
+    page: '920, 922, 923'
+    is: "theta_b + phi_rejet * R_b / L if source == 'probes' else (T_retour_amont if source == 'ground-water-with-exchanger' else theta_b)"
+    meaning: 'temperature of the water that comes to the machine. For a loop the page has no such name and uses θbe(j) at once (Eq. 1439)'
+  delta_theta_cond:
+    unit: K
+    basis: 'The two lines below Eqs. 1427, p. 923, and 1439, p. 925. They have no number'
+    is: -delta_theta_Evap_CH if phi_rejet < 0 else (delta_theta_Cond_FR if phi_rejet > 0 else 0)
+    meaning: 'how much warmer the water leaves the machine than it came, by the heat of the hour before. The 0 is ours. See the reading difference-after-an-hour-of-rest'
+  theta_amont: { unit: degC, eq: '1427, 1439, 1440', page: '923, 925, 926', is: theta_f + delta_theta_cond / 2, meaning: 'upstream temperature: the mean of the water that comes in and goes out. The tables of performances use the same mean (p. 770)' }
+
+outputs: [theta_f, theta_amont]
+
+readings:
+  difference-after-an-hour-of-rest:
+    kind: gap
+    question: Which difference applies if no heat was exchanged in the hour before?
+    where: The two lines below Eq. 1427, p. 923, and below Eq. 1439, p. 925
+    options:
+      none:
+        says: None. The upstream temperature is then that of the water that comes in.
+      as-in-heating:
+        says: That of a machine that heats. Use this for a machine that heats rooms or water.
+        sets:
+          delta_theta_cond: delta_theta_Cond_FR if phi_rejet > 0 else -delta_theta_Evap_CH
+      as-in-cooling:
+        says: That of a machine that cools.
+        sets:
+          delta_theta_cond: -delta_theta_Evap_CH if phi_rejet < 0 else delta_theta_Cond_FR
+    chosen: none
+    because: >
+      The page has a line for less than 0 and one for more than 0, and none for 0. In Eq. 1410 the same heat of 0 changes nothing either: the source then counts as untouched. Against it, a machine that starts in this hour does cool the water, and the tables of performances are made for the mean of the water in and out. Our option makes the source 2.5 K warmer in
+      the first hour after a rest, with the default of 5 K. That favours machines that start often.
+    in_2012: Page 875 has the same two lines and says nothing about 0.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: as-in-heating
+      against: 'A machine that starts in this hour does cool the water, and the tables of performances are made for the mean of the water in and out. Page 923 has no line for an hour after rest.'
+  sign-for-several-modes:
+    kind: gap
+    question: Which sign has the difference if the machine changes from heating to cooling, or if one machine heats while another cools?
+    where: The two lines below Eq. 1427, p. 923, with Eqs. 1404, p. 919, and 1440, p. 926
+    options:
+      sum-of-the-hour-before:
+        says: That of the heat of all machines in the hour before, as printed. All machines get the same temperature.
+      own-mode-of-this-hour:
+        says: Each machine gets the sign of what it does in this hour. Not calculated here, because Eq. 1440 gives one temperature to all.
+        effect: not-calculated
+    chosen: sum-of-the-hour-before
+    because: >
+      The page tests the total heat of the hour before, and Eq. 1440 gives all machines on the source the same temperature. Against it, a machine that starts to cool right after an hour of heating gets water that is too cold for one hour, by the mean of the two differences. A machine that cools beside a larger one that heats gets it in every hour. If the two amounts cancel, there is no difference at all, although both run.
+    in_2012: Page 875 has the same two lines.
+    status: The equations settle it as printed. No official answer known on whether these cases were meant. No effect on a machine that only heats.
+  name-of-the-difference:
+    kind: wording
+    question: Which difference is ΔθCond_CH, which Table 243 does not list?
+    where: Below Eqs. 1427, p. 923, and 1439, p. 925, against Table 243, p. 915
+    options:
+      evaporator-in-heating:
+        says: The same as ΔθEvap_CH, the difference over the evaporator when the machine heats.
+      condenser-in-heating:
+        says: The difference on the side of the rooms, over the condenser. Not calculated here.
+        effect: not-calculated
+    chosen: evaporator-in-heating
+    because: The sentence right below on p. 923 gives the default of ΔθEvap_CH, and the same lines for a cooling tower print that name (p. 925). When a machine heats, its evaporator is on the side of the source.
+    in_2012: Pages 875 and 877 print ΔθCond_CH too.
+    status: The page settles it.
+  difference-of-5-K:
+    kind: wording
+    question: Is the difference always 5 K, or may the project give another one?
+    where: p. 923, below Eq. 1427
+    options:
+      may-be-given:
+        says: It may be given. 5 K is the value without better knowledge.
+      always:
+        says: Always 5 K. Pass 5 for both.
+        effect: elsewhere
+        in: caller
+    chosen: may-be-given
+    because: >
+      Page 923 calls it a default, and Table 243 (p. 915) lists both differences among the parameters. For a loop, p. 925 gives no value below Eq. 1439. Against it, the tables of performances assume a difference of 3 K for ground water (p. 770). Behind an exchanger, Eq. 1424 (p. 922) gives the real difference, and Eq. 1427 does not use it. The input decides, so no formula changes.
+    in_2012: Page 875 says that both are fixed at 5 K by convention.
+    status: The word on p. 923 settles it.
+  sea-and-lake:
+    kind: gap
+    question: Which kind of source is the water of the sea or of a lake?
+    where: p. 912, against idamont-eau-type in Table 243, pp. 914 and 915
+    options:
+      as-ground-water:
+        says: As ground water, with or without an exchanger, if the water itself is pumped. As probes if a closed pipe lies in it.
+      as-probes:
+        says: Always as probes, number 1 in the table.
+        effect: not-calculated
+    chosen: as-ground-water
+    because: >
+      Page 912 names probes, sea, lakes and ground water together, and calls their auxiliaries those of a capture circuit. Table 243 has no number for the sea or a lake. Number 1 is called capture only, but Eq. 1410 needs a length of pipe and a resistance, and pumped water has none. With a resistance of 0 the two options are equal. The input decides, so no formula changes.
+    in_2012: Page 864 has the same sentence.
+    status: No official answer known.
+  length-of-several-probes:
+    kind: wording
+    question: Is L the length of one probe or of all?
+    where: Eq. 1410, p. 920, with Table 243, p. 916
+    options:
+      all-probes:
+        says: Of all probes on the source together.
+      one-probe:
+        says: Of one probe.
+        effect: elsewhere
+        in: caller
+    chosen: all-probes
+    because: >
+      Eq. 1410 divides the heat of all machines by L, so L must be all the pipe that shares this heat. The table says only that it is the length of the capture pipe. It does not say whether a probe with a pipe down and up counts once or twice: R_b must then be given for a metre of the same length. The input decides, so no formula changes.
+    in_2012: Eq. 1256 (p. 872) is the same.
+    status: The equation settles it.
+
+domain:
+  - { require: R_b >= 0, because: 'Table 243, p. 916, starts at 0' }
+  - { require: L > 0, because: 'Eq. 1410 divides by it. Give any length for a source without probes' }
+  - { require: delta_theta_Evap_CH >= 0 and delta_theta_Cond_FR >= 0, because: 'water that gives heat does not become warmer, nor the other way round. The sign is in the equation' }
+
+properties:
+  - name: probes are colder by the heat that each metre gave
+    when: "source == 'probes'"
+    zero: (theta_f - theta_b) * L - phi_rejet * R_b
+  - name: the machine does not change the ground water or the loop
+    when: "source == 'ground-water' or source == 'water-loop'"
+    zero: theta_f - theta_b
+  - name: behind an exchanger the machine sees the water of the exchanger
+    when: "source == 'ground-water-with-exchanger'"
+    zero: theta_f - T_retour_amont
+  - name: a machine that heats works halfway between the water that comes in and the water that goes out
+    when: phi_rejet < 0
+    zero: theta_f - theta_amont - (theta_amont - (theta_f - delta_theta_Evap_CH))
+  - name: a machine that cools rooms warms the water
+    when: phi_rejet > 0
+    zero: theta_amont - theta_f - (theta_f + delta_theta_Cond_FR - theta_amont)
+  - name: taking heat never warms the source and giving heat never cools it
+    true: (theta_amont - theta_f) * phi_rejet >= 0
+  - name: a source at rest is as warm as its water
+    when: sum_over(generator, abs(phi_rejet_gnr_previous)) == 0
+    zero: theta_amont - (theta_b if source != 'ground-water-with-exchanger' else T_retour_amont)
+  - name: the more heat was taken in the hour before, the colder the source
+    rises: { by: '500', of: [phi_rejet_gnr_previous] }
+  - name: on another scale of temperature the source is warmer by as much
+    shift: { by: '7', of: [theta_b, T_retour_amont], outputs: [theta_f, theta_amont] }
+  - name: twice the machines on twice the probes change nothing
+    scale: { by: '2', of: [phi_rejet_gnr_previous, L] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

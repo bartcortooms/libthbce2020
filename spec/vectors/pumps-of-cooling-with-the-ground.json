@@ -1,0 +1,4046 @@
+{
+ "component": "pumps-of-cooling-with-the-ground",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-p3-01",
+   "why": "two emitters, pump kind 2",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.4067071715,
+     0.08814498053
+    ]
+   },
+   "expect": {
+    "W_circ": 56.8134804870979,
+    "W_aux_dis_em": [
+     161.756301621833,
+     35.0571788652645
+    ]
+   }
+  },
+  {
+   "id": "reader-p3-02",
+   "why": "two emitters, pump kind 1 (constant)",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.4067071715,
+     0.08814498053
+    ]
+   },
+   "expect": {
+    "W_circ": 95.0,
+    "W_aux_dis_em": [
+     193.140890487035,
+     41.8591095129646
+    ]
+   }
+  },
+  {
+   "id": "reader-p3-03",
+   "why": "two emitters, pump kind 3",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.4067071715,
+     0.08814498053
+    ]
+   },
+   "expect": {
+    "W_circ": 46.1131108316296,
+    "W_aux_dis_em": [
+     152.961923222695,
+     33.1511876089349
+    ]
+   }
+  },
+  {
+   "id": "reader-p3-04",
+   "why": "pump kind 0: no pump, no electricity",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "none",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.4067071715,
+     0.08814498053
+    ]
+   },
+   "expect": {
+    "W_circ": 0.0,
+    "W_aux_dis_em": [
+     115.062658162489,
+     24.9373418375109
+    ]
+   }
+  },
+  {
+   "id": "reader-p3-06",
+   "why": "both emitters at full flow, pump kind 2: nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.62,
+     0.45
+    ]
+   },
+   "expect": {
+    "W_circ": 95.0,
+    "W_aux_dis_em": [
+     136.168224299065,
+     98.8317757009346
+    ]
+   }
+  },
+  {
+   "id": "reader-p3-07",
+   "why": "both emitters at full flow, pump kind 3: nominal power",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.62,
+     0.45
+    ]
+   },
+   "expect": {
+    "W_circ": 95.0,
+    "W_aux_dis_em": [
+     136.168224299065,
+     98.8317757009346
+    ]
+   }
+  },
+  {
+   "id": "reader-p3-08",
+   "why": "only the first emitter runs; the second keeps its supply gain at nominal flow (printed)",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.1959017811,
+     0.0
+    ]
+   },
+   "expect": {
+    "W_circ": 30.6309178002601,
+    "W_aux_dis_em": [
+     170.63091780026,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-p3-09",
+   "why": "only the first emitter runs; supply gains at the flow of the hour",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.1959017811,
+     0.0
+    ]
+   },
+   "expect": {
+    "W_circ": 30.6309178002601,
+    "W_aux_dis_em": [
+     170.63091780026,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-p3-10",
+   "why": "no flow, constant pump stopped; only fans recoverable; 1645",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "W_circ": 0.0,
+    "W_aux_dis_em": [
+     81.1214953271028,
+     58.8785046728972
+    ]
+   }
+  },
+  {
+   "id": "reader-p3-12",
+   "why": "cooling not allowed, constant pump all the same (1629 literally)",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "W_circ": 95.0,
+    "W_aux_dis_em": [
+     136.168224299065,
+     98.8317757009346
+    ]
+   },
+   "readings": {
+    "pump-of-constant-speed-without-flow": "as-printed"
+   }
+  },
+  {
+   "id": "reader-p3-14",
+   "why": "no flow, pump kind 2",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "W_circ": 0.0,
+    "W_aux_dis_em": [
+     81.1214953271028,
+     58.8785046728972
+    ]
+   }
+  },
+  {
+   "id": "reader-p3-15",
+   "why": "no flow, pump kind 3",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "W_circ": 0.0,
+    "W_aux_dis_em": [
+     81.1214953271028,
+     58.8785046728972
+    ]
+   }
+  },
+  {
+   "id": "reader-p3-16",
+   "why": "return gains positive as printed: supply and return cancel",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.4067071715,
+     0.08814498053
+    ]
+   },
+   "expect": {
+    "W_circ": 56.8134804870979,
+    "W_aux_dis_em": [
+     161.756301621833,
+     35.0571788652645
+    ]
+   }
+  },
+  {
+   "id": "reader-p3-17",
+   "why": "1625 as printed: mixes the outlet of the emitters, gains of the return pipes in the groups lost",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.4067071715,
+     0.08814498053
+    ]
+   },
+   "expect": {
+    "W_circ": 56.8134804870979,
+    "W_aux_dis_em": [
+     161.756301621833,
+     35.0571788652645
+    ]
+   }
+  },
+  {
+   "id": "reader-p3-18",
+   "why": "U_vc_Lmax.L_max read as the whole length",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.4067071715,
+     0.08814498053
+    ]
+   },
+   "expect": {
+    "W_circ": 56.8134804870979,
+    "W_aux_dis_em": [
+     161.756301621833,
+     35.0571788652645
+    ]
+   }
+  },
+  {
+   "id": "reader-p3-19",
+   "why": "b=1 means outside, as in 924, 932 and 933",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.4067071715,
+     0.08814498053
+    ]
+   },
+   "expect": {
+    "W_circ": 56.8134804870979,
+    "W_aux_dis_em": [
+     161.756301621833,
+     35.0571788652645
+    ]
+   }
+  },
+  {
+   "id": "reader-p3-20",
+   "why": "b=1: pipes wholly inside, 26 degrees",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.4067071715,
+     0.08814498053
+    ]
+   },
+   "expect": {
+    "W_circ": 56.8134804870979,
+    "W_aux_dis_em": [
+     161.756301621833,
+     35.0571788652645
+    ]
+   }
+  },
+  {
+   "id": "reader-p3-21",
+   "why": "b=0: pipes at outdoor temperature",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.4067071715,
+     0.08814498053
+    ]
+   },
+   "expect": {
+    "W_circ": 56.8134804870979,
+    "W_aux_dis_em": [
+     161.756301621833,
+     35.0571788652645
+    ]
+   }
+  },
+  {
+   "id": "reader-p3-22",
+   "why": "b=0 and a cold night: water loses heat on the way",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.4067071715,
+     0.08814498053
+    ]
+   },
+   "expect": {
+    "W_circ": 56.8134804870979,
+    "W_aux_dis_em": [
+     161.756301621833,
+     35.0571788652645
+    ]
+   }
+  },
+  {
+   "id": "reader-p3-23",
+   "why": "no pipes between the groups",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.4067071715,
+     0.08814498053
+    ]
+   },
+   "expect": {
+    "W_circ": 56.8134804870979,
+    "W_aux_dis_em": [
+     161.756301621833,
+     35.0571788652645
+    ]
+   }
+  },
+  {
+   "id": "reader-p3-24",
+   "why": "flow without 3600, as printed",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.4067071715,
+     0.08814498053
+    ]
+   },
+   "expect": {
+    "W_circ": 56.8134804870979,
+    "W_aux_dis_em": [
+     161.756301621833,
+     35.0571788652645
+    ]
+   }
+  },
+  {
+   "id": "reader-p3-26",
+   "why": "very small flow: return water passes the surroundings (as printed)",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.004,
+     0.001
+    ]
+   },
+   "expect": {
+    "W_circ": 2.65530505992282,
+    "W_aux_dis_em": [
+     114.124244047938,
+     28.5310610119846
+    ]
+   }
+  },
+  {
+   "id": "reader-p3-27",
+   "why": "very small flow: bounded",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.004,
+     0.001
+    ]
+   },
+   "expect": {
+    "W_circ": 2.65530505992282,
+    "W_aux_dis_em": [
+     114.124244047938,
+     28.5310610119846
+    ]
+   }
+  },
+  {
+   "id": "reader-p3-30",
+   "why": "refused: an emitter without nominal flow",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.0
+    ],
+    "q_eff_em": [
+     0.4067071715,
+     0.08814498053
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-p3-31",
+   "why": "refused: flow above the nominal flow",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.7,
+     0.2
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-day-02-h1",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 1",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.0,
+     0.0182271474899981
+    ]
+   },
+   "expect": {
+    "W_circ": 4.00698220466291,
+    "W_aux_dis_em": [
+     0.0,
+     144.006982204663
+    ]
+   }
+  },
+  {
+   "id": "reader-day-02-h4",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 4",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 0.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "W_circ": 0.0,
+    "W_aux_dis_em": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-day-02-h7",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 7",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 0.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "W_circ": 0.0,
+    "W_aux_dis_em": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-day-02-h10",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 10",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.111880684811206,
+     0.0527894463349102
+    ]
+   },
+   "expect": {
+    "W_circ": 18.9075715908905,
+    "W_aux_dis_em": [
+     107.965468950159,
+     50.9421026407318
+    ]
+   }
+  },
+  {
+   "id": "reader-day-02-h13",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 13",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.368607319563795,
+     0.13065849073664
+    ]
+   },
+   "expect": {
+    "W_circ": 46.4740796067531,
+    "W_aux_dis_em": [
+     137.673578350196,
+     48.8005012565572
+    ]
+   }
+  },
+  {
+   "id": "reader-day-02-h16",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 16",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.62,
+     0.313289550061936
+    ]
+   },
+   "expect": {
+    "W_circ": 82.9911897073744,
+    "W_aux_dis_em": [
+     148.136810927967,
+     74.8543787794076
+    ]
+   }
+  },
+  {
+   "id": "reader-day-02-h19",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 19",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.540818479497384,
+     0.239341419067361
+    ]
+   },
+   "expect": {
+    "W_circ": 69.8426156715294,
+    "W_aux_dis_em": [
+     145.466031450747,
+     64.3765842207828
+    ]
+   }
+  },
+  {
+   "id": "reader-day-02-h22",
+   "why": "same day, supply gains at the flow of the hour: the heat balance closes, hour 22",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.102376776595725,
+     0.0705999096523331
+    ]
+   },
+   "expect": {
+    "W_circ": 19.625720454437,
+    "W_aux_dis_em": [
+     94.4749669817367,
+     65.1507534727003
+    ]
+   }
+  },
+  {
+   "id": "reader-day-04-h3",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 3",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 0.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "W_circ": 0.0,
+    "W_aux_dis_em": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-day-04-h6",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 6",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 0.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "W_circ": 0.0,
+    "W_aux_dis_em": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-day-04-h9",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 9",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.064605661077787,
+     0.0247077301767437
+    ]
+   },
+   "expect": {
+    "W_circ": 18.1445195708482,
+    "W_aux_dis_em": [
+     114.395289319902,
+     43.7492302509459
+    ]
+   }
+  },
+  {
+   "id": "reader-day-04-h12",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 12",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.233703195866673,
+     0.107086181854927
+    ]
+   },
+   "expect": {
+    "W_circ": 44.3055827477365,
+    "W_aux_dis_em": [
+     126.391274259149,
+     57.9143084885873
+    ]
+   }
+  },
+  {
+   "id": "reader-day-04-h15",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 15",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.62,
+     0.45
+    ]
+   },
+   "expect": {
+    "W_circ": 95.0,
+    "W_aux_dis_em": [
+     136.168224299065,
+     98.8317757009346
+    ]
+   }
+  },
+  {
+   "id": "reader-day-04-h18",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 18",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.62,
+     0.45
+    ]
+   },
+   "expect": {
+    "W_circ": 95.0,
+    "W_aux_dis_em": [
+     136.168224299065,
+     98.8317757009346
+    ]
+   }
+  },
+  {
+   "id": "reader-day-04-h21",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 21",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.62,
+     0.44246774865951
+    ]
+   },
+   "expect": {
+    "W_circ": 94.5536410912171,
+    "W_aux_dis_em": [
+     136.873102887153,
+     97.6805382040645
+    ]
+   }
+  },
+  {
+   "id": "reader-day-04-h24",
+   "why": "exchanger too small in the afternoon: corrected water temperature from hour to hour, hour 24",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.0,
+     0.0310756482449673
+    ]
+   },
+   "expect": {
+    "W_circ": 8.97596639758222,
+    "W_aux_dis_em": [
+     0.0,
+     148.975966397582
+    ]
+   }
+  },
+  {
+   "id": "reader-day-05-h3",
+   "why": "same with rejected heat limited to P_n_geo, hour 3",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 0.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "W_circ": 0.0,
+    "W_aux_dis_em": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-day-05-h6",
+   "why": "same with rejected heat limited to P_n_geo, hour 6",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 0.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "W_circ": 0.0,
+    "W_aux_dis_em": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-day-05-h9",
+   "why": "same with rejected heat limited to P_n_geo, hour 9",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.064605661077787,
+     0.0247077301767437
+    ]
+   },
+   "expect": {
+    "W_circ": 18.1445195708482,
+    "W_aux_dis_em": [
+     114.395289319902,
+     43.7492302509459
+    ]
+   }
+  },
+  {
+   "id": "reader-day-05-h12",
+   "why": "same with rejected heat limited to P_n_geo, hour 12",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.233703195866673,
+     0.107086181854927
+    ]
+   },
+   "expect": {
+    "W_circ": 44.3055827477365,
+    "W_aux_dis_em": [
+     126.391274259149,
+     57.9143084885873
+    ]
+   }
+  },
+  {
+   "id": "reader-day-05-h15",
+   "why": "same with rejected heat limited to P_n_geo, hour 15",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.62,
+     0.45
+    ]
+   },
+   "expect": {
+    "W_circ": 95.0,
+    "W_aux_dis_em": [
+     136.168224299065,
+     98.8317757009346
+    ]
+   }
+  },
+  {
+   "id": "reader-day-05-h18",
+   "why": "same with rejected heat limited to P_n_geo, hour 18",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.62,
+     0.45
+    ]
+   },
+   "expect": {
+    "W_circ": 95.0,
+    "W_aux_dis_em": [
+     136.168224299065,
+     98.8317757009346
+    ]
+   }
+  },
+  {
+   "id": "reader-day-05-h21",
+   "why": "same with rejected heat limited to P_n_geo, hour 21",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.62,
+     0.44246774865951
+    ]
+   },
+   "expect": {
+    "W_circ": 94.5536410912171,
+    "W_aux_dis_em": [
+     136.873102887153,
+     97.6805382040645
+    ]
+   }
+  },
+  {
+   "id": "reader-day-05-h24",
+   "why": "same with rejected heat limited to P_n_geo, hour 24",
+   "origin": "independent-reading",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95.0,
+    "W_aux_am": 140.0,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.0,
+     0.0310756482449673
+    ]
+   },
+   "expect": {
+    "W_circ": 8.97596639758222,
+    "W_aux_dis_em": [
+     0.0,
+     148.975966397582
+    ]
+   }
+  },
+  {
+   "id": "constant-speed",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 95,
+    "W_aux_am": 140,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.4,
+     0.09
+    ]
+   },
+   "expect": {
+    "W_circ": 95,
+    "W_aux_dis_em": [
+     191.83673469387756,
+     43.16326530612245
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.07,
+    "q_eff_dist": 0.49,
+    "R_debit": 0.45794392523364486
+   }
+  },
+  {
+   "id": "constant-pressure",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95,
+    "W_aux_am": 140,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.4,
+     0.09
+    ]
+   },
+   "expect": {
+    "W_circ": 56.441490433491026,
+    "W_aux_dis_em": [
+     160.36040035387023,
+     36.0810900796208
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.07,
+    "q_eff_dist": 0.49,
+    "R_debit": 0.45794392523364486
+   }
+  },
+  {
+   "id": "reduced-pressure",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 95,
+    "W_aux_am": 140,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.4,
+     0.09
+    ]
+   },
+   "expect": {
+    "W_circ": 45.716435042358675,
+    "W_aux_dis_em": [
+     151.605253095803,
+     34.111181946555675
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.07,
+    "q_eff_dist": 0.49,
+    "R_debit": 0.45794392523364486
+   }
+  },
+  {
+   "id": "no-pump",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "none",
+    "P_circ_nom": 95,
+    "W_aux_am": 140,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.4,
+     0.09
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     114.28571428571429,
+     25.714285714285715
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.07,
+    "q_eff_dist": 0.49,
+    "R_debit": 0.45794392523364486
+   }
+  },
+  {
+   "id": "constant-speed-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 95,
+    "W_aux_am": 140,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     81.1214953271028,
+     58.87850467289719
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.07,
+    "q_eff_dist": 0,
+    "R_debit": 0
+   }
+  },
+  {
+   "id": "constant-pressure-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95,
+    "W_aux_am": 140,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     81.1214953271028,
+     58.87850467289719
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.07,
+    "q_eff_dist": 0,
+    "R_debit": 0
+   }
+  },
+  {
+   "id": "reduced-pressure-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 95,
+    "W_aux_am": 140,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     81.1214953271028,
+     58.87850467289719
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.07,
+    "q_eff_dist": 0,
+    "R_debit": 0
+   }
+  },
+  {
+   "id": "all-at-the-nominal-flow",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 95,
+    "W_aux_am": 140,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.62,
+     0.45
+    ]
+   },
+   "expect": {
+    "W_circ": 95,
+    "W_aux_dis_em": [
+     136.16822429906543,
+     98.83177570093459
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.07,
+    "q_eff_dist": 1.07,
+    "R_debit": 1
+   }
+  },
+  {
+   "id": "one-emitter-rests",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95,
+    "W_aux_am": 140,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.4,
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 49.29933726389314,
+    "W_aux_dis_em": [
+     189.29933726389314,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.07,
+    "q_eff_dist": 0.4,
+    "R_debit": 0.37383177570093457
+   }
+  },
+  {
+   "id": "without-pumps-of-the-source",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     0.62
+    ],
+    "q_eff_em": [
+     0.4
+    ]
+   },
+   "expect": {
+    "W_circ": 70.93095489676071,
+    "W_aux_dis_em": [
+     70.93095489676071
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 0.62,
+    "q_eff_dist": 0.4,
+    "R_debit": 0.6451612903225806
+   }
+  },
+  {
+   "id": "pump-without-power",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 0,
+    "W_aux_am": 140,
+    "q_nom_em": [
+     0.62
+    ],
+    "q_eff_em": [
+     0.4
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     140
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 0.62,
+    "q_eff_dist": 0.4,
+    "R_debit": 0.6451612903225806
+   }
+  },
+  {
+   "id": "refused-negative-power",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": -1,
+    "W_aux_am": 140,
+    "q_nom_em": [
+     0.62
+    ],
+    "q_eff_em": [
+     0.4
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-source",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95,
+    "W_aux_am": -1,
+    "q_nom_em": [
+     0.62
+    ],
+    "q_eff_em": [
+     0.4
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-emitters",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95,
+    "W_aux_am": 140,
+    "q_nom_em": [],
+    "q_eff_em": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-nominal-flow",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95,
+    "W_aux_am": 140,
+    "q_nom_em": [
+     0.62,
+     0
+    ],
+    "q_eff_em": [
+     0.4,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-flow",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95,
+    "W_aux_am": 140,
+    "q_nom_em": [
+     0.62,
+     0.45
+    ],
+    "q_eff_em": [
+     0.4,
+     -0.1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-than-the-nominal-flow",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 95,
+    "W_aux_am": 140,
+    "q_nom_em": [
+     0.62
+    ],
+    "q_eff_em": [
+     0.63
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "none",
+    "P_circ_nom": 190,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     1.118
+    ],
+    "q_eff_em": [
+     1.118
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.118,
+    "q_eff_dist": 1.118,
+    "R_debit": 1
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 23.2,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     0.746,
+     1.246
+    ],
+    "q_eff_em": [
+     0.029,
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 23.2,
+    "W_aux_dis_em": [
+     23.2,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.992,
+    "q_eff_dist": 0.029,
+    "R_debit": 0.014558232931726908
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 7.5,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     1.618,
+     1.45
+    ],
+    "q_eff_em": [
+     1.384,
+     0.784
+    ]
+   },
+   "expect": {
+    "W_circ": 5.950186045721531,
+    "W_aux_dis_em": [
+     3.7984582505897597,
+     2.1517277951317713
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 3.068,
+    "q_eff_dist": 2.168,
+    "R_debit": 0.7066492829204694
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 331.6,
+    "W_aux_am": 81.4,
+    "q_nom_em": [
+     0.923,
+     0.948
+    ],
+    "q_eff_em": [
+     0.03,
+     0.125
+    ]
+   },
+   "expect": {
+    "W_circ": 331.6,
+    "W_aux_dis_em": [
+     79.93548387096774,
+     333.06451612903226
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.871,
+    "q_eff_dist": 0.155,
+    "R_debit": 0.08284339925173703
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 270.8,
+    "W_aux_am": 142.3,
+    "q_nom_em": [
+     1.862,
+     1.177
+    ],
+    "q_eff_em": [
+     0.199,
+     0.091
+    ]
+   },
+   "expect": {
+    "W_circ": 270.8,
+    "W_aux_dis_em": [
+     283.4720689655172,
+     129.62793103448277
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 3.039,
+    "q_eff_dist": 0.29,
+    "R_debit": 0.09542612701546561
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 86,
+    "W_aux_am": 22.7,
+    "q_nom_em": [
+     1.583,
+     1.967
+    ],
+    "q_eff_em": [
+     0,
+     0.846
+    ]
+   },
+   "expect": {
+    "W_circ": 86,
+    "W_aux_dis_em": [
+     0,
+     108.7
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 3.55,
+    "q_eff_dist": 0.846,
+    "R_debit": 0.23830985915492958
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 51.2,
+    "W_aux_am": 346.5,
+    "q_nom_em": [
+     1.462,
+     1.727
+    ],
+    "q_eff_em": [
+     0.823,
+     0.407
+    ]
+   },
+   "expect": {
+    "W_circ": 21.242062396856696,
+    "W_aux_dis_em": [
+     246.05830679074234,
+     121.68375560611437
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 3.189,
+    "q_eff_dist": 1.23,
+    "R_debit": 0.3857008466603951
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 242.3,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     0.538,
+     1.102,
+     1.904
+    ],
+    "q_eff_em": [
+     0,
+     0,
+     0.787
+    ]
+   },
+   "expect": {
+    "W_circ": 63.980909613273965,
+    "W_aux_dis_em": [
+     0,
+     0,
+     63.980909613273965
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 3.544,
+    "q_eff_dist": 0.787,
+    "R_debit": 0.22206546275395034
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 268.1,
+    "W_aux_am": 356.7,
+    "q_nom_em": [
+     1.457,
+     0.231
+    ],
+    "q_eff_em": [
+     0,
+     0.126
+    ]
+   },
+   "expect": {
+    "W_circ": 47.529387301676515,
+    "W_aux_dis_em": [
+     0,
+     404.2293873016765
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.688,
+    "q_eff_dist": 0.126,
+    "R_debit": 0.07464454976303317
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 127.1,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     0.834
+    ],
+    "q_eff_em": [
+     0.765
+    ]
+   },
+   "expect": {
+    "W_circ": 116.65698606467582,
+    "W_aux_dis_em": [
+     116.65698606467582
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 0.834,
+    "q_eff_dist": 0.765,
+    "R_debit": 0.9172661870503597
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "none",
+    "P_circ_nom": 205.8,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     1.892,
+     1.648
+    ],
+    "q_eff_em": [
+     0.041,
+     1.071
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 3.54,
+    "q_eff_dist": 1.112,
+    "R_debit": 0.31412429378531076
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "none",
+    "P_circ_nom": 353.3,
+    "W_aux_am": 277.4,
+    "q_nom_em": [
+     0.818
+    ],
+    "q_eff_em": [
+     0.565
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     277.4
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 0.818,
+    "q_eff_dist": 0.565,
+    "R_debit": 0.6907090464547677
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 281,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     1.576,
+     1.051
+    ],
+    "q_eff_em": [
+     1.433,
+     0.849
+    ]
+   },
+   "expect": {
+    "W_circ": 255.82522500293985,
+    "W_aux_dis_em": [
+     160.6474791539057,
+     95.17774584903415
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 2.627,
+    "q_eff_dist": 2.282,
+    "R_debit": 0.8686714883897982
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 326.4,
+    "W_aux_am": 102,
+    "q_nom_em": [
+     1.064,
+     0.69,
+     1.109
+    ],
+    "q_eff_em": [
+     0,
+     0.266,
+     0.952
+    ]
+   },
+   "expect": {
+    "W_circ": 147.3140867124526,
+    "W_aux_dis_em": [
+     0,
+     54.44790399467356,
+     194.86618271777905
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 2.863,
+    "q_eff_dist": 1.218,
+    "R_debit": 0.4254278728606357
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 138.3,
+    "W_aux_am": 113.1,
+    "q_nom_em": [
+     0.98,
+     1.496
+    ],
+    "q_eff_em": [
+     0.456,
+     0.332
+    ]
+   },
+   "expect": {
+    "W_circ": 138.3,
+    "W_aux_dis_em": [
+     145.48020304568527,
+     105.91979695431472
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 2.476,
+    "q_eff_dist": 0.788,
+    "R_debit": 0.3182552504038772
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "none",
+    "P_circ_nom": 148.4,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     0.395,
+     1.186,
+     1.492
+    ],
+    "q_eff_em": [
+     0.152,
+     1.051,
+     1.406
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 3.073,
+    "q_eff_dist": 2.609,
+    "R_debit": 0.8490074845427921
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 249,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     1.281,
+     1.696,
+     1.621
+    ],
+    "q_eff_em": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 4.598,
+    "q_eff_dist": 0,
+    "R_debit": 0
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "none",
+    "P_circ_nom": 393.5,
+    "W_aux_am": 340.8,
+    "q_nom_em": [
+     0.265,
+     1.17
+    ],
+    "q_eff_em": [
+     0,
+     0.618
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     0,
+     340.8
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.435,
+    "q_eff_dist": 0.618,
+    "R_debit": 0.43066202090592337
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "none",
+    "P_circ_nom": 275.9,
+    "W_aux_am": 109.9,
+    "q_nom_em": [
+     0.396,
+     0.599
+    ],
+    "q_eff_em": [
+     0,
+     0.531
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     0,
+     109.9
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 0.995,
+    "q_eff_dist": 0.531,
+    "R_debit": 0.5336683417085427
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 347.3,
+    "W_aux_am": 127.2,
+    "q_nom_em": [
+     1.563
+    ],
+    "q_eff_em": [
+     1.015
+    ]
+   },
+   "expect": {
+    "W_circ": 347.3,
+    "W_aux_dis_em": [
+     474.5
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.563,
+    "q_eff_dist": 1.015,
+    "R_debit": 0.6493921944977608
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 64.4,
+    "W_aux_am": 349,
+    "q_nom_em": [
+     0.445,
+     1.438,
+     0.098
+    ],
+    "q_eff_em": [
+     0.261,
+     0,
+     0.006
+    ]
+   },
+   "expect": {
+    "W_circ": 16.92922425300166,
+    "W_aux_dis_em": [
+     357.7060956181027,
+     0,
+     8.223128634898913
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.981,
+    "q_eff_dist": 0.267,
+    "R_debit": 0.1347804139323574
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 160.1,
+    "W_aux_am": 164.6,
+    "q_nom_em": [
+     1.499,
+     1.384
+    ],
+    "q_eff_em": [
+     0,
+     0.789
+    ]
+   },
+   "expect": {
+    "W_circ": 160.1,
+    "W_aux_dis_em": [
+     0,
+     324.7
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 2.883,
+    "q_eff_dist": 0.789,
+    "R_debit": 0.2736732570239334
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "none",
+    "P_circ_nom": 273.6,
+    "W_aux_am": 295.6,
+    "q_nom_em": [
+     1.111
+    ],
+    "q_eff_em": [
+     0.508
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     295.6
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.111,
+    "q_eff_dist": 0.508,
+    "R_debit": 0.45724572457245727
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 253.7,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     0.204,
+     1.32
+    ],
+    "q_eff_em": [
+     0.116,
+     0.414
+    ]
+   },
+   "expect": {
+    "W_circ": 96.43574798469733,
+    "W_aux_dis_em": [
+     21.106692011745075,
+     75.32905597295226
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.524,
+    "q_eff_dist": 0.53,
+    "R_debit": 0.34776902887139105
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 270.8,
+    "W_aux_am": 343.3,
+    "q_nom_em": [
+     0.728
+    ],
+    "q_eff_em": [
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     343.3
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 0.728,
+    "q_eff_dist": 0,
+    "R_debit": 0
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 254.9,
+    "W_aux_am": 160.9,
+    "q_nom_em": [
+     1.724,
+     0.856
+    ],
+    "q_eff_em": [
+     0,
+     0.279
+    ]
+   },
+   "expect": {
+    "W_circ": 254.9,
+    "W_aux_dis_em": [
+     0,
+     415.8
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 2.58,
+    "q_eff_dist": 0.279,
+    "R_debit": 0.10813953488372093
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "none",
+    "P_circ_nom": 344,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     1.46
+    ],
+    "q_eff_em": [
+     0.938
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.46,
+    "q_eff_dist": 0.938,
+    "R_debit": 0.6424657534246575
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 110.8,
+    "W_aux_am": 147.1,
+    "q_nom_em": [
+     0.105,
+     1.725
+    ],
+    "q_eff_em": [
+     0.105,
+     1.725
+    ]
+   },
+   "expect": {
+    "W_circ": 110.8,
+    "W_aux_dis_em": [
+     14.797540983606558,
+     243.10245901639345
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.83,
+    "q_eff_dist": 1.83,
+    "R_debit": 1
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 129.7,
+    "W_aux_am": 380.8,
+    "q_nom_em": [
+     1.1,
+     1.381,
+     0.847
+    ],
+    "q_eff_em": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     125.86538461538461,
+     158.01826923076922,
+     96.91634615384615
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 3.328,
+    "q_eff_dist": 0,
+    "R_debit": 0
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "none",
+    "P_circ_nom": 289.2,
+    "W_aux_am": 341.7,
+    "q_nom_em": [
+     0.965,
+     1.109
+    ],
+    "q_eff_em": [
+     0.259,
+     0.414
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     131.50118870728085,
+     210.19881129271917
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 2.074,
+    "q_eff_dist": 0.673,
+    "R_debit": 0.3244937319189971
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 393.2,
+    "W_aux_am": 216.2,
+    "q_nom_em": [
+     1.603,
+     0.333,
+     0.47
+    ],
+    "q_eff_em": [
+     0.689,
+     0.082,
+     0.382
+    ]
+   },
+   "expect": {
+    "W_circ": 240.7886242332878,
+    "W_aux_dis_em": [
+     273.08340164504364,
+     32.500491922922464,
+     151.40473066532172
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 2.406,
+    "q_eff_dist": 1.153,
+    "R_debit": 0.4792186201163757
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 287.7,
+    "W_aux_am": 201.8,
+    "q_nom_em": [
+     0.118,
+     1.96,
+     1.985
+    ],
+    "q_eff_em": [
+     0.087,
+     0.277,
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 38.423598781913114,
+    "W_aux_dis_em": [
+     57.416079928644066,
+     182.80751885326904,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 4.063,
+    "q_eff_dist": 0.364,
+    "R_debit": 0.08958897366477972
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 65.1,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     0.631
+    ],
+    "q_eff_em": [
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 0.631,
+    "q_eff_dist": 0,
+    "R_debit": 0
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 141.3,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     1.383,
+     0.595
+    ],
+    "q_eff_em": [
+     0.352,
+     0.345
+    ]
+   },
+   "expect": {
+    "W_circ": 54.307293316101365,
+    "W_aux_dis_em": [
+     27.426351861216183,
+     26.880941454885182
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.978,
+    "q_eff_dist": 0.697,
+    "R_debit": 0.352376137512639
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 293.6,
+    "W_aux_am": 132,
+    "q_nom_em": [
+     0.592,
+     0.164
+    ],
+    "q_eff_em": [
+     0.592,
+     0.164
+    ]
+   },
+   "expect": {
+    "W_circ": 293.6,
+    "W_aux_dis_em": [
+     333.27407407407406,
+     92.32592592592593
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 0.756,
+    "q_eff_dist": 0.756,
+    "R_debit": 1
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 276,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     0.923,
+     0.732
+    ],
+    "q_eff_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.655,
+    "q_eff_dist": 0,
+    "R_debit": 0
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 18.7,
+    "W_aux_am": 190.3,
+    "q_nom_em": [
+     0.852
+    ],
+    "q_eff_em": [
+     0.754
+    ]
+   },
+   "expect": {
+    "W_circ": 18.7,
+    "W_aux_dis_em": [
+     209
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 0.852,
+    "q_eff_dist": 0.754,
+    "R_debit": 0.8849765258215962
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 110.7,
+    "W_aux_am": 185.8,
+    "q_nom_em": [
+     1.58,
+     0.732
+    ],
+    "q_eff_em": [
+     0,
+     0.437
+    ]
+   },
+   "expect": {
+    "W_circ": 110.7,
+    "W_aux_dis_em": [
+     0,
+     296.5
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 2.312,
+    "q_eff_dist": 0.437,
+    "R_debit": 0.18901384083044984
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 47.2,
+    "W_aux_am": 325.7,
+    "q_nom_em": [
+     1.113,
+     0.108
+    ],
+    "q_eff_em": [
+     0.261,
+     0.005
+    ]
+   },
+   "expect": {
+    "W_circ": 17.089104824943607,
+    "W_aux_dis_em": [
+     336.3457005989108,
+     6.443404226032775
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.221,
+    "q_eff_dist": 0.266,
+    "R_debit": 0.21785421785421785
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 31.4,
+    "W_aux_am": 379.1,
+    "q_nom_em": [
+     1.846,
+     1.023,
+     0.769
+    ],
+    "q_eff_em": [
+     1.712,
+     0.969,
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 25.618423117483236,
+    "W_aux_dis_em": [
+     258.4401120392135,
+     146.27831107826978,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 3.638,
+    "q_eff_dist": 2.681,
+    "R_debit": 0.7369433754810335
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 120.2,
+    "W_aux_am": 337.1,
+    "q_nom_em": [
+     0.693,
+     1.536,
+     1.624
+    ],
+    "q_eff_em": [
+     0.215,
+     0,
+     1.065
+    ]
+   },
+   "expect": {
+    "W_circ": 57.65607952712645,
+    "W_aux_dis_em": [
+     66.30668523307202,
+     0,
+     328.44939429405446
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 3.853,
+    "q_eff_dist": 1.28,
+    "R_debit": 0.3322086685699455
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 121.2,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     1.267,
+     1.456
+    ],
+    "q_eff_em": [
+     0.161,
+     0.596
+    ]
+   },
+   "expect": {
+    "W_circ": 38.30033005732587,
+    "W_aux_dis_em": [
+     8.145776934252927,
+     30.154553123072947
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 2.723,
+    "q_eff_dist": 0.757,
+    "R_debit": 0.27800220345207494
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 320.9,
+    "W_aux_am": 42.9,
+    "q_nom_em": [
+     1.316,
+     0.542
+    ],
+    "q_eff_em": [
+     1.135,
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 199.9971587951614,
+    "W_aux_dis_em": [
+     242.8971587951614,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.858,
+    "q_eff_dist": 1.135,
+    "R_debit": 0.6108719052744886
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "none",
+    "P_circ_nom": 28.9,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     0.387,
+     1.665,
+     1.749
+    ],
+    "q_eff_em": [
+     0.372,
+     1.593,
+     0.666
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 3.801,
+    "q_eff_dist": 2.631,
+    "R_debit": 0.6921862667719021
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 316.1,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     1.731,
+     1.478,
+     0.094
+    ],
+    "q_eff_em": [
+     0,
+     0.041,
+     0.003
+    ]
+   },
+   "expect": {
+    "W_circ": 11.289256129252568,
+    "W_aux_dis_em": [
+     0,
+     10.519534120439893,
+     0.7697220088126752
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 3.303,
+    "q_eff_dist": 0.044,
+    "R_debit": 0.013321223130487435
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 357.8,
+    "W_aux_am": 17.5,
+    "q_nom_em": [
+     0.69,
+     1.241
+    ],
+    "q_eff_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     6.253236664940445,
+     11.246763335059555
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.931,
+    "q_eff_dist": 0,
+    "R_debit": 0
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 118.7,
+    "W_aux_am": 299.9,
+    "q_nom_em": [
+     1.125,
+     1.659
+    ],
+    "q_eff_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     121.18803879310344,
+     178.71196120689655
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 2.784,
+    "q_eff_dist": 0,
+    "R_debit": 0
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 369.1,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     0.443
+    ],
+    "q_eff_em": [
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 0.443,
+    "q_eff_dist": 0,
+    "R_debit": 0
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 257.9,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     1.91
+    ],
+    "q_eff_em": [
+     0.537
+    ]
+   },
+   "expect": {
+    "W_circ": 110.68241361925128,
+    "W_aux_dis_em": [
+     110.68241361925128
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.91,
+    "q_eff_dist": 0.537,
+    "R_debit": 0.281151832460733
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 282.1,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     0.11,
+     0.829
+    ],
+    "q_eff_em": [
+     0.035,
+     0.152
+    ]
+   },
+   "expect": {
+    "W_circ": 282.1,
+    "W_aux_dis_em": [
+     52.79946524064171,
+     229.3005347593583
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 0.939,
+    "q_eff_dist": 0.187,
+    "R_debit": 0.19914802981895632
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 174.5,
+    "W_aux_am": 27,
+    "q_nom_em": [
+     1.808,
+     1.885
+    ],
+    "q_eff_em": [
+     1.457,
+     1.768
+    ]
+   },
+   "expect": {
+    "W_circ": 159.42718291933448,
+    "W_aux_dis_em": [
+     84.22462186464196,
+     102.20256105469251
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 3.693,
+    "q_eff_dist": 3.225,
+    "R_debit": 0.8732737611697806
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 286,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     0.802
+    ],
+    "q_eff_em": [
+     0.373
+    ]
+   },
+   "expect": {
+    "W_circ": 139.51192908682557,
+    "W_aux_dis_em": [
+     139.51192908682557
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 0.802,
+    "q_eff_dist": 0.373,
+    "R_debit": 0.46508728179551123
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 314.6,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     0.975,
+     0.052
+    ],
+    "q_eff_em": [
+     0.333,
+     0.003
+    ]
+   },
+   "expect": {
+    "W_circ": 314.6,
+    "W_aux_dis_em": [
+     311.79107142857146,
+     2.8089285714285714
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.027,
+    "q_eff_dist": 0.336,
+    "R_debit": 0.32716650438169426
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 229.9,
+    "W_aux_am": 333.3,
+    "q_nom_em": [
+     1.803,
+     0.601
+    ],
+    "q_eff_em": [
+     1.398,
+     0.193
+    ]
+   },
+   "expect": {
+    "W_circ": 154.3112769922421,
+    "W_aux_dis_em": [
+     428.46044326533905,
+     59.15083372690303
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 2.404,
+    "q_eff_dist": 1.591,
+    "R_debit": 0.6618136439267887
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 25.4,
+    "W_aux_am": 73.4,
+    "q_nom_em": [
+     1.099
+    ],
+    "q_eff_em": [
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     73.4
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.099,
+    "q_eff_dist": 0,
+    "R_debit": 0
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 339.2,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     0.638,
+     0.375
+    ],
+    "q_eff_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.013,
+    "q_eff_dist": 0,
+    "R_debit": 0
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 114.1,
+    "W_aux_am": 217.3,
+    "q_nom_em": [
+     1.619,
+     1.711
+    ],
+    "q_eff_em": [
+     0.678,
+     1.211
+    ]
+   },
+   "expect": {
+    "W_circ": 114.1,
+    "W_aux_dis_em": [
+     118.94610905240869,
+     212.4538909475913
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 3.33,
+    "q_eff_dist": 1.889,
+    "R_debit": 0.5672672672672673
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 81.7,
+    "W_aux_am": 276.8,
+    "q_nom_em": [
+     1.74,
+     1.216
+    ],
+    "q_eff_em": [
+     0.18,
+     1.156
+    ]
+   },
+   "expect": {
+    "W_circ": 38.86633599248307,
+    "W_aux_dis_em": [
+     42.529895567849515,
+     273.1364404246336
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 2.956,
+    "q_eff_dist": 1.336,
+    "R_debit": 0.4519621109607578
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 314.3,
+    "W_aux_am": 79.2,
+    "q_nom_em": [
+     0.438,
+     1.452
+    ],
+    "q_eff_em": [
+     0,
+     1.03
+    ]
+   },
+   "expect": {
+    "W_circ": 209.69818009337956,
+    "W_aux_dis_em": [
+     0,
+     288.89818009337955
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.89,
+    "q_eff_dist": 1.03,
+    "R_debit": 0.544973544973545
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 76.9,
+    "W_aux_am": 88.4,
+    "q_nom_em": [
+     1.102,
+     0.406
+    ],
+    "q_eff_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     64.6,
+     23.8
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.508,
+    "q_eff_dist": 0,
+    "R_debit": 0
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 116.1,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     1.356
+    ],
+    "q_eff_em": [
+     1.339
+    ]
+   },
+   "expect": {
+    "W_circ": 115.12760710294506,
+    "W_aux_dis_em": [
+     115.12760710294506
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.356,
+    "q_eff_dist": 1.339,
+    "R_debit": 0.9874631268436578
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "none",
+    "P_circ_nom": 388.3,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     1.767,
+     1.813,
+     0.825
+    ],
+    "q_eff_em": [
+     1.652,
+     0.503,
+     0.017
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 4.405,
+    "q_eff_dist": 2.172,
+    "R_debit": 0.49307604994324633
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 171.2,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     1.229,
+     0.611
+    ],
+    "q_eff_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.84,
+    "q_eff_dist": 0,
+    "R_debit": 0
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "none",
+    "P_circ_nom": 285.8,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     1.205,
+     1.017
+    ],
+    "q_eff_em": [
+     0.41,
+     0.696
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 2.222,
+    "q_eff_dist": 1.106,
+    "R_debit": 0.4977497749774977
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 44.9,
+    "W_aux_am": 8.1,
+    "q_nom_em": [
+     0.346,
+     0.812
+    ],
+    "q_eff_em": [
+     0,
+     0.548
+    ]
+   },
+   "expect": {
+    "W_circ": 22.239310662943083,
+    "W_aux_dis_em": [
+     0,
+     30.339310662943085
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.158,
+    "q_eff_dist": 0.548,
+    "R_debit": 0.47322970639032813
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "none",
+    "P_circ_nom": 386,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     0.146,
+     0.488,
+     1.77
+    ],
+    "q_eff_em": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 2.404,
+    "q_eff_dist": 0,
+    "R_debit": 0
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 205.2,
+    "W_aux_am": 346.9,
+    "q_nom_em": [
+     0.139,
+     0.089,
+     0.334
+    ],
+    "q_eff_em": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     85.7991103202847,
+     54.93612099644128,
+     206.16476868327402
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 0.562,
+    "q_eff_dist": 0,
+    "R_debit": 0
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "none",
+    "P_circ_nom": 222.4,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     0.632,
+     0.745
+    ],
+    "q_eff_em": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.377,
+    "q_eff_dist": 0,
+    "R_debit": 0
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 268.7,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     0.756,
+     1.796,
+     0.876
+    ],
+    "q_eff_em": [
+     0.696,
+     0,
+     0.238
+    ]
+   },
+   "expect": {
+    "W_circ": 268.7,
+    "W_aux_dis_em": [
+     200.2304068522484,
+     0,
+     68.46959314775161
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 3.428,
+    "q_eff_dist": 0.934,
+    "R_debit": 0.2724620770128355
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "none",
+    "P_circ_nom": 356.5,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     1.372
+    ],
+    "q_eff_em": [
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.372,
+    "q_eff_dist": 0,
+    "R_debit": 0
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 350.6,
+    "W_aux_am": 229.9,
+    "q_nom_em": [
+     0.521
+    ],
+    "q_eff_em": [
+     0.35
+    ]
+   },
+   "expect": {
+    "W_circ": 350.6,
+    "W_aux_dis_em": [
+     580.5
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 0.521,
+    "q_eff_dist": 0.35,
+    "R_debit": 0.6717850287907869
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 323,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     0.769,
+     0.726
+    ],
+    "q_eff_em": [
+     0.024,
+     0.585
+    ]
+   },
+   "expect": {
+    "W_circ": 323,
+    "W_aux_dis_em": [
+     12.729064039408867,
+     310.27093596059115
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.495,
+    "q_eff_dist": 0.609,
+    "R_debit": 0.40735785953177256
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 129.3,
+    "W_aux_am": 366,
+    "q_nom_em": [
+     0.729,
+     0.473,
+     0.557
+    ],
+    "q_eff_em": [
+     0.305,
+     0.373,
+     0.533
+    ]
+   },
+   "expect": {
+    "W_circ": 90.05153846027281,
+    "W_aux_dis_em": [
+     114.8602140630745,
+     140.4683929361534,
+     200.72293146104494
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.759,
+    "q_eff_dist": 1.211,
+    "R_debit": 0.6884593519044911
+   }
+  },
+  {
+   "id": "random-91",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "none",
+    "P_circ_nom": 220.7,
+    "W_aux_am": 185.8,
+    "q_nom_em": [
+     1.38,
+     1.337,
+     1.101
+    ],
+    "q_eff_em": [
+     0.642,
+     0.869,
+     0.14
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     72.24930345245306,
+     97.795396729255,
+     15.755299818291943
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 3.818,
+    "q_eff_dist": 1.651,
+    "R_debit": 0.4324253535882661
+   }
+  },
+  {
+   "id": "random-92",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 70.9,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     1.104,
+     1.526
+    ],
+    "q_eff_em": [
+     0,
+     0.174
+    ]
+   },
+   "expect": {
+    "W_circ": 11.597789847446572,
+    "W_aux_dis_em": [
+     0,
+     11.597789847446572
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 2.63,
+    "q_eff_dist": 0.174,
+    "R_debit": 0.0661596958174905
+   }
+  },
+  {
+   "id": "random-93",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "none",
+    "P_circ_nom": 388.2,
+    "W_aux_am": 248.2,
+    "q_nom_em": [
+     0.923,
+     1.608
+    ],
+    "q_eff_em": [
+     0.036,
+     0.212
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     36.02903225806452,
+     212.17096774193547
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 2.531,
+    "q_eff_dist": 0.248,
+    "R_debit": 0.09798498617147372
+   }
+  },
+  {
+   "id": "random-94",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "none",
+    "P_circ_nom": 64.1,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     0.681,
+     0.322
+    ],
+    "q_eff_em": [
+     0.216,
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.003,
+    "q_eff_dist": 0.216,
+    "R_debit": 0.21535393818544366
+   }
+  },
+  {
+   "id": "random-95",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "none",
+    "P_circ_nom": 204.9,
+    "W_aux_am": 273.3,
+    "q_nom_em": [
+     1.79
+    ],
+    "q_eff_em": [
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     273.3
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.79,
+    "q_eff_dist": 0,
+    "R_debit": 0
+   }
+  },
+  {
+   "id": "random-96",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 97.6,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     1.277,
+     0.522,
+     1.952
+    ],
+    "q_eff_em": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 3.751,
+    "q_eff_dist": 0,
+    "R_debit": 0
+   }
+  },
+  {
+   "id": "random-97",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "none",
+    "P_circ_nom": 167.9,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     1.84,
+     1.254
+    ],
+    "q_eff_em": [
+     1.84,
+     1.254
+    ]
+   },
+   "expect": {
+    "W_circ": 0,
+    "W_aux_dis_em": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 3.094,
+    "q_eff_dist": 3.094,
+    "R_debit": 1
+   }
+  },
+  {
+   "id": "random-98",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "reduced-pressure",
+    "P_circ_nom": 273.4,
+    "W_aux_am": 350.4,
+    "q_nom_em": [
+     0.409,
+     1.36
+    ],
+    "q_eff_em": [
+     0.277,
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 55.13131289438181,
+    "W_aux_dis_em": [
+     405.5313128943818,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 1.769,
+    "q_eff_dist": 0.277,
+    "R_debit": 0.1565856416054268
+   }
+  },
+  {
+   "id": "random-99",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-speed",
+    "P_circ_nom": 211.1,
+    "W_aux_am": 0,
+    "q_nom_em": [
+     1.125,
+     1.461
+    ],
+    "q_eff_em": [
+     0.276,
+     0
+    ]
+   },
+   "expect": {
+    "W_circ": 211.1,
+    "W_aux_dis_em": [
+     211.1,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 2.586,
+    "q_eff_dist": 0.276,
+    "R_debit": 0.10672853828306264
+   }
+  },
+  {
+   "id": "random-100",
+   "origin": "evaluator",
+   "given": {
+    "id_circ": "constant-pressure",
+    "P_circ_nom": 184.9,
+    "W_aux_am": 196.3,
+    "q_nom_em": [
+     1.367,
+     1.819
+    ],
+    "q_eff_em": [
+     0.721,
+     1.748
+    ]
+   },
+   "expect": {
+    "W_circ": 155.99851234850522,
+    "W_aux_dis_em": [
+     102.8785854205234,
+     249.41992692798183
+    ]
+   },
+   "intermediate": {
+    "q_nom_dist": 3.186,
+    "q_eff_dist": 2.469,
+    "R_debit": 0.7749529190207156
+   }
+  }
+ ]
+}

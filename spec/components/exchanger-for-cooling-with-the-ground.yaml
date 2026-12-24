@@ -1,0 +1,290 @@
+id: exchanger-for-cooling-with-the-ground
+title: Exchanger that cools the cold water of a building with the ground
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.30
+  sheet: 8.30 C_GEN_Echangeur_Geocooling
+summary: >
+  The ground is often cool enough in summer to cool the cold water of a building without a compressor. Water from probes or from ground water passes through a heat exchanger, or straight through the pipes of the building. This is called geocooling. Only pumps use electricity.
+  A cooling machine or a cold network takes over when the ground is too warm or cannot do it all. This component treats the ground as the first cooler of that generation. For one hour it gives the cold that the ground supplies, what is left for the next cooler, the heat that goes into the ground, and the electricity of the pump of its own.
+how_often: { is: hour }
+how_to_use: >
+  Use it for a building with a cooling system. Cooling with the ground alone, in rooms without such a system, is another sheet (8.31). The edition of 2012 has no sheet like this one.
+  Run it once per hour in the cooling season, before the other cooler. The generation is a cascade (p. 963), and the ground always comes first (p. 964). Its demand Q_req comes from demand-on-a-machine-that-cools, and Q_rest is what the next cooler is asked for.
+  The temperature of the source comes from heat-pump-water-source, with this exchanger as a generator of that source: give phi_rejet to it for the next hour, and set delta_theta_Cond_FR there to dtheta_amont. See the readings source-after-an-hour-of-rest and difference-on-the-side-of-the-ground.
+  tau_charge goes to heat-pump-source-pumps, which gives the electricity of the pumps of the source. The pumps that send cold water to the rooms are in the sheets of distribution. Neither is in W_aux_pro (p. 970).
+  P_ngen_fr is the same in every hour. The caller needs it before the first one, to share the demand and the pumps.
+  Table 253 also lists the air around the exchanger, for losses. No equation uses it, so the exchanger loses nothing.
+  Page 968 names chapter 8.30 as the source of its method for the exchanger. It means sheet 8.26 (pp. 921 and 922).
+
+constants:
+  rho_e: { unit: kg/m**3, value: '1000', table: '253', page: 966, meaning: density of water }
+  c_e: { unit: J/(kg*K), value: '4190', table: '253', page: 966, meaning: 'specific heat of water. Sheet 8.26 has 4180 (p. 918)' }
+  s_per_h: { unit: s/h, value: '3600', eq: '1576', page: 968, meaning: the printed 3600 }
+  facteur: { unit: '1', value: '3600', basis: 'Ours, for the reading seconds-or-hours', meaning: what is missing in the printed equations. Only an option that is not chosen uses it }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The equations compare Wh with W' }
+  dtheta_max: { unit: K, value: '8', table: '253', page: '964, 965', meaning: 'largest nominal difference that the table allows, on both sides. The name is ours' }
+  theta_lim_max: { unit: degC, value: '25', table: '253', page: 965, meaning: 'highest limit for the source that the table allows. The name is ours' }
+  theta_r_aval_nom: { unit: degC, value: '20', section: 8.30.3.7, page: 970, meaning: water that comes back from the building in the nominal test }
+  theta_r_amont_nom: { unit: degC, value: '10', section: 8.30.3.7, page: 970, meaning: water that comes from the ground then }
+
+inputs:
+  Is_Echangeur_Intermediaire: { unit: choice, one_of: ['no', 'yes'], meaning: 'whether an exchanger stands between the water of the ground and that of the building, 0 or 1 (Eqs. 1569 and 1570). Without one the same water runs through both' }
+  Type_Association: { unit: choice, one_of: [base-and-complement, alternating], meaning: 'what happens if the ground cannot do it all: it still cools as much as it can, or it stops and the next cooler does everything. See the reading number-of-the-association. A machine on the same source needs the second (pp. 963 and 964)' }
+  Q_req: { unit: Wh, from: demand-on-a-machine-that-cools, meaning: 'cold asked of the generation in this hour, zero or positive, printed Qreq,fr' }
+  theta_aval: { unit: degC, from: demand-and-temperature-for-cooling.theta_aval_fr, meaning: 'mean of the cold water that leaves for the building and that comes back' }
+  theta_amont: { unit: degC, from: heat-pump-water-source, meaning: 'mean of the water that comes from the ground and that goes back' }
+  W_aux_am: { unit: Wh, from: heat-pump-source-pumps.W_aux_am_gnr, collect: { own: generator }, meaning: 'electricity of the pumps of the source in this hour, the part of this exchanger. It follows from tau_charge, and only eta_eff takes it: find all other results first' }
+  q_v_aval_nom: { unit: m**3/h, meaning: 'nominal flow of the cold water of the building (Table 253, p. 964)' }
+  dtheta_aval: { unit: K, meaning: 'nominal difference between that water when it comes back and when it leaves (Table 253, p. 964)' }
+  q_v_amont_nom: { unit: m**3/h, meaning: 'nominal flow of the water of the ground through the exchanger (Table 253, p. 964). No effect without an exchanger, but give a number above 0' }
+  dtheta_amont: { unit: K, meaning: 'by how much that water warms, nominally (Table 253, p. 965)' }
+  theta_r_source_lim: { unit: degC, meaning: 'the ground cools only while its water is colder than this (Table 253, p. 965). It must leave room for the difference between the two sides of the exchanger (p. 967)' }
+  UA_geo_nom: { unit: W/K, meaning: 'size of the exchanger: the heat that it passes for each kelvin between the two sides (Table 253, p. 965). No effect without an exchanger' }
+  R_dim: { unit: '1', meaning: 'number of equal exchangers that count as this one (Table 253, p. 965). See the reading several-equal-exchangers' }
+  P_cprim_nom: { unit: W, meaning: 'power of a pump of the exchanger itself, for example beside a small tank. 0 without one (pp. 965 and 970)' }
+
+equations:
+  nombre: { unit: '1', basis: 'Ours, for the reading several-equal-exchangers. The equations do not have it', is: '1', meaning: number of exchangers that share the demand }
+  Q_req_act: { unit: Wh, basis: 'Ours, like Eq. 1467 (p. 937) for a network', is: Q_req / nombre, meaning: cold asked of one exchanger }
+  theta_r_aval: { unit: degC, eq: '1571', page: 967, is: theta_aval + dtheta_aval / 2, meaning: water that comes back from the building }
+  theta_r_amont: { unit: degC, eq: '1572', page: 967, is: theta_amont - dtheta_amont / 2, meaning: 'water that comes from the ground' }
+  Is_On: { unit: '1', eq: '1573', page: 967, is: 1 if theta_r_amont < theta_r_source_lim and theta_r_amont < theta_r_aval else 0, meaning: '1 if the ground is cold enough to cool' }
+  q_v_aval:
+    unit: m**3/h
+    eq: '1574, 1582'
+    page: '968, 969'
+    is: min(Q_req_act * s_per_h / (one_hour * rho_e * c_e * dtheta_aval) / facteur, q_v_aval_nom)
+    meaning: 'cold water that needs to flow for this demand, at most the nominal flow. See the reading seconds-or-hours'
+  q_v_min: { unit: m**3/h, basis: 'The MIN in Eqs. 1576, 1577 and 1580. The name is ours', is: 'min(q_v_aval, q_v_amont_nom)', meaning: 'the smaller of the two flows. The side of the ground always has its nominal flow (Eq. 1575)' }
+  NUT: { unit: '1', eq: '1576', page: 968, is: s_per_h * UA_geo_nom / (rho_e * c_e * q_v_min) if q_v_min > 0 else 0, meaning: 'size of the exchanger against the flow. The 0 without flow is ours, here and in the next lines, and has no effect' }
+  C: { unit: '1', eq: '1577', page: 968, is: 'q_v_min / max(q_v_aval, q_v_amont_nom)', meaning: ratio of the two flows }
+  epsilon_geo: { unit: '1', eq: '1578, 1579', page: '968, 969', is: NUT / (NUT + 1) if C == 1 else (1 - exp(-NUT * (1 - C))) / (1 - C * exp(-NUT * (1 - C))), meaning: 'part of the greatest possible exchange that takes place, for flows against each other' }
+  theta_d_aval_pc: { unit: degC, eq: '1580', page: 969, is: theta_r_aval + epsilon_geo * (q_v_min / q_v_aval) * (theta_r_amont - theta_r_aval) if q_v_aval > 0 else theta_r_aval, meaning: 'cold water behind the exchanger' }
+  P_echangeur: { unit: W, eq: '1581', page: 969, is: q_v_aval * rho_e * c_e * (theta_r_aval - theta_d_aval_pc) / s_per_h * facteur, meaning: 'most that the exchanger can give in this hour, if the ground is cold enough. The name is ours' }
+  P_direct: { unit: W, eq: '1588', page: 970, is: 0 * P_cprim_nom, meaning: 'the same without an exchanger. The page prints 0. The name is ours. See the reading cooling-without-an-exchanger' }
+  P_possible: { unit: W, eq: '1581, 1588', page: '969, 970', is: "max(0 * P_cprim_nom, P_echangeur if Is_Echangeur_Intermediaire == 'yes' else P_direct)", meaning: 'most that the ground can give. It is never below 0 (p. 969). The name is ours. See the reading what-the-condition-does' }
+  P_max: { unit: W, eq: '1587', page: 970, is: "0 * P_possible if Type_Association == 'alternating' and Q_req_act > P_possible * one_hour else P_possible", meaning: 'the same after the choice between the two coolers' }
+  Q_fou: { unit: Wh, eq: '1589', page: 970, is: 'nombre * min(Q_req_act, P_max * one_hour)', meaning: 'cold that the ground supplies in this hour' }
+  Q_rest: { unit: Wh, eq: '1590', page: 970, is: Q_req - Q_fou, meaning: cold that is left for the next cooler }
+  tau_charge: { unit: '1', eq: '1591', page: 970, is: 'min(1, abs(Q_fou / (nombre * P_max * one_hour))) if P_max > 0 else 0', meaning: 'load: the cold given as part of the most that was possible' }
+  phi_rejet: { unit: W, eq: '1592', page: 970, is: Q_fou / one_hour, meaning: 'heat that goes into the ground, zero or positive. The page prints Wh, the same number' }
+  W_aux_pro: { unit: Wh, eq: '1593', page: 970, is: nombre * q_v_aval / q_v_aval_nom * P_cprim_nom * one_hour, meaning: 'electricity of the pump of the exchanger. See the reading pump-while-the-ground-rests' }
+  Q_cef_2_50: { unit: Wh, eq: '1594', page: 970, is: W_aux_pro, meaning: 'electricity for cooling, printed Qcef{fr;elec}. It is W_aux_pro a second time: count it once' }
+  eta_eff: { unit: '1', eq: '1595', page: 970, is: Q_fou / (W_aux_pro + W_aux_am) if W_aux_pro + W_aux_am > 0 else 0, meaning: 'cold given for each unit of electricity, pumps of the source included. The 0 without electricity is ours' }
+  q_v_min_nom: { unit: m**3/h, basis: 'Section 8.30.3.7, p. 970. The name is ours', is: 'min(q_v_aval_nom, q_v_amont_nom)', meaning: the smaller of the two nominal flows }
+  NUT_nom: { unit: '1', basis: 'Eq. 1576 with nominal flows, p. 970', is: s_per_h * UA_geo_nom / (rho_e * c_e * q_v_min_nom), meaning: NUT in the nominal test }
+  C_nom: { unit: '1', basis: 'Eq. 1577 with nominal flows, p. 970', is: 'q_v_min_nom / max(q_v_aval_nom, q_v_amont_nom)', meaning: C in the nominal test }
+  epsilon_nom: { unit: '1', basis: 'Eqs. 1578 and 1579 with nominal flows, p. 970', is: NUT_nom / (NUT_nom + 1) if C_nom == 1 else (1 - exp(-NUT_nom * (1 - C_nom))) / (1 - C_nom * exp(-NUT_nom * (1 - C_nom))), meaning: efficiency in the nominal test }
+  P_ngen_fr:
+    unit: W
+    basis: 'Section 8.30.3.7, p. 970, with Eqs. 1580 and 1581'
+    is: "(epsilon_nom * q_v_min_nom if Is_Echangeur_Intermediaire == 'yes' else q_v_aval_nom) * rho_e * c_e * (theta_r_aval_nom - theta_r_amont_nom) / s_per_h"
+    meaning: 'nominal power of one exchanger, with water of 20 °C from the building and 10 °C from the ground. See the reading nominal-power-without-an-exchanger'
+
+outputs: [P_ngen_fr, Q_fou, Q_rest, tau_charge, phi_rejet, W_aux_pro, Q_cef_2_50, eta_eff]
+
+readings:
+  seconds-or-hours:
+    kind: error
+    question: Do the equations for the flow and for the power take 3600 seconds in an hour into account?
+    where: Eqs. 1574, 1581 and 1582, pp. 968 and 969, against Eq. 1576 and Table 253
+    options:
+      as-printed:
+        says: No. The flow is 3600 times too small, and the power is calculated from it as if it were in m³/s.
+        effect: as-printed
+      per-hour:
+        says: Yes. The flow is in m³/h, as in the table.
+        sets:
+          q_v_aval: min(Q_req_act * s_per_h / (one_hour * rho_e * c_e * dtheta_aval), q_v_aval_nom)
+          P_echangeur: q_v_aval * rho_e * c_e * (theta_r_aval - theta_d_aval_pc) / s_per_h
+    chosen: per-hour
+    because: >
+      Reason C, broken units. Table 253 (pp. 964 and 966) gives all flows in m³/h, and Eq. 1576 has the factor 3600 that this needs. The power divided by heat per cubic metre is a flow per second. The same equations compare it with the nominal flow, which is per hour. As printed that limit never acts, and almost any exchanger looks perfect, because it seems to get 3600 times less water. The nominal power on p. 970 is given in words, not by an equation, so the factor is in it with both options. Two judges who saw only the pages chose this apart from each other, 98 and 97 % sure.
+    status: Shown from the units. No official correction known.
+  several-equal-exchangers:
+    kind: gap
+    question: What does the number of equal exchangers change?
+    where: Rdim in Table 253, p. 965. No equation of the sheet uses it
+    options:
+      not-used:
+        says: Nothing. All values are those of the exchangers together.
+        effect: as-printed
+      each-its-part:
+        says: Each gets an equal part of the demand, and the results are added. Flows, size, pump and nominal power are those of one.
+        sets:
+          nombre: R_dim
+    chosen: each-its-part
+    because: >
+      The sheets of other generators do the same with this number: Eq. 1467 divides the demand by it and Eq. 1469 multiplies the result (p. 937). The control of the generation multiplies the nominal power by it too (Eq. 1017, p. 674), so that is the power of one. The table gives 1 as the usual value.
+    status: No official answer known. No effect with one exchanger.
+  what-the-condition-does:
+    kind: gap
+    question: What happens if the water of the ground is not cold enough?
+    where: Eq. 1573, p. 967. No later equation uses Is_On
+    options:
+      not-used:
+        says: Nothing. Only the power decides, and it is never below 0.
+        effect: as-printed
+      it-stops:
+        says: The ground does not cool in this hour.
+        sets:
+          P_possible: "(P_echangeur if Is_Echangeur_Intermediaire == 'yes' else P_direct) if Is_On == 1 else 0 * P_cprim_nom"
+    chosen: it-stops
+    because: >
+      Page 967 calls it the condition to start, and p. 964 says that the next cooler takes over alone when the temperature of the source stops the ground. Page 966 calls Is_On the possible start in this hour. Without it the limit that the project sets to let the ground recover would do nothing. Two judges who saw only the pages chose this apart from each other, both 95 % sure.
+    status: Settled by pp. 964 and 967.
+  cooling-without-an-exchanger:
+    kind: contradiction
+    question: Does the ground cool at all if there is no exchanger?
+    where: Section 8.30.3.6.2 and Eq. 1588, p. 970, against pp. 963 and 964 and Eqs. 1582 to 1586, p. 969
+    options:
+      as-printed:
+        says: No. Its power is 0 in every hour.
+        effect: as-printed
+      it-cools:
+        says: Yes. The water of the ground runs through the building, so it leaves at the temperature at which it comes from the ground.
+        sets:
+          P_direct: q_v_aval * rho_e * c_e * (theta_r_aval - theta_r_amont) / s_per_h
+    chosen: it-cools
+    because: >
+      Reason A. Page 963 says that without an exchanger the ground and the other cooler are joined directly, and p. 964 describes how the ground then cools the water, partly or alone. Equations 1585 and 1586 give the two temperatures that such a system needs, and with those the power follows as in Eq. 1581. Eq. 1587, which stops the ground if it cannot do it all, stands under the case with an exchanger. We apply it here too, because p. 964 describes both ways to work together without that limit. With a power of 0 these equations, the condition for this case in Eq. 1573 and the nominal power on p. 970 would serve nothing. Against it, p. 970 is clear: the sentence and the equation both say that it is never used. It could mean the exchanger and not the ground. Two judges who saw only the pages chose this apart from each other, 68 and 75 % sure.
+    status: No official correction known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-printed
+      against: 'Page 970 says in words and in Eq. 1588 that without an exchanger the power is 0 for both ways to work together.'
+  pump-while-the-ground-rests:
+    kind: contradiction
+    question: Does the pump of the exchanger use electricity in an hour in which the ground does not cool?
+    where: Eq. 1593, p. 970, against pp. 963, 966 and 969
+    options:
+      as-printed:
+        says: Yes. It follows the demand, whoever meets it.
+        effect: as-printed
+      it-rests:
+        says: No. No water of the building runs through the exchanger then.
+        sets:
+          W_aux_pro: nombre * q_v_aval / q_v_aval_nom * P_cprim_nom * one_hour if P_max > 0 else 0 * P_cprim_nom * one_hour
+    chosen: it-rests
+    because: >
+      Reason A. Table 253 (p. 966) defines the flow in Eq. 1593 as the water in the exchanger. Page 963 says that the water passes it by when the next cooler takes over, and p. 969 calls it stopped. The flow in the exchanger is then 0. Against it, Eq. 1593 has no condition, and Eq. 1574 gives the flow from the demand alone. Two judges who saw only the pages chose this apart from each other, both 65 % sure. In an hour in which the ground cools a part, the pump counts as printed.
+    status: No official correction known. No effect without a pump of the exchanger itself.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-printed
+      against: 'Eq. 1593 (p. 970) has no condition, and Eq. 1574 gives the flow from the demand.'
+  source-after-an-hour-of-rest:
+    kind: gap
+    question: Which mean temperature has the water of the ground in an hour after one without cooling?
+    where: Eq. 1572, p. 967, with the two lines below Eq. 1427, p. 923
+    options:
+      as-when-it-cools:
+        says: That of a source that takes heat. Use the option as-in-cooling of the reading difference-after-an-hour-of-rest of heat-pump-water-source.
+      as-that-sheet-gives-it:
+        says: That of the water that comes in, without any difference.
+        effect: elsewhere
+        in: heat-pump-water-source
+    chosen: as-when-it-cools
+    because: >
+      Equation 1572 always takes half of the difference off. If the mean has no such half in it, the water would come out of the ground colder than the ground itself. With 12 °C and 5 K it would be 9.5 °C in the first hour and 12 °C in the next. Sheet 8.26 says nothing for an hour after rest. The input decides, so no formula changes. Two judges who saw only the pages chose this apart from each other, both 80 % sure.
+    status: No official answer known. It counts for the first hour after each rest.
+  difference-on-the-side-of-the-ground:
+    kind: gap
+    question: Must the source and the exchanger have the same difference between the water that goes into the ground and the water that comes out?
+    where: Eq. 1572, p. 967, with Eq. 1427, p. 923
+    options:
+      the-same:
+        says: Yes. Give delta_theta_Cond_FR of the source the value of dtheta_amont.
+      each-its-own:
+        says: No. The source keeps its own, 5 K by default.
+        effect: elsewhere
+        in: caller
+    chosen: the-same
+    because: >
+      One water runs through both. The source adds half of its difference to the temperature of the ground, and Eq. 1572 takes half of dtheta_amont off again. Only if the two are equal does the exchanger get water as warm as the ground. The judges of source-after-an-hour-of-rest both added this unasked. The input decides, so no formula changes.
+    status: No official answer known. No effect if both are 5 K.
+  number-of-the-association:
+    kind: contradiction
+    question: Which way to work together does the number 1 mean?
+    where: Table 253, p. 965, against pp. 969 and 970
+    options:
+      by-the-table:
+        says: The ground and the next cooler alternate. 0 is base and complement.
+      by-the-pages-after-it:
+        says: The ground gives the base and the next cooler the rest. 2 is alternating.
+        effect: elsewhere
+        in: caller
+    chosen: by-the-table
+    because: >
+      The table defines the input. It allows 0 and 1 only, so a 2 cannot occur, and it gives 0 as the usual value. Against it, both pages use 1 and 2 in the same way, like the first and second case on pp. 963 and 964. Two judges who saw only the pages chose this apart from each other, 80 and 76 % sure. The input here is a word, so no formula changes.
+    status: No official answer known. It counts for whoever reads the number from a file.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: by-the-pages-after-it
+      against: 'Page 970 names base and complement with the number 1, and p. 969 alternating with the number 2.'
+  nominal-power-without-an-exchanger:
+    kind: gap
+    question: What is the nominal power if there is no exchanger?
+    where: Section 8.30.3.7, p. 970, against Eq. 1588
+    options:
+      from-the-nominal-flow:
+        says: That of the nominal flow of the building, cooled from 20 to 10 °C.
+      zero:
+        says: 0, as Eq. 1588 has for every hour.
+        sets:
+          P_ngen_fr: "(epsilon_nom * q_v_min_nom if Is_Echangeur_Intermediaire == 'yes' else 0 * q_v_aval_nom) * rho_e * c_e * (theta_r_aval_nom - theta_r_amont_nom) / s_per_h"
+    chosen: from-the-nominal-flow
+    because: >
+      Page 970 asks for this power with the nominal flow of the water circuit if there is no exchanger. The flow on the side of the ground is then that of the building (Eq. 1584), and Eqs. 1585 and 1586 give the temperatures.
+    status: Page 970 names the flow. That the water leaves as cold as the ground, so that the efficiency is 1, follows from Eq. 1585.
+
+domain:
+  - { require: Q_req >= 0, because: the demand for cold is counted as positive }
+  - { require: q_v_aval_nom > 0 and q_v_amont_nom > 0, because: the equations divide by them }
+  - { require: dtheta_aval > 0 and dtheta_aval <= dtheta_max, because: 'Eq. 1574 divides by it, and Table 253 (p. 964) ends at 8' }
+  - { require: dtheta_amont >= 0 and dtheta_amont <= dtheta_max, because: 'Table 253, p. 965, goes from 0 to 8' }
+  - { require: theta_r_source_lim >= 0 and theta_r_source_lim <= theta_lim_max, because: 'Table 253, p. 965, goes from 0 to 25' }
+  - { require: UA_geo_nom >= 0 and P_cprim_nom >= 0, because: 'Table 253, p. 965, starts at 0' }
+  - { require: R_dim >= 1 and R_dim == floor(R_dim), because: it counts exchangers }
+  - { require: W_aux_am >= 0, because: pumps use electricity }
+
+properties:
+  - name: the ground and the next cooler meet the demand together
+    zero: Q_fou + Q_rest - Q_req
+  - name: the heat that the water of the building loses goes into the ground
+    zero: phi_rejet * one_hour - Q_fou
+  - name: the ground never gives more than the flow and the two temperatures allow
+    true: Q_fou * s_per_h <= max(0, theta_r_aval - theta_r_amont) * rho_e * c_e * q_v_aval_nom * R_dim * one_hour * 1.000000001
+  - name: no cold and no electricity for its own pump when the source is too warm
+    when: theta_amont - dtheta_amont / 2 >= theta_r_source_lim
+    true: Q_fou == 0 and W_aux_pro == 0 and tau_charge == 0
+  - name: with alternating coolers one of them does everything
+    when: Type_Association == 'alternating'
+    true: Q_fou == 0 or Q_rest == 0
+  - name: the load lies between 0 and 1
+    true: tau_charge >= 0 and tau_charge <= 1
+  - name: a colder source never cools less
+    rises: { by: '-1', of: [theta_amont], outputs: [Q_fou] }
+  - name: a larger exchanger never cools less
+    rises: { by: '200', of: [UA_geo_nom], outputs: [Q_fou, P_ngen_fr] }
+  - name: on another scale of temperature nothing changes
+    shift: { by: '3', of: [theta_aval, theta_amont, theta_r_source_lim], outputs: [] }
+  - name: two equal exchangers do twice the work of one, each with half of the demand
+    scale: { by: '2', of: [Q_req, R_dim, W_aux_am], grows: [Q_fou, Q_rest, phi_rejet, W_aux_pro, Q_cef_2_50] }
+  - name: the efficiency of the exchanger fits its size in the nominal test
+    when: Is_Echangeur_Intermediaire == 'yes' and C_nom != 1 and NUT_nom * (1 - C_nom) < 5
+    zero: (P_ngen_fr * s_per_h / (rho_e * c_e * q_v_min_nom * (theta_r_aval_nom - theta_r_amont_nom)) - 1) + (1 - epsilon_nom * C_nom) * exp(-UA_geo_nom * s_per_h / (rho_e * c_e) * (1 / q_v_min_nom - 1 / max(q_v_aval_nom, q_v_amont_nom)))
+  - name: twice the building with twice the exchanger
+    scale: { by: '2', of: [Q_req, W_aux_am, q_v_aval_nom, q_v_amont_nom, UA_geo_nom, P_cprim_nom], grows: [P_ngen_fr, Q_fou, Q_rest, phi_rejet, W_aux_pro, Q_cef_2_50] }
+
+accuracy:
+  absolute: '1e-6'
+  relative: 'yes'
+  basis: >
+    Eq. 1579 subtracts numbers that are nearly equal if the two flows are nearly equal. Doubles keep the results to this accuracy.

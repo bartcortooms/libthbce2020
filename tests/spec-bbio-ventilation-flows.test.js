@@ -36,7 +36,8 @@ describe('spec: volume of air that ventilation moves in the Bbio calculation', (
     })
   }
 
-  for (const { id, given } of cases.filter(({ given: g, expect: e }) => e === 'refused' && (isHome(g) || g.SREF_gr <= 0))) {
+  // The library has no input for the hours at the high flow of the installed devices (Dugd_projet).
+  for (const { id, given } of cases.filter(({ given: g, expect: e }) => e === 'refused' && g.Dugd_projet >= 0 && g.Dugd_projet <= 168 && (isHome(g) || g.SREF_gr <= 0))) {
     it(`stops on ${id}`, () => expect(() => flows(given)).toThrow(/non-negative|positive finite area/))
   }
 })

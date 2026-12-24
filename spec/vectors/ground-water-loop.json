@@ -1,0 +1,8185 @@
+{
+ "component": "ground-water-loop",
+ "version": "0.1.2",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-winter-water-control",
+   "why": "winter, both tests met, two units",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 9.26216780126209,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     5.05016007085389,
+     5.79576243004688
+    ],
+    "theta_eau_in_PH": 8.00199394450902,
+    "theta_eau_out_PH": 9.02670598654984,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     29.2719298245614,
+     17.7280701754386
+    ]
+   }
+  },
+  {
+   "id": "reader-winter-water-control-P4-0-40-in-the-heating-season",
+   "why": "winter, both tests met, two units",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 9.26216780126209,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     5.05815538501022,
+     5.80446321309936
+    ],
+    "theta_eau_in_PH": 8.01278220447457,
+    "theta_eau_out_PH": 9.03846380148562,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     29.2719298245614,
+     17.7280701754386
+    ]
+   },
+   "readings": {
+    "exponent-in-the-season": "by-season"
+   }
+  },
+  {
+   "id": "reader-winter-outdoor-control",
+   "why": "winter, control 0",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 9.26216780126209,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     5.05016007085389,
+     5.79576243004688
+    ],
+    "theta_eau_in_PH": 8.00199394450902,
+    "theta_eau_out_PH": 9.02670598654984,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     29.2719298245614,
+     17.7280701754386
+    ]
+   }
+  },
+  {
+   "id": "reader-winter-warm-hour",
+   "why": "winter, outdoor air above the threshold: pump at rest",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 12.8,
+    "theta_sol": 9.26216780126209,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     12.8,
+     12.8
+    ],
+    "theta_eau_in_PH": 9.61426261760028,
+    "theta_eau_out_PH": 9.32795625097599,
+    "Q_PH": 0.0,
+    "W_elec_PH": 0.0,
+    "W_elec_PH_S": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-winter-at-threshold",
+   "why": "winter, outdoor air exactly at the threshold: strict sign, pump at rest",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 9.5,
+    "theta_sol": 9.26216780126209,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     9.5,
+     9.5
+    ],
+    "theta_eau_in_PH": 9.28583751752614,
+    "theta_eau_out_PH": 9.26659045637066,
+    "Q_PH": 0.0,
+    "W_elec_PH": 0.0,
+    "W_elec_PH_S": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-winter-just-below-threshold",
+   "why": "winter, a hair below the threshold",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 9.499,
+    "theta_sol": 9.26216780126209,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     9.34094886525922,
+     9.32700317689974
+    ],
+    "theta_eau_in_PH": 9.28573799476854,
+    "theta_eau_out_PH": 9.26657186067533,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     29.2719298245614,
+     17.7280701754386
+    ]
+   }
+  },
+  {
+   "id": "reader-winter-ground-colder-control-1",
+   "why": "below the threshold but the ground is colder than the air: the water test stops the pump",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 9.1,
+    "theta_sol": 6.64289431172001,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     9.1,
+     9.1
+    ],
+    "theta_eau_in_PH": 6.88743224552792,
+    "theta_eau_out_PH": 6.68858590050503,
+    "Q_PH": 0.0,
+    "W_elec_PH": 0.0,
+    "W_elec_PH_S": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-winter-ground-colder-control-0",
+   "why": "same hour, control 0: the pump runs and cools the air in winter",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 9.1,
+    "theta_sol": 6.64289431172001,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     7.46023841234342,
+     7.31555356637372
+    ],
+    "theta_eau_in_PH": 6.88743224552792,
+    "theta_eau_out_PH": 6.68858590050503,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     29.2719298245614,
+     17.7280701754386
+    ]
+   }
+  },
+  {
+   "id": "reader-winter-water-equals-air",
+   "why": "AH = 0 and gm = 1, so ground = air = water: strict sign, pump at rest",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 8.25,
+    "theta_sol": 8.25,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     8.25,
+     8.25
+    ],
+    "theta_eau_in_PH": 8.25,
+    "theta_eau_out_PH": 8.25,
+    "Q_PH": 0.0,
+    "W_elec_PH": 0.0,
+    "W_elec_PH_S": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-winter-water-equals-air-control-0",
+   "why": "same, control 0: the pump runs for no heat at all",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 8.25,
+    "theta_sol": 8.25,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     8.25,
+     8.25
+    ],
+    "theta_eau_in_PH": 8.25,
+    "theta_eau_out_PH": 8.25,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     29.2719298245614,
+     17.7280701754386
+    ]
+   }
+  },
+  {
+   "id": "reader-summer-water-control",
+   "why": "summer, both tests met",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 31.2,
+    "theta_sol": 14.6019191297172,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     21.8860513582911,
+     21.232440927294
+    ],
+    "theta_eau_in_PH": 15.9817528165887,
+    "theta_eau_out_PH": 14.8597392250721,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     29.2719298245614,
+     17.7280701754386
+    ]
+   }
+  },
+  {
+   "id": "reader-summer-water-control-P4-0-40-in-the-heating-season",
+   "why": "summer, both tests met",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 31.2,
+    "theta_sol": 14.6019191297172,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     21.8860513582911,
+     21.232440927294
+    ],
+    "theta_eau_in_PH": 15.9817528165887,
+    "theta_eau_out_PH": 14.8597392250721,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     29.2719298245614,
+     17.7280701754386
+    ]
+   },
+   "readings": {
+    "exponent-in-the-season": "by-season"
+   }
+  },
+  {
+   "id": "reader-summer-outdoor-control",
+   "why": "summer, control 0",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 31.2,
+    "theta_sol": 14.6019191297172,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     21.8860513582911,
+     21.232440927294
+    ],
+    "theta_eau_in_PH": 15.9817528165887,
+    "theta_eau_out_PH": 14.8597392250721,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     29.2719298245614,
+     17.7280701754386
+    ]
+   }
+  },
+  {
+   "id": "reader-summer-between-thresholds",
+   "why": "summer, outdoor air between the two thresholds: 747 prints the winter one, the text says the summer one",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 18.3,
+    "theta_sol": 14.6019191297172,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     18.3,
+     18.3
+    ],
+    "theta_eau_in_PH": 14.9093484404592,
+    "theta_eau_out_PH": 14.6593618889168,
+    "Q_PH": 0.0,
+    "W_elec_PH": 0.0,
+    "W_elec_PH_S": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-summer-between-thresholds-P3-hiver",
+   "why": "summer, outdoor air between the two thresholds: 747 prints the winter one, the text says the summer one",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 18.3,
+    "theta_sol": 14.6019191297172,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     16.2248362766825,
+     16.0792107522392
+    ],
+    "theta_eau_in_PH": 14.9093484404592,
+    "theta_eau_out_PH": 14.6593618889168,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     29.2719298245614,
+     17.7280701754386
+    ]
+   },
+   "readings": {
+    "limit-outside-the-heating-season": "as-printed"
+   }
+  },
+  {
+   "id": "reader-summer-at-threshold",
+   "why": "summer, exactly at the summer threshold",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 21.5,
+    "theta_sol": 14.6019191297172,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     21.5,
+     21.5
+    ],
+    "theta_eau_in_PH": 15.1753712314371,
+    "theta_eau_out_PH": 14.7090678947847,
+    "Q_PH": 0.0,
+    "W_elec_PH": 0.0,
+    "W_elec_PH_S": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-summer-at-threshold-P3-hiver",
+   "why": "summer, exactly at the summer threshold",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 21.5,
+    "theta_sol": 14.6019191297172,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     17.6291687000273,
+     17.3575314158187
+    ],
+    "theta_eau_in_PH": 15.1753712314371,
+    "theta_eau_out_PH": 14.7090678947847,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     29.2719298245614,
+     17.7280701754386
+    ]
+   },
+   "readings": {
+    "limit-outside-the-heating-season": "as-printed"
+   }
+  },
+  {
+   "id": "reader-summer-cool-hour",
+   "why": "summer, below both thresholds",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 8.7,
+    "theta_sol": 14.6019191297172,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     8.7,
+     8.7
+    ],
+    "theta_eau_in_PH": 14.1112800675256,
+    "theta_eau_out_PH": 14.5102438713128,
+    "Q_PH": 0.0,
+    "W_elec_PH": 0.0,
+    "W_elec_PH_S": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-summer-cool-hour-P3-hiver",
+   "why": "summer, below both thresholds",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 8.7,
+    "theta_sol": 14.6019191297172,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     8.7,
+     8.7
+    ],
+    "theta_eau_in_PH": 14.1112800675256,
+    "theta_eau_out_PH": 14.5102438713128,
+    "Q_PH": 0.0,
+    "W_elec_PH": 0.0,
+    "W_elec_PH_S": [
+     0.0,
+     0.0
+    ]
+   },
+   "readings": {
+    "limit-outside-the-heating-season": "as-printed"
+   }
+  },
+  {
+   "id": "reader-summer-ground-warmer-control-1",
+   "why": "above the threshold but the ground is warmer",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 22.6,
+    "theta_sol": 30.9344068975958,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     22.6,
+     22.6
+    ],
+    "theta_eau_in_PH": 30.2415499650822,
+    "theta_eau_out_PH": 30.8049474981714,
+    "Q_PH": 0.0,
+    "W_elec_PH": 0.0,
+    "W_elec_PH_S": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-summer-ground-warmer-control-0",
+   "why": "same, control 0: the pump runs and warms the air in summer",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 22.6,
+    "theta_sol": 30.9344068975958,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     27.2768200739577,
+     27.6050179738846
+    ],
+    "theta_eau_in_PH": 30.2415499650822,
+    "theta_eau_out_PH": 30.8049474981714,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     29.2719298245614,
+     17.7280701754386
+    ]
+   }
+  },
+  {
+   "id": "reader-units-in-different-seasons",
+   "why": "one unit heats, one does not: the loop is in the heating season",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 9.26216780126209,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     1.0,
+     0.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     5.06114053308492,
+     4.19014077232618
+    ],
+    "theta_eau_in_PH": 8.08841542233046,
+    "theta_eau_out_PH": 9.04285372512488,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     29.2719298245614,
+     17.7280701754386
+    ]
+   }
+  },
+  {
+   "id": "reader-units-in-different-seasons-P5-loop",
+   "why": "one unit heats, one does not: the loop is in the heating season",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 9.26216780126209,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     1.0,
+     0.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     5.05016007085389,
+     5.79576243004688
+    ],
+    "theta_eau_in_PH": 8.00199394450902,
+    "theta_eau_out_PH": 9.02670598654984,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     29.2719298245614,
+     17.7280701754386
+    ]
+   },
+   "readings": {
+    "season-of-the-coil": "season-of-the-loop"
+   }
+  },
+  {
+   "id": "reader-units-in-different-seasons-warm-hour",
+   "why": "one unit in summer, but the loop follows the winter rule at 25 C",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 25.4,
+    "theta_sol": 7.99976246312921,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     0.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     25.4,
+     25.4
+    ],
+    "theta_eau_in_PH": 9.56547286715172,
+    "theta_eau_out_PH": 8.29231337669512,
+    "Q_PH": 0.0,
+    "W_elec_PH": 0.0,
+    "W_elec_PH_S": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-units-in-different-seasons-warm-hour-P5-loop",
+   "why": "one unit in summer, but the loop follows the winter rule at 25 C",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 25.4,
+    "theta_sol": 7.99976246312921,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     0.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     25.4,
+     25.4
+    ],
+    "theta_eau_in_PH": 9.73148208566276,
+    "theta_eau_out_PH": 8.32333197912057,
+    "Q_PH": 0.0,
+    "W_elec_PH": 0.0,
+    "W_elec_PH_S": [
+     0.0,
+     0.0
+    ]
+   },
+   "readings": {
+    "season-of-the-coil": "season-of-the-loop"
+   }
+  },
+  {
+   "id": "reader-winter-more-air-than-water",
+   "why": "heat capacity flow of the air above that of the water: 738 turns the ratio over",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 9.26216780126209,
+    "q_m_air_neuf": [
+     0.31,
+     0.22
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.35,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     5.11434832699615,
+     5.86561435584876
+    ],
+    "theta_eau_in_PH": 2.83024275449746,
+    "theta_eau_out_PH": 9.1211004808767,
+    "Q_PH": 0.35,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     27.4905660377358,
+     19.5094339622642
+    ]
+   },
+   "readings": {
+    "ratio-of-the-flows": "as-printed"
+   }
+  },
+  {
+   "id": "reader-winter-more-air-than-water-P2-air-over-water",
+   "why": "heat capacity flow of the air above that of the water: 738 turns the ratio over",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 9.26216780126209,
+    "q_m_air_neuf": [
+     0.31,
+     0.22
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.35,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     5.02346334908553,
+     5.76671011518131
+    ],
+    "theta_eau_in_PH": -3.26369131438813,
+    "theta_eau_out_PH": 8.98744610159636,
+    "Q_PH": 0.35,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     27.4905660377358,
+     19.5094339622642
+    ]
+   },
+   "readings": {
+    "ratio-of-the-flows": "air-over-water-without-a-limit"
+   }
+  },
+  {
+   "id": "reader-summer-more-air-than-water",
+   "why": "the same in summer",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 31.2,
+    "theta_sol": 14.6019191297172,
+    "q_m_air_neuf": [
+     0.31,
+     0.22
+    ],
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.35,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     21.8269714078107,
+     21.1692150153764
+    ],
+    "theta_eau_in_PH": 21.6313054956653,
+    "theta_eau_out_PH": 14.7560901891416,
+    "Q_PH": 0.35,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     27.4905660377358,
+     19.5094339622642
+    ]
+   },
+   "readings": {
+    "ratio-of-the-flows": "as-printed"
+   }
+  },
+  {
+   "id": "reader-summer-more-air-than-water-P2-air-over-water",
+   "why": "the same in summer",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 31.2,
+    "theta_sol": 14.6019191297172,
+    "q_m_air_neuf": [
+     0.31,
+     0.22
+    ],
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.35,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     21.9105353137891,
+     21.2586430551077
+    ],
+    "theta_eau_in_PH": 28.3156439837785,
+    "theta_eau_out_PH": 14.9026935329634,
+    "Q_PH": 0.35,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     27.4905660377358,
+     19.5094339622642
+    ]
+   },
+   "readings": {
+    "ratio-of-the-flows": "air-over-water-without-a-limit"
+   }
+  },
+  {
+   "id": "reader-winter-far-more-air-than-water",
+   "why": "air over water times the efficiency is above 1: a coil that no water flow can feed",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 9.26216780126209,
+    "q_m_air_neuf": [
+     0.31,
+     0.22
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.2,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     5.20387468872374,
+     5.96304010243465
+    ],
+    "theta_eau_in_PH": 5.62018283255998,
+    "theta_eau_out_PH": 9.25275689518196,
+    "Q_PH": 0.2,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     27.4905660377358,
+     19.5094339622642
+    ]
+   },
+   "readings": {
+    "ratio-of-the-flows": "as-printed"
+   }
+  },
+  {
+   "id": "reader-winter-far-more-air-than-water-P2-air-over-water",
+   "why": "air over water times the efficiency is above 1: a coil that no water flow can feed",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 9.26216780126209,
+    "q_m_air_neuf": [
+     0.31,
+     0.22
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.2,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     5.17183938953857,
+     5.92817815920374
+    ],
+    "theta_eau_in_PH": -12.6114926278748,
+    "theta_eau_out_PH": 9.20564616108613,
+    "Q_PH": 0.2,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     27.4905660377358,
+     19.5094339622642
+    ]
+   },
+   "readings": {
+    "ratio-of-the-flows": "air-over-water-without-a-limit"
+   }
+  },
+  {
+   "id": "reader-equal-capacity-flows",
+   "why": "both flows equal to 15 digits: Rdc = 1",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 9.26216780126209,
+    "q_m_air_neuf": [
+     0.4,
+     0.6
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.926522158193712,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     3.93625127463934,
+     4.5835675635781
+    ],
+    "theta_eau_in_PH": -0.336036232356508,
+    "theta_eau_out_PH": 7.38860481564609,
+    "Q_PH": 0.926522158193712,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     18.8,
+     28.2
+    ]
+   }
+  },
+  {
+   "id": "reader-equal-capacity-flows-P2-air-over-water",
+   "why": "both flows equal to 15 digits: Rdc = 1",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 9.26216780126209,
+    "q_m_air_neuf": [
+     0.4,
+     0.6
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.926522158193712,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     3.93625127463934,
+     4.5835675635781
+    ],
+    "theta_eau_in_PH": -0.336036232356516,
+    "theta_eau_out_PH": 7.38860481564608,
+    "Q_PH": 0.926522158193712,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     18.8,
+     28.2
+    ]
+   },
+   "readings": {
+    "ratio-of-the-flows": "air-over-water-without-a-limit"
+   }
+  },
+  {
+   "id": "reader-no-air-winter",
+   "why": "no air: 739 and 749 are 0/0; the limit eps_batt = 0 is taken",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 9.26216780126209,
+    "q_m_air_neuf": [
+     0.0,
+     0.0
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     5.21027410485822,
+     5.97000417293395
+    ],
+    "theta_eau_in_PH": 9.26216780126209,
+    "theta_eau_out_PH": 9.26216780126209,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     0.0,
+     0.0
+    ]
+   },
+   "readings": {
+    "pump-without-air": "nothing"
+   }
+  },
+  {
+   "id": "reader-no-air-winter-P8-pump-stops",
+   "why": "no air: 739 and 749 are 0/0; the limit eps_batt = 0 is taken",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 9.26216780126209,
+    "q_m_air_neuf": [
+     0.0,
+     0.0
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     -3.4,
+     -3.4
+    ],
+    "theta_eau_in_PH": 9.26216780126209,
+    "theta_eau_out_PH": 9.26216780126209,
+    "Q_PH": 0.0,
+    "W_elec_PH": 0.0,
+    "W_elec_PH_S": [
+     0.0,
+     0.0
+    ]
+   },
+   "readings": {
+    "pump-without-air": "pump-rests"
+   }
+  },
+  {
+   "id": "reader-no-air-summer-control-0",
+   "why": "no air in summer",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 31.2,
+    "theta_sol": 14.6019191297172,
+    "q_m_air_neuf": [
+     0.0,
+     0.0
+    ],
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     21.7390939039388,
+     21.0751706691275
+    ],
+    "theta_eau_in_PH": 14.6019191297172,
+    "theta_eau_out_PH": 14.6019191297172,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     0.0,
+     0.0
+    ]
+   },
+   "readings": {
+    "pump-without-air": "nothing"
+   }
+  },
+  {
+   "id": "reader-no-air-summer-control-0-P8-pump-stops",
+   "why": "no air in summer",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 31.2,
+    "theta_sol": 14.6019191297172,
+    "q_m_air_neuf": [
+     0.0,
+     0.0
+    ],
+    "Aut_ch": [
+     0.0,
+     0.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     31.2,
+     31.2
+    ],
+    "theta_eau_in_PH": 14.6019191297172,
+    "theta_eau_out_PH": 14.6019191297172,
+    "Q_PH": 0.0,
+    "W_elec_PH": 0.0,
+    "W_elec_PH_S": [
+     0.0,
+     0.0
+    ]
+   },
+   "readings": {
+    "pump-without-air": "pump-rests"
+   }
+  },
+  {
+   "id": "reader-one-unit-without-air",
+   "why": "one of two units stands still",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 9.26216780126209,
+    "q_m_air_neuf": [
+     0.071,
+     0.0
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     5.11304768921847,
+     5.86419895591422
+    ],
+    "theta_eau_in_PH": 8.49694951207882,
+    "theta_eau_out_PH": 9.11918777826245,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     47.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "reader-surface-pipe",
+   "why": "Z = 0: AH = 1, first hour of the year",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 8.58528683033442,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     4.59844021979618,
+     5.30418494507232
+    ],
+    "theta_eau_in_PH": 7.39247803437383,
+    "theta_eau_out_PH": 8.36241208793556,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     29.2719298245614,
+     17.7280701754386
+    ]
+   }
+  },
+  {
+   "id": "reader-deep-ground-below-limit",
+   "why": "Z = 13.5: AH just above 0",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 12.1860979631235,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     7.00145927107958,
+     7.91923508911602
+    ],
+    "theta_eau_in_PH": 10.6349265136373,
+    "theta_eau_out_PH": 11.8962636339406,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     29.2719298245614,
+     17.7280701754386
+    ]
+   }
+  },
+  {
+   "id": "reader-deep-ground-above-limit",
+   "why": "Z = 15.5: the polynomial is below 0, max gives 0",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 12.168,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     6.98938150621737,
+     7.9060916391189
+    ],
+    "theta_eau_in_PH": 10.6186297097108,
+    "theta_eau_out_PH": 11.8785022150255,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     29.2719298245614,
+     17.7280701754386
+    ]
+   }
+  },
+  {
+   "id": "reader-last-hour-dry-sand",
+   "why": "hour 8760, dry sand",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 9.84542182538996,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     5.43939751764866,
+     6.21934435744119
+    ],
+    "theta_eau_in_PH": 8.52720091977542,
+    "theta_eau_out_PH": 9.59911399654215,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     29.2719298245614,
+     17.7280701754386
+    ]
+   }
+  },
+  {
+   "id": "reader-wet-sand-single-unit",
+   "why": "one unit, wet sand, default 0.65",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": 31.2,
+    "theta_sol": 13.7595007183874,
+    "q_m_air_neuf": [
+     0.095
+    ],
+    "Aut_ch": [
+     0.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.65
+    ],
+    "epsilon_batt_PH_fr": [
+     0.65
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     20.0268841318294
+    ],
+    "theta_eau_in_PH": 15.1033168005485,
+    "theta_eau_out_PH": 14.0105909720452,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     47.0
+    ]
+   }
+  },
+  {
+   "id": "reader-pipe-without-wall",
+   "why": "e_p = 0: the logarithm is 0",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 9.26216780126209,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     5.21027379711573,
+     5.9700038380377
+    ],
+    "theta_eau_in_PH": 8.21803905157948,
+    "theta_eau_out_PH": 9.2621673486996,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     29.2719298245614,
+     17.7280701754386
+    ]
+   }
+  },
+  {
+   "id": "reader-laminar-flow",
+   "why": "Re below 2300: the sheet has no test and keeps the formula for turbulent flow",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 9.26216780126209,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.18,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     5.20465638575616,
+     5.96389077273465
+    ],
+    "theta_eau_in_PH": 4.03667095222154,
+    "theta_eau_out_PH": 9.25390644964142,
+    "Q_PH": 0.18,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     29.2719298245614,
+     17.7280701754386
+    ]
+   }
+  },
+  {
+   "id": "reader-no-pipe-in-the-ground",
+   "why": "L = 0: water at outdoor temperature, control 0 still runs the pump",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 9.26216780126209,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 0.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     -3.4,
+     -3.4
+    ],
+    "theta_eau_in_PH": -3.4,
+    "theta_eau_out_PH": -3.4,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     29.2719298245614,
+     17.7280701754386
+    ]
+   }
+  },
+  {
+   "id": "reader-perfect-coil",
+   "why": "eps_batt_S = 1, limit of page 362",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 9.26216780126209,
+    "q_m_air_neuf": [
+     0.1
+    ],
+    "Aut_ch": [
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     1.0
+    ],
+    "epsilon_batt_PH_fr": [
+     1.0
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": {
+    "theta_an": [
+     8.96955980360165
+    ],
+    "theta_eau_in_PH": 7.69615188747507,
+    "theta_eau_out_PH": 8.96955980360165,
+    "Q_PH": 0.9,
+    "W_elec_PH": 47.0,
+    "W_elec_PH_S": [
+     47.0
+    ]
+   }
+  },
+  {
+   "id": "reader-refused-no-pump-flow",
+   "why": "Qmax = 0",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 10.0,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.0,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-refused-no-diameter",
+   "why": "d_i = 0",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 10.0,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-refused-no-conductivity",
+   "why": "lambda_tube = 0",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 10.0,
+    "q_m_air_neuf": [
+     0.071,
+     0.043
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.0,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-refused-coil-above-1",
+   "why": "page 362",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 10.0,
+    "q_m_air_neuf": [
+     0.1
+    ],
+    "Aut_ch": [
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     1.02
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-refused-negative-flow",
+   "why": "air flow below 0",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 10.0,
+    "q_m_air_neuf": [
+     -0.01,
+     0.05
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 140.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-refused-no-exchange",
+   "why": "L = 0 and no air: 741 is 0/0",
+   "origin": "independent-reading",
+   "given": {
+    "theta_ext": -3.4,
+    "theta_sol": 10.0,
+    "q_m_air_neuf": [
+     0.0,
+     0.0
+    ],
+    "Aut_ch": [
+     1.0,
+     1.0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.74
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.61
+    ],
+    "Q_PH_max": 0.9,
+    "P_PH_max": 47.0,
+    "L_puits": 0.0,
+    "d_i": 0.0262,
+    "e_p": 0.0029,
+    "lambda_tube": 0.42,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.5,
+    "theta_ext_arret_PH_ete": 21.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "winter-day",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -3,
+    "theta_sol": 11,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.65
+    ],
+    "epsilon_batt_PH_fr": [
+     0.65
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     6.006905951149475
+    ],
+    "theta_eau_in_PH": 10.022268592333129,
+    "theta_eau_out_PH": 10.856778386383809,
+    "Q_PH": 0.6,
+    "W_elec_PH": 40,
+    "W_elec_PH_S": [
+     40
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.06,
+    "DC_airneuf": 60.24,
+    "DC_eaugly": 650.1733333333333,
+    "Rdc": 0.09265221581937125,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.65
+    ],
+    "epsilon_batt_libre": 0.06022394028259131,
+    "epsilon_batt": 0.06022394028259131,
+    "epsilon_air_S": [
+     0.65
+    ],
+    "h_i": 908.9526661307713,
+    "R_tube": 0.082617078212297,
+    "U_g": 10.407334417474708,
+    "epsilon_soleau": 0.8535164028759631,
+    "seuil": 12,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "hot-afternoon",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     21.302066699351847
+    ],
+    "theta_eau_in_PH": 15.161298390579303,
+    "theta_eau_out_PH": 14.17011116558641,
+    "Q_PH": 0.6,
+    "W_elec_PH": 40,
+    "W_elec_PH_S": [
+     40
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.06,
+    "DC_airneuf": 60.24,
+    "DC_eaugly": 650.1733333333333,
+    "Rdc": 0.09265221581937125,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.6
+    ],
+    "epsilon_batt_libre": 0.055591329491622744,
+    "epsilon_batt": 0.055591329491622744,
+    "epsilon_air_S": [
+     0.6
+    ],
+    "h_i": 908.9526661307713,
+    "R_tube": 0.082617078212297,
+    "U_g": 10.407334417474708,
+    "epsilon_soleau": 0.8535164028759631,
+    "seuil": 18,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "mild-winter-day",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 12,
+    "theta_sol": 13,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.65
+    ],
+    "epsilon_batt_PH_fr": [
+     0.65
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     12
+    ],
+    "theta_eau_in_PH": 12.93016204230951,
+    "theta_eau_out_PH": 12.989769884741701,
+    "Q_PH": 0,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.06,
+    "DC_airneuf": 60.24,
+    "DC_eaugly": 650.1733333333333,
+    "Rdc": 0.09265221581937125,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.65
+    ],
+    "epsilon_batt_libre": 0.06022394028259131,
+    "epsilon_batt": 0.06022394028259131,
+    "epsilon_air_S": [
+     0.65
+    ],
+    "h_i": 908.9526661307713,
+    "R_tube": 0.082617078212297,
+    "U_g": 10.407334417474708,
+    "epsilon_soleau": 0.8535164028759631,
+    "seuil": 12,
+    "marche": 0,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "mild-winter-day-below-the-limit",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 11.5,
+    "theta_sol": 13,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.65
+    ],
+    "epsilon_batt_PH_fr": [
+     0.65
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     12.465025637623159
+    ],
+    "theta_eau_in_PH": 12.895243063464264,
+    "theta_eau_out_PH": 12.984654827112552,
+    "Q_PH": 0.6,
+    "W_elec_PH": 40,
+    "W_elec_PH_S": [
+     40
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.06,
+    "DC_airneuf": 60.24,
+    "DC_eaugly": 650.1733333333333,
+    "Rdc": 0.09265221581937125,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.65
+    ],
+    "epsilon_batt_libre": 0.06022394028259131,
+    "epsilon_batt": 0.06022394028259131,
+    "epsilon_air_S": [
+     0.65
+    ],
+    "h_i": 908.9526661307713,
+    "R_tube": 0.082617078212297,
+    "U_g": 10.407334417474708,
+    "epsilon_soleau": 0.8535164028759631,
+    "seuil": 12,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "cool-summer-day",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 18,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     18
+    ],
+    "theta_eau_in_PH": 14.258066309017623,
+    "theta_eau_out_PH": 14.037802481241425,
+    "Q_PH": 0,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.06,
+    "DC_airneuf": 60.24,
+    "DC_eaugly": 650.1733333333333,
+    "Rdc": 0.09265221581937125,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.6
+    ],
+    "epsilon_batt_libre": 0.055591329491622744,
+    "epsilon_batt": 0.055591329491622744,
+    "epsilon_air_S": [
+     0.6
+    ],
+    "h_i": 908.9526661307713,
+    "R_tube": 0.082617078212297,
+    "U_g": 10.407334417474708,
+    "epsilon_soleau": 0.8535164028759631,
+    "seuil": 18,
+    "marche": 0,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "summer-day-between-the-two-limits",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 15,
+    "theta_sol": 13,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     15
+    ],
+    "theta_eau_in_PH": 13.12903315450881,
+    "theta_eau_out_PH": 13.018901240620712,
+    "Q_PH": 0,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.06,
+    "DC_airneuf": 60.24,
+    "DC_eaugly": 650.1733333333333,
+    "Rdc": 0.09265221581937125,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.6
+    ],
+    "epsilon_batt_libre": 0.055591329491622744,
+    "epsilon_batt": 0.055591329491622744,
+    "epsilon_air_S": [
+     0.6
+    ],
+    "h_i": 908.9526661307713,
+    "R_tube": 0.082617078212297,
+    "U_g": 10.407334417474708,
+    "epsilon_soleau": 0.8535164028759631,
+    "seuil": 18,
+    "marche": 0,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "ground-colder-than-the-winter-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 10,
+    "theta_sol": 8,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.65
+    ],
+    "epsilon_batt_PH_fr": [
+     0.65
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     10
+    ],
+    "theta_eau_in_PH": 8.139675915380982,
+    "theta_eau_out_PH": 8.0204602305166,
+    "Q_PH": 0,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.06,
+    "DC_airneuf": 60.24,
+    "DC_eaugly": 650.1733333333333,
+    "Rdc": 0.09265221581937125,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.65
+    ],
+    "epsilon_batt_libre": 0.06022394028259131,
+    "epsilon_batt": 0.06022394028259131,
+    "epsilon_air_S": [
+     0.65
+    ],
+    "h_i": 908.9526661307713,
+    "R_tube": 0.082617078212297,
+    "U_g": 10.407334417474708,
+    "epsilon_soleau": 0.8535164028759631,
+    "seuil": 12,
+    "marche": 0,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "ground-colder-than-the-winter-air-without-a-look-at-the-water",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 10,
+    "theta_sol": 8,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.65
+    ],
+    "epsilon_batt_PH_fr": [
+     0.65
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     8.71329914983579
+    ],
+    "theta_eau_in_PH": 8.139675915380982,
+    "theta_eau_out_PH": 8.0204602305166,
+    "Q_PH": 0.6,
+    "W_elec_PH": 40,
+    "W_elec_PH_S": [
+     40
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.06,
+    "DC_airneuf": 60.24,
+    "DC_eaugly": 650.1733333333333,
+    "Rdc": 0.09265221581937125,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.65
+    ],
+    "epsilon_batt_libre": 0.06022394028259131,
+    "epsilon_batt": 0.06022394028259131,
+    "epsilon_air_S": [
+     0.65
+    ],
+    "h_i": 908.9526661307713,
+    "R_tube": 0.082617078212297,
+    "U_g": 10.407334417474708,
+    "epsilon_soleau": 0.8535164028759631,
+    "seuil": 12,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "ground-warmer-than-the-summer-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 19,
+    "theta_sol": 21,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     19
+    ],
+    "theta_eau_in_PH": 20.87096684549119,
+    "theta_eau_out_PH": 20.981098759379286,
+    "Q_PH": 0,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.06,
+    "DC_airneuf": 60.24,
+    "DC_eaugly": 650.1733333333333,
+    "Rdc": 0.09265221581937125,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.6
+    ],
+    "epsilon_batt_libre": 0.055591329491622744,
+    "epsilon_batt": 0.055591329491622744,
+    "epsilon_air_S": [
+     0.6
+    ],
+    "h_i": 908.9526661307713,
+    "R_tube": 0.082617078212297,
+    "U_g": 10.407334417474708,
+    "epsilon_soleau": 0.8535164028759631,
+    "seuil": 18,
+    "marche": 0,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "ground-warmer-than-the-summer-air-without-a-look-at-the-water",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 19,
+    "theta_sol": 21,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     20.188659255627574
+    ],
+    "theta_eau_in_PH": 20.87096684549119,
+    "theta_eau_out_PH": 20.981098759379286,
+    "Q_PH": 0.6,
+    "W_elec_PH": 40,
+    "W_elec_PH_S": [
+     40
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.06,
+    "DC_airneuf": 60.24,
+    "DC_eaugly": 650.1733333333333,
+    "Rdc": 0.09265221581937125,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.6
+    ],
+    "epsilon_batt_libre": 0.055591329491622744,
+    "epsilon_batt": 0.055591329491622744,
+    "epsilon_air_S": [
+     0.6
+    ],
+    "h_i": 908.9526661307713,
+    "R_tube": 0.082617078212297,
+    "U_g": 10.407334417474708,
+    "epsilon_soleau": 0.8535164028759631,
+    "seuil": 18,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "air-as-warm-as-the-ground",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 20,
+    "theta_sol": 20,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     20
+    ],
+    "theta_eau_in_PH": 20,
+    "theta_eau_out_PH": 20,
+    "Q_PH": 0,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.06,
+    "DC_airneuf": 60.24,
+    "DC_eaugly": 650.1733333333333,
+    "Rdc": 0.09265221581937125,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.6
+    ],
+    "epsilon_batt_libre": 0.055591329491622744,
+    "epsilon_batt": 0.055591329491622744,
+    "epsilon_air_S": [
+     0.6
+    ],
+    "h_i": 908.9526661307713,
+    "R_tube": 0.082617078212297,
+    "U_g": 10.407334417474708,
+    "epsilon_soleau": 0.8535164028759631,
+    "seuil": 18,
+    "marche": 0,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "two-units",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.06,
+     0.12
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7,
+     0.8
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6,
+     0.5
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     21.467957261048962,
+     23.223297717540802
+    ],
+    "theta_eau_in_PH": 17.048774360063295,
+    "theta_eau_out_PH": 14.446595435081605,
+    "Q_PH": 0.6,
+    "W_elec_PH": 40,
+    "W_elec_PH_S": [
+     13.333333333333334,
+     26.666666666666668
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.18,
+    "DC_airneuf": 180.72,
+    "DC_eaugly": 650.1733333333333,
+    "Rdc": 0.2779566474581137,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.6,
+     0.5
+    ],
+    "epsilon_batt_libre": 0.14824354531099398,
+    "epsilon_batt": 0.14824354531099398,
+    "epsilon_air_S": [
+     0.6,
+     0.5
+    ],
+    "h_i": 908.9526661307713,
+    "R_tube": 0.082617078212297,
+    "U_g": 10.407334417474708,
+    "epsilon_soleau": 0.8535164028759631,
+    "seuil": 18,
+    "marche": 1,
+    "n_units": 2
+   }
+  },
+  {
+   "id": "units-in-two-seasons",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5,
+    "theta_sol": 11,
+    "q_m_air_neuf": [
+     0.06,
+     0.12
+    ],
+    "Aut_ch": [
+     1,
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.65,
+     0.8
+    ],
+    "epsilon_batt_PH_fr": [
+     0.65,
+     0.5
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     8.800291140670852,
+     7.923300877439117
+    ],
+    "theta_eau_in_PH": 9.952795752333461,
+    "theta_eau_out_PH": 10.846601754878234,
+    "Q_PH": 0.6,
+    "W_elec_PH": 40,
+    "W_elec_PH_S": [
+     13.333333333333334,
+     26.666666666666668
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.18,
+    "DC_airneuf": 180.72,
+    "DC_eaugly": 650.1733333333333,
+    "Rdc": 0.2779566474581137,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.65,
+     0.5
+    ],
+    "epsilon_batt_libre": 0.15287615610196256,
+    "epsilon_batt": 0.15287615610196256,
+    "epsilon_air_S": [
+     0.65,
+     0.5
+    ],
+    "h_i": 908.9526661307713,
+    "R_tube": 0.082617078212297,
+    "U_g": 10.407334417474708,
+    "epsilon_soleau": 0.8535164028759631,
+    "seuil": 12,
+    "marche": 1,
+    "n_units": 2
+   }
+  },
+  {
+   "id": "more-air-than-water",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.25
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.2,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     21.261145286116765
+    ],
+    "theta_eau_in_PH": 26.53914236773938,
+    "theta_eau_out_PH": 14.10190881019461,
+    "Q_PH": 0.2,
+    "W_elec_PH": 40,
+    "W_elec_PH_S": [
+     40
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.25,
+    "DC_airneuf": 251,
+    "DC_eaugly": 216.72444444444446,
+    "Rdc": 1.1581526977421406,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.6
+    ],
+    "epsilon_batt_libre": 0.6948916186452844,
+    "epsilon_batt": 0.6948916186452844,
+    "epsilon_air_S": [
+     0.6
+    ],
+    "h_i": 377.4368196150384,
+    "R_tube": 0.082617078212297,
+    "U_g": 8.691611078008696,
+    "epsilon_soleau": 0.9918727447854169,
+    "seuil": 18,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "coils-that-ask-more-than-the-water-can-give",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.25
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.05,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     28.114520769680347
+    ],
+    "theta_eau_in_PH": 32,
+    "theta_eau_out_PH": 14.000086989536953,
+    "Q_PH": 0.05,
+    "W_elec_PH": 40,
+    "W_elec_PH_S": [
+     40
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.25,
+    "DC_airneuf": 251,
+    "DC_eaugly": 54.181111111111115,
+    "Rdc": 4.632610790968562,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.6
+    ],
+    "epsilon_batt_libre": 2.7795664745811375,
+    "epsilon_batt": 1,
+    "epsilon_air_S": [
+     0.21586100044267376
+    ],
+    "h_i": 124.50771732475128,
+    "R_tube": 0.082617078212297,
+    "U_g": 5.526515987116308,
+    "epsilon_soleau": 0.999995167247947,
+    "seuil": 18,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "coils-that-ask-more-than-the-water-can-give-in-winter",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -5,
+    "theta_sol": 11,
+    "q_m_air_neuf": [
+     0.06,
+     0.2
+    ],
+    "Aut_ch": [
+     1,
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.65,
+     0.8
+    ],
+    "epsilon_batt_PH_fr": [
+     0.65,
+     0.5
+    ],
+    "Q_PH_max": 0.08,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     -0.4879755922024838,
+     0.553260809596943
+    ],
+    "theta_eau_in_PH": -5,
+    "theta_eau_out_PH": 10.998415919902254,
+    "Q_PH": 0.08,
+    "W_elec_PH": 40,
+    "W_elec_PH_S": [
+     9.23076923076923,
+     30.76923076923077
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.26,
+    "DC_airneuf": 261.04,
+    "DC_eaugly": 86.68977777777778,
+    "Rdc": 3.0111970141295656,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.65,
+     0.8
+    ],
+    "epsilon_batt_libre": 2.30472386850686,
+    "epsilon_batt": 1,
+    "epsilon_air_S": [
+     0.28202944781454864,
+     0.3471131665409829
+    ],
+    "h_i": 181.33943452954585,
+    "R_tube": 0.082617078212297,
+    "U_g": 6.660910316464275,
+    "epsilon_soleau": 0.9999009949938908,
+    "seuil": 12,
+    "marche": 1,
+    "n_units": 2
+   }
+  },
+  {
+   "id": "no-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     21.2
+    ],
+    "theta_eau_in_PH": 14,
+    "theta_eau_out_PH": 14,
+    "Q_PH": 0.6,
+    "W_elec_PH": 40,
+    "W_elec_PH_S": [
+     40
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0,
+    "DC_airneuf": 0,
+    "DC_eaugly": 650.1733333333333,
+    "Rdc": 0,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.6
+    ],
+    "epsilon_batt_libre": 0,
+    "epsilon_batt": 0,
+    "epsilon_air_S": [
+     0.6
+    ],
+    "h_i": 908.9526661307713,
+    "R_tube": 0.082617078212297,
+    "U_g": 10.407334417474708,
+    "epsilon_soleau": 0.8535164028759631,
+    "seuil": 18,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "no-air-in-two-units",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0,
+     0
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7,
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6,
+     0.6
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     21.2,
+     21.2
+    ],
+    "theta_eau_in_PH": 14,
+    "theta_eau_out_PH": 14,
+    "Q_PH": 0.6,
+    "W_elec_PH": 40,
+    "W_elec_PH_S": [
+     20,
+     20
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0,
+    "DC_airneuf": 0,
+    "DC_eaugly": 650.1733333333333,
+    "Rdc": 0,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.6,
+     0.6
+    ],
+    "epsilon_batt_libre": 0,
+    "epsilon_batt": 0,
+    "epsilon_air_S": [
+     0.6,
+     0.6
+    ],
+    "h_i": 908.9526661307713,
+    "R_tube": 0.082617078212297,
+    "U_g": 10.407334417474708,
+    "epsilon_soleau": 0.8535164028759631,
+    "seuil": 18,
+    "marche": 1,
+    "n_units": 2
+   }
+  },
+  {
+   "id": "one-unit-without-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0,
+     0.06
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7,
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6,
+     0.6
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     21.302066699351847,
+     21.302066699351847
+    ],
+    "theta_eau_in_PH": 15.161298390579303,
+    "theta_eau_out_PH": 14.17011116558641,
+    "Q_PH": 0.6,
+    "W_elec_PH": 40,
+    "W_elec_PH_S": [
+     0,
+     40
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.06,
+    "DC_airneuf": 60.24,
+    "DC_eaugly": 650.1733333333333,
+    "Rdc": 0.09265221581937125,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.6,
+     0.6
+    ],
+    "epsilon_batt_libre": 0.055591329491622744,
+    "epsilon_batt": 0.055591329491622744,
+    "epsilon_air_S": [
+     0.6,
+     0.6
+    ],
+    "h_i": 908.9526661307713,
+    "R_tube": 0.082617078212297,
+    "U_g": 10.407334417474708,
+    "epsilon_soleau": 0.8535164028759631,
+    "seuil": 18,
+    "marche": 1,
+    "n_units": 2
+   }
+  },
+  {
+   "id": "coil-that-does-nothing",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0
+    ],
+    "epsilon_batt_PH_fr": [
+     0
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     32
+    ],
+    "theta_eau_in_PH": 14,
+    "theta_eau_out_PH": 14,
+    "Q_PH": 0.6,
+    "W_elec_PH": 40,
+    "W_elec_PH_S": [
+     40
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.06,
+    "DC_airneuf": 60.24,
+    "DC_eaugly": 650.1733333333333,
+    "Rdc": 0.09265221581937125,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0
+    ],
+    "epsilon_batt_libre": 0,
+    "epsilon_batt": 0,
+    "epsilon_air_S": [
+     0
+    ],
+    "h_i": 908.9526661307713,
+    "R_tube": 0.082617078212297,
+    "U_g": 10.407334417474708,
+    "epsilon_soleau": 0.8535164028759631,
+    "seuil": 18,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "pipe-without-a-wall",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     21.200000671863936
+    ],
+    "theta_eau_in_PH": 15.000644988372757,
+    "theta_eau_out_PH": 14.000001119773229,
+    "Q_PH": 0.6,
+    "W_elec_PH": 40,
+    "W_elec_PH_S": [
+     40
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.06,
+    "DC_airneuf": 60.24,
+    "DC_eaugly": 650.1733333333333,
+    "Rdc": 0.09265221581937125,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.6
+    ],
+    "epsilon_batt_libre": 0.055591329491622744,
+    "epsilon_batt": 0.055591329491622744,
+    "epsilon_air_S": [
+     0.6
+    ],
+    "h_i": 908.9526661307713,
+    "R_tube": 0,
+    "U_g": 74.24453447780947,
+    "epsilon_soleau": 0.9999988809485455,
+    "seuil": 18,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "pump-without-power",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 0,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     21.302066699351847
+    ],
+    "theta_eau_in_PH": 15.161298390579303,
+    "theta_eau_out_PH": 14.17011116558641,
+    "Q_PH": 0.6,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.06,
+    "DC_airneuf": 60.24,
+    "DC_eaugly": 650.1733333333333,
+    "Rdc": 0.09265221581937125,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.6
+    ],
+    "epsilon_batt_libre": 0.055591329491622744,
+    "epsilon_batt": 0.055591329491622744,
+    "epsilon_air_S": [
+     0.6
+    ],
+    "h_i": 908.9526661307713,
+    "R_tube": 0.082617078212297,
+    "U_g": 10.407334417474708,
+    "epsilon_soleau": 0.8535164028759631,
+    "seuil": 18,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "water-too-little-for-the-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.25
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.9
+    ],
+    "Q_PH_max": 0.2,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     16.584321703913535
+    ],
+    "theta_eau_in_PH": 32,
+    "theta_eau_out_PH": 14.146290593862497,
+    "Q_PH": 0.2,
+    "W_elec_PH": 40,
+    "W_elec_PH_S": [
+     40
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.25,
+    "DC_airneuf": 251,
+    "DC_eaugly": 216.72444444444446,
+    "Rdc": 1.1581526977421406,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.9
+    ],
+    "epsilon_batt_libre": 1.0423374279679265,
+    "epsilon_batt": 1,
+    "epsilon_air_S": [
+     0.863444001770695
+    ],
+    "h_i": 377.4368196150384,
+    "R_tube": 0.082617078212297,
+    "U_g": 8.691611078008696,
+    "epsilon_soleau": 0.9918727447854169,
+    "seuil": 18,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "refused-negative-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     -0.06
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-season",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     2
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-efficiency-in-warming",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     1.1
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-efficiency-in-cooling",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     1.1
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-efficiency-in-warming",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     -0.1
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-efficiency-in-cooling",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     -0.1
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-flow",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "no-pipe-in-the-ground",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 0,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": {
+    "theta_an": [
+     32
+    ],
+    "theta_eau_in_PH": 32,
+    "theta_eau_out_PH": 32,
+    "Q_PH": 0.6,
+    "W_elec_PH": 40,
+    "W_elec_PH_S": [
+     40
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.06,
+    "DC_airneuf": 60.24,
+    "DC_eaugly": 650.1733333333333,
+    "Rdc": 0.09265221581937125,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.6
+    ],
+    "epsilon_batt_libre": 0.055591329491622744,
+    "epsilon_batt": 0.055591329491622744,
+    "epsilon_air_S": [
+     0.6
+    ],
+    "h_i": 908.9526661307713,
+    "R_tube": 0.082617078212297,
+    "U_g": 10.407334417474708,
+    "epsilon_soleau": 0,
+    "seuil": 18,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "refused-no-pipe-and-no-air",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 0,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-length",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": -1,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-diameter",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-conductivity",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-wall",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 40,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": -0.001,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-power",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.06
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": -1,
+    "L_puits": 120,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 18
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 16.8,
+    "theta_sol": 5.2,
+    "q_m_air_neuf": [
+     0.126
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.48
+    ],
+    "epsilon_batt_PH_fr": [
+     0.5
+    ],
+    "Q_PH_max": 0.54,
+    "P_PH_max": 95,
+    "L_puits": 150,
+    "d_i": 0.032,
+    "e_p": 0.003,
+    "lambda_tube": 0.35,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 14.7,
+    "theta_ext_arret_PH_ete": 18.3
+   },
+   "expect": {
+    "theta_an": [
+     16.8
+    ],
+    "theta_eau_in_PH": 6.535070661414261,
+    "theta_eau_out_PH": 5.2910156043075425,
+    "Q_PH": 0,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.126,
+    "DC_airneuf": 126.504,
+    "DC_eaugly": 585.156,
+    "Rdc": 0.2161885035785329,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.5
+    ],
+    "epsilon_batt_libre": 0.10809425178926645,
+    "epsilon_batt": 0.10809425178926645,
+    "epsilon_air_S": [
+     0.5
+    ],
+    "h_i": 574.9331373872291,
+    "R_tube": 0.07814519388997154,
+    "U_g": 10.477056410145398,
+    "epsilon_soleau": 0.9318271257559296,
+    "seuil": 18.3,
+    "marche": 0,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -3.8,
+    "theta_sol": 10.9,
+    "q_m_air_neuf": [
+     0.138,
+     0,
+     0.03
+    ],
+    "Aut_ch": [
+     1,
+     1,
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.36,
+     0.58,
+     0.37
+    ],
+    "epsilon_batt_PH_fr": [
+     0.66,
+     0.72,
+     0.45
+    ],
+    "Q_PH_max": 0.15,
+    "P_PH_max": 136,
+    "L_puits": 200,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.35,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 13.1,
+    "theta_ext_arret_PH_ete": 19.7
+   },
+   "expect": {
+    "theta_an": [
+     1.491777584507259,
+     4.725641663928362,
+     1.6387714062991272
+    ],
+    "theta_eau_in_PH": 5.380840481713053,
+    "theta_eau_out_PH": 10.89938217918683,
+    "Q_PH": 0.15,
+    "W_elec_PH": 136,
+    "W_elec_PH_S": [
+     111.71428571428571,
+     0,
+     24.285714285714285
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.168,
+    "DC_airneuf": 168.672,
+    "DC_eaugly": 162.54333333333332,
+    "Rdc": 1.0377048171769578,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.36,
+     0.58,
+     0.37
+    ],
+    "epsilon_batt_libre": 0.37542677850009226,
+    "epsilon_batt": 0.37542677850009226,
+    "epsilon_air_S": [
+     0.36,
+     0.58,
+     0.37
+    ],
+    "h_i": 299.8425583694165,
+    "R_tube": 0.09441951795691086,
+    "U_g": 7.393720495232558,
+    "epsilon_soleau": 0.9998880588953586,
+    "seuil": 13.1,
+    "marche": 1,
+    "n_units": 3
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 18,
+    "theta_sol": 6.7,
+    "q_m_air_neuf": [
+     0.129
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.71
+    ],
+    "epsilon_batt_PH_fr": [
+     0.37
+    ],
+    "Q_PH_max": 0.39,
+    "P_PH_max": 83,
+    "L_puits": 230,
+    "d_i": 0.04,
+    "e_p": 0,
+    "lambda_tube": 0.5,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12.8,
+    "theta_ext_arret_PH_ete": 19.8
+   },
+   "expect": {
+    "theta_an": [
+     18
+    ],
+    "theta_eau_in_PH": 7.981330256893367,
+    "theta_eau_out_PH": 6.700000001992013,
+    "Q_PH": 0,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.129,
+    "DC_airneuf": 129.516,
+    "DC_eaugly": 422.61266666666666,
+    "Rdc": 0.30646502155638183,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.37
+    ],
+    "epsilon_batt_libre": 0.11339205797586127,
+    "epsilon_batt": 0.11339205797586127,
+    "epsilon_air_S": [
+     0.37
+    ],
+    "h_i": 296.5623368057448,
+    "R_tube": 0,
+    "U_g": 37.26712234561399,
+    "epsilon_soleau": 0.9999999984453556,
+    "seuil": 19.8,
+    "marche": 0,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 26.2,
+    "theta_sol": 12.6,
+    "q_m_air_neuf": [
+     0.137
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.43
+    ],
+    "epsilon_batt_PH_fr": [
+     0.49
+    ],
+    "Q_PH_max": 0.76,
+    "P_PH_max": 10,
+    "L_puits": 140,
+    "d_i": 0.04,
+    "e_p": 0.003,
+    "lambda_tube": 0.5,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 6,
+    "theta_ext_arret_PH_ete": 20.6
+   },
+   "expect": {
+    "theta_an": [
+     19.57028909112603
+    ],
+    "theta_eau_in_PH": 13.777257534557911,
+    "theta_eau_out_PH": 12.669977736991894,
+    "Q_PH": 0.76,
+    "W_elec_PH": 10,
+    "W_elec_PH_S": [
+     10
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.137,
+    "DC_airneuf": 137.548,
+    "DC_eaugly": 823.5528888888889,
+    "Rdc": 0.16701781009544553,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.49
+    ],
+    "epsilon_batt_libre": 0.08183872694676832,
+    "epsilon_batt": 0.08183872694676832,
+    "epsilon_air_S": [
+     0.49
+    ],
+    "h_i": 505.72588529993646,
+    "R_tube": 0.04448760797026228,
+    "U_g": 16.604977717493,
+    "epsilon_soleau": 0.9405586841130966,
+    "seuil": 20.6,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 22.2,
+    "theta_sol": 11,
+    "q_m_air_neuf": [
+     0.237
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.59
+    ],
+    "epsilon_batt_PH_fr": [
+     0.39
+    ],
+    "Q_PH_max": 0.79,
+    "P_PH_max": 111,
+    "L_puits": 270,
+    "d_i": 0.02,
+    "e_p": 0.002,
+    "lambda_tube": 0.35,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9.1,
+    "theta_ext_arret_PH_ete": 20.4
+   },
+   "expect": {
+    "theta_an": [
+     17.84761953025126
+    ],
+    "theta_eau_in_PH": 12.249823161400863,
+    "theta_eau_out_PH": 11.040050077567335,
+    "Q_PH": 0.79,
+    "W_elec_PH": 111,
+    "W_elec_PH_S": [
+     111
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.237,
+    "DC_airneuf": 237.948,
+    "DC_eaugly": 856.0615555555555,
+    "Rdc": 0.2779566474581137,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.39
+    ],
+    "epsilon_batt_libre": 0.10840309250866435,
+    "epsilon_batt": 0.10840309250866435,
+    "epsilon_air_S": [
+     0.39
+    ],
+    "h_i": 1816.4354734974831,
+    "R_tube": 0.08290679141705032,
+    "U_g": 10.908845475515747,
+    "epsilon_soleau": 0.9679554045690397,
+    "seuil": 20.4,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 13.2,
+    "theta_sol": 17.9,
+    "q_m_air_neuf": [
+     0.058,
+     0.162
+    ],
+    "Aut_ch": [
+     1,
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.53,
+     0.54
+    ],
+    "epsilon_batt_PH_fr": [
+     0.36,
+     0.82
+    ],
+    "Q_PH_max": 0.12,
+    "P_PH_max": 75,
+    "L_puits": 80,
+    "d_i": 0.02,
+    "e_p": 0.002,
+    "lambda_tube": 0.35,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 8.9,
+    "theta_ext_arret_PH_ete": 17
+   },
+   "expect": {
+    "theta_an": [
+     13.2,
+     13.2
+    ],
+    "theta_eau_in_PH": 13.607475049199081,
+    "theta_eau_out_PH": 17.871740331116506,
+    "Q_PH": 0,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.22,
+    "DC_airneuf": 220.88,
+    "DC_eaugly": 130.03466666666668,
+    "Rdc": 1.6986239566884729,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.53,
+     0.54
+    ],
+    "epsilon_batt_libre": 0.9127787461805057,
+    "epsilon_batt": 0.9127787461805057,
+    "epsilon_air_S": [
+     0.53,
+     0.54
+    ],
+    "h_i": 402.2196636822827,
+    "R_tube": 0.08290679141705032,
+    "U_g": 8.164868178360633,
+    "epsilon_soleau": 0.9934165394010762,
+    "seuil": 8.9,
+    "marche": 0,
+    "n_units": 2
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 20.4,
+    "theta_sol": 11.5,
+    "q_m_air_neuf": [
+     0.079
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.82
+    ],
+    "epsilon_batt_PH_fr": [
+     0.62
+    ],
+    "Q_PH_max": 0.05,
+    "P_PH_max": 54,
+    "L_puits": 50,
+    "d_i": 0.02,
+    "e_p": 0.003,
+    "lambda_tube": 0.35,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 10.8,
+    "theta_ext_arret_PH_ete": 20.6
+   },
+   "expect": {
+    "theta_an": [
+     20.4
+    ],
+    "theta_eau_in_PH": 19.585063125403554,
+    "theta_eau_out_PH": 11.578321792142352,
+    "Q_PH": 0,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.079,
+    "DC_airneuf": 79.316,
+    "DC_eaugly": 54.181111111111115,
+    "Rdc": 1.4639050099460658,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.62
+    ],
+    "epsilon_batt_libre": 0.9076211061665607,
+    "epsilon_batt": 0.9076211061665607,
+    "epsilon_air_S": [
+     0.62
+    ],
+    "h_i": 199.6614888024995,
+    "R_tube": 0.11930448451620147,
+    "U_g": 5.024699570385451,
+    "epsilon_soleau": 0.9903127791425322,
+    "seuil": 20.6,
+    "marche": 0,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -3.2,
+    "theta_sol": 16.1,
+    "q_m_air_neuf": [
+     0.238,
+     0.136
+    ],
+    "Aut_ch": [
+     1,
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.73,
+     0.54
+    ],
+    "epsilon_batt_PH_fr": [
+     0.82,
+     0.4
+    ],
+    "Q_PH_max": 0.25,
+    "P_PH_max": 91,
+    "L_puits": 140,
+    "d_i": 0.02,
+    "e_p": 0,
+    "lambda_tube": 0.35,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 8.9,
+    "theta_ext_arret_PH_ete": 15.1
+   },
+   "expect": {
+    "theta_an": [
+     10.888999999191991,
+     7.2219999994022945
+    ],
+    "theta_eau_in_PH": -1.5801700733041442,
+    "theta_eau_out_PH": 16.09999999889314,
+    "Q_PH": 0.25,
+    "W_elec_PH": 91,
+    "W_elec_PH_S": [
+     57.90909090909091,
+     33.09090909090909
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.374,
+    "DC_airneuf": 375.496,
+    "DC_eaugly": 270.90555555555557,
+    "Rdc": 1.3860771486577939,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.73,
+     0.54
+    ],
+    "epsilon_batt_libre": 0.9160709882492873,
+    "epsilon_batt": 0.9160709882492873,
+    "epsilon_air_S": [
+     0.73,
+     0.54
+    ],
+    "h_i": 723.5529335183178,
+    "R_tube": 0,
+    "U_g": 45.462171608489825,
+    "epsilon_soleau": 0.9999999999373953,
+    "seuil": 8.9,
+    "marche": 1,
+    "n_units": 2
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 10.8,
+    "theta_sol": 10,
+    "q_m_air_neuf": [
+     0.067
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.78
+    ],
+    "epsilon_batt_PH_fr": [
+     0.53
+    ],
+    "Q_PH_max": 0.05,
+    "P_PH_max": 73,
+    "L_puits": 100,
+    "d_i": 0.032,
+    "e_p": 0,
+    "lambda_tube": 0.5,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 12.9,
+    "theta_ext_arret_PH_ete": 18.6
+   },
+   "expect": {
+    "theta_an": [
+     10.176000075339074
+    ],
+    "theta_eau_in_PH": 10.77472077084736,
+    "theta_eau_out_PH": 10.000000096588556,
+    "Q_PH": 0.05,
+    "W_elec_PH": 73,
+    "W_elec_PH_S": [
+     73
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.067,
+    "DC_airneuf": 67.268,
+    "DC_eaugly": 54.181111111111115,
+    "Rdc": 1.2415396919795747,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.78
+    ],
+    "epsilon_batt_libre": 0.9684009597440683,
+    "epsilon_batt": 0.9684009597440683,
+    "epsilon_air_S": [
+     0.78
+    ],
+    "h_i": 85.67977875632117,
+    "R_tube": 0,
+    "U_g": 8.613470832065838,
+    "epsilon_soleau": 0.9999998753246848,
+    "seuil": 12.9,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 2.3,
+    "theta_sol": 10,
+    "q_m_air_neuf": [
+     0,
+     0.067
+    ],
+    "Aut_ch": [
+     1,
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.72,
+     0.81
+    ],
+    "epsilon_batt_PH_fr": [
+     0.72,
+     0.53
+    ],
+    "Q_PH_max": 0.11,
+    "P_PH_max": 144,
+    "L_puits": 60,
+    "d_i": 0.02,
+    "e_p": 0,
+    "lambda_tube": 0.35,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 6.6,
+    "theta_ext_arret_PH_ete": 15
+   },
+   "expect": {
+    "theta_an": [
+     7.843982190803012,
+     8.536979964653389
+    ],
+    "theta_eau_in_PH": 6.4802215449139355,
+    "theta_eau_out_PH": 9.999975265004185,
+    "Q_PH": 0.11,
+    "W_elec_PH": 144,
+    "W_elec_PH_S": [
+     0,
+     144
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.067,
+    "DC_airneuf": 67.268,
+    "DC_eaugly": 119.19844444444445,
+    "Rdc": 0.5643362236270794,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.72,
+     0.81
+    ],
+    "epsilon_batt_libre": 0.4571123411379343,
+    "epsilon_batt": 0.4571123411379343,
+    "epsilon_air_S": [
+     0.72,
+     0.81
+    ],
+    "h_i": 375.1737548257712,
+    "R_tube": 0,
+    "U_g": 23.57286223960682,
+    "epsilon_soleau": 0.9999929725702537,
+    "seuil": 6.6,
+    "marche": 1,
+    "n_units": 2
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 10.2,
+    "theta_sol": 9.8,
+    "q_m_air_neuf": [
+     0.126,
+     0.139,
+     0.12
+    ],
+    "Aut_ch": [
+     1,
+     1,
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.72,
+     0.52,
+     0.5
+    ],
+    "epsilon_batt_PH_fr": [
+     0.41,
+     0.45,
+     0.4
+    ],
+    "Q_PH_max": 0.89,
+    "P_PH_max": 126,
+    "L_puits": 60,
+    "d_i": 0.02,
+    "e_p": 0.002,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 8.8,
+    "theta_ext_arret_PH_ete": 16.3
+   },
+   "expect": {
+    "theta_an": [
+     10.2,
+     10.2,
+     10.2
+    ],
+    "theta_eau_in_PH": 9.943868420097068,
+    "theta_eau_out_PH": 9.866429728863974,
+    "Q_PH": 0,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.385,
+    "DC_airneuf": 386.54,
+    "DC_eaugly": 964.4237777777778,
+    "Rdc": 0.4007989111287408,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.72,
+     0.52,
+     0.5
+    ],
+    "epsilon_batt_libre": 0.23215105761482907,
+    "epsilon_batt": 0.23215105761482907,
+    "epsilon_air_S": [
+     0.72,
+     0.52,
+     0.5
+    ],
+    "h_i": 1998.1602124552483,
+    "R_tube": 0.07254344248991904,
+    "U_g": 12.42104613777213,
+    "epsilon_soleau": 0.5382605243099626,
+    "seuil": 8.8,
+    "marche": 0,
+    "n_units": 3
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 19.4,
+    "theta_sol": 12.7,
+    "q_m_air_neuf": [
+     0,
+     0,
+     0
+    ],
+    "Aut_ch": [
+     0,
+     0,
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.42,
+     0.69,
+     0.5
+    ],
+    "epsilon_batt_PH_fr": [
+     0.74,
+     0.71,
+     0.81
+    ],
+    "Q_PH_max": 0.05,
+    "P_PH_max": 113,
+    "L_puits": 270,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.5,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 8.2,
+    "theta_ext_arret_PH_ete": 19.1
+   },
+   "expect": {
+    "theta_an": [
+     19.4,
+     19.4,
+     19.4
+    ],
+    "theta_eau_in_PH": 12.7,
+    "theta_eau_out_PH": 12.7,
+    "Q_PH": 0,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0,
+    "DC_airneuf": 0,
+    "DC_eaugly": 54.181111111111115,
+    "Rdc": 0,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.74,
+     0.71,
+     0.5
+    ],
+    "epsilon_batt_libre": 0,
+    "epsilon_batt": 0,
+    "epsilon_air_S": [
+     0.74,
+     0.71,
+     0.5
+    ],
+    "h_i": 124.50771732475128,
+    "R_tube": 0.0660936625698376,
+    "U_g": 6.081896002105989,
+    "epsilon_soleau": 0.9999999999999312,
+    "seuil": 8.2,
+    "marche": 0,
+    "n_units": 3
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 24.7,
+    "theta_sol": 17.1,
+    "q_m_air_neuf": [
+     0
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.54
+    ],
+    "epsilon_batt_PH_fr": [
+     0.72
+    ],
+    "Q_PH_max": 0.05,
+    "P_PH_max": 97,
+    "L_puits": 80,
+    "d_i": 0.026,
+    "e_p": 0,
+    "lambda_tube": 0.5,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 10.2,
+    "theta_ext_arret_PH_ete": 14.4
+   },
+   "expect": {
+    "theta_an": [
+     19.228
+    ],
+    "theta_eau_in_PH": 17.1,
+    "theta_eau_out_PH": 17.1,
+    "Q_PH": 0.05,
+    "W_elec_PH": 97,
+    "W_elec_PH_S": [
+     97
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0,
+    "DC_airneuf": 0,
+    "DC_eaugly": 54.181111111111115,
+    "Rdc": 0,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.72
+    ],
+    "epsilon_batt_libre": 0,
+    "epsilon_batt": 0,
+    "epsilon_air_S": [
+     0.72
+    ],
+    "h_i": 124.50771732475128,
+    "R_tube": 0,
+    "U_g": 10.169965781629504,
+    "epsilon_soleau": 0.9999996990292702,
+    "seuil": 14.4,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -3.2,
+    "theta_sol": 7.4,
+    "q_m_air_neuf": [
+     0.098
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68
+    ],
+    "epsilon_batt_PH_fr": [
+     0.5
+    ],
+    "Q_PH_max": 0.54,
+    "P_PH_max": 92,
+    "L_puits": 70,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.35,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 6.4,
+    "theta_ext_arret_PH_ete": 23.8
+   },
+   "expect": {
+    "theta_an": [
+     3.617174485681878
+    ],
+    "theta_eau_in_PH": 5.678971790496193,
+    "theta_eau_out_PH": 6.8252565965909975,
+    "Q_PH": 0.54,
+    "W_elec_PH": 92,
+    "W_elec_PH_S": [
+     92
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.098,
+    "DC_airneuf": 98.392,
+    "DC_eaugly": 585.156,
+    "Rdc": 0.1681466138944145,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.68
+    ],
+    "epsilon_batt_libre": 0.11433969744820184,
+    "epsilon_batt": 0.11433969744820184,
+    "epsilon_air_S": [
+     0.68
+    ],
+    "h_i": 835.4784943368019,
+    "R_tube": 0.09441951795691086,
+    "U_g": 9.168169881837269,
+    "epsilon_soleau": 0.6660464946273554,
+    "seuil": 6.4,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 12.2,
+    "theta_sol": 10.2,
+    "q_m_air_neuf": [
+     0.043
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.6
+    ],
+    "epsilon_batt_PH_fr": [
+     0.82
+    ],
+    "Q_PH_max": 0.05,
+    "P_PH_max": 101,
+    "L_puits": 170,
+    "d_i": 0.032,
+    "e_p": 0.003,
+    "lambda_tube": 0.5,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 9,
+    "theta_ext_arret_PH_ete": 17.1
+   },
+   "expect": {
+    "theta_an": [
+     12.2
+    ],
+    "theta_eau_in_PH": 11.156170872504209,
+    "theta_eau_out_PH": 10.200000010055854,
+    "Q_PH": 0,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.043,
+    "DC_airneuf": 43.172,
+    "DC_eaugly": 54.181111111111115,
+    "Rdc": 0.7968090560465927,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.6
+    ],
+    "epsilon_batt_libre": 0.47808543362795564,
+    "epsilon_batt": 0.47808543362795564,
+    "epsilon_air_S": [
+     0.6
+    ],
+    "h_i": 85.67977875632117,
+    "R_tube": 0.054701635722980084,
+    "U_g": 5.854840233600222,
+    "epsilon_soleau": 0.999999989483203,
+    "seuil": 9,
+    "marche": 0,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -3.1,
+    "theta_sol": 9.7,
+    "q_m_air_neuf": [
+     0.2
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68
+    ],
+    "epsilon_batt_PH_fr": [
+     0.49
+    ],
+    "Q_PH_max": 0.71,
+    "P_PH_max": 85,
+    "L_puits": 130,
+    "d_i": 0.02,
+    "e_p": 0,
+    "lambda_tube": 0.5,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 7,
+    "theta_ext_arret_PH_ete": 14.9
+   },
+   "expect": {
+    "theta_an": [
+     5.603999968421766
+    ],
+    "theta_eau_in_PH": 7.428324225206452,
+    "theta_eau_out_PH": 9.69999995356142,
+    "Q_PH": 0.71,
+    "W_elec_PH": 85,
+    "W_elec_PH_S": [
+     85
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.2,
+    "DC_airneuf": 200.8,
+    "DC_eaugly": 769.3717777777778,
+    "Rdc": 0.2609921572376655,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.68
+    ],
+    "epsilon_batt_libre": 0.1774746669216125,
+    "epsilon_batt": 0.1774746669216125,
+    "epsilon_air_S": [
+     0.68
+    ],
+    "h_i": 1667.7270797113786,
+    "R_tube": 0,
+    "U_g": 104.78638283628052,
+    "epsilon_soleau": 0.9999999795575671,
+    "seuil": 7,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 34.3,
+    "theta_sol": 9.6,
+    "q_m_air_neuf": [
+     0.221,
+     0.218,
+     0.076
+    ],
+    "Aut_ch": [
+     0,
+     0,
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.78,
+     0.77,
+     0.51
+    ],
+    "epsilon_batt_PH_fr": [
+     0.36,
+     0.82,
+     0.83
+    ],
+    "Q_PH_max": 1.69,
+    "P_PH_max": 85,
+    "L_puits": 120,
+    "d_i": 0.02,
+    "e_p": 0.003,
+    "lambda_tube": 0.35,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 7.1,
+    "theta_ext_arret_PH_ete": 20.3
+   },
+   "expect": {
+    "theta_an": [
+     27.204878796336217,
+     18.13889059165472,
+     17.94180389155295
+    ],
+    "theta_eau_in_PH": 18.064070202017145,
+    "theta_eau_out_PH": 14.59132998982283,
+    "Q_PH": 1.69,
+    "W_elec_PH": 85,
+    "W_elec_PH_S": [
+     36.47572815533981,
+     35.980582524271846,
+     12.54368932038835
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.515,
+    "DC_airneuf": 517.06,
+    "DC_eaugly": 1831.3215555555555,
+    "Rdc": 0.2823425511655396,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.36,
+     0.82,
+     0.83
+    ],
+    "epsilon_batt_libre": 0.17620368144583384,
+    "epsilon_batt": 0.17620368144583384,
+    "epsilon_air_S": [
+     0.36,
+     0.82,
+     0.83
+    ],
+    "h_i": 3337.549114517498,
+    "R_tube": 0.11930448451620147,
+    "U_g": 8.059764652409351,
+    "epsilon_soleau": 0.4102919906508688,
+    "seuil": 20.3,
+    "marche": 1,
+    "n_units": 3
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 4.2,
+    "theta_sol": 8.5,
+    "q_m_air_neuf": [
+     0,
+     0.236
+    ],
+    "Aut_ch": [
+     1,
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.68,
+     0.38
+    ],
+    "epsilon_batt_PH_fr": [
+     0.43,
+     0.77
+    ],
+    "Q_PH_max": 0.72,
+    "P_PH_max": 100,
+    "L_puits": 240,
+    "d_i": 0.02,
+    "e_p": 0.003,
+    "lambda_tube": 0.5,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12.5,
+    "theta_ext_arret_PH_ete": 23.6
+   },
+   "expect": {
+    "theta_an": [
+     7.111258914900805,
+     5.826879981856332
+    ],
+    "theta_eau_in_PH": 7.987190439243859,
+    "theta_eau_out_PH": 8.481263110148243,
+    "Q_PH": 0.72,
+    "W_elec_PH": 100,
+    "W_elec_PH_S": [
+     0,
+     100
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.236,
+    "DC_airneuf": 236.944,
+    "DC_eaugly": 780.208,
+    "Rdc": 0.3036933740746057,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.68,
+     0.38
+    ],
+    "epsilon_batt_libre": 0.11540348214835018,
+    "epsilon_batt": 0.11540348214835018,
+    "epsilon_air_S": [
+     0.68,
+     0.38
+    ],
+    "h_i": 1686.4920521061795,
+    "R_tube": 0.08351313916134104,
+    "U_g": 10.758451467083164,
+    "epsilon_soleau": 0.9634622844704182,
+    "seuil": 12.5,
+    "marche": 1,
+    "n_units": 2
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 4.3,
+    "theta_sol": 14,
+    "q_m_air_neuf": [
+     0.064,
+     0.176
+    ],
+    "Aut_ch": [
+     1,
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.32,
+     0.82
+    ],
+    "epsilon_batt_PH_fr": [
+     0.77,
+     0.85
+    ],
+    "Q_PH_max": 0.41,
+    "P_PH_max": 70,
+    "L_puits": 290,
+    "d_i": 0.026,
+    "e_p": 0.002,
+    "lambda_tube": 0.5,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 5.9,
+    "theta_ext_arret_PH_ete": 19.8
+   },
+   "expect": {
+    "theta_an": [
+     7.4039582341406165,
+     12.25389297498533
+    ],
+    "theta_eau_in_PH": 10.387475988396401,
+    "theta_eau_out_PH": 13.999869481689428,
+    "Q_PH": 0.41,
+    "W_elec_PH": 70,
+    "W_elec_PH_S": [
+     18.666666666666668,
+     51.333333333333336
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.24,
+    "DC_airneuf": 240.96,
+    "DC_eaugly": 444.2851111111111,
+    "Rdc": 0.5423544340646121,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.32,
+     0.82
+    ],
+    "epsilon_batt_libre": 0.37241671139103366,
+    "epsilon_batt": 0.37241671139103366,
+    "epsilon_air_S": [
+     0.32,
+     0.82
+    ],
+    "h_i": 670.2662516334648,
+    "R_tube": 0.04555041325206715,
+    "U_g": 15.670094785649335,
+    "epsilon_soleau": 0.9999638706040007,
+    "seuil": 5.9,
+    "marche": 1,
+    "n_units": 2
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 24.6,
+    "theta_sol": 14.6,
+    "q_m_air_neuf": [
+     0.184
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.56
+    ],
+    "epsilon_batt_PH_fr": [
+     0.68
+    ],
+    "Q_PH_max": 0.13,
+    "P_PH_max": 111,
+    "L_puits": 210,
+    "d_i": 0.02,
+    "e_p": 0,
+    "lambda_tube": 0.5,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 5.7,
+    "theta_ext_arret_PH_ete": 23
+   },
+   "expect": {
+    "theta_an": [
+     17.8
+    ],
+    "theta_eau_in_PH": 23.517419417938253,
+    "theta_eau_out_PH": 14.6,
+    "Q_PH": 0.13,
+    "W_elec_PH": 111,
+    "W_elec_PH_S": [
+     111
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.184,
+    "DC_airneuf": 184.736,
+    "DC_eaugly": 140.87088888888889,
+    "Rdc": 1.3113852085203315,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.68
+    ],
+    "epsilon_batt_libre": 0.8917419417938254,
+    "epsilon_batt": 0.8917419417938254,
+    "epsilon_air_S": [
+     0.68
+    ],
+    "h_i": 428.81797688833933,
+    "R_tube": 0,
+    "U_g": 26.94342811839289,
+    "epsilon_soleau": 1,
+    "seuil": 23,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -5.1,
+    "theta_sol": 13.5,
+    "q_m_air_neuf": [
+     0,
+     0.038
+    ],
+    "Aut_ch": [
+     0,
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.79,
+     0.73
+    ],
+    "epsilon_batt_PH_fr": [
+     0.73,
+     0.65
+    ],
+    "Q_PH_max": 0.05,
+    "P_PH_max": 47,
+    "L_puits": 80,
+    "d_i": 0.04,
+    "e_p": 0.002,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12.9,
+    "theta_ext_arret_PH_ete": 23.4
+   },
+   "expect": {
+    "theta_an": [
+     8.47635918361216,
+     8.47635918361216
+    ],
+    "theta_eau_in_PH": 3.9378661217958695,
+    "theta_eau_out_PH": 13.497752306318029,
+    "Q_PH": 0.05,
+    "W_elec_PH": 47,
+    "W_elec_PH_S": [
+     0,
+     47
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.038,
+    "DC_airneuf": 38.152,
+    "DC_eaugly": 54.181111111111115,
+    "Rdc": 0.7041568402272215,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.73,
+     0.73
+    ],
+    "epsilon_batt_libre": 0.5140344933658717,
+    "epsilon_batt": 0.5140344933658717,
+    "epsilon_air_S": [
+     0.73,
+     0.73
+    ],
+    "h_i": 57.33770593592253,
+    "R_tube": 0.03792271560708909,
+    "U_g": 5.658987821963459,
+    "epsilon_soleau": 0.9997649380660634,
+    "seuil": 12.9,
+    "marche": 1,
+    "n_units": 2
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 11.5,
+    "theta_sol": 6.4,
+    "q_m_air_neuf": [
+     0.157,
+     0.129
+    ],
+    "Aut_ch": [
+     1,
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.36,
+     0.63
+    ],
+    "epsilon_batt_PH_fr": [
+     0.53,
+     0.45
+    ],
+    "Q_PH_max": 1.07,
+    "P_PH_max": 55,
+    "L_puits": 280,
+    "d_i": 0.02,
+    "e_p": 0.003,
+    "lambda_tube": 0.35,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12,
+    "theta_ext_arret_PH_ete": 22.5
+   },
+   "expect": {
+    "theta_an": [
+     11.5,
+     11.5
+    ],
+    "theta_eau_in_PH": 7.099351057957678,
+    "theta_eau_out_PH": 6.5031604394085045,
+    "Q_PH": 0,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.286,
+    "DC_airneuf": 287.144,
+    "DC_eaugly": 1159.4757777777777,
+    "Rdc": 0.24764984789102967,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.36,
+     0.63
+    ],
+    "epsilon_batt_libre": 0.11931354035281462,
+    "epsilon_batt": 0.11931354035281462,
+    "epsilon_air_S": [
+     0.36,
+     0.63
+    ],
+    "h_i": 2315.3962407658346,
+    "R_tube": 0.11930448451620147,
+    "U_g": 7.925296062160741,
+    "epsilon_soleau": 0.8524911941796947,
+    "seuil": 12,
+    "marche": 0,
+    "n_units": 2
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 12,
+    "theta_sol": 9.1,
+    "q_m_air_neuf": [
+     0.117,
+     0.123,
+     0.211
+    ],
+    "Aut_ch": [
+     1,
+     1,
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.7,
+     0.79,
+     0.75
+    ],
+    "epsilon_batt_PH_fr": [
+     0.37,
+     0.41,
+     0.41
+    ],
+    "Q_PH_max": 1.64,
+    "P_PH_max": 123,
+    "L_puits": 190,
+    "d_i": 0.02,
+    "e_p": 0.003,
+    "lambda_tube": 0.35,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 5.5,
+    "theta_ext_arret_PH_ete": 22.8
+   },
+   "expect": {
+    "theta_an": [
+     12,
+     12,
+     12
+    ],
+    "theta_eau_in_PH": 9.940171630526526,
+    "theta_eau_out_PH": 9.455211898238408,
+    "Q_PH": 0,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.451,
+    "DC_airneuf": 452.804,
+    "DC_eaugly": 1777.1404444444445,
+    "Rdc": 0.2547935935032709,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.7,
+     0.79,
+     0.75
+    ],
+    "epsilon_batt_libre": 0.1905697892694531,
+    "epsilon_batt": 0.1905697892694531,
+    "epsilon_air_S": [
+     0.7,
+     0.79,
+     0.75
+    ],
+    "h_i": 3258.3173437402634,
+    "R_tube": 0.11930448451620147,
+    "U_g": 8.052239115816558,
+    "epsilon_soleau": 0.5772150768578066,
+    "seuil": 5.5,
+    "marche": 0,
+    "n_units": 3
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 22.8,
+    "theta_sol": 15.6,
+    "q_m_air_neuf": [
+     0.177
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.77
+    ],
+    "epsilon_batt_PH_fr": [
+     0.6
+    ],
+    "Q_PH_max": 0.07,
+    "P_PH_max": 79,
+    "L_puits": 230,
+    "d_i": 0.02,
+    "e_p": 0,
+    "lambda_tube": 0.35,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 10.1,
+    "theta_ext_arret_PH_ete": 20.1
+   },
+   "expect": {
+    "theta_an": [
+     19.726724739460238
+    ],
+    "theta_eau_in_PH": 22.8,
+    "theta_eau_out_PH": 15.6,
+    "Q_PH": 0.07,
+    "W_elec_PH": 79,
+    "W_elec_PH_S": [
+     79
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.177,
+    "DC_airneuf": 177.708,
+    "DC_eaugly": 75.85355555555556,
+    "Rdc": 2.3427774571469584,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.6
+    ],
+    "epsilon_batt_libre": 1.4056664742881753,
+    "epsilon_batt": 1,
+    "epsilon_air_S": [
+     0.42684378618607804
+    ],
+    "h_i": 261.3344921359928,
+    "R_tube": 0,
+    "U_g": 16.42013041248109,
+    "epsilon_soleau": 1,
+    "seuil": 20.1,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 16.1,
+    "theta_sol": 12.1,
+    "q_m_air_neuf": [
+     0.209
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.44
+    ],
+    "epsilon_batt_PH_fr": [
+     0.5
+    ],
+    "Q_PH_max": 0.14,
+    "P_PH_max": 47,
+    "L_puits": 250,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 10.8,
+    "theta_ext_arret_PH_ete": 14.2
+   },
+   "expect": {
+    "theta_an": [
+     14.100002819949673
+    ],
+    "theta_eau_in_PH": 14.866332183192828,
+    "theta_eau_out_PH": 12.100005639899344,
+    "Q_PH": 0.14,
+    "W_elec_PH": 47,
+    "W_elec_PH_S": [
+     47
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.209,
+    "DC_airneuf": 209.836,
+    "DC_eaugly": 151.70711111111112,
+    "Rdc": 1.3831652218748993,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.5
+    ],
+    "epsilon_batt_libre": 0.6915826109374497,
+    "epsilon_batt": 0.6915826109374497,
+    "epsilon_air_S": [
+     0.5
+    ],
+    "h_i": 283.7413927096987,
+    "R_tube": 0.082617078212297,
+    "U_g": 7.951374241987888,
+    "epsilon_soleau": 0.9999979612356832,
+    "seuil": 14.2,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 9.7,
+    "theta_sol": 14.2,
+    "q_m_air_neuf": [
+     0.172
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.79
+    ],
+    "epsilon_batt_PH_fr": [
+     0.47
+    ],
+    "Q_PH_max": 0.29,
+    "P_PH_max": 95,
+    "L_puits": 150,
+    "d_i": 0.02,
+    "e_p": 0,
+    "lambda_tube": 0.5,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 6.8,
+    "theta_ext_arret_PH_ete": 17.5
+   },
+   "expect": {
+    "theta_an": [
+     9.7
+    ],
+    "theta_eau_in_PH": 12.246444003941544,
+    "theta_eau_out_PH": 14.199999999952317,
+    "Q_PH": 0,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.172,
+    "DC_airneuf": 172.688,
+    "DC_eaugly": 314.25044444444444,
+    "Rdc": 0.5495234869286846,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.79
+    ],
+    "epsilon_batt_libre": 0.43412355467366087,
+    "epsilon_batt": 0.43412355467366087,
+    "epsilon_air_S": [
+     0.79
+    ],
+    "h_i": 814.773133438451,
+    "R_tube": 0,
+    "U_g": 51.19370580705149,
+    "epsilon_soleau": 0.9999999999755917,
+    "seuil": 6.8,
+    "marche": 0,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 11.4,
+    "theta_sol": 17.5,
+    "q_m_air_neuf": [
+     0,
+     0.084
+    ],
+    "Aut_ch": [
+     1,
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.85,
+     0.72
+    ],
+    "epsilon_batt_PH_fr": [
+     0.41,
+     0.36
+    ],
+    "Q_PH_max": 0.25,
+    "P_PH_max": 78,
+    "L_puits": 130,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.5,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 12.1,
+    "theta_ext_arret_PH_ete": 16.4
+   },
+   "expect": {
+    "theta_an": [
+     16.57821146372212,
+     15.786249710446972
+    ],
+    "theta_eau_in_PH": 16.126523750570346,
+    "theta_eau_out_PH": 17.492013486731903,
+    "Q_PH": 0.25,
+    "W_elec_PH": 78,
+    "W_elec_PH_S": [
+     0,
+     78
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.084,
+    "DC_airneuf": 84.336,
+    "DC_eaugly": 270.90555555555557,
+    "Rdc": 0.3113114451530874,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.85,
+     0.72
+    ],
+    "epsilon_batt_libre": 0.22414424051022291,
+    "epsilon_batt": 0.22414424051022291,
+    "epsilon_air_S": [
+     0.85,
+     0.72
+    ],
+    "h_i": 451.2033074395541,
+    "R_tube": 0.0660936625698376,
+    "U_g": 10.72649700291818,
+    "epsilon_soleau": 0.9941851828370444,
+    "seuil": 12.1,
+    "marche": 1,
+    "n_units": 2
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 5.1,
+    "theta_sol": 16.4,
+    "q_m_air_neuf": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.54
+    ],
+    "epsilon_batt_PH_fr": [
+     0.31
+    ],
+    "Q_PH_max": 0.05,
+    "P_PH_max": 44,
+    "L_puits": 250,
+    "d_i": 0.032,
+    "e_p": 0,
+    "lambda_tube": 0.5,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12.2,
+    "theta_ext_arret_PH_ete": 15.3
+   },
+   "expect": {
+    "theta_an": [
+     11.202
+    ],
+    "theta_eau_in_PH": 16.4,
+    "theta_eau_out_PH": 16.4,
+    "Q_PH": 0.05,
+    "W_elec_PH": 44,
+    "W_elec_PH_S": [
+     44
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0,
+    "DC_airneuf": 0,
+    "DC_eaugly": 54.181111111111115,
+    "Rdc": 0,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.54
+    ],
+    "epsilon_batt_libre": 0,
+    "epsilon_batt": 0,
+    "epsilon_air_S": [
+     0.54
+    ],
+    "h_i": 85.67977875632117,
+    "R_tube": 0,
+    "U_g": 8.613470832065838,
+    "epsilon_soleau": 1,
+    "seuil": 12.2,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 35.1,
+    "theta_sol": 9.3,
+    "q_m_air_neuf": [
+     0.113,
+     0.199,
+     0.137
+    ],
+    "Aut_ch": [
+     1,
+     0,
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.73,
+     0.71,
+     0.82
+    ],
+    "epsilon_batt_PH_fr": [
+     0.63,
+     0.73,
+     0.81
+    ],
+    "Q_PH_max": 0.32,
+    "P_PH_max": 28,
+    "L_puits": 150,
+    "d_i": 0.026,
+    "e_p": 0.002,
+    "lambda_tube": 0.35,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 14.2,
+    "theta_ext_arret_PH_ete": 18.3
+   },
+   "expect": {
+    "theta_an": [
+     35.1,
+     35.1,
+     35.1
+    ],
+    "theta_eau_in_PH": 34.606859772833474,
+    "theta_eau_out_PH": 9.478787784378046,
+    "Q_PH": 0,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.449,
+    "DC_airneuf": 450.796,
+    "DC_eaugly": 346.7591111111111,
+    "Rdc": 1.3000264032155529,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.73,
+     0.73,
+     0.81
+    ],
+    "epsilon_batt_libre": 0.9807526582654882,
+    "epsilon_batt": 0.9807526582654882,
+    "epsilon_air_S": [
+     0.73,
+     0.73,
+     0.81
+    ],
+    "h_i": 549.7183701561207,
+    "R_tube": 0.0650720189315245,
+    "U_g": 11.449133364404386,
+    "epsilon_soleau": 0.9929352046843057,
+    "seuil": 14.2,
+    "marche": 0,
+    "n_units": 3
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -7.7,
+    "theta_sol": 12.4,
+    "q_m_air_neuf": [
+     0.161,
+     0.243,
+     0
+    ],
+    "Aut_ch": [
+     1,
+     1,
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.47,
+     0.56,
+     0.72
+    ],
+    "epsilon_batt_PH_fr": [
+     0.57,
+     0.58,
+     0.41
+    ],
+    "Q_PH_max": 0.17,
+    "P_PH_max": 27,
+    "L_puits": 210,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 8.9,
+    "theta_ext_arret_PH_ete": 22
+   },
+   "expect": {
+    "theta_an": [
+     0.4852550095781897,
+     2.05264426673146,
+     4.839114057226163
+    ],
+    "theta_eau_in_PH": -7.7,
+    "theta_eau_out_PH": 12.398547108584848,
+    "Q_PH": 0.17,
+    "W_elec_PH": 27,
+    "W_elec_PH_S": [
+     10.759900990099009,
+     16.24009900990099,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.404,
+    "DC_airneuf": 405.616,
+    "DC_eaugly": 184.2157777777778,
+    "Rdc": 2.201852658295646,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.47,
+     0.56,
+     0.72
+    ],
+    "epsilon_batt_libre": 1.1540650999854036,
+    "epsilon_batt": 1,
+    "epsilon_air_S": [
+     0.40725605514450136,
+     0.4852412571934484,
+     0.6238816163915766
+    ],
+    "h_i": 331.4205278278358,
+    "R_tube": 0.082617078212297,
+    "U_g": 8.364202863697926,
+    "epsilon_soleau": 0.9999277168450174,
+    "seuil": 8.9,
+    "marche": 1,
+    "n_units": 3
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4.3,
+    "theta_sol": 14.9,
+    "q_m_air_neuf": [
+     0.153,
+     0.184,
+     0.041
+    ],
+    "Aut_ch": [
+     1,
+     1,
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.62,
+     0.43,
+     0.41
+    ],
+    "epsilon_batt_PH_fr": [
+     0.85,
+     0.56,
+     0.48
+    ],
+    "Q_PH_max": 0.16,
+    "P_PH_max": 147,
+    "L_puits": 60,
+    "d_i": 0.032,
+    "e_p": 0,
+    "lambda_tube": 0.35,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 5.5,
+    "theta_ext_arret_PH_ete": 17.9
+   },
+   "expect": {
+    "theta_an": [
+     6.468989005726546,
+     3.1688149555845397,
+     2.8214282134643285
+    ],
+    "theta_eau_in_PH": -4.3,
+    "theta_eau_out_PH": 14.88998695723076,
+    "Q_PH": 0.16,
+    "W_elec_PH": 147,
+    "W_elec_PH_S": [
+     59.5,
+     71.55555555555556,
+     15.944444444444445
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.378,
+    "DC_airneuf": 379.512,
+    "DC_eaugly": 173.37955555555556,
+    "Rdc": 2.1889085987326458,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.62,
+     0.43,
+     0.41
+    ],
+    "epsilon_batt_libre": 1.104819766011115,
+    "epsilon_batt": 1,
+    "epsilon_air_S": [
+     0.5611775052128842,
+     0.38920375361538745,
+     0.3711012534472299
+    ],
+    "h_i": 217.2692769319484,
+    "R_tube": 0,
+    "U_g": 21.842290056325613,
+    "epsilon_soleau": 0.9994784873557688,
+    "seuil": 5.5,
+    "marche": 1,
+    "n_units": 3
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 12.1,
+    "theta_sol": 10.2,
+    "q_m_air_neuf": [
+     0.088
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.54
+    ],
+    "epsilon_batt_PH_fr": [
+     0.51
+    ],
+    "Q_PH_max": 0.07,
+    "P_PH_max": 139,
+    "L_puits": 160,
+    "d_i": 0.02,
+    "e_p": 0.002,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 11.8,
+    "theta_ext_arret_PH_ete": 15.2
+   },
+   "expect": {
+    "theta_an": [
+     12.1
+    ],
+    "theta_eau_in_PH": 11.328662883602894,
+    "theta_eau_out_PH": 10.200000154083915,
+    "Q_PH": 0,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.088,
+    "DC_airneuf": 88.352,
+    "DC_eaugly": 75.85355555555556,
+    "Rdc": 1.16477071315781,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.51
+    ],
+    "epsilon_batt_libre": 0.594033063710483,
+    "epsilon_batt": 0.594033063710483,
+    "epsilon_air_S": [
+     0.51
+    ],
+    "h_i": 261.3344921359928,
+    "R_tube": 0.07254344248991904,
+    "U_g": 7.493763392592507,
+    "epsilon_soleau": 0.9999998634810113,
+    "seuil": 15.2,
+    "marche": 0,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 12,
+    "theta_sol": 5.7,
+    "q_m_air_neuf": [
+     0.086
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.48
+    ],
+    "epsilon_batt_PH_fr": [
+     0.62
+    ],
+    "Q_PH_max": 0.42,
+    "P_PH_max": 22,
+    "L_puits": 60,
+    "d_i": 0.04,
+    "e_p": 0,
+    "lambda_tube": 0.5,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 12.3,
+    "theta_ext_arret_PH_ete": 19.6
+   },
+   "expect": {
+    "theta_an": [
+     8.977506793184517
+    ],
+    "theta_eau_in_PH": 6.276555809379619,
+    "theta_eau_out_PH": 5.703139152467743,
+    "Q_PH": 0.42,
+    "W_elec_PH": 22,
+    "W_elec_PH_S": [
+     22
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.086,
+    "DC_airneuf": 86.344,
+    "DC_eaugly": 455.1213333333333,
+    "Rdc": 0.1897164419158554,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.48
+    ],
+    "epsilon_batt_libre": 0.09106389211961059,
+    "epsilon_batt": 0.09106389211961059,
+    "epsilon_air_S": [
+     0.48
+    ],
+    "h_i": 314.67608753859537,
+    "R_tube": 0,
+    "U_g": 39.543363394865196,
+    "epsilon_soleau": 0.9945553363322791,
+    "seuil": 12.3,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 21.6,
+    "theta_sol": 5.5,
+    "q_m_air_neuf": [
+     0.035,
+     0.174,
+     0
+    ],
+    "Aut_ch": [
+     0,
+     0,
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.66,
+     0.76,
+     0.88
+    ],
+    "epsilon_batt_PH_fr": [
+     0.86,
+     0.33,
+     0.33
+    ],
+    "Q_PH_max": 0.6,
+    "P_PH_max": 25,
+    "L_puits": 220,
+    "d_i": 0.032,
+    "e_p": 0.002,
+    "lambda_tube": 0.35,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 13,
+    "theta_ext_arret_PH_ete": 14.3
+   },
+   "expect": {
+    "theta_an": [
+     7.7684359437094,
+     16.292539373748955,
+     16.292539373748955
+    ],
+    "theta_eau_in_PH": 7.690411428376522,
+    "theta_eau_out_PH": 5.516785981057442,
+    "Q_PH": 0.6,
+    "W_elec_PH": 25,
+    "W_elec_PH_S": [
+     4.186602870813397,
+     20.8133971291866,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.209,
+    "DC_airneuf": 209.836,
+    "DC_eaugly": 650.1733333333333,
+    "Rdc": 0.32273855177080985,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.86,
+     0.33,
+     0.33
+    ],
+    "epsilon_batt_libre": 0.13514869880852284,
+    "epsilon_batt": 0.13514869880852284,
+    "epsilon_air_S": [
+     0.86,
+     0.33,
+     0.33
+    ],
+    "h_i": 625.4942665997376,
+    "R_tube": 0.05355929239166397,
+    "U_g": 14.396317024552106,
+    "epsilon_soleau": 0.9923366081641186,
+    "seuil": 14.3,
+    "marche": 1,
+    "n_units": 3
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 22.6,
+    "theta_sol": 13.2,
+    "q_m_air_neuf": [
+     0
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.88
+    ],
+    "epsilon_batt_PH_fr": [
+     0.62
+    ],
+    "Q_PH_max": 0.05,
+    "P_PH_max": 121,
+    "L_puits": 190,
+    "d_i": 0.02,
+    "e_p": 0.003,
+    "lambda_tube": 0.5,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 8.9,
+    "theta_ext_arret_PH_ete": 19.2
+   },
+   "expect": {
+    "theta_an": [
+     16.772
+    ],
+    "theta_eau_in_PH": 13.2,
+    "theta_eau_out_PH": 13.2,
+    "Q_PH": 0.05,
+    "W_elec_PH": 121,
+    "W_elec_PH_S": [
+     121
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0,
+    "DC_airneuf": 0,
+    "DC_eaugly": 54.181111111111115,
+    "Rdc": 0,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.62
+    ],
+    "epsilon_batt_libre": 0,
+    "epsilon_batt": 0,
+    "epsilon_air_S": [
+     0.62
+    ],
+    "h_i": 199.6614888024995,
+    "R_tube": 0.08351313916134104,
+    "U_g": 6.126492650200378,
+    "epsilon_soleau": 0.9999999995327338,
+    "seuil": 19.2,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 3.2,
+    "theta_sol": 10.8,
+    "q_m_air_neuf": [
+     0,
+     0.067,
+     0.104
+    ],
+    "Aut_ch": [
+     1,
+     1,
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.56,
+     0.72,
+     0.75
+    ],
+    "epsilon_batt_PH_fr": [
+     0.77,
+     0.47,
+     0.41
+    ],
+    "Q_PH_max": 0.59,
+    "P_PH_max": 123,
+    "L_puits": 180,
+    "d_i": 0.032,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 10.4,
+    "theta_ext_arret_PH_ete": 23.9
+   },
+   "expect": {
+    "theta_an": [
+     7.424973380024572,
+     8.632108631460165,
+     8.858446491104338
+    ],
+    "theta_eau_in_PH": 9.248922044233227,
+    "theta_eau_out_PH": 10.74459532147245,
+    "Q_PH": 0.59,
+    "W_elec_PH": 123,
+    "W_elec_PH_S": [
+     0,
+     48.19298245614035,
+     74.80701754385964
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.171,
+    "DC_airneuf": 171.684,
+    "DC_eaugly": 639.3371111111111,
+    "Rdc": 0.26853438822224546,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.56,
+     0.72,
+     0.75
+    ],
+    "epsilon_batt_libre": 0.19824433432266825,
+    "epsilon_batt": 0.19824433432266825,
+    "epsilon_air_S": [
+     0.56,
+     0.72,
+     0.75
+    ],
+    "h_i": 617.1403496480617,
+    "R_tube": 0.0683770446537251,
+    "U_g": 11.834987289760727,
+    "epsilon_soleau": 0.9642798878537606,
+    "seuil": 10.4,
+    "marche": 1,
+    "n_units": 3
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 7.2,
+    "theta_sol": 10,
+    "q_m_air_neuf": [
+     0.175
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.76
+    ],
+    "epsilon_batt_PH_fr": [
+     0.82
+    ],
+    "Q_PH_max": 0.31,
+    "P_PH_max": 61,
+    "L_puits": 250,
+    "d_i": 0.04,
+    "e_p": 0,
+    "lambda_tube": 0.5,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 10.4,
+    "theta_ext_arret_PH_ete": 14.9
+   },
+   "expect": {
+    "theta_an": [
+     9.327999999919989
+    ],
+    "theta_eau_in_PH": 8.88697789764193,
+    "theta_eau_out_PH": 9.999999999894722,
+    "Q_PH": 0.31,
+    "W_elec_PH": 61,
+    "W_elec_PH_S": [
+     61
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.175,
+    "DC_airneuf": 175.7,
+    "DC_eaugly": 335.9228888888889,
+    "Rdc": 0.523036702206128,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.76
+    ],
+    "epsilon_batt_libre": 0.3975078936766573,
+    "epsilon_batt": 0.3975078936766573,
+    "epsilon_air_S": [
+     0.76
+    ],
+    "h_i": 246.80483564198755,
+    "R_tube": 0,
+    "U_g": 31.01441034093218,
+    "epsilon_soleau": 0.9999999999054124,
+    "seuil": 10.4,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 15.5,
+    "theta_sol": 9.8,
+    "q_m_air_neuf": [
+     0.222,
+     0,
+     0.066
+    ],
+    "Aut_ch": [
+     0,
+     0,
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.44,
+     0.43,
+     0.51
+    ],
+    "epsilon_batt_PH_fr": [
+     0.82,
+     0.3,
+     0.9
+    ],
+    "Q_PH_max": 1.36,
+    "P_PH_max": 138,
+    "L_puits": 230,
+    "d_i": 0.04,
+    "e_p": 0.002,
+    "lambda_tube": 0.35,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 7.9,
+    "theta_ext_arret_PH_ete": 18.2
+   },
+   "expect": {
+    "theta_an": [
+     15.5,
+     15.5,
+     15.5
+    ],
+    "theta_eau_in_PH": 10.677477678446541,
+    "theta_eau_out_PH": 9.846735295589088,
+    "Q_PH": 0,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.288,
+    "DC_airneuf": 289.152,
+    "DC_eaugly": 1473.7262222222223,
+    "Rdc": 0.1962046923233744,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.82,
+     0.3,
+     0.51
+    ],
+    "epsilon_batt_libre": 0.14694913935469395,
+    "epsilon_batt": 0.14694913935469395,
+    "epsilon_air_S": [
+     0.82,
+     0.3,
+     0.51
+    ],
+    "h_i": 805.5554425284706,
+    "R_tube": 0.043340246408101815,
+    "U_g": 18.79034152367724,
+    "epsilon_soleau": 0.9467390490527033,
+    "seuil": 7.9,
+    "marche": 0,
+    "n_units": 3
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 14.1,
+    "theta_sol": 13.1,
+    "q_m_air_neuf": [
+     0,
+     0,
+     0.046
+    ],
+    "Aut_ch": [
+     0,
+     0,
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.42,
+     0.79,
+     0.8
+    ],
+    "epsilon_batt_PH_fr": [
+     0.8,
+     0.75,
+     0.56
+    ],
+    "Q_PH_max": 0.25,
+    "P_PH_max": 54,
+    "L_puits": 60,
+    "d_i": 0.02,
+    "e_p": 0.002,
+    "lambda_tube": 0.35,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 15,
+    "theta_ext_arret_PH_ete": 17.9
+   },
+   "expect": {
+    "theta_an": [
+     14.1,
+     14.1,
+     14.1
+    ],
+    "theta_eau_in_PH": 13.207210984242467,
+    "theta_eau_out_PH": 13.112981466667739,
+    "Q_PH": 0,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.046,
+    "DC_airneuf": 46.184,
+    "DC_eaugly": 270.90555555555557,
+    "Rdc": 0.1704800771076431,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.8,
+     0.75,
+     0.56
+    ],
+    "epsilon_batt_libre": 0.09546884318028014,
+    "epsilon_batt": 0.09546884318028014,
+    "epsilon_air_S": [
+     0.8,
+     0.75,
+     0.56
+    ],
+    "h_i": 723.5529335183178,
+    "R_tube": 0.08290679141705032,
+    "U_g": 9.5326066692015,
+    "epsilon_soleau": 0.8789166356463948,
+    "seuil": 17.9,
+    "marche": 0,
+    "n_units": 3
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 1.6,
+    "theta_sol": 16.8,
+    "q_m_air_neuf": [
+     0
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.46
+    ],
+    "epsilon_batt_PH_fr": [
+     0.68
+    ],
+    "Q_PH_max": 0.05,
+    "P_PH_max": 29,
+    "L_puits": 280,
+    "d_i": 0.026,
+    "e_p": 0,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 8.7,
+    "theta_ext_arret_PH_ete": 22.8
+   },
+   "expect": {
+    "theta_an": [
+     8.592
+    ],
+    "theta_eau_in_PH": 16.8,
+    "theta_eau_out_PH": 16.8,
+    "Q_PH": 0.05,
+    "W_elec_PH": 29,
+    "W_elec_PH_S": [
+     29
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0,
+    "DC_airneuf": 0,
+    "DC_eaugly": 54.181111111111115,
+    "Rdc": 0,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.46
+    ],
+    "epsilon_batt_libre": 0,
+    "epsilon_batt": 0,
+    "epsilon_air_S": [
+     0.46
+    ],
+    "h_i": 124.50771732475128,
+    "R_tube": 0,
+    "U_g": 10.169965781629504,
+    "epsilon_soleau": 1,
+    "seuil": 8.7,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 25.9,
+    "theta_sol": 11.5,
+    "q_m_air_neuf": [
+     0.043
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.75
+    ],
+    "epsilon_batt_PH_fr": [
+     0.42
+    ],
+    "Q_PH_max": 0.23,
+    "P_PH_max": 115,
+    "L_puits": 260,
+    "d_i": 0.04,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 6.8,
+    "theta_ext_arret_PH_ete": 14.6
+   },
+   "expect": {
+    "theta_an": [
+     19.852008932486545
+    ],
+    "theta_eau_in_PH": 12.547650409886765,
+    "theta_eau_out_PH": 11.500021267825108,
+    "Q_PH": 0.23,
+    "W_elec_PH": 115,
+    "W_elec_PH_S": [
+     115
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.043,
+    "DC_airneuf": 43.172,
+    "DC_eaugly": 249.2331111111111,
+    "Rdc": 0.17321936001012886,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.42
+    ],
+    "epsilon_batt_libre": 0.07275213120425411,
+    "epsilon_batt": 0.07275213120425411,
+    "epsilon_air_S": [
+     0.42
+    ],
+    "h_i": 194.3777623651658,
+    "R_tube": 0.05560950996282785,
+    "U_g": 10.35742366670702,
+    "epsilon_soleau": 0.9999796995019443,
+    "seuil": 14.6,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 12.6,
+    "theta_sol": 12.5,
+    "q_m_air_neuf": [
+     0.227,
+     0.03,
+     0
+    ],
+    "Aut_ch": [
+     1,
+     1,
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.47,
+     0.39,
+     0.41
+    ],
+    "epsilon_batt_PH_fr": [
+     0.38,
+     0.54,
+     0.67
+    ],
+    "Q_PH_max": 0.73,
+    "P_PH_max": 142,
+    "L_puits": 50,
+    "d_i": 0.032,
+    "e_p": 0.003,
+    "lambda_tube": 0.35,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 14.6,
+    "theta_ext_arret_PH_ete": 20.4
+   },
+   "expect": {
+    "theta_an": [
+     12.6,
+     12.6,
+     12.6
+    ],
+    "theta_eau_in_PH": 12.526207079205548,
+    "theta_eau_out_PH": 12.51315807354176,
+    "Q_PH": 0,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.257,
+    "DC_airneuf": 258.028,
+    "DC_eaugly": 791.0442222222222,
+    "Rdc": 0.32618656802162205,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.47,
+     0.39,
+     0.41
+    ],
+    "epsilon_batt_libre": 0.15026158672404605,
+    "epsilon_batt": 0.15026158672404605,
+    "epsilon_air_S": [
+     0.47,
+     0.39,
+     0.41
+    ],
+    "h_i": 731.7464446742742,
+    "R_tube": 0.07814519388997154,
+    "U_g": 10.900495171667691,
+    "epsilon_soleau": 0.49791911419970425,
+    "seuil": 14.6,
+    "marche": 0,
+    "n_units": 3
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 25,
+    "theta_sol": 15,
+    "q_m_air_neuf": [
+     0.144,
+     0.198,
+     0.223
+    ],
+    "Aut_ch": [
+     0,
+     0,
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.72,
+     0.71,
+     0.64
+    ],
+    "epsilon_batt_PH_fr": [
+     0.7,
+     0.66,
+     0.48
+    ],
+    "Q_PH_max": 0.76,
+    "P_PH_max": 34,
+    "L_puits": 260,
+    "d_i": 0.04,
+    "e_p": 0,
+    "lambda_tube": 0.35,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 10.2,
+    "theta_ext_arret_PH_ete": 14.1
+   },
+   "expect": {
+    "theta_an": [
+     18.000000005587957,
+     18.400000005268648,
+     20.200000003831743
+    ],
+    "theta_eau_in_PH": 19.126924754579615,
+    "theta_eau_out_PH": 15.000000007982798,
+    "Q_PH": 0.76,
+    "W_elec_PH": 34,
+    "W_elec_PH_S": [
+     8.665486725663717,
+     11.91504424778761,
+     13.419469026548672
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.565,
+    "DC_airneuf": 567.26,
+    "DC_eaugly": 823.5528888888889,
+    "Rdc": 0.688796078130852,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.7,
+     0.66,
+     0.48
+    ],
+    "epsilon_batt_libre": 0.4126924749891257,
+    "epsilon_batt": 0.4126924749891257,
+    "epsilon_air_S": [
+     0.7,
+     0.66,
+     0.48
+    ],
+    "h_i": 505.72588529993646,
+    "R_tube": 0,
+    "U_g": 63.55138903953899,
+    "epsilon_soleau": 0.9999999980656789,
+    "seuil": 14.1,
+    "marche": 1,
+    "n_units": 3
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 12,
+    "theta_sol": 15.5,
+    "q_m_air_neuf": [
+     0.249,
+     0,
+     0
+    ],
+    "Aut_ch": [
+     0,
+     0,
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.42,
+     0.51,
+     0.41
+    ],
+    "epsilon_batt_PH_fr": [
+     0.44,
+     0.49,
+     0.43
+    ],
+    "Q_PH_max": 1.11,
+    "P_PH_max": 83,
+    "L_puits": 190,
+    "d_i": 0.02,
+    "e_p": 0.002,
+    "lambda_tube": 0.35,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 8.5,
+    "theta_ext_arret_PH_ete": 22.7
+   },
+   "expect": {
+    "theta_an": [
+     12,
+     12,
+     12
+    ],
+    "theta_eau_in_PH": 15.120856794600934,
+    "theta_eau_out_PH": 15.434987202544013,
+    "Q_PH": 0,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.249,
+    "DC_airneuf": 249.996,
+    "DC_eaugly": 1202.8206666666667,
+    "Rdc": 0.20784145710831928,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.44,
+     0.49,
+     0.43
+    ],
+    "epsilon_batt_libre": 0.09145024112766048,
+    "epsilon_batt": 0.09145024112766048,
+    "epsilon_air_S": [
+     0.44,
+     0.49,
+     0.43
+    ],
+    "h_i": 2384.3866672501777,
+    "R_tube": 0.08290679141705032,
+    "U_g": 11.16299781910863,
+    "epsilon_soleau": 0.8285270670021406,
+    "seuil": 22.7,
+    "marche": 0,
+    "n_units": 3
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -0.4,
+    "theta_sol": 9,
+    "q_m_air_neuf": [
+     0.123,
+     0.072,
+     0.123
+    ],
+    "Aut_ch": [
+     1,
+     1,
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.31,
+     0.84,
+     0.37
+    ],
+    "epsilon_batt_PH_fr": [
+     0.81,
+     0.83,
+     0.89
+    ],
+    "Q_PH_max": 1.77,
+    "P_PH_max": 106,
+    "L_puits": 180,
+    "d_i": 0.026,
+    "e_p": 0,
+    "lambda_tube": 0.35,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 6,
+    "theta_ext_arret_PH_ete": 23.8
+   },
+   "expect": {
+    "theta_an": [
+     2.5139999858056576,
+     7.495999961537911,
+     3.0779999830583655
+    ],
+    "theta_eau_in_PH": 8.290855601550028,
+    "theta_eau_out_PH": 8.999999954211798,
+    "Q_PH": 1.77,
+    "W_elec_PH": 106,
+    "W_elec_PH_S": [
+     41,
+     24,
+     41
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.318,
+    "DC_airneuf": 319.272,
+    "DC_eaugly": 1918.0113333333334,
+    "Rdc": 0.16645991316700595,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.31,
+     0.84,
+     0.37
+    ],
+    "epsilon_batt_libre": 0.07544088894851855,
+    "epsilon_batt": 0.07544088894851855,
+    "epsilon_air_S": [
+     0.31,
+     0.84,
+     0.37
+    ],
+    "h_i": 2159.7271141158153,
+    "R_tube": 0,
+    "U_g": 176.4095537220882,
+    "epsilon_soleau": 0.9999999354317669,
+    "seuil": 6,
+    "marche": 1,
+    "n_units": 3
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 17.7,
+    "theta_sol": 13.7,
+    "q_m_air_neuf": [
+     0,
+     0.035,
+     0.123
+    ],
+    "Aut_ch": [
+     0,
+     0,
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.4,
+     0.85,
+     0.51
+    ],
+    "epsilon_batt_PH_fr": [
+     0.34,
+     0.37,
+     0.35
+    ],
+    "Q_PH_max": 0.22,
+    "P_PH_max": 85,
+    "L_puits": 60,
+    "d_i": 0.02,
+    "e_p": 0.002,
+    "lambda_tube": 0.5,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 11.1,
+    "theta_ext_arret_PH_ete": 21.6
+   },
+   "expect": {
+    "theta_an": [
+     17.7,
+     17.7,
+     17.7
+    ],
+    "theta_eau_in_PH": 14.678628900615381,
+    "theta_eau_out_PH": 13.746143448318414,
+    "Q_PH": 0,
+    "W_elec_PH": 0,
+    "W_elec_PH_S": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.158,
+    "DC_airneuf": 158.632,
+    "DC_eaugly": 238.3968888888889,
+    "Rdc": 0.6654113681573026,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.34,
+     0.37,
+     0.35
+    ],
+    "epsilon_batt_libre": 0.23584200390385407,
+    "epsilon_batt": 0.23584200390385407,
+    "epsilon_air_S": [
+     0.34,
+     0.37,
+     0.35
+    ],
+    "h_i": 653.2154471949942,
+    "R_tube": 0.05803475399193522,
+    "U_g": 12.13598112353416,
+    "epsilon_soleau": 0.9528488804189233,
+    "seuil": 21.6,
+    "marche": 0,
+    "n_units": 3
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 25.2,
+    "theta_sol": 9.6,
+    "q_m_air_neuf": [
+     0.089,
+     0.116
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.74,
+     0.45
+    ],
+    "epsilon_batt_PH_fr": [
+     0.36,
+     0.43
+    ],
+    "Q_PH_max": 0.44,
+    "P_PH_max": 124,
+    "L_puits": 210,
+    "d_i": 0.032,
+    "e_p": 0.002,
+    "lambda_tube": 0.5,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 5.6,
+    "theta_ext_arret_PH_ete": 20.9
+   },
+   "expect": {
+    "theta_an": [
+     19.58447995732511,
+     18.49257328236055
+    ],
+    "theta_eau_in_PH": 12.292127881106547,
+    "theta_eau_out_PH": 9.601333214791977,
+    "Q_PH": 0.44,
+    "W_elec_PH": 124,
+    "W_elec_PH_S": [
+     53.834146341463416,
+     70.16585365853659
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.205,
+    "DC_airneuf": 205.82,
+    "DC_eaugly": 476.7937777777778,
+    "Rdc": 0.4316750964311615,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.36,
+     0.43
+    ],
+    "epsilon_batt_libre": 0.17250157999824756,
+    "epsilon_batt": 0.17250157999824756,
+    "epsilon_air_S": [
+     0.36,
+     0.43
+    ],
+    "h_i": 488.05017642687466,
+    "R_tube": 0.037491504674164775,
+    "U_g": 17.279219999662516,
+    "epsilon_soleau": 0.9995047728596648,
+    "seuil": 20.9,
+    "marche": 1,
+    "n_units": 2
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 33.3,
+    "theta_sol": 5.9,
+    "q_m_air_neuf": [
+     0.084
+    ],
+    "Aut_ch": [
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.64
+    ],
+    "epsilon_batt_PH_fr": [
+     0.4
+    ],
+    "Q_PH_max": 0.44,
+    "P_PH_max": 136,
+    "L_puits": 50,
+    "d_i": 0.032,
+    "e_p": 0.003,
+    "lambda_tube": 0.35,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 14.6,
+    "theta_ext_arret_PH_ete": 14.5
+   },
+   "expect": {
+    "theta_an": [
+     22.73368567817718
+    ],
+    "theta_eau_in_PH": 8.753199753095467,
+    "theta_eau_out_PH": 6.884214195442953,
+    "Q_PH": 0.44,
+    "W_elec_PH": 136,
+    "W_elec_PH_S": [
+     136
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.084,
+    "DC_airneuf": 84.336,
+    "DC_eaugly": 476.7937777777778,
+    "Rdc": 0.17688150292789057,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.4
+    ],
+    "epsilon_batt_libre": 0.07075260117115623,
+    "epsilon_batt": 0.07075260117115623,
+    "epsilon_air_S": [
+     0.4
+    ],
+    "h_i": 488.05017642687466,
+    "R_tube": 0.07814519388997154,
+    "U_g": 10.149535964425072,
+    "epsilon_soleau": 0.6550489693631971,
+    "seuil": 14.5,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 29.5,
+    "theta_sol": 17.8,
+    "q_m_air_neuf": [
+     0.205,
+     0.105,
+     0.052
+    ],
+    "Aut_ch": [
+     0,
+     0,
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.57,
+     0.79,
+     0.57
+    ],
+    "epsilon_batt_PH_fr": [
+     0.7,
+     0.89,
+     0.87
+    ],
+    "Q_PH_max": 0.28,
+    "P_PH_max": 101,
+    "L_puits": 90,
+    "d_i": 0.032,
+    "e_p": 0.002,
+    "lambda_tube": 0.5,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 5.4,
+    "theta_ext_arret_PH_ete": 21.6
+   },
+   "expect": {
+    "theta_an": [
+     21.399945177858914,
+     19.20135886899205,
+     19.432789006767507
+    ],
+    "theta_eau_in_PH": 28.733606197381178,
+    "theta_eau_out_PH": 17.92849311122702,
+    "Q_PH": 0.28,
+    "W_elec_PH": 101,
+    "W_elec_PH_S": [
+     57.19613259668508,
+     29.295580110497237,
+     14.508287292817679
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.362,
+    "DC_airneuf": 363.448,
+    "DC_eaugly": 303.41422222222224,
+    "Rdc": 1.1978607902361569,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.7,
+     0.89,
+     0.87
+    ],
+    "epsilon_batt_libre": 0.9337688850738705,
+    "epsilon_batt": 0.9337688850738705,
+    "epsilon_air_S": [
+     0.7,
+     0.89,
+     0.87
+    ],
+    "h_i": 339.96073380087563,
+    "R_tube": 0.037491504674164775,
+    "U_g": 14.980980024151206,
+    "epsilon_soleau": 0.9882478745889168,
+    "seuil": 21.6,
+    "marche": 1,
+    "n_units": 3
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -4.7,
+    "theta_sol": 8.8,
+    "q_m_air_neuf": [
+     0.041
+    ],
+    "Aut_ch": [
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.64
+    ],
+    "epsilon_batt_PH_fr": [
+     0.35
+    ],
+    "Q_PH_max": 0.08,
+    "P_PH_max": 108,
+    "L_puits": 280,
+    "d_i": 0.04,
+    "e_p": 0.003,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 10.7,
+    "theta_ext_arret_PH_ete": 23.5
+   },
+   "expect": {
+    "theta_an": [
+     3.9399999986709706
+    ],
+    "theta_eau_in_PH": 4.697359882072713,
+    "theta_eau_out_PH": 8.799999997923392,
+    "Q_PH": 0.08,
+    "W_elec_PH": 108,
+    "W_elec_PH_S": [
+     108
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.041,
+    "DC_airneuf": 41.164,
+    "DC_eaugly": 86.68977777777778,
+    "Rdc": 0.47484260607427764,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.64
+    ],
+    "epsilon_batt_libre": 0.3038992678875377,
+    "epsilon_batt": 0.3038992678875377,
+    "epsilon_air_S": [
+     0.64
+    ],
+    "h_i": 83.50957992846124,
+    "R_tube": 0.05560950996282785,
+    "U_g": 6.626864027473194,
+    "epsilon_soleau": 0.9999999994938361,
+    "seuil": 10.7,
+    "marche": 1,
+    "n_units": 1
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 32.4,
+    "theta_sol": 13.8,
+    "q_m_air_neuf": [
+     0.21,
+     0
+    ],
+    "Aut_ch": [
+     0,
+     0
+    ],
+    "epsilon_batt_PH_ch": [
+     0.84,
+     0.38
+    ],
+    "epsilon_batt_PH_fr": [
+     0.74,
+     0.89
+    ],
+    "Q_PH_max": 0.63,
+    "P_PH_max": 51,
+    "L_puits": 100,
+    "d_i": 0.032,
+    "e_p": 0.003,
+    "lambda_tube": 0.5,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 12.5,
+    "theta_ext_arret_PH_ete": 18.8
+   },
+   "expect": {
+    "theta_an": [
+     19.06483075416587,
+     16.36175590703733
+    ],
+    "theta_eau_in_PH": 18.49794428231929,
+    "theta_eau_out_PH": 14.379501019143067,
+    "Q_PH": 0.63,
+    "W_elec_PH": 51,
+    "W_elec_PH_S": [
+     51,
+     0
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.21,
+    "DC_airneuf": 210.84,
+    "DC_eaugly": 682.682,
+    "Rdc": 0.30884071939790414,
+    "en_chauffage": 0,
+    "epsilon_batt_S": [
+     0.74,
+     0.89
+    ],
+    "epsilon_batt_libre": 0.22854213235444906,
+    "epsilon_batt": 0.22854213235444906,
+    "epsilon_air_S": [
+     0.74,
+     0.89
+    ],
+    "h_i": 650.3913737105388,
+    "R_tube": 0.054701635722980084,
+    "U_g": 14.286574169646522,
+    "epsilon_soleau": 0.8766479582731495,
+    "seuil": 18.8,
+    "marche": 1,
+    "n_units": 2
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": 8.1,
+    "theta_sol": 14.2,
+    "q_m_air_neuf": [
+     0.214,
+     0,
+     0.042
+    ],
+    "Aut_ch": [
+     1,
+     1,
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.55,
+     0.83,
+     0.84
+    ],
+    "epsilon_batt_PH_fr": [
+     0.5,
+     0.72,
+     0.46
+    ],
+    "Q_PH_max": 0.47,
+    "P_PH_max": 97,
+    "L_puits": 50,
+    "d_i": 0.026,
+    "e_p": 0,
+    "lambda_tube": 0.4,
+    "type_gest_PH": "outdoor-and-outlet",
+    "theta_ext_arret_PH_hiver": 11.8,
+    "theta_ext_arret_PH_ete": 16.4
+   },
+   "expect": {
+    "theta_an": [
+     11.452476026054962,
+     13.159191093864761,
+     13.220145203429396
+    ],
+    "theta_eau_in_PH": 12.357198942748406,
+    "theta_eau_out_PH": 14.195410956463567,
+    "Q_PH": 0.47,
+    "W_elec_PH": 97,
+    "W_elec_PH_S": [
+     81.0859375,
+     0,
+     15.9140625
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.256,
+    "DC_airneuf": 257.024,
+    "DC_eaugly": 509.30244444444446,
+    "Rdc": 0.5046588776544476,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.55,
+     0.83,
+     0.84
+    ],
+    "epsilon_batt_libre": 0.30157310587334923,
+    "epsilon_batt": 0.30157310587334923,
+    "epsilon_air_S": [
+     0.55,
+     0.83,
+     0.84
+    ],
+    "h_i": 747.6503722690661,
+    "R_tube": 0,
+    "U_g": 61.069135841328475,
+    "epsilon_soleau": 0.9975097455482919,
+    "seuil": 11.8,
+    "marche": 1,
+    "n_units": 3
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "theta_ext": -0.3,
+    "theta_sol": 11.8,
+    "q_m_air_neuf": [
+     0.142,
+     0.074
+    ],
+    "Aut_ch": [
+     1,
+     1
+    ],
+    "epsilon_batt_PH_ch": [
+     0.49,
+     0.86
+    ],
+    "epsilon_batt_PH_fr": [
+     0.56,
+     0.77
+    ],
+    "Q_PH_max": 0.19,
+    "P_PH_max": 55,
+    "L_puits": 250,
+    "d_i": 0.026,
+    "e_p": 0.003,
+    "lambda_tube": 0.5,
+    "type_gest_PH": "outdoor",
+    "theta_ext_arret_PH_hiver": 14.6,
+    "theta_ext_arret_PH_ete": 17.9
+   },
+   "expect": {
+    "theta_an": [
+     5.628979753246996,
+     10.105964464882481
+    ],
+    "theta_eau_in_PH": 3.939361780108948,
+    "theta_eau_out_PH": 11.799958680095909,
+    "Q_PH": 0.19,
+    "W_elec_PH": 55,
+    "W_elec_PH_S": [
+     36.157407407407405,
+     18.84259259259259
+    ]
+   },
+   "intermediate": {
+    "q_m_air_tot": 0.216,
+    "DC_airneuf": 216.864,
+    "DC_eaugly": 205.88822222222223,
+    "Rdc": 1.0533094008939046,
+    "en_chauffage": 1,
+    "epsilon_batt_S": [
+     0.49,
+     0.86
+    ],
+    "epsilon_batt_libre": 0.6496383258661388,
+    "epsilon_batt": 0.6496383258661388,
+    "epsilon_air_S": [
+     0.49,
+     0.86
+    ],
+    "h_i": 362.2623068243106,
+    "R_tube": 0.0660936625698376,
+    "U_g": 10.011136948145596,
+    "epsilon_soleau": 0.9999947434415711,
+    "seuil": 14.6,
+    "marche": 1,
+    "n_units": 2
+   }
+  }
+ ]
+}

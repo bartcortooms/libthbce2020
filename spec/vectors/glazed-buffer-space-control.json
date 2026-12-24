@@ -1,6 +1,6 @@
 {
  "component": "glazed-buffer-space-control",
- "version": "0.1.2",
+ "version": "0.1.4",
  "absolute": 1e-09,
  "cases": [
   {
@@ -7839,6 +7839,12 @@
    "id": "reader-night-104-hold-105-literal-22h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -7878,13 +7884,6 @@
    "expect": {
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 1.0
-   },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
    },
    "intermediate": {
     "Aut_ouv_et": 1.0,
@@ -7895,6 +7894,12 @@
    "id": "reader-night-104-hold-105-literal-23h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -7934,13 +7939,6 @@
    "expect": {
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 1.0
-   },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
    },
    "intermediate": {
     "Aut_ouv_et": 1.0,
@@ -7951,6 +7949,12 @@
    "id": "reader-night-104-hold-105-literal-24h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -7990,13 +7994,6 @@
    "expect": {
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 1.0
-   },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
    },
    "intermediate": {
     "Aut_ouv_et": 1.0,
@@ -8007,6 +8004,12 @@
    "id": "reader-night-104-hold-105-literal-1h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -8046,13 +8049,6 @@
    "expect": {
     "Rouv_et_req": 0.8,
     "Rouv_et_eff": 1.0
-   },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
    },
    "intermediate": {
     "Aut_ouv_et": 1.0,
@@ -8063,6 +8059,13 @@
    "id": "reader-night-104-hold-105-literal-6h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all",
+    "which-opening-is-kept": "wanted"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -8103,13 +8106,6 @@
     "Rouv_et_req": 0.0,
     "Rouv_et_eff": 0.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 0.0,
     "i_per_sommeil": 1
@@ -8119,6 +8115,12 @@
    "id": "reader-night-104-hold-105-literal-7h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -8159,13 +8161,6 @@
     "Rouv_et_req": 0.0,
     "Rouv_et_eff": 0.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 0
@@ -8175,6 +8170,11 @@
    "id": "reader-night-104-hold-105-part-22h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -8215,12 +8215,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 1.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 0
@@ -8230,6 +8224,11 @@
    "id": "reader-night-104-hold-105-part-23h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -8270,12 +8269,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 0.4
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 1
@@ -8285,6 +8278,11 @@
    "id": "reader-night-104-hold-105-part-24h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -8325,12 +8323,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 0.4
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 1
@@ -8340,6 +8332,11 @@
    "id": "reader-night-104-hold-105-part-1h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -8380,12 +8377,6 @@
     "Rouv_et_req": 0.8,
     "Rouv_et_eff": 0.4
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 1
@@ -8395,6 +8386,12 @@
    "id": "reader-night-104-hold-105-part-6h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "which-opening-is-kept": "wanted"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -8434,12 +8431,6 @@
    "expect": {
     "Rouv_et_req": 0.0,
     "Rouv_et_eff": 0.0
-   },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "which-opening-is-kept": "wanted"
    },
    "intermediate": {
     "Aut_ouv_et": 0.0,
@@ -8450,6 +8441,11 @@
    "id": "reader-night-104-hold-105-part-7h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -8490,12 +8486,6 @@
     "Rouv_et_req": 0.0,
     "Rouv_et_eff": 0.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 0
@@ -8505,6 +8495,11 @@
    "id": "reader-night-104-hold-105-frozen-22h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -8544,12 +8539,6 @@
    "expect": {
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 1.0
-   },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
    },
    "intermediate": {
     "Aut_ouv_et": 1.0,
@@ -8560,6 +8549,11 @@
    "id": "reader-night-104-hold-105-frozen-23h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -8600,12 +8594,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 1.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 1
@@ -8615,6 +8603,11 @@
    "id": "reader-night-104-hold-105-frozen-24h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -8655,12 +8648,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 1.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 1
@@ -8670,6 +8657,11 @@
    "id": "reader-night-104-hold-105-frozen-1h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -8710,12 +8702,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 1.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 1
@@ -8725,6 +8711,11 @@
    "id": "reader-night-104-hold-105-frozen-6h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -8765,12 +8756,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 1.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 0.0,
     "i_per_sommeil": 1
@@ -8780,6 +8765,11 @@
    "id": "reader-night-104-hold-105-frozen-7h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -8820,12 +8810,6 @@
     "Rouv_et_req": 0.0,
     "Rouv_et_eff": 0.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 0
@@ -8835,6 +8819,10 @@
    "id": "reader-night-104-hold-105-part-frozen-22h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -8875,11 +8863,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 1.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 0
@@ -8889,6 +8872,10 @@
    "id": "reader-night-104-hold-105-part-frozen-23h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -8929,11 +8916,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 0.4
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 1
@@ -8943,6 +8925,10 @@
    "id": "reader-night-104-hold-105-part-frozen-24h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -8983,11 +8969,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 0.4
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 1
@@ -8997,6 +8978,10 @@
    "id": "reader-night-104-hold-105-part-frozen-1h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -9037,11 +9022,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 0.4
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 1
@@ -9051,6 +9031,10 @@
    "id": "reader-night-104-hold-105-part-frozen-6h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -9091,11 +9075,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 0.4
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 0.0,
     "i_per_sommeil": 1
@@ -9105,6 +9084,10 @@
    "id": "reader-night-104-hold-105-part-frozen-7h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -9144,11 +9127,6 @@
    "expect": {
     "Rouv_et_req": 0.0,
     "Rouv_et_eff": 0.0
-   },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "which-opening-is-kept": "wanted"
    },
    "intermediate": {
     "Aut_ouv_et": 1.0,
@@ -9379,6 +9357,13 @@
    "id": "reader-night-104-hold-105-eff-6h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all",
+    "which-opening-is-kept": "real"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -9418,12 +9403,6 @@
    "expect": {
     "Rouv_et_req": 0.0,
     "Rouv_et_eff": 1.0
-   },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all"
    },
    "intermediate": {
     "Aut_ouv_et": 0.0,
@@ -9705,6 +9684,12 @@
    "id": "reader-night-104-hold-105-part-eff-6h",
    "why": "evening, night and morning in housing",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "which-opening-is-kept": "real"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "none",
@@ -9744,11 +9729,6 @@
    "expect": {
     "Rouv_et_req": 0.0,
     "Rouv_et_eff": 0.4
-   },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on"
    },
    "intermediate": {
     "Aut_ouv_et": 0.0,
@@ -9813,6 +9793,12 @@
    "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-0",
    "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "outside",
@@ -9863,13 +9849,6 @@
     "Rouv_et_req": 0.0,
     "Rouv_et_eff": 0.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 1
@@ -9879,6 +9858,12 @@
    "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-1",
    "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "outside",
@@ -9929,13 +9914,6 @@
     "Rouv_et_req": 0.0,
     "Rouv_et_eff": 0.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 1
@@ -9945,6 +9923,12 @@
    "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-6",
    "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "outside",
@@ -9995,13 +9979,6 @@
     "Rouv_et_req": 0.0,
     "Rouv_et_eff": 0.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 1
@@ -10011,6 +9988,12 @@
    "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-7",
    "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "outside",
@@ -10061,13 +10044,6 @@
     "Rouv_et_req": 0.0,
     "Rouv_et_eff": 0.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 0
@@ -10077,6 +10053,12 @@
    "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-8",
    "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "outside",
@@ -10127,13 +10109,6 @@
     "Rouv_et_req": 0.0,
     "Rouv_et_eff": 0.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 0
@@ -10143,6 +10118,12 @@
    "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-9",
    "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "outside",
@@ -10193,13 +10174,6 @@
     "Rouv_et_req": 0.0,
     "Rouv_et_eff": 0.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 0
@@ -10209,6 +10183,12 @@
    "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-10",
    "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "outside",
@@ -10259,13 +10239,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 1.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 0
@@ -10275,6 +10248,12 @@
    "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-11",
    "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "outside",
@@ -10325,13 +10304,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 1.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 0
@@ -10341,6 +10313,12 @@
    "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-12",
    "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "outside",
@@ -10391,13 +10369,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 1.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 0
@@ -10407,6 +10378,12 @@
    "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-13",
    "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "outside",
@@ -10457,13 +10434,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 1.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 0
@@ -10473,6 +10443,12 @@
    "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-14",
    "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "outside",
@@ -10523,13 +10499,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 1.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 0
@@ -10539,6 +10508,12 @@
    "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-15",
    "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "outside",
@@ -10589,13 +10564,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 1.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 0
@@ -10605,6 +10573,12 @@
    "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-16",
    "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "outside",
@@ -10655,13 +10629,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 1.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 0
@@ -10671,6 +10638,12 @@
    "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-17",
    "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "outside",
@@ -10721,13 +10694,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 1.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 0
@@ -10737,6 +10703,12 @@
    "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-18",
    "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "outside",
@@ -10787,13 +10759,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 1.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 0
@@ -10803,6 +10768,12 @@
    "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-19",
    "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "outside",
@@ -10853,13 +10824,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 1.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 0
@@ -10869,6 +10833,12 @@
    "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-22",
    "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "outside",
@@ -10919,13 +10889,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 1.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 1.0,
     "i_per_sommeil": 0
@@ -10935,6 +10898,12 @@
    "id": "reader-summer-day-102-minus6-104-hold-105-literal-hour-23",
    "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "outside",
@@ -10984,13 +10953,6 @@
     "Rprot_et": 0.0,
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 1.0
-   },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "which-opening-is-kept": "wanted"
    },
    "intermediate": {
     "Aut_ouv_et": 1.0,
@@ -11065,6 +11027,13 @@
    "id": "reader-summer-day-102-plus6-104-hold-105-literal-hour-15",
    "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all",
+    "sign-of-the-difference": "plus-6"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "outside",
@@ -11115,14 +11084,6 @@
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 0.0
    },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "sign-of-the-difference": "plus-6",
-    "which-opening-is-kept": "wanted"
-   },
    "intermediate": {
     "Aut_ouv_et": 0.0,
     "i_per_sommeil": 0
@@ -11132,6 +11093,13 @@
    "id": "reader-summer-day-102-plus6-104-hold-105-literal-hour-16",
    "why": "24 hours of the whole chain, Eqs. 96-129, outside blinds, gust at 13 h",
    "origin": "independent-reading",
+   "readings": {
+    "start-or-end-of-the-hour": "end",
+    "falling-temperature": "unchanged",
+    "while-people-sleep": "goes-on",
+    "share-open-at-night": "all",
+    "sign-of-the-difference": "plus-6"
+   },
    "note": "Inputs that the reader does not mention are filled in here. They do not change the expected values.",
    "given": {
     "blinds": "outside",
@@ -11181,14 +11149,6 @@
     "Rprot_et": 1.0,
     "Rouv_et_req": 1.0,
     "Rouv_et_eff": 0.0
-   },
-   "readings": {
-    "start-or-end-of-the-hour": "end",
-    "falling-temperature": "unchanged",
-    "while-people-sleep": "goes-on",
-    "share-open-at-night": "all",
-    "sign-of-the-difference": "plus-6",
-    "which-opening-is-kept": "wanted"
    },
    "intermediate": {
     "Aut_ouv_et": 0.0,
@@ -12513,6 +12473,67 @@
     "theta_et_regul_previous": 25,
     "Rprot_et_previous": 0,
     "Rouv_et_req_previous": 0.8,
+    "Rouv_veille_previous": 0.8
+   },
+   "expect": {
+    "Saison_et": 3,
+    "theta_et_regul": 24.2,
+    "Rprot_et": 0,
+    "Rouv_et_req": 0.8,
+    "Rouv_et_eff": 0.24,
+    "Rouv_veille": 0.8
+   },
+   "intermediate": {
+    "chauffe": 0,
+    "refroidit": 1,
+    "i_hebergement_et": 1,
+    "heure": 3,
+    "nuit": 1,
+    "i_per_sommeil": 1,
+    "Aut_ouv_et": 1,
+    "Rouv_monte": 0.8,
+    "Rouv_descend": 0.8,
+    "Rouv_104": 0.8,
+    "part_nuit": 0.3
+   }
+  },
+  {
+   "id": "night-after-an-evening-of-bad-weather",
+   "origin": "evaluator",
+   "given": {
+    "blinds": "outside",
+    "V_ventc_lim": 10,
+    "Part_ouv_et_inocc": 0.3,
+    "Aut_ch_pro": [
+     0
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "i_hebergement": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "i_occ_zone_previous": [
+     1
+    ],
+    "Etp_ev": [
+     0,
+     0
+    ],
+    "theta_ext": 18,
+    "V_ventc": 3,
+    "Hleg_deb": 2,
+    "Hleg": 3,
+    "theta_op_1": [
+     22
+    ],
+    "theta_et_previous": 24.2,
+    "theta_et_regul_previous": 25,
+    "Rprot_et_previous": 0,
+    "Rouv_et_req_previous": 0.8,
     "Rouv_veille_previous": 0
    },
    "expect": {
@@ -12535,6 +12556,128 @@
     "Rouv_descend": 0.8,
     "Rouv_104": 0.8,
     "part_nuit": 0.3
+   }
+  },
+  {
+   "id": "night-beside-walls-that-may-not-open",
+   "origin": "evaluator",
+   "given": {
+    "blinds": "outside",
+    "V_ventc_lim": 10,
+    "Part_ouv_et_inocc": 0,
+    "Aut_ch_pro": [
+     0
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "i_hebergement": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "i_occ_zone_previous": [
+     1
+    ],
+    "Etp_ev": [
+     0,
+     0
+    ],
+    "theta_ext": 18,
+    "V_ventc": 3,
+    "Hleg_deb": 2,
+    "Hleg": 3,
+    "theta_op_1": [
+     22
+    ],
+    "theta_et_previous": 24.2,
+    "theta_et_regul_previous": 25,
+    "Rprot_et_previous": 0,
+    "Rouv_et_req_previous": 0.8,
+    "Rouv_veille_previous": 0.8
+   },
+   "expect": {
+    "Saison_et": 3,
+    "theta_et_regul": 24.2,
+    "Rprot_et": 0,
+    "Rouv_et_req": 0.8,
+    "Rouv_et_eff": 0,
+    "Rouv_veille": 0.8
+   },
+   "intermediate": {
+    "chauffe": 0,
+    "refroidit": 1,
+    "i_hebergement_et": 1,
+    "heure": 3,
+    "nuit": 1,
+    "i_per_sommeil": 1,
+    "Aut_ouv_et": 1,
+    "Rouv_monte": 0.8,
+    "Rouv_descend": 0.8,
+    "Rouv_104": 0.8,
+    "part_nuit": 0
+   }
+  },
+  {
+   "id": "night-beside-walls-that-may-all-open",
+   "origin": "evaluator",
+   "given": {
+    "blinds": "outside",
+    "V_ventc_lim": 10,
+    "Part_ouv_et_inocc": 1,
+    "Aut_ch_pro": [
+     0
+    ],
+    "Aut_fr_pro": [
+     1
+    ],
+    "i_hebergement": [
+     1
+    ],
+    "i_occ_zone": [
+     1
+    ],
+    "i_occ_zone_previous": [
+     1
+    ],
+    "Etp_ev": [
+     0,
+     0
+    ],
+    "theta_ext": 18,
+    "V_ventc": 3,
+    "Hleg_deb": 2,
+    "Hleg": 3,
+    "theta_op_1": [
+     22
+    ],
+    "theta_et_previous": 24.2,
+    "theta_et_regul_previous": 25,
+    "Rprot_et_previous": 0,
+    "Rouv_et_req_previous": 0.8,
+    "Rouv_veille_previous": 0.8
+   },
+   "expect": {
+    "Saison_et": 3,
+    "theta_et_regul": 24.2,
+    "Rprot_et": 0,
+    "Rouv_et_req": 0.8,
+    "Rouv_et_eff": 0.8,
+    "Rouv_veille": 0.8
+   },
+   "intermediate": {
+    "chauffe": 0,
+    "refroidit": 1,
+    "i_hebergement_et": 1,
+    "heure": 3,
+    "nuit": 1,
+    "i_per_sommeil": 1,
+    "Aut_ouv_et": 1,
+    "Rouv_monte": 0.8,
+    "Rouv_descend": 0.8,
+    "Rouv_104": 0.8,
+    "part_nuit": 1
    }
   },
   {
@@ -12702,7 +12845,7 @@
     "theta_et_regul_previous": 25,
     "Rprot_et_previous": 0,
     "Rouv_et_req_previous": 0.8,
-    "Rouv_veille_previous": 0
+    "Rouv_veille_previous": 0.8
    },
    "expect": {
     "Saison_et": 3,
@@ -12763,15 +12906,15 @@
     "theta_et_regul_previous": 25,
     "Rprot_et_previous": 0,
     "Rouv_et_req_previous": 0.8,
-    "Rouv_veille_previous": 0
+    "Rouv_veille_previous": 0.8
    },
    "expect": {
     "Saison_et": 3,
     "theta_et_regul": 24.2,
     "Rprot_et": 0,
     "Rouv_et_req": 0.8,
-    "Rouv_et_eff": 0,
-    "Rouv_veille": 0
+    "Rouv_et_eff": 0.24,
+    "Rouv_veille": 0.8
    },
    "intermediate": {
     "chauffe": 0,
@@ -12824,15 +12967,15 @@
     "theta_et_regul_previous": 25,
     "Rprot_et_previous": 0,
     "Rouv_et_req_previous": 0.8,
-    "Rouv_veille_previous": 0
+    "Rouv_veille_previous": 0.8
    },
    "expect": {
     "Saison_et": 3,
     "theta_et_regul": 24.2,
     "Rprot_et": 0,
     "Rouv_et_req": 0.8,
-    "Rouv_et_eff": 0,
-    "Rouv_veille": 0
+    "Rouv_et_eff": 0.24,
+    "Rouv_veille": 0.8
    },
    "intermediate": {
     "chauffe": 0,
@@ -12885,7 +13028,7 @@
     "theta_et_regul_previous": 25,
     "Rprot_et_previous": 0,
     "Rouv_et_req_previous": 0.8,
-    "Rouv_veille_previous": 0
+    "Rouv_veille_previous": 0.8
    },
    "expect": {
     "Saison_et": 3,
@@ -14212,134 +14355,6 @@
     "Rouv_veille_previous": 0
    },
    "expect": "refused"
-  },
-  {
-   "id": "random-53",
-   "origin": "evaluator",
-   "given": {
-    "blinds": "inside",
-    "V_ventc_lim": 8,
-    "Part_ouv_et_inocc": 1,
-    "Aut_ch_pro": [
-     0,
-     1
-    ],
-    "Aut_fr_pro": [
-     0,
-     0
-    ],
-    "i_hebergement": [
-     1,
-     1
-    ],
-    "i_occ_zone": [
-     1,
-     0
-    ],
-    "i_occ_zone_previous": [
-     0,
-     1
-    ],
-    "Etp_ev": [
-     22443,
-     23629,
-     48924
-    ],
-    "theta_ext": 19.4,
-    "V_ventc": 8.9,
-    "Hleg_deb": 12,
-    "Hleg": 13,
-    "theta_op_1": [
-     26,
-     20.2
-    ],
-    "theta_et_previous": 27.9,
-    "theta_et_regul_previous": 29.9,
-    "Rprot_et_previous": 1,
-    "Rouv_et_req_previous": 1,
-    "Rouv_veille_previous": 0
-   },
-   "expect": {
-    "Saison_et": 1,
-    "theta_et_regul": 27.9,
-    "Rprot_et": 0,
-    "Rouv_et_req": 1,
-    "Rouv_et_eff": 1,
-    "Rouv_veille": 1
-   },
-   "intermediate": {
-    "chauffe": 1,
-    "refroidit": 0,
-    "i_hebergement_et": 1,
-    "heure": 13,
-    "nuit": 0,
-    "i_per_sommeil": 0,
-    "Aut_ouv_et": 1,
-    "Rouv_monte": 1,
-    "Rouv_descend": 1,
-    "Rouv_104": 1,
-    "part_nuit": 1
-   }
-  },
-  {
-   "id": "random-54",
-   "origin": "evaluator",
-   "given": {
-    "blinds": "none",
-    "V_ventc_lim": 8,
-    "Part_ouv_et_inocc": 0,
-    "Aut_ch_pro": [
-     1
-    ],
-    "Aut_fr_pro": [
-     0
-    ],
-    "i_hebergement": [
-     1
-    ],
-    "i_occ_zone": [
-     0
-    ],
-    "i_occ_zone_previous": [
-     1
-    ],
-    "Etp_ev": [
-     17881
-    ],
-    "theta_ext": 8,
-    "V_ventc": 2.9,
-    "Hleg_deb": 2,
-    "Hleg": 3,
-    "theta_op_1": [
-     19
-    ],
-    "theta_et_previous": 31.7,
-    "theta_et_regul_previous": 33.3,
-    "Rprot_et_previous": 1,
-    "Rouv_et_req_previous": 0,
-    "Rouv_veille_previous": 0
-   },
-   "expect": {
-    "Saison_et": 1,
-    "theta_et_regul": 31.7,
-    "Rprot_et": 0,
-    "Rouv_et_req": 0,
-    "Rouv_et_eff": 0,
-    "Rouv_veille": 0
-   },
-   "intermediate": {
-    "chauffe": 1,
-    "refroidit": 0,
-    "i_hebergement_et": 1,
-    "heure": 3,
-    "nuit": 1,
-    "i_per_sommeil": 1,
-    "Aut_ouv_et": 0,
-    "Rouv_monte": 2.7,
-    "Rouv_descend": 0,
-    "Rouv_104": 1,
-    "part_nuit": 0
-   }
   }
  ]
 }

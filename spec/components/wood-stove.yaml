@@ -1,6 +1,6 @@
 id: wood-stove
 title: Wood stove or insert that heats a house
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -13,8 +13,9 @@ source:
 summary: >
   A wood stove gives the heat that is asked of it, up to its nominal power. Part of the energy of the wood is lost, and the fan uses some electricity.
   This component returns the heat given, the wood and electricity used, and the heat that is still missing.
+how_often: { is: hour }
 how_to_use: >
-  Run it once per hour for a stove, or for a number of equal stoves. It serves wood stoves and inserts, for logs or pellets, with or without slow release of heat (p. 744). Gas stoves are in sheet 8.20 (p. 535).
+  Run it once per hour for a stove, or for a number of equal stoves. It serves wood stoves and inserts, for logs or pellets, with or without slow release of heat (p. 744). Gas stoves are in sheet 8.20 (p. 535): see gas-radiator.
   The demand comes from generation-control, as for joule-generator. Give it the stove as a generation of its own (reading own-generation): Q_sys there is Q_sys_ch_em of heating-and-cooling-need for the stove, or the sum of the two if the stove is entered as two emitters. Keep Q_fou for its next hour.
   emitter-shares-with-a-stove finds which part of the heating falls to the stove.
   Do not add up the power of several stoves, as generation-control says for electric heaters. P_ngen is that of one, and R_dim counts them. Q_req, Q_fou, Q_rest and the energies are for all of them.
@@ -31,7 +32,7 @@ constants:
   P_max_table: { unit: kW, value: '100', table: '141', page: 744, meaning: 'largest nominal power that the table allows. The name is ours' }
 
 inputs:
-  Q_req: { unit: Wh, from: generation-control, meaning: 'heat asked of all these stoves in this hour, with what was left from earlier' }
+  Q_req: { unit: Wh, from: [demand-on-one-of-several-heaters, heater-that-takes-turns, generation-control], take: one, run: { generation-control: heating, demand-on-one-of-several-heaters: heating, heater-that-takes-turns: heating }, meaning: 'heat asked of all these stoves in this hour, with what was left from earlier' }
   P_ngen: { unit: kW, meaning: 'nominal power of one stove, measured by the standard for its kind: NF EN 13240 for stoves, NF EN 13229 for inserts, NF EN 14785 for pellets, NF EN 15250 for slow release of heat (p. 744). The sheet has no default. See the readings several-powers and value-that-is-not-known' }
   eta_H_sys_n: { unit: '1', meaning: 'average efficiency in percent, measured by the same standard: 80 and not 0.8, which would be accepted and would mean 0.8 %. The sheet has no default. See the readings heating-value and proof-of-the-value' }
   P_aux_vent: { unit: W, meaning: 'electric power of the auxiliaries of one stove while it burns. Table 141 names the fan. 0 for a stove without electricity. The sheet has no default' }
@@ -69,6 +70,7 @@ readings:
           W_par_unite: W_per_kW
       as-printed:
         says: No, as the equation stands. The same stove then loses 1.5 Wh, and almost all the energy of the wood becomes useful heat.
+        effect: as-printed
     chosen: with-the-factor
     because: >
       Table 141 gives the power in kW and the loss in Wh, and the two equations above multiply the same power by 1000. The introduction (p. 744) bases the sheet on the measured efficiency. With the factor, Eq. 1236 returns that efficiency.
@@ -83,7 +85,8 @@ readings:
       one-hour-at-full-power:
         says: The power stands for the energy of one hour. A stove of 6 kW gives at most 6000 Wh in a time step.
       as-printed:
-        says: Wh are compared with W. The numbers are the same, but the units do not agree, so this is not calculated here.
+        says: 'Wh are compared with W. The numbers are the same, but the units do not agree, so this is not calculated here. A time step is one hour, so the energy of one hour at full power is the same number as the power.'
+        effect: none
     chosen: one-hour-at-full-power
     because: A time step is one hour (p. 28), so both give the same numbers.
     in_2012: Eqs. 1199 to 1201 (p. 711) and 1207 (p. 712) leave it out too.
@@ -95,6 +98,7 @@ readings:
     options:
       as-printed:
         says: Zero divided by zero. There is no result.
+        effect: as-printed
       zero:
         says: '0.'
         sets:
@@ -130,6 +134,11 @@ readings:
       The page does not mention the electricity there. A fan of 30 W would add 30 Wh to a full hour of 6000 Wh.
     in_2012: Eq. 1208, p. 712, and Table 127, p. 710, are the same.
     status: No official answer known. The equation is clear.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: losses-and-fan
+      against: 'Table 141 (p. 745) describes this result as the losses and the power of auxiliaries that reach the heated rooms, which would not be zero.'
   type-of-the-generator:
     kind: contradiction
     question: Which types of generator does this sheet calculate?
@@ -139,6 +148,7 @@ readings:
         says: Types 403 and 404 of Table 111, wood stove and wood insert. The 401 of p. 746 is a number that the table does not have.
       type-401-only:
         says: Type 401. The text then gives no calculation for 403 and 404.
+        effect: not-calculated
     chosen: stoves-and-inserts
     because: Page 746 names stoves and inserts in the same sentence as 401. Table 111 has no 401 and gives those names to 403 and 404. Page 1420 calls type 403 a wood stove too. We found no other sheet for them. No formula uses the number.
     in_2012: Table 107, p. 644, and p. 711 differ in the same way.
@@ -152,6 +162,7 @@ readings:
         says: The nominal one only. At a lower demand the stove burns at nominal power for part of the hour.
       power-of-the-hour:
         says: The power at which it burns, with the efficiency measured there. The sheet has no input for it.
+        effect: not-calculated
     chosen: nominal
     because: Page 746 says that the model works at nominal power for a time in proportion to the load. A stove that is less efficient at low power gets no worse result for it.
     in_2012: Page 711 has the same sentence.
@@ -165,6 +176,7 @@ readings:
         says: Yes. Pass the efficiency measured at nominal power.
       average-of-several:
         says: No. Pass an average over several powers. The text does not say which powers, or with what weights.
+        effect: not-calculated
     chosen: nominal
     because: >
       Eq. 1228 uses it for the losses at 100 % load, and the model works at nominal power only. Against it, both the introduction and Table 141 call it an average, without saying of what.
@@ -179,6 +191,7 @@ readings:
         says: Of its own. It is asked for the heat of its own emitters.
       shared:
         says: Shared. The heat of all emitters is added up and divided again, without priority in proportion to the nominal powers. Not calculated here.
+        effect: not-calculated
     chosen: own
     because: >
       Eq. 1026 divides by power and knows nothing of emitters. The shares of sheet 8.2 would then still shape the equivalent emitter, but no longer decide how much wood is used. A stove of 6 kW beside 3 kW of radiators would get two thirds of the demand, whatever the rooms.
@@ -194,6 +207,7 @@ readings:
         says: No. All heat is given in the hour in which it is asked, and never more than is asked.
       later:
         says: Yes. The sheet has no formula for it.
+        effect: not-calculated
     chosen: same-hour
     because: >
       The sheet names stoves with slow release and gives them the same equations as all others. A real one would go on giving heat after the demand has ended. Table 85 (p. 515) knows stoves that store heat, but only for the share that goes straight to the air.
@@ -208,6 +222,7 @@ readings:
         says: On the one that the efficiency was measured with. Nothing is converted.
       converted:
         says: On the other one. Multiply or divide the wood by 1.08, the ratio that Table 136 (p. 732) gives for wood. Not calculated here.
+        effect: not-calculated
     chosen: as-measured
     because: >
       The sheet names the standards for the efficiency and no heating value, and it has no ratio of the two, while the sheets on boilers and on cogeneration have one (pp. 699 and 732). Whoever multiplies the wood by a factor per kWh must check that both use the same heating value.
@@ -223,8 +238,9 @@ readings:
         says: There is no result. The value must be given.
       own-estimate:
         says: Take an estimate. The sheet offers none.
+        effect: not-calculated
     chosen: refused
-    because: The table has a column for conventional values and puts a dash there for the power, the efficiency and the number. For the fan the cell is empty. The text of the sheet has no default either.
+    because: The table has a column for conventional values and puts a dash there for the power, the efficiency and the number. For the fan the cell is empty. The text of the sheet has no default either. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 28), a proposal from before the text, wants default values for stoves. Table 141 has none.
     in_2012: Table 127, p. 709, is the same.
     status: No official answer known.
   proof-of-the-value:
@@ -236,12 +252,20 @@ readings:
         says: No. The value is taken as it was measured, whatever its proof.
       lowered:
         says: Yes, as for gas stoves. To calculate it, lower the value before passing it.
+        effect: elsewhere
+        in: caller
     chosen: unchanged
     because: >
       This sheet names four test standards and says nothing about certificates or declared values. Sheet 8.20 does so for gas stoves, warm air heaters and radiant heaters: there a justified value is lowered by 10 %, and a value declared by the maker is multiplied by 0.8, with an upper limit of 86 % (Eq. 1132, p. 720).
       Those rules are given for the types of that sheet only.
+      FAQ RE2020 046 of the ministry (last changed on 20 June 2024) says in general that for values without a certificate, justified or declared, « la valeur retenue est dégradée de manière plus ou moins importante ». That speaks for the other option, but it gives no figure and does not name stoves. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 28), a proposal from before the text, says that stoves have no certified, justified or declared values, unlike the other generators, and wants to introduce them. Table 141 has none.
     in_2012: Table 127, p. 709, says nothing about it either. Page 690 has the same rules for gas radiators.
-    status: No official answer known.
+    status: No official answer known. FAQ RE2020 046 of the ministry (last changed on 20 June 2024) is evidence against the choice, without a figure to use.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: lowered
+      against: 'The ministry says in FAQ RE2020 046 that values without a certificate are lowered. For gas stoves, pp. 719 and 720 lower them by 10 % or more.'
   limits-of-the-table:
     kind: gap
     question: What happens with a power or an efficiency of 0, or above 100?
@@ -251,6 +275,7 @@ readings:
         says: All of them are refused.
       zero-allowed:
         says: 0 is allowed, as the table has it. The formulas then divide by 0, so this is not calculated here.
+        effect: not-calculated
     chosen: refused
     because: >
       The table allows 0 to 100, for the power in kW and for the efficiency in percent. At 0 the load or the loss is a division by 0. Above 100 the table forbids both, and an efficiency above 100 % would make the loss negative. The text does not say what a program must do then.
@@ -265,6 +290,7 @@ readings:
         says: Such a demand is refused.
       as-printed:
         says: The minimum lets it through, and the energy of the wood is negative. The domain excludes this.
+        effect: not-calculated
     chosen: refused
     because: Table 141 gives the demand no lower limit. A demand for heat is not negative. joule-generator refuses it too.
     in_2012: Table 127, p. 709, and Eq. 1199, p. 711, are the same.
@@ -278,6 +304,7 @@ readings:
         says: This sheet only returns it. The control of the generation decides, and Q_req already holds what came from earlier.
       added-here:
         says: This sheet keeps it and adds it to the demand of the next hour.
+        effect: not-calculated
     chosen: decided-elsewhere
     because: The description names both ways and no formula of the sheet uses the rest of the hour before. Sheet 8.17 calculates what is carried over (Eq. 1028, p. 677). Adding it here too would count it twice.
     in_2012: Table 127, p. 710, has the same description.
@@ -291,6 +318,7 @@ readings:
         says: No. There is no input for the use.
       three-uses:
         says: Yes, as the values 1 to 3 of the table allow. The sheet has no formulas for it.
+        effect: not-calculated
     chosen: heating-only
     because: Page 746 says that stoves can only heat. The table describes the indicator for heaters with several functions in general.
     in_2012: Table 127, p. 709, and p. 711 are the same.

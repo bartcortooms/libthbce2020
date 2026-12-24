@@ -1,0 +1,3041 @@
+{
+ "component": "warnings-for-weak-coolers",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-ud-1a-h1",
+   "why": "Tests (1062) to (1064) on cooling that is not met: seven hours in a row with a remainder, then an hour of exactly 0, then one more",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1300,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 0,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 300,
+    "Nb_sousdim_fr": 1,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   }
+  },
+  {
+   "id": "reader-ud-1a-h2",
+   "why": "Tests (1062) to (1064) on cooling that is not met: seven hours in a row with a remainder, then an hour of exactly 0, then one more",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1120,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 1,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 120,
+    "Nb_sousdim_fr": 2,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   }
+  },
+  {
+   "id": "reader-ud-1a-h3",
+   "why": "Tests (1062) to (1064) on cooling that is not met: seven hours in a row with a remainder, then an hour of exactly 0, then one more",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1005,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 2,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 5,
+    "Nb_sousdim_fr": 3,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   }
+  },
+  {
+   "id": "reader-ud-1a-h4",
+   "why": "Tests (1062) to (1064) on cooling that is not met: seven hours in a row with a remainder, then an hour of exactly 0, then one more",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1080,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 3,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 80,
+    "Nb_sousdim_fr": 4,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   }
+  },
+  {
+   "id": "reader-ud-1a-h5",
+   "why": "Tests (1062) to (1064) on cooling that is not met: seven hours in a row with a remainder, then an hour of exactly 0, then one more",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1410,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 4,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 410,
+    "Nb_sousdim_fr": 5,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   }
+  },
+  {
+   "id": "reader-ud-1a-h6",
+   "why": "Tests (1062) to (1064) on cooling that is not met: seven hours in a row with a remainder, then an hour of exactly 0, then one more",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1060,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 5,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 60,
+    "Nb_sousdim_fr": 6,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   }
+  },
+  {
+   "id": "reader-ud-1a-h7",
+   "why": "Tests (1062) to (1064) on cooling that is not met: seven hours in a row with a remainder, then an hour of exactly 0, then one more",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1033,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 6,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 33,
+    "Nb_sousdim_fr": 7,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   }
+  },
+  {
+   "id": "reader-ud-1a-h8",
+   "why": "Tests (1062) to (1064) on cooling that is not met: seven hours in a row with a remainder, then an hour of exactly 0, then one more",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1000,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 7,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   }
+  },
+  {
+   "id": "reader-ud-1a-h9",
+   "why": "Tests (1062) to (1064) on cooling that is not met: seven hours in a row with a remainder, then an hour of exactly 0, then one more",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1075,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 0,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 75,
+    "Nb_sousdim_fr": 1,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   }
+  },
+  {
+   "id": "reader-ud-1b-h1",
+   "why": "Tests (1062) to (1064) on cooling that is not met: same inputs as ud-1a",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1300,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 0,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 300,
+    "Nb_sousdim_fr": 1,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "readings": {
+    "from-or-after-the-limit": "from"
+   }
+  },
+  {
+   "id": "reader-ud-1b-h2",
+   "why": "Tests (1062) to (1064) on cooling that is not met: same inputs as ud-1a",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1120,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 1,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 120,
+    "Nb_sousdim_fr": 2,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "readings": {
+    "from-or-after-the-limit": "from"
+   }
+  },
+  {
+   "id": "reader-ud-1b-h3",
+   "why": "Tests (1062) to (1064) on cooling that is not met: same inputs as ud-1a",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1005,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 2,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 5,
+    "Nb_sousdim_fr": 3,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "readings": {
+    "from-or-after-the-limit": "from"
+   }
+  },
+  {
+   "id": "reader-ud-1b-h4",
+   "why": "Tests (1062) to (1064) on cooling that is not met: same inputs as ud-1a",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1080,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 3,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 80,
+    "Nb_sousdim_fr": 4,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "readings": {
+    "from-or-after-the-limit": "from"
+   }
+  },
+  {
+   "id": "reader-ud-1b-h5",
+   "why": "Tests (1062) to (1064) on cooling that is not met: same inputs as ud-1a",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1410,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 4,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 410,
+    "Nb_sousdim_fr": 5,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "readings": {
+    "from-or-after-the-limit": "from"
+   }
+  },
+  {
+   "id": "reader-ud-1b-h6",
+   "why": "Tests (1062) to (1064) on cooling that is not met: same inputs as ud-1a",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1060,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 5,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 60,
+    "Nb_sousdim_fr": 6,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "readings": {
+    "from-or-after-the-limit": "from"
+   }
+  },
+  {
+   "id": "reader-ud-1b-h7",
+   "why": "Tests (1062) to (1064) on cooling that is not met: same inputs as ud-1a",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1033,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 6,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 33,
+    "Nb_sousdim_fr": 7,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "readings": {
+    "from-or-after-the-limit": "from"
+   }
+  },
+  {
+   "id": "reader-ud-1b-h8",
+   "why": "Tests (1062) to (1064) on cooling that is not met: same inputs as ud-1a",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1000,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 7,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "readings": {
+    "from-or-after-the-limit": "from"
+   }
+  },
+  {
+   "id": "reader-ud-1b-h9",
+   "why": "Tests (1062) to (1064) on cooling that is not met: same inputs as ud-1a",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1075,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 0,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 75,
+    "Nb_sousdim_fr": 1,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "readings": {
+    "from-or-after-the-limit": "from"
+   }
+  },
+  {
+   "id": "reader-ud-2a-h1",
+   "why": "Tests (1062) to (1064) on cooling that is not met: the limit of 72 hours",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1090,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 70,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 90,
+    "Nb_sousdim_fr": 71,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   }
+  },
+  {
+   "id": "reader-ud-2a-h2",
+   "why": "Tests (1062) to (1064) on cooling that is not met: the limit of 72 hours",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1001,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 71,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 1,
+    "Nb_sousdim_fr": 72,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   }
+  },
+  {
+   "id": "reader-ud-2a-h3",
+   "why": "Tests (1062) to (1064) on cooling that is not met: the limit of 72 hours",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1040,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 72,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 40,
+    "Nb_sousdim_fr": 73,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   }
+  },
+  {
+   "id": "reader-ud-2b-h1",
+   "why": "Tests (1062) to (1064) on cooling that is not met: same inputs as ud-2a",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1090,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 70,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 90,
+    "Nb_sousdim_fr": 71,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "readings": {
+    "from-or-after-the-limit": "from"
+   }
+  },
+  {
+   "id": "reader-ud-2b-h2",
+   "why": "Tests (1062) to (1064) on cooling that is not met: same inputs as ud-2a",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1001,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 71,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 1,
+    "Nb_sousdim_fr": 72,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "readings": {
+    "from-or-after-the-limit": "from"
+   }
+  },
+  {
+   "id": "reader-ud-2b-h3",
+   "why": "Tests (1062) to (1064) on cooling that is not met: same inputs as ud-2a",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1040,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 72,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 40,
+    "Nb_sousdim_fr": 73,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "readings": {
+    "from-or-after-the-limit": "from"
+   }
+  },
+  {
+   "id": "reader-ud-3a-h1",
+   "why": "Tests (1062) to (1064) on cooling that is not met: an hour of restart in the row",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1090,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 5,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 90,
+    "Nb_sousdim_fr": 6,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   }
+  },
+  {
+   "id": "reader-ud-3a-h2",
+   "why": "Tests (1062) to (1064) on cooling that is not met: an hour of restart in the row",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1020,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 6,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 20,
+    "Nb_sousdim_fr": 7,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   }
+  },
+  {
+   "id": "reader-ud-3a-h3",
+   "why": "Tests (1062) to (1064) on cooling that is not met: an hour of restart in the row",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1040,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 7,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 40,
+    "Nb_sousdim_fr": 8,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   }
+  },
+  {
+   "id": "reader-ud-3b-h1",
+   "why": "Tests (1062) to (1064) on cooling that is not met: same inputs as ud-3a",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1090,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 5,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 90,
+    "Nb_sousdim_fr": 6,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "readings": {
+    "hour-of-a-restart": "does-not-count"
+   }
+  },
+  {
+   "id": "reader-ud-3b-h2",
+   "why": "Tests (1062) to (1064) on cooling that is not met: same inputs as ud-3a",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1020,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 6,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 20,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "readings": {
+    "hour-of-a-restart": "does-not-count"
+   }
+  },
+  {
+   "id": "reader-ud-3b-h3",
+   "why": "Tests (1062) to (1064) on cooling that is not met: same inputs as ud-3a",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1040,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 0,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 40,
+    "Nb_sousdim_fr": 1,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "readings": {
+    "hour-of-a-restart": "does-not-count"
+   }
+  },
+  {
+   "id": "reader-ud-4-h1",
+   "why": "Tests (1062) to (1064) on cooling that is not met: no remainder at all",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1000,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 6,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   }
+  },
+  {
+   "id": "reader-ud-4-h2",
+   "why": "Tests (1062) to (1064) on cooling that is not met: no remainder at all",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_tot_ar_fr": 1000,
+    "Q_fou_fr": [
+     600,
+     400
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 0,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   }
+  },
+  {
+   "id": "first-weak-hour",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5000,
+    "Q_fou_fr": [
+     3500
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 0,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 1500,
+    "Nb_sousdim_fr": 1,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "sixth-hour",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5000,
+    "Q_fou_fr": [
+     3500
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 5,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 1500,
+    "Nb_sousdim_fr": 6,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "seventh-hour",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5000,
+    "Q_fou_fr": [
+     3500
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 6,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 1500,
+    "Nb_sousdim_fr": 7,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "hour-72",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5000,
+    "Q_fou_fr": [
+     3500
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 71,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 1500,
+    "Nb_sousdim_fr": 72,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "hour-73",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5000,
+    "Q_fou_fr": [
+     3500
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 72,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 1500,
+    "Nb_sousdim_fr": 73,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "long-after-both-warnings",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5000,
+    "Q_fou_fr": [
+     3500
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 150,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 1500,
+    "Nb_sousdim_fr": 151,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "enough-again",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5000,
+    "Q_fou_fr": [
+     3500,
+     1500
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 30,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "enough-after-the-long-warning",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5000,
+    "Q_fou_fr": [
+     3500,
+     1500
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 90,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "nothing-asked",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 0,
+    "Q_fou_fr": [
+     0
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 4,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "machines-out-of-season",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5000,
+    "Q_fou_fr": [
+     0,
+     0
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 3,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 5000,
+    "Nb_sousdim_fr": 4,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "restart-counts",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5000,
+    "Q_fou_fr": [
+     3500
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 6,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 1500,
+    "Nb_sousdim_fr": 7,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "rest-that-is-only-rounding",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5000,
+    "Q_fou_fr": [
+     4999.999996
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 4,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 4e-06,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "small-rest-that-counts",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5000,
+    "Q_fou_fr": [
+     4999.9999
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 4,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0.0001,
+    "Nb_sousdim_fr": 5,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "a-little-too-much-by-rounding",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5000,
+    "Q_fou_fr": [
+     5000.000004
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 4,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "refused-no-machine",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5000,
+    "Q_fou_fr": [],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 0,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-than-asked",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5000,
+    "Q_fou_fr": [
+     5001
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 0,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-cold",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5000,
+    "Q_fou_fr": [
+     3500,
+     -1
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 0,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-demand-for-heat",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": -1,
+    "Q_fou_fr": [
+     0
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 0,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-restart",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5000,
+    "Q_fou_fr": [
+     3500
+    ],
+    "id_relance_fr": 0.5,
+    "Nb_sousdim_fr_1": 0,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-an-hour",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5000,
+    "Q_fou_fr": [
+     3500
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 0.5,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-count",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5000,
+    "Q_fou_fr": [
+     3500
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": -1,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-warning",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5000,
+    "Q_fou_fr": [
+     3500
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 0,
+    "id_sousdim_court_fr_1": 0.5,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-long-warning",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5000,
+    "Q_fou_fr": [
+     3500
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 0,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-long-warning-alone",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5000,
+    "Q_fou_fr": [
+     3500
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 0,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 8690,
+    "Q_fou_fr": [
+     1654
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 5,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 7036,
+    "Nb_sousdim_fr": 6,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 0,
+    "Q_fou_fr": [
+     0,
+     0
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 71,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 2759,
+    "Q_fou_fr": [
+     1140,
+     1518,
+     0
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 71,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 101,
+    "Nb_sousdim_fr": 72,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 3520,
+    "Q_fou_fr": [
+     0
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 7,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 3520,
+    "Nb_sousdim_fr": 8,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 2487,
+    "Q_fou_fr": [
+     1267
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 7,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 1220,
+    "Nb_sousdim_fr": 8,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 7005,
+    "Q_fou_fr": [
+     5724,
+     341,
+     940
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 73,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 2241,
+    "Q_fou_fr": [
+     2241
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 1,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 2071,
+    "Q_fou_fr": [
+     0,
+     865
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 73,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 1206,
+    "Nb_sousdim_fr": 74,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 0,
+    "Q_fou_fr": [
+     0,
+     0,
+     0
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 1,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 3661,
+    "Q_fou_fr": [
+     738,
+     0
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 7,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 2923,
+    "Nb_sousdim_fr": 8,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 7032,
+    "Q_fou_fr": [
+     7032
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 5,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 6483,
+    "Q_fou_fr": [
+     3058,
+     0
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 6,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 3425,
+    "Nb_sousdim_fr": 7,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 1082,
+    "Q_fou_fr": [
+     1082
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 73,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 7944,
+    "Q_fou_fr": [
+     7944
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 73,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 0,
+    "Q_fou_fr": [
+     0
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 6,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 1217,
+    "Q_fou_fr": [
+     1217
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 5,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 6720,
+    "Q_fou_fr": [
+     0,
+     1412
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 73,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 5308,
+    "Nb_sousdim_fr": 74,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 344,
+    "Q_fou_fr": [
+     128,
+     216
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 6,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 591,
+    "Q_fou_fr": [
+     296,
+     0,
+     104
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 72,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 191,
+    "Nb_sousdim_fr": 73,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 3586,
+    "Q_fou_fr": [
+     0,
+     0,
+     1248
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 111,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 2338,
+    "Nb_sousdim_fr": 112,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 2106,
+    "Q_fou_fr": [
+     963
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 6,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 1143,
+    "Nb_sousdim_fr": 7,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 0,
+    "Q_fou_fr": [
+     0,
+     0
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 71,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 440,
+    "Q_fou_fr": [
+     440
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 1,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 1978,
+    "Q_fou_fr": [
+     1978
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 6,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 8692,
+    "Q_fou_fr": [
+     3797,
+     632,
+     4101
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 7,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 162,
+    "Nb_sousdim_fr": 8,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 1824,
+    "Q_fou_fr": [
+     1824
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 72,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 8777,
+    "Q_fou_fr": [
+     6501,
+     2276
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 5,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 2950,
+    "Q_fou_fr": [
+     588,
+     2362
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 0,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 4431,
+    "Q_fou_fr": [
+     3154,
+     1277
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 7,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 620,
+    "Q_fou_fr": [
+     374,
+     0
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 0,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 246,
+    "Nb_sousdim_fr": 1,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 3989,
+    "Q_fou_fr": [
+     3094
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 5,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 895,
+    "Nb_sousdim_fr": 6,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 2461,
+    "Q_fou_fr": [
+     1368,
+     1093
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 6,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 7003,
+    "Q_fou_fr": [
+     4826,
+     2177
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 72,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 3442,
+    "Q_fou_fr": [
+     671,
+     2771
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 5,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 8650,
+    "Q_fou_fr": [
+     0
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 73,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 8650,
+    "Nb_sousdim_fr": 74,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 0,
+    "Q_fou_fr": [
+     0,
+     0
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 7,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 4731,
+    "Q_fou_fr": [
+     0,
+     0
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 0,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 4731,
+    "Nb_sousdim_fr": 1,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 8408,
+    "Q_fou_fr": [
+     8408
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 72,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 0,
+    "Q_fou_fr": [
+     0
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 73,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 7774,
+    "Q_fou_fr": [
+     7774
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 71,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 0,
+    "Q_fou_fr": [
+     0,
+     0,
+     0
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 0,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5093,
+    "Q_fou_fr": [
+     5093
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 6,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 0,
+    "Q_fou_fr": [
+     0
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 71,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 8390,
+    "Q_fou_fr": [
+     6783
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 7,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 1607,
+    "Nb_sousdim_fr": 8,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 265,
+    "Q_fou_fr": [
+     265
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 72,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 0,
+    "Q_fou_fr": [
+     0
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 73,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 4628,
+    "Q_fou_fr": [
+     1793,
+     2835
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 72,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 4712,
+    "Q_fou_fr": [
+     0,
+     2480,
+     2232
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 72,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 0,
+    "Q_fou_fr": [
+     0,
+     0
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 71,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 6981,
+    "Q_fou_fr": [
+     6981
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 0,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 4732,
+    "Q_fou_fr": [
+     4192
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 0,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 540,
+    "Nb_sousdim_fr": 1,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 0,
+    "Q_fou_fr": [
+     0
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 6,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 364,
+    "Q_fou_fr": [
+     201,
+     0,
+     131
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 73,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 32,
+    "Nb_sousdim_fr": 74,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 1123,
+    "Q_fou_fr": [
+     1123
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 73,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 4961,
+    "Q_fou_fr": [
+     0,
+     0,
+     0
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 2,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 4961,
+    "Nb_sousdim_fr": 3,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 8507,
+    "Q_fou_fr": [
+     6695
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 73,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 1812,
+    "Nb_sousdim_fr": 74,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 0,
+    "Q_fou_fr": [
+     0,
+     0,
+     0
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 0,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5654,
+    "Q_fou_fr": [
+     3347,
+     1292
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 6,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 1015,
+    "Nb_sousdim_fr": 7,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 5370,
+    "Q_fou_fr": [
+     4641
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 72,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 729,
+    "Nb_sousdim_fr": 73,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 4506,
+    "Q_fou_fr": [
+     2065,
+     0,
+     2441
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 134,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 2950,
+    "Q_fou_fr": [
+     0,
+     577,
+     0
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 72,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 2373,
+    "Nb_sousdim_fr": 73,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 0,
+    "Q_fou_fr": [
+     0
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 32,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 7068,
+    "Q_fou_fr": [
+     0,
+     6742,
+     165
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 71,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 161,
+    "Nb_sousdim_fr": 72,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 8373,
+    "Q_fou_fr": [
+     1580,
+     0
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 72,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 6793,
+    "Nb_sousdim_fr": 73,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 1009,
+    "Q_fou_fr": [
+     1009
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 72,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 0,
+    "Q_fou_fr": [
+     0,
+     0,
+     0
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 5,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-91",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 4677,
+    "Q_fou_fr": [
+     4651,
+     0,
+     12
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 6,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 14,
+    "Nb_sousdim_fr": 7,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-92",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 2568,
+    "Q_fou_fr": [
+     1785,
+     0
+    ],
+    "id_relance_fr": 1,
+    "Nb_sousdim_fr_1": 6,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 783,
+    "Nb_sousdim_fr": 7,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-93",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 8235,
+    "Q_fou_fr": [
+     1068,
+     3664,
+     0
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 71,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 3503,
+    "Nb_sousdim_fr": 72,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-94",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 0,
+    "Q_fou_fr": [
+     0
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 73,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-95",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 6522,
+    "Q_fou_fr": [
+     2996,
+     1237,
+     2289
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 6,
+    "id_sousdim_court_fr_1": 0,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 0,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-96",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 7646,
+    "Q_fou_fr": [
+     0,
+     0,
+     599
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 65,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 7047,
+    "Nb_sousdim_fr": 66,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  },
+  {
+   "id": "random-97",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 6151,
+    "Q_fou_fr": [
+     6151
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 73,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-98",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 2328,
+    "Q_fou_fr": [
+     1285,
+     254,
+     789
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 60,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 0
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 0
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-99",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 1948,
+    "Q_fou_fr": [
+     1100,
+     848
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 72,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 0,
+    "Nb_sousdim_fr": 0,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 0
+   }
+  },
+  {
+   "id": "random-100",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_tot_ar_fr": 7348,
+    "Q_fou_fr": [
+     3415
+    ],
+    "id_relance_fr": 0,
+    "Nb_sousdim_fr_1": 71,
+    "id_sousdim_court_fr_1": 1,
+    "id_sousdim_long_fr_1": 1
+   },
+   "expect": {
+    "Q_rep_fr": 3933,
+    "Nb_sousdim_fr": 72,
+    "id_sousdim_court_fr": 1,
+    "id_sousdim_long_fr": 1
+   },
+   "intermediate": {
+    "insuffisant": 1
+   }
+  }
+ ]
+}

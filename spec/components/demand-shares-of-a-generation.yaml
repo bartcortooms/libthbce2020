@@ -1,0 +1,145 @@
+id: demand-shares-of-a-generation
+title: Share of one group in what a boiler room is asked for
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.17.3.3 and 8.17.3.5.2 to 8.17.3.5.4, Eqs. 990 to 1004
+  sheet: 8.17 C_GEN_Gestion/régulation de la génération
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  One boiler room can serve many flats. To say how much of its fuel belongs to one group of rooms, the method compares what this group asks for in an hour with what all groups ask for together.
+  This component gives that share, apart for heating, cooling and hot water. In an hour in which nobody asks for anything, the floor areas decide.
+how_often: { is: hour }
+how_to_use: >
+  A generation is a set of heaters or coolers that work together (p. 653). Run this once per hour for each generation, each of its services and each group that it serves, after the shared networks. Rat_bes goes to energy-of-a-generation-by-group, which shares out the energy.
+  List every shared network that belongs to this generation and this service, also those that do not reach the group: pass 0 for their Rat_bes_dp_gr. Leaving one out makes the share of the group too large.
+  Without demand the shares in each shared network must follow the floor areas too, as in the components named at Rat_bes_dp_gr.
+  With one group every share is 1, and this component can be left out.
+  The sum over the groups is 1 only if the shares of the groups in each shared network add up to 1.
+  For heating and cooling Q_req_gr is the part of this generation in Q_req_gen_ch and Q_req_gen_fr of demand-of-a-group-on-the-generators, which adds up all generations of a group for its seasons. That component needs no share of the demand. This one gives it, because the energy that is used without any demand must be shared too.
+  The share of heating and hot water together (Eq. 1492, p. 950) is in electricity-of-a-generation-by-group.
+  Left out: solar tanks for both uses (Eq. 1520, p. 955).
+
+indexes:
+  dp: 'shared networks between this generation and the groups, for this service, printed dp, or dp-e for hot water'
+
+inputs:
+  id_fonction: { unit: choice, one_of: [heating, cooling, hot-water], meaning: the service of this run }
+  Q_sys: { unit: Wh, per: dp, from: [demand-of-the-heat-modules-by-service.Q_sys_ch, demand-of-the-heat-modules-by-service.Q_sys_ecs, losses-of-the-shared-heating-pipes.Q_sys_ch, pipes-between-groups.Q_sys_ch, losses-of-the-shared-cooling-pipes.Q_sys_fr, cooling-pipes-between-groups.Q_sys_fr, pipes-to-the-hot-water-substations.Q_sys, hot-water-pipes-between-groups.Q_w_prim_e], take: one, serves: { demand-of-the-heat-modules-by-service.Q_sys_ch: heating, demand-of-the-heat-modules-by-service.Q_sys_ecs: hot-water, losses-of-the-shared-heating-pipes.Q_sys_ch: heating, pipes-between-groups.Q_sys_ch: heating, losses-of-the-shared-cooling-pipes.Q_sys_fr: cooling, cooling-pipes-between-groups.Q_sys_fr: cooling, pipes-to-the-hot-water-substations.Q_sys: hot-water, hot-water-pipes-between-groups.Q_w_prim_e: hot-water }, meaning: 'heat that the shared network asks of the generation in this hour, with its own losses, printed Qsys_ch, Qsys_fr and Qsys_ecs (p. 656). For cooling it is zero or negative' }
+  A_dess: { unit: m**2, per: dp, from: [demand-of-the-heat-modules-by-service.A_dess, pipes-between-groups.A_dess_ch, cooling-pipes-between-groups.A_dess_fr, hot-water-pipes-between-groups.A_dess_e], take: one, serves: { demand-of-the-heat-modules-by-service.A_dess: [heating, hot-water], pipes-between-groups.A_dess_ch: heating, cooling-pipes-between-groups.A_dess_fr: cooling, hot-water-pipes-between-groups.A_dess_e: hot-water }, meaning: 'floor area that the shared network serves with this service (p. 656). For substations in the flats it is the sum of the areas of the groups that they serve' }
+  Rat_bes_dp_gr: { unit: '1', per: dp, from: [losses-of-the-shared-heating-pipes.Rat_bes_prim_ch, losses-of-the-shared-cooling-pipes.Rat_bes_prim_fr], take: one, serves: { losses-of-the-shared-heating-pipes.Rat_bes_prim_ch: heating, losses-of-the-shared-cooling-pipes.Rat_bes_prim_fr: cooling }, collect: { sum: ds }, meaning: 'share of the group in what is asked of this shared network, printed Ratbes_ch, Ratbes_fr or Ratbes_ecs with dp,gr above (p. 656). The components give it for each network inside the groups: add up those of this group. For hot water it is Rat_besoins_prim_e of hot-water-pipes-between-groups, added in the same way. With heat modules that also heat it is Rat_bes_gr of demand-of-the-heat-modules-by-service, for heating and for hot water, which is for the whole group already. Where no component gives it, as for heaters that warm the air, divide what the group asks of the network by what all groups ask of it, or, if nobody asks, the area served in the group by A_dess (Eqs. 893 and 894, p. 594). 0 if the network does not reach the group' }
+
+runs:
+  heating: { page: '668, 669', meaning: 'for heating. The names of the runs are ours' }
+  cooling: { page: '668, 669', meaning: 'for cooling' }
+  hot-water: { page: '668, 669', meaning: 'for hot water' }
+
+equations:
+  Q_req_tot_sr: { unit: Wh, eq: '993, 994, 995', page: 668, is: "-1 * sum_over(dp, Q_sys) if id_fonction == 'cooling' else sum_over(dp, Q_sys)", meaning: 'all that is asked of the generation for this service in this hour, without what was left over from earlier hours. Zero or positive, for cooling too' }
+  A_dess_tot: { unit: m**2, eq: '990, 991, 992', page: '666, 667', is: 'sum_over(dp, A_dess)', meaning: 'floor area that the generation serves with this service. The name is ours' }
+  Rat_surf_dess: { unit: '1', per: dp, eq: '990, 991, 992', page: '666, 667', is: A_dess / A_dess_tot, meaning: share of the network in that area }
+  Rat_bes_gen_dp:
+    unit: '1'
+    per: dp
+    eq: '996, 997, 998'
+    page: '668, 669'
+    is: >
+      Rat_surf_dess if Q_req_tot_sr <= 0 * Q_req_tot_sr
+      else (-1 * Q_sys / Q_req_tot_sr if id_fonction == 'cooling' else Q_sys / Q_req_tot_sr)
+    meaning: 'share of the network in what is asked of the generation, printed Ratbes with gen,dp above. See the reading demand-of-which-hour'
+  Rat_bes: { unit: '1', eq: '999, 1000, 1001', page: 669, is: 'sum_over(dp, Rat_bes_gen_dp * Rat_bes_dp_gr)', meaning: 'share of the group in what is asked of the generation, printed Ratbes_ch, Ratbes_fr and Ratbes_ecs with gen,gr above' }
+  Q_req_gr: { unit: Wh, eq: '1002, 1003, 1004', page: 669, is: Q_req_tot_sr * Rat_bes, meaning: 'what the group asks of this generation, printed Qreq,ch, Qreq,fr and Qreq,ecs with gen,gr above. Zero or positive' }
+
+outputs: [Q_req_tot_sr, Rat_bes_gen_dp, Rat_bes, Q_req_gr]
+
+readings:
+  demand-of-which-hour:
+    kind: wording
+    question: Heaters also use energy for heat that was missing in an earlier hour, for a tank and for their own losses. Whose demand shares that out?
+    where: Eqs. 996 to 998, pp. 668 and 669, with Table 110, p. 660, and the sentence above Eq. 1484, p. 948
+    options:
+      this-hour:
+        says: That of the hour in which the energy is used. If nobody asks for anything in it, the floor areas decide.
+      with-what-was-left-over:
+        says: The demand that the heaters see, with what was left over from earlier hours and from each group.
+        effect: not-calculated
+    chosen: this-hour
+    because: >
+      The equations name the demand tot_sr, which the table describes as without what was carried over, and test it for this hour. Against it, Eq. 1052 (p. 687) and Table 110 write what is left over with the mark of a group. The value on the right has no such mark, the table describes it as that of the generation, and no equation says how to divide it.
+      A tank that is warmed at night for the water of the morning is so shared by the draws of the night, or by floor area without any. The sheet makes no exception for tanks.
+    in_2012: The same equations (Eqs. 1046 to 1049, p. 648).
+    status: The text itself settles it.
+  networks-that-serve-the-same-group:
+    kind: wording
+    question: Does the floor area of a group count twice if two shared networks serve it with the same service?
+    where: Eqs. 990 to 992, pp. 666 and 667, against the words above them
+    options:
+      twice:
+        says: Yes. The areas of the networks are added, so their shares add up to 1.
+      once:
+        says: No. The whole area served counts every group once. The shares of the networks can then add up to more than 1.
+        effect: not-calculated
+    chosen: twice
+    because: >
+      The equations print the sum over the networks. The words speak of the whole floor area that the generation serves, which can also mean the area of the groups together. It counts only in an hour without demand, and only if networks overlap.
+      The area of a network already leaves out what other heaters provide in the group (Eq. 890, p. 593, for heating).
+    in_2012: The same words and equation (Eq. 1042, p. 645).
+    status: The text itself settles it.
+  networks-of-air-handling-units:
+    kind: gap
+    question: Do the networks of air handling units take part?
+    where: Eqs. 990 to 1001, pp. 666 to 669, with p. 656
+    options:
+      counted:
+        says: Yes. They stand in the list like the others.
+      left-out:
+        says: No. Leave them out of the list. The other networks then get all the energy.
+        effect: elsewhere
+        in: caller
+    chosen: counted
+    because: >
+      Page 656 says that a shared network means both kinds in the whole sheet. Against it, its table gives the share of a group only for the first kind. The input decides, so no formula changes.
+    status: No official answer known. No effect without such a unit.
+
+domain:
+  - { require: "id_fonction == 'cooling' or Q_sys >= 0", per: dp, because: a network that heats asks for heat or for nothing }
+  - { require: "id_fonction != 'cooling' or Q_sys <= 0", per: dp, because: 'the demand for cold is not positive (Eq. 810, p. 524)' }
+  - { require: A_dess >= 0, per: dp, because: it is a floor area }
+  - { require: A_dess_tot > 0, because: 'Eqs. 990 to 992 divide by it' }
+  - { require: Rat_bes_dp_gr >= 0 and Rat_bes_dp_gr <= 1 + 1e-9, per: dp, because: 'it is a share. The billionth is for rounding, if it is a sum' }
+
+properties:
+  - name: the shares of the networks add up to 1
+    zero: 'sum_over(dp, Rat_bes_gen_dp) - 1'
+  - name: the group and all other groups together have everything
+    zero: 'Rat_bes + sum_over(dp, Rat_bes_gen_dp * (1 - Rat_bes_dp_gr)) - 1'
+  - name: a group alone on every network has everything
+    when: min_over(dp, Rat_bes_dp_gr) == 1 and max_over(dp, Rat_bes_dp_gr) == 1
+    zero: Rat_bes - 1
+  - name: a group that no network reaches has nothing
+    when: max_over(dp, Rat_bes_dp_gr) == 0
+    true: Rat_bes == 0 and Q_req_gr == 0
+  - name: what the group asks is its part of each network
+    zero: 'Q_req_gr - sum_over(dp, abs(Q_sys) * Rat_bes_dp_gr)'
+  - name: without demand the floor area decides
+    when: max_over(dp, abs(Q_sys)) == 0
+    zero: 'Rat_bes * sum_over(dp, A_dess) - sum_over(dp, A_dess * Rat_bes_dp_gr)'
+  - name: with some demand a network that asks for nothing has no part
+    per: dp
+    when: Q_sys == 0 and Q_req_tot_sr > 0
+    true: Rat_bes_gen_dp == 0
+  - name: no demand is negative
+    true: Q_req_tot_sr >= 0 and Q_req_gr >= 0
+  - name: twice the demand everywhere changes no share
+    scale: { by: '2', of: [Q_sys], grows: [Q_req_tot_sr, Q_req_gr] }
+  - name: twice the floor area everywhere changes nothing
+    scale: { by: '2', of: [A_dess], grows: [] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

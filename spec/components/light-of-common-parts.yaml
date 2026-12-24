@@ -1,0 +1,159 @@
+id: light-of-common-parts
+title: Electricity for the light of halls and stairs in a block of flats
+version: 0.1.2
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 7.2, Eqs. 791 to 794
+  sheet: 7.2 C_ECL_calcul des consommations d'éclairage des parties communes en logement collectif
+summary: >
+  The halls and stairs of a block of flats need light. The method does not ask which lamps they have. It takes 2.19 W for each m² of the reference area of the flats and multiplies it
+  by a timetable of how much people move about the building, the same one as for lifts. All other uses get nothing.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per zone. Give one hour, and the only value of W_cef_ecl_parties_communes is what energy-use-of-a-zone-or-building takes under that name. Give all 8,760 hours, and C_ef_circ_ecl_annuel is the use of
+  the year. With fewer hours it is the part of those hours only. The balance of the building needs only the first. Everything is fixed by the area and the timetable, so a better lamp or a presence detector in the stairs changes nothing.
+  The sheet gives electricity only. It does not say whether the heat of these lamps warms the building. artificial-lighting calculates the lamps in the rooms: its reading on circulation areas asks
+  whether halls and stairs can count twice.
+  The sheet writes the same quantities in several ways. The energy of the hour is Wef in Table 80 and Wcef in the equations. The power is Pef_ecl_parties_communes in Eq. 791 and Pef_circ_ecl in Eq. 792. The energy of the year is Cef_annuel_parties_communes in the table and Cef_circ_ecl_annuel in Eq. 794.
+  Th-BCE 2012 has no such sheet: a search of its text for shared parts, halls and stairs finds none. So no reading here has an in_2012.
+
+indexes:
+  hour: { meaning: one hour of the year, window: year }
+
+constants:
+  P_surf: { unit: W/m**2, value: '2.19', eq: '791', table: '80', page: '502, 503', meaning: 'power of the light for each m² of reference area. The name is ours' }
+  un_m2: { unit: m**2, value: '1', basis: 'Used by one option of the reading power-per-square-metre only. The name is ours', meaning: one square metre }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. Eq. 792 leaves it out' }
+  Wh_per_kWh: { unit: Wh/kWh, value: '1000', basis: Definition of the kilowatt-hour, meaning: watt-hours in a kilowatt-hour }
+  no_factor: { unit: Wh/kWh, value: '1', eq: '794', page: 503, meaning: 'the factor that the equation leaves out. See the reading watt-hours-or-kilowatt-hours' }
+
+inputs:
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, by its number in Table 4 (p. 57). 2 is collective housing. Printed Usage_zone' }
+  p_a_mob: { unit: '1', per: hour, meaning: 'how much people move about in this week, from the timetable of the use. The same value as in zone-schedules. Table 3 (p. 52) calls it a yes or no with the bounds 0 and 1. Any value between them is accepted: see the reading indicators-or-shares of zone-schedules. Printed with mobi' }
+  p_s_mob: { unit: '1', per: hour, meaning: 'the same for the hour of the week. The product of the two is Uk of zone-schedules (Eq. 31, p. 60)' }
+  t_a_occ: { unit: '1', per: hour, meaning: 'factor of the week that Table 80 lists for the light of the common parts. Used only by one option of the reading factors-without-an-equation' }
+  t_s_occ: { unit: '1', per: hour, meaning: 'the same for the hour of the week' }
+  SREF_zn: { unit: m**2, from: reference-area.SREF, meaning: 'reference area of the zone. For flats it is their living area, of which the text on p. 503 speaks' }
+  SREF_bat: { unit: m**2, from: reference-area.SREF, meaning: 'reference area of the building, from the run with all its groups. Table 80 does not list it. Used for the year only' }
+
+equations:
+  P_ef_ecl_parties_communes: { unit: W/m**2, eq: '791', page: 503, is: P_surf, meaning: 'power of the light for each m². See the reading power-per-square-metre' }
+  W_cef_ecl_parties_communes: { unit: Wh, per: hour, eq: '792, 793', page: 503, is: "P_ef_ecl_parties_communes * p_a_mob * p_s_mob * SREF_zn * one_hour if Usage_number == '2' else 0 * SREF_zn * P_surf * one_hour", meaning: 'electricity of the hour for the light of halls and stairs. The printed 0 for other uses has a unit here' }
+  Wh_par_unite: { unit: Wh/kWh, eq: '794', page: 503, is: no_factor, meaning: 'watt-hours in the unit of the result. The name is ours' }
+  surface_annuel: { unit: m**2, eq: '794', page: 503, is: SREF_bat, meaning: 'area by which the year is divided. The name is ours. See the reading area-of-the-year' }
+  C_ef_circ_ecl_annuel: { unit: kWh/m**2, eq: '794', page: 503, is: 'sum_over(hour, W_cef_ecl_parties_communes) / surface_annuel / Wh_par_unite', meaning: electricity of all hours given for each m² }
+
+outputs: [W_cef_ecl_parties_communes, C_ef_circ_ecl_annuel]
+
+readings:
+  power-per-square-metre:
+    kind: wording
+    question: Is the power 2.19 W for each m², or 2.19 times the reference area?
+    where: Eq. 791, p. 503, which prints 2,19 W/m².SREF, against Table 80, p. 502
+    options:
+      for-each-square-metre:
+        says: 2.19 W for each m² of reference area. SREF belongs to the unit.
+      times-the-area:
+        says: 2.19 times SREF. Eq. 792 then multiplies by the area once more.
+        sets:
+          P_ef_ecl_parties_communes: P_surf * SREF_zn / un_m2
+    chosen: for-each-square-metre
+    because: Table 80 gives the unit W/m² and the value 2.19, and Annexe II, §3.3 (page numbered 48), has 2.19 W/m² too. The heading of the calculation of the year uses the same way of writing for a unit, m².SREF. With the area twice the result would not be an energy.
+    status: Settled by Table 80 and Annexe II.
+  factors-without-an-equation:
+    kind: contradiction
+    question: Do the correction factors t_occ reduce the light?
+    where: Table 80, p. 502, against Eq. 792, p. 503
+    options:
+      not-used:
+        says: No. The equation has only the two values for mobility.
+      as-further-factors:
+        says: Yes, both multiply the energy of the hour.
+        sets:
+          W_cef_ecl_parties_communes: "P_ef_ecl_parties_communes * p_a_mob * p_s_mob * t_a_occ * t_s_occ * SREF_zn * one_hour if Usage_number == '2' else 0 * SREF_zn * P_surf * one_hour"
+    chosen: not-used
+    because: >
+      The equation is complete without them, and the text above it says that the profile of use is copied from that of the lifts, whose equation (Eq. 31, p. 60) has the same two values and no others. Annexe II, §3.3 (page numbered 48), names only the power and the movement of the lifts. Against it, the table calls the factors corrections
+      for exactly this light, and no equation of the sheet uses them. If they are 1 or less, as Table 3 (p. 53) has it for the factors of the same name, the other option never gives more light.
+    status: The equation, supported by Annexe II. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-further-factors
+      against: 'Table 80 (p. 502) lists two factors and calls them corrections for exactly this light. No equation of the sheet uses them, so they serve no purpose if they do not reduce the light.'
+  watt-hours-or-kilowatt-hours:
+    kind: error
+    question: In which unit is the energy of the year?
+    where: Eq. 794, p. 503, against its heading and Table 80, p. 502
+    options:
+      as-printed:
+        says: As the equation stands, without a factor. The number is then in watt-hours.
+        effect: as-printed
+      kilowatt-hours:
+        says: Divide by 1000.
+        sets:
+          Wh_par_unite: Wh_per_kWh
+    chosen: kilowatt-hours
+    because: Table 80 gives the hour in Wh and the year in kWh/m², and so do the headings on p. 503. The equation adds the hours without the factor between the two.
+    status: Shown from the units. No official answer known.
+  area-of-the-year:
+    kind: contradiction
+    question: Is the energy of the year divided by the area of the building or by that of the zone?
+    where: Eq. 794, p. 503, against Table 80, p. 502
+    options:
+      building:
+        says: That of the building. The values of all zones then add up to that of the building.
+      zone:
+        says: That of the zone. The value is then the same for all blocks of flats with the same timetable.
+        sets:
+          surface_annuel: SREF_zn
+    chosen: building
+    because: >
+      The equation prints the word bat above SREF, and the word z above the result. Against it, Table 80 speaks of the use of the zone per m² of SREF, and its only area is that of the zone. The two agree in a building that is one zone.
+    status: The equation. No official answer known. It changes only this result, not the balance of the building.
+  first-hour-of-the-sum:
+    kind: error
+    question: How many hours does the year have?
+    where: The sum from 0 to 8760 in Eq. 794, p. 503
+    options:
+      as-printed:
+        says: 'The numbers 0 to 8760 are 8,761 hours. To calculate it, pass one hour more.'
+        effect: elsewhere
+        in: caller
+      hours-of-the-year:
+        says: 8,760 hours.
+    chosen: hours-of-the-year
+    because: >
+      Table 1 (p. 28) lets the hours of the year start at 0 to 8759, and the iterations of p. 56 run from 0 to 8759. That is 8,760 hours. The sum from 0 to 8760 asks for one hour more, for which no value exists.
+    status: Shown by counting. No official answer known.
+
+domain:
+  - { require: count(hour) >= 1, because: there is nothing to calculate without an hour }
+  - { require: p_a_mob >= 0 and p_a_mob <= 1 and p_s_mob >= 0 and p_s_mob <= 1, per: hour, because: 'Table 3 (p. 52) has the bounds 0 and 1' }
+  - { require: t_a_occ >= 0 and t_a_occ <= 1 and t_s_occ >= 0 and t_s_occ <= 1, per: hour, because: 'Table 3 (p. 53) has the bounds 0 and 1 for the factors of the same name. Table 80 prints none' }
+  - { require: SREF_zn >= 0, because: 'Table 80 (p. 502) starts it at 0' }
+  - { require: SREF_bat > 0 and SREF_bat >= SREF_zn, because: the result is divided by it and the zone is a part of the building }
+
+properties:
+  - name: only collective housing has this light
+    when: Usage_number != '2'
+    true: C_ef_circ_ecl_annuel == 0 and max_over(hour, W_cef_ecl_parties_communes) == 0
+  - name: when people move all the time, each m² uses its full power
+    when: Usage_number == '2' and min_over(hour, p_a_mob) == 1 and min_over(hour, p_s_mob) == 1
+    zero: 'sum_over(hour, W_cef_ecl_parties_communes) - count(hour) * P_surf * SREF_zn * one_hour'
+  - name: the hours make up the year
+    zero: 'C_ef_circ_ecl_annuel * SREF_bat - sum_over(hour, W_cef_ecl_parties_communes) / Wh_per_kWh'
+  - name: a building of twice the size uses twice the energy, and the same for each m²
+    scale: { by: '2', of: [SREF_zn, SREF_bat], grows: [W_cef_ecl_parties_communes] }
+  - name: half the movement uses half the light
+    scale: { by: '1/2', of: [p_s_mob], grows: [W_cef_ecl_parties_communes, C_ef_circ_ecl_annuel] }
+  - name: the week and the hour count in the same way
+    scale: { by: '1/2', of: [p_a_mob], grows: [W_cef_ecl_parties_communes, C_ef_circ_ecl_annuel] }
+  - name: the correction factors change nothing
+    scale: { by: '1/2', of: [t_a_occ, t_s_occ], grows: [] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding of products and of a sum of at most 8,760 terms that are not negative.

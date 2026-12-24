@@ -1,0 +1,7968 @@
+{
+ "component": "water-heater-test-draws",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-needs-S-printed-hour-1",
+   "why": "2227, 2230, 2231: cycle S, printed volume and printed keys, steps 1-24. Hour 1",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.1,
+    "Q_w_int": 6.978,
+    "Q_w": 209.34,
+    "a_gr_em": 60,
+    "theta_b1_debut": 53.4,
+    "theta_b2_debut": 53.4,
+    "theta_b3_debut": 53.4,
+    "theta_b4_debut": 53.4
+   }
+  },
+  {
+   "id": "reader-needs-S-printed-hour-2",
+   "why": "2227, 2230, 2231: cycle S, printed volume and printed keys, steps 1-24. Hour 2",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 1,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.05,
+    "Q_w_int": 3.489,
+    "Q_w": 104.67,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-printed-hour-3",
+   "why": "2227, 2230, 2231: cycle S, printed volume and printed keys, steps 1-24. Hour 3",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 2,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.05,
+    "Q_w_int": 3.489,
+    "Q_w": 104.67,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-printed-hour-4",
+   "why": "2227, 2230, 2231: cycle S, printed volume and printed keys, steps 1-24. Hour 4",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 3,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-printed-hour-5",
+   "why": "2227, 2230, 2231: cycle S, printed volume and printed keys, steps 1-24. Hour 5",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 4,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.1,
+    "Q_w_int": 6.978,
+    "Q_w": 209.34,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-printed-hour-6",
+   "why": "2227, 2230, 2231: cycle S, printed volume and printed keys, steps 1-24. Hour 6",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 5,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.15,
+    "Q_w_int": 10.467,
+    "Q_w": 314.01,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-printed-hour-7",
+   "why": "2227, 2230, 2231: cycle S, printed volume and printed keys, steps 1-24. Hour 7",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 6,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-printed-hour-8",
+   "why": "2227, 2230, 2231: cycle S, printed volume and printed keys, steps 1-24. Hour 8",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 7,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-printed-hour-9",
+   "why": "2227, 2230, 2231: cycle S, printed volume and printed keys, steps 1-24. Hour 9",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 8,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-printed-hour-10",
+   "why": "2227, 2230, 2231: cycle S, printed volume and printed keys, steps 1-24. Hour 10",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 9,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-printed-hour-11",
+   "why": "2227, 2230, 2231: cycle S, printed volume and printed keys, steps 1-24. Hour 11",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 10,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-printed-hour-12",
+   "why": "2227, 2230, 2231: cycle S, printed volume and printed keys, steps 1-24. Hour 12",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 11,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.1,
+    "Q_w_int": 6.978,
+    "Q_w": 209.34,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-printed-hour-13",
+   "why": "2227, 2230, 2231: cycle S, printed volume and printed keys, steps 1-24. Hour 13",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 12,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-printed-hour-14",
+   "why": "2227, 2230, 2231: cycle S, printed volume and printed keys, steps 1-24. Hour 14",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 13,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.2,
+    "Q_w_int": 13.956,
+    "Q_w": 418.68,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-printed-hour-15",
+   "why": "2227, 2230, 2231: cycle S, printed volume and printed keys, steps 1-24. Hour 15",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 14,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.25,
+    "Q_w_int": 17.445,
+    "Q_w": 523.35,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-printed-hour-16",
+   "why": "2227, 2230, 2231: cycle S, printed volume and printed keys, steps 1-24. Hour 16",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 15,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-printed-hour-18",
+   "why": "2227, 2230, 2231: cycle S, printed volume and printed keys, steps 1-24. Hour 18",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 17,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-printed-hour-21",
+   "why": "2227, 2230, 2231: cycle S, printed volume and printed keys, steps 1-24. Hour 21",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 20,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-printed-hour-24",
+   "why": "2227, 2230, 2231: cycle S, printed volume and printed keys, steps 1-24. Hour 24",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 23,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-M-printed-hour-1",
+   "why": "2227, 2230, 2231: cycle M, printed volume and printed keys, steps 1-24. Hour 1",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.275,
+    "Q_w_int": 53.4427575,
+    "Q_w": 1603.282725,
+    "a_gr_em": 167.1,
+    "theta_b1_debut": 53.4,
+    "theta_b2_debut": 53.4,
+    "theta_b3_debut": 53.4,
+    "theta_b4_debut": 53.4
+   }
+  },
+  {
+   "id": "reader-needs-M-printed-hour-2",
+   "why": "2227, 2230, 2231: cycle M, printed volume and printed keys, steps 1-24. Hour 2",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 1,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.072,
+    "Q_w_int": 13.9922856,
+    "Q_w": 419.768568,
+    "a_gr_em": 167.1
+   }
+  },
+  {
+   "id": "reader-needs-M-printed-hour-3",
+   "why": "2227, 2230, 2231: cycle M, printed volume and printed keys, steps 1-24. Hour 3",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 2,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.036,
+    "Q_w_int": 6.9961428,
+    "Q_w": 209.884284,
+    "a_gr_em": 167.1
+   }
+  },
+  {
+   "id": "reader-needs-M-printed-hour-4",
+   "why": "2227, 2230, 2231: cycle M, printed volume and printed keys, steps 1-24. Hour 4",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 3,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.018,
+    "Q_w_int": 3.4980714,
+    "Q_w": 104.942142,
+    "a_gr_em": 167.1
+   }
+  },
+  {
+   "id": "reader-needs-M-printed-hour-5",
+   "why": "2227, 2230, 2231: cycle M, printed volume and printed keys, steps 1-24. Hour 5",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 4,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.036,
+    "Q_w_int": 6.9961428,
+    "Q_w": 209.884284,
+    "a_gr_em": 167.1
+   }
+  },
+  {
+   "id": "reader-needs-M-printed-hour-6",
+   "why": "2227, 2230, 2231: cycle M, printed volume and printed keys, steps 1-24. Hour 6",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 5,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.054,
+    "Q_w_int": 10.4942142,
+    "Q_w": 314.826426,
+    "a_gr_em": 167.1
+   }
+  },
+  {
+   "id": "reader-needs-M-printed-hour-7",
+   "why": "2227, 2230, 2231: cycle M, printed volume and printed keys, steps 1-24. Hour 7",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 6,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 167.1
+   }
+  },
+  {
+   "id": "reader-needs-M-printed-hour-8",
+   "why": "2227, 2230, 2231: cycle M, printed volume and printed keys, steps 1-24. Hour 8",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 7,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.018,
+    "Q_w_int": 3.4980714,
+    "Q_w": 104.942142,
+    "a_gr_em": 167.1
+   }
+  },
+  {
+   "id": "reader-needs-M-printed-hour-9",
+   "why": "2227, 2230, 2231: cycle M, printed volume and printed keys, steps 1-24. Hour 9",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 8,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.018,
+    "Q_w_int": 3.4980714,
+    "Q_w": 104.942142,
+    "a_gr_em": 167.1
+   }
+  },
+  {
+   "id": "reader-needs-M-printed-hour-10",
+   "why": "2227, 2230, 2231: cycle M, printed volume and printed keys, steps 1-24. Hour 10",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 9,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.018,
+    "Q_w_int": 3.4980714,
+    "Q_w": 104.942142,
+    "a_gr_em": 167.1
+   }
+  },
+  {
+   "id": "reader-needs-M-printed-hour-11",
+   "why": "2227, 2230, 2231: cycle M, printed volume and printed keys, steps 1-24. Hour 11",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 10,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 167.1
+   }
+  },
+  {
+   "id": "reader-needs-M-printed-hour-12",
+   "why": "2227, 2230, 2231: cycle M, printed volume and printed keys, steps 1-24. Hour 12",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 11,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.054,
+    "Q_w_int": 10.4942142,
+    "Q_w": 314.826426,
+    "a_gr_em": 167.1
+   }
+  },
+  {
+   "id": "reader-needs-M-printed-hour-13",
+   "why": "2227, 2230, 2231: cycle M, printed volume and printed keys, steps 1-24. Hour 13",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 12,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.018,
+    "Q_w_int": 3.4980714,
+    "Q_w": 104.942142,
+    "a_gr_em": 167.1
+   }
+  },
+  {
+   "id": "reader-needs-M-printed-hour-14",
+   "why": "2227, 2230, 2231: cycle M, printed volume and printed keys, steps 1-24. Hour 14",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 13,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.126,
+    "Q_w_int": 24.4864998,
+    "Q_w": 734.594994,
+    "a_gr_em": 167.1
+   }
+  },
+  {
+   "id": "reader-needs-M-printed-hour-15",
+   "why": "2227, 2230, 2231: cycle M, printed volume and printed keys, steps 1-24. Hour 15",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 14,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.257,
+    "Q_w_int": 49.9446861,
+    "Q_w": 1498.340583,
+    "a_gr_em": 167.1
+   }
+  },
+  {
+   "id": "reader-needs-M-printed-hour-16",
+   "why": "2227, 2230, 2231: cycle M, printed volume and printed keys, steps 1-24. Hour 16",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 15,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 167.1
+   }
+  },
+  {
+   "id": "reader-needs-M-printed-hour-18",
+   "why": "2227, 2230, 2231: cycle M, printed volume and printed keys, steps 1-24. Hour 18",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 17,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 167.1
+   }
+  },
+  {
+   "id": "reader-needs-M-printed-hour-21",
+   "why": "2227, 2230, 2231: cycle M, printed volume and printed keys, steps 1-24. Hour 21",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 20,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 167.1
+   }
+  },
+  {
+   "id": "reader-needs-M-printed-hour-24",
+   "why": "2227, 2230, 2231: cycle M, printed volume and printed keys, steps 1-24. Hour 24",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 23,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 167.1
+   }
+  },
+  {
+   "id": "reader-needs-L-printed-hour-1",
+   "why": "2227, 2230, 2231: cycle L, printed volume and printed keys, steps 1-24. Hour 1",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.147,
+    "Q_w_int": 56.9642052,
+    "Q_w": 1708.926156,
+    "a_gr_em": 333.2,
+    "theta_b1_debut": 53.4,
+    "theta_b2_debut": 53.4,
+    "theta_b3_debut": 53.4,
+    "theta_b4_debut": 53.4
+   }
+  },
+  {
+   "id": "reader-needs-L-printed-hour-2",
+   "why": "2227, 2230, 2231: cycle L, printed volume and printed keys, steps 1-24. Hour 2",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 1,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.336,
+    "Q_w_int": 130.2038976,
+    "Q_w": 3906.116928,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-printed-hour-3",
+   "why": "2227, 2230, 2231: cycle L, printed volume and printed keys, steps 1-24. Hour 3",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 2,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.018,
+    "Q_w_int": 6.9752088,
+    "Q_w": 209.256264,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-printed-hour-4",
+   "why": "2227, 2230, 2231: cycle L, printed volume and printed keys, steps 1-24. Hour 4",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 3,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.009,
+    "Q_w_int": 3.4876044,
+    "Q_w": 104.628132,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-printed-hour-5",
+   "why": "2227, 2230, 2231: cycle L, printed volume and printed keys, steps 1-24. Hour 5",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 4,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.018,
+    "Q_w_int": 6.9752088,
+    "Q_w": 209.256264,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-printed-hour-6",
+   "why": "2227, 2230, 2231: cycle L, printed volume and printed keys, steps 1-24. Hour 6",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 5,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.027,
+    "Q_w_int": 10.4628132,
+    "Q_w": 313.884396,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-printed-hour-7",
+   "why": "2227, 2230, 2231: cycle L, printed volume and printed keys, steps 1-24. Hour 7",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 6,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-printed-hour-8",
+   "why": "2227, 2230, 2231: cycle L, printed volume and printed keys, steps 1-24. Hour 8",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 7,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.009,
+    "Q_w_int": 3.4876044,
+    "Q_w": 104.628132,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-printed-hour-9",
+   "why": "2227, 2230, 2231: cycle L, printed volume and printed keys, steps 1-24. Hour 9",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 8,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.009,
+    "Q_w_int": 3.4876044,
+    "Q_w": 104.628132,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-printed-hour-10",
+   "why": "2227, 2230, 2231: cycle L, printed volume and printed keys, steps 1-24. Hour 10",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 9,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.009,
+    "Q_w_int": 3.4876044,
+    "Q_w": 104.628132,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-printed-hour-11",
+   "why": "2227, 2230, 2231: cycle L, printed volume and printed keys, steps 1-24. Hour 11",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 10,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-printed-hour-12",
+   "why": "2227, 2230, 2231: cycle L, printed volume and printed keys, steps 1-24. Hour 12",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 11,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.027,
+    "Q_w_int": 10.4628132,
+    "Q_w": 313.884396,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-printed-hour-13",
+   "why": "2227, 2230, 2231: cycle L, printed volume and printed keys, steps 1-24. Hour 13",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 12,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.009,
+    "Q_w_int": 3.4876044,
+    "Q_w": 104.628132,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-printed-hour-14",
+   "why": "2227, 2230, 2231: cycle L, printed volume and printed keys, steps 1-24. Hour 14",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 13,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.063,
+    "Q_w_int": 24.4132308,
+    "Q_w": 732.396924,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-printed-hour-15",
+   "why": "2227, 2230, 2231: cycle L, printed volume and printed keys, steps 1-24. Hour 15",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 14,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.318,
+    "Q_w_int": 123.2286888,
+    "Q_w": 3696.860664,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-printed-hour-16",
+   "why": "2227, 2230, 2231: cycle L, printed volume and printed keys, steps 1-24. Hour 16",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 15,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-printed-hour-18",
+   "why": "2227, 2230, 2231: cycle L, printed volume and printed keys, steps 1-24. Hour 18",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 17,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-printed-hour-21",
+   "why": "2227, 2230, 2231: cycle L, printed volume and printed keys, steps 1-24. Hour 21",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 20,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-printed-hour-24",
+   "why": "2227, 2230, 2231: cycle L, printed volume and printed keys, steps 1-24. Hour 24",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 23,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-exact-key-hour-1",
+   "why": "2230: cycle L, exact quotients instead of the rounded keys. Hour 1",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.147147147147147,
+    "Q_w_int": 57.0212264264264,
+    "Q_w": 1710.63679279279,
+    "a_gr_em": 333.2,
+    "theta_b1_debut": 53.4,
+    "theta_b2_debut": 53.4,
+    "theta_b3_debut": 53.4,
+    "theta_b4_debut": 53.4
+   }
+  },
+  {
+   "id": "reader-needs-L-exact-key-hour-2",
+   "why": "2230: cycle L, exact quotients instead of the rounded keys. Hour 2",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 1,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.336336336336336,
+    "Q_w_int": 130.334231831832,
+    "Q_w": 3910.02695495495,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-exact-key-hour-3",
+   "why": "2230: cycle L, exact quotients instead of the rounded keys. Hour 3",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 2,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.018018018018018,
+    "Q_w_int": 6.98219099099099,
+    "Q_w": 209.46572972973,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-exact-key-hour-4",
+   "why": "2230: cycle L, exact quotients instead of the rounded keys. Hour 4",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 3,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.00900900900900901,
+    "Q_w_int": 3.4910954954955,
+    "Q_w": 104.732864864865,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-exact-key-hour-5",
+   "why": "2230: cycle L, exact quotients instead of the rounded keys. Hour 5",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 4,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.018018018018018,
+    "Q_w_int": 6.98219099099099,
+    "Q_w": 209.46572972973,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-exact-key-hour-6",
+   "why": "2230: cycle L, exact quotients instead of the rounded keys. Hour 6",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 5,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.027027027027027,
+    "Q_w_int": 10.4732864864865,
+    "Q_w": 314.198594594595,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-exact-key-hour-7",
+   "why": "2230: cycle L, exact quotients instead of the rounded keys. Hour 7",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 6,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-exact-key-hour-8",
+   "why": "2230: cycle L, exact quotients instead of the rounded keys. Hour 8",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 7,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.00900900900900901,
+    "Q_w_int": 3.4910954954955,
+    "Q_w": 104.732864864865,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-exact-key-hour-9",
+   "why": "2230: cycle L, exact quotients instead of the rounded keys. Hour 9",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 8,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.00900900900900901,
+    "Q_w_int": 3.4910954954955,
+    "Q_w": 104.732864864865,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-exact-key-hour-10",
+   "why": "2230: cycle L, exact quotients instead of the rounded keys. Hour 10",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 9,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.00900900900900901,
+    "Q_w_int": 3.4910954954955,
+    "Q_w": 104.732864864865,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-exact-key-hour-11",
+   "why": "2230: cycle L, exact quotients instead of the rounded keys. Hour 11",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 10,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-exact-key-hour-12",
+   "why": "2230: cycle L, exact quotients instead of the rounded keys. Hour 12",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 11,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.027027027027027,
+    "Q_w_int": 10.4732864864865,
+    "Q_w": 314.198594594595,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-exact-key-hour-13",
+   "why": "2230: cycle L, exact quotients instead of the rounded keys. Hour 13",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 12,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.00900900900900901,
+    "Q_w_int": 3.4910954954955,
+    "Q_w": 104.732864864865,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-exact-key-hour-14",
+   "why": "2230: cycle L, exact quotients instead of the rounded keys. Hour 14",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 13,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.0630630630630631,
+    "Q_w_int": 24.4376684684685,
+    "Q_w": 733.130054054054,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-exact-key-hour-15",
+   "why": "2230: cycle L, exact quotients instead of the rounded keys. Hour 15",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 14,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.318318318318318,
+    "Q_w_int": 123.352040840841,
+    "Q_w": 3700.56122522523,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-exact-key-hour-16",
+   "why": "2230: cycle L, exact quotients instead of the rounded keys. Hour 16",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 15,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-exact-key-hour-18",
+   "why": "2230: cycle L, exact quotients instead of the rounded keys. Hour 18",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 17,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-exact-key-hour-21",
+   "why": "2230: cycle L, exact quotients instead of the rounded keys. Hour 21",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 20,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-L-exact-key-hour-24",
+   "why": "2230: cycle L, exact quotients instead of the rounded keys. Hour 24",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 23,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 333.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-printed-hour-1",
+   "why": "2227, 2230, 2231: cycle XL, printed volume and printed keys, steps 1-24. Hour 1",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.338,
+    "Q_w_int": 214.3148488,
+    "Q_w": 6429.445464,
+    "a_gr_em": 545.2,
+    "theta_b1_debut": 53.4,
+    "theta_b2_debut": 53.4,
+    "theta_b3_debut": 53.4,
+    "theta_b4_debut": 53.4
+   }
+  },
+  {
+   "id": "reader-needs-XL-printed-hour-2",
+   "why": "2227, 2230, 2231: cycle XL, printed volume and printed keys, steps 1-24. Hour 2",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 1,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.022,
+    "Q_w_int": 13.9494872,
+    "Q_w": 418.484616,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-printed-hour-3",
+   "why": "2227, 2230, 2231: cycle XL, printed volume and printed keys, steps 1-24. Hour 3",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 2,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.011,
+    "Q_w_int": 6.9747436,
+    "Q_w": 209.242308,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-printed-hour-4",
+   "why": "2227, 2230, 2231: cycle XL, printed volume and printed keys, steps 1-24. Hour 4",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 3,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.011,
+    "Q_w_int": 6.9747436,
+    "Q_w": 209.242308,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-printed-hour-5",
+   "why": "2227, 2230, 2231: cycle XL, printed volume and printed keys, steps 1-24. Hour 5",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 4,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.017,
+    "Q_w_int": 10.7791492,
+    "Q_w": 323.374476,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-printed-hour-6",
+   "why": "2227, 2230, 2231: cycle XL, printed volume and printed keys, steps 1-24. Hour 6",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 5,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.039,
+    "Q_w_int": 24.7286364,
+    "Q_w": 741.859092,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-printed-hour-7",
+   "why": "2227, 2230, 2231: cycle XL, printed volume and printed keys, steps 1-24. Hour 7",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 6,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-printed-hour-8",
+   "why": "2227, 2230, 2231: cycle XL, printed volume and printed keys, steps 1-24. Hour 8",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 7,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.006,
+    "Q_w_int": 3.8044056,
+    "Q_w": 114.132168,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-printed-hour-9",
+   "why": "2227, 2230, 2231: cycle XL, printed volume and printed keys, steps 1-24. Hour 9",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 8,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.011,
+    "Q_w_int": 6.9747436,
+    "Q_w": 209.242308,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-printed-hour-10",
+   "why": "2227, 2230, 2231: cycle XL, printed volume and printed keys, steps 1-24. Hour 10",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 9,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.011,
+    "Q_w_int": 6.9747436,
+    "Q_w": 209.242308,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-printed-hour-11",
+   "why": "2227, 2230, 2231: cycle XL, printed volume and printed keys, steps 1-24. Hour 11",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 10,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.006,
+    "Q_w_int": 3.8044056,
+    "Q_w": 114.132168,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-printed-hour-12",
+   "why": "2227, 2230, 2231: cycle XL, printed volume and printed keys, steps 1-24. Hour 12",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 11,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.017,
+    "Q_w_int": 10.7791492,
+    "Q_w": 323.374476,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-printed-hour-13",
+   "why": "2227, 2230, 2231: cycle XL, printed volume and printed keys, steps 1-24. Hour 13",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 12,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.006,
+    "Q_w_int": 3.8044056,
+    "Q_w": 114.132168,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-printed-hour-14",
+   "why": "2227, 2230, 2231: cycle XL, printed volume and printed keys, steps 1-24. Hour 14",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 13,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.27,
+    "Q_w_int": 171.198252,
+    "Q_w": 5135.94756,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-printed-hour-15",
+   "why": "2227, 2230, 2231: cycle XL, printed volume and printed keys, steps 1-24. Hour 15",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 14,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.237,
+    "Q_w_int": 150.2740212,
+    "Q_w": 4508.220636,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-printed-hour-16",
+   "why": "2227, 2230, 2231: cycle XL, printed volume and printed keys, steps 1-24. Hour 16",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 15,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-printed-hour-18",
+   "why": "2227, 2230, 2231: cycle XL, printed volume and printed keys, steps 1-24. Hour 18",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 17,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-printed-hour-21",
+   "why": "2227, 2230, 2231: cycle XL, printed volume and printed keys, steps 1-24. Hour 21",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 20,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-printed-hour-24",
+   "why": "2227, 2230, 2231: cycle XL, printed volume and printed keys, steps 1-24. Hour 24",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 23,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-exact-key-hour-1",
+   "why": "2230: cycle XL, exact quotients instead of the rounded keys. Hour 1",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.338227582590456,
+    "Q_w_int": 214.459151546932,
+    "Q_w": 6433.77454640797,
+    "a_gr_em": 545.2,
+    "theta_b1_debut": 53.4,
+    "theta_b2_debut": 53.4,
+    "theta_b3_debut": 53.4,
+    "theta_b4_debut": 53.4
+   }
+  },
+  {
+   "id": "reader-needs-XL-exact-key-hour-2",
+   "why": "2230: cycle XL, exact quotients instead of the rounded keys. Hour 2",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 1,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.022024121657053,
+    "Q_w_int": 13.9647819611956,
+    "Q_w": 418.943458835868,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-exact-key-hour-3",
+   "why": "2230: cycle XL, exact quotients instead of the rounded keys. Hour 3",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 2,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.0110120608285265,
+    "Q_w_int": 6.9823909805978,
+    "Q_w": 209.471729417934,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-exact-key-hour-4",
+   "why": "2230: cycle XL, exact quotients instead of the rounded keys. Hour 4",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 3,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.0110120608285265,
+    "Q_w_int": 6.9823909805978,
+    "Q_w": 209.471729417934,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-exact-key-hour-5",
+   "why": "2230: cycle XL, exact quotients instead of the rounded keys. Hour 5",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 4,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.0165180912427897,
+    "Q_w_int": 10.4735864708967,
+    "Q_w": 314.207594126901,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-exact-key-hour-6",
+   "why": "2230: cycle XL, exact quotients instead of the rounded keys. Hour 6",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 5,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.0385422128998427,
+    "Q_w_int": 24.4383684320923,
+    "Q_w": 733.151052962769,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-exact-key-hour-7",
+   "why": "2230: cycle XL, exact quotients instead of the rounded keys. Hour 7",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 6,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-exact-key-hour-8",
+   "why": "2230: cycle XL, exact quotients instead of the rounded keys. Hour 8",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 7,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.00550603041426324,
+    "Q_w_int": 3.4911954902989,
+    "Q_w": 104.735864708967,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-exact-key-hour-9",
+   "why": "2230: cycle XL, exact quotients instead of the rounded keys. Hour 9",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 8,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.0110120608285265,
+    "Q_w_int": 6.9823909805978,
+    "Q_w": 209.471729417934,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-exact-key-hour-10",
+   "why": "2230: cycle XL, exact quotients instead of the rounded keys. Hour 10",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 9,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.0110120608285265,
+    "Q_w_int": 6.9823909805978,
+    "Q_w": 209.471729417934,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-exact-key-hour-11",
+   "why": "2230: cycle XL, exact quotients instead of the rounded keys. Hour 11",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 10,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.00550603041426324,
+    "Q_w_int": 3.4911954902989,
+    "Q_w": 104.735864708967,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-exact-key-hour-12",
+   "why": "2230: cycle XL, exact quotients instead of the rounded keys. Hour 12",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 11,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.0165180912427897,
+    "Q_w_int": 10.4735864708967,
+    "Q_w": 314.207594126901,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-exact-key-hour-13",
+   "why": "2230: cycle XL, exact quotients instead of the rounded keys. Hour 13",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 12,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.00550603041426324,
+    "Q_w_int": 3.4911954902989,
+    "Q_w": 104.735864708967,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-exact-key-hour-14",
+   "why": "2230: cycle XL, exact quotients instead of the rounded keys. Hour 14",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 13,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.270319874147876,
+    "Q_w_int": 171.401073833246,
+    "Q_w": 5142.03221499738,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-exact-key-hour-15",
+   "why": "2230: cycle XL, exact quotients instead of the rounded keys. Hour 15",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 14,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.237283691662297,
+    "Q_w_int": 150.453900891453,
+    "Q_w": 4513.61702674358,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-exact-key-hour-16",
+   "why": "2230: cycle XL, exact quotients instead of the rounded keys. Hour 16",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 15,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-exact-key-hour-18",
+   "why": "2230: cycle XL, exact quotients instead of the rounded keys. Hour 18",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 17,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-exact-key-hour-21",
+   "why": "2230: cycle XL, exact quotients instead of the rounded keys. Hour 21",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 20,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XL-exact-key-hour-24",
+   "why": "2230: cycle XL, exact quotients instead of the rounded keys. Hour 24",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 23,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 545.2
+   }
+  },
+  {
+   "id": "reader-needs-XXL-printed-hour-1",
+   "why": "2227, 2230, 2231: cycle XXL, printed volume and printed keys, steps 1-24. Hour 1",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.337,
+    "Q_w_int": 274.8612103,
+    "Q_w": 8245.836309,
+    "a_gr_em": 701.3,
+    "theta_b1_debut": 53.4,
+    "theta_b2_debut": 53.4,
+    "theta_b3_debut": 53.4,
+    "theta_b4_debut": 53.4
+   }
+  },
+  {
+   "id": "reader-needs-XXL-printed-hour-2",
+   "why": "2227, 2230, 2231: cycle XXL, printed volume and printed keys, steps 1-24. Hour 2",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 1,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.017,
+    "Q_w_int": 13.8654023,
+    "Q_w": 415.962069,
+    "a_gr_em": 701.3
+   }
+  },
+  {
+   "id": "reader-needs-XXL-printed-hour-3",
+   "why": "2227, 2230, 2231: cycle XXL, printed volume and printed keys, steps 1-24. Hour 3",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 2,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.009,
+    "Q_w_int": 7.3405071,
+    "Q_w": 220.215213,
+    "a_gr_em": 701.3
+   }
+  },
+  {
+   "id": "reader-needs-XXL-printed-hour-4",
+   "why": "2227, 2230, 2231: cycle XXL, printed volume and printed keys, steps 1-24. Hour 4",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 3,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.009,
+    "Q_w_int": 7.3405071,
+    "Q_w": 220.215213,
+    "a_gr_em": 701.3
+   }
+  },
+  {
+   "id": "reader-needs-XXL-printed-hour-5",
+   "why": "2227, 2230, 2231: cycle XXL, printed volume and printed keys, steps 1-24. Hour 5",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 4,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.013,
+    "Q_w_int": 10.6029547,
+    "Q_w": 318.088641,
+    "a_gr_em": 701.3
+   }
+  },
+  {
+   "id": "reader-needs-XXL-printed-hour-6",
+   "why": "2227, 2230, 2231: cycle XXL, printed volume and printed keys, steps 1-24. Hour 6",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 5,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.03,
+    "Q_w_int": 24.468357,
+    "Q_w": 734.05071,
+    "a_gr_em": 701.3
+   }
+  },
+  {
+   "id": "reader-needs-XXL-printed-hour-7",
+   "why": "2227, 2230, 2231: cycle XXL, printed volume and printed keys, steps 1-24. Hour 7",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 6,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 701.3
+   }
+  },
+  {
+   "id": "reader-needs-XXL-printed-hour-8",
+   "why": "2227, 2230, 2231: cycle XXL, printed volume and printed keys, steps 1-24. Hour 8",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 7,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.004,
+    "Q_w_int": 3.2624476,
+    "Q_w": 97.873428,
+    "a_gr_em": 701.3
+   }
+  },
+  {
+   "id": "reader-needs-XXL-printed-hour-9",
+   "why": "2227, 2230, 2231: cycle XXL, printed volume and printed keys, steps 1-24. Hour 9",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 8,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.009,
+    "Q_w_int": 7.3405071,
+    "Q_w": 220.215213,
+    "a_gr_em": 701.3
+   }
+  },
+  {
+   "id": "reader-needs-XXL-printed-hour-10",
+   "why": "2227, 2230, 2231: cycle XXL, printed volume and printed keys, steps 1-24. Hour 10",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 9,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.009,
+    "Q_w_int": 7.3405071,
+    "Q_w": 220.215213,
+    "a_gr_em": 701.3
+   }
+  },
+  {
+   "id": "reader-needs-XXL-printed-hour-11",
+   "why": "2227, 2230, 2231: cycle XXL, printed volume and printed keys, steps 1-24. Hour 11",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 10,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.004,
+    "Q_w_int": 3.2624476,
+    "Q_w": 97.873428,
+    "a_gr_em": 701.3
+   }
+  },
+  {
+   "id": "reader-needs-XXL-printed-hour-12",
+   "why": "2227, 2230, 2231: cycle XXL, printed volume and printed keys, steps 1-24. Hour 12",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 11,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.013,
+    "Q_w_int": 10.6029547,
+    "Q_w": 318.088641,
+    "a_gr_em": 701.3
+   }
+  },
+  {
+   "id": "reader-needs-XXL-printed-hour-13",
+   "why": "2227, 2230, 2231: cycle XXL, printed volume and printed keys, steps 1-24. Hour 13",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 12,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.004,
+    "Q_w_int": 3.2624476,
+    "Q_w": 97.873428,
+    "a_gr_em": 701.3
+   }
+  },
+  {
+   "id": "reader-needs-XXL-printed-hour-14",
+   "why": "2227, 2230, 2231: cycle XXL, printed volume and printed keys, steps 1-24. Hour 14",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 13,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.284,
+    "Q_w_int": 231.6337796,
+    "Q_w": 6949.013388,
+    "a_gr_em": 701.3
+   }
+  },
+  {
+   "id": "reader-needs-XXL-printed-hour-15",
+   "why": "2227, 2230, 2231: cycle XXL, printed volume and printed keys, steps 1-24. Hour 15",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 14,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.259,
+    "Q_w_int": 211.2434821,
+    "Q_w": 6337.304463,
+    "a_gr_em": 701.3
+   }
+  },
+  {
+   "id": "reader-needs-XXL-printed-hour-16",
+   "why": "2227, 2230, 2231: cycle XXL, printed volume and printed keys, steps 1-24. Hour 16",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 15,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 701.3
+   }
+  },
+  {
+   "id": "reader-needs-XXL-printed-hour-18",
+   "why": "2227, 2230, 2231: cycle XXL, printed volume and printed keys, steps 1-24. Hour 18",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 17,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 701.3
+   }
+  },
+  {
+   "id": "reader-needs-XXL-printed-hour-21",
+   "why": "2227, 2230, 2231: cycle XXL, printed volume and printed keys, steps 1-24. Hour 21",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 20,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 701.3
+   }
+  },
+  {
+   "id": "reader-needs-XXL-printed-hour-24",
+   "why": "2227, 2230, 2231: cycle XXL, printed volume and printed keys, steps 1-24. Hour 24",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 23,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 701.3
+   }
+  },
+  {
+   "id": "reader-needs-M-exact-key-and-volume-hour-1",
+   "why": "Table 306 against c_w=1.163: volume recalculated from the energy; the day is then exactly 5845 Wh. Hour 1",
+   "origin": "independent-reading",
+   "readings": {
+    "volume-of-the-day": "printed-energy"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.275449101796407,
+    "Q_w_int": 53.6666666666667,
+    "Q_w": 1610,
+    "a_gr_em": 167.526511894526,
+    "theta_b1_debut": 53.4,
+    "theta_b2_debut": 53.4,
+    "theta_b3_debut": 53.4,
+    "theta_b4_debut": 53.4
+   }
+  },
+  {
+   "id": "reader-needs-M-exact-key-and-volume-hour-2",
+   "why": "Table 306 against c_w=1.163: volume recalculated from the energy; the day is then exactly 5845 Wh. Hour 2",
+   "origin": "independent-reading",
+   "readings": {
+    "volume-of-the-day": "printed-energy"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 1,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.0718562874251497,
+    "Q_w_int": 14,
+    "Q_w": 420,
+    "a_gr_em": 167.526511894526
+   }
+  },
+  {
+   "id": "reader-needs-M-exact-key-and-volume-hour-3",
+   "why": "Table 306 against c_w=1.163: volume recalculated from the energy; the day is then exactly 5845 Wh. Hour 3",
+   "origin": "independent-reading",
+   "readings": {
+    "volume-of-the-day": "printed-energy"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 2,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.0359281437125748,
+    "Q_w_int": 7,
+    "Q_w": 210,
+    "a_gr_em": 167.526511894526
+   }
+  },
+  {
+   "id": "reader-needs-M-exact-key-and-volume-hour-4",
+   "why": "Table 306 against c_w=1.163: volume recalculated from the energy; the day is then exactly 5845 Wh. Hour 4",
+   "origin": "independent-reading",
+   "readings": {
+    "volume-of-the-day": "printed-energy"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 3,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.0179640718562874,
+    "Q_w_int": 3.5,
+    "Q_w": 105,
+    "a_gr_em": 167.526511894526
+   }
+  },
+  {
+   "id": "reader-needs-M-exact-key-and-volume-hour-5",
+   "why": "Table 306 against c_w=1.163: volume recalculated from the energy; the day is then exactly 5845 Wh. Hour 5",
+   "origin": "independent-reading",
+   "readings": {
+    "volume-of-the-day": "printed-energy"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 4,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.0359281437125748,
+    "Q_w_int": 7,
+    "Q_w": 210,
+    "a_gr_em": 167.526511894526
+   }
+  },
+  {
+   "id": "reader-needs-M-exact-key-and-volume-hour-6",
+   "why": "Table 306 against c_w=1.163: volume recalculated from the energy; the day is then exactly 5845 Wh. Hour 6",
+   "origin": "independent-reading",
+   "readings": {
+    "volume-of-the-day": "printed-energy"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 5,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.0538922155688623,
+    "Q_w_int": 10.5,
+    "Q_w": 315,
+    "a_gr_em": 167.526511894526
+   }
+  },
+  {
+   "id": "reader-needs-M-exact-key-and-volume-hour-7",
+   "why": "Table 306 against c_w=1.163: volume recalculated from the energy; the day is then exactly 5845 Wh. Hour 7",
+   "origin": "independent-reading",
+   "readings": {
+    "volume-of-the-day": "printed-energy"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 6,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 167.526511894526
+   }
+  },
+  {
+   "id": "reader-needs-M-exact-key-and-volume-hour-8",
+   "why": "Table 306 against c_w=1.163: volume recalculated from the energy; the day is then exactly 5845 Wh. Hour 8",
+   "origin": "independent-reading",
+   "readings": {
+    "volume-of-the-day": "printed-energy"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 7,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.0179640718562874,
+    "Q_w_int": 3.5,
+    "Q_w": 105,
+    "a_gr_em": 167.526511894526
+   }
+  },
+  {
+   "id": "reader-needs-M-exact-key-and-volume-hour-9",
+   "why": "Table 306 against c_w=1.163: volume recalculated from the energy; the day is then exactly 5845 Wh. Hour 9",
+   "origin": "independent-reading",
+   "readings": {
+    "volume-of-the-day": "printed-energy"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 8,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.0179640718562874,
+    "Q_w_int": 3.5,
+    "Q_w": 105,
+    "a_gr_em": 167.526511894526
+   }
+  },
+  {
+   "id": "reader-needs-M-exact-key-and-volume-hour-10",
+   "why": "Table 306 against c_w=1.163: volume recalculated from the energy; the day is then exactly 5845 Wh. Hour 10",
+   "origin": "independent-reading",
+   "readings": {
+    "volume-of-the-day": "printed-energy"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 9,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.0179640718562874,
+    "Q_w_int": 3.5,
+    "Q_w": 105,
+    "a_gr_em": 167.526511894526
+   }
+  },
+  {
+   "id": "reader-needs-M-exact-key-and-volume-hour-11",
+   "why": "Table 306 against c_w=1.163: volume recalculated from the energy; the day is then exactly 5845 Wh. Hour 11",
+   "origin": "independent-reading",
+   "readings": {
+    "volume-of-the-day": "printed-energy"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 10,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 167.526511894526
+   }
+  },
+  {
+   "id": "reader-needs-M-exact-key-and-volume-hour-12",
+   "why": "Table 306 against c_w=1.163: volume recalculated from the energy; the day is then exactly 5845 Wh. Hour 12",
+   "origin": "independent-reading",
+   "readings": {
+    "volume-of-the-day": "printed-energy"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 11,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.0538922155688623,
+    "Q_w_int": 10.5,
+    "Q_w": 315,
+    "a_gr_em": 167.526511894526
+   }
+  },
+  {
+   "id": "reader-needs-M-exact-key-and-volume-hour-13",
+   "why": "Table 306 against c_w=1.163: volume recalculated from the energy; the day is then exactly 5845 Wh. Hour 13",
+   "origin": "independent-reading",
+   "readings": {
+    "volume-of-the-day": "printed-energy"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 12,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.0179640718562874,
+    "Q_w_int": 3.5,
+    "Q_w": 105,
+    "a_gr_em": 167.526511894526
+   }
+  },
+  {
+   "id": "reader-needs-M-exact-key-and-volume-hour-14",
+   "why": "Table 306 against c_w=1.163: volume recalculated from the energy; the day is then exactly 5845 Wh. Hour 14",
+   "origin": "independent-reading",
+   "readings": {
+    "volume-of-the-day": "printed-energy"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 13,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.125748502994012,
+    "Q_w_int": 24.5,
+    "Q_w": 735,
+    "a_gr_em": 167.526511894526
+   }
+  },
+  {
+   "id": "reader-needs-M-exact-key-and-volume-hour-15",
+   "why": "Table 306 against c_w=1.163: volume recalculated from the energy; the day is then exactly 5845 Wh. Hour 15",
+   "origin": "independent-reading",
+   "readings": {
+    "volume-of-the-day": "printed-energy"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 14,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.25748502994012,
+    "Q_w_int": 50.1666666666667,
+    "Q_w": 1505,
+    "a_gr_em": 167.526511894526
+   }
+  },
+  {
+   "id": "reader-needs-M-exact-key-and-volume-hour-16",
+   "why": "Table 306 against c_w=1.163: volume recalculated from the energy; the day is then exactly 5845 Wh. Hour 16",
+   "origin": "independent-reading",
+   "readings": {
+    "volume-of-the-day": "printed-energy"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 15,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 167.526511894526
+   }
+  },
+  {
+   "id": "reader-needs-M-exact-key-and-volume-hour-18",
+   "why": "Table 306 against c_w=1.163: volume recalculated from the energy; the day is then exactly 5845 Wh. Hour 18",
+   "origin": "independent-reading",
+   "readings": {
+    "volume-of-the-day": "printed-energy"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 17,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 167.526511894526
+   }
+  },
+  {
+   "id": "reader-needs-M-exact-key-and-volume-hour-21",
+   "why": "Table 306 against c_w=1.163: volume recalculated from the energy; the day is then exactly 5845 Wh. Hour 21",
+   "origin": "independent-reading",
+   "readings": {
+    "volume-of-the-day": "printed-energy"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 20,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 167.526511894526
+   }
+  },
+  {
+   "id": "reader-needs-M-exact-key-and-volume-hour-24",
+   "why": "Table 306 against c_w=1.163: volume recalculated from the energy; the day is then exactly 5845 Wh. Hour 24",
+   "origin": "independent-reading",
+   "readings": {
+    "volume-of-the-day": "printed-energy"
+   },
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 23,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 167.526511894526
+   }
+  },
+  {
+   "id": "reader-needs-S-26-steps-Z1-hour-1",
+   "why": "steps after 24 in stage E: no draws (Z1) or the day repeats (Z2). Hour 1",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.1,
+    "Q_w_int": 6.978,
+    "Q_w": 209.34,
+    "a_gr_em": 60,
+    "theta_b1_debut": 53.4,
+    "theta_b2_debut": 53.4,
+    "theta_b3_debut": 53.4,
+    "theta_b4_debut": 53.4
+   }
+  },
+  {
+   "id": "reader-needs-S-26-steps-Z1-hour-2",
+   "why": "steps after 24 in stage E: no draws (Z1) or the day repeats (Z2). Hour 2",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 1,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.05,
+    "Q_w_int": 3.489,
+    "Q_w": 104.67,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-26-steps-Z1-hour-15",
+   "why": "steps after 24 in stage E: no draws (Z1) or the day repeats (Z2). Hour 15",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 14,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.25,
+    "Q_w_int": 17.445,
+    "Q_w": 523.35,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-26-steps-Z1-hour-21",
+   "why": "steps after 24 in stage E: no draws (Z1) or the day repeats (Z2). Hour 21",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 20,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-26-steps-Z1-hour-24",
+   "why": "steps after 24 in stage E: no draws (Z1) or the day repeats (Z2). Hour 24",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 23,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-26-steps-Z1-hour-25",
+   "why": "steps after 24 in stage E: no draws (Z1) or the day repeats (Z2). Hour 25",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 24,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "Q_w_int": 0,
+    "Q_w": 0
+   }
+  },
+  {
+   "id": "reader-needs-S-26-steps-Z1-hour-26",
+   "why": "steps after 24 in stage E: no draws (Z1) or the day repeats (Z2). Hour 26",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 25,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "Q_w_int": 0,
+    "Q_w": 0
+   }
+  },
+  {
+   "id": "reader-needs-S-26-steps-Z2-hour-1",
+   "why": "steps after 24 in stage E: no draws (Z1) or the day repeats (Z2). Hour 1",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key",
+    "draws-after-a-day": "next-day"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.1,
+    "Q_w_int": 6.978,
+    "Q_w": 209.34,
+    "a_gr_em": 60,
+    "theta_b1_debut": 53.4,
+    "theta_b2_debut": 53.4,
+    "theta_b3_debut": 53.4,
+    "theta_b4_debut": 53.4
+   }
+  },
+  {
+   "id": "reader-needs-S-26-steps-Z2-hour-2",
+   "why": "steps after 24 in stage E: no draws (Z1) or the day repeats (Z2). Hour 2",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key",
+    "draws-after-a-day": "next-day"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 1,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.05,
+    "Q_w_int": 3.489,
+    "Q_w": 104.67,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-26-steps-Z2-hour-15",
+   "why": "steps after 24 in stage E: no draws (Z1) or the day repeats (Z2). Hour 15",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key",
+    "draws-after-a-day": "next-day"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 14,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.25,
+    "Q_w_int": 17.445,
+    "Q_w": 523.35,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-26-steps-Z2-hour-21",
+   "why": "steps after 24 in stage E: no draws (Z1) or the day repeats (Z2). Hour 21",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key",
+    "draws-after-a-day": "next-day"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 20,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-26-steps-Z2-hour-24",
+   "why": "steps after 24 in stage E: no draws (Z1) or the day repeats (Z2). Hour 24",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key",
+    "draws-after-a-day": "next-day"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 23,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "a_gr_em": 60
+   }
+  },
+  {
+   "id": "reader-needs-S-26-steps-Z2-hour-25",
+   "why": "steps after 24 in stage E: no draws (Z1) or the day repeats (Z2). Hour 25",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key",
+    "draws-after-a-day": "next-day"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 24,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.1,
+    "Q_w_int": 6.978,
+    "Q_w": 209.34
+   }
+  },
+  {
+   "id": "reader-needs-S-26-steps-Z2-hour-26",
+   "why": "steps after 24 in stage E: no draws (Z1) or the day repeats (Z2). Hour 26",
+   "origin": "independent-reading",
+   "readings": {
+    "rounded-key": "printed-key",
+    "draws-after-a-day": "next-day"
+   },
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 25,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "ah": 0.05,
+    "Q_w_int": 3.489,
+    "Q_w": 104.67
+   }
+  },
+  {
+   "id": "reader-needs-stage-C",
+   "why": "2228: no draws",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "C",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 0,
+    "Q_w": 0,
+    "Q_w_int": 0
+   }
+  },
+  {
+   "id": "reader-needs-stage-D",
+   "why": "2229: no draws",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "D",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 0,
+    "Q_w": 0,
+    "Q_w_int": 0
+   }
+  },
+  {
+   "id": "reader-table-305-S-hour-1",
+   "why": "The energy of Table 305 as the reader copied it. The printed shares of this programme are exact. Hour 1",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0.1,
+    "Q_w_int": 6.978,
+    "Q_w": 209.34
+   },
+   "intermediate": {
+    "Q_programme": 210.0
+   }
+  },
+  {
+   "id": "reader-table-305-S-hour-2",
+   "why": "The energy of Table 305 as the reader copied it. The printed shares of this programme are exact. Hour 2",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 1,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0.05,
+    "Q_w_int": 3.489,
+    "Q_w": 104.67
+   },
+   "intermediate": {
+    "Q_programme": 105.0
+   }
+  },
+  {
+   "id": "reader-table-305-S-hour-3",
+   "why": "The energy of Table 305 as the reader copied it. The printed shares of this programme are exact. Hour 3",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 2,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0.05,
+    "Q_w_int": 3.489,
+    "Q_w": 104.67
+   },
+   "intermediate": {
+    "Q_programme": 105.0
+   }
+  },
+  {
+   "id": "reader-table-305-S-hour-4",
+   "why": "The energy of Table 305 as the reader copied it. The printed shares of this programme are exact. Hour 4",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 3,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0
+   },
+   "intermediate": {
+    "Q_programme": 0
+   }
+  },
+  {
+   "id": "reader-table-305-S-hour-5",
+   "why": "The energy of Table 305 as the reader copied it. The printed shares of this programme are exact. Hour 5",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 4,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0.1,
+    "Q_w_int": 6.978,
+    "Q_w": 209.34
+   },
+   "intermediate": {
+    "Q_programme": 210.0
+   }
+  },
+  {
+   "id": "reader-table-305-S-hour-6",
+   "why": "The energy of Table 305 as the reader copied it. The printed shares of this programme are exact. Hour 6",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 5,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0.15,
+    "Q_w_int": 10.467,
+    "Q_w": 314.01
+   },
+   "intermediate": {
+    "Q_programme": 315.0
+   }
+  },
+  {
+   "id": "reader-table-305-S-hour-7",
+   "why": "The energy of Table 305 as the reader copied it. The printed shares of this programme are exact. Hour 7",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 6,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0
+   },
+   "intermediate": {
+    "Q_programme": 0
+   }
+  },
+  {
+   "id": "reader-table-305-S-hour-8",
+   "why": "The energy of Table 305 as the reader copied it. The printed shares of this programme are exact. Hour 8",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 7,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0
+   },
+   "intermediate": {
+    "Q_programme": 0
+   }
+  },
+  {
+   "id": "reader-table-305-S-hour-9",
+   "why": "The energy of Table 305 as the reader copied it. The printed shares of this programme are exact. Hour 9",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 8,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0
+   },
+   "intermediate": {
+    "Q_programme": 0
+   }
+  },
+  {
+   "id": "reader-table-305-S-hour-10",
+   "why": "The energy of Table 305 as the reader copied it. The printed shares of this programme are exact. Hour 10",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 9,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0
+   },
+   "intermediate": {
+    "Q_programme": 0
+   }
+  },
+  {
+   "id": "reader-table-305-S-hour-11",
+   "why": "The energy of Table 305 as the reader copied it. The printed shares of this programme are exact. Hour 11",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 10,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0
+   },
+   "intermediate": {
+    "Q_programme": 0
+   }
+  },
+  {
+   "id": "reader-table-305-S-hour-12",
+   "why": "The energy of Table 305 as the reader copied it. The printed shares of this programme are exact. Hour 12",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 11,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0.1,
+    "Q_w_int": 6.978,
+    "Q_w": 209.34
+   },
+   "intermediate": {
+    "Q_programme": 210.0
+   }
+  },
+  {
+   "id": "reader-table-305-S-hour-13",
+   "why": "The energy of Table 305 as the reader copied it. The printed shares of this programme are exact. Hour 13",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 12,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0
+   },
+   "intermediate": {
+    "Q_programme": 0
+   }
+  },
+  {
+   "id": "reader-table-305-S-hour-14",
+   "why": "The energy of Table 305 as the reader copied it. The printed shares of this programme are exact. Hour 14",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 13,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0.2,
+    "Q_w_int": 13.956,
+    "Q_w": 418.68
+   },
+   "intermediate": {
+    "Q_programme": 420.0
+   }
+  },
+  {
+   "id": "reader-table-305-S-hour-15",
+   "why": "The energy of Table 305 as the reader copied it. The printed shares of this programme are exact. Hour 15",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 14,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0.25,
+    "Q_w_int": 17.445,
+    "Q_w": 523.35
+   },
+   "intermediate": {
+    "Q_programme": 525.0
+   }
+  },
+  {
+   "id": "reader-table-305-XXL-hour-1",
+   "why": "The energy of Table 305 as the reader copied it. Hour 1",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 701.3
+   },
+   "intermediate": {
+    "Q_programme": 8270.0
+   }
+  },
+  {
+   "id": "reader-table-305-XXL-hour-2",
+   "why": "The energy of Table 305 as the reader copied it. Hour 2",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 1,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 701.3
+   },
+   "intermediate": {
+    "Q_programme": 420.0
+   }
+  },
+  {
+   "id": "reader-table-305-XXL-hour-3",
+   "why": "The energy of Table 305 as the reader copied it. Hour 3",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 2,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 701.3
+   },
+   "intermediate": {
+    "Q_programme": 210.0
+   }
+  },
+  {
+   "id": "reader-table-305-XXL-hour-4",
+   "why": "The energy of Table 305 as the reader copied it. Hour 4",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 3,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 701.3
+   },
+   "intermediate": {
+    "Q_programme": 210.0
+   }
+  },
+  {
+   "id": "reader-table-305-XXL-hour-5",
+   "why": "The energy of Table 305 as the reader copied it. Hour 5",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 4,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 701.3
+   },
+   "intermediate": {
+    "Q_programme": 315.0
+   }
+  },
+  {
+   "id": "reader-table-305-XXL-hour-6",
+   "why": "The energy of Table 305 as the reader copied it. Hour 6",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 5,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 701.3
+   },
+   "intermediate": {
+    "Q_programme": 735.0
+   }
+  },
+  {
+   "id": "reader-table-305-XXL-hour-7",
+   "why": "The energy of Table 305 as the reader copied it. Hour 7",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 6,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 701.3
+   },
+   "intermediate": {
+    "Q_programme": 0
+   }
+  },
+  {
+   "id": "reader-table-305-XXL-hour-8",
+   "why": "The energy of Table 305 as the reader copied it. Hour 8",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 7,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 701.3
+   },
+   "intermediate": {
+    "Q_programme": 105.0
+   }
+  },
+  {
+   "id": "reader-table-305-XXL-hour-9",
+   "why": "The energy of Table 305 as the reader copied it. Hour 9",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 8,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 701.3
+   },
+   "intermediate": {
+    "Q_programme": 210.0
+   }
+  },
+  {
+   "id": "reader-table-305-XXL-hour-10",
+   "why": "The energy of Table 305 as the reader copied it. Hour 10",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 9,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 701.3
+   },
+   "intermediate": {
+    "Q_programme": 210.0
+   }
+  },
+  {
+   "id": "reader-table-305-XXL-hour-11",
+   "why": "The energy of Table 305 as the reader copied it. Hour 11",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 10,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 701.3
+   },
+   "intermediate": {
+    "Q_programme": 105.0
+   }
+  },
+  {
+   "id": "reader-table-305-XXL-hour-12",
+   "why": "The energy of Table 305 as the reader copied it. Hour 12",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 11,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 701.3
+   },
+   "intermediate": {
+    "Q_programme": 315.0
+   }
+  },
+  {
+   "id": "reader-table-305-XXL-hour-13",
+   "why": "The energy of Table 305 as the reader copied it. Hour 13",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 12,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 701.3
+   },
+   "intermediate": {
+    "Q_programme": 105.0
+   }
+  },
+  {
+   "id": "reader-table-305-XXL-hour-14",
+   "why": "The energy of Table 305 as the reader copied it. Hour 14",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 13,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 701.3
+   },
+   "intermediate": {
+    "Q_programme": 6975.0
+   }
+  },
+  {
+   "id": "reader-table-305-XXL-hour-15",
+   "why": "The energy of Table 305 as the reader copied it. Hour 15",
+   "origin": "independent-reading",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 53.4,
+    "etape": "E",
+    "Duree_E_1": 14,
+    "theta_b1_prev": 51.5,
+    "theta_b2_prev": 52,
+    "theta_b3_prev": 52.5,
+    "theta_b4_prev": 53
+   },
+   "expect": {
+    "a_gr_em": 701.3
+   },
+   "intermediate": {
+    "Q_programme": 6345.0
+   }
+  },
+  {
+   "id": "first-hour-of-the-test",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "C",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 10,
+    "theta_b2_prev": 10,
+    "theta_b3_prev": 10,
+    "theta_b4_prev": 10
+   },
+   "expect": {
+    "a_gr_em": 0,
+    "ah": 0.14714714714714713,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 10,
+    "theta_b2_debut": 10,
+    "theta_b3_debut": 10,
+    "theta_b4_debut": 10
+   },
+   "intermediate": {
+    "puisage": 0,
+    "Tsimul": 1,
+    "heure": 7,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "tank-kept-warm",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "D",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 0,
+    "ah": 0.14714714714714713,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 0,
+    "Tsimul": 1,
+    "heure": 7,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "first-draw",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 333.2,
+    "ah": 0.14714714714714713,
+    "Q_w_int": 57.02122642642642,
+    "Q_w": 1710.636792792793,
+    "theta_b1_debut": 54,
+    "theta_b2_debut": 54,
+    "theta_b3_debut": 54,
+    "theta_b4_debut": 54
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 1,
+    "heure": 7,
+    "Q_programme": 1715,
+    "remise": 1
+   }
+  },
+  {
+   "id": "programme-S-hour-1",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0.1,
+    "Q_w_int": 6.978,
+    "Q_w": 209.34,
+    "theta_b1_debut": 54,
+    "theta_b2_debut": 54,
+    "theta_b3_debut": 54,
+    "theta_b4_debut": 54
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 1,
+    "heure": 7,
+    "Q_programme": 210,
+    "remise": 1
+   }
+  },
+  {
+   "id": "programme-S-hour-2",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 1,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0.05,
+    "Q_w_int": 3.489,
+    "Q_w": 104.67,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 2,
+    "heure": 8,
+    "Q_programme": 105,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-S-hour-3",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 2,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0.05,
+    "Q_w_int": 3.489,
+    "Q_w": 104.67,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 3,
+    "heure": 9,
+    "Q_programme": 105,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-S-hour-4",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 3,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 4,
+    "heure": 10,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-S-hour-5",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 4,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0.1,
+    "Q_w_int": 6.978,
+    "Q_w": 209.34,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 5,
+    "heure": 11,
+    "Q_programme": 210,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-S-hour-6",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 5,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0.15,
+    "Q_w_int": 10.467,
+    "Q_w": 314.01,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 6,
+    "heure": 12,
+    "Q_programme": 315,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-S-hour-7",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 6,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 7,
+    "heure": 13,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-S-hour-8",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 7,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 8,
+    "heure": 14,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-S-hour-9",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 8,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 9,
+    "heure": 15,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-S-hour-10",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 9,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 10,
+    "heure": 16,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-S-hour-11",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 10,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 11,
+    "heure": 17,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-S-hour-12",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 11,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0.1,
+    "Q_w_int": 6.978,
+    "Q_w": 209.34,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 12,
+    "heure": 18,
+    "Q_programme": 210,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-S-hour-13",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 12,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 13,
+    "heure": 19,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-S-hour-14",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 13,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0.2,
+    "Q_w_int": 13.956,
+    "Q_w": 418.68,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 14,
+    "heure": 20,
+    "Q_programme": 420,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-S-hour-15",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 14,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0.25,
+    "Q_w_int": 17.445,
+    "Q_w": 523.35,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 15,
+    "heure": 21,
+    "Q_programme": 525,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-M-hour-1",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 167.1,
+    "ah": 0.2754491017964072,
+    "Q_w_int": 53.53003473053892,
+    "Q_w": 1605.9010419161677,
+    "theta_b1_debut": 54,
+    "theta_b2_debut": 54,
+    "theta_b3_debut": 54,
+    "theta_b4_debut": 54
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 1,
+    "heure": 7,
+    "Q_programme": 1610,
+    "remise": 1
+   }
+  },
+  {
+   "id": "programme-M-hour-2",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 1,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 167.1,
+    "ah": 0.0718562874251497,
+    "Q_w_int": 13.964356886227545,
+    "Q_w": 418.9307065868264,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 2,
+    "heure": 8,
+    "Q_programme": 420,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-M-hour-3",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 2,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 167.1,
+    "ah": 0.03592814371257485,
+    "Q_w_int": 6.982178443113773,
+    "Q_w": 209.4653532934132,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 3,
+    "heure": 9,
+    "Q_programme": 210,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-M-hour-4",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 3,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 167.1,
+    "ah": 0.017964071856287425,
+    "Q_w_int": 3.4910892215568863,
+    "Q_w": 104.7326766467066,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 4,
+    "heure": 10,
+    "Q_programme": 105,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-M-hour-5",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 4,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 167.1,
+    "ah": 0.03592814371257485,
+    "Q_w_int": 6.982178443113773,
+    "Q_w": 209.4653532934132,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 5,
+    "heure": 11,
+    "Q_programme": 210,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-M-hour-6",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 5,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 167.1,
+    "ah": 0.05389221556886228,
+    "Q_w_int": 10.473267664670658,
+    "Q_w": 314.19802994011974,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 6,
+    "heure": 12,
+    "Q_programme": 315,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-M-hour-7",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 6,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 167.1,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 7,
+    "heure": 13,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-M-hour-8",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 7,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 167.1,
+    "ah": 0.017964071856287425,
+    "Q_w_int": 3.4910892215568863,
+    "Q_w": 104.7326766467066,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 8,
+    "heure": 14,
+    "Q_programme": 105,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-M-hour-9",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 8,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 167.1,
+    "ah": 0.017964071856287425,
+    "Q_w_int": 3.4910892215568863,
+    "Q_w": 104.7326766467066,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 9,
+    "heure": 15,
+    "Q_programme": 105,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-M-hour-10",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 9,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 167.1,
+    "ah": 0.017964071856287425,
+    "Q_w_int": 3.4910892215568863,
+    "Q_w": 104.7326766467066,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 10,
+    "heure": 16,
+    "Q_programme": 105,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-M-hour-11",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 10,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 167.1,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 11,
+    "heure": 17,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-M-hour-12",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 11,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 167.1,
+    "ah": 0.05389221556886228,
+    "Q_w_int": 10.473267664670658,
+    "Q_w": 314.19802994011974,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 12,
+    "heure": 18,
+    "Q_programme": 315,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-M-hour-13",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 12,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 167.1,
+    "ah": 0.017964071856287425,
+    "Q_w_int": 3.4910892215568863,
+    "Q_w": 104.7326766467066,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 13,
+    "heure": 19,
+    "Q_programme": 105,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-M-hour-14",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 13,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 167.1,
+    "ah": 0.12574850299401197,
+    "Q_w_int": 24.437624550898203,
+    "Q_w": 733.1287365269461,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 14,
+    "heure": 20,
+    "Q_programme": 735,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-M-hour-15",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 14,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 167.1,
+    "ah": 0.25748502994011974,
+    "Q_w_int": 50.03894550898204,
+    "Q_w": 1501.168365269461,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 15,
+    "heure": 21,
+    "Q_programme": 1505,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-L-hour-1",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 333.2,
+    "ah": 0.14714714714714713,
+    "Q_w_int": 57.02122642642642,
+    "Q_w": 1710.636792792793,
+    "theta_b1_debut": 54,
+    "theta_b2_debut": 54,
+    "theta_b3_debut": 54,
+    "theta_b4_debut": 54
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 1,
+    "heure": 7,
+    "Q_programme": 1715,
+    "remise": 1
+   }
+  },
+  {
+   "id": "programme-L-hour-2",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 1,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 333.2,
+    "ah": 0.33633633633633636,
+    "Q_w_int": 130.33423183183183,
+    "Q_w": 3910.026954954955,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 2,
+    "heure": 8,
+    "Q_programme": 3920,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-L-hour-3",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 2,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 333.2,
+    "ah": 0.018018018018018018,
+    "Q_w_int": 6.982190990990991,
+    "Q_w": 209.46572972972973,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 3,
+    "heure": 9,
+    "Q_programme": 210,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-L-hour-4",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 3,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 333.2,
+    "ah": 0.009009009009009009,
+    "Q_w_int": 3.4910954954954954,
+    "Q_w": 104.73286486486487,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 4,
+    "heure": 10,
+    "Q_programme": 105,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-L-hour-5",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 4,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 333.2,
+    "ah": 0.018018018018018018,
+    "Q_w_int": 6.982190990990991,
+    "Q_w": 209.46572972972973,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 5,
+    "heure": 11,
+    "Q_programme": 210,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-L-hour-6",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 5,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 333.2,
+    "ah": 0.02702702702702703,
+    "Q_w_int": 10.473286486486487,
+    "Q_w": 314.19859459459457,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 6,
+    "heure": 12,
+    "Q_programme": 315,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-L-hour-7",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 6,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 333.2,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 7,
+    "heure": 13,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-L-hour-8",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 7,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 333.2,
+    "ah": 0.009009009009009009,
+    "Q_w_int": 3.4910954954954954,
+    "Q_w": 104.73286486486487,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 8,
+    "heure": 14,
+    "Q_programme": 105,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-L-hour-9",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 8,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 333.2,
+    "ah": 0.009009009009009009,
+    "Q_w_int": 3.4910954954954954,
+    "Q_w": 104.73286486486487,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 9,
+    "heure": 15,
+    "Q_programme": 105,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-L-hour-10",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 9,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 333.2,
+    "ah": 0.009009009009009009,
+    "Q_w_int": 3.4910954954954954,
+    "Q_w": 104.73286486486487,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 10,
+    "heure": 16,
+    "Q_programme": 105,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-L-hour-11",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 10,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 333.2,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 11,
+    "heure": 17,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-L-hour-12",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 11,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 333.2,
+    "ah": 0.02702702702702703,
+    "Q_w_int": 10.473286486486487,
+    "Q_w": 314.19859459459457,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 12,
+    "heure": 18,
+    "Q_programme": 315,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-L-hour-13",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 12,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 333.2,
+    "ah": 0.009009009009009009,
+    "Q_w_int": 3.4910954954954954,
+    "Q_w": 104.73286486486487,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 13,
+    "heure": 19,
+    "Q_programme": 105,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-L-hour-14",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 13,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 333.2,
+    "ah": 0.06306306306306306,
+    "Q_w_int": 24.43766846846847,
+    "Q_w": 733.1300540540541,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 14,
+    "heure": 20,
+    "Q_programme": 735,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-L-hour-15",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 14,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 333.2,
+    "ah": 0.3183183183183183,
+    "Q_w_int": 123.35204084084084,
+    "Q_w": 3700.5612252252254,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 15,
+    "heure": 21,
+    "Q_programme": 3710,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XL-hour-1",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 545.2,
+    "ah": 0.3382275825904562,
+    "Q_w_int": 214.45915154693236,
+    "Q_w": 6433.774546407971,
+    "theta_b1_debut": 54,
+    "theta_b2_debut": 54,
+    "theta_b3_debut": 54,
+    "theta_b4_debut": 54
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 1,
+    "heure": 7,
+    "Q_programme": 6450,
+    "remise": 1
+   }
+  },
+  {
+   "id": "programme-XL-hour-2",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 1,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 545.2,
+    "ah": 0.02202412165705296,
+    "Q_w_int": 13.964781961195595,
+    "Q_w": 418.94345883586783,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 2,
+    "heure": 8,
+    "Q_programme": 420,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XL-hour-3",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 2,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 545.2,
+    "ah": 0.01101206082852648,
+    "Q_w_int": 6.982390980597797,
+    "Q_w": 209.47172941793391,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 3,
+    "heure": 9,
+    "Q_programme": 210,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XL-hour-4",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 3,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 545.2,
+    "ah": 0.01101206082852648,
+    "Q_w_int": 6.982390980597797,
+    "Q_w": 209.47172941793391,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 4,
+    "heure": 10,
+    "Q_programme": 210,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XL-hour-5",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 4,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 545.2,
+    "ah": 0.01651809124278972,
+    "Q_w_int": 10.473586470896697,
+    "Q_w": 314.2075941269009,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 5,
+    "heure": 11,
+    "Q_programme": 315,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XL-hour-6",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 5,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 545.2,
+    "ah": 0.038542212899842686,
+    "Q_w_int": 24.438368432092293,
+    "Q_w": 733.1510529627687,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 6,
+    "heure": 12,
+    "Q_programme": 735,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XL-hour-7",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 6,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 545.2,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 7,
+    "heure": 13,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XL-hour-8",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 7,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 545.2,
+    "ah": 0.00550603041426324,
+    "Q_w_int": 3.4911954902988986,
+    "Q_w": 104.73586470896696,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 8,
+    "heure": 14,
+    "Q_programme": 105,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XL-hour-9",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 8,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 545.2,
+    "ah": 0.01101206082852648,
+    "Q_w_int": 6.982390980597797,
+    "Q_w": 209.47172941793391,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 9,
+    "heure": 15,
+    "Q_programme": 210,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XL-hour-10",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 9,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 545.2,
+    "ah": 0.01101206082852648,
+    "Q_w_int": 6.982390980597797,
+    "Q_w": 209.47172941793391,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 10,
+    "heure": 16,
+    "Q_programme": 210,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XL-hour-11",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 10,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 545.2,
+    "ah": 0.00550603041426324,
+    "Q_w_int": 3.4911954902988986,
+    "Q_w": 104.73586470896696,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 11,
+    "heure": 17,
+    "Q_programme": 105,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XL-hour-12",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 11,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 545.2,
+    "ah": 0.01651809124278972,
+    "Q_w_int": 10.473586470896697,
+    "Q_w": 314.2075941269009,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 12,
+    "heure": 18,
+    "Q_programme": 315,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XL-hour-13",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 12,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 545.2,
+    "ah": 0.00550603041426324,
+    "Q_w_int": 3.4911954902988986,
+    "Q_w": 104.73586470896696,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 13,
+    "heure": 19,
+    "Q_programme": 105,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XL-hour-14",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 13,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 545.2,
+    "ah": 0.2703198741478762,
+    "Q_w_int": 171.40107383324593,
+    "Q_w": 5142.032214997378,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 14,
+    "heure": 20,
+    "Q_programme": 5155,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XL-hour-15",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 14,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 545.2,
+    "ah": 0.2372836916622968,
+    "Q_w_int": 150.45390089145255,
+    "Q_w": 4513.617026743576,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 15,
+    "heure": 21,
+    "Q_programme": 4525,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XXL-hour-1",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 701.3,
+    "ah": 0.3371381981247452,
+    "Q_w_int": 274.97392633509986,
+    "Q_w": 8249.217790052997,
+    "theta_b1_debut": 54,
+    "theta_b2_debut": 54,
+    "theta_b3_debut": 54,
+    "theta_b4_debut": 54
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 1,
+    "heure": 7,
+    "Q_programme": 8270,
+    "remise": 1
+   }
+  },
+  {
+   "id": "programme-XXL-hour-2",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 1,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 701.3,
+    "ah": 0.017121891561353443,
+    "Q_w_int": 13.964818507949449,
+    "Q_w": 418.9445552384835,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 2,
+    "heure": 8,
+    "Q_programme": 420,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XXL-hour-3",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 2,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 701.3,
+    "ah": 0.008560945780676722,
+    "Q_w_int": 6.9824092539747245,
+    "Q_w": 209.47227761924174,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 3,
+    "heure": 9,
+    "Q_programme": 210,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XXL-hour-4",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 3,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 701.3,
+    "ah": 0.008560945780676722,
+    "Q_w_int": 6.9824092539747245,
+    "Q_w": 209.47227761924174,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 4,
+    "heure": 10,
+    "Q_programme": 210,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XXL-hour-5",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 4,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 701.3,
+    "ah": 0.012841418671015084,
+    "Q_w_int": 10.473613880962088,
+    "Q_w": 314.2084164288626,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 5,
+    "heure": 11,
+    "Q_programme": 315,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XXL-hour-6",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 5,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 701.3,
+    "ah": 0.029963310232368527,
+    "Q_w_int": 24.438432388911536,
+    "Q_w": 733.1529716673462,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 6,
+    "heure": 12,
+    "Q_programme": 735,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XXL-hour-7",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 6,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 701.3,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 7,
+    "heure": 13,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XXL-hour-8",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 7,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 701.3,
+    "ah": 0.004280472890338361,
+    "Q_w_int": 3.4912046269873622,
+    "Q_w": 104.73613880962087,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 8,
+    "heure": 14,
+    "Q_programme": 105,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XXL-hour-9",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 8,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 701.3,
+    "ah": 0.008560945780676722,
+    "Q_w_int": 6.9824092539747245,
+    "Q_w": 209.47227761924174,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 9,
+    "heure": 15,
+    "Q_programme": 210,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XXL-hour-10",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 9,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 701.3,
+    "ah": 0.008560945780676722,
+    "Q_w_int": 6.9824092539747245,
+    "Q_w": 209.47227761924174,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 10,
+    "heure": 16,
+    "Q_programme": 210,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XXL-hour-11",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 10,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 701.3,
+    "ah": 0.004280472890338361,
+    "Q_w_int": 3.4912046269873622,
+    "Q_w": 104.73613880962087,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 11,
+    "heure": 17,
+    "Q_programme": 105,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XXL-hour-12",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 11,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 701.3,
+    "ah": 0.012841418671015084,
+    "Q_w_int": 10.473613880962088,
+    "Q_w": 314.2084164288626,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 12,
+    "heure": 18,
+    "Q_programme": 315,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XXL-hour-13",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 12,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 701.3,
+    "ah": 0.004280472890338361,
+    "Q_w_int": 3.4912046269873622,
+    "Q_w": 104.73613880962087,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 13,
+    "heure": 19,
+    "Q_programme": 105,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XXL-hour-14",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 13,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 701.3,
+    "ah": 0.2843456991439054,
+    "Q_w_int": 231.91573593558908,
+    "Q_w": 6957.472078067673,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 14,
+    "heure": 20,
+    "Q_programme": 6975,
+    "remise": 0
+   }
+  },
+  {
+   "id": "programme-XXL-hour-15",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 14,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 701.3,
+    "ah": 0.25866286180187525,
+    "Q_w_int": 210.9685081736649,
+    "Q_w": 6329.055245209947,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 15,
+    "heure": 21,
+    "Q_programme": 6345,
+    "remise": 0
+   }
+  },
+  {
+   "id": "hour-before-midnight",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 16,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 333.2,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 17,
+    "heure": 23,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "hour-after-midnight",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 17,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 333.2,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 18,
+    "heure": 0,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "last-hour-of-the-day",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 23,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 333.2,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 24,
+    "heure": 6,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "day-is-over",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 24,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 0,
+    "ah": 0.14714714714714713,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 0,
+    "Tsimul": 1,
+    "heure": 7,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "second-day",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 31,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 0,
+    "ah": 0.14714714714714713,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 0,
+    "Tsimul": 1,
+    "heure": 7,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "test-is-over",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "F",
+    "Duree_E_1": 29,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 0,
+    "ah": 0.14714714714714713,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 0,
+    "Tsimul": 1,
+    "heure": 7,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "test-was-given-up",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "failed",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 0,
+    "ah": 0.14714714714714713,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 0,
+    "Tsimul": 1,
+    "heure": 7,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "other-cold-water",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 12,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 1,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": {
+    "a_gr_em": 333.2,
+    "ah": 0.33633633633633636,
+    "Q_w_int": 130.33423183183183,
+    "Q_w": 3649.358491291291,
+    "theta_b1_debut": 51.2,
+    "theta_b2_debut": 52.4,
+    "theta_b3_debut": 53.1,
+    "theta_b4_debut": 53.6
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 2,
+    "heure": 8,
+    "Q_programme": 3920,
+    "remise": 0
+   }
+  },
+  {
+   "id": "refused-half-an-hour",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 1.5,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-hours",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": -1,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-cold-water-at-40",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 40,
+    "theta_c_base": 54,
+    "etape": "E",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-setpoint-of-the-cold-water",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 10,
+    "etape": "E",
+    "Duree_E_1": 0,
+    "theta_b1_prev": 51.2,
+    "theta_b2_prev": 52.4,
+    "theta_b3_prev": 53.1,
+    "theta_b4_prev": 53.6
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-91",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 50.2,
+    "etape": "E",
+    "Duree_E_1": 11,
+    "theta_b1_prev": 52.6,
+    "theta_b2_prev": 47.6,
+    "theta_b3_prev": 49.4,
+    "theta_b4_prev": 57.3
+   },
+   "expect": {
+    "a_gr_em": 333.2,
+    "ah": 0.02702702702702703,
+    "Q_w_int": 10.473286486486487,
+    "Q_w": 314.19859459459457,
+    "theta_b1_debut": 52.6,
+    "theta_b2_debut": 47.6,
+    "theta_b3_debut": 49.4,
+    "theta_b4_debut": 57.3
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 12,
+    "heure": 18,
+    "Q_programme": 315,
+    "remise": 0
+   }
+  },
+  {
+   "id": "random-92",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 55.7,
+    "etape": "C",
+    "Duree_E_1": 33,
+    "theta_b1_prev": 20.8,
+    "theta_b2_prev": 29,
+    "theta_b3_prev": 29.1,
+    "theta_b4_prev": 37
+   },
+   "expect": {
+    "a_gr_em": 0,
+    "ah": 0.14714714714714713,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 20.8,
+    "theta_b2_debut": 29,
+    "theta_b3_debut": 29.1,
+    "theta_b4_debut": 37
+   },
+   "intermediate": {
+    "puisage": 0,
+    "Tsimul": 1,
+    "heure": 7,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "random-93",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 15.5,
+    "theta_c_base": 58.1,
+    "etape": "E",
+    "Duree_E_1": 14,
+    "theta_b1_prev": 42.7,
+    "theta_b2_prev": 26.5,
+    "theta_b3_prev": 18.8,
+    "theta_b4_prev": 56.3
+   },
+   "expect": {
+    "a_gr_em": 701.3,
+    "ah": 0.25866286180187525,
+    "Q_w_int": 210.9685081736649,
+    "Q_w": 5168.72845025479,
+    "theta_b1_debut": 42.7,
+    "theta_b2_debut": 26.5,
+    "theta_b3_debut": 18.8,
+    "theta_b4_debut": 56.3
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 15,
+    "heure": 21,
+    "Q_programme": 6345,
+    "remise": 0
+   }
+  },
+  {
+   "id": "random-94",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "M",
+    "theta_cw": 10,
+    "theta_c_base": 58.8,
+    "etape": "E",
+    "Duree_E_1": 14,
+    "theta_b1_prev": 37.7,
+    "theta_b2_prev": 24.6,
+    "theta_b3_prev": 18,
+    "theta_b4_prev": 47.3
+   },
+   "expect": {
+    "a_gr_em": 167.1,
+    "ah": 0.25748502994011974,
+    "Q_w_int": 50.03894550898204,
+    "Q_w": 1501.168365269461,
+    "theta_b1_debut": 37.7,
+    "theta_b2_debut": 24.6,
+    "theta_b3_debut": 18,
+    "theta_b4_debut": 47.3
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 15,
+    "heure": 21,
+    "Q_programme": 1505,
+    "remise": 0
+   }
+  },
+  {
+   "id": "random-95",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 51.4,
+    "etape": "C",
+    "Duree_E_1": 21,
+    "theta_b1_prev": 50.8,
+    "theta_b2_prev": 46.3,
+    "theta_b3_prev": 14.3,
+    "theta_b4_prev": 20.1
+   },
+   "expect": {
+    "a_gr_em": 0,
+    "ah": 0.1,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 50.8,
+    "theta_b2_debut": 46.3,
+    "theta_b3_debut": 14.3,
+    "theta_b4_debut": 20.1
+   },
+   "intermediate": {
+    "puisage": 0,
+    "Tsimul": 1,
+    "heure": 7,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "random-96",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XXL",
+    "theta_cw": 10,
+    "theta_c_base": 49.6,
+    "etape": "E",
+    "Duree_E_1": 6,
+    "theta_b1_prev": 49.5,
+    "theta_b2_prev": 35.3,
+    "theta_b3_prev": 25.3,
+    "theta_b4_prev": 45.1
+   },
+   "expect": {
+    "a_gr_em": 701.3,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 49.5,
+    "theta_b2_debut": 35.3,
+    "theta_b3_debut": 25.3,
+    "theta_b4_debut": 45.1
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 7,
+    "heure": 13,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "random-97",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "S",
+    "theta_cw": 10,
+    "theta_c_base": 50.7,
+    "etape": "E",
+    "Duree_E_1": 7,
+    "theta_b1_prev": 44.3,
+    "theta_b2_prev": 52.6,
+    "theta_b3_prev": 23.7,
+    "theta_b4_prev": 37.1
+   },
+   "expect": {
+    "a_gr_em": 60,
+    "ah": 0,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 44.3,
+    "theta_b2_debut": 52.6,
+    "theta_b3_debut": 23.7,
+    "theta_b4_debut": 37.1
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 8,
+    "heure": 14,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "random-98",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "XL",
+    "theta_cw": 10,
+    "theta_c_base": 48.1,
+    "etape": "F",
+    "Duree_E_1": 14,
+    "theta_b1_prev": 26.8,
+    "theta_b2_prev": 55.2,
+    "theta_b3_prev": 26.5,
+    "theta_b4_prev": 54.7
+   },
+   "expect": {
+    "a_gr_em": 0,
+    "ah": 0.3382275825904562,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 26.8,
+    "theta_b2_debut": 55.2,
+    "theta_b3_debut": 26.5,
+    "theta_b4_debut": 54.7
+   },
+   "intermediate": {
+    "puisage": 0,
+    "Tsimul": 1,
+    "heure": 7,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  },
+  {
+   "id": "random-99",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 17.7,
+    "theta_c_base": 50.7,
+    "etape": "E",
+    "Duree_E_1": 8,
+    "theta_b1_prev": 26.1,
+    "theta_b2_prev": 20.3,
+    "theta_b3_prev": 14.2,
+    "theta_b4_prev": 16.1
+   },
+   "expect": {
+    "a_gr_em": 333.2,
+    "ah": 0.009009009009009009,
+    "Q_w_int": 3.4910954954954954,
+    "Q_w": 77.85142954954955,
+    "theta_b1_debut": 26.1,
+    "theta_b2_debut": 20.3,
+    "theta_b3_debut": 14.2,
+    "theta_b4_debut": 16.1
+   },
+   "intermediate": {
+    "puisage": 1,
+    "Tsimul": 9,
+    "heure": 15,
+    "Q_programme": 105,
+    "remise": 0
+   }
+  },
+  {
+   "id": "random-100",
+   "origin": "evaluator",
+   "given": {
+    "Id_cycle": "L",
+    "theta_cw": 10,
+    "theta_c_base": 48.3,
+    "etape": "failed",
+    "Duree_E_1": 2,
+    "theta_b1_prev": 22.5,
+    "theta_b2_prev": 57.6,
+    "theta_b3_prev": 52.2,
+    "theta_b4_prev": 12.2
+   },
+   "expect": {
+    "a_gr_em": 0,
+    "ah": 0.14714714714714713,
+    "Q_w_int": 0,
+    "Q_w": 0,
+    "theta_b1_debut": 22.5,
+    "theta_b2_debut": 57.6,
+    "theta_b3_debut": 52.2,
+    "theta_b4_debut": 12.2
+   },
+   "intermediate": {
+    "puisage": 0,
+    "Tsimul": 1,
+    "heure": 7,
+    "Q_programme": 0,
+    "remise": 0
+   }
+  }
+ ]
+}

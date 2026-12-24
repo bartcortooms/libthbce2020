@@ -13,6 +13,7 @@ source:
 summary: >
   People get used to warm weather within days. The method follows this with one outdoor temperature per day, in which the day
   before counts for a fifth and everything earlier for the rest. This component calculates it for one day.
+how_often: { is: day, page: 32 }
 how_to_use: >
   Run it once per day, from day 1 to day 365, before the hourly calculation: it needs the weather only. Pass each result to
   the next day as theta_rm_previous. The value holds for all 24 hours of the day. adaptive-comfort-period takes the
@@ -20,7 +21,7 @@ how_to_use: >
   A building has one series, because it depends only on the weather and the altitude.
 
 indexes:
-  hour: { meaning: one of the 24 hours of the day before }
+  hour: { meaning: one of the 24 hours of the day before, window: day-before }
 
 constants:
   hours_per_day: { unit: '1', value: '24', eq: '1', page: 32, meaning: the printed number 24 }
@@ -37,8 +38,9 @@ state:
   theta_rm_previous:
     unit: degC
     from: running-mean-outdoor-temperature.theta_rm
+    step: day
     meaning: θrm(j − 1), the result of the day before
-    initial: Day 1 does not use it. Give any finite number
+    initial: { is: 0, because: Day 1 does not use it. Give any finite number }
 
 equations:
   IHJ:
@@ -66,6 +68,7 @@ readings:
         says: >
           In the first hour of every day, as Eq. 1 prints. That is the one hour in which the mean is calculated for the whole day,
           so it would be 0 all year.
+        effect: as-printed
       first-day:
         says: On the first day of the simulation, as Eq. 57 prints for the same quantity.
         sets:
@@ -74,6 +77,7 @@ readings:
         says: >
           Set 0 in the first hour of every day and use the second formula in the 23 others. The text above Eq. 1 says that the
           value of the first hour holds all day, so this option contradicts it. It is not calculated here.
+        effect: not-calculated
     chosen: first-day
     because: >
       With Eq. 1 as printed no day would ever reach the 16 °C of p. 32, and the summer comfort calculation, which counts
@@ -106,6 +110,7 @@ readings:
         says: >
           At midnight legal time, one or two hours earlier. No formula changes. The caller passes other hours. The first day
           and the day on which summer time starts then have 23, the day on which it ends 25, and 24 no longer divides them all.
+        effect: not-calculated
     chosen: utc
     because: >
       The day starts where IHJ is 1, and Table 1 (p. 29) calls IHJ the hour of the day in UTC. Against it, p. 28 calls IHJ only the
@@ -121,6 +126,8 @@ readings:
         says: At the site, after the altitude correction. It is the T_e of outdoor-climate.
       in-the-file:
         says: At sea level. The caller then passes Te0. No formula changes, and the mean is 0.5, 2.5 or 4.5 K higher once the start has faded.
+        effect: elsewhere
+        in: caller
     chosen: at-the-site
     because: Eq. 1 prints Te, which Table 1 (p. 29) defines for the site. Eq. 57 writes θei, which Table 7 (p. 72) calls the outdoor temperature.
     in_2012: Eq. 49, p. 75, writes θei.

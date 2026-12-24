@@ -1,0 +1,724 @@
+{
+ "component": "reference-area",
+ "version": "0.1.0",
+ "absolute": 1e-09,
+ "cases": [
+  {
+   "id": "reader-house",
+   "why": "The areas of the case reader-house-month-1 of monthly-needs-of-a-group, where a reader worked out Eqs. 2375 and 2376. The sum of one group is ours",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": [
+     "1"
+    ],
+    "SHAB_gr": [
+     103.7
+    ],
+    "SU_gr": [
+     96.4
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     103.7
+    ],
+    "SREF": 103.7
+   }
+  },
+  {
+   "id": "reader-flats",
+   "why": "The areas of the case reader-flats-month-10 of monthly-needs-of-a-group, where a reader worked out Eqs. 2375 and 2376. The sum of one group is ours",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": [
+     "2"
+    ],
+    "SHAB_gr": [
+     147.5
+    ],
+    "SU_gr": [
+     160
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     147.5
+    ],
+    "SREF": 147.5
+   }
+  },
+  {
+   "id": "reader-use-3",
+   "why": "The areas of the case reader-use-3-month-4 of monthly-needs-of-a-group, where a reader worked out Eqs. 2375 and 2376. The sum of one group is ours",
+   "origin": "independent-reading",
+   "given": {
+    "Usage_number": [
+     "3"
+    ],
+    "SHAB_gr": [
+     40
+    ],
+    "SU_gr": [
+     46
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     46
+    ],
+    "SREF": 46
+   }
+  },
+  {
+   "id": "a-house-counts-its-living-area",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [
+     "1"
+    ],
+    "SHAB_gr": [
+     100
+    ],
+    "SU_gr": [
+     90
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     100
+    ],
+    "SREF": 100
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "so-do-flats",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [
+     "2",
+     "2"
+    ],
+    "SHAB_gr": [
+     60,
+     45
+    ],
+    "SU_gr": [
+     55,
+     40
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     60,
+     45
+    ],
+    "SREF": 105
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "use-3-counts-its-useful-area",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [
+     "3"
+    ],
+    "SHAB_gr": [
+     100
+    ],
+    "SU_gr": [
+     90
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     90
+    ],
+    "SREF": 90
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "an-office-below-flats",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [
+     "2",
+     "16"
+    ],
+    "SHAB_gr": [
+     60,
+     80
+    ],
+    "SU_gr": [
+     55,
+     120
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     60,
+     120
+    ],
+    "SREF": 180
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "no-useful-area-given-for-a-house",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [
+     "1"
+    ],
+    "SHAB_gr": [
+     100
+    ],
+    "SU_gr": [
+     0
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     100
+    ],
+    "SREF": 100
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "no-living-area-given-for-an-office",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [
+     "16"
+    ],
+    "SHAB_gr": [
+     0
+    ],
+    "SU_gr": [
+     90
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     90
+    ],
+    "SREF": 90
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-no-groups",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [],
+    "SHAB_gr": [],
+    "SU_gr": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-one-group-without-area",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [
+     "1",
+     "1"
+    ],
+    "SHAB_gr": [
+     100,
+     0
+    ],
+    "SU_gr": [
+     90,
+     90
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-area-that-does-not-count",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [
+     "1"
+    ],
+    "SHAB_gr": [
+     100
+    ],
+    "SU_gr": [
+     -1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-10",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [
+     "2"
+    ],
+    "SHAB_gr": [
+     196.5
+    ],
+    "SU_gr": [
+     256.8
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     196.5
+    ],
+    "SREF": 196.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-11",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [
+     "1",
+     "2",
+     "27",
+     "25"
+    ],
+    "SHAB_gr": [
+     209.8,
+     322.1,
+     287.1,
+     260.8
+    ],
+    "SU_gr": [
+     66.7,
+     366.2,
+     382.2,
+     308.5
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     209.8,
+     322.1,
+     382.2,
+     308.5
+    ],
+    "SREF": 1222.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [
+     "9",
+     "2"
+    ],
+    "SHAB_gr": [
+     369.1,
+     314.8
+    ],
+    "SU_gr": [
+     375.5,
+     32.8
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     375.5,
+     314.8
+    ],
+    "SREF": 690.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [
+     "1",
+     "2",
+     "1",
+     "2"
+    ],
+    "SHAB_gr": [
+     349.3,
+     91.2,
+     262.9,
+     131.5
+    ],
+    "SU_gr": [
+     328.5,
+     21.6,
+     331.3,
+     91
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     349.3,
+     91.2,
+     262.9,
+     131.5
+    ],
+    "SREF": 834.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [
+     "2"
+    ],
+    "SHAB_gr": [
+     191.1
+    ],
+    "SU_gr": [
+     377.2
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     191.1
+    ],
+    "SREF": 191.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [
+     "2",
+     "2",
+     "2",
+     "2",
+     "13",
+     "21"
+    ],
+    "SHAB_gr": [
+     361.1,
+     397.3,
+     341.4,
+     167.5,
+     91,
+     140.8
+    ],
+    "SU_gr": [
+     112.8,
+     168.3,
+     361,
+     213.3,
+     66.5,
+     84.9
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     361.1,
+     397.3,
+     341.4,
+     167.5,
+     66.5,
+     84.9
+    ],
+    "SREF": 1418.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [
+     "1"
+    ],
+    "SHAB_gr": [
+     155.9
+    ],
+    "SU_gr": [
+     59.9
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     155.9
+    ],
+    "SREF": 155.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [
+     "7"
+    ],
+    "SHAB_gr": [
+     188.1
+    ],
+    "SU_gr": [
+     119.7
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     119.7
+    ],
+    "SREF": 119.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [
+     "21",
+     "10",
+     "2",
+     "19",
+     "2",
+     "1"
+    ],
+    "SHAB_gr": [
+     107,
+     218.7,
+     237.6,
+     39.2,
+     167.9,
+     78.6
+    ],
+    "SU_gr": [
+     29.8,
+     191.4,
+     141.8,
+     186.1,
+     321.9,
+     260.7
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     29.8,
+     191.4,
+     237.6,
+     186.1,
+     167.9,
+     78.6
+    ],
+    "SREF": 891.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [
+     "2",
+     "2",
+     "1"
+    ],
+    "SHAB_gr": [
+     137.1,
+     298.9,
+     373.6
+    ],
+    "SU_gr": [
+     115.3,
+     296.7,
+     384.4
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     137.1,
+     298.9,
+     373.6
+    ],
+    "SREF": 809.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [
+     "2",
+     "6",
+     "28",
+     "1"
+    ],
+    "SHAB_gr": [
+     280.7,
+     274.7,
+     228.9,
+     235
+    ],
+    "SU_gr": [
+     387.3,
+     362.1,
+     103.6,
+     78
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     280.7,
+     362.1,
+     103.6,
+     235
+    ],
+    "SREF": 981.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [
+     "18",
+     "2",
+     "2",
+     "8",
+     "18",
+     "1"
+    ],
+    "SHAB_gr": [
+     155.8,
+     228.7,
+     184.9,
+     187.5,
+     87.4,
+     177.3
+    ],
+    "SU_gr": [
+     17.1,
+     195.5,
+     197.7,
+     149.2,
+     252.2,
+     208.9
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     17.1,
+     228.7,
+     184.9,
+     149.2,
+     252.2,
+     177.3
+    ],
+    "SREF": 1009.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [
+     "4",
+     "1",
+     "1",
+     "1",
+     "12"
+    ],
+    "SHAB_gr": [
+     223.9,
+     299.5,
+     72.7,
+     291.2,
+     229.3
+    ],
+    "SU_gr": [
+     48.3,
+     32.1,
+     390.4,
+     146,
+     358.2
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     48.3,
+     299.5,
+     72.7,
+     291.2,
+     358.2
+    ],
+    "SREF": 1069.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [
+     "26",
+     "26",
+     "2"
+    ],
+    "SHAB_gr": [
+     298,
+     394.4,
+     34.3
+    ],
+    "SU_gr": [
+     345.2,
+     293.1,
+     58.7
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     345.2,
+     293.1,
+     34.3
+    ],
+    "SREF": 672.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": [
+     "14",
+     "2"
+    ],
+    "SHAB_gr": [
+     286.8,
+     294.7
+    ],
+    "SU_gr": [
+     50.6,
+     329.5
+    ]
+   },
+   "expect": {
+    "SREF_gr": [
+     50.6,
+     294.7
+    ],
+    "SREF": 345.3
+   },
+   "intermediate": {}
+  }
+ ]
+}

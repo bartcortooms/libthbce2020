@@ -1,0 +1,162 @@
+id: heating-water-at-a-tank
+title: Temperatures of the heating water at a storage tank
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.14.3.2.2 (Eq. 1955) and 9.10.3.1.3 (Eq. 1808 and the end of p. 1108)
+  sheet: 9.14 S2_GEN_Assemblage de ballons et de générateurs, and 9.10 C_STO_Gestion/régulation du ballon
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A buffer tank holds warm water for the heating. The networks take water from it at one temperature and send it back cooler. This component says for one hour which temperature must leave the tank, which temperature comes back, and how much water flows.
+  If heat is still owed from earlier hours while the networks stand still, it keeps the values of the last hour in which water flowed.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each storage tank that serves the heating, after pipes-between-groups. theta_entrant_ch goes to tank-draw and tank-zones, and theta_depart_aval_ch to tank-draw. Run it in every hour, also without a demand and outside the heating season, so that it remembers the last flow.
+  With one shared network, as in a house, the three results are simply those of that network while water flows. Only networks with water can take heat from a tank (id_type water of pipes-between-groups).
+  With a plate exchanger between the tank and the networks (sheet 9.11), exchanger-for-heating-in-an-hour takes all three, and then tank-draw-for-heating-through-an-exchanger takes the place of tank-draw. qv_aval is the flow on the far side of the exchanger (Eq. 1808, p. 1108). Without one nothing uses it. Left out: a coil in the tank for the heating.
+
+indexes:
+  dp: { meaning: 'one network between the groups and the tank that heats, printed dp. A house without such pipes has one too, with a length of 0' }
+
+inputs:
+  q_eff: { unit: m**3/h, per: dp, from: pipes-between-groups, meaning: 'flow of the network in this hour. 0 while it stands still' }
+  theta_dep: { unit: degC, per: dp, from: pipes-between-groups, meaning: 'temperature at which the water must leave for this network. No effect without flow' }
+  theta_ret: { unit: degC, per: dp, from: pipes-between-groups, meaning: 'temperature of the water that comes back from it. No effect without flow' }
+
+state:
+  qv_aval_1: { unit: m**3/h, from: heating-water-at-a-tank.qv_aval, meaning: qv_aval of the hour before, initial: { is: 0, because: 'The text gives none. Nothing was asked before the calculation starts, so it has no effect. The same holds for the two temperatures' } }
+  theta_entrant_ch_1: { unit: degC, from: heating-water-at-a-tank.theta_entrant_ch, meaning: theta_entrant_ch of the hour before, initial: { is: 20, because: 'Ours, the temperature of pipes at rest (Table 99, p. 592)' } }
+  theta_depart_aval_ch_1: { unit: degC, from: heating-water-at-a-tank.theta_depart_aval_ch, meaning: theta_depart_aval_ch of the hour before, initial: { is: 20, because: 'Ours, the temperature of pipes at rest (Table 99, p. 592)' } }
+
+equations:
+  qv_ch: { unit: m**3/h, basis: 'Table 290, p. 1152, and Table 284, p. 1101', is: 'sum_over(dp, q_eff)', meaning: 'water that flows in all heating networks together, printed qv_ch' }
+  theta_retour_aval_ch:
+    unit: degC
+    basis: Table 290, p. 1152
+    is: 'sum_over(dp, q_eff * theta_ret) / qv_ch if qv_ch > 0 else theta_entrant_ch_1'
+    meaning: 'mean temperature of the water that comes back, printed θretour,aval,CH. See the readings mean-of-several-networks and networks-that-stand-still'
+  theta_entrant_ch: { unit: degC, eq: '1955', page: 1160, is: theta_retour_aval_ch, meaning: 'temperature of the water that enters the tank from the heating, printed θentrant,ch' }
+  theta_dep_plus_basse: { unit: degC, basis: 'Ours, only for the next line', is: 'min_over(dp, theta_dep)', meaning: 'lowest of the departure temperatures, also of networks that stand still. The name is ours' }
+  theta_dep_qui_compte: { unit: degC, per: dp, basis: 'Ours. A network that stands still asks for no temperature, so it gets the lowest one, which never decides', is: 'theta_dep if q_eff > 0 else theta_dep_plus_basse', meaning: 'departure temperature with which the network takes part in the comparison. The name is ours' }
+  theta_depart_aval_ch:
+    unit: degC
+    basis: Table 284, p. 1101, and Table 290, p. 1152
+    is: 'max_over(dp, theta_dep_qui_compte) if qv_ch > 0 else theta_depart_aval_ch_1'
+    meaning: 'temperature that the water must have when it leaves for the heating, printed θdépart,aval,ch: that of the network that needs the warmest water. See the readings one-departure-for-several-networks and whose-departure'
+  qv_aval: { unit: m**3/h, eq: '1808', page: 1108, is: qv_ch if qv_ch > 0 else qv_aval_1, meaning: 'flow on the side of the heating, for all tanks together' }
+
+outputs: [theta_entrant_ch, theta_depart_aval_ch, qv_aval]
+
+readings:
+  networks-that-stand-still:
+    kind: gap
+    question: Which temperatures count in an hour in which heat is still owed but no water flows?
+    where: The end of p. 1108, with Eq. 1792, p. 1105
+    options:
+      last-hour-with-flow:
+        says: The flow and the two temperatures of the last hour in which water flowed.
+      at-rest:
+        says: Those of the pipes at rest, 20 °C for both. The rule of p. 1108 would then be for tanks with an exchanger only.
+        sets:
+          theta_retour_aval_ch: 'sum_over(dp, q_eff * theta_ret) / qv_ch if qv_ch > 0 else max_over(dp, theta_ret)'
+          theta_depart_aval_ch: 'max_over(dp, theta_dep_qui_compte) if qv_ch > 0 else max_over(dp, theta_dep)'
+      no-draw:
+        says: Nothing leaves the tank without flow, and the heat stays owed.
+        effect: not-calculated
+    chosen: last-hour-with-flow
+    because: >
+      Page 1108 gives this rule for heating without an exception. It stands after the paragraphs on an exchanger, and its reason names the flow, which only an exchanger needs, so it can be read as a rule for those tanks alone. But it also keeps the two temperatures, and those are used without an exchanger too (Eq. 1792).
+      Nothing says what holds otherwise. Sheet 8.17 does the same for heaters without a tank: it keeps the temperature of the hour before (p. 671).
+      With 20 °C a buffer tank that has cooled below the departure temperature would still give heat, and would be emptied down to 20 °C. The rest is small and rare.
+    in_2012: The sheet of the tank has no draw for heating with its own temperatures (pp. 980 and 981).
+    status: No official answer known.
+  mean-of-several-networks:
+    kind: gap
+    question: If several networks take water from the tank, how is the mean temperature of what comes back formed?
+    where: θretour,aval,CH in Table 290, p. 1152
+    options:
+      by-flow:
+        says: Each network counts by its flow.
+      plain:
+        says: All networks with flow count the same.
+        sets:
+          theta_retour_aval_ch: 'sum_over(dp, theta_ret if q_eff > 0 else 0 * theta_ret) / sum_over(dp, 1 if q_eff > 0 else 0) if qv_ch > 0 else theta_entrant_ch_1'
+    chosen: by-flow
+    because: >
+      The table says only that it is a mean. Water that mixes takes the mean weighted by flow, as Eq. 918 (p. 602) has it for the networks inside the groups and Eq. 1951 (p. 1159) for the hot water that enters a tank. Any other mean makes or destroys heat. It has no effect with one network.
+    status: No official answer known. No effect with one shared network.
+  one-departure-for-several-networks:
+    kind: gap
+    question: If several networks need water of different temperatures, which one must the tank reach?
+    where: θdépart,aval,CH in Table 290, p. 1152
+    options:
+      highest:
+        says: The highest, of the networks in which water flows.
+      mean:
+        says: The mean, weighted by flow. A tank can then serve them while it is too cool for one of them.
+        sets:
+          theta_depart_aval_ch: 'sum_over(dp, q_eff * theta_dep) / qv_ch if qv_ch > 0 else theta_depart_aval_ch_1'
+      highest-of-all:
+        says: The highest, also of a network that stands still while another one flows.
+        sets:
+          theta_depart_aval_ch: 'max_over(dp, theta_dep) if qv_ch > 0 else theta_depart_aval_ch_1'
+    chosen: highest
+    because: >
+      The page has one temperature and says nothing of several networks. The method takes the highest where one source heats several networks: Eq. 907 (p. 598) inside the shared pipes, and Eq. 980 (p. 664) for the generation. Eq. 905 (p. 597) prints the lowest, see pipes-between-groups. p. 1156 asks for the highest too, for the setpoint of the tank. A network without flow takes no water, so its temperature does not count.
+    status: No official answer known. No effect with one shared network.
+  whose-departure:
+    kind: wording
+    question: Is the departure temperature that of the pipes, or one that the generation decides?
+    where: Table 290, p. 1152, with Table 284, p. 1101, and p. 671
+    options:
+      of-the-pipes:
+        says: That of the pipes in this hour.
+      of-the-generation:
+        says: If the generation keeps a constant temperature, that one. Pass theta_wm_ch of temperature-of-a-generation as theta_dep.
+        effect: elsewhere
+        in: caller
+    chosen: of-the-pipes
+    because: >
+      Table 290 calls it the departure temperature that the control of the generation expects, and Table 284 the departure temperature set for the distribution of the heating. The generation calculates no departure temperature: its own is the mean of departure and return, and p. 671 leaves heaters of a tank out of it. The only departure temperature that the method calculates for the heating is that of the pipes (Eq. 907, p. 598).
+    in_2012: The water of the tank had to be warmer than one fixed temperature, the highest of the heating (Eqs. 1479 and 1481, p. 981).
+    status: No official answer known.
+
+domain:
+  - { require: 'min_over(dp, q_eff) >= 0 and qv_aval_1 >= 0', because: water flows in one direction }
+  - { require: 'min_over(dp, theta_dep - theta_ret if q_eff > 0 else 0 * theta_dep) >= 0', because: 'networks that heat send back water that is not warmer than what they got' }
+  - { require: theta_depart_aval_ch_1 >= theta_entrant_ch_1, because: 'they are results of this component, for which the same holds' }
+
+properties:
+  - name: while water flows, the hour before has no effect
+    when: qv_ch > 0
+    shift: { by: '20', of: [theta_entrant_ch_1, theta_depart_aval_ch_1], outputs: [] }
+  - name: water never enters the tank warmer than it must leave
+    true: theta_entrant_ch <= theta_depart_aval_ch
+  - name: the heat that the networks take from the water is that of the mixed water
+    when: qv_ch > 0
+    zero: 'qv_ch * theta_entrant_ch - sum_over(dp, q_eff * theta_ret)'
+  - name: the water is warm enough for every network with flow
+    when: qv_ch > 0
+    true: 'max_over(dp, theta_dep - theta_depart_aval_ch if q_eff > 0 else 0 * theta_dep) <= 0'
+  - name: and one of them needs that temperature
+    when: 'min_over(dp, q_eff) > 0'
+    true: 'max_over(dp, theta_dep - theta_depart_aval_ch) == 0'
+  - name: networks that stand still leave everything as it was
+    when: qv_ch == 0
+    true: theta_entrant_ch == theta_entrant_ch_1 and theta_depart_aval_ch == theta_depart_aval_ch_1 and qv_aval == qv_aval_1
+  - name: water that flows makes the last hour forgotten
+    when: qv_ch > 0
+    scale: { by: '2', of: [qv_aval_1] }
+  - name: twice the flow everywhere has the same temperatures
+    scale: { by: '2', of: [q_eff, qv_aval_1], grows: [qv_aval] }
+  - name: only differences of temperature matter
+    shift: { by: '5', of: [theta_dep, theta_ret, theta_entrant_ch_1, theta_depart_aval_ch_1], outputs: [theta_entrant_ch, theta_depart_aval_ch] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed.

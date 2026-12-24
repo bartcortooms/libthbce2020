@@ -103,6 +103,7 @@ NAMED = {
 
 # Limits where no case can tell < from <=. Read by mutate.py.
 AT_THE_LIMIT = {
+    'debit_ef: theta_ec_previous > theta_uw -> theta_ec_previous >= theta_uw': 'No cold water is mixed in at 40 °C: the share is 0 either way.',
     'theta_ep_boucle: theta_ec_previous >= theta_uw -> theta_ec_previous > theta_uw': 'Both lines give the same at 40 °C: the root is then 40 less the preheated temperature.',
     'domain: Nb_total > 0 -> Nb_total >= 0': 'Refused either way: the water is divided by it.',
 }

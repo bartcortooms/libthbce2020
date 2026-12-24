@@ -14,6 +14,7 @@ summary: >
   A building without cooling can get rather warm in summer. The method then supposes that someone may install cooling later, and adds a fixed
   amount of electricity to the energy use of the year. The amount grows with the degree-hours of discomfort above 350, and depends on the use of the zone, the
   climate zone and the altitude. A group that has cooling gets nothing added.
+how_often: { is: year-end, because: Ours. It takes results of the whole year }
 how_to_use: >
   Run it once, after the year of the summer comfort calculation, Th-D. Give all groups of the building to get the lump sum of the building, or the groups of one
   zone to get that of the zone. Add the result once to the yearly electricity, once to the yearly cooling, and once to the electricity for cooling, both for the energy imported and the energy
@@ -61,8 +62,8 @@ inputs:
   DH: { unit: K*h, per: group, from: summer-degree-hours, meaning: 'degree-hours of discomfort of the group in the year (Eq. 2551), from the calculation Th-D. Printed DHg' }
   Groupe_is_climatise: { unit: '1', per: group, meaning: '1 if the group has cooling in the project, otherwise 0. The sheet does not say which equipment counts. It is i_clim of heating-and-cooling-need in the calculation Th-C, not in Th-D: see the reading cooled-in-which-calculation' }
   Usage_number: { unit: choice, per: group, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone that holds the group, by its number. 1 and 2 are houses and flats. Printed Usage z,g' }
-  SREF_gr: { unit: m**2, per: group, from: monthly-needs-of-a-group, meaning: 'reference area of the group. Eqs. 2412 and 2413 (p. 1371) print the same rule as Eqs. 2375 and 2376' }
-  SREF_zn: { unit: m**2, per: group, from: bbio-of-a-zone-or-building.SREF, meaning: 'reference area of the zone that holds the group (Eq. 2414, the same as Eq. 2377). Only the printed form of Eq. 2496 uses it' }
+  SREF_gr: { unit: m**2, per: group, from: reference-area, meaning: 'reference area of the group. Eqs. 2412 and 2413 (p. 1371) print the same rule as Eqs. 2375 and 2376' }
+  SREF_zn: { unit: m**2, per: group, from: reference-area.SREF, meaning: 'reference area of the zone that holds the group (Eq. 2414, the same as Eq. 2377). Only the printed form of Eq. 2496 uses it' }
   Seuil_haut: { unit: K*h, per: group, meaning: 'high threshold of the degree-hours, in °C.h. The sheet gives no value. See the reading value-of-the-high-threshold' }
   zone_climatique: { unit: choice, one_of: [H1a, H1b, H1c, H2a, H2b, H2c, H2d, H3], meaning: 'climate zone, which follows from the département (p. 1381)' }
   Alt: { unit: m, meaning: 'altitude of the site, as in outdoor-climate. Table 334 (p. 1381) prints a largest value of 800 m, but its own text and Table 336 go on above that' }
@@ -100,6 +101,7 @@ readings:
     options:
       as-printed:
         says: By the area of its zone.
+        effect: as-printed
       area-of-the-group:
         says: By its own area, as Eq. 2495 does for a zone.
         sets:
@@ -131,6 +133,11 @@ readings:
       the whole calculation. Against it, for 800 m only: Table 334 of this sheet, and the third column, which includes 800 m as well. A step changes the factor by 0.2.
     in_2012: Nothing comparable was found.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: as-table-334
+      against: 'Table 334 (p. 1381) says that the third altitude step holds at 800 m and above. The third column of the table with the factors (p. 1384) includes 800 m as well.'
   value-of-the-high-threshold:
     kind: gap
     question: How many degree-hours are the high threshold?
@@ -147,8 +154,10 @@ readings:
       The sheet gives a number for the low threshold and none for the high one. Page 1379 says that a building above it does not comply. That describes the maximum that the regulation sets for DH, so this is the
       number to supply. It is not in this Annexe. The table lists the threshold as a variable and not as a constant, so it may differ between groups.
       One number hints at 1250 °C.h: the largest lump sum of Table 334, 97.2, is 0.09 × (1250 - 350) × 1.2. We deduce this. The sheet does not say it, and it is no rule.
+      The guide of the ministries calls the high threshold DH_max, the maximum of the regulation: « Seuil haut : DH_max. Au-delà, le bâtiment est
+      non-règlementaire » (Guide RE2020 of the ministries and Cerema, version of September 2026, p. 88). For houses it gives 1250 °C.h in category 1 and 1850 in category 2 (p. 89).
     in_2012: Nothing comparable was found.
-    status: No official answer known.
+    status: The Guide RE2020 of the ministries and Cerema, version of September 2026, p. 88, says that it is the maximum of the regulation. The sheet itself gives no number.
   above-the-high-threshold:
     kind: contradiction
     question: Does a group above the high threshold get the lump sum?
@@ -166,6 +175,11 @@ readings:
       buildings would show the lowest energy use. Against it, the introduction and the figure keep the lump sum to the case between the thresholds. Such a building does not comply either way (p. 1379).
     in_2012: Nothing comparable was found.
     status: The equation. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: none
+      against: 'The introduction (p. 1379) and the figure on p. 1380 describe the lump sum only between the low and the high threshold, not above the high one.'
   cooled-in-which-calculation:
     kind: wording
     question: A group with cooling counts as uncooled in the calculation of its degree-hours. Does it then get the lump sum?
@@ -175,12 +189,18 @@ readings:
         says: No. A group that has cooling in the project counts as cooled here.
       as-in-the-calculation-of-the-degree-hours:
         says: Yes. That calculation, Th-D, treats every group as uncooled, and the sheet takes the degree-hours from it. Give 0 for every group to calculate it.
+        effect: elsewhere
+        in: caller
     chosen: as-in-the-project
     because: >
+      The guide of the ministries says that in a cooled building « les consommations de climatisation sont prises en compte à la place de ce forfait »
+      (Guide RE2020 of the ministries and Cerema, version of September 2026, p. 88).
       Page 1399 switches the cooling off only to find the degree-hours, so a cooled group has them too. Page 1383 gives nothing to a group that is already cooled, because its cooling keeps it comfortable and its energy is already
       counted. If no group counted as cooled, that paragraph and the condition on p. 1379 would have no purpose.
+      FAQ RE2020 010 of the ministry (last changed on 20 June 2024) says that the energy of cooling equipment counts: « les consommations conventionnelles de ce système seront prises en compte ». A lump sum on top would count cooling twice.
+      The sheet does not say what equipment makes a group cooled. Two answers of the ministry help. A heat pump that can also cool counts as cooling, unless you can « prouver que le système ne pourra pas fonctionner en mode froid » (FAQ RE2020 027, last changed on 20 June 2024). Ceiling fans, adiabatic cooling and direct cooling by ground water are not air conditioning, because they cannot keep the setpoints (FAQ RE2020 032, last changed on 20 June 2024). So we give 1 for a group with such a heat pump, and 0 for a group that has only the others.
     in_2012: Nothing comparable was found.
-    status: Settled by p. 1383.
+    status: Settled by p. 1383. FAQ RE2020 010, 027 and 032 of the ministry, all last changed on 20 June 2024, are evidence for what counts as cooling. None of them speaks of the lump sum.
   two-tables-of-coefficients:
     kind: contradiction
     question: Which table gives the energy per degree-hour?
@@ -205,6 +225,7 @@ readings:
     options:
       as-printed:
         says: The coefficient is at least 0.09 and at most 0.016. The lump sum is in kWh/m² per degree-hour, and at most 97.2. Not calculated, because no number is at least 0.09 and at most 0.016.
+        effect: not-calculated
       not-used:
         says: The values are those of Table 335, the lump sum is in kWh/m² for the year, and nothing is limited to 97.2.
     chosen: not-used

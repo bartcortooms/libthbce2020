@@ -1,0 +1,203 @@
+id: extract-air-heat-pump-at-full-load
+title: What a heat pump on extracted air gives and uses at full load in one hour
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.6.4.3.1, 16.6.4.3.2 and 16.6.4.5, with 8.23.3.7.1
+  sheet: 16.6, heat pumps from extracted air to water of NIBE
+summary: >
+  The performance of a heat pump is known for a few pairs of temperatures only. In a given hour the air and the water lie somewhere between them.
+  This component takes the table that holds in this hour, for extracted air alone or for the mixture with outdoor air, and finds the values between its cells: the COP, which is heat given divided by electricity used, and the electric power. Their product is the heat that the machine can give.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per machine, per use and per hour, after extract-air-heat-pump-source and with the tables that extract-air-heat-pump-performance-table makes once a year for the same use.
+  The results are for one machine and before any limit. For hot water beside heating they go to heat-pump-hot-water-before-heating, and for heating to heat-pump-in-an-hour, with outdoor as its word for air. Do not run heat-pump-extract-air-limit: see the reading limit-of-the-air of extract-air-heat-pump-source.
+  For a tank with an exchanger run it twice in the hour, first at the temperature of the tank and then at theta_aval of exchanger-of-a-tank-heater. Only Pfou_pc_brut of the first goes to the exchanger, and only the second goes on.
+  Sheet 16.6 prints the tables but not how to read between their cells. It leaves the rest to sheet 8.23, so the steps are those of heat-pump-at-full-load (Eqs. 1283 to 1289, pp. 811 to 813), with its readings for air or water outside the table. It is a component of its own because the table can change from one hour to the next.
+
+indexes:
+  row: 'rows of the table, one for each temperature of the water, printed i'
+
+constants:
+  W_per_kW: { unit: W/kW, value: '1000', basis: 'The table holds the power in kW (p. 1454), and the hour counts in W', meaning: from kilowatts to watts }
+
+tables:
+  T_amont:
+    unit: degC
+    by: [colonne]
+    table: 363, 364, 371 and 372
+    page: '1458, 1459, 1463, 1464'
+    meaning: 'temperature of the air in each column'
+    values: { '0': '0', '5': '5', '10': '10', '15': '15', '20': '20', '25': '25', '30': '30' }
+  T_froid:
+    unit: degC
+    by: [matrice]
+    table: 363, 364, 371 and 372
+    page: '1458, 1459, 1463, 1464'
+    meaning: 'first column of each table. Only the tables for the mixture have a column at 0 °C'
+    values: { extract: '5', mixed: '0' }
+  T_chaud:
+    unit: degC
+    by: [usage]
+    table: 363, 364, 371 and 372
+    page: '1458, 1459, 1463, 1464'
+    meaning: 'last column of each table. Only the tables for hot water have a column at 30 °C'
+    values: { heating: '25', hot-water: '30' }
+  Cnnam_COP:
+    unit: '1'
+    by: [matrice, colonne]
+    table: 367, 370, 375 and 378
+    page: '1460, 1462, 1466, 1467'
+    meaning: 'COP of a column divided by the COP of the column of the pivot, 15 °C for the mixture and 20 °C for extracted air alone. Heating and hot water have the same numbers. The 1 in the column of the pivot is ours. See the reading title-of-table-375'
+    values:
+      mixed: { '0': '0.90', '5': '0.93', '10': '0.97', '15': '1', '20': '1.03', '25': '1.06', '30': '1.09' }
+      extract: { '5': '0.8', '10': '0.84', '15': '0.86', '20': '1', '25': '1', '30': '1' }
+  Cnnam_Pabs:
+    unit: '1'
+    by: [matrice, colonne]
+    table: 367, 370, 375 and 378
+    page: '1460, 1462, 1466, 1467'
+    meaning: 'the same for the power absorbed'
+    values:
+      mixed: { '0': '0.30', '5': '0.53', '10': '0.77', '15': '1', '20': '1.22', '25': '1.44', '30': '1.66' }
+      extract: { '5': '0.67', '10': '0.78', '15': '0.89', '20': '1', '25': '1.11', '30': '1.22' }
+
+inputs:
+  usage: { unit: choice, one_of: [heating, hot-water], meaning: 'the use of this run, the same as for the tables. The name is ours' }
+  matrice: { unit: choice, one_of: [extract, mixed], from: extract-air-heat-pump-source, meaning: 'the table that holds in this hour' }
+  theta_amont: { unit: degC, from: extract-air-heat-pump-source, meaning: 'temperature of the air before the machine in this hour' }
+  theta_aval: { unit: degC, from: [temperature-of-a-generation.theta_aval_ch, temperature-of-a-generation.theta_aval_ecs, exchanger-of-a-tank-heater, tank-temperature-at-the-exchanger.theta_b_moy_ech], take: one, serves: { exchanger-of-a-tank-heater: [heating, hot-water], tank-temperature-at-the-exchanger.theta_b_moy_ech: [heating, hot-water], temperature-of-a-generation.theta_aval_ch: heating, temperature-of-a-generation.theta_aval_ecs: hot-water }, run: { exchanger-of-a-tank-heater: { base: main-heater, backup: backup-heater }, tank-temperature-at-the-exchanger: { base: main-heater, backup: backup-heater } }, only_with: { temperature-of-a-generation.theta_aval_ch: heater-without-a-tank, temperature-of-a-generation.theta_aval_ecs: heater-without-a-tank }, meaning: 'temperature of the water in this hour, the mean of what leaves the machine and what returns (p. 1457). For a tank it is the temperature that the machine meets there. As in heat-pump-at-full-load, run this component first with theta_b_moy_ech of tank-temperature-at-the-exchanger, and again with the result of the exchanger' }
+  Val_theta_aval: { unit: degC, per: row, meaning: 'temperature of the water of the row. It is the input theta_aval of extract-air-heat-pump-performance-table: give the rows in the same order as there' }
+  COP_air_extrait: { unit: '1', per: row, from: extract-air-heat-pump-performance-table, meaning: 'COP of the row for extracted air alone at 20 °C' }
+  COP_melange: { unit: '1', per: row, from: extract-air-heat-pump-performance-table, meaning: 'COP of the row for the mixture at 15 °C. No effect in an hour without outdoor air' }
+  Pabs_air_extrait: { unit: kW, per: row, from: extract-air-heat-pump-performance-table, meaning: 'power absorbed in the row for extracted air alone at 20 °C' }
+  Pabs_melange: { unit: kW, per: row, from: extract-air-heat-pump-performance-table, meaning: 'the same for the mixture at 15 °C' }
+
+equations:
+  theta_am_borne: { unit: degC, eq: '1283', page: 811, is: 'min(max(theta_amont, T_froid[matrice]), T_chaud[usage])', meaning: 'temperature of the air, kept between the first and the last column. Outside the table the value at its edge stays. The name is ours, as are the next' }
+  j1:
+    unit: choice
+    one_of: ['0', '5', '10', '15', '20', '25']
+    eq: '1283'
+    page: 811
+    is: >
+      '0' if matrice == 'mixed' and theta_am_borne <= T_amont['5'] else ('5' if theta_am_borne <= T_amont['10'] else ('10' if theta_am_borne <= T_amont['15']
+      else ('15' if theta_am_borne <= T_amont['20'] else ('20' if theta_am_borne <= T_amont['25'] else '25'))))
+    meaning: 'column on the cold side of the air, named by its temperature'
+  j2:
+    unit: choice
+    one_of: ['5', '10', '15', '20', '25', '30']
+    eq: '1283'
+    page: 811
+    is: >
+      '5' if j1 == '0' else ('10' if j1 == '5' else ('15' if j1 == '10' else ('20' if j1 == '15' else ('25' if j1 == '20' else '30'))))
+    meaning: 'column on the warm side, the next one'
+  C_theta_am: { unit: '1', eq: '1285', page: 812, is: '(theta_am_borne - T_amont[j1]) / (T_amont[j2] - T_amont[j1])', meaning: weight of the warm column }
+  f_COP: { unit: '1', section: 16.6.4.3.2 and 16.6.4.5.2, basis: 'The lines « si … = 0 » for the columns, pp. 1460, 1461, 1465, 1466 and 1467, with Eq. 1287', is: '(1 - C_theta_am) * Cnnam_COP[matrice, j1] + C_theta_am * Cnnam_COP[matrice, j2]', meaning: 'COP at the temperature of the air divided by that in the column of the pivot. Every row has the same factors, so it holds for all rows' }
+  f_Pabs: { unit: '1', section: 16.6.4.3.2 and 16.6.4.5.2, basis: 'The same lines, with Eq. 1286', is: '(1 - C_theta_am) * Cnnam_Pabs[matrice, j1] + C_theta_am * Cnnam_Pabs[matrice, j2]', meaning: the same for the power absorbed }
+  theta_av_min: { unit: degC, basis: 'Valθaval(1) in Eq. 1284, p. 811', is: 'min_over(row, Val_theta_aval)', meaning: 'temperature of the coldest row. The name is ours, as is the next' }
+  theta_av_max: { unit: degC, basis: 'Valθaval(Nθaval) in Eq. 1284, p. 812', is: 'max_over(row, Val_theta_aval)', meaning: temperature of the warmest row }
+  theta_av_borne: { unit: degC, eq: '1284', page: '811, 812', is: 'min(max(theta_aval, theta_av_min), theta_av_max)', meaning: 'temperature of the water, kept between the coldest and the warmest row' }
+  theta_i1: { unit: degC, eq: '1284', page: '811, 812', is: 'max_over(row, Val_theta_aval if Val_theta_aval <= theta_av_borne else theta_av_min)', meaning: 'temperature of row i1, the warmest that is not warmer than the water' }
+  theta_i2: { unit: degC, eq: '1284', page: '811, 812', is: 'min_over(row, Val_theta_aval if Val_theta_aval >= theta_av_borne else theta_av_max)', meaning: 'temperature of row i2, the coldest that is not colder. On a row it is the same as i1' }
+  C_theta_av: { unit: '1', eq: '1285', page: 812, is: '(theta_av_borne - theta_i1) / (theta_i2 - theta_i1) if theta_i2 != theta_i1 else 0', meaning: 'weight of the warm row. No effect if the water is exactly at a row' }
+  COP_ligne: { unit: '1', per: row, section: 16.6.4.3.1, basis: 'The conditions on p. 1458', is: "COP_melange if matrice == 'mixed' else COP_air_extrait", meaning: 'COP of the row in the table of this hour' }
+  Pabs_ligne: { unit: kW, per: row, section: 16.6.4.3.1, basis: 'The conditions on p. 1458', is: "Pabs_melange if matrice == 'mixed' else Pabs_air_extrait", meaning: the same for the power absorbed }
+  Pabs_pc:
+    unit: W
+    eq: '1286'
+    page: 812
+    is: >
+      W_per_kW * f_Pabs * ((1 - C_theta_av) * sum_over(row, Pabs_ligne if Val_theta_aval == theta_i1 else 0) + C_theta_av * sum_over(row, Pabs_ligne if Val_theta_aval == theta_i2 else 0))
+    meaning: 'electric power that one machine absorbs at full load in this hour. The page weighs four cells. All rows have the same factor for the air, so that is the product of two averages. It still contains the power that the machine uses at rest'
+  COP_pc:
+    unit: '1'
+    eq: '1287'
+    page: 812
+    is: >
+      f_COP * ((1 - C_theta_av) * sum_over(row, COP_ligne if Val_theta_aval == theta_i1 else 0) + C_theta_av * sum_over(row, COP_ligne if Val_theta_aval == theta_i2 else 0))
+    meaning: COP at full load in this hour
+  Pfou_pc_brut: { unit: W, eq: '1289', page: 813, is: Pabs_pc * COP_pc, meaning: 'heat that one machine can give at full load' }
+
+outputs: [Pabs_pc, COP_pc, Pfou_pc_brut]
+
+readings:
+  title-of-table-375:
+    kind: contradiction
+    question: Which of the two tables for hot water has the factors of Table 375?
+    where: The title of Table 375, p. 1466, against its place and its numbers
+    options:
+      the-mixture:
+        says: The table for the mixture, whose section it closes.
+      extracted-air:
+        says: The table for extracted air, as its title says. The mixture then has no factors. This cannot be calculated.
+        effect: not-calculated
+    chosen: the-mixture
+    because: The title says extracted air, but the table stands in the section on the mixture. Its factors compare with 15 °C, the pivot of the mixture, and its numbers are those of Table 367. Extracted air alone has Table 378, which compares with 20 °C.
+    status: The text itself settles it. No official answer known.
+  steps-between-the-cells:
+    kind: gap
+    question: How are the values between the cells of the tables found?
+    where: Sections 16.6.4.3 to 16.6.4.5, pp. 1457 to 1467
+    options:
+      as-sheet-8.23:
+        says: On straight lines, once for the COP and once for the power, as for other heat pumps. Outside the table the nearest value holds.
+      heat-instead-of-the-cop:
+        says: On straight lines for the heat given and for the power. No page says this, so it is not calculated here.
+        effect: not-calculated
+    chosen: as-sheet-8.23
+    because: Sheet 16.6 prints no rule. It refers to sections of sheet 8.23 for its tables (pp. 1462 and 1463) and repeats its equations for the hour with the same names. Sheet 8.23 is the only one that finds these quantities (Eqs. 1283 to 1289, pp. 811 to 813), and p. 756 asks for a linear interpolation.
+    status: No official answer known.
+
+domain:
+  - { require: "count(row) == (5 if usage == 'heating' else 7)", because: 'the printed tables have 5 rows for heating and 7 for hot water' }
+  - { require: distinct(Val_theta_aval), because: 'each sum in Eqs. 1286 and 1287 picks one row. Two rows with the same temperature would both count' }
+  - { require: COP_air_extrait > 0 and COP_melange > 0 and Pabs_air_extrait > 0 and Pabs_melange > 0, per: row, because: a completed table has no empty cell }
+
+properties:
+  - name: in the column of the pivot and on a row the result is the cell of the table
+    when: "theta_amont == (T_amont['15'] if matrice == 'mixed' else T_amont['20']) and theta_i1 == theta_i2"
+    true: COP_pc == sum_over(row, COP_ligne if Val_theta_aval == theta_i1 else 0) and Pabs_pc == W_per_kW * sum_over(row, Pabs_ligne if Val_theta_aval == theta_i1 else 0)
+  - name: the interval of columns lies around the air
+    true: T_amont[j1] <= theta_am_borne and theta_am_borne <= T_amont[j2] and T_amont[j2] - T_amont[j1] == T_amont['5'] - T_amont['0']
+  - name: no row lies inside the interval of rows, and each side is a row
+    true: >
+      sum_over(row, 1 if Val_theta_aval > theta_i1 and Val_theta_aval < theta_i2 else 0) == 0
+      and sum_over(row, 1 if Val_theta_aval == theta_i1 else 0) == 1 and sum_over(row, 1 if Val_theta_aval == theta_i2 else 0) == 1
+  - name: the weights are shares
+    true: C_theta_am >= 0 and C_theta_am <= 1 and C_theta_av >= 0 and C_theta_av <= 1
+  - name: the weights give back the two temperatures
+    true: >
+      (1 - C_theta_am) * T_amont[j1] + C_theta_am * T_amont[j2] == theta_am_borne and (1 - C_theta_av) * theta_i1 + C_theta_av * theta_i2 == theta_av_borne
+  - name: air warmer than the table changes nothing more
+    when: theta_amont >= T_chaud[usage]
+    shift: { by: '5', of: [theta_amont], outputs: [] }
+  - name: air colder than the table changes nothing more
+    when: theta_amont <= T_froid[matrice]
+    shift: { by: '-5', of: [theta_amont], outputs: [] }
+  - name: water warmer than the table changes nothing more
+    when: theta_aval >= theta_av_max
+    shift: { by: '5', of: [theta_aval], outputs: [] }
+  - name: water colder than the table changes nothing more
+    when: theta_aval <= theta_av_min
+    shift: { by: '-5', of: [theta_aval], outputs: [] }
+  - name: with water at another temperature the factor for the air stays
+    shift: { by: '3', of: [theta_aval, Val_theta_aval], outputs: [] }
+  - name: warmer air never lowers the COP or the power
+    rises: { by: '1', of: [theta_amont] }
+  - name: only the table of this hour counts
+    when: "matrice == 'mixed'"
+    scale: { by: '2', of: [COP_air_extrait, Pabs_air_extrait], grows: [] }
+  - name: only the table of this hour counts, for extracted air alone
+    when: "matrice == 'extract'"
+    scale: { by: '2', of: [COP_melange, Pabs_melange], grows: [] }
+  - name: twice the COP everywhere is twice the heat, for the same electricity
+    scale: { by: '2', of: [COP_air_extrait, COP_melange], grows: [COP_pc, Pfou_pc_brut] }
+  - name: a machine of twice the size gives and uses twice as much
+    scale: { by: '2', of: [Pabs_air_extrait, Pabs_melange], grows: [Pabs_pc, Pfou_pc_brut] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: 'Rounding only. Every formula is closed, and continuous at every limit within one table. From one table to the other the result jumps'

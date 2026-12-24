@@ -1,0 +1,124 @@
+id: exchanger-for-hot-water-in-an-hour
+title: How warm a tank must be for an exchanger beside it to make hot water
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.12.3.2.4.1
+  sheet: 9.12 C_STO_Accumulateur_ECS en eau technique
+summary: >
+  A pump sends water of a tank through a plate exchanger, and hot water is made on the other side. This component says for one hour how well the exchanger works at the flow of the hour, how warm the water of the tank must be, and how much electricity the pump uses.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour, after flow-of-hot-water-draws and before the passes of tank-draw-through-an-exchanger, which take its results.
+  W_circ_prim is electricity for hot water, for one tank. Give it to tank-totals, which counts it once for each tank.
+  A tank for the hot water of one home is kept at 55 °C (Table 288, p. 1133). In the test of the exchanger that tank gives water of 50 °C at the nominal flow (Eq. 1877, p. 1134). So with 53 °C to deliver, theta_entree_ech rises above 55 °C in an hour in which much water runs, and nothing is then drawn. A program should warn the user. See the reading temperature-to-deliver of tank-draw.
+  With a loop the pump also warms that for the rest of the hour (Eq. 1912, p. 1139): tank-that-keeps-a-loop-warm adds it.
+
+constants:
+  rho_e: { unit: kg/m**3, value: '998', table: '286', page: 1128, meaning: density of water in this sheet }
+  c_e: { unit: Wh/(kg*K), value: '1.163', table: '286', page: 1128, meaning: specific heat of water }
+
+inputs:
+  Q_req_ECS: { unit: Wh, from: generation-control.Q_req, run: hot-water, meaning: 'heat asked for hot water in this hour, with what was left over. Only whether it is 0 matters, for the pump' }
+  qv_aval: { unit: m**3/h, from: flow-of-hot-water-draws, meaning: flow of the hot water }
+  theta_retour_aval: { unit: degC, from: flow-of-hot-water-draws, meaning: temperature at which it enters the exchanger }
+  theta_depart_aval: { unit: degC, from: flow-of-hot-water-draws, meaning: temperature that it must have when it leaves }
+  t_puis: { unit: h, from: flow-of-hot-water-draws, meaning: 'time during which water is drawn in this hour' }
+  UA_ech: { unit: W/K, from: exchanger-for-hot-water, meaning: heat that the exchanger passes for each degree }
+  qv_ecs_nom: { unit: m**3/h, from: exchanger-for-hot-water, meaning: flow of the hot water in the test }
+  qv_prim_nom: { unit: m**3/h, meaning: 'nominal flow on the side of the tank, as in exchanger-for-hot-water' }
+  Type_Circulateur: { unit: choice, one_of: [constant, variable], meaning: 'whether the pump always runs at one speed or follows the flow of the hot water, 0 or 1 in Table 286 (p. 1126)' }
+  Mod_min: { unit: '1', meaning: 'smallest flow of a pump with variable speed, as a part of the nominal flow. 0.3 by default (Table 286, p. 1126). No effect with constant' }
+  Pw_circ_prim: { unit: W, meaning: 'power of the pump at the nominal flow, printed Pwcirc_prim_nom in Table 286 (p. 1126)' }
+
+equations:
+  qv_prim: { unit: m**3/h, eq: '1886, 1887', page: 1135, is: "qv_prim_nom if Type_Circulateur == 'constant' else max(qv_aval / qv_ecs_nom, Mod_min) * qv_prim_nom", meaning: 'flow on the side of the tank. See the reading more-than-the-nominal-flow' }
+  qv_min: { unit: m**3/h, eq: '1888', page: 1135, is: 'min(qv_aval, qv_prim)', meaning: 'the smaller of the two flows. The name is ours' }
+  NUT: { unit: '1', eq: '1888', page: 1135, is: 3600 * UA_ech / (rho_e * c_e * qv_min), meaning: 'number of transfer units in this hour. See the reading factor-3600' }
+  R_d: { unit: '1', eq: '1889', page: 1135, is: 'qv_min / max(qv_aval, qv_prim)', meaning: ratio of the two flows }
+  eps_eff: { unit: '1', eq: '1890, 1891', page: 1136, is: NUT / (NUT + 1) if R_d == 1 else (1 - exp(-NUT * (1 - R_d))) / (1 - R_d * exp(-NUT * (1 - R_d))), meaning: 'effectiveness in this hour, for two flows in opposite directions' }
+  theta_entree_ech: { unit: degC, eq: '1892', page: 1136, is: theta_retour_aval + qv_aval / (eps_eff * qv_min) * (theta_depart_aval - theta_retour_aval), meaning: 'temperature that the water of the tank must have when it enters the exchanger, so that the hot water leaves warm enough' }
+  part_puissance: { unit: '1', eq: '1907, 1908', page: 1138, is: "1 if Type_Circulateur == 'constant' else min(1, (qv_prim / qv_prim_nom) ** (2 / 3))", meaning: 'power of the pump as a part of the nominal power. The name is ours' }
+  W_circ_prim: { unit: Wh, eq: '1907, 1908', page: 1138, is: part_puissance * Pw_circ_prim * t_puis if Q_req_ECS > 0 else 0 * Pw_circ_prim * t_puis, meaning: 'electricity of the pump, printed Wcirc,prim,puis. See the reading pump-without-a-draw' }
+
+outputs: [qv_prim, eps_eff, theta_entree_ech, W_circ_prim]
+
+readings:
+  more-than-the-nominal-flow:
+    kind: gap
+    question: Can a pump with variable speed give more than its nominal flow?
+    where: Eq. 1887, p. 1135, with Eq. 1908, p. 1138
+    options:
+      as-printed:
+        says: Yes, if more hot water runs than in the test. The electricity stays that of the nominal flow.
+      at-most-nominal:
+        says: No.
+        sets:
+          qv_prim: "qv_prim_nom if Type_Circulateur == 'constant' else min(1, max(qv_aval / qv_ecs_nom, Mod_min)) * qv_prim_nom"
+    chosen: as-printed
+    because: >
+      Eq. 1887 has a lower limit and no upper one. Eq. 1908 limits the power to the nominal one, so its author knew of larger flows. It happens only if the exchanger is too small for the draws of the home.
+    status: No official answer known.
+  factor-3600:
+    kind: error
+    question: What does the factor 3600 in the number of transfer units do?
+    where: Eqs. 1880 and 1888, pp. 1134 and 1135, against Eqs. 1926 and 1930, pp. 1143 and 1144
+    options:
+      left-out:
+        says: Nothing. Leave it out of both equations.
+        with: { exchanger-for-hot-water: { factor-3600: left-out } }
+        sets:
+          NUT: UA_ech / (rho_e * c_e * qv_min)
+      as-printed:
+        says: Keep it in both. The coefficient UA_ech is then 3600 times smaller, and the results are the same.
+        effect: as-printed
+        with: { exchanger-for-hot-water: { factor-3600: as-printed } }
+    chosen: left-out
+    because: >
+      With flows in m³/h and the specific heat in Wh, the units are right without it. It belongs to a specific heat in joules. The two equations for a coil have no such factor. It must not stay in one of the two only: the exchanger would be 3600 times too large or too small.
+    status: Units. It changes no temperature.
+  pump-without-a-draw:
+    kind: gap
+    question: Does the pump run in an hour in which no heat is asked?
+    where: pp. 1134 and 1137, with Eqs. 1872 and 1907
+    options:
+      only-when-asked:
+        says: No. It runs only if hot water is asked, or was still owed.
+      always:
+        says: Yes, for the time of one draw in every hour of the year, because Eq. 1868 never counts less than 1 draw.
+        sets:
+          W_circ_prim: part_puissance * Pw_circ_prim * t_puis
+    chosen: only-when-asked
+    because: >
+      Page 1134 applies the whole paragraph only in hours with a draw. If heat is owed from the hour before, the volume of the last draw counts (p. 1108), and the pump runs too. Page 1137 counts the pump whether the tank could give the heat or not. Sheet 9.11 stops the pump in that case (Eq. 1842, p. 1119).
+    status: The text settles it for hours without a demand (p. 1134) and for a tank that is too cool (p. 1137). No official answer known for heat that is still owed in an hour without a draw.
+
+domain:
+  - { require: Q_req_ECS >= 0 and Pw_circ_prim >= 0, because: heat is asked and the pump uses electricity }
+  - { require: qv_aval > 0 and qv_ecs_nom > 0 and qv_prim_nom > 0 and UA_ech > 0, because: 'the equations divide by the flows, and flow-of-hot-water-draws always gives at least one draw' }
+  - { require: Mod_min >= 0 and Mod_min <= 1, because: 'Table 286 (p. 1126) gives these limits' }
+  - { require: theta_retour_aval < theta_depart_aval, because: the water is heated }
+  - { require: t_puis >= 0, because: it is a time }
+
+properties:
+  - name: the tank must be warmer than the hot water that it makes
+    true: theta_entree_ech > theta_depart_aval
+  - name: the water of the tank at that temperature gives just the heat of the hot water
+    zero: eps_eff * qv_min * (theta_entree_ech - theta_retour_aval) - qv_aval * (theta_depart_aval - theta_retour_aval)
+  - name: an exchanger passes a part of the greatest possible heat
+    true: eps_eff > 0 and eps_eff < 1
+  - name: the pump stands still if no heat is asked
+    when: Q_req_ECS == 0
+    true: W_circ_prim == 0
+  - name: twice the power of the pump is twice its electricity
+    scale: { by: '2', of: [Pw_circ_prim], grows: [W_circ_prim] }
+  - name: twice the exchanger for twice the flows is the same
+    scale: { by: '2', of: [UA_ech, qv_aval, qv_ecs_nom, qv_prim_nom], grows: [qv_prim] }
+  - name: only differences of temperature matter
+    shift: { by: '-3', of: [theta_retour_aval, theta_depart_aval], outputs: [theta_entree_ech] }
+
+accuracy:
+  absolute: '1e-6'
+  relative: 'yes'
+  basis: 'Rounding only. If the two flows are nearly equal, a program in double precision loses digits. For a very large exchanger it gives an effectiveness of exactly 1.'

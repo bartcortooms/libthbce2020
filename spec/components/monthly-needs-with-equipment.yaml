@@ -1,0 +1,145 @@
+id: monthly-needs-with-equipment
+title: Needs for heating, cooling and hot water in one month or in the year, with the real equipment
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 13.2.3.3 to 13.2.3.5, Eqs. 2418 to 2420, 2427 to 2429, 2438 to 2440, 2459 to 2461, 2470 to 2472 and 2490 to 2492, and Eq. 2498 of sheet 13.4
+  sheet: 13.2, the outputs of the Th-C calculation
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A need is what the rooms and the taps ask for: the heat of the radiators, the cold of the coolers and the heat in the hot water. It is counted before the losses of the pipes and of the heater.
+  This component adds up the needs of a month or a year, per square metre of floor. Beside the energy used, they show whether two programs differ in the building or in its equipment.
+how_often: { is: year-end, because: Ours. It adds up the hours of a month or of the year. For a month it can run at its end }
+how_to_use: >
+  Run it once for each month, with the hours of that month, and once for the year, with all hours. The twelve months add up to the year.
+  For a zone or a building give the needs of all its groups together, and its own reference area. Eqs. 2438 to 2440 and 2470 to 2472 weight the results of the groups or zones by their areas. As the area is the sum of theirs (Eqs. 2414 and 2415, p. 1371), it is the same.
+  These are not the needs of Bbio. Take the hourly results of the calculation with the real emitters, ventilation and controls (Th-C). monthly-needs-of-a-group takes those of the conventional calculation (Th-B). The formulas are alike and the results differ.
+  The needs are those of the emitters in the rooms. The heat and cold of air handling units are not in them (Eq. 2498). Heat recovered from waste water changes the need for hot water in its own sheet (p. 1057), before it comes here.
+  A need is no energy from outside, so no conversion factor belongs to it. It counts what is asked, also when the heater cannot give it.
+
+indexes:
+  amount: { meaning: 'the need of one group in one hour for one use, or a subtotal' }
+
+constants:
+  Wh_per_kWh: { unit: Wh/kWh, value: '1000', basis: Definition of the kilowatt-hour, meaning: watt-hours in a kilowatt-hour }
+  no_factor: { unit: Wh/kWh, value: '1', eq: '2418 to 2420', page: '1372', meaning: 'the factor that the equations leave out. See the reading watt-hours-or-kilowatt-hours' }
+
+inputs:
+  SREF: { unit: m**2, from: reference-area, meaning: 'reference area of the group, the zone or the building. For a group it is its SREF_gr (Eqs. 2412 to 2415, p. 1371)' }
+  poste: { unit: choice, per: amount, one_of: [ch, fr, ecs], meaning: 'heating, cooling or hot water' }
+  Q_req: { unit: Wh, per: amount, from: [heating-and-cooling-need.Q_sys_ch, heating-and-cooling-need.Q_sys_fr, hot-water-needs.Q_w_bruts_gr], take: all, meaning: 'the need of the hour. For heating and cooling it is what the emitters give to the group, Qreq-ch and Qreq-fr, the sum over its emitters (Eq. 2498, p. 1389). For cooling it is zero or negative, as Eq. 810 (p. 524) gives it, and only the result is a size: do not change the sign before. For hot water it is Qw_bruts. See the readings which-need and hot-water-before-the-correction' }
+
+equations:
+  Wh_par_unite: { unit: Wh/kWh, eq: '2418 to 2420', page: '1372', is: no_factor, meaning: 'watt-hours in the unit of the results. The name is ours' }
+  besoin: { unit: Wh, per: amount, eq: '2418 to 2420', page: 1372, is: Q_req, meaning: 'the need as it enters the sum. The name is ours. See the reading sign-of-the-cooling-need' }
+  O_B_Ch: { unit: kWh/m**2, eq: '2418, 2427, 2438, 2459, 2470, 2490', page: '1372, 1373, 1375 to 1377', is: "sum_over(amount, besoin if poste == 'ch' else 0 * besoin) / SREF / Wh_par_unite", meaning: 'need for heating. The names of the results leave out mois or annuel' }
+  O_B_Fr: { unit: kWh/m**2, eq: '2419, 2428, 2439, 2460, 2471, 2491', page: '1372, 1373, 1375 to 1377', is: "sum_over(amount, besoin if poste == 'fr' else 0 * besoin) / SREF / Wh_par_unite", meaning: 'need for cooling' }
+  O_B_Ecs: { unit: kWh/m**2, eq: '2420, 2429, 2440, 2461, 2472, 2492', page: '1372, 1373, 1375 to 1377', is: "sum_over(amount, besoin if poste == 'ecs' else 0 * besoin) / SREF / Wh_par_unite", meaning: 'need for hot water' }
+
+outputs: [O_B_Ch, O_B_Fr, O_B_Ecs]
+
+readings:
+  watt-hours-or-kilowatt-hours:
+    kind: error
+    question: In which unit are the energies that are added?
+    where: Eqs. 2418 to 2420, p. 1372, against Table 332, pp. 1366 to 1370
+    options:
+      as-printed:
+        says: As the equations stand, without a factor. The numbers are then watt-hours.
+        effect: as-printed
+      kilowatt-hours:
+        says: Divide by 1000.
+        sets:
+          Wh_par_unite: Wh_per_kWh
+    chosen: kilowatt-hours
+    because: >
+      Broken units: Table 332 gives the hourly energies in Wh and the results in kWh per m², and the equations have no factor between them.
+    in_2012: Page 1155 says that energies are in Wh/m² inside the calculation and are shown in kWh/m².
+    status: Settled by Table 332.
+  sign-of-the-cooling-need:
+    kind: error
+    question: Is the need for cooling a positive result?
+    where: Eq. 2419, p. 1372, against Eq. 810, p. 524
+    options:
+      as-printed:
+        says: No. It keeps the sign of Eq. 810, zero or negative.
+        effect: as-printed
+      size:
+        says: Yes, its size.
+        sets:
+          besoin: "abs(Q_req) if poste == 'fr' else Q_req"
+    chosen: size
+    because: >
+      An impossible quantity: Table 332 calls the result a need for energy, and a need is not negative. Eq. 810 gives the smaller of 0 and the power. Eq. 994 (p. 668) puts a minus sign before the cold that the pipes ask for, which has the same sign, to make a demand of it. Eq. 2419 has none. The reading of the same name in monthly-needs-of-a-group makes the same choice.
+    in_2012: Eq. 874, p. 522, also gives a negative need.
+    status: Shown from the equations. No official answer known.
+  which-need:
+    kind: wording
+    question: Where is the need for heating and cooling measured?
+    where: Table 332, pp. 1366 and 1368, and Table 337, p. 1386
+    options:
+      at-the-emitters:
+        says: At the emitters. The losses at the back of an emitter are in it, those of the pipes are not.
+      at-the-heater:
+        says: At the heater, with the losses of the pipes.
+        effect: elsewhere
+        in: caller
+    chosen: at-the-emitters
+    because: >
+      Table 332 says "aux bornes des émetteurs", and Table 337 says the needs of the emitters of the group. In Eq. 810 (p. 524) the heat of an emitter contains its back losses, which are therefore in the need. The demand on a generation has the name Qreq too, with gen above (p. 628), and is another quantity.
+    status: Settled by Table 332.
+  hot-water-before-the-correction:
+    kind: wording
+    question: Which need for hot water is it, before or after the correction for economical taps?
+    where: Eq. 2420, p. 1372, with Table 332, p. 1366, and Eqs. 1693 and 1694, p. 1057
+    options:
+      before:
+        says: Before it, Qw_bruts.
+      after:
+        says: After it, Q_w_gr of hot-water-needs. This is the heat that the heater has to put in the water.
+        effect: elsewhere
+        in: caller
+    chosen: before
+    because: >
+      Table 332 describes the result as a need at the emitters, which fits only heating and cooling. Eq. 2420 and Table 332 both name the raw need, and p. 1057 calls it an indicator for information. So with economical taps the result is higher than the heat in the water that is drawn. Do not divide it by the energy for hot water to get an efficiency.
+    in_2012: Page 1155 lists the raw needs for hot water too, by month and by year.
+    status: Settled by Eq. 2420.
+  which-month:
+    kind: gap
+    question: Are these the months of the calendar or the months of 4 or 5 weeks of the scenarios?
+    where: Eqs. 2418 to 2420, p. 1372, which only write that the hour is in the month
+    options:
+      calendar:
+        says: Those of the calendar, IMOIS of legal-time.
+      scenarios:
+        says: Those of the scenarios. Give the hours to which legal-time gives this month m, and add the last 25, which have none, to month 12.
+        effect: elsewhere
+        in: caller
+        with: { monthly-needs-of-a-group: { which-month: scenarios } }
+    chosen: calendar
+    because: The text does not say it. See the same reading in energy-by-use-and-kind. The results of the year do not depend on it.
+    status: No official answer known.
+
+domain:
+  - { require: SREF > 0, because: the results are per square metre }
+  - { require: Q_req >= 0 or poste == 'fr', per: amount, because: 'the needs for heat are never negative (Eqs. 810 and 1694, pp. 524 and 1057)' }
+  - { require: Q_req <= 0 or poste != 'fr', per: amount, because: 'Eq. 810 (p. 524) gives cooling as zero or negative' }
+
+properties:
+  - name: every watt-hour is in one of the three results
+    zero: '(O_B_Ch + O_B_Fr + O_B_Ecs) * SREF * Wh_per_kWh - sum_over(amount, abs(Q_req))'
+  - name: cooling changes nothing in the two other results
+    zero: "(O_B_Ch + O_B_Ecs) * SREF * Wh_per_kWh - sum_over(amount, 0 * Q_req if poste == 'fr' else Q_req)"
+  - name: hot water is its own result
+    zero: "O_B_Ecs * SREF * Wh_per_kWh - sum_over(amount, Q_req if poste == 'ecs' else 0 * Q_req)"
+  - name: twice the building with twice the need has the same results
+    scale: { by: '2', of: [SREF, Q_req] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: 'Rounding of a sum of up to a year of hours. Nothing is subtracted.'

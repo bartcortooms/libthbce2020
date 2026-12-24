@@ -1,0 +1,151 @@
+id: yearly-efficiency-of-a-heater
+title: Heat given by a heater in a year, its efficiency and its auxiliaries
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.29.3.8.1, 8.29.3.8.3 and 8.29.3.8.4, Eqs. 1521 and 1525 to 1528
+  sheet: 8.29, the generation
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  The yearly efficiency of a heater is the heat it gave in the year divided by the energy it used. For a heat pump it is the seasonal coefficient of performance, and above 1.
+  This component gives it for heating, cooling and hot water, with the heat given and the electricity of fans and pumps.
+how_often: { is: year-end, because: 'Ours. It adds up the hours of the year, or of a month for its auxiliaries' }
+how_to_use: >
+  Run it once for each heater, with all hours of the year. For the auxiliaries of a month (Eq. 1527) give the hours of that month: the year is the sum of the twelve (Eq. 1528). The pages ask for the other results for the year only.
+  Take C_ef_ch, C_ef_fr and C_ef_ecs from yearly-energy-of-a-generation, run with the energies of this heater alone. They hold all kinds of energy, fuel and electricity, and the auxiliaries too. So never add C_ef_aux to them.
+  C_ef_aux says how much of the energy was for auxiliaries. The results are final energy in Wh of the whole heater, not per m². Only C_ep_aux is primary energy.
+  The electricity that a cogeneration unit makes is in none of the results, so its efficiency here is that of its heat. Eq. 1526 divides the sums of the year. It is not a mean of the hours.
+  For several equal machines give either the values of one machine or those of all in every input.
+  The heat given is that at the heater. Losses of tanks and pipes come after it, and so this is not the efficiency of the whole installation. A machine that is on the electricity of the building's own panels has the same efficiency: C_ef is the energy used, not the energy imported.
+
+indexes:
+  hour: { meaning: one hour of the year, window: year }
+
+constants:
+  Coef_ep_50: { unit: '1', value: '2.3', section: 'Table 251, row 50', page: 948, meaning: 'primary energy for one unit of electricity. Both columns of the table have 2.3 for electricity' }
+
+inputs:
+  Q_fou_ch: { unit: Wh, per: hour, from: [heat-pump-in-an-hour.Q_fou, compact-unit-in-an-hour.Q_fou, gas-absorption-heat-pump-in-an-hour.Q_fou, gas-engine-heat-pump-in-an-hour.Q_fou, combustion-boiler.Q_fou_ch, cogeneration-unit.Q_fou_ch, joule-generator.Q_fou, wood-stove.Q_fou, gas-radiator.Q_fou, district-network-substation.Q_fou], take: one, run: { gas-engine-heat-pump-in-an-hour: heating, gas-absorption-heat-pump-in-an-hour: heating, heat-pump-in-an-hour: heating, compact-unit-in-an-hour: heating }, only_with: heats-rooms, meaning: 'heat that the heater gave for heating, printed with gnr above. 0 if it has no such service' }
+  Q_fou_fr: { unit: Wh, per: hour, from: [heat-pump-in-an-hour.Q_fou, compact-unit-in-an-hour.Q_fou, gas-absorption-heat-pump-in-an-hour.Q_fou, gas-engine-heat-pump-in-an-hour.Q_fou, district-network-substation.Q_fou, exchanger-for-cooling-with-the-ground.Q_fou], take: one, run: { gas-engine-heat-pump-in-an-hour: cooling, gas-absorption-heat-pump-in-an-hour: cooling, heat-pump-in-an-hour: cooling, compact-unit-in-an-hour: cooling }, only_with: cools-rooms, meaning: 'cold that the heater gave for cooling, printed with gnr above. Positive: see the reading cold-is-positive. 0 if it has no such service' }
+  Q_fou_ecs: { unit: Wh, per: hour, from: [heat-pump-in-an-hour.Q_fou, compact-unit-in-an-hour.Q_fou, gas-absorption-heat-pump-in-an-hour.Q_fou, heat-pump-hot-water-before-heating.Q_fou, combustion-boiler.Q_fou_ecs, cogeneration-unit.Q_fou_ecs, joule-generator.Q_fou, gas-water-heater.Q_fou, district-network-substation.Q_fou], take: one, run: { gas-absorption-heat-pump-in-an-hour: hot-water, heat-pump-in-an-hour: hot-water, heat-pump-hot-water-before-heating: hot-water, compact-unit-in-an-hour: hot-water }, only_with: makes-hot-water, meaning: 'heat that the heater gave for hot water, printed with gnr above. 0 if it has no such service' }
+  C_ef_ch: { unit: Wh, from: yearly-energy-of-a-generation, meaning: 'final energy of this heater for heating in the year, all kinds together (Eqs. 1494 and 1495, p. 951)' }
+  C_ef_fr: { unit: Wh, from: yearly-energy-of-a-generation, meaning: 'final energy of this heater for cooling in the year, all kinds together (Eqs. 1501 and 1502, p. 952)' }
+  C_ef_ecs: { unit: Wh, from: yearly-energy-of-a-generation, meaning: 'final energy of this heater for hot water in the year, all kinds together (Eqs. 1508 and 1509, p. 953)' }
+  W_aux: { unit: Wh, per: hour, meaning: 'electricity of all auxiliaries of the heater in this hour, for all services, printed with gnr above: W_aux_pro of the heater, and for a heat pump also W_aux_am_gnr of heat-pump-air-source-fans, heat-pump-source-pumps or cooling-tower-electricity (Eq. 1054, p. 687)' }
+
+equations:
+  Q_fou_3postes: { unit: Wh, eq: '1521', page: 956, is: 'sum_over(hour, Q_fou_ch + Q_fou_fr + Q_fou_ecs)', meaning: 'heat and cold that the heater gave in the year, added up' }
+  E_ef_fou_ch: { unit: Wh, eq: '1525', page: 959, is: 'sum_over(hour, Q_fou_ch)', meaning: 'the part for heating' }
+  E_ef_fou_fr: { unit: Wh, eq: '1525', page: 959, is: 'sum_over(hour, Q_fou_fr)', meaning: 'the part for cooling' }
+  E_ef_fou_ecs: { unit: Wh, eq: '1525', page: 959, is: 'sum_over(hour, Q_fou_ecs)', meaning: 'the part for hot water' }
+  eta_eff_ch_an: { unit: '1', eq: '1526', page: 959, is: E_ef_fou_ch / C_ef_ch, meaning: 'yearly efficiency for heating. See the reading nothing-used' }
+  eta_eff_fr_an: { unit: '1', eq: '1526', page: 959, is: E_ef_fou_fr / C_ef_fr, meaning: 'yearly efficiency for cooling' }
+  eta_eff_ecs_an: { unit: '1', eq: '1526', page: 959, is: E_ef_fou_ecs / C_ef_ecs, meaning: 'yearly efficiency for hot water' }
+  C_ef_aux: { unit: Wh, eq: '1527, 1528', page: 959, is: 'sum_over(hour, W_aux)', meaning: 'electricity of the auxiliaries, for the year or for a month. Page 943 describes the yearly results as monthly ones, and Eq. 1528 adds twelve months' }
+  C_ep_aux: { unit: Wh, eq: '1527, 1528', page: 959, is: C_ef_aux * Coef_ep_50, meaning: 'the same as primary energy' }
+
+outputs: [Q_fou_3postes, E_ef_fou_ch, E_ef_fou_fr, E_ef_fou_ecs, eta_eff_ch_an, eta_eff_fr_an, eta_eff_ecs_an, C_ef_aux, C_ep_aux]
+
+readings:
+  nothing-used:
+    kind: gap
+    question: What is the efficiency for a service that used no energy?
+    where: Eq. 1526, p. 959, which then divides 0 by 0
+    options:
+      as-printed:
+        says: Undefined.
+        effect: as-printed
+      zero:
+        says: 0.
+        sets:
+          eta_eff_ch_an: E_ef_fou_ch / C_ef_ch if C_ef_ch > 0 else 0
+          eta_eff_fr_an: E_ef_fou_fr / C_ef_fr if C_ef_fr > 0 else 0
+          eta_eff_ecs_an: E_ef_fou_ecs / C_ef_ecs if C_ef_ecs > 0 else 0
+    chosen: zero
+    because: >
+      The formula cannot be calculated, and every heater without cooling meets it. The text gives no value. A 0 can also be real: a heater that only used energy at rest has it (p. 668 books such energy under heating). C_ef tells the two apart. No energy depends on it.
+    in_2012: The same formula, Eq. 1362, p. 906.
+    status: No official answer known.
+  auxiliaries-in-the-efficiency:
+    kind: wording
+    question: Does the energy below the line contain the electricity of fans and pumps?
+    where: Eq. 1526, p. 959, with Eq. 1494, p. 951
+    options:
+      with:
+        says: Yes, all energy of the heater for the service, with its own auxiliaries and those at its source.
+      without:
+        says: No, only the fuel, or the electricity of the compressor.
+        effect: elsewhere
+        in: yearly-energy-of-a-generation
+    chosen: with
+    because: >
+      Eq. 1494 adds all kinds of energy, from 10 to 60, and Eq. 1055 (p. 687) has put the auxiliaries of the source in the column of electricity before. The sheet of the heater puts its own there, as Eq. 1117 (p. 708) does for a boiler. So the value is lower than one given by a manufacturer, which leaves some of them out.
+    in_2012: Nothing comparable was looked for.
+    status: Settled by Eqs. 1494, 1055 and 1117. In which row Eq. 1055 puts them for a machine that did not cool is another question. See heating-booked-as-cooling in source-electricity-by-use.
+  source-in-the-auxiliaries:
+    kind: contradiction
+    question: Do the auxiliaries contain the fans and pumps at the source of a heat pump?
+    where: Table 250, p. 943, which says so, against its description of Waux, p. 942, and Eq. 1527, which do not name them
+    options:
+      with:
+        says: Yes. W_aux is the sum of both.
+      without:
+        says: No. Only those of the machine itself.
+        effect: elsewhere
+        in: caller
+    chosen: with
+    because: Eq. 1054 (p. 687) adds the electricity at the source to Waux of the heater, so Eq. 1527 needs no term of its own for it.
+    status: Settled by Eq. 1054.
+  cold-is-positive:
+    kind: gap
+    question: Does the cold given enter with a plus sign?
+    where: Eqs. 1521 and 1525, pp. 956 and 959
+    options:
+      positive:
+        says: Yes. Heat and cold are added as sizes.
+      negative:
+        says: No. Cold is taken off the heat, and the efficiency for cooling is negative.
+        effect: elsewhere
+        in: caller
+    chosen: positive
+    because: The note below Eq. 1526 calls the result for a machine that cools its EER, which is positive. The demand for cold on a generation is positive too (Eq. 994, p. 668).
+    in_2012: The same equations, pp. 902 and 906.
+    status: No official answer known.
+
+domain:
+  - { require: Q_fou_ch >= 0, per: hour, because: 'heat and cold given are sizes' }
+  - { require: Q_fou_fr >= 0, per: hour, because: 'heat and cold given are sizes' }
+  - { require: Q_fou_ecs >= 0, per: hour, because: 'heat and cold given are sizes' }
+  - { require: C_ef_ch >= 0, because: a heater does not use a negative amount of energy }
+  - { require: C_ef_fr >= 0, because: a heater does not use a negative amount of energy }
+  - { require: C_ef_ecs >= 0, because: a heater does not use a negative amount of energy }
+  - { require: W_aux >= 0, per: hour, because: auxiliaries do not use a negative amount of electricity }
+  - { require: 'C_ef_ch > 0 or sum_over(hour, Q_fou_ch) == 0', because: 'nothing is given without using energy. If this fails, the energy of the heater is missing' }
+  - { require: 'C_ef_fr > 0 or sum_over(hour, Q_fou_fr) == 0', because: 'nothing is given without using energy. If this fails, the energy of the heater is missing' }
+  - { require: 'C_ef_ecs > 0 or sum_over(hour, Q_fou_ecs) == 0', because: 'nothing is given without using energy. If this fails, the energy of the heater is missing' }
+
+properties:
+  - name: the three services make the whole
+    zero: Q_fou_3postes - E_ef_fou_ch - E_ef_fou_fr - E_ef_fou_ecs
+  - name: the efficiency times the energy used is the heat given
+    zero: abs(eta_eff_ch_an * C_ef_ch - E_ef_fou_ch) + abs(eta_eff_fr_an * C_ef_fr - E_ef_fou_fr) + abs(eta_eff_ecs_an * C_ef_ecs - E_ef_fou_ecs)
+  - name: a heater that does not heat has no efficiency for it
+    when: C_ef_ch == 0
+    zero: eta_eff_ch_an
+  - name: a heater that does not cool has no efficiency for it
+    when: C_ef_fr == 0
+    zero: eta_eff_fr_an
+  - name: a heater without hot water has no efficiency for it
+    when: C_ef_ecs == 0
+    zero: eta_eff_ecs_an
+  - name: twice the machine has twice the energies and the same efficiencies
+    scale: { by: '2', of: [Q_fou_ch, Q_fou_fr, Q_fou_ecs, C_ef_ch, C_ef_fr, C_ef_ecs, W_aux], grows: [Q_fou_3postes, E_ef_fou_ch, E_ef_fou_fr, E_ef_fou_ecs, C_ef_aux, C_ep_aux] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: 'Rounding of sums over a year and a few quotients.'

@@ -14,6 +14,7 @@ summary: >
   One group of rooms has three temperatures: its air, a fictitious surface point, and the mass of its heavy walls.
   Only the mass remembers the previous hour. Given the heat that enters each point during one hour, this component
   returns the temperatures at the end of the hour and their averages over it.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour. Pass theta_mq_end of this hour as theta_mq_previous of the next.
   The averages give the heat exchanged during the hour. The end values never replace them, and an average is never
@@ -54,13 +55,13 @@ inputs:
   theta_ei_eq: { unit: degC, from: group-exchanges, meaning: equivalent temperature of entering air (Eq. 338) }
   theta_es: { unit: degC, from: group-exchanges, meaning: equivalent outdoor temperature seen by the windows (Eq. 342) }
   theta_em: { unit: degC, from: group-exchanges, meaning: equivalent outdoor temperature seen by the opaque walls (Eq. 344) }
-  phi_i: { unit: W, from: group-gains, meaning: 'heat released into the air, without the emitters (Eq. 346)' }
-  phi_l: { unit: W, from: group-gains, meaning: radiant heat reaching the inner face of the windows (Eq. 347) }
-  phi_la: { unit: W, from: group-gains, meaning: radiant heat reaching the light interior walls. See the reading heat-on-the-light-walls. }
-  phi_mq: { unit: W, from: group-gains, meaning: 'heat reaching the mass, without the emitters (Eq. 348)' }
-  phi_sys_conv: { unit: W, from: heating-and-cooling-need, meaning: 'convective heat from the emitters. Negative when cooling. The link holds for the run real-power. The other runs say what they take' }
-  phi_sys_rad_s: { unit: W, from: group-gains, meaning: 'radiant heat from the emitters given to the surface point. Eq. 372 takes a share frs of it, for which the text prints no formula' }
-  phi_sys_rad_mq: { unit: W, from: group-gains, meaning: radiant heat from the emitters given to the mass (Eq. 372) }
+  phi_i: { unit: W, from: group-gains, run: same, meaning: 'heat released into the air, without the emitters (Eq. 346)' }
+  phi_l: { unit: W, from: group-gains, run: same, meaning: radiant heat reaching the inner face of the windows (Eq. 347) }
+  phi_la: { unit: W, from: group-gains, run: same, meaning: radiant heat reaching the light interior walls. See the reading heat-on-the-light-walls. }
+  phi_mq: { unit: W, from: group-gains, run: same, meaning: 'heat reaching the mass, without the emitters (Eq. 348)' }
+  phi_sys_conv: { unit: W, from: heating-and-cooling-need, serves: { heating-and-cooling-need: real-power }, meaning: 'convective heat from the emitters. Negative when cooling. If the ground cools the group without a machine, add phi_sys_conv of emitter-cooled-by-the-ground, and its phi_sys_rad to the radiant heat. The other runs say what they take' }
+  phi_sys_rad_s: { unit: W, from: group-gains, run: same, meaning: 'radiant heat from the emitters given to the surface point. Eq. 372 takes a share frs of it, for which the text prints no formula' }
+  phi_sys_rad_mq: { unit: W, from: group-gains, run: same, meaning: radiant heat from the emitters given to the mass (Eq. 372) }
   phi_mq_seq: { unit: W, from: long-heat-storage, meaning: 'effect of the 14-day heat storage (Eq. 355). Zero in Th-B and Th-C (§5.21.3.2, p. 312).' }
   phi_mq_ann: { unit: W, from: long-heat-storage, meaning: 'effect of the yearly heat storage (Eq. 359). Zero in Th-B and Th-C (§5.21.3.2, p. 312).' }
 
@@ -76,7 +77,7 @@ state:
     from: group-heat-balance.theta_mq_end
     run: real-power
     meaning: mass temperature at the end of the previous hour
-    initial: Not stated by the text for this temperature. See the reading first-hour.
+    initial: { is: theta_mq_first, because: Not stated by the text for this temperature. See the reading first-hour. }
 
 equations:
   phi_s_windows:
@@ -139,6 +140,8 @@ readings:
         says: The component asks for it, because the text gives none.
       eighteen-degrees:
         says: 18 °C, as the notes give for the daily mean of this temperature and for the two slower masses.
+        effect: elsewhere
+        in: caller
     chosen: supplied-by-the-caller
     because: >
       The notes start other temperatures at 18 °C and do not name this one. 18 °C is the natural value to supply, since a mean
@@ -151,6 +154,7 @@ readings:
     options:
       as-printed:
         says: Eq. 366 has no H_ges × theta_es inside its brackets, although Eq. 367 has it.
+        effect: as-printed
       include-it:
         says: Add H_ges × theta_es inside the brackets, as in Eq. 367.
         sets:
@@ -169,6 +173,7 @@ readings:
     options:
       as-printed:
         says: The formulas divide by H_gei, and by U2 if there are no windows either, and have no value.
+        effect: as-printed
       continuous-form:
         says: Multiply through by H_gei and by U2. The result is identical when both are positive and has a value at zero.
         sets:
@@ -186,6 +191,7 @@ readings:
     options:
       as-printed:
         says: The formula divides by A_baies and has no value.
+        effect: as-printed
       zero:
         says: No window receives radiant heat (Eqs. 347 and 349 give phi_l = 0), so the result is 0.
         sets:
@@ -199,7 +205,9 @@ readings:
     where: Eq. 361, p. 318, and Eqs. 347 and 351, p. 316, against §5.21.1, p. 306
     options:
       as-printed:
-        says: Eqs. 347 and 361 carry the windows' share only. The light walls' share of sunlight (Eq. 351) is defined and used nowhere. Their share of the other radiant gains is not even defined. Both heats disappear.
+        says: Eqs. 347 and 361 carry the windows' share only. The light walls' share of sunlight (Eq. 351) is defined and used nowhere. Their share of the other radiant gains is not even defined. Both heats disappear, whatever group-gains gives as phi_la. With the-loss-of-the-windows in group-gains phi_la is 0, and this option changes nothing.
+        with: { group-gains: { sunlight-on-the-light-walls: as-printed, other-radiant-heat-on-the-light-walls: as-printed, emitter-share-of-the-surface-point: windows-only-net } }
+        effect: as-printed
       give-it-to-the-surface-point:
         says: Add it to phi_s without any loss.
         sets:
@@ -208,8 +216,9 @@ readings:
     because: >
       §5.21.1 defines the point l as the windows and the light walls together. The sentence above Eq. 361 injects the heat
       of l at the resolution point (it prints θl there, and only θs can be meant) and deducts a loss from the windows' part
-      only. Table 52 (pp. 309–310) lists a share of sunlight frsd given to θs, and describes φl as reaching the windows and
-      the other light walls. Against it, p. 316 says that φl reaches the windows and leaves out sunlight.
+      only. Page 316 says that the heat given to θl comprises a part of the sunlight. Table 52 (pp. 309–310) lists a share of
+      sunlight frsd given to θs, and describes φl as reaching the windows and the other light walls. As printed, heat
+      disappears. Against it, p. 316 says that φl reaches the windows and leaves out sunlight.
     in_2012: >
       Eqs. 486, 488 and 490, p. 360, give θs the light walls' share of sunlight and of the other radiant gains, without a
       loss. Only the windows' part is reduced, by the same amount as in Eq. 361.
@@ -232,6 +241,11 @@ readings:
       Eqs. 496 and 497, p. 361, apply a weight p_top to θs, with p_top = 0.5 × (1 + h_ci/h_rs). That gives the same
       temperature as Eq. 371 with 0.5. The table kept the old description.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: surface-temperature
+      against: 'Table 52 (p. 309) describes this weight as applying to the surface temperature, not to the radiant temperature that Eq. 371 (p. 319) prints.'
   mean-mass-temperature:
     kind: gap
     question: Which average of the mass temperature enters case 1?

@@ -1,0 +1,601 @@
+id: heat-modules-for-heating-and-hot-water
+title: Heat modules in the flats that heat the rooms and make hot water
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.8.2 and 16.8.3
+  sheet: 16.8 C_Dist_Distribution_Intergroupe_Mixte_MTA
+summary: >
+  In some blocks of flats one pair of shared pipes brings warm water to a small box in each flat, the heat module. It makes hot water with a plate exchanger at the moment when a tap opens, and it also heats the rooms.
+  This component divides an hour into draws, heating, both together and rest. It returns what the modules lose in each part, the heat that the shared pipes must bring, the flow and the temperature of the water that goes back, the electricity of the modules, and how hard the shared pump works.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each shared network with such modules, also in summer. The page has no season for the flow that keeps the heating exchanger warm, so it runs all year unless maintien_CH is 0. First run hot-water-substation-of-a-dwelling, for the hot water exchanger, and heating-through-heat-modules, for the heating. All modules of the network are alike and are calculated together.
+  The equations for hot water (Eqs. 2619 to 2640, pp. 1490 to 1492, and Eqs. 2707 to 2728, pp. 1508 to 1510) are those of hot-water-substation-of-a-dwelling. Take only the inputs named here from it. Its other results are for modules that only make hot water: its losses, heat, return, flow, electricity and Mod_circ are replaced by those of this component. Never add the two.
+  Then run pipes-to-the-hot-water-substations for the shared pipes, whose equations are the same for both sheets, and demand-of-the-heat-modules-by-service, which passes the heat to the generation as heating or as hot water.
+  The sheet is for blocks of flats and for houses (p. 1482). A pump in a module is described with the heating network of the group (pp. 1500 and 1521), and its electricity comes from losses-of-the-heating-pipes. It is not in C_aux_gene, which holds the electronics only.
+  For phi_recup see the reading where-the-recovered-heat-goes of hot-water-substation-of-a-dwelling: it is added to the losses of the shared pipes. For C_aux_gene see demand-of-the-heat-modules-by-service.
+  The page says that the departure is the highest temperature that the groups need, or the lowest setpoint of the generation (p. 1488), and its equations use the entered value: see the reading departure-temperature of hot-water-substation-of-a-dwelling.
+  Th-BCE 2012 has no sheet on heat modules, so no reading here has an in_2012.
+
+indexes:
+  ds: 'one heating network inside a group, printed ds, that the modules supply, as in heating-through-heat-modules'
+
+constants:
+  rho_eau: { unit: kg/m**3, value: '1000', eq: '2639, 2727', page: '1488, 1506', meaning: density of water }
+  Cp_eau: { unit: Wh/(kg*K), value: '1.16', eq: '2639, 2727', page: '1488, 1506', meaning: 'specific heat of water. The tables print Wh/(m³ K), a slip: see the reading unit-of-the-specific-heat of hot-water-substation-of-a-dwelling' }
+  S_ech: { unit: m**2, value: '0.3', eq: '2651, 2757, 2761', page: '1494, 1515', meaning: outer surface of one exchanger }
+  R_si: { unit: m**2*K/W, value: '0.13', eq: '2653, 2759, 2763', page: '1495, 1515', meaning: resistance between a surface and the air beside it }
+  S_module: { unit: m**2, value: '0.8', eq: '2658, 2768', page: '1495, 1496, 1516', meaning: outer surface of one module }
+  theta_vc: { unit: degC, value: '20', eq: '2670, 2780', page: '1497, 1518', meaning: 'temperature in the heated volume, in every season' }
+  part_recup: { unit: '1', value: '0.5', eq: '2694, 2806', page: '1500, 1521', meaning: 'part of the losses that warms the rooms, for modules inside the heated volume. The name is ours' }
+  Mod_pertes_fixe: { unit: '1', value: '1', eq: '2695', page: 1500, meaning: 'the printed 1. The name is ours. See the reading more-than-the-whole-hour' }
+  one_hour: { unit: h, value: '1', eq: '2650, 2667', page: '1494, 1497', meaning: 'length of a time step, the printed 1. Eqs. 2689 and 2801 leave it out' }
+
+inputs:
+  id_fonction: { unit: choice, one_of: [direct, indirect], meaning: 'kind of module (Eqs. 2614 and 2700, pp. 1489 and 1507), as in heating-through-heat-modules: direct (2), without an exchanger for the heating, or indirect (3), with one' }
+  production: { unit: choice, one_of: [alternate, simultaneous], meaning: 'whether the heating stops while a tap is open (Eqs. 2617, 2618, 2705 and 2706), printed δprod_ECS_CH: alternate (0), with a valve that closes the heating, or simultaneous (1)' }
+  Temps_ECS: { unit: h, from: hot-water-substation-of-a-dwelling, meaning: 'how long the taps are open in this hour, 0 without a demand (Eqs. 2640, 2659, 2660, 2728, 2769 and 2770)' }
+  q_prim_ECS: { unit: m**3/h, from: hot-water-substation-of-a-dwelling, meaning: 'flow from the shared pipes to the hot water exchangers of all modules while the taps are open (Eqs. 2638 and 2726). 0 in an hour without a draw' }
+  theta_in_prim: { unit: degC, from: hot-water-substation-of-a-dwelling, meaning: 'temperature at which the water leaves for the modules, the same for every use (Eqs. 2634, 2641, 2648, 2722, 2729, 2749 and 2754)' }
+  theta_out_prim_ECS: { unit: degC, from: hot-water-substation-of-a-dwelling, meaning: 'temperature of the water that leaves the hot water exchanger during a draw, or 5 K below the departure in an hour without one (Eqs. 2633, 2635, 2721 and 2723)' }
+  Mod_pertes_ds: { unit: '1', per: ds, from: temperatures-of-the-heating-pipes.Mod_pertes, meaning: 'part of the hour in which the pipes of the group are warm, printed Modpertes with ds above. 0 without demand, and below 1 only for an intermittent network' }
+  Q_prim_CH: { unit: Wh, from: heating-through-heat-modules, meaning: 'heat that the shared pipes must bring for the rooms (Eqs. 2644 and 2730)' }
+  q_prim_CH: { unit: m**3/h, from: heating-through-heat-modules, meaning: 'flow from the shared pipes to the heating part of all modules while they heat (Eqs. 2642 and 2743). Eqs. 2690 and 2802 print qprim_chauffage' }
+  theta_out_prim_CH: { unit: degC, from: heating-through-heat-modules, meaning: 'temperature at which that water leaves the modules (Eqs. 2643 and 2742). No effect in an hour without heating' }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: 'temperature of the outdoor air. No effect for modules inside the heated volume' }
+  b_therm: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction factor of the space in which the modules stand, in this hour, or 1 outdoors. No effect for modules inside the heated volume. No limit is set, as in hot-water-substation-of-a-dwelling' }
+  position: { unit: choice, one_of: [inside, outside], meaning: 'where the modules stand, printed Id_Position: in the heated volume (1) or outside it (0)' }
+  Nb_mod: { unit: '1', meaning: number of modules on the shared network }
+  maintien_ECS: { unit: '1', meaning: '1 if a small flow keeps the hot water exchanger warm between two draws, otherwise 0. Printed δM_ech_ECS_temp' }
+  maintien_CH: { unit: '1', meaning: 'the same for the heating exchanger, printed δM_ech_CH_temp. No effect with direct' }
+  q_maintien_echangeur_ECS: { unit: m**3/h, meaning: 'flow that keeps one hot water exchanger warm, entered by the user. No effect if maintien_ECS is 0' }
+  theta_out_prim_maintien_ECS: { unit: degC, meaning: 'temperature at which that flow leaves the module, entered by the user, printed θout_prim_maintien_échangeur_ECS. No effect if maintien_ECS is 0' }
+  q_maintien_echangeur_CH: { unit: m**3/h, meaning: 'the flow for one heating exchanger. No effect if maintien_CH is 0, or with direct' }
+  theta_out_prim_maintien_CH: { unit: degC, meaning: 'temperature at which it leaves the module. No effect if maintien_CH is 0, or with direct' }
+  dT_reseau_mixte: { unit: K, meaning: 'by how much the water cools while no module is used, printed Δreseau_mixte_maintien_temperature. 5 by convention (pp. 1486 and 1503)' }
+  ep_iso_ech_ECS: { unit: m, meaning: thickness of the insulation around the hot water exchanger. 0 without insulation }
+  lambda_iso_ech_ECS: { unit: W/(m*K), meaning: conductivity of that insulation }
+  ep_iso_ech_CH: { unit: m, meaning: the same thickness for the heating exchanger. No effect with direct }
+  lambda_iso_ech_CH: { unit: W/(m*K), meaning: conductivity of that insulation. No effect with direct }
+  U_ECS: { unit: W/(m*K), meaning: 'heat that one metre of the pipes for hot water inside a module loses per kelvin' }
+  L_ECS: { unit: m, meaning: 'length of these pipes in one module, on the side of the shared pipes only. The others are neglected (pp. 1495 and 1516)' }
+  U_mixte: { unit: W/(m*K), meaning: 'the same as U_ECS for the common pipes, which lie before the branches to the hot water and to the heating' }
+  L_mixte: { unit: m, meaning: length of the common pipes in one module }
+  U_chauffage: { unit: W/(m*K), meaning: 'the same as U_ECS for the pipes after the branch to the heating' }
+  L_chauffage: { unit: m, meaning: length of the pipes for heating in one module }
+  R_module: { unit: m**2*K/W, meaning: thermal resistance of the insulation in the shell of the module. 0 without insulation }
+  P_aux_fct: { unit: W, meaning: 'electric power of the electronics of one module while it heats or makes hot water' }
+  P_aux_arret: { unit: W, meaning: the same while it is at rest }
+  q_resid: { unit: m**3/h, meaning: 'smallest flow in the shared pipes, for example through a thermostatic valve at the top of the riser (p. 1484)' }
+  q_nom: { unit: m**3/h, meaning: 'design flow in the shared pipes. It counts only with a pump of variable speed. With the others any value does' }
+  id_circ:
+    unit: choice
+    one_of: [none, constant-speed, constant-pressure, reduced-pressure]
+    meaning: 'pump of the shared pipes (pp. 1485, 1500 and 1501): none (0), constant speed (1), variable speed that keeps the pressure difference constant (2), variable speed that changes it (3)'
+
+equations:
+  Q_puisage: { unit: Wh, eq: '2639, 2727', page: '1492, 1510', is: rho_eau * Cp_eau * q_prim_ECS * (theta_in_prim - theta_out_prim_ECS) * Temps_ECS, meaning: 'heat that the hot water exchangers take from the shared pipes, printed Qprim_ECS. The name is that of hot-water-substation-of-a-dwelling' }
+  Temps_CH_moyen: { unit: h, eq: '2661, 2664, 2744, 2771, 2774', page: '1496, 1513, 1517', is: 'sum_over(ds, Mod_pertes_ds) * one_hour / count(ds)', meaning: 'how long the heating networks run on average. The name is ours. The page divides by Nbgroupes: see the reading number-of-groups' }
+  Temps_CH:
+    unit: h
+    eq: '2661, 2662, 2664, 2665, 2744, 2745, 2771, 2772, 2774, 2775'
+    page: '1496, 1513, 1517'
+    is: "0 * one_hour if Q_prim_CH == 0 else (Temps_CH_moyen if production == 'simultaneous' else Temps_CH_moyen - Temps_ECS)"
+    meaning: 'how long the modules heat. See the reading heating-that-waits'
+  Temps_ECS_CH: { unit: h, eq: '2663, 2666, 2773, 2776', page: '1496, 1497, 1517', is: "min(Temps_ECS, Temps_CH) if production == 'simultaneous' else 0 * one_hour", meaning: 'how long they do both at once' }
+  Temps_ECS_seule: { unit: h, eq: '2667, 2777', page: '1497, 1518', is: 'max(0 * one_hour, Temps_ECS - Temps_ECS_CH)', meaning: how long they only make hot water }
+  Temps_CH_seul: { unit: h, eq: '2667, 2777', page: '1497, 1518', is: 'max(0 * one_hour, Temps_CH - Temps_ECS_CH)', meaning: how long they only heat }
+  Temps_statique: { unit: h, eq: '2667, 2777', page: '1497, 1518', is: 'max(0 * one_hour, one_hour - Temps_ECS_CH - Temps_ECS - Temps_CH)', meaning: 'how long they do neither. See the reading hour-that-adds-up' }
+  maintien_CH_eff: { unit: '1', eq: '2703, 2704', page: 1507, is: "maintien_CH if id_fonction == 'indirect' else 0", meaning: '1 if a flow keeps a heating exchanger warm. A direct module has none. The name is ours' }
+  q_prim_statique_ECS: { unit: m**3/h, eq: '2645, 2746', page: '1494, 1514', is: q_maintien_echangeur_ECS * maintien_ECS * Nb_mod, meaning: 'flow that keeps all hot water exchangers warm between two draws' }
+  theta_out_prim_statique_ECS: { unit: degC, eq: '2646, 2647, 2747, 2748', page: '1494, 1514', is: theta_out_prim_maintien_ECS if maintien_ECS == 1 else theta_in_prim - dT_reseau_mixte, meaning: 'temperature at which it comes back. Without this flow the page has the departure less a fixed fall' }
+  q_prim_statique_CH: { unit: m**3/h, eq: '2752', page: 1514, is: q_maintien_echangeur_CH * maintien_CH_eff * Nb_mod, meaning: 'flow that keeps all heating exchangers warm between two uses. Eq. 2689 (p. 1499) prints it for direct modules too, which have none' }
+  theta_out_prim_statique_CH: { unit: degC, eq: '2753', page: 1514, is: theta_out_prim_maintien_CH * maintien_CH_eff, meaning: 'temperature at which it comes back. Without this flow the equation gives 0 °C. See the reading heating-exchanger-that-is-not-kept-warm' }
+  Q_maintien_ECS:
+    unit: Wh
+    eq: '2649, 2650, 2750, 2751'
+    page: '1494, 1514'
+    is: rho_eau * Cp_eau * q_prim_statique_ECS * (theta_in_prim - theta_out_prim_statique_ECS) * Nb_mod * (one_hour - Temps_ECS)
+    meaning: 'heat of the flow that keeps the hot water exchangers warm, printed Qprim_statique_ECS. The number of modules is in the flow already. See the reading heat-of-the-keep-warm-flow'
+  Q_maintien_CH:
+    unit: Wh
+    eq: '2755, 2756'
+    page: 1514
+    is: rho_eau * Cp_eau * q_prim_statique_CH * (theta_in_prim - theta_out_prim_statique_CH) * Nb_mod * (one_hour - Temps_CH)
+    meaning: 'the same for the heating exchangers, printed Qprim_statique_CH'
+  R_ech_ECS: { unit: m**2*K/W, eq: '2652, 2758', page: '1494, 1515', is: ep_iso_ech_ECS / lambda_iso_ech_ECS, meaning: thermal resistance of the insulation of the hot water exchanger }
+  H_ech_ECS: { unit: W/K, eq: '2654, 2760', page: '1495, 1515', is: S_ech / (R_si + R_ech_ECS), meaning: 'heat that this exchanger loses to the air inside the module, per kelvin' }
+  H_ECS: { unit: W/K, eq: '2656, 2766', page: '1495, 1516', is: U_ECS * L_ECS, meaning: the same for the pipes for hot water }
+  H_mixte: { unit: W/K, eq: '2655, 2765', page: '1495, 1516', is: U_mixte * L_mixte, meaning: the same for the common pipes }
+  H_chauffage: { unit: W/K, eq: '2657, 2767', page: '1495, 1516', is: U_chauffage * L_chauffage, meaning: 'the same for the pipes for heating. Eqs. 2683, 2790, 2794 and 2798 print HCH' }
+  R_ech_CH: { unit: m**2*K/W, eq: '2762', page: 1515, is: ep_iso_ech_CH / lambda_iso_ech_CH, meaning: thermal resistance of the insulation of the heating exchanger }
+  H_ech_CH: { unit: W/K, eq: '2764', page: 1515, is: "S_ech / (R_si + R_ech_CH) if id_fonction == 'indirect' else 0 * H_chauffage", meaning: 'heat that the heating exchanger loses to the air inside the module, per kelvin. A direct module has none. Eq. 2683 (p. 1498) prints it all the same, and that part of the sheet never defines it' }
+  H_module: { unit: W/K, eq: '2658, 2768', page: '1495, 1516', is: S_module / (2 * R_si + R_module), meaning: 'heat that passes from the air inside the module to the air around it, per kelvin. The equations of the losses print Hmod' }
+  theta_hvc: { unit: degC, eq: '2672, 2782', page: '1497, 1518', is: b_therm * theta_ext + (1 - b_therm) * theta_vc, meaning: temperature of the space outside the heated volume }
+  theta_amb: { unit: degC, eq: '2669, 2671, 2779, 2781', page: '1497, 1518', is: "theta_vc if position == 'inside' else theta_hvc", meaning: temperature around the modules }
+  theta_moy_ECS: { unit: degC, eq: '2673, 2677, 2783, 2787', page: '1497, 1498, 1518, 1519', is: (theta_in_prim + theta_out_prim_ECS) / 2, meaning: temperature of the hot water side of the module during a draw }
+  theta_moy_CH: { unit: degC, eq: '2674, 2681, 2784, 2792', page: '1497, 1498, 1518, 1519', is: (theta_in_prim + theta_out_prim_CH) / 2, meaning: temperature of its heating side while it heats }
+  theta_moy_statique_ECS: { unit: degC, eq: '2680, 2684, 2791, 2795', page: '1498, 1519, 1520', is: (theta_in_prim + theta_out_prim_statique_ECS) / 2, meaning: temperature of the hot water side between two draws }
+  theta_moy_statique_CH: { unit: degC, eq: '2788, 2796', page: '1519, 1520', is: (theta_in_prim + theta_out_prim_statique_CH) / 2, meaning: 'temperature of the heating side while it does not heat. No use with direct' }
+  theta_moy_mixte_ECS_CH: { unit: degC, eq: '2675, 2785', page: '1497, 1518', is: 'max(theta_moy_ECS, theta_moy_CH)', meaning: temperature of the common pipes while the module does both }
+  theta_moy_mixte_ECS: { unit: degC, eq: '2678, 2789', page: '1498, 1519', is: "max(theta_moy_ECS, theta_moy_statique_CH) if id_fonction == 'indirect' else theta_moy_ECS", meaning: the same while it only makes hot water }
+  theta_moy_mixte_CH: { unit: degC, eq: '2682, 2793', page: '1498, 1519', is: 'max(theta_moy_ECS, theta_moy_CH)', meaning: 'the same while it only heats. See the reading common-pipes-without-a-draw' }
+  theta_moy_mixte_statique: { unit: degC, eq: '2685, 2797', page: '1499, 1520', is: "max(theta_moy_statique_ECS, theta_moy_statique_CH) if id_fonction == 'indirect' else theta_moy_statique_ECS", meaning: the same at rest }
+  flux_ECS_CH:
+    unit: W
+    eq: '2676, 2786'
+    page: '1498, 1518'
+    is: (H_ech_ECS + H_ECS) * (theta_moy_ECS - theta_amb) + H_mixte * (theta_moy_mixte_ECS_CH - theta_amb) + H_chauffage * (theta_moy_CH - theta_amb)
+    meaning: 'what the warm parts of one module would lose if the air inside it were as cold as that around it, while it heats and makes hot water: the numerator of the equation. The name is ours, like those of the next seven'
+  H_chaud_ECS_CH: { unit: W/K, eq: '2676, 2786', page: '1498, 1518', is: H_ech_ECS + H_ECS + H_mixte, meaning: 'the same per kelvin: the sum in the denominator. See the reading warm-parts-while-heating' }
+  flux_ECS:
+    unit: W
+    eq: '2679, 2790'
+    page: '1498, 1519'
+    is: (H_ech_ECS + H_ECS) * (theta_moy_ECS - theta_amb) + H_mixte * (theta_moy_mixte_ECS - theta_amb) + (H_chauffage + H_ech_CH) * maintien_CH_eff * (theta_moy_statique_CH - theta_amb)
+    meaning: the numerator while the module only makes hot water. The last term is for indirect modules only
+  H_chaud_ECS: { unit: W/K, eq: '2679, 2790', page: '1498, 1519', is: H_ech_ECS + H_ECS + H_mixte + (H_chauffage + H_ech_CH) * maintien_CH_eff, meaning: the sum in its denominator }
+  flux_CH:
+    unit: W
+    eq: '2683, 2794'
+    page: '1498, 1519'
+    is: (H_ech_ECS + H_ECS) * maintien_ECS * (theta_moy_statique_ECS - theta_amb) + H_mixte * (theta_moy_mixte_CH - theta_amb) + H_chauffage * (theta_moy_CH - theta_amb)
+    meaning: the numerator while the module only heats
+  H_chaud_CH: { unit: W/K, eq: '2683, 2794', page: '1498, 1519', is: (H_ech_ECS + H_ECS) * maintien_ECS + H_mixte + H_chauffage + H_ech_CH, meaning: the sum in its denominator }
+  flux_statique:
+    unit: W
+    eq: '2686, 2798'
+    page: '1499, 1520'
+    is: (H_ech_ECS + H_ECS) * maintien_ECS * (theta_moy_statique_ECS - theta_amb) + H_mixte * (theta_moy_mixte_statique - theta_amb) + (H_chauffage + H_ech_CH) * maintien_CH_eff * (theta_moy_statique_CH - theta_amb)
+    meaning: the numerator at rest. The last term is for indirect modules only
+  H_chaud_statique: { unit: W/K, eq: '2686, 2798', page: '1499, 1520', is: (H_ech_ECS + H_ECS) * maintien_ECS + H_mixte + (H_chauffage + H_ech_CH) * maintien_CH_eff, meaning: the sum in its denominator }
+  phi_module_ECS_CH: { unit: Wh, eq: '2676, 2786', page: '1498, 1518', is: Nb_mod * Temps_ECS_CH * flux_ECS_CH / (1 + H_chaud_ECS_CH / H_module), meaning: 'heat that all modules lose while they do both, first to their own air and then through the shell. See the reading surroundings-warmer-than-the-module' }
+  phi_module_ECS: { unit: Wh, eq: '2679, 2790', page: '1498, 1519', is: Nb_mod * Temps_ECS_seule * flux_ECS / (1 + H_chaud_ECS / H_module), meaning: the same while they only make hot water }
+  phi_module_CH: { unit: Wh, eq: '2683, 2794', page: '1498, 1519', is: Nb_mod * Temps_CH_seul * flux_CH / (1 + H_chaud_CH / H_module), meaning: the same while they only heat }
+  phi_module_statique:
+    unit: Wh
+    eq: '2686, 2687, 2798, 2799'
+    page: '1499, 1520'
+    is: Nb_mod * Temps_statique * flux_statique / (1 + H_chaud_statique / H_module) if maintien_ECS + maintien_CH_eff > 0 else 0 * Q_puisage
+    meaning: 'the same at rest. A module in which nothing is kept warm loses nothing then. Eqs. 2687 and 2799 print θmodule_statique = 0, a temperature, for this loss'
+  phi_module: { unit: Wh, eq: '2668, 2778', page: '1497, 1518', is: phi_module_CH + phi_module_ECS + phi_module_ECS_CH + phi_module_statique, meaning: heat that all modules lose in this hour }
+  Q_totale: { unit: Wh, eq: '2688, 2800', page: '1499, 1520', is: Q_puisage + Q_prim_CH + Q_maintien_ECS + Q_maintien_CH + phi_module, meaning: 'heat that the shared pipes must bring to the modules. The equations print θprim_ECS for Qprim_ECS. See the reading temperature-added-to-energy' }
+  volume_ECS: { unit: m**3, eq: '2689, 2801', page: '1499, 1520', is: q_prim_ECS * (Temps_ECS_CH + Temps_ECS_seule), meaning: 'water that passes the hot water exchangers in this hour. The names of the four volumes are ours. The page writes the same sum in the order of the parts of the hour' }
+  volume_CH: { unit: m**3, eq: '2689, 2801', page: '1499, 1520', is: q_prim_CH * (Temps_ECS_CH + Temps_CH_seul), meaning: water that passes the heating part }
+  volume_statique_ECS: { unit: m**3, eq: '2689, 2801', page: '1499, 1520', is: q_prim_statique_ECS * (Temps_CH_seul + Temps_statique), meaning: water that keeps the hot water exchangers warm }
+  volume_statique_CH: { unit: m**3, eq: '2689, 2801', page: '1499, 1520', is: q_prim_statique_CH * (Temps_ECS_seule + Temps_statique), meaning: water that keeps the heating exchangers warm }
+  q_moyen: { unit: m**3/h, eq: '2689, 2801', page: '1499, 1520', is: 'max((volume_ECS + volume_CH + volume_statique_ECS + volume_statique_CH) / one_hour, q_resid)', meaning: 'average flow in the shared pipes over the hour. Page 1488 also adds the flows inside the groups to it in words. The equations do not: that water does not run through the shared pipes' }
+  poids_ECS: { unit: m**3/h, eq: '2690, 2802', page: '1499, 1521', is: q_prim_ECS, meaning: 'weight of the water of the draws in the average return. The name is ours, like those of the next five. See the reading average-return' }
+  poids_CH: { unit: m**3/h, eq: '2690, 2802', page: '1499, 1521', is: q_prim_CH, meaning: 'the same for the water that heats the rooms, printed qprim_chauffage' }
+  poids_statique_ECS: { unit: m**3/h, eq: '2690, 2802', page: '1499, 1521', is: q_prim_statique_ECS, meaning: the same for the water that keeps the hot water exchangers warm }
+  poids_statique_CH: { unit: m**3/h, eq: '2802', page: 1521, is: q_prim_statique_CH, meaning: 'the same for the heating exchangers. 0 with direct, for which Eq. 2690 has no such term' }
+  poids_bipasse: { unit: m**3/h, basis: 'Ours. Eqs. 2690 and 2802 have no such term. See the reading water-that-passes-by', is: 0 * q_resid, meaning: 'the same for water that comes back without having passed a module' }
+  poids_total: { unit: m**3/h, eq: '2690, 2802', page: '1499, 1521', is: poids_ECS + poids_CH + poids_statique_ECS + poids_statique_CH + poids_bipasse, meaning: the denominator }
+  theta_out_prim:
+    unit: degC
+    eq: '2690, 2802'
+    page: '1499, 1521'
+    is: >
+      (poids_ECS * theta_out_prim_ECS + poids_CH * theta_out_prim_CH + poids_statique_ECS * theta_out_prim_statique_ECS + poids_statique_CH * theta_out_prim_statique_CH + poids_bipasse * theta_in_prim) / poids_total
+    meaning: average temperature of the water that goes back in this hour
+  C_aux_gene_mod: { unit: Wh, eq: '2692, 2804', page: '1500, 1521', is: P_aux_fct * (Temps_ECS_CH + Temps_ECS_seule + Temps_CH_seul) + P_aux_arret * Temps_statique, meaning: electricity of the electronics of one module }
+  C_aux_gene: { unit: Wh, eq: '2691, 2803', page: '1500, 1521', is: Nb_mod * C_aux_gene_mod, meaning: the same for all modules }
+  phi_module_par_mod: { unit: Wh, eq: '2694, 2806', page: '1500, 1521', is: phi_module, meaning: 'the loss in this equation. The name is ours. See the reading recovered-heat-of-one-module' }
+  aux_recup_mod: { unit: Wh, eq: '2694, 2806', page: '1500, 1521', is: C_aux_gene_mod, meaning: 'the electricity in this equation. The name is ours. See the reading electronics-that-warm-the-rooms' }
+  phi_recup_mod: { unit: Wh, eq: '2694, 2806', page: '1500, 1521', is: "part_recup * (phi_module_par_mod + aux_recup_mod) if position == 'inside' else 0 * phi_module", meaning: 'heat of one module that warms the rooms. None if the modules stand outside the heated volume' }
+  phi_recup: { unit: Wh, eq: '2693, 2805', page: '1500, 1521', is: Nb_mod * phi_recup_mod, meaning: the same for all modules }
+  Mod_pertes: { unit: '1', eq: '2695, 2807', page: '1500, 1521', is: Mod_pertes_fixe, meaning: 'part of the hour in which the shared pipes are warm: always the whole hour. See the reading more-than-the-whole-hour' }
+  Mod_circ:
+    unit: '1'
+    eq: '2696 to 2699, 2808 to 2811'
+    page: '1500, 1501, 1522'
+    is: >
+      0 if id_circ == 'none' else (Mod_pertes if id_circ == 'constant-speed'
+      else (Mod_pertes * (q_moyen / q_nom) ** (2 / 3) if id_circ == 'constant-pressure'
+      else Mod_pertes * (0.5 * (q_moyen / q_nom) + 0.5 * (q_moyen / q_nom) ** 2) ** (2 / 3)))
+    meaning: 'electricity of the shared pump in this hour, divided by what it uses at its power in a whole hour. See the reading more-than-the-design-flow'
+
+outputs: [Temps_ECS_CH, Temps_ECS_seule, Temps_CH_seul, Temps_statique, theta_out_prim, q_moyen, phi_module, Q_totale, C_aux_gene, phi_recup, Mod_pertes, Mod_circ]
+
+readings:
+  hour-that-adds-up:
+    kind: error
+    question: How long are the modules at rest?
+    where: Eq. 2667, third line, p. 1497, and Eq. 2777, p. 1518
+    options:
+      as-printed:
+        says: The hour less the time for both, the whole time of the draws and the whole time of the heating.
+        effect: as-printed
+      what-is-left:
+        says: The hour less the time for both, that of draws alone and that of heating alone.
+        sets:
+          Temps_statique: 'max(0 * one_hour, one_hour - Temps_ECS_CH - Temps_ECS_seule - Temps_CH_seul)'
+    chosen: what-is-left
+    because: >
+      Reason C: the four parts must make an hour, since the losses, the flow and the electricity are added over them. The time of the draws and that of the heating both hold the time for both already, so the print takes it off three times.
+      With draws of 0.2 h during 0.5 h of heating, the parts are 0.2, 0, 0.3 and, as printed, 0.1: only 0.6 h. A black square covers a spot in the printed line. For alternate modules both options are the same.
+    status: No official answer known. The chosen option departs from the print.
+  heat-of-the-keep-warm-flow:
+    kind: contradiction
+    question: Is the heat of the flow that keeps an exchanger warm added to the losses of the modules?
+    where: Eqs. 2649, 2688, 2750, 2755 and 2800, pp. 1494, 1499, 1514 and 1520, against Eq. 2850, p. 1534
+    options:
+      as-printed:
+        says: Yes, and multiplied by the number of modules twice.
+        effect: as-printed
+      heat-of-the-flow:
+        says: Yes, for the number of modules once.
+        sets:
+          Q_maintien_ECS: rho_eau * Cp_eau * q_prim_statique_ECS * (theta_in_prim - theta_out_prim_statique_ECS) * (one_hour - Temps_ECS)
+          Q_maintien_CH: rho_eau * Cp_eau * q_prim_statique_CH * (theta_in_prim - theta_out_prim_statique_CH) * (one_hour - Temps_CH)
+      in-the-losses:
+        says: No. It is 0, because the losses of the modules stand for it.
+        sets:
+          Q_maintien_ECS: 0 * Q_puisage
+          Q_maintien_CH: 0 * Q_puisage
+      flow-in-place-of-the-losses:
+        says: The heat of the flow counts once, and the losses of the modules at rest do not. It is not calculated here.
+        effect: not-calculated
+    chosen: in-the-losses
+    because: >
+      Reasons A and C. The flow in the equation is already that of all modules (Eq. 2645), so the second factor makes ten modules take ten times too much. And heat that a kept-warm exchanger takes in can only leave it as a loss, which Eqs. 2683, 2686, 2790, 2794 and 2798 calculate: with both it counts twice.
+      Page 1534 has the same exchanger in modules that only make hot water. It says that this heat is nil because it is counted in the losses at rest, and prints 0 (Eq. 2850). Page 1490 says that this sheet differs from that one in the heating.
+      Eqs. 2650 and 2751 give this heat the time without draws, under the name of the time at rest of Eqs. 2667 and 2777, which is shorter. The options that calculate it take the first.
+      Against it, both parts of this sheet give the heat an equation and a term in the total, and for the heating exchanger no other sheet says 0. The entered flow and return need not agree with the loss: 0.01 m³/h that cools by 25 K carries 290 W for each module, which loses some tens of W. To avoid the difference, enter a flow and a return that agree with the loss.
+    status: No official answer known. The chosen option departs from the print.
+  temperature-added-to-energy:
+    kind: error
+    question: What is the first term of the heat that the modules need?
+    where: Eq. 2688, p. 1499, and Eq. 2800, p. 1520
+    options:
+      as-printed:
+        says: A temperature, θprim_ECS. It cannot be added to energies, and the sheet does not define it. It is not calculated here.
+        effect: not-calculated
+      heat-of-the-draws:
+        says: The heat Qprim_ECS of Eqs. 2639 and 2727 (Q_puisage here), as the formula in is has it.
+    chosen: heat-of-the-draws
+    because: >
+      Reason C: the sum is an energy in Wh (pp. 1486 and 1503). Without Qprim_ECS the hot water itself would be missing, and that name appears in no other sum. Sheet 16.9 has the same misprint (Eq. 2868, p. 1536). In the same way Eqs. 2687 and 2799 print a temperature for the loss at rest.
+    status: No official answer known.
+  warm-parts-while-heating:
+    kind: error
+    question: Which parts of the module are warm while it heats the rooms?
+    where: Eqs. 2676 and 2683, p. 1498, and Eqs. 2786 and 2794, pp. 1518 and 1519
+    options:
+      as-printed:
+        says: Not the same above and below the line. With a draw, the pipes for heating count above and not below. Without one, the heating exchanger counts below and not above. With a draw it counts nowhere.
+        effect: as-printed
+      the-same-above-and-below:
+        says: The pipes for heating, and in an indirect module the heating exchanger, count both above and below.
+        sets:
+          flux_ECS_CH: (H_ech_ECS + H_ECS) * (theta_moy_ECS - theta_amb) + H_mixte * (theta_moy_mixte_ECS_CH - theta_amb) + (H_chauffage + H_ech_CH) * (theta_moy_CH - theta_amb)
+          H_chaud_ECS_CH: H_ech_ECS + H_ECS + H_mixte + H_chauffage + H_ech_CH
+          flux_CH: (H_ech_ECS + H_ECS) * maintien_ECS * (theta_moy_statique_ECS - theta_amb) + H_mixte * (theta_moy_mixte_CH - theta_amb) + (H_chauffage + H_ech_CH) * (theta_moy_CH - theta_amb)
+    chosen: the-same-above-and-below
+    because: >
+      Reasons A and C. The fraction is the balance of the air in the module: what its warm parts give to it leaves through the shell. That balance has the same parts above and below. With a part above only, more heat leaves the parts than passes the shell. With one below only, the part would be as cold as the space around the module.
+      Page 1518 says that the heating exchanger and its pipes are at average temperature while the module does both. The equations for the two other parts of the hour have both of them above and below (Eqs. 2790 and 2798, pp. 1519 and 1520).
+      Against it, p. 1519 names only the pipes while the module only heats, and both parts of the sheet print the same sums.
+    status: No official answer known. The chosen option departs from the print.
+  common-pipes-without-a-draw:
+    kind: contradiction
+    question: How warm are the common pipes while no tap is open?
+    where: Eq. 2682, p. 1498, and Eqs. 2793 and 2797, pp. 1519 and 1520, against Eq. 2789, p. 1519
+    options:
+      as-printed:
+        says: While the module heats, as warm as the hot water side during a draw, or as the heating side if that is warmer. At rest, as warm as the warmer side, and a hot water side that nothing keeps warm counts as the departure less half the fixed fall.
+      only-sides-with-warm-water:
+        says: As warm as the warmer of the sides through which water flows at that moment.
+        sets:
+          theta_moy_mixte_CH: 'max(theta_moy_statique_ECS, theta_moy_CH) if maintien_ECS == 1 else theta_moy_CH'
+          theta_moy_mixte_statique: "max(theta_moy_statique_ECS, theta_moy_statique_CH) if maintien_ECS + maintien_CH_eff == 2 else (theta_moy_statique_CH if maintien_CH_eff == 1 else theta_moy_statique_ECS)"
+    chosen: as-printed
+    because: >
+      The formulas are clear in both parts of the sheet, and the temperatures that they give are possible. Against it, no tap is open in that part of the hour. In an hour without any draw theta_moy_ECS is 2.5 K below the departure (Eq. 2635), so the pipes are then warmer than in an hour with one.
+      Eq. 2789 has the same case the other way round, and takes the kept-warm temperature of the side that is not used. The difference is a few watts for each module.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: only-sides-with-warm-water
+      against: 'Eq. 2789 (p. 1519), for a module that only makes hot water, takes the temperature at rest of the side that is not used. Eq. 2793 on the same page takes that of a draw while no tap is open.'
+  heating-exchanger-that-is-not-kept-warm:
+    kind: gap
+    question: What temperature has a heating exchanger that no flow keeps warm, while no room is heated?
+    where: Eq. 2753, p. 1514, with Eqs. 2748, 2789 and 2797, pp. 1514, 1519 and 1520
+    options:
+      as-printed:
+        says: Water would come back from it at 0 °C, so it never decides how warm the common pipes are.
+      as-for-hot-water:
+        says: As on the hot water side, the departure less the fixed fall.
+        sets:
+          theta_out_prim_statique_CH: theta_out_prim_maintien_CH if maintien_CH_eff == 1 else theta_in_prim - dT_reseau_mixte
+    chosen: as-printed
+    because: >
+      The equation multiplies by the indicator, and 0 °C is no temperature of the exchanger. But only a maximum uses it, where the warmer side wins, and a side without water should not warm the pipes. Against it, the hot water side has a rule for this case (Eq. 2748) and the heating side has none. The difference is a watt or two for each module.
+    status: No official answer known.
+  heating-that-waits:
+    kind: contradiction
+    question: How long does an alternate module heat if its networks need only a part of the hour?
+    where: Eq. 2664, p. 1496, and Eq. 2774, p. 1517, against Eq. 2744, p. 1513, and Eq. 856, p. 575
+    options:
+      as-printed:
+        says: As long as the networks run on average, less the time of the draws. If the draws last longer, not at all.
+        effect: as-printed
+      after-the-draws:
+        says: As long as the networks run, but at most for the time that the draws leave.
+        sets:
+          Temps_CH: "0 * one_hour if Q_prim_CH == 0 else (Temps_CH_moyen if production == 'simultaneous' else min(Temps_CH_moyen, one_hour - Temps_ECS))"
+    chosen: after-the-draws
+    because: >
+      Reasons A and C. For indirect modules Eq. 2744 gives the time without taking off the draws, whatever the production, and Eq. 2774 takes them off. For an intermittent network Modpertes is the time that its flow needs to bring the heat (Eq. 856, p. 575). If the draws are taken off, the water brings less than Q_totale contains, although the hour has time left. With 0.2 h of heating and 0.3 h of draws the print gives a time below 0: rooms are heated by water that never flows.
+      For networks that run all hour both options are the same. The heat of the pause in the draws is then missing in the water too, and no option repairs that. Against it, the equation is clear and is printed twice, and the heat asked, Q_totale, does not depend on it, apart from the losses: only the flow, the return and the pump do.
+      Two independent judges chose this option, with about 60 % certainty each.
+    status: No official answer known. The chosen option departs from the print.
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: as-printed
+      against: 'Eq. 2664 (p. 1496) and Eq. 2774 (p. 1517) both take the time of the draws off, whatever the kind of heating network.'
+  number-of-groups:
+    kind: gap
+    question: What is the number of groups by which the time of the heating is divided?
+    where: Eqs. 2661, 2664, 2744, 2771 and 2774, pp. 1496, 1513 and 1517
+    options:
+      heating-networks:
+        says: The number of heating networks in the sum, those at rest too.
+      groups:
+        says: The number of groups in the building or on the network. It is not calculated here.
+        effect: not-calculated
+      networks-that-run:
+        says: The number of heating networks with a demand in this hour. It is not calculated here.
+        effect: not-calculated
+    chosen: heating-networks
+    because: >
+      The page prints Nbgroupes and defines it nowhere. The sum runs over the networks, and only their number makes an average of it. A group with radiators and a heated floor has two networks: divided by the number of groups, the modules could heat for two hours in one.
+      Against it, a network at rest makes the time shorter for the others. If only one of two groups is heated, the modules heat for half an hour on average, but the flow is that of the one group while it runs. q_moyen is then too small. The heat of the rooms in Q_totale does not depend on the time.
+    status: No official answer known.
+  average-return:
+    kind: error
+    question: Does the average temperature of the water that goes back take into account how long each flow lasts?
+    where: Eq. 2690 against Eq. 2689, p. 1499, and Eq. 2802, p. 1521, against Eq. 2801, p. 1520
+    options:
+      as-printed:
+        says: No. It weights with the flows alone, as if all ran all the time.
+        effect: as-printed
+      flow-and-time:
+        says: Yes. Each flow counts with the part of the hour in which it runs, as in Eqs. 2689 and 2801.
+        sets:
+          poids_ECS: volume_ECS / one_hour
+          poids_CH: volume_CH / one_hour
+          poids_statique_ECS: volume_statique_ECS / one_hour
+          poids_statique_CH: volume_statique_CH / one_hour
+    chosen: flow-and-time
+    because: >
+      Reason C. The heading and the sentence ask for the average return over an hour, of the flow that the equation just before averages with the times. The heat that the network gives is that flow times the fall in temperature. With the printed weights this is not the heat that the modules took: a draw of three minutes, which needs a large flow, would set the return for the whole hour.
+      Against it, sheet 16.9 prints the same average without the time (Eq. 2870, p. 1537), where we make the same choice. Page 1488 speaks of an average weighted by the effective flows, which can mean either.
+    status: No official answer known. The chosen option departs from the print.
+  water-that-passes-by:
+    kind: gap
+    question: Does water that only keeps the smallest flow going warm the average return?
+    where: Eqs. 2690 and 2802, pp. 1499 and 1521, with Eq. 2689 and p. 1484
+    options:
+      not-counted:
+        says: No. Only water that passes a module counts, as printed.
+      comes-back-hot:
+        says: Yes. What is missing up to q_resid comes back as warm as it left.
+        sets:
+          poids_bipasse: 'max(0 * q_resid, q_resid - (volume_ECS + volume_CH + volume_statique_ECS + volume_statique_CH) / one_hour)'
+    chosen: not-counted
+    because: >
+      The equations have no term for it, and the table gives a fixed fall in temperature for the time in which the modules are not used (pp. 1486 and 1503). Against it, p. 1484 describes a valve at the top of the riser that lets water pass when the modules take none, and the sheet on shared heating pipes counts such water as warm as it left (Eq. 918, p. 602).
+      It counts only if q_resid is above the flow of the modules.
+    status: No official answer known.
+  hour-without-any-flow:
+    kind: gap
+    question: How warm does the water come back in an hour in which none passes a module?
+    where: Eq. 2690, p. 1499, and Eq. 2802, p. 1521, with the table on pp. 1486 and 1503
+    options:
+      as-printed:
+        says: The equation divides 0 by 0 and has no value.
+        effect: as-printed
+      fixed-fall:
+        says: Colder than it left by the fixed fall of the table, dT_reseau_mixte.
+        sets:
+          theta_out_prim: >
+            (poids_ECS * theta_out_prim_ECS + poids_CH * theta_out_prim_CH + poids_statique_ECS * theta_out_prim_statique_ECS + poids_statique_CH * theta_out_prim_statique_CH + poids_bipasse * theta_in_prim) / poids_total
+            if poids_total > 0 else theta_in_prim - dT_reseau_mixte
+      no-fall:
+        says: As warm as it left.
+        sets:
+          theta_out_prim: >
+            (poids_ECS * theta_out_prim_ECS + poids_CH * theta_out_prim_CH + poids_statique_ECS * theta_out_prim_statique_ECS + poids_statique_CH * theta_out_prim_statique_CH + poids_bipasse * theta_in_prim) / poids_total
+            if poids_total > 0 else theta_in_prim
+    chosen: fixed-fall
+    because: >
+      Reason B. The table describes this input as the fall in temperature while the shared pipes are kept warm and no module is used, which is this very case. Eqs. 2647 and 2748 use it for the return in the time at rest without a flow that keeps the exchanger warm. Against it, Eq. 918 (p. 602) lets the water of other shared pipes come back as warm as it left.
+    status: No official answer known.
+  recovered-heat-of-one-module:
+    kind: error
+    question: Is the loss from which the recovered heat of one module is taken that of one module or of all?
+    where: Eqs. 2693 and 2694, p. 1500, and Eqs. 2805 and 2806, p. 1521, against Eq. 2676, p. 1498
+    options:
+      as-printed:
+        says: Of all. The losses are already multiplied by the number of modules, and Eq. 2693 does so once more.
+        effect: as-printed
+      of-one:
+        says: Of one. The loss of all modules is divided by their number.
+        sets:
+          phi_module_par_mod: phi_module / Nb_mod
+    chosen: of-one
+    because: >
+      Reason C: with three modules or more, the rooms would receive more heat than the modules lose, where the page says 50 %. Table and equation call the result the heat of one module (p. 1488). A black square covers a spot above φmodule, where C_aux_gene has the mark mod for one module.
+      Against it, p. 1487 calls φmodule the total loss of “the module”. Sheet 16.9 has the same equations and we make the same choice there.
+    status: No official answer known.
+  electronics-that-warm-the-rooms:
+    kind: contradiction
+    question: Does half of the electricity of the modules warm the rooms too?
+    where: Eq. 2694, p. 1500, and Eq. 2806, p. 1521, against the sentence above Eq. 2693 and p. 1334
+    options:
+      as-printed:
+        says: Yes, like the losses.
+      losses-only:
+        says: No. Only the heat that the modules lose counts.
+        sets:
+          aux_recup_mod: 0 * C_aux_gene_mod
+    chosen: as-printed
+    because: >
+      The equation has the electricity inside its brackets in both parts of this sheet and in sheet 16.9 (Eq. 2874, p. 1537). It is written for these modules, while p. 1334 is a general rule. Against it, p. 1334 says that the electricity of the auxiliaries of the generation is not recoverable, and the sentence above Eq. 2693 speaks of 50 % of the losses only.
+      The difference is half of a few watts per flat.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: losses-only
+      against: 'The sentence above the equation on p. 1500 speaks of 50 % of the losses only. Page 1334 says that the electricity of the auxiliaries of the generation cannot be recovered as heat.'
+  more-than-the-whole-hour:
+    kind: error
+    question: For which part of the hour are the shared pipes of indirect modules warm?
+    where: Eq. 2807, p. 1521, against Eq. 2695, p. 1500, and the table on p. 1503
+    options:
+      as-printed:
+        says: For more than the whole hour. The page prints a “greater than” sign, which gives no value. It is not calculated here.
+        effect: not-calculated
+      the-whole-hour:
+        says: For the whole hour, 1.
+    chosen: the-whole-hour
+    because: Reasons A and B. The same line for direct modules has an equals sign, like that of sheet 16.9 (Eq. 2875, p. 1538), and the table limits the value to 1 (p. 1503).
+    status: No official answer known.
+  more-than-the-design-flow:
+    kind: gap
+    question: Can the pump use more than its power if the flow is above the design flow?
+    where: Eqs. 2698, 2699, 2810 and 2811, pp. 1501 and 1522
+    options:
+      as-printed:
+        says: Yes. Mod_circ can be above 1.
+      full-power-at-most:
+        says: No. Mod_circ is 1 at most.
+        sets:
+          Mod_circ: >
+            0 if id_circ == 'none' else (Mod_pertes if id_circ == 'constant-speed'
+            else (Mod_pertes * min(1, q_moyen / q_nom) ** (2 / 3) if id_circ == 'constant-pressure'
+            else Mod_pertes * (0.5 * min(1, q_moyen / q_nom) + 0.5 * min(1, q_moyen / q_nom) ** 2) ** (2 / 3)))
+    chosen: as-printed
+    because: >
+      No limit is printed, and the table gives limits for Mod_pertes but none for Mod_circ (pp. 1486 and 1503). The same choice as in hot-water-substation-of-a-dwelling and temperatures-of-the-heating-pipes. It arises only if q_nom is entered too small for the average flow of an hour.
+    status: No official answer known.
+  surroundings-warmer-than-the-module:
+    kind: gap
+    question: Can a module take heat from the space in which it stands?
+    where: Eqs. 2676, 2679, 2683, 2686, 2786, 2790, 2794 and 2798, pp. 1498 to 1520, against Eq. 2815, p. 1524
+    options:
+      as-printed:
+        says: Yes. The loss is then negative.
+      not-below-0:
+        says: No. Each loss is at least 0, as in the equations for the shared pipes.
+        sets:
+          phi_module_ECS_CH: 'Nb_mod * Temps_ECS_CH * max(0, flux_ECS_CH) / (1 + H_chaud_ECS_CH / H_module)'
+          phi_module_ECS: 'Nb_mod * Temps_ECS_seule * max(0, flux_ECS) / (1 + H_chaud_ECS / H_module)'
+          phi_module_CH: 'Nb_mod * Temps_CH_seul * max(0, flux_CH) / (1 + H_chaud_CH / H_module)'
+          phi_module_statique: 'Nb_mod * Temps_statique * max(0, flux_statique) / (1 + H_chaud_statique / H_module) if maintien_ECS + maintien_CH_eff > 0 else 0 * Q_puisage'
+    chosen: as-printed
+    because: >
+      No limit is printed here, while the same sheet has one for the pipes. The water in a module is warmer than 25 °C on average, so it takes a module in a hot attic or outdoors in summer.
+    status: No official answer known.
+
+domain:
+  - { require: count(ds) >= 1, because: 'a module is always connected to a heating network with water (pp. 1489 and 1507)' }
+  - { require: Mod_pertes_ds >= 0 and Mod_pertes_ds <= 1, per: ds, because: it is a part of the hour }
+  - { require: Temps_ECS >= 0 and Temps_ECS <= one_hour, because: 'pp. 1493 and 1510 ask for an error message if the draws last longer than the hour' }
+  - { require: q_prim_ECS >= 0 and q_prim_CH >= 0, because: a flow has one direction }
+  - { require: Q_prim_CH >= 0, because: heating does not take heat from the rooms }
+  - { require: Q_prim_CH == 0 or (q_prim_CH > 0 and Temps_CH_moyen > 0), because: rooms are heated by water that flows for some time }
+  - { require: Q_prim_CH > 0 or q_prim_CH == 0, because: 'without a demand no water flows to the heating (Eq. 854, p. 575)' }
+  - { require: Temps_ECS > 0 or q_prim_ECS == 0, because: 'without a draw no water flows to the hot water exchangers (Eqs. 2635 and 2638, p. 1492)' }
+  - { require: theta_out_prim_ECS <= theta_in_prim and theta_out_prim_CH <= theta_in_prim, because: water does not come back warmer than it left }
+  - { require: theta_in_prim > theta_vc, because: 'warm water has to be warmer than the rooms. The tables ask for more, above 50 °C (pp. 1485 and 1502), which the two components before this one check' }
+  - { require: Nb_mod >= 1 and floor(Nb_mod) == Nb_mod, because: it is a number of boxes }
+  - { require: maintien_ECS == 0 or maintien_ECS == 1, because: it is an indicator }
+  - { require: maintien_CH == 0 or maintien_CH == 1, because: it is an indicator }
+  - { require: q_maintien_echangeur_ECS >= 0 and q_maintien_echangeur_CH >= 0, because: a flow has one direction }
+  - { require: maintien_ECS == 0 or theta_out_prim_maintien_ECS <= theta_in_prim, because: water that keeps an exchanger warm does not come back warmer than it came }
+  - { require: maintien_CH_eff == 0 or theta_out_prim_maintien_CH <= theta_in_prim, because: the same for the heating exchanger }
+  - { require: dT_reseau_mixte >= 0, because: 'the table gives 0 as its limit (pp. 1486 and 1503)' }
+  - { require: ep_iso_ech_ECS >= 0 and ep_iso_ech_CH >= 0, because: a thickness is not negative }
+  - { require: lambda_iso_ech_ECS > 0 and lambda_iso_ech_CH > 0, because: 'the resistance divides by it. Without insulation or without the exchanger give any positive number' }
+  - { require: U_ECS >= 0 and L_ECS >= 0 and U_mixte >= 0 and L_mixte >= 0 and U_chauffage >= 0 and L_chauffage >= 0, because: a warm pipe does not take heat from colder air and a length is not negative }
+  - { require: R_module >= 0, because: a resistance is not negative }
+  - { require: P_aux_fct >= 0 and P_aux_arret >= 0, because: electronics use electricity }
+  - { require: q_resid >= 0, because: a flow has one direction }
+  - { require: "q_nom > 0 or id_circ == 'none' or id_circ == 'constant-speed'", because: the equations for a pump of variable speed divide by it }
+
+properties:
+  - name: the four parts make one hour
+    zero: Temps_ECS_CH + Temps_ECS_seule + Temps_CH_seul + Temps_statique - one_hour
+  - name: the draws last as long as the taps are open
+    zero: Temps_ECS_CH + Temps_ECS_seule - Temps_ECS
+  - name: alternate modules never do both at once, and heat in the time that is left
+    when: production == 'alternate' and Q_prim_CH > 0
+    zero: Temps_CH_seul - min(Temps_CH_moyen, one_hour - Temps_ECS) + Temps_ECS_CH
+  - name: simultaneous modules heat as long as the networks run
+    when: production == 'simultaneous' and Q_prim_CH > 0
+    zero: Temps_ECS_CH + Temps_CH_seul - Temps_CH_moyen
+  - name: the modules take from the pipes what the taps get, what the rooms get and what they lose
+    zero: Q_totale - rho_eau * Cp_eau * q_prim_ECS * (theta_in_prim - theta_out_prim_ECS) * Temps_ECS - Q_prim_CH - phi_module
+  - name: if the average flow is that of the modules, the water that goes back carries the heat that the four flows leave
+    when: q_moyen > q_resid
+    zero: >
+      q_moyen * one_hour * theta_out_prim - q_prim_ECS * Temps_ECS * theta_out_prim_ECS - q_prim_CH * (Temps_ECS_CH + Temps_CH_seul) * theta_out_prim_CH
+      - Nb_mod * maintien_ECS * q_maintien_echangeur_ECS * (one_hour - Temps_ECS) * theta_out_prim_maintien_ECS
+      - Nb_mod * maintien_CH_eff * q_maintien_echangeur_CH * (one_hour - Temps_ECS_CH - Temps_CH_seul) * theta_out_prim_maintien_CH
+  - name: no more heat leaves a module than its shell lets through at the temperature of the shared pipes
+    when: theta_in_prim >= theta_amb
+    true: phi_module <= Nb_mod * S_module / (2 * R_si + R_module) * (theta_in_prim - theta_amb) * one_hour
+  - name: heating pipes alone lose their heat to the air of the module and then through the shell
+    when: production == 'simultaneous' and Temps_ECS == 0 and maintien_ECS == 0 and maintien_CH_eff == 0 and id_fonction == 'direct' and H_mixte == 0 and H_chauffage > 0
+    zero: phi_module * (1 / H_chauffage + (2 * R_si + R_module) / S_module) - Nb_mod * Temps_CH_seul * ((theta_in_prim + theta_out_prim_CH) / 2 - theta_amb)
+  - name: at rest with only the hot water exchanger warm, its side and the common pipes lose heat at one temperature
+    when: maintien_ECS == 1 and id_fonction == 'direct'
+    zero: phi_module_statique * (1 + (H_ech_ECS + H_ECS + H_mixte) * (2 * R_si + R_module) / S_module) - Nb_mod * Temps_statique * (H_ech_ECS + H_ECS + H_mixte) * ((theta_in_prim + theta_out_prim_maintien_ECS) / 2 - theta_amb)
+  - name: modules in which nothing is kept warm lose nothing at rest
+    when: Temps_statique == one_hour and maintien_ECS == 0 and maintien_CH_eff == 0
+    true: phi_module == 0 and Q_totale == 0
+  - name: the water never comes back warmer than it left
+    true: theta_out_prim <= theta_in_prim
+  - name: if no water passes a module, it comes back colder by the fixed fall
+    when: poids_total == 0
+    zero: theta_in_prim - theta_out_prim - dT_reseau_mixte
+  - name: the flow is never below the smallest flow
+    true: q_moyen >= q_resid
+  - name: half of what modules in the heated volume lose and use warms the rooms
+    when: position == 'inside'
+    zero: 2 * phi_recup - phi_module - C_aux_gene
+  - name: modules outside the heated volume warm no room
+    when: position == 'outside'
+    true: phi_recup == 0
+  - name: outside with a factor of 0 the modules lose what they lose inside
+    when: position == 'outside' and b_therm == 0
+    zero: theta_amb - theta_vc
+  - name: outdoors the air around the modules is the outdoor air
+    when: position == 'outside' and b_therm == 1
+    zero: theta_amb - theta_ext
+  - name: electronics that use the same all the time do not depend on the use
+    when: P_aux_fct == P_aux_arret
+    zero: C_aux_gene - Nb_mod * P_aux_fct * one_hour
+  - name: a pump of constant speed runs at full power, and no pump uses nothing
+    true: "Mod_pertes == 1 and (id_circ != 'none' or Mod_circ == 0) and (id_circ != 'constant-speed' or Mod_circ == 1)"
+  - name: the power of a pump with constant pressure follows the flow
+    when: id_circ == 'constant-pressure'
+    zero: Mod_circ ** 3 * q_nom ** 2 - q_moyen ** 2
+  - name: a pump that lowers the pressure does the same with the mean of the flow and its square
+    when: id_circ == 'reduced-pressure'
+    zero: Mod_circ ** 3 * 4 * q_nom ** 4 - (q_moyen * q_nom + q_moyen ** 2) ** 2
+  - name: twice the modules, the heat and the flows give twice the energy at the same temperatures and times
+    scale: { by: '2', of: [Nb_mod, q_prim_ECS, q_prim_CH, Q_prim_CH, q_resid, q_nom], grows: [q_moyen, phi_module, Q_totale, C_aux_gene, phi_recup] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed.

@@ -1,0 +1,110 @@
+id: floor-area-shares-of-a-generation
+title: Share of each group in the heat that a boiler room gives off to the building
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.17.3.3, Eqs. 988 and 989
+  sheet: 8.17 C_GEN_Gestion/régulation de la génération
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A boiler or tank inside the heated part of a building loses heat, and that heat warms the rooms. If it serves several groups of rooms, the method gives each group a fixed part, by floor area. Groups in another building get nothing.
+how_often: { is: once, page: 666 }
+how_to_use: >
+  Run it once for each generation, the text's word for heaters that work together (p. 653). Rat_surf goes to recovered-losses as Rat_surf_gen: for each group its own element.
+  List each group that the generation serves with at least one service, once. A group with several networks or services still counts once. Groups that the generation does not serve are not listed.
+  The energy that the generation uses is not shared in this way, but by demand: see demand-shares-of-a-generation.
+  If no group that it serves lies in its building, all shares are 0 and the heat warms nobody. If the generation stands outside the heated volume, its phi_vc_tot in generation-totals is 0, and the shares have no effect.
+
+indexes:
+  group: { meaning: 'one group of rooms that the generation serves' }
+
+inputs:
+  A_gr: { unit: m**2, per: group, meaning: 'floor area of the group (Table 110, p. 658). See the reading which-floor-area' }
+  dans_batiment: { unit: choice, per: group, one_of: ['yes', 'no'], meaning: 'whether the group lies in the building where the generation stands, printed bat. The name is ours' }
+
+equations:
+  A_bat: { unit: m**2, eq: '988', page: 666, is: "sum_over(group, A_gr if dans_batiment == 'yes' else 0 * A_gr)", meaning: 'floor area over which the heat is shared, the sum below the line in Eq. 988. The name is ours. See the reading groups-in-another-building' }
+  Rat_surf: { unit: '1', per: group, eq: '988, 989', page: 666, is: "A_gr / A_bat if dans_batiment == 'yes' else 0", meaning: 'share of the group, printed Ratsurf with gen,gr above' }
+
+outputs: [Rat_surf]
+
+readings:
+  groups-reached-by-air-only:
+    kind: gap
+    question: Does the generation serve a group that gets its heat or cold only through an air handling unit?
+    where: Eq. 988, p. 666, with p. 656
+    options:
+      served:
+        says: Yes. List the group.
+      not-served:
+        says: No. Leave it out of the list. The other groups then get its part.
+        effect: elsewhere
+        in: caller
+    chosen: served
+    because: >
+      Page 656 counts the networks of air handling units among the shared networks of the whole sheet. Against it, no page says that such a group is served by the generation. The input decides, so no formula changes.
+    status: No official answer known. No effect without such a unit.
+  groups-in-another-building:
+    kind: contradiction
+    question: Do served groups in another building count in the floor area over which the heat is shared?
+    where: Eq. 988, p. 666, against the description of the ratio in Table 110, p. 659
+    options:
+      left-out:
+        says: No. Only the groups in the building where the generation stands.
+      all-served:
+        says: Yes. Every group that the generation serves counts and gets its part, also in another building.
+        sets:
+          A_bat: sum_over(group, A_gr)
+          Rat_surf: A_gr / A_bat
+    chosen: left-out
+    because: >
+      Eq. 988 prints both conditions below the sum, and the sentence above it says that the heat is shared among the groups that belong to this building and are served. Eq. 989 gives every other group 0. The table is shorter: it speaks of the whole area that the generation serves, and names no building.
+    in_2012: The same equation and sentence (Eqs. 1040 and 1041, p. 645).
+    status: The text itself settles it.
+  which-floor-area:
+    kind: gap
+    question: Which floor area of a group counts?
+    where: Agr in Table 110, p. 658, and Eq. 988, p. 666
+    options:
+      whole-group:
+        says: The useful floor area of the whole group, as in the other sheets on heat.
+      served-part:
+        says: Only the part that the heaters of this generation serve, for example without a bathroom that has an electric radiator.
+        effect: elsewhere
+        in: caller
+    chosen: whole-group
+    because: >
+      The table calls it the total area of the group that the generation serves, and Eqs. 990 to 992 have other symbols for areas served. It does not say useful area. Against it, the words can also be read as the area that is served. The input decides, so no formula changes.
+    in_2012: The same symbol in Eq. 1040, p. 645.
+    status: No official answer known.
+
+domain:
+  - { require: count(group) >= 1, because: a generation serves something }
+  - { require: A_gr > 0, per: group, because: 'a group has a floor, also in another building' }
+
+properties:
+  - name: the groups in the building share all of the heat
+    when: "sum_over(group, 1 if dans_batiment == 'yes' else 0) > 0"
+    zero: 'sum_over(group, Rat_surf) - 1'
+  - name: a group in another building gets nothing
+    per: group
+    when: "dans_batiment == 'no'"
+    true: Rat_surf == 0
+  - name: a group in the building gets something, and no more than everything
+    per: group
+    when: "dans_batiment == 'yes'"
+    true: Rat_surf > 0 and Rat_surf <= 1
+  - name: every square metre in the building gets the same
+    when: "sum_over(group, 0 if dans_batiment == 'yes' else 1) == 0"
+    zero: 'max_over(group, Rat_surf / A_gr) - min_over(group, Rat_surf / A_gr)'
+  - name: twice the floor area everywhere changes nothing
+    scale: { by: '2', of: [A_gr], grows: [] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

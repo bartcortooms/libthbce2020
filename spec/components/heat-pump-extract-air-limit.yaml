@@ -1,6 +1,6 @@
 id: heat-pump-extract-air-limit
 title: Greatest power of a heat pump that works on extract air
-version: 0.1.1
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -13,24 +13,25 @@ source:
 summary: >
   The ventilation throws out only a small stream of air. A heat pump can cool that stream no further than a limit, so it cannot take more than a certain amount of heat from it. This component gives that
   amount, and the power that the machine can then deliver. The machine delivers more than it takes, because the electricity it uses becomes heat too. With the small flow of a home, that can be less than the machine could deliver on outdoor air.
+how_often: { is: hour }
 how_to_use: >
-  Run it for an electric machine on extract air only, once per hour and per service, between the full-load performance and the load of the hour. Outdoor air and the air of an unheated space have no such limit: the sheet names only extract air. See the reading kinds-of-machine.
+  Run it only for an electric machine from extract air to fresh air, for heating or cooling, or from extract air to hot water, once per hour and per service, between the full-load performance and the load of the hour. Outdoor air and the air of an unheated space have no such limit: the sheet names only extract air. See the reading kinds-of-machine.
   Order within the hour: heat-pump-air-source; full load, which gives Pabs_pc and the product Pabs_pc × COP_pc; this component; then the smaller of that product and Pfou_source_amont_maxi (Eqs. 1291 and 1292, p. 813).
-  The component for the full load does not exist yet. It must give Pfou_pc_brut and Pabs_pc, both in W and for one machine, and take Pfou_source_amont_maxi.
+  heat-pump-at-full-load gives Pfou_pc_brut and Pabs_pc. heat-pump-in-an-hour takes Pfou_source_amont_maxi and does the comparison.
   Equation 1291 prints Pprev in place of Pfou, a slip: Eq. 1292 and the sentence below them have Pfou.
-  Equation 1291 lowers the heat of the machine and not its electricity, while Eq. 1455 assumes that both fall together. This changes the electricity in every hour in which the air is the limit. It is a question for the component that uses the limit, not for this one.
+  Equation 1291 lowers the heat of the machine and not its electricity, while Eq. 1455 assumes that both fall together. This changes the electricity in every hour in which the air is the limit. See the reading electricity-when-the-air-is-the-limit of heat-pump-in-an-hour.
 
 constants:
   C_pa: { unit: J/(kg*K), value: '1006', table: '243', page: 918, meaning: 'specific heat of air. The table prints Ca and the equations Cpa. Water vapour that condenses on the cold side is not counted' }
 
 inputs:
   service: { unit: choice, one_of: [heating, hot-water, cooling], meaning: 'what the machine does in this run. Printed Idfougen: 1, 3 or 2 (Table 243, p. 916). See the reading machine-for-several-services' }
-  q_m_air_extrait: { unit: kg/s, from: extract-fan, meaning: 'mass flow of the stale air, as a positive number. For a system that also blows air in it is q_m_air_extrait of balanced-ventilation-of-a-dwelling. Without any flow the temperature of the air has no value (Eq. 652, p. 408), but the limit is 0 with any number. See the reading air-for-several-uses' }
+  q_m_air_extrait: { unit: kg/s, from: [balanced-ventilation-with-recirculated-air.q_m_air_extrait_recalcule, balanced-ventilation-with-a-heat-pump.q_m_air_extrait_recalcule, extract-fan, balanced-ventilation-of-a-dwelling], take: one, meaning: 'mass flow of the stale air, as a positive number. For a system that also blows air in it is q_m_air_extrait of balanced-ventilation-of-a-dwelling, and for one with a heat pump q_m_air_extrait_recalcule of balanced-ventilation-with-a-heat-pump, or of balanced-ventilation-with-recirculated-air for a unit that recirculates air. Without any flow the temperature of the air has no value (Eq. 652, p. 408), but the limit is 0 with any number. See the reading air-for-several-uses' }
   R_dim: { unit: '1', meaning: 'number of equal machines that share the air (Table 243, p. 916)' }
   theta_amont: { unit: degC, from: heat-pump-air-source, meaning: temperature of the air before the machine }
   T_air_lim: { unit: degC, meaning: 'lowest temperature to which the machine may cool the air when it heats, or highest temperature to which it may warm the air when it cools (Table 243, p. 916). See the readings machine-without-a-limit and one-limit-for-two-services' }
-  Pfou_pc_brut: { unit: W, meaning: 'heat, or cold, that one machine gives at full load at the temperatures of this hour, before any limit (Eqs. 1289 and 1290, p. 813). See the readings which-full-load-power and time-left-after-hot-water' }
-  Pabs_pc: { unit: W, meaning: 'electricity that one machine uses then (Eq. 1286, p. 812). Table 243 (p. 914) gives it no unit, only “réel”. Page 754 gives W. See the reading standby-power' }
+  Pfou_pc_brut: { unit: W, from: heat-pump-at-full-load, meaning: 'heat, or cold, that one machine gives at full load at the temperatures of this hour, before any limit (Eqs. 1289 and 1290, p. 813). See the readings which-full-load-power and time-left-after-hot-water' }
+  Pabs_pc: { unit: W, from: heat-pump-at-full-load, meaning: 'electricity that one machine uses then (Eq. 1286, p. 812). Table 243 (p. 914) gives it no unit, only “réel”. Page 754 gives W. See the reading standby-power' }
 
 equations:
   q_m_air_extrait_act: { unit: kg/s, eq: '1453', page: 929, is: q_m_air_extrait / R_dim, meaning: 'air for one machine' }
@@ -57,14 +58,22 @@ readings:
     options:
       every-machine-on-extract-air:
         says: Every one. What counts is that its source is extract air.
+        effect: elsewhere
+        in: caller
       named-kinds-only:
-        says: Only extract air to fresh air (Sys_Thermo_Ch or Fr = 3) and extract air to hot water (Sys_Thermo_ECS = 2). Do not run this component for another kind.
-    chosen: every-machine-on-extract-air
+        says: Only extract air to fresh air (Sys_Thermo_Ch or Fr = 3) and extract air to hot water (Sys_Thermo_ECS = 2). For another kind do not run this component.
+    chosen: named-kinds-only
     because: >
-      Page 1708 connects a heater described as outdoor air to recycled air (Sys_Thermo_Ch = 2) to a source of extract air, and says that the limit of the maker is used. Under the conditions of p. 929 that value would do nothing. The heading on p. 929 names the source only, and for heating the list on p. 749 has no other kind on extract air.
-      Against it, pp. 813 and 929 both name the kinds, and p. 1708 may give a value for the source without asking whether a formula uses it. The caller decides, so no formula changes.
+      The formulas on p. 929 stand under conditions that name the kinds: extract air to fresh air, for heating and for cooling, and extract air to hot water. Page 813 repeats the same closed list where the limit is applied (Eqs. 1291 and 1292), and Table 243 (p. 916) lists the same three.
+      The heading on p. 929 and its first sentence speak of machines on extract air in general, but the conditions say which. Page 1708 connects a heater from outdoor air to recycled air to a source of extract air, and says that the limit of the maker is used. With our choice that value has no use there.
+      The caller decides, so no formula changes. Two judges who saw only the pages chose this apart from each other, 62 and 80 % sure.
     in_2012: Page 880 has the same heading and the same conditions.
     status: No official answer known. It matters only for ventilation units with a built-in heat pump whose maker gives a limit. For the water heater of a home the options are equal.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: every-machine-on-extract-air
+      against: 'Page 1708 gives the limit of the maker to a machine of another kind (Sys_Thermo_Ch = 2) on extract air. The heading on p. 929 speaks of all machines on extract air.'
   cop-of-one-or-less:
     kind: gap
     question: What is the limit for a machine that gives no more heat than the electricity it uses?
@@ -72,6 +81,7 @@ readings:
     options:
       as-printed:
         says: The equation divides by zero, or gives a negative power.
+        effect: as-printed
       no-limit:
         says: There is none, because the machine takes no heat from the air. Its own full-load power is returned, which leaves the minimum of Eq. 1291 unchanged.
         sets:
@@ -93,6 +103,8 @@ readings:
         says: Before it, the product of Pabs,pc and COPpc of Eq. 1289.
       after-the-limit:
         says: After it. Pass the result of Eq. 1291 from a first round, and calculate again.
+        effect: elsewhere
+        in: caller
     chosen: before-the-limit
     because: >
       Equation 1291 gives the limited power the same name as Eq. 1289, so the names alone leave a circle. Each further round raises the limit, because the electricity stays the same while the heat falls. Table 243 describes the input as the power without the limits of use, and p. 813 says that the limit depends on COPpc. Against it, p. 754 describes the same symbol as the power with the limits taken into account.
@@ -107,10 +119,12 @@ readings:
         says: No. Pass the product of Eq. 1289.
       time-left:
         says: Yes. Pass the result of Eq. 1293, which multiplies the product by the part of the hour that is left.
+        effect: elsewhere
+        in: caller
     chosen: whole-hour
     because: >
       Equation 1455 turns heat from the air into heat for the house by the factor COP / (COP − 1), which belongs to two powers at the same moment. Equation 1293 reduces the heat and not the electricity. The factor then grows, and becomes negative once the time left is below 1 / COP. Page 813 says too that the limit
-      depends on COPpc. Against it, Eq. 1293 gives the reduced value the same name. The text does not say how Eqs. 1291 and 1293 go together. If the second simply replaces the first, the air does not limit the heating at all. That is for the component of the full load. The input decides, so no formula changes.
+      depends on COPpc. Against it, Eq. 1293 gives the reduced value the same name. The text does not say how Eqs. 1291 and 1293 go together. If the second simply replaces the first, the air does not limit the heating at all. See the reading air-limit-in-the-time-left of heat-pump-in-an-hour. The input decides, so no formula changes.
     status: No official answer known. No effect on a machine with one service.
   air-for-several-uses:
     kind: gap
@@ -121,6 +135,7 @@ readings:
         says: Yes. Only equal machines share the air. Pass the whole flow every time.
       shared:
         says: No. Pass to each run only its part of the flow. No page says how to divide it.
+        effect: not-calculated
     chosen: all-for-each
     because: The equations stand as printed, and only R_dim divides the flow. Against it, the same heat can then be taken from the air twice. The input decides, so no formula changes.
     in_2012: Eq. 1299, p. 880, divides by the same number only.
@@ -134,6 +149,7 @@ readings:
         says: Use −99 °C for heating and hot water, and 99 °C for cooling.
       must-be-known:
         says: The value is always needed. Without it there is no result.
+        effect: not-calculated
     chosen: no-real-limit
     because: >
       Page 1708 gives these two numbers for ventilation units with a built-in heat pump: −99 °C for heating if the control does not limit the air, and 99 °C for cooling in every case. It says so for that product only, and we use it for others in want of anything else. The flow then still limits the machine a little: air at 20 °C could be cooled by 119 K. The input decides,
@@ -149,6 +165,8 @@ readings:
         says: Two, the lowest temperature for heating and the highest for cooling. Pass the one that belongs to the service.
       one-value:
         says: One number serves both. With 5 °C for heating the machine could then never cool.
+        effect: elsewhere
+        in: caller
     chosen: one-for-each
     because: >
       The table gives the one symbol two meanings, a minimum and a maximum, and no single number does for both. Page 1708 describes two sources for a ventilation unit that heats and cools, each with its own limit. It says so for that product only. The input decides, so no formula changes.
@@ -163,6 +181,8 @@ readings:
         says: Yes. Run this component for each service in turn.
       no-limit:
         says: No. Page 929 has conditions for the numbers 1, 2 and 3 only. Do not run this component for such a machine.
+        effect: elsewhere
+        in: caller
     chosen: each-service
     because: >
       Page 753 numbers these machines 4 to 6, which p. 929 does not mention. But p. 813 gives the limit for every generator on extract air, by the kind of machine and with one line for each service, and has no condition on that number. The air is no warmer for a machine with two services.
@@ -176,6 +196,8 @@ readings:
         says: Yes. Pass Pabs,pc as it is.
       left-out:
         says: No. Pass the power of the compressor, Pabs,pc minus Waux,0 of Eq. 1300.
+        effect: elsewhere
+        in: caller
     chosen: included
     because: >
       Equation 1455 and Table 243 (p. 914) name Pabs,pc, and p. 816 takes the standby power off only later. Against it, Eqs. 1332 and 1333 calculate the heat taken from the air without the standby power, which does not reach the water or the room. The difference is about 1 % of the limit with a COP of 3 and a standby power of 2 %.

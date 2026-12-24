@@ -1,0 +1,139 @@
+id: ventilation-by-opening-windows
+title: Air of a group that is ventilated by opening its windows
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.7.3, Eqs. 715 to 718, with 5.6.3.1.1 and 5.6.3.4.5, Eqs. 133 and 162 to 164
+  sheet: 6.7 C_VEN_Ventilation_naturelle_par_ouverture_de_fenêtres
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Some rooms have no ventilation system: their users open the windows to let in the air that hygiene demands. All windows of the group are described as one. This component gives the temperature, the humidity and the mass of that air for one hour.
+  It is not the opening of windows to cool a home in summer, which is in window-airflow.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each group that is ventilated in this way. The flow comes from sheet 6.2: see the reading where-the-flow-comes-from.
+  Pass q_m_spec_souffle and q_m_spec_repris to zone-air-balance, where they cancel, and q_m_aeration to window-airflow. That component takes the larger of this air and the air of summer cooling, so do not also give this air to air-entering-a-group: see its reading airing-by-windows.
+
+constants:
+  s_per_h: { unit: s/h, value: '3600', eq: '162', page: 156, meaning: 'the printed 3600, seconds in an hour. The name is ours' }
+  rho_ref: { unit: kg/m**3, value: '1.2', table: '21', page: 141, meaning: reference density of air at 19 °C }
+  theta_ref: { unit: degC, value: '19', table: '21', page: 141, meaning: reference temperature }
+  T_0: { unit: K, value: '273', eq: '133', page: 142, meaning: the printed 273 that turns °C into kelvins }
+  M_a: { unit: g, value: '28.976', table: '21', page: 141, meaning: mass of one mole of air }
+  M_w: { unit: g, value: '18', table: '21', page: 141, meaning: mass of one mole of water }
+
+inputs:
+  q_spec_souffle: { unit: m**3/h, meaning: 'air that enters through the windows of the group (Table 68, p. 430). Not negative. Give the flow of sheet 6.2, with its factor Cfenb and its hours without people. See the reading where-the-flow-comes-from' }
+  I_climatique: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether this air first passes a buffer space, such as a glazed veranda (p. 431)' }
+  T_air_out: { unit: degC, meaning: 'temperature of the air that leaves that buffer space (Table 68, p. 430). Used with yes only. The sheet does not say which result of which sheet it is' }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }
+  we: { unit: '1', from: outdoor-climate, meaning: 'kg of water vapour per kg of dry outdoor air, printed ωext. The altitude correction of p. 31 has no lower limit, so it can come out slightly below 0' }
+
+equations:
+  T_AN: { unit: degC, eq: 715 and 716, page: 431, is: "T_air_out if I_climatique == 'yes' else theta_ext", meaning: temperature of the air that reaches the window }
+  T_air_souffle: { unit: degC, eq: '717', page: 431, is: T_AN, meaning: temperature of the air that enters }
+  omega_air_souffle: { unit: '1', eq: '718', page: 431, is: we, meaning: 'kg of water vapour per kg of dry air in the air that enters. See the reading humidity-after-a-buffer-space' }
+  rho_air_souff: { unit: kg/m**3, eq: '133', page: 142, is: rho_ref * (T_0 + theta_ref) / (T_0 + T_air_souffle) * ((1 + omega_air_souffle) / (1 + omega_air_souffle * (M_a / M_w))), meaning: density of the air that enters }
+  q_m_spec_souffle: { unit: kg/s, eq: '162', page: 156, is: rho_air_souff * s_per_h**(-1) * q_spec_souffle, meaning: mass flow that enters }
+  q_m_spec_repris: { unit: kg/s, eq: '163', page: 156, is: -q_m_spec_souffle, meaning: 'mass flow that leaves through the same windows, negative' }
+  q_m_aeration: { unit: kg/s, eq: '164', page: 156, is: q_m_spec_souffle, meaning: the same air under the name that the calculation of the windows uses }
+
+outputs: [T_air_souffle, omega_air_souffle, q_m_spec_souffle, q_m_spec_repris, q_m_aeration]
+
+readings:
+  where-the-flow-comes-from:
+    kind: gap
+    question: Which flow enters through the windows?
+    where: §6.7.1, p. 429, which announces the flows, and Table 68, p. 430, which lists the same flow as an input and as an output
+    options:
+      sheet-6-2:
+        says: That of sheet 6.2. The caller supplies it. No formula changes.
+      calculated-here:
+        says: One from the size of the windows and the weather. Not calculated here, because no equation of the sheet gives it.
+        effect: not-calculated
+    chosen: sheet-6-2
+    because: >
+      Page 431 has equations for the temperature and the humidity only. Sheet 6.2 says that it treats this kind of ventilation too (pp. 331, 336 and 338). There the flow is the one demanded for hygiene, in occupied and in empty hours, times the factor Cfenb, which is 1.7 (pp. 328 and 338), without leaks of ducts (Table 59, p. 339).
+      Whether people are in (Ivent, in Table 68 without a use on p. 431) acts through that flow too. For the Bbio, p. 338 has a factor CdepBbio of 1. That concerns the imaginary system of the Bbio, not this one.
+    status: Read in both sheets.
+  humidity-after-a-buffer-space:
+    kind: gap
+    question: Does the air keep the humidity of outdoors when it has passed a buffer space?
+    where: Eq. 718, p. 431, which has no condition, beside Eqs. 715 and 716, which have one
+    options:
+      outdoors:
+        says: Yes.
+      of-the-buffer-space:
+        says: No, it takes that of the buffer space. Not calculated here, because no page of the sheet gives one.
+        effect: not-calculated
+    chosen: outdoors
+    because: Equation 718 prints it for every case. A buffer space without sources of water changes the temperature and not the kg of water per kg of dry air.
+    in_2012: Eq. 832, p. 459, is the same.
+    status: Read in the equation.
+  calculations-that-use-it:
+    kind: contradiction
+    question: Which calculations use this sheet?
+    where: §6.7.2, p. 430, which names the Cep only
+    options:
+      consumption-and-summer:
+        says: Consumption (Th-C) and the summer indicator Th-D, with the installed system. Not the Bbio.
+      consumption-only:
+        says: Consumption only. The caller then needs another flow for Th-D.
+        effect: elsewhere
+        in: caller
+    chosen: consumption-and-summer
+    because: Th-D has the installed system (the reading system-in-th-d of extract-ventilation-of-a-dwelling), and the Bbio an imaginary one (sheet 6.1, p. 321). Against it, p. 430 names the Cep and no other.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: consumption-only
+      against: 'Page 430 names the calculation of energy consumption as the use of this sheet and does not name summer comfort.'
+  mass-through-a-buffer-space:
+    kind: wording
+    question: Which density has air that comes through a buffer space?
+    where: ρair_souff in Eq. 162, p. 156
+    options:
+      as-it-enters:
+        says: That at the temperature at which it enters the group.
+      outdoors:
+        says: That of the outdoor air.
+        sets:
+          rho_air_souff: rho_ref * (T_0 + theta_ref) / (T_0 + theta_ext) * ((1 + omega_air_souffle) / (1 + omega_air_souffle * (M_a / M_w)))
+    chosen: as-it-enters
+    because: The symbol in Eq. 162 is that of the air blown in, and Eq. 717 gives this air the temperature after the buffer space. Without a buffer space both are the same.
+    status: Read in the equations.
+
+domain:
+  - { require: q_spec_souffle >= 0, because: 'it is a flow that enters (p. 136)' }
+  - { require: theta_ext > -T_0 and T_air_out > -T_0, because: the density divides by the temperature in kelvins }
+  - { require: we > -(M_w / M_a), because: 'Eq. 133 divides by 1 + ω × Ma/Mw. A value slightly below 0 is accepted, because the outdoor air can have one' }
+
+properties:
+  - name: as much air leaves as enters
+    zero: q_m_spec_souffle + q_m_spec_repris
+  - name: the windows get all this air
+    zero: q_m_aeration - q_m_spec_souffle
+  - name: without a buffer space it is outdoor air
+    when: I_climatique == 'no'
+    zero: T_air_souffle - theta_ext
+  - name: with a buffer space it has the temperature of that space
+    when: I_climatique == 'yes'
+    zero: T_air_souffle - T_air_out
+  - name: a buffer space adds no water
+    zero: omega_air_souffle - we
+  - name: twice the volume is twice the mass
+    scale: { by: '2', of: [q_spec_souffle], grows: [q_m_spec_souffle, q_m_spec_repris, q_m_aeration] }
+  - name: at the same pressure a volume holds as many moles of moist air as of dry air
+    zero: >
+      q_m_spec_souffle / (1 + we) * (1 / M_a + we / M_w) * (T_0 + T_air_souffle)
+      - q_spec_souffle / s_per_h * rho_ref / M_a * (T_0 + theta_ref)
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Sums, products and a few quotients. Nothing is rounded.

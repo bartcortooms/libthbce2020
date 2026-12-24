@@ -1,0 +1,16 @@
+The slow storage as printed: as-printed for the resistance, the sums of the means and a mass without a link	long-heat-storage.slow-mass-with-more-exchange-area=as-printed long-heat-storage.hours-in-the-means=as-printed long-heat-storage.mass-without-any-link=as-printed
+The solar factors e in all hours of Th-D, for walls and for thermal bridges	opaque-walls.what-selects-the-solar-factor=kind-of-calculation thermal-bridges.what-selects-the-solar-factor=kind-of-calculation
+The hours of the limit and of the windows both by the start (the windows already are)	summer-comfort-limit.start-or-end-of-the-hour=start
+The same, both by the end (the limit already is)	window-opening.start-or-end-of-the-hour=end
+No cooling season in Th-D, and Table 34 only in it	season-of-the-day.cooling-season-in-summer-comfort=never shutter-closing.hot-days-outside-the-cooling-season=cooling-season
+The limit of sheet 4.5, and the mean temperature of the hour as there	summer-comfort-limit.same-as-the-comfort-indicators=sheet-4-5 summer-degree-hours.end-or-mean=mean
+Everything as in the Bbio that a caller can choose: ventilation, emitter, no recovered losses	extract-ventilation-of-a-dwelling.system-in-th-d=as-the-bbio heating-and-cooling-need.emitter-in-summer-comfort=as-in-bbio recovered-losses.in-which-calculations=th-c-only
+group-gains exactly as printed (three options)	group-gains.sunlight-on-the-light-walls=as-printed group-gains.other-radiant-heat-on-the-light-walls=as-printed group-gains.emitter-share-of-the-surface-point=windows-only-net
+The same with heat-on-the-light-walls as-printed of group-heat-balance	group-gains.sunlight-on-the-light-walls=as-printed group-gains.other-radiant-heat-on-the-light-walls=as-printed group-gains.emitter-share-of-the-surface-point=windows-only-net group-heat-balance.heat-on-the-light-walls=as-printed
+the-loss-of-the-windows for the light walls and for the emitters	group-gains.window-loss-of-the-light-walls=the-loss-of-the-windows group-gains.emitter-share-of-the-surface-point=the-loss-of-the-windows
+The sign of the sky, where the flux is made and in the walls, bridges and windows	sun-and-sky-on-a-surface.sign-of-the-sky-exchange=as-the-table opaque-walls.sign-of-the-sky-exchange=as-the-table thermal-bridges.sign-of-the-sky-exchange=as-the-table window-heat-and-light.sign-of-the-sky-exchange=as-the-table
+The same, where it is made and in group-exchanges	sun-and-sky-on-a-surface.sign-of-the-sky-exchange=as-the-table group-exchanges.sign-of-the-cold-sky=positive-loss
+dry-air in zone-air-balance and in water-balance-of-a-group	zone-air-balance.dry-or-moist-air=dry-air water-balance-of-a-group.dry-or-moist-air=dry-air
+Heights from-the-floor, the roof leak too	zone-air-balance.origin-of-the-altitudes=from-the-floor zone-air-balance.altitude-of-the-roof-leak=tables
+Heights from-the-ground, the roof leak too	zone-air-balance.origin-of-the-altitudes=from-the-ground zone-air-balance.altitude-of-the-roof-leak=tables
+nights-and-absences every-occupied-hour with factor-of-the-warm-gap as-printed	window-opening.nights-and-absences=every-occupied-hour comfort-gaps.factor-of-the-warm-gap=as-printed

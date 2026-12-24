@@ -3080,15 +3080,15 @@
     "exact-limits": "the-weaker"
    },
    "given": {
-    "A_iu": 80,
-    "A_ue": 89,
+    "A_iu": 64,
+    "A_ue": 80,
     "iu_insulated": "no",
     "ue_insulated": "no",
     "air": "type",
     "Q_ue": 0,
     "space": "attic",
-    "A_o": 0.024,
-    "A_c": 80
+    "A_o": 0.0192,
+    "A_c": 64
    },
    "expect": {
     "b_et_ns": 0.55,

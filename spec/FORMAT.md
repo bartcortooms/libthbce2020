@@ -7,27 +7,73 @@ A component is one calculation of the method, small enough to be read, implement
 | Key | Content |
 | --- | --- |
 | `source` | The official text: its name, the SHA-256 of the edition that was read, and the section. It may be another document than Annexe III. Pages and equation numbers refer to that document and edition. Other editions number them differently |
-| `constants`, `inputs` | Named quantities, each with its unit. Your caller supplies the inputs |
-| `state` | Inputs that are results of the previous time step. `initial` says what is known about the first value |
+| `constants`, `inputs` | Named quantities, each with its unit. Your caller supplies the inputs. The value of a constant can be a fraction, such as `1/12` |
+| `state` | Inputs that are results of an earlier time step. See [Time](#time) |
 | `equations` | One formula per name, **in the order in which they can be calculated**. A formula uses only constants, inputs, state and names above it |
 | `indexes`, `tables`, `functions` | Lists of elements, printed tables and formulas with arguments. See below. Only where needed |
 | `from`, on an input or a state | Where the value comes from. See [Links](#links) |
+| `how_often` | When the component runs. See [How often](#how-often) |
 | `runs` | Only on a component that is calculated several times for the same hour, day or building, with other inputs: its runs, each with a name |
 | `outputs` | The names whose values a test case checks |
 | `readings` | Places where the text is unclear, incomplete or contradictory. `kind` is `error`, `contradiction`, `gap` or `wording`; [ISSUES.md](ISSUES.md) lists them all and explains the kinds |
 | `domain` | Conditions that must hold. Refuse anything outside them, never return a number. A condition can use a name from `equations`: check it as soon as that name is calculated, and the others first |
 | `properties` | Statements that are true of every result, whatever the inputs |
-| `accuracy` | How far a result may lie from the expected one |
+| `accuracy` | How far a result may lie from the expected one. Its `basis` can also hold a rule for the caller about rounding, so read it |
+| `version` | The last number rises when a formula, condition, value, unit, input or output changes, so when an implementation has to be looked at again. A text, a link or an `effect` does not raise it. The test cases name the version they belong to |
 
 ## A formula is printed first, then read
 
-`is` holds the formula **as the official text prints it**, in the notation below. Where the text cannot be followed literally, a reading lists the options. Exactly one is `chosen`, with its reason and status. An option that has `sets` replaces the formulas it names. An option without `sets` keeps the formulas as they are, or cannot be calculated here. Its text then says so.
+`is` holds the formula **as the official text prints it**, in the notation below. Where the text cannot be followed literally, a reading lists the options. Exactly one is `chosen`, with its reason and status. An option that has `sets` replaces the formulas it names. An option without `sets` that is not chosen says in `effect` what following it would mean:
+
+| `effect` | Meaning |
+| --- | --- |
+| `as-printed` | Every `is` stays as it is. The chosen option has `sets`, this one has not |
+| `none` | The results are the same. `says` gives the reason |
+| `elsewhere` | The formulas here stay, the difference lies `in: caller` (other inputs) or `in:` the component or components named. A test case with this option has those inputs already: calculate it as it stands |
+| `not-calculated` | This specification cannot calculate it. Do not offer it as a setting |
+
+`with: { group-exchanges: { sign-of-the-cold-sky: signed } }` names options of other readings, here or in other components, that belong to this one: follow them together. One alone mixes two ways of reading the text, and its result can be nonsense. Take only the options named here, not those that they name in turn.
 
 `in_2012` says what the previous official method, Th-BCE 2012 (arrêté du 30 avril 2013), prints at the same place. The 2020 text grew out of it. It is evidence of what the authors meant, not a rule for 2020.
+
+`doubt` marks a choice that could reasonably change. See [Doubt](#doubt). It changes nothing in the calculation.
 
 **To implement a component, start from every `is`, then apply the `sets` of each chosen option.** Two chosen options never replace the same formula. To follow another option, swap its `sets`. If it then sets a formula that the chosen option of another reading sets too, the reading that stands later in the file counts. If your implementation departs from a chosen option, say so by the name of the reading.
 
 An equation that cites no equation number gives a `basis` instead: the text prints no such formula, and `is` holds ours.
+
+### Doubt
+
+A reading has a `doubt` only if there is evidence for another option. Most have none: that nobody has given an official answer is not a doubt.
+
+```yaml
+doubt:
+  level: high
+  sign: conflict
+  would_choose: cooling-season-only
+  against: 'Pages 989 and 999 let fans run in the cooling season only, without an exception for summer comfort.'
+```
+
+`against` gives the strongest evidence for the option `would_choose`, with its page. `sign` says what kind of evidence it is, and `level` follows from it. First leave out every option that cannot be calculated, breaks the units or the conservation of energy, gives the same results, follows a plain slip of the print (a sum that never empties, a condition that is never true), or is ruled out by an official answer. Then take the first line that fits:
+
+| `sign` | `level` | When |
+| --- | --- | --- |
+| `second-reader` | `high` | A second reader chose the other option, or the reading calls our choice uncertain while a passage points to the other |
+| `probable-misprint` | `high` | We follow the print, and the reading says why something else was probably meant |
+| `conflict` | `high` | A direct passage in force says the other option, and at most one says ours |
+| `judged-again` | `medium` | It was `high` by one of the lines above. A judge who saw only the question, the options in random order and the pages then chose as we do, at least 80 % sure |
+| `outvoted` | `medium` | A direct passage in force says the other option, but two or more separate ones say ours |
+| `medium-confidence` | `medium` | The reading states medium confidence |
+| `inferred-both-ways` | `medium` | No direct passage for either. One in force elsewhere points to the other option |
+| `other-document` | `medium` | Nothing in force points to either. The method of 2012 or the report of the expert group of 2019 points to the other |
+
+*In force* is Annexe III, the other annexes, the Th-Bat rules and the answers and guides of the ministry. *Direct* means about this very quantity in this very case. A direct passage for ours, with only an inference or an older document against it, is no doubt. The size of the effect plays no part in the level. What a program does is never evidence for a doubt.
+
+### Questions that several readings share
+
+[`questions.yaml`](questions.yaml) lists questions on which several readings rest, so that they change together. `answers` are the possible answers, `follows` the one that we follow, and `members` says which option of each reading belongs to which answer. A member whose chosen option is another one says why under `otherwise`. An answer that a member leaves out has no option there. A question with one member says in plain words what that reading asks.
+
+[DOUBTS.md](DOUBTS.md) puts doubts, questions and measured effects together.
 
 ## Notation
 
@@ -37,7 +83,9 @@ Formulas use ordinary infix notation, with the usual precedence:
 - `min(a, b, ...)`, `max(a, b, ...)`, `abs(x)`, `sqrt(x)`, `exp(x)` and the natural `log(x)`;
 - `sin`, `cos`, `tan`, `asin`, `acos` and `atan`, always in radians, `pi()`, and `floor(x)`, the largest whole number not above `x`;
 - `a if condition else b`, where only the branch that applies is evaluated;
-- `< <= > >= == !=`, `and`, `or`, `not`.
+- `< <= > >= == !=`, `and`, `or`, `not`. `and` and `or` stop as soon as the answer is known.
+
+**An operation without a result is a refusal**, like a condition of `domain` that does not hold: a division by zero, a root or logarithm outside its range, a row that a table does not have, an empty cell, `max_over` of an empty list, a balance without a solution. Only what is evaluated counts, so a branch that does not apply refuses nothing.
 
 An input that is missing, infinite or not a number is outside the domain of every component. This also holds for an input that has no effect with the choices made: it must be given, and every condition on it applies, unless the condition itself makes an exception. There is no assignment, loop or rounding. A name always means the number of its declared unit: `C_mq` in kJ/K is 16500, not 16500000.
 
@@ -47,13 +95,14 @@ An input that is missing, infinite or not a number is outside the domain of ever
 
 - `sum_over(wall, U * A)`, which is 0 without any wall;
 - `max_over(wall, U)` and `min_over(wall, U)`, which need at least one;
-- `count(wall)`.
+- `count(wall)`;
+- `distinct(age)`, true if no two values of the whole list `age` are equal.
 
 A formula or condition with `per: wall` cannot contain `sum_over(wall, ...)`. The sum needs an equation of its own. It can contain `count(wall)`, which is always the length of the whole list.
 
 ### Choices and tables
 
-A quantity whose unit is `choice` holds one of the words in its `one_of`. The words yes, no, on, off, true and false must be quoted there (`['yes', 'no']`), because YAML 1.1 readers turn them into booleans. Compare it with a quoted word: `use == 'Th-D'`. `T53[inertia]` reads the entry of table `T53` for that choice, and `T[a, b]` reads a table with several keys, in the order of its `by`. There may be more than two. A number finds the key that is written the same way: 1 finds '1'.
+A quantity whose unit is `choice` holds one of the words in its `one_of`. The words yes, no, on, off, true and false must be quoted there (`['yes', 'no']`), because YAML 1.1 readers turn them into booleans. They also occur without quotes, as names of options, in `chosen` and as keys of tables. So read the files without that rule (`BaseLoader` in PyYAML), or turn the booleans back. Compare it with a quoted word: `use == 'Th-D'`. `T53[inertia]` reads the entry of table `T53` for that choice, and `T[a, b]` reads a table with several keys, in the order of its `by`. There may be more than two. A number finds the key that is written the same way: 1 finds '1'.
 
 An equation can have the unit `choice` too. Its formula then gives one of the words in its `one_of`, and a test case expects exactly that word.
 
@@ -61,22 +110,85 @@ An equation can have the unit `choice` too. Its formula then gives one of the wo
 
 `functions` holds formulas with arguments. `of` gives the name and unit of each argument. A function sees its arguments and the constants, nothing else.
 
+### How often
+
+`how_often: { is: day, page: 554 }` says when a component runs, in one word:
+
+| `is` | The component runs |
+| --- | --- |
+| `once` | Once, before anything uses it: before the first hour, or in it if an input comes from a component that runs every hour |
+| `hour` | In every hour. This is the time step of the method, so it needs no reason |
+| `day` | In the first hour of every day in UTC (`IHJ` = 1 in legal-time) |
+| `day-at-nine` | Every day before the hour that starts at 9 h legal time (`Hleg_deb` = 9) |
+| `month` | Once for each calendar month |
+| `year-end` | Once, after the last hour |
+| `called` | Whenever the component named in `by` needs it, for each value that it tries. `by: caller` is a search outside the components |
+
+`page` is where the text says so. Without one, `because` gives the reason and starts with "Ours". A component runs that often for each thing that it describes, such as a wall, a group or a heater, and for each name in its `runs`: trial runs and draws from a tank are `runs` of the same hour. `how_to_use` says what the thing is, and in which calculations and hours the component is left out.
+
 ### Links
 
 `from` names the component that calculates a value, always in the same unit:
 
 - `from: legal-time` is its output of the same name.
 - `from: group-heat-balance.theta_i_mean` is its output `theta_i_mean`, which has another name here.
-- `run: without-power` says which of the `runs` of that component. If it has any, every link to it names one.
-- `from: [joule-generator, combustion-boiler.Q_fou_1]` names several components, of which a project has one, or one for each element: here one for each heater. `run` then counts for those that have runs.
-- On an input, it is the result for the hour or day that is being calculated. On a state, it is the result of an earlier one: the one before, unless `meaning` says otherwise. The component itself can be the source.
-- An input with `per` takes one result for each element: of each wall, each group or each hour.
+- `run: without-power` says which of the `runs` of that component. If it has any, every link to it names one. `run: same` is the run with the name of the one being calculated here. `run: { tank-draw: draw-1 }` names one for each source. `run: { heat-pump-in-an-hour: { hot-water: makes-hot-water, heating: rooms-only } }` names several runs of a source, each with its word, or a list of words, as in `only_with`: read it as one source for each run, in this order.
+- `from: [tank-totals, joule-generator, combustion-boiler]` names several components, and `take` says how many count. With `take: one` one of them gives the value, or the value of each element: of those that the project has for this service, heater, group or element, the first in the list. Here a tank comes before the heater in it. With `take: all` every source that the project has counts, joined in the order of the list, or added if `collect` says `sum`. `run` counts for those that have runs.
+- `serves: { pipes-between-groups.Q_sys_ch: heating, tank-draw: [draw-1, draw-2] }` says in which `runs` of the component being calculated a source counts, written as in `from`. A source that is not named there serves every run, so `serves: {}`, which names none, says that **every source serves every run**. In a run that no source serves, `meaning` says what to take. A component without `runs` that is calculated once per service uses the words `heating`, `cooling` and `hot-water`. Take away the sources that do not serve the run first, and then let `take` choose.
+- `only_with: makes-hot-water` says in which arrangement a link holds, in a word of [`arrangements.yaml`](arrangements.yaml). **Do not follow the link unless the word is true** of what is being calculated: this heater, tank, generation, group or building. Of a list, `[makes-hot-water, heater-without-a-tank]`, all words must be true. One word or list counts for all sources. `only_with: { combustion-boiler.Q_fou: main-heater }` gives it for each source, written as in `from`, and a source that is not named there holds in every arrangement. A link that does not hold does not count for `take`, and `meaning` says what to take instead, mostly 0 or an empty list. A condition that changes from hour to hour is no arrangement: it stands in `meaning` only.
+- **A result belongs to the thing that it was calculated for:** a heater, a tank, a generation, a wall. Keep that with it, and take it only for the same thing. An electric heater of a room is no source for hot water, although the project has one. `run: hot-water` is the run of this same machine, and never that of another one that makes the hot water. If a link means another thing, its word in `arrangements.yaml` says so.
+- If a project does not run the source, the value comes from the building, the weather or the scenarios. `only_with` says when a link holds only for some of those that run it.
+- On an input, it is the result for the hour or day that is being calculated. On a state, it is the result of an earlier one, see [Time](#time). The component itself can be the source.
+- Lists of the same index are joined element by element. An input with `per` whose source gives a single value takes one run of the source for each element: of each wall, each group or each hour.
+- Otherwise `collect` says how: `{ own: group }` takes the element for which this component is calculated, `{ each: emitter }` all elements one after the other, and `{ sum: system }` their sum. The word after `sum` is an index of the source, or what the source is calculated for. `{ sum: run }` adds up its runs, and then `run` is left out. With two words, as in `{ sum: emitter, each: group }`, each source follows the word whose index is its own: one that gives a value for each emitter is added up, one that gives a value for each group gives an element for each.
 
 An input without `from` comes from the building, the weather or the scenarios, or from several components. Its `meaning` says which.
 
+### Buildings on paper
+
+Each file in [`buildings/`](buildings) describes an invented building and says **which result an input must take there**. The sources are written by hand from the official pages. Nothing is calculated, so any program can be tested with them: a wrong source gives a plausible number and no error.
+
+| Field | Meaning |
+| --- | --- |
+| `things` | What the building has: heaters, tanks, generations, the home itself. `is` describes it |
+| `part_of`, `with` | What a thing belongs to, and what stands beside it. A heater is part of the tank that it warms. A result is taken from the thing itself, from what it is part of, from its own parts or from what stands beside it |
+| `after` | The heater just before this one in a cascade |
+| `words`, `words_for` | The words of [`arrangements.yaml`](arrangements.yaml) that are true of it, always or for one service only |
+| `runs` | The components that are calculated for it: `all`, or the names of the runs. For a component without `runs`, the services for which it is calculated apart |
+| `expected` | For an input the source or sources in `from`, or `nothing`, with the `page` that says so |
+
+An address is `component@thing/run.name`. `tank-draw@tank/draw-1|draw-2.V_z` is the same input in two runs. In `from`:
+
+- `nothing`: no component gives the value there. It is 0 or an empty list, or it comes from the project.
+- `without-effect`: the value changes nothing there, so any source will do. It is not checked.
+- `zero` beside `from` names sources that give exactly 0 there. A program may add them or not.
+
+What is calculated once for each kind of energy is a thing for each kind: the gas of a generation, with the boiler and the tank that report it under `with`, and its electricity.
+
+**Words about a tank are asked of the tank,** also where its heater takes something: `rooms-only`, `hot-water-only`, `heating-draws-from-the-tank`, `backup-in-the-tank`, `four-equal-zones` and the two on solar tanks. `in-a-cascade` and `not-in-a-cascade` are asked of the generation. `main-heater` and `backup-heater` are asked of the heater, also where its tank takes something. `run-of-the-main-heater` follows from the run and is not listed here.
+
+`tools/follow.py` follows the links of the components through these buildings and fails on a missing, wrong or double source. `--open` lists the inputs with a choice for which nobody has written the source. They are not checked.
+
+### Time
+
+A state holds the result of the hour before. `step` says so where it is another one: `2 hours`, `day` for the day before, or `run` for the last run made before this one, whenever that was. An input with `step: run` takes it from an earlier run too. It has an `initial` if there can be none.
+
+`initial: { is: 50, because: note on p. 1092 }` gives the value in the first step. `is` is a number, a word of `one_of`, or a name such as `theta_i_first`, which your caller supplies. The same name in two components is the same value. `[]` is an empty list.
+
+`window` on an index says which steps a list over time holds: `year`, `month`, `day-before`, `nine-to-nine` (from 9 h to 9 h), or `[-29, -1]`, the first and the last, counted from now.
+
 ### A value found by a balance
 
-An equation can have `zero` and `between` instead of `is`. Its value is the number between the two ends for which `zero` is 0. `because` says why there is exactly one. **How to find it is your choice.** `accuracy` says how close you must come.
+An equation can have `zero` and `between` instead of `is`. Its value is the number between the two ends for which `zero` is 0. For example:
+
+```yaml
+zero: DTLM - ecart_log(dT_e, dT_s)
+between: [0 * dT_e, theta_in_prim_ECS - theta_cw]
+direction: falls
+solvable: DTLM < DTLM_max or Q_2nd_total == 0
+```
+
+Check `solvable` first, and refuse if it does not hold. If it does, there is exactly one solution, and `because` says why. From the first end to the second, `zero` `rises` from negative to positive, or `falls`. An end can be the solution itself. Rounding can then put `zero` on the wrong side at that end: the solution is that end, not a refusal. **How to find it is your choice.** `accuracy` says how close you must come.
 
 ## Units
 
@@ -108,7 +220,7 @@ They come from physics or algebra and not from the formulas, so they can reveal 
 
 ### The questions implementers asked
 
-- **Nearly equal numbers.** Domain conditions compare exactly, on the numbers as given. Just beside an excluded value a formula can lose digits. Where that matters, `accuracy` says so. No test case depends on it. The same holds for a comparison with a limit that is itself calculated: in ordinary floating-point arithmetic 19.9 − 1 − 2 − 1 is not equal to 15.9. A value exactly at such a limit can then fall on the other side. `tools/compare.py` counts these random cases apart.
+- **Nearly equal numbers.** Domain conditions compare exactly, on the numbers as given. Just beside an excluded value a formula can lose digits. Where that matters, `accuracy` says so. No test case depends on it. The same holds for a comparison with a limit that is itself calculated: in ordinary floating-point arithmetic 19.9 − 1 − 2 − 1 is not equal to 15.9. A value exactly at such a limit can then fall on the other side. In the cases random-99, random-115 and random-132 of ceiling-fans this can change `Qv_hysteresis`, `Qv_plafonne` and `Qv_regle` in `intermediate`. That is no error: what they `expect` stays the same. `tools/compare.py` counts these random cases apart.
 - **An empty list** is allowed unless a condition excludes it. All lists of one index have the same length. Refuse them otherwise.
 - **An input that a choice makes irrelevant** must still be a finite number, or a word it allows. Its other conditions apply unless they say otherwise.
 - **How a case reaches your program**, and what it does with an unknown name or an empty line, is up to you. For `tools/compare.py`: one case per line, as `name=value` separated by spaces, lists with commas. Answer each line with the outputs in the same form, or with `refused`.

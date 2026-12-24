@@ -1,0 +1,2457 @@
+{
+ "component": "gas-engine-heat-pump-part-load-data",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-heating-air-water-paux-uint-default",
+   "why": "Eq. 1369",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0,
+    "Statut_Ccp": "default",
+    "Ccp": 0,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 0,
+    "Pabs_p": 37300
+   },
+   "expect": {
+    "Paux_uint_pc": 2238
+   }
+  },
+  {
+   "id": "reader-heating-air-air-paux-uint-default",
+   "why": "Eq. 1369",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0,
+    "Statut_Ccp": "default",
+    "Ccp": 0,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 0,
+    "Pabs_p": 52900
+   },
+   "expect": {
+    "Paux_uint_pc": 3174
+   }
+  },
+  {
+   "id": "reader-cooling-air-water-paux-uint-default",
+   "why": "Eq. 1369",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0,
+    "Statut_Ccp": "default",
+    "Ccp": 0,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 0,
+    "Pabs_p": 41700
+   },
+   "expect": {
+    "Paux_uint_pc": 2502
+   }
+  },
+  {
+   "id": "reader-cooling-air-air-paux-uint-default",
+   "why": "Eq. 1369",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0,
+    "Statut_Ccp": "default",
+    "Ccp": 0,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 0,
+    "Pabs_p": 58600
+   },
+   "expect": {
+    "Paux_uint_pc": 3516
+   }
+  },
+  {
+   "id": "reader-s01-part-load-certified",
+   "why": "no correction",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.32,
+    "Statut_Ccp": "certified",
+    "Ccp": 1.1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 0,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "LRcontmin_util": 0.32,
+    "Ccp_util": 1.1
+   }
+  },
+  {
+   "id": "reader-s02-part-load-justified",
+   "why": "+0.05 and -10 %",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.32,
+    "Statut_Ccp": "justified",
+    "Ccp": 1.1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 0,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "LRcontmin_util": 0.37,
+    "Ccp_util": 0.99
+   }
+  },
+  {
+   "id": "reader-s03-part-load-default",
+   "why": "entered values ignored",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.32,
+    "Statut_Ccp": "default",
+    "Ccp": 1.1,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 0,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 1
+   }
+  },
+  {
+   "id": "reader-s20-paux0-declared",
+   "why": "kept",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0,
+    "Statut_Ccp": "default",
+    "Ccp": 0,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 95,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 0,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "Paux0": 95
+   }
+  },
+  {
+   "id": "reader-s21-paux0-default",
+   "why": "0.12 kW",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0,
+    "Statut_Ccp": "default",
+    "Ccp": 0,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 0,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "Paux0": 120
+   }
+  },
+  {
+   "id": "reader-s23-uint-default",
+   "why": "6 % of the gas at the pivot, for each mode",
+   "origin": "independent-reading",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0,
+    "Statut_Ccp": "default",
+    "Ccp": 0,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 0,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "Paux_uint_pc": 1200
+   }
+  },
+  {
+   "id": "default",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0,
+    "Statut_Ccp": "default",
+    "Ccp": 0,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 0,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 1,
+    "Paux0": 120,
+    "Paux_uint_pc": 1200
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "on-off",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "on-off",
+    "Statut_LR": "default",
+    "LRcontmin": 0,
+    "Statut_Ccp": "default",
+    "Ccp": 0,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 0,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 120,
+    "Paux_uint_pc": 1200
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "load-certified-ccp-certified",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.35,
+    "Statut_Ccp": "certified",
+    "Ccp": 1.15,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 40,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 700,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "LRcontmin_util": 0.35,
+    "Ccp_util": 1.15,
+    "Paux0": 40,
+    "Paux_uint_pc": 700
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "load-certified-ccp-justified",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.35,
+    "Statut_Ccp": "justified",
+    "Ccp": 1.15,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 40,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 700,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "LRcontmin_util": 0.35,
+    "Ccp_util": 1.035,
+    "Paux0": 40,
+    "Paux_uint_pc": 700
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "load-certified-ccp-default",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.35,
+    "Statut_Ccp": "default",
+    "Ccp": 1.15,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 40,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 700,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "LRcontmin_util": 0.35,
+    "Ccp_util": 1,
+    "Paux0": 40,
+    "Paux_uint_pc": 700
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "load-justified-ccp-certified",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.35,
+    "Statut_Ccp": "certified",
+    "Ccp": 1.15,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 40,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 700,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 1.15,
+    "Paux0": 40,
+    "Paux_uint_pc": 700
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "load-justified-ccp-justified",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.35,
+    "Statut_Ccp": "justified",
+    "Ccp": 1.15,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 40,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 700,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 1.035,
+    "Paux0": 40,
+    "Paux_uint_pc": 700
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "load-justified-ccp-default",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.35,
+    "Statut_Ccp": "default",
+    "Ccp": 1.15,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 40,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 700,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 1,
+    "Paux0": 40,
+    "Paux_uint_pc": 700
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "load-default-ccp-certified",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.35,
+    "Statut_Ccp": "certified",
+    "Ccp": 1.15,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 40,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 700,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 1.15,
+    "Paux0": 40,
+    "Paux_uint_pc": 700
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "load-default-ccp-justified",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.35,
+    "Statut_Ccp": "justified",
+    "Ccp": 1.15,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 40,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 700,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 1.035,
+    "Paux0": 40,
+    "Paux_uint_pc": 700
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "load-default-ccp-default",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.35,
+    "Statut_Ccp": "default",
+    "Ccp": 1.15,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 40,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 700,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 1,
+    "Paux0": 40,
+    "Paux_uint_pc": 700
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "on-off-with-certified-values",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "on-off",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.35,
+    "Statut_Ccp": "certified",
+    "Ccp": 1.15,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 40,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 700,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 40,
+    "Paux_uint_pc": 700
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "on-off-with-justified-values",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "on-off",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.35,
+    "Statut_Ccp": "justified",
+    "Ccp": 1.15,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 40,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 700,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 40,
+    "Paux_uint_pc": 700
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "on-off-with-a-value-that-would-be-refused",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "on-off",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.99,
+    "Statut_Ccp": "default",
+    "Ccp": 1.15,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 40,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 700,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 40,
+    "Paux_uint_pc": 700
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "only-the-power-at-rest-is-known",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.35,
+    "Statut_Ccp": "default",
+    "Ccp": 1.15,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 40,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 700,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 1,
+    "Paux0": 40,
+    "Paux_uint_pc": 1200
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "only-the-indoor-units-are-known",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.35,
+    "Statut_Ccp": "default",
+    "Ccp": 1.15,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 40,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 700,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 1,
+    "Paux0": 120,
+    "Paux_uint_pc": 700
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "no-indoor-units",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.35,
+    "Statut_Ccp": "default",
+    "Ccp": 1.15,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 40,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 0,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 1,
+    "Paux0": 40,
+    "Paux_uint_pc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "nothing-used-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.35,
+    "Statut_Ccp": "default",
+    "Ccp": 1.15,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 0,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 700,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 1,
+    "Paux0": 0,
+    "Paux_uint_pc": 700
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "highest-justified-minimum-load",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.94,
+    "Statut_Ccp": "default",
+    "Ccp": 1.15,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 40,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 700,
+    "Pabs_p": 20000
+   },
+   "expect": {
+    "LRcontmin_util": 0.99,
+    "Ccp_util": 1,
+    "Paux0": 40,
+    "Paux_uint_pc": 700
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-justified-minimum-load-of-1",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.95,
+    "Statut_Ccp": "default",
+    "Ccp": 1.15,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 40,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 700,
+    "Pabs_p": 20000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-certified-minimum-load-of-1",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "certified",
+    "LRcontmin": 1,
+    "Statut_Ccp": "default",
+    "Ccp": 1.15,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 40,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 700,
+    "Pabs_p": 20000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-minimum-load-of-0",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "certified",
+    "LRcontmin": 0,
+    "Statut_Ccp": "default",
+    "Ccp": 1.15,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 40,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 700,
+    "Pabs_p": 20000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-minimum-load",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": -0.1,
+    "Statut_Ccp": "default",
+    "Ccp": 1.15,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 40,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 700,
+    "Pabs_p": 20000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-ccp-of-0",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.35,
+    "Statut_Ccp": "certified",
+    "Ccp": 0,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 40,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 700,
+    "Pabs_p": 20000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-ccp",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.35,
+    "Statut_Ccp": "default",
+    "Ccp": -0.1,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 40,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 700,
+    "Pabs_p": 20000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-power-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.35,
+    "Statut_Ccp": "default",
+    "Ccp": 1.15,
+    "Statut_Paux0": "known",
+    "Val_Paux0": -1,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 700,
+    "Pabs_p": 20000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-indoor-units",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.35,
+    "Statut_Ccp": "default",
+    "Ccp": 1.15,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 40,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": -1,
+    "Pabs_p": 20000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-gas",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0,
+    "Statut_Ccp": "default",
+    "Ccp": 0,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 0,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 0,
+    "Pabs_p": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.46,
+    "Statut_Ccp": "default",
+    "Ccp": 0.83,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 172,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 1477,
+    "Pabs_p": 40190
+   },
+   "expect": {
+    "LRcontmin_util": 0.46,
+    "Ccp_util": 1,
+    "Paux0": 172,
+    "Paux_uint_pc": 1477
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.66,
+    "Statut_Ccp": "default",
+    "Ccp": 0.94,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 174,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 2005,
+    "Pabs_p": 36420
+   },
+   "expect": {
+    "LRcontmin_util": 0.71,
+    "Ccp_util": 1,
+    "Paux0": 174,
+    "Paux_uint_pc": 2185.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "on-off",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.44,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.69,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 380,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 2338,
+    "Pabs_p": 44404
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 120,
+    "Paux_uint_pc": 2664.24
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "on-off",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.7,
+    "Statut_Ccp": "certified",
+    "Ccp": 1.11,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 331,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 3728,
+    "Pabs_p": 52681
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 331,
+    "Paux_uint_pc": 3160.86
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "on-off",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.43,
+    "Statut_Ccp": "default",
+    "Ccp": 1.18,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 203,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 3131,
+    "Pabs_p": 48270
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 203,
+    "Paux_uint_pc": 2896.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.24,
+    "Statut_Ccp": "certified",
+    "Ccp": 1.14,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 446,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 3211,
+    "Pabs_p": 51603
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 1.14,
+    "Paux0": 120,
+    "Paux_uint_pc": 3096.18
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.36,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.98,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 342,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 2804,
+    "Pabs_p": 27045
+   },
+   "expect": {
+    "LRcontmin_util": 0.41,
+    "Ccp_util": 0.882,
+    "Paux0": 342,
+    "Paux_uint_pc": 2804
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.74,
+    "Statut_Ccp": "justified",
+    "Ccp": 1.04,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 337,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 3385,
+    "Pabs_p": 68772
+   },
+   "expect": {
+    "LRcontmin_util": 0.74,
+    "Ccp_util": 0.936,
+    "Paux0": 337,
+    "Paux_uint_pc": 3385
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.23,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.84,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 488,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 736,
+    "Pabs_p": 46867
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 0.756,
+    "Paux0": 120,
+    "Paux_uint_pc": 2812.02
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.21,
+    "Statut_Ccp": "default",
+    "Ccp": 0.84,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 152,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 3181,
+    "Pabs_p": 15071
+   },
+   "expect": {
+    "LRcontmin_util": 0.21,
+    "Ccp_util": 1,
+    "Paux0": 152,
+    "Paux_uint_pc": 904.26
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.66,
+    "Statut_Ccp": "default",
+    "Ccp": 1.18,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 432,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 521,
+    "Pabs_p": 22029
+   },
+   "expect": {
+    "LRcontmin_util": 0.66,
+    "Ccp_util": 1,
+    "Paux0": 432,
+    "Paux_uint_pc": 1321.74
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.56,
+    "Statut_Ccp": "certified",
+    "Ccp": 1.08,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 180,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 1041,
+    "Pabs_p": 42118
+   },
+   "expect": {
+    "LRcontmin_util": 0.61,
+    "Ccp_util": 1.08,
+    "Paux0": 120,
+    "Paux_uint_pc": 2527.08
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.53,
+    "Statut_Ccp": "default",
+    "Ccp": 0.65,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 126,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 1314,
+    "Pabs_p": 7822
+   },
+   "expect": {
+    "LRcontmin_util": 0.53,
+    "Ccp_util": 1,
+    "Paux0": 126,
+    "Paux_uint_pc": 1314
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.71,
+    "Statut_Ccp": "certified",
+    "Ccp": 1.19,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 56,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 3463,
+    "Pabs_p": 69542
+   },
+   "expect": {
+    "LRcontmin_util": 0.76,
+    "Ccp_util": 1.19,
+    "Paux0": 120,
+    "Paux_uint_pc": 3463
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.46,
+    "Statut_Ccp": "default",
+    "Ccp": 1.06,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 122,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 2850,
+    "Pabs_p": 35249
+   },
+   "expect": {
+    "LRcontmin_util": 0.51,
+    "Ccp_util": 1,
+    "Paux0": 122,
+    "Paux_uint_pc": 2850
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.37,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.84,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 431,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 1917,
+    "Pabs_p": 72769
+   },
+   "expect": {
+    "LRcontmin_util": 0.42,
+    "Ccp_util": 0.756,
+    "Paux0": 120,
+    "Paux_uint_pc": 1917
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.77,
+    "Statut_Ccp": "certified",
+    "Ccp": 0.94,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 321,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 3137,
+    "Pabs_p": 13388
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 0.94,
+    "Paux0": 120,
+    "Paux_uint_pc": 803.28
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.32,
+    "Statut_Ccp": "certified",
+    "Ccp": 0.92,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 475,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 1361,
+    "Pabs_p": 28321
+   },
+   "expect": {
+    "LRcontmin_util": 0.37,
+    "Ccp_util": 0.92,
+    "Paux0": 475,
+    "Paux_uint_pc": 1361
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "on-off",
+    "Statut_LR": "default",
+    "LRcontmin": 0.7,
+    "Statut_Ccp": "certified",
+    "Ccp": 0.66,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 487,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 1154,
+    "Pabs_p": 20363
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 120,
+    "Paux_uint_pc": 1221.78
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "on-off",
+    "Statut_LR": "default",
+    "LRcontmin": 0.44,
+    "Statut_Ccp": "certified",
+    "Ccp": 1.07,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 79,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 2484,
+    "Pabs_p": 53665
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 79,
+    "Paux_uint_pc": 2484
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.41,
+    "Statut_Ccp": "certified",
+    "Ccp": 0.81,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 377,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 2517,
+    "Pabs_p": 5803
+   },
+   "expect": {
+    "LRcontmin_util": 0.46,
+    "Ccp_util": 0.81,
+    "Paux0": 377,
+    "Paux_uint_pc": 348.18
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "on-off",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.79,
+    "Statut_Ccp": "justified",
+    "Ccp": 1.13,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 72,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 166,
+    "Pabs_p": 39390
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 72,
+    "Paux_uint_pc": 2363.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "on-off",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.23,
+    "Statut_Ccp": "default",
+    "Ccp": 0.76,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 47,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 3193,
+    "Pabs_p": 19845
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 120,
+    "Paux_uint_pc": 3193
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.36,
+    "Statut_Ccp": "certified",
+    "Ccp": 0.66,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 229,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 117,
+    "Pabs_p": 53097
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 0.66,
+    "Paux0": 120,
+    "Paux_uint_pc": 3185.82
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.69,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.64,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 49,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 2610,
+    "Pabs_p": 65322
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 0.576,
+    "Paux0": 49,
+    "Paux_uint_pc": 3919.32
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.43,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.81,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 284,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 2838,
+    "Pabs_p": 50055
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 0.729,
+    "Paux0": 120,
+    "Paux_uint_pc": 2838
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.63,
+    "Statut_Ccp": "default",
+    "Ccp": 0.66,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 286,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 536,
+    "Pabs_p": 43686
+   },
+   "expect": {
+    "LRcontmin_util": 0.63,
+    "Ccp_util": 1,
+    "Paux0": 286,
+    "Paux_uint_pc": 536
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.42,
+    "Statut_Ccp": "certified",
+    "Ccp": 0.81,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 348,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 1625,
+    "Pabs_p": 46179
+   },
+   "expect": {
+    "LRcontmin_util": 0.42,
+    "Ccp_util": 0.81,
+    "Paux0": 348,
+    "Paux_uint_pc": 2770.74
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.23,
+    "Statut_Ccp": "default",
+    "Ccp": 1.14,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 285,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 3568,
+    "Pabs_p": 46411
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 1,
+    "Paux0": 285,
+    "Paux_uint_pc": 2784.66
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.86,
+    "Statut_Ccp": "justified",
+    "Ccp": 1.13,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 266,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 2353,
+    "Pabs_p": 62879
+   },
+   "expect": {
+    "LRcontmin_util": 0.91,
+    "Ccp_util": 1.017,
+    "Paux0": 266,
+    "Paux_uint_pc": 2353
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.72,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.6,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 208,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 3871,
+    "Pabs_p": 31239
+   },
+   "expect": {
+    "LRcontmin_util": 0.77,
+    "Ccp_util": 0.54,
+    "Paux0": 120,
+    "Paux_uint_pc": 3871
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "on-off",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.42,
+    "Statut_Ccp": "default",
+    "Ccp": 1.13,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 219,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 1773,
+    "Pabs_p": 39939
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 219,
+    "Paux_uint_pc": 1773
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "on-off",
+    "Statut_LR": "default",
+    "LRcontmin": 0.81,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.94,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 265,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 422,
+    "Pabs_p": 25938
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 120,
+    "Paux_uint_pc": 1556.28
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.52,
+    "Statut_Ccp": "default",
+    "Ccp": 1.16,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 255,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 121,
+    "Pabs_p": 74139
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 1,
+    "Paux0": 120,
+    "Paux_uint_pc": 4448.34
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.3,
+    "Statut_Ccp": "default",
+    "Ccp": 1.07,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 308,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 200,
+    "Pabs_p": 72936
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 1,
+    "Paux0": 308,
+    "Paux_uint_pc": 4376.16
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.8,
+    "Statut_Ccp": "certified",
+    "Ccp": 0.9,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 394,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 1337,
+    "Pabs_p": 12218
+   },
+   "expect": {
+    "LRcontmin_util": 0.8,
+    "Ccp_util": 0.9,
+    "Paux0": 120,
+    "Paux_uint_pc": 733.08
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.73,
+    "Statut_Ccp": "default",
+    "Ccp": 1.09,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 351,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 1814,
+    "Pabs_p": 38834
+   },
+   "expect": {
+    "LRcontmin_util": 0.73,
+    "Ccp_util": 1,
+    "Paux0": 351,
+    "Paux_uint_pc": 2330.04
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "on-off",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.31,
+    "Statut_Ccp": "default",
+    "Ccp": 0.76,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 448,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 641,
+    "Pabs_p": 26388
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 120,
+    "Paux_uint_pc": 1583.28
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.86,
+    "Statut_Ccp": "default",
+    "Ccp": 0.65,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 133,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 1106,
+    "Pabs_p": 49512
+   },
+   "expect": {
+    "LRcontmin_util": 0.86,
+    "Ccp_util": 1,
+    "Paux0": 120,
+    "Paux_uint_pc": 2970.72
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.29,
+    "Statut_Ccp": "default",
+    "Ccp": 1.19,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 161,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 2122,
+    "Pabs_p": 10784
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 1,
+    "Paux0": 120,
+    "Paux_uint_pc": 647.04
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.62,
+    "Statut_Ccp": "certified",
+    "Ccp": 0.88,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 270,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 3428,
+    "Pabs_p": 22783
+   },
+   "expect": {
+    "LRcontmin_util": 0.62,
+    "Ccp_util": 0.88,
+    "Paux0": 120,
+    "Paux_uint_pc": 3428
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.81,
+    "Statut_Ccp": "certified",
+    "Ccp": 0.76,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 271,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 79,
+    "Pabs_p": 12336
+   },
+   "expect": {
+    "LRcontmin_util": 0.86,
+    "Ccp_util": 0.76,
+    "Paux0": 271,
+    "Paux_uint_pc": 740.16
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "on-off",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.24,
+    "Statut_Ccp": "certified",
+    "Ccp": 0.8,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 493,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 1664,
+    "Pabs_p": 18770
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 493,
+    "Paux_uint_pc": 1126.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.81,
+    "Statut_Ccp": "certified",
+    "Ccp": 0.96,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 213,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 2244,
+    "Pabs_p": 29932
+   },
+   "expect": {
+    "LRcontmin_util": 0.86,
+    "Ccp_util": 0.96,
+    "Paux0": 120,
+    "Paux_uint_pc": 2244
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.57,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.67,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 208,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 2847,
+    "Pabs_p": 5276
+   },
+   "expect": {
+    "LRcontmin_util": 0.57,
+    "Ccp_util": 0.603,
+    "Paux0": 208,
+    "Paux_uint_pc": 316.56
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "on-off",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.65,
+    "Statut_Ccp": "default",
+    "Ccp": 0.65,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 367,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 1915,
+    "Pabs_p": 62201
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 120,
+    "Paux_uint_pc": 1915
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.68,
+    "Statut_Ccp": "certified",
+    "Ccp": 0.96,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 73,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 2440,
+    "Pabs_p": 35513
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 0.96,
+    "Paux0": 120,
+    "Paux_uint_pc": 2130.78
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.23,
+    "Statut_Ccp": "default",
+    "Ccp": 1.19,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 257,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 3442,
+    "Pabs_p": 6640
+   },
+   "expect": {
+    "LRcontmin_util": 0.28,
+    "Ccp_util": 1,
+    "Paux0": 257,
+    "Paux_uint_pc": 398.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.54,
+    "Statut_Ccp": "default",
+    "Ccp": 1.05,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 371,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 785,
+    "Pabs_p": 33660
+   },
+   "expect": {
+    "LRcontmin_util": 0.54,
+    "Ccp_util": 1,
+    "Paux0": 371,
+    "Paux_uint_pc": 785
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.64,
+    "Statut_Ccp": "certified",
+    "Ccp": 0.68,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 337,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 1535,
+    "Pabs_p": 68154
+   },
+   "expect": {
+    "LRcontmin_util": 0.69,
+    "Ccp_util": 0.68,
+    "Paux0": 120,
+    "Paux_uint_pc": 1535
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.23,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.99,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 225,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 2432,
+    "Pabs_p": 74134
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 0.891,
+    "Paux0": 225,
+    "Paux_uint_pc": 2432
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.76,
+    "Statut_Ccp": "default",
+    "Ccp": 1.04,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 15,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 3643,
+    "Pabs_p": 34544
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 1,
+    "Paux0": 15,
+    "Paux_uint_pc": 2072.64
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "on-off",
+    "Statut_LR": "default",
+    "LRcontmin": 0.39,
+    "Statut_Ccp": "default",
+    "Ccp": 0.75,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 246,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 466,
+    "Pabs_p": 54338
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 120,
+    "Paux_uint_pc": 466
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.79,
+    "Statut_Ccp": "justified",
+    "Ccp": 1.06,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 336,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 124,
+    "Pabs_p": 31013
+   },
+   "expect": {
+    "LRcontmin_util": 0.79,
+    "Ccp_util": 0.954,
+    "Paux0": 336,
+    "Paux_uint_pc": 1860.78
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.48,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.9,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 373,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 2033,
+    "Pabs_p": 6722
+   },
+   "expect": {
+    "LRcontmin_util": 0.53,
+    "Ccp_util": 0.81,
+    "Paux0": 373,
+    "Paux_uint_pc": 2033
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.58,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.99,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 108,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 1123,
+    "Pabs_p": 70033
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 0.891,
+    "Paux0": 120,
+    "Paux_uint_pc": 4201.98
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.57,
+    "Statut_Ccp": "certified",
+    "Ccp": 0.83,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 408,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 316,
+    "Pabs_p": 52361
+   },
+   "expect": {
+    "LRcontmin_util": 0.62,
+    "Ccp_util": 0.83,
+    "Paux0": 120,
+    "Paux_uint_pc": 316
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.85,
+    "Statut_Ccp": "default",
+    "Ccp": 0.98,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 174,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 278,
+    "Pabs_p": 68989
+   },
+   "expect": {
+    "LRcontmin_util": 0.9,
+    "Ccp_util": 1,
+    "Paux0": 120,
+    "Paux_uint_pc": 4139.34
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "on-off",
+    "Statut_LR": "default",
+    "LRcontmin": 0.74,
+    "Statut_Ccp": "certified",
+    "Ccp": 0.87,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 403,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 1642,
+    "Pabs_p": 42832
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 120,
+    "Paux_uint_pc": 2569.92
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.83,
+    "Statut_Ccp": "default",
+    "Ccp": 1.12,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 476,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 2497,
+    "Pabs_p": 6007
+   },
+   "expect": {
+    "LRcontmin_util": 0.88,
+    "Ccp_util": 1,
+    "Paux0": 120,
+    "Paux_uint_pc": 2497
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.88,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.82,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 385,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 2636,
+    "Pabs_p": 78030
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 0.738,
+    "Paux0": 120,
+    "Paux_uint_pc": 2636
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.59,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.71,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 227,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 1290,
+    "Pabs_p": 40473
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 0.639,
+    "Paux0": 120,
+    "Paux_uint_pc": 1290
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-91",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "on-off",
+    "Statut_LR": "default",
+    "LRcontmin": 0.3,
+    "Statut_Ccp": "certified",
+    "Ccp": 0.95,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 412,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 1021,
+    "Pabs_p": 43951
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 412,
+    "Paux_uint_pc": 1021
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-92",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.24,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.61,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 358,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 532,
+    "Pabs_p": 73235
+   },
+   "expect": {
+    "LRcontmin_util": 0.29,
+    "Ccp_util": 0.549,
+    "Paux0": 120,
+    "Paux_uint_pc": 4394.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-93",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.83,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.81,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 150,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 3440,
+    "Pabs_p": 33858
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 0.729,
+    "Paux0": 120,
+    "Paux_uint_pc": 2031.48
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-94",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "on-off",
+    "Statut_LR": "default",
+    "LRcontmin": 0.85,
+    "Statut_Ccp": "default",
+    "Ccp": 1.1,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 152,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 2370,
+    "Pabs_p": 25287
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 152,
+    "Paux_uint_pc": 2370
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-95",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.71,
+    "Statut_Ccp": "default",
+    "Ccp": 0.69,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 169,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 2545,
+    "Pabs_p": 24272
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 1,
+    "Paux0": 120,
+    "Paux_uint_pc": 1456.32
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-96",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "on-off",
+    "Statut_LR": "default",
+    "LRcontmin": 0.58,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.68,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 294,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 2429,
+    "Pabs_p": 42623
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 120,
+    "Paux_uint_pc": 2557.38
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-97",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "default",
+    "LRcontmin": 0.33,
+    "Statut_Ccp": "justified",
+    "Ccp": 0.7,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 181,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 2532,
+    "Pabs_p": 36300
+   },
+   "expect": {
+    "LRcontmin_util": 0.4,
+    "Ccp_util": 0.63,
+    "Paux0": 120,
+    "Paux_uint_pc": 2532
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-98",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "certified",
+    "LRcontmin": 0.39,
+    "Statut_Ccp": "default",
+    "Ccp": 0.65,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 52,
+    "Statut_uint": "default",
+    "Val_Paux_uint": 1024,
+    "Pabs_p": 35718
+   },
+   "expect": {
+    "LRcontmin_util": 0.39,
+    "Ccp_util": 1,
+    "Paux0": 120,
+    "Paux_uint_pc": 2143.08
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-99",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "variable",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.85,
+    "Statut_Ccp": "default",
+    "Ccp": 1.15,
+    "Statut_Paux0": "known",
+    "Val_Paux0": 325,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 787,
+    "Pabs_p": 78968
+   },
+   "expect": {
+    "LRcontmin_util": 0.9,
+    "Ccp_util": 1,
+    "Paux0": 325,
+    "Paux_uint_pc": 787
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-100",
+   "origin": "evaluator",
+   "given": {
+    "Fonct_moteur": "on-off",
+    "Statut_LR": "justified",
+    "LRcontmin": 0.42,
+    "Statut_Ccp": "default",
+    "Ccp": 0.95,
+    "Statut_Paux0": "default",
+    "Val_Paux0": 360,
+    "Statut_uint": "declared",
+    "Val_Paux_uint": 1749,
+    "Pabs_p": 51124
+   },
+   "expect": {
+    "LRcontmin_util": 1,
+    "Ccp_util": 1,
+    "Paux0": 120,
+    "Paux_uint_pc": 1749
+   },
+   "intermediate": {}
+  }
+ ]
+}

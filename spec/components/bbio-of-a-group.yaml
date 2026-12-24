@@ -13,12 +13,13 @@ source:
 summary: >
   Bbio is one number for the needs of a whole year, in points. This component adds up the twelve months of one group of rooms and
   weighs them. Light counts for 5, heat and cold for 2.
+how_often: { is: year-end, because: Ours. It takes results of the whole year }
 how_to_use: >
   Run it once per group, with the twelve results of monthly-needs-of-a-group. The three yearly needs go to bbio-of-a-zone-or-building.
   Do not add up the Bbio of groups.
 
 indexes:
-  month: { meaning: 'one of the twelve months, in any order' }
+  month: { meaning: 'one of the twelve months, in any order', window: year }
 
 constants:
   alpha_1: { unit: m**2/kWh, value: '2', table: '331', page: 1358, meaning: 'points for 1 kWh/m² of heat. Printed α1, without a unit' }
@@ -47,12 +48,14 @@ readings:
     options:
       as-printed:
         says: From the needs of the year. All months then have the same points, and their sum counts the year twelve times.
+        effect: as-printed
       of-the-month:
         says: From the needs of that month.
         sets:
           Bbio_pts_mois: alpha_1 * B_Ch_mois + alpha_2 * B_Fr_mois + beta * B_Ecl_mois
       of-the-year-once:
         says: The left side should be the points of the year, and Eq. 2386 is one sum too many. The year is then the same as with of-the-month, but no equation gives the points of a month. Not calculated here.
+        effect: not-calculated
     chosen: of-the-month
     because: >
       Eq. 2385 names the points of month m, and its right side has nothing that depends on m. Eq. 2386 adds twelve of them. As printed, Bbio would be twelve times the

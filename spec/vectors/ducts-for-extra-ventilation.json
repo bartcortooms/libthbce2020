@@ -1,0 +1,4352 @@
+{
+ "component": "ducts-for-extra-ventilation",
+ "version": "0.1.2",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-flat-below",
+   "why": "extra below ordinary",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 64.5,
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": [
+     0
+    ],
+    "q_spec_rafnoc": [
+     88.0
+    ],
+    "q_spec_conv_pointe": [
+     120.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -88.0,
+    "A_cond": 6.0
+   }
+  },
+  {
+   "id": "reader-flat-equal",
+   "why": "extra equal to ordinary",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 64.5,
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": [
+     0
+    ],
+    "q_spec_rafnoc": [
+     120.0
+    ],
+    "q_spec_conv_pointe": [
+     120.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -120.0,
+    "A_cond": 6.0
+   }
+  },
+  {
+   "id": "reader-flat-above",
+   "why": "extra above ordinary",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 64.5,
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": [
+     0
+    ],
+    "q_spec_rafnoc": [
+     310.0
+    ],
+    "q_spec_conv_pointe": [
+     120.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -310.0,
+    "A_cond": 15.5
+   }
+  },
+  {
+   "id": "reader-flat-supply-mix",
+   "why": "one terminal above, one below, supply",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 71.2,
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": [
+     0,
+     0
+    ],
+    "q_spec_rafnoc": [
+     210.0,
+     40.0
+    ],
+    "q_spec_conv_pointe": [
+     75.0,
+     90.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 250.0,
+    "A_cond": 15.0
+   }
+  },
+  {
+   "id": "reader-flat-supply-mix-group-totals",
+   "why": "one terminal above, one below, supply. P-760d B: MAX of the group's sums",
+   "origin": "independent-reading",
+   "readings": {
+    "area-for-each-terminal": "group-totals"
+   },
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 71.2,
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": [
+     0,
+     0
+    ],
+    "q_spec_rafnoc": [
+     210.0,
+     40.0
+    ],
+    "q_spec_conv_pointe": [
+     75.0,
+     90.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 250.0,
+    "A_cond": 12.5
+   }
+  },
+  {
+   "id": "reader-flat-three-mix",
+   "why": "below, equal, above; a system value for P-758 B",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 83.0,
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": [
+     0,
+     0,
+     0
+    ],
+    "q_spec_rafnoc": [
+     35.0,
+     30.0,
+     240.0
+    ],
+    "q_spec_conv_pointe": [
+     105.0,
+     30.0,
+     45.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -305.0,
+    "A_cond": 18.75
+   }
+  },
+  {
+   "id": "reader-flat-three-mix-group-totals",
+   "why": "below, equal, above; a system value for P-758 B. P-760d B: MAX of the group's sums",
+   "origin": "independent-reading",
+   "readings": {
+    "area-for-each-terminal": "group-totals"
+   },
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 83.0,
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": [
+     0,
+     0,
+     0
+    ],
+    "q_spec_rafnoc": [
+     35.0,
+     30.0,
+     240.0
+    ],
+    "q_spec_conv_pointe": [
+     105.0,
+     30.0,
+     45.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -305.0,
+    "A_cond": 15.25
+   }
+  },
+  {
+   "id": "reader-flat-three-mix-one-system-value",
+   "why": "below, equal, above; a system value for P-758 B. P-758 B: the system value at every terminal",
+   "origin": "independent-reading",
+   "readings": {
+    "flow-of-the-system-or-of-the-terminal": "same-at-every-terminal"
+   },
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 83.0,
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": [
+     0,
+     0,
+     0
+    ],
+    "q_spec_rafnoc": [
+     180.0,
+     180.0,
+     180.0
+    ],
+    "q_spec_conv_pointe": [
+     105.0,
+     30.0,
+     45.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -540.0,
+    "A_cond": 27.0
+   }
+  },
+  {
+   "id": "reader-flat-extra-zero",
+   "why": "one terminal without extra flow",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 58.0,
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": [
+     0,
+     0
+    ],
+    "q_spec_rafnoc": [
+     0.0,
+     150.0
+    ],
+    "q_spec_conv_pointe": [
+     105.0,
+     30.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -150.0,
+    "A_cond": 12.75
+   }
+  },
+  {
+   "id": "reader-flat-extra-zero-group-totals",
+   "why": "one terminal without extra flow. P-760d B: MAX of the group's sums",
+   "origin": "independent-reading",
+   "readings": {
+    "area-for-each-terminal": "group-totals"
+   },
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 58.0,
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": [
+     0,
+     0
+    ],
+    "q_spec_rafnoc": [
+     0.0,
+     150.0
+    ],
+    "q_spec_conv_pointe": [
+     105.0,
+     30.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -150.0,
+    "A_cond": 7.5
+   }
+  },
+  {
+   "id": "reader-flat-all-zero",
+   "why": "no flow at all",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 58.0,
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": [
+     0,
+     0
+    ],
+    "q_spec_rafnoc": [
+     0.0,
+     0.0
+    ],
+    "q_spec_conv_pointe": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 0.0,
+    "A_cond": 0.0
+   }
+  },
+  {
+   "id": "reader-house-below",
+   "why": "extra below ordinary, supply",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 112.0,
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": [
+     0
+    ],
+    "q_spec_rafnoc": [
+     95.0
+    ],
+    "q_spec_conv_pointe": [
+     135.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 95.0,
+    "A_cond": 5.6
+   }
+  },
+  {
+   "id": "reader-house-below-as-printed",
+   "why": "extra below ordinary, supply. P-760c B: (760) with 0.05 borrowed from the other rows",
+   "origin": "independent-reading",
+   "readings": {
+    "ducts-of-a-house": "as-printed"
+   },
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 112.0,
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": [
+     0
+    ],
+    "q_spec_rafnoc": [
+     95.0
+    ],
+    "q_spec_conv_pointe": [
+     135.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 95.0,
+    "A_cond": 6.75
+   }
+  },
+  {
+   "id": "reader-house-equal",
+   "why": "extra equal to ordinary",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 112.0,
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": [
+     0
+    ],
+    "q_spec_rafnoc": [
+     135.0
+    ],
+    "q_spec_conv_pointe": [
+     135.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -135.0,
+    "A_cond": 5.6
+   }
+  },
+  {
+   "id": "reader-house-equal-as-printed",
+   "why": "extra equal to ordinary. P-760c B: (760) with 0.05 borrowed from the other rows",
+   "origin": "independent-reading",
+   "readings": {
+    "ducts-of-a-house": "as-printed"
+   },
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 112.0,
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": [
+     0
+    ],
+    "q_spec_rafnoc": [
+     135.0
+    ],
+    "q_spec_conv_pointe": [
+     135.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -135.0,
+    "A_cond": 6.75
+   }
+  },
+  {
+   "id": "reader-house-above",
+   "why": "extra above ordinary",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 112.0,
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": [
+     0
+    ],
+    "q_spec_rafnoc": [
+     420.0
+    ],
+    "q_spec_conv_pointe": [
+     135.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -420.0,
+    "A_cond": 5.6
+   }
+  },
+  {
+   "id": "reader-house-above-as-printed",
+   "why": "extra above ordinary. P-760c B: (760) with 0.05 borrowed from the other rows",
+   "origin": "independent-reading",
+   "readings": {
+    "ducts-of-a-house": "as-printed"
+   },
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 112.0,
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": [
+     0
+    ],
+    "q_spec_rafnoc": [
+     420.0
+    ],
+    "q_spec_conv_pointe": [
+     135.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -420.0,
+    "A_cond": 21.0
+   }
+  },
+  {
+   "id": "reader-house-mix",
+   "why": "one above, one below; base flows for the share of p. 340",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 96.4,
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": [
+     0,
+     0
+    ],
+    "q_spec_rafnoc": [
+     260.0,
+     20.0
+    ],
+    "q_spec_conv_pointe": [
+     120.0,
+     30.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -280.0,
+    "A_cond": 4.82
+   }
+  },
+  {
+   "id": "reader-house-mix-as-printed",
+   "why": "one above, one below; base flows for the share of p. 340. P-760c B: (760) with 0.05 borrowed from the other rows",
+   "origin": "independent-reading",
+   "readings": {
+    "ducts-of-a-house": "as-printed"
+   },
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 96.4,
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": [
+     0,
+     0
+    ],
+    "q_spec_rafnoc": [
+     260.0,
+     20.0
+    ],
+    "q_spec_conv_pointe": [
+     120.0,
+     30.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -280.0,
+    "A_cond": 14.5
+   }
+  },
+  {
+   "id": "reader-house-zero",
+   "why": "no extra flow",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 96.4,
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": [
+     0,
+     0
+    ],
+    "q_spec_rafnoc": [
+     0.0,
+     0.0
+    ],
+    "q_spec_conv_pointe": [
+     90.0,
+     60.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 0.0,
+    "A_cond": 4.82
+   }
+  },
+  {
+   "id": "reader-house-zero-as-printed",
+   "why": "no extra flow. P-760c B: (760) with 0.05 borrowed from the other rows",
+   "origin": "independent-reading",
+   "readings": {
+    "ducts-of-a-house": "as-printed"
+   },
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 96.4,
+    "Is_surf_cond_def": "1",
+    "A_cond_projet": [
+     0,
+     0
+    ],
+    "q_spec_rafnoc": [
+     0.0,
+     0.0
+    ],
+    "q_spec_conv_pointe": [
+     90.0,
+     60.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 0.0,
+    "A_cond": 7.5
+   }
+  },
+  {
+   "id": "reader-project-flat-above",
+   "why": "project area, extra above ordinary",
+   "origin": "independent-reading",
+   "readings": {
+    "ducts-given-by-the-project": "keep-the-area"
+   },
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 64.5,
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": [
+     9.4
+    ],
+    "q_spec_rafnoc": [
+     310.0
+    ],
+    "q_spec_conv_pointe": [
+     120.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -310.0,
+    "A_cond": 9.4
+   }
+  },
+  {
+   "id": "reader-project-flat-above-always",
+   "why": "project area, extra above ordinary. P-760e B: (760) always replaces the given area",
+   "origin": "independent-reading",
+   "readings": {
+    "ducts-given-by-the-project": "always"
+   },
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 64.5,
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": [
+     9.4
+    ],
+    "q_spec_rafnoc": [
+     310.0
+    ],
+    "q_spec_conv_pointe": [
+     120.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -310.0,
+    "A_cond": 15.5
+   }
+  },
+  {
+   "id": "reader-project-flat-below",
+   "why": "project area, extra below ordinary",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 64.5,
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": [
+     9.4
+    ],
+    "q_spec_rafnoc": [
+     88.0
+    ],
+    "q_spec_conv_pointe": [
+     120.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 88.0,
+    "A_cond": 9.4
+   }
+  },
+  {
+   "id": "reader-project-flat-below-always",
+   "why": "project area, extra below ordinary. P-760e B: (760) always replaces the given area",
+   "origin": "independent-reading",
+   "readings": {
+    "ducts-given-by-the-project": "always"
+   },
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 64.5,
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": [
+     9.4
+    ],
+    "q_spec_rafnoc": [
+     88.0
+    ],
+    "q_spec_conv_pointe": [
+     120.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 88.0,
+    "A_cond": 6.0
+   }
+  },
+  {
+   "id": "reader-project-flat-mix",
+   "why": "project areas, one above, one below",
+   "origin": "independent-reading",
+   "readings": {
+    "ducts-given-by-the-project": "keep-the-area"
+   },
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 71.2,
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": [
+     4.5,
+     4.5
+    ],
+    "q_spec_rafnoc": [
+     210.0,
+     40.0
+    ],
+    "q_spec_conv_pointe": [
+     75.0,
+     90.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -250.0,
+    "A_cond": 9.0
+   }
+  },
+  {
+   "id": "reader-project-flat-mix-always",
+   "why": "project areas, one above, one below. P-760e B: (760) always replaces the given area",
+   "origin": "independent-reading",
+   "readings": {
+    "ducts-given-by-the-project": "always"
+   },
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 71.2,
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": [
+     4.5,
+     4.5
+    ],
+    "q_spec_rafnoc": [
+     210.0,
+     40.0
+    ],
+    "q_spec_conv_pointe": [
+     75.0,
+     90.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -250.0,
+    "A_cond": 15.0
+   }
+  },
+  {
+   "id": "reader-project-house-above",
+   "why": "project area in a house (airtightness test needed), extra above ordinary",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 112.0,
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": [
+     7.85
+    ],
+    "q_spec_rafnoc": [
+     420.0
+    ],
+    "q_spec_conv_pointe": [
+     135.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 420.0,
+    "A_cond": 7.85
+   }
+  },
+  {
+   "id": "reader-project-house-above-always",
+   "why": "project area in a house (airtightness test needed), extra above ordinary. P-760e B: (760) always replaces the given area",
+   "origin": "independent-reading",
+   "readings": {
+    "ducts-given-by-the-project": "always",
+    "ducts-of-a-house": "as-printed"
+   },
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 112.0,
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": [
+     7.85
+    ],
+    "q_spec_rafnoc": [
+     420.0
+    ],
+    "q_spec_conv_pointe": [
+     135.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 420.0,
+    "A_cond": 21.0
+   }
+  },
+  {
+   "id": "reader-2-one-of-two-areas-of-the-project",
+   "why": "A second reader, p. 465. Only the first terminal has more extra flow than its high flow",
+   "origin": "independent-reading",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 64.5,
+    "Is_surf_cond_def": "0",
+    "A_cond_projet": [
+     9.0,
+     2.6
+    ],
+    "q_spec_rafnoc": [
+     310.0,
+     40.0
+    ],
+    "q_spec_conv_pointe": [
+     120.0,
+     90.0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -350,
+    "A_cond": 18.1
+   }
+  },
+  {
+   "id": "flat-extract",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 80,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     240,
+     90
+    ],
+    "q_spec_conv_pointe": [
+     105,
+     30
+    ],
+    "A_cond_projet": [
+     7.5,
+     7.5
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -330,
+    "A_cond": 16.5
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -240,
+     -90
+    ],
+    "q_max": [
+     -105,
+     -30
+    ],
+    "A_cond_bouche": [
+     12,
+     4.5
+    ],
+    "A_cond_defaut": 16.5,
+    "A_cond_propre": 16.5
+   }
+  },
+  {
+   "id": "flat-supply",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 80,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     180,
+     150
+    ],
+    "q_spec_conv_pointe": [
+     60,
+     45
+    ],
+    "A_cond_projet": [
+     7.5,
+     7.5
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 330,
+    "A_cond": 16.5
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     180,
+     150
+    ],
+    "q_max": [
+     60,
+     45
+    ],
+    "A_cond_bouche": [
+     9,
+     7.5
+    ],
+    "A_cond_defaut": 16.5,
+    "A_cond_propre": 16.5
+   }
+  },
+  {
+   "id": "flat-one-terminal-up-the-other-down",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 80,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     200,
+     20
+    ],
+    "q_spec_conv_pointe": [
+     60,
+     90
+    ],
+    "A_cond_projet": [
+     7.5,
+     7.5
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -220,
+    "A_cond": 14.5
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -200,
+     -20
+    ],
+    "q_max": [
+     -60,
+     -90
+    ],
+    "A_cond_bouche": [
+     10,
+     4.5
+    ],
+    "A_cond_defaut": 14.5,
+    "A_cond_propre": 17.5
+   }
+  },
+  {
+   "id": "flat-extra-flow-below-the-high-flow",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 80,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     50,
+     30
+    ],
+    "q_spec_conv_pointe": [
+     105,
+     30
+    ],
+    "A_cond_projet": [
+     7.5,
+     7.5
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -80,
+    "A_cond": 6.75
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -50,
+     -30
+    ],
+    "q_max": [
+     -105,
+     -30
+    ],
+    "A_cond_bouche": [
+     5.25,
+     1.5
+    ],
+    "A_cond_defaut": 6.75,
+    "A_cond_propre": 15
+   }
+  },
+  {
+   "id": "flat-extra-flow-equal-to-the-high-flow",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 80,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     105
+    ],
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "A_cond_projet": [
+     7.5
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -105,
+    "A_cond": 5.25
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -105
+    ],
+    "q_max": [
+     -105
+    ],
+    "A_cond_bouche": [
+     5.25
+    ],
+    "A_cond_defaut": 5.25,
+    "A_cond_propre": 7.5
+   }
+  },
+  {
+   "id": "flat-terminal-for-extra-flow-only",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 80,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     300,
+     0
+    ],
+    "q_spec_conv_pointe": [
+     0,
+     45
+    ],
+    "A_cond_projet": [
+     7.5,
+     7.5
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -300,
+    "A_cond": 17.25
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -300,
+     0
+    ],
+    "q_max": [
+     0,
+     -45
+    ],
+    "A_cond_bouche": [
+     15,
+     2.25
+    ],
+    "A_cond_defaut": 17.25,
+    "A_cond_propre": 22.5
+   }
+  },
+  {
+   "id": "flat-with-own-ducts",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 80,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     240
+    ],
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "A_cond_projet": [
+     7.5
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -240,
+    "A_cond": 12
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -240
+    ],
+    "q_max": [
+     -105
+    ],
+    "A_cond_bouche": [
+     12
+    ],
+    "A_cond_defaut": 12,
+    "A_cond_propre": 12
+   }
+  },
+  {
+   "id": "flat-with-own-ducts-one-terminal-up-the-other-down",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 80,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     200,
+     20
+    ],
+    "q_spec_conv_pointe": [
+     60,
+     90
+    ],
+    "A_cond_projet": [
+     9,
+     2.5
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -220,
+    "A_cond": 12.5
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -200,
+     -20
+    ],
+    "q_max": [
+     -60,
+     -90
+    ],
+    "A_cond_bouche": [
+     10,
+     4.5
+    ],
+    "A_cond_defaut": 14.5,
+    "A_cond_propre": 12.5
+   }
+  },
+  {
+   "id": "flat-with-own-ducts-and-equal-flows",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 80,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     105
+    ],
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "A_cond_projet": [
+     9
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -105,
+    "A_cond": 9
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -105
+    ],
+    "q_max": [
+     -105
+    ],
+    "A_cond_bouche": [
+     5.25
+    ],
+    "A_cond_defaut": 5.25,
+    "A_cond_propre": 9
+   }
+  },
+  {
+   "id": "flat-with-larger-own-ducts-than-the-default",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 80,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     240
+    ],
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "A_cond_projet": [
+     20
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -240,
+    "A_cond": 12
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -240
+    ],
+    "q_max": [
+     -105
+    ],
+    "A_cond_bouche": [
+     12
+    ],
+    "A_cond_defaut": 12,
+    "A_cond_propre": 12
+   }
+  },
+  {
+   "id": "house-extract",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     300,
+     100
+    ],
+    "q_spec_conv_pointe": [
+     105,
+     30
+    ],
+    "A_cond_projet": [
+     7.5,
+     7.5
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -400,
+    "A_cond": 5
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -300,
+     -100
+    ],
+    "q_max": [
+     -105,
+     -30
+    ],
+    "A_cond_bouche": [
+     15,
+     5
+    ],
+    "A_cond_defaut": 5,
+    "A_cond_propre": 15
+   }
+  },
+  {
+   "id": "house-supply",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 100,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     400
+    ],
+    "q_spec_conv_pointe": [
+     120
+    ],
+    "A_cond_projet": [
+     7.5
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 400,
+    "A_cond": 5
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     400
+    ],
+    "q_max": [
+     120
+    ],
+    "A_cond_bouche": [
+     20
+    ],
+    "A_cond_defaut": 5,
+    "A_cond_propre": 7.5
+   }
+  },
+  {
+   "id": "house-with-own-ducts",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 80,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     300
+    ],
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "A_cond_projet": [
+     7.5
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -300,
+    "A_cond": 7.5
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -300
+    ],
+    "q_max": [
+     -105
+    ],
+    "A_cond_bouche": [
+     15
+    ],
+    "A_cond_defaut": 4,
+    "A_cond_propre": 7.5
+   }
+  },
+  {
+   "id": "group-without-terminals",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 80,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [],
+    "q_spec_conv_pointe": [],
+    "A_cond_projet": []
+   },
+   "expect": {
+    "q_rafnoc": 0,
+    "A_cond": 0
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [],
+    "q_max": [],
+    "A_cond_bouche": [],
+    "A_cond_defaut": 0,
+    "A_cond_propre": 0
+   }
+  },
+  {
+   "id": "no-extra-flow",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 80,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     0
+    ],
+    "q_spec_conv_pointe": [
+     60
+    ],
+    "A_cond_projet": [
+     7.5
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 0,
+    "A_cond": 3
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     0
+    ],
+    "q_max": [
+     -60
+    ],
+    "A_cond_bouche": [
+     3
+    ],
+    "A_cond_defaut": 3,
+    "A_cond_propre": 7.5
+   }
+  },
+  {
+   "id": "no-flow-at-all",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 80,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     0
+    ],
+    "q_spec_conv_pointe": [
+     0
+    ],
+    "A_cond_projet": [
+     7.5
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 0,
+    "A_cond": 0
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     0
+    ],
+    "q_max": [
+     0
+    ],
+    "A_cond_bouche": [
+     0
+    ],
+    "A_cond_defaut": 0,
+    "A_cond_propre": 7.5
+   }
+  },
+  {
+   "id": "own-ducts-without-area",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 80,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     60
+    ],
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "A_cond_projet": [
+     0
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -60,
+    "A_cond": 0
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -60
+    ],
+    "q_max": [
+     -105
+    ],
+    "A_cond_bouche": [
+     5.25
+    ],
+    "A_cond_defaut": 5.25,
+    "A_cond_propre": 0
+   }
+  },
+  {
+   "id": "house-without-area",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 0,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     240
+    ],
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "A_cond_projet": [
+     7.5
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -240,
+    "A_cond": 0
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -240
+    ],
+    "q_max": [
+     -105
+    ],
+    "A_cond_bouche": [
+     12
+    ],
+    "A_cond_defaut": 0,
+    "A_cond_propre": 7.5
+   }
+  },
+  {
+   "id": "refused-negative-area",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": -1,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     240
+    ],
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "A_cond_projet": [
+     7.5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-extra-flow",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 80,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     -240
+    ],
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "A_cond_projet": [
+     7.5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-high-flow",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 80,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     240
+    ],
+    "q_spec_conv_pointe": [
+     -105
+    ],
+    "A_cond_projet": [
+     7.5
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-duct-area",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 80,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     240
+    ],
+    "q_spec_conv_pointe": [
+     105
+    ],
+    "A_cond_projet": [
+     -1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 36.8,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     207,
+     150,
+     199
+    ],
+    "q_spec_conv_pointe": [
+     25,
+     99,
+     113
+    ],
+    "A_cond_projet": [
+     19.1,
+     12.5,
+     18.1
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 556,
+    "A_cond": 27.8
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     207,
+     150,
+     199
+    ],
+    "q_max": [
+     25,
+     99,
+     113
+    ],
+    "A_cond_bouche": [
+     10.35,
+     7.5,
+     9.95
+    ],
+    "A_cond_defaut": 27.8,
+    "A_cond_propre": 27.8
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 83.2,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     203,
+     36
+    ],
+    "q_spec_conv_pointe": [
+     56,
+     110
+    ],
+    "A_cond_projet": [
+     21.1,
+     22.2
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 239,
+    "A_cond": 15.65
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     203,
+     36
+    ],
+    "q_max": [
+     56,
+     110
+    ],
+    "A_cond_bouche": [
+     10.15,
+     5.5
+    ],
+    "A_cond_defaut": 15.65,
+    "A_cond_propre": 32.35
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 137,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     350
+    ],
+    "q_spec_conv_pointe": [
+     75
+    ],
+    "A_cond_projet": [
+     13.5
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 350,
+    "A_cond": 17.5
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     350
+    ],
+    "q_max": [
+     75
+    ],
+    "A_cond_bouche": [
+     17.5
+    ],
+    "A_cond_defaut": 17.5,
+    "A_cond_propre": 17.5
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 73.1,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     214
+    ],
+    "q_spec_conv_pointe": [
+     28
+    ],
+    "A_cond_projet": [
+     7.2
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -214,
+    "A_cond": 10.7
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -214
+    ],
+    "q_max": [
+     -28
+    ],
+    "A_cond_bouche": [
+     10.7
+    ],
+    "A_cond_defaut": 10.7,
+    "A_cond_propre": 10.7
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 97.5,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     304,
+     123,
+     239
+    ],
+    "q_spec_conv_pointe": [
+     111,
+     62,
+     98
+    ],
+    "A_cond_projet": [
+     24.6,
+     4.9,
+     18.4
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 666,
+    "A_cond": 33.3
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     304,
+     123,
+     239
+    ],
+    "q_max": [
+     111,
+     62,
+     98
+    ],
+    "A_cond_bouche": [
+     15.2,
+     6.15,
+     11.95
+    ],
+    "A_cond_defaut": 33.3,
+    "A_cond_propre": 33.3
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 113.3,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     106
+    ],
+    "q_spec_conv_pointe": [
+     96
+    ],
+    "A_cond_projet": [
+     1.3
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -106,
+    "A_cond": 5.3
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -106
+    ],
+    "q_max": [
+     -96
+    ],
+    "A_cond_bouche": [
+     5.3
+    ],
+    "A_cond_defaut": 5.3,
+    "A_cond_propre": 5.3
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 85.9,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     216
+    ],
+    "q_spec_conv_pointe": [
+     98
+    ],
+    "A_cond_projet": [
+     2.2
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -216,
+    "A_cond": 2.2
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -216
+    ],
+    "q_max": [
+     -98
+    ],
+    "A_cond_bouche": [
+     10.8
+    ],
+    "A_cond_defaut": 4.295,
+    "A_cond_propre": 2.2
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 107.1,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     76,
+     0,
+     237
+    ],
+    "q_spec_conv_pointe": [
+     100,
+     149,
+     103
+    ],
+    "A_cond_projet": [
+     9.9,
+     6.2,
+     3.7
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -313,
+    "A_cond": 5.355
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -76,
+     0,
+     -237
+    ],
+    "q_max": [
+     -100,
+     -149,
+     -103
+    ],
+    "A_cond_bouche": [
+     5,
+     7.45,
+     11.85
+    ],
+    "A_cond_defaut": 5.355,
+    "A_cond_propre": 19.8
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 110.8,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     390
+    ],
+    "q_spec_conv_pointe": [
+     84
+    ],
+    "A_cond_projet": [
+     18.5
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -390,
+    "A_cond": 19.5
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -390
+    ],
+    "q_max": [
+     -84
+    ],
+    "A_cond_bouche": [
+     19.5
+    ],
+    "A_cond_defaut": 19.5,
+    "A_cond_propre": 19.5
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 127.1,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     250,
+     180,
+     333
+    ],
+    "q_spec_conv_pointe": [
+     122,
+     114,
+     24
+    ],
+    "A_cond_projet": [
+     4.5,
+     15.2,
+     20
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -763,
+    "A_cond": 38.15
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -250,
+     -180,
+     -333
+    ],
+    "q_max": [
+     -122,
+     -114,
+     -24
+    ],
+    "A_cond_bouche": [
+     12.5,
+     9,
+     16.65
+    ],
+    "A_cond_defaut": 38.15,
+    "A_cond_propre": 38.15
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 156.6,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     399,
+     224
+    ],
+    "q_spec_conv_pointe": [
+     131,
+     35
+    ],
+    "A_cond_projet": [
+     10.1,
+     16.2
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 623,
+    "A_cond": 7.83
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     399,
+     224
+    ],
+    "q_max": [
+     131,
+     35
+    ],
+    "A_cond_bouche": [
+     19.95,
+     11.2
+    ],
+    "A_cond_defaut": 7.83,
+    "A_cond_propre": 26.3
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 122.3,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     0
+    ],
+    "q_spec_conv_pointe": [
+     60
+    ],
+    "A_cond_projet": [
+     17.7
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 0,
+    "A_cond": 17.7
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     0
+    ],
+    "q_max": [
+     -60
+    ],
+    "A_cond_bouche": [
+     3
+    ],
+    "A_cond_defaut": 3,
+    "A_cond_propre": 17.7
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 68.4,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     342,
+     94
+    ],
+    "q_spec_conv_pointe": [
+     39,
+     23
+    ],
+    "A_cond_projet": [
+     17.7,
+     19.4
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -436,
+    "A_cond": 21.8
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -342,
+     -94
+    ],
+    "q_max": [
+     -39,
+     -23
+    ],
+    "A_cond_bouche": [
+     17.1,
+     4.7
+    ],
+    "A_cond_defaut": 21.8,
+    "A_cond_propre": 21.8
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 76.4,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     203,
+     0,
+     133
+    ],
+    "q_spec_conv_pointe": [
+     84,
+     52,
+     59
+    ],
+    "A_cond_projet": [
+     5,
+     9.7,
+     23.3
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -336,
+    "A_cond": 38
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -203,
+     0,
+     -133
+    ],
+    "q_max": [
+     -84,
+     -52,
+     -59
+    ],
+    "A_cond_bouche": [
+     10.15,
+     2.6,
+     6.65
+    ],
+    "A_cond_defaut": 3.82,
+    "A_cond_propre": 38
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 57.1,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     174
+    ],
+    "q_spec_conv_pointe": [
+     138
+    ],
+    "A_cond_projet": [
+     3.2
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 174,
+    "A_cond": 8.7
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     174
+    ],
+    "q_max": [
+     138
+    ],
+    "A_cond_bouche": [
+     8.7
+    ],
+    "A_cond_defaut": 8.7,
+    "A_cond_propre": 8.7
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 25.9,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     0,
+     26
+    ],
+    "q_spec_conv_pointe": [
+     79,
+     37
+    ],
+    "A_cond_projet": [
+     21.7,
+     20.6
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 26,
+    "A_cond": 42.3
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     0,
+     26
+    ],
+    "q_max": [
+     79,
+     37
+    ],
+    "A_cond_bouche": [
+     3.95,
+     1.85
+    ],
+    "A_cond_defaut": 1.295,
+    "A_cond_propre": 42.3
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 127.1,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     110,
+     303
+    ],
+    "q_spec_conv_pointe": [
+     127,
+     109
+    ],
+    "A_cond_projet": [
+     8.1,
+     15.8
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -413,
+    "A_cond": 23.25
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -110,
+     -303
+    ],
+    "q_max": [
+     -127,
+     -109
+    ],
+    "A_cond_bouche": [
+     6.35,
+     15.15
+    ],
+    "A_cond_defaut": 21.5,
+    "A_cond_propre": 23.25
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 163.3,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     313,
+     0,
+     387
+    ],
+    "q_spec_conv_pointe": [
+     35,
+     145,
+     94
+    ],
+    "A_cond_projet": [
+     19.7,
+     2.3,
+     14.3
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 700,
+    "A_cond": 42.25
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     313,
+     0,
+     387
+    ],
+    "q_max": [
+     35,
+     145,
+     94
+    ],
+    "A_cond_bouche": [
+     15.65,
+     7.25,
+     19.35
+    ],
+    "A_cond_defaut": 42.25,
+    "A_cond_propre": 37.3
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 192.9,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     336
+    ],
+    "q_spec_conv_pointe": [
+     25
+    ],
+    "A_cond_projet": [
+     23.7
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 336,
+    "A_cond": 16.8
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     336
+    ],
+    "q_max": [
+     25
+    ],
+    "A_cond_bouche": [
+     16.8
+    ],
+    "A_cond_defaut": 16.8,
+    "A_cond_propre": 16.8
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 107.1,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     122
+    ],
+    "q_spec_conv_pointe": [
+     67
+    ],
+    "A_cond_projet": [
+     7.2
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 122,
+    "A_cond": 6.1
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     122
+    ],
+    "q_max": [
+     67
+    ],
+    "A_cond_bouche": [
+     6.1
+    ],
+    "A_cond_defaut": 6.1,
+    "A_cond_propre": 6.1
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 90.7,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     130
+    ],
+    "q_spec_conv_pointe": [
+     72
+    ],
+    "A_cond_projet": [
+     3.1
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -130,
+    "A_cond": 3.1
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -130
+    ],
+    "q_max": [
+     -72
+    ],
+    "A_cond_bouche": [
+     6.5
+    ],
+    "A_cond_defaut": 4.535,
+    "A_cond_propre": 3.1
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 57.2,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     180
+    ],
+    "q_spec_conv_pointe": [
+     113
+    ],
+    "A_cond_projet": [
+     13.6
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 180,
+    "A_cond": 13.6
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     180
+    ],
+    "q_max": [
+     113
+    ],
+    "A_cond_bouche": [
+     9
+    ],
+    "A_cond_defaut": 2.86,
+    "A_cond_propre": 13.6
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 94.4,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     353
+    ],
+    "q_spec_conv_pointe": [
+     52
+    ],
+    "A_cond_projet": [
+     23
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -353,
+    "A_cond": 17.65
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -353
+    ],
+    "q_max": [
+     -52
+    ],
+    "A_cond_bouche": [
+     17.65
+    ],
+    "A_cond_defaut": 17.65,
+    "A_cond_propre": 17.65
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 53.3,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     126
+    ],
+    "q_spec_conv_pointe": [
+     80
+    ],
+    "A_cond_projet": [
+     10.5
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 126,
+    "A_cond": 6.3
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     126
+    ],
+    "q_max": [
+     80
+    ],
+    "A_cond_bouche": [
+     6.3
+    ],
+    "A_cond_defaut": 6.3,
+    "A_cond_propre": 6.3
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 123.3,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     93,
+     309,
+     214
+    ],
+    "q_spec_conv_pointe": [
+     20,
+     141,
+     102
+    ],
+    "A_cond_projet": [
+     9.9,
+     17.9,
+     7.4
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -616,
+    "A_cond": 35.2
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -93,
+     -309,
+     -214
+    ],
+    "q_max": [
+     -20,
+     -141,
+     -102
+    ],
+    "A_cond_bouche": [
+     4.65,
+     15.45,
+     10.7
+    ],
+    "A_cond_defaut": 6.165,
+    "A_cond_propre": 35.2
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 176.9,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     230
+    ],
+    "q_spec_conv_pointe": [
+     134
+    ],
+    "A_cond_projet": [
+     16.3
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -230,
+    "A_cond": 11.5
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -230
+    ],
+    "q_max": [
+     -134
+    ],
+    "A_cond_bouche": [
+     11.5
+    ],
+    "A_cond_defaut": 11.5,
+    "A_cond_propre": 11.5
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 34.4,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     148,
+     279
+    ],
+    "q_spec_conv_pointe": [
+     92,
+     58
+    ],
+    "A_cond_projet": [
+     2.5,
+     21.8
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 427,
+    "A_cond": 21.35
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     148,
+     279
+    ],
+    "q_max": [
+     92,
+     58
+    ],
+    "A_cond_bouche": [
+     7.4,
+     13.95
+    ],
+    "A_cond_defaut": 21.35,
+    "A_cond_propre": 21.35
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 64.8,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     0,
+     298
+    ],
+    "q_spec_conv_pointe": [
+     61,
+     42
+    ],
+    "A_cond_projet": [
+     22.9,
+     2.7
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -298,
+    "A_cond": 37.8
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     0,
+     -298
+    ],
+    "q_max": [
+     -61,
+     -42
+    ],
+    "A_cond_bouche": [
+     3.05,
+     14.9
+    ],
+    "A_cond_defaut": 17.95,
+    "A_cond_propre": 37.8
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 142.3,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     190,
+     315,
+     106
+    ],
+    "q_spec_conv_pointe": [
+     64,
+     91,
+     76
+    ],
+    "A_cond_projet": [
+     21.3,
+     22.1,
+     7.4
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 611,
+    "A_cond": 30.55
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     190,
+     315,
+     106
+    ],
+    "q_max": [
+     64,
+     91,
+     76
+    ],
+    "A_cond_bouche": [
+     9.5,
+     15.75,
+     5.3
+    ],
+    "A_cond_defaut": 30.55,
+    "A_cond_propre": 30.55
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 36.3,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     0
+    ],
+    "q_spec_conv_pointe": [
+     117
+    ],
+    "A_cond_projet": [
+     17.2
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 0,
+    "A_cond": 17.2
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     0
+    ],
+    "q_max": [
+     -117
+    ],
+    "A_cond_bouche": [
+     5.85
+    ],
+    "A_cond_defaut": 5.85,
+    "A_cond_propre": 17.2
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 81.3,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     354,
+     73,
+     163
+    ],
+    "q_spec_conv_pointe": [
+     21,
+     136,
+     68
+    ],
+    "A_cond_projet": [
+     21.2,
+     11.7,
+     14.5
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -590,
+    "A_cond": 32.65
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -354,
+     -73,
+     -163
+    ],
+    "q_max": [
+     -21,
+     -136,
+     -68
+    ],
+    "A_cond_bouche": [
+     17.7,
+     6.8,
+     8.15
+    ],
+    "A_cond_defaut": 32.65,
+    "A_cond_propre": 37.55
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 52.3,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     0
+    ],
+    "q_spec_conv_pointe": [
+     103
+    ],
+    "A_cond_projet": [
+     5.1
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 0,
+    "A_cond": 5.1
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     0
+    ],
+    "q_max": [
+     -103
+    ],
+    "A_cond_bouche": [
+     5.15
+    ],
+    "A_cond_defaut": 5.15,
+    "A_cond_propre": 5.1
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 185.2,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     0,
+     299,
+     181
+    ],
+    "q_spec_conv_pointe": [
+     107,
+     141,
+     129
+    ],
+    "A_cond_projet": [
+     2.9,
+     7.8,
+     23.9
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -480,
+    "A_cond": 9.26
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     0,
+     -299,
+     -181
+    ],
+    "q_max": [
+     -107,
+     -141,
+     -129
+    ],
+    "A_cond_bouche": [
+     5.35,
+     14.95,
+     9.05
+    ],
+    "A_cond_defaut": 9.26,
+    "A_cond_propre": 34.6
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 142.9,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     40
+    ],
+    "q_spec_conv_pointe": [
+     71
+    ],
+    "A_cond_projet": [
+     3.9
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -40,
+    "A_cond": 3.9
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -40
+    ],
+    "q_max": [
+     -71
+    ],
+    "A_cond_bouche": [
+     3.55
+    ],
+    "A_cond_defaut": 7.145,
+    "A_cond_propre": 3.9
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 89.5,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     393,
+     272,
+     123
+    ],
+    "q_spec_conv_pointe": [
+     90,
+     149,
+     29
+    ],
+    "A_cond_projet": [
+     19.3,
+     6.2,
+     17.3
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 788,
+    "A_cond": 39.4
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     393,
+     272,
+     123
+    ],
+    "q_max": [
+     90,
+     149,
+     29
+    ],
+    "A_cond_bouche": [
+     19.65,
+     13.6,
+     6.15
+    ],
+    "A_cond_defaut": 39.4,
+    "A_cond_propre": 39.4
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 91.3,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     216,
+     144
+    ],
+    "q_spec_conv_pointe": [
+     119,
+     124
+    ],
+    "A_cond_projet": [
+     6.5,
+     4.9
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -360,
+    "A_cond": 18
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -216,
+     -144
+    ],
+    "q_max": [
+     -119,
+     -124
+    ],
+    "A_cond_bouche": [
+     10.8,
+     7.2
+    ],
+    "A_cond_defaut": 18,
+    "A_cond_propre": 18
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 49.1,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     129
+    ],
+    "q_spec_conv_pointe": [
+     34
+    ],
+    "A_cond_projet": [
+     16.3
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 129,
+    "A_cond": 6.45
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     129
+    ],
+    "q_max": [
+     34
+    ],
+    "A_cond_bouche": [
+     6.45
+    ],
+    "A_cond_defaut": 6.45,
+    "A_cond_propre": 6.45
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 148.2,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     173,
+     0
+    ],
+    "q_spec_conv_pointe": [
+     93,
+     146
+    ],
+    "A_cond_projet": [
+     7.2,
+     9.1
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 173,
+    "A_cond": 17.75
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     173,
+     0
+    ],
+    "q_max": [
+     93,
+     146
+    ],
+    "A_cond_bouche": [
+     8.65,
+     7.3
+    ],
+    "A_cond_defaut": 15.95,
+    "A_cond_propre": 17.75
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 140.6,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     381,
+     285
+    ],
+    "q_spec_conv_pointe": [
+     116,
+     87
+    ],
+    "A_cond_projet": [
+     18.5,
+     2.1
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 666,
+    "A_cond": 33.3
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     381,
+     285
+    ],
+    "q_max": [
+     116,
+     87
+    ],
+    "A_cond_bouche": [
+     19.05,
+     14.25
+    ],
+    "A_cond_defaut": 33.3,
+    "A_cond_propre": 33.3
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 172,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     218
+    ],
+    "q_spec_conv_pointe": [
+     133
+    ],
+    "A_cond_projet": [
+     20.7
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -218,
+    "A_cond": 8.6
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -218
+    ],
+    "q_max": [
+     -133
+    ],
+    "A_cond_bouche": [
+     10.9
+    ],
+    "A_cond_defaut": 8.6,
+    "A_cond_propre": 20.7
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 81.7,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     167,
+     44,
+     172
+    ],
+    "q_spec_conv_pointe": [
+     58,
+     99,
+     108
+    ],
+    "A_cond_projet": [
+     12.7,
+     3.7,
+     20.5
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -383,
+    "A_cond": 21.9
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -167,
+     -44,
+     -172
+    ],
+    "q_max": [
+     -58,
+     -99,
+     -108
+    ],
+    "A_cond_bouche": [
+     8.35,
+     4.95,
+     8.6
+    ],
+    "A_cond_defaut": 21.9,
+    "A_cond_propre": 20.65
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 65.5,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     0,
+     34
+    ],
+    "q_spec_conv_pointe": [
+     113,
+     121
+    ],
+    "A_cond_projet": [
+     1.6,
+     7.1
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 34,
+    "A_cond": 3.275
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     0,
+     34
+    ],
+    "q_max": [
+     113,
+     121
+    ],
+    "A_cond_bouche": [
+     5.65,
+     6.05
+    ],
+    "A_cond_defaut": 3.275,
+    "A_cond_propre": 8.7
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 45.6,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     0,
+     252,
+     30
+    ],
+    "q_spec_conv_pointe": [
+     97,
+     108,
+     97
+    ],
+    "A_cond_projet": [
+     1.6,
+     18.4,
+     24.8
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 282,
+    "A_cond": 39
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     0,
+     252,
+     30
+    ],
+    "q_max": [
+     97,
+     108,
+     97
+    ],
+    "A_cond_bouche": [
+     4.85,
+     12.6,
+     4.85
+    ],
+    "A_cond_defaut": 22.3,
+    "A_cond_propre": 39
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 147.8,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     319,
+     170
+    ],
+    "q_spec_conv_pointe": [
+     105,
+     70
+    ],
+    "A_cond_projet": [
+     13.8,
+     10.3
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 489,
+    "A_cond": 24.45
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     319,
+     170
+    ],
+    "q_max": [
+     105,
+     70
+    ],
+    "A_cond_bouche": [
+     15.95,
+     8.5
+    ],
+    "A_cond_defaut": 24.45,
+    "A_cond_propre": 24.45
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 74.1,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     0
+    ],
+    "q_spec_conv_pointe": [
+     147
+    ],
+    "A_cond_projet": [
+     2.1
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 0,
+    "A_cond": 3.705
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     0
+    ],
+    "q_max": [
+     147
+    ],
+    "A_cond_bouche": [
+     7.35
+    ],
+    "A_cond_defaut": 3.705,
+    "A_cond_propre": 2.1
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 191.3,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     43,
+     223
+    ],
+    "q_spec_conv_pointe": [
+     138,
+     104
+    ],
+    "A_cond_projet": [
+     11.1,
+     7
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -266,
+    "A_cond": 9.565
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -43,
+     -223
+    ],
+    "q_max": [
+     -138,
+     -104
+    ],
+    "A_cond_bouche": [
+     6.9,
+     11.15
+    ],
+    "A_cond_defaut": 9.565,
+    "A_cond_propre": 18.1
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 34.6,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     112
+    ],
+    "q_spec_conv_pointe": [
+     115
+    ],
+    "A_cond_projet": [
+     15.8
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 112,
+    "A_cond": 15.8
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     112
+    ],
+    "q_max": [
+     115
+    ],
+    "A_cond_bouche": [
+     5.75
+    ],
+    "A_cond_defaut": 1.73,
+    "A_cond_propre": 15.8
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 148.6,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     150
+    ],
+    "q_spec_conv_pointe": [
+     32
+    ],
+    "A_cond_projet": [
+     15.4
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -150,
+    "A_cond": 7.5
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -150
+    ],
+    "q_max": [
+     -32
+    ],
+    "A_cond_bouche": [
+     7.5
+    ],
+    "A_cond_defaut": 7.5,
+    "A_cond_propre": 7.5
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 102,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     36
+    ],
+    "q_spec_conv_pointe": [
+     22
+    ],
+    "A_cond_projet": [
+     19.6
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 36,
+    "A_cond": 1.8
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     36
+    ],
+    "q_max": [
+     22
+    ],
+    "A_cond_bouche": [
+     1.8
+    ],
+    "A_cond_defaut": 1.8,
+    "A_cond_propre": 1.8
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 166.7,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     0,
+     396
+    ],
+    "q_spec_conv_pointe": [
+     49,
+     135
+    ],
+    "A_cond_projet": [
+     8.3,
+     14
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 396,
+    "A_cond": 28.1
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     0,
+     396
+    ],
+    "q_max": [
+     49,
+     135
+    ],
+    "A_cond_bouche": [
+     2.45,
+     19.8
+    ],
+    "A_cond_defaut": 22.25,
+    "A_cond_propre": 28.1
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 154.9,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     0
+    ],
+    "q_spec_conv_pointe": [
+     73
+    ],
+    "A_cond_projet": [
+     24.1
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 0,
+    "A_cond": 24.1
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     0
+    ],
+    "q_max": [
+     -73
+    ],
+    "A_cond_bouche": [
+     3.65
+    ],
+    "A_cond_defaut": 3.65,
+    "A_cond_propre": 24.1
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 69.3,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     319
+    ],
+    "q_spec_conv_pointe": [
+     22
+    ],
+    "A_cond_projet": [
+     6.3
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 319,
+    "A_cond": 6.3
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     319
+    ],
+    "q_max": [
+     22
+    ],
+    "A_cond_bouche": [
+     15.95
+    ],
+    "A_cond_defaut": 3.465,
+    "A_cond_propre": 6.3
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 141.9,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     242,
+     56
+    ],
+    "q_spec_conv_pointe": [
+     92,
+     81
+    ],
+    "A_cond_projet": [
+     21,
+     17.1
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 298,
+    "A_cond": 16.15
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     242,
+     56
+    ],
+    "q_max": [
+     92,
+     81
+    ],
+    "A_cond_bouche": [
+     12.1,
+     4.05
+    ],
+    "A_cond_defaut": 16.15,
+    "A_cond_propre": 29.2
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 180.5,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     160,
+     0,
+     213
+    ],
+    "q_spec_conv_pointe": [
+     69,
+     135,
+     134
+    ],
+    "A_cond_projet": [
+     18.6,
+     18.2,
+     15.9
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 373,
+    "A_cond": 25.4
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     160,
+     0,
+     213
+    ],
+    "q_max": [
+     69,
+     135,
+     134
+    ],
+    "A_cond_bouche": [
+     8,
+     6.75,
+     10.65
+    ],
+    "A_cond_defaut": 25.4,
+    "A_cond_propre": 36.85
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 26.9,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     306
+    ],
+    "q_spec_conv_pointe": [
+     73
+    ],
+    "A_cond_projet": [
+     17.4
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -306,
+    "A_cond": 1.345
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -306
+    ],
+    "q_max": [
+     -73
+    ],
+    "A_cond_bouche": [
+     15.3
+    ],
+    "A_cond_defaut": 1.345,
+    "A_cond_propre": 17.4
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 163.7,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     37
+    ],
+    "q_spec_conv_pointe": [
+     141
+    ],
+    "A_cond_projet": [
+     15.1
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -37,
+    "A_cond": 15.1
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -37
+    ],
+    "q_max": [
+     -141
+    ],
+    "A_cond_bouche": [
+     7.05
+    ],
+    "A_cond_defaut": 7.05,
+    "A_cond_propre": 15.1
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 78.3,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     290,
+     156,
+     353
+    ],
+    "q_spec_conv_pointe": [
+     127,
+     125,
+     30
+    ],
+    "A_cond_projet": [
+     8.4,
+     1.9,
+     13.5
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 799,
+    "A_cond": 39.95
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     290,
+     156,
+     353
+    ],
+    "q_max": [
+     127,
+     125,
+     30
+    ],
+    "A_cond_bouche": [
+     14.5,
+     7.8,
+     17.65
+    ],
+    "A_cond_defaut": 39.95,
+    "A_cond_propre": 39.95
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 25.8,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     0
+    ],
+    "q_spec_conv_pointe": [
+     139
+    ],
+    "A_cond_projet": [
+     3.9
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 0,
+    "A_cond": 3.9
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     0
+    ],
+    "q_max": [
+     -139
+    ],
+    "A_cond_bouche": [
+     6.95
+    ],
+    "A_cond_defaut": 6.95,
+    "A_cond_propre": 3.9
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 106,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     0
+    ],
+    "q_spec_conv_pointe": [
+     149
+    ],
+    "A_cond_projet": [
+     23.9
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 0,
+    "A_cond": 5.3
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     0
+    ],
+    "q_max": [
+     149
+    ],
+    "A_cond_bouche": [
+     7.45
+    ],
+    "A_cond_defaut": 5.3,
+    "A_cond_propre": 23.9
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 41.9,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     243,
+     172
+    ],
+    "q_spec_conv_pointe": [
+     101,
+     17
+    ],
+    "A_cond_projet": [
+     19.6,
+     24.7
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -415,
+    "A_cond": 20.75
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -243,
+     -172
+    ],
+    "q_max": [
+     -101,
+     -17
+    ],
+    "A_cond_bouche": [
+     12.15,
+     8.6
+    ],
+    "A_cond_defaut": 20.75,
+    "A_cond_propre": 20.75
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 114.2,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     374,
+     0,
+     107
+    ],
+    "q_spec_conv_pointe": [
+     47,
+     123,
+     118
+    ],
+    "A_cond_projet": [
+     17.5,
+     19.6,
+     11.2
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 481,
+    "A_cond": 5.71
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     374,
+     0,
+     107
+    ],
+    "q_max": [
+     47,
+     123,
+     118
+    ],
+    "A_cond_bouche": [
+     18.7,
+     6.15,
+     5.9
+    ],
+    "A_cond_defaut": 5.71,
+    "A_cond_propre": 48.3
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "2",
+    "SHAB_gr": 137.7,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     0
+    ],
+    "q_spec_conv_pointe": [
+     81
+    ],
+    "A_cond_projet": [
+     2.8
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 0,
+    "A_cond": 4.05
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     0
+    ],
+    "q_max": [
+     -81
+    ],
+    "A_cond_bouche": [
+     4.05
+    ],
+    "A_cond_defaut": 4.05,
+    "A_cond_propre": 2.8
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 94.7,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     64
+    ],
+    "q_spec_conv_pointe": [
+     70
+    ],
+    "A_cond_projet": [
+     19
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 64,
+    "A_cond": 19
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     64
+    ],
+    "q_max": [
+     70
+    ],
+    "A_cond_bouche": [
+     3.5
+    ],
+    "A_cond_defaut": 4.735,
+    "A_cond_propre": 19
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "1",
+    "SHAB_gr": 150.4,
+    "Is_surf_cond_def": "1",
+    "q_spec_rafnoc": [
+     242
+    ],
+    "q_spec_conv_pointe": [
+     40
+    ],
+    "A_cond_projet": [
+     6.6
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 242,
+    "A_cond": 7.52
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     242
+    ],
+    "q_max": [
+     40
+    ],
+    "A_cond_bouche": [
+     12.1
+    ],
+    "A_cond_defaut": 7.52,
+    "A_cond_propre": 6.6
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 77.7,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     275
+    ],
+    "q_spec_conv_pointe": [
+     32
+    ],
+    "A_cond_projet": [
+     7.9
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 275,
+    "A_cond": 13.75
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     275
+    ],
+    "q_max": [
+     32
+    ],
+    "A_cond_bouche": [
+     13.75
+    ],
+    "A_cond_defaut": 13.75,
+    "A_cond_propre": 13.75
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 63.1,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     137,
+     0,
+     0
+    ],
+    "q_spec_conv_pointe": [
+     115,
+     53,
+     96
+    ],
+    "A_cond_projet": [
+     19.9,
+     17.5,
+     8.8
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 137,
+    "A_cond": 33.15
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     137,
+     0,
+     0
+    ],
+    "q_max": [
+     115,
+     53,
+     96
+    ],
+    "A_cond_bouche": [
+     6.85,
+     2.65,
+     4.8
+    ],
+    "A_cond_defaut": 14.3,
+    "A_cond_propre": 33.15
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "0",
+    "Usage_number": "1",
+    "SHAB_gr": 97.5,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     155,
+     197
+    ],
+    "q_spec_conv_pointe": [
+     126,
+     93
+    ],
+    "A_cond_projet": [
+     9.2,
+     7.4
+    ]
+   },
+   "expect": {
+    "q_rafnoc": -352,
+    "A_cond": 16.6
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     -155,
+     -197
+    ],
+    "q_max": [
+     -126,
+     -93
+    ],
+    "A_cond_bouche": [
+     7.75,
+     9.85
+    ],
+    "A_cond_defaut": 4.875,
+    "A_cond_propre": 16.6
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Isouf": "1",
+    "Usage_number": "2",
+    "SHAB_gr": 34,
+    "Is_surf_cond_def": "0",
+    "q_spec_rafnoc": [
+     322,
+     193,
+     298
+    ],
+    "q_spec_conv_pointe": [
+     120,
+     123,
+     105
+    ],
+    "A_cond_projet": [
+     13.3,
+     14.1,
+     10.5
+    ]
+   },
+   "expect": {
+    "q_rafnoc": 813,
+    "A_cond": 40.65
+   },
+   "intermediate": {
+    "q_rafnoc_bouche": [
+     322,
+     193,
+     298
+    ],
+    "q_max": [
+     120,
+     123,
+     105
+    ],
+    "A_cond_bouche": [
+     16.1,
+     9.65,
+     14.9
+    ],
+    "A_cond_defaut": 40.65,
+    "A_cond_propre": 40.65
+   }
+  }
+ ]
+}

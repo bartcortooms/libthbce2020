@@ -1,0 +1,370 @@
+id: central-solar-tank
+title: Heat from a central solar tank for the tanks of the flats
+version: 0.1.5
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.17.3.1.11 and steps 1, 3, 5 and 10 of 9.17.3.2
+  sheet: 9.17 S2_GEN_CESCAI
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  In a block of flats, collectors on the roof can warm one large tank. Shared pipes, a loop with a pump, carry that heat to a small tank in each flat, where a backup heater adds what is missing.
+  This component gives the heat that the central tank can offer in this hour, the heat that each small tank takes, and the heat that leaves the central tank.
+how_often: { is: hour }
+how_to_use: >
+  This is the installation that the text calls CESCAI. If the collectors warm the tanks of the flats directly, without a central tank, use shared-solar-loop.
+  Run it twice per hour. Its runs are listed under runs. The order of the hour (pp. 1205–1208):
+  (1) hot-water-pipes-between-groups, with depart_ballon = 1, gives the temperature and the losses of the loop.
+  (2) Run before-the-draws gives theta_entrant_dec, the temperature of the water that enters the tanks of the flats. It is that of the cold water: the heat of the loop comes only as Q_fou_unit, in step 5. See the reading water-that-enters-the-flats.
+  (3) For one tank of each set, draw the hot water: tank-draw and tank-zones, up to four passes. Each tank is asked for the demand of its set divided by nb_sto (Eq. 2070, p. 1203). The water must leave at the temperature of the pipes in the flats (Eq. 2071, p. 1204), and these tanks always stand in the heated volume (p. 1204).
+  (4) Run after-the-draws.
+  (5) Q_fou_unit goes into zone 1 of the tank of the flat, with the losses of that tank (step 6): the run base of tank-zones. Then its backup heater works in the upper zones (steps 7 to 9): tank-thermostat-of-a-backup, and the run heating of tank-zones.
+  (6) Q_i_4 is added to zone 4 of the central tank, without its losses (step 10): the run coil of tank-zones, with z_ap = 4. It is 0 or negative. The zones then mix. See the reading mixing-after-step-10.
+  (7) solar-loop warms zone 1 of the central tank, now with its losses (steps 11 and 12). tank-losses gives them from the temperatures at the end of the hour before. See the reading temperature-for-the-solar-loop. What happens at the highest temperature of the tank (step 11) is a question for solar-loop and tank-zones: see the reading tank-at-its-highest-temperature of solar-loop.
+  All tanks of a set are identical and are treated alike (Table 295, p. 1198), so one tank stands for the set. Give the sets the same order everywhere.
+  Everything serves hot water only (Eq. 2064, p. 1202). The central tank has no heater but the sun (p. 1197), and so four equal zones (first item on p. 1091). Both kinds of tank aim at 55 °C (Eq. 2067, p. 1203). For the central tank no equation uses it. Eq. 2072 (p. 1204) has cold water enter the central tank, but no step draws water from it. Equation 2075 needs that temperature, and so do the tanks of the flats.
+  The temperature of the air around the parts (Eq. 2074, p. 1204) is that of air-around-the-generation with yes at collecteurs_partages.
+  demand-on-shared-solar-tanks has the shares of the groups and says how the energy and the losses are added up (Eqs. 2068 to 2070 and 2081 to 2115).
+
+indexes:
+  ensemble: { meaning: 'one set of identical tanks in the flats, printed {B}' }
+  reseau: { meaning: 'one loop of shared pipes that leaves the central tank, printed dp-e' }
+
+constants:
+  rho_w: { unit: kg/L, value: '1', table: '295', page: 1201, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '295', page: 1201, meaning: specific heat of water }
+
+inputs:
+  V_1_centr: { unit: L, from: tank-losses.V_z, meaning: 'volume of zone 1 of the central tank, at the bottom, printed Vz in Eq. 2075. The four zones of this tank are equal, because one source heats it (first item on p. 1091). This component also takes unequal ones. See the reading several-central-tanks' }
+  V_2_centr: { unit: L, from: tank-losses.V_z, meaning: the same for zone 2 }
+  V_3_centr: { unit: L, from: tank-losses.V_z, meaning: the same for zone 3 }
+  V_4_centr: { unit: L, from: tank-losses.V_z, meaning: the same for zone 4 }
+  theta_cw: { unit: degC, from: outdoor-climate, meaning: 'temperature of the cold water in this hour (Eq. 2072, p. 1204)' }
+  theta_moy_prim_e: { unit: degC, from: hot-water-pipes-between-groups, meaning: 'average temperature of the water in the loop, printed θmoy_prim-e: 2.5 K below the top of the central tank at the end of the hour before (Eqs. 1741 to 1743, p. 1079). The page assumes that it is the same in all loops (p. 1205)' }
+  phi_pertes_vc_prim_e: { unit: Wh, per: reseau, from: hot-water-pipes-between-groups, meaning: 'heat that the loop loses inside the heated volume. Negative if the loop is colder than the rooms' }
+  phi_pertes_hvc_prim_e: { unit: Wh, per: reseau, from: hot-water-pipes-between-groups, meaning: the same outside the heated volume }
+  Is_rechauf_bcl_e: { unit: '1', per: reseau, meaning: '1 if an electric heater in the loop makes up for its losses, otherwise 0. The same value as in hot-water-pipes-between-groups. See the reading loop-with-a-heater' }
+  V_1: { unit: L, per: ensemble, from: tank-losses.V_z, only_with: four-equal-zones, meaning: 'volume of zone 1 of one tank of the set, at the bottom, printed Vz in Eq. 2078 and Vz_base in Eq. 2077. The four links hold for a tank with four equal zones, so for the default f_aux of 0.5. f_aux is the share of the tank that the backup heats. With another value, zones 1 and 2 are each (1 − f_aux) / 2 of the tank, and zones 3 and 4 each f_aux / 2 (p. 1091)' }
+  V_2: { unit: L, per: ensemble, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 2 }
+  V_3: { unit: L, per: ensemble, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 3 }
+  V_4: { unit: L, per: ensemble, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 4 }
+  nb_sto: { unit: '1', per: ensemble, meaning: 'number of tanks in the set, printed nb_sto^B (Table 295, p. 1198)' }
+  theta_b1_drawn: { unit: degC, per: ensemble, from: tank-zones.theta_b1, serves: { tank-zones.theta_b1: after-the-draws }, run: draw-4, only_with: four-equal-zones, meaning: 'temperature of zone 1 of one tank of the set after the last draw of this hour, printed θbz^déc(Nb_iter_vp). The names with drawn are ours. The link holds for after-the-draws and for four equal zones. In before-the-draws pass any temperature, for example that of the hour before' }
+  theta_b2_drawn: { unit: degC, per: ensemble, from: tank-zones.theta_b2, run: draw-4, only_with: four-equal-zones, serves: { tank-zones.theta_b2: after-the-draws }, meaning: the same for zone 2 }
+  theta_b3_drawn: { unit: degC, per: ensemble, from: tank-zones.theta_b3, run: draw-4, only_with: four-equal-zones, serves: { tank-zones.theta_b3: after-the-draws }, meaning: the same for zone 3 }
+  theta_b4_drawn: { unit: degC, per: ensemble, from: tank-zones.theta_b4, run: draw-4, only_with: four-equal-zones, serves: { tank-zones.theta_b4: after-the-draws }, meaning: the same for zone 4 }
+
+runs:
+  before-the-draws: { page: '1204, 1206', meaning: 'only theta_entrant_dec counts. It goes to the draws' }
+  after-the-draws: { page: '1205 to 1208', meaning: 'with the temperatures after the draws. All results count. The names of the runs are ours' }
+
+state:
+  theta_b1_centr_1: { unit: degC, from: tank-zones.theta_b1, run: heating, meaning: 'temperature of zone 1 of the central tank at the end of the hour before, printed θbz^centr(h−1)', initial: { is: 50, because: note on p. 1092 } }
+  theta_b2_centr_1: { unit: degC, from: tank-zones.theta_b2, run: heating, meaning: the same for zone 2, initial: { is: 50, because: note on p. 1092 } }
+  theta_b3_centr_1: { unit: degC, from: tank-zones.theta_b3, run: heating, meaning: the same for zone 3, initial: { is: 50, because: note on p. 1092 } }
+  theta_b4_centr_1: { unit: degC, from: tank-zones.theta_b4, run: heating, meaning: 'the same for zone 4, at the top', initial: { is: 50, because: note on p. 1092 } }
+
+equations:
+  theta_entrant_dec: { unit: degC, eq: '2073', page: 1204, is: theta_moy_prim_e, meaning: 'temperature of the water that enters the tanks of the flats, printed θentrant^dec. It is theta_entrant of tank-draw and of tank-zones for these tanks. See the reading water-that-enters-the-flats' }
+  Q_contenue_centr:
+    unit: Wh
+    eq: '2075'
+    page: 1205
+    is: >
+      rho_w * c_w * (V_1_centr * (theta_b1_centr_1 - theta_cw) + V_2_centr * (theta_b2_centr_1 - theta_cw)
+      + V_3_centr * (theta_b3_centr_1 - theta_cw) + V_4_centr * (theta_b4_centr_1 - theta_cw))
+    meaning: 'heat in the central tank, counted from the cold water. A zone colder than the mains counts as negative'
+  phi_boucle: { unit: Wh, per: reseau, basis: 'The bracket in Eqs. 2076 and 2080. The name is ours', is: phi_pertes_vc_prim_e + phi_pertes_hvc_prim_e, meaning: 'losses of one loop that the central tank must supply' }
+  phi_boucles: { unit: Wh, basis: 'The sum in Eqs. 2076 and 2080. The name is ours', is: 'sum_over(reseau, phi_boucle)', meaning: the same for all loops together }
+  Q_dispo: { unit: Wh, eq: '2076', page: 1205, is: 'max(0 * Q_contenue_centr, Q_contenue_centr - phi_boucles)', meaning: heat that the central tank can offer to all tanks of the flats }
+  V_base: { unit: L, basis: 'The denominator of Eq. 2077. The name is ours', is: 'sum_over(ensemble, V_1 * nb_sto)', meaning: volume of the lowest zones of all tanks of the flats }
+  Q_dispo_ens: { unit: Wh, per: ensemble, eq: '2077', page: 1205, is: Q_dispo * (V_1 * nb_sto / V_base), meaning: 'the part offered to all tanks of the set. Neither their temperatures nor their demand play a part. See the reading share-that-a-set-does-not-need' }
+  Q_manque_unit:
+    unit: Wh
+    per: ensemble
+    eq: '2078'
+    page: 1206
+    is: >
+      max(0 * rho_w * c_w * V_1 * theta_moy_prim_e, rho_w * c_w * (V_1 * (theta_moy_prim_e - theta_b1_drawn) + V_2 * (theta_moy_prim_e - theta_b2_drawn)
+      + V_3 * (theta_moy_prim_e - theta_b3_drawn) + V_4 * (theta_moy_prim_e - theta_b4_drawn)))
+    meaning: 'the second line of Eq. 2078 for one tank: heat that would bring the whole tank, on average, to the temperature of the loop. The name is ours. See the reading zones-warmer-than-the-loop'
+  Q_fou_ens: { unit: Wh, per: ensemble, eq: '2078', page: 1206, is: 'min(Q_dispo_ens, nb_sto * Q_manque_unit)', meaning: heat that all tanks of the set take }
+  Q_fou_unit: { unit: Wh, per: ensemble, eq: '2079', page: 1206, is: Q_fou_ens / nb_sto, meaning: 'heat that one tank of the set takes, in its zone 1 (p. 1206)' }
+  Q_fou_total: { unit: Wh, basis: 'The first sum in Eq. 2080. The name is ours', is: 'sum_over(ensemble, Q_fou_ens)', meaning: 'heat that all tanks of the flats take. See the reading one-tank-or-all-of-them' }
+  Q_i_4: { unit: Wh, eq: '2080', page: 1208, is: 'min(0 * Q_fou_total, -(Q_fou_total + phi_boucles))', meaning: 'heat added to zone 4 of the central tank, printed Qi,4: never above 0, because it is taken out. It can be more than zone 4 holds. The mixing in tank-zones then spreads it over the tank. See the readings losses-of-an-empty-tank and heat-that-a-cool-loop-takes-in' }
+
+outputs: [theta_entrant_dec, Q_contenue_centr, Q_dispo, Q_dispo_ens, Q_fou_ens, Q_fou_unit, Q_i_4]
+
+readings:
+  water-that-enters-the-flats:
+    kind: error
+    question: How warm is the water that enters the tank of a flat when hot water is drawn?
+    where: Eq. 2073, p. 1204, with Eqs. 1794, p. 1105, 2075, p. 1205, 2078, p. 1206, and 2080, p. 1208
+    options:
+      as-the-loop:
+        says: As warm as the loop, as printed. tank-draw refuses this if the loop is at 53 °C or more.
+        effect: as-printed
+      cold-water:
+        says: As cold as the mains. The heat of the loop then comes only as Q_fou_unit.
+        sets:
+          theta_entrant_dec: theta_cw
+      each-in-its-place:
+        says: Cold water for the volume drawn (tank-draw), and water from the loop for the temperatures after it (tank-zones), as Eq. 1774 (p. 1094) does for water that waste water has warmed. Not calculated here, because it needs two temperatures.
+        effect: not-calculated
+      as-the-loop-and-taken-from-the-tank:
+        says: As warm as the loop, and the heat of that water above the mains is also taken from the central tank. Not calculated here, because no page prints it. The draw fails on hot days as with as-the-loop.
+        effect: not-calculated
+    chosen: cold-water
+    because: >
+      The sentence and Eq. 2073 (p. 1204) both say that the water is as warm as the loop. But the hour cannot be calculated with that, and heat appears from nowhere.
+      Eq. 1794 divides the demand by the difference between the top of the tank and the water that enters. If the loop is as warm as the top, it divides by 0, and if it is warmer, the volume is negative. tank-draw refuses this from 53 °C on, which a solar tank can reach in summer. Below that the volume grows without limit, although each pass draws at most one zone.
+      Take a tank of 100 L, all at 55 °C, and a demand of 2000 Wh. With cold water at 10 °C it takes 2000 / (1.163 × 45) = 38 L. With a loop at 50 °C it takes 2000 / (1.163 × 5) = 344 L. Four passes draw at most 100 L and give 581.5 Wh, and the rest is not met.
+      The heat that this water brings, counted from the cold water, is also never taken from the central tank: Eq. 2080 (p. 1208) takes only the heat of Eq. 2078 and the losses. Page 1206 has the heat of the central tank reach the flats as that supplied energy. With cold water, all heat of the loop comes that way, and the central tank gives what the flats get.
+      The demand itself is counted from the cold water (Eq. 1791, p. 1105). Against our choice, the sentence is clear and 2012 prints it too, and a flat in such a building does get its water from the loop. A second judge, who had only the official document, chose cold water too, but was only 58 % sure for the tanks of the flats.
+    in_2012: The same sentence and equation (Eq. 1669, p. 1089).
+    status: No official correction known. Medium confidence.
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: as-the-loop
+      against: 'The sentence and Eq. 2073 (p. 1204) agree with each other: the water that enters the tanks of the flats is as warm as the loop. The method of 2012 prints both too. Below 53 °C the hour can be calculated that way.'
+  zones-warmer-than-the-loop:
+    kind: wording
+    question: Does a zone that is warmer than the loop reduce what the colder zones get?
+    where: Eq. 2078 and the sentence above it, p. 1206
+    options:
+      whole-tank:
+        says: Yes. The four differences are added first, and only a negative sum becomes 0.
+      zone-by-zone:
+        says: No. Only the zones that are colder than the loop count.
+        sets:
+          Q_manque_unit: >
+            rho_w * c_w * (V_1 * (max(theta_moy_prim_e, theta_b1_drawn) - theta_b1_drawn) + V_2 * (max(theta_moy_prim_e, theta_b2_drawn) - theta_b2_drawn)
+            + V_3 * (max(theta_moy_prim_e, theta_b3_drawn) - theta_b3_drawn) + V_4 * (max(theta_moy_prim_e, theta_b4_drawn) - theta_b4_drawn))
+      lowest-zone-only:
+        says: Only zone 1 counts, the zone that gets the heat.
+        sets:
+          Q_manque_unit: rho_w * c_w * V_1 * (max(theta_moy_prim_e, theta_b1_drawn) - theta_b1_drawn)
+    chosen: whole-tank
+    because: >
+      The equation prints the maximum outside the sum. Against it, the backup keeps the upper zones near 55 °C, so a cooler loop gives less than it could, or nothing, although the lower zones are colder. The sentence says only that the water of the tanks must be colder than that of the loop, not which water.
+    in_2012: The same sentence and equation (Eq. 1676, pp. 1090 and 1091).
+    status: The equation settles it.
+  loop-with-a-heater:
+    kind: contradiction
+    question: Does the central tank also supply the losses of a loop if an electric heater in the loop makes up for them?
+    where: Eqs. 2076, p. 1205, and 2080, p. 1208, against Eqs. 1746, p. 1080, and 1752, pp. 1081–1082
+    options:
+      heater-supplies-them:
+        says: No. The losses of such a loop do not count here.
+        sets:
+          phi_boucle: 0 * phi_pertes_vc_prim_e if Is_rechauf_bcl_e == 1 else phi_pertes_vc_prim_e + phi_pertes_hvc_prim_e
+      tank-supplies-them-too:
+        says: Yes, as printed.
+        effect: as-printed
+    chosen: heater-supplies-them
+    because: >
+      The electricity of that heater is equal to the losses (Eq. 1746), and Eq. 1752 does not ask the generation for them a second time. Sheet 9.17 calls this installation a generation (p. 1197). If the tank gave them too, the same heat would be supplied twice.
+      Against it, the sheet lists that electricity among its results (p. 1199) and the heater among the data of the loop (p. 1209), and still prints no condition.
+    in_2012: Eqs. 1674 and 1678 (pp. 1090 and 1092) print no condition either.
+    status: No official answer known.
+  one-tank-or-all-of-them:
+    kind: contradiction
+    question: Does the heat of one tank or of all tanks of a set leave the central tank?
+    where: Eq. 2080, p. 1208, against the figure on p. 1209
+    options:
+      all-tanks:
+        says: That of all tanks, as Eq. 2080 prints.
+      one-tank-of-each-set:
+        says: That of one tank of each set, as the figure shows.
+        sets:
+          Q_fou_total: 'sum_over(ensemble, Q_fou_unit)'
+    chosen: all-tanks
+    because: >
+      Page 1207 says that the heat put into the tanks of the flats is drawn from the central tank, and that is the heat of all of them. The figure draws the calculation for one tank of a set. Read literally, most of the heat would come from nowhere.
+    in_2012: Eq. 1678 (p. 1092) is the same. The figure on p. 1093 shows the heat of one tank too.
+    status: The equation and the balance of heat settle it.
+  losses-of-an-empty-tank:
+    kind: gap
+    question: What if the loop loses more heat than the central tank holds?
+    where: Eq. 2080, p. 1208, against Eq. 2076, p. 1205
+    options:
+      tank-cools-further:
+        says: The tank gives all of it, and becomes colder than the cold water on average.
+      at-most-what-it-holds:
+        says: The tank gives no more than it holds above the cold water. Nothing supplies the rest.
+        sets:
+          Q_i_4: 'min(0 * Q_fou_total, -(Q_fou_total + min(phi_boucles, max(0 * Q_contenue_centr, Q_contenue_centr))))'
+    chosen: tank-cools-further
+    because: >
+      Eq. 2080 takes the losses without a limit, while Eq. 2076 stops at 0. A loop that runs outside in winter can indeed cool the water below the temperature of the mains. Against it, the text never says that the tank may be colder than the water that fills it.
+    in_2012: The same equations (Eqs. 1674 and 1678, pp. 1090 and 1092).
+    status: No official answer known.
+  mixing-after-step-10:
+    kind: gap
+    question: Do the zones of the central tank mix after its heat is taken from zone 4, before the sun warms it?
+    where: Step 10, pp. 1207 and 1208, against step 12, p. 1208
+    options:
+      mixed-in-both-steps:
+        says: Yes. Run tank-zones for step 10 and again for step 12.
+      only-after-the-sun:
+        says: No. Zone 4 stays colder than the zones below it until step 12. The solar loop then sees a warmer zone 1.
+        effect: not-calculated
+    chosen: mixed-in-both-steps
+    because: >
+      The sheet of the tank mixes the zones whenever one is warmer than the zone above it (Eq. 1778, pp. 1094–1095). Against it, step 12 has a sentence on stratification and step 10 has none. All the heat leaves one zone, so without mixing zone 4 could fall far below 0 °C. The runs of tank-zones decide, so no formula changes here.
+    in_2012: The same steps (p. 1092).
+    status: No official answer known.
+  heat-that-a-cool-loop-takes-in:
+    kind: wording
+    question: Does the central tank get the heat that a loop colder than its surroundings takes in?
+    where: Eq. 2080, p. 1208
+    options:
+      only-against-what-is-taken:
+        says: Only as far as it makes up for the heat that the flats take in the same hour. The rest is ignored.
+      all-of-it:
+        says: Yes. Qi,4 can then be positive.
+        sets:
+          Q_i_4: -(Q_fou_total + phi_boucles)
+    chosen: only-against-what-is-taken
+    because: >
+      The equation stops at 0. Eq. 2076 has no such limit: it adds all the heat taken in to what the tank can offer. The loop is 2.5 K colder than the top of the central tank, so inside the heated volume this happens when that top is below 22.5 °C.
+    in_2012: The same equation (Eq. 1678, p. 1092).
+    status: The equation settles it.
+  share-that-a-set-does-not-need:
+    kind: gap
+    question: If one set of tanks takes less than its share, do the others get the rest?
+    where: Eqs. 2077, p. 1205, and 2078, p. 1206
+    options:
+      stays-in-the-central-tank:
+        says: No. It stays in the central tank until the next hour.
+      the-others-take-it:
+        says: Yes. Not calculated here, because the page has no formula for it.
+        effect: not-calculated
+    chosen: stays-in-the-central-tank
+    because: Each set has its own minimum in Eq. 2078, and Eq. 2080 takes from the central tank only what the sets really take. The text does not discuss the case.
+    in_2012: The same equations (Eqs. 1675, 1676 and 1678, pp. 1090 to 1092).
+    status: No official answer known.
+  which-volume:
+    kind: wording
+    question: By which volume is the heat divided among the sets?
+    where: Eq. 2077, p. 1205
+    options:
+      lowest-zone:
+        says: The volume of the lowest zone, as printed.
+      whole-tank:
+        says: The volume of the whole tank.
+        sets:
+          V_base: 'sum_over(ensemble, (V_1 + V_2 + V_3 + V_4) * nb_sto)'
+          Q_dispo_ens: Q_dispo * ((V_1 + V_2 + V_3 + V_4) * nb_sto / V_base)
+      number-of-tanks:
+        says: One volume for all sets, because the symbol has no index for the set. It then drops out, and the number of tanks decides. Not calculated here.
+        effect: not-calculated
+    chosen: lowest-zone
+    because: >
+      The equation prints the zone z_base. The sheet does not define it for the tanks of the flats. We take zone 1, which gets the heat (p. 1206). Against it, Eq. 2078 brings the whole tank to the temperature of the loop. The figures differ only if the backup heats another share of the tank in one set than in another.
+    in_2012: The same equation (Eq. 1675, p. 1090).
+    status: No official answer known.
+  several-central-tanks:
+    kind: contradiction
+    question: Can there be more than one central tank?
+    where: Eq. 2065, p. 1202, against nb_sto^centr in Table 295, p. 1198
+    options:
+      one:
+        says: No.
+      several:
+        says: Yes. Count identical tanks as one, and pass the volume of one zone of all of them together. The losses of these tanks must then be added up too.
+        effect: elsewhere
+        in: caller
+    chosen: one
+    because: Eq. 2065 fixes the number at 1, and no other equation of the sheet uses it. The table allows any number and gives 1 as the conventional value. The input decides, so no formula changes.
+    in_2012: Eq. 1662 (p. 1087) also fixes the number at 1. We did not look up the table.
+    status: The equation settles it.
+  temperature-for-the-solar-loop:
+    kind: contradiction
+    question: Which temperature of the central tank does the solar loop see?
+    where: Step 11, p. 1208, against the figure on p. 1209
+    options:
+      mean-at-the-exchanger:
+        says: 'θb_moy_ech, the result of tank-temperature-at-the-exchanger: the mean of before and after the heat was taken out, over the zones that the exchanger covers. Pass it the temperatures after step 10 in the place of those after the last draw.'
+      lowest-zone:
+        says: The temperature of zone 1 after step 10. Pass that value to solar-loop.
+        effect: elsewhere
+        in: solar-loop
+    chosen: mean-at-the-exchanger
+    because: >
+      The figure sends θb_moy_ech from the central tank to the solar loop, and lists the height of its exchanger among the data. The equations of the solar loop take that quantity too (p. 1168). Against it, the words of step 11 name the lowest zone, at hour h. Eq. 2066 (p. 1202) also puts the exchanger in the lowest zone. If it covers only that zone (hrel_ech 0), just the moment differs. The input of solar-loop decides, so no formula changes here.
+    in_2012: The same words and figure (pp. 1092 and 1093).
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: lowest-zone
+      against: 'The words of step 11 on page 1208 say that the solar loop sees the temperature of the lowest zone of the central tank.'
+
+domain:
+  - { require: V_1_centr > 0 and V_2_centr > 0 and V_3_centr > 0 and V_4_centr > 0, because: a zone holds water }
+  - { require: count(ensemble) >= 1, because: 'without tanks in the flats there is nothing to supply, and Eq. 2077 divides by their volume' }
+  - { require: count(reseau) >= 1, because: 'the shared pipes connect the central tank with the flats (p. 1205)' }
+  - { require: V_1 > 0 and V_2 > 0 and V_3 > 0 and V_4 > 0, per: ensemble, because: a zone holds water }
+  - { require: nb_sto >= 1 and floor(nb_sto) == nb_sto, per: ensemble, because: 'it is a number of tanks. Table 295 allows 0, but Eq. 2079 divides by it. Leave out a set without tanks' }
+  - { require: Is_rechauf_bcl_e == 0 or Is_rechauf_bcl_e == 1, per: reseau, because: it is an indicator }
+
+properties:
+  - name: the tanks of the flats get cold water, whatever the loop
+    zero: theta_entrant_dec - theta_cw
+  - name: the sets together are offered all that the central tank can give
+    zero: Q_dispo - sum_over(ensemble, Q_dispo_ens)
+  - name: no set takes more than it is offered, and none gives heat back
+    per: ensemble
+    true: Q_fou_ens >= 0 and Q_fou_ens <= Q_dispo_ens
+  - name: the tanks of a set together take what the set takes
+    per: ensemble
+    zero: nb_sto * Q_fou_unit - Q_fou_ens
+  - name: what leaves the central tank is what the flats take and the loops lose
+    when: sum_over(reseau, phi_pertes_vc_prim_e + phi_pertes_hvc_prim_e if Is_rechauf_bcl_e == 0 else 0 * phi_pertes_vc_prim_e) >= 0
+    zero: Q_i_4 + sum_over(ensemble, Q_fou_ens) + sum_over(reseau, phi_pertes_vc_prim_e + phi_pertes_hvc_prim_e if Is_rechauf_bcl_e == 0 else 0 * phi_pertes_vc_prim_e)
+  - name: here heat is only taken out of the central tank
+    true: Q_i_4 <= 0
+  - name: if the tank covers the losses, no more leaves it than it holds
+    when: Q_dispo > 0
+    true: -Q_i_4 <= Q_contenue_centr or Q_i_4 == 0
+  - name: a tank whose mean is above the loop takes nothing
+    per: ensemble
+    when: V_1 * theta_b1_drawn + V_2 * theta_b2_drawn + V_3 * theta_b3_drawn + V_4 * theta_b4_drawn >= (V_1 + V_2 + V_3 + V_4) * theta_moy_prim_e
+    true: Q_fou_unit == 0
+  - name: a tank that takes heat is on average not warmer than the loop afterwards
+    per: ensemble
+    when: Q_fou_unit > 0
+    true: >
+      V_1 * theta_b1_drawn + V_2 * theta_b2_drawn + V_3 * theta_b3_drawn + V_4 * theta_b4_drawn + Q_fou_unit / (rho_w * c_w)
+      <= (V_1 + V_2 + V_3 + V_4) * theta_moy_prim_e
+  - name: a tank that stays colder than the loop has taken all that it was offered
+    per: ensemble
+    when: >
+      (V_1 + V_2 + V_3 + V_4) * theta_moy_prim_e - V_1 * theta_b1_drawn - V_2 * theta_b2_drawn - V_3 * theta_b3_drawn - V_4 * theta_b4_drawn
+      > 1.000001 * Q_fou_unit / (rho_w * c_w)
+    zero: Q_fou_ens - Q_dispo_ens
+  - name: mixing the central tank does not change its heat
+    zero: >
+      Q_contenue_centr / (rho_w * c_w) + (V_1_centr + V_2_centr + V_3_centr + V_4_centr) * theta_cw
+      - V_1_centr * theta_b1_centr_1 - V_2_centr * theta_b2_centr_1 - V_3_centr * theta_b3_centr_1 - V_4_centr * theta_b4_centr_1
+  - name: a central tank as cold as the mains holds no heat
+    when: theta_b1_centr_1 == theta_cw and theta_b2_centr_1 == theta_cw and theta_b3_centr_1 == theta_cw and theta_b4_centr_1 == theta_cw
+    true: Q_contenue_centr == 0
+  - name: only differences of temperature matter for the heat
+    shift: { by: '-6', of: [theta_cw, theta_moy_prim_e, theta_b1_drawn, theta_b2_drawn, theta_b3_drawn, theta_b4_drawn, theta_b1_centr_1, theta_b2_centr_1, theta_b3_centr_1, theta_b4_centr_1], outputs: [theta_entrant_dec] }
+  - name: twice the building has twice the heat, and each tank gets the same
+    scale: { by: '2', of: [V_1_centr, V_2_centr, V_3_centr, V_4_centr, nb_sto, phi_pertes_vc_prim_e, phi_pertes_hvc_prim_e], grows: [Q_contenue_centr, Q_dispo, Q_dispo_ens, Q_fou_ens, Q_i_4] }
+  - name: tanks and losses twice as large give twice the heat
+    scale: { by: '2', of: [V_1_centr, V_2_centr, V_3_centr, V_4_centr, V_1, V_2, V_3, V_4, phi_pertes_vc_prim_e, phi_pertes_hvc_prim_e], grows: [Q_contenue_centr, Q_dispo, Q_dispo_ens, Q_fou_ens, Q_fou_unit, Q_i_4] }
+  - name: a warmer central tank and loop never give less
+    rises: { by: '4', of: [theta_b1_centr_1, theta_b2_centr_1, theta_b3_centr_1, theta_b4_centr_1, theta_moy_prim_e], outputs: [Q_contenue_centr, Q_dispo, Q_dispo_ens, Q_fou_ens, Q_fou_unit] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

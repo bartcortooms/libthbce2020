@@ -1,0 +1,333 @@
+id: extra-ventilation
+title: When ventilation runs faster to cool the rooms
+version: 0.1.4
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.12.3.2 and 6.12.3.3, Eqs. 762 to 774
+  sheet: 6.12 C_VEN_Fonctions de rafraichissement par surventilation mécanique des systèmes de ventilation
+summary: >
+  On a cool night, or in any cool hour, a ventilation system can move more air to cool the rooms. People still sleep under the same fan, but it runs faster, and the air goes past the heat exchanger.
+  This component decides for each hour whether the system does so. It looks at the season, the clock, the air outdoors and the warmth of the rooms.
+  The components of the ventilation system then calculate the hour with the flow, the bypass and the power of the fans that belong to it.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour and per ventilation system, with all groups that the system serves, before the components that calculate the flows and the temperature of its air. Keep i_rafnoc_comm and i_rafnoc_active for the next hour.
+  It counts for consumption and for the summer indicator Th-D (p. 461). For the Bbio do not run it. In a home without such a function leave the component out and give i_rafnoc_active = 0 to the others, or pass Is_rafnoc = 0.
+  Pass i_rafnoc_active to the components of the same system. balanced-ventilation-flows and extract-ventilation-of-a-dwelling then give the flows of the hour (Eq. 775), and everything after them follows: masses, temperatures and the air balance of the rooms.
+  extract-fan, supply-fan and balanced-ventilation-of-a-dwelling take the power of the fans for it (Eqs. 779 and 780), and the last one also opens the bypass (Eq. 776). So the extra flow never goes to zone-air-balance or air-entering-a-group by itself.
+  Extra flows and ducts come from ducts-for-extra-ventilation, once per building. The normal flows must be calculated with the area of the ducts from there.
+  Codes 2 and 4 run all year, also while the heating is on. Whether that cools rooms that are being heated depends only on the settings with _mis, so check them.
+  The previous method, Th-BCE 2012, has no sheet on this subject.
+  A water loop in the ground can also start the larger flows and fan powers: pass 1 to the other components in every hour outside the heating season in which its pump runs, see stronger-ventilation-with-the-pump of ground-water-loop. Not covered: a ground duct that works in step with this function (p. 432), extraction at low pressure (low-pressure-extract-fan has no other power for these hours), and air handling units. For these Eq. 777 sets the fresh air to 100 %, and Eq. 778 switches off frost protection, heating, cooling and humidifying of the air. A system without these parts always has 100 % fresh air (p. 353).
+
+indexes:
+  group: { meaning: a group of rooms that the system serves }
+
+constants:
+  h_soir: { unit: h, value: '21', eq: '767', page: '466, 467', meaning: 'earliest hour of the evening for the start and the end of the period. The name is ours' }
+  h_matin: { unit: h, value: '8', eq: '767', page: '466, 467', meaning: 'latest hour of the morning for them. The name is ours' }
+  h_derniere: { unit: h, value: '23', table: '75', page: 462, meaning: 'start of the last hour of a day. The name is ours' }
+  reglage_min: { unit: degC, value: '-20', table: '75', page: 463, meaning: 'lowest setting of a temperature. The name is ours, like those of the next three' }
+  reglage_max: { unit: degC, value: '50', table: '75', page: 463, meaning: highest setting of a temperature }
+  ecart_min: { unit: K, value: '-20', table: '75', page: 463, meaning: lowest setting of the difference }
+  ecart_max: { unit: K, value: '50', table: '75', page: 463, meaning: highest setting of the difference }
+
+inputs:
+  Is_rafnoc: { unit: choice, one_of: ['0', '1', '2', '3', '4'], meaning: 'kind of function (Table 75, pp. 462 and 463): 0 none, 1 at night in summer, 2 at night all year, 3 day and night in summer (freecooling), 4 day and night all year. Printed israfnoc and israfinocc' }
+  hleg_deb_rafnoc_ete: { unit: h, meaning: 'legal time at the start of the first hour of the period, in the cooling season (Table 75, p. 463). From 21 to 23 or 0 to 8 (p. 466). Meant as a whole number, which is not required: with 22.5 the first hour is 23. Used with codes 1 and 2' }
+  hleg_deb_rafnoc_mis: { unit: h, meaning: the same outside the cooling season. Used with code 2 }
+  hleg_fin_rafnoc_ete: { unit: h, meaning: 'legal time at the start of the last hour of the period, in the cooling season. See the reading last-hour-of-the-period. Used with codes 1 and 2' }
+  hleg_fin_rafnoc_mis: { unit: h, meaning: the same outside the cooling season. Used with code 2 }
+  theta_sd_dec_rafnoc_ete: { unit: degC, meaning: 'the function starts when the warmest group is at least this warm, in the cooling season (Table 75, p. 463). −20 without an indoor sensor (p. 468)' }
+  theta_sd_dec_rafnoc_mis: { unit: degC, meaning: 'the same outside the cooling season. Used with codes 2 and 4, like the next ones with _mis' }
+  theta_sd_arr_rafnoc_ete: { unit: degC, meaning: 'the function stops when the coldest group is below this, in the cooling season (Table 75, p. 463). −20 without an indoor sensor (p. 468)' }
+  theta_sd_arr_rafnoc_mis: { unit: degC, meaning: the same outside the cooling season }
+  Dtheta_lim_rafnoc_ete: { unit: K, meaning: 'the fresh air must be at least this much colder than the warmest group, in the cooling season (Table 75, p. 463). A negative value allows air that is warmer than the rooms. −20 if nothing checks the outdoor temperature (p. 468)' }
+  Dtheta_lim_rafnoc_mis: { unit: K, meaning: the same outside the cooling season }
+  theta_ext_rafnoc_ete: { unit: degC, meaning: 'lowest temperature of the fresh air at which the function may run, in the cooling season (Table 75, p. 463). −20 if nothing checks the outdoor temperature (p. 468)' }
+  theta_ext_rafnoc_mis: { unit: degC, meaning: the same outside the cooling season }
+  Aut_fr_pro: { unit: '1', per: group, from: season-of-the-day, only_with: season-with-cooling, meaning: '1 if the group is in its cooling season, otherwise 0. This sheet does not say when the day turns. That component changes the value at 9 h, after every period that Eq. 767 allows. In Th-C, for a group without cooling, take it from a run of that component with i_clim = 1. See the reading season-of-an-uncooled-group' }
+  Hleg_deb: { unit: h, from: legal-time, meaning: 'legal time at the start of the hour, 0 to 23 (Table 75, p. 462, printed hleg)' }
+  theta_an: { unit: degC, from: [ground-duct, ground-water-loop, unglazed-buffer-space.theta_et, glazed-buffer-space.theta_et, outdoor-climate.theta_ext], take: one, run: { ground-duct: flow-of-the-previous-hour, ground-water-loop: flow-of-the-previous-hour }, collect: { own: unit }, meaning: 'temperature of the fresh air in this hour, as it reaches the system. Without a ground duct, a ground water loop or a buffer space it is that of the outdoor air (Eqs. 413 and 487). See the reading fresh-air-or-outdoor-air' }
+
+state:
+  theta_op_1: { unit: degC, per: group, from: heating-and-cooling-need.theta, collect: { own: temperature }, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1) (Table 75, p. 462). It is the line θop,fin of theta there (Eq. 825, p. 528): that of group-heat-balance, less the variations of the emitter that runs. In Th-B they are 0', initial: { is: theta_op_first, because: 'Not stated in this sheet. It follows from the first temperatures of the group: see the reading first-hour of group-heat-balance' } }
+  i_rafnoc_comm_1: { unit: '1', from: extra-ventilation.i_rafnoc_comm, meaning: '1 if the rooms called for cooling in the previous hour. See the reading memory-of-the-thermostat', initial: { is: 0, because: Not stated. See the reading first-hour } }
+  i_rafnoc_active_1: { unit: '1', from: extra-ventilation.i_rafnoc_active, meaning: '1 if extra ventilation ran in the previous hour. Only one option of the reading memory-of-the-thermostat uses it', initial: { is: 0, because: The same } }
+
+equations:
+  Aut_fr_min: { unit: '1', eq: 762 and 765, page: 466, is: 'min_over(group, Aut_fr_pro)', meaning: '1 if every group is in its cooling season. The name is ours' }
+  Aut_fr_pro_s:
+    unit: '1'
+    eq: 762 and 764
+    page: 466
+    is: "0 if Is_rafnoc == '0' else (1 if Is_rafnoc == '2' or Is_rafnoc == '4' or Aut_fr_min == 1 else 0)"
+    meaning: '1 if the season allows extra ventilation. Printed Autfr_pro(j), like the season of a group. Code 0 is ours: p. 465 says that the sheet does not apply then'
+  consignes: { unit: choice, one_of: [summer, mid-season], eq: 763 and 765, page: 466, is: "'mid-season' if (Is_rafnoc == '2' or Is_rafnoc == '4') and Aut_fr_min == 0 else 'summer'", meaning: 'the set of settings that counts today, printed été and mis. The name is ours' }
+  hleg_deb_rafnoc: { unit: h, eq: 763 and 765, page: 466, is: "hleg_deb_rafnoc_ete if consignes == 'summer' else hleg_deb_rafnoc_mis", meaning: first hour of the period today }
+  hleg_fin_rafnoc: { unit: h, eq: 763 and 765, page: 466, is: "hleg_fin_rafnoc_ete if consignes == 'summer' else hleg_fin_rafnoc_mis", meaning: last hour of the period today }
+  theta_sd_dec_rafnoc: { unit: degC, eq: 763 and 765, page: 466, is: "theta_sd_dec_rafnoc_ete if consignes == 'summer' else theta_sd_dec_rafnoc_mis", meaning: the function starts from this temperature on }
+  theta_sd_arr_rafnoc: { unit: degC, eq: 763 and 765, page: 466, is: "theta_sd_arr_rafnoc_ete if consignes == 'summer' else theta_sd_arr_rafnoc_mis", meaning: the function stops below this temperature }
+  Dtheta_lim_rafnoc: { unit: K, eq: 763 and 765, page: 466, is: "Dtheta_lim_rafnoc_ete if consignes == 'summer' else Dtheta_lim_rafnoc_mis", meaning: smallest difference between the rooms and the fresh air }
+  theta_ext_rafnoc: { unit: degC, eq: 763 and 765, page: 466, is: "theta_ext_rafnoc_ete if consignes == 'summer' else theta_ext_rafnoc_mis", meaning: lowest temperature of the fresh air }
+  Aut_tempo:
+    unit: '1'
+    eq: 768 to 770
+    page: 467
+    is: >
+      1 if Is_rafnoc == '3' or Is_rafnoc == '4' else ((1 if Hleg_deb >= hleg_deb_rafnoc and Hleg_deb <= hleg_fin_rafnoc else 0) if hleg_fin_rafnoc >= hleg_deb_rafnoc
+      else (1 if Hleg_deb >= hleg_deb_rafnoc or Hleg_deb <= hleg_fin_rafnoc else 0))
+    meaning: '1 if the clock allows it. The second form is for a period across midnight. On the hour that is skipped or repeated when the clocks change, only the legal time counts'
+  theta_op_act: { unit: degC, eq: '771', page: 468, is: 'max_over(group, theta_op_1)', meaning: temperature of the warmest group }
+  theta_op_desact: { unit: degC, eq: '772', page: 468, is: 'min_over(group, theta_op_1)', meaning: temperature of the coldest group }
+  Aut_rafnoc: { unit: '1', eq: '773', page: 468, is: 1 if theta_an >= theta_ext_rafnoc and theta_an <= theta_op_act - Dtheta_lim_rafnoc else 0, meaning: '1 if the fresh air is cold enough to help and not too cold. Printed Autrafinocc in Table 75' }
+  i_rafnoc_comm: { unit: '1', eq: '774', page: 468, is: 1 if theta_op_desact >= theta_sd_arr_rafnoc and (theta_op_act >= theta_sd_dec_rafnoc or i_rafnoc_comm_1 == 1) else 0, meaning: '1 if the rooms call for cooling, whatever the clock, the season and the air outdoors say' }
+  i_rafnoc_active: { unit: '1', eq: '766', page: 466, is: Aut_fr_pro_s * Aut_tempo * Aut_rafnoc * i_rafnoc_comm, meaning: '1 if extra ventilation runs in this hour. Printed irafinocc_activé in Table 75. The arguments (h) come out as empty boxes in the equation' }
+
+outputs: [i_rafnoc_comm, i_rafnoc_active]
+
+readings:
+  season-of-an-uncooled-group:
+    kind: contradiction
+    question: When may a summer-only function run in a home without a cooling system?
+    where: Eq. 762, p. 466, with p. 90, against p. 461 and Eq. 411, p. 363
+    options:
+      never:
+        says: Never. Pass the Aut_fr_pro that season-of-the-day gives with i_clim = 0, which is 0 all year in Th-C. Codes 1 and 3 then do nothing, and codes 2 and 4 always use the settings with _mis.
+        effect: elsewhere
+        in: caller
+      season-as-if-cooled:
+        says: 'In the season that the group would have with cooling. No formula changes here: run season-of-the-day with i_clim = 1 for this purpose.'
+      comfort-period:
+        says: On the days of the adaptive comfort period, for Th-D. No formula changes here. The caller then gives is_confort_adaptatif of adaptive-comfort-period for each group.
+        effect: elsewhere
+        in: caller
+    chosen: season-as-if-cooled
+    because: >
+      Equation 762 (p. 466) lets codes 1 and 3 work only while Aut_fr_pro is 1 in every group. Page 90 makes it 0 all year in a group without a cooling system. But p. 461 says that the function can also serve rooms without air conditioning, to make them cooler. Page 363 even gives a unit whose groups are all uncooled an equivalent season for passive cooling, from the same Aut_fr_pro. Two passages contradict each other, and these are about this function and this case, so p. 90 gives way here.
+      No page says how to find the season. We leave out only the sentence on p. 90 and keep the other rules: in Th-C, run season-of-the-day with i_clim = 1 for this purpose. In Th-D that component already gives every group a season. The days of the adaptive comfort period alone would be another way, but Eq. 762 names the season.
+      It is the same choice as in ceiling-fans (energy-use-without-a-cooling-season) and season-of-a-network (unit-without-a-cooled-group). The smallest value over the groups counts. Two judges who saw only the pages chose it apart from each other, 80 and 78 % sure.
+    status: No official answer known on how the season is found.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: never
+      against: 'Page 90 says in so many words that this indicator is zero all year in a group without a cooling system. Codes 2 and 4 would still work without it.'
+  memory-of-the-thermostat:
+    kind: contradiction
+    question: Between the two temperatures, does the function go on if the rooms called for cooling in the previous hour, or only if it really ran?
+    where: Eq. 774, p. 468, against Table 75, p. 464
+    options:
+      call-of-the-rooms:
+        says: If the rooms called for cooling. The call is remembered also while the clock, the season or the outdoor air keep the function off.
+      really-ran:
+        says: Only if the function ran.
+        sets:
+          i_rafnoc_comm: 1 if theta_op_desact >= theta_sd_arr_rafnoc and (theta_op_act >= theta_sd_dec_rafnoc or i_rafnoc_active_1 == 1) else 0
+    chosen: call-of-the-rooms
+    because: >
+      Equation 774 prints irafnoc_comm(h−1) and describes its value 1 as a need for cooling, and Figure 81 (p. 467) has the same quantity on its axis. Against it, Table 75 calls that value of the previous hour the effective status, "désactivé" or "activé", which are its words for irafinocc_activé.
+      The choice matters on an evening that starts between the two temperatures after a warm day: with the first option the function runs from the first hour of the period, with the second not at all.
+    status: The equation and the figure agree. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: really-ran
+      against: 'Table 75 (p. 464) calls the value of the previous hour the effective status, activated or not. These are its words for whether the function really ran.'
+  other-conditions:
+    kind: gap
+    question: Does the function depend on whether people are there, or on whether the heating or the cooling runs?
+    where: The title of Figure 81, p. 467, and Table 75, p. 462, against Eq. 766, p. 466
+    options:
+      no-other-condition:
+        says: No. Only the four factors of Eq. 766 count.
+      empty-rooms-only:
+        says: It runs only in hours without occupation. This needs the occupation of the zone, so it is not calculated here.
+        effect: not-calculated
+      not-while-cooling:
+        says: It stops while the cooling system runs. This needs the state of the cooling, so it is not calculated here.
+        effect: not-calculated
+      not-in-the-heating-season:
+        says: With codes 2 and 4 it stops while the groups are in their heating season. This needs that season, so it is not calculated here.
+        effect: not-calculated
+    chosen: no-other-condition
+    because: >
+      No equation has another condition, and p. 465 says that the function works in the same way for every use. For the second option speaks only that the title of the figure ends with "en inoccupation" and that some symbols contain "inocc". In a home people are in at night, so it would leave little.
+      Table 75 lists an indicator for homes and lodgings, ihebergement, that no equation of the sheet uses. As for heating, p. 466 allows codes 2 and 4 all year, without exception. As for cooling, p. 461 says only that the function lets it start later, and a note on p. 468 assumes for some units that no need for cooling remains.
+    status: No official answer known.
+  last-hour-of-the-period:
+    kind: wording
+    question: Does the function still run in the hour that begins at the end time?
+    where: Eqs. 768 and 769, p. 467, and Table 75, p. 463
+    options:
+      yes:
+        says: Yes. A period from 22 to 6 has nine hours and ends at 7 h.
+      no:
+        says: No. It ends at 6 h, after eight hours. A period with equal start and end is then empty.
+        sets:
+          Aut_tempo: >
+            1 if Is_rafnoc == '3' or Is_rafnoc == '4' else ((1 if Hleg_deb >= hleg_deb_rafnoc and Hleg_deb < hleg_fin_rafnoc else 0) if hleg_fin_rafnoc >= hleg_deb_rafnoc
+            else (1 if Hleg_deb >= hleg_deb_rafnoc or Hleg_deb < hleg_fin_rafnoc else 0))
+    chosen: 'yes'
+    because: Both equations print ≤, and Table 75 defines the end time by the start of its hour, as it does the time of the hour itself.
+    status: The equations and the table settle it. Someone who enters the time on a clock at which the system stops must subtract an hour.
+  start-equal-to-end:
+    kind: wording
+    question: May the period start and end with the same hour?
+    where: The sentence above Eq. 767, p. 466, against Eqs. 767 and 768, p. 467
+    options:
+      one-hour:
+        says: Yes. The function may then run in that one hour.
+      refuse:
+        says: No. Such settings are an error. This is a matter of the domain, and no formula changes.
+        effect: not-calculated
+    chosen: one-hour
+    because: The sentence says that the end must be later than the start. But the test that follows refuses only an end before the start, and Eq. 768 includes equal hours.
+    status: The equations support the choice.
+  hours-that-are-tested:
+    kind: gap
+    question: Which hours must pass the test of Eq. 767?
+    where: Eq. 767, pp. 466 and 467
+    options:
+      those-in-use:
+        says: 'With code 1 the pair for the cooling season, with code 2 both pairs, otherwise none.'
+      both-pairs:
+        says: With codes 1 and 2 both pairs. This is a matter of the domain, and no formula changes.
+        effect: not-calculated
+    chosen: those-in-use
+    because: >
+      The test stands under the condition that the code is 1 or 2, and the note on p. 467 says that the hours are not used with codes 3 and 4. It names no season. With code 1 the pair for the rest of the year has no effect (Eq. 763), so an error in it would stop a calculation that is right.
+    status: No official answer known. It decides only which inputs are refused.
+  fresh-air-or-outdoor-air:
+    kind: contradiction
+    question: Which temperature must be low enough, that of the outdoor air or that of the air behind a ground duct?
+    where: Eq. 773, p. 468, against Figure 81, p. 467, and Table 75, p. 463
+    options:
+      fresh-air:
+        says: That of the fresh air as it reaches the system, θan.
+      outdoor-air:
+        says: That of the outdoor air. No formula changes. The caller then gives theta_ext in any case.
+        effect: elsewhere
+        in: caller
+    chosen: fresh-air
+    because: >
+      The equation prints θan, and Table 75 lists it among the inputs and has no outdoor temperature there. This air decides whether the rooms are cooled. Against it, the figure has θext on its axis, and the table speaks of an outdoor sensor. Without a ground duct the two are equal.
+    status: The equation supports the choice. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: outdoor-air
+      against: 'The figure on p. 467 has the outdoor temperature on its axis, and Table 75 (p. 463) speaks of an outdoor sensor.'
+  temperature-of-the-sensor:
+    kind: gap
+    question: Which temperature do the indoor settings refer to?
+    where: Table 75, p. 463, against Eqs. 771 to 774, p. 468
+    options:
+      operative:
+        says: The operative temperature. The settings are compared with it as they are.
+      as-the-sensor-sees-it:
+        says: That of a sensor, which may follow the air more than the walls. The sheet gives no conversion, so it is not calculated here.
+        effect: not-calculated
+    chosen: operative
+    because: The table says "référentiel sonde" for both settings, but the equations and Figure 81 compare them with θop, without any correction.
+    status: The equations support the choice. No official answer known.
+  stop-above-start:
+    kind: gap
+    question: May the temperature at which the function stops lie above the one at which it starts?
+    where: Eq. 774 and Figure 81, pp. 467 and 468
+    options:
+      accept:
+        says: Yes. The lower setting then has no effect. The function is on while the coldest group is at or above the upper one.
+      refuse:
+        says: No. Such settings are an error. This is a matter of the domain, and no formula changes.
+        effect: not-calculated
+    chosen: accept
+    because: The equation gives a clear result, and the sheet tests the hours but not the temperatures. Figure 81 draws the stop below the start.
+    status: No official answer known. Such settings are probably a mistake of the project.
+  first-hour:
+    kind: gap
+    question: Did the rooms call for cooling before the first hour of the year?
+    where: Eq. 774, p. 468
+    options:
+      no:
+        says: No. The value is 0.
+      yes:
+        says: Yes. The value is 1. A state input changes, no formula.
+        effect: elsewhere
+        in: caller
+    chosen: 'no'
+    because: The year starts in winter, when rooms are not too warm. The value is forgotten as soon as the coldest group is below the lower temperature. Without an indoor sensor both settings are −20 °C (p. 468), and then it has no effect.
+    status: No official answer known.
+
+domain:
+  - { require: count(group) >= 1, because: 'the equations take the warmest and the coldest group, and a system serves at least one' }
+  - { require: Aut_fr_pro == 0 or Aut_fr_pro == 1, per: group, because: it is an indicator }
+  - { require: (i_rafnoc_comm_1 == 0 or i_rafnoc_comm_1 == 1) and (i_rafnoc_active_1 == 0 or i_rafnoc_active_1 == 1), because: they are indicators }
+  - { require: i_rafnoc_active_1 <= i_rafnoc_comm_1, because: 'the function runs only if the rooms call for it (Eq. 766)' }
+  - require: >
+      min(hleg_deb_rafnoc_ete, hleg_deb_rafnoc_mis, hleg_fin_rafnoc_ete, hleg_fin_rafnoc_mis) >= 0 and max(hleg_deb_rafnoc_ete, hleg_deb_rafnoc_mis, hleg_fin_rafnoc_ete, hleg_fin_rafnoc_mis) <= h_derniere
+    because: 'Table 75 (p. 463) has the limits 0 and 23'
+  - require: >
+      min(theta_sd_dec_rafnoc_ete, theta_sd_dec_rafnoc_mis, theta_sd_arr_rafnoc_ete, theta_sd_arr_rafnoc_mis, theta_ext_rafnoc_ete, theta_ext_rafnoc_mis) >= reglage_min
+      and max(theta_sd_dec_rafnoc_ete, theta_sd_dec_rafnoc_mis, theta_sd_arr_rafnoc_ete, theta_sd_arr_rafnoc_mis, theta_ext_rafnoc_ete, theta_ext_rafnoc_mis) <= reglage_max
+    because: 'Table 75 (p. 463) has the limits −20 and 50. They hold for settings that are not used too'
+  - { require: 'min(Dtheta_lim_rafnoc_ete, Dtheta_lim_rafnoc_mis) >= ecart_min and max(Dtheta_lim_rafnoc_ete, Dtheta_lim_rafnoc_mis) <= ecart_max', because: 'Table 75 (p. 463) has the limits −20 and 50' }
+  - { require: Hleg_deb >= 0 and Hleg_deb <= h_derniere, because: 'the hours of a day start at 0 to 23 h (Table 75, p. 462)' }
+  - require: >
+      (Is_rafnoc != '1' and Is_rafnoc != '2') or (hleg_deb_rafnoc_ete <= h_matin or hleg_deb_rafnoc_ete >= h_soir) and (hleg_fin_rafnoc_ete <= h_matin or hleg_fin_rafnoc_ete >= h_soir)
+    because: 'Eq. 767: start and end lie between 21 and 8 h. The page prints an error message and does not say what follows. We refuse the calculation. See the reading hours-that-are-tested'
+  - require: >
+      (Is_rafnoc != '1' and Is_rafnoc != '2') or not (hleg_fin_rafnoc_ete < hleg_deb_rafnoc_ete and (hleg_fin_rafnoc_ete >= h_soir or hleg_deb_rafnoc_ete <= h_matin)
+      or hleg_fin_rafnoc_ete >= h_soir and hleg_deb_rafnoc_ete <= h_matin)
+    because: 'Eq. 767: within the night the end does not come before the start'
+  - require: >
+      Is_rafnoc != '2' or (hleg_deb_rafnoc_mis <= h_matin or hleg_deb_rafnoc_mis >= h_soir) and (hleg_fin_rafnoc_mis <= h_matin or hleg_fin_rafnoc_mis >= h_soir)
+    because: 'Eq. 767 for the settings outside the cooling season'
+  - require: >
+      Is_rafnoc != '2' or not (hleg_fin_rafnoc_mis < hleg_deb_rafnoc_mis and (hleg_fin_rafnoc_mis >= h_soir or hleg_deb_rafnoc_mis <= h_matin)
+      or hleg_fin_rafnoc_mis >= h_soir and hleg_deb_rafnoc_mis <= h_matin)
+    because: 'the same'
+
+properties:
+  - name: the function runs or does not, and only if the rooms call for it
+    true: (i_rafnoc_active == 0 or i_rafnoc_active == 1) and (i_rafnoc_comm == 0 or i_rafnoc_comm == 1) and i_rafnoc_active <= i_rafnoc_comm
+  - name: without the function nothing changes
+    when: Is_rafnoc == '0'
+    true: i_rafnoc_active == 0
+  - name: at night only means never between the end of the morning and the evening
+    when: (Is_rafnoc == '1' or Is_rafnoc == '2') and Hleg_deb > h_matin and Hleg_deb < h_soir
+    true: i_rafnoc_active == 0
+  - name: in summer only means that every group is in its cooling season
+    per: group
+    when: (Is_rafnoc == '1' or Is_rafnoc == '3') and i_rafnoc_active == 1
+    true: Aut_fr_pro == 1
+  - name: in the cooling season it runs only with air that is cold enough for the warmest group, and with every group above the lower temperature
+    per: group
+    when: (Is_rafnoc == '1' or Is_rafnoc == '3') and i_rafnoc_active == 1
+    true: theta_an >= theta_ext_rafnoc_ete and theta_op_act - theta_an >= Dtheta_lim_rafnoc_ete and theta_op_1 >= theta_sd_arr_rafnoc_ete
+  - name: outside the cooling season the other settings hold
+    per: group
+    when: (Is_rafnoc == '2' or Is_rafnoc == '4') and Aut_fr_min == 0 and i_rafnoc_active == 1
+    true: theta_an >= theta_ext_rafnoc_mis and theta_op_act - theta_an >= Dtheta_lim_rafnoc_mis and theta_op_1 >= theta_sd_arr_rafnoc_mis
+  - name: by day and night all year it runs whenever the rooms call for it and the fresh air allows it
+    when: Is_rafnoc == '4'
+    true: i_rafnoc_active == i_rafnoc_comm * Aut_rafnoc
+  - name: a call starts only when some group reaches the upper temperature
+    when: i_rafnoc_comm_1 == 0 and i_rafnoc_comm == 1
+    true: theta_op_act >= min(theta_sd_dec_rafnoc_ete, theta_sd_dec_rafnoc_mis)
+  - name: a call goes on while every group stays above the lower temperature
+    when: i_rafnoc_comm_1 == 1 and theta_op_desact >= max(theta_sd_arr_rafnoc_ete, theta_sd_arr_rafnoc_mis)
+    true: i_rafnoc_comm == 1
+  - name: only differences between temperatures count
+    shift:
+      by: '0.5'
+      of: [theta_sd_dec_rafnoc_ete, theta_sd_dec_rafnoc_mis, theta_sd_arr_rafnoc_ete, theta_sd_arr_rafnoc_mis, theta_ext_rafnoc_ete, theta_ext_rafnoc_mis, theta_an, theta_op_1]
+      outputs: []
+  - name: warmer rooms never end a call
+    rises: { by: '1.5', of: [theta_op_1], outputs: [i_rafnoc_comm, i_rafnoc_active] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Comparisons and products of 0 and 1. Nothing is rounded. Equation 773 compares with a difference of two temperatures, which can fall on the other side of the limit in floating-point arithmetic.

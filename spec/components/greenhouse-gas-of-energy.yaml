@@ -1,6 +1,6 @@
 id: greenhouse-gas-of-energy
 title: Greenhouse gas of the energy that a building uses
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe II to the arrêté du 4 août 2021. Pages are given by the number printed on them, which is one higher than the page of the PDF
   edition: 19939118afb989eb69c912cdb8d6d3b1172f996f10bf1dd71f21e1043a17902a
@@ -9,10 +9,11 @@ source:
 summary: >
   A building uses energy every year of its life, and making and burning that energy gives off greenhouse gas. This component adds it up over 50 years, per square metre of
   floor. It gives two totals. The static one counts every year alike. The dynamic one, Ic énergie, gives each year its own weight, and it is the indicator of the regulation.
+how_often: { is: year-end, because: Ours. It takes results of the whole year }
 how_to_use: >
   Run it once per building, after cep-of-a-building, with the same amounts of energy in the same order. Give each amount its emission factor. No page of the Annexes that we have read prints one, so they are inputs.
   The factors and the weights in the test cases are invented: do not use them for a building.
-  They differ by use as well as by kind of energy, and for wood Annexe III splits the energy by fuel and by kind of stove or boiler for this purpose (p. 1376 there): give these amounts apart. The indicator Ic énergie is
+  They differ by use as well as by kind of energy, and for wood Annexe III splits the energy by fuel and by kind of stove or boiler for this purpose (p. 1376 there): give these amounts apart. wood-by-heater-and-fuel adds them up. The indicator Ic énergie is
   Ic_energie (page numbered 96). Its limit is not part of this component. Per occupant it is Ic_energie times SREF divided by the number of occupants, as Eq. 133 does for the construction
   (page numbered 96). Energy that the building exports is another calculation (section 4.7): see the reading export-of-energy.
   For a building with several uses, run it for each part with the energy of that part (page numbered 72). See the reading area-of-a-part-of-a-building.
@@ -71,6 +72,7 @@ readings:
     options:
       not-counted:
         says: The text does not name it, and it is not counted.
+        effect: as-printed
       counted:
         says: Count it as electricity for cooling.
         sets:
@@ -79,7 +81,9 @@ readings:
     because: >
       This Annexe takes the imported energy from Annexe III. There, p. 1385 adds the lump sum to the imported energy of the year, as electricity for cooling. The sentence on that page about what follows names Cep only, and nothing in section 4.3 says
       that the lump sum is left out.
-    status: Follows from p. 1385 of Annexe III. No official answer known.
+      The guide of the ministries names the indicator for greenhouse gas too: « Ajout d’un forfait de froid aux calculs des indicateurs
+      Cep/Cep,nr/Icénergie » (Guide RE2020 of the ministries and Cerema, version of September 2026, p. 88, Illustration 18).
+    status: Follows from p. 1385 of Annexe III. The Guide RE2020 of the ministries and Cerema, version of September 2026, p. 88, says the same.
   plug-loads:
     kind: wording
     question: Does the energy of plug loads count?
@@ -91,6 +95,7 @@ readings:
           compte: "1 if poste != 'mobilier' else 0"
       counted:
         says: Yes, like any other use.
+        effect: as-printed
     chosen: not-counted
     because: >
       Section 1.1 says that the life-cycle analysis takes the uses of energy that the energy performance takes, and lists them. Plug loads stand there only for the share of the building's own electricity that it uses itself. Annexe III does deliver an amount for them
@@ -121,11 +126,17 @@ readings:
         says: No. Section 4.3 gives this contribution an impact in the operation phase only, and has no term for export.
       counted:
         says: Yes. Table 1 ticks the benefits and burdens of export for the contribution of energy. Not calculated here.
+        effect: not-calculated
     chosen: not-counted
     because: >
       Export has its own section and result, Eqs. 124 and 125 of section 4.7 (page numbered 91), which describes it as a benefit beyond the life cycle of the building. The page numbered 96 takes the indicator Ic énergie from section 4.3.2 alone, and the page numbered
       51 says that it counts imported energy only.
     status: Settled by the pages numbered 51 and 96.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: counted
+      against: 'Table 1 (page numbered 8) ticks the benefits and burdens of exported energy for the energy contribution.'
   heating-value-of-the-kilowatt-hour:
     kind: gap
     question: Is a kilowatt-hour of fuel counted on the lower or on the higher heating value?
@@ -135,6 +146,7 @@ readings:
         says: On the lower one, as Annexe III delivers it. DE must be for the same kilowatt-hour.
       higher:
         says: On the higher one. Then multiply the energy by the ratio of the two values first. Not calculated here.
+        effect: not-calculated
     chosen: lower
     because: >
       Annexe III calculates the energy of a boiler on the lower heating value (Eq. 1136, p. 721), and this section takes the energy from there. It calls DE an impact per kWh and does not say which. Check it for each fuel: a DE per kWh on the
@@ -149,11 +161,18 @@ readings:
         says: By its own. The result of the building is then the mean of the parts, weighted by their areas.
       area-of-the-building:
         says: By that of the whole building. The results of the parts then add up to that of the building. Give the whole area as SREF, and the energy per m² of the whole building, to calculate it.
+        effect: elsewhere
+        in: caller
     chosen: area-of-the-part
     because: >
       The paragraph applies the equations to a part and keeps only the energy of that part. It does not mention the area, and the list of symbols says that of the building. The method can be used for a part of a building as
       for a building (page numbered 5), and that part then has its own area. Against it, Eq. 29 (page numbered 62) divides the sum of all parts by the area of the building, for the materials. The building as a whole has the same result either way.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: area-of-the-building
+      against: 'The list of symbols describes the area in the equations as that of the building. For materials, Eq. 29 (page numbered 62) divides the sum of all parts by the area of the whole building.'
 
 domain:
   - { require: SREF > 0, because: the results are per m² }

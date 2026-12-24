@@ -1,0 +1,169 @@
+id: cep-per-occupant
+title: Cep for each occupant
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 13.6, Table 342, Eqs. 2552 and 2553
+  sheet: 13.6 C_CALC_Indicateurs pédagogiques en fonction du nombre d'occupants
+summary: >
+  Cep counts primary energy for each m². A large home with few people can then look better than a small one with many. This result gives the primary energy of the year for each person instead. It is there to inform, and the sheet
+  sets no limit for it. In homes the number of people is a convention: one for each living room and bedroom.
+how_often: { is: year-end, because: Ours. It takes results of the whole year }
+how_to_use: >
+  Run it once per building, after cep-of-a-building. Give the homes of the whole building by their number of main rooms, and one number of people for each zone that is not homes. Leave a list empty if there is nothing in it.
+  This number of people is not that of occupants-and-internal-gains or of hot-water-needs, which count adults from the floor area.
+  Schools and universities take the number of pupils or students for whom the building was planned (p. 1405). Staff are not mentioned. Table 4 (p. 57) counts school canteens, uses 26 and 27, as teaching too. The page does not say whether it means them.
+  Table 332 (p. 1368) also lists a result for one zone and prints no formula for it. The same calculation with the zone's own Cep, area and people is the natural one.
+  N_occ_bat is also the number that Eq. 133 of Annexe II (page numbered 96) uses for the climate impact of construction per occupant.
+  Th-BCE 2012 has no such sheet: a search of its text for a result per occupant finds none. So no reading here has an in_2012.
+
+indexes:
+  type: { meaning: 'the homes with one number of main rooms: T1, T2 and so on, printed i in Eq. 131 of Annexe II' }
+  zone: { meaning: 'one zone of the building that is not homes, printed zn' }
+
+constants:
+  pieces_max: { unit: '1', value: '7', table: '342', page: 1405, meaning: 'last line of the table. The name is ours. Used by one option of the reading more-than-seven-rooms' }
+  un_m2: { unit: m**2, value: '1', basis: 'Used by one option of the reading with-or-without-the-area only. The name is ours', meaning: one square metre }
+
+inputs:
+  pieces: { unit: '1', per: type, meaning: 'number of main rooms of such a home: living room and bedrooms (p. 1405). The page does not say how a study or a second living room counts. The name is ours' }
+  n_logements: { unit: '1', per: type, meaning: 'number of such homes in the building. Printed n_i in Eq. 131 of Annexe II' }
+  N_occ_zn: { unit: '1', per: zone, meaning: 'number of people in the zone. See the readings people-in-other-buildings and zone-without-a-number' }
+  Cep_annuel_bat: { unit: kWh/m**2, from: cep-of-a-building.O_Cep_annuel, meaning: 'Cep of the building, without plug loads (Table 332, p. 1367). Table 341 calls it the total' }
+  SREF_bat: { unit: m**2, from: cep-of-a-building.SREF, meaning: reference area of the building }
+
+equations:
+  occ_logement: { unit: '1', per: type, table: '342', basis: 'The sentence above Table 342, p. 1405', is: pieces, meaning: 'people in one such home. Table 342 has the same number in both columns, from 1 to 7. The name is ours' }
+  N_occ_logements: { unit: '1', basis: 'Annexe II, Eq. 131, page numbered 95', is: 'sum_over(type, occ_logement * n_logements)', meaning: 'people in all homes of the building. The name is ours. Annexe III says that it depends on the number and type of the homes and prints no formula' }
+  N_occ_bat: { unit: '1', eq: '2552', page: 1405, is: 'N_occ_logements + sum_over(zone, N_occ_zn)', meaning: 'people in the building. The equation adds all zones. Those with homes are added as homes here' }
+  Cep_annuel_par_occ_bat: { unit: kWh, eq: '2553', page: '1405, 1406', is: 0 * Cep_annuel_bat * SREF_bat if N_occ_bat == 0 else Cep_annuel_bat * SREF_bat / N_occ_bat, meaning: 'primary energy of the year for each person. The page sets it to 0 if there is nobody: that means no result, not a building without energy' }
+
+outputs: [N_occ_bat, Cep_annuel_par_occ_bat]
+
+readings:
+  with-or-without-the-area:
+    kind: contradiction
+    question: Is the whole energy of the building divided by the number of people, or its energy per m²?
+    where: Eq. 2553, p. 1406, against the text on p. 1405 and the unit in Table 332, p. 1367
+    options:
+      whole-building:
+        says: Cep times the reference area, divided by the number of people.
+      cep-itself:
+        says: Cep divided by the number of people, in kWh/m² for each of them.
+        sets:
+          Cep_annuel_par_occ_bat: 0 * Cep_annuel_bat * SREF_bat if N_occ_bat == 0 else Cep_annuel_bat * un_m2 / N_occ_bat
+    chosen: whole-building
+    because: >
+      Eq. 2553 has the area, Table 341 (p. 1404) gives kWh for each occupant, and Eq. 130 of Annexe II (page numbered 95) is the same. Against it, p. 1405 says in words that Cep is divided by the number of occupants, and Table 332
+      has a unit per m² and per occupant.
+    status: Settled by Annexe II. The reading cep-per-occupant of cep-of-a-building gives the same answer.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: cep-itself
+      against: 'Page 1405 says in words that Cep, an energy per m², is divided by the number of occupants, and the unit on page 1367 is per m² and per occupant.'
+  people-in-homes:
+    kind: contradiction
+    question: Is the number of people in homes fixed by the rooms, or may the user enter another?
+    where: The text above and below Table 342, p. 1405
+    options:
+      fixed-by-the-rooms:
+        says: It is fixed, one for each main room.
+      free-entry:
+        says: 'The user enters it, and the table is only a help. To calculate it, give the people of the homes as a zone in N_occ_zn and leave the list of homes empty.'
+        effect: elsewhere
+        in: caller
+    chosen: fixed-by-the-rooms
+    because: >
+      The page says that the number is equal to that of the main rooms, and Eq. 131 of Annexe II (page numbered 95) calculates it so and calls it a convention. Against it, p. 1405 has it as an entry for the user, because the number in homes is not known, and says below the table
+      that its values may be used.
+    status: Settled by Annexe II.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: free-entry
+      against: 'Page 1405 makes the number of people an entry for the user, because it is not known in homes, and says that the values of its table may be used.'
+  more-than-seven-rooms:
+    kind: gap
+    question: How many people count in a home with more than seven main rooms?
+    where: Table 342, p. 1405, which ends at 7
+    options:
+      as-many-as-rooms:
+        says: One for each main room, without a limit.
+      seven-at-most:
+        says: Seven.
+        sets:
+          occ_logement: min(pieces, pieces_max)
+    chosen: as-many-as-rooms
+    because: The sentence above the table says that the number is equal to that of the main rooms, and Eq. 131 of Annexe II (page numbered 95) has no upper limit. The table would allow either.
+    status: The sentence and Annexe II. No official answer known.
+  people-in-other-buildings:
+    kind: contradiction
+    question: How many people are in a zone that is neither homes nor a school?
+    where: Page 1405, against Annexe II, §5.2.3 (page numbered 96)
+    options:
+      from-the-programme:
+        says: The number in the programme of the building. Pass it.
+      largest-of-the-timetable:
+        says: 'The most people that the conventional timetable has in any hour: N_occ of occupants-and-internal-gains, added over the groups, largest of the year. Pass that.'
+        effect: elsewhere
+        in: caller
+      nominal:
+        says: 'The most that the rooms can hold in the timetables: area times N_occ_nom, added over the kinds of room, without the factors for the hour. Pass that.'
+        effect: elsewhere
+        in: caller
+      mean-of-the-timetable:
+        says: The mean of the hourly number over the year, or over the hours with people. Pass that.
+        effect: elsewhere
+        in: caller
+    chosen: from-the-programme
+    because: >
+      Annexe II says that the programme defines it. Annexe III says that the values of the timetables may be used, which allows them and does not ask for them. It does not say how one number follows from
+      a timetable that changes every hour. The options can differ by a large factor.
+    status: Annexe II. No official answer known on which number of the timetable is meant.
+  zone-without-a-number:
+    kind: gap
+    question: What if the number of people is known for some zones only?
+    where: Eqs. 2552 and 2553, pp. 1405 and 1406
+    options:
+      ask-for-it:
+        says: There is no result until every zone has a number. A 0 says that the zone really has nobody.
+      count-as-zero:
+        says: 'The zone counts as empty. To calculate it, pass 0. Its energy is then shared among the people of the other zones.'
+        effect: elsewhere
+        in: caller
+    chosen: ask-for-it
+    because: The energy is that of the whole building, so a zone that is left out makes the result too high without a sign of it. The page gives 0 only if nobody is in the whole building, and does not speak of a missing number.
+    status: No official answer known.
+
+domain:
+  - { require: pieces >= 1 and pieces == floor(pieces), per: type, because: 'Table 342 (p. 1405) starts at 1 and counts whole rooms' }
+  - { require: n_logements >= 0 and n_logements == floor(n_logements), per: type, because: homes are counted in whole numbers }
+  - { require: N_occ_zn >= 0, per: zone, because: a number of people is not negative }
+  - { require: Cep_annuel_bat >= 0, because: 'cep-of-a-building gives no negative value' }
+  - { require: SREF_bat > 0, because: a building has a floor }
+
+properties:
+  - name: the people together use the energy of the building
+    when: N_occ_bat > 0
+    zero: Cep_annuel_par_occ_bat * N_occ_bat - Cep_annuel_bat * SREF_bat
+  - name: without people the result is 0
+    when: 'sum_over(type, n_logements) == 0 and sum_over(zone, N_occ_zn) == 0'
+    true: N_occ_bat == 0 and Cep_annuel_par_occ_bat == 0
+  - name: every home has at least one person
+    true: 'N_occ_bat >= sum_over(type, n_logements) + sum_over(zone, N_occ_zn)'
+  - name: one more room in every home is one more person in each
+    rises: { by: '1', of: [pieces], outputs: [N_occ_bat] }
+  - name: the same homes twice, with twice the other people, are twice the people
+    scale: { by: '2', of: [n_logements, N_occ_zn, SREF_bat], grows: [N_occ_bat] }
+  - name: twice the Cep is twice the energy for each person
+    scale: { by: '2', of: [Cep_annuel_bat], grows: [Cep_annuel_par_occ_bat] }
+  - name: homes of one size have that many people
+    when: 'count(zone) == 0 and count(type) == 1'
+    zero: 'N_occ_bat - sum_over(type, pieces) * sum_over(type, n_logements)'
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding of a few products and one division.

@@ -1,0 +1,163 @@
+id: gas-engine-heat-pump-part-load-data
+title: Part-load data of a heat pump with a gas engine
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.25.3.1, the parts on part load, on the indoor units and on the power at no load
+  sheet: 8.25, heat pumps with a gas engine
+summary: >
+  A gas engine can slow down when less heat is needed. Below its lowest speed it goes on and off, and a simple engine always does. This component makes the fixed numbers that describe this: the lowest load without stops, the performance there, the electric power at rest and that of the indoor units. A value that was tested and not certified is made a little worse, and a value that is missing takes a default.
+how_often: { is: once, page: 896 }
+how_to_use: >
+  Run it once per machine and per use, before the first hour of the year, after gas-engine-heat-pump-power-tables. The results go to gas-engine-heat-pump-in-an-hour.
+  The electricity of the indoor units counts here with the machine (p. 908). Do not count the same fans again with the emitters of the rooms.
+
+constants:
+  d_LR: { unit: '1', value: '0.05', section: 8.25.3.1, page: 897, meaning: 'added to a lowest load that was tested and not certified. The names of the first two numbers are ours' }
+  f_Ccp: { unit: '1', value: '0.9', section: 8.25.3.1, page: 897, meaning: 'factor on Ccp in the same case' }
+  LRcontmin_def: { unit: '1', value: '0.4', section: 8.25.3.1, page: '895, 897', meaning: 'default for the lowest load without stops' }
+  Ccp_def: { unit: '1', value: '1', section: 8.25.3.1, page: '895, 897', meaning: 'default for Ccp' }
+  Paux0_def: { unit: W, value: '120', section: 8.25.3.1, page: '895, 898', meaning: 'default for the electric power at rest, printed as 0.12 kW' }
+  part_uint: { unit: '1', value: '0.06', eq: '1369', page: 898, meaning: 'default for the electricity of the indoor units, as a share of the gas at the pivot, for heating and cooling. The name is ours' }
+
+inputs:
+  Fonct_moteur: { unit: choice, one_of: [on-off, variable], meaning: 'how the engine works: only on and off (0), or with a speed that changes (1) (p. 892). See the reading engine-by-default' }
+  Statut_LR: { unit: choice, one_of: [certified, justified, default], meaning: 'status of LRcontmin. No effect for an engine that only goes on and off, as for the next three' }
+  LRcontmin: { unit: '1', meaning: 'smallest load without stops, as a part of full load, as entered. No effect with a default, for example 0' }
+  Statut_Ccp: { unit: choice, one_of: [certified, justified, default], meaning: 'status of Ccp: certified (0), justified (1) or default (2) (p. 892)' }
+  Ccp: { unit: '1', meaning: 'GUE at that load divided by the GUE at full load, printed CcpLRcontmin, as entered. No effect with a default, for example 0' }
+  Statut_Paux0: { unit: choice, one_of: [known, default], meaning: 'whether the electric power at rest is certified or justified, or not known. The list on p. 893 writes declared (1) and default (2)' }
+  Val_Paux0: { unit: W, meaning: 'electric power of one machine at rest, as entered, printed Paux0%. No effect with a default, for example 0' }
+  Statut_uint: { unit: choice, one_of: [declared, default], meaning: 'whether the electricity of the indoor units is entered (1) or not (2) (p. 893)' }
+  Val_Paux_uint: { unit: W, meaning: 'electric power of all indoor units of one machine at full load, as entered. No effect with a default, for example 0' }
+  Pabs_p: { unit: W, from: gas-engine-heat-pump-power-tables, meaning: 'gas of one machine at its pivot, for this use' }
+
+equations:
+  LRcontmin_util: { unit: '1', basis: 'The list on part load, which has no number', page: 897, is: "1 if Fonct_moteur == 'on-off' else (LRcontmin if Statut_LR == 'certified' else (LRcontmin + d_LR if Statut_LR == 'justified' else LRcontmin_def))", meaning: 'smallest load without stops that the calculation uses. 1 for an engine that only goes on and off (p. 892)' }
+  Ccp_util: { unit: '1', basis: 'The list on part load, which has no number', page: 897, is: "1 if Fonct_moteur == 'on-off' else (Ccp if Statut_Ccp == 'certified' else (f_Ccp * Ccp if Statut_Ccp == 'justified' else Ccp_def))", meaning: 'GUE at that load divided by the one at full load. See the reading performance-of-an-on-off-engine' }
+  Paux0: { unit: W, basis: 'The list on the power at no load, which has no number', page: 898, is: "Val_Paux0 if Statut_Paux0 == 'known' else Paux0_def", meaning: 'electric power of one machine at rest' }
+  Paux_uint_pc: { unit: W, eq: '1369', page: 898, is: "Val_Paux_uint if Statut_uint == 'declared' else part_uint * Pabs_p", meaning: 'electric power of all indoor units of one machine at full load, printed Paux,uint,pc. The default takes the gas at the pivot, as in the reading gas-at-the-pivot of gas-engine-heat-pump-power-tables' }
+
+outputs: [LRcontmin_util, Ccp_util, Paux0, Paux_uint_pc]
+
+readings:
+  engine-by-default:
+    kind: contradiction
+    question: How does an engine work of which nothing is known?
+    where: Fonct_moteur in the list on p. 892
+    options:
+      on-off:
+        says: It only goes on and off, as the words say.
+      variable:
+        says: Its speed changes, as other defaults of the sheet suggest.
+        effect: elsewhere
+        in: caller
+    chosen: on-off
+    because: >
+      The words behind 0 are that it goes on and off, by default. The columns beside them give 1 to 2 as the range and 2 as the usual value, but no 2 is explained. The defaults of 0.4 and 1.0 for the part load are for an engine whose speed changes (p. 897), so they do not say which engine is the default. The input decides, and no formula changes.
+    status: The words settle it. No official answer known.
+  performance-of-an-on-off-engine:
+    kind: gap
+    question: Does a value for Ccp count for an engine that only goes on and off?
+    where: Pages 892 and 897
+    options:
+      no:
+        says: No. Its lowest load without stops is full load, so the ratio is 1.
+      yes-if-entered:
+        says: Yes, if one was entered.
+        sets:
+          Ccp_util: "Ccp if Statut_Ccp == 'certified' else (f_Ccp * Ccp if Statut_Ccp == 'justified' else Ccp_def)"
+    chosen: 'no'
+    because: Page 892 gives such a machine an LRcontmin of 1, and Ccp is the correction at that load. At full load it can only be 1, or it would contradict the GUE that was entered. Page 897 calls both values those of an engine whose speed changes. The default is 1 in any case.
+    status: No official answer known.
+  indoor-units-of-one-machine:
+    kind: wording
+    question: Is Paux,uint,pc the power of the indoor units of one machine, or of all of them in the building?
+    where: Pages 893, 895 and 908, with Eq. 1397, p. 911
+    options:
+      of-one-machine:
+        says: Of those that one machine serves. All equal machines together have it as many times as there are machines.
+      of-all:
+        says: Of all. Divide it by the number of machines before you enter it.
+        effect: elsewhere
+        in: caller
+    chosen: of-one-machine
+    because: >
+      Equation 1397 multiplies it by the number of machines, and the default is a share of the gas of one. If these fans also stand among the emitters of the rooms, they count twice. The page does not say which of the two to leave out, so enter them in one place only.
+    status: The equation settles it. No official answer known.
+  indoor-units-of-a-machine-on-water:
+    kind: gap
+    question: Does a machine that heats or cools water have indoor units with electricity of their own?
+    where: Eq. 1369, p. 898, and the names on pp. 893 and 895
+    options:
+      default-for-all:
+        says: By default every machine has them, with 6 percent of its gas. A user who knows better declares the power, which can be 0.
+      none:
+        says: No. Declare 0 for such a machine.
+        effect: elsewhere
+        in: caller
+    chosen: default-for-all
+    because: The equation makes no difference between machines, and what is not declared takes the default (p. 898). The fans of the rooms on such a water circuit belong to the emitters, so a project normally declares 0 here.
+    status: No official answer known.
+  minimum-load-above-full-load:
+    kind: gap
+    question: What holds if the lowest load is more than 1 after its correction?
+    where: The addition of 0.05, p. 897
+    options:
+      refused:
+        says: No result. The machine would never work without stops, so it should be entered as on-off.
+      one:
+        says: It is then 1. This is not calculated here.
+        effect: not-calculated
+    chosen: refused
+    because: The page gives no limit. Such a value was measured close to full load, where the correction has no meaning.
+    status: No official answer known.
+  power-at-rest-that-is-only-declared:
+    kind: gap
+    question: Does a power at rest count that the maker only declares?
+    where: The list on p. 893 against that on p. 898
+    options:
+      default:
+        says: No. Only a certified or justified value counts, and otherwise the default. Pass default.
+      as-entered:
+        says: Yes, unchanged. Pass known.
+        effect: elsewhere
+        in: caller
+    chosen: default
+    because: >
+      Page 898 keeps a certified or justified value and takes 120 W in the other cases. The word declared on p. 893 stands for any value that is entered, against the default.
+    status: No official answer known.
+
+domain:
+  - { require: "Fonct_moteur == 'on-off' or (LRcontmin_util > 0 and LRcontmin_util < 1)", because: 'an engine whose speed changes has a lowest load between nothing and full load. See the reading minimum-load-above-full-load' }
+  - { require: LRcontmin >= 0 and Ccp >= 0, because: 'both are ratios of positive quantities' }
+  - { require: Ccp_util > 0, because: 'the machine gives heat at its lowest load' }
+  - { require: Val_Paux0 >= 0 and Val_Paux_uint >= 0, because: 'the machine uses electricity and makes none' }
+  - { require: Pabs_p > 0, because: 'the engine burns gas' }
+
+properties:
+  - name: an engine that only goes on and off has no other load without stops than full load
+    when: Fonct_moteur == 'on-off'
+    true: LRcontmin_util == 1 and Ccp_util == 1
+  - name: a certified value is used as it is
+    when: Fonct_moteur == 'variable'
+    true: (Statut_LR != 'certified' or LRcontmin_util == LRcontmin) and (Statut_Ccp != 'certified' or Ccp_util == Ccp)
+  - name: a tested value gets worse, by a twentieth of full load and by a tenth
+    when: Fonct_moteur == 'variable'
+    true: (Statut_LR != 'justified' or 20 * LRcontmin_util == 20 * LRcontmin + 1) and (Statut_Ccp != 'justified' or 10 * Ccp_util == 9 * Ccp)
+  - name: without values the engine can go down to two fifths of its power, with the performance of full load
+    when: Fonct_moteur == 'variable'
+    true: (Statut_LR != 'default' or 5 * LRcontmin_util == 2) and (Statut_Ccp != 'default' or Ccp_util == 1)
+  - name: the electric powers that are entered are not changed
+    true: (Statut_Paux0 == 'default' or Paux0 == Val_Paux0) and (Statut_uint == 'default' or Paux_uint_pc == Val_Paux_uint)
+  - name: without a value the indoor units use twice the smallest useful power of the outdoor unit
+    when: Statut_uint == 'default'
+    zero: 100 * Paux_uint_pc - 6 * Pabs_p
+  - name: a larger machine never needs less electricity in the rooms
+    rises: { by: '1000', of: [Pabs_p] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed.

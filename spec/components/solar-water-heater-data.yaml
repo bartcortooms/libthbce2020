@@ -1,0 +1,273 @@
+id: solar-water-heater-data
+title: Data of a solar water heater, from its test to the calculation
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.23.3.2
+  sheet: 9.23 PR2_IdCESI_ Saisie des chauffe-eau solaires individuels (Kit CESI)
+summary: >
+  A solar water heater for one home is often sold as a kit: collectors, a pump and a tank that belong together. A laboratory tests the kit as a whole, but the method calculates the collectors and the tank apart.
+  This component turns the results of the test into the inputs of both. The official tool for this is called IdCESI.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it once per kit, before the first hour of the year, for a kit with a pump that was made in a factory and tested by NF EN 12976-2 and ISO 9459-5 (pp. 1290 and 1292). This is type_CES 1 on p. 1292.
+  A system put together from separate products follows NF EN 12977. The values of its collectors, pipes and tank are entered directly (p. 1292), without this component. So does a kit without a pump: p. 1290 speaks only of kits with one.
+  Most outputs have the names of the inputs that they feed. solar-loop takes A, P_np, eta_0_saisi, a_1_saisi, a_2_saisi, K_theta, UA_te, UA_ti, voie_capteur, type_regul_BS and installation. With installation kit it uses the same 2 K as dtheta_reg here. Enter any word for type_capteur: it has no effect.
+  tank-losses takes V_tot, UA_S and Statut_UA. f_aux and V_ap give the zones of the tank: the two upper ones share V_ap, the two lower ones the rest (p. 1091). The share counts as entered (Statut_faux 1, p. 1088), so the default of 0.5 does not replace it.
+  All other inputs have their conventional or default values (p. 1293). For solar-loop these are 100 W/K for each m² of collector as UA_hx, 58 W/K for each m² as the heat flow of the loop (p. 1166), 0.5 as alpha_p and 200 W/m² as I_sr_min (Table 292, p. 1165). The setpoint of the tank is 55 °C (Eq. 1948, p. 1156).
+  Not given on these pages: the direction and slope of the collectors, the highest temperature of the tank, and the zones and heights of the heaters and their sensors (p. 1088). Enter those of the project.
+
+constants:
+  f_captage: { unit: '1', value: '0.8', eq: '2266', page: 1293, meaning: 'the printed 0,8. The page does not explain it. The names of these numbers are ours' }
+  a_2_kit: { unit: W/(m**2*K**2), value: '0', eq: '2268', page: 1293, meaning: loss coefficient of the second order of every kit }
+  UA_te_kit: { unit: W/K, value: '0', eq: '2269', page: 1293, meaning: loss of the pipes to the outdoor air of every kit }
+  UA_ti_kit: { unit: W/K, value: '0', eq: '2270', page: 1293, meaning: loss of the pipes inside the building of every kit }
+  dtheta_reg_kit: { unit: K, value: '2', eq: '2273', page: 1293, meaning: 'control value of every kit. The page prints no unit. Table 308 (p. 1291) and Table 292 (p. 1166) give K' }
+
+inputs:
+  A_IdCESI: { unit: m**2, meaning: 'aperture area of the collectors (superficie d’entrée), printed A. The ending IdCESI is ours: it tells what is entered from what comes out' }
+  V_tot_IdCESI: { unit: L, meaning: 'volume of the whole tank, printed Vtot' }
+  P_np_IdCESI: { unit: W, meaning: 'nominal electric power of the pump, printed Pnp' }
+  A_C_star: { unit: m**2, meaning: 'collecting area that is equivalent to the kit, found by the test, printed AC*. See the reading efficiency-above-1' }
+  U_C_star: { unit: W/(m**2*K), meaning: 'loss coefficient of the collecting side for each m² of that equivalent area, found by the test, printed UC*' }
+  U_S: { unit: W/K, meaning: 'loss coefficient of the tank of the kit, found by the test. It is for the whole tank, although the letter U often means a loss for each m²' }
+  f_aux_IdCESI: { unit: '1', meaning: 'share of the tank that the backup heater warms, found by the test, from 0 to 1, printed faux. See the reading kit-without-a-heater-inside' }
+
+equations:
+  A: { unit: m**2, eq: '2263', page: 1292, is: A_IdCESI, meaning: aperture area of the collectors }
+  V_tot: { unit: L, eq: '2264', page: 1292, is: V_tot_IdCESI, meaning: volume of the whole tank }
+  P_np: { unit: W, eq: '2265', page: 1292, is: P_np_IdCESI, meaning: nominal electric power of the pump }
+  eta_0_saisi: { unit: '1', eq: '2266', page: 1293, is: A_C_star / (f_captage * A), meaning: 'optical efficiency of the collectors, printed η0: the share of the sunlight that becomes heat when they are as warm as the air' }
+  a_1_saisi: { unit: W/(m**2*K), eq: '2267', page: 1293, is: U_C_star * eta_0_saisi, meaning: 'loss coefficient of the first order, for each m² of real collector, printed a1' }
+  a_2_saisi: { unit: W/(m**2*K**2), eq: '2268', page: 1293, is: a_2_kit, meaning: 'loss coefficient of the second order, printed a2' }
+  UA_te: { unit: W/K, eq: '2269', page: 1293, is: UA_te_kit, meaning: heat that the pipes lose to the outdoor air for each degree }
+  UA_ti: { unit: W/K, eq: '2270', page: 1293, is: UA_ti_kit, meaning: the same inside the building }
+  UA_S: { unit: W/K, eq: '2271', page: 1293, is: U_S, meaning: loss coefficient of the whole tank }
+  f_aux: { unit: '1', basis: 'The list of results on p. 1293, which names it', is: f_aux_IdCESI, meaning: share of the tank that the backup heater warms }
+  V_ap: { unit: L, eq: '2272', page: 1293, is: V_tot * f_aux, meaning: volume that the backup heater warms }
+  dtheta_reg: { unit: K, eq: '2273', page: 1293, is: dtheta_reg_kit, meaning: 'difference in temperature at which the pump runs, printed Δθreg' }
+  K_theta: { unit: '1', basis: 'Ours. The list on p. 1293 names it as a result, and no equation gives it', is: '1', meaning: 'factor for the angle of the sunlight, printed Kθ. See the reading angle-factor-of-a-kit' }
+  voie_capteur: { unit: choice, one_of: [certified, default], basis: 'The last paragraph of p. 1293', is: "'certified'", meaning: 'the values of the collectors count as certified. See the reading proof-of-the-test' }
+  Statut_UA: { unit: choice, one_of: [certified, justified, default], basis: The same, is: "'certified'", meaning: the same for the loss of the tank }
+  type_regul_BS: { unit: choice, one_of: [temperature, irradiance], basis: 'Eq. 2273, which has a use only for this kind', is: "'temperature'", meaning: 'what the control of the pump looks at. See the reading kind-of-control' }
+  installation: { unit: choice, one_of: [homes, other, kit], basis: 'The word is that of solar-loop', is: "'kit'", meaning: tells solar-loop that this is a kit tested as a whole }
+
+outputs: [A, V_tot, P_np, eta_0_saisi, a_1_saisi, a_2_saisi, UA_te, UA_ti, UA_S, f_aux, V_ap, dtheta_reg, K_theta, voie_capteur, Statut_UA, type_regul_BS, installation]
+
+readings:
+  angle-factor-of-a-kit:
+    kind: gap
+    question: Which factor for the angle of the sunlight does a kit have?
+    where: Kθ in the list on p. 1293, with Table 292, p. 1165
+    options:
+      one:
+        says: 1, so the factor changes nothing.
+      four-fifths:
+        says: 0.8. It cancels the 0.8 of Eq. 2266, and the heat from the sun is then the sunlight times the equivalent area.
+        sets:
+          K_theta: f_captage
+      of-the-collectors:
+        says: The factor of the collectors in the kit, which the user enters in solar-loop in place of the value given here.
+        effect: elsewhere
+        in: caller
+    chosen: one
+    because: >
+      The page names Kθ as a result of the tool and gives no value. For what it leaves out it refers to conventional and default values, but Table 292 has none for this factor either. A value is needed, so this is a choice.
+      The test finds the equivalent area from the heat that the kit really gave. We take it that this already contains the angles of the sunlight during the test, and a second factor would count them twice. That reason is ours.
+      The page also gives 0 to the second-order loss and to the pipes, the value that changes nothing. For a factor that is 1.
+      Against it, with 1 the sunlight that counts is 1.25 times what falls on the equivalent area, and only 0.8 undoes that. But the loss of Eq. 2267 has the same factor 1.25, and 0.8 would leave that one in place. See the reading loss-for-each-square-metre.
+      The option four-fifths takes away a fifth of the heat from the sun in every hour.
+    status: No official answer known.
+  efficiency-above-1:
+    kind: gap
+    question: What if the equivalent area is more than 0.8 times the real area?
+    where: Eq. 2266, p. 1293, with η0 in Table 292, p. 1165
+    options:
+      refused:
+        says: The efficiency would be above 1. The values are refused.
+      cut-at-1:
+        says: The efficiency is 1, and Eq. 2267 uses that 1.
+        sets:
+          eta_0_saisi: min(A_C_star / (f_captage * A), 1)
+      cut-with-the-full-loss:
+        says: The efficiency is 1, and Eq. 2267 uses the value before the cut.
+        sets:
+          eta_0_saisi: min(A_C_star / (f_captage * A), 1)
+          a_1_saisi: U_C_star * (A_C_star / (f_captage * A))
+      no-limit:
+        says: The value counts as calculated, also above 1. solar-loop refuses it, so it is not calculated here.
+        effect: not-calculated
+    chosen: refused
+    because: >
+      Collectors cannot turn more sunlight into heat than they receive, and Table 292 stops at 1. The page has no rule for bringing such a value back to 1. The likely causes are a mistake in the entry or another definition of the area, and a cut would hide both.
+    status: No official answer known.
+  loss-for-each-square-metre:
+    kind: gap
+    question: Should the loss for each m² of collector add up to the loss that the test found?
+    where: Eq. 2267 with Eq. 2266, p. 1293, against UC* on p. 1292
+    options:
+      as-printed:
+        says: No. UC* times the efficiency, as Eq. 2267 prints. All collectors together then lose 1.25 times UC* times AC*.
+      as-in-the-test:
+        says: Yes. UC* times the equivalent area, divided by the real area.
+        sets:
+          a_1_saisi: U_C_star * A_C_star / A
+    chosen: as-printed
+    because: >
+      The equation is clear and can be calculated, and a larger loss is possible, so it is followed. With a factor of 1 for the angle of the sunlight, Eq. 2266 raises the heat from the sun by the same 1.25, and collectors without a load get as warm as in the test.
+      Against it, p. 1292 calls UC* the loss for each m² of the equivalent area. Its product with that area is then the loss of the kit, and the page does not explain why the method should count a quarter more. With as-in-the-test a_1 is a fifth lower.
+    status: No official answer known. The equation is clear.
+  kit-without-a-heater-inside:
+    kind: gap
+    question: May a kit without a backup heater in its tank be entered this way?
+    where: p. 1290 and the sentence above Eq. 2263, p. 1292, with Eq. 1950, p. 1157
+    options:
+      with-share-0:
+        says: Yes. f_aux and V_ap are 0. Calculate the tank as one with a separate heater behind it, with four equal zones.
+      not-covered:
+        says: No. Do not use this component if the backup heater is not in the tank.
+        effect: elsewhere
+        in: caller
+    chosen: with-share-0
+    because: >
+      Page 1290 opens the tool to all solar water heaters of one home with a pump, and the limits of the share include 0 (Table 290, p. 1153). The formulas for the collectors and the losses do not depend on the share.
+      Against it, p. 1292 describes only a tank with the heater inside, in words that contradict themselves: a base alone, with a backup built in. With a share of 0 that arrangement cannot be calculated: Eq. 1950 would divide by 0. It cannot with a share of 1 either, where no water is left below the heater. This component returns the values all the same, and the choice of the arrangement lies with the caller.
+    status: No official answer known.
+  control-value-of-a-kit:
+    kind: contradiction
+    question: Does the pump of a kit in a home run from 2 K on, or from 1 K?
+    where: Eq. 2273, p. 1293, against Eq. 1968, p. 1169
+    options:
+      two:
+        says: 2 K, the value for every kit.
+      one:
+        says: 1 K, the value of the loop for homes. Pass homes as installation to solar-loop.
+        sets:
+          dtheta_reg: dtheta_reg_kit / 2
+          installation: "'homes'"
+    chosen: two
+    because: >
+      Equation 2273 is the rule for the special case, and p. 1292 says that these results are the inputs for a kit. Against it, p. 1169 gives 1 K to every loop that serves only homes, without an exception. solar-loop has the same reading. With 1 K the pump runs somewhat more often.
+    status: No official answer known.
+  whole-of-the-tool:
+    kind: gap
+    question: Are Eqs. 2263 to 2273 all that the official tool does?
+    where: pp. 1290, 1292 and 1293
+    options:
+      all-of-it:
+        says: Yes. The results of the test are entered as they are, also if the laboratory calculated them for another size of the kit.
+      more:
+        says: The tool may do more. The pages do not say what, and it is not calculated here.
+        effect: not-calculated
+    chosen: all-of-it
+    because: >
+      The pages describe the tool with these equations and no others. Page 1292 lets the test be completed by calculations for other sizes, and that happens before the results are entered.
+    status: No official answer known.
+  kind-of-control:
+    kind: gap
+    question: Does the pump of a kit follow the temperatures or the sunlight?
+    where: Eq. 2273, p. 1293, with Type_regul_BS in Table 292, p. 1165
+    options:
+      temperatures:
+        says: The temperatures, with the control value of Eq. 2273.
+      of-the-product:
+        says: Whatever the kit has. Enter irradiance in solar-loop for a kit whose pump follows the sunlight. Eq. 2273 then has no effect.
+        effect: elsewhere
+        in: caller
+    chosen: temperatures
+    because: >
+      Equation 2273 gives every kit a control value without a condition, and only the control on temperature uses it (Eq. 1970, p. 1169). Against it, no sentence says that a kit cannot have the other control, and the kind of control has no default in Table 292.
+    status: No official answer known.
+  proof-of-the-test:
+    kind: wording
+    question: Do results that are not certified get the 10 % that Eq. 1767 adds to the loss of a tank?
+    where: The last paragraph of p. 1293, with Eqs. 1766 and 1767, p. 1091
+    options:
+      always-certified:
+        says: No. All results count as certified. The tool is for certified kits only.
+      as-the-test:
+        says: Yes. Enter justified for Statut_UA in tank-losses if the results are justified by a test and not certified.
+        effect: elsewhere
+        in: caller
+    chosen: always-certified
+    because: >
+      The paragraph first says that results have the status of the values entered. It then limits the tool to certified kits, and calls the results certified for that reason. So a kit that is only tested should not come here, and this component cannot check that.
+    status: No official answer known. The limit to certified kits supports it.
+  storage-capacity:
+    kind: contradiction
+    question: Is the heat capacity of the kit, CS, an input?
+    where: Table 308, p. 1291, against the list on p. 1292 and Eq. 2264
+    options:
+      not-used:
+        says: No. The volume entered is that of the tank.
+      gives-the-volume:
+        says: Yes. The volume would be the capacity divided by that of a litre of water. No equation says so, and it is not calculated here.
+        effect: not-calculated
+    chosen: not-used
+    because: >
+      Only the table names it, and all its rows are struck out. The list of inputs on p. 1292 leaves it out, and no equation uses it. Equation 2264 takes the volume as entered.
+    status: The text itself settles it.
+  table-that-is-struck-out:
+    kind: wording
+    question: Do the units and limits of Table 308 still count, although all its rows are struck out?
+    where: Table 308, p. 1291
+    options:
+      from-other-pages:
+        says: They are not needed. The equations and the tables of the solar loop and of the tank give the same.
+      as-in-the-table:
+        says: They count.
+        effect: none
+    chosen: from-other-pages
+    because: >
+      The sentence above the table and its title are not struck out, and the page does not say why its rows are. Tables 292 (p. 1165) and 281 (pp. 1087 and 1088) have the units and limits of the results. Those of AC* and UC* follow from Eqs. 2266 and 2267. The limits agree, so both options give the same.
+    status: The other pages settle it.
+  exchanger-of-a-kit:
+    kind: gap
+    question: Does the loop of a kit still have an exchanger, or does the test already contain it?
+    where: The sentence below Eq. 2273, p. 1293, with (UA)hx in Table 292, p. 1165
+    options:
+      conventional:
+        says: It has one, with the conventional 100 W/K for each m² of collector. Enter with as echangeur in solar-loop.
+      in-the-test:
+        says: The test contains it. Enter without as echangeur in solar-loop.
+        effect: elsewhere
+        in: caller
+    chosen: conventional
+    because: >
+      The page gives the loss of the pipes as 0, and leaves the exchanger to the conventional values. Page 1292 says that the kit is otherwise calculated as any other solar tank. Against it, the test of the whole does contain the exchanger. With 4 W/(m² K) as a_1, the conventional value lowers the heat by about 4 %. This component has no output for it.
+    status: No official answer known.
+
+domain:
+  - { require: A_IdCESI > 0, because: 'Eq. 2266 divides by it' }
+  - { require: V_tot_IdCESI > 0, because: a tank holds water }
+  - { require: P_np_IdCESI >= 0, because: 'limit of Table 292, p. 1165' }
+  - { require: A_C_star >= 0, because: 'it is an area' }
+  - { require: U_C_star >= 0, because: 'limit of a1 in Table 292, p. 1165' }
+  - { require: U_S >= 0, because: 'limit of (UA)S in Table 281, p. 1088' }
+  - { require: f_aux_IdCESI >= 0 and f_aux_IdCESI <= 1, because: 'it is a share. Limits of Table 290, p. 1153' }
+  - { require: eta_0_saisi <= 1, because: 'limit of Table 292, p. 1165. See the reading efficiency-above-1' }
+
+properties:
+  - name: four fifths of the sunlight that the collectors turn into heat is what falls on the equivalent area
+    zero: 4 * A * eta_0_saisi - 5 * A_C_star
+  - name: the losses of all collectors are 1.25 times those of the equivalent area
+    zero: 4 * A * a_1_saisi - 5 * A_C_star * U_C_star
+  - name: the part under the backup heater and the rest fill the tank
+    zero: V_ap + (1 - f_aux) * V_tot - V_tot
+  - name: the backup heater never warms more than the tank
+    true: V_ap >= 0 and V_ap <= V_tot
+  - name: what is only passed on does not change
+    true: A == A_IdCESI and V_tot == V_tot_IdCESI and P_np == P_np_IdCESI and UA_S == U_S and f_aux == f_aux_IdCESI
+  - name: a kit has no losses of its pipes and none of the second order
+    true: UA_te == 0 and UA_ti == 0 and a_2_saisi == 0
+  - name: two kits side by side have the same collectors for each m²
+    scale: { by: '2', of: [A_IdCESI, A_C_star], grows: [A] }
+  - name: a tank twice as large has twice the volume under the backup heater
+    scale: { by: '2', of: [V_tot_IdCESI], grows: [V_tot, V_ap] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    Rounding only. Every formula is closed. An efficiency of exactly 1 is allowed, but in floating-point numbers it can come out just above 1 and then be refused, for example 3.68 / (0.8 * 4.6). No test case depends on it.

@@ -1,0 +1,231 @@
+id: balance-of-a-water-loop
+title: What a water loop needs from its heater and its cooler
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.15.1 to 8.15.3
+  sheet: 8.15 C_Gen_Transferts Entre Generateurs Sur Boucle D’eau
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Heat pumps that heat rooms take heat out of the water loop of the building, and those that cool rooms give heat to it. Part of the two cancels out. This component gives what is left for the heater of the loop and for its cooling tower or cooler, and the temperature at which these work.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per loop and per hour, in the energy calculation (Th-C), after heat-pump-in-an-hour of every machine on the loop, of all groups.
+  Then calculate the heater, for example combustion-boiler, with Q_req_chaud and theta_aval_chaud, and its whole power (Rpui_dispo = 1, Eq. 971). Do so whenever appel_chaud is 1, also if Q_req_chaud is 0: it may then use its standby power. If appel_chaud is 0, all its results are 0.
+  Heat is taken away by a tower or by another machine that cools water, never by both (Table 108, p. 634). For a tower take cooling-tower-on-a-water-loop with Q_req_froid. For another machine take Q_req_froid, appel_froid and theta_aval_froid. Its results are those for cooling: see the reading results-of-the-cooler. A machine of type 508 can do both (p. 641). It has a sheet of its own, which is not covered here.
+  The electricity and fuel of the heater and the cooler belong to the generation as a whole. generation-totals adds them up, and energy-of-a-generation-by-group divides them over the groups by demand.
+  The temperature of the water does not follow this balance: it is given by the month (ground-temperature-of-the-month). If the loop has no heater, or no cooler, pass 0 for its nominal power and for its remainder, and leave its results aside. See the reading loop-without-a-heater.
+
+indexes:
+  gnr: heat pumps on the loop (type 507), of all groups together. Equal machines of one group count as one. Its heater and its cooler are not in this list
+
+constants:
+  R_eff_tr_BE: { unit: '1', value: '0.8', table: '108', page: '633, 640', meaning: 'part of the heat that can go from one machine to another, fixed by convention' }
+  theta_rech_bas: { unit: degC, value: '20', table: '108', page: 634, meaning: 'lowest value that the table allows for theta_max_rech_BE. The name is ours' }
+  theta_rech_haut: { unit: degC, value: '100', table: '108', page: 634, meaning: highest value that it allows }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The pages subtract energies in Wh from powers in W' }
+  marge: { unit: Wh, value: '0.000001', basis: Ours, meaning: 'limit of the domain. A remainder that is a little below 0 through rounding is accepted. If the sum of what is left over falls below 0, the sum counts as 0' }
+
+inputs:
+  phi_rejet: { unit: W, per: gnr, from: heat-pump-in-an-hour, collect: { sum: run }, meaning: 'heat that the machines give to the water in this hour (Eqs. 1332 to 1334, p. 820), with their number in it. Positive when they cool rooms, negative when they heat (p. 634)' }
+  Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 on a day on which the generation may heat, otherwise 0 (Table 108, p. 633)' }
+  Aut_fr: { unit: '1', from: season-of-a-generation, meaning: the same for cooling }
+  theta_be: { unit: degC, from: ground-temperature-of-the-month.theta_b, meaning: 'temperature of the water in the loop in this month (Eq. 1437, p. 925)' }
+  P_ngen_chaud: { unit: W, meaning: 'nominal power of the heater of the loop, all equal ones together, printed Pngen. Table 108 (p. 634) gives it in kW: multiply by 1000. See the reading unit-of-the-nominal-power. 0 without a heater' }
+  P_ngen_froid: { unit: W, meaning: 'the same for a machine that cools the loop: its nominal power for cooling. Table 108 describes only that of the boiler. 0 with a tower or without a cooler' }
+  theta_max_rech_BE: { unit: degC, meaning: 'highest temperature at which the heater works for the loop, from the project (p. 634), 20 to 100 °C. No effect without a heater' }
+  theta_min_fr_BE: { unit: degC, meaning: 'lowest temperature at which the cooler works for the loop, from the project (p. 634). No effect with a tower' }
+
+state:
+  Q_rest_chaud_1: { unit: Wh, from: [combustion-boiler.Q_rest_ch, heat-pump-in-an-hour.Q_rest, district-network-substation.Q_rest], take: one, run: { heat-pump-in-an-hour: heating }, meaning: 'heat that the heater of the loop could not give in the hour before. 0 if it was not called. The heat pumps on the loop itself are not meant', initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
+  Q_rest_froid_1: { unit: Wh, from: [cooling-tower-on-a-water-loop.Q_rest, heat-pump-in-an-hour.Q_rest, district-network-substation.Q_rest], take: one, run: { heat-pump-in-an-hour: cooling }, meaning: 'heat that the tower or the cooler could not take away in the hour before. 0 if it was not called. The heat pumps on the loop itself are not meant', initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
+  Q_attente_chaud_1: { unit: Wh, from: balance-of-a-water-loop.Q_attente_chaud, meaning: Q_attente_chaud of the hour before, initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
+  Q_attente_froid_1: { unit: Wh, from: balance-of-a-water-loop.Q_attente_froid, meaning: Q_attente_froid of the hour before, initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
+
+equations:
+  phi_rejet_totBE_ch: { unit: W, eq: '965', page: 640, is: 'sum_over(gnr, min(0, phi_rejet))', meaning: 'heat of all machines that heat, zero or negative because they take it from the loop' }
+  phi_rejet_totBE_fr: { unit: W, eq: '966', page: 640, is: 'sum_over(gnr, max(0, phi_rejet))', meaning: heat that all machines that cool give to the loop }
+  phi_pris: { unit: W, eq: '967, 968', page: 640, is: phi_rejet_totBE_ch, meaning: 'the first of these two as it stands in Eqs. 967 and 968. The name is ours. See the reading sign-of-the-heat-taken' }
+  Q_transfert_BE: { unit: Wh, eq: '967', page: 640, is: 'min(phi_pris, phi_rejet_totBE_fr) * R_eff_tr_BE * one_hour', meaning: heat that goes from the machines that cool to those that heat }
+  Q_sys_BE_ch: { unit: Wh, eq: '968', page: 640, is: phi_pris * one_hour - Q_transfert_BE, meaning: heat that the loop still needs in this hour }
+  Q_sys_BE_fr: { unit: Wh, eq: '968', page: 640, is: phi_rejet_totBE_fr * one_hour - Q_transfert_BE, meaning: heat that must still be taken away from it }
+  Q_rep_ch: { unit: Wh, eq: '971', page: '642, 643', is: 'max(0, Q_attente_chaud_1 + Q_rest_chaud_1)', meaning: 'heat still to be given at the end of the hour before, printed Qrep_ch(h−1). The 0 is ours, against rounding' }
+  Q_rep_fr: { unit: Wh, eq: '972, 977', page: '643 to 646', is: 'max(0, Q_attente_froid_1 + Q_rest_froid_1)', meaning: 'heat still to be taken away then, printed Qrep_fr(h−1)' }
+  appel_chaud: { unit: '1', basis: 'The conditions above Eq. 971, p. 642. The name is ours', is: Aut_ch, meaning: '1 if the heater of the loop is called in this hour, also if nothing is asked' }
+  appel_froid: { unit: '1', basis: 'The conditions above Eqs. 972, p. 643, and 977, p. 645. The name is ours', is: Aut_fr, meaning: the same for the tower or the cooler }
+  Q_tot_chaud: { unit: Wh, eq: '969, 971', page: 642, is: Q_sys_BE_ch + Q_rep_ch, meaning: 'heat that the loop needs, with what was left over. The name is ours' }
+  Q_tot_froid: { unit: Wh, eq: '972, 975, 977', page: '643, 645', is: Q_sys_BE_fr + Q_rep_fr, meaning: 'heat to be taken away from it, with what was left over. The name is ours' }
+  Q_req_chaud: { unit: Wh, eq: '971', page: 642, is: Q_tot_chaud if appel_chaud == 1 else 0 * Q_tot_chaud, meaning: 'heat asked of the heater. The 0 outside the season is ours: it is then switched off' }
+  Q_req_froid: { unit: Wh, eq: '972, 977', page: '643, 645', is: Q_tot_froid if appel_froid == 1 else 0 * Q_tot_froid, meaning: 'heat that the tower or the cooler is asked to take away, zero or positive' }
+  Q_attente_chaud: { unit: Wh, basis: 'Ours, for the reading demand-outside-the-season', is: 0 * Q_tot_chaud if appel_chaud == 1 else Q_tot_chaud, meaning: 'heat that is needed and not asked in this hour, because the heater is switched off' }
+  Q_attente_froid: { unit: Wh, basis: 'Ours, for the reading demand-outside-the-season', is: 0 * Q_tot_froid if appel_froid == 1 else Q_tot_froid, meaning: the same for the tower or the cooler }
+  charge_chaud: { unit: '1', eq: '969', page: 642, is: Q_tot_chaud / (P_ngen_chaud * one_hour) if P_ngen_chaud > 0 else 0, meaning: 'part of its nominal power that the heater is asked for. It can be above 1. The name is ours, and the 0 for a loop without a heater' }
+  charge_froid: { unit: '1', eq: '975', page: 645, is: Q_tot_froid / (P_ngen_froid * one_hour) if P_ngen_froid > 0 else 0, meaning: the same for the cooler }
+  theta_aval_chaud: { unit: degC, eq: '969', page: 642, is: 'min(theta_max_rech_BE, theta_be + charge_chaud * (theta_max_rech_BE - theta_be)) if P_ngen_chaud > 0 else theta_be', meaning: 'temperature at which the heater works, printed θaval_chaudBE: that of the loop without a load, the highest at full load. Without a heater that of the loop, which is ours. It counts only while the heater is called' }
+  theta_aval_froid: { unit: degC, eq: '975', page: 645, is: 'min(theta_min_fr_BE, theta_be + charge_froid * (theta_min_fr_BE - theta_be)) if P_ngen_froid > 0 else theta_be', meaning: 'temperature at which the cooler works, printed θaval_froidBE. Without a cooler that of the loop. See the reading temperature-of-the-cooler' }
+
+outputs: [Q_transfert_BE, Q_sys_BE_ch, Q_sys_BE_fr, appel_chaud, appel_froid, Q_req_chaud, Q_req_froid, theta_aval_chaud, theta_aval_froid, Q_attente_chaud, Q_attente_froid]
+
+readings:
+  sign-of-the-heat-taken:
+    kind: error
+    question: Do Eqs. 967 and 968 use the heat taken from the loop with its minus sign?
+    where: Eqs. 965, 967 and 968, p. 640
+    options:
+      with-the-sign:
+        says: Yes. The heat transferred and the heat for the heater are then negative, and the tower must take away more than the machines give.
+        effect: as-printed
+      its-size:
+        says: No, they use its size.
+        sets:
+          phi_pris: -phi_rejet_totBE_ch
+    chosen: its-size
+    because: >
+      Reason C, an impossible quantity. Take machines that draw 10 kWh from the loop and others that give it 6 kWh. As printed, −8 kWh is transferred, the heater is asked for −2 kWh and the tower for 14 kWh, although only 6 kWh came in. With the size, 4.8 kWh is transferred, the heater gives 5.2 kWh and the tower takes 1.2 kWh. The loop then closes: −10 + 6 + 5.2 − 1.2 = 0.
+      Against it, the equations are explicit, and Eq. 965 is right to give a negative sum (p. 634). The change goes into the two equations that use it. Two judges who saw only the pages of 2020 chose as we do, both 97 % sure.
+    in_2012: Eqs. 1024 and 1025 (p. 620) print the minus sign in both places. The text of 2020 has lost it.
+    status: Shown from the balance and the edition of 2012. No official correction known.
+  temperature-of-the-cooler:
+    kind: contradiction
+    question: Is the temperature of the cooler the lower or the higher of the two values?
+    where: Eq. 975, p. 645, against p. 644 and Table 108, p. 634
+    options:
+      lower:
+        says: The lower, MIN as printed. It is then always the lowest temperature of the project, or colder still if more is asked than the nominal power.
+        effect: as-printed
+      higher:
+        says: The higher. It falls from that of the loop to the lowest value, and stays there.
+        sets:
+          theta_aval_froid: 'max(theta_min_fr_BE, theta_be + charge_froid * (theta_min_fr_BE - theta_be)) if P_ngen_froid > 0 else theta_be'
+    chosen: higher
+    because: >
+      Two official passages contradict the print (reason A). Page 644 says that the temperature follows the load in proportion, starting from that of the loop, but with MIN it does not depend on the load up to nominal power. Table 108 (p. 634) calls Θmin_fr_BE the lowest temperature for the cooling of the loop, and with MIN it is passed as soon as more is asked. In Eq. 969 the same form keeps the heater below its highest temperature.
+      Against it, the equation is explicit. Two judges chose as we do, 88 % and 93 % sure.
+    in_2012: The sheet of 2012 had only a tower to cool the loop, so this equation is new.
+    status: No official correction known.
+  unit-of-the-nominal-power:
+    kind: wording
+    question: In which unit is Pngen in the two equations for the temperature?
+    where: Eqs. 969, p. 642, and 975, p. 645, with Table 108, p. 634
+    options:
+      same-as-the-heat:
+        says: In that of the heat, so that the quotient is the load.
+      number-in-the-table:
+        says: The number in kW, as the table has it. The quotient is then 1000 times the load.
+        effect: not-calculated
+    chosen: same-as-the-heat
+    because: >
+      The text above each equation says that the temperature follows the load of the machine, with Pngen as its reference (pp. 641 and 644). With kW and Wh the quotient would be 1000 times too large, and the heater would be at its highest temperature from a thousandth of its power (reason C, units). The input is in W here, so nothing is converted. Two judges chose as we do, both 96 % sure.
+    in_2012: Eq. 1026 (p. 621) prints 1000 × Pngen.
+    status: Shown from the units and the edition of 2012.
+  results-of-the-cooler:
+    kind: contradiction
+    question: Does the energy of a machine that cools the loop count for heating or for cooling?
+    where: The update after Eq. 977, p. 645, against Eq. 976 on the same page
+    options:
+      for-cooling:
+        says: For cooling. Pass its results on as those of a machine that cools.
+      for-heating:
+        says: For heating, as the update prints Qcef(1), Qfou_ch and ηeff_ch.
+        effect: elsewhere
+        in: caller
+    chosen: for-cooling
+    because: >
+      Equation 976 calls the machine for function 2, cooling, and p. 643 describes it as the cooler of the loop. The tower, which does the same work, writes its electricity under cooling (Eq. 973, p. 644). So other passages contradict the print (reason A). The update is the same as that for the heater on p. 642. It also adds Qprelec and φrejet, which the call above it does not return.
+      Against it, the print is explicit in all three places. The sum over the uses is the same. Two judges chose as we do, both 96 % sure.
+    in_2012: The sheet of 2012 had only a tower to cool the loop.
+    status: No official correction known.
+  loop-without-a-heater:
+    kind: gap
+    question: What happens to the heat that a loop needs if it has no heater, or that it must lose if it has no cooler?
+    where: p. 637, with Eqs. 971 and 977
+    options:
+      nothing-gives-it:
+        says: Nothing gives it and nothing carries it over. The heat pumps work as before.
+      it-adds-up:
+        says: It adds up from hour to hour and is never given. No other result depends on it, because no machine is asked for it.
+        effect: none
+    chosen: nothing-gives-it
+    because: >
+      Page 637 allows a loop with a heater, a cooler or both, and p. 632 describes one with both. The temperature of the loop follows the month and not the balance, so the text has no place where the missing heat would be felt. The energy of such a loop comes out too low, and nothing in the sheet warns of it. Q_req_chaud and Q_req_froid show how much it is.
+    status: No official answer known.
+  demand-outside-the-season:
+    kind: gap
+    question: What happens to heat that the loop needs, or must lose, while its heater or cooler is switched off?
+    where: pp. 642, 643 and 645
+    options:
+      it-waits:
+        says: It waits until the next call.
+      it-is-dropped:
+        says: It is dropped.
+        sets:
+          Q_attente_chaud: 0 * Q_tot_chaud
+          Q_attente_froid: 0 * Q_tot_froid
+    chosen: it-waits
+    because: >
+      The remainder is written only in the step that calls the machine (pp. 643, 644 and 646). On other days no equation changes it. Dropped heat would leave the loop out of balance. The machines on the loop heat only while their group is in its heating season, and then the generation is too, so on a day without a call no new heat is needed, and the same holds for cooling: only a remainder can wait.
+      Against it, Table 108 names Qrep as the remainder of the time step before. Two judges chose as we do, 80 % and 82 % sure.
+    in_2012: The same steps (pp. 621 to 623).
+    status: No official answer known. No effect if the heater and the cooler are strong enough.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: it-is-dropped
+      against: 'The remainder is written only in the step that calls the machine (pp. 643 and 644), so nothing is written in an hour without a call.'
+
+domain:
+  - { require: count(gnr) >= 1, because: 'a loop has at least one heat pump (p. 637)' }
+  - { require: (Aut_ch == 0 or Aut_ch == 1) and (Aut_fr == 0 or Aut_fr == 1), because: they are indicators }
+  - { require: P_ngen_chaud >= 0 and P_ngen_froid >= 0, because: 'Table 108 (p. 634) starts at 0' }
+  - { require: P_ngen_chaud == 0 or (theta_max_rech_BE >= theta_rech_bas and theta_max_rech_BE <= theta_rech_haut), because: 'Table 108 (p. 634) gives these limits' }
+  - { require: P_ngen_chaud == 0 or appel_chaud == 0 or theta_max_rech_BE >= theta_be, because: 'the heater warms the loop. Below the temperature of the loop Eq. 969 would fall when more heat is asked' }
+  - { require: P_ngen_froid == 0 or appel_froid == 0 or theta_min_fr_BE <= theta_be, because: 'the cooler cools the loop. While it is switched off the value has no effect' }
+  - { require: Q_rest_chaud_1 >= -marge and Q_rest_froid_1 >= -marge, because: 'a machine does not give more than it is asked for, but for rounding' }
+  - { require: Q_attente_chaud_1 >= 0 and Q_attente_froid_1 >= 0, because: they were calculated here as at least 0 }
+
+properties:
+  - name: the loop closes, what the machines take and give cancels with what the heater must give and the cooler take
+    zero: sum_over(gnr, phi_rejet) * one_hour + Q_sys_BE_ch - Q_sys_BE_fr
+  - name: nothing is asked or transferred below 0
+    true: Q_transfert_BE >= 0 and Q_sys_BE_ch >= 0 and Q_sys_BE_fr >= 0 and Q_req_chaud >= 0 and Q_req_froid >= 0
+  - name: a fifth of the smaller of the two flows is not transferred
+    zero: 5 * min(Q_sys_BE_ch, Q_sys_BE_fr) - min(Q_sys_BE_ch + Q_transfert_BE, Q_sys_BE_fr + Q_transfert_BE)
+  - name: the machines take from the loop what is transferred and what the heater must give
+    zero: 2 * (Q_sys_BE_ch + Q_transfert_BE) - one_hour * (sum_over(gnr, abs(phi_rejet)) - sum_over(gnr, phi_rejet))
+  - name: without machines that cool, the heater gives everything
+    when: max_over(gnr, phi_rejet) <= 0
+    true: Q_transfert_BE == 0 and Q_sys_BE_fr == 0
+  - name: no heat gets lost, all that is open is asked now or waits
+    zero: Q_req_chaud + Q_attente_chaud - Q_sys_BE_ch - max(0, Q_attente_chaud_1 + Q_rest_chaud_1)
+  - name: the same for the heat to be taken away
+    zero: Q_req_froid + Q_attente_froid - Q_sys_BE_fr - max(0, Q_attente_froid_1 + Q_rest_froid_1)
+  - name: heater and cooler are called in their season, and then nothing waits
+    true: appel_chaud == Aut_ch and appel_froid == Aut_fr and (Aut_ch == 0 or Q_attente_chaud == 0) and (Aut_fr == 0 or Q_attente_froid == 0) and (Aut_ch == 1 or Q_req_chaud == 0) and (Aut_fr == 1 or Q_req_froid == 0)
+  - name: the heater works between the temperature of the loop and its highest
+    when: appel_chaud == 1 and P_ngen_chaud > 0
+    true: theta_aval_chaud >= theta_be and theta_aval_chaud <= theta_max_rech_BE
+  - name: the cooler works between its lowest temperature and that of the loop
+    when: appel_froid == 1 and P_ngen_froid > 0
+    true: theta_aval_froid <= theta_be and theta_aval_froid >= theta_min_fr_BE
+  - name: without a heater or a cooler these temperatures are that of the loop
+    true: (P_ngen_chaud > 0 or theta_aval_chaud == theta_be) and (P_ngen_froid > 0 or theta_aval_froid == theta_be)
+  - name: below its nominal power the heater warms in proportion to what is open
+    when: appel_chaud == 1 and P_ngen_chaud > 0 and Q_req_chaud + Q_attente_chaud <= P_ngen_chaud * one_hour
+    zero: (theta_aval_chaud - theta_be) * P_ngen_chaud * one_hour - (Q_req_chaud + Q_attente_chaud) * (theta_max_rech_BE - theta_be)
+  - name: below its nominal power the cooler cools in proportion to what is open
+    when: appel_froid == 1 and P_ngen_froid > 0 and Q_req_froid + Q_attente_froid <= P_ngen_froid * one_hour
+    zero: (theta_be - theta_aval_froid) * P_ngen_froid * one_hour - (Q_req_froid + Q_attente_froid) * (theta_be - theta_min_fr_BE)
+  - name: twice the building, twice the heat at the same temperatures
+    scale:
+      by: '2'
+      of: [phi_rejet, P_ngen_chaud, P_ngen_froid, Q_rest_chaud_1, Q_rest_froid_1, Q_attente_chaud_1, Q_attente_froid_1]
+      grows: [Q_transfert_BE, Q_sys_BE_ch, Q_sys_BE_fr, Q_req_chaud, Q_req_froid, Q_attente_chaud, Q_attente_froid]
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

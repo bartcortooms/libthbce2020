@@ -10,7 +10,7 @@ const { absolute, cases } = JSON.parse(readFileSync(new URL('../spec/vectors/equ
 function ceilingBand (height) {
   if (height < 4) return 'BELOW_4'
   if (height < 6) return 'FROM_4_TO_BELOW_6'
-  return height < 8 ? 'FROM_6_TO_BELOW_8' : 'ABOVE_8'
+  return height <= 8 ? 'FROM_6_TO_BELOW_8' : 'ABOVE_8'
 }
 
 function temporalControl (e) {

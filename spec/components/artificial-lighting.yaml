@@ -1,6 +1,6 @@
 id: artificial-lighting
 title: Artificial lighting of a group of dwelling rooms
-version: 0.1.2
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -15,6 +15,7 @@ summary: >
   used, in the hours when people are at home and awake. From the light that enters a group during one hour, this
   component returns the average daylight indoors, the electricity that the lamps use and the heat that they give off.
   In a dwelling every property of the lamps is fixed by convention, so only the windows make a difference.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour, for a house (attached or not) or collective housing. All other uses follow
   §7.1.3.6.1 (pp. 485–499), with rooms, kinds of control and a table of values, and are not covered here. The light comes from
@@ -22,7 +23,7 @@ how_to_use: >
   internal gains, but group-gains keeps them apart (Eqs. 346 to 348), so do not also count them in phi_int_conv and
   phi_int_rad. The text does not state that light, lighting and heat belong to the same hour. It is assumed here.
   C_ECL_GR is the average power over the hour. With the time step of one hour its number is also the electricity in Wh. The lighting of car parks (sheet 10.4) and of the common areas of collective housing (sheet 7.2) is
-  calculated elsewhere. The hours of daylight autonomy (Eq. 785, p. 485) are counts made for information. They
+  in car-park-light and light-of-common-parts. The hours of daylight autonomy (Eq. 785, p. 485) are counts made for information. They
   need Einat_2, I_ecl, the indicator of day or night (Jour_astro) and a threshold of 300 lux (p. 476), and are not made here. In the PDF, green marks what the order of 19 March 2026 changed (legend, p. 1).
   In this sheet that is a rule for shops (p. 481), two words on sports halls (p. 482) and the whole of Table 78
   (pp. 488–491), which has no row for dwellings. Nothing that this component uses is marked.
@@ -62,12 +63,16 @@ inputs:
   Flt2_2: { unit: lm, from: group-windows, meaning: 'diffuse light that enters through the same windows (Eq. 267, p. 277)' }
   Flt3_2: { unit: lm, from: group-windows, meaning: 'light reflected by the ground that enters towards the ceiling through the same windows (Eq. 270, p. 278)' }
   I_ecl: { unit: '1', from: zone-schedules, meaning: '1 in an hour when lighting is allowed, because people are at home and awake, otherwise 0 (Eq. 54, p. 63, and p. 18). See the reading meaning-of-the-lighting-index' }
+  Ratio_ecl_nat_projet: { unit: '1', meaning: 'share of the floor that daylight reaches, as declared (Ratio_écl_nat in Table 77, p. 476). Only two options of the reading values-missing-from-Th-B use it, in Th-B. Otherwise give 1' }
+  P_ecl_projet: { unit: W/m**2, meaning: 'power of the lamps that is in use at once, per m² of floor, as declared. Only the option declared-power of the reading power-outside-Th-B uses it, in Th-C and Th-D. Otherwise give 1' }
 
 equations:
+  part_eclairee: { unit: '1', basis: 'Ratio_ecl_nat, p. 500. The name is ours', is: Ratio_ecl_nat, meaning: 'share of the floor that daylight reaches. See the reading values-missing-from-Th-B' }
+  puissance: { unit: W/m**2, basis: 'P_ecl_tot, p. 500. The name is ours', is: P_ecl_tot, meaning: 'power of the lamps. See the reading power-outside-Th-B' }
   A_eclnat2:
     unit: m**2
     basis: Printed without a number in §7.1.3.3, p. 482, as a sum over the rooms of the group. There is one room here.
-    is: A_gr * Ratio_local * Ratio_ecl_nat
+    is: A_gr * Ratio_local * part_eclairee
     meaning: floor area that daylight reaches
   Romoyen:
     unit: '1'
@@ -113,6 +118,19 @@ equations:
       1 + (Einat_2 - Ei_B) / (Ei_G - Ei_B) * (C2_G - 1) if Einat_2 <= Ei_G else (
       C2_G * (Ei_J - Einat_2) / (Ei_J - Ei_G) if Einat_2 <= Ei_J else 0))
     meaning: share of the lamps' use that remains with this daylight
+  Einat_sombre:
+    unit: lx
+    basis: Printed without a number on p. 495, for the part of a room that daylight does not reach. The name is ours
+    is: Einat_2 * (2.5 * part_eclairee - 1.5 if part_eclairee > 0.7 else (0.5 * part_eclairee - 0.1 if part_eclairee > 0.2 else 0))
+    meaning: 'daylight that counts for that part. With a share of 1 there is no such part, and the formula gives Einat_2'
+  C2_sombre:
+    unit: '1'
+    basis: C2pae on p. 495, with the points of a dwelling as in C2
+    is: >
+      1 if Einat_sombre <= Ei_B else (
+      1 + (Einat_sombre - Ei_B) / (Ei_G - Ei_B) * (C2_G - 1) if Einat_sombre <= Ei_G else (
+      C2_G * (Ei_J - Einat_sombre) / (Ei_J - Ei_G) if Einat_sombre <= Ei_J else 0))
+    meaning: share of the lamps' use that remains in that part
   CTRL_ecl_occ: { unit: '1', eq: '790', page: 500, is: 0 if I_ecl == 0 else C1, meaning: share of the power that is on without daylight }
   CTRL_ecl_einat:
     unit: '1'
@@ -120,14 +138,14 @@ equations:
       Page 491 prints Ratio_ecl_nat × C2ae + (1 − Ratio_ecl_nat) × C2pae for the other uses. With a ratio of 1 only C2ae is
       left. Page 495 takes C2ae at Einat_2, or at Einat_2 × (2.5 × 1 − 1.5), which is the same, so the kind of control
       (Fr_Grad_ecl) has no effect. Page 500 writes C2 at this place.
-    is: C2
+    is: part_eclairee * C2 + (1 - part_eclairee) * C2_sombre
     meaning: the same reduction by daylight, under the name that Eq. 789 uses
   A_local: { unit: m**2, basis: 'Printed without a number in §7.1.3.6.1, p. 486', is: A_gr * Ratio_local, meaning: floor area of the room }
   C_ECL_local:
     unit: W
     eq: '789'
     page: 500
-    is: max(P_ecl_tot * CTRL_ecl_occ * CTRL_ecl_einat, P_ecl_aux) * A_local / 1000
+    is: max(puissance * CTRL_ecl_occ * CTRL_ecl_einat, P_ecl_aux) * A_local / 1000
     meaning: average electric power of the lamps of the room during the hour. See the reading unit-of-the-consumption
   C_ECL_GR:
     unit: W
@@ -151,19 +169,21 @@ readings:
         says: >
           Divide, and take the number as Wh. The lamps then use a thousandth of their power. A lit home of 100 m² uses
           0.09 Wh in a dark hour, and its lamps give off 0.09 Wh of heat.
+        effect: as-printed
       watt-hours:
         says: Do not divide. The number is in Wh for the hour, that is the average power in W.
         sets:
-          C_ECL_local: max(P_ecl_tot * CTRL_ecl_occ * CTRL_ecl_einat, P_ecl_aux) * A_local
+          C_ECL_local: max(puissance * CTRL_ecl_occ * CTRL_ecl_einat, P_ecl_aux) * A_local
       kilowatt-hours:
         says: >
           Divide, and take C_ECL_GR in kWh. The two heats must then be multiplied by 1000 before Eqs. 346 to 348 add them
           to powers in W. The electricity and the heat are those of watt-hours, in another unit. A name has one unit
           here, so this option has no formula.
+        effect: none
     chosen: watt-hours
     because: >
       One W/m² during one hour on one m² is 1 Wh. Table 77 gives Wh for the electricity and for the heats, and the table of
-      the Bbio calculation (p. 1356) gives Wh for the electricity of the group. Against it, Eqs. 787 and 789 and the
+      the Bbio calculation (p. 1356) gives Wh for the electricity of the group. Eq. 2381 (p. 1359) adds it up in the same way as Eqs. 2379 and 2380 add up the needs. Against it, Eqs. 787 and 789 and the
       formula under Eq. 790 all print the division.
     in_2012: >
       Eq. 860, p. 491, has the factor 1/1000, and Table 74, p. 484, gives the electricity in kWh, which agree. It gives the heats
@@ -184,10 +204,19 @@ readings:
             1 if Einat_2 <= Ei_B else (
             1 + (Einat_2 - Ei_B) / (Ei_G_79 - Ei_B) * (C2_G_79 - 1) if Einat_2 <= Ei_G_79 else (
             C2_G_79 * (Ei_J - Einat_2) / (Ei_J - Ei_G_79) if Einat_2 <= Ei_J else 0))
+          C2_sombre: >
+            1 if Einat_sombre <= Ei_B else (
+            1 + (Einat_sombre - Ei_B) / (Ei_G_79 - Ei_B) * (C2_G_79 - 1) if Einat_sombre <= Ei_G_79 else (
+            C2_G_79 * (Ei_J - Einat_sombre) / (Ei_J - Ei_G_79) if Einat_sombre <= Ei_J else 0))
     chosen: points-of-the-dwelling-section
     because: The section on dwellings prints its own points, and Figure 86 draws them with the title "en résidentiel". The other three points are the same in both.
     in_2012: Page 501 prints the same points for dwellings, with a figure, and also refers to the general table.
     status: No official answer known for 2020. The previous official text prints the chosen points.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: table-79
+      against: 'The heading above the points for dwellings on page 501 refers to the general table on page 496, which has another point for a manual switch: 700 lux and 0.3 in place of 200 lux and 0.05.'
   meaning-of-the-lighting-index:
     kind: contradiction
     question: Does I_ecl = 1 mean that lighting is allowed or that it is not?
@@ -224,7 +253,7 @@ readings:
           K3vn: Roplafond_gv * FFplpu + Roplafond_gv / RgrA_At * Romoyen / (1 - Romoyen)
     chosen: type-2
     because: >
-      The formulas for ordinary rooms on p. 484 use index 2, and so do the headings of Eqs. 264, 267 and 270 (pp. 277–278).
+      The formulas for ordinary rooms on p. 484 use index 2, and so do the headings of Eqs. 264, 267 and 270 (pp. 277–278) and the table on p. 230.
       Against it, Eq. 267 itself prints Flt2(1), and the text has three numberings to choose from. For ordinary rooms, evenly spread
       roof windows of a large hall, and its other windows, the formulas use 2, 1 and 0, p. 220 has 1, 2 and 0, and Table 76
       has 1, 0 and 2. The reading type-of-window of group-windows makes the same choice.
@@ -239,6 +268,7 @@ readings:
         says: Each part is already divided by the area. Einat_2 is their sum, which is the formula in bold with K1vn, K2vn and K3vn.
       twice:
         says: The sentence writes 1/Aeclnat2 × (the three parts). That gives lux per m², so its units do not close and it cannot be calculated here.
+        effect: not-calculated
     chosen: once
     because: The sentence says that its expression can be written as the formula in bold, and that is true only if the area divides once.
     in_2012: Eq. 857, p. 489, is another formula for the daylight. It divides by the area once.
@@ -253,7 +283,10 @@ readings:
       declared-power:
         says: >
           Eq. 781 stands under the heading for Th-B. Under the heading for Th-C, rooms that are not shops or offices have
-          their lighting as input data. The lamps of a dwelling would then be declared. The option needs an input that is not listed here.
+          their lighting as input data. The lamps of a dwelling would then be declared. Pass that power in Th-C and Th-D, and 1 in Th-B. The page does not say
+          whether it is the installed power: p. 500 counts a tenth of that as in use at once.
+        sets:
+          puissance: P_ecl_projet
     chosen: in-every-calculation
     because: >
       The section on the consumption of dwellings (p. 500) repeats the value, names no calculation and calls the whole calculation conventional.
@@ -261,6 +294,11 @@ readings:
       B, C and D.
     in_2012: Eq. 852, p. 486, for Th-B and p. 501 without a restriction print one value, which was 1.4 W/m². The structure is the same.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: declared-power
+      against: 'Pages 481 and 482 print the fixed 1 W/m² under the heading for the Bbio only. For the energy calculation, rooms that are not shops or offices have their lighting as input data.'
   values-missing-from-Th-B:
     kind: gap
     question: Do C1 = 0.9 and full access to daylight (Ratio_ecl_nat = 1) also hold in Th-B?
@@ -272,11 +310,16 @@ readings:
         says: >
           The share of each room that daylight reaches is declared. Page 495 knows one kind of undivided control,
           Fr_Grad_ecl = 1, and treats every other value as divided, so the 0 that p. 481 gives to dwellings too. The two parts of a room
-          then have their own C2. The option needs an input per room that is not listed here.
+          then have their own C2. The group is one room here, so this takes one share for all of it. Pass 1 in Th-C and Th-D, where p. 500 holds.
+        sets:
+          part_eclairee: Ratio_ecl_nat_projet
       declared-share-undivided:
         says: >
           The share is declared, and 0 means undivided, as Table 77 (p. 476) says. The darker part then sets C2 for the
-          whole room. It needs the same input.
+          whole room (p. 495, Fr_Grad_ecl = 1). The same input, in the same way.
+        sets:
+          part_eclairee: Ratio_ecl_nat_projet
+          CTRL_ecl_einat: C2_sombre
     chosen: the-values-of-page-500
     because: >
       Page 481 gives the power and the kinds of control for Th-B, and neither C1 nor the share. Page 500 gives both, names
@@ -299,6 +342,7 @@ readings:
           Page 60 divides collective housing into a dwelling room and a circulation room, and sheet 7.2 calculates the
           lighting of halls and stairs apart. If a group contains such areas, leave them out here. Their share
           is not an input, so the option cannot be calculated here.
+        effect: not-calculated
     chosen: the-whole-group
     because: >
       Page 500 gives one set of values for these two uses and names no kind of room. Table 78 has no rooms of dwellings. In a
@@ -308,10 +352,17 @@ readings:
       no access. Page 500 gives every room the share 1. Sheet 7.2 does not help: the only area among its inputs is the reference area of the zone.
     in_2012: Page 501 gives one set of values in the same way, for use with the sum over rooms of Eq. 859, p. 491. It does not settle the question.
     status: No official answer known. Open for collective housing whose group contains circulation areas.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: without-the-circulation
+      against: 'The reading calls this its least certain choice. Page 60 separates dwelling rooms from circulation rooms in collective housing, and sheet 7.2 (page 502) calculates halls and stairs apart, so their lighting may count twice.'
 
 domain:
   - { require: A_gr > 0, because: 'the daylight is divided by it. The table on p. 53 allows 0, a group without a floor, which has nothing to light' }
   - { require: Flt1_2 >= 0 and Flt2_2 >= 0 and Flt3_2 >= 0, because: 'an amount of light is not negative, and the formulas of group-windows and window-heat-and-light cannot make it so' }
+  - { require: Ratio_ecl_nat_projet > 0 and Ratio_ecl_nat_projet <= 1, because: 'it is a share (Table 77, p. 476), and the daylight is divided by the area that it reaches. For a room without daylight p. 495 gives C2 = 1: pass no light and a share of 1' }
+  - { require: P_ecl_projet >= 0, because: 'Table 77 (p. 476) gives this bound' }
   - { require: I_ecl == 0 or I_ecl == 1, because: 'Eq. 54 multiplies two indicators that are 0 or 1 (p. 53)' }
 
 properties:

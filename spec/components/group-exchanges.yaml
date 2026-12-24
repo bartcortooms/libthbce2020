@@ -1,6 +1,6 @@
 id: group-exchanges
 title: Exchanges of a group with the outdoors and inside itself
-version: 0.1.4
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -14,10 +14,11 @@ summary: >
   Before the heat balance of a group can be solved, its walls, windows and entering air must be reduced to five
   conductances, one heat capacity and three outdoor temperatures. This component calculates them for one hour.
   The sun on a wall, and the cold sky above it, become a higher or lower outdoor temperature.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour, then pass H_gei, H_ges, H_gemq, H_gis, H_gmqs, C_mq, theta_ei_eq, theta_es and
   theta_em to group-heat-balance under the same names. A_tparois and A_mq serve Eqs. 349 to 352, which share out the
-  radiant heat. H_gis, H_gmqs, C_mq and the two areas do not change during the year. Eq. 314 (p_top) is in
+  radiant heat. A_mq_surf and C_mq_surf serve long-heat-storage. None of these four, nor H_gis, H_gmqs and C_mq, changes during the year. Eq. 314 (p_top) is in
   group-heat-balance, the only place that uses it.
 
 indexes:
@@ -114,7 +115,7 @@ equations:
       meaning: heat of the sun and the cold sky through the walls and thermal bridges }
   theta_em: { unit: degC, eq: '344', page: 316, is: theta_ei + phi_sh * (1 / H_gemq + 1 / H_gmqs), meaning: equivalent outdoor temperature seen by the opaque walls }
 
-outputs: [H_gei, H_ges, H_gemq, H_gis, H_gmqs, C_mq, theta_ei_eq, theta_es, theta_em, A_tparois, A_mq]
+outputs: [H_gei, H_ges, H_gemq, H_gis, H_gmqs, C_mq, theta_ei_eq, theta_es, theta_em, A_tparois, A_mq, A_mq_surf, C_mq_surf]
 
 readings:
   area-of-the-heavy-surface:
@@ -126,6 +127,7 @@ readings:
         says: The useful area of the group, A_gr, as in Eqs. 313 and 320.
       reference-area:
         says: The reference area SREFgr that Table 52 lists. The component has no such input, so this option is not calculated here.
+        effect: not-calculated
     chosen: useful-area
     because: >
       Eq. 317 prints A alone. Table 52 defines A_mq_surf per m² of the useful area Agr, so only that area undoes the
@@ -177,9 +179,14 @@ readings:
       Te θei,moy, and p. 163 calls the values θei(h) outdoor temperatures. The entering air can come from another group or
       from a ventilation system, and that does not change what the outside of a wall faces.
     in_2012: >
-      Eqs. 478 and 480, p. 359, print the same θei, and the table of that sheet does not define it either. Another sheet does, as the
-      temperature of the outdoor air (Table 44, p. 312). Figure 61, p. 351, writes θeieq where the air enters, not θei.
-    status: No official answer known for 2020. The previous official text uses θei for outdoor air.
+      Eqs. 478 and 480, p. 359, print the same θei, and the table of that sheet does not define it either. Two other sheets do, and
+      differ: « Température de l'air extérieur » (Table 35, p. 237) and « Température équivalente de l'air extérieur » (Table 44, p. 312). The second speaks for the other option. Figure 61, p. 351, writes θeieq where the air enters, not θei.
+    status: No official answer known for 2020. The previous official text defines θei as the outdoor temperature in one table and as an equivalent one in another.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: entering-air
+      against: 'Figure 65 (p. 306) writes this symbol at the place where the air enters the group. The symbol is not defined in the table of the sheet.'
   sign-of-the-cold-sky:
     kind: contradiction
     question: Is the heat due to the cold sky negative, or a positive loss?
@@ -189,6 +196,7 @@ readings:
         says: Negative when it cools the group. The printed plus signs then hold.
       positive-loss:
         says: Table 52 names cold radiation, which could be a positive loss. The plus signs before it would have to be minus signs.
+        with: { sun-and-sky-on-a-surface: { sign-of-the-sky-exchange: as-the-table } }
         sets:
           phi_sl: F_s2 - F_tvc
           phi_sh: phi_sh_s_op - phi_sh_vc_op + phi_sh_s_pt - phi_sh_vc_pt
@@ -225,6 +233,8 @@ readings:
         says: At that of the buffer space. Give this air as a flow of its own, with the outdoor humidity.
       outdoor-temperature:
         says: At that of outdoors, like all air through the envelope. The caller then gives theta_e for this flow. No formula changes.
+        effect: elsewhere
+        in: caller
     chosen: buffer-temperature
     because: >
       Table 52 names a buffer space among the sources of theta_a. The remark on p. 315 replaces the humidity of this air and
@@ -233,6 +243,11 @@ readings:
     in_2012: >
       Table 54, p. 352, the remark on p. 358 and the list on p. 194 print the same, with the same conflict.
     status: No official answer known for 2020. The previous official text has the same conflict.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: outdoor-temperature
+      against: 'Page 159 counts all fresh air through the building envelope as one flow at the outdoor temperature, and does not mention air that first passed a buffer space.'
   dry-or-moist-air:
     kind: gap
     question: Is a mass flow that of dry air or of moist air?
@@ -279,6 +294,7 @@ readings:
     options:
       as-printed:
         says: The averages divide by a flow of zero and have no value.
+        effect: as-printed
       dry-outdoor-air:
         says: Take dry air at the outdoor temperature. Eq. 338 then gives the outdoor temperature.
         sets:
@@ -298,6 +314,7 @@ readings:
     options:
       as-printed:
         says: Eq. 339 divides by H_TH_kpt, and Eq. 344 by H_gemq. Neither has a value.
+        effect: as-printed
       continuous-form:
         says: >
           Multiply Eq. 339 through by both conductances. By Eq. 339 the bracket of Eq. 344 is 1 / H_TH_kpt. The results are
@@ -319,6 +336,7 @@ readings:
     options:
       as-printed:
         says: The formula divides by H_ges and has no value.
+        effect: as-printed
       outdoor-temperature:
         says: The outdoor temperature.
         sets:

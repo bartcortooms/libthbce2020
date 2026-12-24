@@ -1,6 +1,6 @@
 id: window-opening
 title: How far a window is opened against the heat
-version: 0.1.3
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -14,9 +14,10 @@ summary: >
   People open windows when it is too warm inside, and some windows are opened by an automatic control. This component gives, for one window
   and one hour, how far it is opened for that purpose: 0 is shut, 1 is as far as it can go. That depends on the temperature inside in
   the hours before, the temperature outside, the noise in the street, the season and whether anyone is there.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each window that can open and gives on the outdoors. For any other window the text makes no such calculation:
-  it stays shut. Doors do not count (p. 255). Keep Rouv_op_man and Rouv_op_auto for the next hour. The area that is really open follows
+  it stays shut. Doors do not count (p. 255). Keep Rouv_op_man, Rouv_op_auto, branche_man, branche_auto and Rouv_b for the next hour. The area that is really open follows
   from Rouv_b with Eqs. 248 to 250 (pp. 267–268), which also count the shutter, and the air flow from Eqs. 251 to 256. Neither is here.
   Opening a window for fresh air is another subject (p. 255). An automatic control may have settings of its own, which the project gives for
   each season: pass those of the season of this hour. With the default settings the six own_ inputs and own_dtheta_ext_int have no effect, but must still
@@ -45,13 +46,14 @@ inputs:
   calculation: { unit: choice, one_of: [Th-B, Th-C, Th-D], meaning: 'which calculation is running: heating, cooling and lighting needs (Th-B), energy use (Th-C) or summer comfort (Th-D)' }
   management: { unit: choice, one_of: [manual, automatic, automatic-without-override], meaning: 'who opens the window. Printed Has_Gestion_Auto_Ouverture, 0 to 2 (p. 257). In Th-B every window counts as manual (p. 262)' }
   settings: { unit: choice, one_of: [default, own], meaning: 'whether the automatic control has the default settings or its own (p. 264). No effect on a manual window' }
-  cooled: { unit: choice, one_of: ['no', 'yes'], meaning: 'whether a cooling system serves the group in the calculation that is running. See the reading cooled-groups' }
+  cooled: { unit: choice, one_of: ['no', 'yes'], meaning: 'whether a cooling system serves the group in the calculation that is running. In Th-D always no, whatever the project has (p. 1399): the group has a cooling season there, but no cooling. See the reading cooled-groups' }
   expo_BR: { unit: choice, from: noise-class-of-a-window, one_of: [BR1, BR2, BR3], meaning: 'noise class of the window, BR1 the quietest. Sheet 5.11 says how it is found' }
   Hleg: { unit: h, from: legal-time, meaning: 'legal time at the end of the hour, 0 to 23. Only options of the reading start-or-end-of-the-hour use it' }
   Hleg_deb: { unit: h, from: legal-time, meaning: 'legal time at the start of the hour, 0 to 23' }
-  Saison_gr: { unit: '1', from: season-of-the-day, meaning: 'season of the group on this day: 1 cooling, 2 between seasons, 3 heating without cooling, 4 heating with cooling allowed (p. 82). Printed Saison. The text of 2012 (p. 243) takes the season of the day before in the first hour of a day. This one says nothing of the kind' }
-  Aut_fr_pro: { unit: '1', from: season-of-the-day, meaning: '1 on a day in the cooling season of the group, otherwise 0 (p. 82). This component does not check that it fits Saison_gr' }
+  Saison_gr: { unit: '1', from: season-of-the-day, step: run, initial: { is: 3, because: 'the season of day 1, for the hours before 9 h' }, meaning: 'season of the group on this day: 1 cooling, 2 between seasons, 3 heating without cooling, 4 heating with cooling allowed (p. 82). Printed Saison. The text of 2012 (p. 243) takes the season of the day before in the first hour of a day. This one says nothing of the kind' }
+  Aut_fr_pro: { unit: '1', from: season-of-the-day, step: run, initial: { is: 0, because: p. 90. It is for the hours before 9 h on day 1 }, meaning: '1 on a day in the cooling season of the group, otherwise 0 (p. 82). This component does not check that it fits Saison_gr' }
   i_occ_zone: { unit: '1', from: zone-schedules, meaning: '1 if the zone is occupied in this hour, otherwise 0, from the scenarios of use. Eqs. 240 and 246 print i_occ' }
+  i_hebergement: { unit: '1', from: zone-schedules, meaning: '1 in a use where people live or stay the night, otherwise 0 (Table 41, p. 256). Only an option of the reading nights-and-absences uses it' }
   Pocc: { unit: '1', meaning: 'share of the windows, in an occupied group, where an occupant can act. Figure 34 (pp. 195 and 196) gives it for each use, such as 0.5 for a house and 0.7 for flats' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }
   theta_iifr_plus: { unit: degC, meaning: 'setpoint for cooling in normal occupation, from the scenarios of use (p. 52). The input of the same name of zone-schedules' }
@@ -66,10 +68,13 @@ inputs:
   own_dtheta_ext_int: { unit: K, meaning: 'own settings: how much cooler than the room it must be outside. May be negative' }
 
 state:
-  theta_op_1: { unit: degC, from: group-heat-balance.theta_op_end, run: real-power, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1)', initial: Not stated in this sheet. See the reading first-hour }
-  theta_op_2: { unit: degC, from: group-heat-balance.theta_op_end, run: real-power, meaning: 'the same one hour earlier, so two hours before this one, θop,fin(h−2). Table 41 (p. 256) lists it, and no equation of the sheet prints it. See the reading path-between-the-branches', initial: Not stated in this sheet. See the reading first-hour }
-  Rouv_op_man_1: { unit: '1', from: window-opening.Rouv_op_man, meaning: 'Rouv_op_man of the previous hour', initial: Not stated in this sheet. See the reading first-hour }
-  Rouv_op_auto_1: { unit: '1', from: window-opening.Rouv_op_auto, meaning: 'Rouv_op_auto of the previous hour. No effect on a manual window', initial: Not stated in this sheet. See the reading first-hour }
+  theta_op_1: { unit: degC, from: heating-and-cooling-need.theta, collect: { own: temperature }, meaning: 'operative temperature of the group at the end of the previous hour, θop,fin(h−1). It is the line θop,fin of theta there (Eq. 825, p. 528): that of group-heat-balance, less the variations of the emitter that runs. In Th-B they are 0', initial: { is: theta_op_first, because: Not stated in this sheet. See the reading first-hour } }
+  theta_op_2: { unit: degC, from: heating-and-cooling-need.theta, collect: { own: temperature }, step: 2 hours, meaning: 'the same one hour earlier, so two hours before this one, θop,fin(h−2). Table 41 (p. 256) lists it, and no equation of the sheet prints it. See the reading path-between-the-branches', initial: { is: theta_op_first, because: Not stated in this sheet. See the reading first-hour } }
+  Rouv_op_man_1: { unit: '1', from: window-opening.Rouv_op_man, meaning: 'Rouv_op_man of the previous hour', initial: { is: 0, because: Not stated in this sheet. See the reading first-hour } }
+  Rouv_op_auto_1: { unit: '1', from: window-opening.Rouv_op_auto, meaning: 'Rouv_op_auto of the previous hour. No effect on a manual window', initial: { is: 0, because: Not stated in this sheet. See the reading first-hour } }
+  Rouv_b_1: { unit: '1', from: window-opening.Rouv_b, meaning: 'opening of the window in the previous hour (Table 41, p. 258). Only options of the readings nights-and-absences and which-previous-opening use it', initial: { is: 0, because: Not stated in this sheet. See the reading first-hour } }
+  branche_man_1: { unit: '1', from: window-opening.branche_man, meaning: 'branche_man of the previous hour. Only the option whole-loop of the reading path-between-the-branches uses it', initial: { is: 0, because: 'The windows start shut, by the reading first-hour' } }
+  branche_auto_1: { unit: '1', from: window-opening.branche_auto, meaning: 'branche_auto of the previous hour, likewise', initial: { is: 0, because: The same } }
 
 functions:
   mod_ext:
@@ -107,6 +112,12 @@ functions:
       max(0, min(1, (theta - ouv1) / (ouv2 - ouv1))) if before < theta else (max(0, min(1, (theta - fer2) / (fer1 - fer2))) if before > theta
       else min(max(0, min(1, (theta - fer2) / (fer1 - fer2))), max(ratio, max(0, min(1, (theta - ouv1) / (ouv2 - ouv1))))))
     meaning: always the opening branch in a room that gets warmer, and always the closing branch in one that cools down. At a steady temperature the value between the branches is kept
+  on_the_loop:
+    of: { theta: degC, branche: '1', ouv1: degC, ouv2: degC, fer1: degC, fer2: degC }
+    unit: '1'
+    basis: For the reading path-between-the-branches only
+    is: max(0, min(1, (theta - ouv1) / (ouv2 - ouv1))) if branche == 0 else max(0, min(1, (theta - fer2) / (fer1 - fer2)))
+    meaning: 'the branch on the right in both directions after the window was shut, and the one on the left after it was fully open'
   mod_ext_short_ramp:
     of: { theta: degC, bas: degC, haut: degC, limite: degC }
     unit: '1'
@@ -132,7 +143,7 @@ equations:
     is: >
       0 if i_occ_zone == 0 else (Cpr_chauffage if Saison_gr == 3 else (Cpr_BR1 if expo_BR == 'BR1'
       else (Cpr_BR23_jour if h_jour_deb <= heure_table and heure_table <= h_jour_fin else Cpr_BR23_nuit)))
-    meaning: moderation for noise, burglary and the like. It acts on people only, not on an automatic control
+    meaning: moderation for noise, burglary and the like. It acts on people only. See the reading noise-and-an-automatic-control
   theta_ouv2: { unit: degC, eq: '242, 243', page: 262, is: theta_iifr_plus + dtheta_conf_adapt + (un_degre if Saison_gr == 3 else -un_degre), meaning: 'by hand: room temperature from which the window is fully open' }
   theta_ouv1: { unit: degC, eq: '242, 243', page: 262, is: theta_ouv2 - ecart_ouv1, meaning: room temperature at which people start to open it }
   theta_fer1: { unit: degC, eq: '242, 243', page: 262, is: theta_ouv2 - ecart_ouv1, meaning: 'room temperature at which they start to shut it. The equations make it equal to theta_ouv1. See the reading start-of-opening' }
@@ -154,13 +165,15 @@ equations:
   limite_auto: { unit: degC, basis: 'Figure 61, p. 261, and p. 264', is: "theta_op_1 - (own_dtheta_ext_int if settings == 'own' else dtheta_ext_int_auto)", meaning: outdoor temperature above which it is shut }
   Mod_ext_auto: { unit: '1', basis: 'Figure 61, p. 261, and p. 264', is: 'mod_ext(theta_ext, auto_bas, auto_haut, limite_auto)', meaning: 'automatic control: moderation by the outdoor temperature' }
   Rouv_op_auto: { unit: '1', basis: 'Figure 62, p. 262, and p. 264. See the reading automatic-at-night', is: "Rouv_op_auto_1 if main_seule == 1 else by_direction(theta_op_1, theta_op_2, Rouv_op_auto_1, auto_ouv1, auto_ouv2, auto_fer1, auto_fer2)", meaning: 'automatic control: opening that the room temperature asks for. Printed Rouv_θop_auto. The next hour needs it. A manual window passes on what it was given' }
+  branche_man: { unit: '1', basis: 'The two branches of Figure 62, p. 262. The number is ours', is: 1 if Rouv_op_man == 1 else (0 if Rouv_op_man == 0 else branche_man_1), meaning: 'by hand: 1 if the window was fully open since it was last shut, otherwise 0. Only the option whole-loop of the reading path-between-the-branches uses it, in the next hour' }
+  branche_auto: { unit: '1', basis: The same, is: 1 if Rouv_op_auto == 1 else (0 if Rouv_op_auto == 0 else branche_auto_1), meaning: the same for an automatic control }
   P_auto_nonderog: { unit: '1', eq: '247', page: 264, is: (1 - Pocc) + Pocc * (1 - P_derog_ouv) if i_occ_zone == 1 else 1, meaning: share of an automatic window that the control operates and nobody overrules }
   part_main: { unit: '1', eq: '246', page: 264, is: (1 - P_auto_nonderog) * i_occ_zone * Pocc, meaning: 'the first factors of Eq. 246, named here: weight of the opening by hand. See the reading share-counted-twice' }
   Rouv_man: { unit: '1', eq: '240', page: 260, is: i_occ_zone * Pocc * Cpr * Mod_ext_man * Rouv_op_man, meaning: opening of a manual window }
   Rouv_auto: { unit: '1', eq: '246', page: 264, is: part_main * Cpr * Mod_ext_man * Rouv_op_man + P_auto_nonderog * Mod_ext_auto * Rouv_op_auto, meaning: opening of an automatic window }
   Rouv_b: { unit: '1', eq: '240, 246', page: '260, 264', is: Rouv_man if main_seule == 1 else Rouv_auto, meaning: 'opening of the window, as a share of the largest area that can open (Aouvmax_b). Printed Rouv. Before any limit by a shutter' }
 
-outputs: [Rouv_b, Rouv_op_man, Rouv_op_auto, Cpr, Mod_ext_man]
+outputs: [Rouv_b, Rouv_op_man, Rouv_op_auto, branche_man, branche_auto, Cpr, Mod_ext_man]
 
 readings:
   path-between-the-branches:
@@ -188,11 +201,15 @@ readings:
       whole-loop:
         says: >
           Once it starts to open, the window follows the branch on the right in both directions until it is fully open, and then the one on the left until it is shut. It
-          would have to remember the branch, so this option is not calculated here.
+          remembers the branch for that. An opening of 0 for another reason, such as an absence in Th-B, also starts the loop again. An opening that is kept, as at night, stays on its branch. These two rules are ours.
+        sets:
+          Rouv_op_man_fig: 'on_the_loop(theta_op_1, branche_man_1, theta_ouv1, theta_ouv2, theta_fer1, theta_fer2)'
+          Rouv_op_auto: "Rouv_op_auto_1 if main_seule == 1 else on_the_loop(theta_op_1, branche_auto_1, auto_ouv1, auto_ouv2, auto_fer1, auto_fer2)"
       half-open-after-an-absence:
         says: >
           As by-the-direction, but a manual window is half open when a room cools down, is not yet at the closing branch and was empty in the previous hour. It needs
           the occupation of that hour, so this option is not calculated here.
+        effect: not-calculated
     chosen: by-the-direction
     because: >
       The page prints a figure with arrows and no formula. Table 41 lists the temperature of two hours ago, which a rule by direction
@@ -201,6 +218,11 @@ readings:
       has support too: Table 41 lists the occupation of the previous hour, and Eq. 104 prints a 0.5 whose condition is missing.
     in_2012: Eqs. 345 and 346, pp. 244–245, print the rule by direction, for the same figure. Eq. 345 has the half-open window after an absence, Eq. 346 for automatic windows has not.
     status: No official answer known for 2020. The previous official text prints the chosen rule, with the half-open window.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: half-open-after-an-absence
+      against: 'Table 41 lists whether people were there in the previous hour, which our rule does not use. The similar Eq. 104 for buffer spaces (p. 117) prints a 0.5 whose condition is missing.'
   start-of-opening:
     kind: contradiction
     question: Does a window start to open 2 °C below the temperature of full opening, where it also starts to close?
@@ -219,6 +241,11 @@ readings:
       of about the same width. Table 18 (p. 115) has 1 °C for buffer spaces, beside the same figure. A slip of 2 for 1 is therefore possible.
     in_2012: Table 36 (p. 241) with Eqs. 341 and 342 (p. 243) opens over 1 °C and starts to close 2 °C below the start of opening, or less with a low setpoint.
     status: No official answer known for 2020. The previous official text agrees with the figure.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: one-degree
+      against: 'Figure 62 (p. 262) draws the start of closing well below the start of opening, and Table 18 (p. 115) has 1 °C beside the same figure. A slip of 2 for 1 is possible.'
   nights-and-absences:
     kind: gap
     question: What does the opening by room temperature do at night and while nobody is there?
@@ -240,17 +267,31 @@ readings:
           Rouv_op_man_hors: '0'
       whole-opening-in-lodgings:
         says: >
-          In homes and lodgings the whole opening of the last hour of the evening stays until the morning, with the noise and the outdoor temperature of that hour. Elsewhere Figure 62 counts at night
-          too. This needs i_hebergement and Rouv of the previous hour, so it is not calculated here.
+          In homes and lodgings a manual window keeps its whole opening of the last hour of the evening until the morning, with the noise and the outdoor temperature of that hour, as in 2012. The hours are those
+          outside the sentence on p. 262. An absence shuts the window, and it then stays shut until the morning. Figure 62 goes on in every hour, so that the morning starts from the value of the night. Elsewhere, and for the
+          share of an automatic window that people operate, it counts at night too.
+        sets:
+          eveil: '1'
+          Rouv_man: i_occ_zone * (Rouv_b_1 if main_seule == 1 and i_hebergement == 1 and not (heure_reveil > h_lever and heure_reveil < h_coucher) else Pocc * Cpr * Mod_ext_man * Rouv_op_man)
     chosen: kept
     because: >
       The sentence gives Figure 62 for occupied hours by day only. Table 42 has a value for occupied nights, which would have no use if the windows were
-      shut. Eq. 105 (p. 117) keeps the last opening of a buffer space while people sleep. Page 263 calls the 0 in an absence something that Th-B adds, so
+      shut. For a buffer space next to homes or lodgings, p. 117 keeps the last opening too while people sleep, in a part of the walls, and
+      shuts the rest. Eq. 105 there has no factor for the outdoor temperature in those hours, so this speaks for the last option as well. Page 263 calls the 0 in an absence something that Th-B adds, so
       it does not hold elsewhere. For the rest it sends Th-B to the algorithm for manual windows, so the nights are the same there. Against it, p. 263 can also be read as Figure 62 in every
       occupied hour of Th-B. And p. 260 says that people shut all windows when they leave: Eq. 240 does that, and does not say how they are found on return.
       For the last option speaks that Table 41 lists i_hebergement (p. 256), which no equation uses, and Rouv as the output of the previous hour (p. 258). Neither page says how they count.
-    in_2012: Eq. 351, p. 247, keeps the whole opening at night in homes and lodgings, and calculates it in every hour elsewhere. Eq. 345 (p. 244) follows the figure in an absence too.
-    status: No official answer known.
+    in_2012: >
+      Eq. 351, p. 247, keeps the whole opening at night in homes and lodgings, and calculates it in every hour elsewhere. Eq. 345 (p. 244) follows the figure in an absence too, with one exception: if nobody was
+      there in the previous hour, and the room cools down but is still at or above theta_fer1, the value is 0.5.
+    status: >
+      No official answer known. FAQ RE2020 018 (7 January 2022, updated 7 November 2025) speaks of cooling at night through open windows, « surventilation nocturne par ouverture des fenêtres ».
+      That speaks against shut and does not choose between the others.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: whole-opening-in-lodgings
+      against: 'For buffer spaces next to homes, p. 117 keeps the last opening while people sleep. Table 41 (p. 256) also lists an indicator for lodgings that no equation uses.'
   which-previous-opening:
     kind: gap
     question: Which opening of the previous hour does Figure 62 start from?
@@ -260,8 +301,11 @@ readings:
         says: The one that the room temperature asked for, Rouv_op_man or Rouv_op_auto, each with its own memory.
       of-the-window:
         says: >
-          The opening of the window itself, Rouv. The other factors of Eq. 240 would then count again in every hour, and the window would close by itself. It needs Rouv of the
-          previous hour, so this option is not calculated here.
+          The opening of the window itself, Rouv. The other factors of Eq. 240 would then count again in every hour, and the window would close by itself.
+          Only Figure 62 changes. What is kept outside its hours stays the opening by room temperature, by the reading nights-and-absences. That is our choice.
+        sets:
+          Rouv_op_man_fig: 'by_direction(theta_op_1, theta_op_2, Rouv_b_1, theta_ouv1, theta_ouv2, theta_fer1, theta_fer2)'
+          Rouv_op_auto: "Rouv_op_auto_1 if main_seule == 1 else by_direction(theta_op_1, theta_op_2, Rouv_b_1, auto_ouv1, auto_ouv2, auto_fer1, auto_fer2)"
     chosen: by-room-temperature
     because: >
       Figure 62 has the ratio by room temperature on its axis. Against it, the only previous opening that Table 41 describes is Rouv, although its symbol there bears the mark (h).
@@ -292,6 +336,11 @@ readings:
       a fan from hleg > 23 on in its position of 23 h, which fits the end only. So each choice follows the numbers of its own sheet.
     in_2012: Table 38, p. 246, and the sentence above Eq. 350, p. 247. Page 41 has the formula for the end of the hour.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: end
+      against: 'The general formula on p. 31 names an hour by its end, and p. 56 counts in the same way.'
   setpoint-in-th-b:
     kind: wording
     question: Which setpoint for cooling limits the opening in Th-B?
@@ -316,6 +365,7 @@ readings:
     options:
       as-the-equations:
         says: Yes. No equation looks at it.
+        effect: as-printed
       shut-in-the-cooling-season:
         says: No, on no day of the cooling season of the group, except in Th-B.
         sets:
@@ -323,12 +373,18 @@ readings:
       shut-while-cooling-is-on:
         says: >
           They are shut only in the hours in which the cooling setpoint is that of normal occupation. This needs the indicator Pfr_s of Table 41 (p. 256), which no equation uses, so it is not calculated here.
+        effect: not-calculated
     chosen: shut-in-the-cooling-season
     because: >
       Page 255 says that open windows and cooling do not go together, that a cooled building does not use them in the cooling season, and that Th-B is the
       exception. The equations leave that out. The page does not name the indicator of the season. We take Aut_fr_pro, which p. 263 uses for the same purpose in Th-B.
     in_2012: Page 241 forbids manual opening in that case, and Eq. 352 (p. 247) shuts automatic windows only while cooling is on in occupied hours.
     status: The sentence on p. 255. No official answer known on the indicator.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-the-equations
+      against: 'Equations 240 and 246 (pp. 260 and 264) calculate the opening of the windows without any condition on cooling or on the cooling season.'
   automatic-at-night:
     kind: wording
     question: Does an automatic control stop at night and in absences, as people do?
@@ -346,6 +402,11 @@ readings:
       for the temperatures, which taken literally would include the hours.
     in_2012: Eq. 346, p. 245, has no condition on the hour or the occupation.
     status: The sentence on p. 260.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-people
+      against: 'Page 264 calls the automatic calculation identical to that for people except for the temperatures. Taken literally, it then has the same hours too.'
   automatic-without-override:
     kind: contradiction
     question: Which share of an automatic window do people operate if they cannot overrule the control?
@@ -353,6 +414,7 @@ readings:
     options:
       as-eq-247:
         says: The same share as elsewhere. Eq. 247 makes no difference.
+        effect: as-printed
       none:
         says: None. The control operates the whole window.
         sets:
@@ -363,6 +425,11 @@ readings:
       table gives 1 as the maximum of the code, and p. 260 describes the codes 0 and 1 only.
     in_2012: Page 241 has one kind of automatic control only.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-eq-247
+      against: 'Equation 247 (p. 264) gives the share that people operate without a difference for controls that cannot be overruled. Page 260 describes only two kinds of control.'
   share-counted-twice:
     kind: contradiction
     question: Does the share of windows within reach count twice in an automatic window that people overrule?
@@ -381,6 +448,11 @@ readings:
       small, at most Pocc × (1 − Pocc) / 2, which is never above 0.125.
     in_2012: Eqs. 348 and 352 with Table 38, pp. 246–247, count it twice too.
     status: No official answer known. Two editions agree.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: once
+      against: 'The words on p. 264 say that the overruled share already counts the rooms where people are. The formula then multiplies by the share of windows within reach again, which looks superfluous.'
   cool-room:
     kind: gap
     question: Is the window shut above the limit when that limit lies below the end of the ramp?
@@ -405,6 +477,11 @@ readings:
       for another reason, because the room is too cool.
     in_2012: Eqs. 339 and 340, p. 242, test the ramp first.
     status: No official answer known for 2020. The previous official text prints the other option.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: ramp-ends-at-the-limit
+      against: 'For a low cooling setpoint in the calculation of energy needs, p. 263 shortens the ramp so that the window is fully open just at the limit.'
   exactly-at-the-limit:
     kind: gap
     question: Is the window open when the outdoor temperature is exactly the limit?
@@ -427,14 +504,32 @@ readings:
     where: Table 41, p. 256, and Figure 62, p. 262
     options:
       shut-and-steady:
-        says: Both openings are 0, and the temperature of two hours ago equals the first known temperature.
+        says: The openings are 0, and the temperature of two hours ago equals the first known temperature.
       open-and-steady:
-        says: The same with both openings at 1.
+        says: The same with the openings at 1.
+        effect: elsewhere
+        in: caller
     chosen: shut-and-steady
     because: >
       The year starts in winter, when a window is not opened against the heat. The first opening is forgotten as soon as people or the control find the room at theta_fer2 or below. Both
       options are a matter for the caller: they change no formula here.
     status: No official answer known.
+  noise-and-an-automatic-control:
+    kind: contradiction
+    question: Do noise and the risk of burglary also reduce what an automatic control opens?
+    where: Eq. 246 against the sentence on the automatic control, p. 264, with Table 42, p. 261
+    options:
+      people-only:
+        says: No. Cpr stands in the part of the equation for opening by hand only.
+      control-too:
+        says: Yes, in the hours with people, with the same Cpr. Without people the control opens as printed.
+        sets:
+          Rouv_auto: part_main * Cpr * Mod_ext_man * Rouv_op_man + P_auto_nonderog * (Cpr if i_occ_zone == 1 else 1) * Mod_ext_auto * Rouv_op_auto
+    chosen: people-only
+    because: >
+      Eq. 246 prints it so, and it can be calculated. Page 260 names noise for windows that people open, and temperatures for a control. Table 42 gives 0 without people, while p. 260 lets a control open the windows then, also at night.
+      Against it, p. 264 calls the automatic calculation identical to the manual one but for two differences, and Cpr is not one of them. But that sentence is about Mod_ext and Rouv_θop: the occupancy and Pocc are missing in the equation too, and it does not name them either.
+    status: The equation supports the choice. No official answer known.
 
 domain:
   - { require: 0 <= Hleg_deb and Hleg_deb <= 23 * h_step and Hleg_deb == floor(Hleg_deb / h_step) * h_step, because: legal-time gives a whole number from 0 to 23 }
@@ -443,9 +538,13 @@ domain:
   - { require: Saison_gr == 1 or Saison_gr == 2 or Saison_gr == 3 or Saison_gr == 4, because: 'p. 82 has four seasons' }
   - { require: Aut_fr_pro == 0 or Aut_fr_pro == 1, because: it is an indicator }
   - { require: i_occ_zone == 0 or i_occ_zone == 1, because: it is an indicator }
+  - { require: i_hebergement == 0 or i_hebergement == 1, because: it is an indicator }
   - { require: 0 <= Pocc and Pocc <= 1, because: 'it is a share (Table 41, p. 259)' }
   - { require: 0 <= Rouv_op_man_1 and Rouv_op_man_1 <= 1, because: 0 is shut and 1 is fully open }
   - { require: 0 <= Rouv_op_auto_1 and Rouv_op_auto_1 <= 1, because: 0 is shut and 1 is fully open }
+  - { require: 0 <= Rouv_b_1 and Rouv_b_1 <= 1, because: 0 is shut and 1 is fully open }
+  - { require: branche_man_1 == 0 or branche_man_1 == 1, because: there are two branches }
+  - { require: branche_auto_1 == 0 or branche_auto_1 == 1, because: there are two branches }
   - { require: dtheta_conf_adapt >= 0, because: 'Eq. 2546 (p. 1402) is a maximum with 0' }
   - { require: own_fer2 < own_fer1 and own_fer1 <= own_ouv1 and own_ouv1 < own_ouv2, because: 'Figure 62 (p. 262) has them in this order. The default values make the two in the middle equal' }
   - { require: own_seuil_bas < own_seuil_haut, because: 'Figure 61 (p. 261) has them in this order' }

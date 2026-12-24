@@ -1,0 +1,4240 @@
+{
+ "component": "own-electricity-by-month",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-a01a-building-year",
+   "origin": "independent-reading",
+   "why": "Production of the building in the year: Eqs. 2479 to 2486",
+   "given": {
+    "SREF": 350,
+    "E_elec_prod_PV": [
+     0,
+     2600,
+     9800,
+     5200,
+     700
+    ],
+    "E_elec_prod_coge": [
+     260,
+     180,
+     0,
+     90,
+     40
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     2600,
+     2240,
+     1739.886578449906,
+     700
+    ],
+    "E_elec_prod_coge_AC": [
+     260,
+     180,
+     0,
+     30.113421550095,
+     40
+    ],
+    "Cef_tot_comb": []
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.0522857142857143,
+    "O_Eef_prod_coge": 0.00162857142857143,
+    "O_Eef_prod_PV_AC": 0.0207996759384283,
+    "O_Eef_prod_coge_AC": 0.00145746691871456,
+    "O_Eef_Elec_Exportee": 0.0316571428571429,
+    "O_TAC_elec": 41.2824589295178,
+    "O_TAC_elec_PV": 39.7808009751361,
+    "O_TAC_elec_coge": 89.4935827280868
+   }
+  },
+  {
+   "id": "reader-a01a-building-month-1",
+   "origin": "independent-reading",
+   "why": "One month: Eqs. 2465 to 2469",
+   "given": {
+    "SREF": 350,
+    "E_elec_prod_PV": [
+     0,
+     2600,
+     9800
+    ],
+    "E_elec_prod_coge": [
+     260,
+     180,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     2600,
+     2240
+    ],
+    "E_elec_prod_coge_AC": [
+     260,
+     180,
+     0
+    ],
+    "Cef_tot_comb": []
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.0354285714285714,
+    "O_Eef_prod_coge": 0.00125714285714286,
+    "O_Eef_prod_PV_AC": 0.0138285714285714,
+    "O_Eef_prod_coge_AC": 0.00125714285714286,
+    "O_Eef_Elec_Exportee": 0.0216
+   }
+  },
+  {
+   "id": "reader-a01a-building-month-2",
+   "origin": "independent-reading",
+   "why": "One month: Eqs. 2465 to 2469",
+   "given": {
+    "SREF": 350,
+    "E_elec_prod_PV": [
+     5200,
+     700
+    ],
+    "E_elec_prod_coge": [
+     90,
+     40
+    ],
+    "E_elec_prod_PV_AC": [
+     1739.886578449906,
+     700
+    ],
+    "E_elec_prod_coge_AC": [
+     30.113421550095,
+     40
+    ],
+    "Cef_tot_comb": []
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.0168571428571429,
+    "O_Eef_prod_coge": 0.000371428571428571,
+    "O_Eef_prod_PV_AC": 0.00697110450985687,
+    "O_Eef_prod_coge_AC": 0.000200324061571699,
+    "O_Eef_Elec_Exportee": 0.0100571428571429
+   }
+  },
+  {
+   "id": "reader-a01b-building-year",
+   "origin": "independent-reading",
+   "why": "The formulas without the factor 1000",
+   "given": {
+    "SREF": 350,
+    "E_elec_prod_PV": [
+     0,
+     2600,
+     9800,
+     5200,
+     700
+    ],
+    "E_elec_prod_coge": [
+     260,
+     180,
+     0,
+     90,
+     40
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     2600,
+     2240,
+     1739.886578449906,
+     700
+    ],
+    "E_elec_prod_coge_AC": [
+     260,
+     180,
+     0,
+     30.113421550095,
+     40
+    ],
+    "Cef_tot_comb": []
+   },
+   "expect": {
+    "O_Eef_prod_PV": 52.2857142857143,
+    "O_Eef_prod_coge": 1.62857142857143,
+    "O_Eef_prod_PV_AC": 20.7996759384283,
+    "O_Eef_prod_coge_AC": 1.45746691871456,
+    "O_Eef_Elec_Exportee": 31.6571428571429,
+    "O_TAC_elec": 41.2824589295178,
+    "O_TAC_elec_PV": 39.7808009751361,
+    "O_TAC_elec_coge": 89.4935827280868
+   },
+   "readings": {
+    "watt-hours-or-kilowatt-hours": "as-printed"
+   }
+  },
+  {
+   "id": "reader-a05b-nothing-made",
+   "origin": "independent-reading",
+   "why": "A-P7: rate taken 0, by analogy with the note under Eq 2529",
+   "given": {
+    "SREF": 350,
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Cef_tot_comb": []
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0
+   }
+  },
+  {
+   "id": "reader-a05a-nothing-made",
+   "origin": "independent-reading",
+   "why": "A-P7: undefined",
+   "given": {
+    "SREF": 350,
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Cef_tot_comb": []
+   },
+   "expect": "refused",
+   "readings": {
+    "no-production": "as-printed"
+   }
+  },
+  {
+   "id": "reader-a13-global-rate",
+   "origin": "independent-reading",
+   "why": "Eq. 2455 for the building, with the fuel in kWh per m²",
+   "given": {
+    "SREF": 350,
+    "E_elec_prod_PV": [
+     0,
+     2600,
+     9800,
+     5200,
+     700
+    ],
+    "E_elec_prod_coge": [
+     260,
+     180,
+     0,
+     90,
+     40
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     2600,
+     2240,
+     1739.886578449906,
+     700
+    ],
+    "E_elec_prod_coge_AC": [
+     260,
+     180,
+     0,
+     30.113421550095,
+     40
+    ],
+    "Cef_tot_comb": [
+     2600
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.0522857142857143,
+    "O_Eef_prod_coge": 0.00162857142857143,
+    "O_Eef_prod_PV_AC": 0.0207996759384283,
+    "O_Eef_prod_coge_AC": 0.00145746691871456,
+    "O_Eef_Elec_Exportee": 0.0316571428571429,
+    "O_TAC_elec": 41.2824589295178,
+    "O_TAC_elec_PV": 39.7808009751361,
+    "O_TAC_elec_coge": 89.4935827280868,
+    "O_TAC_coge_global": 98.1108334873847
+   }
+  },
+  {
+   "id": "solar-panels-in-may",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     90000,
+     110000
+    ],
+    "E_elec_prod_PV_AC": [
+     36000,
+     30000
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 2,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0.66,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 1.34,
+    "O_TAC_elec": 33,
+    "O_TAC_elec_PV": 33,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "cogeneration-in-january",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [
+     300000,
+     50000
+    ],
+    "E_elec_prod_PV": [
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     60000,
+     20000
+    ],
+    "E_elec_prod_coge_AC": [
+     48000,
+     20000
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0.8,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0.68,
+    "O_Eef_Elec_Exportee": 0.12,
+    "O_TAC_elec": 85,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 85,
+    "O_TAC_coge_global": 97.20930232558139
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 3.5
+   }
+  },
+  {
+   "id": "both-sources",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 150,
+    "Cef_tot_comb": [
+     200000
+    ],
+    "E_elec_prod_PV": [
+     80000
+    ],
+    "E_elec_prod_PV_AC": [
+     20000
+    ],
+    "E_elec_prod_coge": [
+     40000
+    ],
+    "E_elec_prod_coge_AC": [
+     30000
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.5333333333333333,
+    "O_Eef_prod_coge": 0.26666666666666666,
+    "O_Eef_prod_PV_AC": 0.13333333333333333,
+    "O_Eef_prod_coge_AC": 0.2,
+    "O_Eef_Elec_Exportee": 0.4666666666666667,
+    "O_TAC_elec": 41.666666666666664,
+    "O_TAC_elec_PV": 25,
+    "O_TAC_elec_coge": 75,
+    "O_TAC_coge_global": 95.83333333333333
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 1.3333333333333333
+   }
+  },
+  {
+   "id": "nothing-made",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0
+    ],
+    "E_elec_prod_coge": [
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "no-hours",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [],
+    "E_elec_prod_PV_AC": [],
+    "E_elec_prod_coge": [],
+    "E_elec_prod_coge_AC": []
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "solar-makes-nothing-in-december",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [
+     24000
+    ],
+    "E_elec_prod_PV": [
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0
+    ],
+    "E_elec_prod_coge": [
+     5000
+    ],
+    "E_elec_prod_coge_AC": [
+     5000
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0.05,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0.05,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 100,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 100,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.24
+   }
+  },
+  {
+   "id": "fuel-but-no-electricity",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [
+     24000
+    ],
+    "E_elec_prod_PV": [
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0
+    ],
+    "E_elec_prod_coge": [
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.24
+   }
+  },
+  {
+   "id": "cogeneration-switched-off",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [
+     0
+    ],
+    "E_elec_prod_PV": [
+     4000
+    ],
+    "E_elec_prod_PV_AC": [
+     1000
+    ],
+    "E_elec_prod_coge": [
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.04,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0.01,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0.03,
+    "O_TAC_elec": 25,
+    "O_TAC_elec_PV": 25,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "nothing-used-on-site",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [
+     12000
+    ],
+    "E_elec_prod_PV": [
+     5000
+    ],
+    "E_elec_prod_PV_AC": [
+     0
+    ],
+    "E_elec_prod_coge": [
+     3000
+    ],
+    "E_elec_prod_coge_AC": [
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.05,
+    "O_Eef_prod_coge": 0.03,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0.08,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 80
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.12
+   }
+  },
+  {
+   "id": "refused-more-used-than-made",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     1000
+    ],
+    "E_elec_prod_PV_AC": [
+     1001
+    ],
+    "E_elec_prod_coge": [
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-used-than-cogenerated",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0
+    ],
+    "E_elec_prod_coge": [
+     1000
+    ],
+    "E_elec_prod_coge_AC": [
+     1001
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-self-use",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     1000
+    ],
+    "E_elec_prod_PV_AC": [
+     -1
+    ],
+    "E_elec_prod_coge": [
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-self-use-of-cogeneration",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0
+    ],
+    "E_elec_prod_coge": [
+     1000
+    ],
+    "E_elec_prod_coge_AC": [
+     -1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-fuel",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [
+     -1
+    ],
+    "E_elec_prod_PV": [
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0
+    ],
+    "E_elec_prod_coge": [
+     1000
+    ],
+    "E_elec_prod_coge_AC": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-area",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 0,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     1000
+    ],
+    "E_elec_prod_PV_AC": [
+     0
+    ],
+    "E_elec_prod_coge": [
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     4705,
+     2659
+    ],
+    "E_elec_prod_PV_AC": [
+     4705,
+     723
+    ],
+    "E_elec_prod_coge": [
+     1056,
+     1644
+    ],
+    "E_elec_prod_coge_AC": [
+     856,
+     597
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.09205,
+    "O_Eef_prod_coge": 0.03375,
+    "O_Eef_prod_PV_AC": 0.06785,
+    "O_Eef_prod_coge_AC": 0.0181625,
+    "O_Eef_Elec_Exportee": 0.0397875,
+    "O_TAC_elec": 68.37241653418124,
+    "O_TAC_elec_PV": 73.7099402498642,
+    "O_TAC_elec_coge": 53.81481481481482,
+    "O_TAC_coge_global": 53.81481481481482
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [
+     16895
+    ],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.16895
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "Cef_tot_comb": [
+     14747,
+     19844
+    ],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     2699,
+     2942,
+     34,
+     2395,
+     1464,
+     1041,
+     1523,
+     2960
+    ],
+    "E_elec_prod_coge_AC": [
+     2699,
+     2942,
+     34,
+     2395,
+     1464,
+     1041,
+     1523,
+     2960
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0.10951272727272728,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0.10951272727272728,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 100,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 100,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.25157090909090907
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "Cef_tot_comb": [
+     2752,
+     11044
+    ],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     225,
+     1094,
+     1138,
+     1231,
+     1429,
+     2454,
+     2953,
+     2520
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     984,
+     385,
+     1142,
+     0,
+     2121,
+     0,
+     2520
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0.0052176,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0.0028608,
+    "O_Eef_Elec_Exportee": 0.0023568,
+    "O_TAC_elec": 54.82980680772769,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 54.82980680772769,
+    "O_TAC_coge_global": 78.04769001490313
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.0055184
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     3932,
+     4656,
+     2212,
+     2827,
+     2830,
+     1335,
+     1843,
+     4593
+    ],
+    "E_elec_prod_PV_AC": [
+     16,
+     0,
+     584,
+     2827,
+     0,
+     0,
+     0,
+     4300
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.30285,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0.0965875,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0.2062625,
+    "O_TAC_elec": 31.892851246491663,
+    "O_TAC_elec_PV": 31.892851246491663,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     2095,
+     1632,
+     2819,
+     1466,
+     2688,
+     2438,
+     2517,
+     2974
+    ],
+    "E_elec_prod_coge_AC": [
+     2095,
+     1632,
+     2819,
+     1466,
+     2688,
+     2438,
+     2517,
+     2974
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0.2328625,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0.2328625,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 100,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 100,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     4775,
+     535,
+     2967,
+     1524,
+     1241,
+     2099,
+     2430
+    ],
+    "E_elec_prod_PV_AC": [
+     1750,
+     506,
+     0,
+     1524,
+     391,
+     1923,
+     0
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.1946375,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0.076175,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0.1184625,
+    "O_TAC_elec": 39.136856977714984,
+    "O_TAC_elec_PV": 39.136856977714984,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "Cef_tot_comb": [
+     12319,
+     7037
+    ],
+    "E_elec_prod_PV": [],
+    "E_elec_prod_PV_AC": [],
+    "E_elec_prod_coge": [],
+    "E_elec_prod_coge_AC": []
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.14077090909090909
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     3106,
+     977
+    ],
+    "E_elec_prod_PV_AC": [
+     1885,
+     0
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.04083,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0.01885,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0.02198,
+    "O_TAC_elec": 46.16703404359539,
+    "O_TAC_elec_PV": 46.16703404359539,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "Cef_tot_comb": [
+     3253
+    ],
+    "E_elec_prod_PV": [],
+    "E_elec_prod_PV_AC": [],
+    "E_elec_prod_coge": [],
+    "E_elec_prod_coge_AC": []
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.0013012
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [
+     9661,
+     5025
+    ],
+    "E_elec_prod_PV": [
+     1877
+    ],
+    "E_elec_prod_PV_AC": [
+     1877
+    ],
+    "E_elec_prod_coge": [
+     2565
+    ],
+    "E_elec_prod_coge_AC": [
+     2565
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.01877,
+    "O_Eef_prod_coge": 0.02565,
+    "O_Eef_prod_PV_AC": 0.01877,
+    "O_Eef_prod_coge_AC": 0.02565,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 100,
+    "O_TAC_elec_PV": 100,
+    "O_TAC_elec_coge": 100,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.14686
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "Cef_tot_comb": [
+     13723
+    ],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     2218,
+     1493,
+     1381,
+     1892
+    ],
+    "E_elec_prod_coge_AC": [
+     2218,
+     1493,
+     1381,
+     1348
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0.0873,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0.0805,
+    "O_Eef_Elec_Exportee": 0.0068,
+    "O_TAC_elec": 92.21076746849943,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 92.21076746849943,
+    "O_TAC_coge_global": 97.37286907808954
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.1715375
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     1566,
+     3545,
+     3383,
+     98,
+     2154
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     3545,
+     3383,
+     4,
+     2154
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.07815272727272728,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0.06608,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0.012072727272727273,
+    "O_TAC_elec": 84.55239158756747,
+    "O_TAC_elec_PV": 84.55239158756747,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     3664,
+     941,
+     3654,
+     595,
+     2183
+    ],
+    "E_elec_prod_PV_AC": [
+     3664,
+     0,
+     0,
+     595,
+     0
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.1379625,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0.0532375,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0.084725,
+    "O_TAC_elec": 38.58838452478028,
+    "O_TAC_elec_PV": 38.58838452478028,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     2450,
+     1497,
+     1085
+    ],
+    "E_elec_prod_PV_AC": [
+     1927,
+     568,
+     925
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.0020128,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0.001368,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0.0006448,
+    "O_TAC_elec": 67.96502384737678,
+    "O_TAC_elec_PV": 67.96502384737678,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     4378,
+     1561,
+     4065,
+     4459,
+     3263,
+     303,
+     3186
+    ],
+    "E_elec_prod_PV_AC": [
+     4378,
+     1561,
+     0,
+     4459,
+     0,
+     0,
+     1377
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.21215,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0.11775,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0.0944,
+    "O_TAC_elec": 55.5031817110535,
+    "O_TAC_elec_PV": 55.5031817110535,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [
+     3356,
+     12033
+    ],
+    "E_elec_prod_PV": [
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     560,
+     2747
+    ],
+    "E_elec_prod_coge_AC": [
+     100,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0.03307,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0.001,
+    "O_Eef_Elec_Exportee": 0.03207,
+    "O_TAC_elec": 3.023888720895071,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 3.023888720895071,
+    "O_TAC_coge_global": 82.84659820282414
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.15389
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [],
+    "E_elec_prod_PV_AC": [],
+    "E_elec_prod_coge": [],
+    "E_elec_prod_coge_AC": []
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "Cef_tot_comb": [
+     11012,
+     1173
+    ],
+    "E_elec_prod_PV": [
+     222,
+     1979,
+     2665,
+     3853,
+     1359
+    ],
+    "E_elec_prod_PV_AC": [
+     222,
+     1979,
+     2665,
+     3853,
+     1359
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.0040312,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0.0040312,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 100,
+    "O_TAC_elec_PV": 100,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.004874
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "Cef_tot_comb": [
+     11202,
+     13646
+    ],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     69,
+     681,
+     1906,
+     243,
+     291,
+     1337,
+     1016,
+     825
+    ],
+    "E_elec_prod_coge_AC": [
+     69,
+     681,
+     1906,
+     243,
+     291,
+     1337,
+     1016,
+     825
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0.0025472,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0.0025472,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 100,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 100,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.0099392
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [],
+    "E_elec_prod_PV_AC": [],
+    "E_elec_prod_coge": [],
+    "E_elec_prod_coge_AC": []
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [
+     11259,
+     559
+    ],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     1276,
+     1076,
+     1908,
+     664,
+     60,
+     1927
+    ],
+    "E_elec_prod_coge_AC": [
+     1276,
+     17,
+     0,
+     664,
+     60,
+     1927
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0.06911,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0.03944,
+    "O_Eef_Elec_Exportee": 0.02967,
+    "O_TAC_elec": 57.06844161481696,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 57.06844161481696,
+    "O_TAC_coge_global": 84.15825724811789
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.11818
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [],
+    "E_elec_prod_PV_AC": [],
+    "E_elec_prod_coge": [],
+    "E_elec_prod_coge_AC": []
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [
+     11010,
+     19810
+    ],
+    "E_elec_prod_PV": [
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0
+    ],
+    "E_elec_prod_coge": [
+     163
+    ],
+    "E_elec_prod_coge_AC": [
+     163
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0.00163,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0.00163,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 100,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 100,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.3082
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [],
+    "E_elec_prod_PV_AC": [],
+    "E_elec_prod_coge": [],
+    "E_elec_prod_coge_AC": []
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "Cef_tot_comb": [
+     8043,
+     6969
+    ],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.10917818181818181
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [
+     2642
+    ],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     270,
+     1888,
+     2756,
+     2023,
+     1527,
+     1955
+    ],
+    "E_elec_prod_coge_AC": [
+     270,
+     0,
+     0,
+     25,
+     1151,
+     1562
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0.10419,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0.03008,
+    "O_Eef_Elec_Exportee": 0.07411,
+    "O_TAC_elec": 28.87033304539783,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 28.87033304539783,
+    "O_TAC_coge_global": 43.25855600643136
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.02642
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     3436,
+     4072
+    ],
+    "E_elec_prod_PV_AC": [
+     619,
+     3982
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.07508,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0.04601,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0.02907,
+    "O_TAC_elec": 61.28129994672349,
+    "O_TAC_elec_PV": 61.28129994672349,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [
+     5684,
+     981
+    ],
+    "E_elec_prod_PV": [],
+    "E_elec_prod_PV_AC": [],
+    "E_elec_prod_coge": [],
+    "E_elec_prod_coge_AC": []
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.06665
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "Cef_tot_comb": [
+     3997,
+     75
+    ],
+    "E_elec_prod_PV": [],
+    "E_elec_prod_PV_AC": [],
+    "E_elec_prod_coge": [],
+    "E_elec_prod_coge_AC": []
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.0016288
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "Cef_tot_comb": [
+     3574
+    ],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     2052,
+     1658,
+     127,
+     1429,
+     1805,
+     1695,
+     967,
+     26
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0,
+     1477,
+     493,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0.0039036,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0.000788,
+    "O_Eef_Elec_Exportee": 0.0031156,
+    "O_TAC_elec": 20.18649451788093,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 20.18649451788093,
+    "O_TAC_coge_global": 41.58103952598815
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.0014296
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     1274,
+     400,
+     4947,
+     2221,
+     3830
+    ],
+    "E_elec_prod_PV_AC": [
+     1274,
+     400,
+     4947,
+     2221,
+     3830
+    ],
+    "E_elec_prod_coge": [
+     2991,
+     1598,
+     1831,
+     682,
+     160
+    ],
+    "E_elec_prod_coge_AC": [
+     2991,
+     1598,
+     1831,
+     682,
+     160
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.12672,
+    "O_Eef_prod_coge": 0.07262,
+    "O_Eef_prod_PV_AC": 0.12672,
+    "O_Eef_prod_coge_AC": 0.07262,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 100,
+    "O_TAC_elec_PV": 100,
+    "O_TAC_elec_coge": 100,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "Cef_tot_comb": [
+     17653
+    ],
+    "E_elec_prod_PV": [
+     278,
+     1418,
+     3723
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     86
+    ],
+    "E_elec_prod_coge": [
+     727,
+     2653,
+     2817
+    ],
+    "E_elec_prod_coge_AC": [
+     91,
+     0,
+     1642
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.039410909090909094,
+    "O_Eef_prod_coge": 0.045069090909090906,
+    "O_Eef_prod_PV_AC": 0.0006254545454545455,
+    "O_Eef_prod_coge_AC": 0.012603636363636364,
+    "O_Eef_Elec_Exportee": 0.07125090909090909,
+    "O_TAC_elec": 15.659435261707989,
+    "O_TAC_elec_PV": 1.5870086731869348,
+    "O_TAC_elec_coge": 27.96514442472164,
+    "O_TAC_coge_global": 81.28301886792453
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.12838545454545455
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     2635,
+     1124
+    ],
+    "E_elec_prod_coge_AC": [
+     2635,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0.027338181818181817,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0.019163636363636365,
+    "O_Eef_Elec_Exportee": 0.008174545454545455,
+    "O_TAC_elec": 70.09843043362596,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 70.09843043362596,
+    "O_TAC_coge_global": 70.09843043362596
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     2726,
+     2690,
+     1259,
+     667
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     2690,
+     1259,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0.05339636363636364,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0.02872,
+    "O_Eef_Elec_Exportee": 0.024676363636363635,
+    "O_TAC_elec": 53.7864342141106,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 53.7864342141106,
+    "O_TAC_coge_global": 53.7864342141106
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [
+     8198
+    ],
+    "E_elec_prod_PV": [
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     1352,
+     939
+    ],
+    "E_elec_prod_coge_AC": [
+     1352,
+     939
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0.02291,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0.02291,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 100,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 100,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.08198
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "Cef_tot_comb": [
+     8855
+    ],
+    "E_elec_prod_PV": [
+     2679,
+     2424
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     908
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.03711272727272727,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0.006603636363636364,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0.03050909090909091,
+    "O_TAC_elec": 17.793454830491868,
+    "O_TAC_elec_PV": 17.793454830491868,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.0644
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     668,
+     1642,
+     1589,
+     2839,
+     971,
+     1271,
+     499,
+     373
+    ],
+    "E_elec_prod_coge_AC": [
+     193,
+     1642,
+     824,
+     0,
+     0,
+     1271,
+     60,
+     373
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0.0039408,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0.0017452,
+    "O_Eef_Elec_Exportee": 0.0021956,
+    "O_TAC_elec": 44.285424279334144,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 44.285424279334144,
+    "O_TAC_coge_global": 44.285424279334144
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     664,
+     2115,
+     41,
+     1620,
+     189,
+     2252,
+     2278,
+     1929
+    ],
+    "E_elec_prod_coge_AC": [
+     664,
+     2115,
+     41,
+     1620,
+     189,
+     2252,
+     2278,
+     1929
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0.1386,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0.1386,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 100,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 100,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0
+    ],
+    "E_elec_prod_coge": [
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     3606,
+     3867,
+     1983,
+     4133,
+     1167,
+     3017,
+     4742,
+     3818
+    ],
+    "E_elec_prod_PV_AC": [
+     3606,
+     0,
+     0,
+     4133,
+     347,
+     2451,
+     4742,
+     3818
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.0105332,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0.0076388,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0.0028944,
+    "O_TAC_elec": 72.52117115406524,
+    "O_TAC_elec_PV": 72.52117115406524,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "Cef_tot_comb": [
+     16232
+    ],
+    "E_elec_prod_PV": [],
+    "E_elec_prod_PV_AC": [],
+    "E_elec_prod_coge": [],
+    "E_elec_prod_coge_AC": []
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.0064928
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     877,
+     1014,
+     542,
+     2318,
+     4190
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     809,
+     0,
+     2318,
+     4190
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.1117625,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0.0914625,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0.0203,
+    "O_TAC_elec": 81.83648361480819,
+    "O_TAC_elec_PV": 81.83648361480819,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [
+     781,
+     10374
+    ],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     400,
+     1618,
+     2756,
+     2514,
+     1915
+    ],
+    "E_elec_prod_coge_AC": [
+     400,
+     1618,
+     0,
+     2514,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0.09203,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0.04532,
+    "O_Eef_Elec_Exportee": 0.04671,
+    "O_TAC_elec": 49.24481147451918,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 49.24481147451918,
+    "O_TAC_coge_global": 77.05570291777188
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.11155
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     577,
+     93,
+     1868,
+     3918,
+     3643,
+     1788,
+     3578
+    ],
+    "E_elec_prod_PV_AC": [
+     577,
+     93,
+     1868,
+     3918,
+     3643,
+     1788,
+     3578
+    ],
+    "E_elec_prod_coge": [
+     1324,
+     1363,
+     2094,
+     574,
+     906,
+     2084,
+     1691
+    ],
+    "E_elec_prod_coge_AC": [
+     1324,
+     1363,
+     2094,
+     574,
+     906,
+     2084,
+     1691
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.006186,
+    "O_Eef_prod_coge": 0.0040144,
+    "O_Eef_prod_PV_AC": 0.006186,
+    "O_Eef_prod_coge_AC": 0.0040144,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 100,
+    "O_TAC_elec_PV": 100,
+    "O_TAC_elec_coge": 100,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "Cef_tot_comb": [
+     12383
+    ],
+    "E_elec_prod_PV": [
+     2255
+    ],
+    "E_elec_prod_PV_AC": [
+     2255
+    ],
+    "E_elec_prod_coge": [
+     226
+    ],
+    "E_elec_prod_coge_AC": [
+     226
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.0281875,
+    "O_Eef_prod_coge": 0.002825,
+    "O_Eef_prod_PV_AC": 0.0281875,
+    "O_Eef_prod_coge_AC": 0.002825,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 100,
+    "O_TAC_elec_PV": 100,
+    "O_TAC_elec_coge": 100,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.1547875
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [
+     9897,
+     13041
+    ],
+    "E_elec_prod_PV": [
+     393,
+     1440,
+     2381,
+     1353,
+     1907,
+     2647,
+     3215,
+     4300
+    ],
+    "E_elec_prod_PV_AC": [
+     393,
+     1440,
+     2381,
+     1353,
+     1907,
+     2647,
+     3215,
+     4300
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.17636,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0.17636,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 100,
+    "O_TAC_elec_PV": 100,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.22938
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     2496,
+     2867
+    ],
+    "E_elec_prod_coge_AC": [
+     391,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0.05363,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0.00391,
+    "O_Eef_Elec_Exportee": 0.04972,
+    "O_TAC_elec": 7.290695506246504,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 7.290695506246504,
+    "O_TAC_coge_global": 7.290695506246504
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [],
+    "E_elec_prod_PV_AC": [],
+    "E_elec_prod_coge": [],
+    "E_elec_prod_coge_AC": []
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "Cef_tot_comb": [
+     234,
+     16547
+    ],
+    "E_elec_prod_PV": [],
+    "E_elec_prod_PV_AC": [],
+    "E_elec_prod_coge": [],
+    "E_elec_prod_coge_AC": []
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.0067124
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0
+    ],
+    "E_elec_prod_coge": [
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     3376,
+     4115,
+     3301
+    ],
+    "E_elec_prod_PV_AC": [
+     3376,
+     0,
+     3301
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.0043168,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0.0026708,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0.001646,
+    "O_TAC_elec": 61.86990363232024,
+    "O_TAC_elec_PV": 61.86990363232024,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "Cef_tot_comb": [
+     2569,
+     16152
+    ],
+    "E_elec_prod_PV": [],
+    "E_elec_prod_PV_AC": [],
+    "E_elec_prod_coge": [],
+    "E_elec_prod_coge_AC": []
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.1361527272727273
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [
+     15623,
+     19222
+    ],
+    "E_elec_prod_PV": [
+     164,
+     803,
+     1948,
+     4221,
+     3460,
+     1750
+    ],
+    "E_elec_prod_PV_AC": [
+     66,
+     803,
+     1827,
+     0,
+     3460,
+     0
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.12346,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0.06156,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0.0619,
+    "O_TAC_elec": 49.86230358010692,
+    "O_TAC_elec_PV": 49.86230358010692,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.34845
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "Cef_tot_comb": [
+     3588,
+     2062
+    ],
+    "E_elec_prod_PV": [
+     2574,
+     3402,
+     4690,
+     4360,
+     4957,
+     4850,
+     4642,
+     4680
+    ],
+    "E_elec_prod_PV_AC": [
+     2574,
+     3402,
+     0,
+     4360,
+     0,
+     4850,
+     2760,
+     3278
+    ],
+    "E_elec_prod_coge": [
+     2253,
+     1931,
+     364,
+     827,
+     1036,
+     1388,
+     2302,
+     1529
+    ],
+    "E_elec_prod_coge_AC": [
+     1332,
+     0,
+     364,
+     0,
+     1036,
+     1388,
+     2302,
+     1529
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.2484,
+    "O_Eef_prod_coge": 0.08458181818181819,
+    "O_Eef_prod_PV_AC": 0.15435636363636362,
+    "O_Eef_prod_coge_AC": 0.05782545454545455,
+    "O_Eef_Elec_Exportee": 0.1208,
+    "O_TAC_elec": 63.72174292890685,
+    "O_TAC_elec_PV": 62.14024300980823,
+    "O_TAC_elec_coge": 68.36629406706793,
+    "O_TAC_coge_global": 78.70949074074075
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.04109090909090909
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [
+     1345
+    ],
+    "E_elec_prod_PV": [
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0
+    ],
+    "E_elec_prod_coge": [
+     2975
+    ],
+    "E_elec_prod_coge_AC": [
+     2975
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0.02975,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0.02975,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 100,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 100,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.01345
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "Cef_tot_comb": [
+     11884
+    ],
+    "E_elec_prod_PV": [
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0
+    ],
+    "E_elec_prod_coge": [
+     1525
+    ],
+    "E_elec_prod_coge_AC": [
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0.0190625,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0.0190625,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 88.62704153926467
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.14855
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [
+     15124,
+     13943
+    ],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.29067
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     2421,
+     91,
+     1759
+    ],
+    "E_elec_prod_coge_AC": [
+     299,
+     50,
+     1623
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0.0533875,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0.02465,
+    "O_Eef_Elec_Exportee": 0.0287375,
+    "O_TAC_elec": 46.17185670803091,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 46.17185670803091,
+    "O_TAC_coge_global": 46.17185670803091
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "Cef_tot_comb": [
+     3557
+    ],
+    "E_elec_prod_PV": [
+     0,
+     0
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0
+    ],
+    "E_elec_prod_coge": [
+     1807,
+     1897
+    ],
+    "E_elec_prod_coge_AC": [
+     1807,
+     1897
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0.0014816,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0.0014816,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 100,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 100,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.0014228
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "Cef_tot_comb": [
+     12883,
+     15425
+    ],
+    "E_elec_prod_PV": [
+     2292,
+     4569,
+     4661,
+     4049,
+     2051,
+     3018
+    ],
+    "E_elec_prod_PV_AC": [
+     2292,
+     4569,
+     4661,
+     4049,
+     2051,
+     3018
+    ],
+    "E_elec_prod_coge": [
+     1996,
+     558,
+     1597,
+     201,
+     2949,
+     1776
+    ],
+    "E_elec_prod_coge_AC": [
+     1996,
+     558,
+     1597,
+     201,
+     2949,
+     1776
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.008256,
+    "O_Eef_prod_coge": 0.0036308,
+    "O_Eef_prod_PV_AC": 0.008256,
+    "O_Eef_prod_coge_AC": 0.0036308,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 100,
+    "O_TAC_elec_PV": 100,
+    "O_TAC_elec_coge": 100,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.0113232
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     2473
+    ],
+    "E_elec_prod_PV_AC": [
+     2473
+    ],
+    "E_elec_prod_coge": [
+     0
+    ],
+    "E_elec_prod_coge_AC": [
+     0
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.0009892,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0.0009892,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 100,
+    "O_TAC_elec_PV": 100,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 0
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "Cef_tot_comb": [],
+    "E_elec_prod_PV": [
+     141,
+     3806,
+     3230,
+     2954
+    ],
+    "E_elec_prod_PV_AC": [
+     0,
+     0,
+     0,
+     2620
+    ],
+    "E_elec_prod_coge": [
+     2922,
+     2230,
+     2516,
+     204
+    ],
+    "E_elec_prod_coge_AC": [
+     1218,
+     0,
+     2516,
+     89
+    ]
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0.0040524,
+    "O_Eef_prod_coge": 0.0031488,
+    "O_Eef_prod_PV_AC": 0.001048,
+    "O_Eef_prod_coge_AC": 0.0015292,
+    "O_Eef_Elec_Exportee": 0.004624,
+    "O_TAC_elec": 35.78847969782814,
+    "O_TAC_elec_PV": 25.861218043628465,
+    "O_TAC_elec_coge": 48.5645325203252,
+    "O_TAC_coge_global": 48.5645325203252
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "Cef_tot_comb": [
+     19062,
+     897
+    ],
+    "E_elec_prod_PV": [],
+    "E_elec_prod_PV_AC": [],
+    "E_elec_prod_coge": [],
+    "E_elec_prod_coge_AC": []
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.19959
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "Cef_tot_comb": [
+     12354,
+     760
+    ],
+    "E_elec_prod_PV": [],
+    "E_elec_prod_PV_AC": [],
+    "E_elec_prod_coge": [],
+    "E_elec_prod_coge_AC": []
+   },
+   "expect": {
+    "O_Eef_prod_PV": 0,
+    "O_Eef_prod_coge": 0,
+    "O_Eef_prod_PV_AC": 0,
+    "O_Eef_prod_coge_AC": 0,
+    "O_Eef_Elec_Exportee": 0,
+    "O_TAC_elec": 0,
+    "O_TAC_elec_PV": 0,
+    "O_TAC_elec_coge": 0,
+    "O_TAC_coge_global": 100
+   },
+   "intermediate": {
+    "Wh_par_unite": 1000,
+    "Cef_tot_comb_m2": 0.0052456
+   }
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 id: hot-water-pipes-of-a-group
 title: Heat lost by the hot water pipes inside a group
-version: 0.1.2
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -15,6 +15,7 @@ summary: >
   a cold plug. It counts a fixed number of plugs in every hour in which water is drawn, one fewer if water was drawn in the
   hour before too, and none in the other hours. This component returns the heat lost by the pipes that belong to one group,
   the last stretch before the taps. It keeps the part lost inside the heated volume apart, because the group gets some of that heat back.
+how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour, after the heat balance of that hour. An emitter is what hot-water-needs calls one: all the
   taps of the group that one hot water system supplies. Each emitter has one kind of pipe network (p. 1070), of which there can be
@@ -60,12 +61,12 @@ tables:
 
 inputs:
   Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, printed Usage_zone, by its number in Tables 4 (p. 57) and 279: 1 houses, 2 collective housing. It must agree with Usage_zone of hot-water-needs, which holds a word' }
-  Q_w_em: { unit: Wh, per: emitter, from: hot-water-needs, meaning: 'heat needed for the water drawn at the taps in this hour, printed Qw with the indexes gr and em-e. That component covers homes only. Any value but 0 counts as a draw, see the reading negative-need' }
-  A_gr_em: { unit: m**2, per: emitter, from: hot-water-needs, meaning: floor area of the group that the emitter serves }
+  Q_w_em: { unit: Wh, per: emitter, from: [grey-water-recovery, hot-water-needs], take: one, meaning: 'heat needed for the water drawn at the taps in this hour, printed Qw with the indexes gr and em-e. That component covers homes only. Any value but 0 counts as a draw, see the reading negative-need. For an emitter with heat recovery from its waste water, that of grey-water-recovery takes its place' }
+  A_gr_em: { unit: m**2, per: emitter, from: hot-water-needs, meaning: 'floor area of the group that the emitter serves: its share of the useful area, halls and stairs included. In flats hot-water-needs leaves halls and stairs out, so add their part here. See the reading area-of-the-default-length' }
   theta_i: { unit: degC, from: group-heat-balance.theta_i_mean, run: real-power, meaning: average temperature of the air in the group during this hour }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
-  b_therm: { unit: '1', per: emitter, meaning: 'reduction factor of the space through which the pipes outside the heated volume run. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors. Without such pipes it has no effect. No limit is set here: Eq. 126 (p. 127) keeps a glazed space between −15 and 1, but Eq. 111 (p. 124) can give an unglazed one more than 1. The text does not say what to do if the pipes cross several spaces' }
-  theta_2nd_e: { unit: degC, per: emitter, meaning: 'temperature of the water in the pipes, the same along the whole length. 53 °C by convention, see the reading temperature-of-the-pipes' }
+  b_therm: { unit: '1', per: emitter, from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction factor of the space through which the pipes outside the heated volume run. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors. Without such pipes it has no effect. No limit is set here: Eq. 126 (p. 127) keeps a glazed space between −15 and 1, but Eq. 111 (p. 124) can give an unglazed one more than 1. The text does not say what to do if the pipes cross several spaces' }
+  theta_2nd_e: { unit: degC, per: emitter, meaning: 'temperature of the water in the pipes, the same along the whole length. The user enters it, and 53 if the project gives none. See the reading temperature-of-the-pipes' }
   D_int_2nd_e: { unit: m, per: emitter, meaning: 'inside diameter of the pipes, in metres (p. 1071). It has no default' }
   delta_lvc: { unit: '1', per: emitter, meaning: '1 if the length inside the heated volume is entered, 0 for the default length (Table 278, p. 1068)' }
   L_vc_saisie: { unit: m, per: emitter, meaning: 'length entered for the pipes inside the heated volume, of one network (Table 278, p. 1068). No effect if delta_lvc is 0. The name is ours: the text calls both lengths Lvc_2nd-e' }
@@ -73,7 +74,7 @@ inputs:
   nb_dist_2nd_e: { unit: '1', per: emitter, meaning: number of identical networks that serve the emitter }
 
 state:
-  Q_w_em_1: { unit: Wh, per: emitter, from: hot-water-needs.Q_w_em, meaning: 'Q_w_em of the hour before, printed with (h−1). Only whether it is 0 matters', initial: Not stated in this sheet. See the reading first-hour }
+  Q_w_em_1: { unit: Wh, per: emitter, from: hot-water-needs.Q_w_em, meaning: 'Q_w_em of the hour before, printed with (h−1). Only whether it is 0 matters', initial: { is: 0, because: Not stated in this sheet. See the reading first-hour } }
 
 equations:
   nb_bouchons: { unit: '1', basis: 'Table 279, p. 1072', is: 'T279[Usage_number]', meaning: 'cold plugs in an hour with a draw. See the reading number-of-plugs' }
@@ -130,21 +131,27 @@ readings:
     where: Table 278, p. 1069, against §9.7.3.1.2, p. 1070, Table 271, p. 1044, and pp. 1035 and 1036
     options:
       fixed:
-        says: It is always 53 °C. The component does not fill it in. The caller passes 53 for theta_2nd_e.
+        says: It is always 53 °C, whatever the user enters. Pass 53.
+        effect: elsewhere
+        in: caller
       forty-eight:
         says: It is always 48 °C, the value of Table 271 in the sheet on the emission of hot water. Pass 48.
+        effect: elsewhere
+        in: caller
       entered:
-        says: The user enters it. Pass that value.
-    chosen: fixed
+        says: The user enters it, for each network of pipes. Pass that value, or 53 if the project gives none.
+    chosen: entered
     because: >
-      Table 278 puts it among the constants, with 53 °C as its conventional value. In 2012 the table had it among the parameters,
-      without a value. Against it, the sentence on p. 1070 still says that the user defines it, and an error message for
-      pipes below 40 °C has no use if they are always at 53 °C. The figure on p. 1035 also shows it among the entered data. Table 271 gives 48 °C for the same
-      quantity, and p. 1036 calls it an output of the emission. But the sheet on emission itself says that it is defined with the distribution
-      (p. 1048), so the table of this sheet goes first. In a room of 20 °C, pipes at 48 °C lose 15 % less than at 53 °C, and pipes at 55 °C lose 6 % more.
-      The input decides, so no formula changes.
+      The section on this quantity says that the user defines it (p. 1070). Page 1023 calls it a parameter of the pipes, and the figure on p. 1035 has it among the entered data. The error messages for pipes below 40 °C, or warmer than the setpoint of the tanks (pp. 1048 and 1070), have a use only if it can differ. The two tables that print a fixed value contradict each other: 53 °C in Table 278 (p. 1069) and 48 °C in Table 271 (p. 1044).
+      If the project gives no temperature, enter the 53 °C of Table 278, the table of this sheet. That is our own addition, and the invented houses do so. In a room of 20 °C, pipes at 48 °C lose 15 % less than at 53 °C, and pipes at 55 °C lose 6 % more. The input decides, so no formula changes.
+      The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 37), a proposal from before the text, wants this temperature fixed by convention, « autour de 48 ou 50°C ». That shows an intention and not what was published. Two judges who saw only the pages chose the entered value apart from each other, 57 and 75 % sure.
     in_2012: The table of names lists it among the parameters, without a conventional value (p. 950), and not among the constants (p. 951). The sheet on emission gives no value either (p. 934). The sentence on p. 952 is the same.
-    status: No official answer known.
+    status: No official answer known. Medium confidence.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: fixed
+      against: 'Table 278 (p. 1069), in the sheet on these pipes, lists the temperature among the constants with 53 °C as its conventional value. In 2012 it was a parameter without a value (p. 950).'
   default-length-of-several-networks:
     kind: contradiction
     question: If a group has several identical networks, is the default length that of each one or of all together?
@@ -156,6 +163,7 @@ readings:
           L_vc_default: '(L_ref * (A_gr_em / A_ref) if habitation == 1 else l_other * A_gr_em) / nb_dist_2nd_e'
       each-one:
         says: As the equations print. Every network has the full default length, and the losses grow with the number of networks.
+        effect: as-printed
     chosen: all-together
     because: >
       Page 1071 says that the number of networks multiplies the entered length and not the default one. Table 278 describes the
@@ -163,6 +171,11 @@ readings:
       it, Eq. 1732 multiplies by the number in every case, and Eq. 1729 divides by nothing. With one network both options are the same.
     in_2012: The same sentence and the same equations (Eq. 1427, p. 953, and Eq. 1430, p. 955).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: each-one
+      against: 'The printed equation for the losses (p. 1073) multiplies the length by the number of networks in every case, and the equation for the default length (p. 1071) divides by nothing.'
   uses-that-are-homes:
     kind: contradiction
     question: Which uses take the default length of homes, 6 m per 80 m²?
@@ -180,8 +193,14 @@ readings:
       counts health establishments with beds among buildings used as homes, and so did this very sheet in 2012. Against it, pp. 335 and 360 name only houses and collective
       housing after the same word, p. 65 lists only these as kinds of residential building, and the average of 80 m² suits a dwelling better. For use 19 the default is
       0.075 m of pipe per m² with this option and 0.05 with the other. Houses and collective housing are the same in both.
+      FAQ RE2020 008 of the ministry (on a page last changed on 20 October 2026) lists the « bâtiments à usage d’habitation »: houses, collective housing, lodging without a use of its own in RE2020 if the private rooms have a kitchen, and holiday residences with a kitchen. Health establishments with beds have a use of their own, so they are not on that list. That speaks for the other option. Page 1401 still names them as homes, and both stand.
     in_2012: The table of plugs calls five uses homes (pp. 954–955), health establishments with beds among them. The equation has the same two cases (Eq. 1427, p. 953).
-    status: No official answer known.
+    status: No official answer known on this equation. FAQ RE2020 008 of the ministry (on a page last changed on 20 October 2026) is evidence against the choice for use 19.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: dwellings-only
+      against: 'The ministry''s FAQ RE2020 008 lists the buildings used as homes, and health establishments with beds are not on it. Pages 335 and 360 name only houses and collective housing after the same word.'
 
   number-of-plugs:
     kind: contradiction
@@ -192,12 +211,18 @@ readings:
         says: Fixed by the use, with the values of Table 279.
       entered:
         says: The user enters it. This component has no input for it, so T279 would have to be replaced.
+        effect: not-calculated
     chosen: from-the-table
     because: >
       Page 1072 calls the number conventional, says that it depends on the use, and gives one for every use. Against it, Table 278 lists it as a parameter from 0 up without a
       conventional value, and the figure shows it among the entered data. An entered 0 would have no result in Eq. 1731.
     in_2012: The same words and a table of the same kind (pp. 954–955).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: entered
+      against: 'The table of names (p. 1068) lists the number of plugs as a parameter from 0 up without a conventional value, and the figure on p. 1035 shows it among the entered data.'
   negative-need:
     kind: gap
     question: Does a negative need for hot water count as a draw?
@@ -232,6 +257,11 @@ readings:
       item has no such condition, and the water left in the pipes after the last draw does cool down.
     in_2012: The same list and the same equation (pp. 954–955).
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: one-plug-fewer
+      against: 'The second item of the list on pp. 1071 and 1072 speaks of every hour that follows a draw, and does not ask for a new draw in that hour.'
   room-warmer-than-the-water:
     kind: contradiction
     question: Can the pipes inside the heated volume take heat from a room that is warmer than their water?
@@ -258,12 +288,32 @@ readings:
         says: No. Pass 0 for Q_w_em_1.
       last-hour-of-the-year:
         says: As in the last hour of the year. Pass Q_w_em of that hour.
+        effect: elsewhere
+        in: caller
     chosen: nothing-drawn
     because: >
       The sheet gives no value. 0 needs nothing from another hour. The choice counts only if water is drawn in the first hour
       of the year, and then changes the loss of that hour by one plug. The input decides, so no formula changes.
     in_2012: Not stated either (p. 955).
     status: Ours. No official answer known.
+  area-of-the-default-length:
+    kind: wording
+    question: Which floor area gives the default length of the pipes in a home, the useful area of the group or the living area?
+    where: Eq. 1729 and « surface de plancher », p. 1071, with Table 278, p. 1068, and Eq. 1674, p. 1046
+    options:
+      useful-area:
+        says: The useful area of the group, with halls and stairs, times the share that the emitter serves.
+      living-area:
+        says: The living area, as hot-water-needs takes it for the number of adults. Pass its A_gr_em as it is.
+        effect: elsewhere
+        in: caller
+    chosen: useful-area
+    because: >
+      Eqs. 1674 (p. 1046) and 1682 (p. 1055) define this symbol as a share times the area of the group. Pages 1043 and 1045 call that share one of the useful area, for homes too, and Table 276 (p. 1050) calls the area of the group its useful area. Figure 179 (p. 1022) has another symbol for a living area.
+      Against it, Table 278 only says the area served, p. 1071 speaks of an average floor area of 80 m², and p. 16 makes the living area the reference area of homes. For the number of adults p. 19 names the living area, see area-of-collective-housing and area-of-a-house in hot-water-needs. No page says so for the pipes.
+      In a block of flats with 10 % of halls and stairs the default length and the loss of these pipes are 11 % larger with the useful area. In a home where both areas are the same nothing changes, and an entered length does not depend on it. Two judges who saw only the pages chose the useful area apart from each other, 84 and 85 % sure.
+    in_2012: The same equation (Eq. 1427, p. 953).
+    status: The definitions of the symbol settle it. No official answer known on the words of p. 1071.
 
 domain:
   - { require: A_gr_em >= 0, per: emitter, because: an area is not negative }

@@ -1,6 +1,6 @@
 id: buffer-space-heated-side
 title: What an unheated space sees of the heated rooms beside it
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -13,6 +13,7 @@ source:
 summary: >
   A garage, attic or veranda can touch several groups of rooms at different temperatures. This component adds up the
   conductance between the space and each group, and gives the one indoor temperature that stands for all of them.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each buffer space, with or without glass, before the component that calculates the space itself. That one takes
   H_et_th_int_eq and theta_i_eq. Count only the windows, walls and bridges between this space and a group, each in its own group. The two
@@ -28,11 +29,11 @@ inputs:
     meaning: >
       conductance of the windows between this group and the space, without the effect of the space: the first sum of Eq. 106. The text gives no formula for one window (Table 19,
       p. 119). It is H_ges_b of window-heat-and-light (Eqs. 210 and 211, p. 232) with b_therm_b = 1. See the reading shutters-of-the-window. 0 without a window
-  H_Th_set_op: { unit: W/K, per: group, meaning: 'the same for the opaque walls: the sum of H_Th_set_k of opaque-walls (Eq. 296, p. 293) over the walls between this group and the space' }
-  H_Th_set_pt: { unit: W/K, per: group, meaning: 'the same for the thermal bridges: the sum of H_Th_set_l of thermal-bridges. Eq. 305 (p. 301) prints it without "set", which that component explains' }
+  H_Th_set_op: { unit: W/K, per: group, from: opaque-walls.H_Th_set_k, collect: { sum: wall }, meaning: 'the same for the opaque walls: the sum of H_Th_set_k of opaque-walls (Eq. 296, p. 293) over the walls between this group and the space' }
+  H_Th_set_pt: { unit: W/K, per: group, from: thermal-bridges.H_Th_set_l, collect: { sum: bridge }, meaning: 'the same for the thermal bridges: the sum of H_Th_set_l of thermal-bridges. Eq. 305 (p. 301) prints it without "set", which that component explains' }
 
 state:
-  theta_i_fin: { unit: degC, per: group, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour, theta_i_end of group-heat-balance', initial: '19 °C (Table 19, p. 119)' }
+  theta_i_fin: { unit: degC, per: group, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour, theta_i_end of group-heat-balance', initial: { is: 19, because: 'Table 19, p. 119' } }
 
 equations:
   H_et_th_int:
@@ -60,6 +61,7 @@ readings:
     options:
       total:
         says: By the total conductance, as printed. The fraction then reduces to the sum of the temperatures.
+        effect: as-printed
       own:
         says: By the conductance of the group itself, so that the result is an average.
         sets:
@@ -79,8 +81,12 @@ readings:
         says: No. It is calculated once, without closed shutters.
       previous-hour:
         says: Yes. The caller gives the value of the previous hour every hour.
+        effect: elsewhere
+        in: caller
       this-hour:
         says: Yes. The caller gives the value of this hour every hour.
+        effect: elsewhere
+        in: caller
     chosen: once
     because: >
       Page 123 says that Eqs. 106 and 107 are calculated at the start of the simulation. Eq. 124 (p. 127) prints the total without an hour, and so does
@@ -88,6 +94,11 @@ readings:
       No page of the sheet says how the shutters stand in a value calculated once. That they are open is our assumption. The options change what the caller gives and no formula.
     in_2012: The same disagreement. Page 136 has the same sentence, Table 14 (p. 116) the previous hour, and Table 19 (p. 132) no hour.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: previous-hour
+      against: 'The table on page 104 lists the heat loss of the window with the previous hour, and the two equations on page 123 print an hour, so the value would follow the shutters.'
 
 domain:
   - { per: group, require: H_ges_set >= 0 and H_Th_set_op >= 0 and H_Th_set_pt >= 0, because: 'they add up what opaque-walls, thermal-bridges and window-heat-and-light give without the factor of a buffer space, which is never negative. Table 50 (p. 299) sets 0 as the minimum for a bridge' }

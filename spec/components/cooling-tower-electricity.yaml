@@ -1,0 +1,193 @@
+id: cooling-tower-electricity
+title: Pumps and fans of a cooling tower
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.26.3.1, 8.26.3.2, 8.26.3.4, 8.26.3.4.3 and 8.26.3.4.4
+  sheet: 8.26 C_Gen_Sources amont des générateurs thermodynamiques
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A cooling tower needs pumps, which move water between the machine and the tower, and often fans, which blow air through it. This component gives their electricity for one hour. It follows the load of the machines. If several machines share the tower, each gets a part.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per tower and per hour, after the load of all machines on that tower is known, and only in hours in which they may run (p. 687 and the note on p. 927). Then give W_aux_am_gnr to generation-totals, which adds it to the electricity of each machine. With one machine the whole amount is for that machine. The temperature of the water is in cooling-tower-water.
+  The water that evaporates is not calculated in the text. The electricity of a tower that cools a water loop has the same two formulas (Eq. 973, p. 644), but with the load of the tower: see cooling-tower-on-a-water-loop.
+
+indexes:
+  generator: { meaning: 'a cooling machine on this tower, or a number of equal ones that the method treats as one' }
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. Eqs. 1449 and 1450 set an energy in Wh equal to a power in W' }
+
+inputs:
+  P_pompes_tour: { unit: W, meaning: 'power of the pumps that serves to push the water through the pipes to the tower, for all machines on it together. It has no default (Table 243, p. 915). The part for the inside of the machine is in its tested performance: see the reading part-of-the-pump' }
+  P_vent_tour: { unit: W, meaning: 'power of the fans of the tower, for all machines on it together. It has no default (Table 243, p. 915). 0 for a tower without fans' }
+  P_ngen: { unit: W, per: generator, meaning: 'nominal power of the machine, for cooling, the only thing that a machine on a tower does (p. 927). See the reading equal-machines' }
+  tau_charge_gnr: { unit: '1', per: generator, from: source-electricity-by-use, meaning: 'load of the machine: the part of its full power that it gives in this hour (Eq. 1331, p. 820, and p. 675). Page 928 speaks of the load at the condenser, but p. 912 and Eq. 1441 take that of the machine' }
+
+state:
+  phi_rejet_gnr_previous:
+    unit: W
+    per: generator
+    from: [heat-pump-in-an-hour.phi_rejet, gas-absorption-heat-pump-in-an-hour.phi_rejet]
+    take: one
+    collect: { sum: run }
+    meaning: 'heat that the machine gave to the source in the hour before (Eq. 1338, p. 821, in Wh for the hour, the same number). Positive when it cools rooms, negative if it heats. Table 243 (pp. 914 and 917) describes it for captured water only, but Eq. 1452 needs it for a tower too'
+    initial: { is: 0, because: 'The note on p. 922 says so for the first hour of a season, for ground water. With 0 for all, Eq. 1452 divides by nominal power' }
+
+equations:
+  P_ngen_tot: { unit: W, basis: 'The sum in Eq. 1402, p. 919. The name is ours', is: 'sum_over(generator, P_ngen)', meaning: nominal power of all machines on the source }
+  Rat_Pngen: { unit: '1', per: generator, eq: '1402', page: 919, is: P_ngen / P_ngen_tot, meaning: 'share of the machine in the nominal power. The page prints the unit Wh, but it is a ratio' }
+  phi_rejet: { unit: W, eq: '1404', page: 919, is: 'sum_over(generator, phi_rejet_gnr_previous)', meaning: 'heat given to the water by all machines. The chosen option of the reading heat-in-both-directions uses the next line instead' }
+  phi_rejet_abs: { unit: W, basis: 'Ours, for the reading heat-in-both-directions', is: 'sum_over(generator, abs(phi_rejet_gnr_previous))', meaning: 'the same without regard to the sign' }
+  Rat_Phirejet:
+    unit: '1'
+    per: generator
+    eq: '1403'
+    page: 919
+    is: phi_rejet_gnr_previous / phi_rejet if phi_rejet != 0 else 0
+    meaning: 'share of the machine in that heat. The page gives none if the sum is 0. The 0 is ours, and Eq. 1452 does not use it'
+  tau_charge: { unit: '1', eq: '1441', page: 926, is: 'sum_over(generator, tau_charge_gnr * Rat_Pngen)', meaning: mean load of the machines }
+  W_pompes_tour: { unit: Wh, eq: '1449', page: 928, is: P_pompes_tour * tau_charge * one_hour, meaning: electricity of the pumps in this hour }
+  W_vent_tour: { unit: Wh, eq: '1450', page: 928, is: P_vent_tour * tau_charge * one_hour, meaning: electricity of the fans in this hour }
+  W_aux_am: { unit: Wh, eq: '1451', page: 928, is: W_pompes_tour + W_vent_tour, meaning: electricity of the pumps and fans together }
+  W_aux_am_gnr:
+    unit: Wh
+    per: generator
+    eq: '1452'
+    page: 928
+    is: W_aux_am * (Rat_Phirejet if phi_rejet != 0 else Rat_Pngen)
+    meaning: 'the part of each machine. The first line of the equation prints a second φ before φrejet, a slip. See the reading how-machines-share-the-tower'
+
+outputs: [W_pompes_tour, W_vent_tour, W_aux_am, W_aux_am_gnr]
+
+readings:
+  heat-in-both-directions:
+    kind: error
+    question: How is the electricity divided if one machine heated and another cooled in the hour before?
+    where: Eqs. 1403 and 1404, p. 919, with Eq. 1452, p. 928
+    options:
+      as-printed:
+        says: By the heat with its sign. With −300 W and +200 W the shares are 3 and −2, so one machine uses negative electricity.
+        effect: as-printed
+      by-amount:
+        says: By the amount of heat, without the sign. The shares are then 0.6 and 0.4.
+        sets:
+          Rat_Phirejet: abs(phi_rejet_gnr_previous) / phi_rejet_abs if phi_rejet_abs != 0 else 0
+          W_aux_am_gnr: W_aux_am * (Rat_Phirejet if phi_rejet_abs != 0 else Rat_Pngen)
+    chosen: by-amount
+    because: >
+      Reason C: a machine cannot use negative electricity. With machines that only cool, for which the tower is meant (p. 927), the two options are equal. The same choice as in heat-pump-source-pumps and heat-pump-air-source-fans, which use the same equations.
+    in_2012: Eqs. 1249 and 1250 (p. 871) and 1298 (p. 880) are the same.
+    status: Shown from the equations. No official correction known.
+  how-machines-share-the-tower:
+    kind: wording
+    question: How do several machines share the electricity of one tower?
+    where: Eq. 1452, p. 928
+    options:
+      heat-of-the-hour-before:
+        says: By the heat that each gave to the water in the hour before, and by nominal power only if none gave any.
+      load-of-this-hour:
+        says: By what each gives in this hour, its nominal power times its load.
+        sets:
+          W_aux_am_gnr: W_aux_am * tau_charge_gnr * Rat_Pngen / tau_charge if tau_charge != 0 else 0
+    chosen: heat-of-the-hour-before
+    because: >
+      The equation says so, and it can be calculated. The amount itself follows the load of this hour, so a machine that is off now can pay for another that runs. The other option avoids that, but no page has it. With one machine the two are equal, and the sum is always the same.
+    in_2012: Eq. 1298 (p. 880) is the same.
+    status: The equation settles it. No effect with one machine.
+  equal-machines:
+    kind: gap
+    question: If a generator stands for several equal machines, are Pngen and the powers of the tower those of one or of all?
+    where: Eqs. 1402, p. 919, 1449 and 1450, p. 928, against Eq. 1018, p. 674
+    options:
+      all-of-them:
+        says: Of all of them. Multiply the values of one machine by their number.
+      one-machine:
+        says: Of one machine, as Eq. 1402 has no Rdim.
+        effect: elsewhere
+        in: caller
+    chosen: all-of-them
+    because: >
+      Equation 1452 divides one amount over all machines, with shares that add up to 1, and no later equation multiplies it by a number. So it must be that of the whole tower. The heat that the machines give already contains their number (Eq. 1334, p. 820). For the nominal power, Eq. 1018 multiplies by Rdim in the same kind of share. The inputs decide, so no formula changes.
+    in_2012: Eqs. 1248 (p. 871), 1295 and 1296 (p. 880) have no such number either.
+    status: No official answer known. No effect with one machine.
+  part-of-the-pump:
+    kind: wording
+    question: Does Ppompes_tour hold the whole power of the pumps?
+    where: Table 243, p. 915, with pp. 758 and 913
+    options:
+      only-the-pipes:
+        says: No, only the part that overcomes the resistance of the pipes.
+      whole-pump:
+        says: Yes, also the part for the condenser inside the machine.
+        effect: elsewhere
+        in: caller
+    chosen: only-the-pipes
+    because: >
+      The table says so. The power absorbed in the tests already contains all or part of what moves the water through the machine (p. 758), so that part would count twice. Page 913 says the same of machines on water. It adds that the electricity of a separate condenser is not in the tests and must be counted. No equation has a place for it: put its power into P_pompes_tour or P_vent_tour. The input decides, so no formula changes.
+    status: The table settles it.
+
+  pumps-that-follow-the-load:
+    kind: wording
+    question: Do the pumps run at full power whenever a machine runs?
+    where: The introduction, p. 912, against Eq. 1449, p. 928
+    options:
+      in-proportion:
+        says: No. Their electricity is in proportion to the load.
+      on-or-off:
+        says: Yes. They use their full power in every hour with a load above 0.
+        sets:
+          W_pompes_tour: P_pompes_tour * one_hour if tau_charge > 0 else 0
+    chosen: in-proportion
+    because: >
+      Page 912 says that these pumps work when the machine works, which can be read as on or off. The next sentence there assumes that tower, fans and pumps have the same load as the machine, and Eq. 1449 multiplies by it. A lowest speed, as for the pumps of the other sources (Eq. 1445, p. 927), is not printed for a tower.
+    in_2012: Eq. 1295 (p. 880) is the same. Page 864 draws the conclusion itself, that these pumps have the load of the machine because they work when it works.
+    status: The equation settles it.
+
+domain:
+  - { require: P_pompes_tour >= 0 and P_vent_tour >= 0, because: 'Table 243 (p. 915) starts at 0' }
+  - { require: P_ngen >= 0, per: generator, because: 'Table 243 (p. 914) starts at 0' }
+  - { require: P_ngen_tot > 0, because: 'Eq. 1402 divides by it. There is then at least one machine' }
+  - { require: tau_charge_gnr >= 0, per: generator, because: 'a machine does not give less than nothing. The text gives no upper limit. Above 1 the pumps and fans would use more than their power' }
+
+properties:
+  - name: the parts add up to the whole
+    zero: sum_over(generator, W_aux_am_gnr) - W_aux_am
+  - name: pumps and fans add up
+    zero: W_aux_am - W_pompes_tour - W_vent_tour
+  - name: no machine pays less than nothing or more than the whole
+    per: generator
+    true: W_aux_am_gnr >= 0 and W_aux_am_gnr <= W_aux_am * 1.000000001
+  - name: the power of the pumps is to their electricity as nominal power is to the power given
+    zero: W_pompes_tour * sum_over(generator, P_ngen) - P_pompes_tour * one_hour * sum_over(generator, P_ngen * tau_charge_gnr)
+  - name: the same for the fans
+    zero: W_vent_tour * sum_over(generator, P_ngen) - P_vent_tour * one_hour * sum_over(generator, P_ngen * tau_charge_gnr)
+  - name: machines that rest need no tower
+    when: max_over(generator, tau_charge_gnr) == 0
+    true: W_aux_am == 0
+  - name: after an hour of rest the machines share by nominal power
+    when: phi_rejet_abs == 0
+    per: generator
+    zero: W_aux_am_gnr * P_ngen_tot - W_aux_am * P_ngen
+  - name: after an hour with heat the machine that rested pays nothing
+    when: phi_rejet_gnr_previous == 0 and phi_rejet_abs != 0
+    per: generator
+    zero: W_aux_am_gnr
+  - name: only the proportions of the machines count
+    scale: { by: '2', of: [P_ngen] }
+  - name: only the proportions of the heat count
+    scale: { by: '3', of: [phi_rejet_gnr_previous] }
+  - name: twice the power, twice the electricity
+    scale: { by: '2', of: [P_pompes_tour, P_vent_tour], grows: [W_pompes_tour, W_vent_tour, W_aux_am, W_aux_am_gnr] }
+  - name: more load never needs less electricity
+    rises: { by: '0.1', of: [tau_charge_gnr] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

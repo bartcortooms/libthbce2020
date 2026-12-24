@@ -1,0 +1,339 @@
+id: ground-water-loop
+title: Fresh air warmed or cooled by water from the ground
+version: 0.1.2
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.9.3.2.2 to 6.9.3.2.4 (Eqs. 735 to 749), with Eqs. 415 to 417, 489 to 491 and 659 to 661
+  sheet: 6.9 C_VEN_Puits_hydraulique
+summary: >
+  A ground water loop (puits hydraulique) pumps water with antifreeze through a long pipe in the ground, and then through a coil in front of a ventilation unit. In summer the ground cools the fresh air in this way, without a cooling machine. In winter it warms it. The pump rests when that does not help.
+  This component gives, for one hour, the temperature of the fresh air behind the coil and the electricity of the pump.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per loop and per hour, with all units that it serves. ground-temperature gives the temperature of the ground: Eqs. 732 to 734 (p. 444) are its Eqs. 719 to 721, and Table 72 is its Table 70. coil-of-a-ground-water-loop gives the two efficiencies of the coil of each unit.
+  theta_an is the temperature of the fresh air that enters the unit, in the place of theta_ext, as with ground-duct. A unit has a duct or a loop, never both (Eq. 386, p. 359).
+  In each hour, first do the run flow-of-the-previous-hour. A unit that just blows air in uses its result. A balanced unit uses it to find its flow, and then takes theta_an of the run flow-of-this-hour for all that follows. Count the electricity of the pump once: from the second run if any unit is balanced.
+  A unit that heats or cools the rooms with its air gets a new flow once that need is known. Then a third run follows with that flow, and its electricity counts for the part of the hour in which the unit heats or cools (pp. 389 and 395). This specification has one such unit, in balanced-ventilation-with-a-heat-pump. Its second calculation takes outdoor air: see the reading fresh-air-from-a-ground-duct there. A balanced unit of a dwelling has no such part.
+  W_elec_PH_S goes to the auxiliaries of ventilation (p. 448): Eqs. 570 (p. 386) and 618 (p. 395) add it to the electricity of the fans.
+  Stronger ventilation in summer changes the air flow and the efficiency of the coil that are given here, not the equations. It also runs in every hour outside the heating season in which the pump runs, see the reading stronger-ventilation-with-the-pump. The order is ours: run this component with the flows of the hour before (p. 364), then take the larger flows and fan powers if Q_PH is above 0, and calculate the temperature of the fresh air with them (p. 376).
+  Only the temperature of the air changes, never its humidity: the text has no equation for water that condenses in the coil. The efficiency of the coil stays the same at every flow (Eqs. 416 and 490).
+
+indexes:
+  unit: { meaning: a ventilation unit with a coil on this loop }
+
+constants:
+  rho_eau_gl: { unit: kg/m**3, value: '1040', table: '71', page: 443, meaning: 'density of the water with antifreeze, 25 % glycol (p. 446)' }
+  lambda_eau_gl: { unit: W/(m*K), value: '0.496', table: '71', page: 443, meaning: its thermal conductivity }
+  mu_eau_gl: { unit: kg/(m*s), value: '0.001516', table: '71', page: 443, meaning: its dynamic viscosity }
+  Cp_eau_gl: { unit: J/(kg*K), value: '3751', table: '71', page: 443, meaning: its specific heat }
+  Cp_air: { unit: J/(kg*K), value: '1004', table: '71', page: 443, meaning: 'specific heat of the air. The sheets of the ventilation have 1006 (pp. 352 and 403)' }
+  s_per_h: { unit: s/h, value: '3600', eq: '737, 743 and 745', page: '445, 446', meaning: 'the printed 3600. See the reading unit-of-the-flow' }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. Eq. 748 sets an energy in Wh equal to a power in W' }
+  Nu_0: { unit: '1', value: '0.023', eq: '745', page: 446, meaning: 'the printed 0.023. The names of these three constants are ours' }
+  n_Re: { unit: '1', value: '0.8', eq: '745', page: 446, meaning: 'the printed exponent 0.8' }
+  n_Pr: { unit: '1', value: '0.30', eq: '745', page: 446, meaning: 'the printed exponent 0.30. The sheet uses it for warming and for cooling water' }
+
+inputs:
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }
+  theta_sol: { unit: degC, from: ground-temperature, meaning: 'temperature of the ground around the pipe, for the depth of the pipe (Eq. 734, p. 444). Eqs. 741 and 742 print it θg' }
+  q_m_air_neuf: { unit: kg/s, per: unit, meaning: 'mass of fresh air that the unit takes in, 0 or more, leaks of the supply ducts included. For balanced ventilation of a dwelling it is Eq. 432 (p. 368), which balanced-ventilation-of-a-dwelling calculates as q_m_sou_cond. For a unit that only blows air in it is q_m_air_neuf of supply-fan, of the hour before. Which hour it belongs to depends on the run. The text gives no value for the hour before the first one of the year. Take the flow of the first hour itself then, as for ground-duct' }
+  Aut_ch: { unit: '1', per: unit, from: season-of-a-network, meaning: '1 in the heating season of the unit, otherwise 0' }
+  epsilon_batt_PH_ch: { unit: '1', per: unit, from: coil-of-a-ground-water-loop, meaning: efficiency of the coil of the unit when it warms }
+  epsilon_batt_PH_fr: { unit: '1', per: unit, from: coil-of-a-ground-water-loop, meaning: the same when it cools }
+  Q_PH_max: { unit: m**3/h, meaning: 'water that the pump moves when it runs (Table 71, p. 441). See the reading unit-of-the-flow' }
+  P_PH_max: { unit: W, meaning: 'electric power of the pump when it runs (Table 71, p. 441)' }
+  L_puits: { unit: m, meaning: 'length of the pipe in the ground (Table 71, p. 441). The equations know one pipe, through which all the water flows' }
+  d_i: { unit: m, meaning: 'its inner diameter (Table 71, p. 441)' }
+  e_p: { unit: m, meaning: 'thickness of its wall (Table 71, p. 441)' }
+  lambda_tube: { unit: W/(m*K), meaning: 'thermal conductivity of its wall (Table 71, p. 441)' }
+  type_gest_PH: { unit: choice, one_of: [outdoor, outdoor-and-outlet], meaning: 'what steers the pump: the outdoor temperature only (0), or also that of the water from the ground (1). Table 71 (pp. 441 and 442) numbers them 2 and 3, but gives 0 and 1 as limits, and Eqs. 746 and 747 use 0 for the first' }
+  theta_ext_arret_PH_hiver: { unit: degC, meaning: 'in the heating season the pump runs only if it is colder than this outdoors (p. 446). Table 71 starts at 0 °C (p. 442), which we do not enforce' }
+  theta_ext_arret_PH_ete: { unit: degC, meaning: 'in the rest of the year the pump runs only if it is warmer than this outdoors (p. 447). See the reading limit-outside-the-heating-season' }
+
+runs:
+  flow-of-the-previous-hour: { page: '364, 409', meaning: 'q_m_air_neuf is the fresh air of the hour before, and everything else belongs to this hour. It is the first temperature for a balanced unit (Eq. 415) and the only one for a unit that just blows air in (Eq. 659). For such a unit Eq. 749 then shares the pump by the flow of the hour before, although p. 447 speaks of this hour. With one unit that makes no difference. The names of the runs are ours' }
+  flow-of-this-hour: { page: '376, 377', meaning: 'q_m_air_neuf is the fresh air of this hour. A balanced unit takes the temperature again, with Eq. 489, once its flow is known' }
+
+equations:
+  q_m_air_tot: { unit: kg/s, eq: '735', page: 445, is: 'sum_over(unit, q_m_air_neuf)', meaning: 'fresh air through all coils, printed qm,air-neuf without S' }
+  DC_airneuf: { unit: W/K, eq: '736', page: 445, is: q_m_air_tot * Cp_air, meaning: heat that this air carries per kelvin }
+  DC_eaugly: { unit: W/K, eq: '737', page: 445, is: Q_PH_max * rho_eau_gl * Cp_eau_gl / s_per_h, meaning: heat that the water carries per kelvin when the pump runs }
+  Rdc: { unit: '1', eq: '738', page: 445, is: 'min(DC_airneuf, DC_eaugly) / max(DC_airneuf, DC_eaugly)', meaning: 'ratio of the two. See the reading ratio-of-the-flows' }
+  en_chauffage: { unit: '1', basis: 'The sentence on the heating period, p. 446', is: 'max_over(unit, Aut_ch)', meaning: '1 if at least one unit is in its heating season. The name is ours' }
+  epsilon_batt_S: { unit: '1', per: unit, eq: '416, 490, 660, 740', page: '364, 377, 409, 445', is: epsilon_batt_PH_ch if Aut_ch == 1 else epsilon_batt_PH_fr, meaning: 'efficiency of the coil of the unit in this season. Eqs. 415 and 659 print it for the hour before, but Eqs. 416 and 660 take it from the season of this hour' }
+  epsilon_batt_libre: { unit: '1', eq: '739', page: 445, is: 'sum_over(unit, q_m_air_neuf * epsilon_batt_S) / q_m_air_tot * Rdc if q_m_air_tot > 0 * q_m_air_tot else 0', meaning: 'the part of the difference between water and outdoor air that the water makes up in the coils, before any limit. The name is ours. Without air the page has no value, and the 0 is ours: the water keeps its temperature' }
+  epsilon_batt: { unit: '1', eq: '739', page: 445, is: epsilon_batt_libre, meaning: 'the same as Eq. 741 uses it. See the reading ratio-of-the-flows' }
+  epsilon_air_S: { unit: '1', per: unit, basis: 'Ours, for the reading ratio-of-the-flows', is: epsilon_batt_S, meaning: 'the part of the difference between outdoor air and water that the air of this unit makes up, printed εbatt-PH in Eqs. 415, 489 and 659' }
+  h_i:
+    unit: W/(m**2*K)
+    eq: '745'
+    page: 446
+    is: >
+      Nu_0 * (lambda_eau_gl / d_i) * (rho_eau_gl * (4 * Q_PH_max / (s_per_h * pi() * d_i)) / mu_eau_gl)**n_Re
+      * (mu_eau_gl * Cp_eau_gl / lambda_eau_gl)**n_Pr
+    meaning: 'heat that the water exchanges with the inside of the pipe, per m² and kelvin. Table 71 prints W/(m.K), but Eq. 744 multiplies it by π × di. It takes the flow as turbulent, also where it is not (p. 445)'
+  R_tube: { unit: m*K/W, eq: '744', page: 445, is: 1 / (2 * pi() * lambda_tube) * log((d_i + 2 * e_p) / d_i), meaning: 'resistance of the wall of one metre of pipe, the first term of Eq. 744. The name is ours' }
+  U_g: { unit: W/(m*K), eq: '744', page: 445, is: 1 / (R_tube + 1 / (pi() * d_i * h_i)), meaning: heat that one metre of pipe exchanges with the ground per kelvin }
+  epsilon_soleau: { unit: '1', eq: '743', page: 445, is: 1 - exp(-s_per_h * U_g * L_puits / (Q_PH_max * rho_eau_gl * Cp_eau_gl)), meaning: the part of the difference between ground and water that the water makes up in the pipe }
+  theta_eau_in_PH: { unit: degC, eq: '741', page: 445, is: ((epsilon_soleau - epsilon_batt * epsilon_soleau) * theta_sol + epsilon_batt * theta_ext) / (epsilon_soleau + epsilon_batt - epsilon_batt * epsilon_soleau), meaning: 'water that comes from the coils and enters the ground, if the pump runs' }
+  theta_eau_out_PH: { unit: degC, eq: '742', page: 445, is: theta_eau_in_PH + epsilon_soleau * (theta_sol - theta_eau_in_PH), meaning: 'water that comes from the ground to the coils, if the pump runs. It is calculated in every hour (p. 445)' }
+  seuil: { unit: degC, eq: 746 and 747, page: 447, is: theta_ext_arret_PH_hiver, meaning: 'the outdoor temperature that the control compares with. Both equations print that of winter. The name is ours. See the reading limit-outside-the-heating-season' }
+  marche:
+    unit: '1'
+    eq: 746 and 747
+    page: 447
+    is: >
+      1 if en_chauffage == 1 and theta_ext < seuil and (type_gest_PH == 'outdoor' or theta_ext < theta_eau_out_PH)
+      or en_chauffage == 0 and theta_ext > seuil and (type_gest_PH == 'outdoor' or theta_ext > theta_eau_out_PH) else 0
+    meaning: '1 if the pump runs: in the heating season below the limit, in the rest of the year above it, and with the second kind of control only if the water helps. The name is ours'
+  Q_PH: { unit: m**3/h, eq: 746 and 747, page: 447, is: Q_PH_max * marche, meaning: water that the pump moves in this hour }
+  theta_an: { unit: degC, per: unit, eq: '415, 417, 489, 491, 659 and 661', page: '364, 377, 409', is: theta_ext + epsilon_air_S * (theta_eau_out_PH - theta_ext) if marche == 1 else theta_ext, meaning: temperature of the fresh air that enters the unit }
+  W_elec_PH: { unit: Wh, eq: '748', page: 447, is: P_PH_max * one_hour * marche, meaning: electricity of the pump in this hour }
+  n_units: { unit: '1', basis: 'Ours, for the reading pump-without-air', is: 'sum_over(unit, 1)', meaning: number of units on the loop }
+  W_elec_PH_S:
+    unit: Wh
+    per: unit
+    eq: '749'
+    page: 448
+    is: W_elec_PH * q_m_air_neuf / q_m_air_tot if q_m_air_tot > 0 * q_m_air_tot else W_elec_PH / n_units
+    meaning: 'the part of each unit. See the reading pump-without-air'
+
+outputs: [theta_an, theta_eau_in_PH, theta_eau_out_PH, Q_PH, W_elec_PH, W_elec_PH_S]
+
+readings:
+  ratio-of-the-flows:
+    kind: error
+    question: What if the air carries more heat per kelvin than the water?
+    where: Eq. 738 with Eq. 739, p. 445, against Eq. 415, p. 364, and the balance that Eqs. 741 and 742 rest on
+    options:
+      as-printed:
+        says: The smaller of the two is divided by the larger, whichever it is.
+        effect: as-printed
+      air-over-water:
+        says: The air is always divided by the water, so that the water gives the heat that the air takes. If that would be more than the water can give, both get what it can give at most.
+        sets:
+          Rdc: DC_airneuf / DC_eaugly
+          epsilon_batt: min(1, epsilon_batt_libre)
+          epsilon_air_S: epsilon_batt_S / max(1, epsilon_batt_libre)
+      air-over-water-without-a-limit:
+        says: The air is always divided by the water, and nothing else changes. With very little water it leaves the coils warmer than the air that warms it.
+        sets:
+          Rdc: DC_airneuf / DC_eaugly
+      part-of-the-smaller-flow:
+        says: The efficiency counts for the smaller of the two flows, on both sides. This also closes the balance.
+        sets:
+          Rdc: min(DC_airneuf, DC_eaugly) / DC_eaugly
+          epsilon_air_S: epsilon_batt_S * (min(DC_airneuf, DC_eaugly) / DC_airneuf if q_m_air_tot > 0 * q_m_air_tot else 1)
+    chosen: air-over-water
+    because: >
+      Reason C, conservation of energy. Equation 415 warms the air by εbatt,S × (θeau-out − θext), so the air takes εbatt,S × DCair × (θeau-out − θext). The water cools by εbatt × (θeau-out − θext), and Eq. 741 follows from that. Both amounts are equal only if εbatt is εbatt,S × DCair / DCeau. That is Eq. 739 as long as the water carries more, which is the usual case, and the options are then equal.
+      With twice as much air as water, the printed ratio makes the water give a quarter of the heat that the air takes. Page 445 says that these relations are based on the balance of the loop. The limit is needed because the water cannot get warmer than the air that warms it. It acts only when εbatt,S × DCair is more than DCeau.
+      Against it, the print is clear and can be calculated, Table 71 (p. 443) names a ratio of the smallest to the largest flow, and no page prints the limit. The efficiency could also count for the smaller flow, but Eqs. 402 and 407 (pp. 361 and 362) define it by the air. Three judges who saw only the pages chose this apart from each other, 65, 82 and 75 % sure. The third also saw the option with the smaller flow, which would lower the efficiency for the air more than the balance asks.
+    status: Shown from the balance. No official correction known. No effect while the water carries more heat per kelvin than the air.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: as-printed
+      against: 'Eq. 738 (p. 445) clearly divides the smaller by the larger, and Table 71 (p. 443) describes such a ratio.'
+  limit-outside-the-heating-season:
+    kind: contradiction
+    question: Which limit applies outside the heating season?
+    where: Eq. 747, p. 447, against the text above it, p. 446 and Figure 2
+    options:
+      as-printed:
+        says: That of winter, as Eq. 747 prints it.
+        effect: as-printed
+      summer:
+        says: That of summer.
+        sets:
+          seuil: theta_ext_arret_PH_hiver if en_chauffage == 1 else theta_ext_arret_PH_ete
+    chosen: summer
+    because: >
+      Reason A. The text above the equation names the limit of summer, p. 446 says that the two limits serve the two parts of the year, and the figure there draws both. As printed, the input for summer would have no use. Against it, the equation is clear, and Eq. 730 (p. 439) for the air duct prints the same. The same choice as in ground-duct. Two judges who saw only the pages chose this apart from each other, 96 and 94 % sure.
+    status: No official correction known. The text of pp. 446 and 447 is clear.
+  side-of-the-summer-limit:
+    kind: contradiction
+    question: Outside the heating season, does the pump run above the limit or below it?
+    where: Table 71, p. 442, against Eq. 747, Figure 2 and the text of p. 447
+    options:
+      above:
+        says: Above it.
+      below:
+        says: Below it. The table calls it the temperature above which the pump may stop.
+        effect: not-calculated
+    chosen: above
+    because: The text, the equation and the figure agree, and the loop is there to cool when it is hot. The table has the same words for both limits. They are right for that of winter. Two judges who saw only the pages chose this apart from each other, 95 and 96 % sure.
+    status: Settled by pp. 446 and 447.
+  unit-of-the-flow:
+    kind: contradiction
+    question: Is the flow of the pump in m³/h or in m³/s?
+    where: Table 71, p. 441, against Eqs. 737, 743 and 745, pp. 445 and 446
+    options:
+      per-hour:
+        says: In m³/h.
+      per-second:
+        says: In m³/s, as the table says. Multiply it by 3600 before it is given here.
+        effect: elsewhere
+        in: caller
+    chosen: per-hour
+    because: >
+      All three equations divide by 3600, so they need m³/h, and the table itself has m³/h for the flow QPH(h), which is this one when the pump runs. Two judges who saw only the pages chose this too, 96 and 97 % sure. The input decides, so no formula changes.
+    status: The equations settle it.
+  exponent-in-the-season:
+    kind: wording
+    question: Does the exponent of Eq. 745 change with the season?
+    where: The sentence above Eq. 745, pp. 445 and 446
+    options:
+      one-exponent:
+        says: No. It is 0.30 for water that cools and for water that warms.
+      by-season:
+        says: Yes. It is 0.40 in the heating season, when the ground warms the water, as in a well-known pair of formulas.
+        sets:
+          h_i: >
+            Nu_0 * (lambda_eau_gl / d_i) * (rho_eau_gl * (4 * Q_PH_max / (s_per_h * pi() * d_i)) / mu_eau_gl)**n_Re
+            * (mu_eau_gl * Cp_eau_gl / lambda_eau_gl)**(4 / 10 if en_chauffage == 1 else n_Pr)
+    chosen: one-exponent
+    because: The sentence speaks of a formula for a fluid that cools or warms according to the season, but it gives one formula with one number. The wall of the pipe resists much more than the water, so the choice changes the heat little, by about 0.1 % with a pipe of 100 m and 0.4 % with one of 30 m.
+    status: The equation settles it.
+  season-of-the-coil:
+    kind: wording
+    question: If the units on one loop have different seasons, which efficiency has the coil of each?
+    where: Eq. 740, p. 445, with the sentence above it
+    options:
+      own-season:
+        says: That of the season of its own unit.
+      season-of-the-loop:
+        says: That of the loop, which is in its heating season if one unit is.
+        sets:
+          epsilon_batt_S: epsilon_batt_PH_ch if en_chauffage == 1 else epsilon_batt_PH_fr
+    chosen: own-season
+    because: >
+      Equation 740 prints the season without S, but the sentence above it speaks of the coils of each unit in the season, and Eqs. 416 and 490 use the season of the unit for the same number. The loop as a whole has its own rule, for the pump only (p. 446).
+    status: No official answer known. No effect with one unit, or with the efficiency by default.
+  hour-of-the-control:
+    kind: contradiction
+    question: Does the control look at the outdoor temperature of this hour or of the hour before?
+    where: Eqs. 746 and 747, p. 447, against Figure 2, p. 446
+    options:
+      this-hour:
+        says: Of this hour.
+      hour-before:
+        says: Of the hour before, as the axis of the figure says. This is not calculated here.
+        effect: not-calculated
+    chosen: this-hour
+    because: >
+      Both equations and the text of pp. 446 and 447 use this hour, and p. 440 says that the control follows the temperatures of the same step. The caption of the figure names yet another temperature, that of the building, which no equation has. The drawing agrees with the equations in all else. Two judges who saw only the pages chose this apart from each other, both 93 % sure.
+    status: The equations settle it. No official correction known.
+  stronger-ventilation-with-the-pump:
+    kind: gap
+    question: When does a unit with stronger ventilation in summer blow more air because of the loop?
+    where: Page 440, against sheet 6.12, pp. 466 to 468, and Eq. 419, p. 365
+    options:
+      by-its-own-rule:
+        says: When the rule for stronger ventilation says so. The loop does not start it.
+        effect: elsewhere
+        in: caller
+      whenever-the-pump-runs:
+        says: In every hour outside the heating season in which the pump runs, besides the hours of its own rule. Your caller gives the larger flow.
+    chosen: whenever-the-pump-runs
+    because: >
+      Reason A. The tables on pp. 347 and 402 define this kind of stronger ventilation as synchronised with the pump of the loop, pp. 361 and 406 repeat it beside the equations of the coil, and p. 440 says that the flows and the fan powers of stronger ventilation then apply. It can triple the air on a hot day. The loop takes the flows of the hour before (p. 364), so nothing runs in a circle. The rule that opens the bypass stays as it is (p. 440). The input decides, so no formula changes.
+      Against it, no equation does this: Eqs. 419, 775 and 779 look only at the mark of Eq. 766, which follows the clock and the temperatures. A judge who saw only the pages chose this, 80 % sure.
+    status: No official answer known. No effect without stronger ventilation.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: by-its-own-rule
+      against: 'Eqs. 419 (p. 365), 775 (p. 468) and 779 (p. 469) apply the larger flow and power only with the mark of Eq. 766, which does not look at the pump.'
+  pump-of-a-unit-that-only-blows-air-in:
+    kind: gap
+    question: Does the electricity of the pump count for a unit that only blows air in?
+    where: Pages 409 and 448, against Eqs. 645 and 646
+    options:
+      added:
+        says: Yes. Add it to the electricity of the fan.
+      left-out:
+        says: No. Those equations hold the fan only.
+        effect: elsewhere
+        in: caller
+    chosen: added
+    because: >
+      Page 448 says that the electricity of the pump is counted with that of the unit, and p. 409 hands it over. Equation 618 (p. 395) adds it for balanced units. Without it the pump would be free.
+    status: Settled by p. 448, although no equation of that sheet shows it.
+  pump-without-air:
+    kind: gap
+    question: What if the pump runs in an hour in which no unit takes air?
+    where: Eqs. 746 to 749, pp. 447 and 448
+    options:
+      equal-parts:
+        says: It uses its electricity, and the units share it equally.
+      nothing:
+        says: No unit pays for it, so it is not counted.
+        sets:
+          W_elec_PH_S: W_elec_PH * q_m_air_neuf / q_m_air_tot if q_m_air_tot > 0 * q_m_air_tot else 0 * W_elec_PH
+      pump-rests:
+        says: The pump stops when there is no air.
+        sets:
+          marche: >
+            1 if q_m_air_tot > 0 * q_m_air_tot and (en_chauffage == 1 and theta_ext < seuil and (type_gest_PH == 'outdoor' or theta_ext < theta_eau_out_PH)
+            or en_chauffage == 0 and theta_ext > seuil and (type_gest_PH == 'outdoor' or theta_ext > theta_eau_out_PH)) else 0
+    chosen: equal-parts
+    because: >
+      The equations for the pump do not look at the air, so it runs and uses its power. Equation 749 then divides 0 by 0. For a single unit the share is 1 at any flow, however small, and equal parts keep that. They also lose no electricity. Against it, a real pump would have no reason to run.
+    status: No official answer known. No effect while air flows, as in homes, whose ventilation always runs.
+
+domain:
+  - { require: count(unit) >= 1, because: a loop serves at least one unit }
+  - { require: q_m_air_neuf >= 0, per: unit, because: the unit takes air in }
+  - { require: Aut_ch == 0 or Aut_ch == 1, per: unit, because: it says yes or no }
+  - { require: epsilon_batt_PH_ch >= 0 and epsilon_batt_PH_ch <= 1, per: unit, because: 'p. 351 gives 0 to 1' }
+  - { require: epsilon_batt_PH_fr >= 0 and epsilon_batt_PH_fr <= 1, per: unit, because: 'p. 351 gives 0 to 1' }
+  - { require: Q_PH_max > 0 and d_i > 0 and lambda_tube > 0, because: the equations divide by them }
+  - { require: L_puits >= 0, because: 'Table 71, p. 441, starts at 0' }
+  - { require: epsilon_soleau > 0 or epsilon_batt > 0, because: 'Eq. 741 divides by 0 without a pipe and without air' }
+  - { require: e_p >= 0 and P_PH_max >= 0, because: 'Table 71, p. 441, starts at 0' }
+
+properties:
+  - name: the air behind the coils has gained the heat that the water lost there
+    when: marche == 1
+    zero: sum_over(unit, q_m_air_neuf * Cp_air * (theta_an - theta_ext)) - DC_eaugly * (theta_eau_out_PH - theta_eau_in_PH)
+  - name: the heat that the ground gives is the heat that the air takes
+    zero: DC_eaugly * (theta_eau_out_PH - theta_eau_in_PH) - Cp_air * sum_over(unit, q_m_air_neuf * epsilon_air_S) * (theta_eau_out_PH - theta_ext)
+  - name: the water from the ground lies between the ground and the outdoor air
+    true: (theta_eau_out_PH - theta_ext) * (theta_sol - theta_ext) >= 0 * (theta_sol - theta_ext)**2 and abs(theta_eau_out_PH - theta_ext) <= abs(theta_sol - theta_ext) * 1.000000001
+  - name: water in and out of the pipe
+    zero: theta_eau_out_PH - theta_sol - (theta_eau_in_PH - theta_sol) * exp(-U_g * L_puits / DC_eaugly)
+  - name: the water in the coils stays between the outdoor air and the water from the ground
+    true: abs(theta_eau_in_PH - theta_ext) <= abs(theta_eau_out_PH - theta_ext) * 1.000000001 + abs(theta_sol - theta_ext) / 10**9
+  - name: the units pay for the pump together
+    zero: sum_over(unit, W_elec_PH_S) - W_elec_PH
+  - name: a pump that rests changes nothing and costs nothing
+    when: Q_PH == 0 * Q_PH
+    per: unit
+    true: theta_an == theta_ext and W_elec_PH_S == 0
+  - name: in the heating season the pump rests in mild weather
+    when: max_over(unit, Aut_ch) == 1 and theta_ext >= theta_ext_arret_PH_hiver
+    true: Q_PH == 0 * Q_PH
+  - name: in the rest of the year the pump rests in cool weather
+    when: max_over(unit, Aut_ch) == 0 and theta_ext <= theta_ext_arret_PH_ete
+    true: Q_PH == 0 * Q_PH
+  - name: with the second kind of control the loop never cools in winter
+    when: "type_gest_PH == 'outdoor-and-outlet' and en_chauffage == 1"
+    per: unit
+    true: theta_an >= theta_ext
+  - name: nor does it warm in summer
+    when: "type_gest_PH == 'outdoor-and-outlet' and en_chauffage == 0"
+    per: unit
+    true: theta_an <= theta_ext
+  - name: warmer ground never gives colder water
+    rises: { by: '1', of: [theta_sol], outputs: [theta_eau_in_PH, theta_eau_out_PH] }
+  - name: on another scale of temperature all temperatures move by as much
+    shift: { by: '7', of: [theta_ext, theta_sol, theta_ext_arret_PH_hiver, theta_ext_arret_PH_ete], outputs: [theta_an, theta_eau_in_PH, theta_eau_out_PH] }
+  - name: twice the power of the pump, twice the electricity
+    scale: { by: '2', of: [P_PH_max], grows: [W_elec_PH, W_elec_PH_S] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

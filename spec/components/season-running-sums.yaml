@@ -1,6 +1,6 @@
 id: season-running-sums
 title: Needs and discomfort of the last four weeks
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -13,6 +13,7 @@ source:
 summary: >
   A season starts when the rooms have been too cold or too warm for long enough, and ends when almost no heat or cold is needed any more. This component keeps the four numbers behind that, each
   over up to 28 days: degree-hours too cold and too warm, and the mean need of heat and of cold in Wh per m² and hour. It says which numbers run on a day, when they start again and how they grow.
+how_often: { is: day-at-nine, page: 86 }
 how_to_use: >
   Run it once per group and per day j, at 9 h legal time, after season-day-totals. Pass the results to season-of-the-day, and the eight running values to the next day under the names that end in _1.
   Each line of the list is one day from nine to nine. The line with age 0 ended just now and started at 9 h on day j − 1. It carries the permissions Aut_ch_pro and Aut_ch_eff of day j − 1, which held during it.
@@ -23,7 +24,7 @@ how_to_use: >
   So add up the most recent days afresh each day, which gives the same with the chosen readings, or take a result that only rounding brought below 0 as 0. The hours and the numbers of days are whole numbers and stay exact.
 
 indexes:
-  day: { meaning: 'one past day, from 9 h to 9 h legal time. Give the last 29, or all since 9 h on day 1 if there are fewer' }
+  day: { meaning: 'one past day, from 9 h to 9 h legal time. Give the last 29, or all since 9 h on day 1 if there are fewer', window: [-29, -1] }
 
 constants:
   h_semaines_4: { unit: '1', value: '672', eq: '71, 72, 75, 85, 86', page: '87, 92', meaning: hours in 28 days }
@@ -44,15 +45,15 @@ inputs:
   Aut_ch_eff: { unit: '1', per: day, from: running-season-of-a-group, meaning: '1 if the heating really could run then, otherwise 0. For the line of day j − 1 it is the value set on day j − 1, also if the next day sets another before 9 h. It can stay on because of other groups on the same generator (p. 551)' }
 
 state:
-  Nb_redemarrage_1: { unit: '1', from: season-of-the-day.Nb_redemarrage, meaning: 'restarts of the heating this spring, up to yesterday', initial: '0. The text does not print it' }
-  Nb_j_integration_ch_1: { unit: '1', from: season-running-sums.Nb_j_integration_ch, meaning: yesterday's Nb_j_integration_ch, initial: '0, our convention for a sum that has not started. It holds for all states below' }
-  Nb_h_occ_somme_ch_1: { unit: h, from: season-running-sums.Nb_h_occ_somme_ch, meaning: yesterday's Nb_h_occ_somme_ch, initial: '0' }
-  MG_dh_ch_1: { unit: K*h, from: season-running-sums.MG_dh_ch, meaning: yesterday's MG_dh_ch, initial: '0' }
-  Nb_h_total_somme_ch_1: { unit: '1', from: season-running-sums.Nb_h_total_somme_ch, meaning: yesterday's Nb_h_total_somme_ch, initial: '0' }
-  MG_bch_1: { unit: Wh/m**2, from: season-running-sums.MG_bch, meaning: yesterday's MG_bch, initial: '0' }
-  Nb_h_occ_somme_fr_1: { unit: h, from: season-running-sums.Nb_h_occ_somme_fr, meaning: yesterday's Nb_h_occ_somme_fr, initial: '0' }
-  MG_dh_fr_1: { unit: K*h, from: season-running-sums.MG_dh_fr, meaning: yesterday's MG_dh_fr, initial: '0' }
-  MG_bfr_1: { unit: Wh/m**2, from: season-running-sums.MG_bfr, meaning: yesterday's MG_bfr, initial: '0' }
+  Nb_redemarrage_1: { unit: '1', from: season-of-the-day.Nb_redemarrage, step: day, meaning: 'restarts of the heating this spring, up to yesterday', initial: { is: 0, because: The text does not print it } }
+  Nb_j_integration_ch_1: { unit: '1', from: season-running-sums.Nb_j_integration_ch, step: day, meaning: yesterday's Nb_j_integration_ch, initial: { is: 0, because: our convention for a sum that has not started. It holds for all states below } }
+  Nb_h_occ_somme_ch_1: { unit: h, from: season-running-sums.Nb_h_occ_somme_ch, step: day, meaning: yesterday's Nb_h_occ_somme_ch, initial: { is: 0 } }
+  MG_dh_ch_1: { unit: K*h, from: season-running-sums.MG_dh_ch, step: day, meaning: yesterday's MG_dh_ch, initial: { is: 0 } }
+  Nb_h_total_somme_ch_1: { unit: '1', from: season-running-sums.Nb_h_total_somme_ch, step: day, meaning: yesterday's Nb_h_total_somme_ch, initial: { is: 0 } }
+  MG_bch_1: { unit: Wh/m**2, from: season-running-sums.MG_bch, step: day, meaning: yesterday's MG_bch, initial: { is: 0 } }
+  Nb_h_occ_somme_fr_1: { unit: h, from: season-running-sums.Nb_h_occ_somme_fr, step: day, meaning: yesterday's Nb_h_occ_somme_fr, initial: { is: 0 } }
+  MG_dh_fr_1: { unit: K*h, from: season-running-sums.MG_dh_fr, step: day, meaning: yesterday's MG_dh_fr, initial: { is: 0 } }
+  MG_bfr_1: { unit: Wh/m**2, from: season-running-sums.MG_bfr, step: day, meaning: yesterday's MG_bfr, initial: { is: 0 } }
 
 equations:
   pro_j1: { unit: '1', basis: 'Aut_ch_pro(j − 1), pp. 86–88', is: 'sum_over(day, Aut_ch_pro if age == 0 else 0)', meaning: 'yesterday''s permission of the group. This name and the next four are ours' }
@@ -144,6 +145,7 @@ readings:
     options:
       as-printed:
         says: The day from 9 h of day j − 28 to 9 h of day j − 27.
+        effect: as-printed
       the-oldest:
         says: The day before that one, from 9 h of day j − 29 to 9 h of day j − 28.
         sets:
@@ -162,6 +164,7 @@ readings:
     options:
       as-printed:
         says: One day, from 9 h of day j − 1, divided by the 168 hours of a week.
+        effect: as-printed
       seven-days:
         says: Seven days, from 9 h of day j − 7, divided by 168.
         sets:
@@ -180,6 +183,7 @@ readings:
       one-day-and-three-weeks:
         says: >
           One day on day 8, as Eq. 82 prints, and one more on each of the next 21 days. That makes 22 days, not four weeks. From day 30 on Eq. 84 takes away days that were never added.
+        effect: as-printed
       one-week:
         says: The seven days since 9 h on day 1. Three more weeks make 28 days on day 29.
         sets:
@@ -195,6 +199,11 @@ readings:
       so the sum stays short by them until day 182, and can fall below 0. Nb_j_integration_fr then counts days that it no longer holds.
     in_2012: Eq. 70, p. 89, starts with the week before day 8 and the occupied hours of an ordinary week.
     status: No official answer known. The previous official text supports the choice.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: one-day-until-four-weeks
+      against: 'Eq. 82 (p. 91) starts the sum with one day in both of its lines, as the matching sum for cold hours does. We start with a week.'
   start-of-the-restart-sum:
     kind: contradiction
     question: After heating stops in spring, from which day are the degree-hours too cold added up?
@@ -214,6 +223,11 @@ readings:
       The page does not say what happens if other groups make the heating run again and it then stops once more (Th-C). Here the sum then starts afresh.
     in_2012: The method has no restart.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: one-day-after
+      against: 'Page 86 also says that the sum is calculated when the need to restart is examined. Eq. 78 (p. 88) makes that test one day earlier than our sum starts.'
   cold-sum-in-the-comfort-period:
     kind: gap
     question: In Th-D, does the sum of degree-hours too cold go on through the days of the adaptive comfort period?
@@ -223,6 +237,7 @@ readings:
         says: Yes. It runs on every day on which the heating is off and could start again, whatever the reason.
       starts-afresh:
         says: No. It stops in the period and starts with one day after it. This component does not know the period, so the option is not calculated.
+        effect: not-calculated
     chosen: goes-on
     because: >
       The two situations on p. 86 are heating that is off in spring and the time from day 253 until heating starts. Neither mentions the period. With this choice heating can come back on the first day after the period, because of cold
@@ -240,6 +255,7 @@ readings:
           compte_bch: 1 if j >= 57 and j <= 182 and pro_j1 == 1 and (Nb_redemarrage_1 == 0 or jours_ch == 7) else 0
       by-the-condition:
         says: Yes, whenever Aut_ch_pro(j − 1) = 1 and Aut_ch_pro(j − 8) = 0. After a stop of a week or more that is true on each of these days. After a shorter stop it is not, and there is no mean of yesterday to go on with, so such a day is refused.
+        effect: as-printed
     chosen: not-before-a-week
     because: >
       Pages 86 and 87 say in words that the calculation starts after a week. The condition is true on that day, but also earlier. The season does not depend on the choice: Eq. 78 lets
@@ -255,10 +271,28 @@ readings:
         says: Sums, as the equations print. The threshold of 40 °C.h is one for a sum.
       means:
         says: Means, as the table and the letters MG say. No equation divides, so this option is not calculated.
+        effect: not-calculated
     chosen: sums
     because: The equations add and never divide, p. 85 and p. 90 say sum, and the unit is °C.h. The table also speaks of gaps Δθop_diff, a name that the sheet has nowhere else. They are the gaps of Eqs. 68 and 82.
     in_2012: The same table (p. 82) and the same sums (pp. 84 and 89).
     status: The equations.
+  autumn-in-a-group-heated-by-others:
+    kind: gap
+    question: How does a group get its own heating season back in autumn if the season of another group already heats it?
+    where: Eqs. 68 to 70 and 81, pp. 86 and 89, with Eqs. 839 and 840, p. 554
+    options:
+      by-its-own-cold:
+        says: Only by its own degree-hours too cold, as printed. They stay close to 0 in rooms that were heated an hour before, so its own season can stay off until the end of the year.
+      with-the-generation:
+        says: As soon as the shared generation heats it. The caller then passes the heating season to the windows and shutters of the group.
+        effect: elsewhere
+        in: caller
+    chosen: by-its-own-cold
+    because: >
+      The equations have no exception. In spring the sum waits until Aut_ch_eff is 0 (p. 86), so the text knows the case there, and in autumn it does not name it.
+      The group is heated all the same, because Aut_ch_eff follows the generation (Eq. 839). Only its windows and shutters behave as between the seasons, and season-dates finds no start of its heating.
+      Against it, p. 82 calls it the season of the group itself, and a group that takes heat from October to December has one.
+    status: No official answer known. The invented flats show it.
   clock-change:
     kind: gap
     question: What happens to the 672 hours when the clock changes?
@@ -268,6 +302,7 @@ readings:
         says: The sums run from 9 h to 9 h over 28 days. In spring that is 671 hours and in autumn 673. The divisor stays 672.
       last-672-hours:
         says: The sums run over the last 672 hours, whatever the clock says. The totals of whole days cannot give that, so it is not calculated here.
+        effect: not-calculated
     chosen: twenty-eight-days
     because: >
       The limits of the sums are in legal time and in days, and the divisor is printed as a number. Table 8 (p. 81) says both, 28 days and 672 steps. The options differ by one hour, out of 672 or, after a restart,
@@ -280,7 +315,7 @@ domain:
   - { require: A_gr > 0, because: a group has a floor }
   - { require: 'count(day) == min(29, j - 1)', because: 'all days since 9 h on day 1 must be there, up to 29' }
   - { require: age >= 0 and age < count(day) and age == floor(age), per: day, because: the days follow each other without a gap }
-  - { require: 'sum_over(day, 2 ** (-age)) == 2 - 2 ** (1 - count(day))', because: 'each age must be there once. The sum 1 + 1/2 + 1/4 + ... has this value only if all are different' }
+  - { require: distinct(age), because: each age must be there once }
   - { require: Aut_ch_pro == 0 or Aut_ch_pro == 1, per: day, because: it is an indicator }
   - { require: Aut_ch_eff == 0 or Aut_ch_eff == 1, per: day, because: it is an indicator }
   - { require: Nb_h_occ_jour >= 0 and DH_ch_jour >= 0 and DH_fr_jour >= 0 and B_ch_jour >= 0 and B_fr_jour >= 0, per: day, because: they are sums of numbers that are not negative }

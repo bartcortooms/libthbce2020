@@ -1,6 +1,6 @@
 id: heat-pump-air-source
 title: Temperature of the air that a heat pump draws on
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -13,16 +13,20 @@ source:
 summary: >
   A heat pump takes heat from air: outdoor air, the air of an unheated space, or the stale air that the ventilation throws out. The warmer that air, the less electricity it needs. This component picks the
   temperature of that air. The method calls it the upstream temperature. There is no calculation of frost on the machine: the sheet has none.
+how_often: { is: hour }
 how_to_use: >
+  For the hot water of the unit of sheet 16.19 use compact-unit-air-for-hot-water: it adds outdoor air to the stale air.
+  Not for the machine of sheet 16.6, which can mix extracted air with outdoor air: that is extract-air-heat-pump-source.
   Run it once per source and per hour, before the full-load performance of the heat pump. All machines on the same source get the same temperature (Eq. 1440, p. 926, and Eq. 1008, p. 671).
   theta_amont then goes to three places: the table of performances (Eqs. 1283 to 1288, pp. 811 and 812), the limits of use of the machine (Eq. 1296, p. 814), and for extract air heat-pump-extract-air-limit.
-  Sources of water or ground (pp. 919 to 925) are not here, nor the mixture of extract and outdoor air of one product (p. 1479). A heat pump that cools rooms uses the same three formulas.
+  Sources of water or ground (pp. 919 to 925 and 930 to 934) are not here but in heat-pump-water-source and heat-pump-soil-source, nor the mixture of extract and outdoor air of one product (p. 1479). A heat pump that cools rooms uses the same three formulas.
+  The links to heat-pump-water-heater-data hold for a heat pump water heater that was tested as a whole. For any other machine or tank, enter these inputs.
 
 inputs:
-  air: { unit: choice, one_of: [outdoor, unheated-space, extract], meaning: 'where the air comes from, printed idamont-air-type: 1, 2 or 3 (Table 243, p. 915)' }
+  air: { unit: choice, one_of: [outdoor, unheated-space, extract], from: heat-pump-water-heater-data, meaning: 'where the air comes from, printed idamont-air-type: 1, 2 or 3 (Table 243, p. 915)' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air. No effect on another source }
   theta_et: { unit: degC, from: unglazed-buffer-space, meaning: 'air temperature of the unheated space. It already includes the heat that the machine took in the hour before (Eqs. 109 to 114, p. 124). No effect on another source. Whether the space is glazed cannot be seen here, so that check is for the caller. See the readings which-machines-use-an-unheated-space and air-of-a-heated-room' }
-  T_air_extrait: { unit: degC, from: extract-fan, meaning: 'temperature of the stale air behind the fan. For a system that also blows air in it is T_air_extrait of balanced-ventilation-of-a-dwelling. One source has one ventilation system, which can serve several groups (p. 919). Without any flow in an hour it has no value (Eq. 652, p. 408): any number will do, because heat-pump-extract-air-limit then gives 0. No effect on another source. See the readings air-of-a-balanced-system and hour-of-the-stale-air' }
+  T_air_extrait: { unit: degC, from: [balanced-ventilation-with-recirculated-air.T_air_extrait_recalcule, balanced-ventilation-with-a-heat-pump.T_air_extrait_recalcule, extract-fan, balanced-ventilation-of-a-dwelling], take: one, meaning: 'temperature of the stale air behind the fan. For a system that also blows air in it is T_air_extrait of balanced-ventilation-of-a-dwelling, and for one with a heat pump T_air_extrait_recalcule of balanced-ventilation-with-a-heat-pump, or of balanced-ventilation-with-recirculated-air for a unit that recirculates air. One source has one ventilation system, which can serve several groups (p. 919). Without any flow in an hour it has no value (Eq. 652, p. 408): any number will do, because heat-pump-extract-air-limit then gives 0. No effect on another source. See the readings air-of-a-balanced-system and hour-of-the-stale-air' }
 
 equations:
   theta_amont:
@@ -44,12 +48,19 @@ readings:
         says: Behind it, as thrown out by the unit. It is colder in winter. Pass T_air_extrait of balanced-ventilation-of-a-dwelling.
       before-the-exchanger:
         says: Before it, just behind the extract fan. Pass that temperature, theta_extr2 in balanced-ventilation-of-a-dwelling.
+        effect: elsewhere
+        in: caller
     chosen: behind-the-exchanger
     because: >
       Table 61 describes θair,extrait as the temperature of the air that the unit rejects, used for machines on extract air, and Eq. 513 calculates the rejected air behind the exchanger. The sheet of the source is less exact: Table 243 speaks of the air after the effect of the
       extract fan, for both kinds of ventilation. That is complete for extraction alone, which has no exchanger. The input decides, so no formula changes.
     in_2012: Table 65 (p. 434) describes T_air_extrait as the temperature used for the machines too. Equation 1253 (p. 871) is the same as Eq. 1407.
     status: No official answer known. It does not matter for extraction alone.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: before-the-exchanger
+      against: 'The table of names for the heat pump source (p. 914) describes this air as the air after the effect of the extract fan, for both kinds of ventilation. It does not mention the heat exchanger.'
   which-machines-use-an-unheated-space:
     kind: wording
     question: Can any heat pump take its heat from any unheated space?
@@ -59,6 +70,8 @@ readings:
         says: No. Only a machine that makes hot water, and only a space that is not glazed.
       any:
         says: Yes, as Eq. 1406 has no condition. For a glazed space pass theta_et of glazed-buffer-space.
+        effect: elsewhere
+        in: caller
     chosen: hot-water-and-no-glass
     because: >
       Page 748 lists the air of an unheated space for hot water only, and p. 124 excludes glazed spaces by convention. Page 748 is about electric heat pumps, and Eq. 1406 stands in a sheet that other machines use too. The heat taken from a glazed space would be missing there, because the correction of
@@ -73,11 +86,18 @@ readings:
         says: That of the second calculation if there is one, with the mean temperature of the rooms in this hour.
       first-result:
         says: Always that of the first, with the rooms at the end of the hour before.
+        effect: elsewhere
+        in: caller
     chosen: last-result
     because: >
-      Figure 72 lists the temperature and the flow of the stale air once, among the results after both calculations. Against it, the recalculated values have a name of their own (p. 388), and the sheet of the source does not use it. The systems of extract-fan and balanced-ventilation-of-a-dwelling have one calculation only, with the
+      Figure 72 lists the temperature and the flow of the stale air once, among the results after both calculations. Against it, the recalculated values have a name of their own (p. 388), and the sheet of the source does not use it. Pages 1708 and 1712 give a heat pump in a ventilation unit the recalculated values. The systems of extract-fan and balanced-ventilation-of-a-dwelling have one calculation only, with the
       rooms at the end of the hour before. The input decides, so no formula changes.
-    status: No official answer known. It does not matter for the ventilation of a dwelling in this specification.
+    status: No official answer known. It matters only for balanced-ventilation-with-a-heat-pump, and there the text says it.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: first-result
+      against: 'Page 388 gives the values of the second calculation a name of their own. The sheet that gives the heat pump its air (p. 919) does not use that name.'
   air-of-a-heated-room:
     kind: gap
     question: What is the temperature for a heat pump water heater that stands in a heated room and takes its heat from the air there?
@@ -87,6 +107,7 @@ readings:
         says: The sheet has no such source. It is not calculated here.
       temperature-of-the-room:
         says: The indoor temperature. Not calculated here, because no page says whether it is that at the end of the hour before or the mean of this hour.
+        effect: not-calculated
     chosen: not-covered
     because: Table 243 has three kinds of air, and the second is that of a volume that is not heated. Page 748 says the same. Pages 750 and 786 speak only of ambient air, without saying which room is meant. We found no page that takes the heat of such a machine out of a heated room.
     in_2012: The same three kinds (p. 867) and the same formulas (p. 871).

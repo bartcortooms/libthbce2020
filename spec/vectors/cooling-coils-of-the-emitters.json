@@ -1,0 +1,6112 @@
+{
+ "component": "cooling-coils-of-the-emitters",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-d01",
+   "why": "817, 819, 820: progressive coil, MAX decided by the load.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -1500
+    ],
+    "Q_m_recirc": [
+     0.25
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.0
+    ],
+    "Q_m_recirc_eff": [
+     0.2
+    ],
+    "theta_batt": [
+     18.544731610338
+    ],
+    "omega_sat": [
+     0.0135258361140164
+    ]
+   }
+  },
+  {
+   "id": "reader-d02",
+   "why": "820: load too large, MAX held at theta_batt_dim; the effective flow then carries less than Q_sys_fr.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -4200.5
+    ],
+    "Q_m_recirc": [
+     0.25
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.0
+    ],
+    "Q_m_recirc_eff": [
+     0.2
+    ],
+    "theta_batt": [
+     9.0
+    ],
+    "omega_sat": [
+     0.00717386285728
+    ]
+   }
+  },
+  {
+   "id": "reader-d03",
+   "why": "820: exact equality of both terms of MAX (either gives 9).",
+   "origin": "independent-reading",
+   "given": {
+    "theta_i_mean": 24,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -3018
+    ],
+    "Q_m_recirc": [
+     0.25
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.0
+    ],
+    "Q_m_recirc_eff": [
+     0.2
+    ],
+    "theta_batt": [
+     9.0
+    ],
+    "omega_sat": [
+     0.00717386285728
+    ]
+   }
+  },
+  {
+   "id": "reader-d04a",
+   "why": "819: FB as printed, share of air TREATED.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -700
+    ],
+    "Q_m_recirc": [
+     0.25
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.0
+    ],
+    "Q_m_recirc_eff": [
+     0.2
+    ],
+    "theta_batt": [
+     22.5208747514911
+    ],
+    "omega_sat": [
+     0.0173728473275238
+    ]
+   }
+  },
+  {
+   "id": "reader-d04b",
+   "why": "819: FB as its name says, share of air NOT treated.",
+   "origin": "independent-reading",
+   "readings": {
+    "what-the-factor-multiplies": "part-that-passes-by"
+   },
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -700
+    ],
+    "Q_m_recirc": [
+     0.25
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.0
+    ],
+    "Q_m_recirc_eff": [
+     0.05
+    ],
+    "theta_batt": [
+     12.0834990059642
+    ],
+    "omega_sat": [
+     0.00885224429359308
+    ]
+   }
+  },
+  {
+   "id": "reader-d05a",
+   "why": "818: supply 7, return 12, difference entered as supply minus return.",
+   "origin": "independent-reading",
+   "readings": {
+    "mean-temperature-of-the-water": "as-printed"
+   },
+   "given": {
+    "theta_i_mean": 25.5,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -1350
+    ],
+    "Q_m_recirc": [
+     0.25
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.5
+    ],
+    "Q_m_recirc_eff": [
+     0.0838717693836978
+    ],
+    "theta_batt": [
+     9.5
+    ],
+    "omega_sat": [
+     0.00742530273340026
+    ]
+   }
+  },
+  {
+   "id": "reader-d05b",
+   "why": "818: same network, difference entered as return minus supply.",
+   "origin": "independent-reading",
+   "readings": {
+    "mean-temperature-of-the-water": "as-printed"
+   },
+   "given": {
+    "theta_i_mean": 25.5,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     5
+    ],
+    "Q_sys_fr_em": [
+     -1350
+    ],
+    "Q_m_recirc": [
+     0.25
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     4.5
+    ],
+    "Q_m_recirc_eff": [
+     0.0639023004828174
+    ],
+    "theta_batt": [
+     4.5
+    ],
+    "omega_sat": [
+     0.00522747730067721
+    ]
+   }
+  },
+  {
+   "id": "reader-d05c",
+   "why": "818: same network, mean water temperature as the text at 821 says.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_i_mean": 25.5,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     5
+    ],
+    "Q_sys_fr_em": [
+     -1350
+    ],
+    "Q_m_recirc": [
+     0.25
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.5
+    ],
+    "Q_m_recirc_eff": [
+     0.0838717693836978
+    ],
+    "theta_batt": [
+     9.5
+    ],
+    "omega_sat": [
+     0.00742530273340026
+    ]
+   }
+  },
+  {
+   "id": "reader-d06a",
+   "why": "818: supply 7, return 12, difference entered as supply minus return.",
+   "origin": "independent-reading",
+   "readings": {
+    "mean-temperature-of-the-water": "as-printed"
+   },
+   "given": {
+    "theta_i_mean": 25.5,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -1350
+    ],
+    "Q_m_recirc": [
+     0.25
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     14.5
+    ],
+    "Q_m_recirc_eff": [
+     0.121995300921742
+    ],
+    "theta_batt": [
+     14.5
+    ],
+    "omega_sat": [
+     0.0103998499979111
+    ]
+   }
+  },
+  {
+   "id": "reader-d06b",
+   "why": "818: same network, difference entered as return minus supply.",
+   "origin": "independent-reading",
+   "readings": {
+    "mean-temperature-of-the-water": "as-printed"
+   },
+   "given": {
+    "theta_i_mean": 25.5,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     5
+    ],
+    "Q_sys_fr_em": [
+     -1350
+    ],
+    "Q_m_recirc": [
+     0.25
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.5
+    ],
+    "Q_m_recirc_eff": [
+     0.0838717693836978
+    ],
+    "theta_batt": [
+     9.5
+    ],
+    "omega_sat": [
+     0.00742530273340026
+    ]
+   }
+  },
+  {
+   "id": "reader-d06c",
+   "why": "818: same network, mean water temperature as the text at 821 says.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_i_mean": 25.5,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     5
+    ],
+    "Q_sys_fr_em": [
+     -1350
+    ],
+    "Q_m_recirc": [
+     0.25
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.5
+    ],
+    "Q_m_recirc_eff": [
+     0.0838717693836978
+    ],
+    "theta_batt": [
+     9.5
+    ],
+    "omega_sat": [
+     0.00742530273340026
+    ]
+   }
+  },
+  {
+   "id": "reader-d09",
+   "why": "821, 822: constant coil temperature, flow below the fan flow.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -1500
+    ],
+    "Q_m_recirc": [
+     0.25
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.0
+    ],
+    "Q_m_recirc_eff": [
+     0.0877090398783768
+    ],
+    "theta_batt": [
+     9.0
+    ],
+    "omega_sat": [
+     0.00717386285728
+    ]
+   }
+  },
+  {
+   "id": "reader-d10a",
+   "why": "822: effective flow greater than the whole fan flow.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -5000
+    ],
+    "Q_m_recirc": [
+     0.25
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.0
+    ],
+    "Q_m_recirc_eff": [
+     0.292363466261256
+    ],
+    "theta_batt": [
+     9.0
+    ],
+    "omega_sat": [
+     0.00717386285728
+    ]
+   }
+  },
+  {
+   "id": "reader-d10b",
+   "why": "822: same, limited.",
+   "origin": "independent-reading",
+   "readings": {
+    "more-air-than-the-fan-moves": "limit-of-the-fan"
+   },
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -5000
+    ],
+    "Q_m_recirc": [
+     0.25
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.0
+    ],
+    "Q_m_recirc_eff": [
+     0.25
+    ],
+    "theta_batt": [
+     9.0
+    ],
+    "omega_sat": [
+     0.00717386285728
+    ]
+   }
+  },
+  {
+   "id": "reader-d12a",
+   "why": "822: room colder than the coil.",
+   "origin": "independent-reading",
+   "readings": {
+    "coil-that-is-not-colder-than-the-room": "as-printed"
+   },
+   "given": {
+    "theta_i_mean": 8.5,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -120
+    ],
+    "Q_m_recirc": [
+     0.25
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.0
+    ],
+    "Q_m_recirc_eff": [
+     -0.238568588469185
+    ],
+    "theta_batt": [
+     9.0
+    ],
+    "omega_sat": [
+     0.00717386285728
+    ]
+   }
+  },
+  {
+   "id": "reader-d12b",
+   "why": "822: same, floored.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_i_mean": 8.5,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -120
+    ],
+    "Q_m_recirc": [
+     0.25
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.0
+    ],
+    "Q_m_recirc_eff": [
+     0.0
+    ],
+    "theta_batt": [
+     9.0
+    ],
+    "omega_sat": [
+     0.00717386285728
+    ]
+   }
+  },
+  {
+   "id": "reader-d13",
+   "why": "822: no cooling need: flow 0, omega_sat still that of 9 degrees.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     0
+    ],
+    "Q_m_recirc": [
+     0.25
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.0
+    ],
+    "Q_m_recirc_eff": [
+     0.0
+    ],
+    "theta_batt": [
+     9.0
+    ],
+    "omega_sat": [
+     0.00717386285728
+    ]
+   }
+  },
+  {
+   "id": "reader-d14",
+   "why": "820: no cooling need, fan running: coil at room temperature.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     0
+    ],
+    "Q_m_recirc": [
+     0.25
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.0
+    ],
+    "Q_m_recirc_eff": [
+     0.2
+    ],
+    "theta_batt": [
+     26.0
+    ],
+    "omega_sat": [
+     0.0214917874099133
+    ]
+   }
+  },
+  {
+   "id": "reader-d16a",
+   "why": "820 with Q_sys_fr before 828.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -1500
+    ],
+    "Q_m_recirc": [
+     0.25
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.0
+    ],
+    "Q_m_recirc_eff": [
+     0.2
+    ],
+    "theta_batt": [
+     18.544731610338
+    ],
+    "omega_sat": [
+     0.0135258361140164
+    ]
+   }
+  },
+  {
+   "id": "reader-d17a",
+   "why": "828: two emitters and the group.",
+   "origin": "independent-reading",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "modulated",
+     "constant"
+    ],
+    "id_type": [
+     "fictitious",
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7,
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12,
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5,
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -1500,
+     -900
+    ],
+    "Q_m_recirc": [
+     0.25,
+     0.2
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.0,
+     9.0
+    ],
+    "Q_m_recirc_eff": [
+     0.2,
+     0.0526254239270261
+    ],
+    "theta_batt": [
+     18.544731610338,
+     9.0
+    ],
+    "omega_sat": [
+     0.0135258361140164,
+     0.00717386285728
+    ]
+   }
+  },
+  {
+   "id": "fan-coil-with-modulated-water",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -1500
+    ],
+    "Q_m_recirc": [
+     0.2
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.5
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "theta_batt": [
+     16.680914512922467
+    ],
+    "omega_sat": [
+     0.011995694246770236
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "coil-at-its-design-temperature",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -3000
+    ],
+    "Q_m_recirc": [
+     0.15
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.5
+    ],
+    "Q_m_recirc_eff": [
+     0.12
+    ],
+    "theta_batt": [
+     9.5
+    ],
+    "omega_sat": [
+     0.007425302733400259
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "fan-coil-with-a-constant-return",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -4000
+    ],
+    "Q_m_recirc": [
+     0.2
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.5
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "theta_batt": [
+     9.5
+    ],
+    "omega_sat": [
+     0.007425302733400259
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "difference-given-as-positive",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     5
+    ],
+    "Q_sys_fr_em": [
+     -1500
+    ],
+    "Q_m_recirc": [
+     0.2
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.5
+    ],
+    "Q_m_recirc_eff": [
+     0.09036688957166095
+    ],
+    "theta_batt": [
+     9.5
+    ],
+    "omega_sat": [
+     0.007425302733400259
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.09036688957166095
+    ]
+   }
+  },
+  {
+   "id": "difference-given-as-positive-with-a-constant-return",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     5
+    ],
+    "Q_sys_fr_em": [
+     -1500
+    ],
+    "Q_m_recirc": [
+     0.2
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.5
+    ],
+    "Q_m_recirc_eff": [
+     0.09036688957166095
+    ],
+    "theta_batt": [
+     9.5
+    ],
+    "omega_sat": [
+     0.007425302733400259
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.09036688957166095
+    ]
+   }
+  },
+  {
+   "id": "constant-coil-with-water",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -1500
+    ],
+    "Q_m_recirc": [
+     0.2
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.5
+    ],
+    "Q_m_recirc_eff": [
+     0.09036688957166095
+    ],
+    "theta_batt": [
+     9.5
+    ],
+    "omega_sat": [
+     0.007425302733400259
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.09036688957166095
+    ]
+   }
+  },
+  {
+   "id": "constant-coil-with-a-constant-return",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -1500
+    ],
+    "Q_m_recirc": [
+     0.2
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.5
+    ],
+    "Q_m_recirc_eff": [
+     0.09036688957166095
+    ],
+    "theta_batt": [
+     9.5
+    ],
+    "omega_sat": [
+     0.007425302733400259
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.09036688957166095
+    ]
+   }
+  },
+  {
+   "id": "air-conditioner",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -1500
+    ],
+    "Q_m_recirc": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0.0877090398783768
+    ],
+    "theta_batt": [
+     9
+    ],
+    "omega_sat": [
+     0.007173862857279997
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.0877090398783768
+    ]
+   }
+  },
+  {
+   "id": "air-conditioner-that-modulates",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -1500
+    ],
+    "Q_m_recirc": [
+     0.2
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "theta_batt": [
+     16.680914512922467
+    ],
+    "omega_sat": [
+     0.011995694246770236
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "cooled-ceiling-beside-a-fan-coil",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 25.5,
+    "batterie": [
+     "none",
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     16,
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12,
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -2,
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -1500,
+     -1500
+    ],
+    "Q_m_recirc": [
+     0,
+     0.2
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     17,
+     9.5
+    ],
+    "Q_m_recirc_eff": [
+     0,
+     0.16
+    ],
+    "theta_batt": [
+     17,
+     16.180914512922467
+    ],
+    "omega_sat": [
+     0.012246338374772984,
+     0.011611990547438422
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "no-need",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "modulated",
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7,
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12,
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5,
+     -5
+    ],
+    "Q_sys_fr_em": [
+     0,
+     0
+    ],
+    "Q_m_recirc": [
+     0.2,
+     0.2
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.5,
+     9.5
+    ],
+    "Q_m_recirc_eff": [
+     0.16,
+     0
+    ],
+    "theta_batt": [
+     26,
+     9.5
+    ],
+    "omega_sat": [
+     0.021491787409913348,
+     0.007425302733400259
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "fan-off",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -1500
+    ],
+    "Q_m_recirc": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.5
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "theta_batt": [
+     9.5
+    ],
+    "omega_sat": [
+     0.007425302733400259
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "fan-off-without-need",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     0
+    ],
+    "Q_m_recirc": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.5
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "theta_batt": [
+     9.5
+    ],
+    "omega_sat": [
+     0.007425302733400259
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "room-as-cold-as-the-coil",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 21,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     20
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -2
+    ],
+    "Q_sys_fr_em": [
+     -1500
+    ],
+    "Q_m_recirc": [
+     0.2
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     21
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "theta_batt": [
+     21
+    ],
+    "omega_sat": [
+     0.01580117611625139
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "room-colder-than-the-coil",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 19,
+    "batterie": [
+     "constant",
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     20,
+     20
+    ],
+    "theta_ret_dim_fr": [
+     12,
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -2,
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -1500,
+     -1500
+    ],
+    "Q_m_recirc": [
+     0.2,
+     0.2
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     21,
+     22.5
+    ],
+    "Q_m_recirc_eff": [
+     0,
+     0.16
+    ],
+    "theta_batt": [
+     21,
+     22.5
+    ],
+    "omega_sat": [
+     0.01580117611625139,
+     0.017350382688207055
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "more-air-than-the-fan-moves",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -4000
+    ],
+    "Q_m_recirc": [
+     0.1
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.5
+    ],
+    "Q_m_recirc_eff": [
+     0.24097837219109586
+    ],
+    "theta_batt": [
+     9.5
+    ],
+    "omega_sat": [
+     0.007425302733400259
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.24097837219109586
+    ]
+   }
+  },
+  {
+   "id": "design-temperature-of-exactly-0",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     -2
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -4
+    ],
+    "Q_sys_fr_em": [
+     -1500
+    ],
+    "Q_m_recirc": [
+     0.2
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     0
+    ],
+    "Q_m_recirc_eff": [
+     0.0573482183820156
+    ],
+    "theta_batt": [
+     0
+    ],
+    "omega_sat": [
+     0.003763282151852186
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.0573482183820156
+    ]
+   }
+  },
+  {
+   "id": "design-temperature-of-exactly-25",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     24
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -2
+    ],
+    "Q_sys_fr_em": [
+     -1500
+    ],
+    "Q_m_recirc": [
+     0.2
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     25
+    ],
+    "Q_m_recirc_eff": [
+     0.16
+    ],
+    "theta_batt": [
+     25
+    ],
+    "omega_sat": [
+     0.02022865169156927
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "refused-need-for-heat",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     100
+    ],
+    "Q_m_recirc": [
+     0.2
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-flow",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -1500
+    ],
+    "Q_m_recirc": [
+     -0.1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-coil-below-0",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     -6
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -1500
+    ],
+    "Q_m_recirc": [
+     0.2
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-coil-above-25",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     30
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     -5
+    ],
+    "Q_sys_fr_em": [
+     -1500
+    ],
+    "Q_m_recirc": [
+     0.2
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 28.2,
+    "batterie": [
+     "none",
+     "modulated"
+    ],
+    "id_type": [
+     "fictitious",
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     15.5,
+     12.7
+    ],
+    "theta_ret_dim_fr": [
+     13.1,
+     15.6
+    ],
+    "dtheta_em_dim_fr": [
+     4.9,
+     1.7
+    ],
+    "Q_sys_fr_em": [
+     -2038,
+     -347
+    ],
+    "Q_m_recirc": [
+     0.087,
+     0.085
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9,
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0,
+     0.068
+    ],
+    "theta_batt": [
+     9,
+     23.12749386036721
+    ],
+    "omega_sat": [
+     0.007173862857279997,
+     0.018036878989952827
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 29.8,
+    "batterie": [
+     "none",
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic",
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-return",
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     14.5,
+     11.6
+    ],
+    "theta_ret_dim_fr": [
+     15.5,
+     11.6
+    ],
+    "dtheta_em_dim_fr": [
+     -2.8,
+     2
+    ],
+    "Q_sys_fr_em": [
+     -895,
+     0
+    ],
+    "Q_m_recirc": [
+     0.119,
+     0.493
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     14.1,
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0,
+     0.3944
+    ],
+    "theta_batt": [
+     14.1,
+     29.8
+    ],
+    "omega_sat": [
+     0.010128338166530634,
+     0.026941503424570024
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 16.2,
+    "batterie": [
+     "constant",
+     "constant",
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic",
+     "fictitious",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-departure",
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     14.9,
+     16.3,
+     5
+    ],
+    "theta_ret_dim_fr": [
+     17.2,
+     16,
+     16.8
+    ],
+    "dtheta_em_dim_fr": [
+     4.4,
+     -2.6,
+     -5.1
+    ],
+    "Q_sys_fr_em": [
+     0,
+     0,
+     -1694
+    ],
+    "Q_m_recirc": [
+     0.188,
+     0.447,
+     0.325
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     17.1,
+     9,
+     14.25
+    ],
+    "Q_m_recirc_eff": [
+     0,
+     0,
+     0.8635367283478615
+    ],
+    "theta_batt": [
+     17.1,
+     9,
+     14.25
+    ],
+    "omega_sat": [
+     0.012325829073871268,
+     0.007173862857279997,
+     0.010229416114288506
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0,
+     0.8635367283478615
+    ]
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 27.3,
+    "batterie": [
+     "modulated",
+     "none",
+     "none"
+    ],
+    "id_type": [
+     "hydraulic",
+     "hydraulic",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return",
+     "constant-departure",
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     16.9,
+     6.7,
+     11.3
+    ],
+    "theta_ret_dim_fr": [
+     21.5,
+     21.3,
+     13.8
+    ],
+    "dtheta_em_dim_fr": [
+     -3.6,
+     2.9,
+     -3.3
+    ],
+    "Q_sys_fr_em": [
+     -2991,
+     0,
+     0
+    ],
+    "Q_m_recirc": [
+     0.424,
+     0.186,
+     0.154
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     19.7,
+     8.15,
+     12.95
+    ],
+    "Q_m_recirc_eff": [
+     0.3392,
+     0,
+     0
+    ],
+    "theta_batt": [
+     19.7,
+     8.15,
+     12.95
+    ],
+    "omega_sat": [
+     0.014557899470338852,
+     0.006763601268000246,
+     0.009382124132730952
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 23.2,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     5.9
+    ],
+    "theta_ret_dim_fr": [
+     16.2
+    ],
+    "dtheta_em_dim_fr": [
+     1.3
+    ],
+    "Q_sys_fr_em": [
+     -1135
+    ],
+    "Q_m_recirc": [
+     0.107
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0.07945286030297091
+    ],
+    "theta_batt": [
+     9
+    ],
+    "omega_sat": [
+     0.007173862857279997
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.07945286030297091
+    ]
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26.5,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     8.6
+    ],
+    "theta_ret_dim_fr": [
+     18.7
+    ],
+    "dtheta_em_dim_fr": [
+     4.2
+    ],
+    "Q_sys_fr_em": [
+     -1246
+    ],
+    "Q_m_recirc": [
+     0.366
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0.2928
+    ],
+    "theta_batt": [
+     22.269916022987758
+    ],
+    "omega_sat": [
+     0.01710445314752118
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 25.7,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     9.8
+    ],
+    "theta_ret_dim_fr": [
+     11.7
+    ],
+    "dtheta_em_dim_fr": [
+     -0.1
+    ],
+    "Q_sys_fr_em": [
+     0
+    ],
+    "Q_m_recirc": [
+     0.266
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     11.65
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "theta_batt": [
+     11.65
+    ],
+    "omega_sat": [
+     0.008597173345511263
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 22.2,
+    "batterie": [
+     "constant",
+     "modulated",
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic",
+     "fictitious",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-return",
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     10.9,
+     8.1,
+     15.1
+    ],
+    "theta_ret_dim_fr": [
+     12.7,
+     20.3,
+     10.9
+    ],
+    "dtheta_em_dim_fr": [
+     6.7,
+     -1.5,
+     -1.8
+    ],
+    "Q_sys_fr_em": [
+     -2489,
+     -2423,
+     -2464
+    ],
+    "Q_m_recirc": [
+     0.45,
+     0.438,
+     0
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     14.25,
+     9,
+     16
+    ],
+    "Q_m_recirc_eff": [
+     0.31121447416132136,
+     0.3504,
+     0
+    ],
+    "theta_batt": [
+     14.25,
+     15.326287934493495,
+     16
+    ],
+    "omega_sat": [
+     0.010229416114288506,
+     0.01098104384622543,
+     0.011475833922546086
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.31121447416132136,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 27.9,
+    "batterie": [
+     "none"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     14.5
+    ],
+    "theta_ret_dim_fr": [
+     10.4
+    ],
+    "dtheta_em_dim_fr": [
+     3.1
+    ],
+    "Q_sys_fr_em": [
+     -590
+    ],
+    "Q_m_recirc": [
+     0.38
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     8.85
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "theta_batt": [
+     8.85
+    ],
+    "omega_sat": [
+     0.007099908922304573
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 29.4,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     8.6
+    ],
+    "theta_ret_dim_fr": [
+     13.2
+    ],
+    "dtheta_em_dim_fr": [
+     0.6
+    ],
+    "Q_sys_fr_em": [
+     -221
+    ],
+    "Q_m_recirc": [
+     0.121
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0.010768721007289596
+    ],
+    "theta_batt": [
+     9
+    ],
+    "omega_sat": [
+     0.007173862857279997
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.010768721007289596
+    ]
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 28,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     6.5
+    ],
+    "theta_ret_dim_fr": [
+     19.3
+    ],
+    "dtheta_em_dim_fr": [
+     4.2
+    ],
+    "Q_sys_fr_em": [
+     -2456
+    ],
+    "Q_m_recirc": [
+     0.294
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0.12849220466673641
+    ],
+    "theta_batt": [
+     9
+    ],
+    "omega_sat": [
+     0.007173862857279997
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.12849220466673641
+    ]
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 24.8,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     12.3
+    ],
+    "theta_ret_dim_fr": [
+     10
+    ],
+    "dtheta_em_dim_fr": [
+     0.8
+    ],
+    "Q_sys_fr_em": [
+     -2217
+    ],
+    "Q_m_recirc": [
+     0.411
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.6
+    ],
+    "Q_m_recirc_eff": [
+     0.14498535105158522
+    ],
+    "theta_batt": [
+     9.6
+    ],
+    "omega_sat": [
+     0.007476512157330284
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.14498535105158522
+    ]
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 28.5,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     17.2
+    ],
+    "theta_ret_dim_fr": [
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     5.8
+    ],
+    "Q_sys_fr_em": [
+     -1681
+    ],
+    "Q_m_recirc": [
+     0.081
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.1
+    ],
+    "Q_m_recirc_eff": [
+     0.08613268840564858
+    ],
+    "theta_batt": [
+     9.1
+    ],
+    "omega_sat": [
+     0.007223541833185185
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.08613268840564858
+    ]
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 27.3,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     15.4
+    ],
+    "theta_ret_dim_fr": [
+     19.4
+    ],
+    "dtheta_em_dim_fr": [
+     4.1
+    ],
+    "Q_sys_fr_em": [
+     -849
+    ],
+    "Q_m_recirc": [
+     0.408
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     17.45
+    ],
+    "Q_m_recirc_eff": [
+     0.08567882047814634
+    ],
+    "theta_batt": [
+     17.45
+    ],
+    "omega_sat": [
+     0.012607622912569453
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.08567882047814634
+    ]
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 17.5,
+    "batterie": [
+     "constant",
+     "modulated",
+     "none"
+    ],
+    "id_type": [
+     "hydraulic",
+     "hydraulic",
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-departure",
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     11.4,
+     15.9,
+     5.2
+    ],
+    "theta_ret_dim_fr": [
+     17.3,
+     18.9,
+     16
+    ],
+    "dtheta_em_dim_fr": [
+     -1.7,
+     -1.3,
+     1.4
+    ],
+    "Q_sys_fr_em": [
+     -2366,
+     -1466,
+     -1209
+    ],
+    "Q_m_recirc": [
+     0.25,
+     0.171,
+     0.103
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     12.25,
+     16.55,
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0.4479787939032472,
+     0.1368,
+     0
+    ],
+    "theta_batt": [
+     12.25,
+     16.55,
+     9
+    ],
+    "omega_sat": [
+     0.008951969004513826,
+     0.01189416948034821,
+     0.007173862857279997
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.4479787939032472,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 27,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     17.1
+    ],
+    "theta_ret_dim_fr": [
+     16.5
+    ],
+    "dtheta_em_dim_fr": [
+     -4.8
+    ],
+    "Q_sys_fr_em": [
+     -1533
+    ],
+    "Q_m_recirc": [
+     0.456
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     19.5
+    ],
+    "Q_m_recirc_eff": [
+     0.20318091451292247
+    ],
+    "theta_batt": [
+     19.5
+    ],
+    "omega_sat": [
+     0.014374440582714093
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.20318091451292247
+    ]
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26.8,
+    "batterie": [
+     "none",
+     "constant"
+    ],
+    "id_type": [
+     "fictitious",
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     9.4,
+     11.2
+    ],
+    "theta_ret_dim_fr": [
+     21.6,
+     13.4
+    ],
+    "dtheta_em_dim_fr": [
+     2.3,
+     5.2
+    ],
+    "Q_sys_fr_em": [
+     -2863,
+     -2626
+    ],
+    "Q_m_recirc": [
+     0.31,
+     0.181
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9,
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0,
+     0.1466482006835392
+    ],
+    "theta_batt": [
+     9,
+     9
+    ],
+    "omega_sat": [
+     0.007173862857279997,
+     0.007173862857279997
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0.1466482006835392
+    ]
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 25.6,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     10.5
+    ],
+    "dtheta_em_dim_fr": [
+     -2.1
+    ],
+    "Q_sys_fr_em": [
+     -1241
+    ],
+    "Q_m_recirc": [
+     0.45
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.45
+    ],
+    "Q_m_recirc_eff": [
+     0.0763838024484671
+    ],
+    "theta_batt": [
+     9.45
+    ],
+    "omega_sat": [
+     0.007399814100187003
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.0763838024484671
+    ]
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26.9,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     9.2
+    ],
+    "theta_ret_dim_fr": [
+     11.4
+    ],
+    "dtheta_em_dim_fr": [
+     -1.4
+    ],
+    "Q_sys_fr_em": [
+     -70
+    ],
+    "Q_m_recirc": [
+     0.449
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0.0038872907804569233
+    ],
+    "theta_batt": [
+     9
+    ],
+    "omega_sat": [
+     0.007173862857279997
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.0038872907804569233
+    ]
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 27.5,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     13.2
+    ],
+    "theta_ret_dim_fr": [
+     18.1
+    ],
+    "dtheta_em_dim_fr": [
+     -0.3
+    ],
+    "Q_sys_fr_em": [
+     0
+    ],
+    "Q_m_recirc": [
+     0.438
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0.3504
+    ],
+    "theta_batt": [
+     27.5
+    ],
+    "omega_sat": [
+     0.023515550007347605
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 24.3,
+    "batterie": [
+     "none"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     13.1
+    ],
+    "theta_ret_dim_fr": [
+     21.2
+    ],
+    "dtheta_em_dim_fr": [
+     -5.7
+    ],
+    "Q_sys_fr_em": [
+     0
+    ],
+    "Q_m_recirc": [
+     0.225
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     18.35
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "theta_batt": [
+     18.35
+    ],
+    "omega_sat": [
+     0.013358341884050905
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 28.1,
+    "batterie": [
+     "none",
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return",
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     5.8,
+     7.7
+    ],
+    "theta_ret_dim_fr": [
+     20.6,
+     14.3
+    ],
+    "dtheta_em_dim_fr": [
+     -2.6,
+     0.7
+    ],
+    "Q_sys_fr_em": [
+     -527,
+     -2835
+    ],
+    "Q_m_recirc": [
+     0.339,
+     0.096
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     19.3,
+     8.05
+    ],
+    "Q_m_recirc_eff": [
+     0,
+     0.14055318959063573
+    ],
+    "theta_batt": [
+     19.3,
+     8.05
+    ],
+    "omega_sat": [
+     0.014193010518554865,
+     0.0067167224747005415
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0.14055318959063573
+    ]
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 28.6,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     12.8
+    ],
+    "theta_ret_dim_fr": [
+     10.4
+    ],
+    "dtheta_em_dim_fr": [
+     -1.5
+    ],
+    "Q_sys_fr_em": [
+     -1993
+    ],
+    "Q_m_recirc": [
+     0.301
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     13.55
+    ],
+    "Q_m_recirc_eff": [
+     0.2408
+    ],
+    "theta_batt": [
+     20.3727852156166
+    ],
+    "omega_sat": [
+     0.015190186463806097
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 28.1,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     9
+    ],
+    "theta_ret_dim_fr": [
+     17.7
+    ],
+    "dtheta_em_dim_fr": [
+     0.5
+    ],
+    "Q_sys_fr_em": [
+     -920
+    ],
+    "Q_m_recirc": [
+     0.23
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     17.45
+    ],
+    "Q_m_recirc_eff": [
+     0.08586975797795388
+    ],
+    "theta_batt": [
+     17.45
+    ],
+    "omega_sat": [
+     0.012607622912569453
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.08586975797795388
+    ]
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 28.3,
+    "batterie": [
+     "constant",
+     "modulated",
+     "modulated"
+    ],
+    "id_type": [
+     "fictitious",
+     "fictitious",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-return",
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     12.4,
+     9.5,
+     7.5
+    ],
+    "theta_ret_dim_fr": [
+     10.8,
+     14.7,
+     14.6
+    ],
+    "dtheta_em_dim_fr": [
+     -2.9,
+     3.2,
+     0.5
+    ],
+    "Q_sys_fr_em": [
+     -2172,
+     -2529,
+     0
+    ],
+    "Q_m_recirc": [
+     0.44,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9,
+     9,
+     14.35
+    ],
+    "Q_m_recirc_eff": [
+     0.11186765417855561,
+     0,
+     0
+    ],
+    "theta_batt": [
+     9,
+     9,
+     14.35
+    ],
+    "omega_sat": [
+     0.007173862857279997,
+     0.007173862857279997,
+     0.010297292850897387
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.11186765417855561,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 24,
+    "batterie": [
+     "none"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     11.5
+    ],
+    "theta_ret_dim_fr": [
+     18.8
+    ],
+    "dtheta_em_dim_fr": [
+     6.3
+    ],
+    "Q_sys_fr_em": [
+     -769
+    ],
+    "Q_m_recirc": [
+     0.223
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     14.65
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "theta_batt": [
+     14.65
+    ],
+    "omega_sat": [
+     0.010503303489781924
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 28.5,
+    "batterie": [
+     "modulated",
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     6.7,
+     15.2
+    ],
+    "theta_ret_dim_fr": [
+     13.9,
+     10
+    ],
+    "dtheta_em_dim_fr": [
+     4.4,
+     -5.5
+    ],
+    "Q_sys_fr_em": [
+     -1974,
+     0
+    ],
+    "Q_m_recirc": [
+     0.147,
+     0.399
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     8.9,
+     17.95
+    ],
+    "Q_m_recirc_eff": [
+     0.1176,
+     0.3192
+    ],
+    "theta_batt": [
+     11.814399318375461,
+     28.5
+    ],
+    "omega_sat": [
+     0.00869313426753161,
+     0.024955312297458017
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 25.1,
+    "batterie": [
+     "modulated",
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     15.1,
+     14.8
+    ],
+    "theta_ret_dim_fr": [
+     20.8,
+     10.7
+    ],
+    "dtheta_em_dim_fr": [
+     -2.5,
+     -4.5
+    ],
+    "Q_sys_fr_em": [
+     -1055,
+     -2221
+    ],
+    "Q_m_recirc": [
+     0.483,
+     0.226
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     16.35,
+     17.05
+    ],
+    "Q_m_recirc_eff": [
+     0.3864,
+     0.27425509057456504
+    ],
+    "theta_batt": [
+     22.385953018946363,
+     17.05
+    ],
+    "omega_sat": [
+     0.017228097582839223,
+     0.012286027320669872
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0.27425509057456504
+    ]
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 15.1,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     13.3
+    ],
+    "theta_ret_dim_fr": [
+     15.6
+    ],
+    "dtheta_em_dim_fr": [
+     -3.4
+    ],
+    "Q_sys_fr_em": [
+     -1327
+    ],
+    "Q_m_recirc": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     13.9
+    ],
+    "Q_m_recirc_eff": [
+     1.0992379058979456
+    ],
+    "theta_batt": [
+     13.9
+    ],
+    "omega_sat": [
+     0.00999493339941508
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     1.0992379058979456
+    ]
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 22.7,
+    "batterie": [
+     "modulated",
+     "constant",
+     "none"
+    ],
+    "id_type": [
+     "hydraulic",
+     "hydraulic",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-return",
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7.7,
+     5.5,
+     14.2
+    ],
+    "theta_ret_dim_fr": [
+     17.4,
+     15,
+     13
+    ],
+    "dtheta_em_dim_fr": [
+     1.4,
+     -6.4,
+     -1.5
+    ],
+    "Q_sys_fr_em": [
+     -2567,
+     -2604,
+     -2309
+    ],
+    "Q_m_recirc": [
+     0.075,
+     0.384,
+     0.24
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     8.4,
+     11.8,
+     14.95
+    ],
+    "Q_m_recirc_eff": [
+     0.06,
+     0.23747423714593174,
+     0
+    ],
+    "theta_batt": [
+     8.4,
+     11.8,
+     14.95
+    ],
+    "omega_sat": [
+     0.006882062616443324,
+     0.008684691799020879,
+     0.010712926219111957
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0.23747423714593174,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 24,
+    "batterie": [
+     "constant",
+     "modulated"
+    ],
+    "id_type": [
+     "fictitious",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     9.9,
+     5.5
+    ],
+    "theta_ret_dim_fr": [
+     15.2,
+     18.6
+    ],
+    "dtheta_em_dim_fr": [
+     5,
+     -6.4
+    ],
+    "Q_sys_fr_em": [
+     0,
+     0
+    ],
+    "Q_m_recirc": [
+     0.07,
+     0.279
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9,
+     15.4
+    ],
+    "Q_m_recirc_eff": [
+     0,
+     0.2232
+    ],
+    "theta_batt": [
+     9,
+     24
+    ],
+    "omega_sat": [
+     0.007173862857279997,
+     0.019030850824692375
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 28.7,
+    "batterie": [
+     "modulated",
+     "constant",
+     "none"
+    ],
+    "id_type": [
+     "fictitious",
+     "hydraulic",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-return",
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     11.1,
+     15.4,
+     13.7
+    ],
+    "theta_ret_dim_fr": [
+     17.4,
+     21.1,
+     10.1
+    ],
+    "dtheta_em_dim_fr": [
+     2.2,
+     5.1,
+     3.4
+    ],
+    "Q_sys_fr_em": [
+     -1462,
+     -2045,
+     -1905
+    ],
+    "Q_m_recirc": [
+     0.45,
+     0.465,
+     0.143
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9,
+     18.55,
+     15.4
+    ],
+    "Q_m_recirc_eff": [
+     0.36,
+     0.20027617545955792,
+     0
+    ],
+    "theta_batt": [
+     24.663110227523745,
+     18.55,
+     15.4
+    ],
+    "omega_sat": [
+     0.019817972533234057,
+     0.013530393068595867,
+     0.011034250899510007
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0.20027617545955792,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 25.3,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     16.2
+    ],
+    "theta_ret_dim_fr": [
+     18
+    ],
+    "dtheta_em_dim_fr": [
+     6.3
+    ],
+    "Q_sys_fr_em": [
+     -35
+    ],
+    "Q_m_recirc": [
+     0.316
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0.2528
+    ],
+    "theta_batt": [
+     25.162376374663413
+    ],
+    "omega_sat": [
+     0.020429234647797067
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 23.3,
+    "batterie": [
+     "none"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     13.5
+    ],
+    "theta_ret_dim_fr": [
+     14.1
+    ],
+    "dtheta_em_dim_fr": [
+     -4.7
+    ],
+    "Q_sys_fr_em": [
+     -2977
+    ],
+    "Q_m_recirc": [
+     0.085
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "theta_batt": [
+     9
+    ],
+    "omega_sat": [
+     0.007173862857279997
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 27,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7.5
+    ],
+    "theta_ret_dim_fr": [
+     18.9
+    ],
+    "dtheta_em_dim_fr": [
+     3.7
+    ],
+    "Q_sys_fr_em": [
+     -899
+    ],
+    "Q_m_recirc": [
+     0.335
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.35
+    ],
+    "Q_m_recirc_eff": [
+     0.268
+    ],
+    "theta_batt": [
+     23.665529212783003
+    ],
+    "omega_sat": [
+     0.01864429931403813
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26.7,
+    "batterie": [
+     "modulated",
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     15.6,
+     16.6
+    ],
+    "theta_ret_dim_fr": [
+     19.2,
+     10.7
+    ],
+    "dtheta_em_dim_fr": [
+     5.8,
+     -1.2
+    ],
+    "Q_sys_fr_em": [
+     -1304,
+     -1871
+    ],
+    "Q_m_recirc": [
+     0.426,
+     0.297
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     18.5,
+     17.2
+    ],
+    "Q_m_recirc_eff": [
+     0.3408,
+     0.19577273202887935
+    ],
+    "theta_batt": [
+     22.896529741737368,
+     17.2
+    ],
+    "omega_sat": [
+     0.017781484873665526,
+     0.012405772092945947
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0.19577273202887935
+    ]
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26.2,
+    "batterie": [
+     "modulated",
+     "modulated",
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic",
+     "hydraulic",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return",
+     "constant-departure",
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     5.4,
+     12.7,
+     11.6
+    ],
+    "theta_ret_dim_fr": [
+     20.7,
+     18.4,
+     15.3
+    ],
+    "dtheta_em_dim_fr": [
+     -2.1,
+     -2.2,
+     4.8
+    ],
+    "Q_sys_fr_em": [
+     -2075,
+     -1041,
+     -115
+    ],
+    "Q_m_recirc": [
+     0,
+     0,
+     0.351
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     19.65,
+     13.8,
+     12.9
+    ],
+    "Q_m_recirc_eff": [
+     0,
+     0,
+     0.008595046263770759
+    ],
+    "theta_batt": [
+     19.65,
+     13.8,
+     12.9
+    ],
+    "omega_sat": [
+     0.014511843497635731,
+     0.009928812025568163,
+     0.009350806967195518
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0,
+     0.008595046263770759
+    ]
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 25.1,
+    "batterie": [
+     "constant",
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     16.2,
+     9
+    ],
+    "theta_ret_dim_fr": [
+     16.1,
+     12.4
+    ],
+    "dtheta_em_dim_fr": [
+     2.1,
+     3.4
+    ],
+    "Q_sys_fr_em": [
+     -2111,
+     0
+    ],
+    "Q_m_recirc": [
+     0.365,
+     0
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     17.25,
+     10.7
+    ],
+    "Q_m_recirc_eff": [
+     0.2673133175469476,
+     0
+    ],
+    "theta_batt": [
+     17.25,
+     10.7
+    ],
+    "omega_sat": [
+     0.01244591390552636,
+     0.008060692499657742
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.2673133175469476,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 30.7,
+    "batterie": [
+     "constant",
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return",
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     6.4,
+     8.3
+    ],
+    "theta_ret_dim_fr": [
+     17.8,
+     11.3
+    ],
+    "dtheta_em_dim_fr": [
+     0.9,
+     1.2
+    ],
+    "Q_sys_fr_em": [
+     0,
+     -2047
+    ],
+    "Q_m_recirc": [
+     0,
+     0.131
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     17.35,
+     10.7
+    ],
+    "Q_m_recirc_eff": [
+     0,
+     0.1048
+    ],
+    "theta_batt": [
+     17.35,
+     11.284052934302581
+    ],
+    "omega_sat": [
+     0.012526539507532847,
+     0.008386907626991841
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 27.3,
+    "batterie": [
+     "constant",
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return",
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     8.4,
+     6.4
+    ],
+    "theta_ret_dim_fr": [
+     10.9,
+     16.7
+    ],
+    "dtheta_em_dim_fr": [
+     2.5,
+     -2.3
+    ],
+    "Q_sys_fr_em": [
+     -2321,
+     -40
+    ],
+    "Q_m_recirc": [
+     0.264,
+     0.284
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9.65,
+     15.55
+    ],
+    "Q_m_recirc_eff": [
+     0.13071711374810627,
+     0.2272
+    ],
+    "theta_batt": [
+     9.65,
+     27.124993699773192
+    ],
+    "omega_sat": [
+     0.007502233349757685,
+     0.022994621226861453
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.13071711374810627,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 20.3,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     7
+    ],
+    "theta_ret_dim_fr": [
+     17.2
+    ],
+    "dtheta_em_dim_fr": [
+     6.9
+    ],
+    "Q_sys_fr_em": [
+     -1263
+    ],
+    "Q_m_recirc": [
+     0.377
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     10.45
+    ],
+    "Q_m_recirc_eff": [
+     0.3016
+    ],
+    "theta_batt": [
+     16.137310355374385
+    ],
+    "omega_sat": [
+     0.011579044932054906
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 28.2,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     7.3
+    ],
+    "theta_ret_dim_fr": [
+     13.5
+    ],
+    "dtheta_em_dim_fr": [
+     -5.4
+    ],
+    "Q_sys_fr_em": [
+     -1837
+    ],
+    "Q_m_recirc": [
+     0.303
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     10.8
+    ],
+    "Q_m_recirc_eff": [
+     0.1049450423893421
+    ],
+    "theta_batt": [
+     10.8
+    ],
+    "omega_sat": [
+     0.008115740532568637
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.1049450423893421
+    ]
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 24.4,
+    "batterie": [
+     "modulated",
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return",
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     10,
+     9.2
+    ],
+    "theta_ret_dim_fr": [
+     15.8,
+     11.5
+    ],
+    "dtheta_em_dim_fr": [
+     2,
+     -4.2
+    ],
+    "Q_sys_fr_em": [
+     -46,
+     -1471
+    ],
+    "Q_m_recirc": [
+     0.07,
+     0.152
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     14.8,
+     9.4
+    ],
+    "Q_m_recirc_eff": [
+     0.056,
+     0.09748177601060305
+    ],
+    "theta_batt": [
+     23.583470604941777,
+     9.4
+    ],
+    "omega_sat": [
+     0.01855051847912301,
+     0.007374402585707818
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0.09748177601060305
+    ]
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 28.1,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     11.9
+    ],
+    "theta_ret_dim_fr": [
+     13.9
+    ],
+    "dtheta_em_dim_fr": [
+     -4.6
+    ],
+    "Q_sys_fr_em": [
+     -1299
+    ],
+    "Q_m_recirc": [
+     0.418
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     14.2
+    ],
+    "Q_m_recirc_eff": [
+     0.09289586223665203
+    ],
+    "theta_batt": [
+     14.2
+    ],
+    "omega_sat": [
+     0.01019562542092791
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.09289586223665203
+    ]
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 27,
+    "batterie": [
+     "none"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     17.9
+    ],
+    "theta_ret_dim_fr": [
+     18.3
+    ],
+    "dtheta_em_dim_fr": [
+     1.8
+    ],
+    "Q_sys_fr_em": [
+     0
+    ],
+    "Q_m_recirc": [
+     0.133
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     17.4
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "theta_batt": [
+     17.4
+    ],
+    "omega_sat": [
+     0.012567023846862533
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 25.7,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     5.2
+    ],
+    "theta_ret_dim_fr": [
+     14.9
+    ],
+    "dtheta_em_dim_fr": [
+     -6.7
+    ],
+    "Q_sys_fr_em": [
+     -1432
+    ],
+    "Q_m_recirc": [
+     0.148
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0.1184
+    ],
+    "theta_batt": [
+     13.677540164418891
+    ],
+    "omega_sat": [
+     0.00984836381941637
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 28.1,
+    "batterie": [
+     "none",
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return",
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     16,
+     5.3
+    ],
+    "theta_ret_dim_fr": [
+     16.9,
+     13.8
+    ],
+    "dtheta_em_dim_fr": [
+     -3.4,
+     -4.1
+    ],
+    "Q_sys_fr_em": [
+     0,
+     -1013
+    ],
+    "Q_m_recirc": [
+     0.251,
+     0.109
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     15.2,
+     11.75
+    ],
+    "Q_m_recirc_eff": [
+     0,
+     0.0872
+    ],
+    "theta_batt": [
+     15.2,
+     16.552313641089246
+    ],
+    "omega_sat": [
+     0.01089040987459938,
+     0.011895957152420651
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 25.8,
+    "batterie": [
+     "modulated",
+     "constant",
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic",
+     "fictitious",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return",
+     "constant-departure",
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     10.7,
+     11,
+     15.8
+    ],
+    "theta_ret_dim_fr": [
+     13.9,
+     20.6,
+     11
+    ],
+    "dtheta_em_dim_fr": [
+     4.6,
+     -3.4,
+     0.8
+    ],
+    "Q_sys_fr_em": [
+     -1885,
+     0,
+     -196
+    ],
+    "Q_m_recirc": [
+     0.275,
+     0,
+     0.121
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     11.6,
+     9,
+     16.2
+    ],
+    "Q_m_recirc_eff": [
+     0.22,
+     0,
+     0.0968
+    ],
+    "theta_batt": [
+     17.282920657870957,
+     9,
+     23.787282914085733
+    ],
+    "omega_sat": [
+     0.012472405971324135,
+     0.007173862857279997,
+     0.01878420937223153
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 25.6,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     10.2
+    ],
+    "theta_ret_dim_fr": [
+     21.2
+    ],
+    "dtheta_em_dim_fr": [
+     2.8
+    ],
+    "Q_sys_fr_em": [
+     0
+    ],
+    "Q_m_recirc": [
+     0.229
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "theta_batt": [
+     9
+    ],
+    "omega_sat": [
+     0.007173862857279997
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 24.5,
+    "batterie": [
+     "modulated",
+     "none",
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic",
+     "fictitious",
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-departure",
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     5.6,
+     16.9,
+     13.3
+    ],
+    "theta_ret_dim_fr": [
+     12.8,
+     18.6,
+     12.4
+    ],
+    "dtheta_em_dim_fr": [
+     3.4,
+     2.6,
+     0.6
+    ],
+    "Q_sys_fr_em": [
+     -468,
+     -2722,
+     -696
+    ],
+    "Q_m_recirc": [
+     0.408,
+     0.24,
+     0.156
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     7.3,
+     9,
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0.3264,
+     0,
+     0.1248
+    ],
+    "theta_batt": [
+     23.074728101976376,
+     9,
+     18.956338889738493
+    ],
+    "omega_sat": [
+     0.017978251028141035,
+     0.007173862857279997,
+     0.013885941288255958
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 23.6,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     10.6
+    ],
+    "theta_ret_dim_fr": [
+     10.1
+    ],
+    "dtheta_em_dim_fr": [
+     -2
+    ],
+    "Q_sys_fr_em": [
+     -2621
+    ],
+    "Q_m_recirc": [
+     0.249
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0.17844984885209292
+    ],
+    "theta_batt": [
+     9
+    ],
+    "omega_sat": [
+     0.007173862857279997
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.17844984885209292
+    ]
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 23.2,
+    "batterie": [
+     "none"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     11.5
+    ],
+    "theta_ret_dim_fr": [
+     13
+    ],
+    "dtheta_em_dim_fr": [
+     1.8
+    ],
+    "Q_sys_fr_em": [
+     -1651
+    ],
+    "Q_m_recirc": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     12.4
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "theta_batt": [
+     12.4
+    ],
+    "omega_sat": [
+     0.009042655396718419
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 28.3,
+    "batterie": [
+     "constant",
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic",
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     17.3,
+     13.4
+    ],
+    "theta_ret_dim_fr": [
+     12,
+     20.1
+    ],
+    "dtheta_em_dim_fr": [
+     -4,
+     -1.2
+    ],
+    "Q_sys_fr_em": [
+     -2232,
+     0
+    ],
+    "Q_m_recirc": [
+     0.287,
+     0.266
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     19.3,
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0.24652087475149106,
+     0
+    ],
+    "theta_batt": [
+     19.3,
+     9
+    ],
+    "omega_sat": [
+     0.014193010518554865,
+     0.007173862857279997
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.24652087475149106,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 28.7,
+    "batterie": [
+     "modulated",
+     "none",
+     "modulated"
+    ],
+    "id_type": [
+     "fictitious",
+     "hydraulic",
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-return",
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     9.5,
+     9,
+     16.5
+    ],
+    "theta_ret_dim_fr": [
+     21.9,
+     11.6,
+     19.2
+    ],
+    "dtheta_em_dim_fr": [
+     0.5,
+     -5.5,
+     6.5
+    ],
+    "Q_sys_fr_em": [
+     0,
+     0,
+     -2311
+    ],
+    "Q_m_recirc": [
+     0,
+     0.495,
+     0.389
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9,
+     8.85,
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0,
+     0,
+     0.3112
+    ],
+    "theta_batt": [
+     9,
+     8.85,
+     21.31819826542033
+    ],
+    "omega_sat": [
+     0.007173862857279997,
+     0.007099908922304573,
+     0.016119288797798257
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 25.5,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     9.5
+    ],
+    "theta_ret_dim_fr": [
+     10.6
+    ],
+    "dtheta_em_dim_fr": [
+     -0.6
+    ],
+    "Q_sys_fr_em": [
+     -1709
+    ],
+    "Q_m_recirc": [
+     0.229
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0.1029580095186457
+    ],
+    "theta_batt": [
+     9
+    ],
+    "omega_sat": [
+     0.007173862857279997
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.1029580095186457
+    ]
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 24,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     17.9
+    ],
+    "theta_ret_dim_fr": [
+     15.6
+    ],
+    "dtheta_em_dim_fr": [
+     -5.8
+    ],
+    "Q_sys_fr_em": [
+     -2657
+    ],
+    "Q_m_recirc": [
+     0.342
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0.17607687210072895
+    ],
+    "theta_batt": [
+     9
+    ],
+    "omega_sat": [
+     0.007173862857279997
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.17607687210072895
+    ]
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 16.3,
+    "batterie": [
+     "none",
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     11.2,
+     15
+    ],
+    "theta_ret_dim_fr": [
+     18.6,
+     12
+    ],
+    "dtheta_em_dim_fr": [
+     3.6,
+     1.5
+    ],
+    "Q_sys_fr_em": [
+     -506,
+     -2337
+    ],
+    "Q_m_recirc": [
+     0.271,
+     0.09
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     13,
+     11.25
+    ],
+    "Q_m_recirc_eff": [
+     0,
+     0.4600122040037006
+    ],
+    "theta_batt": [
+     13,
+     11.25
+    ],
+    "omega_sat": [
+     0.009413533492484383,
+     0.00836757367856769
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0.4600122040037006
+    ]
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 28.1,
+    "batterie": [
+     "none",
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     14.7,
+     8.4
+    ],
+    "theta_ret_dim_fr": [
+     11.7,
+     12.3
+    ],
+    "dtheta_em_dim_fr": [
+     -1.3,
+     4.4
+    ],
+    "Q_sys_fr_em": [
+     -2112,
+     0
+    ],
+    "Q_m_recirc": [
+     0.414,
+     0.295
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     15.35,
+     10.6
+    ],
+    "Q_m_recirc_eff": [
+     0,
+     0
+    ],
+    "theta_batt": [
+     15.35,
+     10.6
+    ],
+    "omega_sat": [
+     0.010998135121166996,
+     0.008005973478666637
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 23.7,
+    "batterie": [
+     "constant",
+     "constant",
+     "modulated"
+    ],
+    "id_type": [
+     "fictitious",
+     "hydraulic",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-departure",
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     15.4,
+     10.8,
+     5
+    ],
+    "theta_ret_dim_fr": [
+     10.9,
+     15.8,
+     11.9
+    ],
+    "dtheta_em_dim_fr": [
+     -3.1,
+     -3.3,
+     2.2
+    ],
+    "Q_sys_fr_em": [
+     -643,
+     0,
+     -2341
+    ],
+    "Q_m_recirc": [
+     0.386,
+     0.284,
+     0.255
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9,
+     12.45,
+     6.1
+    ],
+    "Q_m_recirc_eff": [
+     0.04348061292111278,
+     0,
+     0.204
+    ],
+    "theta_batt": [
+     9,
+     12.45,
+     12.292952091373328
+    ],
+    "omega_sat": [
+     0.007173862857279997,
+     0.00907306325005245,
+     0.00897785469444947
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.04348061292111278,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 25,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     16.2
+    ],
+    "theta_ret_dim_fr": [
+     15.3
+    ],
+    "dtheta_em_dim_fr": [
+     1.5
+    ],
+    "Q_sys_fr_em": [
+     -2640
+    ],
+    "Q_m_recirc": [
+     0.142
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0.1136
+    ],
+    "theta_batt": [
+     9
+    ],
+    "omega_sat": [
+     0.007173862857279997
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 23.8,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     9.1
+    ],
+    "theta_ret_dim_fr": [
+     13.9
+    ],
+    "dtheta_em_dim_fr": [
+     -2.7
+    ],
+    "Q_sys_fr_em": [
+     0
+    ],
+    "Q_m_recirc": [
+     0
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     12.55
+    ],
+    "Q_m_recirc_eff": [
+     0
+    ],
+    "theta_batt": [
+     12.55
+    ],
+    "omega_sat": [
+     0.009134148898160525
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 28,
+    "batterie": [
+     "none",
+     "constant"
+    ],
+    "id_type": [
+     "hydraulic",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     14.2,
+     13
+    ],
+    "theta_ret_dim_fr": [
+     12.5,
+     16.1
+    ],
+    "dtheta_em_dim_fr": [
+     2.9,
+     6.1
+    ],
+    "Q_sys_fr_em": [
+     0,
+     0
+    ],
+    "Q_m_recirc": [
+     0,
+     0.1
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     15.65,
+     16.05
+    ],
+    "Q_m_recirc_eff": [
+     0,
+     0
+    ],
+    "theta_batt": [
+     15.65,
+     16.05
+    ],
+    "omega_sat": [
+     0.01121639649640053,
+     0.011513323148320832
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 26.8,
+    "batterie": [
+     "none",
+     "constant",
+     "modulated"
+    ],
+    "id_type": [
+     "hydraulic",
+     "fictitious",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-departure",
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     10.8,
+     10.2,
+     6.1
+    ],
+    "theta_ret_dim_fr": [
+     19,
+     19.5,
+     19.3
+    ],
+    "dtheta_em_dim_fr": [
+     -0.3,
+     1.8,
+     0.3
+    ],
+    "Q_sys_fr_em": [
+     -1267,
+     0,
+     -1110
+    ],
+    "Q_m_recirc": [
+     0,
+     0.337,
+     0.126
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     10.95,
+     9,
+     19.15
+    ],
+    "Q_m_recirc_eff": [
+     0,
+     0,
+     0.1008
+    ],
+    "theta_batt": [
+     10.95,
+     9,
+     19.15
+    ],
+    "omega_sat": [
+     0.008198933177796476,
+     0.007173862857279997,
+     0.014058257905806372
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 20.1,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     13.1
+    ],
+    "theta_ret_dim_fr": [
+     15.8
+    ],
+    "dtheta_em_dim_fr": [
+     6.6
+    ],
+    "Q_sys_fr_em": [
+     -1008
+    ],
+    "Q_m_recirc": [
+     0.278
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0.09026919563698887
+    ],
+    "theta_batt": [
+     9
+    ],
+    "omega_sat": [
+     0.007173862857279997
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.09026919563698887
+    ]
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 25.5,
+    "batterie": [
+     "modulated"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     13.1
+    ],
+    "theta_ret_dim_fr": [
+     14.1
+    ],
+    "dtheta_em_dim_fr": [
+     -4.3
+    ],
+    "Q_sys_fr_em": [
+     -2141
+    ],
+    "Q_m_recirc": [
+     0.44
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0.352
+    ],
+    "theta_batt": [
+     19.45389029459606
+    ],
+    "omega_sat": [
+     0.014332432892491448
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 24.3,
+    "batterie": [
+     "constant"
+    ],
+    "id_type": [
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     12.4
+    ],
+    "theta_ret_dim_fr": [
+     15.2
+    ],
+    "dtheta_em_dim_fr": [
+     -5.3
+    ],
+    "Q_sys_fr_em": [
+     -2672
+    ],
+    "Q_m_recirc": [
+     0.135
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0.17359892930001689
+    ],
+    "theta_batt": [
+     9
+    ],
+    "omega_sat": [
+     0.007173862857279997
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.17359892930001689
+    ]
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 28.3,
+    "batterie": [
+     "constant",
+     "none",
+     "modulated"
+    ],
+    "id_type": [
+     "fictitious",
+     "hydraulic",
+     "fictitious"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-departure",
+     "constant-departure"
+    ],
+    "theta_dep_dim_fr": [
+     11.9,
+     5.9,
+     12.8
+    ],
+    "theta_ret_dim_fr": [
+     17.2,
+     15.6,
+     18.6
+    ],
+    "dtheta_em_dim_fr": [
+     -2,
+     1.7,
+     -6.4
+    ],
+    "Q_sys_fr_em": [
+     -125,
+     -954,
+     -958
+    ],
+    "Q_m_recirc": [
+     0.113,
+     0.152,
+     0.344
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     9,
+     6.75,
+     9
+    ],
+    "Q_m_recirc_eff": [
+     0.006438055604198642,
+     0,
+     0.2752
+    ],
+    "theta_batt": [
+     9,
+     6.75,
+     24.839657404410744
+    ],
+    "omega_sat": [
+     0.007173862857279997,
+     0.0061328493484498325,
+     0.02003227128223179
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.006438055604198642,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "theta_i_mean": 16.2,
+    "batterie": [
+     "constant",
+     "none"
+    ],
+    "id_type": [
+     "hydraulic",
+     "hydraulic"
+    ],
+    "id_gest_fr": [
+     "constant-departure",
+     "constant-return"
+    ],
+    "theta_dep_dim_fr": [
+     5,
+     17.5
+    ],
+    "theta_ret_dim_fr": [
+     18.9,
+     20.6
+    ],
+    "dtheta_em_dim_fr": [
+     -4.6,
+     1.1
+    ],
+    "Q_sys_fr_em": [
+     -1501,
+     -319
+    ],
+    "Q_m_recirc": [
+     0.329,
+     0.297
+    ]
+   },
+   "expect": {
+    "theta_batt_dim": [
+     7.3,
+     20.05
+    ],
+    "Q_m_recirc_eff": [
+     0.16764581053007796,
+     0
+    ],
+    "theta_batt": [
+     7.3,
+     20.05
+    ],
+    "omega_sat": [
+     0.0063741677192818225,
+     0.014883892272207256
+    ]
+   },
+   "intermediate": {
+    "part_refroidie": 0.8,
+    "Q_m_besoin": [
+     0.16764581053007796,
+     0
+    ]
+   }
+  }
+ ]
+}

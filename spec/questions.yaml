@@ -1,0 +1,1985 @@
+# Questions on which our choices rest, so that readings with the same question change together. FORMAT.md explains the fields.
+# A question with one member says in plain words what that reading asks. DOUBTS.md uses these words.
+
+cooling-season-of-a-group-without-cooling:
+  question: 'When it is only the summer comfort that is judged, or when a home has no cooling system, does the home still have a cooling season?'
+  answers:
+    never: 'No. Without a cooling system in use there is no cooling season.'
+    as-if-cooled: 'Yes. It has the season that it would have with cooling.'
+    comfort-period: 'The warm part of the year that the text calls the adaptive comfort period takes its place.'
+  follows: as-if-cooled
+  members:
+    season-of-the-day.cooling-season-in-summer-comfort: { never: never, as-if-cooled: every-group }
+    extra-ventilation.season-of-an-uncooled-group: { never: never, as-if-cooled: season-as-if-cooled, comfort-period: comfort-period }
+    ceiling-fans.energy-use-without-a-cooling-season: { never: as-printed, as-if-cooled: season-as-if-cooled, comfort-period: comfort-period }
+    season-of-a-network.unit-without-a-cooled-group: { never: never, as-if-cooled: equivalent-season }
+
+running-season-in-summer-comfort:
+  question: 'In the summer comfort calculation, does the equipment of a group of rooms follow the season of that group, or a season that comes from the heater or cooler?'
+  answers:
+    own-season: 'The season of the group itself.'
+    from-elsewhere: 'A season that is handed over from the energy calculation or by whoever runs it.'
+  follows: own-season
+  members:
+    running-season-of-a-group.summer-comfort: { own-season: own-season, from-elsewhere: as-in-the-energy-calculation }
+    season-of-the-day.effective-season-in-summer-comfort: { own-season: own-season, from-elsewhere: given-by-the-caller, otherwise: 'Page 93 makes the two equal for the Bbio only, and p. 554 limits the rule for heaters to the energy calculation. No page covers summer comfort, so this sheet takes the value that it is given.' }
+
+cooling-need-without-a-cooling-system:
+  question: 'In the calculation of the needs of a building (Bbio), is cooling counted for rooms that have no cooling system?'
+  answers:
+    always: 'Yes, for every building.'
+    only-with-a-system: 'No, only where there is a cooling system.'
+  follows: always
+  members:
+    season-of-the-day.cooling-in-bbio: { always: every-group, only-with-a-system: only-with-a-system }
+    heating-and-cooling-need.homes-without-cooling: { always: always, only-with-a-system: as-printed }
+
+hour-of-the-temperature-of-air-from-other-rooms:
+  question: 'Air flows from one group of rooms to another. Does it bring the temperature of this hour or of the hour before?'
+  answers:
+    this-hour: 'That of this hour.'
+    previous-hour: 'That of the hour before.'
+  follows: this-hour
+  members:
+    air-entering-a-group.temperature-from-another-group: { this-hour: this-hour, previous-hour: previous-hour }
+    imaginary-hall.temperature-of-the-giving-group: { this-hour: end-of-this-hour, previous-hour: end-of-the-previous-hour }
+
+hour-of-the-humidity-of-air-from-other-rooms:
+  question: 'Air flows from one group of rooms to another. Does it bring the humidity of this hour or of the hour before?'
+  answers:
+    previous-hour: 'That of the hour before.'
+    this-hour: 'That of this hour.'
+  follows: previous-hour
+  members:
+    air-entering-a-group.humidity-from-another-group: { previous-hour: previous-hour, this-hour: this-hour }
+    imaginary-hall.humidity-of-the-giving-group: { previous-hour: previous-hour, this-hour: this-hour }
+    water-balance-of-a-group.air-from-another-group: { previous-hour: previous-hour, this-hour: this-hour }
+
+temperature-of-air-through-a-buffer-space:
+  question: 'Fresh air first passes through an unheated space, such as a sunspace. How warm is it when it enters the rooms or the fan?'
+  answers:
+    buffer-space: 'As warm as that space.'
+    outdoors: 'As warm as the outdoor air.'
+  follows: buffer-space
+  members:
+    air-entering-a-group.air-from-a-buffer-space: { buffer-space: buffer-temperature, outdoors: outdoor-temperature }
+    group-exchanges.air-from-a-buffer-space: { buffer-space: buffer-temperature, outdoors: outdoor-temperature }
+    supply-fan.air-from-a-buffer-space: { buffer-space: air-of-the-buffer-space, outdoors: outdoor-air }
+
+humidity-when-no-air-enters:
+  question: 'What is the humidity of the rooms after an hour in which no air enters?'
+  answers:
+    moisture-stays: 'The moisture that is there stays, and what people add comes on top.'
+    as-printed: 'The printed formula divides by zero and gives no value.'
+  follows: moisture-stays
+  members:
+    water-balance-of-a-group.no-air-enters: { moisture-stays: moisture-stays, as-printed: as-printed }
+    water-balance-with-drying.no-air-enters: { moisture-stays: moisture-stays, as-printed: as-printed }
+
+mass-of-dry-or-moist-air:
+  question: 'Air holds some water vapour. Is the mass of air in the balances the mass with the vapour or without it?'
+  answers:
+    moist: 'With the vapour, as the printed densities give it.'
+    dry: 'Without it, the mass of the dry air only.'
+  follows: moist
+  members:
+    zone-air-balance.dry-or-moist-air: { moist: densities-as-printed, dry: dry-air }
+    water-balance-of-a-group.dry-or-moist-air: { moist: density-as-printed, dry: dry-air }
+    water-balance-with-drying.dry-or-moist-air: { moist: density-as-printed, dry: dry-air }
+    group-exchanges.dry-or-moist-air: { moist: moist-air, dry: dry-air, otherwise: 'Its own sheet does not say which it is, and §5.6.1 (p. 136) says that the mass flows are those of dry air.' }
+
+unit-of-the-moisture:
+  question: 'The timetables give the moisture that people and activities add to the air. Is it in kilograms per hour or per second?'
+  answers:
+    per-hour: 'Kilograms per hour.'
+    per-second: 'Kilograms per second.'
+  follows: per-hour
+  members:
+    water-balance-of-a-group.moisture-per-hour-or-per-second: { per-hour: kg-per-hour, per-second: kg-per-second }
+    water-balance-with-drying.moisture-per-hour-or-per-second: { per-hour: kg-per-hour, per-second: kg-per-second }
+
+negative-humidity-of-outdoor-air:
+  question: 'In very cold air the formula for the humidity can give a number below zero. What is used then?'
+  answers:
+    as-it-comes: 'The number as it comes out.'
+    zero: 'Zero.'
+  follows: as-it-comes
+  members:
+    group-exchanges.negative-humidity: { as-it-comes: as-it-comes, zero: limit-to-zero }
+    outdoor-climate.negative-humidity: { as-it-comes: as-it-comes, zero: limit-to-zero }
+
+sign-of-the-heat-lost-to-the-sky:
+  question: 'A surface loses heat to the cold sky. Is that heat a negative number, or a loss written as a positive number?'
+  answers:
+    negative: 'Negative, as the equation gives it.'
+    positive-loss: 'Positive, as the description in the table suggests.'
+  follows: negative
+  members:
+    opaque-walls.sign-of-the-sky-exchange: { negative: as-eq-17, positive-loss: as-the-table }
+    sun-and-sky-on-a-surface.sign-of-the-sky-exchange: { negative: as-eq-17, positive-loss: as-the-table }
+    thermal-bridges.sign-of-the-sky-exchange: { negative: as-eq-17, positive-loss: as-the-table }
+    window-heat-and-light.sign-of-the-sky-exchange: { negative: as-eq-17, positive-loss: as-the-table }
+    group-exchanges.sign-of-the-cold-sky: { negative: signed, positive-loss: positive-loss }
+
+which-end-of-the-solar-blend:
+  question: 'A number between 0 and 1 blends two sets of test conditions for solar heat, called c and e. Which set does 1 stand for?'
+  answers:
+    as-the-equations: 'For conditions c, as the equations give it.'
+    as-the-table: 'For conditions e, as the table of symbols says.'
+  follows: as-the-equations
+  members:
+    opaque-walls.direction-of-the-interpolation: { as-the-equations: as-the-equations, as-the-table: as-the-table }
+    thermal-bridges.direction-of-the-interpolation: { as-the-equations: as-the-equation, as-the-table: as-the-table }
+
+when-the-summer-solar-factor-holds:
+  question: 'A wall has a separate solar factor for summer comfort. Does it hold all year in that calculation, or only in the warm part of the year?'
+  answers:
+    warm-period: 'Only in the warm part, which the text calls the adaptive comfort period.'
+    all-year: 'In every hour of the summer comfort calculation.'
+  follows: warm-period
+  members:
+    opaque-walls.what-selects-the-solar-factor: { warm-period: adaptive-period, all-year: kind-of-calculation }
+    thermal-bridges.what-selects-the-solar-factor: { warm-period: adaptive-period, all-year: kind-of-calculation }
+
+sky-factor-without-a-buffer-space:
+  question: 'A factor reduces the exchange with the sky for walls behind an unheated space. What is it for a wall that faces the open air?'
+  answers:
+    one: 'One, so nothing is reduced.'
+    as-printed: 'Zero, so there is no exchange with the sky.'
+  follows: one
+  members:
+    opaque-walls.sky-without-a-buffer: { one: one-without-a-buffer, as-printed: as-printed }
+    thermal-bridges.sky-without-a-buffer: { one: one-without-a-buffer, as-printed: as-printed }
+
+number-of-the-first-hour-of-the-year:
+  question: 'Does the numbering of the hours of the year start at 1 or at 0?'
+  answers:
+    one: 'At 1.'
+    zero: 'At 0.'
+  follows: one
+  members:
+    opaque-walls.number-of-the-hour: { one: from-1, zero: from-0 }
+    shading-by-horizon.number-of-the-hour: { one: from-1, zero: from-0 }
+    ground-temperature.number-of-the-hour: { one: one, zero: zero }
+
+first-hour-of-the-green-season:
+  question: 'Trees and plants have leaves in part of the year. Does that season include its first hour, number 2161?'
+  answers:
+    as-the-text: 'No. The printed condition starts with hour 2162.'
+    as-the-table: 'Yes. The table names hour 2161 as the first.'
+  follows: as-the-text
+  members:
+    opaque-walls.ends-of-the-growing-season: { as-the-text: as-the-text, as-the-table: as-the-table }
+    shading-by-horizon.ends-of-the-leafy-season: { as-the-text: as-the-text, as-the-table: as-the-table }
+
+ways-to-count-a-compass-direction:
+  question: 'Which numbers may be used for a compass direction: only those in the range of the table, or also the same direction counted another way?'
+  answers:
+    any-way-of-counting: 'Any number, because a full turn changes nothing.'
+    table-only: 'Only numbers in the range that the table gives.'
+  follows: any-way-of-counting
+  members:
+    shading-by-horizon.range-of-the-azimuths: { any-way-of-counting: any-way-of-counting, table-only: table-only }
+    shading-by-masks.range-of-the-azimuths: { any-way-of-counting: any-way-of-counting, table-only: table-only }
+    sun-and-sky-on-a-surface.range-of-the-azimuths: { any-way-of-counting: any-way-of-counting, table-only: table-only }
+
+weather-with-a-sun-below-the-horizon:
+  question: 'What happens if the weather file places the sun below the horizon?'
+  answers:
+    without-direct-sun: 'The hour is accepted only if it has no direct sunlight.'
+    refuse: 'Such an hour is always refused.'
+  follows: without-direct-sun
+  members:
+    shading-by-masks.sun-below-the-horizon: { without-direct-sun: only-without-direct-sunlight, refuse: refuse }
+    sun-and-sky-on-a-surface.sun-below-the-horizon: { without-direct-sun: only-without-direct-sunlight, refuse: refuse }
+
+clock-time-at-the-start-or-the-end-of-an-hour:
+  question: 'The method works in steps of one hour. Is a step named after the clock time at its start or at its end?'
+  answers:
+    end: 'At its end. The step from 7 to 8 h is hour 8.'
+    start: 'At its start. The step from 7 to 8 h is hour 7.'
+  follows: end
+  members:
+    legal-time.start-or-end-of-the-hour: { end: end, start: start }
+    car-park-fans.start-or-end-of-the-hour: { end: end, start: start }
+    ceiling-fans.start-or-end-of-the-hour: { end: end, start: start }
+    shutter-automation.start-or-end-of-the-hour: { end: end, start: start }
+    summer-comfort-limit.start-or-end-of-the-hour: { end: end, start: start }
+    occupancy-for-shutters.hours-7-and-22: { end: numbers, start: start-of-the-hour }
+    car-park-light.start-or-end-of-the-hour: { end: end, start: start, otherwise: 'Page 1331 explains its ranges in words: the range from 9 to 18 means from 9 to 19 h. Only the start of the hour fits that.' }
+    tank-thermostat.start-or-end-of-the-hour: { end: end, start: start, otherwise: 'Page 1112 calls 4 h the hour from 4 to 5, and p. 1111 lets the night run from 0 to 5 h. Both name the hour by its start.' }
+    window-opening.start-or-end-of-the-hour: { end: end, start: start, otherwise: 'The hours of Table 42 (p. 261) give the period from 7 to 22 h of the 2012 method only if an hour is named by its start.' }
+    glazed-buffer-space-control.start-or-end-of-the-hour: { end: end, start: start, otherwise: 'A sentence on p. 115 says that the night runs from 22 to 7 h. Neither way of naming the hour gives exactly that, so this one takes the sentence.' }
+
+clock-that-starts-a-new-day-or-month:
+  question: 'The weather is in universal time and people live by legal time, one or two hours later. Which midnight starts a new day or month?'
+  answers:
+    universal: 'Midnight in universal time.'
+    legal: 'Midnight in legal time.'
+  follows: universal
+  members:
+    running-mean-outdoor-temperature.utc-or-legal-day: { universal: utc, legal: legal }
+    yesterdays-highest-temperature.utc-or-legal-day: { universal: utc, legal: legal }
+    summer-comfort-limit.day-of-the-running-mean: { universal: utc-day, legal: legal-day }
+    legal-time.clock-of-the-month: { universal: utc, legal: legal }
+
+last-hours-of-the-year:
+  question: 'The timetables have 52 weeks, one day less than a year. Which week holds in the last 25 hours?'
+  answers:
+    first-week-of-january: 'The first week of January.'
+    last-week-of-december: 'The last week of December.'
+    no-week: 'None. The text leaves these hours out.'
+  follows: first-week-of-january
+  members:
+    occupants-and-internal-gains.last-day-of-the-year: { first-week-of-january: first-week-of-january, last-week-of-december: last-week-of-december }
+    zone-schedules.last-day-of-the-year: { first-week-of-january: first-week-of-january, last-week-of-december: last-week-of-december }
+    legal-time.days-after-week-52: { first-week-of-january: first-week-of-the-year, last-week-of-december: fifth-week-of-december, no-week: none, otherwise: 'The 52 weeks on p. 56 leave these hours out. This sheet only marks the gap, and zone-schedules decides which factors hold there.' }
+
+area-that-gives-the-adults-in-flats:
+  question: 'The number of adults in a block of flats follows from a floor area. Do halls and stairs count in it?'
+  answers:
+    dwellings-only: 'No, only the floor of the flats.'
+    whole-group: 'Yes, the whole area of the group of rooms.'
+  follows: dwellings-only
+  members:
+    occupants-and-internal-gains.circulation-in-collective-housing: { dwellings-only: dwelling-rooms, whole-group: whole-zone }
+    hot-water-needs.area-of-collective-housing: { dwellings-only: dwellings-only, whole-group: whole-group }
+
+months-of-the-calendar-or-of-the-timetables:
+  question: 'The timetables have months of exactly 4 or 5 weeks. When the text says January, does it mean that month or the one of the calendar?'
+  answers:
+    calendar: 'That of the calendar.'
+    timetables: 'That of the timetables, with 4 or 5 whole weeks.'
+  follows: calendar
+  members:
+    ground-temperature-of-the-month.which-month: { calendar: calendar, timetables: scenarios }
+    monthly-needs-of-a-group.which-month: { calendar: calendar, timetables: scenarios }
+    energy-by-use-and-kind.which-month: { calendar: calendar, timetables: scenarios }
+    monthly-needs-with-equipment.which-month: { calendar: calendar, timetables: scenarios }
+    own-electricity-by-month.which-month: { calendar: calendar, timetables: scenarios }
+    outdoor-temperatures-of-the-year.months-of-the-calendar: { calendar: calendar, timetables: scenarios }
+    winter-and-occupation-means.months-of-the-calendar: { calendar: calendar, timetables: scenarios }
+
+watt-hours-that-must-become-kilowatt-hours:
+  question: 'The hourly results are in Wh, and the yearly results in kWh. The formulas print no division by 1000. Is it missing?'
+  answers:
+    divide: 'Yes, divide by 1000.'
+    as-printed: 'No, add the numbers as they are.'
+  follows: divide
+  members:
+    cep-of-a-building.watt-hours-or-kilowatt-hours: { divide: kilowatt-hours, as-printed: as-printed }
+    electricity-of-appliances.watt-hours-or-kilowatt-hours: { divide: kilowatt-hours, as-printed: as-printed }
+    light-of-common-parts.watt-hours-or-kilowatt-hours: { divide: kilowatt-hours, as-printed: as-printed }
+    monthly-needs-of-a-group.watt-hours-or-kilowatt-hours: { divide: kilowatt-hours, as-printed: as-printed }
+    energy-by-use-and-kind.watt-hours-or-kilowatt-hours: { divide: kilowatt-hours, as-printed: as-printed }
+    monthly-needs-with-equipment.watt-hours-or-kilowatt-hours: { divide: kilowatt-hours, as-printed: as-printed }
+    own-electricity-by-month.watt-hours-or-kilowatt-hours: { divide: kilowatt-hours, as-printed: as-printed }
+
+area-that-divides-the-energy-of-the-year:
+  question: 'The energy of a year is given per square metre. Is that the area of the whole building or of the part with this use, the zone?'
+  answers:
+    building: 'That of the building.'
+    zone: 'That of the zone.'
+  follows: building
+  members:
+    light-of-common-parts.area-of-the-year: { building: building, zone: zone }
+    electricity-of-appliances.area-of-the-year: { building: building, zone: zone, otherwise: 'Table 12 (p. 95) describes the use of the zone per m², and speaks of no other area.' }
+
+early-heating-and-holidays:
+  question: 'Heating can start early, before people come back. Does the signal for their return know about holidays, or only about the ordinary week?'
+  answers:
+    with-the-year: 'It knows about holidays too.'
+    week-only: 'It knows only the ordinary week.'
+  follows: with-the-year
+  members:
+    restart-of-heating.which-indicator: { with-the-year: with-the-year, week-only: week-only }
+    zone-schedules.restart-in-holidays: { with-the-year: with-the-year, week-only: week-only, otherwise: 'Equation 55 (p. 63) prints the factor of the week only.' }
+
+early-heating-outside-the-energy-calculation:
+  question: 'Heating can start early, before people come back. Does this also count when only the needs of the building (Bbio) or the summer comfort are calculated?'
+  answers:
+    energy-use-only: 'No, only in the calculation of energy use.'
+    always: 'Yes, as the equations print it without a condition.'
+  follows: energy-use-only
+  members:
+    restart-of-heating.other-calculations: { energy-use-only: energy-use-only, always: always }
+    heating-and-cooling-need.restart-after-an-absence: { energy-use-only: left-out, always: as-printed }
+
+need-before-or-after-the-season-is-applied:
+  question: 'The need for heat is set to zero outside the heating season. One name is used for the need before and after that. Which need decides about the season?'
+  answers:
+    before: 'The need before. The two are different numbers.'
+    after: 'The need after. There is only one number.'
+  follows: before
+  members:
+    heating-and-cooling-need.need-before-or-after-the-season: { before: two-needs, after: one-need }
+    season-day-totals.needs-before-or-after-the-season: { before: before, after: after }
+
+day-that-decides-on-the-season:
+  question: 'The start and the stop of heating and cooling are decided each day. Does that day run from 9 h to 9 h or from midnight to midnight?'
+  answers:
+    from-nine: 'From 9 h to 9 h.'
+    from-midnight: 'From midnight to midnight.'
+  follows: from-nine
+  members:
+    season-day-totals.calendar-days: { from-nine: from-nine, from-midnight: from-midnight }
+    season-of-the-day.when-the-decision-holds: { from-nine: from-nine, from-midnight: from-midnight }
+
+sign-of-the-need-for-cold:
+  question: 'The need for cold comes out as a negative number. Do the sums and conditions that use it need its size?'
+  answers:
+    size: 'Yes, take the size, without the minus sign.'
+    as-printed: 'No, take the negative number.'
+  follows: size
+  members:
+    monthly-needs-of-a-group.sign-of-the-cooling-need: { size: size, as-printed: as-printed }
+    monthly-needs-with-equipment.sign-of-the-cooling-need: { size: size, as-printed: as-printed }
+    season-day-totals.sign-of-the-cooling-need: { size: size, as-printed: as-printed }
+    district-network-substation.sign-of-the-cold: { size: size, as-printed: negative }
+
+sign-of-the-heat-that-cold-pipes-take:
+  question: 'Pipes with cold water take heat from the rooms. Is that heat a negative number?'
+  answers:
+    negative: 'Yes. Cold pipes cool the rooms.'
+    positive: 'No. The size is given, without a sign.'
+  follows: negative
+  members:
+    losses-of-the-cooling-pipes.sign-of-the-losses: { negative: negative, positive: size }
+    recovered-losses.sign-of-cooling-pipes: { negative: negative, positive: positive-amount }
+
+ceiling-fans-and-the-cooling-setpoint:
+  question: 'Does a ceiling fan let the cooling work at a higher temperature?'
+  answers:
+    'no': 'No. The text gives no value for such a change.'
+    'yes': 'Yes, by the cooling effect that people feel from the fan.'
+  follows: 'no'
+  members:
+    ceiling-fans.change-of-the-setpoint: { 'no': not-given, 'yes': same-as-the-effect }
+    heating-and-cooling-need.ceiling-fans: { 'no': never, 'yes': as-the-text-suggests }
+
+same-comfort-rules-in-two-sheets:
+  question: 'Page 1400 says that the summer comfort limit is strictly identical to an earlier sheet (4.5), but the two print different rules. Which holds?'
+  answers:
+    this-sheet: 'What the sheet on summer comfort itself prints.'
+    earlier-sheet: 'What the earlier sheet prints.'
+  follows: this-sheet
+  members:
+    summer-comfort-limit.same-as-the-comfort-indicators: { this-sheet: this-sheet, earlier-sheet: sheet-4-5 }
+    summer-degree-hours.end-or-mean: { this-sheet: end, earlier-sheet: mean }
+
+outdoor-temperature-corrected-for-altitude:
+  question: 'The weather file gives temperatures at sea level. When a sheet uses the outdoor temperature, is it first corrected for the altitude of the site?'
+  answers:
+    corrected: 'Yes, it is the temperature at the site.'
+    as-in-the-file: 'No, it is the value in the file.'
+  follows: corrected
+  members:
+    hot-water-needs.altitude-of-the-cold-water: { corrected: corrected, as-in-the-file: as-in-the-file }
+    running-mean-outdoor-temperature.corrected-for-altitude: { corrected: at-the-site, as-in-the-file: in-the-file }
+    outdoor-temperatures-of-the-year.temperature-at-the-site: { corrected: site, as-in-the-file: sea-level }
+
+timetable-factors-between-zero-and-one:
+  question: 'The timetables multiply by factors for the hour and the week. Can such a factor lie between 0 and 1, or is it only yes or no?'
+  answers:
+    any-value: 'It can have any value in between.'
+    yes-or-no: 'It is only 0 or 1.'
+  follows: any-value
+  members:
+    zone-schedules.indicators-or-shares: { any-value: shares, yes-or-no: logical-and }
+    occupants-and-internal-gains.weekly-factor-of-a-room: { any-value: any-value, yes-or-no: zero-or-one }
+    hot-water-needs.factors-or-indicators: { any-value: real-factors, yes-or-no: indicators }
+
+area-that-weighs-the-air-around-shared-pipes:
+  question: 'The air temperature of several groups of rooms is averaged. Does each count by its whole floor, or by the part that these heaters or coolers serve?'
+  answers:
+    area-served: 'By the part that they serve.'
+    useful-area: 'By its whole useful floor area.'
+  follows: area-served
+  members:
+    pipes-between-groups.weights-of-the-air: { area-served: area-served, useful-area: useful-area }
+    cooling-pipes-between-groups.weights-of-the-air: { area-served: area-served, useful-area: useful-area }
+
+pipe-networks-at-rest:
+  question: 'Shared pipes take their temperature from the networks that they feed. Does a network that is stopped count too?'
+  answers:
+    all-networks: 'Yes, all networks count.'
+    only-those-that-run: 'No, only those that run.'
+  follows: all-networks
+  members:
+    pipes-between-groups.networks-at-rest: { all-networks: all-networks, only-those-that-run: only-those-that-run }
+    cooling-pipes-between-groups.networks-at-rest: { all-networks: all-networks, only-those-that-run: only-those-that-run }
+    hot-water-pipes-between-groups.networks-at-rest: { all-networks: all-networks, only-those-that-run: only-those-that-run }
+
+average-or-departure-temperature-of-a-network:
+  question: 'Water leaves a heater at one temperature and comes back at another. Which is the design temperature of the network for the shared pipes?'
+  answers:
+    average: 'The average of the two.'
+    departure: 'The temperature at which the water leaves.'
+  follows: average
+  members:
+    pipes-between-groups.mean-or-departure: { average: mean, departure: departure }
+    cooling-pipes-between-groups.sign-in-the-lowest-temperature: { average: average, departure: departure }
+
+design-temperature-that-the-control-does-not-keep:
+  question: 'A network has a design temperature for the water that leaves and one for the water that comes back. The control keeps only one of them. Do both count?'
+  answers:
+    both: 'Both count.'
+    only-the-one-kept: 'Only the one that the control keeps.'
+  follows: only-the-one-kept
+  members:
+    pipes-between-groups.design-temperature-that-is-not-kept: { both: both, only-the-one-kept: the-one-that-is-kept }
+    cooling-pipes-between-groups.design-temperature-that-is-not-kept: { both: both, only-the-one-kept: the-one-that-is-kept }
+
+lowest-flow-of-a-network-at-rest:
+  question: 'Each pipe network has a lowest flow. Does it count for the shared pipes while that network is stopped?'
+  answers:
+    all-networks: 'Yes, the lowest flow of every network counts.'
+    only-those-that-run: 'No, only that of networks that run.'
+  follows: all-networks
+  members:
+    pipes-between-groups.lowest-flow-of-the-others: { all-networks: all-networks, only-those-that-run: only-those-that-run }
+    cooling-pipes-between-groups.lowest-flow-of-the-others: { all-networks: all-networks, only-those-that-run: only-those-that-run }
+
+restart-of-the-other-service:
+  question: 'Shared pipes behave differently in the hour in which rooms are brought back to temperature. Does a restart of cooling count for heating pipes, and the other way round?'
+  answers:
+    any-restart: 'Yes, any restart counts.'
+    own-service-only: 'No, only a restart of the service of these pipes.'
+  follows: any-restart
+  members:
+    pipes-between-groups.restart-of-cooling: { any-restart: any-restart, own-service-only: heating-only }
+    cooling-pipes-between-groups.restart-of-heating-too: { any-restart: any-restart, own-service-only: cooling-only }
+
+temperature-of-shared-pipes-for-different-needs:
+  question: 'Groups of rooms ask for water of different temperatures from one shared network. Which one does it get?'
+  answers:
+    most-demanding: 'That of the group that asks the most: the hottest for heating, the coldest for cooling.'
+    least-demanding: 'That of the group that asks the least.'
+  follows: most-demanding
+  members:
+    pipes-between-groups.highest-or-lowest-departure: { most-demanding: highest, least-demanding: lowest }
+    cooling-pipes-between-groups.lowest-or-highest-departure: { most-demanding: lowest, least-demanding: highest }
+
+part-of-the-hour-in-shared-pipes:
+  question: 'The networks inside the groups of rooms run for only a part of the hour. Do the shared pipes lose heat for the whole hour?'
+  answers:
+    part-of-it: 'No, only as long as the group that runs the longest.'
+    whole-hour: 'Yes, for the whole hour.'
+  follows: part-of-it
+  members:
+    losses-of-the-shared-heating-pipes.part-of-the-hour: { part-of-it: longest-running-group, whole-hour: whole-hour }
+    losses-of-the-shared-cooling-pipes.part-of-the-hour: { part-of-it: longest-running-group, whole-hour: whole-hour }
+
+loss-of-individual-networks:
+  question: 'The text has a type of shared network that stands for separate networks only. What do its shared pipes lose?'
+  answers:
+    by-length: 'What follows from the length that is entered.'
+    nothing: 'Nothing, because of the type.'
+  follows: by-length
+  members:
+    losses-of-the-shared-heating-pipes.individual-networks: { by-length: by-their-length, nothing: nothing-by-type }
+    losses-of-the-shared-cooling-pipes.individual-networks: { by-length: by-their-length, nothing: nothing-by-type }
+
+pump-of-the-shared-pipes:
+  question: 'Does the pump of the shared pipes follow the working time of the shared pipes, or that of the networks inside the groups of rooms?'
+  answers:
+    shared-pipes: 'That of the shared pipes.'
+    networks-of-the-groups: 'That of the networks inside the groups.'
+  follows: shared-pipes
+  members:
+    losses-of-the-shared-heating-pipes.pump-of-which-pipes: { shared-pipes: shared-pipes, networks-of-the-groups: networks-of-the-groups }
+    losses-of-the-shared-cooling-pipes.pump-of-which-pipes: { shared-pipes: shared-pipes, networks-of-the-groups: networks-of-the-groups }
+
+air-around-shared-pipes-indoors:
+  question: 'How warm is the air around shared pipes that run inside the heated part of the building?'
+  answers:
+    fixed: 'Always the same: 20 °C for heating and 26 °C for cooling.'
+    entered: 'A value that the user enters.'
+    as-the-rooms: 'As warm as the rooms are in that hour.'
+  follows: fixed
+  members:
+    losses-of-the-shared-heating-pipes.temperature-of-the-rooms: { fixed: always-20, entered: entered, as-the-rooms: as-the-rooms }
+    losses-of-the-shared-cooling-pipes.temperature-of-the-rooms: { fixed: always-26, entered: entered, as-the-rooms: as-the-rooms }
+
+space-around-shared-pipes-outside-the-heated-part:
+  question: 'Shared pipes run through an unheated space. Is it as warm as beside rooms of a fixed temperature, or as warm as the rest of the method calculates?'
+  answers:
+    beside-fixed-rooms: 'As beside rooms of 20 °C for heating or 26 °C for cooling.'
+    as-calculated: 'As the rest of the method calculates it.'
+  follows: beside-fixed-rooms
+  members:
+    losses-of-the-shared-heating-pipes.temperature-of-the-space-outside: { beside-fixed-rooms: beside-rooms-at-20, as-calculated: as-calculated }
+    losses-of-the-shared-cooling-pipes.temperature-of-the-space-outside: { beside-fixed-rooms: beside-rooms-at-26, as-calculated: as-calculated }
+
+power-and-energy-in-one-formula:
+  question: 'Several formulas mix a power in watts with an energy in watt-hours. Is the power meant to last for the step of one hour?'
+  answers:
+    one-hour: 'Yes. The power times one hour gives the energy.'
+    as-printed: 'No. The formula stands as printed, although the units do not agree.'
+  follows: one-hour
+  members:
+    losses-of-the-shared-heating-pipes.losses-over-one-hour: { one-hour: over-one-hour, as-printed: as-printed }
+    losses-of-the-shared-cooling-pipes.losses-over-one-hour: { one-hour: over-one-hour, as-printed: as-printed }
+    losses-of-the-heating-pipes.losses-over-one-hour: { one-hour: over-one-hour, as-printed: as-printed }
+    losses-of-the-cooling-pipes.losses-over-one-hour: { one-hour: over-one-hour, as-printed: as-printed }
+    temperatures-of-the-heating-pipes.energy-or-power: { one-hour: over-one-hour, as-printed: as-printed }
+    temperatures-of-the-cooling-pipes.energy-or-power: { one-hour: over-one-hour, as-printed: as-printed }
+    joule-generator.power-over-one-hour: { one-hour: one-hour-at-full-power, as-printed: as-printed }
+    wood-stove.power-over-one-hour: { one-hour: one-hour-at-full-power, as-printed: as-printed }
+    district-network-substation.power-over-one-hour: { one-hour: one-hour, as-printed: as-printed }
+    solar-loop.power-over-one-hour: { one-hour: one-hour, as-printed: as-printed }
+    tank-thermostat.losses-in-watts: { one-hour: over-one-hour, as-printed: as-printed }
+    tank-zones.losses-in-watts: { one-hour: over-one-hour, as-printed: as-printed }
+
+sign-behind-the-power-of-a-pump:
+  question: 'Behind the power of a pump the text prints (.1h). What does it mean?'
+  answers:
+    times-one-hour: 'Times one hour.'
+    a-tenth-of-an-hour: 'Times a tenth of an hour.'
+  follows: times-one-hour
+  members:
+    losses-of-the-shared-heating-pipes.hour-of-the-pump: { times-one-hour: times-one-hour, a-tenth-of-an-hour: a-tenth-of-an-hour }
+    losses-of-the-shared-cooling-pipes.hour-of-the-pump: { times-one-hour: times-one-hour, a-tenth-of-an-hour: a-tenth-of-an-hour }
+    losses-of-the-heating-pipes.hour-of-the-pump: { times-one-hour: times-one-hour, a-tenth-of-an-hour: a-tenth-of-an-hour }
+    losses-of-the-cooling-pipes.hour-of-the-pump: { times-one-hour: times-one-hour, a-tenth-of-an-hour: a-tenth-of-an-hour }
+
+share-of-the-pump-that-warms-the-rooms:
+  question: 'A part of the electricity of a pump warms the rooms. Is that part fixed, or does the user enter it?'
+  answers:
+    fixed: 'It is fixed.'
+    entered: 'The user enters it.'
+  follows: fixed
+  members:
+    losses-of-the-shared-heating-pipes.share-of-the-pump: { fixed: fixed, entered: entered }
+    losses-of-the-shared-cooling-pipes.share-of-the-pump: { fixed: fixed, entered: entered }
+    losses-of-the-heating-pipes.share-of-the-pump: { fixed: fixed, entered: entered }
+    losses-of-the-cooling-pipes.share-of-the-pump: { fixed: fixed, entered: entered }
+
+length-of-pipes-out-and-back:
+  question: 'Is the length of the pipes the distance one way, or the way out and back together?'
+  answers:
+    out-and-back: 'Out and back together.'
+    one-way: 'One way only.'
+  follows: out-and-back
+  members:
+    losses-of-the-shared-heating-pipes.supply-and-return: { out-and-back: both-pipes, one-way: one-way }
+    losses-of-the-shared-cooling-pipes.supply-and-return: { out-and-back: both-pipes, one-way: one-way }
+    losses-of-the-heating-pipes.supply-and-return: { out-and-back: both-pipes, one-way: one-way }
+    losses-of-the-cooling-pipes.supply-and-return: { out-and-back: both-pipes, one-way: one-way }
+    hot-water-pipes-between-groups.length-of-a-loop: { out-and-back: out-and-back, one-way: one-way }
+    pipes-to-the-hot-water-substations.length-of-the-pipes: { out-and-back: out-and-back, one-way: one-way }
+
+pipes-through-several-unheated-spaces:
+  question: 'Pipes run through several unheated spaces, for example a cellar and the open air. The method has one factor for how cold it is there. Which one?'
+  answers:
+    average-by-length: 'The average, weighted by the length in each space.'
+    coldest-space: 'The highest factor, that of the coldest space.'
+  follows: average-by-length
+  members:
+    losses-of-the-shared-heating-pipes.several-spaces-outside: { average-by-length: average-by-length, coldest-space: coldest-space }
+    losses-of-the-heating-pipes.several-spaces-outside: { average-by-length: average-by-length, coldest-space: coldest-space }
+    losses-of-the-shared-cooling-pipes.several-spaces-outside: { average-by-length: average-by-length, coldest-space: highest-value }
+    losses-of-the-cooling-pipes.several-spaces-outside: { average-by-length: average-by-length, coldest-space: highest-value }
+
+heat-of-a-pump-in-the-water:
+  question: 'Half of the electricity of a pump warms the rooms. Does the other half warm the water?'
+  answers:
+    lost: 'No. It counts nowhere.'
+    warms-the-water: 'Yes. Heaters then give less, and coolers more.'
+  follows: lost
+  members:
+    losses-of-the-shared-heating-pipes.heat-of-the-pump-in-the-water: { lost: lost, warms-the-water: warms-the-water }
+    losses-of-the-shared-cooling-pipes.heat-of-the-pump-in-the-water: { lost: lost, warms-the-water: warms-the-water }
+    losses-of-the-heating-pipes.rest-of-the-pump: { lost: lost, warms-the-water: warms-the-water }
+    losses-of-the-cooling-pipes.rest-of-the-pump: { lost: lost, warms-the-water: warms-the-water }
+
+division-of-a-shared-pump:
+  question: 'One pump serves several groups of rooms. How is its electricity divided among them?'
+  answers:
+    by-demand: 'By the heat or cold that each asks.'
+    by-floor-area: 'By floor area.'
+  follows: by-demand
+  members:
+    losses-of-the-shared-heating-pipes.pump-of-each-group: { by-demand: by-heat-asked, by-floor-area: by-floor-area }
+    losses-of-the-shared-cooling-pipes.pump-of-each-group: { by-demand: by-cold-asked, by-floor-area: by-floor-area }
+
+share-of-a-group-in-a-shared-network:
+  question: 'The heat that shared pipes lose is divided among groups of rooms by area. Is it the whole area of a group, or only the part that the network serves?'
+  answers:
+    whole-groups: 'The whole area of each group.'
+    served-area: 'Only the area that the network serves.'
+  follows: whole-groups
+  members:
+    recovered-losses.area-share-of-heating-networks: { whole-groups: whole-groups, served-area: served-area }
+    recovered-losses.area-share-of-hot-water-networks: { whole-groups: whole-groups, served-area: served-by-hot-water, otherwise: 'The three tables of the hot water sheets (pp. 1033, 1039 and 1076) all define this share with the areas that the hot water taps serve.' }
+
+pump-above-its-design-flow:
+  question: 'Can the flow, and the electricity of the pump, become larger than the values for which the network was designed?'
+  answers:
+    as-printed: 'Yes. The formulas print no limit.'
+    limited: 'No. The design value is the highest.'
+  follows: as-printed
+  members:
+    losses-of-the-shared-heating-pipes.more-than-the-design-flow: { as-printed: as-printed, limited: full-power-at-most }
+    losses-of-the-shared-cooling-pipes.more-than-the-design-flow: { as-printed: as-printed, limited: full-power-at-most }
+    hot-water-substation-of-a-dwelling.more-than-the-design-flow: { as-printed: as-printed, limited: full-power-at-most }
+    temperatures-of-the-heating-pipes.more-than-the-design-flow: { as-printed: as-printed, limited: design-flow-at-most }
+    temperatures-of-the-cooling-pipes.more-than-the-design-flow: { as-printed: as-printed, limited: design-flow-at-most }
+
+networks-that-run-for-part-of-the-hour:
+  question: 'Several networks each run for a part of the hour. What flow do they give in the shared pipes?'
+  answers:
+    all-together: 'All their full flows at the same time.'
+    average: 'The average flow of the hour.'
+    one-after-the-other: 'The flow of one after the other.'
+  follows: all-together
+  members:
+    losses-of-the-shared-heating-pipes.networks-that-take-turns: { all-together: full-flows-together, average: average-flow, one-after-the-other: one-after-the-other }
+    losses-of-the-shared-cooling-pipes.networks-that-take-turns: { all-together: full-flows-together, average: average-flow, one-after-the-other: one-after-the-other }
+
+flow-of-a-pump-that-stops-and-starts:
+  question: 'A pump stops and starts within the hour. Is its flow the one while it runs, or the average of the hour?'
+  answers:
+    while-it-runs: 'The flow while it runs.'
+    average: 'The average of the hour.'
+  follows: while-it-runs
+  members:
+    temperatures-of-the-heating-pipes.flow-of-an-intermittent-network: { while-it-runs: while-it-runs, average: average-of-the-hour }
+    temperatures-of-the-cooling-pipes.flow-of-an-intermittent-network: { while-it-runs: while-it-runs, average: average-of-the-hour }
+
+losses-and-the-temperature-of-the-water:
+  question: 'Pipes lose heat to their surroundings, or take it up. Does the water in them come back at another temperature because of that?'
+  answers:
+    energy-only: 'No. The loss counts as energy only.'
+    water-changes-too: 'Yes. The return becomes colder in heating pipes and warmer in cooling pipes.'
+  follows: energy-only
+  members:
+    losses-of-the-shared-heating-pipes.losses-and-the-water-temperature: { energy-only: energy-only, water-changes-too: colder-return }
+    losses-of-the-shared-cooling-pipes.losses-and-the-water-temperature: { energy-only: energy-only, water-changes-too: warmer-return }
+    temperatures-of-the-heating-pipes.losses-and-the-return: { energy-only: energy-only, water-changes-too: colder-return }
+    temperatures-of-the-cooling-pipes.gains-and-the-return: { energy-only: energy-only, water-changes-too: warmer-return }
+
+demand-that-sets-the-water-temperature:
+  question: 'The temperatures of the water follow from the heat or cold that is asked. Does that include what the pipes lose on the way?'
+  answers:
+    emitters-only: 'No, only what the radiators or coolers ask.'
+    with-the-pipes: 'Yes, the losses of the pipes too.'
+  follows: emitters-only
+  members:
+    temperatures-of-the-heating-pipes.which-demand: { emitters-only: of-the-emitters, with-the-pipes: with-the-losses }
+    temperatures-of-the-cooling-pipes.which-demand: { emitters-only: of-the-emitters, with-the-pipes: with-the-pipes }
+
+pump-outside-the-heated-part:
+  question: 'A pump stands outside the heated part of the building. Does half of its electricity still warm the rooms?'
+  answers:
+    always-half: 'Yes, always half.'
+    only-inside: 'No, only that of a pump that stands inside.'
+  follows: always-half
+  members:
+    losses-of-the-heating-pipes.pump-outside: { always-half: always-half, only-inside: only-inside }
+    losses-of-the-cooling-pipes.pump-outside: { always-half: always-half, only-inside: only-inside }
+
+room-temperature-around-the-pipes:
+  question: 'The sheets on pipes use an indoor air temperature without saying which. Which one is it?'
+  answers:
+    average: 'The average over the hour.'
+    end-of-the-hour: 'That at the end of the hour.'
+    seen-by-the-space: 'The one that the unheated space beside the rooms is calculated with.'
+  follows: average
+  members:
+    losses-of-the-heating-pipes.temperature-of-the-room: { average: average, end-of-the-hour: end-of-the-hour, seen-by-the-space: seen-by-the-space }
+    losses-of-the-cooling-pipes.temperature-of-the-room: { average: average, end-of-the-hour: end-of-the-hour, seen-by-the-space: seen-by-the-space }
+    temperatures-of-the-heating-pipes.temperature-of-the-room: { average: average, end-of-the-hour: end-of-the-hour }
+    temperatures-of-the-cooling-pipes.temperature-of-the-room: { average: average, end-of-the-hour: end-of-the-hour }
+
+each-pipe-or-both-together:
+  question: 'Pipes lose heat only if the water is warmer than the air around them. For cooling it is the reverse. Is that tested for each of the two pipes, or for their average?'
+  answers:
+    average: 'For the average temperature of the two pipes.'
+    each-pipe: 'For each pipe on its own.'
+  follows: average
+  members:
+    losses-of-the-heating-pipes.each-pipe-or-the-average: { average: average, each-pipe: each-pipe }
+    losses-of-the-cooling-pipes.each-pipe-or-the-average: { average: average, each-pipe: each-pipe }
+
+pipes-inside-a-floor-or-ceiling:
+  question: 'Does the length of the pipes include those that lie in a heated or cooled floor or ceiling?'
+  answers:
+    not-counted: 'No.'
+    counted: 'Yes.'
+  follows: not-counted
+  members:
+    losses-of-the-heating-pipes.pipes-in-a-heated-floor: { not-counted: not-counted, counted: counted }
+    losses-of-the-cooling-pipes.pipes-in-a-cooled-floor: { not-counted: not-counted, counted: counted }
+
+water-pipes-on-a-type-2-network:
+  question: 'Networks inside the groups of rooms and shared networks each have a type number. May water pipes be joined to a shared network of type 2, which stands for separate networks only?'
+  answers:
+    water-with-water: 'No. Water pipes go with a shared network with water.'
+    same-number: 'The type numbers must simply be the same.'
+  follows: water-with-water
+  members:
+    temperatures-of-the-heating-pipes.type-of-the-shared-network: { water-with-water: water-with-water, same-number: same-number }
+    temperatures-of-the-cooling-pipes.type-of-the-shared-network: { water-with-water: water-with-water, same-number: same-number }
+
+several-emitters-on-one-pipe-network:
+  question: 'Can several kinds of radiators or coolers share one pipe network?'
+  answers:
+    add-them-up: 'Yes, and what they ask is added up.'
+    one-each: 'No, each has a network of its own.'
+  follows: add-them-up
+  members:
+    temperatures-of-the-heating-pipes.several-emitters: { add-them-up: add-them-up, one-each: one-each }
+    temperatures-of-the-cooling-pipes.several-emitters: { add-them-up: add-them-up, one-each: one-each }
+
+return-water-beyond-the-room-temperature:
+  question: 'The formulas can let heating water come back colder than the room, or cooling water warmer than the room. Is that limited?'
+  answers:
+    as-printed: 'No. The formula stands.'
+    limited: 'Yes, at the temperature of the room.'
+  follows: as-printed
+  members:
+    temperatures-of-the-heating-pipes.return-colder-than-the-room: { as-printed: as-printed, limited: not-below-the-room }
+    temperatures-of-the-cooling-pipes.return-warmer-than-the-room: { as-printed: as-printed, limited: not-above-the-room }
+
+more-power-than-a-stop-and-start-pump-can-bring:
+  question: 'A pump stops and starts to match the demand. What happens if more is asked than it can bring at its design flow?'
+  answers:
+    as-printed: 'The formulas stay as they are.'
+    larger-difference: 'The water gives more, with a larger difference between departure and return.'
+  follows: as-printed
+  members:
+    temperatures-of-the-heating-pipes.more-than-the-design-power: { as-printed: as-printed, larger-difference: larger-drop }
+    temperatures-of-the-cooling-pipes.more-than-the-design-power: { as-printed: as-printed, larger-difference: larger-difference }
+
+variable-pump-in-a-network-with-a-constant-flow:
+  question: 'What does a pump of variable speed do in a network whose flow never changes?'
+  answers:
+    no-gain: 'It works, but saves nothing.'
+    refuse: 'The two cannot be combined.'
+  follows: no-gain
+  members:
+    temperatures-of-the-heating-pipes.variable-speed-with-constant-flow: { no-gain: no-gain, refuse: refuse }
+    temperatures-of-the-cooling-pipes.variable-speed-with-constant-flow: { no-gain: no-gain, refuse: refuse }
+
+cooling-water-that-follows-the-weather:
+  question: 'Heating water can follow the outdoor temperature. One table lists that control for cooling too. Does it exist for cooling?'
+  answers:
+    heating-only: 'No, the text gives it for heating only.'
+    as-constant-departure: 'It counts as a constant departure temperature.'
+  follows: heating-only
+  members:
+    temperatures-of-the-cooling-pipes.third-control: { heating-only: heating-only, as-constant-departure: as-constant-departure }
+    cooling-coils-of-the-emitters.third-control: { heating-only: not-covered, as-constant-departure: as-constant-departure }
+
+hot-water-equipment-in-a-warmer-room:
+  question: 'Can hot water pipes or tanks take heat from air that is warmer than their water, where the formulas print no limit?'
+  answers:
+    as-printed: 'Yes. Their loss is then negative.'
+    not-below-zero: 'No. The loss is at least zero.'
+  follows: as-printed
+  members:
+    hot-water-pipes-between-groups.loop-colder-than-the-rooms: { as-printed: as-printed, not-below-zero: not-below-0 }
+    hot-water-pipes-of-a-group.room-warmer-than-the-water: { as-printed: as-printed, not-below-zero: not-below-0 }
+    hot-water-substation-of-a-dwelling.surroundings-warmer-than-the-module: { as-printed: as-printed, not-below-zero: not-below-0 }
+    tank-losses.air-warmer-than-the-water: { as-printed: as-printed, not-below-zero: not-below-0 }
+
+use-that-carries-the-electricity-of-equipment:
+  question: 'Heaters and hot water equipment use some electricity for controls, fans and pumps. Under which use does it count?'
+  answers:
+    use-served: 'Under the use that they serve, such as hot water.'
+    pumps: 'Under the separate use for pumps.'
+  follows: use-served
+  members:
+    energy-use-of-a-zone-or-building.own-electricity-of-a-generator: { use-served: use-that-it-serves, pumps: pumps }
+    hot-water-substation-of-a-dwelling.electricity-of-the-modules: { use-served: hot-water, pumps: pumps }
+    grey-water-lift-pump.use-of-the-electricity: { use-served: hot-water, pumps: pumps }
+
+efficiency-as-a-percentage-in-a-test:
+  question: 'A formula compares an efficiency with 1, but the efficiency is entered as a percentage. Is it divided by 100 first?'
+  answers:
+    divide: 'Yes.'
+    as-printed: 'No, the comparison stands as printed.'
+  follows: divide
+  members:
+    gas-radiator.percent-in-the-test: { divide: percent, as-printed: as-printed }
+    gas-water-heater.percent-in-the-test: { divide: percent, as-printed: as-printed }
+
+efficiency-of-exactly-one-hundred-per-cent:
+  question: 'Is a gas or oil appliance with an entered efficiency of exactly 100 % refused?'
+  answers:
+    refused: 'Yes.'
+    accepted: 'No, only values above it.'
+  follows: refused
+  members:
+    gas-radiator.efficiency-of-exactly-100: { refused: refused, accepted: accepted }
+    gas-water-heater.efficiency-of-exactly-100: { refused: refused, accepted: accepted }
+    boiler-performance.efficiency-of-exactly-100: { refused: refused, accepted: accepted }
+
+reduction-of-an-efficiency-in-per-cent:
+  question: 'An efficiency without a full certificate is lowered by, for example, 10 %. Is that a tenth of its value, or 10 points?'
+  answers:
+    part-of-the-value: 'A tenth of its value: 90 becomes 81.'
+    points: 'Ten points: 90 becomes 80.'
+  follows: part-of-the-value
+  members:
+    gas-radiator.reduction-in-points: { part-of-the-value: part-of-the-value, points: points }
+    boiler-performance.reduction-in-points: { part-of-the-value: part-of-the-value, points: points }
+
+default-that-is-better-than-the-declared-value:
+  question: 'A value that only the maker declares is lowered by 20 %. If the default value is then better, may it be used instead?'
+  answers:
+    'no': 'No. The kind of proof decides which value is used.'
+    best-of-both: 'Yes, the better of the two counts.'
+  follows: 'no'
+  members:
+    gas-radiator.default-better-than-declared: { 'no': as-the-status-says, best-of-both: best-of-both }
+    boiler-performance.default-better-than-declared: { 'no': as-the-status-says, best-of-both: best-of-both }
+
+table-columns-without-a-heading:
+  question: 'The tables with default values for gas appliances have two columns of coefficients without a heading. Which column is which?'
+  answers:
+    in-order: 'They follow the order in which the formula uses them.'
+    other-order: 'They are the other way round.'
+  follows: in-order
+  members:
+    gas-radiator.columns-without-a-heading: { in-order: in-order, other-order: other-order }
+    gas-water-heater.columns-without-a-heading: { in-order: in-order, other-order: other-order }
+
+unknown-electric-power-at-rest:
+  question: 'What is the electric power of a gas appliance at rest if nobody knows it?'
+  answers:
+    must-be-given: 'There is no default. It must be entered.'
+    zero: 'Zero.'
+  follows: must-be-given
+  members:
+    gas-radiator.unknown-electricity-at-rest: { must-be-given: must-be-given, zero: zero }
+    gas-water-heater.unknown-electricity-at-rest: { must-be-given: must-be-given, zero: zero, otherwise: 'Table 128 (p. 717) gives water heaters a default of 0 for their other electric power, so electricity at rest is unlikely.' }
+
+gas-of-a-pilot-light:
+  question: 'A pilot light burns gas all the time. How does that gas count?'
+  answers:
+    as-electricity: 'As electricity at rest, after a division by 2.58. It falls when the heater works more.'
+    as-electricity-in-every-hour: 'As electricity, after the same division, but in full in every hour.'
+    standby-divided-too: 'As in the first answer, but the other electricity at rest is divided by 2.58 too.'
+    as-gas: 'As gas, and not as electricity.'
+  follows: as-electricity
+  members:
+    gas-radiator.pilot-light: { as-electricity: as-electricity, as-electricity-in-every-hour: as-electricity-in-every-hour, standby-divided-too: standby-divided-too, as-gas: as-gas }
+    gas-water-heater.pilot-light: { as-electricity: as-electricity, as-electricity-in-every-hour: as-electricity-in-every-hour, standby-divided-too: standby-divided-too, as-gas: as-gas }
+
+water-vapour-in-the-flue-gas:
+  question: 'Do the losses of a gas appliance that warm the house include the heat of the water vapour in the flue gas?'
+  answers:
+    with-the-vapour: 'Yes.'
+    without-the-vapour: 'No.'
+  follows: with-the-vapour
+  members:
+    gas-radiator.heat-of-the-flue-gas: { with-the-vapour: with-the-vapour, without-the-vapour: without-the-vapour }
+    gas-water-heater.heat-of-the-flue-gas: { with-the-vapour: with-the-vapour, without-the-vapour: without-the-vapour }
+
+electricity-of-an-appliance-that-warms-the-house:
+  question: 'A boiler, gas radiator or water heater uses some electricity. Does all of it end up as heat in the house?'
+  answers:
+    all: 'Yes, all of it.'
+    nothing: 'No, none of it.'
+  follows: all
+  members:
+    gas-radiator.electricity-in-the-heat: { all: all, nothing: nothing }
+    gas-water-heater.electricity-in-the-heat: { all: all, nothing: nothing }
+    combustion-boiler.electricity-in-the-heat: { all: all, nothing: nothing }
+
+appliance-with-a-fan-and-a-damper:
+  question: 'A boiler has both a fan and a damper (a flap that closes the flue). The table has a value for each. Which holds?'
+  answers:
+    damper: 'That for a damper.'
+    fan: 'That for a fan.'
+  follows: damper
+  members:
+    combustion-boiler.fan-and-damper: { damper: damper, fan: fan }
+    gas-water-heater.fan-and-damper: { damper: damper, fan: fan }
+
+water-hotter-than-the-limit-of-the-heater:
+  question: 'What does a boiler or water heater do if it is asked for water above 100 °C?'
+  answers:
+    refused: 'Such a request is refused.'
+    limited: 'It works at 100 °C.'
+  follows: refused
+  members:
+    combustion-boiler.water-above-the-highest-temperature: { refused: refused, limited: limited }
+    gas-water-heater.water-above-the-highest-temperature: { refused: refused, limited: limited }
+
+state-before-the-first-hour:
+  question: 'What did the heaters do in the hour before the calculation starts?'
+  answers:
+    nothing: 'Nothing. No heat is left to give.'
+    warm-up: 'What a trial run beforehand gives.'
+  follows: nothing
+  members:
+    combustion-boiler.first-hour: { nothing: nothing, warm-up: warm-up }
+    gas-water-heater.first-hour: { nothing: nothing, warm-up: warm-up }
+    generation-control.first-hour: { nothing: nothing, warm-up: warm-up }
+
+gas-appliance-that-is-switched-off:
+  question: 'Does a gas appliance use anything in the time of the year in which its service is not wanted?'
+  answers:
+    nothing: 'No, nothing.'
+    as-at-rest: 'Yes, as much as at rest.'
+  follows: nothing
+  members:
+    gas-radiator.outside-the-season: { nothing: nothing, as-at-rest: as-at-rest }
+    gas-water-heater.day-without-hot-water: { nothing: nothing, as-at-rest: as-at-rest }
+
+rest-after-a-short-run:
+  question: 'A boiler that worked for only a few minutes for hot water then rests. Does it lose less than after a full hour of work?'
+  answers:
+    as-printed: 'Yes. The formula follows the length of the run.'
+    whole-hour: 'No. It loses as after a whole hour.'
+  follows: as-printed
+  members:
+    combustion-boiler.rest-after-hot-water: { as-printed: as-printed, whole-hour: whole-hour }
+    gas-water-heater.rest-after-a-short-run: { as-printed: as-printed, whole-hour: whole-hour }
+
+content-of-the-electric-power-at-rest:
+  question: 'What is in the electric power that a heater uses while it gives no heat?'
+  answers:
+    whole-machine: 'Everything that the machine then uses.'
+    electronics-only: 'Only the electronics.'
+  follows: whole-machine
+  members:
+    boiler-performance.content-of-the-power-at-rest: { whole-machine: whole-appliance, electronics-only: electronics-only }
+    heat-pump-part-load-data.content-of-the-power-at-rest: { whole-machine: whole-machine, electronics-only: electronics-only }
+
+negative-demand-on-a-heater:
+  question: 'What does a heater do if it is asked for less than nothing?'
+  answers:
+    refused: 'Such a demand is refused as an error.'
+    as-printed: 'The formula is used all the same.'
+  follows: refused
+  members:
+    joule-generator.negative-demand: { refused: refused, as-printed: as-printed }
+    wood-stove.negative-demand: { refused: refused, as-printed: as-printed }
+
+heat-that-a-heater-could-not-give:
+  question: 'A heater cannot give all the heat that is asked. Does its own sheet decide what happens to the rest?'
+  answers:
+    decided-elsewhere: 'No. The sheet that controls all heaters decides.'
+    added-here: 'Yes. It is added to its own demand of the next hour.'
+  follows: decided-elsewhere
+  members:
+    joule-generator.what-becomes-of-the-rest: { decided-elsewhere: decided-elsewhere, added-here: added-here }
+    wood-stove.what-becomes-of-the-rest: { decided-elsewhere: decided-elsewhere, added-here: added-here }
+
+several-equal-heaters:
+  question: 'A house has several equal heaters, such as electric radiators. Are they calculated together or one by one?'
+  answers:
+    together: 'Together, as one heater with the power of all.'
+    one-by-one: 'One by one.'
+  follows: together
+  members:
+    joule-generator.several-heaters: { together: power-of-all, one-by-one: number-of-heaters }
+    generation-control.equal-heaters: { together: all-together, one-by-one: one-by-one }
+
+heater-left-out-during-a-restart:
+  question: 'While rooms are brought back to temperature, one heater may be left out. What happens to the heat that was asked of it?'
+  answers:
+    asked-again: 'It is asked again later.'
+    given-for-nothing: 'It counts as given, and nobody pays for it.'
+  follows: asked-again
+  members:
+    generation-control.heater-left-out-in-a-restart: { asked-again: asked-again, given-for-nothing: given-for-nothing }
+    heat-of-several-heaters.demand-in-a-restart: { asked-again: asked-again, given-for-nothing: given-for-nothing }
+
+months-of-a-water-heater:
+  question: 'A table names water heaters for the whole year, for winter and for summer, but the printed numbers of the seasons do not fit these words. In which months do they work?'
+  answers:
+    by-the-words: 'In those that the words say. A heater for the whole year works all year.'
+    by-the-numbers: 'In those that the numbers give, so some months are left out.'
+  follows: by-the-words
+  members:
+    demand-on-one-of-several-heaters.numbers-of-the-seasons: { by-the-words: by-the-words, by-the-numbers: by-the-numbers }
+    generation-control.water-heater-of-the-whole-year: { by-the-words: all-year, by-the-numbers: eight-months }
+    heater-that-takes-turns.numbers-of-the-seasons: { by-the-words: by-the-words, by-the-numbers: by-the-numbers }
+
+missing-heat-when-the-season-ends:
+  question: 'Some heat is still missing when the heating is switched off for the season. Is it kept until the next season?'
+  answers:
+    kept: 'Yes. It waits, and it still counts as missing.'
+    dropped: 'No. It is forgotten.'
+  follows: kept
+  members:
+    generation-control.demand-outside-the-season: { kept: it-waits, dropped: it-is-dropped }
+    generation-totals.heat-that-waits-for-the-season: { kept: counted, dropped: not-counted }
+
+hot-water-that-a-tank-could-not-give:
+  question: 'A tank could not give all the hot water in an hour. Who asks for the rest in the next hour?'
+  answers:
+    the-generation: 'The sheet that controls the heaters.'
+    the-tank: 'The sheet of the tank.'
+    nobody: 'Nobody. It is dropped.'
+  follows: the-generation
+  members:
+    tank-draw.energy-left-over: { the-generation: the-generation, the-tank: the-tank, nobody: nobody }
+    generation-control.hot-water-that-a-tank-could-not-give: { the-generation: asked-again, nobody: dropped }
+
+heat-booked-as-cooling:
+  question: 'Two formulas on heating (pp. 680 and 687) print the name for cooling. Is that a misprint?'
+  answers:
+    heating: 'Yes. It counts as heating.'
+    as-printed: 'No. It counts as cooling.'
+  follows: heating
+  members:
+    source-electricity-by-use.heating-booked-as-cooling: { heating: heating, as-printed: cooling-as-printed }
+    heat-of-several-heaters.heat-under-the-name-of-cooling: { heating: heating, as-printed: cooling-as-printed }
+
+heater-that-is-asked-for-nothing:
+  question: 'A heater is in service, but nothing is asked of it in this hour. Is it still calculated, with its losses at rest?'
+  answers:
+    calculated: 'Yes.'
+    not-calculated: 'No, only when something is asked.'
+  follows: calculated
+  members:
+    demand-on-one-of-several-heaters.heater-without-demand: { calculated: calculated, not-calculated: not-calculated }
+    district-network-substation.loss-without-demand: { calculated: yes-while-in-service, not-calculated: only-with-demand }
+
+power-of-an-electric-heater-in-watts:
+  question: 'Is the power of electric heaters entered in watts or in kilowatts?'
+  answers:
+    watts: 'In watts.'
+    kilowatts: 'In kilowatts.'
+  follows: watts
+  members:
+    joule-generator.power-in-kilowatts: { watts: watts, kilowatts: kilowatts }
+    default-heating-of-a-home.power-in-kilowatts: { watts: watts, kilowatts: kilowatts, otherwise: 'Both tables with values to enter, 261 and 262 (pp. 1014 and 1015), say kW. The value is then converted.' }
+
+ceiling-of-exactly-eight-metres:
+  question: 'The tables for heating and cooling go by the height of the room. One column ends below 8 m and the next starts above 8 m. Where does a ceiling of exactly 8 m belong?'
+  answers:
+    lower-column: 'In the column for 6 to 8 m.'
+    last-column: 'In the last column, for higher rooms.'
+  follows: lower-column
+  members:
+    equivalent-emitter-of-a-group.ceiling-of-eight-metres: { lower-column: third-column, last-column: last-column }
+    equivalent-cooling-emitter-of-a-group.ceiling-of-eight-metres: { lower-column: third-column, last-column: last-column }
+
+rooms-of-different-heights:
+  question: 'One kind of heater or cooler serves rooms with ceilings of different heights. Which height counts?'
+  answers:
+    each-its-own: 'Each room has its own. The results are weighted by floor area.'
+    one-height: 'One height for all, for example the average.'
+  follows: each-its-own
+  members:
+    equivalent-emitter-of-a-group.rooms-of-different-heights: { each-its-own: room-by-room, one-height: one-height }
+    equivalent-cooling-emitter-of-a-group.rooms-of-different-heights: { each-its-own: room-by-room, one-height: one-height }
+    default-heating-of-a-home.rooms-of-different-heights: { each-its-own: one-emitter-per-height, one-height: one-emitter-per-group }
+
+certified-value-better-than-the-limit:
+  question: 'A certified value for the control of a heater or cooler may not be better than a limit. What if the certificate is better?'
+  answers:
+    refuse: 'The value is refused. The user must enter the limit.'
+    use-the-limit: 'The limit is used instead.'
+  follows: refuse
+  members:
+    equivalent-emitter-of-a-group.certified-value-below-the-limit: { refuse: refuse, use-the-limit: raise-to-the-limit }
+    equivalent-cooling-emitter-of-a-group.certified-value-above-the-limit: { refuse: refuse, use-the-limit: lower-to-the-limit }
+
+limit-for-a-tested-value:
+  question: 'Certified values for the control of a heater or cooler have a limit. Does it also hold for a value that was tested but not certified?'
+  answers:
+    no-limit: 'No.'
+    limited-too: 'Yes, before the extra amount for tested values is added.'
+  follows: no-limit
+  members:
+    equivalent-emitter-of-a-group.limit-of-a-tested-value: { no-limit: no-limit, limited-too: before-the-addition }
+    equivalent-cooling-emitter-of-a-group.limit-of-a-tested-value: { no-limit: no-limit, limited-too: before-the-addition }
+
+conventional-values-of-the-emitters:
+  question: 'The table on heaters and coolers calls some values conventional, but also prints limits for them. Are they fixed?'
+  answers:
+    fixed: 'Yes, for every heater and cooler.'
+    default: 'No. They are defaults, and another value may be entered.'
+  follows: fixed
+  members:
+    equivalent-emitter-of-a-group.conventional-values: { fixed: fixed, default: default }
+    equivalent-cooling-emitter-of-a-group.conventional-thermostat: { fixed: fixed, default: default }
+    fans-of-the-emitters.conventional-thresholds: { fixed: fixed, default: default }
+
+floor-area-behind-the-share-of-a-heater:
+  question: 'The share of a heater or cooler is the floor that it serves, divided by the floor of the group of rooms. Is that the whole floor?'
+  answers:
+    whole-group: 'Yes, the whole floor.'
+    served-part: 'No, only the part with heating or cooling.'
+  follows: whole-group
+  members:
+    equivalent-emitter-of-a-group.area-of-the-group: { whole-group: whole-group, served-part: heated-part }
+    equivalent-cooling-emitter-of-a-group.area-of-the-group: { whole-group: whole-group, served-part: cooled-part }
+
+shares-that-add-up-to-more-than-one:
+  question: 'The shares of the heaters or coolers may not add up to more than 1. What happens if they do?'
+  answers:
+    refuse: 'The input is refused as an error.'
+    scale-down: 'All shares are reduced so that the sum is 1.'
+  follows: refuse
+  members:
+    equivalent-emitter-of-a-group.shares-above-one: { refuse: refuse, scale-down: normalise }
+    equivalent-cooling-emitter-of-a-group.shares-above-one: { refuse: refuse, scale-down: normalise }
+
+rooms-that-nothing-heats-or-cools:
+  question: 'Some rooms of a group have no heater, or no cooler. Do the others provide the heat or cold for the whole group?'
+  answers:
+    for-all: 'Yes. Their shares are raised until they add up to 1.'
+    own-part-only: 'No. The shares stay as they are.'
+  follows: for-all
+  members:
+    equivalent-emitter-of-a-group.rooms-without-heating: { for-all: emitters-heat-it-all, own-part-only: only-their-part }
+    equivalent-cooling-emitter-of-a-group.rooms-without-cooling: { for-all: emitters-cool-it-all, own-part-only: only-their-part }
+
+emitters-that-serve-only-the-other-season:
+  question: 'A device that only cools is in the list of heaters, or the reverse. Does it count in the average?'
+  answers:
+    left-out: 'No. Its share is 0.'
+    counted: 'Yes, with the share that was entered.'
+  follows: left-out
+  members:
+    equivalent-emitter-of-a-group.emitters-that-only-cool: { left-out: left-out, counted: counted }
+    equivalent-cooling-emitter-of-a-group.emitters-that-only-heat: { left-out: left-out, counted: counted }
+
+rooms-that-one-heater-cannot-reach:
+  question: 'A stove or an air unit heats at most 100 m². The table has no place for rooms beyond that. How do they count?'
+  answers:
+    part-of-their-own: 'As a part of their own, with other heaters. Areas are divided by the whole floor.'
+    as-printed: 'They are left out of the sum. The shares then add up to more than 1.'
+  follows: part-of-their-own
+  members:
+    emitter-shares-with-a-stove.rooms-out-of-reach: { part-of-their-own: as-a-fourth-part, as-printed: as-printed }
+    emitter-shares-with-an-air-unit.rooms-out-of-reach: { part-of-their-own: as-a-fourth-part, as-printed: as-printed }
+
+power-of-a-heater-that-covers-the-need:
+  question: 'The table asks whether a heater has enough power for the rooms. Which power is meant?'
+  answers:
+    in-the-cold: 'The power that it can give at the design outdoor temperature.'
+    nominal: 'The nominal power, as on the label.'
+  follows: in-the-cold
+  members:
+    emitter-shares-of-linked-emitters.power-at-which-temperature: { in-the-cold: at-the-design-temperature, nominal: nominal }
+    emitter-shares-with-an-air-unit.power-at-which-temperature: { in-the-cold: at-the-design-temperature, nominal: nominal }
+
+heating-shares-used-for-cooling:
+  question: 'The text tells how two heaters share the heat of a room. Do the same shares hold for cooling?'
+  answers:
+    heating-only: 'No. The text gives them for heating only.'
+    cooling-too: 'Yes, with the same numbers.'
+  follows: heating-only
+  members:
+    emitter-shares-of-linked-emitters.shares-for-cooling: { heating-only: heating-only, cooling-too: cooling-too }
+    emitter-shares-with-an-air-unit.shares-for-cooling: { heating-only: heating-only, cooling-too: cooling-too }
+
+rooms-that-a-heater-helps-to-warm:
+  question: 'A stove or an air unit also helps to heat other rooms. The text says all other rooms, and also sets a limit of 100 m². Which rooms are meant?'
+  answers:
+    in-reach: 'Only those within the limit that the heat can reach.'
+    every-other-room: 'All other rooms, however large the home.'
+  follows: in-reach
+  members:
+    emitter-shares-with-a-stove.rooms-of-part-b: { in-reach: every-room-in-reach, every-other-room: every-other-room }
+    emitter-shares-with-an-air-unit.rooms-of-part-b: { in-reach: rooms-in-reach, every-other-room: every-other-room }
+
+other-rooms-without-a-second-heater:
+  question: 'A stove or an air unit helps to heat other rooms, and the table gives the rest to a second heater. What if there is none?'
+  answers:
+    all-of-it: 'The one heater provides all the heat of those rooms.'
+    not-covered: 'The text gives no shares for such a home.'
+  follows: all-of-it
+  members:
+    emitter-shares-with-a-stove.part-b-without-another-heater: { all-of-it: all-of-it, not-covered: not-covered }
+    emitter-shares-with-an-air-unit.part-b-without-another-heater: { all-of-it: all-of-it, not-covered: not-covered, otherwise: 'Page 531 says that other heaters provide the rest in these rooms, and p. 532 that the group must have them.' }
+
+kind-of-floor-area-for-the-shares:
+  question: 'Is the floor area in the shares of the heaters the useful area or the living area?'
+  answers:
+    useful-area: 'The useful area.'
+    living-area: 'The living area.'
+  follows: useful-area
+  members:
+    emitter-shares-with-an-air-unit.kind-of-area: { useful-area: useful-area, living-area: living-area }
+    emitter-shares-with-a-stove.kind-of-area: { useful-area: useful-area, living-area: living-area, otherwise: 'Pages 533 and 534 name the living area for a home with a stove, and Tables 350 (p. 1424) and 354 (p. 1428) divide by it too.' }
+
+cold-that-dries-the-air:
+  question: 'A cooler also takes moisture out of the air. The total with that cold has the same name as the need without it. Which one do the earlier equations of the sheet use?'
+  answers:
+    without-drying: 'The need without it.'
+    with-drying: 'The total with it.'
+  follows: without-drying
+  members:
+    fans-of-the-emitters.need-to-dry-the-air: { without-drying: without, with-drying: with }
+    cooling-coils-of-the-emitters.need-without-drying: { without-drying: without, with-drying: with }
+    cooling-need-with-drying.who-uses-the-sum: { without-drying: after-the-emitters, with-drying: in-the-fans-too }
+
+air-density-of-the-hour-before:
+  question: 'The text asks for the density of the indoor air in the previous hour. Is it that at the end of that hour, or the one that was used during it?'
+  answers:
+    at-its-end: 'That at the end of the previous hour, the latest that is known.'
+    used-during-it: 'The one used during that hour, so made from values one hour older.'
+  follows: at-its-end
+  members:
+    fans-of-the-emitters.density-of-the-previous-hour: { at-its-end: end-of-the-previous-hour, used-during-it: result-of-the-previous-hour }
+    water-balance-of-a-group.which-density: { at-its-end: end-of-the-previous-hour, used-during-it: of-the-previous-hour }
+
+humidity-in-the-density-of-indoor-air:
+  question: 'Moist air is a little lighter than dry air. Does the density of the indoor air that leaves through the ventilation follow its humidity?'
+  answers:
+    moist: 'Yes.'
+    dry: 'No, it follows the temperature only.'
+  follows: moist
+  members:
+    extract-fan.density-of-the-air: { moist: moist, dry: dry }
+    low-pressure-extract-fan.density-of-the-air: { moist: moist, dry: dry }
+    natural-draught-in-a-duct.humidity-in-the-indoor-density: { moist: moist, dry: dry }
+
+volume-of-a-group-of-rooms:
+  question: 'The tables only say the volume of the group. Which volume is that?'
+  answers:
+    air-inside: 'That of the air, measured between the inner faces.'
+    another-volume: 'Another one, such as that by outer dimensions.'
+  follows: air-inside
+  members:
+    ceiling-fans.which-volume: { air-inside: air-inside, another-volume: another-volume }
+    water-balance-of-a-group.which-volume: { air-inside: air-inside, another-volume: another-volume }
+
+flow-that-gives-the-power-of-a-fan:
+  question: 'The power of a fan is entered at a normal and at a high flow. Which flow is meant?'
+  answers:
+    through-the-fan: 'The flow through the fan itself, with the extra air and the leaks of the ducts.'
+    at-the-rooms: 'The flow asked at the outlets or inlets in the rooms, which is lower.'
+  follows: through-the-fan
+  members:
+    balanced-ventilation-of-a-dwelling.flow-of-the-fan-power: { through-the-fan: through-the-fan, at-the-rooms: asked-of-the-terminals }
+    extract-fan.flow-of-the-fan-power: { through-the-fan: through-the-fan, at-the-rooms: asked-of-the-terminals }
+    low-pressure-extract-fan.flow-of-the-fan-power: { through-the-fan: through-the-fan, at-the-rooms: asked-of-the-terminals }
+    supply-fan.flow-of-the-fan-power: { through-the-fan: through-the-fan, at-the-rooms: asked-of-the-terminals }
+
+hours-of-a-fan-at-the-high-flow:
+  question: 'A fan serves several outlets or inlets, and the text takes the maximum of their hours at the high flow. Does each have its own number of hours?'
+  answers:
+    each-its-own: 'Yes. The fan follows the one with the most hours.'
+    one-per-system: 'No. The system has one number.'
+  follows: each-its-own
+  members:
+    extract-fan.hours-at-the-high-flow: { each-its-own: each-outlet, one-per-system: one-per-system }
+    low-pressure-extract-fan.hours-at-the-high-flow: { each-its-own: each-outlet, one-per-system: one-per-system }
+    supply-fan.hours-at-the-high-flow: { each-its-own: each-terminal, one-per-system: one-per-system }
+
+eighty-per-cent-of-a-fan:
+  question: 'A table gives fans a value of 80 %. Is it the share of their electricity that warms the air, or their efficiency?'
+  answers:
+    heat: 'The share that warms the air.'
+    efficiency: 'The efficiency of the fan.'
+  follows: heat
+  members:
+    extract-fan.heat-or-efficiency: { heat: heat, efficiency: efficiency }
+    low-pressure-extract-fan.heat-or-efficiency: { heat: heat, efficiency: efficiency }
+    supply-fan.heat-or-efficiency: { heat: heat, efficiency: efficiency }
+
+fan-of-a-duct-in-the-ground:
+  question: 'Fresh air can first pass through a duct in the ground. Is there a separate fan for it in the electricity of the ventilation?'
+  answers:
+    no-separate-fan: 'No. The formulas do not count one.'
+    separate-fan: 'Yes, as one table says.'
+  follows: separate-fan
+  members:
+    extract-fan.fan-of-a-ground-duct: { no-separate-fan: left-out, separate-fan: included, otherwise: 'Page 456 connects such a duct only to a system that blows air in, so a system that only draws air out has no such fan.' }
+    supply-fan.fan-of-a-ground-duct: { no-separate-fan: left-out, separate-fan: included }
+    ground-duct.fan-of-the-duct: { no-separate-fan: none, separate-fan: own-fan }
+
+division-of-a-fan-among-groups:
+  question: 'One fan serves several groups of rooms. As printed, each gets the whole power of the fan. Is it to be divided?'
+  answers:
+    divided: 'Yes. Each group gets its share of the air flow.'
+    as-printed: 'No. Each group gets the whole power.'
+  follows: divided
+  members:
+    extract-fan.division-over-the-groups: { divided: over-the-groups, as-printed: over-the-systems }
+    supply-fan.division-over-the-groups: { divided: over-the-groups, as-printed: over-the-systems }
+
+ventilation-in-the-summer-comfort-calculation:
+  question: 'Which ventilation does the summer comfort calculation use, the one that is installed or the imaginary one of the calculation of needs (Bbio)?'
+  answers:
+    installed: 'The installed one, as for energy use.'
+    imaginary: 'The imaginary one of the Bbio.'
+  follows: installed
+  members:
+    extract-ventilation-of-a-dwelling.system-in-th-d: { installed: installed, imaginary: as-the-bbio }
+    extract-fan.calculations-that-use-it: { installed: consumption-and-summer, imaginary: consumption-only }
+    supply-fan.calculations-that-use-it: { installed: consumption-and-summer, imaginary: consumption-only }
+    ventilation-by-opening-windows.calculations-that-use-it: { installed: consumption-and-summer, imaginary: consumption-only }
+    ground-duct.duct-in-summer-comfort: { installed: with-the-duct, imaginary: without-the-duct }
+
+fan-that-moves-no-air:
+  question: 'A ventilation system moves no air in an hour. Does its fan still use electricity?'
+  answers:
+    refused: 'The case is refused. The system must be left out.'
+    power-only: 'Yes. The fan keeps its power.'
+  follows: refused
+  members:
+    extract-fan.system-without-air: { refused: refused, power-only: power-only }
+    supply-fan.system-without-air: { refused: refused, power-only: power-only }
+    low-pressure-extract-fan.duct-without-air: { refused: refused, power-only: power-only }
+
+exchanger-with-unequal-flows:
+  question: 'An exchanger warms the fresh air with the stale air, and the two flows are not equal. How much does the stale air cool?'
+  answers:
+    same-heat-with-a-limit: 'It loses as much heat as the fresh air gains, and never more than cools it to the temperature of the entering fresh air.'
+    same-heat: 'It loses as much heat as the fresh air gains, without a limit.'
+    as-printed: 'It loses as many kelvins as the fresh air gains.'
+  follows: same-heat-with-a-limit
+  members:
+    balanced-ventilation-of-a-dwelling.unequal-flows: { same-heat-with-a-limit: same-heat-with-a-limit, same-heat: same-heat, as-printed: as-printed }
+    balanced-ventilation-with-a-heat-pump.unequal-flows: { same-heat-with-a-limit: same-heat-with-a-limit, same-heat: same-heat, as-printed: as-printed }
+    heat-pump-of-a-ventilation-unit.unequal-flows: { same-heat-with-a-limit: same-heat-with-a-limit, same-heat: same-heat, as-printed: as-printed }
+    cooling-machine-of-a-ventilation-unit.unequal-flows: { same-heat-with-a-limit: same-heat-with-a-limit, same-heat: same-heat, as-printed: as-printed }
+    balanced-ventilation-with-recirculated-air.unequal-flows: { same-heat-with-a-limit: same-heat-with-a-limit, same-heat: same-heat, as-printed: as-printed }
+
+group-without-air-in-a-ventilation-system:
+  question: 'A group of rooms belongs to a ventilation system but gets no air from it, or gives none. The formulas then divide by zero. What holds?'
+  answers:
+    does-not-count: 'The group does not count in the mixture and pays nothing. Its supplied air has the temperature behind the fan.'
+    as-printed: 'The formulas have no value.'
+    as-around-the-ducts: 'The same as the first, but its supplied air is as warm as the space around the ducts.'
+  follows: does-not-count
+  members:
+    extract-fan.group-without-air: { does-not-count: does-not-count, as-printed: as-printed }
+    supply-fan.group-without-air: { does-not-count: does-not-count, as-printed: as-printed, as-around-the-ducts: as-around-the-ducts }
+    balanced-ventilation-of-a-dwelling.group-without-air: { does-not-count: does-not-count, as-printed: as-printed, as-around-the-ducts: as-around-the-ducts }
+    balanced-ventilation-with-a-heat-pump.group-without-air: { does-not-count: does-not-count, as-printed: as-printed }
+    balanced-ventilation-with-recirculated-air.group-without-air: { does-not-count: does-not-count, as-printed: as-printed }
+
+first-density-of-the-supplied-air:
+  question: 'The supplied air needs its density of the hour before. What is it in the very first hour?'
+  answers:
+    must-be-given: 'The text does not say. A value must be given.'
+    reference: 'That of air at the reference temperature, 1.2 kg/m³.'
+  follows: must-be-given
+  members:
+    balanced-ventilation-of-a-dwelling.first-hour: { must-be-given: supplied-by-the-caller, reference: reference }
+    supply-fan.first-hour: { must-be-given: supplied-by-the-caller, reference: reference }
+
+watts-or-watt-hours-of-a-fan:
+  question: 'Is the hourly electricity of a fan a power in watts or an energy in watt-hours?'
+  answers:
+    power: 'The average power over the hour, in watts.'
+    energy: 'The energy of the hour, in watt-hours. The number is the same.'
+  follows: power
+  members:
+    extract-fan.power-or-energy: { power: power, energy: energy }
+    low-pressure-extract-fan.power-or-energy: { power: power, energy: energy }
+    natural-and-hybrid-ventilation.power-or-energy: { power: power, energy: energy }
+
+ventilation-unit-for-several-zones:
+  question: 'One ventilation unit serves several zones, parts of the building with their own use. How is it calculated?'
+  answers:
+    zone-by-zone: 'Once for each zone, with its part of the fan power by floor area.'
+    as-a-whole: 'Once for the whole unit, with all groups of rooms together.'
+  follows: zone-by-zone
+  members:
+    balanced-ventilation-of-a-dwelling.unit-for-several-zones: { zone-by-zone: by-floor-area, as-a-whole: by-supplied-air }
+    supply-fan.system-for-several-zones: { zone-by-zone: each-zone, as-a-whole: whole-system }
+
+high-kitchen-flow-spread-or-by-the-hour:
+  question: 'Ventilation runs at a high flow for some hours a week, as while cooking. Is that spread evenly over the week, or placed in fixed hours?'
+  answers:
+    spread: 'It is spread. Every hour has the same average flow.'
+    by-the-hour: 'Some hours have the high flow and the others the normal flow.'
+  follows: spread
+  members:
+    bbio-ventilation-flows.weekly-mean-or-hour-by-hour: { spread: spread, by-the-hour: hour-by-hour }
+    extract-ventilation-of-a-dwelling.weekly-mean-or-hour-by-hour: { spread: spread, by-the-hour: hour-by-hour }
+    natural-and-hybrid-ventilation.flow-of-the-fan: { spread: weekly-mean, by-the-hour: in-turn }
+
+as-much-air-in-as-out:
+  question: 'Must a home with two fans blow in as much air as it draws out?'
+  answers:
+    given-separately: 'The text gives no such rule. Both flows are entered.'
+    equal: 'Yes, the two are equal.'
+  follows: given-separately
+  members:
+    balanced-ventilation-flows.flow-of-the-inlets: { given-separately: supplied-by-the-caller, equal: equal }
+    bbio-ventilation-flows.flows-of-a-home: { given-separately: supplied-by-the-caller, equal: supply-equals-extraction }
+
+constant-flow-of-the-imaginary-ventilation:
+  question: 'Page 324 calls the ventilation flow in the calculation of needs (Bbio) constant. May it still differ between hours with and without people?'
+  answers:
+    may-differ: 'Yes. Hours without people can have another flow.'
+    one-flow: 'No. The flow is the same in every hour.'
+  follows: may-differ
+  members:
+    bbio-ventilation-flows.constant-or-by-occupancy: { may-differ: two-flows, one-flow: one-flow }
+    bbio-ventilation.constant-flow: { may-differ: flow-of-the-hour, one-flow: one-flow }
+
+flow-that-sizes-the-ducts-of-flats:
+  question: 'The default size of ventilation ducts in flats follows from the highest flow. The text names a flow that homes do not have. Which one is used?'
+  answers:
+    high-flow: 'The high flow of the home, as while cooking.'
+    average-flow: 'The average flow of the week.'
+    flow-for-heating-air: 'The highest flow while air is heated or cooled, which a home does not have.'
+  follows: high-flow
+  members:
+    balanced-ventilation-flows.ducts-in-collective-housing: { high-flow: high-flow, average-flow: weekly-mean }
+    ducts-for-extra-ventilation.highest-ordinary-flow: { high-flow: high-flow, flow-for-heating-air: active-flow }
+
+sign-of-the-air-that-a-fan-hands-on:
+  question: 'Air that leaves the rooms counts as negative. Is the flow that a fan hands on to a heat pump negative too?'
+  answers:
+    positive: 'No. Its size is taken.'
+    negative: 'Yes, like every flow that leaves.'
+  follows: positive
+  members:
+    balanced-ventilation-of-a-dwelling.sign-of-the-extracted-air: { positive: positive, negative: as-printed }
+    extract-fan.sign-of-the-extracted-air: { positive: positive, negative: as-printed }
+
+main-test-point-with-indoor-air:
+  question: 'A heat pump that takes heat from indoor air has one main test point. Is it with air of 15 °C or of 20 °C?'
+  answers:
+    at-15: '15 °C.'
+    at-20: '20 °C.'
+  follows: at-15
+  members:
+    heat-pump-performance-table.pivot-of-ambient-air: { at-15: at-15, at-20: at-20 }
+    heat-pump-water-heater-data.pivot-of-indoor-air: { at-15: at-15, at-20: at-20 }
+
+order-of-filling-the-performance-table:
+  question: 'The empty cells of the table with the performance of a heat pump are calculated from the main test point. In which order?'
+  answers:
+    column-first: 'First the column of the main point, then every row.'
+    row-first: 'First the row of the main point, then every column.'
+  follows: column-first
+  members:
+    heat-pump-performance-table.order-of-filling: { column-first: column-first, row-first: row-first }
+    cooling-machine-performance-table.order-of-filling: { column-first: column-first, row-first: row-first }
+    cooling-machine-on-water-table.order-of-filling: { column-first: column-first, row-first: row-first }
+
+declared-main-point-beside-measured-values:
+  question: 'May the main point of the performance table be a value that only the maker declares, while other cells have measured values?'
+  answers:
+    not-possible: 'No. With measured values the main point is measured too.'
+    possible: 'Yes.'
+  follows: not-possible
+  members:
+    heat-pump-performance-table.declared-pivot-beside-measured-cells: { not-possible: not-possible, possible: possible }
+    cooling-machine-performance-table.declared-pivot-beside-measured-cells: { not-possible: not-possible, possible: possible }
+    cooling-machine-on-water-table.declared-pivot-beside-measured-cells: { not-possible: not-possible, possible: possible }
+
+highest-useful-performance:
+  question: 'The text sets a highest useful value for the performance of a heat pump. Does it limit the whole table?'
+  answers:
+    main-point-only: 'No, only a declared value at the main test point.'
+    every-cell: 'Yes, every cell.'
+  follows: main-point-only
+  members:
+    heat-pump-performance-table.cap-on-other-cells: { main-point-only: only-a-declared-pivot, every-cell: every-cell }
+    cooling-machine-performance-table.cap-on-other-cells: { main-point-only: only-a-declared-pivot, every-cell: every-cell }
+    cooling-machine-on-water-table.cap-on-other-cells: { main-point-only: only-a-declared-pivot, every-cell: every-cell }
+
+limit-before-or-after-the-reduction:
+  question: 'A declared performance is lowered and also limited to a highest value. Which comes first?'
+  answers:
+    reduction-first: 'It is lowered first and limited after that.'
+    limit-first: 'It is limited first and lowered after that.'
+  follows: reduction-first
+  members:
+    heat-pump-performance-table.cap-and-reduction: { reduction-first: after, limit-first: before }
+    cooling-machine-performance-table.cap-and-reduction: { reduction-first: after, limit-first: before }
+    cooling-machine-on-water-table.cap-and-reduction: { reduction-first: after, limit-first: before }
+
+when-a-heat-pump-stops-at-its-limits:
+  question: 'A heat pump has a temperature limit on the side of its source and one on the side of the heat. When does it stop?'
+  answers:
+    both-passed: 'Only if both limits are passed at the same time.'
+    either-passed: 'If one of them is passed.'
+    side-of-the-heat-alone: 'If both are passed, or only the one on the side of the heat.'
+  follows: both-passed
+  members:
+    heat-pump-in-an-hour.two-kinds-of-limit: { both-passed: both-passed, either-passed: either-passed, side-of-the-heat-alone: side-of-the-heat-alone }
+    heat-pump-hot-water-before-heating.two-kinds-of-limit: { both-passed: both-passed, either-passed: either-passed, side-of-the-heat-alone: side-of-the-heat-alone }
+
+temperature-that-is-held-against-the-limit:
+  question: 'Which water temperature is compared with the limit of a heat pump?'
+  answers:
+    mean: 'The average of the water that leaves and comes back, as in the equation.'
+    departure: 'That of the water that leaves, as in the sentence.'
+  follows: mean
+  members:
+    heat-pump-in-an-hour.temperature-that-is-tested: { mean: mean, departure: flow }
+    heat-pump-hot-water-before-heating.temperature-that-is-tested: { mean: mean, departure: flow }
+
+electricity-at-rest-counted-twice:
+  question: 'A heat pump gives its electricity at rest inside its total and once more on its own. One formula adds the two. Are they added?'
+  answers:
+    not-added: 'No. It would count twice.'
+    added: 'Yes, as printed.'
+  follows: not-added
+  members:
+    heat-pump-in-an-hour.power-at-rest-in-two-results: { not-added: inside, added: added }
+    tank-totals.power-at-rest-of-a-heat-pump: { not-added: not-added, added: added }
+    heat-pump-hot-water-before-heating.second-result: { not-added: whole-hour-and-not-added, added: added }
+
+limit-of-the-air-and-time-left:
+  question: 'A heat pump takes heat from the air that the ventilation draws out, and has only the rest of the hour for heating. How do these two limits go together?'
+  answers:
+    air-first: 'The air limits the power, and the time that is left then reduces it.'
+    time-first: 'The time reduces the power, and the air of the whole hour then limits the result.'
+  follows: air-first
+  members:
+    heat-pump-in-an-hour.air-limit-in-the-time-left: { air-first: both, time-first: air-of-the-whole-hour }
+    heat-pump-extract-air-limit.time-left-after-hot-water: { air-first: whole-hour, time-first: time-left }
+
+limit-of-the-ground-duct-or-loop-in-summer:
+  question: 'A duct or a water loop in the ground has one temperature limit for winter and one for summer. Which one holds outside the heating season?'
+  answers:
+    of-summer: 'That of summer, as the text and the figures say.'
+    of-winter: 'That of winter, as both equations are printed.'
+  follows: of-summer
+  members:
+    ground-duct.limit-outside-the-heating-season: { of-summer: summer, of-winter: as-printed }
+    ground-water-loop.limit-outside-the-heating-season: { of-summer: summer, of-winter: as-printed }
+
+machines-that-heat-and-cool-at-one-source:
+  question: 'Machines share a fan or pump at their source, and one heats while another cools. Does the share of each follow the size of its heat, or the heat with its sign?'
+  answers:
+    by-size: 'The size. Every share then lies between 0 and 1.'
+    with-its-sign: 'The heat with its sign, as printed. A share can then be negative.'
+  follows: by-size
+  members:
+    heat-pump-air-source-fans.heat-in-both-directions: { by-size: by-amount, with-its-sign: as-printed }
+    heat-pump-source-pumps.heat-in-both-directions: { by-size: by-amount, with-its-sign: as-printed }
+    cooling-tower-electricity.heat-in-both-directions: { by-size: by-amount, with-its-sign: as-printed }
+
+division-of-the-fan-or-pump-at-the-source:
+  question: 'Several machines share a fan or pump at their source. How is its electricity divided in an hour?'
+  answers:
+    heat-of-the-hour-before: 'By the heat that each took or gave in the hour before.'
+    load-of-this-hour: 'By what each does in this hour.'
+    nominal-power: 'Always by nominal power.'
+  follows: heat-of-the-hour-before
+  members:
+    heat-pump-air-source-fans.how-machines-share-the-fan: { heat-of-the-hour-before: heat-of-the-hour-before, load-of-this-hour: load-of-this-hour, nominal-power: nominal-power }
+    heat-pump-source-pumps.how-machines-share-the-pumps: { heat-of-the-hour-before: heat-of-the-hour-before, load-of-this-hour: load-of-this-hour }
+    cooling-tower-electricity.how-machines-share-the-tower: { heat-of-the-hour-before: heat-of-the-hour-before, load-of-this-hour: load-of-this-hour }
+
+heat-pump-on-the-air-of-a-heated-room:
+  question: 'Indoor air as a source of heat means the air of an unheated space. What about a machine that stands in a heated room?'
+  answers:
+    not-covered: 'The text does not cover it.'
+    air-of-the-room: 'It takes the air of that room.'
+  follows: not-covered
+  members:
+    heat-pump-air-source.air-of-a-heated-room: { not-covered: not-covered, air-of-the-room: temperature-of-the-room }
+    heat-pump-water-heater-data.indoor-air: { not-covered: as-an-unheated-space, air-of-the-room: other-rule-needed }
+
+number-of-people-for-lifts-and-escalators:
+  question: 'Lifts and escalators follow the number of people in the building. Which number is that?'
+  answers:
+    peak: 'The most people that the timetables put there at one moment.'
+    nominal: 'The nominal number per square metre, whatever the timetables.'
+  follows: peak
+  members:
+    escalators.number-of-people: { peak: peak, nominal: nominal }
+    lifts.number-of-people: { peak: peak, nominal: nominal }
+
+energy-per-person:
+  question: 'The energy per person is energy divided by the number of people. Is that the energy of the whole building, or the energy per square metre?'
+  answers:
+    whole-building: 'That of the whole building.'
+    per-square-metre: 'That per square metre.'
+  follows: whole-building
+  members:
+    cep-of-a-building.cep-per-occupant: { whole-building: whole-building, per-square-metre: as-the-unit }
+    cep-per-occupant.with-or-without-the-area: { whole-building: whole-building, per-square-metre: cep-itself }
+
+temperature-of-the-hot-water-in-a-home:
+  question: 'Two tables fix the temperature of hot water in the pipes of a home, one at 53 °C and one at 48 °C. Which holds?'
+  answers:
+    fifty-three: '53 °C, as the sheet on the pipes says.'
+    forty-eight: '48 °C, as the sheet on the taps says.'
+    entered: 'Neither. The user enters it, and 53 °C if the project gives none.'
+  follows: entered
+  members:
+    hot-water-pipes-of-a-group.temperature-of-the-pipes: { fifty-three: fixed, forty-eight: forty-eight, entered: entered }
+    tank-draw.temperature-to-deliver: { fifty-three: fifty-three, forty-eight: forty-eight, entered: entered }
+    tank-draw-with-a-separate-backup.temperature-to-deliver: { fifty-three: fifty-three, forty-eight: forty-eight, entered: entered }
+    water-heater-test-setup.temperature-to-deliver: { fifty-three: fifty-three, forty-eight: forty-eight, otherwise: 'With 53 °C no water could be drawn at the start of a test at 53 °C or less. Page 1279 requires that the need and the energy drawn are the same, and p. 1591 describes a test at any temperature above 52.5 °C.' }
+
+need-for-hot-water-with-preheated-water:
+  question: 'Waste water can preheat the cold water of a tank. Is the heat that is asked of the tank counted from the cold water or from the preheated water?'
+  answers:
+    from-cold: 'From the cold water. The tank then shows the saving.'
+    from-preheated: 'From the preheated water.'
+  follows: from-cold
+  members:
+    grey-water-recovery.need-from-the-cold-water: { from-cold: from-the-cold-water, from-preheated: from-the-preheated-water }
+    tank-zones.preheated-water: { from-cold: each-as-printed, from-preheated: preheated-in-both }
+
+volume-that-divides-shared-solar-heat:
+  question: 'Solar heat is divided among the tanks of several homes by volume. Which volume of each tank?'
+  answers:
+    lowest-zone: 'That of its lowest zone.'
+    whole-tank: 'That of the whole tank.'
+  follows: lowest-zone
+  members:
+    central-solar-tank.which-volume: { lowest-zone: lowest-zone, whole-tank: whole-tank }
+    shared-solar-loop.which-volume: { lowest-zone: lowest-zone, whole-tank: whole-tank }
+
+solar-heat-for-a-tank-that-is-full:
+  question: 'The solar loop supplies heat as long as the tanks are below their highest temperature. What happens when a tank reaches it?'
+  answers:
+    heat-is-lost: 'The loop goes on, and the tank sheds what is too much.'
+    no-heat-supplied: 'That tank gets no more heat from the loop.'
+  follows: no-heat-supplied
+  members:
+    solar-loop.tank-at-its-highest-temperature: { heat-is-lost: tank-limits, no-heat-supplied: pump-stops }
+    shared-solar-loop.tank-that-is-full: { heat-is-lost: yes-it-does, no-heat-supplied: the-others-take-it, otherwise: 'This is about one full tank among several. The loop goes on for the others, and Eq. 2008 (p. 1186) shares its heat by volume without a condition.' }
+
+peak-power-of-solar-panels:
+  question: 'The peak power of solar panels is lowered by a factor when it is not certified. Do later formulas use the lowered value?'
+  answers:
+    lowered: 'Yes, the lowered value.'
+    as-entered: 'No, the value that was entered.'
+  follows: lowered
+  members:
+    solar-inverter.peak-power-in-the-default: { lowered: for-the-calculation, as-entered: as-entered }
+    solar-panels.peak-power-in-the-efficiency: { lowered: for-the-calculation, as-entered: as-entered }
+
+wind-exactly-at-the-limit-for-blinds:
+  question: 'Blinds are raised in strong wind. Are they raised when the wind is exactly at the limit?'
+  answers:
+    raised: 'Yes, as the equations print.'
+    not-raised: 'No, only above it, as the sentences say.'
+  follows: raised
+  members:
+    shutter-closing.exactly-at-the-wind-limit: { raised: raised, not-raised: not-raised }
+    venetian-blinds.exactly-at-the-wind-limit: { raised: raised, not-raised: not-raised }
+
+strong-wind-when-nobody-is-there:
+  question: 'Blinds are worked by hand, nobody is there, and the wind is strong. Do they count as raised?'
+  answers:
+    'no': 'No. The equation for that case has no condition on the wind.'
+    'yes': 'Yes, always.'
+  follows: 'no'
+  members:
+    shutter-closing.wind-in-an-empty-zone: { 'no': as-the-equation, 'yes': always }
+    venetian-blinds.wind-in-an-empty-zone: { 'no': as-the-equation, 'yes': always }
+
+blinds-of-empty-rooms-when-others-are-in-use:
+  question: 'People are in a part of the building only. Do the blinds of the empty rooms follow the light outside?'
+  answers:
+    with-the-light: 'Yes, as the equations print.'
+    day-position: 'No. They keep their day position.'
+  follows: with-the-light
+  members:
+    shutter-closing.empty-rooms-of-an-occupied-zone: { with-the-light: with-the-light, day-position: day-position }
+    venetian-blinds.empty-rooms-of-an-occupied-zone: { with-the-light: with-the-light, day-position: day-position }
+
+window-behind-several-buffer-spaces:
+  question: 'Can a window lie behind more than one unheated space, such as two sunspaces?'
+  answers:
+    one-space: 'No, behind one at most.'
+    several: 'Yes. The light passes through all of them.'
+  follows: one-space
+  members:
+    shutter-closing.several-buffer-spaces: { one-space: one-space, several: product }
+    venetian-blinds.several-buffer-spaces: { one-space: one-space, several: product }
+
+table-of-automatic-blinds:
+  question: 'A table says how far automatic blinds close. Is it fixed by the method, or may a project have its own?'
+  answers:
+    fixed: 'It is fixed.'
+    own: 'The project gives its own.'
+  follows: fixed
+  members:
+    shutter-automation.own-table: { fixed: conventional, own: own }
+    venetian-blinds.own-table: { fixed: conventional, own: own }
+
+automatic-blinds-after-a-hot-day:
+  question: 'In the summer comfort calculation another table holds for blinds after a hot day. Does it hold for automatic blinds too?'
+  answers:
+    same-table: 'No. They keep their ordinary table.'
+    hot-day-table: 'Yes, although it has no row for them.'
+  follows: same-table
+  members:
+    shutter-automation.table-in-th-d: { same-table: same-table, hot-day-table: table-34 }
+    venetian-blinds.automatic-control-in-th-d: { same-table: same-table, hot-day-table: table-34 }
+
+wind-in-the-summer-comfort-calculation:
+  question: 'Are blinds also raised in strong wind in the special rules for summer comfort?'
+  answers:
+    raised: 'Yes, as in the other calculations.'
+    not-raised: 'No. Those rules do not mention the wind.'
+  follows: raised
+  members:
+    shutter-closing.wind-after-a-hot-day: { raised: raised, not-raised: not-raised }
+    venetian-blinds.wind-in-th-d: { raised: raised, not-raised: not-raised }
+
+day-and-night-of-a-blind-that-people-overrule:
+  question: 'People work an automatic blind by hand. What then decides between day and night for it?'
+  answers:
+    the-clock: 'The clock of the automatic control.'
+    the-light: 'The light on the window and whether people are there.'
+  follows: the-clock
+  members:
+    shutter-closing.day-of-an-overruled-window: { the-clock: the-clock, the-light: the-light }
+    venetian-blinds.day-of-an-overruled-window: { the-clock: the-clock, the-light: the-light }
+
+two-signs-that-people-are-there:
+  question: 'The equations for blinds use two different signs that people are there. Does each keep its own role?'
+  answers:
+    each-as-printed: 'Yes, as printed.'
+    only-one: 'No. One of them serves for everything.'
+  follows: each-as-printed
+  members:
+    shutter-closing.two-indicators-of-occupancy: { each-as-printed: each-as-printed, only-one: only-gpm }
+    venetian-blinds.two-indicators-of-occupancy: { each-as-printed: each-as-printed, only-one: only-gpm }
+
+section-for-ordinary-days-in-summer-comfort:
+  question: 'On days that are not hot, p. 216 refers to a section that covers automatic blinds only. Which rules hold for the other blinds?'
+  answers:
+    ordinary: 'Those of the other calculations, for blinds worked by hand and for automatic ones.'
+    automatic-table: 'The rules for automatic blinds, for all.'
+  follows: ordinary
+  members:
+    shutter-closing.same-values-as-which-section: { ordinary: ordinary }
+    venetian-blinds.same-values-as-which-section: { ordinary: ordinary, automatic-table: automatic-table }
+
+blinds-in-the-warm-period-outside-the-cooling-season:
+  question: 'The special summer rules for blinds hold in the warm part of the year (the adaptive comfort period). Do they also hold on days there that are outside the cooling season?'
+  answers:
+    'yes': 'Yes. The season does not matter.'
+    cooling-season-only: 'No, only in the cooling season.'
+  follows: 'yes'
+  members:
+    shutter-closing.hot-days-outside-the-cooling-season: { 'yes': whenever-hot, cooling-season-only: cooling-season }
+    venetian-blinds.outside-the-cooling-season: { 'yes': any-season, cooling-season-only: cooling-season }
+
+number-of-an-ordinary-window:
+  question: 'Windows get a number from 0 to 2 for the kind of room that they light, and the pages disagree. Which number has the window of an ordinary room?'
+  answers:
+    two: 'Number 2, as in the formulas for daylight.'
+    one: 'Number 1, as on p. 220.'
+  follows: two
+  members:
+    artificial-lighting.type-of-window: { two: type-2, one: type-1 }
+    group-windows.numbers-of-the-types: { two: as-table-35, one: as-page-220 }
+
+what-counts-as-a-horizontal-window:
+  question: 'Is a window called horizontal only when it lies flat, or as soon as its slope is below 60°?'
+  answers:
+    flat-only: 'Only when it lies flat, at 0°.'
+    below-60-degrees: 'As soon as its slope is below 60°.'
+  follows: flat-only
+  members:
+    group-windows.what-is-horizontal: { flat-only: flat-only, below-60-degrees: below-60-degrees }
+    envelope-of-a-zone.share-in-the-roof: { flat-only: flat-only, below-60-degrees: all-roof-windows, otherwise: 'Equation 281 gives an area for each group of rooms, as the other shares use, and calls windows below 60° horizontal. With it the five shares add up to 1.' }
+
+directions-between-315-and-360-degrees:
+  question: 'The compass directions run from 0° to 360°, but the printed range for the south runs from -45° to 45°. Does a window at 330° face south?'
+  answers:
+    by-direction: 'Yes. Angles that differ by a full turn are the same direction.'
+    as-printed: 'No. It belongs to no direction.'
+  follows: by-direction
+  members:
+    group-windows.directions-between-315-and-360: { by-direction: full-circle, as-printed: as-printed }
+    window-airflow.once-round-the-compass: { by-direction: by-direction, as-printed: as-printed }
+
+area-of-the-inner-surfaces:
+  question: 'The model of the heat stored in a building prints an area A without saying which. Is it the useful floor area?'
+  answers:
+    useful-area: 'Yes, the useful area of the group of rooms.'
+    another-area: 'No, another one, such as the reference area in the same table.'
+  follows: useful-area
+  members:
+    group-exchanges.area-of-the-heavy-surface: { useful-area: useful-area, another-area: reference-area }
+    long-heat-storage.area-of-the-exchange-surfaces: { useful-area: useful-area, another-area: another-area }
+
+zones-that-pay-for-a-car-park:
+  question: 'The electricity of a car park is divided over zones, parts of the building with their own use. Over which?'
+  answers:
+    all-zones: 'Over all zones of the buildings that share it.'
+    zones-of-its-use: 'Only over those of the use that the car park serves.'
+  follows: all-zones
+  members:
+    car-park-fans.which-zones: { all-zones: all-zones, zones-of-its-use: zones-of-its-use }
+    car-park-light.which-zones: { all-zones: all-zones, zones-of-its-use: zones-of-its-use }
+
+days-on-which-a-car-park-is-closed:
+  question: 'Do car parks of offices and shops have days on which they are closed?'
+  answers:
+    every-day-open: 'No. Every day counts.'
+    some-days-closed: 'Yes, for example at weekends.'
+  follows: every-day-open
+  members:
+    car-park-fans.days-without-light: { every-day-open: every-day, some-days-closed: only-when-open }
+    car-park-light.days-that-are-closed: { every-day-open: none, some-days-closed: given }
+
+floor-above-the-ground-a-crawl-space-or-a-cellar:
+  question: 'The tested value of a floor above the ground, a crawl space or a cellar already counts what lies below. Does a reduction for an unheated space come on top?'
+  answers:
+    no-reduction: 'No. The floor counts as if it faced the open air.'
+    as-an-unheated-space: 'Yes, as for any unheated space.'
+  follows: no-reduction
+  members:
+    opaque-walls.ground-crawl-space-or-cellar: { no-reduction: as-outdoors, as-an-unheated-space: as-a-buffer-space }
+    unheated-space-factor.crawl-space-or-basement: { no-reduction: one, as-an-unheated-space: calculated }
+
+height-at-which-the-indoor-pressure-holds:
+  question: 'The balance of the air flows finds one pressure for the building. Does it hold at sea level, or at the floor of the building?'
+  answers:
+    sea-level: 'At sea level, because the equations count heights with the altitude of the site.'
+    floor: 'At the floor, as the sentences and the table say.'
+  follows: sea-level
+  members:
+    zone-air-balance.origin-of-the-altitudes: { sea-level: as-printed, floor: from-the-floor }
+    natural-draught-in-a-duct.origin-of-the-pressure: { sea-level: brought-to-the-floor, floor: as-printed }
+
+buildings-that-count-as-homes:
+  question: 'Some rules hold for homes only. Do health establishments with beds count as homes there?'
+  answers:
+    with-health-establishments: 'Yes, with houses and flats, as p. 1401 lists them.'
+    dwellings-only: 'No, only houses and flats.'
+  follows: with-health-establishments
+  members:
+    summer-comfort-limit.uses-with-a-night: { with-health-establishments: three-named, dwellings-only: dwellings-only }
+    hot-water-pipes-of-a-group.uses-that-are-homes: { with-health-establishments: three-uses, dwellings-only: dwellings-only }
+
+opening-half-open-after-an-absence:
+  question: 'Windows and sunspaces open and close with the indoor temperature. When it cools down after everyone was away, does a window go half open?'
+  answers:
+    stays: 'No. It stays as it was, or closes along the line in the figure.'
+    half-open: 'Yes.'
+  follows: stays
+  members:
+    window-opening.path-between-the-branches: { stays: by-the-direction, half-open: half-open-after-an-absence }
+    glazed-buffer-space-control.falling-temperature: { stays: unchanged, half-open: half-open-after-an-absence, otherwise: 'Equation 104 (p. 117) prints a half open position for these spaces, and the condition for it is missing. The figure on p. 115 keeps the opening, so the half needs a condition of its own. For windows the page prints only a figure.' }
+
+step-of-slow-heat-storage:
+  question: 'Heavy walls store heat over two weeks and over the year. Is this stored heat calculated anew every hour, or once a day and once every 14 days?'
+  answers:
+    every-hour: 'Every hour, as the hours and the units in the equations say.'
+    once-per-period: 'Once a day for the storage over two weeks, and once every 14 days for that over the year.'
+  follows: every-hour
+  members:
+    long-heat-storage.step-of-the-slow-masses: { every-hour: every-hour, once-per-period: once-per-period }
+
+height-of-the-sun-in-the-formula-for-daylight:
+  question: 'How much light comes with a watt of direct sunshine depends on the height of the sun. Does that formula take the height in radians or in degrees?'
+  answers:
+    radians: 'In radians, the unit that the list of symbols gives. A watt then gives 2 to 20 lumens.'
+    degrees: 'In degrees. A watt then gives up to 109 lumens, which is about what real sunshine does.'
+  follows: radians
+  members:
+    sun-and-sky-on-a-surface.unit-of-the-sun-height-in-the-illuminance: { radians: radians, degrees: degrees }
+
+two-temperatures-that-people-feel:
+  question: 'The temperature that people feel is a mix of the air and of the surfaces around them. Which temperature stands for the surfaces?'
+  answers:
+    radiant: 'The radiant temperature, as the equation prints.'
+    surface: 'The surface temperature, as the table of symbols describes it.'
+  follows: radiant
+  members:
+    group-heat-balance.operative-temperature-weight: { radiant: radiant-temperature, surface: surface-temperature }
+
+ducts-in-a-house:
+  question: 'If nobody has measured the ducts of the extract ventilation, how much duct does a house have for each m² of living area? Ducts leak, so more duct means more air to move.'
+  answers:
+    less: '0.05 m².'
+    more: '0.1 m².'
+  follows: less
+  members:
+    extract-ventilation-of-a-dwelling.area-of-the-ducts: { less: table-60, more: page-1774 }
+
+water-temperature-with-heat-left-over:
+  question: 'A heater could not give all the heat in the hour before, and now there is new demand too. Does it work at the water temperature of this hour or at that of the hour before?'
+  answers:
+    this-hour: 'That of this hour, for all the heat.'
+    hour-before: 'That of the hour before, as soon as any heat is left over.'
+  follows: this-hour
+  members:
+    temperature-of-a-generation.new-demand-with-a-rest: { this-hour: only-without-new-demand, hour-before: with-any-rest }
+
+when-people-start-to-open-a-window:
+  question: 'People open a window more and more as the room gets warmer. How far below the temperature of a fully open window do they start?'
+  answers:
+    two-degrees: '2 °C below it, as the equations print.'
+    one-degree: '1 °C below it, as the figure suggests.'
+  follows: two-degrees
+  members:
+    window-opening.start-of-opening: { two-degrees: two-degrees, one-degree: one-degree }
+
+heat-that-light-walls-store:
+  question: 'How much heat does a building of the class light store over two weeks?'
+  answers:
+    method: '250 kJ for each m² and each degree, as this method prints.'
+    th-bat: '260 kJ, as the official rules for the input data (Th-Bat) print.'
+  follows: th-bat
+  members:
+    long-heat-storage.capacity-of-the-class-light: { method: annexe-iii, th-bat: th-bat-rules }
+
+temperature-outside-windows-and-walls:
+  question: 'Windows and walls lose heat to the outside. Does the balance of the room take the temperature of the outdoor air there, or that of the air that enters?'
+  answers:
+    outdoor-air: 'That of the outdoor air.'
+    entering-air: 'A temperature for all the air that enters, which the ventilation has partly warmed.'
+  follows: outdoor-air
+  members:
+    group-exchanges.outdoor-temperature-symbol: { outdoor-air: outdoor-air, entering-air: entering-air }
+
+open-area-when-several-facades-have-open-windows:
+  question: 'Air blows through a home when windows are open on several sides. How do their open areas together give the area that counts for this draught?'
+  answers:
+    equations: 'As the two equations on pp. 269 and 270 say, like openings one behind the other.'
+    table: 'As the table of symbols says: the square root of the sum of the products of the areas, two by two.'
+  follows: equations
+  members:
+    window-airflow.sors-in-table-41: { equations: equations, table: table-41 }
+
+open-windows-at-night:
+  question: 'People open windows against the heat. What happens to a window at night, while they sleep, and while nobody is there?'
+  answers:
+    as-left: 'At night it stays as people left it, but noise and the outdoor temperature still count in every hour.'
+    whole-opening: 'In homes it stays exactly as it was in the last hour of the evening, until the morning. This is what the method of 2012 does.'
+  follows: as-left
+  members:
+    window-opening.nights-and-absences: { as-left: kept, whole-opening: whole-opening-in-lodgings }
+
+average-that-drives-slow-storage:
+  question: 'Heat stored over two weeks and heat stored over the year each follow an average of the past. Which average belongs to which?'
+  answers:
+    equations: 'The average of 24 hours drives the storage over two weeks, that of 14 days the storage over the year.'
+    figure: 'The other way round, as the figure draws it.'
+  follows: equations
+  members:
+    long-heat-storage.which-mean-drives-which-mass: { equations: equations, figure: figure }
+
+when-people-in-a-home-switch-on-the-light:
+  question: 'In a home with ordinary switches, at how much daylight do people stop using the lamps?'
+  answers:
+    dwellings: 'At little: from 200 lux on, 5 % of the lamps are in use. The section on dwellings prints this.'
+    general: 'At more: at 700 lux still 30 %. The general table for manual switches prints this.'
+  follows: dwellings
+  members:
+    artificial-lighting.curve-for-dwellings: { dwellings: points-of-the-dwelling-section, general: table-79 }
+
+people-in-a-house-or-a-flat:
+  question: 'The number of people follows from the living area by two formulas. Which one is for houses and which for flats?'
+  answers:
+    equations: 'As the headings above the equations say: a house of 90 m² has 1.9 adults.'
+    figure: 'The other way round, as the legend of a figure says: that house has 2.17 adults.'
+  follows: equations
+  members:
+    occupants-and-internal-gains.formula-of-houses-and-of-flats: { equations: as-in-the-equations, figure: as-in-the-figure }
+
+hot-water-pipes-in-the-hour-after-use:
+  question: 'Hot water stays behind in the pipes after a tap closes. Do the pipes also lose heat in the next hour, when nobody draws water?'
+  answers:
+    nothing-is-lost: 'No. Only hours in which water is drawn count.'
+    heat-is-lost: 'Yes, in every hour that follows a draw.'
+  follows: nothing-is-lost
+  members:
+    hot-water-pipes-of-a-group.hour-after-a-draw: { nothing-is-lost: no-loss, heat-is-lost: one-plug-fewer }

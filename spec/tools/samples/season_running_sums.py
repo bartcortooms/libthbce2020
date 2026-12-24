@@ -134,5 +134,5 @@ NAMED = {
 AT_THE_LIMIT = {
     **{f'{name}: j <= fin_extension -> j < fin_extension': 'On day 29 no line has age 28 yet, so nothing is taken away.' for name in ('Nb_h_occ_somme_fr', 'MG_dh_fr')},
     **{f'{name}: age < premiers_jours -> age <= premiers_jours': 'On day 8 there are only the ages 0 to 6.' for name in ('Nb_h_occ_somme_fr', 'MG_dh_fr')},
-    'domain: age < count(day) -> age <= count(day)': 'The condition on the sum of powers already refuses any other list of ages.',
+    'domain: age < count(day) -> age <= count(day)': 'No case has a list without the day that ended today, whose ages run from 1. Only this condition refuses it.',
 }

@@ -1,0 +1,85 @@
+id: setpoint-of-a-backup
+title: Temperature that the backup heater of a storage tank aims at
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.14.3.1.5
+  sheet: 9.14 S2_GEN_Assemblage de ballons et de générateurs
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Some storage tanks have two heaters: a main one, and a backup that adds what the main one cannot give. The backup has a thermostat and a setpoint of its own.
+  For hot water only the method sets it at 55 °C, like that of the main heater. For a tank that serves the heating the user enters it. This component checks it and passes it on.
+how_often: { is: once, because: 'Ours. Nothing in it changes during the year' }
+how_to_use: >
+  Run it once for each tank with a backup heater inside, and once for two tanks in a row of which the second has the backup (Type_prod_stockage 1 and 2, p. 1155). Run setpoint-of-a-tank first: it checks the setpoint of the main heater against the same networks.
+  theta_c_ap goes to tank-thermostat-of-a-backup. A tank of heating water that only makes hot water takes theta_cons of coil-for-hot-water or exchanger-for-hot-water there instead, see the reading backup-in-heating-water of that component. It also goes to tank-totals, in the place of theta_c_base: the message about a tank that stays too cool looks at the setpoint of the last heater, the backup (p. 1162).
+  With two tanks, theta_c_base is the setpoint of the first and theta_c_ap that of the second (p. 1156). A refusal here means that the description of the house must change. That includes pipes for hot water above 55 °C with a tank for hot water only: its setpoint is fixed, and may not be below them (p. 1156). The page contradicts itself there, see setpoint-that-is-too-low in setpoint-of-a-tank.
+  A setpoint above the highest temperature that the tank allows is not refused. tank-zones cuts the water off there, so the backup never reaches its aim and is asked for heat in every hour.
+  A backup that is set exactly to the highest departure temperature is allowed, but water of that temperature is not drawn (Eqs. 1794 and 1797, see how_to_use of setpoint-of-a-tank).
+  A solar tank needs it too, but its backup is kept at 55 °C in every case (Eqs. 1982, 2131 and 2145, pp. 1179, 1223 and 1234): give hot-water, also if a coil in the tank warms the rooms.
+  Left out: a separate heater behind the tank that warms the water as it flows (Type_prod_stockage 3). It keeps no tank at a temperature.
+
+constants:
+  theta_c_ecs: { unit: degC, value: '55', eq: '1948', page: 1156, meaning: 'setpoint of a tank for hot water only, and the lowest one of a tank that also serves the heating. The name is ours' }
+  theta_c_highest: { unit: degC, value: '110', table: '284', page: 1102, meaning: 'highest setpoint that can be entered. The name is ours' }
+
+inputs:
+  id_fou_sto: { unit: choice, one_of: [heating, hot-water, both], meaning: 'what the tanks serve, printed idfousto (Table 290, p. 1153), as in setpoint-of-a-tank' }
+  theta_c_ap_saisi: { unit: degC, meaning: 'setpoint of the backup that the user enters, from 0 to 110 °C. Table 284 (p. 1102) gives 55 °C as its conventional value, so take that if the project says nothing. No effect with hot-water, for example 55. The name is ours' }
+  theta_c_base: { unit: degC, from: setpoint-of-a-tank, meaning: 'setpoint of the main heater, printed θc_base. With the sun as the main heater pass 55, the value that p. 1179 prints (Eq. 1982)' }
+  theta_max_ecs: { unit: degC, meaning: 'highest temperature at which hot water leaves for the pipes in the year, printed θmax,ECSgen, as in setpoint-of-a-tank. No effect with heating, for example 0' }
+  theta_max_ch: { unit: degC, meaning: 'highest departure temperature of the heating networks behind the tank, printed θmax,CHgen, as in setpoint-of-a-tank. No effect with hot-water, for example 0. See the reading departure-or-mean there' }
+
+equations:
+  theta_c_ap: { unit: degC, eq: '1948', page: 1156, is: "theta_c_ecs if id_fou_sto == 'hot-water' else theta_c_ap_saisi", meaning: 'temperature that the backup aims at, printed θc_ap' }
+
+outputs: [theta_c_ap]
+
+readings:
+  backup-warmer-than-the-main-heater:
+    kind: gap
+    question: What happens if the user gives the backup a higher setpoint than the main heater, or a lower one than p. 1156 allows?
+    where: p. 1156
+    options:
+      refused:
+        says: The calculation stops, and the user corrects it.
+      lowered-or-raised:
+        says: The nearest value that is allowed takes its place.
+        effect: not-calculated
+    chosen: refused
+    because: >
+      The page says that the setpoint of the main heater is necessarily at least that of the backup, and that neither can be below the temperatures that leave for the networks. It prints neither a message nor a replacement. setpoint-of-a-tank refuses such values too, in its reading setpoint-that-is-too-low, for the same reasons: a value that is replaced without a word would hide a mistake in the description of the house.
+      Against it, a backup that keeps the top of the tank warmer than a heat pump can is common in practice. The rule excludes it.
+    in_2012: Both are fixed at 55 °C, so there is no such case (Eq. 1556, p. 1039, for two tanks).
+    status: No official answer known.
+
+domain:
+  - { require: "id_fou_sto == 'hot-water' or (theta_c_ap_saisi >= 0 and theta_c_ap_saisi <= theta_c_highest)", because: Table 284 (p. 1102) gives these limits }
+  - { require: theta_c_ap <= theta_c_base, because: 'the setpoint of the main heater is at least that of the backup (p. 1156)' }
+  - { require: "id_fou_sto != 'both' or theta_c_ap_saisi >= theta_c_ecs", because: 'a tank that makes hot water may not be set below 55 °C (p. 1156)' }
+  - { require: "id_fou_sto == 'heating' or theta_c_ap >= theta_max_ecs", because: 'it may not be below the temperature at which hot water leaves for the pipes (p. 1156)' }
+  - { require: "id_fou_sto == 'hot-water' or theta_c_ap >= theta_max_ch", because: 'it may not be below the highest departure temperature of the heating (p. 1156)' }
+
+properties:
+  - name: for hot water only it is 55 °C, whatever is entered
+    when: id_fou_sto == 'hot-water'
+    zero: theta_c_ap - theta_c_ecs
+  - name: for the heating it is what is entered
+    when: id_fou_sto != 'hot-water'
+    zero: theta_c_ap - theta_c_ap_saisi
+  - name: the backup never aims higher than the main heater
+    true: theta_c_ap <= theta_c_base
+  - name: a tank that makes hot water is never kept below 55 °C
+    when: id_fou_sto != 'heating'
+    true: theta_c_ap >= theta_c_ecs
+  - name: the setpoint reaches every network that the tank serves
+    true: "(id_fou_sto == 'heating' or theta_c_ap >= theta_max_ecs) and (id_fou_sto == 'hot-water' or theta_c_ap >= theta_max_ch)"
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: The result is one of the numbers given.

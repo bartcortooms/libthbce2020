@@ -1,5 +1,6 @@
 """Write the test cases of a component: python3 spec/tools/vectors.py component [count]
-Check that all test cases still follow from the components: python3 spec/tools/vectors.py --check
+Check that all test cases still follow from the components, in exact arithmetic and in ordinary floating-point numbers:
+python3 spec/tools/vectors.py --check [component ...]
 
 Cases from other origins are kept as they are, and so are calculated cases that follow an option that is not chosen.
 """
@@ -8,6 +9,7 @@ import random
 import sys
 from fractions import Fraction
 
+import fast
 import samples
 from check import flat
 from thspec import ROOT, Component, SpecError, real
@@ -49,6 +51,8 @@ def write(component, count):
     path = ROOT / 'vectors' / f'{component.id}.json'
     old = json.loads(path.read_text(encoding='utf8'))['cases'] if path.exists() else []
     kept = [sorted_out(case, component) for case in old if case['origin'] != 'evaluator' or case.get('readings')]
+    if count is None:   # as many as the file has, so that writing it again never loses cases
+        count = max(24, sum(case['origin'] == 'evaluator' for case in old))
     rng, cases = random.Random(component.id), []
     for name, given in samples.of(component.id).NAMED.items():
         cases.append((name, given))
@@ -89,6 +93,9 @@ def stale(component):
     data = json.loads(path.read_text(encoding='utf8'))
     faults = [] if data['version'] == component.data['version'] else ['made for another version']
     for case in data['cases']:
+        for key, option in (case.get('readings') or {}).items():
+            if component.readings[key]['options'][option].get('effect') == 'not-calculated':
+                faults.append(f'{case["id"]}: follows {key}={option}, which is not calculated')
         try:
             values = component.run(case['given'], case.get('readings'))
         except SpecError:
@@ -107,13 +114,41 @@ def stale(component):
     return faults
 
 
+def in_floats(component, data):
+    """The cases that ordinary floating-point numbers decide otherwise, or miss by more than the accuracy."""
+    faults, made = [], {}
+    for case in data['cases']:
+        readings = json.dumps(case.get('readings') or {})
+        if readings not in made:
+            made[readings] = fast.compiled(component, json.loads(readings))
+        try:
+            found = made[readings](case['given'])
+        except fast.Refused:
+            found = 'refused'
+        if 'refused' in (found, case['expect']):
+            if found != case['expect']:
+                faults.append(f'{case["id"]}: ' + ('expected a result, in floats refused' if found == 'refused' else 'expected refused, in floats a result'))
+            continue
+        for name, wanted in case['expect'].items():
+            for x, y in zip(flat(found[name]), flat(wanted), strict=True):
+                if (x != y) if isinstance(y, str) else abs(x - y) > data['absolute'] * (max(1, abs(y)) if data.get('relative') else 1):
+                    faults.append(f'{case["id"]}: {name}: expected {y}, in floats {x}')
+    return faults
+
+
+def on_file(component):
+    path = ROOT / 'vectors' / f'{component.id}.json'
+    return json.loads(path.read_text(encoding='utf8')) if path.exists() else {'cases': []}
+
+
 if __name__ == '__main__':
     if '--check' in sys.argv:
         bad = 0
         wanted = [ROOT / 'components' / f'{name}.yaml' for name in sys.argv[1:] if name != '--check']
         for item in wanted or sorted((ROOT / 'components').glob('*.yaml')):
-            found = stale(Component.load(item))
+            component = Component.load(item)
+            found = stale(component) + in_floats(component, on_file(component))
             bad += bool(found)
             print(f'{item.stem}: ' + ('ok' if not found else '; '.join(found[:10])))
         sys.exit(bool(bad))
-    write(Component.load(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else 24)
+    write(Component.load(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else None)

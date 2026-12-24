@@ -1,0 +1,9819 @@
+{
+ "component": "central-solar-tank",
+ "version": "0.1.5",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-01-ordinary",
+   "why": "two sets, two groups, two intergroup networks, scarce solar heat",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 120.0,
+    "V_2_centr": 105.0,
+    "V_3_centr": 90.0,
+    "V_4_centr": 135.0,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 48.6,
+    "phi_pertes_vc_prim_e": [
+     210.0,
+     95.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     340.5,
+     130.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     30.0,
+     50.0
+    ],
+    "V_2": [
+     25.0,
+     35.0
+    ],
+    "V_3": [
+     20.0,
+     40.0
+    ],
+    "V_4": [
+     25.0,
+     25.0
+    ],
+    "nb_sto": [
+     6,
+     9
+    ],
+    "theta_b1_drawn": [
+     18.0,
+     16.0
+    ],
+    "theta_b2_drawn": [
+     29.0,
+     25.0
+    ],
+    "theta_b3_drawn": [
+     47.0,
+     40.0
+    ],
+    "theta_b4_drawn": [
+     54.0,
+     53.0
+    ],
+    "theta_b1_centr_1": 24.0,
+    "theta_b2_centr_1": 31.5,
+    "theta_b3_centr_1": 42.0,
+    "theta_b4_centr_1": 51.0
+   },
+   "expect": {
+    "Q_contenue_centr": 14104.2825,
+    "Q_dispo": 13328.7825,
+    "Q_dispo_ens": [
+     3808.22357142857,
+     9520.55892857143
+    ],
+    "Q_fou_ens": [
+     3808.22357142857,
+     9520.55892857143
+    ],
+    "Q_fou_unit": [
+     634.703928571429,
+     1057.83988095238
+    ],
+    "Q_i_4": -14104.2825,
+    "theta_entrant_dec": 48.6
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": 775.5,
+    "V_base": 630.0,
+    "Q_fou_total": 13328.7825
+   }
+  },
+  {
+   "id": "reader-02-v-zbase-whole-tank",
+   "why": "what V_zbase^sto of (2077) is",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 120.0,
+    "V_2_centr": 105.0,
+    "V_3_centr": 90.0,
+    "V_4_centr": 135.0,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 48.6,
+    "phi_pertes_vc_prim_e": [
+     210.0,
+     95.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     340.5,
+     130.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     30.0,
+     50.0
+    ],
+    "V_2": [
+     25.0,
+     35.0
+    ],
+    "V_3": [
+     20.0,
+     40.0
+    ],
+    "V_4": [
+     25.0,
+     25.0
+    ],
+    "nb_sto": [
+     6,
+     9
+    ],
+    "theta_b1_drawn": [
+     18.0,
+     16.0
+    ],
+    "theta_b2_drawn": [
+     29.0,
+     25.0
+    ],
+    "theta_b3_drawn": [
+     47.0,
+     40.0
+    ],
+    "theta_b4_drawn": [
+     54.0,
+     53.0
+    ],
+    "theta_b1_centr_1": 24.0,
+    "theta_b2_centr_1": 31.5,
+    "theta_b3_centr_1": 42.0,
+    "theta_b4_centr_1": 51.0
+   },
+   "expect": {
+    "Q_contenue_centr": 14104.2825,
+    "Q_dispo": 13328.7825,
+    "Q_dispo_ens": [
+     4101.16384615385,
+     9227.61865384615
+    ],
+    "Q_fou_ens": [
+     4101.16384615385,
+     9227.61865384615
+    ],
+    "Q_fou_unit": [
+     683.527307692308,
+     1025.29096153846
+    ],
+    "Q_i_4": -14104.2825,
+    "theta_entrant_dec": 48.6
+   },
+   "readings": {
+    "which-volume": "whole-tank",
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": 775.5,
+    "V_base": 1950.0,
+    "Q_fou_total": 13328.7825
+   }
+  },
+  {
+   "id": "reader-03-plenty",
+   "why": "full central tank: the temperature limit of (2078) binds for both sets",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 400.0,
+    "V_2_centr": 350.0,
+    "V_3_centr": 300.0,
+    "V_4_centr": 450.0,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 59.5,
+    "phi_pertes_vc_prim_e": [
+     210.0,
+     95.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     340.5,
+     130.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     30.0,
+     50.0
+    ],
+    "V_2": [
+     25.0,
+     35.0
+    ],
+    "V_3": [
+     20.0,
+     40.0
+    ],
+    "V_4": [
+     25.0,
+     25.0
+    ],
+    "nb_sto": [
+     6,
+     9
+    ],
+    "theta_b1_drawn": [
+     18.0,
+     16.0
+    ],
+    "theta_b2_drawn": [
+     29.0,
+     25.0
+    ],
+    "theta_b3_drawn": [
+     47.0,
+     40.0
+    ],
+    "theta_b4_drawn": [
+     54.0,
+     53.0
+    ],
+    "theta_b1_centr_1": 55.0,
+    "theta_b2_centr_1": 58.0,
+    "theta_b3_centr_1": 60.0,
+    "theta_b4_centr_1": 62.0
+   },
+   "expect": {
+    "Q_contenue_centr": 84259.35,
+    "Q_dispo": 83483.85,
+    "Q_dispo_ens": [
+     23852.5285714286,
+     59631.3214285714
+    ],
+    "Q_fou_ens": [
+     16712.31,
+     45269.775
+    ],
+    "Q_fou_unit": [
+     2785.385,
+     5029.975
+    ],
+    "Q_i_4": -62757.585,
+    "theta_entrant_dec": 59.5
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": 775.5,
+    "V_base": 630.0,
+    "Q_fou_total": 61982.085
+   }
+  },
+  {
+   "id": "reader-04-one-set-satisfied-printed",
+   "why": "A needs little, C much: is the share A leaves passed on to C?",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 120.0,
+    "V_2_centr": 105.0,
+    "V_3_centr": 90.0,
+    "V_4_centr": 135.0,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 48.6,
+    "phi_pertes_vc_prim_e": [
+     210.0,
+     95.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     340.5,
+     130.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     30.0,
+     50.0
+    ],
+    "V_2": [
+     25.0,
+     35.0
+    ],
+    "V_3": [
+     20.0,
+     40.0
+    ],
+    "V_4": [
+     25.0,
+     25.0
+    ],
+    "nb_sto": [
+     6,
+     9
+    ],
+    "theta_b1_drawn": [
+     46.0,
+     16.0
+    ],
+    "theta_b2_drawn": [
+     47.0,
+     25.0
+    ],
+    "theta_b3_drawn": [
+     49.0,
+     40.0
+    ],
+    "theta_b4_drawn": [
+     54.0,
+     53.0
+    ],
+    "theta_b1_centr_1": 24.0,
+    "theta_b2_centr_1": 31.5,
+    "theta_b3_centr_1": 42.0,
+    "theta_b4_centr_1": 51.0
+   },
+   "expect": {
+    "Q_contenue_centr": 14104.2825,
+    "Q_dispo": 13328.7825,
+    "Q_dispo_ens": [
+     3808.22357142857,
+     9520.55892857143
+    ],
+    "Q_fou_ens": [
+     0.0,
+     9520.55892857143
+    ],
+    "Q_fou_unit": [
+     0.0,
+     1057.83988095238
+    ],
+    "Q_i_4": -10296.0589285714,
+    "theta_entrant_dec": 48.6
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": 775.5,
+    "V_base": 630.0,
+    "Q_fou_total": 9520.55892857143
+   }
+  },
+  {
+   "id": "reader-05-hot-top-cold-bottom-printed",
+   "why": "bottom colder and top hotter than the network: net sum, zone by zone, or zone 1",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 400.0,
+    "V_2_centr": 350.0,
+    "V_3_centr": 300.0,
+    "V_4_centr": 450.0,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 40.0,
+    "phi_pertes_vc_prim_e": [
+     210.0,
+     95.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     340.5,
+     130.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     30.0,
+     50.0
+    ],
+    "V_2": [
+     25.0,
+     35.0
+    ],
+    "V_3": [
+     20.0,
+     40.0
+    ],
+    "V_4": [
+     25.0,
+     25.0
+    ],
+    "nb_sto": [
+     6,
+     9
+    ],
+    "theta_b1_drawn": [
+     30.0,
+     20.0
+    ],
+    "theta_b2_drawn": [
+     36.0,
+     38.0
+    ],
+    "theta_b3_drawn": [
+     55.0,
+     44.0
+    ],
+    "theta_b4_drawn": [
+     55.0,
+     52.0
+    ],
+    "theta_b1_centr_1": 30.0,
+    "theta_b2_centr_1": 36.0,
+    "theta_b3_centr_1": 40.0,
+    "theta_b4_centr_1": 42.0
+   },
+   "expect": {
+    "Q_contenue_centr": 46229.25,
+    "Q_dispo": 45453.75,
+    "Q_dispo_ens": [
+     12986.7857142857,
+     32466.9642857143
+    ],
+    "Q_fou_ens": [
+     0.0,
+     6384.87
+    ],
+    "Q_fou_unit": [
+     0.0,
+     709.43
+    ],
+    "Q_i_4": -7160.37,
+    "theta_entrant_dec": 40.0
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": 775.5,
+    "V_base": 630.0,
+    "Q_fou_total": 6384.87
+   }
+  },
+  {
+   "id": "reader-05-hot-top-cold-bottom-zone-by-zone",
+   "why": "bottom colder and top hotter than the network: net sum, zone by zone, or zone 1",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 400.0,
+    "V_2_centr": 350.0,
+    "V_3_centr": 300.0,
+    "V_4_centr": 450.0,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 40.0,
+    "phi_pertes_vc_prim_e": [
+     210.0,
+     95.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     340.5,
+     130.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     30.0,
+     50.0
+    ],
+    "V_2": [
+     25.0,
+     35.0
+    ],
+    "V_3": [
+     20.0,
+     40.0
+    ],
+    "V_4": [
+     25.0,
+     25.0
+    ],
+    "nb_sto": [
+     6,
+     9
+    ],
+    "theta_b1_drawn": [
+     30.0,
+     20.0
+    ],
+    "theta_b2_drawn": [
+     36.0,
+     38.0
+    ],
+    "theta_b3_drawn": [
+     55.0,
+     44.0
+    ],
+    "theta_b4_drawn": [
+     55.0,
+     52.0
+    ],
+    "theta_b1_centr_1": 30.0,
+    "theta_b2_centr_1": 36.0,
+    "theta_b3_centr_1": 40.0,
+    "theta_b4_centr_1": 42.0
+   },
+   "expect": {
+    "Q_contenue_centr": 46229.25,
+    "Q_dispo": 45453.75,
+    "Q_dispo_ens": [
+     12986.7857142857,
+     32466.9642857143
+    ],
+    "Q_fou_ens": [
+     2791.2,
+     11199.69
+    ],
+    "Q_fou_unit": [
+     465.2,
+     1244.41
+    ],
+    "Q_i_4": -14766.39,
+    "theta_entrant_dec": 40.0
+   },
+   "readings": {
+    "zones-warmer-than-the-loop": "zone-by-zone",
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": 775.5,
+    "V_base": 630.0,
+    "Q_fou_total": 13990.89
+   }
+  },
+  {
+   "id": "reader-05-hot-top-cold-bottom-zone-1-only",
+   "why": "bottom colder and top hotter than the network: net sum, zone by zone, or zone 1",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 400.0,
+    "V_2_centr": 350.0,
+    "V_3_centr": 300.0,
+    "V_4_centr": 450.0,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 40.0,
+    "phi_pertes_vc_prim_e": [
+     210.0,
+     95.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     340.5,
+     130.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     30.0,
+     50.0
+    ],
+    "V_2": [
+     25.0,
+     35.0
+    ],
+    "V_3": [
+     20.0,
+     40.0
+    ],
+    "V_4": [
+     25.0,
+     25.0
+    ],
+    "nb_sto": [
+     6,
+     9
+    ],
+    "theta_b1_drawn": [
+     30.0,
+     20.0
+    ],
+    "theta_b2_drawn": [
+     36.0,
+     38.0
+    ],
+    "theta_b3_drawn": [
+     55.0,
+     44.0
+    ],
+    "theta_b4_drawn": [
+     55.0,
+     52.0
+    ],
+    "theta_b1_centr_1": 30.0,
+    "theta_b2_centr_1": 36.0,
+    "theta_b3_centr_1": 40.0,
+    "theta_b4_centr_1": 42.0
+   },
+   "expect": {
+    "Q_contenue_centr": 46229.25,
+    "Q_dispo": 45453.75,
+    "Q_dispo_ens": [
+     12986.7857142857,
+     32466.9642857143
+    ],
+    "Q_fou_ens": [
+     2093.4,
+     10467.0
+    ],
+    "Q_fou_unit": [
+     348.9,
+     1163.0
+    ],
+    "Q_i_4": -13335.9,
+    "theta_entrant_dec": 40.0
+   },
+   "readings": {
+    "zones-warmer-than-the-loop": "lowest-zone-only",
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": 775.5,
+    "V_base": 630.0,
+    "Q_fou_total": 12560.4
+   }
+  },
+  {
+   "id": "reader-06-equal-to-network",
+   "why": "every flat tank exactly at theta_moy_prim-e",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 400.0,
+    "V_2_centr": 350.0,
+    "V_3_centr": 300.0,
+    "V_4_centr": 450.0,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 48.6,
+    "phi_pertes_vc_prim_e": [
+     210.0,
+     95.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     340.5,
+     130.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     30.0,
+     50.0
+    ],
+    "V_2": [
+     25.0,
+     35.0
+    ],
+    "V_3": [
+     20.0,
+     40.0
+    ],
+    "V_4": [
+     25.0,
+     25.0
+    ],
+    "nb_sto": [
+     6,
+     9
+    ],
+    "theta_b1_drawn": [
+     48.6,
+     48.6
+    ],
+    "theta_b2_drawn": [
+     48.6,
+     48.6
+    ],
+    "theta_b3_drawn": [
+     48.6,
+     48.6
+    ],
+    "theta_b4_drawn": [
+     48.6,
+     48.6
+    ],
+    "theta_b1_centr_1": 24.0,
+    "theta_b2_centr_1": 31.5,
+    "theta_b3_centr_1": 42.0,
+    "theta_b4_centr_1": 51.0
+   },
+   "expect": {
+    "Q_contenue_centr": 47014.275,
+    "Q_dispo": 46238.775,
+    "Q_dispo_ens": [
+     13211.0785714286,
+     33027.6964285714
+    ],
+    "Q_fou_ens": [
+     0.0,
+     0.0
+    ],
+    "Q_fou_unit": [
+     0.0,
+     0.0
+    ],
+    "Q_i_4": -775.5,
+    "theta_entrant_dec": 48.6
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": 775.5,
+    "V_base": 630.0,
+    "Q_fou_total": 0.0
+   }
+  },
+  {
+   "id": "reader-07-net-sum-exactly-zero-printed",
+   "why": "set A: cold and hot zones cancel exactly in (2078)",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 400.0,
+    "V_2_centr": 350.0,
+    "V_3_centr": 300.0,
+    "V_4_centr": 450.0,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 48.6,
+    "phi_pertes_vc_prim_e": [
+     210.0,
+     95.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     340.5,
+     130.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     30.0,
+     50.0
+    ],
+    "V_2": [
+     25.0,
+     35.0
+    ],
+    "V_3": [
+     20.0,
+     40.0
+    ],
+    "V_4": [
+     25.0,
+     25.0
+    ],
+    "nb_sto": [
+     6,
+     9
+    ],
+    "theta_b1_drawn": [
+     43.6,
+     16.0
+    ],
+    "theta_b2_drawn": [
+     47.6,
+     25.0
+    ],
+    "theta_b3_drawn": [
+     51.6,
+     40.0
+    ],
+    "theta_b4_drawn": [
+     53.2,
+     53.0
+    ],
+    "theta_b1_centr_1": 24.0,
+    "theta_b2_centr_1": 31.5,
+    "theta_b3_centr_1": 42.0,
+    "theta_b4_centr_1": 51.0
+   },
+   "expect": {
+    "Q_contenue_centr": 47014.275,
+    "Q_dispo": 46238.775,
+    "Q_dispo_ens": [
+     13211.0785714286,
+     33027.6964285714
+    ],
+    "Q_fou_ens": [
+     0.0,
+     28156.23
+    ],
+    "Q_fou_unit": [
+     0.0,
+     3128.47
+    ],
+    "Q_i_4": -28931.73,
+    "theta_entrant_dec": 48.6
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": 775.5,
+    "V_base": 630.0,
+    "Q_fou_total": 28156.23
+   }
+  },
+  {
+   "id": "reader-07-net-sum-exactly-zero-zone-by-zone",
+   "why": "set A: cold and hot zones cancel exactly in (2078)",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 400.0,
+    "V_2_centr": 350.0,
+    "V_3_centr": 300.0,
+    "V_4_centr": 450.0,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 48.6,
+    "phi_pertes_vc_prim_e": [
+     210.0,
+     95.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     340.5,
+     130.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     30.0,
+     50.0
+    ],
+    "V_2": [
+     25.0,
+     35.0
+    ],
+    "V_3": [
+     20.0,
+     40.0
+    ],
+    "V_4": [
+     25.0,
+     25.0
+    ],
+    "nb_sto": [
+     6,
+     9
+    ],
+    "theta_b1_drawn": [
+     43.6,
+     16.0
+    ],
+    "theta_b2_drawn": [
+     47.6,
+     25.0
+    ],
+    "theta_b3_drawn": [
+     51.6,
+     40.0
+    ],
+    "theta_b4_drawn": [
+     53.2,
+     53.0
+    ],
+    "theta_b1_centr_1": 24.0,
+    "theta_b2_centr_1": 31.5,
+    "theta_b3_centr_1": 42.0,
+    "theta_b4_centr_1": 51.0
+   },
+   "expect": {
+    "Q_contenue_centr": 47014.275,
+    "Q_dispo": 46238.775,
+    "Q_dispo_ens": [
+     13211.0785714286,
+     33027.6964285714
+    ],
+    "Q_fou_ens": [
+     1221.15,
+     29307.6
+    ],
+    "Q_fou_unit": [
+     203.525,
+     3256.4
+    ],
+    "Q_i_4": -31304.25,
+    "theta_entrant_dec": 48.6
+   },
+   "readings": {
+    "zones-warmer-than-the-loop": "zone-by-zone",
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": 775.5,
+    "V_base": 630.0,
+    "Q_fou_total": 30528.75
+   }
+  },
+  {
+   "id": "reader-07-net-sum-exactly-zero-zone-1-only",
+   "why": "set A: cold and hot zones cancel exactly in (2078)",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 400.0,
+    "V_2_centr": 350.0,
+    "V_3_centr": 300.0,
+    "V_4_centr": 450.0,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 48.6,
+    "phi_pertes_vc_prim_e": [
+     210.0,
+     95.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     340.5,
+     130.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     30.0,
+     50.0
+    ],
+    "V_2": [
+     25.0,
+     35.0
+    ],
+    "V_3": [
+     20.0,
+     40.0
+    ],
+    "V_4": [
+     25.0,
+     25.0
+    ],
+    "nb_sto": [
+     6,
+     9
+    ],
+    "theta_b1_drawn": [
+     43.6,
+     16.0
+    ],
+    "theta_b2_drawn": [
+     47.6,
+     25.0
+    ],
+    "theta_b3_drawn": [
+     51.6,
+     40.0
+    ],
+    "theta_b4_drawn": [
+     53.2,
+     53.0
+    ],
+    "theta_b1_centr_1": 24.0,
+    "theta_b2_centr_1": 31.5,
+    "theta_b3_centr_1": 42.0,
+    "theta_b4_centr_1": 51.0
+   },
+   "expect": {
+    "Q_contenue_centr": 47014.275,
+    "Q_dispo": 46238.775,
+    "Q_dispo_ens": [
+     13211.0785714286,
+     33027.6964285714
+    ],
+    "Q_fou_ens": [
+     1046.7,
+     17061.21
+    ],
+    "Q_fou_unit": [
+     174.45,
+     1895.69
+    ],
+    "Q_i_4": -18883.41,
+    "theta_entrant_dec": 48.6
+   },
+   "readings": {
+    "zones-warmer-than-the-loop": "lowest-zone-only",
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": 775.5,
+    "V_base": 630.0,
+    "Q_fou_total": 18107.91
+   }
+  },
+  {
+   "id": "reader-08-tanks-warmer",
+   "why": "every flat tank warmer than the network",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 400.0,
+    "V_2_centr": 350.0,
+    "V_3_centr": 300.0,
+    "V_4_centr": 450.0,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 48.6,
+    "phi_pertes_vc_prim_e": [
+     210.0,
+     95.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     340.5,
+     130.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     30.0,
+     50.0
+    ],
+    "V_2": [
+     25.0,
+     35.0
+    ],
+    "V_3": [
+     20.0,
+     40.0
+    ],
+    "V_4": [
+     25.0,
+     25.0
+    ],
+    "nb_sto": [
+     6,
+     9
+    ],
+    "theta_b1_drawn": [
+     49.0,
+     49.0
+    ],
+    "theta_b2_drawn": [
+     50.0,
+     50.0
+    ],
+    "theta_b3_drawn": [
+     52.0,
+     52.0
+    ],
+    "theta_b4_drawn": [
+     55.0,
+     55.0
+    ],
+    "theta_b1_centr_1": 24.0,
+    "theta_b2_centr_1": 31.5,
+    "theta_b3_centr_1": 42.0,
+    "theta_b4_centr_1": 51.0
+   },
+   "expect": {
+    "Q_contenue_centr": 47014.275,
+    "Q_dispo": 46238.775,
+    "Q_dispo_ens": [
+     13211.0785714286,
+     33027.6964285714
+    ],
+    "Q_fou_ens": [
+     0.0,
+     0.0
+    ],
+    "Q_fou_unit": [
+     0.0,
+     0.0
+    ],
+    "Q_i_4": -775.5,
+    "theta_entrant_dec": 48.6
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": 775.5,
+    "V_base": 630.0,
+    "Q_fou_total": 0.0
+   }
+  },
+  {
+   "id": "reader-09-central-at-cold-water-printed",
+   "why": "central tank exactly at theta_cw, network losses remain: nothing left",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 120.0,
+    "V_2_centr": 105.0,
+    "V_3_centr": 90.0,
+    "V_4_centr": 135.0,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 10.2,
+    "phi_pertes_vc_prim_e": [
+     210.0,
+     95.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     340.5,
+     130.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     30.0,
+     50.0
+    ],
+    "V_2": [
+     25.0,
+     35.0
+    ],
+    "V_3": [
+     20.0,
+     40.0
+    ],
+    "V_4": [
+     25.0,
+     25.0
+    ],
+    "nb_sto": [
+     6,
+     9
+    ],
+    "theta_b1_drawn": [
+     18.0,
+     16.0
+    ],
+    "theta_b2_drawn": [
+     29.0,
+     25.0
+    ],
+    "theta_b3_drawn": [
+     47.0,
+     40.0
+    ],
+    "theta_b4_drawn": [
+     54.0,
+     53.0
+    ],
+    "theta_b1_centr_1": 10.5,
+    "theta_b2_centr_1": 10.5,
+    "theta_b3_centr_1": 10.5,
+    "theta_b4_centr_1": 10.5
+   },
+   "expect": {
+    "Q_contenue_centr": 0.0,
+    "Q_dispo": 0.0,
+    "Q_dispo_ens": [
+     0.0,
+     0.0
+    ],
+    "Q_fou_ens": [
+     0.0,
+     0.0
+    ],
+    "Q_fou_unit": [
+     0.0,
+     0.0
+    ],
+    "Q_i_4": -775.5,
+    "theta_entrant_dec": 10.2
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": 775.5,
+    "V_base": 630.0,
+    "Q_fou_total": 0.0
+   }
+  },
+  {
+   "id": "reader-09-central-at-cold-water-losses-limited-to-the-energy-held",
+   "why": "central tank exactly at theta_cw, network losses remain: nothing left",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 120.0,
+    "V_2_centr": 105.0,
+    "V_3_centr": 90.0,
+    "V_4_centr": 135.0,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 10.2,
+    "phi_pertes_vc_prim_e": [
+     210.0,
+     95.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     340.5,
+     130.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     30.0,
+     50.0
+    ],
+    "V_2": [
+     25.0,
+     35.0
+    ],
+    "V_3": [
+     20.0,
+     40.0
+    ],
+    "V_4": [
+     25.0,
+     25.0
+    ],
+    "nb_sto": [
+     6,
+     9
+    ],
+    "theta_b1_drawn": [
+     18.0,
+     16.0
+    ],
+    "theta_b2_drawn": [
+     29.0,
+     25.0
+    ],
+    "theta_b3_drawn": [
+     47.0,
+     40.0
+    ],
+    "theta_b4_drawn": [
+     54.0,
+     53.0
+    ],
+    "theta_b1_centr_1": 10.5,
+    "theta_b2_centr_1": 10.5,
+    "theta_b3_centr_1": 10.5,
+    "theta_b4_centr_1": 10.5
+   },
+   "expect": {
+    "Q_contenue_centr": 0.0,
+    "Q_dispo": 0.0,
+    "Q_dispo_ens": [
+     0.0,
+     0.0
+    ],
+    "Q_fou_ens": [
+     0.0,
+     0.0
+    ],
+    "Q_fou_unit": [
+     0.0,
+     0.0
+    ],
+    "Q_i_4": 0.0,
+    "theta_entrant_dec": 10.2
+   },
+   "readings": {
+    "losses-of-an-empty-tank": "at-most-what-it-holds",
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": 775.5,
+    "V_base": 630.0,
+    "Q_fou_total": 0.0
+   }
+  },
+  {
+   "id": "reader-10-central-below-cold-water-printed",
+   "why": "Q_contenue negative",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 120.0,
+    "V_2_centr": 105.0,
+    "V_3_centr": 90.0,
+    "V_4_centr": 135.0,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 10.1,
+    "phi_pertes_vc_prim_e": [
+     12.0,
+     5.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     20.0,
+     7.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     30.0,
+     50.0
+    ],
+    "V_2": [
+     25.0,
+     35.0
+    ],
+    "V_3": [
+     20.0,
+     40.0
+    ],
+    "V_4": [
+     25.0,
+     25.0
+    ],
+    "nb_sto": [
+     6,
+     9
+    ],
+    "theta_b1_drawn": [
+     18.0,
+     16.0
+    ],
+    "theta_b2_drawn": [
+     29.0,
+     25.0
+    ],
+    "theta_b3_drawn": [
+     47.0,
+     40.0
+    ],
+    "theta_b4_drawn": [
+     54.0,
+     53.0
+    ],
+    "theta_b1_centr_1": 8.0,
+    "theta_b2_centr_1": 9.0,
+    "theta_b3_centr_1": 10.0,
+    "theta_b4_centr_1": 10.4
+   },
+   "expect": {
+    "Q_contenue_centr": -600.108,
+    "Q_dispo": 0.0,
+    "Q_dispo_ens": [
+     0.0,
+     0.0
+    ],
+    "Q_fou_ens": [
+     0.0,
+     0.0
+    ],
+    "Q_fou_unit": [
+     0.0,
+     0.0
+    ],
+    "Q_i_4": -44.0,
+    "theta_entrant_dec": 10.1
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": 44.0,
+    "V_base": 630.0,
+    "Q_fou_total": 0.0
+   }
+  },
+  {
+   "id": "reader-10-central-below-cold-water-losses-limited-to-the-energy-held",
+   "why": "Q_contenue negative",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 120.0,
+    "V_2_centr": 105.0,
+    "V_3_centr": 90.0,
+    "V_4_centr": 135.0,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 10.1,
+    "phi_pertes_vc_prim_e": [
+     12.0,
+     5.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     20.0,
+     7.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     30.0,
+     50.0
+    ],
+    "V_2": [
+     25.0,
+     35.0
+    ],
+    "V_3": [
+     20.0,
+     40.0
+    ],
+    "V_4": [
+     25.0,
+     25.0
+    ],
+    "nb_sto": [
+     6,
+     9
+    ],
+    "theta_b1_drawn": [
+     18.0,
+     16.0
+    ],
+    "theta_b2_drawn": [
+     29.0,
+     25.0
+    ],
+    "theta_b3_drawn": [
+     47.0,
+     40.0
+    ],
+    "theta_b4_drawn": [
+     54.0,
+     53.0
+    ],
+    "theta_b1_centr_1": 8.0,
+    "theta_b2_centr_1": 9.0,
+    "theta_b3_centr_1": 10.0,
+    "theta_b4_centr_1": 10.4
+   },
+   "expect": {
+    "Q_contenue_centr": -600.108,
+    "Q_dispo": 0.0,
+    "Q_dispo_ens": [
+     0.0,
+     0.0
+    ],
+    "Q_fou_ens": [
+     0.0,
+     0.0
+    ],
+    "Q_fou_unit": [
+     0.0,
+     0.0
+    ],
+    "Q_i_4": 0.0,
+    "theta_entrant_dec": 10.1
+   },
+   "readings": {
+    "losses-of-an-empty-tank": "at-most-what-it-holds",
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": 44.0,
+    "V_base": 630.0,
+    "Q_fou_total": 0.0
+   }
+  },
+  {
+   "id": "reader-11-losses-equal-content",
+   "why": "losses exactly equal to Q_contenue",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 400.0,
+    "V_2_centr": 350.0,
+    "V_3_centr": 300.0,
+    "V_4_centr": 450.0,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 48.6,
+    "phi_pertes_vc_prim_e": [
+     500.0,
+     100.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     346.7,
+     100.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     30.0,
+     50.0
+    ],
+    "V_2": [
+     25.0,
+     35.0
+    ],
+    "V_3": [
+     20.0,
+     40.0
+    ],
+    "V_4": [
+     25.0,
+     25.0
+    ],
+    "nb_sto": [
+     6,
+     9
+    ],
+    "theta_b1_drawn": [
+     18.0,
+     16.0
+    ],
+    "theta_b2_drawn": [
+     29.0,
+     25.0
+    ],
+    "theta_b3_drawn": [
+     47.0,
+     40.0
+    ],
+    "theta_b4_drawn": [
+     54.0,
+     53.0
+    ],
+    "theta_b1_centr_1": 10.5,
+    "theta_b2_centr_1": 10.5,
+    "theta_b3_centr_1": 10.5,
+    "theta_b4_centr_1": 12.5
+   },
+   "expect": {
+    "Q_contenue_centr": 1046.7,
+    "Q_dispo": 0.0,
+    "Q_dispo_ens": [
+     0.0,
+     0.0
+    ],
+    "Q_fou_ens": [
+     0.0,
+     0.0
+    ],
+    "Q_fou_unit": [
+     0.0,
+     0.0
+    ],
+    "Q_i_4": -1046.7,
+    "theta_entrant_dec": 48.6
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": 1046.7,
+    "V_base": 630.0,
+    "Q_fou_total": 0.0
+   }
+  },
+  {
+   "id": "reader-12-losses-exceed-content-printed",
+   "why": "losses 200 Wh above Q_contenue: Q_dispo is cut at 0 but (2080) still takes them all",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 400.0,
+    "V_2_centr": 350.0,
+    "V_3_centr": 300.0,
+    "V_4_centr": 450.0,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 48.6,
+    "phi_pertes_vc_prim_e": [
+     500.0,
+     100.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     346.7,
+     300.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     30.0,
+     50.0
+    ],
+    "V_2": [
+     25.0,
+     35.0
+    ],
+    "V_3": [
+     20.0,
+     40.0
+    ],
+    "V_4": [
+     25.0,
+     25.0
+    ],
+    "nb_sto": [
+     6,
+     9
+    ],
+    "theta_b1_drawn": [
+     18.0,
+     16.0
+    ],
+    "theta_b2_drawn": [
+     29.0,
+     25.0
+    ],
+    "theta_b3_drawn": [
+     47.0,
+     40.0
+    ],
+    "theta_b4_drawn": [
+     54.0,
+     53.0
+    ],
+    "theta_b1_centr_1": 10.5,
+    "theta_b2_centr_1": 10.5,
+    "theta_b3_centr_1": 10.5,
+    "theta_b4_centr_1": 12.5
+   },
+   "expect": {
+    "Q_contenue_centr": 1046.7,
+    "Q_dispo": 0.0,
+    "Q_dispo_ens": [
+     0.0,
+     0.0
+    ],
+    "Q_fou_ens": [
+     0.0,
+     0.0
+    ],
+    "Q_fou_unit": [
+     0.0,
+     0.0
+    ],
+    "Q_i_4": -1246.7,
+    "theta_entrant_dec": 48.6
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": 1246.7,
+    "V_base": 630.0,
+    "Q_fou_total": 0.0
+   }
+  },
+  {
+   "id": "reader-12-losses-exceed-content-losses-limited-to-the-energy-held",
+   "why": "losses 200 Wh above Q_contenue: Q_dispo is cut at 0 but (2080) still takes them all",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 400.0,
+    "V_2_centr": 350.0,
+    "V_3_centr": 300.0,
+    "V_4_centr": 450.0,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 48.6,
+    "phi_pertes_vc_prim_e": [
+     500.0,
+     100.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     346.7,
+     300.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     30.0,
+     50.0
+    ],
+    "V_2": [
+     25.0,
+     35.0
+    ],
+    "V_3": [
+     20.0,
+     40.0
+    ],
+    "V_4": [
+     25.0,
+     25.0
+    ],
+    "nb_sto": [
+     6,
+     9
+    ],
+    "theta_b1_drawn": [
+     18.0,
+     16.0
+    ],
+    "theta_b2_drawn": [
+     29.0,
+     25.0
+    ],
+    "theta_b3_drawn": [
+     47.0,
+     40.0
+    ],
+    "theta_b4_drawn": [
+     54.0,
+     53.0
+    ],
+    "theta_b1_centr_1": 10.5,
+    "theta_b2_centr_1": 10.5,
+    "theta_b3_centr_1": 10.5,
+    "theta_b4_centr_1": 12.5
+   },
+   "expect": {
+    "Q_contenue_centr": 1046.7,
+    "Q_dispo": 0.0,
+    "Q_dispo_ens": [
+     0.0,
+     0.0
+    ],
+    "Q_fou_ens": [
+     0.0,
+     0.0
+    ],
+    "Q_fou_unit": [
+     0.0,
+     0.0
+    ],
+    "Q_i_4": -1046.7,
+    "theta_entrant_dec": 48.6
+   },
+   "readings": {
+    "losses-of-an-empty-tank": "at-most-what-it-holds",
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": 1246.7,
+    "V_base": 630.0,
+    "Q_fou_total": 0.0
+   }
+  },
+  {
+   "id": "reader-13-network-gains-heat-printed",
+   "why": "surroundings warmer than the network: negative losses, min(0;.) of (2080) discards the gain",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 400.0,
+    "V_2_centr": 350.0,
+    "V_3_centr": 300.0,
+    "V_4_centr": 450.0,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 15.2,
+    "phi_pertes_vc_prim_e": [
+     -60.0,
+     -30.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     -25.0,
+     -10.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     30.0,
+     50.0
+    ],
+    "V_2": [
+     25.0,
+     35.0
+    ],
+    "V_3": [
+     20.0,
+     40.0
+    ],
+    "V_4": [
+     25.0,
+     25.0
+    ],
+    "nb_sto": [
+     6,
+     9
+    ],
+    "theta_b1_drawn": [
+     30.0,
+     30.0
+    ],
+    "theta_b2_drawn": [
+     35.0,
+     35.0
+    ],
+    "theta_b3_drawn": [
+     45.0,
+     45.0
+    ],
+    "theta_b4_drawn": [
+     54.0,
+     54.0
+    ],
+    "theta_b1_centr_1": 12.0,
+    "theta_b2_centr_1": 13.0,
+    "theta_b3_centr_1": 14.0,
+    "theta_b4_centr_1": 15.0
+   },
+   "expect": {
+    "Q_contenue_centr": 5291.65,
+    "Q_dispo": 5416.65,
+    "Q_dispo_ens": [
+     1547.61428571429,
+     3869.03571428571
+    ],
+    "Q_fou_ens": [
+     0.0,
+     0.0
+    ],
+    "Q_fou_unit": [
+     0.0,
+     0.0
+    ],
+    "Q_i_4": 0.0,
+    "theta_entrant_dec": 15.2
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": -125.0,
+    "V_base": 630.0,
+    "Q_fou_total": 0.0
+   }
+  },
+  {
+   "id": "reader-13-network-gains-heat-without-min",
+   "why": "surroundings warmer than the network: negative losses, min(0;.) of (2080) discards the gain",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 400.0,
+    "V_2_centr": 350.0,
+    "V_3_centr": 300.0,
+    "V_4_centr": 450.0,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 15.2,
+    "phi_pertes_vc_prim_e": [
+     -60.0,
+     -30.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     -25.0,
+     -10.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     30.0,
+     50.0
+    ],
+    "V_2": [
+     25.0,
+     35.0
+    ],
+    "V_3": [
+     20.0,
+     40.0
+    ],
+    "V_4": [
+     25.0,
+     25.0
+    ],
+    "nb_sto": [
+     6,
+     9
+    ],
+    "theta_b1_drawn": [
+     30.0,
+     30.0
+    ],
+    "theta_b2_drawn": [
+     35.0,
+     35.0
+    ],
+    "theta_b3_drawn": [
+     45.0,
+     45.0
+    ],
+    "theta_b4_drawn": [
+     54.0,
+     54.0
+    ],
+    "theta_b1_centr_1": 12.0,
+    "theta_b2_centr_1": 13.0,
+    "theta_b3_centr_1": 14.0,
+    "theta_b4_centr_1": 15.0
+   },
+   "expect": {
+    "Q_contenue_centr": 5291.65,
+    "Q_dispo": 5416.65,
+    "Q_dispo_ens": [
+     1547.61428571429,
+     3869.03571428571
+    ],
+    "Q_fou_ens": [
+     0.0,
+     0.0
+    ],
+    "Q_fou_unit": [
+     0.0,
+     0.0
+    ],
+    "Q_i_4": 125.0,
+    "theta_entrant_dec": 15.2
+   },
+   "readings": {
+    "heat-that-a-cool-loop-takes-in": "all-of-it",
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": -125.0,
+    "V_base": 630.0,
+    "Q_fou_total": 0.0
+   }
+  },
+  {
+   "id": "reader-16-one-flat",
+   "why": "one set, one group, one tank",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 120.0,
+    "V_2_centr": 105.0,
+    "V_3_centr": 90.0,
+    "V_4_centr": 135.0,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 48.6,
+    "phi_pertes_vc_prim_e": [
+     210.0,
+     95.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     340.5,
+     130.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     30.0
+    ],
+    "V_2": [
+     25.0
+    ],
+    "V_3": [
+     20.0
+    ],
+    "V_4": [
+     25.0
+    ],
+    "nb_sto": [
+     1
+    ],
+    "theta_b1_drawn": [
+     18.0
+    ],
+    "theta_b2_drawn": [
+     29.0
+    ],
+    "theta_b3_drawn": [
+     47.0
+    ],
+    "theta_b4_drawn": [
+     54.0
+    ],
+    "theta_b1_centr_1": 24.0,
+    "theta_b2_centr_1": 31.5,
+    "theta_b3_centr_1": 42.0,
+    "theta_b4_centr_1": 51.0
+   },
+   "expect": {
+    "Q_contenue_centr": 14104.2825,
+    "Q_dispo": 13328.7825,
+    "Q_dispo_ens": [
+     13328.7825
+    ],
+    "Q_fou_ens": [
+     1517.715
+    ],
+    "Q_fou_unit": [
+     1517.715
+    ],
+    "Q_i_4": -2293.215,
+    "theta_entrant_dec": 48.6
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": 775.5,
+    "V_base": 30.0,
+    "Q_fou_total": 1517.715
+   }
+  },
+  {
+   "id": "reader-18-figure-per-tank-figure",
+   "why": "the figure sends Q_fou_unit^B, not the total of the set, back to the central tank",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 120.0,
+    "V_2_centr": 105.0,
+    "V_3_centr": 90.0,
+    "V_4_centr": 135.0,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 48.6,
+    "phi_pertes_vc_prim_e": [
+     210.0,
+     95.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     340.5,
+     130.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     30.0,
+     50.0
+    ],
+    "V_2": [
+     25.0,
+     35.0
+    ],
+    "V_3": [
+     20.0,
+     40.0
+    ],
+    "V_4": [
+     25.0,
+     25.0
+    ],
+    "nb_sto": [
+     6,
+     9
+    ],
+    "theta_b1_drawn": [
+     18.0,
+     16.0
+    ],
+    "theta_b2_drawn": [
+     29.0,
+     25.0
+    ],
+    "theta_b3_drawn": [
+     47.0,
+     40.0
+    ],
+    "theta_b4_drawn": [
+     54.0,
+     53.0
+    ],
+    "theta_b1_centr_1": 24.0,
+    "theta_b2_centr_1": 31.5,
+    "theta_b3_centr_1": 42.0,
+    "theta_b4_centr_1": 51.0
+   },
+   "expect": {
+    "Q_contenue_centr": 14104.2825,
+    "Q_dispo": 13328.7825,
+    "Q_dispo_ens": [
+     3808.22357142857,
+     9520.55892857143
+    ],
+    "Q_fou_ens": [
+     3808.22357142857,
+     9520.55892857143
+    ],
+    "Q_fou_unit": [
+     634.703928571429,
+     1057.83988095238
+    ],
+    "Q_i_4": -2468.04380952381,
+    "theta_entrant_dec": 48.6
+   },
+   "readings": {
+    "one-tank-or-all-of-them": "one-tank-of-each-set",
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": 775.5,
+    "V_base": 630.0
+   }
+  },
+  {
+   "id": "reader-23-content-equals-demand-printed",
+   "why": "total heatable equals the content exactly (10000 L K) but the split 1:2 does not match 4:6",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 100.0,
+    "V_2_centr": 100.0,
+    "V_3_centr": 100.0,
+    "V_4_centr": 100.0,
+    "theta_cw": 10.0,
+    "theta_moy_prim_e": 50.0,
+    "phi_pertes_vc_prim_e": [
+     0.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     0.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     50.0,
+     100.0
+    ],
+    "V_2": [
+     50.0,
+     100.0
+    ],
+    "V_3": [
+     50.0,
+     100.0
+    ],
+    "V_4": [
+     50.0,
+     100.0
+    ],
+    "nb_sto": [
+     1,
+     1
+    ],
+    "theta_b1_drawn": [
+     10.0,
+     10.0
+    ],
+    "theta_b2_drawn": [
+     20.0,
+     35.0
+    ],
+    "theta_b3_drawn": [
+     40.0,
+     45.0
+    ],
+    "theta_b4_drawn": [
+     50.0,
+     50.0
+    ],
+    "theta_b1_centr_1": 20.0,
+    "theta_b2_centr_1": 30.0,
+    "theta_b3_centr_1": 40.0,
+    "theta_b4_centr_1": 50.0
+   },
+   "expect": {
+    "Q_contenue_centr": 11630.0,
+    "Q_dispo": 11630.0,
+    "Q_dispo_ens": [
+     3876.66666666667,
+     7753.33333333333
+    ],
+    "Q_fou_ens": [
+     3876.66666666667,
+     6978.0
+    ],
+    "Q_fou_unit": [
+     3876.66666666667,
+     6978.0
+    ],
+    "Q_i_4": -10854.6666666667,
+    "theta_entrant_dec": 50.0
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": 0.0,
+    "V_base": 150.0,
+    "Q_fou_total": 10854.6666666667
+   }
+  },
+  {
+   "id": "reader-24-both-limbs-equal",
+   "why": "both limbs of (2078) equal in both sets; central tank used up exactly to theta_cw",
+   "origin": "independent-reading",
+   "given": {
+    "V_1_centr": 100.0,
+    "V_2_centr": 100.0,
+    "V_3_centr": 100.0,
+    "V_4_centr": 100.0,
+    "theta_cw": 10.0,
+    "theta_moy_prim_e": 50.0,
+    "phi_pertes_vc_prim_e": [
+     0.0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     0.0
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     50.0,
+     100.0
+    ],
+    "V_2": [
+     50.0,
+     100.0
+    ],
+    "V_3": [
+     50.0,
+     100.0
+    ],
+    "V_4": [
+     50.0,
+     100.0
+    ],
+    "nb_sto": [
+     1,
+     1
+    ],
+    "theta_b1_drawn": [
+     10.0,
+     10.0
+    ],
+    "theta_b2_drawn": [
+     20.0,
+     35.0
+    ],
+    "theta_b3_drawn": [
+     40.0,
+     25.0
+    ],
+    "theta_b4_drawn": [
+     50.0,
+     50.0
+    ],
+    "theta_b1_centr_1": 30.0,
+    "theta_b2_centr_1": 40.0,
+    "theta_b3_centr_1": 40.0,
+    "theta_b4_centr_1": 50.0
+   },
+   "expect": {
+    "Q_contenue_centr": 13956.0,
+    "Q_dispo": 13956.0,
+    "Q_dispo_ens": [
+     4652.0,
+     9304.0
+    ],
+    "Q_fou_ens": [
+     4652.0,
+     9304.0
+    ],
+    "Q_fou_unit": [
+     4652.0,
+     9304.0
+    ],
+    "Q_i_4": -13956.0,
+    "theta_entrant_dec": 50.0
+   },
+   "readings": {
+    "water-that-enters-the-flats": "as-the-loop"
+   },
+   "intermediate": {
+    "phi_boucles": 0.0,
+    "V_base": 150.0,
+    "Q_fou_total": 13956.0
+   }
+  },
+  {
+   "id": "ten-flats",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 500,
+    "V_2_centr": 500,
+    "V_3_centr": 500,
+    "V_4_centr": 500,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 42.5,
+    "phi_pertes_vc_prim_e": [
+     300
+    ],
+    "phi_pertes_hvc_prim_e": [
+     200
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     25
+    ],
+    "V_3": [
+     25
+    ],
+    "V_4": [
+     25
+    ],
+    "nb_sto": [
+     10
+    ],
+    "theta_b1_drawn": [
+     15
+    ],
+    "theta_b2_drawn": [
+     20
+    ],
+    "theta_b3_drawn": [
+     40
+    ],
+    "theta_b4_drawn": [
+     50
+    ],
+    "theta_b1_centr_1": 20,
+    "theta_b2_centr_1": 30,
+    "theta_b3_centr_1": 40,
+    "theta_b4_centr_1": 45
+   },
+   "expect": {
+    "theta_entrant_dec": 10,
+    "Q_contenue_centr": 55242.5,
+    "Q_dispo": 54742.5,
+    "Q_dispo_ens": [
+     54742.5
+    ],
+    "Q_fou_ens": [
+     13083.75
+    ],
+    "Q_fou_unit": [
+     1308.375
+    ],
+    "Q_i_4": -13583.75
+   },
+   "intermediate": {
+    "phi_boucle": [
+     500
+    ],
+    "phi_boucles": 500,
+    "V_base": 250,
+    "Q_manque_unit": [
+     1308.375
+    ],
+    "Q_fou_total": 13083.75
+   }
+  },
+  {
+   "id": "two-sets",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 500,
+    "V_2_centr": 500,
+    "V_3_centr": 500,
+    "V_4_centr": 500,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 42.5,
+    "phi_pertes_vc_prim_e": [
+     300
+    ],
+    "phi_pertes_hvc_prim_e": [
+     200
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25,
+     40
+    ],
+    "V_2": [
+     25,
+     40
+    ],
+    "V_3": [
+     25,
+     20
+    ],
+    "V_4": [
+     25,
+     20
+    ],
+    "nb_sto": [
+     10,
+     4
+    ],
+    "theta_b1_drawn": [
+     15,
+     12
+    ],
+    "theta_b2_drawn": [
+     20,
+     16
+    ],
+    "theta_b3_drawn": [
+     40,
+     35
+    ],
+    "theta_b4_drawn": [
+     50,
+     54
+    ],
+    "theta_b1_centr_1": 20,
+    "theta_b2_centr_1": 30,
+    "theta_b3_centr_1": 40,
+    "theta_b4_centr_1": 45
+   },
+   "expect": {
+    "theta_entrant_dec": 10,
+    "Q_contenue_centr": 55242.5,
+    "Q_dispo": 54742.5,
+    "Q_dispo_ens": [
+     33379.57317073171,
+     21362.926829268294
+    ],
+    "Q_fou_ens": [
+     13083.75,
+     10234.4
+    ],
+    "Q_fou_unit": [
+     1308.375,
+     2558.6
+    ],
+    "Q_i_4": -23818.15
+   },
+   "intermediate": {
+    "phi_boucle": [
+     500
+    ],
+    "phi_boucles": 500,
+    "V_base": 410,
+    "Q_manque_unit": [
+     1308.375,
+     2558.6
+    ],
+    "Q_fou_total": 23318.15
+   }
+  },
+  {
+   "id": "two-loops",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 500,
+    "V_2_centr": 500,
+    "V_3_centr": 500,
+    "V_4_centr": 500,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 42.5,
+    "phi_pertes_vc_prim_e": [
+     300,
+     150
+    ],
+    "phi_pertes_hvc_prim_e": [
+     200,
+     50
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     25,
+     40
+    ],
+    "V_2": [
+     25,
+     40
+    ],
+    "V_3": [
+     25,
+     20
+    ],
+    "V_4": [
+     25,
+     20
+    ],
+    "nb_sto": [
+     10,
+     4
+    ],
+    "theta_b1_drawn": [
+     15,
+     12
+    ],
+    "theta_b2_drawn": [
+     20,
+     16
+    ],
+    "theta_b3_drawn": [
+     40,
+     35
+    ],
+    "theta_b4_drawn": [
+     50,
+     54
+    ],
+    "theta_b1_centr_1": 20,
+    "theta_b2_centr_1": 30,
+    "theta_b3_centr_1": 40,
+    "theta_b4_centr_1": 45
+   },
+   "expect": {
+    "theta_entrant_dec": 10,
+    "Q_contenue_centr": 55242.5,
+    "Q_dispo": 54542.5,
+    "Q_dispo_ens": [
+     33257.62195121951,
+     21284.878048780487
+    ],
+    "Q_fou_ens": [
+     13083.75,
+     10234.4
+    ],
+    "Q_fou_unit": [
+     1308.375,
+     2558.6
+    ],
+    "Q_i_4": -24018.15
+   },
+   "intermediate": {
+    "phi_boucle": [
+     500,
+     200
+    ],
+    "phi_boucles": 700,
+    "V_base": 410,
+    "Q_manque_unit": [
+     1308.375,
+     2558.6
+    ],
+    "Q_fou_total": 23318.15
+   }
+  },
+  {
+   "id": "loop-with-a-heater",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 500,
+    "V_2_centr": 500,
+    "V_3_centr": 500,
+    "V_4_centr": 500,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 42.5,
+    "phi_pertes_vc_prim_e": [
+     300,
+     150
+    ],
+    "phi_pertes_hvc_prim_e": [
+     200,
+     50
+    ],
+    "Is_rechauf_bcl_e": [
+     1,
+     0
+    ],
+    "V_1": [
+     25,
+     40
+    ],
+    "V_2": [
+     25,
+     40
+    ],
+    "V_3": [
+     25,
+     20
+    ],
+    "V_4": [
+     25,
+     20
+    ],
+    "nb_sto": [
+     10,
+     4
+    ],
+    "theta_b1_drawn": [
+     15,
+     12
+    ],
+    "theta_b2_drawn": [
+     20,
+     16
+    ],
+    "theta_b3_drawn": [
+     40,
+     35
+    ],
+    "theta_b4_drawn": [
+     50,
+     54
+    ],
+    "theta_b1_centr_1": 20,
+    "theta_b2_centr_1": 30,
+    "theta_b3_centr_1": 40,
+    "theta_b4_centr_1": 45
+   },
+   "expect": {
+    "theta_entrant_dec": 10,
+    "Q_contenue_centr": 55242.5,
+    "Q_dispo": 55042.5,
+    "Q_dispo_ens": [
+     33562.5,
+     21480
+    ],
+    "Q_fou_ens": [
+     13083.75,
+     10234.4
+    ],
+    "Q_fou_unit": [
+     1308.375,
+     2558.6
+    ],
+    "Q_i_4": -23518.15
+   },
+   "intermediate": {
+    "phi_boucle": [
+     0,
+     200
+    ],
+    "phi_boucles": 200,
+    "V_base": 410,
+    "Q_manque_unit": [
+     1308.375,
+     2558.6
+    ],
+    "Q_fou_total": 23318.15
+   }
+  },
+  {
+   "id": "little-heat-is-shared",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 100,
+    "V_2_centr": 100,
+    "V_3_centr": 100,
+    "V_4_centr": 100,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 27.5,
+    "phi_pertes_vc_prim_e": [
+     300
+    ],
+    "phi_pertes_hvc_prim_e": [
+     200
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25,
+     40
+    ],
+    "V_2": [
+     25,
+     40
+    ],
+    "V_3": [
+     25,
+     20
+    ],
+    "V_4": [
+     25,
+     20
+    ],
+    "nb_sto": [
+     10,
+     4
+    ],
+    "theta_b1_drawn": [
+     15,
+     12
+    ],
+    "theta_b2_drawn": [
+     20,
+     12
+    ],
+    "theta_b3_drawn": [
+     40,
+     18
+    ],
+    "theta_b4_drawn": [
+     50,
+     30
+    ],
+    "theta_b1_centr_1": 12,
+    "theta_b2_centr_1": 12,
+    "theta_b3_centr_1": 14,
+    "theta_b4_centr_1": 30
+   },
+   "expect": {
+    "theta_entrant_dec": 10,
+    "Q_contenue_centr": 3256.4,
+    "Q_dispo": 2756.4,
+    "Q_dispo_ens": [
+     1680.7317073170732,
+     1075.668292682927
+    ],
+    "Q_fou_ens": [
+     0,
+     1075.668292682927
+    ],
+    "Q_fou_unit": [
+     0,
+     268.9170731707317
+    ],
+    "Q_i_4": -1575.668292682927
+   },
+   "intermediate": {
+    "phi_boucle": [
+     500
+    ],
+    "phi_boucles": 500,
+    "V_base": 410,
+    "Q_manque_unit": [
+     0,
+     1604.94
+    ],
+    "Q_fou_total": 1075.668292682927
+   }
+  },
+  {
+   "id": "one-set-needs-less-than-its-share",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 200,
+    "V_2_centr": 200,
+    "V_3_centr": 200,
+    "V_4_centr": 200,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 42.5,
+    "phi_pertes_vc_prim_e": [
+     300
+    ],
+    "phi_pertes_hvc_prim_e": [
+     200
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25,
+     25
+    ],
+    "V_2": [
+     25,
+     25
+    ],
+    "V_3": [
+     25,
+     25
+    ],
+    "V_4": [
+     25,
+     25
+    ],
+    "nb_sto": [
+     10,
+     10
+    ],
+    "theta_b1_drawn": [
+     40,
+     15
+    ],
+    "theta_b2_drawn": [
+     42,
+     20
+    ],
+    "theta_b3_drawn": [
+     43,
+     40
+    ],
+    "theta_b4_drawn": [
+     44,
+     50
+    ],
+    "theta_b1_centr_1": 14,
+    "theta_b2_centr_1": 18,
+    "theta_b3_centr_1": 30,
+    "theta_b4_centr_1": 45
+   },
+   "expect": {
+    "theta_entrant_dec": 10,
+    "Q_contenue_centr": 15584.2,
+    "Q_dispo": 15084.2,
+    "Q_dispo_ens": [
+     7542.1,
+     7542.1
+    ],
+    "Q_fou_ens": [
+     290.75,
+     7542.1
+    ],
+    "Q_fou_unit": [
+     29.075,
+     754.21
+    ],
+    "Q_i_4": -8332.85
+   },
+   "intermediate": {
+    "phi_boucle": [
+     500
+    ],
+    "phi_boucles": 500,
+    "V_base": 500,
+    "Q_manque_unit": [
+     29.075,
+     1308.375
+    ],
+    "Q_fou_total": 7832.85
+   }
+  },
+  {
+   "id": "tank-exactly-as-warm-as-the-loop",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 500,
+    "V_2_centr": 500,
+    "V_3_centr": 500,
+    "V_4_centr": 500,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 42.5,
+    "phi_pertes_vc_prim_e": [
+     300
+    ],
+    "phi_pertes_hvc_prim_e": [
+     200
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     25
+    ],
+    "V_3": [
+     25
+    ],
+    "V_4": [
+     25
+    ],
+    "nb_sto": [
+     10
+    ],
+    "theta_b1_drawn": [
+     30
+    ],
+    "theta_b2_drawn": [
+     40
+    ],
+    "theta_b3_drawn": [
+     48
+    ],
+    "theta_b4_drawn": [
+     52
+    ],
+    "theta_b1_centr_1": 20,
+    "theta_b2_centr_1": 30,
+    "theta_b3_centr_1": 40,
+    "theta_b4_centr_1": 45
+   },
+   "expect": {
+    "theta_entrant_dec": 10,
+    "Q_contenue_centr": 55242.5,
+    "Q_dispo": 54742.5,
+    "Q_dispo_ens": [
+     54742.5
+    ],
+    "Q_fou_ens": [
+     0
+    ],
+    "Q_fou_unit": [
+     0
+    ],
+    "Q_i_4": -500
+   },
+   "intermediate": {
+    "phi_boucle": [
+     500
+    ],
+    "phi_boucles": 500,
+    "V_base": 250,
+    "Q_manque_unit": [
+     0
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "tank-warmer-than-the-loop",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 500,
+    "V_2_centr": 500,
+    "V_3_centr": 500,
+    "V_4_centr": 500,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 42.5,
+    "phi_pertes_vc_prim_e": [
+     300
+    ],
+    "phi_pertes_hvc_prim_e": [
+     200
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     25
+    ],
+    "V_3": [
+     25
+    ],
+    "V_4": [
+     25
+    ],
+    "nb_sto": [
+     10
+    ],
+    "theta_b1_drawn": [
+     40
+    ],
+    "theta_b2_drawn": [
+     42
+    ],
+    "theta_b3_drawn": [
+     54
+    ],
+    "theta_b4_drawn": [
+     55
+    ],
+    "theta_b1_centr_1": 20,
+    "theta_b2_centr_1": 30,
+    "theta_b3_centr_1": 40,
+    "theta_b4_centr_1": 45
+   },
+   "expect": {
+    "theta_entrant_dec": 10,
+    "Q_contenue_centr": 55242.5,
+    "Q_dispo": 54742.5,
+    "Q_dispo_ens": [
+     54742.5
+    ],
+    "Q_fou_ens": [
+     0
+    ],
+    "Q_fou_unit": [
+     0
+    ],
+    "Q_i_4": -500
+   },
+   "intermediate": {
+    "phi_boucle": [
+     500
+    ],
+    "phi_boucles": 500,
+    "V_base": 250,
+    "Q_manque_unit": [
+     0
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "loop-hotter-than-the-backup",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 500,
+    "V_2_centr": 500,
+    "V_3_centr": 500,
+    "V_4_centr": 500,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 67.5,
+    "phi_pertes_vc_prim_e": [
+     300
+    ],
+    "phi_pertes_hvc_prim_e": [
+     200
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     25
+    ],
+    "V_3": [
+     25
+    ],
+    "V_4": [
+     25
+    ],
+    "nb_sto": [
+     10
+    ],
+    "theta_b1_drawn": [
+     15
+    ],
+    "theta_b2_drawn": [
+     30
+    ],
+    "theta_b3_drawn": [
+     55
+    ],
+    "theta_b4_drawn": [
+     55
+    ],
+    "theta_b1_centr_1": 50,
+    "theta_b2_centr_1": 60,
+    "theta_b3_centr_1": 66,
+    "theta_b4_centr_1": 70
+   },
+   "expect": {
+    "theta_entrant_dec": 10,
+    "Q_contenue_centr": 119789,
+    "Q_dispo": 119289,
+    "Q_dispo_ens": [
+     119289
+    ],
+    "Q_fou_ens": [
+     33436.25
+    ],
+    "Q_fou_unit": [
+     3343.625
+    ],
+    "Q_i_4": -33936.25
+   },
+   "intermediate": {
+    "phi_boucle": [
+     500
+    ],
+    "phi_boucles": 500,
+    "V_base": 250,
+    "Q_manque_unit": [
+     3343.625
+    ],
+    "Q_fou_total": 33436.25
+   }
+  },
+  {
+   "id": "losses-equal-to-what-the-tank-holds",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 100,
+    "V_2_centr": 100,
+    "V_3_centr": 100,
+    "V_4_centr": 100,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 11.5,
+    "phi_pertes_vc_prim_e": [
+     300
+    ],
+    "phi_pertes_hvc_prim_e": [
+     397.8
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     25
+    ],
+    "V_3": [
+     25
+    ],
+    "V_4": [
+     25
+    ],
+    "nb_sto": [
+     10
+    ],
+    "theta_b1_drawn": [
+     15
+    ],
+    "theta_b2_drawn": [
+     20
+    ],
+    "theta_b3_drawn": [
+     40
+    ],
+    "theta_b4_drawn": [
+     50
+    ],
+    "theta_b1_centr_1": 10,
+    "theta_b2_centr_1": 10,
+    "theta_b3_centr_1": 12,
+    "theta_b4_centr_1": 14
+   },
+   "expect": {
+    "theta_entrant_dec": 10,
+    "Q_contenue_centr": 697.8,
+    "Q_dispo": 0,
+    "Q_dispo_ens": [
+     0
+    ],
+    "Q_fou_ens": [
+     0
+    ],
+    "Q_fou_unit": [
+     0
+    ],
+    "Q_i_4": -697.8
+   },
+   "intermediate": {
+    "phi_boucle": [
+     697.8
+    ],
+    "phi_boucles": 697.8,
+    "V_base": 250,
+    "Q_manque_unit": [
+     0
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "losses-larger-than-what-the-tank-holds",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 100,
+    "V_2_centr": 100,
+    "V_3_centr": 100,
+    "V_4_centr": 100,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 11.5,
+    "phi_pertes_vc_prim_e": [
+     0
+    ],
+    "phi_pertes_hvc_prim_e": [
+     900
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     25
+    ],
+    "V_3": [
+     25
+    ],
+    "V_4": [
+     25
+    ],
+    "nb_sto": [
+     10
+    ],
+    "theta_b1_drawn": [
+     8
+    ],
+    "theta_b2_drawn": [
+     9
+    ],
+    "theta_b3_drawn": [
+     10
+    ],
+    "theta_b4_drawn": [
+     11
+    ],
+    "theta_b1_centr_1": 10,
+    "theta_b2_centr_1": 10,
+    "theta_b3_centr_1": 12,
+    "theta_b4_centr_1": 14
+   },
+   "expect": {
+    "theta_entrant_dec": 10,
+    "Q_contenue_centr": 697.8,
+    "Q_dispo": 0,
+    "Q_dispo_ens": [
+     0
+    ],
+    "Q_fou_ens": [
+     0
+    ],
+    "Q_fou_unit": [
+     0
+    ],
+    "Q_i_4": -900
+   },
+   "intermediate": {
+    "phi_boucle": [
+     900
+    ],
+    "phi_boucles": 900,
+    "V_base": 250,
+    "Q_manque_unit": [
+     232.6
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "central-tank-as-cold-as-the-mains",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 500,
+    "V_2_centr": 500,
+    "V_3_centr": 500,
+    "V_4_centr": 500,
+    "theta_cw": 12,
+    "theta_moy_prim_e": 9.5,
+    "phi_pertes_vc_prim_e": [
+     -40
+    ],
+    "phi_pertes_hvc_prim_e": [
+     10
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     25
+    ],
+    "V_3": [
+     25
+    ],
+    "V_4": [
+     25
+    ],
+    "nb_sto": [
+     10
+    ],
+    "theta_b1_drawn": [
+     15
+    ],
+    "theta_b2_drawn": [
+     20
+    ],
+    "theta_b3_drawn": [
+     40
+    ],
+    "theta_b4_drawn": [
+     50
+    ],
+    "theta_b1_centr_1": 12,
+    "theta_b2_centr_1": 12,
+    "theta_b3_centr_1": 12,
+    "theta_b4_centr_1": 12
+   },
+   "expect": {
+    "theta_entrant_dec": 12,
+    "Q_contenue_centr": 0,
+    "Q_dispo": 30,
+    "Q_dispo_ens": [
+     30
+    ],
+    "Q_fou_ens": [
+     0
+    ],
+    "Q_fou_unit": [
+     0
+    ],
+    "Q_i_4": 0
+   },
+   "intermediate": {
+    "phi_boucle": [
+     -30
+    ],
+    "phi_boucles": -30,
+    "V_base": 250,
+    "Q_manque_unit": [
+     0
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "cool-loop-takes-in-more-than-the-flats-take",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 500,
+    "V_2_centr": 500,
+    "V_3_centr": 500,
+    "V_4_centr": 500,
+    "theta_cw": 12,
+    "theta_moy_prim_e": 14.5,
+    "phi_pertes_vc_prim_e": [
+     -200
+    ],
+    "phi_pertes_hvc_prim_e": [
+     20
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     25
+    ],
+    "V_3": [
+     25
+    ],
+    "V_4": [
+     25
+    ],
+    "nb_sto": [
+     1
+    ],
+    "theta_b1_drawn": [
+     14
+    ],
+    "theta_b2_drawn": [
+     14.2
+    ],
+    "theta_b3_drawn": [
+     14.5
+    ],
+    "theta_b4_drawn": [
+     14.7
+    ],
+    "theta_b1_centr_1": 14,
+    "theta_b2_centr_1": 15,
+    "theta_b3_centr_1": 16,
+    "theta_b4_centr_1": 17
+   },
+   "expect": {
+    "theta_entrant_dec": 12,
+    "Q_contenue_centr": 8141,
+    "Q_dispo": 8321,
+    "Q_dispo_ens": [
+     8321
+    ],
+    "Q_fou_ens": [
+     17.445
+    ],
+    "Q_fou_unit": [
+     17.445
+    ],
+    "Q_i_4": 0
+   },
+   "intermediate": {
+    "phi_boucle": [
+     -180
+    ],
+    "phi_boucles": -180,
+    "V_base": 25,
+    "Q_manque_unit": [
+     17.445
+    ],
+    "Q_fou_total": 17.445
+   }
+  },
+  {
+   "id": "cool-loop-takes-in-less-than-the-flats-take",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 500,
+    "V_2_centr": 500,
+    "V_3_centr": 500,
+    "V_4_centr": 500,
+    "theta_cw": 12,
+    "theta_moy_prim_e": 14.5,
+    "phi_pertes_vc_prim_e": [
+     -200
+    ],
+    "phi_pertes_hvc_prim_e": [
+     20
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     25
+    ],
+    "V_3": [
+     25
+    ],
+    "V_4": [
+     25
+    ],
+    "nb_sto": [
+     10
+    ],
+    "theta_b1_drawn": [
+     10
+    ],
+    "theta_b2_drawn": [
+     11
+    ],
+    "theta_b3_drawn": [
+     12
+    ],
+    "theta_b4_drawn": [
+     13
+    ],
+    "theta_b1_centr_1": 14,
+    "theta_b2_centr_1": 15,
+    "theta_b3_centr_1": 16,
+    "theta_b4_centr_1": 17
+   },
+   "expect": {
+    "theta_entrant_dec": 12,
+    "Q_contenue_centr": 8141,
+    "Q_dispo": 8321,
+    "Q_dispo_ens": [
+     8321
+    ],
+    "Q_fou_ens": [
+     3489
+    ],
+    "Q_fou_unit": [
+     348.9
+    ],
+    "Q_i_4": -3309
+   },
+   "intermediate": {
+    "phi_boucle": [
+     -180
+    ],
+    "phi_boucles": -180,
+    "V_base": 250,
+    "Q_manque_unit": [
+     348.9
+    ],
+    "Q_fou_total": 3489
+   }
+  },
+  {
+   "id": "one-zone-colder-than-the-mains",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 500,
+    "V_2_centr": 500,
+    "V_3_centr": 500,
+    "V_4_centr": 500,
+    "theta_cw": 12,
+    "theta_moy_prim_e": 37.5,
+    "phi_pertes_vc_prim_e": [
+     300
+    ],
+    "phi_pertes_hvc_prim_e": [
+     200
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     25
+    ],
+    "V_3": [
+     25
+    ],
+    "V_4": [
+     25
+    ],
+    "nb_sto": [
+     10
+    ],
+    "theta_b1_drawn": [
+     15
+    ],
+    "theta_b2_drawn": [
+     20
+    ],
+    "theta_b3_drawn": [
+     40
+    ],
+    "theta_b4_drawn": [
+     50
+    ],
+    "theta_b1_centr_1": 8,
+    "theta_b2_centr_1": 20,
+    "theta_b3_centr_1": 30,
+    "theta_b4_centr_1": 40
+   },
+   "expect": {
+    "theta_entrant_dec": 12,
+    "Q_contenue_centr": 29075,
+    "Q_dispo": 28575,
+    "Q_dispo_ens": [
+     28575
+    ],
+    "Q_fou_ens": [
+     7268.75
+    ],
+    "Q_fou_unit": [
+     726.875
+    ],
+    "Q_i_4": -7768.75
+   },
+   "intermediate": {
+    "phi_boucle": [
+     500
+    ],
+    "phi_boucles": 500,
+    "V_base": 250,
+    "Q_manque_unit": [
+     726.875
+    ],
+    "Q_fou_total": 7268.75
+   }
+  },
+  {
+   "id": "refused-no-set",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 500,
+    "V_2_centr": 500,
+    "V_3_centr": 500,
+    "V_4_centr": 500,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 42.5,
+    "phi_pertes_vc_prim_e": [
+     300
+    ],
+    "phi_pertes_hvc_prim_e": [
+     200
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [],
+    "V_2": [],
+    "V_3": [],
+    "V_4": [],
+    "nb_sto": [],
+    "theta_b1_drawn": [],
+    "theta_b2_drawn": [],
+    "theta_b3_drawn": [],
+    "theta_b4_drawn": [],
+    "theta_b1_centr_1": 20,
+    "theta_b2_centr_1": 30,
+    "theta_b3_centr_1": 40,
+    "theta_b4_centr_1": 45
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-loop",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 500,
+    "V_2_centr": 500,
+    "V_3_centr": 500,
+    "V_4_centr": 500,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 42.5,
+    "phi_pertes_vc_prim_e": [],
+    "phi_pertes_hvc_prim_e": [],
+    "Is_rechauf_bcl_e": [],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     25
+    ],
+    "V_3": [
+     25
+    ],
+    "V_4": [
+     25
+    ],
+    "nb_sto": [
+     10
+    ],
+    "theta_b1_drawn": [
+     15
+    ],
+    "theta_b2_drawn": [
+     20
+    ],
+    "theta_b3_drawn": [
+     40
+    ],
+    "theta_b4_drawn": [
+     50
+    ],
+    "theta_b1_centr_1": 20,
+    "theta_b2_centr_1": 30,
+    "theta_b3_centr_1": 40,
+    "theta_b4_centr_1": 45
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-set-without-tanks",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 500,
+    "V_2_centr": 500,
+    "V_3_centr": 500,
+    "V_4_centr": 500,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 42.5,
+    "phi_pertes_vc_prim_e": [
+     300
+    ],
+    "phi_pertes_hvc_prim_e": [
+     200
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25,
+     40
+    ],
+    "V_2": [
+     25,
+     40
+    ],
+    "V_3": [
+     25,
+     20
+    ],
+    "V_4": [
+     25,
+     20
+    ],
+    "nb_sto": [
+     0,
+     4
+    ],
+    "theta_b1_drawn": [
+     15,
+     12
+    ],
+    "theta_b2_drawn": [
+     20,
+     16
+    ],
+    "theta_b3_drawn": [
+     40,
+     35
+    ],
+    "theta_b4_drawn": [
+     50,
+     54
+    ],
+    "theta_b1_centr_1": 20,
+    "theta_b2_centr_1": 30,
+    "theta_b3_centr_1": 40,
+    "theta_b4_centr_1": 45
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-one-tank-and-a-half",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 500,
+    "V_2_centr": 500,
+    "V_3_centr": 500,
+    "V_4_centr": 500,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 42.5,
+    "phi_pertes_vc_prim_e": [
+     300
+    ],
+    "phi_pertes_hvc_prim_e": [
+     200
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     25
+    ],
+    "V_3": [
+     25
+    ],
+    "V_4": [
+     25
+    ],
+    "nb_sto": [
+     1.5
+    ],
+    "theta_b1_drawn": [
+     15
+    ],
+    "theta_b2_drawn": [
+     20
+    ],
+    "theta_b3_drawn": [
+     40
+    ],
+    "theta_b4_drawn": [
+     50
+    ],
+    "theta_b1_centr_1": 20,
+    "theta_b2_centr_1": 30,
+    "theta_b3_centr_1": 40,
+    "theta_b4_centr_1": 45
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "four-different-zones",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 400,
+    "V_2_centr": 500,
+    "V_3_centr": 600,
+    "V_4_centr": 300,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 42.5,
+    "phi_pertes_vc_prim_e": [
+     300
+    ],
+    "phi_pertes_hvc_prim_e": [
+     200
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     30,
+     40
+    ],
+    "V_2": [
+     20,
+     40
+    ],
+    "V_3": [
+     25,
+     20
+    ],
+    "V_4": [
+     15,
+     20
+    ],
+    "nb_sto": [
+     10,
+     4
+    ],
+    "theta_b1_drawn": [
+     15,
+     12
+    ],
+    "theta_b2_drawn": [
+     20,
+     16
+    ],
+    "theta_b3_drawn": [
+     40,
+     35
+    ],
+    "theta_b4_drawn": [
+     50,
+     54
+    ],
+    "theta_b1_centr_1": 20,
+    "theta_b2_centr_1": 30,
+    "theta_b3_centr_1": 40,
+    "theta_b4_centr_1": 45
+   },
+   "expect": {
+    "theta_entrant_dec": 10,
+    "Q_contenue_centr": 49427.5,
+    "Q_dispo": 48927.5,
+    "Q_dispo_ens": [
+     31909.239130434784,
+     17018.260869565216
+    ],
+    "Q_fou_ens": [
+     14246.75,
+     10234.4
+    ],
+    "Q_fou_unit": [
+     1424.675,
+     2558.6
+    ],
+    "Q_i_4": -24981.15
+   },
+   "intermediate": {
+    "phi_boucle": [
+     500
+    ],
+    "phi_boucles": 500,
+    "V_base": 460,
+    "Q_manque_unit": [
+     1424.675,
+     2558.6
+    ],
+    "Q_fou_total": 24481.15
+   }
+  },
+  {
+   "id": "refused-empty-lowest-zone",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 500,
+    "V_2_centr": 500,
+    "V_3_centr": 500,
+    "V_4_centr": 500,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 42.5,
+    "phi_pertes_vc_prim_e": [
+     300
+    ],
+    "phi_pertes_hvc_prim_e": [
+     200
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     0,
+     40
+    ],
+    "V_2": [
+     25,
+     40
+    ],
+    "V_3": [
+     25,
+     20
+    ],
+    "V_4": [
+     25,
+     20
+    ],
+    "nb_sto": [
+     10,
+     4
+    ],
+    "theta_b1_drawn": [
+     15,
+     12
+    ],
+    "theta_b2_drawn": [
+     20,
+     16
+    ],
+    "theta_b3_drawn": [
+     40,
+     35
+    ],
+    "theta_b4_drawn": [
+     50,
+     54
+    ],
+    "theta_b1_centr_1": 20,
+    "theta_b2_centr_1": 30,
+    "theta_b3_centr_1": 40,
+    "theta_b4_centr_1": 45
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-empty-zone-2",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 500,
+    "V_2_centr": 500,
+    "V_3_centr": 500,
+    "V_4_centr": 500,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 42.5,
+    "phi_pertes_vc_prim_e": [
+     300
+    ],
+    "phi_pertes_hvc_prim_e": [
+     200
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     0
+    ],
+    "V_3": [
+     25
+    ],
+    "V_4": [
+     25
+    ],
+    "nb_sto": [
+     10
+    ],
+    "theta_b1_drawn": [
+     15
+    ],
+    "theta_b2_drawn": [
+     20
+    ],
+    "theta_b3_drawn": [
+     40
+    ],
+    "theta_b4_drawn": [
+     50
+    ],
+    "theta_b1_centr_1": 20,
+    "theta_b2_centr_1": 30,
+    "theta_b3_centr_1": 40,
+    "theta_b4_centr_1": 45
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-empty-zone-3",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 500,
+    "V_2_centr": 500,
+    "V_3_centr": 500,
+    "V_4_centr": 500,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 42.5,
+    "phi_pertes_vc_prim_e": [
+     300
+    ],
+    "phi_pertes_hvc_prim_e": [
+     200
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     25
+    ],
+    "V_3": [
+     0
+    ],
+    "V_4": [
+     25
+    ],
+    "nb_sto": [
+     10
+    ],
+    "theta_b1_drawn": [
+     15
+    ],
+    "theta_b2_drawn": [
+     20
+    ],
+    "theta_b3_drawn": [
+     40
+    ],
+    "theta_b4_drawn": [
+     50
+    ],
+    "theta_b1_centr_1": 20,
+    "theta_b2_centr_1": 30,
+    "theta_b3_centr_1": 40,
+    "theta_b4_centr_1": 45
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-empty-zone-4",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 500,
+    "V_2_centr": 500,
+    "V_3_centr": 500,
+    "V_4_centr": 500,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 42.5,
+    "phi_pertes_vc_prim_e": [
+     300
+    ],
+    "phi_pertes_hvc_prim_e": [
+     200
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     25
+    ],
+    "V_3": [
+     25
+    ],
+    "V_4": [
+     0
+    ],
+    "nb_sto": [
+     10
+    ],
+    "theta_b1_drawn": [
+     15
+    ],
+    "theta_b2_drawn": [
+     20
+    ],
+    "theta_b3_drawn": [
+     40
+    ],
+    "theta_b4_drawn": [
+     50
+    ],
+    "theta_b1_centr_1": 20,
+    "theta_b2_centr_1": 30,
+    "theta_b3_centr_1": 40,
+    "theta_b4_centr_1": 45
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-empty-central-zone-1",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 0,
+    "V_2_centr": 500,
+    "V_3_centr": 500,
+    "V_4_centr": 500,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 42.5,
+    "phi_pertes_vc_prim_e": [
+     300
+    ],
+    "phi_pertes_hvc_prim_e": [
+     200
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     25
+    ],
+    "V_3": [
+     25
+    ],
+    "V_4": [
+     25
+    ],
+    "nb_sto": [
+     10
+    ],
+    "theta_b1_drawn": [
+     15
+    ],
+    "theta_b2_drawn": [
+     20
+    ],
+    "theta_b3_drawn": [
+     40
+    ],
+    "theta_b4_drawn": [
+     50
+    ],
+    "theta_b1_centr_1": 20,
+    "theta_b2_centr_1": 30,
+    "theta_b3_centr_1": 40,
+    "theta_b4_centr_1": 45
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-empty-central-zone-2",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 500,
+    "V_2_centr": 0,
+    "V_3_centr": 500,
+    "V_4_centr": 500,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 42.5,
+    "phi_pertes_vc_prim_e": [
+     300
+    ],
+    "phi_pertes_hvc_prim_e": [
+     200
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     25
+    ],
+    "V_3": [
+     25
+    ],
+    "V_4": [
+     25
+    ],
+    "nb_sto": [
+     10
+    ],
+    "theta_b1_drawn": [
+     15
+    ],
+    "theta_b2_drawn": [
+     20
+    ],
+    "theta_b3_drawn": [
+     40
+    ],
+    "theta_b4_drawn": [
+     50
+    ],
+    "theta_b1_centr_1": 20,
+    "theta_b2_centr_1": 30,
+    "theta_b3_centr_1": 40,
+    "theta_b4_centr_1": 45
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-empty-central-zone-3",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 500,
+    "V_2_centr": 500,
+    "V_3_centr": 0,
+    "V_4_centr": 500,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 42.5,
+    "phi_pertes_vc_prim_e": [
+     300
+    ],
+    "phi_pertes_hvc_prim_e": [
+     200
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     25
+    ],
+    "V_3": [
+     25
+    ],
+    "V_4": [
+     25
+    ],
+    "nb_sto": [
+     10
+    ],
+    "theta_b1_drawn": [
+     15
+    ],
+    "theta_b2_drawn": [
+     20
+    ],
+    "theta_b3_drawn": [
+     40
+    ],
+    "theta_b4_drawn": [
+     50
+    ],
+    "theta_b1_centr_1": 20,
+    "theta_b2_centr_1": 30,
+    "theta_b3_centr_1": 40,
+    "theta_b4_centr_1": 45
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-empty-central-zone-4",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 500,
+    "V_2_centr": 500,
+    "V_3_centr": 500,
+    "V_4_centr": 0,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 42.5,
+    "phi_pertes_vc_prim_e": [
+     300
+    ],
+    "phi_pertes_hvc_prim_e": [
+     200
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     25
+    ],
+    "V_3": [
+     25
+    ],
+    "V_4": [
+     25
+    ],
+    "nb_sto": [
+     10
+    ],
+    "theta_b1_drawn": [
+     15
+    ],
+    "theta_b2_drawn": [
+     20
+    ],
+    "theta_b3_drawn": [
+     40
+    ],
+    "theta_b4_drawn": [
+     50
+    ],
+    "theta_b1_centr_1": 20,
+    "theta_b2_centr_1": 30,
+    "theta_b3_centr_1": 40,
+    "theta_b4_centr_1": 45
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-heater",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 500,
+    "V_2_centr": 500,
+    "V_3_centr": 500,
+    "V_4_centr": 500,
+    "theta_cw": 10,
+    "theta_moy_prim_e": 42.5,
+    "phi_pertes_vc_prim_e": [
+     300
+    ],
+    "phi_pertes_hvc_prim_e": [
+     200
+    ],
+    "Is_rechauf_bcl_e": [
+     0.5
+    ],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     25
+    ],
+    "V_3": [
+     25
+    ],
+    "V_4": [
+     25
+    ],
+    "nb_sto": [
+     10
+    ],
+    "theta_b1_drawn": [
+     15
+    ],
+    "theta_b2_drawn": [
+     20
+    ],
+    "theta_b3_drawn": [
+     40
+    ],
+    "theta_b4_drawn": [
+     50
+    ],
+    "theta_b1_centr_1": 20,
+    "theta_b2_centr_1": 30,
+    "theta_b3_centr_1": 40,
+    "theta_b4_centr_1": 45
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 421,
+    "V_2_centr": 421,
+    "V_3_centr": 421,
+    "V_4_centr": 421,
+    "theta_cw": 11.3,
+    "theta_moy_prim_e": 70.9,
+    "phi_pertes_vc_prim_e": [
+     1347,
+     -128
+    ],
+    "phi_pertes_hvc_prim_e": [
+     607,
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     25,
+     38.4
+    ],
+    "V_2": [
+     25,
+     51.3
+    ],
+    "V_3": [
+     25,
+     46.9
+    ],
+    "V_4": [
+     25,
+     10.1
+    ],
+    "nb_sto": [
+     5,
+     17
+    ],
+    "theta_b1_drawn": [
+     29.9,
+     23.8
+    ],
+    "theta_b2_drawn": [
+     37.4,
+     25.2
+    ],
+    "theta_b3_drawn": [
+     38.1,
+     37.5
+    ],
+    "theta_b4_drawn": [
+     59.8,
+     49
+    ],
+    "theta_b1_centr_1": 6.3,
+    "theta_b2_centr_1": 18.6,
+    "theta_b3_centr_1": 25,
+    "theta_b4_centr_1": 73.4
+   },
+   "expect": {
+    "theta_entrant_dec": 11.3,
+    "Q_contenue_centr": 38239.5563,
+    "Q_dispo": 36413.5563,
+    "Q_dispo_ens": [
+     5852.011490743122,
+     30561.544809256877
+    ],
+    "Q_fou_ens": [
+     5852.011490743122,
+     30561.544809256877
+    ],
+    "Q_fou_unit": [
+     1170.4022981486244,
+     1797.737929956287
+    ],
+    "Q_i_4": -38239.5563
+   },
+   "intermediate": {
+    "phi_boucle": [
+     1954,
+     -128
+    ],
+    "phi_boucles": 1826,
+    "V_base": 777.8,
+    "Q_manque_unit": [
+     3442.48,
+     6909.0341
+    ],
+    "Q_fou_total": 36413.5563
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 527,
+    "V_2_centr": 527,
+    "V_3_centr": 527,
+    "V_4_centr": 527,
+    "theta_cw": 11.1,
+    "theta_moy_prim_e": 30.1,
+    "phi_pertes_vc_prim_e": [
+     30
+    ],
+    "phi_pertes_hvc_prim_e": [
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     37.5,
+     37.5
+    ],
+    "V_2": [
+     37.5,
+     37.5
+    ],
+    "V_3": [
+     37.5,
+     37.5
+    ],
+    "V_4": [
+     37.5,
+     37.5
+    ],
+    "nb_sto": [
+     20,
+     4
+    ],
+    "theta_b1_drawn": [
+     23.3,
+     23.1
+    ],
+    "theta_b2_drawn": [
+     47.5,
+     28.5
+    ],
+    "theta_b3_drawn": [
+     54.6,
+     42.5
+    ],
+    "theta_b4_drawn": [
+     58.1,
+     43.8
+    ],
+    "theta_b1_centr_1": 9.7,
+    "theta_b2_centr_1": 17.4,
+    "theta_b3_centr_1": 18.2,
+    "theta_b4_centr_1": 32.6
+   },
+   "expect": {
+    "theta_entrant_dec": 11.1,
+    "Q_contenue_centr": 20532.1835,
+    "Q_dispo": 20502.1835,
+    "Q_dispo_ens": [
+     17085.152916666666,
+     3417.030583333333
+    ],
+    "Q_fou_ens": [
+     0,
+     0
+    ],
+    "Q_fou_unit": [
+     0,
+     0
+    ],
+    "Q_i_4": -30
+   },
+   "intermediate": {
+    "phi_boucle": [
+     30
+    ],
+    "phi_boucles": 30,
+    "V_base": 900,
+    "Q_manque_unit": [
+     0,
+     0
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 343,
+    "V_2_centr": 343,
+    "V_3_centr": 343,
+    "V_4_centr": 343,
+    "theta_cw": 6.1,
+    "theta_moy_prim_e": 67.3,
+    "phi_pertes_vc_prim_e": [
+     -184,
+     317
+    ],
+    "phi_pertes_hvc_prim_e": [
+     -32,
+     -77
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     35.8
+    ],
+    "V_2": [
+     35.8
+    ],
+    "V_3": [
+     32.4
+    ],
+    "V_4": [
+     32.4
+    ],
+    "nb_sto": [
+     10
+    ],
+    "theta_b1_drawn": [
+     34.9
+    ],
+    "theta_b2_drawn": [
+     36.9
+    ],
+    "theta_b3_drawn": [
+     39.9
+    ],
+    "theta_b4_drawn": [
+     57.6
+    ],
+    "theta_b1_centr_1": 29.2,
+    "theta_b2_centr_1": 49.2,
+    "theta_b3_centr_1": 54.3,
+    "theta_b4_centr_1": 69.8
+   },
+   "expect": {
+    "theta_entrant_dec": 6.1,
+    "Q_contenue_centr": 71045.6929,
+    "Q_dispo": 71021.6929,
+    "Q_dispo_ens": [
+     71021.6929
+    ],
+    "Q_fou_ens": [
+     40126.7564
+    ],
+    "Q_fou_unit": [
+     4012.67564
+    ],
+    "Q_i_4": -40150.7564
+   },
+   "intermediate": {
+    "phi_boucle": [
+     -216,
+     240
+    ],
+    "phi_boucles": 24,
+    "V_base": 358,
+    "Q_manque_unit": [
+     4012.67564
+    ],
+    "Q_fou_total": 40126.7564
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 73,
+    "V_2_centr": 73,
+    "V_3_centr": 73,
+    "V_4_centr": 73,
+    "theta_cw": 14.1,
+    "theta_moy_prim_e": 9,
+    "phi_pertes_vc_prim_e": [
+     235
+    ],
+    "phi_pertes_hvc_prim_e": [
+     -82
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     58.4,
+     59.6
+    ],
+    "V_2": [
+     58.4,
+     59.6
+    ],
+    "V_3": [
+     36.3,
+     55.8
+    ],
+    "V_4": [
+     36.3,
+     55.8
+    ],
+    "nb_sto": [
+     4,
+     26
+    ],
+    "theta_b1_drawn": [
+     10.8,
+     14.2
+    ],
+    "theta_b2_drawn": [
+     14.4,
+     14.3
+    ],
+    "theta_b3_drawn": [
+     47.8,
+     19.3
+    ],
+    "theta_b4_drawn": [
+     56.6,
+     27
+    ],
+    "theta_b1_centr_1": 11.5,
+    "theta_b2_centr_1": 11.5,
+    "theta_b3_centr_1": 11.5,
+    "theta_b4_centr_1": 11.5
+   },
+   "expect": {
+    "theta_entrant_dec": 14.1,
+    "Q_contenue_centr": -882.9496,
+    "Q_dispo": 0,
+    "Q_dispo_ens": [
+     0,
+     0
+    ],
+    "Q_fou_ens": [
+     0,
+     0
+    ],
+    "Q_fou_unit": [
+     0,
+     0
+    ],
+    "Q_i_4": -153
+   },
+   "intermediate": {
+    "phi_boucle": [
+     153
+    ],
+    "phi_boucles": 153,
+    "V_base": 1783.2,
+    "Q_manque_unit": [
+     0,
+     0
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 710,
+    "V_2_centr": 710,
+    "V_3_centr": 710,
+    "V_4_centr": 710,
+    "theta_cw": 6.1,
+    "theta_moy_prim_e": 64.3,
+    "phi_pertes_vc_prim_e": [
+     1426
+    ],
+    "phi_pertes_hvc_prim_e": [
+     -54
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     51.2,
+     59.7,
+     43.9
+    ],
+    "V_2": [
+     51.2,
+     10,
+     35.2
+    ],
+    "V_3": [
+     11.5,
+     10.7,
+     24.3
+    ],
+    "V_4": [
+     11.5,
+     21.5,
+     12.5
+    ],
+    "nb_sto": [
+     8,
+     24,
+     12
+    ],
+    "theta_b1_drawn": [
+     13,
+     17.3,
+     13.1
+    ],
+    "theta_b2_drawn": [
+     15.8,
+     29.4,
+     28.2
+    ],
+    "theta_b3_drawn": [
+     50.2,
+     36.1,
+     34
+    ],
+    "theta_b4_drawn": [
+     50.4,
+     52.1,
+     50
+    ],
+    "theta_b1_centr_1": 13.6,
+    "theta_b2_centr_1": 21.8,
+    "theta_b3_centr_1": 59.6,
+    "theta_b4_centr_1": 66.8
+   },
+   "expect": {
+    "theta_entrant_dec": 6.1,
+    "Q_contenue_centr": 113455.302,
+    "Q_dispo": 112083.302,
+    "Q_dispo_ens": [
+     19377.562256964375,
+     67783.62109809219,
+     24922.118644943443
+    ],
+    "Q_fou_ens": [
+     19377.562256964375,
+     67783.62109809219,
+     24922.118644943443
+    ],
+    "Q_fou_unit": [
+     2422.195282120547,
+     2824.317545753841,
+     2076.8432204119536
+    ],
+    "Q_i_4": -113455.302
+   },
+   "intermediate": {
+    "phi_boucle": [
+     1372
+    ],
+    "phi_boucles": 1372,
+    "V_base": 2369.2,
+    "Q_manque_unit": [
+     6317.13688,
+     4325.12722,
+     5156.09072
+    ],
+    "Q_fou_total": 112083.302
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 853,
+    "V_2_centr": 537,
+    "V_3_centr": 1128,
+    "V_4_centr": 444,
+    "theta_cw": 7.8,
+    "theta_moy_prim_e": 67.1,
+    "phi_pertes_vc_prim_e": [
+     545,
+     -52
+    ],
+    "phi_pertes_hvc_prim_e": [
+     0,
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     1
+    ],
+    "V_1": [
+     24.4,
+     37.5,
+     45.4
+    ],
+    "V_2": [
+     24.4,
+     37.5,
+     45.4
+    ],
+    "V_3": [
+     15.3,
+     37.5,
+     52.2
+    ],
+    "V_4": [
+     15.3,
+     37.5,
+     52.2
+    ],
+    "nb_sto": [
+     6,
+     18,
+     1
+    ],
+    "theta_b1_drawn": [
+     32.3,
+     18.7,
+     8
+    ],
+    "theta_b2_drawn": [
+     33.6,
+     20.5,
+     27.3
+    ],
+    "theta_b3_drawn": [
+     34.7,
+     26.2,
+     42.6
+    ],
+    "theta_b4_drawn": [
+     43,
+     36.5,
+     51.9
+    ],
+    "theta_b1_centr_1": 18.1,
+    "theta_b2_centr_1": 33.7,
+    "theta_b3_centr_1": 56.4,
+    "theta_b4_centr_1": 69.6
+   },
+   "expect": {
+    "theta_entrant_dec": 7.8,
+    "Q_contenue_centr": 122061.7346,
+    "Q_dispo": 121516.7346,
+    "Q_dispo_ens": [
+     20523.82319501615,
+     94628.2831737425,
+     6364.628231241348
+    ],
+    "Q_fou_ens": [
+     17661.10866,
+     94628.2831737425,
+     6364.628231241348
+    ],
+    "Q_fou_unit": [
+     2943.51811,
+     5257.126842985695,
+     6364.628231241348
+    ],
+    "Q_i_4": -119199.02006498385
+   },
+   "intermediate": {
+    "phi_boucle": [
+     545,
+     0
+    ],
+    "phi_boucles": 545,
+    "V_base": 866.8,
+    "Q_manque_unit": [
+     2943.51811,
+     7261.48125,
+     7632.0712
+    ],
+    "Q_fou_total": 118654.02006498385
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 106,
+    "V_2_centr": 1145,
+    "V_3_centr": 971,
+    "V_4_centr": 355,
+    "theta_cw": 14.4,
+    "theta_moy_prim_e": 68.6,
+    "phi_pertes_vc_prim_e": [
+     -85,
+     1056
+    ],
+    "phi_pertes_hvc_prim_e": [
+     -35,
+     676
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     1
+    ],
+    "V_1": [
+     25,
+     11
+    ],
+    "V_2": [
+     25,
+     11
+    ],
+    "V_3": [
+     25,
+     51
+    ],
+    "V_4": [
+     25,
+     51
+    ],
+    "nb_sto": [
+     20,
+     22
+    ],
+    "theta_b1_drawn": [
+     12.9,
+     28.5
+    ],
+    "theta_b2_drawn": [
+     25.4,
+     38
+    ],
+    "theta_b3_drawn": [
+     26.1,
+     40.5
+    ],
+    "theta_b4_drawn": [
+     31.6,
+     45.3
+    ],
+    "theta_b1_centr_1": 14.8,
+    "theta_b2_centr_1": 15.5,
+    "theta_b3_centr_1": 64.8,
+    "theta_b4_centr_1": 71.1
+   },
+   "expect": {
+    "theta_entrant_dec": 14.4,
+    "Q_contenue_centr": 81838.9144,
+    "Q_dispo": 81958.9144,
+    "Q_dispo_ens": [
+     55228.37897574124,
+     26730.53542425876
+    ],
+    "Q_fou_ens": [
+     55228.37897574124,
+     26730.53542425876
+    ],
+    "Q_fou_unit": [
+     2761.418948787062,
+     1215.0243374663073
+    ],
+    "Q_i_4": -81838.9144
+   },
+   "intermediate": {
+    "phi_boucle": [
+     -120,
+     0
+    ],
+    "phi_boucles": -120,
+    "V_base": 742,
+    "Q_manque_unit": [
+     5186.98,
+     3953.1533
+    ],
+    "Q_fou_total": 81958.9144
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 1055,
+    "V_2_centr": 1055,
+    "V_3_centr": 1055,
+    "V_4_centr": 1055,
+    "theta_cw": 8.8,
+    "theta_moy_prim_e": 71.4,
+    "phi_pertes_vc_prim_e": [
+     523
+    ],
+    "phi_pertes_hvc_prim_e": [
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25,
+     43.9,
+     18.9
+    ],
+    "V_2": [
+     25,
+     43.9,
+     38.3
+    ],
+    "V_3": [
+     25,
+     18,
+     24.2
+    ],
+    "V_4": [
+     25,
+     41,
+     48.3
+    ],
+    "nb_sto": [
+     20,
+     10,
+     21
+    ],
+    "theta_b1_drawn": [
+     18.4,
+     9.7,
+     25
+    ],
+    "theta_b2_drawn": [
+     27.1,
+     40,
+     29.9
+    ],
+    "theta_b3_drawn": [
+     52.4,
+     51.4,
+     36.7
+    ],
+    "theta_b4_drawn": [
+     59.3,
+     55.1,
+     56.8
+    ],
+    "theta_b1_centr_1": 14.6,
+    "theta_b2_centr_1": 32.8,
+    "theta_b3_centr_1": 63.7,
+    "theta_b4_centr_1": 73.9
+   },
+   "expect": {
+    "theta_entrant_dec": 8.8,
+    "Q_contenue_centr": 183799.357,
+    "Q_dispo": 183276.357,
+    "Q_dispo_ens": [
+     68596.58544801257,
+     60227.80202335504,
+     54451.969528632384
+    ],
+    "Q_fou_ens": [
+     68596.58544801257,
+     59491.9857,
+     54451.969528632384
+    ],
+    "Q_fou_unit": [
+     3429.8292724006287,
+     5949.19857,
+     2592.950929934875
+    ],
+    "Q_i_4": -183063.54067664495
+   },
+   "intermediate": {
+    "phi_boucle": [
+     523
+    ],
+    "phi_boucles": 523,
+    "V_base": 1335.9,
+    "Q_manque_unit": [
+     3733.23,
+     5949.19857,
+     4665.17679
+    ],
+    "Q_fou_total": 182540.54067664495
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 330,
+    "V_2_centr": 293,
+    "V_3_centr": 307,
+    "V_4_centr": 995,
+    "theta_cw": 9.7,
+    "theta_moy_prim_e": 51.1,
+    "phi_pertes_vc_prim_e": [
+     1370
+    ],
+    "phi_pertes_hvc_prim_e": [
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     25
+    ],
+    "V_3": [
+     25
+    ],
+    "V_4": [
+     25
+    ],
+    "nb_sto": [
+     23
+    ],
+    "theta_b1_drawn": [
+     18.7
+    ],
+    "theta_b2_drawn": [
+     42.9
+    ],
+    "theta_b3_drawn": [
+     45.1
+    ],
+    "theta_b4_drawn": [
+     50.2
+    ],
+    "theta_b1_centr_1": 10.1,
+    "theta_b2_centr_1": 36.9,
+    "theta_b3_centr_1": 47.5,
+    "theta_b4_centr_1": 53.6
+   },
+   "expect": {
+    "theta_entrant_dec": 9.7,
+    "Q_contenue_centr": 73718.7321,
+    "Q_dispo": 72348.7321,
+    "Q_dispo_ens": [
+     72348.7321
+    ],
+    "Q_fou_ens": [
+     31764.4375
+    ],
+    "Q_fou_unit": [
+     1381.0625
+    ],
+    "Q_i_4": -33134.4375
+   },
+   "intermediate": {
+    "phi_boucle": [
+     1370
+    ],
+    "phi_boucles": 1370,
+    "V_base": 575,
+    "Q_manque_unit": [
+     1381.0625
+    ],
+    "Q_fou_total": 31764.4375
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 961,
+    "V_2_centr": 961,
+    "V_3_centr": 961,
+    "V_4_centr": 961,
+    "theta_cw": 7.5,
+    "theta_moy_prim_e": 50,
+    "phi_pertes_vc_prim_e": [
+     673,
+     -49
+    ],
+    "phi_pertes_hvc_prim_e": [
+     0,
+     -30
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     1
+    ],
+    "V_1": [
+     18.1,
+     56.2
+    ],
+    "V_2": [
+     18.1,
+     56.2
+    ],
+    "V_3": [
+     15,
+     50
+    ],
+    "V_4": [
+     15,
+     50
+    ],
+    "nb_sto": [
+     9,
+     11
+    ],
+    "theta_b1_drawn": [
+     34.2,
+     31.2
+    ],
+    "theta_b2_drawn": [
+     46.3,
+     32.8
+    ],
+    "theta_b3_drawn": [
+     51.8,
+     34.3
+    ],
+    "theta_b4_drawn": [
+     59.4,
+     35.1
+    ],
+    "theta_b1_centr_1": 24.3,
+    "theta_b2_centr_1": 40.7,
+    "theta_b3_centr_1": 43.8,
+    "theta_b4_centr_1": 52.5
+   },
+   "expect": {
+    "theta_entrant_dec": 7.5,
+    "Q_contenue_centr": 146746.5259,
+    "Q_dispo": 146073.5259,
+    "Q_dispo_ens": [
+     30463.932107425426,
+     115609.59379257457
+    ],
+    "Q_fou_ens": [
+     1935.87165,
+     45456.0876
+    ],
+    "Q_fou_unit": [
+     215.09685,
+     4132.3716
+    ],
+    "Q_i_4": -48064.95925
+   },
+   "intermediate": {
+    "phi_boucle": [
+     673,
+     0
+    ],
+    "phi_boucles": 673,
+    "V_base": 781.1,
+    "Q_manque_unit": [
+     215.09685,
+     4132.3716
+    ],
+    "Q_fou_total": 47391.95925
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 215,
+    "V_2_centr": 215,
+    "V_3_centr": 215,
+    "V_4_centr": 215,
+    "theta_cw": 15.1,
+    "theta_moy_prim_e": 6.7,
+    "phi_pertes_vc_prim_e": [
+     -138
+    ],
+    "phi_pertes_hvc_prim_e": [
+     -67
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     30.6
+    ],
+    "V_2": [
+     30.6
+    ],
+    "V_3": [
+     42.4
+    ],
+    "V_4": [
+     42.4
+    ],
+    "nb_sto": [
+     21
+    ],
+    "theta_b1_drawn": [
+     23.2
+    ],
+    "theta_b2_drawn": [
+     32.8
+    ],
+    "theta_b3_drawn": [
+     37.2
+    ],
+    "theta_b4_drawn": [
+     58.5
+    ],
+    "theta_b1_centr_1": 9.2,
+    "theta_b2_centr_1": 9.2,
+    "theta_b3_centr_1": 9.2,
+    "theta_b4_centr_1": 9.2
+   },
+   "expect": {
+    "theta_entrant_dec": 15.1,
+    "Q_contenue_centr": -5901.062,
+    "Q_dispo": 0,
+    "Q_dispo_ens": [
+     0
+    ],
+    "Q_fou_ens": [
+     0
+    ],
+    "Q_fou_unit": [
+     0
+    ],
+    "Q_i_4": 0
+   },
+   "intermediate": {
+    "phi_boucle": [
+     -205
+    ],
+    "phi_boucles": -205,
+    "V_base": 642.6,
+    "Q_manque_unit": [
+     0
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 621,
+    "V_2_centr": 621,
+    "V_3_centr": 621,
+    "V_4_centr": 621,
+    "theta_cw": 14.9,
+    "theta_moy_prim_e": 71,
+    "phi_pertes_vc_prim_e": [
+     -284
+    ],
+    "phi_pertes_hvc_prim_e": [
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     37.5,
+     25
+    ],
+    "V_2": [
+     37.5,
+     25
+    ],
+    "V_3": [
+     37.5,
+     25
+    ],
+    "V_4": [
+     37.5,
+     25
+    ],
+    "nb_sto": [
+     24,
+     12
+    ],
+    "theta_b1_drawn": [
+     10.2,
+     13.1
+    ],
+    "theta_b2_drawn": [
+     20.9,
+     30.9
+    ],
+    "theta_b3_drawn": [
+     24.2,
+     36.9
+    ],
+    "theta_b4_drawn": [
+     46.3,
+     45.4
+    ],
+    "theta_b1_centr_1": 36.6,
+    "theta_b2_centr_1": 54.8,
+    "theta_b3_centr_1": 63.5,
+    "theta_b4_centr_1": 73.5
+   },
+   "expect": {
+    "theta_entrant_dec": 14.9,
+    "Q_contenue_centr": 121911.2424,
+    "Q_dispo": 122195.2424,
+    "Q_dispo_ens": [
+     91646.4318,
+     30548.8106
+    ],
+    "Q_fou_ens": [
+     91646.4318,
+     30548.8106
+    ],
+    "Q_fou_unit": [
+     3818.601325,
+     2545.7342166666667
+    ],
+    "Q_i_4": -121911.2424
+   },
+   "intermediate": {
+    "phi_boucle": [
+     -284
+    ],
+    "phi_boucles": -284,
+    "V_base": 1200,
+    "Q_manque_unit": [
+     7954.92,
+     4585.1275
+    ],
+    "Q_fou_total": 122195.2424
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 1057,
+    "V_2_centr": 1057,
+    "V_3_centr": 1057,
+    "V_4_centr": 1057,
+    "theta_cw": 9.7,
+    "theta_moy_prim_e": 65.3,
+    "phi_pertes_vc_prim_e": [
+     -291
+    ],
+    "phi_pertes_hvc_prim_e": [
+     -66
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     35.9,
+     37.5
+    ],
+    "V_2": [
+     38.7,
+     37.5
+    ],
+    "V_3": [
+     29.1,
+     37.5
+    ],
+    "V_4": [
+     38.9,
+     37.5
+    ],
+    "nb_sto": [
+     28,
+     12
+    ],
+    "theta_b1_drawn": [
+     11.8,
+     13.7
+    ],
+    "theta_b2_drawn": [
+     16.3,
+     17.6
+    ],
+    "theta_b3_drawn": [
+     36.1,
+     19.8
+    ],
+    "theta_b4_drawn": [
+     45.8,
+     58.1
+    ],
+    "theta_b1_centr_1": 27.4,
+    "theta_b2_centr_1": 44.8,
+    "theta_b3_centr_1": 52.2,
+    "theta_b4_centr_1": 67.8
+   },
+   "expect": {
+    "theta_entrant_dec": 9.7,
+    "Q_contenue_centr": 188573.2394,
+    "Q_dispo": 188930.2394,
+    "Q_dispo_ens": [
+     130506.23738653107,
+     58424.00201346894
+    ],
+    "Q_fou_ens": [
+     130506.23738653107,
+     58424.00201346894
+    ],
+    "Q_fou_unit": [
+     4660.937049518967,
+     4868.666834455745
+    ],
+    "Q_i_4": -188573.2394
+   },
+   "intermediate": {
+    "phi_boucle": [
+     -357
+    ],
+    "phi_boucles": -357,
+    "V_base": 1455.2,
+    "Q_manque_unit": [
+     6309.53086,
+     6629.1
+    ],
+    "Q_fou_total": 188930.2394
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 926,
+    "V_2_centr": 926,
+    "V_3_centr": 926,
+    "V_4_centr": 926,
+    "theta_cw": 7.3,
+    "theta_moy_prim_e": 59.8,
+    "phi_pertes_vc_prim_e": [
+     792
+    ],
+    "phi_pertes_hvc_prim_e": [
+     -35
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     14.3,
+     44,
+     25
+    ],
+    "V_2": [
+     14.5,
+     35.8,
+     25
+    ],
+    "V_3": [
+     47.8,
+     51.3,
+     25
+    ],
+    "V_4": [
+     15.2,
+     36,
+     25
+    ],
+    "nb_sto": [
+     2,
+     20,
+     23
+    ],
+    "theta_b1_drawn": [
+     13.5,
+     20.9,
+     15.3
+    ],
+    "theta_b2_drawn": [
+     14.2,
+     47.8,
+     24.6
+    ],
+    "theta_b3_drawn": [
+     35.8,
+     49.4,
+     28.5
+    ],
+    "theta_b4_drawn": [
+     58.2,
+     56.8,
+     45.6
+    ],
+    "theta_b1_centr_1": 24.7,
+    "theta_b2_centr_1": 27.9,
+    "theta_b3_centr_1": 48.4,
+    "theta_b4_centr_1": 62.3
+   },
+   "expect": {
+    "theta_entrant_dec": 7.3,
+    "Q_contenue_centr": 144417.3858,
+    "Q_dispo": 143660.3858,
+    "Q_dispo_ens": [
+     2769.403500862766,
+     85212.41541116204,
+     55678.5668879752
+    ],
+    "Q_fou_ens": [
+     2769.403500862766,
+     64726.0672,
+     55678.5668879752
+    ],
+    "Q_fou_unit": [
+     1384.701750431383,
+     3236.30336,
+     2420.8072559989214
+    ],
+    "Q_i_4": -123931.03758883796
+   },
+   "intermediate": {
+    "phi_boucle": [
+     757
+    ],
+    "phi_boucles": 757,
+    "V_base": 1483.6,
+    "Q_manque_unit": [
+     2901.46403,
+     3236.30336,
+     3640.19
+    ],
+    "Q_fou_total": 123174.03758883796
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 541,
+    "V_2_centr": 568,
+    "V_3_centr": 1093,
+    "V_4_centr": 724,
+    "theta_cw": 12,
+    "theta_moy_prim_e": 5.3,
+    "phi_pertes_vc_prim_e": [
+     -66,
+     371
+    ],
+    "phi_pertes_hvc_prim_e": [
+     0,
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     42,
+     59.8,
+     43.9
+    ],
+    "V_2": [
+     57.3,
+     34.8,
+     28.6
+    ],
+    "V_3": [
+     14.1,
+     35.8,
+     29.9
+    ],
+    "V_4": [
+     36.9,
+     39.3,
+     34
+    ],
+    "nb_sto": [
+     11,
+     7,
+     14
+    ],
+    "theta_b1_drawn": [
+     36.1,
+     11,
+     13.4
+    ],
+    "theta_b2_drawn": [
+     38.7,
+     36.5,
+     14.8
+    ],
+    "theta_b3_drawn": [
+     40.4,
+     51.4,
+     15.1
+    ],
+    "theta_b4_drawn": [
+     56.6,
+     58,
+     32.1
+    ],
+    "theta_b1_centr_1": 7.8,
+    "theta_b2_centr_1": 7.8,
+    "theta_b3_centr_1": 7.8,
+    "theta_b4_centr_1": 7.8
+   },
+   "expect": {
+    "theta_entrant_dec": 12,
+    "Q_contenue_centr": -14292.3396,
+    "Q_dispo": 0,
+    "Q_dispo_ens": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_ens": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_unit": [
+     0,
+     0,
+     0
+    ],
+    "Q_i_4": -305
+   },
+   "intermediate": {
+    "phi_boucle": [
+     -66,
+     371
+    ],
+    "phi_boucles": 305,
+    "V_base": 1495.2,
+    "Q_manque_unit": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 807,
+    "V_2_centr": 807,
+    "V_3_centr": 807,
+    "V_4_centr": 807,
+    "theta_cw": 5.9,
+    "theta_moy_prim_e": 13.8,
+    "phi_pertes_vc_prim_e": [
+     683
+    ],
+    "phi_pertes_hvc_prim_e": [
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     37.5,
+     37.5
+    ],
+    "V_2": [
+     37.5,
+     37.5
+    ],
+    "V_3": [
+     37.5,
+     37.5
+    ],
+    "V_4": [
+     37.5,
+     37.5
+    ],
+    "nb_sto": [
+     20,
+     23
+    ],
+    "theta_b1_drawn": [
+     20,
+     18.3
+    ],
+    "theta_b2_drawn": [
+     36.7,
+     27.5
+    ],
+    "theta_b3_drawn": [
+     46.8,
+     31.6
+    ],
+    "theta_b4_drawn": [
+     47.6,
+     42.8
+    ],
+    "theta_b1_centr_1": 16.3,
+    "theta_b2_centr_1": 16.3,
+    "theta_b3_centr_1": 16.3,
+    "theta_b4_centr_1": 16.3
+   },
+   "expect": {
+    "theta_entrant_dec": 5.9,
+    "Q_contenue_centr": 39043.3056,
+    "Q_dispo": 38360.3056,
+    "Q_dispo_ens": [
+     17842.002604651163,
+     20518.302995348837
+    ],
+    "Q_fou_ens": [
+     0,
+     0
+    ],
+    "Q_fou_unit": [
+     0,
+     0
+    ],
+    "Q_i_4": -683
+   },
+   "intermediate": {
+    "phi_boucle": [
+     683
+    ],
+    "phi_boucles": 683,
+    "V_base": 1612.5,
+    "Q_manque_unit": [
+     0,
+     0
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 773,
+    "V_2_centr": 773,
+    "V_3_centr": 773,
+    "V_4_centr": 773,
+    "theta_cw": 17.3,
+    "theta_moy_prim_e": 6.7,
+    "phi_pertes_vc_prim_e": [
+     701
+    ],
+    "phi_pertes_hvc_prim_e": [
+     178
+    ],
+    "Is_rechauf_bcl_e": [
+     1
+    ],
+    "V_1": [
+     21.8,
+     37.5
+    ],
+    "V_2": [
+     21.8,
+     37.5
+    ],
+    "V_3": [
+     54.2,
+     37.5
+    ],
+    "V_4": [
+     54.2,
+     37.5
+    ],
+    "nb_sto": [
+     11,
+     7
+    ],
+    "theta_b1_drawn": [
+     15.6,
+     15.1
+    ],
+    "theta_b2_drawn": [
+     21.5,
+     45.1
+    ],
+    "theta_b3_drawn": [
+     38,
+     45.4
+    ],
+    "theta_b4_drawn": [
+     40.2,
+     50.6
+    ],
+    "theta_b1_centr_1": 9.2,
+    "theta_b2_centr_1": 9.2,
+    "theta_b3_centr_1": 9.2,
+    "theta_b4_centr_1": 9.2
+   },
+   "expect": {
+    "theta_entrant_dec": 17.3,
+    "Q_contenue_centr": -29127.5676,
+    "Q_dispo": 0,
+    "Q_dispo_ens": [
+     0,
+     0
+    ],
+    "Q_fou_ens": [
+     0,
+     0
+    ],
+    "Q_fou_unit": [
+     0,
+     0
+    ],
+    "Q_i_4": 0
+   },
+   "intermediate": {
+    "phi_boucle": [
+     0
+    ],
+    "phi_boucles": 0,
+    "V_base": 502.3,
+    "Q_manque_unit": [
+     0,
+     0
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 1162,
+    "V_2_centr": 1162,
+    "V_3_centr": 1162,
+    "V_4_centr": 1162,
+    "theta_cw": 17.1,
+    "theta_moy_prim_e": 59,
+    "phi_pertes_vc_prim_e": [
+     -35
+    ],
+    "phi_pertes_hvc_prim_e": [
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     1
+    ],
+    "V_1": [
+     35.9,
+     37.5
+    ],
+    "V_2": [
+     35.9,
+     37.5
+    ],
+    "V_3": [
+     30.2,
+     37.5
+    ],
+    "V_4": [
+     30.2,
+     37.5
+    ],
+    "nb_sto": [
+     10,
+     4
+    ],
+    "theta_b1_drawn": [
+     8.8,
+     24.7
+    ],
+    "theta_b2_drawn": [
+     21.5,
+     25.7
+    ],
+    "theta_b3_drawn": [
+     22,
+     58.2
+    ],
+    "theta_b4_drawn": [
+     50.9,
+     58.3
+    ],
+    "theta_b1_centr_1": 13.6,
+    "theta_b2_centr_1": 32.1,
+    "theta_b3_centr_1": 59.5,
+    "theta_b4_centr_1": 61.5
+   },
+   "expect": {
+    "theta_entrant_dec": 17.1,
+    "Q_contenue_centr": 132843.2098,
+    "Q_dispo": 132843.2098,
+    "Q_dispo_ens": [
+     93694.91614577603,
+     39148.29365422397
+    ],
+    "Q_fou_ens": [
+     52456.5335,
+     12054.495
+    ],
+    "Q_fou_unit": [
+     5245.65335,
+     3013.62375
+    ],
+    "Q_i_4": -64511.0285
+   },
+   "intermediate": {
+    "phi_boucle": [
+     0
+    ],
+    "phi_boucles": 0,
+    "V_base": 509,
+    "Q_manque_unit": [
+     5245.65335,
+     3013.62375
+    ],
+    "Q_fou_total": 64511.0285
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 571,
+    "V_2_centr": 571,
+    "V_3_centr": 571,
+    "V_4_centr": 571,
+    "theta_cw": 15.8,
+    "theta_moy_prim_e": 45.8,
+    "phi_pertes_vc_prim_e": [
+     1055
+    ],
+    "phi_pertes_hvc_prim_e": [
+     786
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25,
+     45.8
+    ],
+    "V_2": [
+     25,
+     45.8
+    ],
+    "V_3": [
+     25,
+     11.2
+    ],
+    "V_4": [
+     25,
+     11.2
+    ],
+    "nb_sto": [
+     6,
+     4
+    ],
+    "theta_b1_drawn": [
+     21.3,
+     16.2
+    ],
+    "theta_b2_drawn": [
+     30.7,
+     20.6
+    ],
+    "theta_b3_drawn": [
+     33.7,
+     21.9
+    ],
+    "theta_b4_drawn": [
+     39.5,
+     44.2
+    ],
+    "theta_b1_centr_1": 6.2,
+    "theta_b2_centr_1": 19.1,
+    "theta_b3_centr_1": 21.9,
+    "theta_b4_centr_1": 48.3
+   },
+   "expect": {
+    "theta_entrant_dec": 15.8,
+    "Q_contenue_centr": 21449.5579,
+    "Q_dispo": 19608.5579,
+    "Q_dispo_ens": [
+     8827.38200780312,
+     10781.17589219688
+    ],
+    "Q_fou_ens": [
+     8827.38200780312,
+     10781.17589219688
+    ],
+    "Q_fou_unit": [
+     1471.2303346338535,
+     2695.29397304922
+    ],
+    "Q_i_4": -21449.5579
+   },
+   "intermediate": {
+    "phi_boucle": [
+     1841
+    ],
+    "phi_boucles": 1841,
+    "V_base": 333.2,
+    "Q_manque_unit": [
+     1686.35,
+     3251.09672
+    ],
+    "Q_fou_total": 19608.5579
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 650,
+    "V_2_centr": 650,
+    "V_3_centr": 650,
+    "V_4_centr": 650,
+    "theta_cw": 13,
+    "theta_moy_prim_e": 69.4,
+    "phi_pertes_vc_prim_e": [
+     992
+    ],
+    "phi_pertes_hvc_prim_e": [
+     -10
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     25
+    ],
+    "V_3": [
+     25
+    ],
+    "V_4": [
+     25
+    ],
+    "nb_sto": [
+     1
+    ],
+    "theta_b1_drawn": [
+     10.9
+    ],
+    "theta_b2_drawn": [
+     14.8
+    ],
+    "theta_b3_drawn": [
+     20
+    ],
+    "theta_b4_drawn": [
+     25.5
+    ],
+    "theta_b1_centr_1": 26.1,
+    "theta_b2_centr_1": 34.1,
+    "theta_b3_centr_1": 50.5,
+    "theta_b4_centr_1": 71.9
+   },
+   "expect": {
+    "theta_entrant_dec": 13,
+    "Q_contenue_centr": 98727.07,
+    "Q_dispo": 97745.07,
+    "Q_dispo_ens": [
+     97745.07
+    ],
+    "Q_fou_ens": [
+     6001.08
+    ],
+    "Q_fou_unit": [
+     6001.08
+    ],
+    "Q_i_4": -6983.08
+   },
+   "intermediate": {
+    "phi_boucle": [
+     982
+    ],
+    "phi_boucles": 982,
+    "V_base": 25,
+    "Q_manque_unit": [
+     6001.08
+    ],
+    "Q_fou_total": 6001.08
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 666,
+    "V_2_centr": 666,
+    "V_3_centr": 666,
+    "V_4_centr": 666,
+    "theta_cw": 14.4,
+    "theta_moy_prim_e": 46.1,
+    "phi_pertes_vc_prim_e": [
+     1224
+    ],
+    "phi_pertes_hvc_prim_e": [
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     34.7,
+     24.1,
+     44.1
+    ],
+    "V_2": [
+     34.7,
+     44.5,
+     44.1
+    ],
+    "V_3": [
+     19.2,
+     57.5,
+     39.9
+    ],
+    "V_4": [
+     19.2,
+     22.4,
+     39.9
+    ],
+    "nb_sto": [
+     27,
+     14,
+     8
+    ],
+    "theta_b1_drawn": [
+     15.9,
+     21.8,
+     9.6
+    ],
+    "theta_b2_drawn": [
+     18,
+     23.4,
+     19.9
+    ],
+    "theta_b3_drawn": [
+     20.5,
+     45,
+     33.1
+    ],
+    "theta_b4_drawn": [
+     21.1,
+     52.2,
+     41.2
+    ],
+    "theta_b1_centr_1": 7.2,
+    "theta_b2_centr_1": 30.4,
+    "theta_b3_centr_1": 43,
+    "theta_b4_centr_1": 48.6
+   },
+   "expect": {
+    "theta_entrant_dec": 14.4,
+    "Q_contenue_centr": 55458.3528,
+    "Q_dispo": 54234.3528,
+    "Q_dispo_ens": [
+     31228.667653076023,
+     11246.186856812734,
+     11759.498290111242
+    ],
+    "Q_fou_ens": [
+     31228.667653076023,
+     11246.186856812734,
+     11759.498290111242
+    ],
+    "Q_fou_unit": [
+     1156.6173204842971,
+     803.2990612009096,
+     1469.9372862639052
+    ],
+    "Q_i_4": -55458.3528
+   },
+   "intermediate": {
+    "phi_boucle": [
+     1224
+    ],
+    "phi_boucles": 1224,
+    "V_base": 1627.1,
+    "Q_manque_unit": [
+     3482.63839,
+     1770.53957,
+     4046.40264
+    ],
+    "Q_fou_total": 54234.3528
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 627,
+    "V_2_centr": 627,
+    "V_3_centr": 627,
+    "V_4_centr": 627,
+    "theta_cw": 14.6,
+    "theta_moy_prim_e": 12.7,
+    "phi_pertes_vc_prim_e": [
+     -106
+    ],
+    "phi_pertes_hvc_prim_e": [
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     17.6
+    ],
+    "V_2": [
+     17.6
+    ],
+    "V_3": [
+     50.9
+    ],
+    "V_4": [
+     50.9
+    ],
+    "nb_sto": [
+     12
+    ],
+    "theta_b1_drawn": [
+     11
+    ],
+    "theta_b2_drawn": [
+     18.4
+    ],
+    "theta_b3_drawn": [
+     25.6
+    ],
+    "theta_b4_drawn": [
+     28
+    ],
+    "theta_b1_centr_1": 15.2,
+    "theta_b2_centr_1": 15.2,
+    "theta_b3_centr_1": 15.2,
+    "theta_b4_centr_1": 15.2
+   },
+   "expect": {
+    "theta_entrant_dec": 14.6,
+    "Q_contenue_centr": 1750.0824,
+    "Q_dispo": 1856.0824,
+    "Q_dispo_ens": [
+     1856.0824
+    ],
+    "Q_fou_ens": [
+     0
+    ],
+    "Q_fou_unit": [
+     0
+    ],
+    "Q_i_4": 0
+   },
+   "intermediate": {
+    "phi_boucle": [
+     -106
+    ],
+    "phi_boucles": -106,
+    "V_base": 211.2,
+    "Q_manque_unit": [
+     0
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 572,
+    "V_2_centr": 572,
+    "V_3_centr": 572,
+    "V_4_centr": 572,
+    "theta_cw": 10.7,
+    "theta_moy_prim_e": 59.5,
+    "phi_pertes_vc_prim_e": [
+     -275,
+     666
+    ],
+    "phi_pertes_hvc_prim_e": [
+     595,
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     1,
+     0
+    ],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     25
+    ],
+    "V_3": [
+     25
+    ],
+    "V_4": [
+     25
+    ],
+    "nb_sto": [
+     13
+    ],
+    "theta_b1_drawn": [
+     9.6
+    ],
+    "theta_b2_drawn": [
+     11.2
+    ],
+    "theta_b3_drawn": [
+     16.9
+    ],
+    "theta_b4_drawn": [
+     59.3
+    ],
+    "theta_b1_centr_1": 14,
+    "theta_b2_centr_1": 41.8,
+    "theta_b3_centr_1": 55.1,
+    "theta_b4_centr_1": 62
+   },
+   "expect": {
+    "theta_entrant_dec": 10.7,
+    "Q_contenue_centr": 86547.2036,
+    "Q_dispo": 85881.2036,
+    "Q_dispo_ens": [
+     85881.2036
+    ],
+    "Q_fou_ens": [
+     53294.475
+    ],
+    "Q_fou_unit": [
+     4099.575
+    ],
+    "Q_i_4": -53960.475
+   },
+   "intermediate": {
+    "phi_boucle": [
+     0,
+     666
+    ],
+    "phi_boucles": 666,
+    "V_base": 325,
+    "Q_manque_unit": [
+     4099.575
+    ],
+    "Q_fou_total": 53294.475
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 645,
+    "V_2_centr": 645,
+    "V_3_centr": 645,
+    "V_4_centr": 645,
+    "theta_cw": 10.3,
+    "theta_moy_prim_e": 67.1,
+    "phi_pertes_vc_prim_e": [
+     -153
+    ],
+    "phi_pertes_hvc_prim_e": [
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     26.7
+    ],
+    "V_2": [
+     31
+    ],
+    "V_3": [
+     52.1
+    ],
+    "V_4": [
+     53.4
+    ],
+    "nb_sto": [
+     17
+    ],
+    "theta_b1_drawn": [
+     33.9
+    ],
+    "theta_b2_drawn": [
+     49.4
+    ],
+    "theta_b3_drawn": [
+     54.8
+    ],
+    "theta_b4_drawn": [
+     55.1
+    ],
+    "theta_b1_centr_1": 5.6,
+    "theta_b2_centr_1": 23.4,
+    "theta_b3_centr_1": 51.5,
+    "theta_b4_centr_1": 69.6
+   },
+   "expect": {
+    "theta_entrant_dec": 10.3,
+    "Q_contenue_centr": 81689.7015,
+    "Q_dispo": 81842.7015,
+    "Q_dispo_ens": [
+     81842.7015
+    ],
+    "Q_fou_ens": [
+     53713.25967
+    ],
+    "Q_fou_unit": [
+     3159.60351
+    ],
+    "Q_i_4": -53560.25967
+   },
+   "intermediate": {
+    "phi_boucle": [
+     -153
+    ],
+    "phi_boucles": -153,
+    "V_base": 453.9,
+    "Q_manque_unit": [
+     3159.60351
+    ],
+    "Q_fou_total": 53713.25967
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 423,
+    "V_2_centr": 423,
+    "V_3_centr": 423,
+    "V_4_centr": 423,
+    "theta_cw": 17.5,
+    "theta_moy_prim_e": 66.2,
+    "phi_pertes_vc_prim_e": [
+     -72
+    ],
+    "phi_pertes_hvc_prim_e": [
+     -100
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     37.5
+    ],
+    "V_2": [
+     37.5
+    ],
+    "V_3": [
+     37.5
+    ],
+    "V_4": [
+     37.5
+    ],
+    "nb_sto": [
+     30
+    ],
+    "theta_b1_drawn": [
+     9.3
+    ],
+    "theta_b2_drawn": [
+     21.5
+    ],
+    "theta_b3_drawn": [
+     26.5
+    ],
+    "theta_b4_drawn": [
+     33.4
+    ],
+    "theta_b1_centr_1": 6.2,
+    "theta_b2_centr_1": 29.1,
+    "theta_b3_centr_1": 29.2,
+    "theta_b4_centr_1": 68.7
+   },
+   "expect": {
+    "theta_entrant_dec": 17.5,
+    "Q_contenue_centr": 31091.1768,
+    "Q_dispo": 31263.1768,
+    "Q_dispo_ens": [
+     31263.1768
+    ],
+    "Q_fou_ens": [
+     31263.1768
+    ],
+    "Q_fou_unit": [
+     1042.1058933333334
+    ],
+    "Q_i_4": -31091.1768
+   },
+   "intermediate": {
+    "phi_boucle": [
+     -172
+    ],
+    "phi_boucles": -172,
+    "V_base": 1125,
+    "Q_manque_unit": [
+     7592.93625
+    ],
+    "Q_fou_total": 31263.1768
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 221,
+    "V_2_centr": 221,
+    "V_3_centr": 221,
+    "V_4_centr": 221,
+    "theta_cw": 14.8,
+    "theta_moy_prim_e": 15.9,
+    "phi_pertes_vc_prim_e": [
+     729
+    ],
+    "phi_pertes_hvc_prim_e": [
+     803
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25,
+     37.5
+    ],
+    "V_2": [
+     25,
+     37.5
+    ],
+    "V_3": [
+     25,
+     37.5
+    ],
+    "V_4": [
+     25,
+     37.5
+    ],
+    "nb_sto": [
+     24,
+     14
+    ],
+    "theta_b1_drawn": [
+     23.9,
+     13.6
+    ],
+    "theta_b2_drawn": [
+     30.9,
+     20.5
+    ],
+    "theta_b3_drawn": [
+     36.4,
+     32.1
+    ],
+    "theta_b4_drawn": [
+     36.4,
+     36.5
+    ],
+    "theta_b1_centr_1": 18.4,
+    "theta_b2_centr_1": 18.4,
+    "theta_b3_centr_1": 18.4,
+    "theta_b4_centr_1": 18.4
+   },
+   "expect": {
+    "theta_entrant_dec": 14.8,
+    "Q_contenue_centr": 3701.1312,
+    "Q_dispo": 2169.1312,
+    "Q_dispo_ens": [
+     1156.8699733333333,
+     1012.2612266666666
+    ],
+    "Q_fou_ens": [
+     0,
+     0
+    ],
+    "Q_fou_unit": [
+     0,
+     0
+    ],
+    "Q_i_4": -1532
+   },
+   "intermediate": {
+    "phi_boucle": [
+     1532
+    ],
+    "phi_boucles": 1532,
+    "V_base": 1125,
+    "Q_manque_unit": [
+     0,
+     0
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 334,
+    "V_2_centr": 334,
+    "V_3_centr": 334,
+    "V_4_centr": 334,
+    "theta_cw": 19.3,
+    "theta_moy_prim_e": 62,
+    "phi_pertes_vc_prim_e": [
+     1488
+    ],
+    "phi_pertes_hvc_prim_e": [
+     70
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     18.5
+    ],
+    "V_2": [
+     50.7
+    ],
+    "V_3": [
+     54.9
+    ],
+    "V_4": [
+     55.8
+    ],
+    "nb_sto": [
+     22
+    ],
+    "theta_b1_drawn": [
+     21.3
+    ],
+    "theta_b2_drawn": [
+     22.4
+    ],
+    "theta_b3_drawn": [
+     24.5
+    ],
+    "theta_b4_drawn": [
+     53
+    ],
+    "theta_b1_centr_1": 9.3,
+    "theta_b2_centr_1": 17.9,
+    "theta_b3_centr_1": 51.7,
+    "theta_b4_centr_1": 64.5
+   },
+   "expect": {
+    "theta_entrant_dec": 19.3,
+    "Q_contenue_centr": 25714.8604,
+    "Q_dispo": 24156.8604,
+    "Q_dispo_ens": [
+     24156.8604
+    ],
+    "Q_fou_ens": [
+     24156.8604
+    ],
+    "Q_fou_unit": [
+     1098.039109090909
+    ],
+    "Q_i_4": -25714.8604
+   },
+   "intermediate": {
+    "phi_boucle": [
+     1558
+    ],
+    "phi_boucles": 1558,
+    "V_base": 407,
+    "Q_manque_unit": [
+     6189.04406
+    ],
+    "Q_fou_total": 24156.8604
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 867,
+    "V_2_centr": 867,
+    "V_3_centr": 867,
+    "V_4_centr": 867,
+    "theta_cw": 16,
+    "theta_moy_prim_e": 59.8,
+    "phi_pertes_vc_prim_e": [
+     695
+    ],
+    "phi_pertes_hvc_prim_e": [
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     12.4,
+     25
+    ],
+    "V_2": [
+     12.4,
+     25
+    ],
+    "V_3": [
+     47.7,
+     25
+    ],
+    "V_4": [
+     47.7,
+     25
+    ],
+    "nb_sto": [
+     7,
+     15
+    ],
+    "theta_b1_drawn": [
+     14.9,
+     11.5
+    ],
+    "theta_b2_drawn": [
+     16.1,
+     23.6
+    ],
+    "theta_b3_drawn": [
+     27.2,
+     39.7
+    ],
+    "theta_b4_drawn": [
+     59.9,
+     47.2
+    ],
+    "theta_b1_centr_1": 37.2,
+    "theta_b2_centr_1": 51.2,
+    "theta_b3_centr_1": 53.7,
+    "theta_b4_centr_1": 62.3
+   },
+   "expect": {
+    "theta_entrant_dec": 16,
+    "Q_contenue_centr": 141568.2684,
+    "Q_dispo": 140873.2684,
+    "Q_dispo_ens": [
+     26478.561492247725,
+     114394.70690775228
+    ],
+    "Q_fou_ens": [
+     21564.61349,
+     51113.85
+    ],
+    "Q_fou_unit": [
+     3080.65907,
+     3407.59
+    ],
+    "Q_i_4": -73373.46349
+   },
+   "intermediate": {
+    "phi_boucle": [
+     695
+    ],
+    "phi_boucles": 695,
+    "V_base": 461.8,
+    "Q_manque_unit": [
+     3080.65907,
+     3407.59
+    ],
+    "Q_fou_total": 72678.46349
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 714,
+    "V_2_centr": 714,
+    "V_3_centr": 714,
+    "V_4_centr": 714,
+    "theta_cw": 9,
+    "theta_moy_prim_e": 60.2,
+    "phi_pertes_vc_prim_e": [
+     454
+    ],
+    "phi_pertes_hvc_prim_e": [
+     -31
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     37.5,
+     45
+    ],
+    "V_2": [
+     37.5,
+     56.6
+    ],
+    "V_3": [
+     37.5,
+     43.3
+    ],
+    "V_4": [
+     37.5,
+     30
+    ],
+    "nb_sto": [
+     29,
+     28
+    ],
+    "theta_b1_drawn": [
+     16.8,
+     9.8
+    ],
+    "theta_b2_drawn": [
+     31.8,
+     51.8
+    ],
+    "theta_b3_drawn": [
+     35.8,
+     52.1
+    ],
+    "theta_b4_drawn": [
+     48.1,
+     52.3
+    ],
+    "theta_b1_centr_1": 38,
+    "theta_b2_centr_1": 40.2,
+    "theta_b3_centr_1": 59.6,
+    "theta_b4_centr_1": 62.7
+   },
+   "expect": {
+    "theta_entrant_dec": 9,
+    "Q_contenue_centr": 136597.839,
+    "Q_dispo": 136174.839,
+    "Q_dispo_ens": [
+     63084.190591054314,
+     73090.6484089457
+    ],
+    "Q_fou_ens": [
+     63084.190591054314,
+     73090.6484089457
+    ],
+    "Q_fou_unit": [
+     2175.316916932907,
+     2610.380300319489
+    ],
+    "Q_i_4": -136597.839
+   },
+   "intermediate": {
+    "phi_boucle": [
+     423
+    ],
+    "phi_boucles": 423,
+    "V_base": 2347.5,
+    "Q_manque_unit": [
+     4723.23375,
+     3874.15071
+    ],
+    "Q_fou_total": 136174.839
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 1164,
+    "V_2_centr": 1164,
+    "V_3_centr": 1164,
+    "V_4_centr": 1164,
+    "theta_cw": 15.4,
+    "theta_moy_prim_e": 12.2,
+    "phi_pertes_vc_prim_e": [
+     434
+    ],
+    "phi_pertes_hvc_prim_e": [
+     -96
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25,
+     55.3
+    ],
+    "V_2": [
+     25,
+     55.3
+    ],
+    "V_3": [
+     25,
+     24.5
+    ],
+    "V_4": [
+     25,
+     24.5
+    ],
+    "nb_sto": [
+     2,
+     13
+    ],
+    "theta_b1_drawn": [
+     21.3,
+     13.8
+    ],
+    "theta_b2_drawn": [
+     24,
+     24.5
+    ],
+    "theta_b3_drawn": [
+     28.9,
+     49.1
+    ],
+    "theta_b4_drawn": [
+     51.6,
+     51.3
+    ],
+    "theta_b1_centr_1": 10.3,
+    "theta_b2_centr_1": 11.9,
+    "theta_b3_centr_1": 14.7,
+    "theta_b4_centr_1": 14.7
+   },
+   "expect": {
+    "theta_entrant_dec": 15.4,
+    "Q_contenue_centr": -13537.32,
+    "Q_dispo": 0,
+    "Q_dispo_ens": [
+     0,
+     0
+    ],
+    "Q_fou_ens": [
+     0,
+     0
+    ],
+    "Q_fou_unit": [
+     0,
+     0
+    ],
+    "Q_i_4": -338
+   },
+   "intermediate": {
+    "phi_boucle": [
+     338
+    ],
+    "phi_boucles": 338,
+    "V_base": 768.9,
+    "Q_manque_unit": [
+     0,
+     0
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 747,
+    "V_2_centr": 747,
+    "V_3_centr": 747,
+    "V_4_centr": 747,
+    "theta_cw": 16.5,
+    "theta_moy_prim_e": 68.3,
+    "phi_pertes_vc_prim_e": [
+     -90
+    ],
+    "phi_pertes_hvc_prim_e": [
+     155
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     27.9,
+     33.1
+    ],
+    "V_2": [
+     27.9,
+     35
+    ],
+    "V_3": [
+     57.1,
+     29
+    ],
+    "V_4": [
+     57.1,
+     27.8
+    ],
+    "nb_sto": [
+     25,
+     8
+    ],
+    "theta_b1_drawn": [
+     13.6,
+     16.9
+    ],
+    "theta_b2_drawn": [
+     22.2,
+     26
+    ],
+    "theta_b3_drawn": [
+     34.5,
+     53.3
+    ],
+    "theta_b4_drawn": [
+     37.9,
+     54
+    ],
+    "theta_b1_centr_1": 14.6,
+    "theta_b2_centr_1": 47.8,
+    "theta_b3_centr_1": 47.9,
+    "theta_b4_centr_1": 70.8
+   },
+   "expect": {
+    "theta_entrant_dec": 16.5,
+    "Q_contenue_centr": 99994.3911,
+    "Q_dispo": 99929.3911,
+    "Q_dispo_ens": [
+     72431.41462355814,
+     27497.976476441858
+    ],
+    "Q_fou_ens": [
+     72431.41462355814,
+     27497.976476441858
+    ],
+    "Q_fou_unit": [
+     2897.256584942326,
+     3437.247059555232
+    ],
+    "Q_i_4": -99994.3911
+   },
+   "intermediate": {
+    "phi_boucle": [
+     65
+    ],
+    "phi_boucles": 65,
+    "V_base": 962.3,
+    "Q_manque_unit": [
+     7534.07682,
+     4668.72394
+    ],
+    "Q_fou_total": 99929.3911
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 903,
+    "V_2_centr": 903,
+    "V_3_centr": 903,
+    "V_4_centr": 903,
+    "theta_cw": 11.2,
+    "theta_moy_prim_e": 5,
+    "phi_pertes_vc_prim_e": [
+     -270,
+     822
+    ],
+    "phi_pertes_hvc_prim_e": [
+     514,
+     795
+    ],
+    "Is_rechauf_bcl_e": [
+     1,
+     1
+    ],
+    "V_1": [
+     25,
+     25
+    ],
+    "V_2": [
+     25,
+     25
+    ],
+    "V_3": [
+     25,
+     25
+    ],
+    "V_4": [
+     25,
+     25
+    ],
+    "nb_sto": [
+     14,
+     24
+    ],
+    "theta_b1_drawn": [
+     29.7,
+     27.2
+    ],
+    "theta_b2_drawn": [
+     36.1,
+     31.1
+    ],
+    "theta_b3_drawn": [
+     44.9,
+     41.8
+    ],
+    "theta_b4_drawn": [
+     54.3,
+     53.8
+    ],
+    "theta_b1_centr_1": 7.5,
+    "theta_b2_centr_1": 7.5,
+    "theta_b3_centr_1": 7.5,
+    "theta_b4_centr_1": 7.5
+   },
+   "expect": {
+    "theta_entrant_dec": 11.2,
+    "Q_contenue_centr": -15542.7972,
+    "Q_dispo": 0,
+    "Q_dispo_ens": [
+     0,
+     0
+    ],
+    "Q_fou_ens": [
+     0,
+     0
+    ],
+    "Q_fou_unit": [
+     0,
+     0
+    ],
+    "Q_i_4": 0
+   },
+   "intermediate": {
+    "phi_boucle": [
+     0,
+     0
+    ],
+    "phi_boucles": 0,
+    "V_base": 950,
+    "Q_manque_unit": [
+     0,
+     0
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 138,
+    "V_2_centr": 138,
+    "V_3_centr": 138,
+    "V_4_centr": 138,
+    "theta_cw": 18.2,
+    "theta_moy_prim_e": 6.3,
+    "phi_pertes_vc_prim_e": [
+     853
+    ],
+    "phi_pertes_hvc_prim_e": [
+     -7
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     55.7
+    ],
+    "V_2": [
+     33.4
+    ],
+    "V_3": [
+     31.8
+    ],
+    "V_4": [
+     32.1
+    ],
+    "nb_sto": [
+     27
+    ],
+    "theta_b1_drawn": [
+     43.1
+    ],
+    "theta_b2_drawn": [
+     45.2
+    ],
+    "theta_b3_drawn": [
+     49.8
+    ],
+    "theta_b4_drawn": [
+     57
+    ],
+    "theta_b1_centr_1": 8.8,
+    "theta_b2_centr_1": 8.8,
+    "theta_b3_centr_1": 8.8,
+    "theta_b4_centr_1": 8.8
+   },
+   "expect": {
+    "theta_entrant_dec": 18.2,
+    "Q_contenue_centr": -6034.5744,
+    "Q_dispo": 0,
+    "Q_dispo_ens": [
+     0
+    ],
+    "Q_fou_ens": [
+     0
+    ],
+    "Q_fou_unit": [
+     0
+    ],
+    "Q_i_4": -846
+   },
+   "intermediate": {
+    "phi_boucle": [
+     846
+    ],
+    "phi_boucles": 846,
+    "V_base": 1503.9,
+    "Q_manque_unit": [
+     0
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 914,
+    "V_2_centr": 914,
+    "V_3_centr": 914,
+    "V_4_centr": 914,
+    "theta_cw": 12.8,
+    "theta_moy_prim_e": 17.1,
+    "phi_pertes_vc_prim_e": [
+     -114
+    ],
+    "phi_pertes_hvc_prim_e": [
+     596
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25,
+     37.5
+    ],
+    "V_2": [
+     25,
+     37.5
+    ],
+    "V_3": [
+     25,
+     37.5
+    ],
+    "V_4": [
+     25,
+     37.5
+    ],
+    "nb_sto": [
+     3,
+     20
+    ],
+    "theta_b1_drawn": [
+     9.4,
+     19
+    ],
+    "theta_b2_drawn": [
+     33.1,
+     31.8
+    ],
+    "theta_b3_drawn": [
+     46.9,
+     34.8
+    ],
+    "theta_b4_drawn": [
+     54,
+     55.8
+    ],
+    "theta_b1_centr_1": 6,
+    "theta_b2_centr_1": 7.5,
+    "theta_b3_centr_1": 7.7,
+    "theta_b4_centr_1": 19.6
+   },
+   "expect": {
+    "theta_entrant_dec": 12.8,
+    "Q_contenue_centr": -11055.0128,
+    "Q_dispo": 0,
+    "Q_dispo_ens": [
+     0,
+     0
+    ],
+    "Q_fou_ens": [
+     0,
+     0
+    ],
+    "Q_fou_unit": [
+     0,
+     0
+    ],
+    "Q_i_4": -482
+   },
+   "intermediate": {
+    "phi_boucle": [
+     482
+    ],
+    "phi_boucles": 482,
+    "V_base": 825,
+    "Q_manque_unit": [
+     0,
+     0
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 180,
+    "V_2_centr": 180,
+    "V_3_centr": 180,
+    "V_4_centr": 180,
+    "theta_cw": 9.8,
+    "theta_moy_prim_e": 2.7,
+    "phi_pertes_vc_prim_e": [
+     -52
+    ],
+    "phi_pertes_hvc_prim_e": [
+     -70
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     42.7,
+     37.5
+    ],
+    "V_2": [
+     42.7,
+     37.5
+    ],
+    "V_3": [
+     22.8,
+     37.5
+    ],
+    "V_4": [
+     22.8,
+     37.5
+    ],
+    "nb_sto": [
+     24,
+     23
+    ],
+    "theta_b1_drawn": [
+     16,
+     9.4
+    ],
+    "theta_b2_drawn": [
+     20.4,
+     13
+    ],
+    "theta_b3_drawn": [
+     41.5,
+     20.3
+    ],
+    "theta_b4_drawn": [
+     46.2,
+     39
+    ],
+    "theta_b1_centr_1": 5.2,
+    "theta_b2_centr_1": 5.2,
+    "theta_b3_centr_1": 5.2,
+    "theta_b4_centr_1": 5.2
+   },
+   "expect": {
+    "theta_entrant_dec": 9.8,
+    "Q_contenue_centr": -3851.856,
+    "Q_dispo": 0,
+    "Q_dispo_ens": [
+     0,
+     0
+    ],
+    "Q_fou_ens": [
+     0,
+     0
+    ],
+    "Q_fou_unit": [
+     0,
+     0
+    ],
+    "Q_i_4": 0
+   },
+   "intermediate": {
+    "phi_boucle": [
+     -122
+    ],
+    "phi_boucles": -122,
+    "V_base": 1887.3,
+    "Q_manque_unit": [
+     0,
+     0
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 434,
+    "V_2_centr": 434,
+    "V_3_centr": 434,
+    "V_4_centr": 434,
+    "theta_cw": 12,
+    "theta_moy_prim_e": 55.1,
+    "phi_pertes_vc_prim_e": [
+     561
+    ],
+    "phi_pertes_hvc_prim_e": [
+     -21
+    ],
+    "Is_rechauf_bcl_e": [
+     1
+    ],
+    "V_1": [
+     37.5
+    ],
+    "V_2": [
+     37.5
+    ],
+    "V_3": [
+     37.5
+    ],
+    "V_4": [
+     37.5
+    ],
+    "nb_sto": [
+     2
+    ],
+    "theta_b1_drawn": [
+     21.6
+    ],
+    "theta_b2_drawn": [
+     51.5
+    ],
+    "theta_b3_drawn": [
+     52.3
+    ],
+    "theta_b4_drawn": [
+     56.7
+    ],
+    "theta_b1_centr_1": 10,
+    "theta_b2_centr_1": 31.9,
+    "theta_b3_centr_1": 49.7,
+    "theta_b4_centr_1": 57.6
+   },
+   "expect": {
+    "theta_entrant_dec": 12,
+    "Q_contenue_centr": 51079.8904,
+    "Q_dispo": 51079.8904,
+    "Q_dispo_ens": [
+     51079.8904
+    ],
+    "Q_fou_ens": [
+     3340.7175
+    ],
+    "Q_fou_unit": [
+     1670.35875
+    ],
+    "Q_i_4": -3340.7175
+   },
+   "intermediate": {
+    "phi_boucle": [
+     0
+    ],
+    "phi_boucles": 0,
+    "V_base": 75,
+    "Q_manque_unit": [
+     1670.35875
+    ],
+    "Q_fou_total": 3340.7175
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 1132,
+    "V_2_centr": 1132,
+    "V_3_centr": 1132,
+    "V_4_centr": 1132,
+    "theta_cw": 13,
+    "theta_moy_prim_e": 68.1,
+    "phi_pertes_vc_prim_e": [
+     -233,
+     -282
+    ],
+    "phi_pertes_hvc_prim_e": [
+     -43,
+     -91
+    ],
+    "Is_rechauf_bcl_e": [
+     1,
+     0
+    ],
+    "V_1": [
+     24.5,
+     19.5
+    ],
+    "V_2": [
+     24.5,
+     19.5
+    ],
+    "V_3": [
+     23.1,
+     39.1
+    ],
+    "V_4": [
+     23.1,
+     39.1
+    ],
+    "nb_sto": [
+     8,
+     3
+    ],
+    "theta_b1_drawn": [
+     9.6,
+     8.7
+    ],
+    "theta_b2_drawn": [
+     31.3,
+     15.4
+    ],
+    "theta_b3_drawn": [
+     48.3,
+     25.2
+    ],
+    "theta_b4_drawn": [
+     50.9,
+     25.4
+    ],
+    "theta_b1_centr_1": 8.4,
+    "theta_b2_centr_1": 16,
+    "theta_b3_centr_1": 27.3,
+    "theta_b4_centr_1": 70.6
+   },
+   "expect": {
+    "theta_entrant_dec": 13,
+    "Q_contenue_centr": 92551.0748,
+    "Q_dispo": 92924.0748,
+    "Q_dispo_ens": [
+     71564.31693831041,
+     21359.757861689588
+    ],
+    "Q_fou_ens": [
+     29675.5732,
+     19304.32299
+    ],
+    "Q_fou_unit": [
+     3709.44665,
+     6434.77433
+    ],
+    "Q_i_4": -48606.89619
+   },
+   "intermediate": {
+    "phi_boucle": [
+     0,
+     -373
+    ],
+    "phi_boucles": -373,
+    "V_base": 254.5,
+    "Q_manque_unit": [
+     3709.44665,
+     6434.77433
+    ],
+    "Q_fou_total": 48979.89619
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 1055,
+    "V_2_centr": 1055,
+    "V_3_centr": 1055,
+    "V_4_centr": 1055,
+    "theta_cw": 6.4,
+    "theta_moy_prim_e": 64.1,
+    "phi_pertes_vc_prim_e": [
+     -80,
+     621
+    ],
+    "phi_pertes_hvc_prim_e": [
+     0,
+     135
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     37.5,
+     25,
+     32.6
+    ],
+    "V_2": [
+     37.5,
+     25,
+     32.6
+    ],
+    "V_3": [
+     37.5,
+     25,
+     39.3
+    ],
+    "V_4": [
+     37.5,
+     25,
+     39.3
+    ],
+    "nb_sto": [
+     16,
+     25,
+     20
+    ],
+    "theta_b1_drawn": [
+     20.3,
+     14.6,
+     19
+    ],
+    "theta_b2_drawn": [
+     32.5,
+     20.6,
+     44
+    ],
+    "theta_b3_drawn": [
+     50.2,
+     41.3,
+     46.1
+    ],
+    "theta_b4_drawn": [
+     59.7,
+     50,
+     48.5
+    ],
+    "theta_b1_centr_1": 29,
+    "theta_b2_centr_1": 42.4,
+    "theta_b3_centr_1": 54.8,
+    "theta_b4_centr_1": 66.6
+   },
+   "expect": {
+    "theta_entrant_dec": 6.4,
+    "Q_contenue_centr": 205148.548,
+    "Q_dispo": 204472.548,
+    "Q_dispo_ens": [
+     65361.49643047416,
+     68084.89211507725,
+     71026.15945444859
+    ],
+    "Q_fou_ens": [
+     65361.49643047416,
+     68084.89211507725,
+     71026.15945444859
+    ],
+    "Q_fou_unit": [
+     4085.093526904635,
+     2723.39568460309,
+     3551.3079727224294
+    ],
+    "Q_i_4": -205148.548
+   },
+   "intermediate": {
+    "phi_boucle": [
+     -80,
+     756
+    ],
+    "phi_boucles": 676,
+    "V_base": 1877,
+    "Q_manque_unit": [
+     4086.49125,
+     3776.8425,
+     4007.698
+    ],
+    "Q_fou_total": 204472.548
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 882,
+    "V_2_centr": 882,
+    "V_3_centr": 882,
+    "V_4_centr": 882,
+    "theta_cw": 20,
+    "theta_moy_prim_e": 6.1,
+    "phi_pertes_vc_prim_e": [
+     485,
+     -111
+    ],
+    "phi_pertes_hvc_prim_e": [
+     600,
+     -60
+    ],
+    "Is_rechauf_bcl_e": [
+     1,
+     0
+    ],
+    "V_1": [
+     26.8
+    ],
+    "V_2": [
+     43.5
+    ],
+    "V_3": [
+     10.1
+    ],
+    "V_4": [
+     17.4
+    ],
+    "nb_sto": [
+     26
+    ],
+    "theta_b1_drawn": [
+     10.4
+    ],
+    "theta_b2_drawn": [
+     23
+    ],
+    "theta_b3_drawn": [
+     23.7
+    ],
+    "theta_b4_drawn": [
+     48.6
+    ],
+    "theta_b1_centr_1": 8.6,
+    "theta_b2_centr_1": 8.6,
+    "theta_b3_centr_1": 8.6,
+    "theta_b4_centr_1": 8.6
+   },
+   "expect": {
+    "theta_entrant_dec": 20,
+    "Q_contenue_centr": -46774.9296,
+    "Q_dispo": 0,
+    "Q_dispo_ens": [
+     0
+    ],
+    "Q_fou_ens": [
+     0
+    ],
+    "Q_fou_unit": [
+     0
+    ],
+    "Q_i_4": 0
+   },
+   "intermediate": {
+    "phi_boucle": [
+     0,
+     -171
+    ],
+    "phi_boucles": -171,
+    "V_base": 696.8,
+    "Q_manque_unit": [
+     0
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 224,
+    "V_2_centr": 224,
+    "V_3_centr": 224,
+    "V_4_centr": 224,
+    "theta_cw": 6.1,
+    "theta_moy_prim_e": 57,
+    "phi_pertes_vc_prim_e": [
+     -144
+    ],
+    "phi_pertes_hvc_prim_e": [
+     347
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     26.9,
+     35.9
+    ],
+    "V_2": [
+     26.9,
+     35.9
+    ],
+    "V_3": [
+     13.7,
+     39.3
+    ],
+    "V_4": [
+     13.7,
+     39.3
+    ],
+    "nb_sto": [
+     6,
+     29
+    ],
+    "theta_b1_drawn": [
+     17.1,
+     20.8
+    ],
+    "theta_b2_drawn": [
+     22.1,
+     33.7
+    ],
+    "theta_b3_drawn": [
+     31.8,
+     40.8
+    ],
+    "theta_b4_drawn": [
+     53.6,
+     48.1
+    ],
+    "theta_b1_centr_1": 11.1,
+    "theta_b2_centr_1": 21,
+    "theta_b3_centr_1": 43.3,
+    "theta_b4_centr_1": 59.5
+   },
+   "expect": {
+    "theta_entrant_dec": 6.1,
+    "Q_contenue_centr": 28786.576,
+    "Q_dispo": 28583.576,
+    "Q_dispo_ens": [
+     3836.4982672765072,
+     24747.077732723494
+    ],
+    "Q_fou_ens": [
+     3836.4982672765072,
+     24747.077732723494
+    ],
+    "Q_fou_unit": [
+     639.4163778794178,
+     853.3475080249481
+    ],
+    "Q_i_4": -28786.576
+   },
+   "intermediate": {
+    "phi_boucle": [
+     203
+    ],
+    "phi_boucles": 203,
+    "V_base": 1202.5,
+    "Q_manque_unit": [
+     2795.78222,
+     3631.44424
+    ],
+    "Q_fou_total": 28583.576
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 766,
+    "V_2_centr": 654,
+    "V_3_centr": 548,
+    "V_4_centr": 638,
+    "theta_cw": 16.9,
+    "theta_moy_prim_e": 68.4,
+    "phi_pertes_vc_prim_e": [
+     -207
+    ],
+    "phi_pertes_hvc_prim_e": [
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     1
+    ],
+    "V_1": [
+     25,
+     57.5,
+     40.5
+    ],
+    "V_2": [
+     25,
+     57.5,
+     55.9
+    ],
+    "V_3": [
+     25,
+     22.2,
+     18.2
+    ],
+    "V_4": [
+     25,
+     22.2,
+     15.9
+    ],
+    "nb_sto": [
+     23,
+     12,
+     7
+    ],
+    "theta_b1_drawn": [
+     33.3,
+     18.6,
+     12.2
+    ],
+    "theta_b2_drawn": [
+     43.5,
+     26.3,
+     24.1
+    ],
+    "theta_b3_drawn": [
+     47.7,
+     41.2,
+     26.7
+    ],
+    "theta_b4_drawn": [
+     50.1,
+     45.9,
+     42.7
+    ],
+    "theta_b1_centr_1": 32.9,
+    "theta_b2_centr_1": 42.8,
+    "theta_b3_centr_1": 45.7,
+    "theta_b4_centr_1": 70.9
+   },
+   "expect": {
+    "theta_entrant_dec": 16.9,
+    "Q_contenue_centr": 92375.927,
+    "Q_dispo": 92375.927,
+    "Q_dispo_ens": [
+     34301.68422667097,
+     41162.02107200517,
+     16912.221701323862
+    ],
+    "Q_fou_ens": [
+     34301.68422667097,
+     41162.02107200517,
+     16912.221701323862
+    ],
+    "Q_fou_unit": [
+     1491.3775750726509,
+     3430.1684226670973,
+     2416.0316716176944
+    ],
+    "Q_i_4": -92375.927
+   },
+   "intermediate": {
+    "phi_boucle": [
+     0
+    ],
+    "phi_boucles": 0,
+    "V_base": 1548.5,
+    "Q_manque_unit": [
+     2878.425,
+     7428.76717,
+     6885.00652
+    ],
+    "Q_fou_total": 92375.927
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 1091,
+    "V_2_centr": 825,
+    "V_3_centr": 446,
+    "V_4_centr": 847,
+    "theta_cw": 9.4,
+    "theta_moy_prim_e": 59,
+    "phi_pertes_vc_prim_e": [
+     -289
+    ],
+    "phi_pertes_hvc_prim_e": [
+     -69
+    ],
+    "Is_rechauf_bcl_e": [
+     1
+    ],
+    "V_1": [
+     25,
+     37.5
+    ],
+    "V_2": [
+     25,
+     37.5
+    ],
+    "V_3": [
+     25,
+     37.5
+    ],
+    "V_4": [
+     25,
+     37.5
+    ],
+    "nb_sto": [
+     22,
+     21
+    ],
+    "theta_b1_drawn": [
+     33.8,
+     11.4
+    ],
+    "theta_b2_drawn": [
+     42,
+     17.6
+    ],
+    "theta_b3_drawn": [
+     47.7,
+     32.9
+    ],
+    "theta_b4_drawn": [
+     49.3,
+     49.4
+    ],
+    "theta_b1_centr_1": 15.9,
+    "theta_b2_centr_1": 42.1,
+    "theta_b3_centr_1": 59.2,
+    "theta_b4_centr_1": 61.5
+   },
+   "expect": {
+    "theta_entrant_dec": 9.4,
+    "Q_contenue_centr": 116775.0855,
+    "Q_dispo": 116775.0855,
+    "Q_dispo_ens": [
+     48019.6613271028,
+     68755.4241728972
+    ],
+    "Q_fou_ens": [
+     40425.88,
+     68755.4241728972
+    ],
+    "Q_fou_unit": [
+     1837.54,
+     3274.0678177570094
+    ],
+    "Q_i_4": -109181.3041728972
+   },
+   "intermediate": {
+    "phi_boucle": [
+     0
+    ],
+    "phi_boucles": 0,
+    "V_base": 1337.5,
+    "Q_manque_unit": [
+     1837.54,
+     5438.47875
+    ],
+    "Q_fou_total": 109181.3041728972
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 305,
+    "V_2_centr": 305,
+    "V_3_centr": 305,
+    "V_4_centr": 305,
+    "theta_cw": 6.1,
+    "theta_moy_prim_e": 68.7,
+    "phi_pertes_vc_prim_e": [
+     -156
+    ],
+    "phi_pertes_hvc_prim_e": [
+     468
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     43.9,
+     14.4
+    ],
+    "V_2": [
+     43.9,
+     36.6
+    ],
+    "V_3": [
+     58.6,
+     54.1
+    ],
+    "V_4": [
+     58.6,
+     21.3
+    ],
+    "nb_sto": [
+     11,
+     9
+    ],
+    "theta_b1_drawn": [
+     37.6,
+     10.9
+    ],
+    "theta_b2_drawn": [
+     41.2,
+     49.9
+    ],
+    "theta_b3_drawn": [
+     53.9,
+     52.9
+    ],
+    "theta_b4_drawn": [
+     54.7,
+     58.3
+    ],
+    "theta_b1_centr_1": 9.1,
+    "theta_b2_centr_1": 43.4,
+    "theta_b3_centr_1": 51.1,
+    "theta_b4_centr_1": 71.2
+   },
+   "expect": {
+    "theta_entrant_dec": 6.1,
+    "Q_contenue_centr": 53349.136,
+    "Q_dispo": 53037.136,
+    "Q_dispo_ens": [
+     41814.91097861224,
+     11222.225021387756
+    ],
+    "Q_fou_ens": [
+     41814.91097861224,
+     11222.225021387756
+    ],
+    "Q_fou_unit": [
+     3801.355543510204,
+     1246.9138912653061
+    ],
+    "Q_i_4": -53349.136
+   },
+   "intermediate": {
+    "phi_boucle": [
+     312
+    ],
+    "phi_boucles": 312,
+    "V_base": 612.5,
+    "Q_manque_unit": [
+     4954.63586,
+     3019.9621
+    ],
+    "Q_fou_total": 53037.136
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 267,
+    "V_2_centr": 727,
+    "V_3_centr": 571,
+    "V_4_centr": 316,
+    "theta_cw": 13.2,
+    "theta_moy_prim_e": 70,
+    "phi_pertes_vc_prim_e": [
+     -298
+    ],
+    "phi_pertes_hvc_prim_e": [
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     37.5
+    ],
+    "V_2": [
+     37.5
+    ],
+    "V_3": [
+     37.5
+    ],
+    "V_4": [
+     37.5
+    ],
+    "nb_sto": [
+     27
+    ],
+    "theta_b1_drawn": [
+     25.2
+    ],
+    "theta_b2_drawn": [
+     35.3
+    ],
+    "theta_b3_drawn": [
+     45.8
+    ],
+    "theta_b4_drawn": [
+     46.2
+    ],
+    "theta_b1_centr_1": 30.3,
+    "theta_b2_centr_1": 37.1,
+    "theta_b3_centr_1": 51.1,
+    "theta_b4_centr_1": 72.5
+   },
+   "expect": {
+    "theta_entrant_dec": 13.2,
+    "Q_contenue_centr": 72478.9741,
+    "Q_dispo": 72776.9741,
+    "Q_dispo_ens": [
+     72776.9741
+    ],
+    "Q_fou_ens": [
+     72776.9741
+    ],
+    "Q_fou_unit": [
+     2695.443485185185
+    ],
+    "Q_i_4": -72478.9741
+   },
+   "intermediate": {
+    "phi_boucle": [
+     -298
+    ],
+    "phi_boucles": -298,
+    "V_base": 1012.5,
+    "Q_manque_unit": [
+     5560.59375
+    ],
+    "Q_fou_total": 72776.9741
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 1110,
+    "V_2_centr": 1110,
+    "V_3_centr": 1110,
+    "V_4_centr": 1110,
+    "theta_cw": 14.8,
+    "theta_moy_prim_e": 4.1,
+    "phi_pertes_vc_prim_e": [
+     -124
+    ],
+    "phi_pertes_hvc_prim_e": [
+     668
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25
+    ],
+    "V_2": [
+     25
+    ],
+    "V_3": [
+     25
+    ],
+    "V_4": [
+     25
+    ],
+    "nb_sto": [
+     28
+    ],
+    "theta_b1_drawn": [
+     16.1
+    ],
+    "theta_b2_drawn": [
+     24.3
+    ],
+    "theta_b3_drawn": [
+     28
+    ],
+    "theta_b4_drawn": [
+     39.2
+    ],
+    "theta_b1_centr_1": 6.6,
+    "theta_b2_centr_1": 6.6,
+    "theta_b3_centr_1": 6.6,
+    "theta_b4_centr_1": 6.6
+   },
+   "expect": {
+    "theta_entrant_dec": 14.8,
+    "Q_contenue_centr": -42342.504,
+    "Q_dispo": 0,
+    "Q_dispo_ens": [
+     0
+    ],
+    "Q_fou_ens": [
+     0
+    ],
+    "Q_fou_unit": [
+     0
+    ],
+    "Q_i_4": -544
+   },
+   "intermediate": {
+    "phi_boucle": [
+     544
+    ],
+    "phi_boucles": 544,
+    "V_base": 700,
+    "Q_manque_unit": [
+     0
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 406,
+    "V_2_centr": 406,
+    "V_3_centr": 406,
+    "V_4_centr": 406,
+    "theta_cw": 19.7,
+    "theta_moy_prim_e": 67,
+    "phi_pertes_vc_prim_e": [
+     253
+    ],
+    "phi_pertes_hvc_prim_e": [
+     130
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     49.8
+    ],
+    "V_2": [
+     40.6
+    ],
+    "V_3": [
+     20.6
+    ],
+    "V_4": [
+     41.1
+    ],
+    "nb_sto": [
+     12
+    ],
+    "theta_b1_drawn": [
+     13.3
+    ],
+    "theta_b2_drawn": [
+     25.3
+    ],
+    "theta_b3_drawn": [
+     41.9
+    ],
+    "theta_b4_drawn": [
+     59.4
+    ],
+    "theta_b1_centr_1": 10.1,
+    "theta_b2_centr_1": 12.3,
+    "theta_b3_centr_1": 46.4,
+    "theta_b4_centr_1": 69.5
+   },
+   "expect": {
+    "theta_entrant_dec": 19.7,
+    "Q_contenue_centr": 28094.591,
+    "Q_dispo": 27711.591,
+    "Q_dispo_ens": [
+     27711.591
+    ],
+    "Q_fou_ens": [
+     27711.591
+    ],
+    "Q_fou_unit": [
+     2309.29925
+    ],
+    "Q_i_4": -28094.591
+   },
+   "intermediate": {
+    "phi_boucle": [
+     383
+    ],
+    "phi_boucles": 383,
+    "V_base": 597.6,
+    "Q_manque_unit": [
+     6043.7621
+    ],
+    "Q_fou_total": 27711.591
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 560,
+    "V_2_centr": 560,
+    "V_3_centr": 560,
+    "V_4_centr": 560,
+    "theta_cw": 5.6,
+    "theta_moy_prim_e": 66.9,
+    "phi_pertes_vc_prim_e": [
+     1385
+    ],
+    "phi_pertes_hvc_prim_e": [
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     1
+    ],
+    "V_1": [
+     25,
+     14.2,
+     18.6
+    ],
+    "V_2": [
+     25,
+     14.2,
+     53.6
+    ],
+    "V_3": [
+     25,
+     41.7,
+     57
+    ],
+    "V_4": [
+     25,
+     41.7,
+     29.1
+    ],
+    "nb_sto": [
+     24,
+     29,
+     10
+    ],
+    "theta_b1_drawn": [
+     14,
+     33.1,
+     31
+    ],
+    "theta_b2_drawn": [
+     19.8,
+     34.4,
+     46.8
+    ],
+    "theta_b3_drawn": [
+     22.5,
+     39.6,
+     56.7
+    ],
+    "theta_b4_drawn": [
+     55.9,
+     53.6,
+     57.5
+    ],
+    "theta_b1_centr_1": 24.3,
+    "theta_b2_centr_1": 31.6,
+    "theta_b3_centr_1": 47.3,
+    "theta_b4_centr_1": 69.4
+   },
+   "expect": {
+    "theta_entrant_dec": 5.6,
+    "Q_contenue_centr": 97822.256,
+    "Q_dispo": 97822.256,
+    "Q_dispo_ens": [
+     49000.96309901486,
+     33630.994340290534,
+     15190.298560694608
+    ],
+    "Q_fou_ens": [
+     49000.96309901486,
+     33630.994340290534,
+     15190.298560694608
+    ],
+    "Q_fou_unit": [
+     2041.706795792286,
+     1159.6894600100184,
+     1519.0298560694607
+    ],
+    "Q_i_4": -97822.256
+   },
+   "intermediate": {
+    "phi_boucle": [
+     0
+    ],
+    "phi_boucles": 0,
+    "V_base": 1197.8,
+    "Q_manque_unit": [
+     4518.255,
+     3063.90024,
+     3023.84652
+    ],
+    "Q_fou_total": 97822.256
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 926,
+    "V_2_centr": 926,
+    "V_3_centr": 926,
+    "V_4_centr": 926,
+    "theta_cw": 15.4,
+    "theta_moy_prim_e": 71.3,
+    "phi_pertes_vc_prim_e": [
+     1412
+    ],
+    "phi_pertes_hvc_prim_e": [
+     855
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     55,
+     25,
+     11.3
+    ],
+    "V_2": [
+     40.6,
+     25,
+     14
+    ],
+    "V_3": [
+     37.4,
+     25,
+     11.7
+    ],
+    "V_4": [
+     36.4,
+     25,
+     50.5
+    ],
+    "nb_sto": [
+     6,
+     2,
+     22
+    ],
+    "theta_b1_drawn": [
+     9.1,
+     35.6,
+     9.7
+    ],
+    "theta_b2_drawn": [
+     14.5,
+     35.7,
+     25.9
+    ],
+    "theta_b3_drawn": [
+     28.3,
+     42.9,
+     47.8
+    ],
+    "theta_b4_drawn": [
+     55.9,
+     59.8,
+     55.4
+    ],
+    "theta_b1_centr_1": 23,
+    "theta_b2_centr_1": 41.9,
+    "theta_b3_centr_1": 61.1,
+    "theta_b4_centr_1": 73.8
+   },
+   "expect": {
+    "theta_entrant_dec": 15.4,
+    "Q_contenue_centr": 148832.8316,
+    "Q_dispo": 146565.8316,
+    "Q_dispo_ens": [
+     76943.56415526567,
+     11658.11578110086,
+     57964.15166363347
+    ],
+    "Q_fou_ens": [
+     55097.17152,
+     6466.28,
+     57964.15166363347
+    ],
+    "Q_fou_unit": [
+     9182.86192,
+     3233.14,
+     2634.734166528794
+    ],
+    "Q_i_4": -121794.60318363347
+   },
+   "intermediate": {
+    "phi_boucle": [
+     2267
+    ],
+    "phi_boucles": 2267,
+    "V_base": 628.6,
+    "Q_manque_unit": [
+     9182.86192,
+     3233.14,
+     2802.34154
+    ],
+    "Q_fou_total": 119527.60318363347
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 1113,
+    "V_2_centr": 810,
+    "V_3_centr": 607,
+    "V_4_centr": 448,
+    "theta_cw": 8.2,
+    "theta_moy_prim_e": 39.2,
+    "phi_pertes_vc_prim_e": [
+     -35
+    ],
+    "phi_pertes_hvc_prim_e": [
+     710
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     40.9
+    ],
+    "V_2": [
+     23.8
+    ],
+    "V_3": [
+     29.5
+    ],
+    "V_4": [
+     15.6
+    ],
+    "nb_sto": [
+     27
+    ],
+    "theta_b1_drawn": [
+     12.3
+    ],
+    "theta_b2_drawn": [
+     15.2
+    ],
+    "theta_b3_drawn": [
+     34.7
+    ],
+    "theta_b4_drawn": [
+     49.5
+    ],
+    "theta_b1_centr_1": 22.4,
+    "theta_b2_centr_1": 22.6,
+    "theta_b3_centr_1": 23.3,
+    "theta_b4_centr_1": 41.7
+   },
+   "expect": {
+    "theta_entrant_dec": 8.2,
+    "Q_contenue_centr": 60059.9949,
+    "Q_dispo": 59384.9949,
+    "Q_dispo_ens": [
+     59384.9949
+    ],
+    "Q_fou_ens": [
+     51606.91548
+    ],
+    "Q_fou_unit": [
+     1911.36724
+    ],
+    "Q_i_4": -52281.91548
+   },
+   "intermediate": {
+    "phi_boucle": [
+     675
+    ],
+    "phi_boucles": 675,
+    "V_base": 1104.3,
+    "Q_manque_unit": [
+     1911.36724
+    ],
+    "Q_fou_total": 51606.91548
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 985,
+    "V_2_centr": 985,
+    "V_3_centr": 985,
+    "V_4_centr": 985,
+    "theta_cw": 10.5,
+    "theta_moy_prim_e": 72.4,
+    "phi_pertes_vc_prim_e": [
+     955
+    ],
+    "phi_pertes_hvc_prim_e": [
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     57.7,
+     39.5
+    ],
+    "V_2": [
+     39.4,
+     51.9
+    ],
+    "V_3": [
+     56.3,
+     52.4
+    ],
+    "V_4": [
+     31,
+     44.4
+    ],
+    "nb_sto": [
+     21,
+     25
+    ],
+    "theta_b1_drawn": [
+     39.8,
+     34.5
+    ],
+    "theta_b2_drawn": [
+     46,
+     37.5
+    ],
+    "theta_b3_drawn": [
+     47.1,
+     44.6
+    ],
+    "theta_b4_drawn": [
+     53.4,
+     48.9
+    ],
+    "theta_b1_centr_1": 8.4,
+    "theta_b2_centr_1": 17.4,
+    "theta_b3_centr_1": 49.1,
+    "theta_b4_centr_1": 74.9
+   },
+   "expect": {
+    "theta_entrant_dec": 10.5,
+    "Q_contenue_centr": 123490.829,
+    "Q_dispo": 122535.829,
+    "Q_dispo_ens": [
+     67513.94325177337,
+     55021.885748226625
+    ],
+    "Q_fou_ens": [
+     67513.94325177337,
+     55021.885748226625
+    ],
+    "Q_fou_unit": [
+     3214.949678655875,
+     2200.875429929065
+    ],
+    "Q_i_4": -123490.829
+   },
+   "intermediate": {
+    "phi_boucle": [
+     955
+    ],
+    "phi_boucles": 955,
+    "V_base": 2199.2,
+    "Q_manque_unit": [
+     5738.90491,
+     6755.26224
+    ],
+    "Q_fou_total": 122535.829
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 574,
+    "V_2_centr": 574,
+    "V_3_centr": 574,
+    "V_4_centr": 574,
+    "theta_cw": 14.5,
+    "theta_moy_prim_e": 63.8,
+    "phi_pertes_vc_prim_e": [
+     1195
+    ],
+    "phi_pertes_hvc_prim_e": [
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     37.5,
+     27.7,
+     25
+    ],
+    "V_2": [
+     37.5,
+     27.7,
+     25
+    ],
+    "V_3": [
+     37.5,
+     35.2,
+     25
+    ],
+    "V_4": [
+     37.5,
+     35.2,
+     25
+    ],
+    "nb_sto": [
+     2,
+     15,
+     2
+    ],
+    "theta_b1_drawn": [
+     15.7,
+     8.3,
+     9
+    ],
+    "theta_b2_drawn": [
+     22.6,
+     12.6,
+     28.3
+    ],
+    "theta_b3_drawn": [
+     45.5,
+     12.8,
+     35.1
+    ],
+    "theta_b4_drawn": [
+     45.7,
+     24.1,
+     59.6
+    ],
+    "theta_b1_centr_1": 15.4,
+    "theta_b2_centr_1": 31.2,
+    "theta_b3_centr_1": 50.3,
+    "theta_b4_centr_1": 66.3
+   },
+   "expect": {
+    "theta_entrant_dec": 14.5,
+    "Q_contenue_centr": 70227.5224,
+    "Q_dispo": 69032.5224,
+    "Q_dispo_ens": [
+     9578.980906567993,
+     53067.55422238668,
+     6385.987271045328
+    ],
+    "Q_fou_ens": [
+     9578.980906567993,
+     53067.55422238668,
+     6385.987271045328
+    ],
+    "Q_fou_unit": [
+     4789.490453283996,
+     3537.836948159112,
+     3192.993635522664
+    ],
+    "Q_i_4": -70227.5224
+   },
+   "intermediate": {
+    "phi_boucle": [
+     1195
+    ],
+    "phi_boucles": 1195,
+    "V_base": 540.5,
+    "Q_manque_unit": [
+     5482.09125,
+     7150.39149,
+     3582.04
+    ],
+    "Q_fou_total": 69032.5224
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 278,
+    "V_2_centr": 278,
+    "V_3_centr": 278,
+    "V_4_centr": 278,
+    "theta_cw": 19.7,
+    "theta_moy_prim_e": 65.2,
+    "phi_pertes_vc_prim_e": [
+     1041
+    ],
+    "phi_pertes_hvc_prim_e": [
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     37.5,
+     17.2
+    ],
+    "V_2": [
+     37.5,
+     51.4
+    ],
+    "V_3": [
+     37.5,
+     15.5
+    ],
+    "V_4": [
+     37.5,
+     37.1
+    ],
+    "nb_sto": [
+     9,
+     5
+    ],
+    "theta_b1_drawn": [
+     21.6,
+     24.4
+    ],
+    "theta_b2_drawn": [
+     24.2,
+     31.7
+    ],
+    "theta_b3_drawn": [
+     40.6,
+     40.5
+    ],
+    "theta_b4_drawn": [
+     56.1,
+     46.3
+    ],
+    "theta_b1_centr_1": 52.9,
+    "theta_b2_centr_1": 55.8,
+    "theta_b3_centr_1": 58.9,
+    "theta_b4_centr_1": 67.7
+   },
+   "expect": {
+    "theta_entrant_dec": 19.7,
+    "Q_contenue_centr": 50598.641,
+    "Q_dispo": 49557.641,
+    "Q_dispo_ens": [
+     39493.98780991736,
+     10063.653190082645
+    ],
+    "Q_fou_ens": [
+     39493.98780991736,
+     10063.653190082645
+    ],
+    "Q_fou_unit": [
+     4388.220867768595,
+     2012.730638016529
+    ],
+    "Q_i_4": -50598.641
+   },
+   "intermediate": {
+    "phi_boucle": [
+     1041
+    ],
+    "phi_boucles": 1041,
+    "V_base": 423.5,
+    "Q_manque_unit": [
+     5159.35875,
+     4079.4551
+    ],
+    "Q_fou_total": 49557.641
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 227,
+    "V_2_centr": 227,
+    "V_3_centr": 227,
+    "V_4_centr": 227,
+    "theta_cw": 13.4,
+    "theta_moy_prim_e": 31.8,
+    "phi_pertes_vc_prim_e": [
+     -200,
+     -7
+    ],
+    "phi_pertes_hvc_prim_e": [
+     93,
+     204
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     1
+    ],
+    "V_1": [
+     50.1,
+     14.8,
+     34.6
+    ],
+    "V_2": [
+     50.1,
+     14.8,
+     34.6
+    ],
+    "V_3": [
+     24.2,
+     10.3,
+     55.1
+    ],
+    "V_4": [
+     24.2,
+     10.3,
+     55.1
+    ],
+    "nb_sto": [
+     7,
+     25,
+     29
+    ],
+    "theta_b1_drawn": [
+     10.8,
+     25.8,
+     39.7
+    ],
+    "theta_b2_drawn": [
+     45.8,
+     31.5,
+     43.1
+    ],
+    "theta_b3_drawn": [
+     51.8,
+     32.7,
+     43.9
+    ],
+    "theta_b4_drawn": [
+     56.4,
+     54.2,
+     52.7
+    ],
+    "theta_b1_centr_1": 8.3,
+    "theta_b2_centr_1": 16.1,
+    "theta_b3_centr_1": 21.3,
+    "theta_b4_centr_1": 34.3
+   },
+   "expect": {
+    "theta_entrant_dec": 13.4,
+    "Q_contenue_centr": 6969.6264,
+    "Q_dispo": 7076.6264,
+    "Q_dispo_ens": [
+     1439.459937637028,
+     1518.6774363435995,
+     4118.489026019372
+    ],
+    "Q_fou_ens": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_unit": [
+     0,
+     0,
+     0
+    ],
+    "Q_i_4": 0
+   },
+   "intermediate": {
+    "phi_boucle": [
+     -107,
+     0
+    ],
+    "phi_boucles": -107,
+    "V_base": 1724.1,
+    "Q_manque_unit": [
+     0,
+     0,
+     0
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 405,
+    "V_2_centr": 405,
+    "V_3_centr": 405,
+    "V_4_centr": 405,
+    "theta_cw": 13.6,
+    "theta_moy_prim_e": 10.6,
+    "phi_pertes_vc_prim_e": [
+     -269
+    ],
+    "phi_pertes_hvc_prim_e": [
+     -77
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     25,
+     16.1
+    ],
+    "V_2": [
+     25,
+     31.1
+    ],
+    "V_3": [
+     25,
+     13.8
+    ],
+    "V_4": [
+     25,
+     12.1
+    ],
+    "nb_sto": [
+     2,
+     20
+    ],
+    "theta_b1_drawn": [
+     9.6,
+     9.2
+    ],
+    "theta_b2_drawn": [
+     37.6,
+     19.9
+    ],
+    "theta_b3_drawn": [
+     47.8,
+     46.8
+    ],
+    "theta_b4_drawn": [
+     49.8,
+     50.9
+    ],
+    "theta_b1_centr_1": 13.1,
+    "theta_b2_centr_1": 13.1,
+    "theta_b3_centr_1": 13.1,
+    "theta_b4_centr_1": 13.1
+   },
+   "expect": {
+    "theta_entrant_dec": 13.6,
+    "Q_contenue_centr": -942.03,
+    "Q_dispo": 0,
+    "Q_dispo_ens": [
+     0,
+     0
+    ],
+    "Q_fou_ens": [
+     0,
+     0
+    ],
+    "Q_fou_unit": [
+     0,
+     0
+    ],
+    "Q_i_4": 0
+   },
+   "intermediate": {
+    "phi_boucle": [
+     -346
+    ],
+    "phi_boucles": -346,
+    "V_base": 372,
+    "Q_manque_unit": [
+     0,
+     0
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 589,
+    "V_2_centr": 589,
+    "V_3_centr": 589,
+    "V_4_centr": 589,
+    "theta_cw": 5.5,
+    "theta_moy_prim_e": 5.3,
+    "phi_pertes_vc_prim_e": [
+     57,
+     852
+    ],
+    "phi_pertes_hvc_prim_e": [
+     -47,
+     251
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     10
+    ],
+    "V_2": [
+     16.9
+    ],
+    "V_3": [
+     21.9
+    ],
+    "V_4": [
+     38.2
+    ],
+    "nb_sto": [
+     28
+    ],
+    "theta_b1_drawn": [
+     9.4
+    ],
+    "theta_b2_drawn": [
+     27.5
+    ],
+    "theta_b3_drawn": [
+     57.5
+    ],
+    "theta_b4_drawn": [
+     58.3
+    ],
+    "theta_b1_centr_1": 7.8,
+    "theta_b2_centr_1": 7.8,
+    "theta_b3_centr_1": 7.8,
+    "theta_b4_centr_1": 7.8
+   },
+   "expect": {
+    "theta_entrant_dec": 5.5,
+    "Q_contenue_centr": 6302.0644,
+    "Q_dispo": 5189.0644,
+    "Q_dispo_ens": [
+     5189.0644
+    ],
+    "Q_fou_ens": [
+     0
+    ],
+    "Q_fou_unit": [
+     0
+    ],
+    "Q_i_4": -1113
+   },
+   "intermediate": {
+    "phi_boucle": [
+     10,
+     1103
+    ],
+    "phi_boucles": 1113,
+    "V_base": 280,
+    "Q_manque_unit": [
+     0
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 113,
+    "V_2_centr": 113,
+    "V_3_centr": 113,
+    "V_4_centr": 113,
+    "theta_cw": 12.7,
+    "theta_moy_prim_e": 56.2,
+    "phi_pertes_vc_prim_e": [
+     -48,
+     1049
+    ],
+    "phi_pertes_hvc_prim_e": [
+     -7,
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     1,
+     0
+    ],
+    "V_1": [
+     31.1,
+     37.5,
+     37.5
+    ],
+    "V_2": [
+     31.1,
+     37.5,
+     37.5
+    ],
+    "V_3": [
+     56.7,
+     37.5,
+     37.5
+    ],
+    "V_4": [
+     56.7,
+     37.5,
+     37.5
+    ],
+    "nb_sto": [
+     14,
+     28,
+     28
+    ],
+    "theta_b1_drawn": [
+     8.7,
+     15,
+     36.5
+    ],
+    "theta_b2_drawn": [
+     16.7,
+     26.2,
+     47
+    ],
+    "theta_b3_drawn": [
+     31.3,
+     32.4,
+     49.8
+    ],
+    "theta_b4_drawn": [
+     49.4,
+     43.4,
+     57.4
+    ],
+    "theta_b1_centr_1": 37.7,
+    "theta_b2_centr_1": 54,
+    "theta_b3_centr_1": 58.2,
+    "theta_b4_centr_1": 58.7
+   },
+   "expect": {
+    "theta_entrant_dec": 12.7,
+    "Q_contenue_centr": 20737.9182,
+    "Q_dispo": 19688.9182,
+    "Q_dispo_ens": [
+     3381.1449807840972,
+     8153.886609607951,
+     8153.886609607951
+    ],
+    "Q_fou_ens": [
+     3381.1449807840972,
+     8153.886609607951,
+     8153.886609607951
+    ],
+    "Q_fou_unit": [
+     241.51035577029265,
+     291.2102360574268,
+     291.2102360574268
+    ],
+    "Q_i_4": -20737.9182
+   },
+   "intermediate": {
+    "phi_boucle": [
+     0,
+     1049
+    ],
+    "phi_boucles": 1049,
+    "V_base": 2535.4,
+    "Q_manque_unit": [
+     5237.09367,
+     4701.4275,
+     1487.18625
+    ],
+    "Q_fou_total": 19688.9182
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 236,
+    "V_2_centr": 236,
+    "V_3_centr": 236,
+    "V_4_centr": 236,
+    "theta_cw": 6.8,
+    "theta_moy_prim_e": 55.4,
+    "phi_pertes_vc_prim_e": [
+     -5,
+     -72
+    ],
+    "phi_pertes_hvc_prim_e": [
+     44,
+     563
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     14.1
+    ],
+    "V_2": [
+     14.1
+    ],
+    "V_3": [
+     36.8
+    ],
+    "V_4": [
+     36.8
+    ],
+    "nb_sto": [
+     7
+    ],
+    "theta_b1_drawn": [
+     10
+    ],
+    "theta_b2_drawn": [
+     33.3
+    ],
+    "theta_b3_drawn": [
+     33.5
+    ],
+    "theta_b4_drawn": [
+     47.2
+    ],
+    "theta_b1_centr_1": 32.4,
+    "theta_b2_centr_1": 54,
+    "theta_b3_centr_1": 55.7,
+    "theta_b4_centr_1": 57.9
+   },
+   "expect": {
+    "theta_entrant_dec": 6.8,
+    "Q_contenue_centr": 47428.0704,
+    "Q_dispo": 46898.0704,
+    "Q_dispo_ens": [
+     46898.0704
+    ],
+    "Q_fou_ens": [
+     16765.81963
+    ],
+    "Q_fou_unit": [
+     2395.11709
+    ],
+    "Q_i_4": -17295.81963
+   },
+   "intermediate": {
+    "phi_boucle": [
+     39,
+     491
+    ],
+    "phi_boucles": 530,
+    "V_base": 98.7,
+    "Q_manque_unit": [
+     2395.11709
+    ],
+    "Q_fou_total": 16765.81963
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 468,
+    "V_2_centr": 468,
+    "V_3_centr": 468,
+    "V_4_centr": 468,
+    "theta_cw": 7.2,
+    "theta_moy_prim_e": 62,
+    "phi_pertes_vc_prim_e": [
+     -140
+    ],
+    "phi_pertes_hvc_prim_e": [
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     1
+    ],
+    "V_1": [
+     34.1
+    ],
+    "V_2": [
+     34.1
+    ],
+    "V_3": [
+     27.1
+    ],
+    "V_4": [
+     27.1
+    ],
+    "nb_sto": [
+     15
+    ],
+    "theta_b1_drawn": [
+     33.4
+    ],
+    "theta_b2_drawn": [
+     36.5
+    ],
+    "theta_b3_drawn": [
+     40.6
+    ],
+    "theta_b4_drawn": [
+     57.8
+    ],
+    "theta_b1_centr_1": 13.1,
+    "theta_b2_centr_1": 43.3,
+    "theta_b3_centr_1": 53.7,
+    "theta_b4_centr_1": 64.5
+   },
+   "expect": {
+    "theta_entrant_dec": 7.2,
+    "Q_contenue_centr": 79356.6072,
+    "Q_dispo": 79356.6072,
+    "Q_dispo_ens": [
+     79356.6072
+    ],
+    "Q_fou_ens": [
+     44285.35365
+    ],
+    "Q_fou_unit": [
+     2952.35691
+    ],
+    "Q_i_4": -44285.35365
+   },
+   "intermediate": {
+    "phi_boucle": [
+     0
+    ],
+    "phi_boucles": 0,
+    "V_base": 511.5,
+    "Q_manque_unit": [
+     2952.35691
+    ],
+    "Q_fou_total": 44285.35365
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 125,
+    "V_2_centr": 125,
+    "V_3_centr": 125,
+    "V_4_centr": 125,
+    "theta_cw": 16.4,
+    "theta_moy_prim_e": 10,
+    "phi_pertes_vc_prim_e": [
+     -219,
+     1098
+    ],
+    "phi_pertes_hvc_prim_e": [
+     499,
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     1
+    ],
+    "V_1": [
+     40.2,
+     25
+    ],
+    "V_2": [
+     22,
+     25
+    ],
+    "V_3": [
+     42.5,
+     25
+    ],
+    "V_4": [
+     50.7,
+     25
+    ],
+    "nb_sto": [
+     26,
+     20
+    ],
+    "theta_b1_drawn": [
+     22.9,
+     12.5
+    ],
+    "theta_b2_drawn": [
+     26.2,
+     18.9
+    ],
+    "theta_b3_drawn": [
+     38.3,
+     20.2
+    ],
+    "theta_b4_drawn": [
+     56.3,
+     48
+    ],
+    "theta_b1_centr_1": 12.5,
+    "theta_b2_centr_1": 12.5,
+    "theta_b3_centr_1": 12.5,
+    "theta_b4_centr_1": 12.5
+   },
+   "expect": {
+    "theta_entrant_dec": 16.4,
+    "Q_contenue_centr": -2267.85,
+    "Q_dispo": 0,
+    "Q_dispo_ens": [
+     0,
+     0
+    ],
+    "Q_fou_ens": [
+     0,
+     0
+    ],
+    "Q_fou_unit": [
+     0,
+     0
+    ],
+    "Q_i_4": -280
+   },
+   "intermediate": {
+    "phi_boucle": [
+     280,
+     0
+    ],
+    "phi_boucles": 280,
+    "V_base": 1545.2,
+    "Q_manque_unit": [
+     0,
+     0
+    ],
+    "Q_fou_total": 0
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 1136,
+    "V_2_centr": 1136,
+    "V_3_centr": 1136,
+    "V_4_centr": 1136,
+    "theta_cw": 19.6,
+    "theta_moy_prim_e": 69.5,
+    "phi_pertes_vc_prim_e": [
+     1144
+    ],
+    "phi_pertes_hvc_prim_e": [
+     -70
+    ],
+    "Is_rechauf_bcl_e": [
+     0
+    ],
+    "V_1": [
+     11,
+     14.4
+    ],
+    "V_2": [
+     11,
+     14.4
+    ],
+    "V_3": [
+     21.1,
+     53.3
+    ],
+    "V_4": [
+     21.1,
+     53.3
+    ],
+    "nb_sto": [
+     3,
+     1
+    ],
+    "theta_b1_drawn": [
+     19.2,
+     8.7
+    ],
+    "theta_b2_drawn": [
+     26.1,
+     20.8
+    ],
+    "theta_b3_drawn": [
+     36,
+     33.5
+    ],
+    "theta_b4_drawn": [
+     54.6,
+     42.9
+    ],
+    "theta_b1_centr_1": 13.3,
+    "theta_b2_centr_1": 30.1,
+    "theta_b3_centr_1": 49.7,
+    "theta_b4_centr_1": 72
+   },
+   "expect": {
+    "theta_entrant_dec": 19.6,
+    "Q_contenue_centr": 114545.2656,
+    "Q_dispo": 113471.2656,
+    "Q_dispo_ens": [
+     78998.98237974684,
+     34472.283220253164
+    ],
+    "Q_fou_ens": [
+     7159.21866,
+     5714.26094
+    ],
+    "Q_fou_unit": [
+     2386.40622,
+     5714.26094
+    ],
+    "Q_i_4": -13947.4796
+   },
+   "intermediate": {
+    "phi_boucle": [
+     1074
+    ],
+    "phi_boucles": 1074,
+    "V_base": 47.4,
+    "Q_manque_unit": [
+     2386.40622,
+     5714.26094
+    ],
+    "Q_fou_total": 12873.4796
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "V_1_centr": 140,
+    "V_2_centr": 140,
+    "V_3_centr": 140,
+    "V_4_centr": 140,
+    "theta_cw": 17.4,
+    "theta_moy_prim_e": 49.7,
+    "phi_pertes_vc_prim_e": [
+     1074,
+     617
+    ],
+    "phi_pertes_hvc_prim_e": [
+     524,
+     0
+    ],
+    "Is_rechauf_bcl_e": [
+     0,
+     0
+    ],
+    "V_1": [
+     36.1
+    ],
+    "V_2": [
+     36.1
+    ],
+    "V_3": [
+     31.1
+    ],
+    "V_4": [
+     31.1
+    ],
+    "nb_sto": [
+     18
+    ],
+    "theta_b1_drawn": [
+     15.6
+    ],
+    "theta_b2_drawn": [
+     23.9
+    ],
+    "theta_b3_drawn": [
+     30
+    ],
+    "theta_b4_drawn": [
+     46.5
+    ],
+    "theta_b1_centr_1": 37.8,
+    "theta_b2_centr_1": 38.6,
+    "theta_b3_centr_1": 47.1,
+    "theta_b4_centr_1": 52.2
+   },
+   "expect": {
+    "theta_entrant_dec": 17.4,
+    "Q_contenue_centr": 17275.202,
+    "Q_dispo": 15060.202,
+    "Q_dispo_ens": [
+     15060.202
+    ],
+    "Q_fou_ens": [
+     15060.202
+    ],
+    "Q_fou_unit": [
+     836.6778888888889
+    ],
+    "Q_i_4": -17275.202
+   },
+   "intermediate": {
+    "phi_boucle": [
+     1598,
+     617
+    ],
+    "phi_boucles": 2215,
+    "V_base": 649.8,
+    "Q_manque_unit": [
+     3343.13654
+    ],
+    "Q_fou_total": 15060.202
+   }
+  }
+ ]
+}

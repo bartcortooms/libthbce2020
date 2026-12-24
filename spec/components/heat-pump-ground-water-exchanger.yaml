@@ -1,0 +1,274 @@
+id: heat-pump-ground-water-exchanger
+title: Exchanger between ground water and a heat pump
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.26.3.2 and 8.26.3.3.2.1, ground water with an exchanger
+  sheet: 8.26 C_Gen_Sources amont des générateurs thermodynamiques
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Ground water does not always enter the heat pump itself. An exchanger can pass its heat to a second circuit, which runs through the machine. This component gives the temperature of the water that comes from the exchanger to the machine in one hour, and of the water that goes back, for the next hour.
+  The exchange is never complete, so the machine sees water that is colder in winter than the ground water. How much depends on the size of the exchanger and on the two flows.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for this source only, before heat-pump-water-source, which takes T_retour_amont. Keep T_depart_amont for the next hour. Words of the sheet: departure is the water that leaves the machine for the exchanger, return is the water that comes back to the machine.
+  The electricity of the two pumps is in heat-pump-source-pumps.
+  Similar exchangers cool a building without a machine: see exchanger-for-cooling-with-the-ground and return-from-emitters-cooled-by-the-ground.
+
+indexes:
+  generator: { meaning: 'a heat pump on this source, or a number of equal ones that the method treats as one' }
+
+constants:
+  rho_eau: { unit: kg/m**3, value: '1000', table: '243', page: 918, meaning: density of water }
+  C_pe: { unit: J/(kg*K), value: '4180', table: '243', page: 918, meaning: specific heat of water }
+  s_par_h: { unit: s/h, value: '3600', eq: '1411', page: 921, meaning: the printed 3600 }
+  debit_min: { unit: '1', value: '0.3', eq: '1413', page: 921, meaning: 'smallest part of the nominal flow that a pump with variable speed gives while it runs. The name is ours' }
+  T_depart_initial: { unit: degC, value: '12', section: 8.26.3.3.2.1, page: 922, meaning: 'temperature of the water that left the machine, for the first hour of a season. The name is ours' }
+
+inputs:
+  premier_pas: { unit: choice, one_of: ['no', 'yes'], meaning: 'whether this is the first hour of a heating or cooling season (note on p. 922). The name is ours. See the reading first-hour-of-a-season' }
+  theta_b: { unit: degC, from: ground-temperature-of-the-month, meaning: temperature of the ground water in this month }
+  id_gest_captage: { unit: choice, one_of: [permanent, on-demand], meaning: 'how the pumps are controlled (Table 243, p. 915): 1, they run in every hour of the season, or 2, they run when the machine is asked for heat. See the reading three-ways-of-control of heat-pump-source-pumps' }
+  id_gest_pompe_captage_cont_var: { unit: choice, one_of: [on-off, variable-speed], meaning: '1 or 2 (Table 243, p. 915). No effect on pumps that always run' }
+  Qv_nappe_nom: { unit: m**3/h, meaning: 'nominal flow of the ground water (Table 243, p. 916)' }
+  Qv_inter_nom: { unit: m**3/h, meaning: 'nominal flow in the second circuit, for all machines on the exchanger together (Table 243, p. 916)' }
+  rho_inter: { unit: kg/m**3, meaning: 'density of the fluid in the second circuit, water or water with antifreeze (Table 243, p. 916)' }
+  C_pe_inter: { unit: J/(kg*K), meaning: 'specific heat of that fluid (Table 243, p. 916)' }
+  UA: { unit: W/K, meaning: 'size of the exchanger: the heat that it passes for each kelvin between the two sides (Table 243, p. 916)' }
+  type_echangeur: { unit: choice, one_of: [counter-current, parallel, crossed], meaning: 'how the two flows run: against each other, side by side, or crossed with both fluids mixed. Printed 1, 2 and 3 (Table 243, p. 916)' }
+
+state:
+  tau_charge_previous:
+    unit: '1'
+    from: heat-pump-source-pumps.tau_charge
+    meaning: 'mean load of the machines in the hour before (Eq. 1441, p. 926). See the reading load-of-which-hour'
+    initial: { is: 0, because: 'The text gives none. Use 0 for the first hour of a season, as its note takes the heat before it as 0 (p. 922). The caller must do this: premier_pas does not' }
+  phi_rejet_gnr_previous:
+    unit: W
+    per: generator
+    from: [heat-pump-in-an-hour.phi_rejet, gas-absorption-heat-pump-in-an-hour.phi_rejet, heat-pump-hot-water-before-heating.phi_rejet]
+    take: all
+    collect: { sum: run }
+    meaning: 'heat that the machine gave to the source in the hour before, in W. For an exchanger that cools with the ground and no machine it is phi_rejet of exchanger-for-cooling-with-the-ground or of return-from-emitters-cooled-by-the-ground. Page 821 (Eq. 1338) prints Wh for the hour, the same number. Negative when it heats rooms or water, positive when it cools rooms'
+    initial: { is: 0, because: at the first hour of a season (note on p. 922). premier_pas does this }
+  T_depart_amont_previous:
+    unit: degC
+    from: heat-pump-ground-water-exchanger.T_depart_amont
+    meaning: 'temperature of the water that left the machine in the hour before, printed Tdépartamont(h−1) and Tdépartamont,prev'
+    initial: { is: 12, because: at the first hour of a season (note on p. 922). premier_pas does this }
+
+equations:
+  phi_rejet: { unit: W, eq: '1404', page: '919, 922', is: "sum_over(generator, phi_rejet_gnr_previous) if premier_pas == 'no' else 0", meaning: 'heat given to the source by all machines in the hour before. 0 at the first hour of a season (note on p. 922)' }
+  T_dep: { unit: degC, basis: 'Note on p. 922. The name is ours', is: "T_depart_amont_previous if premier_pas == 'no' else T_depart_initial", meaning: temperature of the water that goes to the exchanger }
+  part_du_debit:
+    unit: '1'
+    eq: '1411, 1412, 1413'
+    page: 921
+    is: >
+      1 if id_gest_captage == 'permanent'
+      else (0 if tau_charge_previous == 0 else (1 if id_gest_pompe_captage_cont_var == 'on-off' else max(debit_min, tau_charge_previous)))
+    meaning: 'part of the nominal flow in both circuits. The name is ours. A load above 1 gives more than the nominal flow: the page sets no upper limit'
+  Q_m_nappe_reel: { unit: kg/s, eq: '1411, 1412, 1413', page: 921, is: Qv_nappe_nom * rho_eau * part_du_debit / s_par_h, meaning: mass flow of the ground water }
+  Q_m_inter_reel:
+    unit: kg/s
+    eq: '1411, 1412, 1413'
+    page: 921
+    is: "Qv_inter_nom * (rho_eau if id_gest_captage == 'on-demand' and id_gest_pompe_captage_cont_var == 'variable-speed' else rho_inter) * part_du_debit / s_par_h"
+    meaning: 'mass flow in the second circuit. See the reading density-at-variable-speed'
+  C_nappe: { unit: W/K, eq: '1415', page: 921, is: Q_m_nappe_reel * C_pe, meaning: 'heat that the ground water carries for each kelvin' }
+  C_inter: { unit: W/K, eq: '1415', page: 921, is: Q_m_inter_reel * C_pe_inter, meaning: the same for the second circuit }
+  C_min: { unit: W/K, basis: 'MIN in Eqs. 1416, 1417 and 1422. The name is ours', is: 'min(C_nappe, C_inter)', meaning: the smaller of the two }
+  C: { unit: '1', eq: '1416', page: 921, is: 'C_min / max(C_nappe, C_inter) if C_min > 0 else 0', meaning: 'ratio of the two, from 0 to 1. The 0 without flow is ours, here and in the next lines, and has no effect' }
+  NUT: { unit: '1', eq: '1417', page: 921, is: UA / C_min if C_min > 0 else 0, meaning: 'size of the exchanger against the flow, the number of transfer units' }
+  epsilon:
+    unit: '1'
+    eq: '1418, 1419, 1420, 1421'
+    page: 922
+    is: >
+      0 if C_min == 0
+      else ((NUT / (NUT + 1) if C == 1 else (1 - exp(-NUT * (1 - C))) / (1 - C * exp(-NUT * (1 - C)))) if type_echangeur == 'counter-current'
+      else ((1 - exp(-NUT * (1 + C))) / (1 + C) if type_echangeur == 'parallel'
+      else 1 / (1 / (1 - exp(-NUT)) + C / (1 - exp(-NUT * C)) - 1 / NUT)))
+    meaning: 'part of the greatest possible exchange that takes place'
+  rapport_min: { unit: '1', basis: 'The fraction in Eq. 1422. The name is ours', is: C_min / C_inter if C_min > 0 else 1, meaning: 'the smaller flow of heat against that of the second circuit. Below 1 the ground water is the smaller one' }
+  T_retour_marche: { unit: degC, eq: '1422', page: 922, is: T_dep + epsilon * (theta_b - T_dep * rapport_min), meaning: 'temperature of the water behind the exchanger while the pumps run. The name is ours. See the reading place-of-the-bracket' }
+  T_retour_amont: { unit: degC, eq: '1422', page: 922, is: T_retour_marche if C_min > 0 else T_dep, meaning: 'temperature of the water that comes to the machine, printed Tretouramont. See the reading return-while-the-pumps-rest' }
+  T_depart_amont: { unit: degC, eq: '1414, 1424', page: '921, 922', is: T_retour_amont + phi_rejet / C_inter if C_min > 0 else T_dep, meaning: 'temperature of the water that leaves the machine, for the next hour. While the pumps rest it stays as it was' }
+
+outputs: [T_retour_amont, T_depart_amont]
+
+readings:
+  place-of-the-bracket:
+    kind: error
+    question: Does the ratio of the two flows multiply the whole difference of temperature?
+    where: Eq. 1422, p. 922
+    options:
+      whole-difference:
+        says: Yes. The exchange is ε times the smaller flow times the difference between the ground water and the water from the machine.
+        sets:
+          T_retour_marche: T_dep + epsilon * (theta_b - T_dep) * rapport_min
+      as-printed:
+        says: No. It multiplies the temperature of the water from the machine only.
+        effect: as-printed
+    chosen: whole-difference
+    because: >
+      As printed, an exchanger with 10 °C on both sides and half as much ground water would still warm the water by 5 K times ε, and the result would depend on where the scale of temperature starts. Where the second circuit has the smaller flow of heat the ratio is 1, and both options are equal.
+    in_2012: Eq. 1268 (p. 874) has the same misplaced bracket.
+    status: Shown from the equation. No official correction known.
+  density-at-variable-speed:
+    kind: error
+    question: Which density has the fluid of the second circuit if the pumps have a variable speed?
+    where: Eq. 1413, p. 921, second line, against Eqs. 1411 and 1412
+    options:
+      of-its-own-fluid:
+        says: Its own, ρinter, as for the other pumps.
+        sets:
+          Q_m_inter_reel: Qv_inter_nom * rho_inter * part_du_debit / s_par_h
+      as-printed:
+        says: That of water, ρeau.
+        effect: as-printed
+    chosen: of-its-own-fluid
+    because: >
+      Table 243 (p. 917) defines Qm_inter_reel as the real flow, in kg/s, of the fluid in the circuit of the machine, water or water with glycol. It defines ρinter as the density of that fluid, and ρeau (p. 918) as that of water. A volume of this fluid times the density of water is not its mass flow. The other pumps take ρinter. With water in the second circuit the options are equal.
+    in_2012: Eq. 1259 (p. 873) prints ρinter.
+    status: No official correction known for 2020. The previous official text prints the density of the fluid.
+  load-of-which-hour:
+    kind: gap
+    question: The flow depends on the load of the machine, and the load depends on the temperature that follows from the flow. Which load counts?
+    where: Eqs. 1412 and 1413, p. 921, with Eq. 1008, p. 671, and p. 687
+    options:
+      hour-before:
+        says: That of the hour before.
+      this-hour:
+        says: That of this hour. Pass it as tau_charge_previous, and repeat the hour until load and temperature agree.
+        effect: elsewhere
+        in: caller
+    chosen: hour-before
+    because: >
+      Eq. 1008 (p. 671) gives the temperature of the source from the heat of the hour before alone. The load is final only later (p. 687). Eq. 1424 divides that same heat by the flow, which is right only if both belong to one hour. Against it, the symbol τcharge stands without an hour in Eqs. 1412 and 1413, and Table 243 (p. 914) describes the load as that of
+      hour h. We found no page that speaks of repeating. The input decides, so no formula changes. No effect on pumps that always run.
+    in_2012: Eqs. 1258 and 1259 (p. 873) are written the same way.
+    status: No official answer known.
+  return-while-the-pumps-rest:
+    kind: gap
+    question: What temperature does the machine see if the pumps did not run?
+    where: Eq. 1414, p. 921, with Eqs. 1422 and 1423, p. 922
+    options:
+      as-it-left:
+        says: That of the water that left the machine last, because nothing has warmed it since.
+      ground-water:
+        says: That of the ground water.
+        sets:
+          T_retour_amont: T_retour_marche if C_min > 0 else theta_b
+      last-return:
+        says: The last temperature behind the exchanger. Not calculated here, because the sheet keeps no such value and gives none for the first hour of a season.
+        effect: not-calculated
+    chosen: as-it-left
+    because: >
+      Eq. 1414 gives only the water that leaves the machine, and the rest stands under “otherwise”. Eq. 1422 without exchange gives the same as our option, and that temperature is the only one that the sheet carries from hour to hour. Against it, the machine that starts first draws the water that stood behind the exchanger, which was warmer in winter. With the load of the hour before,
+      our option gives the first hour after every rest a source that is colder by the whole difference over the machine.
+    in_2012: Page 873 has the same gap.
+    status: No official answer known. No effect on pumps that always run.
+  heat-of-which-hour:
+    kind: contradiction
+    question: Which heat changes the temperature for the next hour?
+    where: Eq. 1424, p. 922, and the sentence above it
+    options:
+      hour-before:
+        says: That of the hour before, φrejet(h−1), as printed.
+      this-hour:
+        says: That of this hour. Run the last equation again after the machines, with that heat.
+        effect: elsewhere
+        in: caller
+    chosen: hour-before
+    because: The equation prints it, and Eq. 1008 (p. 671) gives the source nothing else. Against it, the sentence says that the result is for the next hour, and by then the heat of this hour is known. The water then follows the machine one hour late, and if the flow follows the load of this hour (see load-of-which-hour), the heat of the last hour before a stop never reaches it. With our option there it does. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 33), a proposal from before the text, says that the method corrects the temperature every hour by the energy taken « à l'heure précédente ». The input decides, so no formula changes.
+    in_2012: Eq. 1270 (p. 874) is the same.
+    status: No official answer known.
+  where-the-12-degrees-apply:
+    kind: gap
+    question: In the first hour of a season, does the water at 12 °C go into the exchanger, or is it the result for the second hour?
+    where: Note on p. 922, with Eqs. 1422 and 1424
+    options:
+      into-the-exchanger:
+        says: It goes into the exchanger in the first hour. Eq. 1424 then gives the temperature for the second.
+      for-the-second-hour:
+        says: It is what the first hour leaves for the second, in place of Eqs. 1414 and 1424. The first hour itself has no value then, and we use 12 °C there too.
+        sets:
+          T_depart_amont: "T_depart_initial if premier_pas == 'yes' else (T_retour_amont + phi_rejet / C_inter if C_min > 0 else T_dep)"
+    chosen: into-the-exchanger
+    because: >
+      Eq. 1422 needs a temperature from an hour before, and in the first hour there is none, so the note must fill that place. The heat of 0 in the same note also stands for the hour before. Against it, the note uses the name without (h−1). Without a flow in the first hour the options are equal.
+    in_2012: Page 874 has the same note.
+    status: No official answer known. It matters for a few hours in a season.
+  first-hour-of-a-season:
+    kind: gap
+    question: When does the water start again at 12 °C for a machine that also makes hot water, or makes nothing else?
+    where: Note on p. 922
+    options:
+      heating-and-cooling-seasons:
+        says: At the first hour of each heating or cooling season, for every machine. For a machine that only makes hot water, at the first hour of the year.
+      after-every-stop:
+        says: At the first hour after any period in which the source was not used.
+        effect: elsewhere
+        in: caller
+    chosen: heating-and-cooling-seasons
+    because: >
+      The note names these two seasons and nothing else. The start of the year for hot water is ours: some first value is needed. The input decides, so no formula changes.
+    in_2012: Page 874 has the same note.
+    status: No official answer known.
+
+domain:
+  - { require: Qv_nappe_nom > 0 and Qv_inter_nom > 0, because: 'without a nominal flow there is no exchange, and no temperature for the machine' }
+  - { require: rho_inter > 0 and C_pe_inter > 0, because: they describe a fluid }
+  - { require: UA > 0, because: 'an exchanger passes heat, and Eq. 1421 divides by it' }
+  - { require: tau_charge_previous >= 0, because: a machine does not give less than nothing }
+
+properties:
+  - name: the water that comes from the exchanger lies between the ground water and the water that went in
+    true: T_retour_amont >= min(theta_b, T_dep) and T_retour_amont <= max(theta_b, T_dep)
+  - name: the second circuit takes all the heat of the machine
+    when: C_min > 0
+    zero: C_inter * (T_depart_amont - T_retour_amont) - phi_rejet
+  - name: against each other, the difference between the two flows changes exponentially along the exchanger
+    when: "C_min > 0 and type_echangeur == 'counter-current'"
+    zero: (1 - epsilon * C) - (1 - epsilon) * exp(NUT * (1 - C))
+  - name: against each other and with equal flows of heat, the difference is the same everywhere
+    when: "C_min > 0 and type_echangeur == 'counter-current' and C == 1"
+    zero: epsilon * C_min - UA * (1 - epsilon)
+  - name: side by side the difference between the two flows fades exponentially
+    when: "C_min > 0 and type_echangeur == 'parallel'"
+    zero: 1 - epsilon * (1 + C) - exp(-UA / C_nappe - UA / C_inter)
+  - name: no exchanger does better than one with counter-current
+    when: C_min > 0 and C < 1
+    true: epsilon > 0 and epsilon <= (1 - exp(-NUT * (1 - C))) / (1 - C * exp(-NUT * (1 - C)))
+  - name: crossed flows never do worse than flows side by side
+    when: "C_min > 0 and type_echangeur == 'crossed'"
+    true: epsilon >= (1 - exp(-NUT * (1 + C))) / (1 + C)
+  - name: ground water as warm as the water from the machine changes nothing
+    when: theta_b == T_dep
+    zero: T_retour_amont - T_dep
+  - name: pumps that rest leave the water as it was
+    when: C_min == 0
+    zero: T_depart_amont - T_dep
+  - name: pumps that always run do not look at the load
+    when: "id_gest_captage == 'permanent'"
+    shift: { by: '0.5', of: [tau_charge_previous], outputs: [] }
+  - name: warmer ground water never makes the water colder
+    rises: { by: '3', of: [theta_b] }
+  - name: on another scale of temperature all is warmer by as much
+    when: "premier_pas == 'no'"
+    shift: { by: '7', of: [theta_b, T_depart_amont_previous], outputs: [T_retour_amont, T_depart_amont] }
+  - name: the first hour of a season forgets the water of before
+    when: "premier_pas == 'yes'"
+    shift: { by: '3', of: [T_depart_amont_previous], outputs: [] }
+  - name: two equal plants have the temperatures of one
+    scale: { by: '2', of: [Qv_nappe_nom, Qv_inter_nom, UA, phi_rejet_gnr_previous] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Just beside two equal flows of heat Eq. 1419 divides two small numbers and loses digits. So does Eq. 1421 for an exchanger that is very small against the flow.

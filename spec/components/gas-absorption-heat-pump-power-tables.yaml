@@ -1,0 +1,710 @@
+id: gas-absorption-heat-pump-power-tables
+title: Gas and electricity of a gas absorption heat pump at full load, for all pairs of temperatures
+version: 0.1.2
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.24.3.1 and the parts on powers of 8.24.3.3.1 to 8.24.3.3.5, 8.24.3.4.1 to 8.24.3.4.3, 8.24.3.5.1 and 8.24.3.5.2
+  sheet: 8.24, gas heat pumps with absorption
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  An absorption heat pump burns gas, and it needs a little electricity as well, for its burner, its control and the pump of its solution. This component makes the two tables of its power at full load: that of the gas and that of the electricity.
+  The rows are temperatures of the water that is heated or cooled, and the columns are temperatures of the source, as in gas-absorption-heat-pump-gue-table. The values that were entered are kept, or corrected according to their proof, and the empty cells are filled with printed coefficients.
+how_often: { is: once, page: 828 }
+how_to_use: >
+  Run it once per machine and per use, before the first hour of the year, with the same rows, the same numbers of entered cells and the same status as gas-absorption-heat-pump-gue-table: an entered GUE always comes with its gas and its electricity.
+  The gas is counted on the lower heating value (PCI). The electricity contains what the machine itself uses, and all or part of what moves the air or water outside it (p. 830). Both tables go to gas-absorption-heat-pump-at-full-load.
+indexes: { row: downstream temperatures of the table }
+
+constants:
+  f_justified: { unit: '1', value: '1.1', section: 8.24.3.1, page: '830, 836', meaning: 'factor on an electric power that was tested and not certified. The names of the two numbers are ours' }
+  f_declared: { unit: '1', value: '1.2', section: 8.24.3.1, page: '830, 836', meaning: 'factor on an electric power that is only declared by the maker' }
+
+tables:
+  N_aval:
+    unit: '1'
+    by: [machine]
+    table: Figures 141, 144, 147, 150, 153, 156, 159, 162 and 165
+    page: '834, 840, 845, 850, 856, 861, 866, 870, 873, 879'
+    meaning: number of rows of the printed table
+    values: { heating-air-water: '4', heating-air-water-hot: '5', heating-brine-water: '4', heating-brine-water-hot: '5', heating-water-water: '5', hot-water-air-water: '5', hot-water-brine-water: '5', hot-water-water-water: '5', cooling-air: '5', cooling-tower: '5' }
+  N_amont:
+    unit: '1'
+    by: [machine]
+    table: Figures 141, 144, 147, 150, 153, 156, 159, 162 and 165
+    page: '834, 840, 845, 850, 856, 861, 866, 870, 873, 879'
+    meaning: number of columns
+    values: { heating-air-water: '5', heating-air-water-hot: '5', heating-brine-water: '5', heating-brine-water-hot: '5', heating-water-water: '4', hot-water-air-water: '5', hot-water-brine-water: '5', hot-water-water-water: '4', cooling-air: '5', cooling-tower: '5' }
+  rang_aval:
+    unit: '1'
+    by: [machine, theta_aval]
+    table: Figures 141, 144, 147, 150, 153, 156, 159, 162 and 165
+    page: '834, 840, 845, 850, 856, 861, 866, 870, 873, 879'
+    meaning: 'order in which the rows are entered, printed priorité. 1 is the pivot. It is the same as for the GUE'
+    values:
+      heating-air-water: { '30': '4', '35': '3', '45': '1', '50': '2' }
+      heating-air-water-hot: { '30': '4', '35': '3', '45': '1', '50': '5', '60': '2' }
+      heating-brine-water: { '30': '3', '35': '4', '45': '1', '50': '2' }
+      heating-brine-water-hot: { '30': '3', '35': '4', '45': '1', '50': '5', '60': '2' }
+      heating-water-water: { '30': '4', '35': '3', '45': '1', '50': '5', '60': '2' }
+      hot-water-air-water: { '30': '5', '35': '4', '45': '3', '50': '2', '60': '1' }
+      hot-water-brine-water: { '30': '5', '35': '4', '45': '3', '50': '2', '60': '1' }
+      hot-water-water-water: { '30': '4', '35': '3', '45': '1', '50': '5', '60': '2' }
+      cooling-air: { '4': '5', '9.5': '1', '15': '3', '20.5': '2', '26': '4' }
+      cooling-tower: { '4': '5', '9.5': '1', '15': '3', '20.5': '2', '26': '4' }
+  rang_amont:
+    unit: '1'
+    by: [machine, column]
+    table: Figures 141, 144, 147, 150, 153, 156, 159, 162 and 165
+    page: '834, 840, 845, 850, 856, 861, 866, 870, 873, 879'
+    meaning: 'the same for the columns. Column 1 is the coldest source. The 0 for a column that does not exist is ours'
+    values:
+      heating-air-water: { '1': '5', '2': '2', '3': '3', '4': '1', '5': '4' }
+      heating-air-water-hot: { '1': '5', '2': '2', '3': '3', '4': '1', '5': '4' }
+      heating-brine-water: { '1': '1', '2': '2', '3': '3', '4': '4', '5': '5' }
+      heating-brine-water-hot: { '1': '1', '2': '2', '3': '3', '4': '4', '5': '5' }
+      heating-water-water: { '1': '2', '2': '1', '3': '3', '4': '4', '5': '0' }
+      hot-water-air-water: { '1': '5', '2': '2', '3': '3', '4': '1', '5': '4' }
+      hot-water-brine-water: { '1': '1', '2': '2', '3': '3', '4': '4', '5': '5' }
+      hot-water-water-water: { '1': '2', '2': '1', '3': '3', '4': '4', '5': '0' }
+      cooling-air: { '1': '5', '2': '4', '3': '3', '4': '1', '5': '2' }
+      cooling-tower: { '1': '4', '2': '3', '3': '2', '4': '1', '5': '5' }
+  pas_aval:
+    unit: '1'
+    by: [machine, theta_aval]
+    table: Figures 141, 144, 147, 150, 153, 156, 159, 162 and 165
+    page: '834, 840, 845, 850, 856, 861, 866, 870, 873, 879'
+    meaning: 'how many rows lie between this row and the pivot: below 0 for colder water, above 0 for warmer water. The table is ours, read from the order of the rows'
+    values:
+      heating-air-water: { '30': '-2', '35': '-1', '45': '0', '50': '1' }
+      heating-air-water-hot: { '30': '-2', '35': '-1', '45': '0', '50': '1', '60': '2' }
+      heating-brine-water: { '30': '-2', '35': '-1', '45': '0', '50': '1' }
+      heating-brine-water-hot: { '30': '-2', '35': '-1', '45': '0', '50': '1', '60': '2' }
+      heating-water-water: { '30': '-2', '35': '-1', '45': '0', '50': '1', '60': '2' }
+      hot-water-air-water: { '30': '-4', '35': '-3', '45': '-2', '50': '-1', '60': '0' }
+      hot-water-brine-water: { '30': '-4', '35': '-3', '45': '-2', '50': '-1', '60': '0' }
+      hot-water-water-water: { '30': '-2', '35': '-1', '45': '0', '50': '1', '60': '2' }
+      cooling-air: { '4': '-1', '9.5': '0', '15': '1', '20.5': '2', '26': '3' }
+      cooling-tower: { '4': '-1', '9.5': '0', '15': '1', '20.5': '2', '26': '3' }
+  j_pivot:
+    unit: '1'
+    by: [machine]
+    table: Figures 141, 144, 147, 150, 153, 156, 159, 162 and 165
+    page: '834, 840, 845, 850, 856, 861, 866, 870, 873, 879'
+    meaning: number of the column with the pivot
+    values: { heating-air-water: '4', heating-air-water-hot: '4', heating-brine-water: '1', heating-brine-water-hot: '1', heating-water-water: '2', hot-water-air-water: '4', hot-water-brine-water: '1', hot-water-water-water: '2', cooling-air: '4', cooling-tower: '4' }
+  Cnnam_Pabs:
+    unit: '1'
+    by: [machine, column]
+    table: Figures 141, 144, 147, 150, 153, 156, 159, 162 and 165
+    page: '834, 840, 845, 850, 856, 861, 866, 870, 873, 879'
+    meaning: 'gas of a column divided by the gas of the next column on the way to the pivot. The 1 for the column of the pivot is ours, and so is the 0 for a column that does not exist'
+    values:
+      heating-air-water: { '1': '1', '2': '1.03', '3': '1.06', '4': '1', '5': '1' }
+      heating-air-water-hot: { '1': '1', '2': '1.03', '3': '1.06', '4': '1', '5': '1' }
+      heating-brine-water: { '1': '1', '2': '1', '3': '1', '4': '1', '5': '1' }
+      heating-brine-water-hot: { '1': '1', '2': '1', '3': '1', '4': '1', '5': '1' }
+      heating-water-water: { '1': '1', '2': '1', '3': '1', '4': '1', '5': '0' }
+      hot-water-air-water: { '1': '1', '2': '1.03', '3': '1.06', '4': '1', '5': '1' }
+      hot-water-brine-water: { '1': '1', '2': '1', '3': '1', '4': '1', '5': '1' }
+      hot-water-water-water: { '1': '1', '2': '1', '3': '1', '4': '1', '5': '0' }
+      cooling-air: { '1': '1.03', '2': '1.03', '3': '1.03', '4': '1', '5': '0.97' }
+      cooling-tower: { '1': '1', '2': '1', '3': '1', '4': '1', '5': '1' }
+  Cnnam_Paux:
+    unit: '1'
+    by: [machine, column]
+    table: Figures 142, 145, 148, 151, 154, 157, 160, 163 and 166
+    page: '835, 841, 846, 851, 857, 862, 867, 870, 874, 881'
+    meaning: 'the same for the electricity. Only a machine that cools with outdoor air uses less with a cooler source'
+    values:
+      heating-air-water: { '1': '1', '2': '1', '3': '1', '4': '1', '5': '1' }
+      heating-air-water-hot: { '1': '1', '2': '1', '3': '1', '4': '1', '5': '1' }
+      heating-brine-water: { '1': '1', '2': '1', '3': '1', '4': '1', '5': '1' }
+      heating-brine-water-hot: { '1': '1', '2': '1', '3': '1', '4': '1', '5': '1' }
+      heating-water-water: { '1': '1', '2': '1', '3': '1', '4': '1', '5': '0' }
+      hot-water-air-water: { '1': '1', '2': '1', '3': '1', '4': '1', '5': '1' }
+      hot-water-brine-water: { '1': '1', '2': '1', '3': '1', '4': '1', '5': '1' }
+      hot-water-water-water: { '1': '1', '2': '1', '3': '1', '4': '1', '5': '0' }
+      cooling-air: { '1': '0.9', '2': '0.9', '3': '0.9', '4': '1', '5': '1' }
+      cooling-tower: { '1': '1', '2': '1', '3': '1', '4': '1', '5': '1' }
+  part_min:
+    unit: '1'
+    by: [machine]
+    table: the lines on statut_Paux_pivot
+    page: '836, 841, 847, 852, 857, 863, 868, 870, 875, 881'
+    meaning: 'smallest electric power at the pivot that a declared value can give, as a share of the gas. For machines on water p. 857 refers to the procedure of the machine on outdoor air'
+    values: { heating-air-water: '0.0416', heating-air-water-hot: '0.0416', heating-brine-water: '0.0167', heating-brine-water-hot: '0.0167', heating-water-water: '0.0416', hot-water-air-water: '0.0416', hot-water-brine-water: '0.0167', hot-water-water-water: '0.0416', cooling-air: '0.0416', cooling-tower: '0.0167' }
+  part_def:
+    unit: '1'
+    by: [machine]
+    table: the lines on statut_Paux_pivot
+    page: '836, 841, 847, 852, 857, 863, 868, 870, 875, 881'
+    meaning: 'default for the electric power at the pivot, as a share of the gas'
+    values: { heating-air-water: '0.05', heating-air-water-hot: '0.05', heating-brine-water: '0.02', heating-brine-water-hot: '0.02', heating-water-water: '0.05', hot-water-air-water: '0.05', hot-water-brine-water: '0.02', hot-water-water-water: '0.05', cooling-air: '0.05', cooling-tower: '0.02' }
+  W_def:
+    unit: W
+    by: [machine]
+    table: the lines on statut_Paux_pivot
+    page: '836, 841, 847, 852, 857, 863, 868, 870, 875, 881'
+    meaning: 'lowest default for the electric power at the pivot'
+    values: { heating-air-water: '500', heating-air-water-hot: '500', heating-brine-water: '250', heating-brine-water-hot: '250', heating-water-water: '500', hot-water-air-water: '500', hot-water-brine-water: '250', hot-water-water-water: '500', cooling-air: '400', cooling-tower: '200' }
+
+inputs:
+  machine: { unit: choice, one_of: [heating-air-water, heating-air-water-hot, heating-brine-water, heating-brine-water-hot, heating-water-water, hot-water-air-water, hot-water-brine-water, hot-water-water-water, cooling-air, cooling-tower], meaning: 'type of machine and use, as in gas-absorption-heat-pump-gue-table' }
+  Statut_donnees: { unit: choice, one_of: [measured, none], meaning: 'whether certified or justified values exist: 1 is measured, 2 is none (p. 824)' }
+  Statut_Paux_pivot: { unit: choice, one_of: [declared, default], meaning: 'whether the maker declares the electric power at the pivot (1) or not (2) (p. 824). No effect if the electricity was measured. See the reading measured-gue-without-electricity' }
+  Val_Pabs: { unit: W, meaning: 'gas at the pivot, needed if Statut_donnees is none, printed ValPabspivot. There is no default for it, and it is used as it is (p. 830). No effect if Statut_donnees is measured, for example 0' }
+  Val_Paux: { unit: W, meaning: 'electric power at the pivot that the maker declares, before any correction, printed ValPauxchpivot or ValPauxfrpivot. No effect in the other cases, for example 0' }
+  M_aval: { unit: '1', meaning: 'number of rows for which values are entered. They are the first ones in the printed order (table rang_aval). No effect without measured values, for example 1' }
+  M_amont: { unit: '1', meaning: 'the same for the columns (table rang_amont)' }
+  theta_aval: { unit: choice, per: row, one_of: ['4', '9.5', '15', '20.5', '26', '30', '35', '45', '50', '60'], meaning: 'downstream temperature of the row in °C, in the same order as in gas-absorption-heat-pump-gue-table' }
+  Pabs_1: { unit: W, per: row, meaning: 'gas that the machine burns at full load at the temperature of this row and of column 1, measured, on the lower heating value (pp. 824 and 830). 0 if the cell is empty, or if the machine has no such column' }
+  Pabs_2: { unit: W, per: row, meaning: 'the same for column 2' }
+  Pabs_3: { unit: W, per: row, meaning: 'the same for column 3' }
+  Pabs_4: { unit: W, per: row, meaning: 'the same for column 4' }
+  Pabs_5: { unit: W, per: row, meaning: 'the same for column 5' }
+  Paux_1: { unit: W, per: row, meaning: 'electric power measured in the same cell, before any correction. 0 if the cell is empty, and everywhere if the electricity was not measured' }
+  Paux_2: { unit: W, per: row, meaning: 'the same for column 2' }
+  Paux_3: { unit: W, per: row, meaning: 'the same for column 3' }
+  Paux_4: { unit: W, per: row, meaning: 'the same for column 4' }
+  Paux_5: { unit: W, per: row, meaning: 'the same for column 5' }
+  COR_1: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'status of the values in column 1, printed ValCOR: certified (1), justified (2), or none for an empty cell (p. 829). It changes the electricity only. See the reading status-of-the-electricity' }
+  COR_2: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same for column 2' }
+  COR_3: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same for column 3' }
+  COR_4: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same for column 4' }
+  COR_5: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same for column 5' }
+
+equations:
+  rang_l:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      rang_aval[machine, theta_aval]
+    meaning: 'place of the row in the order in which rows are entered. The row of the pivot has 1'
+  pas_l:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      pas_aval[machine, theta_aval]
+    meaning: 'how many rows lie between this row and the pivot'
+  saisi_1:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      1 if Statut_donnees == 'measured' and rang_l <= M_aval and rang_amont[machine, '1'] <= M_amont else 0
+    meaning: '1 if the user must enter the cell of this row in column 1, and 0 if it must be empty'
+  saisi_2:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      1 if Statut_donnees == 'measured' and rang_l <= M_aval and rang_amont[machine, '2'] <= M_amont else 0
+    meaning: 'the same for column 2'
+  saisi_3:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      1 if Statut_donnees == 'measured' and rang_l <= M_aval and rang_amont[machine, '3'] <= M_amont else 0
+    meaning: 'the same for column 3'
+  saisi_4:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      1 if Statut_donnees == 'measured' and rang_l <= M_aval and rang_amont[machine, '4'] <= M_amont else 0
+    meaning: 'the same for column 4'
+  saisi_5:
+    unit: '1'
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      1 if Statut_donnees == 'measured' and rang_l <= M_aval and N_amont[machine] == 5 and rang_amont[machine, '5'] <= M_amont else 0
+    meaning: 'the same for column 5'
+  Pabs_p:
+    unit: W
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      Pabs_1 if j_pivot[machine] == 1 else (Pabs_2 if j_pivot[machine] == 2 else Pabs_4)
+    meaning: 'gas that was entered in the column of the pivot, or 0. The name is ours, like all names below that the page does not print'
+  Pabs_pivot:
+    unit: W
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      sum_over(row, Pabs_p if rang_l == 1 else 0 * Pabs_p) if Statut_donnees == 'measured' else Val_Pabs
+    meaning: 'gas at the pivot. The sum picks the row of the pivot. No correction applies, whatever its status (p. 830)'
+  Pabs_f1:
+    unit: W
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      sum_over(row, ((Pabs_p if Pabs_p > 0 else Pabs_pivot) if pas_l == -1 else 0 * Pabs_p))
+    meaning: 'gas in the column of the pivot, one row below the pivot, with colder water. 0 if there is no such row. All printed coefficients between two rows are 1, so an empty cell takes the value of the row before it'
+  Pabs_f2:
+    unit: W
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      sum_over(row, ((Pabs_p if Pabs_p > 0 else Pabs_f1) if pas_l == -2 else 0 * Pabs_p))
+    meaning: 'gas in the column of the pivot, two rows below'
+  Pabs_f3:
+    unit: W
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      sum_over(row, ((Pabs_p if Pabs_p > 0 else Pabs_f2) if pas_l == -3 else 0 * Pabs_p))
+    meaning: 'gas in the column of the pivot, three rows below'
+  Pabs_f4:
+    unit: W
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      sum_over(row, ((Pabs_p if Pabs_p > 0 else Pabs_f3) if pas_l == -4 else 0 * Pabs_p))
+    meaning: 'gas in the column of the pivot, four rows below'
+  Pabs_c1:
+    unit: W
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      sum_over(row, ((Pabs_p if Pabs_p > 0 else Pabs_pivot) if pas_l == 1 else 0 * Pabs_p))
+    meaning: 'gas in the column of the pivot, one row above the pivot, with warmer water'
+  Pabs_c2:
+    unit: W
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      sum_over(row, ((Pabs_p if Pabs_p > 0 else Pabs_c1) if pas_l == 2 else 0 * Pabs_p))
+    meaning: 'gas in the column of the pivot, two rows above'
+  Pabs_c3:
+    unit: W
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      sum_over(row, ((Pabs_p if Pabs_p > 0 else Pabs_c2) if pas_l == 3 else 0 * Pabs_p))
+    meaning: 'gas in the column of the pivot, three rows above'
+  Pabs_col:
+    unit: W
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      Pabs_pivot if pas_l == 0 else (Pabs_f1 if pas_l == -1 else (Pabs_f2 if pas_l == -2 else (Pabs_f3 if pas_l == -3 else (Pabs_f4 if pas_l == -4
+      else (Pabs_c1 if pas_l == 1 else (Pabs_c2 if pas_l == 2 else Pabs_c3))))))
+    meaning: 'gas of this row in the column of the pivot, which is completed first'
+  Pabs_g3:
+    unit: W
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      Pabs_3 if Pabs_3 > 0 else Pabs_col * Cnnam_Pabs[machine, '3']
+    meaning: 'gas in column 3 for a machine whose pivot is in column 4. No effect for other machines, as for the next one'
+  Pabs_g2:
+    unit: W
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      Pabs_col if j_pivot[machine] == 2 else (Pabs_2 if Pabs_2 > 0 else Pabs_g3 * Cnnam_Pabs[machine, '2'])
+    meaning: 'gas in column 2 for a machine whose pivot is in column 2 or 4'
+  Pabs_util_1:
+    unit: W
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      Pabs_col if j_pivot[machine] == 1 else (Pabs_1 if Pabs_1 > 0 else Pabs_g2 * Cnnam_Pabs[machine, '1'])
+    meaning: 'gas in column 1 at full load. An entered value is kept'
+  Pabs_util_2:
+    unit: W
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      Pabs_g2 if j_pivot[machine] != 1 else (Pabs_2 if Pabs_2 > 0 else Pabs_col * Cnnam_Pabs[machine, '2'])
+    meaning: 'the same for column 2'
+  Pabs_util_3:
+    unit: W
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      Pabs_g3 if j_pivot[machine] == 4 else (Pabs_3 if Pabs_3 > 0 else Pabs_util_2 * Cnnam_Pabs[machine, '3'])
+    meaning: 'the same for column 3. For outdoor air p. 835 tests ValCOP here, a name of the electric machines. ValPabs is meant, as in the lines around it'
+  Pabs_util_4:
+    unit: W
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      Pabs_col if j_pivot[machine] == 4 else (Pabs_4 if Pabs_4 > 0 else Pabs_util_3 * Cnnam_Pabs[machine, '4'])
+    meaning: 'the same for column 4'
+  Pabs_util_5:
+    unit: W
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '834 to 835, 840, 845 to 846, 850 to 851, 856, 861 to 862, 866 to 867, 870, 873 to 874, 879 to 880'
+    is: >
+      0 * Pabs_col if N_amont[machine] == 4 else (Pabs_5 if Pabs_5 > 0 else Pabs_util_4 * Cnnam_Pabs[machine, '5'])
+    meaning: 'the same for column 5. 0 if the machine has no such column'
+  elec_mesuree:
+    unit: '1'
+    basis: 'The four cases for the electricity, which have no number'
+    page: 830
+    is: >
+      1 if Statut_donnees == 'measured' and sum_over(row, 1 if Paux_1 + Paux_2 + Paux_3 + Paux_4 + Paux_5 > 0 else 0) > 0 else 0
+    meaning: '1 if the electricity was measured too. The name is ours. See the reading measured-gue-without-electricity'
+  Paux_corr_1:
+    unit: W
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '836, 875'
+    is: >
+      Paux_1 if COR_1 == 'certified' else f_justified * Paux_1
+    meaning: 'electric power that was entered in column 1, after the correction for its status, or 0 if the cell is empty'
+  Paux_corr_2:
+    unit: W
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '836, 875'
+    is: >
+      Paux_2 if COR_2 == 'certified' else f_justified * Paux_2
+    meaning: 'the same for column 2'
+  Paux_corr_3:
+    unit: W
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '836, 875'
+    is: >
+      Paux_3 if COR_3 == 'certified' else f_justified * Paux_3
+    meaning: 'the same for column 3'
+  Paux_corr_4:
+    unit: W
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '836, 875'
+    is: >
+      Paux_4 if COR_4 == 'certified' else f_justified * Paux_4
+    meaning: 'the same for column 4'
+  Paux_corr_5:
+    unit: W
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '836, 875'
+    is: >
+      Paux_5 if COR_5 == 'certified' else f_justified * Paux_5
+    meaning: 'the same for column 5'
+  Paux_p:
+    unit: W
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '836, 841 to 842, 847, 852, 858, 863, 868 to 869, 870, 875, 881 to 882'
+    is: >
+      Paux_corr_1 if j_pivot[machine] == 1 else (Paux_corr_2 if j_pivot[machine] == 2 else Paux_corr_4)
+    meaning: 'electric power that was entered in the column of the pivot, or 0. The name is ours, like all names below that the page does not print'
+  Paux_pivot:
+    unit: W
+    basis: 'The equations of each machine, which have no numbers'
+    page: '836, 841 to 842, 847, 852, 858, 863, 868 to 869, 870, 875, 881 to 882'
+    is: >
+      sum_over(row, Paux_p if rang_l == 1 else 0 * Paux_p) if elec_mesuree == 1
+      else (max(f_declared * Val_Paux, part_min[machine] * Pabs_pivot) if Statut_Paux_pivot == 'declared'
+      else max(W_def[machine], part_def[machine] * Pabs_pivot))
+    meaning: 'electric power at the pivot that the calculation uses. A declared value is raised, and never counts for less than a share of the gas'
+  Paux_f1:
+    unit: W
+    basis: 'The equations of each machine, which have no numbers'
+    page: '836, 841 to 842, 847, 852, 858, 863, 868 to 869, 870, 875, 881 to 882'
+    is: >
+      sum_over(row, ((Paux_p if Paux_p > 0 else Paux_pivot) if pas_l == -1 else 0 * Paux_p))
+    meaning: 'electric power in the column of the pivot, one row below the pivot, with colder water. 0 if there is no such row. All printed coefficients between two rows are 1, so an empty cell takes the value of the row before it. See the reading step-that-is-missing'
+  Paux_f2:
+    unit: W
+    basis: 'The equations of each machine, which have no numbers'
+    page: '836, 841 to 842, 847, 852, 858, 863, 868 to 869, 870, 875, 881 to 882'
+    is: >
+      sum_over(row, ((Paux_p if Paux_p > 0 else Paux_f1) if pas_l == -2 else 0 * Paux_p))
+    meaning: 'electric power in the column of the pivot, two rows below'
+  Paux_f3:
+    unit: W
+    basis: 'The equations of each machine, which have no numbers'
+    page: '836, 841 to 842, 847, 852, 858, 863, 868 to 869, 870, 875, 881 to 882'
+    is: >
+      sum_over(row, ((Paux_p if Paux_p > 0 else Paux_f2) if pas_l == -3 else 0 * Paux_p))
+    meaning: 'electric power in the column of the pivot, three rows below'
+  Paux_f4:
+    unit: W
+    basis: 'The equations of each machine, which have no numbers'
+    page: '836, 841 to 842, 847, 852, 858, 863, 868 to 869, 870, 875, 881 to 882'
+    is: >
+      sum_over(row, ((Paux_p if Paux_p > 0 else Paux_f3) if pas_l == -4 else 0 * Paux_p))
+    meaning: 'electric power in the column of the pivot, four rows below'
+  Paux_c1:
+    unit: W
+    basis: 'The equations of each machine, which have no numbers'
+    page: '836, 841 to 842, 847, 852, 858, 863, 868 to 869, 870, 875, 881 to 882'
+    is: >
+      sum_over(row, ((Paux_p if Paux_p > 0 else Paux_pivot) if pas_l == 1 else 0 * Paux_p))
+    meaning: 'electric power in the column of the pivot, one row above the pivot, with warmer water'
+  Paux_c2:
+    unit: W
+    basis: 'The equations of each machine, which have no numbers'
+    page: '836, 841 to 842, 847, 852, 858, 863, 868 to 869, 870, 875, 881 to 882'
+    is: >
+      sum_over(row, ((Paux_p if Paux_p > 0 else Paux_c1) if pas_l == 2 else 0 * Paux_p))
+    meaning: 'electric power in the column of the pivot, two rows above'
+  Paux_c3:
+    unit: W
+    basis: 'The equations of each machine, which have no numbers'
+    page: '836, 841 to 842, 847, 852, 858, 863, 868 to 869, 870, 875, 881 to 882'
+    is: >
+      sum_over(row, ((Paux_p if Paux_p > 0 else Paux_c2) if pas_l == 3 else 0 * Paux_p))
+    meaning: 'electric power in the column of the pivot, three rows above'
+  Paux_col:
+    unit: W
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '836, 841 to 842, 847, 852, 858, 863, 868 to 869, 870, 875, 881 to 882'
+    is: >
+      Paux_pivot if pas_l == 0 else (Paux_f1 if pas_l == -1 else (Paux_f2 if pas_l == -2 else (Paux_f3 if pas_l == -3 else (Paux_f4 if pas_l == -4
+      else (Paux_c1 if pas_l == 1 else (Paux_c2 if pas_l == 2 else Paux_c3))))))
+    meaning: 'electric power of this row in the column of the pivot, which is completed first'
+  Paux_g3:
+    unit: W
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '836, 841 to 842, 847, 852, 858, 863, 868 to 869, 870, 875, 881 to 882'
+    is: >
+      Paux_corr_3 if Paux_corr_3 > 0 else Paux_col * Cnnam_Paux[machine, '3']
+    meaning: 'electric power in column 3 for a machine whose pivot is in column 4. No effect for other machines, as for the next one'
+  Paux_g2:
+    unit: W
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '836, 841 to 842, 847, 852, 858, 863, 868 to 869, 870, 875, 881 to 882'
+    is: >
+      Paux_col if j_pivot[machine] == 2 else (Paux_corr_2 if Paux_corr_2 > 0 else Paux_g3 * Cnnam_Paux[machine, '2'])
+    meaning: 'electric power in column 2 for a machine whose pivot is in column 2 or 4'
+  Paux_util_1:
+    unit: W
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '836, 841 to 842, 847, 852, 858, 863, 868 to 869, 870, 875, 881 to 882'
+    is: >
+      Paux_col if j_pivot[machine] == 1 else (Paux_corr_1 if Paux_corr_1 > 0 else Paux_g2 * Cnnam_Paux[machine, '1'])
+    meaning: 'electric power in column 1 at full load. An entered value is kept, after its correction'
+  Paux_util_2:
+    unit: W
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '836, 841 to 842, 847, 852, 858, 863, 868 to 869, 870, 875, 881 to 882'
+    is: >
+      Paux_g2 if j_pivot[machine] != 1 else (Paux_corr_2 if Paux_corr_2 > 0 else Paux_col * Cnnam_Paux[machine, '2'])
+    meaning: 'the same for column 2'
+  Paux_util_3:
+    unit: W
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '836, 841 to 842, 847, 852, 858, 863, 868 to 869, 870, 875, 881 to 882'
+    is: >
+      Paux_g3 if j_pivot[machine] == 4 else (Paux_corr_3 if Paux_corr_3 > 0 else Paux_util_2 * Cnnam_Paux[machine, '3'])
+    meaning: 'the same for column 3'
+  Paux_util_4:
+    unit: W
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '836, 841 to 842, 847, 852, 858, 863, 868 to 869, 870, 875, 881 to 882'
+    is: >
+      Paux_col if j_pivot[machine] == 4 else (Paux_corr_4 if Paux_corr_4 > 0 else Paux_util_3 * Cnnam_Paux[machine, '4'])
+    meaning: 'the same for column 4'
+  Paux_util_5:
+    unit: W
+    per: row
+    basis: 'The equations of each machine, which have no numbers'
+    page: '836, 841 to 842, 847, 852, 858, 863, 868 to 869, 870, 875, 881 to 882'
+    is: >
+      0 * Paux_col if N_amont[machine] == 4 else (Paux_corr_5 if Paux_corr_5 > 0 else Paux_util_4 * Cnnam_Paux[machine, '5'])
+    meaning: 'the same for column 5. 0 if the machine has no such column'
+
+outputs: [Pabs_pivot, Paux_pivot, Pabs_util_1, Pabs_util_2, Pabs_util_3, Pabs_util_4, Pabs_util_5, Paux_util_1, Paux_util_2, Paux_util_3, Paux_util_4, Paux_util_5]
+
+readings:
+  electricity-of-a-machine-on-water:
+    kind: wording
+    question: Does a machine between water and water use as much electricity by default as one with outdoor air?
+    where: Page 857, which refers to the procedure of the machine on outdoor air
+    options:
+      as-on-outdoor-air:
+        says: Yes, 5 percent of the gas and at least 500 W.
+      as-on-brine:
+        says: No, 2 percent of the gas and at least 250 W, like the other machines without a fan for heating (p. 847). This is not calculated here.
+        effect: not-calculated
+    chosen: as-on-outdoor-air
+    because: The page names the procedure to follow. The result is odd, because the machine has no fan. A machine that burns 20 kW gets 1000 W instead of 400 W. For cooling with a tower p. 881 has the small numbers.
+    status: The text itself settles it. No official answer known.
+  gas-and-electricity-in-summer:
+    kind: wording
+    question: Where does a value for hot water go that was measured with a source warmer than the table?
+    where: The sentences on hot water all year, pp. 861, 863, 866 and 868
+    options:
+      in-the-last-column:
+        says: It takes the place of the value in the last column, for the gas and the electricity as for the GUE. Enter it there.
+      a-column-of-its-own:
+        says: The tables get a sixth column at that temperature. This is not calculated here.
+        effect: not-calculated
+    chosen: in-the-last-column
+    because: >
+      The pages say of both what p. 860 says of the GUE. Replace the three together, or a GUE for 35 °C stands beside the gas for 20 °C.
+      For brine these pages name a column at 20 °C, but its last column is at 17.5 °C, and p. 865 names that one for the GUE. The input decides, so no formula changes.
+    status: The text itself settles it. No official answer known.
+  measured-gue-without-electricity:
+    kind: gap
+    question: What electricity does a machine use whose GUE and gas were measured, but not its electricity?
+    where: Page 830, which asks for the gas beside each measured GUE, and Statut_Paux_pivot on p. 824
+    options:
+      default-for-the-electricity:
+        says: A declared value or the default at the pivot, with the gas that was measured there.
+      refused:
+        says: No result. Measured values are complete, or the machine counts as not measured.
+        effect: elsewhere
+        in: caller
+    chosen: default-for-the-electricity
+    because: >
+      Page 824 gives the electricity at the pivot a status of its own, and p. 830 lists its four cases by themselves. Page 836 uses that status only without measured values. With a measured GUE and no measured electricity its lines leave the pivot, and with it all other cells, at 0 W. A machine that needs no electricity at work is not what the page means, so we go on with the status at the pivot. Page 830 asks for the gas beside a measured GUE, and not for the electricity.
+    status: No official answer known.
+  step-that-is-missing:
+    kind: gap
+    question: Which electric power has a machine on brine for high temperatures in the row at 60 °C, if it was not measured?
+    where: ValPaux(1,5), which no line on p. 852 fills, with Figure 151, p. 851
+    options:
+      as-the-other-rows:
+        says: That of the row at 50 °C, with the coefficient 1 that the figure prints beside the row.
+      nothing:
+        says: Nothing. The cell stays 0, and with it the whole row, so the machine uses no electricity with water at 60 °C.
+        sets:
+          Paux_c2: "sum_over(row, ((Paux_p if Paux_p > 0 or machine == 'heating-brine-water-hot' else Paux_c1) if pas_l == 2 else 0 * Paux_p))"
+    chosen: as-the-other-rows
+    because: >
+      Page 852 fills the rows at 30, 35 and 50 °C and stops there. Without the fifth line the electricity falls to 0 between 50 and 60 °C, which is impossible for a machine with a burner and a pump.
+      Figure 151 has the row and prints its coefficient. The same step for the gas of this machine is on p. 851, and for the electricity of the other machines with a row at 60 °C on pp. 842 and 858.
+    in_2012: The same line is missing (p. 823).
+    status: Shown from the figure. No official correction known.
+  names-in-the-lines-for-the-gas:
+    kind: error
+    question: What do the lines for the gas test where they name ValCOP?
+    where: The lines for the row of each column, pp. 835, 840 and 846
+    options:
+      the-gas:
+        says: Whether the cell for the gas is empty.
+      not-defined:
+        says: ValCOP, as printed. This sheet has no such table, so it cannot be calculated.
+        effect: not-calculated
+    chosen: the-gas
+    because: The lines fill ValPabs, and all lines beside them test the cell that they fill. ValCOP is the table of the electric machines (8.23), from which this passage seems to be copied.
+    status: Shown from the page itself. No official correction known.
+  status-of-the-electricity:
+    kind: wording
+    question: Has the electric power a status of its own in each cell, or that of the GUE?
+    where: ValCOR in the lines on ValPaux, pp. 836 and 875, with pp. 829 and 830
+    options:
+      that-of-the-gue:
+        says: That of the GUE. Both use the matrix ValCOR.
+      its-own:
+        says: Its own. Then pass that status here, whatever the GUE has.
+        effect: elsewhere
+        in: caller
+    chosen: that-of-the-gue
+    because: >
+      The nomenclature has one matrix ValCOR, and the lines for the electric power read it too. Page 829 describes it for the performances. Page 830 says that data and corrections for the electricity follow the same principle, which could also mean a matrix of the same kind. One test measures both. The input decides, so no formula changes.
+      The two lines have lost the number of the status after the equals sign, as those for the GUE. See the reading numbers-of-the-status in gas-absorption-heat-pump-gue-table.
+    status: No official answer known.
+  default-against-a-declared-value:
+    kind: wording
+    question: Can a declared electric power count for less than the default?
+    where: The two lines on statut_Paux_pivot, pp. 836 and 875
+    options:
+      as-printed:
+        says: Yes. It is raised by a fifth, and the only floor is a share of the gas.
+      never-less:
+        says: No. The default is the least that can count.
+        sets:
+          Paux_pivot: >
+            sum_over(row, Paux_p if rang_l == 1 else 0 * Paux_p) if elec_mesuree == 1
+            else (max(f_declared * Val_Paux, W_def[machine], part_def[machine] * Pabs_pivot) if Statut_Paux_pivot == 'declared'
+            else max(W_def[machine], part_def[machine] * Pabs_pivot))
+    chosen: as-printed
+    because: >
+      The page has a floor for each case. For outdoor air the one of a declared value, 0.0416 times the gas, is the default share 0.05 divided by 1.2. So a declared value can win over the default, as it can for the GUE. For a small machine with 10 kW of gas the floor is 416 W and the default 500 W.
+    status: The equations settle it. No official answer known.
+
+domain:
+  - { require: 'count(row) == N_aval[machine]', because: 'the list holds all rows of the printed table, also the empty ones' }
+  - { require: distinct(rang_l), because: 'each row must be there once. A temperature that is not in the printed table of this machine has no rank and is refused' }
+  - { require: "M_aval == floor(M_aval) and M_aval >= 1 and M_aval <= N_aval[machine]", because: 'it counts rows, and the pivot is always there' }
+  - { require: "M_amont == floor(M_amont) and M_amont >= 1 and M_amont <= N_amont[machine]", because: 'it counts columns, and the pivot is always there' }
+  - { require: Val_Pabs >= 0 and Val_Paux >= 0, because: 'the machine burns gas and uses electricity, and makes neither' }
+  - { require: "Val_Pabs > 0 or Statut_donnees == 'measured'", because: 'the gas at the pivot has no default (p. 830)' }
+  - { require: "(Pabs_1 > 0 and (Paux_1 > 0 or elec_mesuree == 0) and COR_1 != 'none') if saisi_1 == 1 else (Pabs_1 == 0 and Paux_1 == 0 and COR_1 == 'none')", per: row, because: 'measured values fill complete rows and columns in the printed order, and all other cells are empty (pp. 829 and 830)' }
+  - { require: "(Pabs_2 > 0 and (Paux_2 > 0 or elec_mesuree == 0) and COR_2 != 'none') if saisi_2 == 1 else (Pabs_2 == 0 and Paux_2 == 0 and COR_2 == 'none')", per: row, because: 'the same for column 2' }
+  - { require: "(Pabs_3 > 0 and (Paux_3 > 0 or elec_mesuree == 0) and COR_3 != 'none') if saisi_3 == 1 else (Pabs_3 == 0 and Paux_3 == 0 and COR_3 == 'none')", per: row, because: 'the same for column 3' }
+  - { require: "(Pabs_4 > 0 and (Paux_4 > 0 or elec_mesuree == 0) and COR_4 != 'none') if saisi_4 == 1 else (Pabs_4 == 0 and Paux_4 == 0 and COR_4 == 'none')", per: row, because: 'the same for column 4' }
+  - { require: "(Pabs_5 > 0 and (Paux_5 > 0 or elec_mesuree == 0) and COR_5 != 'none') if saisi_5 == 1 else (Pabs_5 == 0 and Paux_5 == 0 and COR_5 == 'none')", per: row, because: 'the same for column 5' }
+
+properties:
+  - name: entered gas is used as it is
+    per: row
+    true: >
+      (Pabs_1 == 0 or Pabs_util_1 == Pabs_1) and (Pabs_2 == 0 or Pabs_util_2 == Pabs_2) and (Pabs_3 == 0 or Pabs_util_3 == Pabs_3) and (Pabs_4 == 0 or Pabs_util_4 == Pabs_4) and (Pabs_5 == 0 or Pabs_util_5 == Pabs_5)
+  - name: a certified electric power is used as it is, and a justified one counts for a tenth more
+    per: row
+    true: >
+      (Paux_1 == 0 or 10 * Paux_util_1 == (10 if COR_1 == 'certified' else 11) * Paux_1) and (Paux_2 == 0 or 10 * Paux_util_2 == (10 if COR_2 == 'certified' else 11) * Paux_2) and (Paux_3 == 0 or 10 * Paux_util_3 == (10 if COR_3 == 'certified' else 11) * Paux_3) and (Paux_4 == 0 or 10 * Paux_util_4 == (10 if COR_4 == 'certified' else 11) * Paux_4) and (Paux_5 == 0 or 10 * Paux_util_5 == (10 if COR_5 == 'certified' else 11) * Paux_5)
+  - name: the pivot stands in its own cell of both tables
+    per: row
+    when: rang_l == 1
+    true: Pabs_pivot == (Pabs_util_1 if j_pivot[machine] == 1 else (Pabs_util_2 if j_pivot[machine] == 2 else Pabs_util_4)) and Paux_pivot == (Paux_util_1 if j_pivot[machine] == 1 else (Paux_util_2 if j_pivot[machine] == 2 else Paux_util_4))
+  - name: every cell of the printed tables is filled
+    per: row
+    true: >
+      Pabs_util_1 > 0 and Pabs_util_2 > 0 and Pabs_util_3 > 0 and Pabs_util_4 > 0 and (Pabs_util_5 > 0) == (N_amont[machine] == 5)
+      and Paux_util_1 > 0 and Paux_util_2 > 0 and Paux_util_3 > 0 and Paux_util_4 > 0 and (Paux_util_5 > 0) == (N_amont[machine] == 5)
+  - name: without measured values the powers do not depend on the temperature of the water
+    per: row
+    when: Statut_donnees == 'none'
+    true: Pabs_col == Pabs_pivot and Paux_col == Paux_pivot
+  - name: without measured values a machine that heats uses the same electricity in every cell
+    per: row
+    when: "Statut_donnees == 'none' and machine != 'cooling-air'"
+    true: Paux_util_1 == Paux_pivot and Paux_util_2 == Paux_pivot and Paux_util_3 == Paux_pivot and Paux_util_4 == Paux_pivot
+  - name: a declared electric power is raised by a fifth or more
+    when: "elec_mesuree == 0 and Statut_Paux_pivot == 'declared'"
+    true: 5 * Paux_pivot >= 6 * Val_Paux and (5 * Paux_pivot == 6 * Val_Paux or Paux_pivot == part_min[machine] * Pabs_pivot)
+  - name: with measured values a machine of twice the size uses twice as much of both
+    when: elec_mesuree == 1
+    scale: { by: '2', of: [Pabs_1, Paux_1, Pabs_2, Paux_2, Pabs_3, Paux_3, Pabs_4, Paux_4, Pabs_5, Paux_5], grows: [Pabs_pivot, Paux_pivot, Pabs_util_1, Pabs_util_2, Pabs_util_3, Pabs_util_4, Pabs_util_5, Paux_util_1, Paux_util_2, Paux_util_3, Paux_util_4, Paux_util_5] }
+  - name: more gas or more electricity at the pivot never lowers a cell
+    rises: { by: '500', of: [Val_Pabs, Val_Paux] }
+  - name: what the maker declares has no effect beside measured values
+    when: elec_mesuree == 1
+    scale: { by: '3', of: [Val_Pabs, Val_Paux] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed.

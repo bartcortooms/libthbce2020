@@ -1,6 +1,6 @@
 {
  "component": "bbio-ventilation-flows",
- "version": "0.1.3",
+ "version": "0.1.4",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -15,7 +15,8 @@
     "q_spec_rep_conv_pointe": 165.0,
     "q_spec_rep_conv_base": 65.0,
     "q_spec_souffle_conv_pointe": 156.0,
-    "q_spec_souffle_conv_base": 62.0
+    "q_spec_souffle_conv_base": 62.0,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 69.8333333333333,
@@ -33,7 +34,8 @@
     "q_spec_rep_conv_pointe": 165.0,
     "q_spec_rep_conv_base": 65.0,
     "q_spec_souffle_conv_pointe": 156.0,
-    "q_spec_souffle_conv_base": 62.0
+    "q_spec_souffle_conv_base": 62.0,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 69.8333333333333,
@@ -51,7 +53,8 @@
     "q_spec_rep_conv_pointe": 135.0,
     "q_spec_rep_conv_base": 48.75,
     "q_spec_souffle_conv_pointe": 135.0,
-    "q_spec_souffle_conv_base": 48.75
+    "q_spec_souffle_conv_base": 48.75,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 55.9375,
@@ -69,7 +72,8 @@
     "q_spec_rep_conv_pointe": 135.0,
     "q_spec_rep_conv_base": 48.75,
     "q_spec_souffle_conv_pointe": 135.0,
-    "q_spec_souffle_conv_base": 48.75
+    "q_spec_souffle_conv_base": 48.75,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 55.9375,
@@ -90,7 +94,8 @@
     "q_spec_rep_conv_pointe": 165.0,
     "q_spec_rep_conv_base": 65.0,
     "q_spec_souffle_conv_pointe": 156.0,
-    "q_spec_souffle_conv_base": 62.0
+    "q_spec_souffle_conv_base": 62.0,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 156.0,
@@ -111,7 +116,8 @@
     "q_spec_rep_conv_pointe": 165.0,
     "q_spec_rep_conv_base": 65.0,
     "q_spec_souffle_conv_pointe": 156.0,
-    "q_spec_souffle_conv_base": 62.0
+    "q_spec_souffle_conv_base": 62.0,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 62.0,
@@ -129,7 +135,8 @@
     "q_spec_rep_conv_pointe": 110.0,
     "q_spec_rep_conv_base": 0.0,
     "q_spec_souffle_conv_pointe": 70.0,
-    "q_spec_souffle_conv_base": 25.0
+    "q_spec_souffle_conv_base": 25.0,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 28.75,
@@ -147,7 +154,8 @@
     "q_spec_rep_conv_pointe": 125.0,
     "q_spec_rep_conv_base": 37.818181818182,
     "q_spec_souffle_conv_pointe": 0,
-    "q_spec_souffle_conv_base": 0
+    "q_spec_souffle_conv_base": 0,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 0.0,
@@ -165,7 +173,8 @@
     "q_spec_rep_conv_pointe": 125.0,
     "q_spec_rep_conv_base": 40.521739130435,
     "q_spec_souffle_conv_pointe": 0,
-    "q_spec_souffle_conv_base": 0
+    "q_spec_souffle_conv_base": 0,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 0.0,
@@ -183,7 +192,8 @@
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
-    "q_spec_souffle_conv_base": 0
+    "q_spec_souffle_conv_base": 0,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 2002.0,
@@ -201,7 +211,8 @@
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
-    "q_spec_souffle_conv_base": 0
+    "q_spec_souffle_conv_base": 0,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 210.21,
@@ -219,7 +230,8 @@
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
-    "q_spec_souffle_conv_base": 0
+    "q_spec_souffle_conv_base": 0,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 480.0,
@@ -237,7 +249,8 @@
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
-    "q_spec_souffle_conv_base": 0
+    "q_spec_souffle_conv_base": 0,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 60.0,
@@ -255,7 +268,8 @@
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
-    "q_spec_souffle_conv_base": 0
+    "q_spec_souffle_conv_base": 0,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 2521.8,
@@ -273,7 +287,8 @@
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
-    "q_spec_souffle_conv_base": 0
+    "q_spec_souffle_conv_base": 0,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 133.095,
@@ -291,7 +306,8 @@
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
-    "q_spec_souffle_conv_base": 0
+    "q_spec_souffle_conv_base": 0,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 2878.75,
@@ -309,7 +325,8 @@
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
-    "q_spec_souffle_conv_base": 0
+    "q_spec_souffle_conv_base": 0,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 232.75,
@@ -327,7 +344,8 @@
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
-    "q_spec_souffle_conv_base": 0
+    "q_spec_souffle_conv_base": 0,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 48.0,
@@ -345,7 +363,8 @@
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
-    "q_spec_souffle_conv_base": 0
+    "q_spec_souffle_conv_base": 0,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 60.0,
@@ -363,7 +382,8 @@
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
-    "q_spec_souffle_conv_base": 0
+    "q_spec_souffle_conv_base": 0,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 170.0,
@@ -381,7 +401,8 @@
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
-    "q_spec_souffle_conv_base": 0
+    "q_spec_souffle_conv_base": 0,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 187.0,
@@ -399,7 +420,8 @@
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
-    "q_spec_souffle_conv_base": 0
+    "q_spec_souffle_conv_base": 0,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 888.0,
@@ -417,7 +439,8 @@
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
-    "q_spec_souffle_conv_base": 0
+    "q_spec_souffle_conv_base": 0,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 60.0,
@@ -435,11 +458,100 @@
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
-    "q_spec_souffle_conv_base": 0
+    "q_spec_souffle_conv_base": 0,
+    "Dugd_projet": 14
    },
    "expect": {
     "q_spec_souffle": 60.0,
     "q_spec_repris": -60.0
+   }
+  },
+  {
+   "id": "two-commands-for-all-outlets",
+   "origin": "evaluator",
+   "why": "28 of 168 hours at 180 and the rest at 105 m³/h: 105 + 75 / 6 = 117.5",
+   "readings": {
+    "hours-at-the-high-flow": "hours-added"
+   },
+   "given": {
+    "Usage_number": "1",
+    "SREF_gr": 120,
+    "I_vent": 1,
+    "Dugd_projet": 28,
+    "q_spec_rep_conv_pointe": 180,
+    "q_spec_rep_conv_base": 105,
+    "q_spec_souffle_conv_pointe": 180,
+    "q_spec_souffle_conv_base": 105
+   },
+   "expect": {
+    "q_spec_repris": -117.5,
+    "q_spec_souffle": 117.5
+   }
+  },
+  {
+   "id": "high-flow-with-a-timer",
+   "origin": "evaluator",
+   "why": "7 of 168 hours: 105 + 75 / 24 = 108.125",
+   "readings": {
+    "hours-at-the-high-flow": "as-installed"
+   },
+   "given": {
+    "Usage_number": "1",
+    "SREF_gr": 120,
+    "I_vent": 1,
+    "Dugd_projet": 7,
+    "q_spec_rep_conv_pointe": 180,
+    "q_spec_rep_conv_base": 105,
+    "q_spec_souffle_conv_pointe": 180,
+    "q_spec_souffle_conv_base": 105
+   },
+   "expect": {
+    "q_spec_repris": -108.125,
+    "q_spec_souffle": 108.125
+   }
+  },
+  {
+   "id": "never-the-high-flow",
+   "origin": "evaluator",
+   "why": "0 hours: the normal flow of 105",
+   "readings": {
+    "hours-at-the-high-flow": "as-installed"
+   },
+   "given": {
+    "Usage_number": "1",
+    "SREF_gr": 120,
+    "I_vent": 1,
+    "Dugd_projet": 0,
+    "q_spec_rep_conv_pointe": 180,
+    "q_spec_rep_conv_base": 105,
+    "q_spec_souffle_conv_pointe": 180,
+    "q_spec_souffle_conv_base": 105
+   },
+   "expect": {
+    "q_spec_repris": -105,
+    "q_spec_souffle": 105
+   }
+  },
+  {
+   "id": "always-the-high-flow",
+   "origin": "evaluator",
+   "why": "all 168 hours: 180",
+   "readings": {
+    "hours-at-the-high-flow": "as-installed"
+   },
+   "given": {
+    "Usage_number": "1",
+    "SREF_gr": 120,
+    "I_vent": 1,
+    "Dugd_projet": 168,
+    "q_spec_rep_conv_pointe": 180,
+    "q_spec_rep_conv_base": 105,
+    "q_spec_souffle_conv_pointe": 180,
+    "q_spec_souffle_conv_base": 105
+   },
+   "expect": {
+    "q_spec_repris": -180,
+    "q_spec_souffle": 180
    }
   },
   {
@@ -449,6 +561,7 @@
     "Usage_number": "1",
     "SREF_gr": 120,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 180,
     "q_spec_rep_conv_base": 105,
     "q_spec_souffle_conv_pointe": 180,
@@ -467,6 +580,7 @@
     "q_souffle_max": 180,
     "q_rep_min": -105,
     "q_souffle_min": 105,
+    "heures": 14,
     "q_rep_regul": -111.25,
     "q_souffle_regul": 111.25,
     "q_rep_dep": -111.25,
@@ -480,6 +594,7 @@
     "Usage_number": "1",
     "SREF_gr": 120,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 180,
     "q_spec_rep_conv_base": 105,
     "q_spec_souffle_conv_pointe": 180,
@@ -498,6 +613,7 @@
     "q_souffle_max": 180,
     "q_rep_min": -105,
     "q_souffle_min": 105,
+    "heures": 14,
     "q_rep_regul": -111.25,
     "q_souffle_regul": 111.25,
     "q_rep_dep": -111.25,
@@ -511,6 +627,7 @@
     "Usage_number": "2",
     "SREF_gr": 65,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 150,
     "q_spec_rep_conv_base": 90,
     "q_spec_souffle_conv_pointe": 150,
@@ -529,6 +646,7 @@
     "q_souffle_max": 150,
     "q_rep_min": -90,
     "q_souffle_min": 90,
+    "heures": 14,
     "q_rep_regul": -95,
     "q_souffle_regul": 95,
     "q_rep_dep": -95,
@@ -542,6 +660,7 @@
     "Usage_number": "1",
     "SREF_gr": 120,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 30,
     "q_spec_rep_conv_base": 30,
     "q_spec_souffle_conv_pointe": 90,
@@ -560,6 +679,7 @@
     "q_souffle_max": 90,
     "q_rep_min": -30,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -30,
     "q_souffle_regul": 62.5,
     "q_rep_dep": -30,
@@ -573,6 +693,7 @@
     "Usage_number": "1",
     "SREF_gr": 120,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -591,6 +712,7 @@
     "q_souffle_max": 0,
     "q_rep_min": 0,
     "q_souffle_min": 0,
+    "heures": 14,
     "q_rep_regul": 0,
     "q_souffle_regul": 0,
     "q_rep_dep": 0,
@@ -604,6 +726,7 @@
     "Usage_number": "1",
     "SREF_gr": 120,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 80,
     "q_spec_rep_conv_base": 100,
     "q_spec_souffle_conv_pointe": 80,
@@ -622,6 +745,7 @@
     "q_souffle_max": 80,
     "q_rep_min": -100,
     "q_souffle_min": 100,
+    "heures": 14,
     "q_rep_regul": -98.33333333333333,
     "q_souffle_regul": 98.33333333333333,
     "q_rep_dep": -98.33333333333333,
@@ -635,6 +759,7 @@
     "Usage_number": "3",
     "SREF_gr": 200,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -653,6 +778,7 @@
     "q_souffle_max": 800,
     "q_rep_min": -84,
     "q_souffle_min": 84,
+    "heures": 14,
     "q_rep_regul": -800,
     "q_souffle_regul": 800,
     "q_rep_dep": -800,
@@ -666,6 +792,7 @@
     "Usage_number": "3",
     "SREF_gr": 200,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -684,6 +811,7 @@
     "q_souffle_max": 800,
     "q_rep_min": -84,
     "q_souffle_min": 84,
+    "heures": 14,
     "q_rep_regul": -84,
     "q_souffle_regul": 84,
     "q_rep_dep": -84,
@@ -697,6 +825,7 @@
     "Usage_number": "3",
     "SREF_gr": 142,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -715,6 +844,7 @@
     "q_souffle_max": 568,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -60,
     "q_souffle_regul": 60,
     "q_rep_dep": -60,
@@ -728,6 +858,7 @@
     "Usage_number": "3",
     "SREF_gr": 10,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -746,6 +877,7 @@
     "q_souffle_max": 40,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -40,
     "q_souffle_regul": 40,
     "q_rep_dep": -40,
@@ -759,6 +891,7 @@
     "Usage_number": "3",
     "SREF_gr": 10,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -777,6 +910,7 @@
     "q_souffle_max": 40,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -60,
     "q_souffle_regul": 60,
     "q_rep_dep": -60,
@@ -790,6 +924,7 @@
     "Usage_number": "17",
     "SREF_gr": 300,
     "I_vent": 0.4,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -808,6 +943,7 @@
     "q_souffle_max": 1110,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -1110,
     "q_souffle_regul": 1110,
     "q_rep_dep": -1110,
@@ -821,6 +957,7 @@
     "Usage_number": "4",
     "SREF_gr": 300,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 500,
     "q_spec_rep_conv_base": 400,
     "q_spec_souffle_conv_pointe": 300,
@@ -839,6 +976,7 @@
     "q_souffle_max": 2160,
     "q_rep_min": -114,
     "q_souffle_min": 114,
+    "heures": 14,
     "q_rep_regul": -2160,
     "q_souffle_regul": 2160,
     "q_rep_dep": -2160,
@@ -852,6 +990,7 @@
     "Usage_number": "3",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -870,6 +1009,7 @@
     "q_souffle_max": 4000,
     "q_rep_min": -420,
     "q_souffle_min": 420,
+    "heures": 14,
     "q_rep_regul": -4000,
     "q_souffle_regul": 4000,
     "q_rep_dep": -4000,
@@ -883,6 +1023,7 @@
     "Usage_number": "4",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -901,6 +1042,7 @@
     "q_souffle_max": 7200,
     "q_rep_min": -380,
     "q_souffle_min": 380,
+    "heures": 14,
     "q_rep_regul": -7200,
     "q_souffle_regul": 7200,
     "q_rep_dep": -7200,
@@ -914,6 +1056,7 @@
     "Usage_number": "5",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -932,6 +1075,7 @@
     "q_souffle_max": 4700,
     "q_rep_min": -380,
     "q_souffle_min": 380,
+    "heures": 14,
     "q_rep_regul": -4700,
     "q_souffle_regul": 4700,
     "q_rep_dep": -4700,
@@ -945,6 +1089,7 @@
     "Usage_number": "6",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -963,6 +1108,7 @@
     "q_souffle_max": 5600,
     "q_rep_min": -460,
     "q_souffle_min": 460,
+    "heures": 14,
     "q_rep_regul": -5600,
     "q_souffle_regul": 5600,
     "q_rep_dep": -5600,
@@ -976,6 +1122,7 @@
     "Usage_number": "7",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -994,6 +1141,7 @@
     "q_souffle_max": 7400,
     "q_rep_min": -600,
     "q_souffle_min": 600,
+    "heures": 14,
     "q_rep_regul": -7400,
     "q_souffle_regul": 7400,
     "q_rep_dep": -7400,
@@ -1007,6 +1155,7 @@
     "Usage_number": "8",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1025,6 +1174,7 @@
     "q_souffle_max": 3000,
     "q_rep_min": -3000,
     "q_souffle_min": 3000,
+    "heures": 14,
     "q_rep_regul": -3000,
     "q_souffle_regul": 3000,
     "q_rep_dep": -3000,
@@ -1038,6 +1188,7 @@
     "Usage_number": "9",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1056,6 +1207,7 @@
     "q_souffle_max": 2000,
     "q_rep_min": -2200,
     "q_souffle_min": 2200,
+    "heures": 14,
     "q_rep_regul": -2000,
     "q_souffle_regul": 2000,
     "q_rep_dep": -2000,
@@ -1069,6 +1221,7 @@
     "Usage_number": "10",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1087,6 +1240,7 @@
     "q_souffle_max": 8000,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -8000,
     "q_souffle_regul": 8000,
     "q_rep_dep": -8000,
@@ -1100,6 +1254,7 @@
     "Usage_number": "11",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1118,6 +1273,7 @@
     "q_souffle_max": 7000,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -7000,
     "q_souffle_regul": 7000,
     "q_rep_dep": -7000,
@@ -1131,6 +1287,7 @@
     "Usage_number": "12",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1149,6 +1306,7 @@
     "q_souffle_max": 4700,
     "q_rep_min": -750,
     "q_souffle_min": 750,
+    "heures": 14,
     "q_rep_regul": -4700,
     "q_souffle_regul": 4700,
     "q_rep_dep": -4700,
@@ -1162,6 +1320,7 @@
     "Usage_number": "13",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1180,6 +1339,7 @@
     "q_souffle_max": 10000,
     "q_rep_min": -500,
     "q_souffle_min": 500,
+    "heures": 14,
     "q_rep_regul": -10000,
     "q_souffle_regul": 10000,
     "q_rep_dep": -10000,
@@ -1193,6 +1353,7 @@
     "Usage_number": "14",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1211,6 +1372,7 @@
     "q_souffle_max": 10000,
     "q_rep_min": -500,
     "q_souffle_min": 500,
+    "heures": 14,
     "q_rep_regul": -10000,
     "q_souffle_regul": 10000,
     "q_rep_dep": -10000,
@@ -1224,6 +1386,7 @@
     "Usage_number": "15",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1242,6 +1405,7 @@
     "q_souffle_max": 10000,
     "q_rep_min": -500,
     "q_souffle_min": 500,
+    "heures": 14,
     "q_rep_regul": -10000,
     "q_souffle_regul": 10000,
     "q_rep_dep": -10000,
@@ -1255,6 +1419,7 @@
     "Usage_number": "16",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1273,6 +1438,7 @@
     "q_souffle_max": 10000,
     "q_rep_min": -500,
     "q_souffle_min": 500,
+    "heures": 14,
     "q_rep_regul": -10000,
     "q_souffle_regul": 10000,
     "q_rep_dep": -10000,
@@ -1286,6 +1452,7 @@
     "Usage_number": "17",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1304,6 +1471,7 @@
     "q_souffle_max": 3700,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -3700,
     "q_souffle_regul": 3700,
     "q_rep_dep": -3700,
@@ -1317,6 +1485,7 @@
     "Usage_number": "18",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1335,6 +1504,7 @@
     "q_souffle_max": 6700,
     "q_rep_min": -6700,
     "q_souffle_min": 6700,
+    "heures": 14,
     "q_rep_regul": -6700,
     "q_souffle_regul": 6700,
     "q_rep_dep": -6700,
@@ -1348,6 +1518,7 @@
     "Usage_number": "19",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1366,6 +1537,7 @@
     "q_souffle_max": 4500,
     "q_rep_min": -4500,
     "q_souffle_min": 4500,
+    "heures": 14,
     "q_rep_regul": -4500,
     "q_souffle_regul": 4500,
     "q_rep_dep": -4500,
@@ -1379,6 +1551,7 @@
     "Usage_number": "20",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1397,6 +1570,7 @@
     "q_souffle_max": 4500,
     "q_rep_min": -4500,
     "q_souffle_min": 4500,
+    "heures": 14,
     "q_rep_regul": -4500,
     "q_souffle_regul": 4500,
     "q_rep_dep": -4500,
@@ -1410,6 +1584,7 @@
     "Usage_number": "21",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1428,6 +1603,7 @@
     "q_souffle_max": 4500,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -4500,
     "q_souffle_regul": 4500,
     "q_rep_dep": -4500,
@@ -1441,6 +1617,7 @@
     "Usage_number": "22",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1459,6 +1636,7 @@
     "q_souffle_max": 4000,
     "q_rep_min": -300,
     "q_souffle_min": 300,
+    "heures": 14,
     "q_rep_regul": -4000,
     "q_souffle_regul": 4000,
     "q_rep_dep": -4000,
@@ -1472,6 +1650,7 @@
     "Usage_number": "23",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1490,6 +1669,7 @@
     "q_souffle_max": 3100,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -3100,
     "q_souffle_regul": 3100,
     "q_rep_dep": -3100,
@@ -1503,6 +1683,7 @@
     "Usage_number": "24",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1521,6 +1702,7 @@
     "q_souffle_max": 3100,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -3100,
     "q_souffle_regul": 3100,
     "q_rep_dep": -3100,
@@ -1534,6 +1716,7 @@
     "Usage_number": "25",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1552,6 +1735,7 @@
     "q_souffle_max": 3000,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -3000,
     "q_souffle_regul": 3000,
     "q_rep_dep": -3000,
@@ -1565,6 +1749,7 @@
     "Usage_number": "26",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1583,6 +1768,7 @@
     "q_souffle_max": 8000,
     "q_rep_min": -300,
     "q_souffle_min": 300,
+    "heures": 14,
     "q_rep_regul": -8000,
     "q_souffle_regul": 8000,
     "q_rep_dep": -8000,
@@ -1596,6 +1782,7 @@
     "Usage_number": "27",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1614,6 +1801,7 @@
     "q_souffle_max": 8000,
     "q_rep_min": -300,
     "q_souffle_min": 300,
+    "heures": 14,
     "q_rep_regul": -8000,
     "q_souffle_regul": 8000,
     "q_rep_dep": -8000,
@@ -1627,6 +1815,7 @@
     "Usage_number": "28",
     "SREF_gr": 1000,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1645,6 +1834,7 @@
     "q_souffle_max": 3000,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -3000,
     "q_souffle_regul": 3000,
     "q_rep_dep": -3000,
@@ -1658,6 +1848,7 @@
     "Usage_number": "3",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1676,6 +1867,7 @@
     "q_souffle_max": 4000,
     "q_rep_min": -420,
     "q_souffle_min": 420,
+    "heures": 14,
     "q_rep_regul": -420,
     "q_souffle_regul": 420,
     "q_rep_dep": -420,
@@ -1689,6 +1881,7 @@
     "Usage_number": "4",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1707,6 +1900,7 @@
     "q_souffle_max": 7200,
     "q_rep_min": -380,
     "q_souffle_min": 380,
+    "heures": 14,
     "q_rep_regul": -380,
     "q_souffle_regul": 380,
     "q_rep_dep": -380,
@@ -1720,6 +1914,7 @@
     "Usage_number": "5",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1738,6 +1933,7 @@
     "q_souffle_max": 4700,
     "q_rep_min": -380,
     "q_souffle_min": 380,
+    "heures": 14,
     "q_rep_regul": -380,
     "q_souffle_regul": 380,
     "q_rep_dep": -380,
@@ -1751,6 +1947,7 @@
     "Usage_number": "6",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1769,6 +1966,7 @@
     "q_souffle_max": 5600,
     "q_rep_min": -460,
     "q_souffle_min": 460,
+    "heures": 14,
     "q_rep_regul": -460,
     "q_souffle_regul": 460,
     "q_rep_dep": -460,
@@ -1782,6 +1980,7 @@
     "Usage_number": "7",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1800,6 +1999,7 @@
     "q_souffle_max": 7400,
     "q_rep_min": -600,
     "q_souffle_min": 600,
+    "heures": 14,
     "q_rep_regul": -600,
     "q_souffle_regul": 600,
     "q_rep_dep": -600,
@@ -1813,6 +2013,7 @@
     "Usage_number": "8",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1831,6 +2032,7 @@
     "q_souffle_max": 3000,
     "q_rep_min": -3000,
     "q_souffle_min": 3000,
+    "heures": 14,
     "q_rep_regul": -3000,
     "q_souffle_regul": 3000,
     "q_rep_dep": -3000,
@@ -1844,6 +2046,7 @@
     "Usage_number": "9",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1862,6 +2065,7 @@
     "q_souffle_max": 2000,
     "q_rep_min": -2200,
     "q_souffle_min": 2200,
+    "heures": 14,
     "q_rep_regul": -2200,
     "q_souffle_regul": 2200,
     "q_rep_dep": -2200,
@@ -1875,6 +2079,7 @@
     "Usage_number": "10",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1893,6 +2098,7 @@
     "q_souffle_max": 8000,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -60,
     "q_souffle_regul": 60,
     "q_rep_dep": -60,
@@ -1906,6 +2112,7 @@
     "Usage_number": "11",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1924,6 +2131,7 @@
     "q_souffle_max": 7000,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -60,
     "q_souffle_regul": 60,
     "q_rep_dep": -60,
@@ -1937,6 +2145,7 @@
     "Usage_number": "12",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1955,6 +2164,7 @@
     "q_souffle_max": 4700,
     "q_rep_min": -750,
     "q_souffle_min": 750,
+    "heures": 14,
     "q_rep_regul": -750,
     "q_souffle_regul": 750,
     "q_rep_dep": -750,
@@ -1968,6 +2178,7 @@
     "Usage_number": "13",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -1986,6 +2197,7 @@
     "q_souffle_max": 10000,
     "q_rep_min": -500,
     "q_souffle_min": 500,
+    "heures": 14,
     "q_rep_regul": -500,
     "q_souffle_regul": 500,
     "q_rep_dep": -500,
@@ -1999,6 +2211,7 @@
     "Usage_number": "14",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2017,6 +2230,7 @@
     "q_souffle_max": 10000,
     "q_rep_min": -500,
     "q_souffle_min": 500,
+    "heures": 14,
     "q_rep_regul": -500,
     "q_souffle_regul": 500,
     "q_rep_dep": -500,
@@ -2030,6 +2244,7 @@
     "Usage_number": "15",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2048,6 +2263,7 @@
     "q_souffle_max": 10000,
     "q_rep_min": -500,
     "q_souffle_min": 500,
+    "heures": 14,
     "q_rep_regul": -500,
     "q_souffle_regul": 500,
     "q_rep_dep": -500,
@@ -2061,6 +2277,7 @@
     "Usage_number": "16",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2079,6 +2296,7 @@
     "q_souffle_max": 10000,
     "q_rep_min": -500,
     "q_souffle_min": 500,
+    "heures": 14,
     "q_rep_regul": -500,
     "q_souffle_regul": 500,
     "q_rep_dep": -500,
@@ -2092,6 +2310,7 @@
     "Usage_number": "17",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2110,6 +2329,7 @@
     "q_souffle_max": 3700,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -60,
     "q_souffle_regul": 60,
     "q_rep_dep": -60,
@@ -2123,6 +2343,7 @@
     "Usage_number": "18",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2141,6 +2362,7 @@
     "q_souffle_max": 6700,
     "q_rep_min": -6700,
     "q_souffle_min": 6700,
+    "heures": 14,
     "q_rep_regul": -6700,
     "q_souffle_regul": 6700,
     "q_rep_dep": -6700,
@@ -2154,6 +2376,7 @@
     "Usage_number": "19",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2172,6 +2395,7 @@
     "q_souffle_max": 4500,
     "q_rep_min": -4500,
     "q_souffle_min": 4500,
+    "heures": 14,
     "q_rep_regul": -4500,
     "q_souffle_regul": 4500,
     "q_rep_dep": -4500,
@@ -2185,6 +2409,7 @@
     "Usage_number": "20",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2203,6 +2428,7 @@
     "q_souffle_max": 4500,
     "q_rep_min": -4500,
     "q_souffle_min": 4500,
+    "heures": 14,
     "q_rep_regul": -4500,
     "q_souffle_regul": 4500,
     "q_rep_dep": -4500,
@@ -2216,6 +2442,7 @@
     "Usage_number": "21",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2234,6 +2461,7 @@
     "q_souffle_max": 4500,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -60,
     "q_souffle_regul": 60,
     "q_rep_dep": -60,
@@ -2247,6 +2475,7 @@
     "Usage_number": "22",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2265,6 +2494,7 @@
     "q_souffle_max": 4000,
     "q_rep_min": -300,
     "q_souffle_min": 300,
+    "heures": 14,
     "q_rep_regul": -300,
     "q_souffle_regul": 300,
     "q_rep_dep": -300,
@@ -2278,6 +2508,7 @@
     "Usage_number": "23",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2296,6 +2527,7 @@
     "q_souffle_max": 3100,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -60,
     "q_souffle_regul": 60,
     "q_rep_dep": -60,
@@ -2309,6 +2541,7 @@
     "Usage_number": "24",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2327,6 +2560,7 @@
     "q_souffle_max": 3100,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -60,
     "q_souffle_regul": 60,
     "q_rep_dep": -60,
@@ -2340,6 +2574,7 @@
     "Usage_number": "25",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2358,6 +2593,7 @@
     "q_souffle_max": 3000,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -60,
     "q_souffle_regul": 60,
     "q_rep_dep": -60,
@@ -2371,6 +2607,7 @@
     "Usage_number": "26",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2389,6 +2626,7 @@
     "q_souffle_max": 8000,
     "q_rep_min": -300,
     "q_souffle_min": 300,
+    "heures": 14,
     "q_rep_regul": -300,
     "q_souffle_regul": 300,
     "q_rep_dep": -300,
@@ -2402,6 +2640,7 @@
     "Usage_number": "27",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2420,6 +2659,7 @@
     "q_souffle_max": 8000,
     "q_rep_min": -300,
     "q_souffle_min": 300,
+    "heures": 14,
     "q_rep_regul": -300,
     "q_souffle_regul": 300,
     "q_rep_dep": -300,
@@ -2433,6 +2673,7 @@
     "Usage_number": "28",
     "SREF_gr": 1000,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2451,6 +2692,7 @@
     "q_souffle_max": 3000,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -60,
     "q_souffle_regul": 60,
     "q_rep_dep": -60,
@@ -2464,6 +2706,7 @@
     "Usage_number": "3",
     "SREF_gr": 0,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2478,6 +2721,7 @@
     "Usage_number": "3",
     "SREF_gr": 100,
     "I_vent": 1.5,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2492,10 +2736,107 @@
     "Usage_number": "3",
     "SREF_gr": 100,
     "I_vent": -0.5,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
     "q_spec_souffle_conv_base": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "no-hours-of-the-installed-devices",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SREF_gr": 120,
+    "I_vent": 1,
+    "Dugd_projet": 0,
+    "q_spec_rep_conv_pointe": 180,
+    "q_spec_rep_conv_base": 105,
+    "q_spec_souffle_conv_pointe": 180,
+    "q_spec_souffle_conv_base": 105
+   },
+   "expect": {
+    "q_spec_souffle": 111.25,
+    "q_spec_repris": -111.25
+   },
+   "intermediate": {
+    "home": 1,
+    "occupied": 1,
+    "q_max_use": 0,
+    "q_min_use": 60,
+    "q_rep_max": -180,
+    "q_souffle_max": 180,
+    "q_rep_min": -105,
+    "q_souffle_min": 105,
+    "heures": 14,
+    "q_rep_regul": -111.25,
+    "q_souffle_regul": 111.25,
+    "q_rep_dep": -111.25,
+    "q_souffle_dep": 111.25
+   }
+  },
+  {
+   "id": "all-hours-of-the-installed-devices",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SREF_gr": 120,
+    "I_vent": 1,
+    "Dugd_projet": 168,
+    "q_spec_rep_conv_pointe": 180,
+    "q_spec_rep_conv_base": 105,
+    "q_spec_souffle_conv_pointe": 180,
+    "q_spec_souffle_conv_base": 105
+   },
+   "expect": {
+    "q_spec_souffle": 111.25,
+    "q_spec_repris": -111.25
+   },
+   "intermediate": {
+    "home": 1,
+    "occupied": 1,
+    "q_max_use": 0,
+    "q_min_use": 60,
+    "q_rep_max": -180,
+    "q_souffle_max": 180,
+    "q_rep_min": -105,
+    "q_souffle_min": 105,
+    "heures": 14,
+    "q_rep_regul": -111.25,
+    "q_souffle_regul": 111.25,
+    "q_rep_dep": -111.25,
+    "q_souffle_dep": 111.25
+   }
+  },
+  {
+   "id": "refused-negative-hours-at-the-high-flow",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SREF_gr": 120,
+    "I_vent": 1,
+    "Dugd_projet": -1,
+    "q_spec_rep_conv_pointe": 180,
+    "q_spec_rep_conv_base": 105,
+    "q_spec_souffle_conv_pointe": 180,
+    "q_spec_souffle_conv_base": 105
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-hours-than-a-week-has",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "SREF_gr": 120,
+    "I_vent": 1,
+    "Dugd_projet": 169,
+    "q_spec_rep_conv_pointe": 180,
+    "q_spec_rep_conv_base": 105,
+    "q_spec_souffle_conv_pointe": 180,
+    "q_spec_souffle_conv_base": 105
    },
    "expect": "refused"
   },
@@ -2506,6 +2847,7 @@
     "Usage_number": "1",
     "SREF_gr": 120,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 150,
     "q_spec_rep_conv_base": -90,
     "q_spec_souffle_conv_pointe": 150,
@@ -2520,6 +2862,7 @@
     "Usage_number": "1",
     "SREF_gr": 120,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": -150,
     "q_spec_rep_conv_base": 90,
     "q_spec_souffle_conv_pointe": 150,
@@ -2534,6 +2877,7 @@
     "Usage_number": "1",
     "SREF_gr": 120,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 150,
     "q_spec_rep_conv_base": 90,
     "q_spec_souffle_conv_pointe": 150,
@@ -2548,6 +2892,7 @@
     "Usage_number": "1",
     "SREF_gr": 120,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 150,
     "q_spec_rep_conv_base": 90,
     "q_spec_souffle_conv_pointe": -150,
@@ -2556,12 +2901,13 @@
    "expect": "refused"
   },
   {
-   "id": "random-73",
+   "id": "random-77",
    "origin": "evaluator",
    "given": {
     "Usage_number": "14",
     "SREF_gr": 1805.3,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2580,6 +2926,7 @@
     "q_souffle_max": 18053,
     "q_rep_min": -902.65,
     "q_souffle_min": 902.65,
+    "heures": 14,
     "q_rep_regul": -902.65,
     "q_souffle_regul": 902.65,
     "q_rep_dep": -902.65,
@@ -2587,12 +2934,13 @@
    }
   },
   {
-   "id": "random-74",
+   "id": "random-78",
    "origin": "evaluator",
    "given": {
     "Usage_number": "11",
     "SREF_gr": 279.4,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2611,6 +2959,7 @@
     "q_souffle_max": 1955.8,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -60,
     "q_souffle_regul": 60,
     "q_rep_dep": -60,
@@ -2618,12 +2967,13 @@
    }
   },
   {
-   "id": "random-75",
+   "id": "random-79",
    "origin": "evaluator",
    "given": {
     "Usage_number": "2",
     "SREF_gr": 149.4,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 173,
     "q_spec_rep_conv_base": 82,
     "q_spec_souffle_conv_pointe": 242,
@@ -2642,6 +2992,7 @@
     "q_souffle_max": 242,
     "q_rep_min": -82,
     "q_souffle_min": 167,
+    "heures": 14,
     "q_rep_regul": -89.58333333333333,
     "q_souffle_regul": 173.25,
     "q_rep_dep": -89.58333333333333,
@@ -2649,12 +3000,13 @@
    }
   },
   {
-   "id": "random-76",
+   "id": "random-80",
    "origin": "evaluator",
    "given": {
     "Usage_number": "7",
     "SREF_gr": 352.8,
     "I_vent": 0.5,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2673,6 +3025,7 @@
     "q_souffle_max": 2610.72,
     "q_rep_min": -211.68,
     "q_souffle_min": 211.68,
+    "heures": 14,
     "q_rep_regul": -2610.72,
     "q_souffle_regul": 2610.72,
     "q_rep_dep": -2610.72,
@@ -2680,12 +3033,13 @@
    }
   },
   {
-   "id": "random-77",
+   "id": "random-81",
    "origin": "evaluator",
    "given": {
     "Usage_number": "6",
     "SREF_gr": 1939.3,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2704,6 +3058,7 @@
     "q_souffle_max": 10860.08,
     "q_rep_min": -892.078,
     "q_souffle_min": 892.078,
+    "heures": 14,
     "q_rep_regul": -10860.08,
     "q_souffle_regul": 10860.08,
     "q_rep_dep": -10860.08,
@@ -2711,12 +3066,13 @@
    }
   },
   {
-   "id": "random-78",
+   "id": "random-82",
    "origin": "evaluator",
    "given": {
     "Usage_number": "22",
     "SREF_gr": 420.2,
     "I_vent": 0.1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2735,6 +3091,7 @@
     "q_souffle_max": 1680.8,
     "q_rep_min": -126.06,
     "q_souffle_min": 126.06,
+    "heures": 14,
     "q_rep_regul": -1680.8,
     "q_souffle_regul": 1680.8,
     "q_rep_dep": -1680.8,
@@ -2742,12 +3099,13 @@
    }
   },
   {
-   "id": "random-79",
+   "id": "random-83",
    "origin": "evaluator",
    "given": {
     "Usage_number": "2",
     "SREF_gr": 32.6,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 77,
     "q_spec_rep_conv_base": 45,
     "q_spec_souffle_conv_pointe": 87,
@@ -2766,6 +3124,7 @@
     "q_souffle_max": 87,
     "q_rep_min": -45,
     "q_souffle_min": 36,
+    "heures": 14,
     "q_rep_regul": -47.666666666666664,
     "q_souffle_regul": 40.25,
     "q_rep_dep": -47.666666666666664,
@@ -2773,12 +3132,13 @@
    }
   },
   {
-   "id": "random-80",
+   "id": "random-84",
    "origin": "evaluator",
    "given": {
     "Usage_number": "21",
     "SREF_gr": 1270.5,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2797,6 +3157,7 @@
     "q_souffle_max": 5717.25,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -60,
     "q_souffle_regul": 60,
     "q_rep_dep": -60,
@@ -2804,12 +3165,13 @@
    }
   },
   {
-   "id": "random-81",
+   "id": "random-85",
    "origin": "evaluator",
    "given": {
     "Usage_number": "16",
     "SREF_gr": 1923.6,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2828,6 +3190,7 @@
     "q_souffle_max": 19236,
     "q_rep_min": -961.8,
     "q_souffle_min": 961.8,
+    "heures": 14,
     "q_rep_regul": -961.8,
     "q_souffle_regul": 961.8,
     "q_rep_dep": -961.8,
@@ -2835,12 +3198,13 @@
    }
   },
   {
-   "id": "random-82",
+   "id": "random-86",
    "origin": "evaluator",
    "given": {
     "Usage_number": "12",
     "SREF_gr": 33.9,
     "I_vent": 0.5,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2859,6 +3223,7 @@
     "q_souffle_max": 159.33,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -159.33,
     "q_souffle_regul": 159.33,
     "q_rep_dep": -159.33,
@@ -2866,12 +3231,13 @@
    }
   },
   {
-   "id": "random-83",
+   "id": "random-87",
    "origin": "evaluator",
    "given": {
     "Usage_number": "1",
     "SREF_gr": 52.8,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 75,
     "q_spec_rep_conv_base": 69,
     "q_spec_souffle_conv_pointe": 151,
@@ -2890,6 +3256,7 @@
     "q_souffle_max": 151,
     "q_rep_min": -69,
     "q_souffle_min": 67,
+    "heures": 14,
     "q_rep_regul": -69.5,
     "q_souffle_regul": 74,
     "q_rep_dep": -69.5,
@@ -2897,12 +3264,13 @@
    }
   },
   {
-   "id": "random-84",
+   "id": "random-88",
    "origin": "evaluator",
    "given": {
     "Usage_number": "28",
     "SREF_gr": 13.9,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2921,6 +3289,7 @@
     "q_souffle_max": 41.7,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -41.7,
     "q_souffle_regul": 41.7,
     "q_rep_dep": -41.7,
@@ -2928,12 +3297,13 @@
    }
   },
   {
-   "id": "random-85",
+   "id": "random-89",
    "origin": "evaluator",
    "given": {
     "Usage_number": "7",
     "SREF_gr": 944.4,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -2952,6 +3322,7 @@
     "q_souffle_max": 6988.56,
     "q_rep_min": -566.64,
     "q_souffle_min": 566.64,
+    "heures": 14,
     "q_rep_regul": -566.64,
     "q_souffle_regul": 566.64,
     "q_rep_dep": -566.64,
@@ -2959,12 +3330,13 @@
    }
   },
   {
-   "id": "random-86",
+   "id": "random-90",
    "origin": "evaluator",
    "given": {
     "Usage_number": "1",
     "SREF_gr": 73.8,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 123,
     "q_spec_rep_conv_base": 79,
     "q_spec_souffle_conv_pointe": 172,
@@ -2983,6 +3355,7 @@
     "q_souffle_max": 172,
     "q_rep_min": -79,
     "q_souffle_min": 126,
+    "heures": 14,
     "q_rep_regul": -82.66666666666667,
     "q_souffle_regul": 129.83333333333334,
     "q_rep_dep": -82.66666666666667,
@@ -2990,12 +3363,13 @@
    }
   },
   {
-   "id": "random-87",
+   "id": "random-91",
    "origin": "evaluator",
    "given": {
     "Usage_number": "11",
     "SREF_gr": 90.8,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -3014,6 +3388,7 @@
     "q_souffle_max": 635.6,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -60,
     "q_souffle_regul": 60,
     "q_rep_dep": -60,
@@ -3021,12 +3396,13 @@
    }
   },
   {
-   "id": "random-88",
+   "id": "random-92",
    "origin": "evaluator",
    "given": {
     "Usage_number": "12",
     "SREF_gr": 1343.3,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -3045,6 +3421,7 @@
     "q_souffle_max": 6313.51,
     "q_rep_min": -1007.475,
     "q_souffle_min": 1007.475,
+    "heures": 14,
     "q_rep_regul": -1007.475,
     "q_souffle_regul": 1007.475,
     "q_rep_dep": -1007.475,
@@ -3052,12 +3429,13 @@
    }
   },
   {
-   "id": "random-89",
+   "id": "random-93",
    "origin": "evaluator",
    "given": {
     "Usage_number": "2",
     "SREF_gr": 108.1,
     "I_vent": 0.5,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 156,
     "q_spec_rep_conv_base": 90,
     "q_spec_souffle_conv_pointe": 96,
@@ -3076,6 +3454,7 @@
     "q_souffle_max": 96,
     "q_rep_min": -90,
     "q_souffle_min": 48,
+    "heures": 14,
     "q_rep_regul": -95.5,
     "q_souffle_regul": 52,
     "q_rep_dep": -95.5,
@@ -3083,12 +3462,13 @@
    }
   },
   {
-   "id": "random-90",
+   "id": "random-94",
    "origin": "evaluator",
    "given": {
     "Usage_number": "10",
     "SREF_gr": 723.8,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -3107,6 +3487,7 @@
     "q_souffle_max": 5790.4,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -60,
     "q_souffle_regul": 60,
     "q_rep_dep": -60,
@@ -3114,12 +3495,13 @@
    }
   },
   {
-   "id": "random-91",
+   "id": "random-95",
    "origin": "evaluator",
    "given": {
     "Usage_number": "10",
     "SREF_gr": 58.6,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -3138,6 +3520,7 @@
     "q_souffle_max": 468.8,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -468.8,
     "q_souffle_regul": 468.8,
     "q_rep_dep": -468.8,
@@ -3145,12 +3528,13 @@
    }
   },
   {
-   "id": "random-92",
+   "id": "random-96",
    "origin": "evaluator",
    "given": {
     "Usage_number": "2",
     "SREF_gr": 24.1,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 87,
     "q_spec_rep_conv_base": 53,
     "q_spec_souffle_conv_pointe": 124,
@@ -3169,6 +3553,7 @@
     "q_souffle_max": 124,
     "q_rep_min": -53,
     "q_souffle_min": 36,
+    "heures": 14,
     "q_rep_regul": -55.833333333333336,
     "q_souffle_regul": 43.333333333333336,
     "q_rep_dep": -55.833333333333336,
@@ -3176,12 +3561,13 @@
    }
   },
   {
-   "id": "random-93",
+   "id": "random-97",
    "origin": "evaluator",
    "given": {
     "Usage_number": "2",
     "SREF_gr": 177.2,
     "I_vent": 0.5,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 150,
     "q_spec_rep_conv_base": 100,
     "q_spec_souffle_conv_pointe": 127,
@@ -3200,6 +3586,7 @@
     "q_souffle_max": 127,
     "q_rep_min": -100,
     "q_souffle_min": 81,
+    "heures": 14,
     "q_rep_regul": -104.16666666666667,
     "q_souffle_regul": 84.83333333333333,
     "q_rep_dep": -104.16666666666667,
@@ -3207,12 +3594,13 @@
    }
   },
   {
-   "id": "random-94",
+   "id": "random-98",
    "origin": "evaluator",
    "given": {
     "Usage_number": "27",
     "SREF_gr": 431.5,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -3231,6 +3619,7 @@
     "q_souffle_max": 3452,
     "q_rep_min": -129.45,
     "q_souffle_min": 129.45,
+    "heures": 14,
     "q_rep_regul": -3452,
     "q_souffle_regul": 3452,
     "q_rep_dep": -3452,
@@ -3238,12 +3627,13 @@
    }
   },
   {
-   "id": "random-95",
+   "id": "random-99",
    "origin": "evaluator",
    "given": {
     "Usage_number": "18",
     "SREF_gr": 479.2,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -3262,6 +3652,7 @@
     "q_souffle_max": 3210.64,
     "q_rep_min": -3210.64,
     "q_souffle_min": 3210.64,
+    "heures": 14,
     "q_rep_regul": -3210.64,
     "q_souffle_regul": 3210.64,
     "q_rep_dep": -3210.64,
@@ -3269,12 +3660,13 @@
    }
   },
   {
-   "id": "random-96",
+   "id": "random-100",
    "origin": "evaluator",
    "given": {
     "Usage_number": "28",
     "SREF_gr": 1614.7,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -3293,6 +3685,7 @@
     "q_souffle_max": 4844.1,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -4844.1,
     "q_souffle_regul": 4844.1,
     "q_rep_dep": -4844.1,
@@ -3300,12 +3693,13 @@
    }
   },
   {
-   "id": "random-97",
+   "id": "random-101",
    "origin": "evaluator",
    "given": {
     "Usage_number": "12",
     "SREF_gr": 1091.3,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -3324,6 +3718,7 @@
     "q_souffle_max": 5129.11,
     "q_rep_min": -818.475,
     "q_souffle_min": 818.475,
+    "heures": 14,
     "q_rep_regul": -818.475,
     "q_souffle_regul": 818.475,
     "q_rep_dep": -818.475,
@@ -3331,12 +3726,13 @@
    }
   },
   {
-   "id": "random-98",
+   "id": "random-102",
    "origin": "evaluator",
    "given": {
     "Usage_number": "2",
     "SREF_gr": 194.2,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 202,
     "q_spec_rep_conv_base": 152,
     "q_spec_souffle_conv_pointe": 123,
@@ -3355,6 +3751,7 @@
     "q_souffle_max": 123,
     "q_rep_min": -152,
     "q_souffle_min": 105,
+    "heures": 14,
     "q_rep_regul": -156.16666666666666,
     "q_souffle_regul": 106.5,
     "q_rep_dep": -156.16666666666666,
@@ -3362,12 +3759,13 @@
    }
   },
   {
-   "id": "random-99",
+   "id": "random-103",
    "origin": "evaluator",
    "given": {
     "Usage_number": "18",
     "SREF_gr": 438.3,
     "I_vent": 0.4,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -3386,6 +3784,7 @@
     "q_souffle_max": 2936.61,
     "q_rep_min": -2936.61,
     "q_souffle_min": 2936.61,
+    "heures": 14,
     "q_rep_regul": -2936.61,
     "q_souffle_regul": 2936.61,
     "q_rep_dep": -2936.61,
@@ -3393,12 +3792,13 @@
    }
   },
   {
-   "id": "random-100",
+   "id": "random-104",
    "origin": "evaluator",
    "given": {
     "Usage_number": "6",
     "SREF_gr": 1596.9,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -3417,6 +3817,7 @@
     "q_souffle_max": 8942.64,
     "q_rep_min": -734.574,
     "q_souffle_min": 734.574,
+    "heures": 14,
     "q_rep_regul": -8942.64,
     "q_souffle_regul": 8942.64,
     "q_rep_dep": -8942.64,
@@ -3424,12 +3825,13 @@
    }
   },
   {
-   "id": "random-101",
+   "id": "random-105",
    "origin": "evaluator",
    "given": {
     "Usage_number": "2",
     "SREF_gr": 31.3,
     "I_vent": 0.5,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 155,
     "q_spec_rep_conv_base": 68,
     "q_spec_souffle_conv_pointe": 115,
@@ -3448,6 +3850,7 @@
     "q_souffle_max": 115,
     "q_rep_min": -68,
     "q_souffle_min": 105,
+    "heures": 14,
     "q_rep_regul": -75.25,
     "q_souffle_regul": 105.83333333333333,
     "q_rep_dep": -75.25,
@@ -3455,12 +3858,13 @@
    }
   },
   {
-   "id": "random-102",
+   "id": "random-106",
    "origin": "evaluator",
    "given": {
     "Usage_number": "28",
     "SREF_gr": 451.9,
     "I_vent": 0.2,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -3479,6 +3883,7 @@
     "q_souffle_max": 1355.7,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -1355.7,
     "q_souffle_regul": 1355.7,
     "q_rep_dep": -1355.7,
@@ -3486,12 +3891,13 @@
    }
   },
   {
-   "id": "random-103",
+   "id": "random-107",
    "origin": "evaluator",
    "given": {
     "Usage_number": "25",
     "SREF_gr": 319.2,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -3510,6 +3916,7 @@
     "q_souffle_max": 957.6,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -60,
     "q_souffle_regul": 60,
     "q_rep_dep": -60,
@@ -3517,12 +3924,13 @@
    }
   },
   {
-   "id": "random-104",
+   "id": "random-108",
    "origin": "evaluator",
    "given": {
     "Usage_number": "7",
     "SREF_gr": 21.3,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -3541,6 +3949,7 @@
     "q_souffle_max": 157.62,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -60,
     "q_souffle_regul": 60,
     "q_rep_dep": -60,
@@ -3548,12 +3957,13 @@
    }
   },
   {
-   "id": "random-105",
+   "id": "random-109",
    "origin": "evaluator",
    "given": {
     "Usage_number": "1",
     "SREF_gr": 183.1,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 235,
     "q_spec_rep_conv_base": 157,
     "q_spec_souffle_conv_pointe": 237,
@@ -3572,6 +3982,7 @@
     "q_souffle_max": 237,
     "q_rep_min": -157,
     "q_souffle_min": 167,
+    "heures": 14,
     "q_rep_regul": -163.5,
     "q_souffle_regul": 172.83333333333334,
     "q_rep_dep": -163.5,
@@ -3579,12 +3990,13 @@
    }
   },
   {
-   "id": "random-106",
+   "id": "random-110",
    "origin": "evaluator",
    "given": {
     "Usage_number": "7",
     "SREF_gr": 1876,
     "I_vent": 0.3,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -3603,6 +4015,7 @@
     "q_souffle_max": 13882.4,
     "q_rep_min": -1125.6,
     "q_souffle_min": 1125.6,
+    "heures": 14,
     "q_rep_regul": -13882.4,
     "q_souffle_regul": 13882.4,
     "q_rep_dep": -13882.4,
@@ -3610,12 +4023,13 @@
    }
   },
   {
-   "id": "random-107",
+   "id": "random-111",
    "origin": "evaluator",
    "given": {
     "Usage_number": "15",
     "SREF_gr": 609.9,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -3634,6 +4048,7 @@
     "q_souffle_max": 6099,
     "q_rep_min": -304.95,
     "q_souffle_min": 304.95,
+    "heures": 14,
     "q_rep_regul": -6099,
     "q_souffle_regul": 6099,
     "q_rep_dep": -6099,
@@ -3641,12 +4056,13 @@
    }
   },
   {
-   "id": "random-108",
+   "id": "random-112",
    "origin": "evaluator",
    "given": {
     "Usage_number": "15",
     "SREF_gr": 45.7,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -3665,6 +4081,7 @@
     "q_souffle_max": 457,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -60,
     "q_souffle_regul": 60,
     "q_rep_dep": -60,
@@ -3672,12 +4089,13 @@
    }
   },
   {
-   "id": "random-109",
+   "id": "random-113",
    "origin": "evaluator",
    "given": {
     "Usage_number": "25",
     "SREF_gr": 173.3,
     "I_vent": 0.7,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -3696,6 +4114,7 @@
     "q_souffle_max": 519.9,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -519.9,
     "q_souffle_regul": 519.9,
     "q_rep_dep": -519.9,
@@ -3703,12 +4122,13 @@
    }
   },
   {
-   "id": "random-110",
+   "id": "random-114",
    "origin": "evaluator",
    "given": {
     "Usage_number": "15",
     "SREF_gr": 846,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -3727,6 +4147,7 @@
     "q_souffle_max": 8460,
     "q_rep_min": -423,
     "q_souffle_min": 423,
+    "heures": 14,
     "q_rep_regul": -423,
     "q_souffle_regul": 423,
     "q_rep_dep": -423,
@@ -3734,12 +4155,13 @@
    }
   },
   {
-   "id": "random-111",
+   "id": "random-115",
    "origin": "evaluator",
    "given": {
     "Usage_number": "17",
     "SREF_gr": 1079.4,
     "I_vent": 0.6,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -3758,6 +4180,7 @@
     "q_souffle_max": 3993.78,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -3993.78,
     "q_souffle_regul": 3993.78,
     "q_rep_dep": -3993.78,
@@ -3765,12 +4188,13 @@
    }
   },
   {
-   "id": "random-112",
+   "id": "random-116",
    "origin": "evaluator",
    "given": {
     "Usage_number": "16",
     "SREF_gr": 1559.4,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -3789,6 +4213,7 @@
     "q_souffle_max": 15594,
     "q_rep_min": -779.7,
     "q_souffle_min": 779.7,
+    "heures": 14,
     "q_rep_regul": -15594,
     "q_souffle_regul": 15594,
     "q_rep_dep": -15594,
@@ -3796,12 +4221,13 @@
    }
   },
   {
-   "id": "random-113",
+   "id": "random-117",
    "origin": "evaluator",
    "given": {
     "Usage_number": "17",
     "SREF_gr": 897.1,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -3820,6 +4246,7 @@
     "q_souffle_max": 3319.27,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -60,
     "q_souffle_regul": 60,
     "q_rep_dep": -60,
@@ -3827,12 +4254,13 @@
    }
   },
   {
-   "id": "random-114",
+   "id": "random-118",
    "origin": "evaluator",
    "given": {
     "Usage_number": "1",
     "SREF_gr": 187.9,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 249,
     "q_spec_rep_conv_base": 194,
     "q_spec_souffle_conv_pointe": 135,
@@ -3851,6 +4279,7 @@
     "q_souffle_max": 135,
     "q_rep_min": -194,
     "q_souffle_min": 112,
+    "heures": 14,
     "q_rep_regul": -198.58333333333334,
     "q_souffle_regul": 113.91666666666667,
     "q_rep_dep": -198.58333333333334,
@@ -3858,12 +4287,13 @@
    }
   },
   {
-   "id": "random-115",
+   "id": "random-119",
    "origin": "evaluator",
    "given": {
     "Usage_number": "2",
     "SREF_gr": 35.1,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 184,
     "q_spec_rep_conv_base": 93,
     "q_spec_souffle_conv_pointe": 109,
@@ -3882,6 +4312,7 @@
     "q_souffle_max": 109,
     "q_rep_min": -93,
     "q_souffle_min": 70,
+    "heures": 14,
     "q_rep_regul": -100.58333333333333,
     "q_souffle_regul": 73.25,
     "q_rep_dep": -100.58333333333333,
@@ -3889,12 +4320,13 @@
    }
   },
   {
-   "id": "random-116",
+   "id": "random-120",
    "origin": "evaluator",
    "given": {
     "Usage_number": "23",
     "SREF_gr": 1201.3,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -3913,6 +4345,7 @@
     "q_souffle_max": 3724.03,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -60,
     "q_souffle_regul": 60,
     "q_rep_dep": -60,
@@ -3920,12 +4353,13 @@
    }
   },
   {
-   "id": "random-117",
+   "id": "random-121",
    "origin": "evaluator",
    "given": {
     "Usage_number": "21",
     "SREF_gr": 1463.6,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -3944,6 +4378,7 @@
     "q_souffle_max": 6586.2,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -60,
     "q_souffle_regul": 60,
     "q_rep_dep": -60,
@@ -3951,12 +4386,13 @@
    }
   },
   {
-   "id": "random-118",
+   "id": "random-122",
    "origin": "evaluator",
    "given": {
     "Usage_number": "1",
     "SREF_gr": 195.3,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 220,
     "q_spec_rep_conv_base": 159,
     "q_spec_souffle_conv_pointe": 59,
@@ -3975,6 +4411,7 @@
     "q_souffle_max": 59,
     "q_rep_min": -159,
     "q_souffle_min": 16,
+    "heures": 14,
     "q_rep_regul": -164.08333333333334,
     "q_souffle_regul": 19.583333333333332,
     "q_rep_dep": -164.08333333333334,
@@ -3982,12 +4419,13 @@
    }
   },
   {
-   "id": "random-119",
+   "id": "random-123",
    "origin": "evaluator",
    "given": {
     "Usage_number": "23",
     "SREF_gr": 1139,
     "I_vent": 0.3,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -4006,6 +4444,7 @@
     "q_souffle_max": 3530.9,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -3530.9,
     "q_souffle_regul": 3530.9,
     "q_rep_dep": -3530.9,
@@ -4013,12 +4452,13 @@
    }
   },
   {
-   "id": "random-120",
+   "id": "random-124",
    "origin": "evaluator",
    "given": {
     "Usage_number": "2",
     "SREF_gr": 160.9,
     "I_vent": 0.5,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 247,
     "q_spec_rep_conv_base": 148,
     "q_spec_souffle_conv_pointe": 90,
@@ -4037,6 +4477,7 @@
     "q_souffle_max": 90,
     "q_rep_min": -148,
     "q_souffle_min": 15,
+    "heures": 14,
     "q_rep_regul": -156.25,
     "q_souffle_regul": 21.25,
     "q_rep_dep": -156.25,
@@ -4044,12 +4485,13 @@
    }
   },
   {
-   "id": "random-121",
+   "id": "random-125",
    "origin": "evaluator",
    "given": {
     "Usage_number": "23",
     "SREF_gr": 1332.8,
     "I_vent": 0.7,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -4068,6 +4510,7 @@
     "q_souffle_max": 4131.68,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -4131.68,
     "q_souffle_regul": 4131.68,
     "q_rep_dep": -4131.68,
@@ -4075,12 +4518,13 @@
    }
   },
   {
-   "id": "random-122",
+   "id": "random-126",
    "origin": "evaluator",
    "given": {
     "Usage_number": "2",
     "SREF_gr": 162.5,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 137,
     "q_spec_rep_conv_base": 70,
     "q_spec_souffle_conv_pointe": 209,
@@ -4099,6 +4543,7 @@
     "q_souffle_max": 209,
     "q_rep_min": -70,
     "q_souffle_min": 120,
+    "heures": 14,
     "q_rep_regul": -75.58333333333333,
     "q_souffle_regul": 127.41666666666667,
     "q_rep_dep": -75.58333333333333,
@@ -4106,12 +4551,13 @@
    }
   },
   {
-   "id": "random-123",
+   "id": "random-127",
    "origin": "evaluator",
    "given": {
     "Usage_number": "1",
     "SREF_gr": 152,
     "I_vent": 0.5,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 36,
     "q_spec_rep_conv_base": 34,
     "q_spec_souffle_conv_pointe": 172,
@@ -4130,6 +4576,7 @@
     "q_souffle_max": 172,
     "q_rep_min": -34,
     "q_souffle_min": 166,
+    "heures": 14,
     "q_rep_regul": -34.166666666666664,
     "q_souffle_regul": 166.5,
     "q_rep_dep": -34.166666666666664,
@@ -4137,12 +4584,13 @@
    }
   },
   {
-   "id": "random-124",
+   "id": "random-128",
    "origin": "evaluator",
    "given": {
     "Usage_number": "15",
     "SREF_gr": 269.4,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -4161,6 +4609,7 @@
     "q_souffle_max": 2694,
     "q_rep_min": -134.7,
     "q_souffle_min": 134.7,
+    "heures": 14,
     "q_rep_regul": -2694,
     "q_souffle_regul": 2694,
     "q_rep_dep": -2694,
@@ -4168,12 +4617,13 @@
    }
   },
   {
-   "id": "random-125",
+   "id": "random-129",
    "origin": "evaluator",
    "given": {
     "Usage_number": "17",
     "SREF_gr": 951.6,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -4192,6 +4642,7 @@
     "q_souffle_max": 3520.92,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -3520.92,
     "q_souffle_regul": 3520.92,
     "q_rep_dep": -3520.92,
@@ -4199,12 +4650,13 @@
    }
   },
   {
-   "id": "random-126",
+   "id": "random-130",
    "origin": "evaluator",
    "given": {
     "Usage_number": "2",
     "SREF_gr": 83.3,
     "I_vent": 0.5,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 142,
     "q_spec_rep_conv_base": 82,
     "q_spec_souffle_conv_pointe": 29,
@@ -4223,6 +4675,7 @@
     "q_souffle_max": 29,
     "q_rep_min": -82,
     "q_souffle_min": 15,
+    "heures": 14,
     "q_rep_regul": -87,
     "q_souffle_regul": 16.166666666666668,
     "q_rep_dep": -87,
@@ -4230,12 +4683,13 @@
    }
   },
   {
-   "id": "random-127",
+   "id": "random-131",
    "origin": "evaluator",
    "given": {
     "Usage_number": "2",
     "SREF_gr": 58.8,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 167,
     "q_spec_rep_conv_base": 124,
     "q_spec_souffle_conv_pointe": 221,
@@ -4254,6 +4708,7 @@
     "q_souffle_max": 221,
     "q_rep_min": -124,
     "q_souffle_min": 124,
+    "heures": 14,
     "q_rep_regul": -127.58333333333333,
     "q_souffle_regul": 132.08333333333334,
     "q_rep_dep": -127.58333333333333,
@@ -4261,12 +4716,13 @@
    }
   },
   {
-   "id": "random-128",
+   "id": "random-132",
    "origin": "evaluator",
    "given": {
     "Usage_number": "9",
     "SREF_gr": 42.9,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -4285,6 +4741,7 @@
     "q_souffle_max": 85.8,
     "q_rep_min": -94.38,
     "q_souffle_min": 94.38,
+    "heures": 14,
     "q_rep_regul": -94.38,
     "q_souffle_regul": 94.38,
     "q_rep_dep": -94.38,
@@ -4292,12 +4749,13 @@
    }
   },
   {
-   "id": "random-129",
+   "id": "random-133",
    "origin": "evaluator",
    "given": {
     "Usage_number": "5",
     "SREF_gr": 24.4,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -4316,6 +4774,7 @@
     "q_souffle_max": 114.68,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -114.68,
     "q_souffle_regul": 114.68,
     "q_rep_dep": -114.68,
@@ -4323,12 +4782,13 @@
    }
   },
   {
-   "id": "random-130",
+   "id": "random-134",
    "origin": "evaluator",
    "given": {
     "Usage_number": "2",
     "SREF_gr": 105.4,
     "I_vent": 0.5,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 216,
     "q_spec_rep_conv_base": 179,
     "q_spec_souffle_conv_pointe": 134,
@@ -4347,6 +4807,7 @@
     "q_souffle_max": 134,
     "q_rep_min": -179,
     "q_souffle_min": 94,
+    "heures": 14,
     "q_rep_regul": -182.08333333333334,
     "q_souffle_regul": 97.33333333333333,
     "q_rep_dep": -182.08333333333334,
@@ -4354,12 +4815,13 @@
    }
   },
   {
-   "id": "random-131",
+   "id": "random-135",
    "origin": "evaluator",
    "given": {
     "Usage_number": "1",
     "SREF_gr": 112.8,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 148,
     "q_spec_rep_conv_base": 138,
     "q_spec_souffle_conv_pointe": 65,
@@ -4378,6 +4840,7 @@
     "q_souffle_max": 65,
     "q_rep_min": -138,
     "q_souffle_min": 30,
+    "heures": 14,
     "q_rep_regul": -138.83333333333334,
     "q_souffle_regul": 32.916666666666664,
     "q_rep_dep": -138.83333333333334,
@@ -4385,12 +4848,13 @@
    }
   },
   {
-   "id": "random-132",
+   "id": "random-136",
    "origin": "evaluator",
    "given": {
     "Usage_number": "28",
     "SREF_gr": 51,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -4409,6 +4873,7 @@
     "q_souffle_max": 153,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -60,
     "q_souffle_regul": 60,
     "q_rep_dep": -60,
@@ -4416,12 +4881,13 @@
    }
   },
   {
-   "id": "random-133",
+   "id": "random-137",
    "origin": "evaluator",
    "given": {
     "Usage_number": "14",
     "SREF_gr": 54.7,
     "I_vent": 0,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 0,
     "q_spec_rep_conv_base": 0,
     "q_spec_souffle_conv_pointe": 0,
@@ -4440,6 +4906,7 @@
     "q_souffle_max": 547,
     "q_rep_min": -60,
     "q_souffle_min": 60,
+    "heures": 14,
     "q_rep_regul": -60,
     "q_souffle_regul": 60,
     "q_rep_dep": -60,
@@ -4447,12 +4914,13 @@
    }
   },
   {
-   "id": "random-134",
+   "id": "random-138",
    "origin": "evaluator",
    "given": {
     "Usage_number": "1",
     "SREF_gr": 183.3,
     "I_vent": 1,
+    "Dugd_projet": 14,
     "q_spec_rep_conv_pointe": 186,
     "q_spec_rep_conv_base": 91,
     "q_spec_souffle_conv_pointe": 121,
@@ -4471,6 +4939,7 @@
     "q_souffle_max": 121,
     "q_rep_min": -91,
     "q_souffle_min": 113,
+    "heures": 14,
     "q_rep_regul": -98.91666666666667,
     "q_souffle_regul": 113.66666666666667,
     "q_rep_dep": -98.91666666666667,

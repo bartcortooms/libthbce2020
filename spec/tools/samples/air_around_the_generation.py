@@ -3,6 +3,7 @@ from samples import pick
 
 def draw(rng):
     return {
+        'collecteurs_partages': rng.choice(['no', 'no', 'yes']),
         'Aut_ch': rng.choice(['0', '1']),
         'Aut_fr': rng.choice(['0', '1']),
         'position': rng.choice(['inside', 'outside', 'outside']),
@@ -11,8 +12,9 @@ def draw(rng):
     }
 
 
-HOUSE = {'Aut_ch': '1', 'Aut_fr': '0', 'position': 'inside', 'b_therm': '0.7', 'theta_ext': '3.5'}
+HOUSE = {'collecteurs_partages': 'no', 'Aut_ch': '1', 'Aut_fr': '0', 'position': 'inside', 'b_therm': '0.7', 'theta_ext': '3.5'}
 GARAGE = {**HOUSE, 'position': 'outside'}
+SHARED = {**HOUSE, 'collecteurs_partages': 'yes'}
 
 # Cases chosen for a reason. The name says which.
 NAMED = {
@@ -27,6 +29,10 @@ NAMED = {
     'outdoors': {**GARAGE, 'b_therm': '1'},
     'space-that-loses-nothing': {**GARAGE, 'b_therm': '0'},
     'space-colder-than-outdoors': {**GARAGE, 'b_therm': '1.1'},
+    'shared-collectors-inside-in-winter': SHARED,
+    'shared-collectors-inside-in-summer': {**SHARED, 'Aut_ch': '0', 'Aut_fr': '1', 'theta_ext': '29'},
+    'shared-collectors-on-the-roof': {**SHARED, 'position': 'outside'},
+    'shared-collectors-on-the-roof-in-summer': {**SHARED, 'position': 'outside', 'Aut_ch': '0', 'theta_ext': '29'},
     'refused-half-a-heating-season': {**HOUSE, 'Aut_ch': '0.5'},
     'refused-half-a-cooling-season': {**HOUSE, 'Aut_fr': '0.5'},
 }

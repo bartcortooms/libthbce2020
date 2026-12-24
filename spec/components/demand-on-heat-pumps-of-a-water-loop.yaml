@@ -1,0 +1,260 @@
+id: demand-on-heat-pumps-of-a-water-loop
+title: What the heat pumps on a water loop are asked for
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.15.1 to 8.15.3
+  sheet: 8.15 C_Gen_Transferts Entre Generateurs Sur Boucle D’eau
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  In some buildings each group of rooms has small heat pumps of its own, all connected to one loop of water. Each can heat or cool. This component says for one group and one hour whether its machines heat, cool or stand still, and how much each is asked for.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per group and per hour, in the energy calculation (Th-C), and keep its state for each group. It comes after demand-shares-of-a-generation. The loop with its machines is one generation, the text's word for machines that work together (p. 637). This sheet takes the place of the control of other generations: generation-control, demand-on-one-of-several-heaters and demand-on-a-machine-that-cools.
+  Then calculate every machine with heat-pump-in-an-hour: the run heating with Q_req_ch and appel_ch, the run cooling with Q_req_fr and appel_fr, and in both N_pbe as R_dim and 1 as R_puis_dispo (Eqs. 961 and 964). If a machine is not called for a service, all its results for it are 0 in that hour (p. 668).
+  Machines on a loop give their heat to air (p. 663), so the temperature downstream is that of the air (p. 672). The water of the loop is their source: heat-pump-water-source with water-loop as source, and ground-temperature-of-the-month for its temperature.
+  When all groups are done, balance-of-a-water-loop adds up what the machines take from the loop and give to it. The electricity of a machine is borne by its own group: give it to energy-of-a-generation-by-group as Q_cef_BE.
+  Hot water is left out: the sheet lets these machines heat or cool rooms only.
+  Equation 957 prints the sum over all machines of the loop. With the number of machines of this group in each term it is the sum over its own machines.
+
+indexes:
+  gnr: heat pumps on the loop that belong to this group. Equal ones count as one, with their number
+
+constants:
+  marge: { unit: Wh, value: '0.000001', basis: Ours, meaning: 'limit of the domain. A remainder that is a little below 0 through rounding is accepted. If the sum of what is left over falls below 0, the sum counts as 0' }
+
+inputs:
+  N_pbe: { unit: '1', per: gnr, meaning: 'number of equal machines of this kind in this group (p. 634), 1 or more' }
+  P_ngen_ch: { unit: W, per: gnr, meaning: 'nominal power of one of them when it heats (p. 634). 0 if it cannot' }
+  P_ngen_fr: { unit: W, per: gnr, meaning: 'nominal power of one of them when it cools (p. 634). 0 if it cannot' }
+  Q_req_gr_ch: { unit: Wh, from: demand-shares-of-a-generation.Q_req_gr, run: heating, meaning: 'heat that the group asks of this generation in this hour, printed Qreq,ch with gen,gr above it (Eq. 1002, p. 669)' }
+  Q_req_gr_fr: { unit: Wh, from: demand-shares-of-a-generation.Q_req_gr, run: cooling, meaning: 'cold that it asks, zero or positive (Eq. 1003, p. 669). 0 for a group that is not cooled' }
+  Aut_ch: { unit: '1', from: running-season-of-a-group.Aut_ch_eff, meaning: '1 on a day on which the group may be heated, otherwise 0. Pass 0 if this loop does not heat the group, also if something else does. See the reading season-of-whom' }
+  Aut_fr: { unit: '1', from: running-season-of-a-group.Aut_fr_eff, meaning: 'the same for cooling. Pass 0 if the loop does not cool the group' }
+
+state:
+  Q_rest_ch_1: { unit: Wh, per: gnr, from: heat-pump-in-an-hour.Q_rest, run: heating, meaning: 'heat that the machines could not give in the hour before. 0 if they were not called for heating', initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
+  Q_rest_fr_1: { unit: Wh, per: gnr, from: heat-pump-in-an-hour.Q_rest, run: cooling, meaning: the same for cold, initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
+  Q_attente_ch_1: { unit: Wh, from: demand-on-heat-pumps-of-a-water-loop.Q_attente_ch, meaning: Q_attente_ch of the hour before, initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
+  Q_attente_fr_1: { unit: Wh, from: demand-on-heat-pumps-of-a-water-loop.Q_attente_fr, meaning: Q_attente_fr of the hour before, initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
+
+equations:
+  P_ngen_tot_ch: { unit: W, eq: '957', page: 638, is: 'sum_over(gnr, N_pbe * P_ngen_ch)', meaning: nominal power of all machines of the group for heating }
+  P_ngen_tot_fr: { unit: W, eq: '957', page: 638, is: 'sum_over(gnr, N_pbe * P_ngen_fr)', meaning: the same for cooling }
+  Rat_pngen_ch: { unit: '1', per: gnr, eq: '958', page: 638, is: N_pbe * P_ngen_ch / P_ngen_tot_ch if P_ngen_tot_ch > 0 else 0, meaning: 'share of these machines in that power for heating. The page divides 0 by 0 for a group whose machines cannot heat. The 0 is ours, and nothing is asked of them then' }
+  Rat_pngen_fr: { unit: '1', per: gnr, eq: '958', page: 638, is: N_pbe * P_ngen_fr / P_ngen_tot_fr if P_ngen_tot_fr > 0 else 0, meaning: the same for cooling }
+  Q_rep_BE_ch: { unit: Wh, eq: '963', page: '633, 640', is: 'max(0, Q_attente_ch_1 + sum_over(gnr, Q_rest_ch_1))', meaning: 'heat still to be given at the end of the hour before, printed Qrep_BE_ch(h−1) on p. 633. Its sum is the last step on p. 640. We add it up one hour later, because it needs the results of the machines. The 0 is ours, against rounding' }
+  Q_rep_BE_fr: { unit: Wh, eq: '960', page: '633, 639', is: 'max(0, Q_attente_fr_1 + sum_over(gnr, Q_rest_fr_1))', meaning: 'the same for cold (the last step on p. 639)' }
+  Q_req_BE_ch: { unit: Wh, eq: '963', page: 639, is: Q_req_gr_ch + Q_rep_BE_ch, meaning: 'heat to be given, with what was left over. The page prints the remainder with (h), and p. 633 with (h−1), which is the only value there is at this moment' }
+  Q_req_BE_fr: { unit: Wh, eq: '960', page: 638, is: Q_req_gr_fr + Q_rep_BE_fr, meaning: the same for cold }
+  appel_fr: { unit: '1', basis: 'The conditions above Eq. 959, p. 638. The name is ours', is: 1 if Aut_fr == 1 and (Q_req_gr_fr > 0 or (Aut_ch != 1 and Q_req_gr_ch == 0)) else 0, meaning: '1 if the machines of the group are in cooling mode in this hour, also if nothing is asked. See the reading heat-out-of-season' }
+  appel_ch: { unit: '1', basis: 'The conditions above Eq. 962, p. 639, with mid-season on p. 638. The name is ours', is: 1 if appel_fr == 0 and (Aut_ch == 1 or (Aut_fr == 1 and Q_req_gr_ch > 0)) else 0, meaning: '1 if they are in heating mode. If both are 0 they are switched off. See the reading heat-and-cold-in-one-hour' }
+  Rat_charge_ch: { unit: '1', per: gnr, eq: '964', page: 639, is: Rat_pngen_fr, meaning: 'share of these machines in the heat asked. The page divides by the sum of the shares, which is 1. The name is ours. See the reading shares-when-heating' }
+  Q_charge_ch: { unit: Wh, eq: '964', page: 639, is: Q_req_gr_ch, meaning: 'heat that is divided over the machines. The name is ours. See the reading remainder-when-heating' }
+  Q_req_ch: { unit: Wh, per: gnr, eq: '964', page: 639, is: Rat_charge_ch * Q_charge_ch if appel_ch == 1 else 0 * Q_charge_ch, meaning: 'heat asked of these machines together, 0 if they do not heat' }
+  Q_req_fr: { unit: Wh, per: gnr, eq: '961', page: 638, is: Rat_pngen_fr * Q_req_BE_fr if appel_fr == 1 else 0 * Q_req_BE_fr, meaning: 'cold asked of these machines together, zero or positive. The page divides by the sum of the shares, which is 1' }
+  i_a_refroidi: { unit: '1', per: gnr, eq: '961', page: 638, is: 1 if Q_req_fr > 0 else 0, meaning: '1 if the machines were asked for cold in this hour' }
+  Q_attente_ch: { unit: Wh, basis: 'Eq. 963, p. 639, sets the remainder to 0 only in heating mode. The name is ours', is: 0 * Q_req_BE_ch if appel_ch == 1 else Q_req_BE_ch, meaning: 'heat that is not asked of the machines in this hour, because they do not heat. See the reading what-waits' }
+  Q_attente_fr: { unit: Wh, basis: 'Eq. 960, p. 638, in the same way. The name is ours', is: 0 * Q_req_BE_fr if appel_fr == 1 else Q_req_BE_fr, meaning: the same for cold }
+
+outputs: [Q_req_ch, Q_req_fr, appel_ch, appel_fr, i_a_refroidi, Q_attente_ch, Q_attente_fr]
+
+readings:
+  shares-when-heating:
+    kind: contradiction
+    question: By which nominal power is the heat divided over the machines of a group, that for cooling or that for heating?
+    where: Eq. 964, p. 639, against Eq. 958, p. 638, and Table 108, p. 635
+    options:
+      power-for-cooling:
+        says: That for cooling, as Eq. 964 prints.
+        effect: as-printed
+      power-for-heating:
+        says: That for heating.
+        sets:
+          Rat_charge_ch: Rat_pngen_ch
+    chosen: power-for-heating
+    because: >
+      Other official passages contradict the print (reason A). Table 108 (p. 635) describes Ratpngen_ch as the share by which the load is divided, by the nominal power for heating, and p. 638 introduces one share for heating and one for cooling. Equation 958 calculates Ratpngen_ch, and nothing else in the sheet uses it. The same step for other generations divides heat by the power for heating (Eq. 1026, p. 677).
+      Against it, Eq. 964 prints the index fr twice, above and below. If each machine has the same ratio between its two powers, the options are equal. Two judges who saw only the pages chose as we do, 85 % and 82 % sure.
+    in_2012: Eq. 1021 (p. 619) prints the same.
+    status: No official correction known.
+  remainder-when-heating:
+    kind: contradiction
+    question: Is heat that was left over from the hour before asked again?
+    where: Eq. 964 against Eq. 963, both p. 639
+    options:
+      not-asked:
+        says: No. Eq. 964 divides the demand of this hour alone.
+        effect: as-printed
+      asked-again:
+        says: Yes. The machines get QreqBE_ch, which has the remainder in it.
+        sets:
+          Q_charge_ch: Q_req_BE_ch
+    chosen: asked-again
+    because: >
+      Other official passages contradict the print (reason A). Equation 963 adds the remainder to the demand and sets it to 0 in the next line. Table 108 calls the sum the total demand for heating on the machines of the loop (p. 635), and the remainder an energy that goes to the next time step (p. 636). Equation 961 divides the sum in the same step for cold. As printed, Eq. 963 would have no use, and heat that was left over would disappear (reason C).
+      Against it, Eq. 964 is explicit. The options are equal while the machines can give all that is asked. Two judges chose as we do, 94 % and 97 % sure.
+    in_2012: Eqs. 1020 and 1021 (p. 619) print the same.
+    status: No official correction known.
+  what-waits:
+    kind: gap
+    question: What happens to heat that is open while the machines cool or are switched off, and to open cold in the other case?
+    where: Eqs. 960 and 963, pp. 638 and 639, with p. 667 and Eq. 1028, p. 677
+    options:
+      all-of-it-waits:
+        says: What was left over and what is asked in this hour both wait until the machines work in that mode again.
+      only-the-remainder:
+        says: What was left over waits. What is asked in this hour is dropped.
+        sets:
+          Q_attente_ch: 0 * Q_rep_BE_ch if appel_ch == 1 else Q_rep_BE_ch
+          Q_attente_fr: 0 * Q_rep_BE_fr if appel_fr == 1 else Q_rep_BE_fr
+      nothing-waits:
+        says: Both are dropped.
+        sets:
+          Q_attente_ch: 0 * Q_req_BE_ch
+          Q_attente_fr: 0 * Q_req_BE_fr
+    chosen: all-of-it-waits
+    because: >
+      Each remainder is set to 0 only in the step that asks for it again, so in every other hour it stays. For heat that is asked while the machines cool, the general sheet carries over what was asked less what was given (Eq. 1028, p. 677), and nothing was given. This sheet does not mention it. generation-control makes the same choices.
+      Against it, Table 108 names the remainder as that of the time step before (p. 633), and heat that was missing in spring is of no use in autumn. The options differ only if something is missing in the last hour before a change, or if a group asks for heat and cold in one hour.
+      Two judges chose that the remainder waits, 80 % and 82 % sure. For heat asked in the hour itself one of them was only 62 % sure. Of two later judges one chose that it waits (65 %) and one that it is dropped (65 % to 75 %). The second reader dropped it too.
+    in_2012: Eqs. 1017 and 1020 (pp. 617 and 619) are the same.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: only-the-remainder
+      against: 'Page 639 writes the remainder only in the step that heats, so heat asked in another hour is never put into it.'
+  heat-and-cold-in-one-hour:
+    kind: wording
+    question: What do the machines do if both seasons run and the group asks for cold, alone or together with heat?
+    where: The two conditions on pp. 638 and 639
+    options:
+      cooling-first:
+        says: They cool.
+      heating-first:
+        says: They heat, as in every hour of the heating season. They cool only outside it.
+        sets:
+          appel_fr: 1 if Aut_fr == 1 and Aut_ch != 1 and Q_req_gr_ch == 0 else 0
+    chosen: cooling-first
+    because: >
+      Both printed conditions hold then, because the one for heating asks only for its season, and the page has them in this order. The title of the second is a group that asks for heat or for nothing. Page 667 says for every generation that a machine asked for both gives only the cold.
+      heating-and-cooling-need gives a group either heat or cold in an hour, so with one zone this hardly occurs.
+    in_2012: The same two conditions (pp. 617 and 619).
+    status: Settled by p. 667.
+  heat-out-of-season:
+    kind: contradiction
+    question: What do the machines do if a group asks for heat outside its heating season?
+    where: The condition above Eq. 962, p. 639, against those on p. 638
+    options:
+      heat-in-the-cooling-season:
+        says: In the cooling season they heat, unless cold is asked too. Between the seasons they are off and the heat waits.
+      heat-in-its-season-only:
+        says: Never heat. In the cooling season they stand by for cooling, and the heat waits.
+        sets:
+          appel_fr: 1 if Aut_fr == 1 and (Q_req_gr_fr > 0 or Aut_ch != 1) else 0
+          appel_ch: 1 if Aut_ch == 1 and appel_fr == 0 else 0
+      heat-whenever-asked:
+        says: They heat in both cases.
+        sets:
+          appel_ch: 1 if appel_fr == 0 and (Aut_ch == 1 or Q_req_gr_ch > 0) else 0
+    chosen: heat-in-the-cooling-season
+    because: >
+      The condition for heating is a demand or the season. In the cooling season the condition for cooling, printed as Autch ≠ 1 with Autfr = 1, holds as well. The titles settle it: cooling is for a group that asks for cold or has no needs, heating for a group that asks for heat. Between the seasons p. 638 says that the machines are switched off, whatever is asked (reason A against the condition on p. 639).
+      Against it, the condition for cooling read by itself wins in the cooling season, and p. 677 switches other generations off for heating outside the season, there that of the generation.
+      Two judges chose heating in the cooling season, 80 % and 82 % sure. Between the seasons they differ: one is 85 % sure that the machines are off, the other 60 % sure that they heat.
+      Rooms ask for heat only in the season of their group. The case needs an air handling unit that serves groups with different seasons, or shared pipes (pp. 555, 594 and 616).
+    in_2012: The same conditions (pp. 617 and 619).
+    status: No official answer known. Rare.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: heat-whenever-asked
+      against: 'The condition on p. 639 is a demand for heat or the season, and p. 637 says that the demands decide what the machines do.'
+  only-a-remainder:
+    kind: wording
+    question: Does cold that was left over keep the machines cooling if no new cold is asked, in both seasons at once, or if heat is asked in the cooling season?
+    where: The conditions on pp. 638 and 639
+    options:
+      new-demand-decides:
+        says: No. They change to heating.
+      remainder-counts:
+        says: Yes, until the remainder is given.
+        sets:
+          appel_fr: 1 if Aut_fr == 1 and (Q_req_BE_fr > 0 or (Aut_ch != 1 and Q_req_gr_ch == 0)) else 0
+    chosen: new-demand-decides
+    because: >
+      The conditions name Qreq,fr with gen,gr above it, the demand without the remainder, and Eq. 960 adds the remainder only after the choice. Against it, the general sheet tests a demand that contains the remainder (p. 676). In a cooling season without a demand for heat the options are equal.
+    in_2012: The same (p. 617).
+    status: The page settles it.
+  season-of-whom:
+    kind: contradiction
+    question: Is the season that of the group or that of the generation?
+    where: pp. 638 and 639 against Table 108, p. 633
+    options:
+      group:
+        says: That of the group. Pass Aut_ch_eff and Aut_fr_eff of running-season-of-a-group.
+      generation:
+        says: That of the generation. Pass Aut_ch and Aut_fr of season-of-a-generation.
+        effect: elsewhere
+        in: caller
+    chosen: group
+    because: >
+      Page 638 speaks of the state of the seasons of this group, and its headings of a group in mid-season (reason A). With the season of the generation, the machines of a group that is only cooled would stand by for heating because another group is heated. Against it, Table 108 lists the seasons of the generation, and the symbols have no index for the group.
+      What the equipment of a group may do is its effective season (Eqs. 840 and 841, pp. 554 and 555). Where the pipes cannot be separated it equals that of the generation. Equation 840 takes the highest over all generations that serve the group, and a loop has nothing to do with the season of another one: therefore 0 for a service that the loop does not give the group. The input decides, so no formula changes. Two judges chose as we do, 87 % and 86 % sure.
+    in_2012: The same words and the same table (pp. 611 and 617).
+    status: No official answer known. It changes only the electricity of machines that stand by, if groups with different seasons share a loop.
+
+domain:
+  - { require: count(gnr) >= 1, because: 'a loop has at least one heat pump (p. 637), and this group is served by it' }
+  - { require: N_pbe >= 1 and N_pbe == floor(N_pbe), per: gnr, because: 'it counts machines. Table 108 (p. 634) starts at 1' }
+  - { require: P_ngen_ch >= 0 and P_ngen_fr >= 0, per: gnr, because: 'Table 108 (p. 634) starts at 0' }
+  - { require: P_ngen_tot_ch > 0 or Q_req_BE_ch == 0, because: 'Eq. 958 divides by it. Machines that cannot heat are not asked for heat' }
+  - { require: P_ngen_tot_fr > 0 or Q_req_BE_fr == 0, because: the same for cooling }
+  - { require: Q_req_gr_ch >= 0 and Q_req_gr_fr >= 0, because: 'Eqs. 993 to 1003 (pp. 668 and 669) give both demands a positive sign' }
+  - { require: (Aut_ch == 0 or Aut_ch == 1) and (Aut_fr == 0 or Aut_fr == 1), because: they are indicators }
+  - { require: Q_rest_ch_1 >= -marge and Q_rest_fr_1 >= -marge, per: gnr, because: 'a machine does not give more than it is asked for, but for rounding' }
+  - { require: Q_attente_ch_1 >= 0 and Q_attente_fr_1 >= 0, because: they were calculated here as at least 0 }
+
+properties:
+  - name: the machines never heat and cool in one hour
+    true: appel_ch * appel_fr == 0 and appel_ch + appel_fr <= 1
+  - name: between the seasons the machines are off, and they work only in a season
+    true: (appel_ch + appel_fr == 0) == (Aut_ch == 0 and Aut_fr == 0) and (Aut_ch == 1 or appel_ch == 0 or Q_req_gr_ch > 0) and (Aut_fr == 1 or appel_fr == 0)
+  - name: in both seasons cold is served first, and without a demand for cold they heat
+    when: Aut_ch == 1 and Aut_fr == 1
+    true: (appel_fr == 1) == (Q_req_gr_fr > 0)
+  - name: in the cooling season alone they heat only if heat and no cold is asked
+    when: Aut_ch == 0 and Aut_fr == 1
+    true: (appel_ch == 1) == (Q_req_gr_ch > 0 and Q_req_gr_fr == 0)
+  - name: no heat gets lost, what is new and what was left is asked now or waits
+    zero: sum_over(gnr, Q_req_ch) + Q_attente_ch - Q_req_gr_ch - max(0, Q_attente_ch_1 + sum_over(gnr, Q_rest_ch_1))
+  - name: no cold gets lost
+    zero: sum_over(gnr, Q_req_fr) + Q_attente_fr - Q_req_gr_fr - max(0, Q_attente_fr_1 + sum_over(gnr, Q_rest_fr_1))
+  - name: in a mode nothing waits for that mode
+    true: (appel_ch == 0 or Q_attente_ch == 0) and (appel_fr == 0 or Q_attente_fr == 0)
+  - name: machines that do not work in a mode are asked for nothing in it, and nothing is asked below 0
+    per: gnr
+    true: Q_req_ch >= 0 and Q_req_fr >= 0 and (appel_ch == 1 or Q_req_ch == 0) and (appel_fr == 1 or Q_req_fr == 0)
+  - name: each machine heats in proportion to its nominal power for heating
+    per: gnr
+    zero: Q_req_ch * P_ngen_tot_ch - N_pbe * P_ngen_ch * Q_req_BE_ch * appel_ch
+  - name: each machine cools in proportion to its nominal power for cooling
+    per: gnr
+    zero: Q_req_fr * P_ngen_tot_fr - N_pbe * P_ngen_fr * Q_req_BE_fr * appel_fr
+  - name: machines that are asked for cold are marked
+    per: gnr
+    true: (i_a_refroidi == 1) == (Q_req_fr > 0) and i_a_refroidi * (1 - i_a_refroidi) == 0
+  - name: only the proportions of the powers count
+    scale: { by: '2', of: [P_ngen_ch, P_ngen_fr] }
+  - name: twice the heat and cold, twice the demand on each machine
+    scale: { by: '2', of: [Q_req_gr_ch, Q_req_gr_fr, Q_rest_ch_1, Q_rest_fr_1, Q_attente_ch_1, Q_attente_fr_1], grows: [Q_req_ch, Q_req_fr, Q_attente_ch, Q_attente_fr] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

@@ -1,5 +1,6 @@
 from samples import pick
 
+# Three different ways follow the option each-its-own of the reading one-way-for-all-three. The formulas are the same, and mixed ways test them better.
 WAYS = ['certifie', 'justifie', 'declare', 'defaut']
 
 

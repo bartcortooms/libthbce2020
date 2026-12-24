@@ -14,6 +14,7 @@ summary: >
   A veranda or winter garden is not heated, but the sun warms it and its floor and walls keep that heat for a few hours. This component gives its
   temperature at the end of each hour. From that follows how much heat the walls and windows between the house and the veranda lose, or
   gain, compared with outdoors. The veranda also takes away part of the sun and light on those windows.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each glazed space, after buffer-space-heated-side and glazed-buffer-space-control. Pass theta_et to the next hour. Give b_therm and b_solaire
   to every wall and bridge that faces the space: opaque-walls calls them b_therm_k and b_solaire_k, and thermal-bridges b_therm_l and
@@ -60,7 +61,7 @@ inputs:
   Rouv_et_eff: { unit: '1', from: glazed-buffer-space-control, meaning: 'how far the walls are open, as a share of what is possible (Eq. 105)' }
 
 state:
-  theta_et_previous: { unit: degC, from: glazed-buffer-space.theta_et, meaning: theta_et of the previous hour, initial: '10 °C (Table 19, p. 119)' }
+  theta_et_previous: { unit: degC, from: glazed-buffer-space.theta_et, meaning: theta_et of the previous hour, initial: { is: 10, because: 'Table 19, p. 119' } }
 
 equations:
   H_et_th_ext: { unit: W/K, eq: '115', page: 125, is: 'sum_over(face, A_ue * U_ue) + U_et_pb * A_et', meaning: conductance to outdoors through walls and floor. Thermal bridges are left out on purpose }
@@ -113,6 +114,7 @@ readings:
           b_therm: '1 if theta_i_eq == theta_ext else max(b_min, min(b_max, (theta_i_eq - theta_et) / (theta_i_eq - theta_ext)))'
       refuse:
         says: Eq. 126 divides by zero, so there is no result.
+        effect: as-printed
       by-the-side:
         says: It is −15 if the space is warmer than the rooms, 1 if it is colder and 0 if it is equal, which is what Eq. 126 gives when it is a trace colder outdoors.
         sets:
@@ -135,12 +137,18 @@ readings:
           b_therm_b: 1 if Q_v_surv_ouv > 0 else b_therm
       as-calculated:
         says: That of Eq. 126, in every hour.
+        effect: as-printed
     chosen: one
     because: >
       Page 178, which tells how the windows use the factors, names exactly this case. Against it, p. 118 applies the same factors to windows, walls and bridges alike, Eqs. 120 to 126 already
       count the air of the open walls, and no equation on pp. 118 to 127 or on p. 232 has the exception. We take the case to be that air flows through the open walls. So a space of which no wall can open keeps the factor of Eq. 126.
     in_2012: Page 234 has the same sentence, and Eq. 165 (p. 140) no exception.
     status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-calculated
+      against: 'Page 118 applies the same reduction factors to windows, walls and thermal bridges. Equation 126 (p. 127) prints no exception for open walls, and the equations before it already count the air that flows through them.'
   heat-capacity:
     kind: gap
     question: May a project give its own heat capacity instead of 200 kJ/(m²K)?
@@ -150,6 +158,7 @@ readings:
         says: No. The 200 is the same for every space.
       own-value:
         says: Yes. The 200 is for projects that know nothing better. The caller then replaces the constant.
+        effect: not-calculated
     chosen: fixed
     because: >
       Table 19 prints 200 in its column of conventional values. Against it, it lists the capacity among the properties of the space, with a range from 0, and Table 14 has the same
@@ -165,10 +174,17 @@ readings:
         says: As a flow in m³/h, by default 1 per m² of floor.
       air-changes:
         says: As air changes per hour. The caller multiplies them by the volume of the space.
+        effect: elsewhere
+        in: caller
     chosen: flow
     because: Eq. 122 adds a flow, Table 19 lists it, and Figure 15 (p. 107) names it among the inputs. Table 14 lists air changes but no volume to go with them.
     in_2012: The same. Table 14 (p. 117) lists air changes, Table 19 (p. 133) and p. 139 a flow with the same default.
     status: No official answer known. No formula changes.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: air-changes
+      against: 'Table 14 (p. 105) lists the air that leaks into the space as a number of air changes, not as a flow in m³/h.'
 
 domain:
   - { per: face, require: A_ue >= 0 and U_ue >= 0, because: 'Tables 14 and 19 give 0 as the minimum' }

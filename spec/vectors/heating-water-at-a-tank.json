@@ -1,0 +1,5033 @@
+{
+ "component": "heating-water-at-a-tank",
+ "version": "0.1.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "one-network",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.6
+    ],
+    "theta_dep": [
+     33
+    ],
+    "theta_ret": [
+     28
+    ],
+    "qv_aval_1": 0.4,
+    "theta_entrant_ch_1": 29,
+    "theta_depart_aval_ch_1": 34
+   },
+   "expect": {
+    "theta_entrant_ch": 28,
+    "theta_depart_aval_ch": 33,
+    "qv_aval": 0.6
+   },
+   "intermediate": {
+    "qv_ch": 0.6,
+    "theta_retour_aval_ch": 28,
+    "theta_dep_plus_basse": 33,
+    "theta_dep_qui_compte": [
+     33
+    ]
+   }
+  },
+  {
+   "id": "network-that-stands-still",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0
+    ],
+    "theta_dep": [
+     20
+    ],
+    "theta_ret": [
+     20
+    ],
+    "qv_aval_1": 0.4,
+    "theta_entrant_ch_1": 29,
+    "theta_depart_aval_ch_1": 34
+   },
+   "expect": {
+    "theta_entrant_ch": 29,
+    "theta_depart_aval_ch": 34,
+    "qv_aval": 0.4
+   },
+   "intermediate": {
+    "qv_ch": 0,
+    "theta_retour_aval_ch": 29,
+    "theta_dep_plus_basse": 20,
+    "theta_dep_qui_compte": [
+     20
+    ]
+   }
+  },
+  {
+   "id": "floor-and-radiators",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.6,
+     0.2
+    ],
+    "theta_dep": [
+     33,
+     50
+    ],
+    "theta_ret": [
+     28,
+     40
+    ],
+    "qv_aval_1": 0.4,
+    "theta_entrant_ch_1": 29,
+    "theta_depart_aval_ch_1": 34
+   },
+   "expect": {
+    "theta_entrant_ch": 31,
+    "theta_depart_aval_ch": 50,
+    "qv_aval": 0.8
+   },
+   "intermediate": {
+    "qv_ch": 0.8,
+    "theta_retour_aval_ch": 31,
+    "theta_dep_plus_basse": 33,
+    "theta_dep_qui_compte": [
+     33,
+     50
+    ]
+   }
+  },
+  {
+   "id": "radiators-that-stand-still",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.6,
+     0
+    ],
+    "theta_dep": [
+     33,
+     50
+    ],
+    "theta_ret": [
+     28,
+     40
+    ],
+    "qv_aval_1": 0.4,
+    "theta_entrant_ch_1": 29,
+    "theta_depart_aval_ch_1": 34
+   },
+   "expect": {
+    "theta_entrant_ch": 28,
+    "theta_depart_aval_ch": 33,
+    "qv_aval": 0.6
+   },
+   "intermediate": {
+    "qv_ch": 0.6,
+    "theta_retour_aval_ch": 28,
+    "theta_dep_plus_basse": 33,
+    "theta_dep_qui_compte": [
+     33,
+     33
+    ]
+   }
+  },
+  {
+   "id": "warmest-network-first",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.6,
+     0.2
+    ],
+    "theta_dep": [
+     50,
+     33
+    ],
+    "theta_ret": [
+     40,
+     28
+    ],
+    "qv_aval_1": 0.4,
+    "theta_entrant_ch_1": 29,
+    "theta_depart_aval_ch_1": 34
+   },
+   "expect": {
+    "theta_entrant_ch": 37,
+    "theta_depart_aval_ch": 50,
+    "qv_aval": 0.8
+   },
+   "intermediate": {
+    "qv_ch": 0.8,
+    "theta_retour_aval_ch": 37,
+    "theta_dep_plus_basse": 33,
+    "theta_dep_qui_compte": [
+     50,
+     33
+    ]
+   }
+  },
+  {
+   "id": "both-networks-stand-still",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0,
+     0
+    ],
+    "theta_dep": [
+     20,
+     20
+    ],
+    "theta_ret": [
+     20,
+     20
+    ],
+    "qv_aval_1": 0.4,
+    "theta_entrant_ch_1": 29,
+    "theta_depart_aval_ch_1": 34
+   },
+   "expect": {
+    "theta_entrant_ch": 29,
+    "theta_depart_aval_ch": 34,
+    "qv_aval": 0.4
+   },
+   "intermediate": {
+    "qv_ch": 0,
+    "theta_retour_aval_ch": 29,
+    "theta_dep_plus_basse": 20,
+    "theta_dep_qui_compte": [
+     20,
+     20
+    ]
+   }
+  },
+  {
+   "id": "floor-stands-still-and-radiators-run",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0,
+     0.2
+    ],
+    "theta_dep": [
+     20,
+     50
+    ],
+    "theta_ret": [
+     20,
+     40
+    ],
+    "qv_aval_1": 0.4,
+    "theta_entrant_ch_1": 29,
+    "theta_depart_aval_ch_1": 34
+   },
+   "expect": {
+    "theta_entrant_ch": 40,
+    "theta_depart_aval_ch": 50,
+    "qv_aval": 0.2
+   },
+   "intermediate": {
+    "qv_ch": 0.2,
+    "theta_retour_aval_ch": 40,
+    "theta_dep_plus_basse": 20,
+    "theta_dep_qui_compte": [
+     20,
+     50
+    ]
+   }
+  },
+  {
+   "id": "water-that-comes-back-as-warm-as-it-left",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.6
+    ],
+    "theta_dep": [
+     33
+    ],
+    "theta_ret": [
+     33
+    ],
+    "qv_aval_1": 0.4,
+    "theta_entrant_ch_1": 29,
+    "theta_depart_aval_ch_1": 34
+   },
+   "expect": {
+    "theta_entrant_ch": 33,
+    "theta_depart_aval_ch": 33,
+    "qv_aval": 0.6
+   },
+   "intermediate": {
+    "qv_ch": 0.6,
+    "theta_retour_aval_ch": 33,
+    "theta_dep_plus_basse": 33,
+    "theta_dep_qui_compte": [
+     33
+    ]
+   }
+  },
+  {
+   "id": "first-hour-without-flow",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0
+    ],
+    "theta_dep": [
+     20
+    ],
+    "theta_ret": [
+     20
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 20,
+    "theta_depart_aval_ch": 20,
+    "qv_aval": 0
+   },
+   "intermediate": {
+    "qv_ch": 0,
+    "theta_retour_aval_ch": 20,
+    "theta_dep_plus_basse": 20,
+    "theta_dep_qui_compte": [
+     20
+    ]
+   }
+  },
+  {
+   "id": "pipes-at-rest-in-a-cold-place",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.6,
+     0
+    ],
+    "theta_dep": [
+     33,
+     18
+    ],
+    "theta_ret": [
+     28,
+     20
+    ],
+    "qv_aval_1": 0.4,
+    "theta_entrant_ch_1": 29,
+    "theta_depart_aval_ch_1": 34
+   },
+   "expect": {
+    "theta_entrant_ch": 28,
+    "theta_depart_aval_ch": 33,
+    "qv_aval": 0.6
+   },
+   "intermediate": {
+    "qv_ch": 0.6,
+    "theta_retour_aval_ch": 28,
+    "theta_dep_plus_basse": 18,
+    "theta_dep_qui_compte": [
+     33,
+     18
+    ]
+   }
+  },
+  {
+   "id": "cooler-network-after-a-warmer-one",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.6,
+     0
+    ],
+    "theta_dep": [
+     33,
+     50
+    ],
+    "theta_ret": [
+     28,
+     40
+    ],
+    "qv_aval_1": 0.4,
+    "theta_entrant_ch_1": 45,
+    "theta_depart_aval_ch_1": 55
+   },
+   "expect": {
+    "theta_entrant_ch": 28,
+    "theta_depart_aval_ch": 33,
+    "qv_aval": 0.6
+   },
+   "intermediate": {
+    "qv_ch": 0.6,
+    "theta_retour_aval_ch": 28,
+    "theta_dep_plus_basse": 33,
+    "theta_dep_qui_compte": [
+     33,
+     33
+    ]
+   }
+  },
+  {
+   "id": "refused-negative-flow",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.6,
+     -0.1
+    ],
+    "theta_dep": [
+     33,
+     50
+    ],
+    "theta_ret": [
+     28,
+     40
+    ],
+    "qv_aval_1": 0.4,
+    "theta_entrant_ch_1": 29,
+    "theta_depart_aval_ch_1": 34
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-last-flow",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.6
+    ],
+    "theta_dep": [
+     33
+    ],
+    "theta_ret": [
+     28
+    ],
+    "qv_aval_1": -0.1,
+    "theta_entrant_ch_1": 29,
+    "theta_depart_aval_ch_1": 34
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-return-above-the-departure",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.6
+    ],
+    "theta_dep": [
+     33
+    ],
+    "theta_ret": [
+     34
+    ],
+    "qv_aval_1": 0.4,
+    "theta_entrant_ch_1": 29,
+    "theta_depart_aval_ch_1": 34
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-last-return-above-the-last-departure",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.6
+    ],
+    "theta_dep": [
+     33
+    ],
+    "theta_ret": [
+     28
+    ],
+    "qv_aval_1": 0.4,
+    "theta_entrant_ch_1": 35,
+    "theta_depart_aval_ch_1": 34
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0
+    ],
+    "theta_dep": [
+     34.2
+    ],
+    "theta_ret": [
+     29.8
+    ],
+    "qv_aval_1": 1.15,
+    "theta_entrant_ch_1": 29.1,
+    "theta_depart_aval_ch_1": 36.6
+   },
+   "expect": {
+    "theta_entrant_ch": 29.1,
+    "theta_depart_aval_ch": 36.6,
+    "qv_aval": 1.15
+   },
+   "intermediate": {
+    "qv_ch": 0,
+    "theta_retour_aval_ch": 29.1,
+    "theta_dep_plus_basse": 34.2,
+    "theta_dep_qui_compte": [
+     34.2
+    ]
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.74,
+     0.93,
+     1.7
+    ],
+    "theta_dep": [
+     27.2,
+     41.4,
+     46.3
+    ],
+    "theta_ret": [
+     25.7,
+     26.5,
+     36.3
+    ],
+    "qv_aval_1": 0.88,
+    "theta_entrant_ch_1": 37.7,
+    "theta_depart_aval_ch_1": 52.2
+   },
+   "expect": {
+    "theta_entrant_ch": 29.993821510297483,
+    "theta_depart_aval_ch": 46.3,
+    "qv_aval": 4.37
+   },
+   "intermediate": {
+    "qv_ch": 4.37,
+    "theta_retour_aval_ch": 29.993821510297483,
+    "theta_dep_plus_basse": 27.2,
+    "theta_dep_qui_compte": [
+     27.2,
+     41.4,
+     46.3
+    ]
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.72
+    ],
+    "theta_dep": [
+     48.1
+    ],
+    "theta_ret": [
+     35.6
+    ],
+    "qv_aval_1": 1.7,
+    "theta_entrant_ch_1": 37.5,
+    "theta_depart_aval_ch_1": 38.5
+   },
+   "expect": {
+    "theta_entrant_ch": 35.6,
+    "theta_depart_aval_ch": 48.1,
+    "qv_aval": 0.72
+   },
+   "intermediate": {
+    "qv_ch": 0.72,
+    "theta_retour_aval_ch": 35.6,
+    "theta_dep_plus_basse": 48.1,
+    "theta_dep_qui_compte": [
+     48.1
+    ]
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0
+    ],
+    "theta_dep": [
+     49.6
+    ],
+    "theta_ret": [
+     37.8
+    ],
+    "qv_aval_1": 0.16,
+    "theta_entrant_ch_1": 21.7,
+    "theta_depart_aval_ch_1": 35.1
+   },
+   "expect": {
+    "theta_entrant_ch": 21.7,
+    "theta_depart_aval_ch": 35.1,
+    "qv_aval": 0.16
+   },
+   "intermediate": {
+    "qv_ch": 0,
+    "theta_retour_aval_ch": 21.7,
+    "theta_dep_plus_basse": 49.6,
+    "theta_dep_qui_compte": [
+     49.6
+    ]
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0,
+     1.19
+    ],
+    "theta_dep": [
+     25.8,
+     42.8
+    ],
+    "theta_ret": [
+     25.1,
+     39.7
+    ],
+    "qv_aval_1": 0.91,
+    "theta_entrant_ch_1": 38.1,
+    "theta_depart_aval_ch_1": 43.8
+   },
+   "expect": {
+    "theta_entrant_ch": 39.7,
+    "theta_depart_aval_ch": 42.8,
+    "qv_aval": 1.19
+   },
+   "intermediate": {
+    "qv_ch": 1.19,
+    "theta_retour_aval_ch": 39.7,
+    "theta_dep_plus_basse": 25.8,
+    "theta_dep_qui_compte": [
+     25.8,
+     42.8
+    ]
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.33,
+     0,
+     1.46
+    ],
+    "theta_dep": [
+     54.4,
+     48,
+     44
+    ],
+    "theta_ret": [
+     44.7,
+     41.6,
+     42.8
+    ],
+    "qv_aval_1": 1.11,
+    "theta_entrant_ch_1": 44.3,
+    "theta_depart_aval_ch_1": 53
+   },
+   "expect": {
+    "theta_entrant_ch": 43.70573476702509,
+    "theta_depart_aval_ch": 54.4,
+    "qv_aval": 2.79
+   },
+   "intermediate": {
+    "qv_ch": 2.79,
+    "theta_retour_aval_ch": 43.70573476702509,
+    "theta_dep_plus_basse": 44,
+    "theta_dep_qui_compte": [
+     54.4,
+     44,
+     44
+    ]
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0,
+     0,
+     0
+    ],
+    "theta_dep": [
+     30.2,
+     38.1,
+     35.5
+    ],
+    "theta_ret": [
+     30,
+     30.2,
+     30
+    ],
+    "qv_aval_1": 1.81,
+    "theta_entrant_ch_1": 28.9,
+    "theta_depart_aval_ch_1": 32.2
+   },
+   "expect": {
+    "theta_entrant_ch": 28.9,
+    "theta_depart_aval_ch": 32.2,
+    "qv_aval": 1.81
+   },
+   "intermediate": {
+    "qv_ch": 0,
+    "theta_retour_aval_ch": 28.9,
+    "theta_dep_plus_basse": 30.2,
+    "theta_dep_qui_compte": [
+     30.2,
+     30.2,
+     30.2
+    ]
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.35,
+     1.23
+    ],
+    "theta_dep": [
+     52.7,
+     38.7
+    ],
+    "theta_ret": [
+     39.9,
+     28.4
+    ],
+    "qv_aval_1": 0.87,
+    "theta_entrant_ch_1": 23.1,
+    "theta_depart_aval_ch_1": 29.7
+   },
+   "expect": {
+    "theta_entrant_ch": 30.94746835443038,
+    "theta_depart_aval_ch": 52.7,
+    "qv_aval": 1.58
+   },
+   "intermediate": {
+    "qv_ch": 1.58,
+    "theta_retour_aval_ch": 30.94746835443038,
+    "theta_dep_plus_basse": 38.7,
+    "theta_dep_qui_compte": [
+     52.7,
+     38.7
+    ]
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.5
+    ],
+    "theta_dep": [
+     38.1
+    ],
+    "theta_ret": [
+     30.9
+    ],
+    "qv_aval_1": 0.94,
+    "theta_entrant_ch_1": 22.4,
+    "theta_depart_aval_ch_1": 24.7
+   },
+   "expect": {
+    "theta_entrant_ch": 30.9,
+    "theta_depart_aval_ch": 38.1,
+    "qv_aval": 0.5
+   },
+   "intermediate": {
+    "qv_ch": 0.5,
+    "theta_retour_aval_ch": 30.9,
+    "theta_dep_plus_basse": 38.1,
+    "theta_dep_qui_compte": [
+     38.1
+    ]
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0,
+     1.52
+    ],
+    "theta_dep": [
+     44.2,
+     45.3
+    ],
+    "theta_ret": [
+     36.2,
+     36.1
+    ],
+    "qv_aval_1": 0.46,
+    "theta_entrant_ch_1": 38.8,
+    "theta_depart_aval_ch_1": 46.1
+   },
+   "expect": {
+    "theta_entrant_ch": 36.1,
+    "theta_depart_aval_ch": 45.3,
+    "qv_aval": 1.52
+   },
+   "intermediate": {
+    "qv_ch": 1.52,
+    "theta_retour_aval_ch": 36.1,
+    "theta_dep_plus_basse": 44.2,
+    "theta_dep_qui_compte": [
+     44.2,
+     45.3
+    ]
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.72
+    ],
+    "theta_dep": [
+     40.5
+    ],
+    "theta_ret": [
+     25.8
+    ],
+    "qv_aval_1": 1.92,
+    "theta_entrant_ch_1": 34.7,
+    "theta_depart_aval_ch_1": 48.2
+   },
+   "expect": {
+    "theta_entrant_ch": 25.8,
+    "theta_depart_aval_ch": 40.5,
+    "qv_aval": 0.72
+   },
+   "intermediate": {
+    "qv_ch": 0.72,
+    "theta_retour_aval_ch": 25.8,
+    "theta_dep_plus_basse": 40.5,
+    "theta_dep_qui_compte": [
+     40.5
+    ]
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.82,
+     1.73
+    ],
+    "theta_dep": [
+     23.5,
+     35.8
+    ],
+    "theta_ret": [
+     20.3,
+     25
+    ],
+    "qv_aval_1": 1.46,
+    "theta_entrant_ch_1": 38.2,
+    "theta_depart_aval_ch_1": 46
+   },
+   "expect": {
+    "theta_entrant_ch": 22.590422535211268,
+    "theta_depart_aval_ch": 35.8,
+    "qv_aval": 3.55
+   },
+   "intermediate": {
+    "qv_ch": 3.55,
+    "theta_retour_aval_ch": 22.590422535211268,
+    "theta_dep_plus_basse": 23.5,
+    "theta_dep_qui_compte": [
+     23.5,
+     35.8
+    ]
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.61,
+     1.12,
+     0
+    ],
+    "theta_dep": [
+     39.8,
+     46.8,
+     44.5
+    ],
+    "theta_ret": [
+     31,
+     36.7,
+     31.7
+    ],
+    "qv_aval_1": 1.9,
+    "theta_entrant_ch_1": 24,
+    "theta_depart_aval_ch_1": 24.6
+   },
+   "expect": {
+    "theta_entrant_ch": 34.690173410404626,
+    "theta_depart_aval_ch": 46.8,
+    "qv_aval": 1.73
+   },
+   "intermediate": {
+    "qv_ch": 1.73,
+    "theta_retour_aval_ch": 34.690173410404626,
+    "theta_dep_plus_basse": 39.8,
+    "theta_dep_qui_compte": [
+     39.8,
+     46.8,
+     39.8
+    ]
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.7,
+     0,
+     0
+    ],
+    "theta_dep": [
+     50.5,
+     36.6,
+     43.5
+    ],
+    "theta_ret": [
+     40.5,
+     34.3,
+     30.2
+    ],
+    "qv_aval_1": 1.74,
+    "theta_entrant_ch_1": 43,
+    "theta_depart_aval_ch_1": 45.5
+   },
+   "expect": {
+    "theta_entrant_ch": 40.5,
+    "theta_depart_aval_ch": 50.5,
+    "qv_aval": 0.7
+   },
+   "intermediate": {
+    "qv_ch": 0.7,
+    "theta_retour_aval_ch": 40.5,
+    "theta_dep_plus_basse": 36.6,
+    "theta_dep_qui_compte": [
+     50.5,
+     36.6,
+     36.6
+    ]
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.54
+    ],
+    "theta_dep": [
+     58
+    ],
+    "theta_ret": [
+     44.3
+    ],
+    "qv_aval_1": 0.59,
+    "theta_entrant_ch_1": 33.1,
+    "theta_depart_aval_ch_1": 41.7
+   },
+   "expect": {
+    "theta_entrant_ch": 44.3,
+    "theta_depart_aval_ch": 58,
+    "qv_aval": 1.54
+   },
+   "intermediate": {
+    "qv_ch": 1.54,
+    "theta_retour_aval_ch": 44.3,
+    "theta_dep_plus_basse": 58,
+    "theta_dep_qui_compte": [
+     58
+    ]
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.15,
+     0
+    ],
+    "theta_dep": [
+     43.1,
+     28.8
+    ],
+    "theta_ret": [
+     34.4,
+     27.4
+    ],
+    "qv_aval_1": 0.16,
+    "theta_entrant_ch_1": 31.3,
+    "theta_depart_aval_ch_1": 45
+   },
+   "expect": {
+    "theta_entrant_ch": 34.4,
+    "theta_depart_aval_ch": 43.1,
+    "qv_aval": 0.15
+   },
+   "intermediate": {
+    "qv_ch": 0.15,
+    "theta_retour_aval_ch": 34.4,
+    "theta_dep_plus_basse": 28.8,
+    "theta_dep_qui_compte": [
+     43.1,
+     28.8
+    ]
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.97,
+     0.34,
+     0
+    ],
+    "theta_dep": [
+     50.5,
+     35.4,
+     31.1
+    ],
+    "theta_ret": [
+     36.2,
+     22,
+     26.7
+    ],
+    "qv_aval_1": 0.37,
+    "theta_entrant_ch_1": 30.9,
+    "theta_depart_aval_ch_1": 34.1
+   },
+   "expect": {
+    "theta_entrant_ch": 32.51450381679389,
+    "theta_depart_aval_ch": 50.5,
+    "qv_aval": 1.31
+   },
+   "intermediate": {
+    "qv_ch": 1.31,
+    "theta_retour_aval_ch": 32.51450381679389,
+    "theta_dep_plus_basse": 31.1,
+    "theta_dep_qui_compte": [
+     50.5,
+     35.4,
+     31.1
+    ]
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.25
+    ],
+    "theta_dep": [
+     43.4
+    ],
+    "theta_ret": [
+     32.4
+    ],
+    "qv_aval_1": 0.45,
+    "theta_entrant_ch_1": 35.4,
+    "theta_depart_aval_ch_1": 41.4
+   },
+   "expect": {
+    "theta_entrant_ch": 32.4,
+    "theta_depart_aval_ch": 43.4,
+    "qv_aval": 1.25
+   },
+   "intermediate": {
+    "qv_ch": 1.25,
+    "theta_retour_aval_ch": 32.4,
+    "theta_dep_plus_basse": 43.4,
+    "theta_dep_qui_compte": [
+     43.4
+    ]
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.87
+    ],
+    "theta_dep": [
+     56.1
+    ],
+    "theta_ret": [
+     44.1
+    ],
+    "qv_aval_1": 1.04,
+    "theta_entrant_ch_1": 44,
+    "theta_depart_aval_ch_1": 58.9
+   },
+   "expect": {
+    "theta_entrant_ch": 44.1,
+    "theta_depart_aval_ch": 56.1,
+    "qv_aval": 0.87
+   },
+   "intermediate": {
+    "qv_ch": 0.87,
+    "theta_retour_aval_ch": 44.1,
+    "theta_dep_plus_basse": 56.1,
+    "theta_dep_qui_compte": [
+     56.1
+    ]
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0
+    ],
+    "theta_dep": [
+     49.1
+    ],
+    "theta_ret": [
+     44.9
+    ],
+    "qv_aval_1": 0.3,
+    "theta_entrant_ch_1": 20.7,
+    "theta_depart_aval_ch_1": 35.5
+   },
+   "expect": {
+    "theta_entrant_ch": 20.7,
+    "theta_depart_aval_ch": 35.5,
+    "qv_aval": 0.3
+   },
+   "intermediate": {
+    "qv_ch": 0,
+    "theta_retour_aval_ch": 20.7,
+    "theta_dep_plus_basse": 49.1,
+    "theta_dep_qui_compte": [
+     49.1
+    ]
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.65
+    ],
+    "theta_dep": [
+     23.9
+    ],
+    "theta_ret": [
+     21.6
+    ],
+    "qv_aval_1": 0.29,
+    "theta_entrant_ch_1": 44.5,
+    "theta_depart_aval_ch_1": 46.4
+   },
+   "expect": {
+    "theta_entrant_ch": 21.6,
+    "theta_depart_aval_ch": 23.9,
+    "qv_aval": 1.65
+   },
+   "intermediate": {
+    "qv_ch": 1.65,
+    "theta_retour_aval_ch": 21.6,
+    "theta_dep_plus_basse": 23.9,
+    "theta_dep_qui_compte": [
+     23.9
+    ]
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.26
+    ],
+    "theta_dep": [
+     21.3
+    ],
+    "theta_ret": [
+     20.2
+    ],
+    "qv_aval_1": 1.45,
+    "theta_entrant_ch_1": 31.2,
+    "theta_depart_aval_ch_1": 36.5
+   },
+   "expect": {
+    "theta_entrant_ch": 20.2,
+    "theta_depart_aval_ch": 21.3,
+    "qv_aval": 1.26
+   },
+   "intermediate": {
+    "qv_ch": 1.26,
+    "theta_retour_aval_ch": 20.2,
+    "theta_dep_plus_basse": 21.3,
+    "theta_dep_qui_compte": [
+     21.3
+    ]
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.61
+    ],
+    "theta_dep": [
+     47.3
+    ],
+    "theta_ret": [
+     36.1
+    ],
+    "qv_aval_1": 1.78,
+    "theta_entrant_ch_1": 40.8,
+    "theta_depart_aval_ch_1": 43.9
+   },
+   "expect": {
+    "theta_entrant_ch": 36.1,
+    "theta_depart_aval_ch": 47.3,
+    "qv_aval": 0.61
+   },
+   "intermediate": {
+    "qv_ch": 0.61,
+    "theta_retour_aval_ch": 36.1,
+    "theta_dep_plus_basse": 47.3,
+    "theta_dep_qui_compte": [
+     47.3
+    ]
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0
+    ],
+    "theta_dep": [
+     28.2
+    ],
+    "theta_ret": [
+     22.4
+    ],
+    "qv_aval_1": 1.99,
+    "theta_entrant_ch_1": 26.1,
+    "theta_depart_aval_ch_1": 30.3
+   },
+   "expect": {
+    "theta_entrant_ch": 26.1,
+    "theta_depart_aval_ch": 30.3,
+    "qv_aval": 1.99
+   },
+   "intermediate": {
+    "qv_ch": 0,
+    "theta_retour_aval_ch": 26.1,
+    "theta_dep_plus_basse": 28.2,
+    "theta_dep_qui_compte": [
+     28.2
+    ]
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.74,
+     0
+    ],
+    "theta_dep": [
+     34.1,
+     36.6
+    ],
+    "theta_ret": [
+     28.9,
+     24.8
+    ],
+    "qv_aval_1": 0.06,
+    "theta_entrant_ch_1": 30.9,
+    "theta_depart_aval_ch_1": 35.9
+   },
+   "expect": {
+    "theta_entrant_ch": 28.9,
+    "theta_depart_aval_ch": 34.1,
+    "qv_aval": 1.74
+   },
+   "intermediate": {
+    "qv_ch": 1.74,
+    "theta_retour_aval_ch": 28.9,
+    "theta_dep_plus_basse": 34.1,
+    "theta_dep_qui_compte": [
+     34.1,
+     34.1
+    ]
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.1
+    ],
+    "theta_dep": [
+     55.3
+    ],
+    "theta_ret": [
+     42
+    ],
+    "qv_aval_1": 0.5,
+    "theta_entrant_ch_1": 42,
+    "theta_depart_aval_ch_1": 56.4
+   },
+   "expect": {
+    "theta_entrant_ch": 42,
+    "theta_depart_aval_ch": 55.3,
+    "qv_aval": 1.1
+   },
+   "intermediate": {
+    "qv_ch": 1.1,
+    "theta_retour_aval_ch": 42,
+    "theta_dep_plus_basse": 55.3,
+    "theta_dep_qui_compte": [
+     55.3
+    ]
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.16
+    ],
+    "theta_dep": [
+     51.7
+    ],
+    "theta_ret": [
+     38.4
+    ],
+    "qv_aval_1": 1.23,
+    "theta_entrant_ch_1": 32.6,
+    "theta_depart_aval_ch_1": 46.4
+   },
+   "expect": {
+    "theta_entrant_ch": 38.4,
+    "theta_depart_aval_ch": 51.7,
+    "qv_aval": 1.16
+   },
+   "intermediate": {
+    "qv_ch": 1.16,
+    "theta_retour_aval_ch": 38.4,
+    "theta_dep_plus_basse": 51.7,
+    "theta_dep_qui_compte": [
+     51.7
+    ]
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.21
+    ],
+    "theta_dep": [
+     35.3
+    ],
+    "theta_ret": [
+     34.7
+    ],
+    "qv_aval_1": 1.47,
+    "theta_entrant_ch_1": 26.6,
+    "theta_depart_aval_ch_1": 38.8
+   },
+   "expect": {
+    "theta_entrant_ch": 34.7,
+    "theta_depart_aval_ch": 35.3,
+    "qv_aval": 0.21
+   },
+   "intermediate": {
+    "qv_ch": 0.21,
+    "theta_retour_aval_ch": 34.7,
+    "theta_dep_plus_basse": 35.3,
+    "theta_dep_qui_compte": [
+     35.3
+    ]
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0,
+     0,
+     0
+    ],
+    "theta_dep": [
+     36.9,
+     48.6,
+     43.5
+    ],
+    "theta_ret": [
+     30.5,
+     42.6,
+     43.4
+    ],
+    "qv_aval_1": 0.48,
+    "theta_entrant_ch_1": 31.8,
+    "theta_depart_aval_ch_1": 37.7
+   },
+   "expect": {
+    "theta_entrant_ch": 31.8,
+    "theta_depart_aval_ch": 37.7,
+    "qv_aval": 0.48
+   },
+   "intermediate": {
+    "qv_ch": 0,
+    "theta_retour_aval_ch": 31.8,
+    "theta_dep_plus_basse": 36.9,
+    "theta_dep_qui_compte": [
+     36.9,
+     36.9,
+     36.9
+    ]
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.13
+    ],
+    "theta_dep": [
+     32.5
+    ],
+    "theta_ret": [
+     27.6
+    ],
+    "qv_aval_1": 0.44,
+    "theta_entrant_ch_1": 40.9,
+    "theta_depart_aval_ch_1": 55.9
+   },
+   "expect": {
+    "theta_entrant_ch": 27.6,
+    "theta_depart_aval_ch": 32.5,
+    "qv_aval": 1.13
+   },
+   "intermediate": {
+    "qv_ch": 1.13,
+    "theta_retour_aval_ch": 27.6,
+    "theta_dep_plus_basse": 32.5,
+    "theta_dep_qui_compte": [
+     32.5
+    ]
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.1
+    ],
+    "theta_dep": [
+     23.4
+    ],
+    "theta_ret": [
+     22.3
+    ],
+    "qv_aval_1": 0.98,
+    "theta_entrant_ch_1": 20.7,
+    "theta_depart_aval_ch_1": 30.2
+   },
+   "expect": {
+    "theta_entrant_ch": 22.3,
+    "theta_depart_aval_ch": 23.4,
+    "qv_aval": 0.1
+   },
+   "intermediate": {
+    "qv_ch": 0.1,
+    "theta_retour_aval_ch": 22.3,
+    "theta_dep_plus_basse": 23.4,
+    "theta_dep_qui_compte": [
+     23.4
+    ]
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0,
+     0.06,
+     1.51
+    ],
+    "theta_dep": [
+     38.1,
+     46.3,
+     46.4
+    ],
+    "theta_ret": [
+     29.5,
+     42.8,
+     44.1
+    ],
+    "qv_aval_1": 0.42,
+    "theta_entrant_ch_1": 30.9,
+    "theta_depart_aval_ch_1": 38.6
+   },
+   "expect": {
+    "theta_entrant_ch": 44.05031847133758,
+    "theta_depart_aval_ch": 46.4,
+    "qv_aval": 1.57
+   },
+   "intermediate": {
+    "qv_ch": 1.57,
+    "theta_retour_aval_ch": 44.05031847133758,
+    "theta_dep_plus_basse": 38.1,
+    "theta_dep_qui_compte": [
+     38.1,
+     46.3,
+     46.4
+    ]
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.42,
+     1.7
+    ],
+    "theta_dep": [
+     37.7,
+     38.1
+    ],
+    "theta_ret": [
+     24.8,
+     24.3
+    ],
+    "qv_aval_1": 0.48,
+    "theta_entrant_ch_1": 41,
+    "theta_depart_aval_ch_1": 52.6
+   },
+   "expect": {
+    "theta_entrant_ch": 24.527564102564103,
+    "theta_depart_aval_ch": 38.1,
+    "qv_aval": 3.12
+   },
+   "intermediate": {
+    "qv_ch": 3.12,
+    "theta_retour_aval_ch": 24.527564102564103,
+    "theta_dep_plus_basse": 37.7,
+    "theta_dep_qui_compte": [
+     37.7,
+     38.1
+    ]
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.51,
+     0
+    ],
+    "theta_dep": [
+     46.6,
+     35.1
+    ],
+    "theta_ret": [
+     43.9,
+     23.7
+    ],
+    "qv_aval_1": 1.87,
+    "theta_entrant_ch_1": 26.2,
+    "theta_depart_aval_ch_1": 32
+   },
+   "expect": {
+    "theta_entrant_ch": 43.9,
+    "theta_depart_aval_ch": 46.6,
+    "qv_aval": 1.51
+   },
+   "intermediate": {
+    "qv_ch": 1.51,
+    "theta_retour_aval_ch": 43.9,
+    "theta_dep_plus_basse": 35.1,
+    "theta_dep_qui_compte": [
+     46.6,
+     35.1
+    ]
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.91,
+     0.15,
+     0
+    ],
+    "theta_dep": [
+     51.5,
+     39.9,
+     49.2
+    ],
+    "theta_ret": [
+     41.2,
+     39.4,
+     34.2
+    ],
+    "qv_aval_1": 0.07,
+    "theta_entrant_ch_1": 26.6,
+    "theta_depart_aval_ch_1": 26.8
+   },
+   "expect": {
+    "theta_entrant_ch": 40.945283018867926,
+    "theta_depart_aval_ch": 51.5,
+    "qv_aval": 1.06
+   },
+   "intermediate": {
+    "qv_ch": 1.06,
+    "theta_retour_aval_ch": 40.945283018867926,
+    "theta_dep_plus_basse": 39.9,
+    "theta_dep_qui_compte": [
+     51.5,
+     39.9,
+     39.9
+    ]
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.78
+    ],
+    "theta_dep": [
+     43.4
+    ],
+    "theta_ret": [
+     36.6
+    ],
+    "qv_aval_1": 1.73,
+    "theta_entrant_ch_1": 38.3,
+    "theta_depart_aval_ch_1": 45.2
+   },
+   "expect": {
+    "theta_entrant_ch": 36.6,
+    "theta_depart_aval_ch": 43.4,
+    "qv_aval": 1.78
+   },
+   "intermediate": {
+    "qv_ch": 1.78,
+    "theta_retour_aval_ch": 36.6,
+    "theta_dep_plus_basse": 43.4,
+    "theta_dep_qui_compte": [
+     43.4
+    ]
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.61
+    ],
+    "theta_dep": [
+     53.2
+    ],
+    "theta_ret": [
+     41.5
+    ],
+    "qv_aval_1": 0.7,
+    "theta_entrant_ch_1": 23.7,
+    "theta_depart_aval_ch_1": 37.3
+   },
+   "expect": {
+    "theta_entrant_ch": 41.5,
+    "theta_depart_aval_ch": 53.2,
+    "qv_aval": 1.61
+   },
+   "intermediate": {
+    "qv_ch": 1.61,
+    "theta_retour_aval_ch": 41.5,
+    "theta_dep_plus_basse": 53.2,
+    "theta_dep_qui_compte": [
+     53.2
+    ]
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.12
+    ],
+    "theta_dep": [
+     24.3
+    ],
+    "theta_ret": [
+     23.5
+    ],
+    "qv_aval_1": 1.78,
+    "theta_entrant_ch_1": 33.8,
+    "theta_depart_aval_ch_1": 46.1
+   },
+   "expect": {
+    "theta_entrant_ch": 23.5,
+    "theta_depart_aval_ch": 24.3,
+    "qv_aval": 0.12
+   },
+   "intermediate": {
+    "qv_ch": 0.12,
+    "theta_retour_aval_ch": 23.5,
+    "theta_dep_plus_basse": 24.3,
+    "theta_dep_qui_compte": [
+     24.3
+    ]
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.75
+    ],
+    "theta_dep": [
+     36.3
+    ],
+    "theta_ret": [
+     29.7
+    ],
+    "qv_aval_1": 1.5,
+    "theta_entrant_ch_1": 30.8,
+    "theta_depart_aval_ch_1": 43.3
+   },
+   "expect": {
+    "theta_entrant_ch": 29.7,
+    "theta_depart_aval_ch": 36.3,
+    "qv_aval": 0.75
+   },
+   "intermediate": {
+    "qv_ch": 0.75,
+    "theta_retour_aval_ch": 29.7,
+    "theta_dep_plus_basse": 36.3,
+    "theta_dep_qui_compte": [
+     36.3
+    ]
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.36,
+     1.47,
+     1.89
+    ],
+    "theta_dep": [
+     30.2,
+     30.9,
+     51.8
+    ],
+    "theta_ret": [
+     20.4,
+     27.5,
+     43.9
+    ],
+    "qv_aval_1": 1.48,
+    "theta_entrant_ch_1": 21.6,
+    "theta_depart_aval_ch_1": 31.1
+   },
+   "expect": {
+    "theta_entrant_ch": 35.145161290322584,
+    "theta_depart_aval_ch": 51.8,
+    "qv_aval": 3.72
+   },
+   "intermediate": {
+    "qv_ch": 3.72,
+    "theta_retour_aval_ch": 35.145161290322584,
+    "theta_dep_plus_basse": 30.2,
+    "theta_dep_qui_compte": [
+     30.2,
+     30.9,
+     51.8
+    ]
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.96,
+     0
+    ],
+    "theta_dep": [
+     26.5,
+     31.6
+    ],
+    "theta_ret": [
+     23.7,
+     20.9
+    ],
+    "qv_aval_1": 2,
+    "theta_entrant_ch_1": 32.2,
+    "theta_depart_aval_ch_1": 40.2
+   },
+   "expect": {
+    "theta_entrant_ch": 23.7,
+    "theta_depart_aval_ch": 26.5,
+    "qv_aval": 1.96
+   },
+   "intermediate": {
+    "qv_ch": 1.96,
+    "theta_retour_aval_ch": 23.7,
+    "theta_dep_plus_basse": 26.5,
+    "theta_dep_qui_compte": [
+     26.5,
+     26.5
+    ]
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.37
+    ],
+    "theta_dep": [
+     38.2
+    ],
+    "theta_ret": [
+     36
+    ],
+    "qv_aval_1": 0.71,
+    "theta_entrant_ch_1": 25.1,
+    "theta_depart_aval_ch_1": 32.7
+   },
+   "expect": {
+    "theta_entrant_ch": 36,
+    "theta_depart_aval_ch": 38.2,
+    "qv_aval": 1.37
+   },
+   "intermediate": {
+    "qv_ch": 1.37,
+    "theta_retour_aval_ch": 36,
+    "theta_dep_plus_basse": 38.2,
+    "theta_dep_qui_compte": [
+     38.2
+    ]
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.41
+    ],
+    "theta_dep": [
+     29.2
+    ],
+    "theta_ret": [
+     27.7
+    ],
+    "qv_aval_1": 0.9,
+    "theta_entrant_ch_1": 29.5,
+    "theta_depart_aval_ch_1": 35.1
+   },
+   "expect": {
+    "theta_entrant_ch": 27.7,
+    "theta_depart_aval_ch": 29.2,
+    "qv_aval": 1.41
+   },
+   "intermediate": {
+    "qv_ch": 1.41,
+    "theta_retour_aval_ch": 27.7,
+    "theta_dep_plus_basse": 29.2,
+    "theta_dep_qui_compte": [
+     29.2
+    ]
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.37
+    ],
+    "theta_dep": [
+     38.6
+    ],
+    "theta_ret": [
+     26.9
+    ],
+    "qv_aval_1": 1.52,
+    "theta_entrant_ch_1": 43.9,
+    "theta_depart_aval_ch_1": 55.8
+   },
+   "expect": {
+    "theta_entrant_ch": 26.9,
+    "theta_depart_aval_ch": 38.6,
+    "qv_aval": 0.37
+   },
+   "intermediate": {
+    "qv_ch": 0.37,
+    "theta_retour_aval_ch": 26.9,
+    "theta_dep_plus_basse": 38.6,
+    "theta_dep_qui_compte": [
+     38.6
+    ]
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.07,
+     0
+    ],
+    "theta_dep": [
+     50.4,
+     54.4
+    ],
+    "theta_ret": [
+     37.3,
+     43.6
+    ],
+    "qv_aval_1": 1.92,
+    "theta_entrant_ch_1": 41.8,
+    "theta_depart_aval_ch_1": 49.7
+   },
+   "expect": {
+    "theta_entrant_ch": 37.3,
+    "theta_depart_aval_ch": 50.4,
+    "qv_aval": 1.07
+   },
+   "intermediate": {
+    "qv_ch": 1.07,
+    "theta_retour_aval_ch": 37.3,
+    "theta_dep_plus_basse": 50.4,
+    "theta_dep_qui_compte": [
+     50.4,
+     50.4
+    ]
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.8
+    ],
+    "theta_dep": [
+     47.9
+    ],
+    "theta_ret": [
+     35.8
+    ],
+    "qv_aval_1": 0.16,
+    "theta_entrant_ch_1": 40.9,
+    "theta_depart_aval_ch_1": 53
+   },
+   "expect": {
+    "theta_entrant_ch": 35.8,
+    "theta_depart_aval_ch": 47.9,
+    "qv_aval": 1.8
+   },
+   "intermediate": {
+    "qv_ch": 1.8,
+    "theta_retour_aval_ch": 35.8,
+    "theta_dep_plus_basse": 47.9,
+    "theta_dep_qui_compte": [
+     47.9
+    ]
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.54
+    ],
+    "theta_dep": [
+     24
+    ],
+    "theta_ret": [
+     20.4
+    ],
+    "qv_aval_1": 1.08,
+    "theta_entrant_ch_1": 30.4,
+    "theta_depart_aval_ch_1": 33.7
+   },
+   "expect": {
+    "theta_entrant_ch": 20.4,
+    "theta_depart_aval_ch": 24,
+    "qv_aval": 0.54
+   },
+   "intermediate": {
+    "qv_ch": 0.54,
+    "theta_retour_aval_ch": 20.4,
+    "theta_dep_plus_basse": 24,
+    "theta_dep_qui_compte": [
+     24
+    ]
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0,
+     0.72,
+     0.18
+    ],
+    "theta_dep": [
+     50.9,
+     47,
+     26.4
+    ],
+    "theta_ret": [
+     40.3,
+     42.5,
+     26.2
+    ],
+    "qv_aval_1": 0.44,
+    "theta_entrant_ch_1": 40.6,
+    "theta_depart_aval_ch_1": 50.5
+   },
+   "expect": {
+    "theta_entrant_ch": 39.24,
+    "theta_depart_aval_ch": 47,
+    "qv_aval": 0.9
+   },
+   "intermediate": {
+    "qv_ch": 0.9,
+    "theta_retour_aval_ch": 39.24,
+    "theta_dep_plus_basse": 26.4,
+    "theta_dep_qui_compte": [
+     26.4,
+     47,
+     26.4
+    ]
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.55,
+     0
+    ],
+    "theta_dep": [
+     40.1,
+     34
+    ],
+    "theta_ret": [
+     25.6,
+     31.4
+    ],
+    "qv_aval_1": 0.13,
+    "theta_entrant_ch_1": 31.4,
+    "theta_depart_aval_ch_1": 42.9
+   },
+   "expect": {
+    "theta_entrant_ch": 25.6,
+    "theta_depart_aval_ch": 40.1,
+    "qv_aval": 0.55
+   },
+   "intermediate": {
+    "qv_ch": 0.55,
+    "theta_retour_aval_ch": 25.6,
+    "theta_dep_plus_basse": 34,
+    "theta_dep_qui_compte": [
+     40.1,
+     34
+    ]
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.03,
+     0.85,
+     0
+    ],
+    "theta_dep": [
+     46.4,
+     38.8,
+     42
+    ],
+    "theta_ret": [
+     40.8,
+     29.5,
+     31.6
+    ],
+    "qv_aval_1": 0.64,
+    "theta_entrant_ch_1": 42.6,
+    "theta_depart_aval_ch_1": 48.9
+   },
+   "expect": {
+    "theta_entrant_ch": 35.69095744680851,
+    "theta_depart_aval_ch": 46.4,
+    "qv_aval": 1.88
+   },
+   "intermediate": {
+    "qv_ch": 1.88,
+    "theta_retour_aval_ch": 35.69095744680851,
+    "theta_dep_plus_basse": 38.8,
+    "theta_dep_qui_compte": [
+     46.4,
+     38.8,
+     38.8
+    ]
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.46
+    ],
+    "theta_dep": [
+     38.2
+    ],
+    "theta_ret": [
+     33.1
+    ],
+    "qv_aval_1": 1.02,
+    "theta_entrant_ch_1": 40.6,
+    "theta_depart_aval_ch_1": 50
+   },
+   "expect": {
+    "theta_entrant_ch": 33.1,
+    "theta_depart_aval_ch": 38.2,
+    "qv_aval": 0.46
+   },
+   "intermediate": {
+    "qv_ch": 0.46,
+    "theta_retour_aval_ch": 33.1,
+    "theta_dep_plus_basse": 38.2,
+    "theta_dep_qui_compte": [
+     38.2
+    ]
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0,
+     0
+    ],
+    "theta_dep": [
+     32.6,
+     41.2
+    ],
+    "theta_ret": [
+     27.2,
+     32.4
+    ],
+    "qv_aval_1": 0.46,
+    "theta_entrant_ch_1": 45,
+    "theta_depart_aval_ch_1": 47.9
+   },
+   "expect": {
+    "theta_entrant_ch": 45,
+    "theta_depart_aval_ch": 47.9,
+    "qv_aval": 0.46
+   },
+   "intermediate": {
+    "qv_ch": 0,
+    "theta_retour_aval_ch": 45,
+    "theta_dep_plus_basse": 32.6,
+    "theta_dep_qui_compte": [
+     32.6,
+     32.6
+    ]
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0,
+     0,
+     1.53
+    ],
+    "theta_dep": [
+     31.8,
+     38.3,
+     40.5
+    ],
+    "theta_ret": [
+     20,
+     36.8,
+     35
+    ],
+    "qv_aval_1": 1.28,
+    "theta_entrant_ch_1": 30.1,
+    "theta_depart_aval_ch_1": 30.7
+   },
+   "expect": {
+    "theta_entrant_ch": 35,
+    "theta_depart_aval_ch": 40.5,
+    "qv_aval": 1.53
+   },
+   "intermediate": {
+    "qv_ch": 1.53,
+    "theta_retour_aval_ch": 35,
+    "theta_dep_plus_basse": 31.8,
+    "theta_dep_qui_compte": [
+     31.8,
+     31.8,
+     40.5
+    ]
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.65,
+     0,
+     1.93
+    ],
+    "theta_dep": [
+     55.4,
+     36.2,
+     52.3
+    ],
+    "theta_ret": [
+     43.6,
+     34.5,
+     43.7
+    ],
+    "qv_aval_1": 0.06,
+    "theta_entrant_ch_1": 31.6,
+    "theta_depart_aval_ch_1": 32.7
+   },
+   "expect": {
+    "theta_entrant_ch": 43.65391061452514,
+    "theta_depart_aval_ch": 55.4,
+    "qv_aval": 3.58
+   },
+   "intermediate": {
+    "qv_ch": 3.58,
+    "theta_retour_aval_ch": 43.65391061452514,
+    "theta_dep_plus_basse": 36.2,
+    "theta_dep_qui_compte": [
+     55.4,
+     36.2,
+     52.3
+    ]
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.72
+    ],
+    "theta_dep": [
+     48.6
+    ],
+    "theta_ret": [
+     38.9
+    ],
+    "qv_aval_1": 0.91,
+    "theta_entrant_ch_1": 30.8,
+    "theta_depart_aval_ch_1": 42.9
+   },
+   "expect": {
+    "theta_entrant_ch": 38.9,
+    "theta_depart_aval_ch": 48.6,
+    "qv_aval": 1.72
+   },
+   "intermediate": {
+    "qv_ch": 1.72,
+    "theta_retour_aval_ch": 38.9,
+    "theta_dep_plus_basse": 48.6,
+    "theta_dep_qui_compte": [
+     48.6
+    ]
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.97
+    ],
+    "theta_dep": [
+     42.4
+    ],
+    "theta_ret": [
+     41
+    ],
+    "qv_aval_1": 0.34,
+    "theta_entrant_ch_1": 27.3,
+    "theta_depart_aval_ch_1": 37
+   },
+   "expect": {
+    "theta_entrant_ch": 41,
+    "theta_depart_aval_ch": 42.4,
+    "qv_aval": 1.97
+   },
+   "intermediate": {
+    "qv_ch": 1.97,
+    "theta_retour_aval_ch": 41,
+    "theta_dep_plus_basse": 42.4,
+    "theta_dep_qui_compte": [
+     42.4
+    ]
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.96,
+     0.56,
+     0
+    ],
+    "theta_dep": [
+     39.8,
+     49.8,
+     40.3
+    ],
+    "theta_ret": [
+     35.9,
+     43.5,
+     28.5
+    ],
+    "qv_aval_1": 0.77,
+    "theta_entrant_ch_1": 22.3,
+    "theta_depart_aval_ch_1": 23.5
+   },
+   "expect": {
+    "theta_entrant_ch": 38.7,
+    "theta_depart_aval_ch": 49.8,
+    "qv_aval": 1.52
+   },
+   "intermediate": {
+    "qv_ch": 1.52,
+    "theta_retour_aval_ch": 38.7,
+    "theta_dep_plus_basse": 39.8,
+    "theta_dep_qui_compte": [
+     39.8,
+     49.8,
+     39.8
+    ]
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.2,
+     0,
+     1.45
+    ],
+    "theta_dep": [
+     51,
+     35,
+     59.3
+    ],
+    "theta_ret": [
+     36.2,
+     23.1,
+     44.7
+    ],
+    "qv_aval_1": 0.26,
+    "theta_entrant_ch_1": 21,
+    "theta_depart_aval_ch_1": 29.6
+   },
+   "expect": {
+    "theta_entrant_ch": 43.66969696969697,
+    "theta_depart_aval_ch": 59.3,
+    "qv_aval": 1.65
+   },
+   "intermediate": {
+    "qv_ch": 1.65,
+    "theta_retour_aval_ch": 43.66969696969697,
+    "theta_dep_plus_basse": 35,
+    "theta_dep_qui_compte": [
+     51,
+     35,
+     59.3
+    ]
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0,
+     0,
+     0
+    ],
+    "theta_dep": [
+     50.4,
+     31.4,
+     35.1
+    ],
+    "theta_ret": [
+     44.2,
+     30.6,
+     26.3
+    ],
+    "qv_aval_1": 0.57,
+    "theta_entrant_ch_1": 34.9,
+    "theta_depart_aval_ch_1": 45.2
+   },
+   "expect": {
+    "theta_entrant_ch": 34.9,
+    "theta_depart_aval_ch": 45.2,
+    "qv_aval": 0.57
+   },
+   "intermediate": {
+    "qv_ch": 0,
+    "theta_retour_aval_ch": 34.9,
+    "theta_dep_plus_basse": 31.4,
+    "theta_dep_qui_compte": [
+     31.4,
+     31.4,
+     31.4
+    ]
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.34
+    ],
+    "theta_dep": [
+     49
+    ],
+    "theta_ret": [
+     36.7
+    ],
+    "qv_aval_1": 1.03,
+    "theta_entrant_ch_1": 31.1,
+    "theta_depart_aval_ch_1": 44
+   },
+   "expect": {
+    "theta_entrant_ch": 36.7,
+    "theta_depart_aval_ch": 49,
+    "qv_aval": 1.34
+   },
+   "intermediate": {
+    "qv_ch": 1.34,
+    "theta_retour_aval_ch": 36.7,
+    "theta_dep_plus_basse": 49,
+    "theta_dep_qui_compte": [
+     49
+    ]
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0,
+     0,
+     0
+    ],
+    "theta_dep": [
+     24.6,
+     45,
+     49.2
+    ],
+    "theta_ret": [
+     21.2,
+     40,
+     42.3
+    ],
+    "qv_aval_1": 1.44,
+    "theta_entrant_ch_1": 28,
+    "theta_depart_aval_ch_1": 42.6
+   },
+   "expect": {
+    "theta_entrant_ch": 28,
+    "theta_depart_aval_ch": 42.6,
+    "qv_aval": 1.44
+   },
+   "intermediate": {
+    "qv_ch": 0,
+    "theta_retour_aval_ch": 28,
+    "theta_dep_plus_basse": 24.6,
+    "theta_dep_qui_compte": [
+     24.6,
+     24.6,
+     24.6
+    ]
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.26,
+     1.33
+    ],
+    "theta_dep": [
+     49.8,
+     48.1
+    ],
+    "theta_ret": [
+     39.6,
+     34
+    ],
+    "qv_aval_1": 0.9,
+    "theta_entrant_ch_1": 20.6,
+    "theta_depart_aval_ch_1": 30.9
+   },
+   "expect": {
+    "theta_entrant_ch": 34.91572327044025,
+    "theta_depart_aval_ch": 49.8,
+    "qv_aval": 1.59
+   },
+   "intermediate": {
+    "qv_ch": 1.59,
+    "theta_retour_aval_ch": 34.91572327044025,
+    "theta_dep_plus_basse": 48.1,
+    "theta_dep_qui_compte": [
+     49.8,
+     48.1
+    ]
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0,
+     0.4
+    ],
+    "theta_dep": [
+     42.7,
+     50.4
+    ],
+    "theta_ret": [
+     41.3,
+     41.6
+    ],
+    "qv_aval_1": 1.52,
+    "theta_entrant_ch_1": 21.7,
+    "theta_depart_aval_ch_1": 26.2
+   },
+   "expect": {
+    "theta_entrant_ch": 41.6,
+    "theta_depart_aval_ch": 50.4,
+    "qv_aval": 0.4
+   },
+   "intermediate": {
+    "qv_ch": 0.4,
+    "theta_retour_aval_ch": 41.6,
+    "theta_dep_plus_basse": 42.7,
+    "theta_dep_qui_compte": [
+     42.7,
+     50.4
+    ]
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0,
+     0,
+     0
+    ],
+    "theta_dep": [
+     36.6,
+     41.1,
+     36
+    ],
+    "theta_ret": [
+     27.5,
+     33.3,
+     27.1
+    ],
+    "qv_aval_1": 0.32,
+    "theta_entrant_ch_1": 26.5,
+    "theta_depart_aval_ch_1": 41.5
+   },
+   "expect": {
+    "theta_entrant_ch": 26.5,
+    "theta_depart_aval_ch": 41.5,
+    "qv_aval": 0.32
+   },
+   "intermediate": {
+    "qv_ch": 0,
+    "theta_retour_aval_ch": 26.5,
+    "theta_dep_plus_basse": 36,
+    "theta_dep_qui_compte": [
+     36,
+     36,
+     36
+    ]
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.59
+    ],
+    "theta_dep": [
+     31.7
+    ],
+    "theta_ret": [
+     24.4
+    ],
+    "qv_aval_1": 1,
+    "theta_entrant_ch_1": 28.5,
+    "theta_depart_aval_ch_1": 31.4
+   },
+   "expect": {
+    "theta_entrant_ch": 24.4,
+    "theta_depart_aval_ch": 31.7,
+    "qv_aval": 0.59
+   },
+   "intermediate": {
+    "qv_ch": 0.59,
+    "theta_retour_aval_ch": 24.4,
+    "theta_dep_plus_basse": 31.7,
+    "theta_dep_qui_compte": [
+     31.7
+    ]
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0,
+     0.21,
+     0.57
+    ],
+    "theta_dep": [
+     41.7,
+     33.2,
+     38.6
+    ],
+    "theta_ret": [
+     30.3,
+     25.6,
+     26.6
+    ],
+    "qv_aval_1": 0.04,
+    "theta_entrant_ch_1": 32.7,
+    "theta_depart_aval_ch_1": 47.1
+   },
+   "expect": {
+    "theta_entrant_ch": 26.33076923076923,
+    "theta_depart_aval_ch": 38.6,
+    "qv_aval": 0.78
+   },
+   "intermediate": {
+    "qv_ch": 0.78,
+    "theta_retour_aval_ch": 26.33076923076923,
+    "theta_dep_plus_basse": 33.2,
+    "theta_dep_qui_compte": [
+     33.2,
+     33.2,
+     38.6
+    ]
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0,
+     0,
+     0.73
+    ],
+    "theta_dep": [
+     44.4,
+     36.8,
+     47.6
+    ],
+    "theta_ret": [
+     35.8,
+     36.7,
+     42.7
+    ],
+    "qv_aval_1": 0.3,
+    "theta_entrant_ch_1": 27.7,
+    "theta_depart_aval_ch_1": 35.7
+   },
+   "expect": {
+    "theta_entrant_ch": 42.7,
+    "theta_depart_aval_ch": 47.6,
+    "qv_aval": 0.73
+   },
+   "intermediate": {
+    "qv_ch": 0.73,
+    "theta_retour_aval_ch": 42.7,
+    "theta_dep_plus_basse": 36.8,
+    "theta_dep_qui_compte": [
+     36.8,
+     36.8,
+     47.6
+    ]
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.06
+    ],
+    "theta_dep": [
+     58.2
+    ],
+    "theta_ret": [
+     44.6
+    ],
+    "qv_aval_1": 1.48,
+    "theta_entrant_ch_1": 24.8,
+    "theta_depart_aval_ch_1": 36
+   },
+   "expect": {
+    "theta_entrant_ch": 44.6,
+    "theta_depart_aval_ch": 58.2,
+    "qv_aval": 1.06
+   },
+   "intermediate": {
+    "qv_ch": 1.06,
+    "theta_retour_aval_ch": 44.6,
+    "theta_dep_plus_basse": 58.2,
+    "theta_dep_qui_compte": [
+     58.2
+    ]
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.26
+    ],
+    "theta_dep": [
+     34.3
+    ],
+    "theta_ret": [
+     26.5
+    ],
+    "qv_aval_1": 1.92,
+    "theta_entrant_ch_1": 42.4,
+    "theta_depart_aval_ch_1": 44
+   },
+   "expect": {
+    "theta_entrant_ch": 26.5,
+    "theta_depart_aval_ch": 34.3,
+    "qv_aval": 0.26
+   },
+   "intermediate": {
+    "qv_ch": 0.26,
+    "theta_retour_aval_ch": 26.5,
+    "theta_dep_plus_basse": 34.3,
+    "theta_dep_qui_compte": [
+     34.3
+    ]
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0,
+     1.06,
+     0.74
+    ],
+    "theta_dep": [
+     27.6,
+     36.6,
+     28.3
+    ],
+    "theta_ret": [
+     24.1,
+     22.3,
+     27
+    ],
+    "qv_aval_1": 0.89,
+    "theta_entrant_ch_1": 42.6,
+    "theta_depart_aval_ch_1": 51.6
+   },
+   "expect": {
+    "theta_entrant_ch": 24.232222222222223,
+    "theta_depart_aval_ch": 36.6,
+    "qv_aval": 1.8
+   },
+   "intermediate": {
+    "qv_ch": 1.8,
+    "theta_retour_aval_ch": 24.232222222222223,
+    "theta_dep_plus_basse": 27.6,
+    "theta_dep_qui_compte": [
+     27.6,
+     36.6,
+     28.3
+    ]
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.57,
+     1.04,
+     0
+    ],
+    "theta_dep": [
+     52.5,
+     35.6,
+     34.8
+    ],
+    "theta_ret": [
+     37.9,
+     25.6,
+     34.5
+    ],
+    "qv_aval_1": 1.54,
+    "theta_entrant_ch_1": 35.2,
+    "theta_depart_aval_ch_1": 39.7
+   },
+   "expect": {
+    "theta_entrant_ch": 32.99885057471264,
+    "theta_depart_aval_ch": 52.5,
+    "qv_aval": 2.61
+   },
+   "intermediate": {
+    "qv_ch": 2.61,
+    "theta_retour_aval_ch": 32.99885057471264,
+    "theta_dep_plus_basse": 34.8,
+    "theta_dep_qui_compte": [
+     52.5,
+     35.6,
+     34.8
+    ]
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.8,
+     1.89
+    ],
+    "theta_dep": [
+     37.8,
+     29.9
+    ],
+    "theta_ret": [
+     32.7,
+     22.8
+    ],
+    "qv_aval_1": 0.95,
+    "theta_entrant_ch_1": 36,
+    "theta_depart_aval_ch_1": 37.4
+   },
+   "expect": {
+    "theta_entrant_ch": 25.744237918215614,
+    "theta_depart_aval_ch": 37.8,
+    "qv_aval": 2.69
+   },
+   "intermediate": {
+    "qv_ch": 2.69,
+    "theta_retour_aval_ch": 25.744237918215614,
+    "theta_dep_plus_basse": 29.9,
+    "theta_dep_qui_compte": [
+     37.8,
+     29.9
+    ]
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.35
+    ],
+    "theta_dep": [
+     58.1
+    ],
+    "theta_ret": [
+     44.4
+    ],
+    "qv_aval_1": 0.22,
+    "theta_entrant_ch_1": 20.1,
+    "theta_depart_aval_ch_1": 33.3
+   },
+   "expect": {
+    "theta_entrant_ch": 44.4,
+    "theta_depart_aval_ch": 58.1,
+    "qv_aval": 1.35
+   },
+   "intermediate": {
+    "qv_ch": 1.35,
+    "theta_retour_aval_ch": 44.4,
+    "theta_dep_plus_basse": 58.1,
+    "theta_dep_qui_compte": [
+     58.1
+    ]
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     0.17,
+     1.83,
+     0
+    ],
+    "theta_dep": [
+     32.5,
+     34.2,
+     42.4
+    ],
+    "theta_ret": [
+     31.6,
+     31.4,
+     42.1
+    ],
+    "qv_aval_1": 1.56,
+    "theta_entrant_ch_1": 40.9,
+    "theta_depart_aval_ch_1": 51.5
+   },
+   "expect": {
+    "theta_entrant_ch": 31.417,
+    "theta_depart_aval_ch": 34.2,
+    "qv_aval": 2
+   },
+   "intermediate": {
+    "qv_ch": 2,
+    "theta_retour_aval_ch": 31.417,
+    "theta_dep_plus_basse": 32.5,
+    "theta_dep_qui_compte": [
+     32.5,
+     34.2,
+     32.5
+    ]
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "q_eff": [
+     1.13,
+     0
+    ],
+    "theta_dep": [
+     29.4,
+     38.5
+    ],
+    "theta_ret": [
+     20.8,
+     31.5
+    ],
+    "qv_aval_1": 1.15,
+    "theta_entrant_ch_1": 29.6,
+    "theta_depart_aval_ch_1": 39.5
+   },
+   "expect": {
+    "theta_entrant_ch": 20.8,
+    "theta_depart_aval_ch": 29.4,
+    "qv_aval": 1.13
+   },
+   "intermediate": {
+    "qv_ch": 1.13,
+    "theta_retour_aval_ch": 20.8,
+    "theta_dep_plus_basse": 29.4,
+    "theta_dep_qui_compte": [
+     29.4,
+     29.4
+    ]
+   }
+  },
+  {
+   "id": "buffer-F01-hour-1",
+   "origin": "independent-reading",
+   "why": "one network, water flows. Reading: no choice",
+   "given": {
+    "q_eff": [
+     0.25
+    ],
+    "theta_dep": [
+     42
+    ],
+    "theta_ret": [
+     31
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 31,
+    "theta_depart_aval_ch": 42,
+    "qv_aval": 0.25
+   }
+  },
+  {
+   "id": "buffer-F02a-hour-1",
+   "origin": "independent-reading",
+   "why": "one network: flow, then none with heat left over. Reading: no flow, heat left over: the values of the last hour with flow are kept (p. 1108, extended to direct pipes)",
+   "given": {
+    "q_eff": [
+     0.25
+    ],
+    "theta_dep": [
+     46
+    ],
+    "theta_ret": [
+     34
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 34,
+    "theta_depart_aval_ch": 46,
+    "qv_aval": 0.25
+   }
+  },
+  {
+   "id": "buffer-F02a-hour-2",
+   "origin": "independent-reading",
+   "why": "one network: flow, then none with heat left over. Reading: no flow, heat left over: the values of the last hour with flow are kept (p. 1108, extended to direct pipes)",
+   "given": {
+    "q_eff": [
+     0
+    ],
+    "theta_dep": [
+     40
+    ],
+    "theta_ret": [
+     21
+    ],
+    "qv_aval_1": 0.25,
+    "theta_entrant_ch_1": 34,
+    "theta_depart_aval_ch_1": 46
+   },
+   "expect": {
+    "theta_entrant_ch": 34,
+    "theta_depart_aval_ch": 46,
+    "qv_aval": 0.25
+   }
+  },
+  {
+   "id": "buffer-F02b-hour-1",
+   "origin": "independent-reading",
+   "why": "one network: flow, then none with heat left over. Reading: no flow, heat left over: the values of the hour itself, of networks that stand still (return: plain mean, departure: highest)",
+   "given": {
+    "q_eff": [
+     0.25
+    ],
+    "theta_dep": [
+     46
+    ],
+    "theta_ret": [
+     34
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "readings": {
+    "networks-that-stand-still": "at-rest"
+   },
+   "expect": {
+    "theta_entrant_ch": 34,
+    "theta_depart_aval_ch": 46
+   }
+  },
+  {
+   "id": "buffer-F02b-hour-2",
+   "origin": "independent-reading",
+   "why": "one network: flow, then none with heat left over. Reading: no flow, heat left over: the values of the hour itself, of networks that stand still (return: plain mean, departure: highest)",
+   "given": {
+    "q_eff": [
+     0
+    ],
+    "theta_dep": [
+     40
+    ],
+    "theta_ret": [
+     21
+    ],
+    "qv_aval_1": 0.25,
+    "theta_entrant_ch_1": 34,
+    "theta_depart_aval_ch_1": 46
+   },
+   "readings": {
+    "networks-that-stand-still": "at-rest"
+   },
+   "expect": {
+    "theta_entrant_ch": 21,
+    "theta_depart_aval_ch": 40
+   }
+  },
+  {
+   "id": "buffer-F03-hour-1",
+   "origin": "independent-reading",
+   "why": "one network: flow and all given, then none and nothing left. Reading: nothing is drawn, whatever the temperatures",
+   "given": {
+    "q_eff": [
+     0.25
+    ],
+    "theta_dep": [
+     42
+    ],
+    "theta_ret": [
+     31
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 31,
+    "theta_depart_aval_ch": 42,
+    "qv_aval": 0.25
+   }
+  },
+  {
+   "id": "buffer-F03-hour-2",
+   "origin": "independent-reading",
+   "why": "one network: flow and all given, then none and nothing left. Reading: nothing is drawn, whatever the temperatures",
+   "given": {
+    "q_eff": [
+     0
+    ],
+    "theta_dep": [
+     42
+    ],
+    "theta_ret": [
+     24
+    ],
+    "qv_aval_1": 0.25,
+    "theta_entrant_ch_1": 31,
+    "theta_depart_aval_ch_1": 42
+   },
+   "expect": {
+    "theta_entrant_ch": 31,
+    "theta_depart_aval_ch": 42,
+    "qv_aval": 0.25
+   }
+  },
+  {
+   "id": "buffer-F04a-hour-1",
+   "origin": "independent-reading",
+   "why": "two networks with different flows and temperatures. Reading: return weighted by the flows, highest departure of the networks with flow",
+   "given": {
+    "q_eff": [
+     0.6,
+     0.2
+    ],
+    "theta_dep": [
+     38,
+     52
+    ],
+    "theta_ret": [
+     29,
+     41
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 32,
+    "theta_depart_aval_ch": 52,
+    "qv_aval": 0.8
+   }
+  },
+  {
+   "id": "buffer-F04b-hour-1",
+   "origin": "independent-reading",
+   "why": "two networks with different flows and temperatures. Reading: return: plain mean of the networks with flow",
+   "given": {
+    "q_eff": [
+     0.6,
+     0.2
+    ],
+    "theta_dep": [
+     38,
+     52
+    ],
+    "theta_ret": [
+     29,
+     41
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "readings": {
+    "mean-of-several-networks": "plain"
+   },
+   "expect": {
+    "theta_entrant_ch": 35,
+    "theta_depart_aval_ch": 52,
+    "qv_aval": 0.8
+   }
+  },
+  {
+   "id": "buffer-F04c-hour-1",
+   "origin": "independent-reading",
+   "why": "two networks with different flows and temperatures. Reading: departure weighted by the flows",
+   "given": {
+    "q_eff": [
+     0.6,
+     0.2
+    ],
+    "theta_dep": [
+     38,
+     52
+    ],
+    "theta_ret": [
+     29,
+     41
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "readings": {
+    "one-departure-for-several-networks": "mean"
+   },
+   "expect": {
+    "theta_entrant_ch": 32,
+    "theta_depart_aval_ch": 41.5,
+    "qv_aval": 0.8
+   }
+  },
+  {
+   "id": "buffer-F05a-hour-1",
+   "origin": "independent-reading",
+   "why": "two networks, the warmer one stands still. Reading: the network that stands still does not count",
+   "given": {
+    "q_eff": [
+     0.45,
+     0
+    ],
+    "theta_dep": [
+     37,
+     55
+    ],
+    "theta_ret": [
+     28,
+     20
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 28,
+    "theta_depart_aval_ch": 37,
+    "qv_aval": 0.45
+   }
+  },
+  {
+   "id": "buffer-F05b-hour-1",
+   "origin": "independent-reading",
+   "why": "two networks, the warmer one stands still. Reading: the network that stands still counts for the departure",
+   "given": {
+    "q_eff": [
+     0.45,
+     0
+    ],
+    "theta_dep": [
+     37,
+     55
+    ],
+    "theta_ret": [
+     28,
+     20
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "readings": {
+    "one-departure-for-several-networks": "highest-of-all"
+   },
+   "expect": {
+    "theta_entrant_ch": 28,
+    "theta_depart_aval_ch": 55,
+    "qv_aval": 0.45
+   }
+  },
+  {
+   "id": "buffer-F06a-hour-1",
+   "origin": "independent-reading",
+   "why": "two networks: both flow, then both stand still with heat left. Reading: values of the last hour with flow kept",
+   "given": {
+    "q_eff": [
+     0.6,
+     0.2
+    ],
+    "theta_dep": [
+     38,
+     52
+    ],
+    "theta_ret": [
+     29,
+     41
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 32,
+    "theta_depart_aval_ch": 52,
+    "qv_aval": 0.8
+   }
+  },
+  {
+   "id": "buffer-F06a-hour-2",
+   "origin": "independent-reading",
+   "why": "two networks: both flow, then both stand still with heat left. Reading: values of the last hour with flow kept",
+   "given": {
+    "q_eff": [
+     0,
+     0
+    ],
+    "theta_dep": [
+     36,
+     49
+    ],
+    "theta_ret": [
+     22,
+     30
+    ],
+    "qv_aval_1": 0.8,
+    "theta_entrant_ch_1": 32,
+    "theta_depart_aval_ch_1": 52
+   },
+   "expect": {
+    "theta_entrant_ch": 32,
+    "theta_depart_aval_ch": 52,
+    "qv_aval": 0.8
+   }
+  },
+  {
+   "id": "buffer-F07a-hour-1",
+   "origin": "independent-reading",
+   "why": "three networks. Reading: return weighted by the flows, highest departure",
+   "given": {
+    "q_eff": [
+     0.5,
+     0.3,
+     0.1
+    ],
+    "theta_dep": [
+     35,
+     45,
+     53
+    ],
+    "theta_ret": [
+     28,
+     36,
+     44
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 32.4444444444444,
+    "theta_depart_aval_ch": 53,
+    "qv_aval": 0.9
+   }
+  },
+  {
+   "id": "buffer-F07b-hour-1",
+   "origin": "independent-reading",
+   "why": "three networks. Reading: return: plain mean",
+   "given": {
+    "q_eff": [
+     0.5,
+     0.3,
+     0.1
+    ],
+    "theta_dep": [
+     35,
+     45,
+     53
+    ],
+    "theta_ret": [
+     28,
+     36,
+     44
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "readings": {
+    "mean-of-several-networks": "plain"
+   },
+   "expect": {
+    "theta_entrant_ch": 36,
+    "theta_depart_aval_ch": 53,
+    "qv_aval": 0.9
+   }
+  },
+  {
+   "id": "buffer-F08-hour-1",
+   "origin": "independent-reading",
+   "why": "three networks, the warmest stands still, draw from zone 3 and return in zone 2. Reading: the network that stands still does not count",
+   "given": {
+    "q_eff": [
+     0.5,
+     0.3,
+     0
+    ],
+    "theta_dep": [
+     35,
+     45,
+     53
+    ],
+    "theta_ret": [
+     28,
+     36,
+     25
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 31,
+    "theta_depart_aval_ch": 45,
+    "qv_aval": 0.8
+   }
+  },
+  {
+   "id": "buffer-F09-hour-1",
+   "origin": "independent-reading",
+   "why": "three networks: flow, then two hours without. Reading: kept values are those of two hours back, not of the hour before",
+   "given": {
+    "q_eff": [
+     0.4,
+     0.2,
+     0.1
+    ],
+    "theta_dep": [
+     36,
+     44,
+     47
+    ],
+    "theta_ret": [
+     28,
+     33,
+     35
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 30.4285714285714,
+    "theta_depart_aval_ch": 47,
+    "qv_aval": 0.7
+   }
+  },
+  {
+   "id": "buffer-F09-hour-2",
+   "origin": "independent-reading",
+   "why": "three networks: flow, then two hours without. Reading: kept values are those of two hours back, not of the hour before",
+   "given": {
+    "q_eff": [
+     0,
+     0,
+     0
+    ],
+    "theta_dep": [
+     36,
+     44,
+     47
+    ],
+    "theta_ret": [
+     25,
+     26,
+     27
+    ],
+    "qv_aval_1": 0.7,
+    "theta_entrant_ch_1": 30.4285714285714,
+    "theta_depart_aval_ch_1": 47
+   },
+   "expect": {
+    "theta_entrant_ch": 30.4285714285714,
+    "theta_depart_aval_ch": 47,
+    "qv_aval": 0.7
+   }
+  },
+  {
+   "id": "buffer-F09-hour-3",
+   "origin": "independent-reading",
+   "why": "three networks: flow, then two hours without. Reading: kept values are those of two hours back, not of the hour before",
+   "given": {
+    "q_eff": [
+     0,
+     0,
+     0
+    ],
+    "theta_dep": [
+     36,
+     44,
+     47
+    ],
+    "theta_ret": [
+     21,
+     22,
+     23
+    ],
+    "qv_aval_1": 0.7,
+    "theta_entrant_ch_1": 30.4285714285714,
+    "theta_depart_aval_ch_1": 47
+   },
+   "expect": {
+    "theta_entrant_ch": 30.4285714285714,
+    "theta_depart_aval_ch": 47,
+    "qv_aval": 0.7
+   }
+  },
+  {
+   "id": "buffer-F10a-hour-1",
+   "origin": "independent-reading",
+   "why": "one network: heat left, then flow without need in a tank that is too cold, then no flow. Reading: kept values: last hour with flow, with or without need, as printed",
+   "given": {
+    "q_eff": [
+     0.3
+    ],
+    "theta_dep": [
+     44
+    ],
+    "theta_ret": [
+     33
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 33,
+    "theta_depart_aval_ch": 44,
+    "qv_aval": 0.3
+   }
+  },
+  {
+   "id": "buffer-F10a-hour-2",
+   "origin": "independent-reading",
+   "why": "one network: heat left, then flow without need in a tank that is too cold, then no flow. Reading: kept values: last hour with flow, with or without need, as printed",
+   "given": {
+    "q_eff": [
+     0.2
+    ],
+    "theta_dep": [
+     39
+    ],
+    "theta_ret": [
+     27
+    ],
+    "qv_aval_1": 0.3,
+    "theta_entrant_ch_1": 33,
+    "theta_depart_aval_ch_1": 44
+   },
+   "expect": {
+    "theta_entrant_ch": 27,
+    "theta_depart_aval_ch": 39,
+    "qv_aval": 0.2
+   }
+  },
+  {
+   "id": "buffer-F10a-hour-3",
+   "origin": "independent-reading",
+   "why": "one network: heat left, then flow without need in a tank that is too cold, then no flow. Reading: kept values: last hour with flow, with or without need, as printed",
+   "given": {
+    "q_eff": [
+     0
+    ],
+    "theta_dep": [
+     39
+    ],
+    "theta_ret": [
+     22
+    ],
+    "qv_aval_1": 0.2,
+    "theta_entrant_ch_1": 27,
+    "theta_depart_aval_ch_1": 39
+   },
+   "expect": {
+    "theta_entrant_ch": 27,
+    "theta_depart_aval_ch": 39,
+    "qv_aval": 0.2
+   }
+  },
+  {
+   "id": "buffer-F12-hour-1",
+   "origin": "independent-reading",
+   "why": "two networks: both still would keep, but one flows again with heat left over. Reading: the values of the hour itself, as there is flow",
+   "given": {
+    "q_eff": [
+     0.6,
+     0.2
+    ],
+    "theta_dep": [
+     38,
+     52
+    ],
+    "theta_ret": [
+     29,
+     41
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 32,
+    "theta_depart_aval_ch": 52,
+    "qv_aval": 0.8
+   }
+  },
+  {
+   "id": "buffer-F12-hour-2",
+   "origin": "independent-reading",
+   "why": "two networks: both still would keep, but one flows again with heat left over. Reading: the values of the hour itself, as there is flow",
+   "given": {
+    "q_eff": [
+     0,
+     0.15
+    ],
+    "theta_dep": [
+     38,
+     50
+    ],
+    "theta_ret": [
+     24,
+     39
+    ],
+    "qv_aval_1": 0.8,
+    "theta_entrant_ch_1": 32,
+    "theta_depart_aval_ch_1": 52
+   },
+   "expect": {
+    "theta_entrant_ch": 39,
+    "theta_depart_aval_ch": 50,
+    "qv_aval": 0.15
+   }
+  },
+  {
+   "id": "buffer-F13-hour-1",
+   "origin": "independent-reading",
+   "why": "two networks with equal temperatures and different flows. Reading: weighted and plain mean are equal",
+   "given": {
+    "q_eff": [
+     0.7,
+     0.1
+    ],
+    "theta_dep": [
+     40,
+     40
+    ],
+    "theta_ret": [
+     30,
+     30
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 30,
+    "theta_depart_aval_ch": 40,
+    "qv_aval": 0.8
+   }
+  },
+  {
+   "id": "buffer-F14a-hour-1",
+   "origin": "independent-reading",
+   "why": "three networks, one with a very small flow asks for the highest temperature. Reading: highest departure of the networks with flow: nothing can be given",
+   "given": {
+    "q_eff": [
+     0.5,
+     0.4,
+     0.001
+    ],
+    "theta_dep": [
+     38,
+     40,
+     56
+    ],
+    "theta_ret": [
+     30,
+     31,
+     45
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 30.4605993340733,
+    "theta_depart_aval_ch": 56,
+    "qv_aval": 0.901
+   }
+  },
+  {
+   "id": "buffer-F14b-hour-1",
+   "origin": "independent-reading",
+   "why": "three networks, one with a very small flow asks for the highest temperature. Reading: departure weighted by the flows",
+   "given": {
+    "q_eff": [
+     0.5,
+     0.4,
+     0.001
+    ],
+    "theta_dep": [
+     38,
+     40,
+     56
+    ],
+    "theta_ret": [
+     30,
+     31,
+     45
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "readings": {
+    "one-departure-for-several-networks": "mean"
+   },
+   "expect": {
+    "theta_entrant_ch": 30.4605993340733,
+    "theta_depart_aval_ch": 38.9078801331853,
+    "qv_aval": 0.901
+   }
+  },
+  {
+   "id": "buffer-F15-hour-1",
+   "origin": "independent-reading",
+   "why": "one network stands still, no need, but another network has need: no heat left over. Reading: the network that stands still does not count",
+   "given": {
+    "q_eff": [
+     0,
+     0.12
+    ],
+    "theta_dep": [
+     45,
+     44
+    ],
+    "theta_ret": [
+     23,
+     35
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 35,
+    "theta_depart_aval_ch": 44,
+    "qv_aval": 0.12
+   }
+  },
+  {
+   "id": "buffer-H01a-hour-1",
+   "origin": "independent-reading",
+   "why": "two networks; the warm one now stands still with the temperature of a cold pipe. Reading: a network that stands still does not count: return weighted by the flows, highest departure of the networks with flow",
+   "given": {
+    "q_eff": [
+     0.3,
+     0.5
+    ],
+    "theta_dep": [
+     56,
+     37
+    ],
+    "theta_ret": [
+     46,
+     28
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 34.75,
+    "theta_depart_aval_ch": 56,
+    "qv_aval": 0.8
+   }
+  },
+  {
+   "id": "buffer-H01a-hour-2",
+   "origin": "independent-reading",
+   "why": "two networks; the warm one now stands still with the temperature of a cold pipe. Reading: a network that stands still does not count: return weighted by the flows, highest departure of the networks with flow",
+   "given": {
+    "q_eff": [
+     0,
+     0.5
+    ],
+    "theta_dep": [
+     19,
+     37
+    ],
+    "theta_ret": [
+     19,
+     28
+    ],
+    "qv_aval_1": 0.8,
+    "theta_entrant_ch_1": 34.75,
+    "theta_depart_aval_ch_1": 56
+   },
+   "expect": {
+    "theta_entrant_ch": 28,
+    "theta_depart_aval_ch": 37,
+    "qv_aval": 0.5
+   }
+  },
+  {
+   "id": "buffer-H01b-hour-1",
+   "origin": "independent-reading",
+   "why": "two networks; the warm one now stands still with the temperature of a cold pipe. Reading: the highest departure of all networks, also of those that stand still; return weighted by the flows",
+   "given": {
+    "q_eff": [
+     0.3,
+     0.5
+    ],
+    "theta_dep": [
+     56,
+     37
+    ],
+    "theta_ret": [
+     46,
+     28
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "readings": {
+    "one-departure-for-several-networks": "highest-of-all"
+   },
+   "expect": {
+    "theta_entrant_ch": 34.75,
+    "theta_depart_aval_ch": 56,
+    "qv_aval": 0.8
+   }
+  },
+  {
+   "id": "buffer-H01b-hour-2",
+   "origin": "independent-reading",
+   "why": "two networks; the warm one now stands still with the temperature of a cold pipe. Reading: the highest departure of all networks, also of those that stand still; return weighted by the flows",
+   "given": {
+    "q_eff": [
+     0,
+     0.5
+    ],
+    "theta_dep": [
+     19,
+     37
+    ],
+    "theta_ret": [
+     19,
+     28
+    ],
+    "qv_aval_1": 0.8,
+    "theta_entrant_ch_1": 34.75,
+    "theta_depart_aval_ch_1": 56
+   },
+   "readings": {
+    "one-departure-for-several-networks": "highest-of-all"
+   },
+   "expect": {
+    "theta_entrant_ch": 28,
+    "theta_depart_aval_ch": 37,
+    "qv_aval": 0.5
+   }
+  },
+  {
+   "id": "buffer-H02a-hour-1",
+   "origin": "independent-reading",
+   "why": "two networks; the warm one keeps its temperatures, return above the departure of the one that runs. Reading: a network that stands still does not count: return weighted by the flows, highest departure of the networks with flow",
+   "given": {
+    "q_eff": [
+     0.3,
+     0.5
+    ],
+    "theta_dep": [
+     56,
+     37
+    ],
+    "theta_ret": [
+     46,
+     28
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 34.75,
+    "theta_depart_aval_ch": 56,
+    "qv_aval": 0.8
+   }
+  },
+  {
+   "id": "buffer-H02a-hour-2",
+   "origin": "independent-reading",
+   "why": "two networks; the warm one keeps its temperatures, return above the departure of the one that runs. Reading: a network that stands still does not count: return weighted by the flows, highest departure of the networks with flow",
+   "given": {
+    "q_eff": [
+     0,
+     0.5
+    ],
+    "theta_dep": [
+     56,
+     37
+    ],
+    "theta_ret": [
+     46,
+     28
+    ],
+    "qv_aval_1": 0.8,
+    "theta_entrant_ch_1": 34.75,
+    "theta_depart_aval_ch_1": 56
+   },
+   "expect": {
+    "theta_entrant_ch": 28,
+    "theta_depart_aval_ch": 37,
+    "qv_aval": 0.5
+   }
+  },
+  {
+   "id": "buffer-H02b-hour-1",
+   "origin": "independent-reading",
+   "why": "two networks; the warm one keeps its temperatures, return above the departure of the one that runs. Reading: the highest departure of all networks, also of those that stand still; return weighted by the flows",
+   "given": {
+    "q_eff": [
+     0.3,
+     0.5
+    ],
+    "theta_dep": [
+     56,
+     37
+    ],
+    "theta_ret": [
+     46,
+     28
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "readings": {
+    "one-departure-for-several-networks": "highest-of-all"
+   },
+   "expect": {
+    "theta_entrant_ch": 34.75,
+    "theta_depart_aval_ch": 56,
+    "qv_aval": 0.8
+   }
+  },
+  {
+   "id": "buffer-H02b-hour-2",
+   "origin": "independent-reading",
+   "why": "two networks; the warm one keeps its temperatures, return above the departure of the one that runs. Reading: the highest departure of all networks, also of those that stand still; return weighted by the flows",
+   "given": {
+    "q_eff": [
+     0,
+     0.5
+    ],
+    "theta_dep": [
+     56,
+     37
+    ],
+    "theta_ret": [
+     46,
+     28
+    ],
+    "qv_aval_1": 0.8,
+    "theta_entrant_ch_1": 34.75,
+    "theta_depart_aval_ch_1": 56
+   },
+   "readings": {
+    "one-departure-for-several-networks": "highest-of-all"
+   },
+   "expect": {
+    "theta_entrant_ch": 28,
+    "theta_depart_aval_ch": 56,
+    "qv_aval": 0.5
+   }
+  },
+  {
+   "id": "buffer-H03a-hour-1",
+   "origin": "independent-reading",
+   "why": "two networks; the one that stands still shows the temperatures of the one that runs. Reading: a network that stands still does not count: return weighted by the flows, highest departure of the networks with flow",
+   "given": {
+    "q_eff": [
+     0.3,
+     0.5
+    ],
+    "theta_dep": [
+     56,
+     37
+    ],
+    "theta_ret": [
+     46,
+     28
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 34.75,
+    "theta_depart_aval_ch": 56,
+    "qv_aval": 0.8
+   }
+  },
+  {
+   "id": "buffer-H03a-hour-2",
+   "origin": "independent-reading",
+   "why": "two networks; the one that stands still shows the temperatures of the one that runs. Reading: a network that stands still does not count: return weighted by the flows, highest departure of the networks with flow",
+   "given": {
+    "q_eff": [
+     0,
+     0.5
+    ],
+    "theta_dep": [
+     37,
+     37
+    ],
+    "theta_ret": [
+     28,
+     28
+    ],
+    "qv_aval_1": 0.8,
+    "theta_entrant_ch_1": 34.75,
+    "theta_depart_aval_ch_1": 56
+   },
+   "expect": {
+    "theta_entrant_ch": 28,
+    "theta_depart_aval_ch": 37,
+    "qv_aval": 0.5
+   }
+  },
+  {
+   "id": "buffer-H03b-hour-1",
+   "origin": "independent-reading",
+   "why": "two networks; the one that stands still shows the temperatures of the one that runs. Reading: the highest departure of all networks, also of those that stand still; return weighted by the flows",
+   "given": {
+    "q_eff": [
+     0.3,
+     0.5
+    ],
+    "theta_dep": [
+     56,
+     37
+    ],
+    "theta_ret": [
+     46,
+     28
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "readings": {
+    "one-departure-for-several-networks": "highest-of-all"
+   },
+   "expect": {
+    "theta_entrant_ch": 34.75,
+    "theta_depart_aval_ch": 56,
+    "qv_aval": 0.8
+   }
+  },
+  {
+   "id": "buffer-H03b-hour-2",
+   "origin": "independent-reading",
+   "why": "two networks; the one that stands still shows the temperatures of the one that runs. Reading: the highest departure of all networks, also of those that stand still; return weighted by the flows",
+   "given": {
+    "q_eff": [
+     0,
+     0.5
+    ],
+    "theta_dep": [
+     37,
+     37
+    ],
+    "theta_ret": [
+     28,
+     28
+    ],
+    "qv_aval_1": 0.8,
+    "theta_entrant_ch_1": 34.75,
+    "theta_depart_aval_ch_1": 56
+   },
+   "readings": {
+    "one-departure-for-several-networks": "highest-of-all"
+   },
+   "expect": {
+    "theta_entrant_ch": 28,
+    "theta_depart_aval_ch": 37,
+    "qv_aval": 0.5
+   }
+  },
+  {
+   "id": "buffer-H04a-hour-1",
+   "origin": "independent-reading",
+   "why": "two networks; the one that stands still shows zeros; heat left over from the hour before. Reading: a network that stands still does not count: return weighted by the flows, highest departure of the networks with flow",
+   "given": {
+    "q_eff": [
+     0.3,
+     0.5
+    ],
+    "theta_dep": [
+     56,
+     37
+    ],
+    "theta_ret": [
+     46,
+     28
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 34.75,
+    "theta_depart_aval_ch": 56,
+    "qv_aval": 0.8
+   }
+  },
+  {
+   "id": "buffer-H04a-hour-2",
+   "origin": "independent-reading",
+   "why": "two networks; the one that stands still shows zeros; heat left over from the hour before. Reading: a network that stands still does not count: return weighted by the flows, highest departure of the networks with flow",
+   "given": {
+    "q_eff": [
+     0,
+     0.5
+    ],
+    "theta_dep": [
+     0,
+     37
+    ],
+    "theta_ret": [
+     0,
+     28
+    ],
+    "qv_aval_1": 0.8,
+    "theta_entrant_ch_1": 34.75,
+    "theta_depart_aval_ch_1": 56
+   },
+   "expect": {
+    "theta_entrant_ch": 28,
+    "theta_depart_aval_ch": 37,
+    "qv_aval": 0.5
+   }
+  },
+  {
+   "id": "buffer-H04b-hour-1",
+   "origin": "independent-reading",
+   "why": "two networks; the one that stands still shows zeros; heat left over from the hour before. Reading: the highest departure of all networks, also of those that stand still; return weighted by the flows",
+   "given": {
+    "q_eff": [
+     0.3,
+     0.5
+    ],
+    "theta_dep": [
+     56,
+     37
+    ],
+    "theta_ret": [
+     46,
+     28
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "readings": {
+    "one-departure-for-several-networks": "highest-of-all"
+   },
+   "expect": {
+    "theta_entrant_ch": 34.75,
+    "theta_depart_aval_ch": 56,
+    "qv_aval": 0.8
+   }
+  },
+  {
+   "id": "buffer-H04b-hour-2",
+   "origin": "independent-reading",
+   "why": "two networks; the one that stands still shows zeros; heat left over from the hour before. Reading: the highest departure of all networks, also of those that stand still; return weighted by the flows",
+   "given": {
+    "q_eff": [
+     0,
+     0.5
+    ],
+    "theta_dep": [
+     0,
+     37
+    ],
+    "theta_ret": [
+     0,
+     28
+    ],
+    "qv_aval_1": 0.8,
+    "theta_entrant_ch_1": 34.75,
+    "theta_depart_aval_ch_1": 56
+   },
+   "readings": {
+    "one-departure-for-several-networks": "highest-of-all"
+   },
+   "expect": {
+    "theta_entrant_ch": 28,
+    "theta_depart_aval_ch": 37,
+    "qv_aval": 0.5
+   }
+  },
+  {
+   "id": "buffer-H05a-hour-1",
+   "origin": "independent-reading",
+   "why": "two networks; warm return kept, top of the tank between the departure and the plain mean return: c gives a negative volume (literal 1797). Reading: a network that stands still does not count: return weighted by the flows, highest departure of the networks with flow",
+   "given": {
+    "q_eff": [
+     0.3,
+     0.5
+    ],
+    "theta_dep": [
+     60,
+     37
+    ],
+    "theta_ret": [
+     51,
+     28
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 36.625,
+    "theta_depart_aval_ch": 60,
+    "qv_aval": 0.8
+   }
+  },
+  {
+   "id": "buffer-H05a-hour-2",
+   "origin": "independent-reading",
+   "why": "two networks; warm return kept, top of the tank between the departure and the plain mean return: c gives a negative volume (literal 1797). Reading: a network that stands still does not count: return weighted by the flows, highest departure of the networks with flow",
+   "given": {
+    "q_eff": [
+     0,
+     0.5
+    ],
+    "theta_dep": [
+     60,
+     37
+    ],
+    "theta_ret": [
+     51,
+     28
+    ],
+    "qv_aval_1": 0.8,
+    "theta_entrant_ch_1": 36.625,
+    "theta_depart_aval_ch_1": 60
+   },
+   "expect": {
+    "theta_entrant_ch": 28,
+    "theta_depart_aval_ch": 37,
+    "qv_aval": 0.5
+   }
+  },
+  {
+   "id": "buffer-H05b-hour-1",
+   "origin": "independent-reading",
+   "why": "two networks; warm return kept, top of the tank between the departure and the plain mean return: c gives a negative volume (literal 1797). Reading: the highest departure of all networks, also of those that stand still; return weighted by the flows",
+   "given": {
+    "q_eff": [
+     0.3,
+     0.5
+    ],
+    "theta_dep": [
+     60,
+     37
+    ],
+    "theta_ret": [
+     51,
+     28
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "readings": {
+    "one-departure-for-several-networks": "highest-of-all"
+   },
+   "expect": {
+    "theta_entrant_ch": 36.625,
+    "theta_depart_aval_ch": 60,
+    "qv_aval": 0.8
+   }
+  },
+  {
+   "id": "buffer-H05b-hour-2",
+   "origin": "independent-reading",
+   "why": "two networks; warm return kept, top of the tank between the departure and the plain mean return: c gives a negative volume (literal 1797). Reading: the highest departure of all networks, also of those that stand still; return weighted by the flows",
+   "given": {
+    "q_eff": [
+     0,
+     0.5
+    ],
+    "theta_dep": [
+     60,
+     37
+    ],
+    "theta_ret": [
+     51,
+     28
+    ],
+    "qv_aval_1": 0.8,
+    "theta_entrant_ch_1": 36.625,
+    "theta_depart_aval_ch_1": 60
+   },
+   "readings": {
+    "one-departure-for-several-networks": "highest-of-all"
+   },
+   "expect": {
+    "theta_entrant_ch": 28,
+    "theta_depart_aval_ch": 60,
+    "qv_aval": 0.5
+   }
+  },
+  {
+   "id": "buffer-H06a-hour-1",
+   "origin": "independent-reading",
+   "why": "three networks; the warmest stands still, cold pipe. Reading: a network that stands still does not count: return weighted by the flows, highest departure of the networks with flow",
+   "given": {
+    "q_eff": [
+     0.2,
+     0.4,
+     0.6
+    ],
+    "theta_dep": [
+     58,
+     44,
+     36
+    ],
+    "theta_ret": [
+     47,
+     35,
+     29
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 34,
+    "theta_depart_aval_ch": 58,
+    "qv_aval": 1.2
+   }
+  },
+  {
+   "id": "buffer-H06a-hour-2",
+   "origin": "independent-reading",
+   "why": "three networks; the warmest stands still, cold pipe. Reading: a network that stands still does not count: return weighted by the flows, highest departure of the networks with flow",
+   "given": {
+    "q_eff": [
+     0,
+     0.4,
+     0.6
+    ],
+    "theta_dep": [
+     18,
+     44,
+     36
+    ],
+    "theta_ret": [
+     18,
+     35,
+     29
+    ],
+    "qv_aval_1": 1.2,
+    "theta_entrant_ch_1": 34,
+    "theta_depart_aval_ch_1": 58
+   },
+   "expect": {
+    "theta_entrant_ch": 31.4,
+    "theta_depart_aval_ch": 44,
+    "qv_aval": 1
+   }
+  },
+  {
+   "id": "buffer-H06b-hour-1",
+   "origin": "independent-reading",
+   "why": "three networks; the warmest stands still, cold pipe. Reading: the highest departure of all networks, also of those that stand still; return weighted by the flows",
+   "given": {
+    "q_eff": [
+     0.2,
+     0.4,
+     0.6
+    ],
+    "theta_dep": [
+     58,
+     44,
+     36
+    ],
+    "theta_ret": [
+     47,
+     35,
+     29
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "readings": {
+    "one-departure-for-several-networks": "highest-of-all"
+   },
+   "expect": {
+    "theta_entrant_ch": 34,
+    "theta_depart_aval_ch": 58,
+    "qv_aval": 1.2
+   }
+  },
+  {
+   "id": "buffer-H06b-hour-2",
+   "origin": "independent-reading",
+   "why": "three networks; the warmest stands still, cold pipe. Reading: the highest departure of all networks, also of those that stand still; return weighted by the flows",
+   "given": {
+    "q_eff": [
+     0,
+     0.4,
+     0.6
+    ],
+    "theta_dep": [
+     18,
+     44,
+     36
+    ],
+    "theta_ret": [
+     18,
+     35,
+     29
+    ],
+    "qv_aval_1": 1.2,
+    "theta_entrant_ch_1": 34,
+    "theta_depart_aval_ch_1": 58
+   },
+   "readings": {
+    "one-departure-for-several-networks": "highest-of-all"
+   },
+   "expect": {
+    "theta_entrant_ch": 31.4,
+    "theta_depart_aval_ch": 44,
+    "qv_aval": 1
+   }
+  },
+  {
+   "id": "buffer-H07a-hour-1",
+   "origin": "independent-reading",
+   "why": "three networks; the warmest stands still and keeps its temperatures. Reading: a network that stands still does not count: return weighted by the flows, highest departure of the networks with flow",
+   "given": {
+    "q_eff": [
+     0.2,
+     0.4,
+     0.6
+    ],
+    "theta_dep": [
+     58,
+     44,
+     36
+    ],
+    "theta_ret": [
+     47,
+     35,
+     29
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 34,
+    "theta_depart_aval_ch": 58,
+    "qv_aval": 1.2
+   }
+  },
+  {
+   "id": "buffer-H07a-hour-2",
+   "origin": "independent-reading",
+   "why": "three networks; the warmest stands still and keeps its temperatures. Reading: a network that stands still does not count: return weighted by the flows, highest departure of the networks with flow",
+   "given": {
+    "q_eff": [
+     0,
+     0.4,
+     0.6
+    ],
+    "theta_dep": [
+     58,
+     44,
+     36
+    ],
+    "theta_ret": [
+     47,
+     35,
+     29
+    ],
+    "qv_aval_1": 1.2,
+    "theta_entrant_ch_1": 34,
+    "theta_depart_aval_ch_1": 58
+   },
+   "expect": {
+    "theta_entrant_ch": 31.4,
+    "theta_depart_aval_ch": 44,
+    "qv_aval": 1
+   }
+  },
+  {
+   "id": "buffer-H07b-hour-1",
+   "origin": "independent-reading",
+   "why": "three networks; the warmest stands still and keeps its temperatures. Reading: the highest departure of all networks, also of those that stand still; return weighted by the flows",
+   "given": {
+    "q_eff": [
+     0.2,
+     0.4,
+     0.6
+    ],
+    "theta_dep": [
+     58,
+     44,
+     36
+    ],
+    "theta_ret": [
+     47,
+     35,
+     29
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "readings": {
+    "one-departure-for-several-networks": "highest-of-all"
+   },
+   "expect": {
+    "theta_entrant_ch": 34,
+    "theta_depart_aval_ch": 58,
+    "qv_aval": 1.2
+   }
+  },
+  {
+   "id": "buffer-H07b-hour-2",
+   "origin": "independent-reading",
+   "why": "three networks; the warmest stands still and keeps its temperatures. Reading: the highest departure of all networks, also of those that stand still; return weighted by the flows",
+   "given": {
+    "q_eff": [
+     0,
+     0.4,
+     0.6
+    ],
+    "theta_dep": [
+     58,
+     44,
+     36
+    ],
+    "theta_ret": [
+     47,
+     35,
+     29
+    ],
+    "qv_aval_1": 1.2,
+    "theta_entrant_ch_1": 34,
+    "theta_depart_aval_ch_1": 58
+   },
+   "readings": {
+    "one-departure-for-several-networks": "highest-of-all"
+   },
+   "expect": {
+    "theta_entrant_ch": 31.4,
+    "theta_depart_aval_ch": 58,
+    "qv_aval": 1
+   }
+  },
+  {
+   "id": "buffer-H08a-hour-1",
+   "origin": "independent-reading",
+   "why": "three networks; two warm ones stand still, one cooling and one as before; then the cool one alone. Reading: a network that stands still does not count: return weighted by the flows, highest departure of the networks with flow",
+   "given": {
+    "q_eff": [
+     0.2,
+     0.4,
+     0.6
+    ],
+    "theta_dep": [
+     58,
+     44,
+     36
+    ],
+    "theta_ret": [
+     47,
+     35,
+     29
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 34,
+    "theta_depart_aval_ch": 58,
+    "qv_aval": 1.2
+   }
+  },
+  {
+   "id": "buffer-H08a-hour-2",
+   "origin": "independent-reading",
+   "why": "three networks; two warm ones stand still, one cooling and one as before; then the cool one alone. Reading: a network that stands still does not count: return weighted by the flows, highest departure of the networks with flow",
+   "given": {
+    "q_eff": [
+     0,
+     0,
+     0.6
+    ],
+    "theta_dep": [
+     33,
+     44,
+     36
+    ],
+    "theta_ret": [
+     30,
+     35,
+     29
+    ],
+    "qv_aval_1": 1.2,
+    "theta_entrant_ch_1": 34,
+    "theta_depart_aval_ch_1": 58
+   },
+   "expect": {
+    "theta_entrant_ch": 29,
+    "theta_depart_aval_ch": 36,
+    "qv_aval": 0.6
+   }
+  },
+  {
+   "id": "buffer-H08a-hour-3",
+   "origin": "independent-reading",
+   "why": "three networks; two warm ones stand still, one cooling and one as before; then the cool one alone. Reading: a network that stands still does not count: return weighted by the flows, highest departure of the networks with flow",
+   "given": {
+    "q_eff": [
+     0,
+     0,
+     0.6
+    ],
+    "theta_dep": [
+     21,
+     24,
+     36
+    ],
+    "theta_ret": [
+     21,
+     23,
+     29
+    ],
+    "qv_aval_1": 0.6,
+    "theta_entrant_ch_1": 29,
+    "theta_depart_aval_ch_1": 36
+   },
+   "expect": {
+    "theta_entrant_ch": 29,
+    "theta_depart_aval_ch": 36,
+    "qv_aval": 0.6
+   }
+  },
+  {
+   "id": "buffer-H08b-hour-1",
+   "origin": "independent-reading",
+   "why": "three networks; two warm ones stand still, one cooling and one as before; then the cool one alone. Reading: the highest departure of all networks, also of those that stand still; return weighted by the flows",
+   "given": {
+    "q_eff": [
+     0.2,
+     0.4,
+     0.6
+    ],
+    "theta_dep": [
+     58,
+     44,
+     36
+    ],
+    "theta_ret": [
+     47,
+     35,
+     29
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "readings": {
+    "one-departure-for-several-networks": "highest-of-all"
+   },
+   "expect": {
+    "theta_entrant_ch": 34,
+    "theta_depart_aval_ch": 58,
+    "qv_aval": 1.2
+   }
+  },
+  {
+   "id": "buffer-H08b-hour-2",
+   "origin": "independent-reading",
+   "why": "three networks; two warm ones stand still, one cooling and one as before; then the cool one alone. Reading: the highest departure of all networks, also of those that stand still; return weighted by the flows",
+   "given": {
+    "q_eff": [
+     0,
+     0,
+     0.6
+    ],
+    "theta_dep": [
+     33,
+     44,
+     36
+    ],
+    "theta_ret": [
+     30,
+     35,
+     29
+    ],
+    "qv_aval_1": 1.2,
+    "theta_entrant_ch_1": 34,
+    "theta_depart_aval_ch_1": 58
+   },
+   "readings": {
+    "one-departure-for-several-networks": "highest-of-all"
+   },
+   "expect": {
+    "theta_entrant_ch": 29,
+    "theta_depart_aval_ch": 44,
+    "qv_aval": 0.6
+   }
+  },
+  {
+   "id": "buffer-H08b-hour-3",
+   "origin": "independent-reading",
+   "why": "three networks; two warm ones stand still, one cooling and one as before; then the cool one alone. Reading: the highest departure of all networks, also of those that stand still; return weighted by the flows",
+   "given": {
+    "q_eff": [
+     0,
+     0,
+     0.6
+    ],
+    "theta_dep": [
+     21,
+     24,
+     36
+    ],
+    "theta_ret": [
+     21,
+     23,
+     29
+    ],
+    "qv_aval_1": 0.6,
+    "theta_entrant_ch_1": 29,
+    "theta_depart_aval_ch_1": 44
+   },
+   "readings": {
+    "one-departure-for-several-networks": "highest-of-all"
+   },
+   "expect": {
+    "theta_entrant_ch": 29,
+    "theta_depart_aval_ch": 36,
+    "qv_aval": 0.6
+   }
+  },
+  {
+   "id": "buffer-H09a-hour-1",
+   "origin": "independent-reading",
+   "why": "three networks; the warmest stops, then all stop with heat left over: kept values are those of the second hour. Reading: a network that stands still does not count: return weighted by the flows, highest departure of the networks with flow",
+   "given": {
+    "q_eff": [
+     0.2,
+     0.4,
+     0.6
+    ],
+    "theta_dep": [
+     58,
+     44,
+     36
+    ],
+    "theta_ret": [
+     47,
+     35,
+     29
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "expect": {
+    "theta_entrant_ch": 34,
+    "theta_depart_aval_ch": 58,
+    "qv_aval": 1.2
+   }
+  },
+  {
+   "id": "buffer-H09a-hour-2",
+   "origin": "independent-reading",
+   "why": "three networks; the warmest stops, then all stop with heat left over: kept values are those of the second hour. Reading: a network that stands still does not count: return weighted by the flows, highest departure of the networks with flow",
+   "given": {
+    "q_eff": [
+     0,
+     0.4,
+     0.6
+    ],
+    "theta_dep": [
+     58,
+     44,
+     36
+    ],
+    "theta_ret": [
+     47,
+     35,
+     29
+    ],
+    "qv_aval_1": 1.2,
+    "theta_entrant_ch_1": 34,
+    "theta_depart_aval_ch_1": 58
+   },
+   "expect": {
+    "theta_entrant_ch": 31.4,
+    "theta_depart_aval_ch": 44,
+    "qv_aval": 1
+   }
+  },
+  {
+   "id": "buffer-H09a-hour-3",
+   "origin": "independent-reading",
+   "why": "three networks; the warmest stops, then all stop with heat left over: kept values are those of the second hour. Reading: a network that stands still does not count: return weighted by the flows, highest departure of the networks with flow",
+   "given": {
+    "q_eff": [
+     0,
+     0,
+     0
+    ],
+    "theta_dep": [
+     50,
+     40,
+     34
+    ],
+    "theta_ret": [
+     40,
+     33,
+     28
+    ],
+    "qv_aval_1": 1,
+    "theta_entrant_ch_1": 31.4,
+    "theta_depart_aval_ch_1": 44
+   },
+   "expect": {
+    "theta_entrant_ch": 31.4,
+    "theta_depart_aval_ch": 44,
+    "qv_aval": 1
+   }
+  },
+  {
+   "id": "buffer-H09b-hour-1",
+   "origin": "independent-reading",
+   "why": "three networks; the warmest stops, then all stop with heat left over: kept values are those of the second hour. Reading: the highest departure of all networks, also of those that stand still; return weighted by the flows",
+   "given": {
+    "q_eff": [
+     0.2,
+     0.4,
+     0.6
+    ],
+    "theta_dep": [
+     58,
+     44,
+     36
+    ],
+    "theta_ret": [
+     47,
+     35,
+     29
+    ],
+    "qv_aval_1": 0,
+    "theta_entrant_ch_1": 20,
+    "theta_depart_aval_ch_1": 20
+   },
+   "readings": {
+    "one-departure-for-several-networks": "highest-of-all"
+   },
+   "expect": {
+    "theta_entrant_ch": 34,
+    "theta_depart_aval_ch": 58,
+    "qv_aval": 1.2
+   }
+  },
+  {
+   "id": "buffer-H09b-hour-2",
+   "origin": "independent-reading",
+   "why": "three networks; the warmest stops, then all stop with heat left over: kept values are those of the second hour. Reading: the highest departure of all networks, also of those that stand still; return weighted by the flows",
+   "given": {
+    "q_eff": [
+     0,
+     0.4,
+     0.6
+    ],
+    "theta_dep": [
+     58,
+     44,
+     36
+    ],
+    "theta_ret": [
+     47,
+     35,
+     29
+    ],
+    "qv_aval_1": 1.2,
+    "theta_entrant_ch_1": 34,
+    "theta_depart_aval_ch_1": 58
+   },
+   "readings": {
+    "one-departure-for-several-networks": "highest-of-all"
+   },
+   "expect": {
+    "theta_entrant_ch": 31.4,
+    "theta_depart_aval_ch": 58,
+    "qv_aval": 1
+   }
+  },
+  {
+   "id": "buffer-H09b-hour-3",
+   "origin": "independent-reading",
+   "why": "three networks; the warmest stops, then all stop with heat left over: kept values are those of the second hour. Reading: the highest departure of all networks, also of those that stand still; return weighted by the flows",
+   "given": {
+    "q_eff": [
+     0,
+     0,
+     0
+    ],
+    "theta_dep": [
+     50,
+     40,
+     34
+    ],
+    "theta_ret": [
+     40,
+     33,
+     28
+    ],
+    "qv_aval_1": 1,
+    "theta_entrant_ch_1": 31.4,
+    "theta_depart_aval_ch_1": 58
+   },
+   "readings": {
+    "one-departure-for-several-networks": "highest-of-all"
+   },
+   "expect": {
+    "theta_entrant_ch": 31.4,
+    "theta_depart_aval_ch": 58,
+    "qv_aval": 1
+   }
+  }
+ ]
+}

@@ -1,0 +1,9052 @@
+{
+ "component": "extract-air-heat-pump-at-full-load",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-full-inside",
+   "why": "interpolation inside the matrix, both ways. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 12.2,
+    "theta_aval": 36.1,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "COP_melange": [
+     2.904,
+     2.64,
+     2.112,
+     1.6896,
+     1.35168
+    ],
+    "Pabs_melange": [
+     1.3843,
+     1.27,
+     1.143,
+     1.045845,
+     0.95171895
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1066.592736,
+    "COP_pc": 2.408761344,
+    "Pfou_pc_brut": 2569.167352268
+   }
+  },
+  {
+   "id": "reader-full-on-node",
+   "why": "temperatures exactly on a node: the cell itself. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 10,
+    "theta_aval": 42.5,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "COP_melange": [
+     2.904,
+     2.64,
+     2.112,
+     1.6896,
+     1.35168
+    ],
+    "Pabs_melange": [
+     1.3843,
+     1.27,
+     1.143,
+     1.045845,
+     0.95171895
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 880.11,
+    "COP_pc": 2.04864,
+    "Pfou_pc_brut": 1803.0285504
+   }
+  },
+  {
+   "id": "reader-full-below-P7-A",
+   "why": "source colder than 0 and water colder than 23.5. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": -1.3,
+    "theta_aval": 22.0,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "COP_melange": [
+     2.904,
+     2.64,
+     2.112,
+     1.6896,
+     1.35168
+    ],
+    "Pabs_melange": [
+     1.3843,
+     1.27,
+     1.143,
+     1.045845,
+     0.95171895
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 415.29,
+    "COP_pc": 2.6136,
+    "Pfou_pc_brut": 1085.401944
+   }
+  },
+  {
+   "id": "reader-full-above",
+   "why": "water warmer than 60, source warmer than 25: held. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 26.5,
+    "theta_aval": 63,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "COP_melange": [
+     2.904,
+     2.64,
+     2.112,
+     1.6896,
+     1.35168
+    ],
+    "Pabs_melange": [
+     1.3843,
+     1.27,
+     1.143,
+     1.045845,
+     0.95171895
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1370.475288,
+    "COP_pc": 1.4327808,
+    "Pfou_pc_brut": 1963.59067952087
+   }
+  },
+  {
+   "id": "reader-ecs-table-P6-A",
+   "why": "coefficients of 16.6 or of 8.23 (tables 181-182) for hot water on extracted air. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 17.5,
+    "theta_aval": 50,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     4.5,
+     4.0,
+     3.5,
+     3.0,
+     2.5,
+     2.0,
+     1.5
+    ],
+    "Pabs_air_extrait": [
+     0.98,
+     0.91,
+     0.84,
+     0.77,
+     0.7,
+     0.63,
+     0.56
+    ],
+    "COP_melange": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_melange": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 628.425,
+    "COP_pc": 2.0925,
+    "Pfou_pc_brut": 1314.9793125
+   }
+  },
+  {
+   "id": "reader-ecs-matrix-P5-A",
+   "why": "hot water at theta_ext = 12 with a mixture machine: which matrix. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 20.8,
+    "theta_aval": 47.5,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     4.464,
+     3.968,
+     3.472,
+     2.976,
+     2.48,
+     1.984,
+     1.488
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.975,
+     0.9,
+     0.825,
+     0.75,
+     0.675,
+     0.6
+    ],
+    "COP_melange": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_melange": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 744.12,
+    "COP_pc": 2.356,
+    "Pfou_pc_brut": 1753.14672
+   }
+  },
+  {
+   "id": "reader-ecs-matrix-P5-B",
+   "why": "hot water at theta_ext = 12 with a mixture machine: which matrix. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "mixed",
+    "theta_amont": 20.8,
+    "theta_aval": 47.5,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "COP_melange": [
+     4.176,
+     3.712,
+     3.248,
+     2.784,
+     2.32,
+     1.856,
+     1.392
+    ],
+    "Pabs_melange": [
+     0.854,
+     0.793,
+     0.732,
+     0.671,
+     0.61,
+     0.549,
+     0.488
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 746.5302,
+    "COP_pc": 2.2806992,
+    "Pfou_pc_brut": 1702.61082991584
+   }
+  },
+  {
+   "id": "reader-matrix-1-cell-0-23-5",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: heating, mixture, pivot declare. The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 0,
+    "theta_aval": 23.5,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "COP_melange": [
+     2.948,
+     2.68,
+     2.144,
+     1.7152,
+     1.37216
+    ],
+    "Pabs_melange": [
+     1.3843,
+     1.27,
+     1.143,
+     1.045845,
+     0.95171895
+    ]
+   },
+   "expect": {
+    "COP_pc": 2.6532,
+    "Pabs_pc": 415.29
+   }
+  },
+  {
+   "id": "reader-matrix-1-cell-5-42-5",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: heating, mixture, pivot declare. The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 5,
+    "theta_aval": 42.5,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "COP_melange": [
+     2.948,
+     2.68,
+     2.144,
+     1.7152,
+     1.37216
+    ],
+    "Pabs_melange": [
+     1.3843,
+     1.27,
+     1.143,
+     1.045845,
+     0.95171895
+    ]
+   },
+   "expect": {
+    "COP_pc": 1.99392,
+    "Pabs_pc": 605.79
+   }
+  },
+  {
+   "id": "reader-matrix-1-cell-10-60",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: heating, mixture, pivot declare. The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 10,
+    "theta_aval": 60,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "COP_melange": [
+     2.948,
+     2.68,
+     2.144,
+     1.7152,
+     1.37216
+    ],
+    "Pabs_melange": [
+     1.3843,
+     1.27,
+     1.143,
+     1.045845,
+     0.95171895
+    ]
+   },
+   "expect": {
+    "COP_pc": 1.3309952,
+    "Pabs_pc": 732.8235915
+   }
+  },
+  {
+   "id": "reader-matrix-1-cell-15-32-5",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: heating, mixture, pivot declare. The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 15,
+    "theta_aval": 32.5,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "COP_melange": [
+     2.948,
+     2.68,
+     2.144,
+     1.7152,
+     1.37216
+    ],
+    "Pabs_melange": [
+     1.3843,
+     1.27,
+     1.143,
+     1.045845,
+     0.95171895
+    ]
+   },
+   "expect": {
+    "COP_pc": 2.68,
+    "Pabs_pc": 1270.0
+   }
+  },
+  {
+   "id": "reader-matrix-1-cell-20-51",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: heating, mixture, pivot declare. The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 20,
+    "theta_aval": 51,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "COP_melange": [
+     2.948,
+     2.68,
+     2.144,
+     1.7152,
+     1.37216
+    ],
+    "Pabs_melange": [
+     1.3843,
+     1.27,
+     1.143,
+     1.045845,
+     0.95171895
+    ]
+   },
+   "expect": {
+    "COP_pc": 1.766656,
+    "Pabs_pc": 1275.9309
+   }
+  },
+  {
+   "id": "reader-matrix-1-cell-25-23-5",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: heating, mixture, pivot declare. The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 25,
+    "theta_aval": 23.5,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "COP_melange": [
+     2.948,
+     2.68,
+     2.144,
+     1.7152,
+     1.37216
+    ],
+    "Pabs_melange": [
+     1.3843,
+     1.27,
+     1.143,
+     1.045845,
+     0.95171895
+    ]
+   },
+   "expect": {
+    "COP_pc": 3.12488,
+    "Pabs_pc": 1993.392
+   }
+  },
+  {
+   "id": "reader-matrix-2-cell-5-23-5",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: heating, extracted air, pivot justifie. The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 5,
+    "theta_aval": 23.5,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     3.663,
+     3.33,
+     2.664,
+     2.1312,
+     1.70496
+    ],
+    "Pabs_air_extrait": [
+     1.0246,
+     0.94,
+     0.846,
+     0.77409,
+     0.7044219
+    ],
+    "COP_melange": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_melange": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ]
+   },
+   "expect": {
+    "COP_pc": 2.9304,
+    "Pabs_pc": 686.482
+   }
+  },
+  {
+   "id": "reader-matrix-2-cell-10-42-5",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: heating, extracted air, pivot justifie. The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 10,
+    "theta_aval": 42.5,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     3.663,
+     3.33,
+     2.664,
+     2.1312,
+     1.70496
+    ],
+    "Pabs_air_extrait": [
+     1.0246,
+     0.94,
+     0.846,
+     0.77409,
+     0.7044219
+    ],
+    "COP_melange": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_melange": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ]
+   },
+   "expect": {
+    "COP_pc": 2.23776,
+    "Pabs_pc": 659.88
+   }
+  },
+  {
+   "id": "reader-matrix-2-cell-15-60",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: heating, extracted air, pivot justifie. The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 15,
+    "theta_aval": 60,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     3.663,
+     3.33,
+     2.664,
+     2.1312,
+     1.70496
+    ],
+    "Pabs_air_extrait": [
+     1.0246,
+     0.94,
+     0.846,
+     0.77409,
+     0.7044219
+    ],
+    "COP_melange": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_melange": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ]
+   },
+   "expect": {
+    "COP_pc": 1.4662656,
+    "Pabs_pc": 626.935491
+   }
+  },
+  {
+   "id": "reader-matrix-2-cell-20-32-5",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: heating, extracted air, pivot justifie. The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 20,
+    "theta_aval": 32.5,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     3.663,
+     3.33,
+     2.664,
+     2.1312,
+     1.70496
+    ],
+    "Pabs_air_extrait": [
+     1.0246,
+     0.94,
+     0.846,
+     0.77409,
+     0.7044219
+    ],
+    "COP_melange": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_melange": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ]
+   },
+   "expect": {
+    "COP_pc": 3.33,
+    "Pabs_pc": 940.0
+   }
+  },
+  {
+   "id": "reader-matrix-2-cell-25-51",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: heating, extracted air, pivot justifie. The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 25,
+    "theta_aval": 51,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     3.663,
+     3.33,
+     2.664,
+     2.1312,
+     1.70496
+    ],
+    "Pabs_air_extrait": [
+     1.0246,
+     0.94,
+     0.846,
+     0.77409,
+     0.7044219
+    ],
+    "COP_melange": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_melange": [
+     9,
+     9,
+     9,
+     9,
+     9
+    ]
+   },
+   "expect": {
+    "COP_pc": 2.1312,
+    "Pabs_pc": 859.2399
+   }
+  },
+  {
+   "id": "reader-matrix-3-cell-0-5",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: hot water, mixture, pivot certifie. The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "mixed",
+    "theta_amont": 0,
+    "theta_aval": 5,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "COP_melange": [
+     4.878,
+     4.336,
+     3.794,
+     3.252,
+     2.71,
+     2.168,
+     1.626
+    ],
+    "Pabs_melange": [
+     0.882,
+     0.819,
+     0.756,
+     0.693,
+     0.63,
+     0.567,
+     0.504
+    ]
+   },
+   "expect": {
+    "COP_pc": 4.3902,
+    "Pabs_pc": 264.6
+   }
+  },
+  {
+   "id": "reader-matrix-3-cell-5-25",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: hot water, mixture, pivot certifie. The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "mixed",
+    "theta_amont": 5,
+    "theta_aval": 25,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "COP_melange": [
+     4.878,
+     4.336,
+     3.794,
+     3.252,
+     2.71,
+     2.168,
+     1.626
+    ],
+    "Pabs_melange": [
+     0.882,
+     0.819,
+     0.756,
+     0.693,
+     0.63,
+     0.567,
+     0.504
+    ]
+   },
+   "expect": {
+    "COP_pc": 3.52842,
+    "Pabs_pc": 400.68
+   }
+  },
+  {
+   "id": "reader-matrix-3-cell-10-45",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: hot water, mixture, pivot certifie. The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "mixed",
+    "theta_amont": 10,
+    "theta_aval": 45,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "COP_melange": [
+     4.878,
+     4.336,
+     3.794,
+     3.252,
+     2.71,
+     2.168,
+     1.626
+    ],
+    "Pabs_melange": [
+     0.882,
+     0.819,
+     0.756,
+     0.693,
+     0.63,
+     0.567,
+     0.504
+    ]
+   },
+   "expect": {
+    "COP_pc": 2.6287,
+    "Pabs_pc": 485.1
+   }
+  },
+  {
+   "id": "reader-matrix-3-cell-15-65",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: hot water, mixture, pivot certifie. The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "mixed",
+    "theta_amont": 15,
+    "theta_aval": 65,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "COP_melange": [
+     4.878,
+     4.336,
+     3.794,
+     3.252,
+     2.71,
+     2.168,
+     1.626
+    ],
+    "Pabs_melange": [
+     0.882,
+     0.819,
+     0.756,
+     0.693,
+     0.63,
+     0.567,
+     0.504
+    ]
+   },
+   "expect": {
+    "COP_pc": 1.626,
+    "Pabs_pc": 504.0
+   }
+  },
+  {
+   "id": "reader-matrix-3-cell-20-15",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: hot water, mixture, pivot certifie. The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "mixed",
+    "theta_amont": 20,
+    "theta_aval": 15,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "COP_melange": [
+     4.878,
+     4.336,
+     3.794,
+     3.252,
+     2.71,
+     2.168,
+     1.626
+    ],
+    "Pabs_melange": [
+     0.882,
+     0.819,
+     0.756,
+     0.693,
+     0.63,
+     0.567,
+     0.504
+    ]
+   },
+   "expect": {
+    "COP_pc": 4.46608,
+    "Pabs_pc": 999.18
+   }
+  },
+  {
+   "id": "reader-matrix-3-cell-25-35",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: hot water, mixture, pivot certifie. The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "mixed",
+    "theta_amont": 25,
+    "theta_aval": 35,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "COP_melange": [
+     4.878,
+     4.336,
+     3.794,
+     3.252,
+     2.71,
+     2.168,
+     1.626
+    ],
+    "Pabs_melange": [
+     0.882,
+     0.819,
+     0.756,
+     0.693,
+     0.63,
+     0.567,
+     0.504
+    ]
+   },
+   "expect": {
+    "COP_pc": 3.44712,
+    "Pabs_pc": 997.92
+   }
+  },
+  {
+   "id": "reader-matrix-3-cell-30-55",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: hot water, mixture, pivot certifie. The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "mixed",
+    "theta_amont": 30,
+    "theta_aval": 55,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_air_extrait": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "COP_melange": [
+     4.878,
+     4.336,
+     3.794,
+     3.252,
+     2.71,
+     2.168,
+     1.626
+    ],
+    "Pabs_melange": [
+     0.882,
+     0.819,
+     0.756,
+     0.693,
+     0.63,
+     0.567,
+     0.504
+    ]
+   },
+   "expect": {
+    "COP_pc": 2.36312,
+    "Pabs_pc": 941.22
+   }
+  },
+  {
+   "id": "reader-matrix-4-cell-5-5",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: hot water, extracted air, pivot declare (0.8 x 3.6 = 2.88 is capped at 2.64). The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 5,
+    "theta_aval": 5,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     4.752,
+     4.224,
+     3.696,
+     3.168,
+     2.64,
+     2.112,
+     1.584
+    ],
+    "Pabs_air_extrait": [
+     1.078,
+     1.001,
+     0.924,
+     0.847,
+     0.77,
+     0.693,
+     0.616
+    ],
+    "COP_melange": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_melange": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ]
+   },
+   "expect": {
+    "COP_pc": 3.8016,
+    "Pabs_pc": 722.26
+   }
+  },
+  {
+   "id": "reader-matrix-4-cell-10-25",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: hot water, extracted air, pivot declare (0.8 x 3.6 = 2.88 is capped at 2.64). The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 10,
+    "theta_aval": 25,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     4.752,
+     4.224,
+     3.696,
+     3.168,
+     2.64,
+     2.112,
+     1.584
+    ],
+    "Pabs_air_extrait": [
+     1.078,
+     1.001,
+     0.924,
+     0.847,
+     0.77,
+     0.693,
+     0.616
+    ],
+    "COP_melange": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_melange": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ]
+   },
+   "expect": {
+    "COP_pc": 3.10464,
+    "Pabs_pc": 720.72
+   }
+  },
+  {
+   "id": "reader-matrix-4-cell-15-45",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: hot water, extracted air, pivot declare (0.8 x 3.6 = 2.88 is capped at 2.64). The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 15,
+    "theta_aval": 45,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     4.752,
+     4.224,
+     3.696,
+     3.168,
+     2.64,
+     2.112,
+     1.584
+    ],
+    "Pabs_air_extrait": [
+     1.078,
+     1.001,
+     0.924,
+     0.847,
+     0.77,
+     0.693,
+     0.616
+    ],
+    "COP_melange": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_melange": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ]
+   },
+   "expect": {
+    "COP_pc": 2.2704,
+    "Pabs_pc": 685.3
+   }
+  },
+  {
+   "id": "reader-matrix-4-cell-20-65",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: hot water, extracted air, pivot declare (0.8 x 3.6 = 2.88 is capped at 2.64). The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 20,
+    "theta_aval": 65,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     4.752,
+     4.224,
+     3.696,
+     3.168,
+     2.64,
+     2.112,
+     1.584
+    ],
+    "Pabs_air_extrait": [
+     1.078,
+     1.001,
+     0.924,
+     0.847,
+     0.77,
+     0.693,
+     0.616
+    ],
+    "COP_melange": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_melange": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ]
+   },
+   "expect": {
+    "COP_pc": 1.584,
+    "Pabs_pc": 616.0
+   }
+  },
+  {
+   "id": "reader-matrix-4-cell-25-15",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: hot water, extracted air, pivot declare (0.8 x 3.6 = 2.88 is capped at 2.64). The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 25,
+    "theta_aval": 15,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     4.752,
+     4.224,
+     3.696,
+     3.168,
+     2.64,
+     2.112,
+     1.584
+    ],
+    "Pabs_air_extrait": [
+     1.078,
+     1.001,
+     0.924,
+     0.847,
+     0.77,
+     0.693,
+     0.616
+    ],
+    "COP_melange": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_melange": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ]
+   },
+   "expect": {
+    "COP_pc": 4.224,
+    "Pabs_pc": 1111.11
+   }
+  },
+  {
+   "id": "reader-matrix-4-cell-30-35",
+   "why": "One cell of the matrix that the reader completed: whole matrix from the pivot: hot water, extracted air, pivot declare (0.8 x 3.6 = 2.88 is capped at 2.64). The power is his in kW, times 1000. The column of the pivot is the one that the reader filled. The other table holds 9 everywhere, which must not count",
+   "origin": "independent-reading",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 30,
+    "theta_aval": 35,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     4.752,
+     4.224,
+     3.696,
+     3.168,
+     2.64,
+     2.112,
+     1.584
+    ],
+    "Pabs_air_extrait": [
+     1.078,
+     1.001,
+     0.924,
+     0.847,
+     0.77,
+     0.693,
+     0.616
+    ],
+    "COP_melange": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ],
+    "Pabs_melange": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ]
+   },
+   "expect": {
+    "COP_pc": 3.168,
+    "Pabs_pc": 1033.34
+   }
+  },
+  {
+   "id": "mixture-in-winter",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 9,
+    "theta_aval": 36,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818
+    ],
+    "COP_melange": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52
+    ],
+    "Pabs_melange": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 983.1113,
+    "COP_pc": 3.175562,
+    "Pfou_pc_brut": 3121.9308860506
+   },
+   "intermediate": {
+    "theta_am_borne": 9,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 0.8,
+    "f_COP": 0.962,
+    "f_Pabs": 0.722,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 36,
+    "theta_i1": 32.5,
+    "theta_i2": 42.5,
+    "C_theta_av": 0.35,
+    "COP_ligne": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52
+    ],
+    "Pabs_ligne": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218
+    ]
+   }
+  },
+  {
+   "id": "extracted-air-in-hard-frost",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 19,
+    "theta_aval": 40,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818
+    ],
+    "COP_melange": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52
+    ],
+    "Pabs_melange": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 916.6305,
+    "COP_pc": 3.36798,
+    "Pfou_pc_brut": 3087.19319139
+   },
+   "intermediate": {
+    "theta_am_borne": 19,
+    "j1": "15",
+    "j2": "20",
+    "C_theta_am": 0.8,
+    "f_COP": 0.972,
+    "f_Pabs": 0.978,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 40,
+    "theta_i1": 32.5,
+    "theta_i2": 42.5,
+    "C_theta_av": 0.75,
+    "COP_ligne": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82
+    ],
+    "Pabs_ligne": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818
+    ]
+   }
+  },
+  {
+   "id": "the-pivot-of-the-mixture",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 15,
+    "theta_aval": 32.5,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818
+    ],
+    "COP_melange": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52
+    ],
+    "Pabs_melange": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1383,
+    "COP_pc": 3.42,
+    "Pfou_pc_brut": 4729.86
+   },
+   "intermediate": {
+    "theta_am_borne": 15,
+    "j1": "10",
+    "j2": "15",
+    "C_theta_am": 1,
+    "f_COP": 1,
+    "f_Pabs": 1,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 32.5,
+    "theta_i1": 32.5,
+    "theta_i2": 32.5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52
+    ],
+    "Pabs_ligne": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218
+    ]
+   }
+  },
+  {
+   "id": "the-pivot-of-extracted-air",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 20,
+    "theta_aval": 32.5,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818
+    ],
+    "COP_melange": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52
+    ],
+    "Pabs_melange": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 983,
+    "COP_pc": 3.72,
+    "Pfou_pc_brut": 3656.76
+   },
+   "intermediate": {
+    "theta_am_borne": 20,
+    "j1": "15",
+    "j2": "20",
+    "C_theta_am": 1,
+    "f_COP": 1,
+    "f_Pabs": 1,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 32.5,
+    "theta_i1": 32.5,
+    "theta_i2": 32.5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82
+    ],
+    "Pabs_ligne": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818
+    ]
+   }
+  },
+  {
+   "id": "the-pivot-of-the-mixture-for-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "mixed",
+    "theta_amont": 15,
+    "theta_aval": 45,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82,
+     2.6,
+     2.42
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818,
+     0.775,
+     0.738
+    ],
+    "COP_melange": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52,
+     2.3,
+     2.12
+    ],
+    "Pabs_melange": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218,
+     1.175,
+     1.138
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1218,
+    "COP_pc": 2.52,
+    "Pfou_pc_brut": 3069.36
+   },
+   "intermediate": {
+    "theta_am_borne": 15,
+    "j1": "10",
+    "j2": "15",
+    "C_theta_am": 1,
+    "f_COP": 1,
+    "f_Pabs": 1,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 45,
+    "theta_i1": 45,
+    "theta_i2": 45,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52,
+     2.3,
+     2.12
+    ],
+    "Pabs_ligne": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218,
+     1.175,
+     1.138
+    ]
+   }
+  },
+  {
+   "id": "the-pivot-of-extracted-air-for-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 20,
+    "theta_aval": 45,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82,
+     2.6,
+     2.42
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818,
+     0.775,
+     0.738
+    ],
+    "COP_melange": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52,
+     2.3,
+     2.12
+    ],
+    "Pabs_melange": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218,
+     1.175,
+     1.138
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 818,
+    "COP_pc": 2.82,
+    "Pfou_pc_brut": 2306.76
+   },
+   "intermediate": {
+    "theta_am_borne": 20,
+    "j1": "15",
+    "j2": "20",
+    "C_theta_am": 1,
+    "f_COP": 1,
+    "f_Pabs": 1,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 45,
+    "theta_i1": 45,
+    "theta_i2": 45,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82,
+     2.6,
+     2.42
+    ],
+    "Pabs_ligne": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818,
+     0.775,
+     0.738
+    ]
+   }
+  },
+  {
+   "id": "hot-water-from-the-mixture",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "mixed",
+    "theta_amont": 7.5,
+    "theta_aval": 48,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82,
+     2.6,
+     2.42
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818,
+     0.775,
+     0.738
+    ],
+    "COP_melange": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52,
+     2.3,
+     2.12
+    ],
+    "Pabs_melange": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218,
+     1.175,
+     1.138
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 783.315,
+    "COP_pc": 2.3313,
+    "Pfou_pc_brut": 1826.1422595
+   },
+   "intermediate": {
+    "theta_am_borne": 7.5,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 0.5,
+    "f_COP": 0.95,
+    "f_Pabs": 0.65,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 48,
+    "theta_i1": 45,
+    "theta_i2": 55,
+    "C_theta_av": 0.3,
+    "COP_ligne": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52,
+     2.3,
+     2.12
+    ],
+    "Pabs_ligne": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218,
+     1.175,
+     1.138
+    ]
+   }
+  },
+  {
+   "id": "hot-water-in-summer",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 27,
+    "theta_aval": 52,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82,
+     2.6,
+     2.42
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818,
+     0.775,
+     0.738
+    ],
+    "COP_melange": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52,
+     2.3,
+     2.12
+    ],
+    "Pabs_melange": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218,
+     1.175,
+     1.138
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 909.2366,
+    "COP_pc": 2.666,
+    "Pfou_pc_brut": 2424.0247756
+   },
+   "intermediate": {
+    "theta_am_borne": 27,
+    "j1": "25",
+    "j2": "30",
+    "C_theta_am": 0.4,
+    "f_COP": 1,
+    "f_Pabs": 1.154,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 52,
+    "theta_i1": 45,
+    "theta_i2": 55,
+    "C_theta_av": 0.7,
+    "COP_ligne": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82,
+     2.6,
+     2.42
+    ],
+    "Pabs_ligne": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818,
+     0.775,
+     0.738
+    ]
+   }
+  },
+  {
+   "id": "extracted-air-warmer-than-the-table",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 28,
+    "theta_aval": 30,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818
+    ],
+    "COP_melange": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52
+    ],
+    "Pabs_melange": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1111.7883333333334,
+    "COP_pc": 3.8255555555555554,
+    "Pfou_pc_brut": 4253.2080351851855
+   },
+   "intermediate": {
+    "theta_am_borne": 25,
+    "j1": "20",
+    "j2": "25",
+    "C_theta_am": 1,
+    "f_COP": 1,
+    "f_Pabs": 1.11,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 30,
+    "theta_i1": 23.5,
+    "theta_i2": 32.5,
+    "C_theta_av": 0.7222222222222222,
+    "COP_ligne": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82
+    ],
+    "Pabs_ligne": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818
+    ]
+   }
+  },
+  {
+   "id": "hot-water-air-warmer-than-the-table",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 33,
+    "theta_aval": 30,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82,
+     2.6,
+     2.42
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818,
+     0.775,
+     0.738
+    ],
+    "COP_melange": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52,
+     2.3,
+     2.12
+    ],
+    "Pabs_melange": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218,
+     1.175,
+     1.138
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1091.29,
+    "COP_pc": 3.23,
+    "Pfou_pc_brut": 3524.8667
+   },
+   "intermediate": {
+    "theta_am_borne": 30,
+    "j1": "25",
+    "j2": "30",
+    "C_theta_am": 1,
+    "f_COP": 1,
+    "f_Pabs": 1.22,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 30,
+    "theta_i1": 25,
+    "theta_i2": 35,
+    "C_theta_av": 0.5,
+    "COP_ligne": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82,
+     2.6,
+     2.42
+    ],
+    "Pabs_ligne": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818,
+     0.775,
+     0.738
+    ]
+   }
+  },
+  {
+   "id": "mixture-between-0-and-5",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 2,
+    "theta_aval": 55,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818
+    ],
+    "COP_melange": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52
+    ],
+    "Pabs_melange": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 488.1271111111111,
+    "COP_pc": 2.4299733333333333,
+    "Pfou_pc_brut": 1186.135863277037
+   },
+   "intermediate": {
+    "theta_am_borne": 2,
+    "j1": "0",
+    "j2": "5",
+    "C_theta_am": 0.4,
+    "f_COP": 0.912,
+    "f_Pabs": 0.392,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 55,
+    "theta_i1": 51,
+    "theta_i2": 60,
+    "C_theta_av": 0.4444444444444444,
+    "COP_ligne": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52
+    ],
+    "Pabs_ligne": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218
+    ]
+   }
+  },
+  {
+   "id": "mixture-colder-than-the-table",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": -2,
+    "theta_aval": 55,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818
+    ],
+    "COP_melange": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52
+    ],
+    "Pabs_melange": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 373.56666666666666,
+    "COP_pc": 2.398,
+    "Pfou_pc_brut": 895.8128666666667
+   },
+   "intermediate": {
+    "theta_am_borne": 0,
+    "j1": "0",
+    "j2": "5",
+    "C_theta_am": 0,
+    "f_COP": 0.9,
+    "f_Pabs": 0.3,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 55,
+    "theta_i1": 51,
+    "theta_i2": 60,
+    "C_theta_av": 0.4444444444444444,
+    "COP_ligne": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52
+    ],
+    "Pabs_ligne": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218
+    ]
+   }
+  },
+  {
+   "id": "extracted-air-colder-than-the-table",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 3,
+    "theta_aval": 20,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82,
+     2.6,
+     2.42
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818,
+     0.775,
+     0.738
+    ],
+    "COP_melange": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52,
+     2.3,
+     2.12
+    ],
+    "Pabs_melange": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218,
+     1.175,
+     1.138
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 638.175,
+    "COP_pc": 2.84,
+    "Pfou_pc_brut": 1812.417
+   },
+   "intermediate": {
+    "theta_am_borne": 5,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 0,
+    "f_COP": 0.8,
+    "f_Pabs": 0.67,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 20,
+    "theta_i1": 15,
+    "theta_i2": 25,
+    "C_theta_av": 0.5,
+    "COP_ligne": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82,
+     2.6,
+     2.42
+    ],
+    "Pabs_ligne": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818,
+     0.775,
+     0.738
+    ]
+   }
+  },
+  {
+   "id": "extracted-air-between-5-and-10",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 7,
+    "theta_aval": 20,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82,
+     2.6,
+     2.42
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818,
+     0.775,
+     0.738
+    ],
+    "COP_melange": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52,
+     2.3,
+     2.12
+    ],
+    "Pabs_melange": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218,
+     1.175,
+     1.138
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 680.085,
+    "COP_pc": 2.8968,
+    "Pfou_pc_brut": 1970.070228
+   },
+   "intermediate": {
+    "theta_am_borne": 7,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 0.4,
+    "f_COP": 0.816,
+    "f_Pabs": 0.714,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 20,
+    "theta_i1": 15,
+    "theta_i2": 25,
+    "C_theta_av": 0.5,
+    "COP_ligne": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82,
+     2.6,
+     2.42
+    ],
+    "Pabs_ligne": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818,
+     0.775,
+     0.738
+    ]
+   }
+  },
+  {
+   "id": "water-colder-than-the-table",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 10,
+    "theta_aval": 20,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818
+    ],
+    "COP_melange": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52
+    ],
+    "Pabs_melange": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1116.5,
+    "COP_pc": 3.686,
+    "Pfou_pc_brut": 4115.419
+   },
+   "intermediate": {
+    "theta_am_borne": 10,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 1,
+    "f_COP": 0.97,
+    "f_Pabs": 0.77,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 23.5,
+    "theta_i1": 23.5,
+    "theta_i2": 23.5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52
+    ],
+    "Pabs_ligne": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218
+    ]
+   }
+  },
+  {
+   "id": "water-warmer-than-the-table",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 10,
+    "theta_aval": 63,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818
+    ],
+    "COP_melange": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52
+    ],
+    "Pabs_melange": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 937.86,
+    "COP_pc": 2.4444,
+    "Pfou_pc_brut": 2292.504984
+   },
+   "intermediate": {
+    "theta_am_borne": 10,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 1,
+    "f_COP": 0.97,
+    "f_Pabs": 0.77,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 60,
+    "theta_i1": 60,
+    "theta_i2": 60,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52
+    ],
+    "Pabs_ligne": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218
+    ]
+   }
+  },
+  {
+   "id": "exactly-on-a-column-and-a-row",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "mixed",
+    "theta_amont": 10,
+    "theta_aval": 55,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82,
+     2.6,
+     2.42
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818,
+     0.775,
+     0.738
+    ],
+    "COP_melange": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52,
+     2.3,
+     2.12
+    ],
+    "Pabs_melange": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218,
+     1.175,
+     1.138
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 904.75,
+    "COP_pc": 2.231,
+    "Pfou_pc_brut": 2018.49725
+   },
+   "intermediate": {
+    "theta_am_borne": 10,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 1,
+    "f_COP": 0.97,
+    "f_Pabs": 0.77,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 55,
+    "theta_i1": 55,
+    "theta_i2": 55,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52,
+     2.3,
+     2.12
+    ],
+    "Pabs_ligne": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218,
+     1.175,
+     1.138
+    ]
+   }
+  },
+  {
+   "id": "rows-in-another-order",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 9,
+    "theta_aval": 36,
+    "Val_theta_aval": [
+     60,
+     32.5,
+     23.5,
+     51,
+     42.5
+    ],
+    "COP_air_extrait": [
+     2.82,
+     3.72,
+     4.1,
+     3.08,
+     3.38
+    ],
+    "Pabs_air_extrait": [
+     0.818,
+     0.983,
+     1.05,
+     0.867,
+     0.922
+    ],
+    "COP_melange": [
+     2.52,
+     3.42,
+     3.8,
+     2.78,
+     3.08
+    ],
+    "Pabs_melange": [
+     1.218,
+     1.383,
+     1.45,
+     1.267,
+     1.322
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 983.1113,
+    "COP_pc": 3.175562,
+    "Pfou_pc_brut": 3121.9308860506
+   },
+   "intermediate": {
+    "theta_am_borne": 9,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 0.8,
+    "f_COP": 0.962,
+    "f_Pabs": 0.722,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 36,
+    "theta_i1": 32.5,
+    "theta_i2": 42.5,
+    "C_theta_av": 0.35,
+    "COP_ligne": [
+     2.52,
+     3.42,
+     3.8,
+     2.78,
+     3.08
+    ],
+    "Pabs_ligne": [
+     1.218,
+     1.383,
+     1.45,
+     1.267,
+     1.322
+    ]
+   }
+  },
+  {
+   "id": "mixture-between-25-and-30",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "mixed",
+    "theta_amont": 27,
+    "theta_aval": 40,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82,
+     2.6,
+     2.42
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818,
+     0.775,
+     0.738
+    ],
+    "COP_melange": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52,
+     2.3,
+     2.12
+    ],
+    "Pabs_melange": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218,
+     1.175,
+     1.138
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1898.54,
+    "COP_pc": 2.8408,
+    "Pfou_pc_brut": 5393.372432
+   },
+   "intermediate": {
+    "theta_am_borne": 27,
+    "j1": "25",
+    "j2": "30",
+    "C_theta_am": 0.4,
+    "f_COP": 1.072,
+    "f_Pabs": 1.528,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 40,
+    "theta_i1": 35,
+    "theta_i2": 45,
+    "C_theta_av": 0.5,
+    "COP_ligne": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52,
+     2.3,
+     2.12
+    ],
+    "Pabs_ligne": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218,
+     1.175,
+     1.138
+    ]
+   }
+  },
+  {
+   "id": "refused-row-missing",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 9,
+    "theta_aval": 36,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51
+    ],
+    "COP_air_extrait": [
+     4.1,
+     3.72,
+     3.38,
+     3.08
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.983,
+     0.922,
+     0.867
+    ],
+    "COP_melange": [
+     3.8,
+     3.42,
+     3.08,
+     2.78
+    ],
+    "Pabs_melange": [
+     1.45,
+     1.383,
+     1.322,
+     1.267
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-row-twice",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 9,
+    "theta_aval": 36,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     32.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     4.1,
+     3.72,
+     3.72,
+     3.08,
+     2.82
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.983,
+     0.983,
+     0.867,
+     0.818
+    ],
+    "COP_melange": [
+     3.8,
+     3.42,
+     3.42,
+     2.78,
+     2.52
+    ],
+    "Pabs_melange": [
+     1.45,
+     1.383,
+     1.383,
+     1.267,
+     1.218
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-empty-cop-of-extracted-air",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 9,
+    "theta_aval": 36,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     0,
+     3.72,
+     3.38,
+     3.08,
+     2.82
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818
+    ],
+    "COP_melange": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52
+    ],
+    "Pabs_melange": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-empty-cop-of-the-mixture",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 9,
+    "theta_aval": 36,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818
+    ],
+    "COP_melange": [
+     0,
+     3.42,
+     3.08,
+     2.78,
+     2.52
+    ],
+    "Pabs_melange": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-empty-power-of-extracted-air",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 9,
+    "theta_aval": 36,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82
+    ],
+    "Pabs_air_extrait": [
+     0,
+     0.983,
+     0.922,
+     0.867,
+     0.818
+    ],
+    "COP_melange": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52
+    ],
+    "Pabs_melange": [
+     1.45,
+     1.383,
+     1.322,
+     1.267,
+     1.218
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-empty-power-of-the-mixture",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 9,
+    "theta_aval": 36,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     4.1,
+     3.72,
+     3.38,
+     3.08,
+     2.82
+    ],
+    "Pabs_air_extrait": [
+     1.05,
+     0.983,
+     0.922,
+     0.867,
+     0.818
+    ],
+    "COP_melange": [
+     3.8,
+     3.42,
+     3.08,
+     2.78,
+     2.52
+    ],
+    "Pabs_melange": [
+     0,
+     1.383,
+     1.322,
+     1.267,
+     1.218
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 32.9,
+    "theta_aval": 23.5,
+    "Val_theta_aval": [
+     51,
+     60,
+     32.5,
+     42.5,
+     23.5
+    ],
+    "COP_air_extrait": [
+     4.74,
+     2.15,
+     4.67,
+     2.85,
+     1.63
+    ],
+    "Pabs_air_extrait": [
+     1.51,
+     0.43,
+     0.82,
+     1.18,
+     0.36
+    ],
+    "COP_melange": [
+     3.99,
+     3.29,
+     3.84,
+     3.04,
+     4.52
+    ],
+    "Pabs_melange": [
+     1.48,
+     1.23,
+     1.74,
+     1.7,
+     1.48
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 399.6,
+    "COP_pc": 1.63,
+    "Pfou_pc_brut": 651.348
+   },
+   "intermediate": {
+    "theta_am_borne": 25,
+    "j1": "20",
+    "j2": "25",
+    "C_theta_am": 1,
+    "f_COP": 1,
+    "f_Pabs": 1.11,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 23.5,
+    "theta_i1": 23.5,
+    "theta_i2": 23.5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     4.74,
+     2.15,
+     4.67,
+     2.85,
+     1.63
+    ],
+    "Pabs_ligne": [
+     1.51,
+     0.43,
+     0.82,
+     1.18,
+     0.36
+    ]
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 13.4,
+    "theta_aval": 55,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     4.13,
+     3.7,
+     4.41,
+     2.19,
+     4.33,
+     2.5,
+     3.63
+    ],
+    "Pabs_air_extrait": [
+     0.87,
+     0.86,
+     1.11,
+     0.57,
+     1.57,
+     0.7,
+     1.7
+    ],
+    "COP_melange": [
+     4.27,
+     1.2,
+     1.54,
+     1.65,
+     4.82,
+     4.47,
+     1.75
+    ],
+    "Pabs_melange": [
+     0.65,
+     0.71,
+     0.33,
+     1.66,
+     1.12,
+     1.05,
+     0.94
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 598.36,
+    "COP_pc": 2.134,
+    "Pfou_pc_brut": 1276.90024
+   },
+   "intermediate": {
+    "theta_am_borne": 13.4,
+    "j1": "10",
+    "j2": "15",
+    "C_theta_am": 0.68,
+    "f_COP": 0.8536,
+    "f_Pabs": 0.8548,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 55,
+    "theta_i1": 55,
+    "theta_i2": 55,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     4.13,
+     3.7,
+     4.41,
+     2.19,
+     4.33,
+     2.5,
+     3.63
+    ],
+    "Pabs_ligne": [
+     0.87,
+     0.86,
+     1.11,
+     0.57,
+     1.57,
+     0.7,
+     1.7
+    ]
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 10,
+    "theta_aval": 21.2,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     1.52,
+     3.75,
+     2.46,
+     2.99,
+     4.62
+    ],
+    "Pabs_air_extrait": [
+     0.32,
+     0.5,
+     0.83,
+     1.39,
+     1.33
+    ],
+    "COP_melange": [
+     3.68,
+     1.71,
+     4.13,
+     1.42,
+     4.46
+    ],
+    "Pabs_melange": [
+     1.08,
+     1.79,
+     1.46,
+     1.21,
+     1.16
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 831.6,
+    "COP_pc": 3.5696,
+    "Pfou_pc_brut": 2968.47936
+   },
+   "intermediate": {
+    "theta_am_borne": 10,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 1,
+    "f_COP": 0.97,
+    "f_Pabs": 0.77,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 23.5,
+    "theta_i1": 23.5,
+    "theta_i2": 23.5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     3.68,
+     1.71,
+     4.13,
+     1.42,
+     4.46
+    ],
+    "Pabs_ligne": [
+     1.08,
+     1.79,
+     1.46,
+     1.21,
+     1.16
+    ]
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 10,
+    "theta_aval": 50.5,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     1.94,
+     2.41,
+     4.66,
+     2.7,
+     3.9
+    ],
+    "Pabs_air_extrait": [
+     0.77,
+     1.09,
+     1.29,
+     1.51,
+     1.6
+    ],
+    "COP_melange": [
+     2.32,
+     4.51,
+     4.6,
+     3.15,
+     3.57
+    ],
+    "Pabs_melange": [
+     1.06,
+     0.67,
+     1.47,
+     0.43,
+     0.42
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1167.7058823529412,
+    "COP_pc": 2.3648470588235293,
+    "Pfou_pc_brut": 2761.4458214532874
+   },
+   "intermediate": {
+    "theta_am_borne": 10,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 1,
+    "f_COP": 0.84,
+    "f_Pabs": 0.78,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 50.5,
+    "theta_i1": 42.5,
+    "theta_i2": 51,
+    "C_theta_av": 0.9411764705882353,
+    "COP_ligne": [
+     1.94,
+     2.41,
+     4.66,
+     2.7,
+     3.9
+    ],
+    "Pabs_ligne": [
+     0.77,
+     1.09,
+     1.29,
+     1.51,
+     1.6
+    ]
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "mixed",
+    "theta_amont": 34.9,
+    "theta_aval": 2.3,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     1.51,
+     4.7,
+     3.4,
+     3.64,
+     2.35,
+     3.03,
+     4.86
+    ],
+    "Pabs_air_extrait": [
+     1.63,
+     0.85,
+     1.12,
+     1.41,
+     0.36,
+     1.72,
+     1.69
+    ],
+    "COP_melange": [
+     3.69,
+     1.93,
+     4.93,
+     4.28,
+     2.06,
+     3.2,
+     3.57
+    ],
+    "Pabs_melange": [
+     0.78,
+     1.8,
+     1.56,
+     0.69,
+     0.58,
+     1.18,
+     1.59
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1294.8,
+    "COP_pc": 4.0221,
+    "Pfou_pc_brut": 5207.81508
+   },
+   "intermediate": {
+    "theta_am_borne": 30,
+    "j1": "25",
+    "j2": "30",
+    "C_theta_am": 1,
+    "f_COP": 1.09,
+    "f_Pabs": 1.66,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 5,
+    "theta_i1": 5,
+    "theta_i2": 5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     3.69,
+     1.93,
+     4.93,
+     4.28,
+     2.06,
+     3.2,
+     3.57
+    ],
+    "Pabs_ligne": [
+     0.78,
+     1.8,
+     1.56,
+     0.69,
+     0.58,
+     1.18,
+     1.59
+    ]
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 4.8,
+    "theta_aval": 29.8,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     3.89,
+     2.61,
+     1.9,
+     2.29,
+     2.18,
+     2.6,
+     2.45
+    ],
+    "Pabs_air_extrait": [
+     0.6,
+     0.99,
+     0.68,
+     0.73,
+     1.15,
+     1.44,
+     1.22
+    ],
+    "COP_melange": [
+     1.57,
+     1.52,
+     4.74,
+     1.99,
+     3.29,
+     3.32,
+     1.5
+    ],
+    "Pabs_melange": [
+     1.4,
+     1.25,
+     1.19,
+     0.75,
+     0.44,
+     1.57,
+     1.38
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 471.68,
+    "COP_pc": 1.66976,
+    "Pfou_pc_brut": 787.5923968
+   },
+   "intermediate": {
+    "theta_am_borne": 5,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 0,
+    "f_COP": 0.8,
+    "f_Pabs": 0.67,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 29.8,
+    "theta_i1": 25,
+    "theta_i2": 35,
+    "C_theta_av": 0.48,
+    "COP_ligne": [
+     3.89,
+     2.61,
+     1.9,
+     2.29,
+     2.18,
+     2.6,
+     2.45
+    ],
+    "Pabs_ligne": [
+     0.6,
+     0.99,
+     0.68,
+     0.73,
+     1.15,
+     1.44,
+     1.22
+    ]
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "mixed",
+    "theta_amont": 22.2,
+    "theta_aval": 25,
+    "Val_theta_aval": [
+     55,
+     45,
+     5,
+     65,
+     15,
+     25,
+     35
+    ],
+    "COP_air_extrait": [
+     1.71,
+     2.97,
+     1.29,
+     2.71,
+     4.81,
+     4.14,
+     4.08
+    ],
+    "Pabs_air_extrait": [
+     0.9,
+     1.73,
+     0.54,
+     1.51,
+     1.26,
+     1.65,
+     1.1
+    ],
+    "COP_melange": [
+     3.41,
+     1.98,
+     1.73,
+     4.12,
+     4.27,
+     3.64,
+     4.1
+    ],
+    "Pabs_melange": [
+     0.79,
+     0.45,
+     1.2,
+     0.94,
+     1.7,
+     0.43,
+     0.82
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 566.224,
+    "COP_pc": 3.797248,
+    "Pfou_pc_brut": 2150.092951552
+   },
+   "intermediate": {
+    "theta_am_borne": 22.2,
+    "j1": "20",
+    "j2": "25",
+    "C_theta_am": 0.44,
+    "f_COP": 1.0432,
+    "f_Pabs": 1.3168,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 25,
+    "theta_i1": 25,
+    "theta_i2": 25,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     3.41,
+     1.98,
+     1.73,
+     4.12,
+     4.27,
+     3.64,
+     4.1
+    ],
+    "Pabs_ligne": [
+     0.79,
+     0.45,
+     1.2,
+     0.94,
+     1.7,
+     0.43,
+     0.82
+    ]
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 10.7,
+    "theta_aval": 17.2,
+    "Val_theta_aval": [
+     5,
+     65,
+     25,
+     35,
+     45,
+     15,
+     55
+    ],
+    "COP_air_extrait": [
+     3.89,
+     4.41,
+     3.55,
+     4.03,
+     4.04,
+     2.29,
+     1.73
+    ],
+    "Pabs_air_extrait": [
+     1.3,
+     0.87,
+     1.22,
+     1.16,
+     1.4,
+     1.33,
+     0.58
+    ],
+    "COP_melange": [
+     3.07,
+     1.71,
+     3.33,
+     2.69,
+     3.63,
+     4.39,
+     3.88
+    ],
+    "Pabs_melange": [
+     1.34,
+     0.39,
+     0.81,
+     1.41,
+     1.37,
+     0.48,
+     0.61
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1038.63332,
+    "COP_pc": 2.16363616,
+    "Pfou_pc_brut": 2247.2246081328512
+   },
+   "intermediate": {
+    "theta_am_borne": 10.7,
+    "j1": "10",
+    "j2": "15",
+    "C_theta_am": 0.14,
+    "f_COP": 0.8428,
+    "f_Pabs": 0.7954,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 17.2,
+    "theta_i1": 15,
+    "theta_i2": 25,
+    "C_theta_av": 0.22,
+    "COP_ligne": [
+     3.89,
+     4.41,
+     3.55,
+     4.03,
+     4.04,
+     2.29,
+     1.73
+    ],
+    "Pabs_ligne": [
+     1.3,
+     0.87,
+     1.22,
+     1.16,
+     1.4,
+     1.33,
+     0.58
+    ]
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 12.8,
+    "theta_aval": 36.9,
+    "Val_theta_aval": [
+     23.5,
+     51,
+     42.5,
+     32.5,
+     60
+    ],
+    "COP_air_extrait": [
+     3.56,
+     3.64,
+     4.02,
+     3.1,
+     2.76
+    ],
+    "Pabs_air_extrait": [
+     0.78,
+     1.39,
+     0.39,
+     1.4,
+     1.47
+    ],
+    "COP_melange": [
+     4.33,
+     2.8,
+     3.98,
+     1.57,
+     3.8
+    ],
+    "Pabs_melange": [
+     0.53,
+     1.13,
+     1.05,
+     1.28,
+     0.48
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 804.23296,
+    "COP_pc": 2.98328576,
+    "Pfou_pc_brut": 2399.2567372906497
+   },
+   "intermediate": {
+    "theta_am_borne": 12.8,
+    "j1": "10",
+    "j2": "15",
+    "C_theta_am": 0.56,
+    "f_COP": 0.8512,
+    "f_Pabs": 0.8416,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 36.9,
+    "theta_i1": 32.5,
+    "theta_i2": 42.5,
+    "C_theta_av": 0.44,
+    "COP_ligne": [
+     3.56,
+     3.64,
+     4.02,
+     3.1,
+     2.76
+    ],
+    "Pabs_ligne": [
+     0.78,
+     1.39,
+     0.39,
+     1.4,
+     1.47
+    ]
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 22.7,
+    "theta_aval": 35,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     1.54,
+     4.59,
+     3.93,
+     1.21,
+     2.76,
+     2.46,
+     1.95
+    ],
+    "Pabs_air_extrait": [
+     1.37,
+     1.53,
+     1.44,
+     0.71,
+     0.46,
+     0.42,
+     1.68
+    ],
+    "COP_melange": [
+     4.93,
+     2.01,
+     1.96,
+     4.99,
+     2.77,
+     4.86,
+     4.69
+    ],
+    "Pabs_melange": [
+     1.22,
+     1.56,
+     0.31,
+     1.57,
+     1.26,
+     1.21,
+     0.36
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 752.174,
+    "COP_pc": 1.21,
+    "Pfou_pc_brut": 910.13054
+   },
+   "intermediate": {
+    "theta_am_borne": 22.7,
+    "j1": "20",
+    "j2": "25",
+    "C_theta_am": 0.54,
+    "f_COP": 1,
+    "f_Pabs": 1.0594,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 35,
+    "theta_i1": 35,
+    "theta_i2": 35,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     1.54,
+     4.59,
+     3.93,
+     1.21,
+     2.76,
+     2.46,
+     1.95
+    ],
+    "Pabs_ligne": [
+     1.37,
+     1.53,
+     1.44,
+     0.71,
+     0.46,
+     0.42,
+     1.68
+    ]
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 20,
+    "theta_aval": 23.5,
+    "Val_theta_aval": [
+     60,
+     32.5,
+     51,
+     42.5,
+     23.5
+    ],
+    "COP_air_extrait": [
+     4.96,
+     4.82,
+     1.48,
+     4.66,
+     2.99
+    ],
+    "Pabs_air_extrait": [
+     0.95,
+     1.73,
+     1.43,
+     0.33,
+     0.84
+    ],
+    "COP_melange": [
+     3.48,
+     4.47,
+     3.28,
+     1.74,
+     1.28
+    ],
+    "Pabs_melange": [
+     0.87,
+     1.71,
+     0.63,
+     1.42,
+     0.68
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 840,
+    "COP_pc": 2.99,
+    "Pfou_pc_brut": 2511.6
+   },
+   "intermediate": {
+    "theta_am_borne": 20,
+    "j1": "15",
+    "j2": "20",
+    "C_theta_am": 1,
+    "f_COP": 1,
+    "f_Pabs": 1,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 23.5,
+    "theta_i1": 23.5,
+    "theta_i2": 23.5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     4.96,
+     4.82,
+     1.48,
+     4.66,
+     2.99
+    ],
+    "Pabs_ligne": [
+     0.95,
+     1.73,
+     1.43,
+     0.33,
+     0.84
+    ]
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 15.4,
+    "theta_aval": 25,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     2.5,
+     2.95,
+     3.3,
+     1.51,
+     2.6,
+     1.89,
+     4.89
+    ],
+    "Pabs_air_extrait": [
+     0.43,
+     0.88,
+     1.24,
+     1.14,
+     0.33,
+     1.62,
+     1.33
+    ],
+    "COP_melange": [
+     2.17,
+     4.42,
+     4.02,
+     2.83,
+     3.24,
+     3.02,
+     2.92
+    ],
+    "Pabs_melange": [
+     0.49,
+     0.64,
+     1.52,
+     1.33,
+     1.75,
+     1.72,
+     0.61
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1114.512,
+    "COP_pc": 2.87496,
+    "Pfou_pc_brut": 3204.17741952
+   },
+   "intermediate": {
+    "theta_am_borne": 15.4,
+    "j1": "15",
+    "j2": "20",
+    "C_theta_am": 0.08,
+    "f_COP": 0.8712,
+    "f_Pabs": 0.8988,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 25,
+    "theta_i1": 25,
+    "theta_i2": 25,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     2.5,
+     2.95,
+     3.3,
+     1.51,
+     2.6,
+     1.89,
+     4.89
+    ],
+    "Pabs_ligne": [
+     0.43,
+     0.88,
+     1.24,
+     1.14,
+     0.33,
+     1.62,
+     1.33
+    ]
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 10,
+    "theta_aval": 51,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     3.38,
+     3.8,
+     3.22,
+     4.5,
+     4.81
+    ],
+    "Pabs_air_extrait": [
+     0.77,
+     0.64,
+     0.97,
+     1.31,
+     0.93
+    ],
+    "COP_melange": [
+     3.48,
+     3.75,
+     4.27,
+     3.19,
+     3.15
+    ],
+    "Pabs_melange": [
+     0.35,
+     0.68,
+     1.61,
+     1.29,
+     0.95
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 993.3,
+    "COP_pc": 3.0943,
+    "Pfou_pc_brut": 3073.56819
+   },
+   "intermediate": {
+    "theta_am_borne": 10,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 1,
+    "f_COP": 0.97,
+    "f_Pabs": 0.77,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 51,
+    "theta_i1": 51,
+    "theta_i2": 51,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     3.48,
+     3.75,
+     4.27,
+     3.19,
+     3.15
+    ],
+    "Pabs_ligne": [
+     0.35,
+     0.68,
+     1.61,
+     1.29,
+     0.95
+    ]
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "mixed",
+    "theta_amont": 5,
+    "theta_aval": 33.3,
+    "Val_theta_aval": [
+     15,
+     55,
+     5,
+     45,
+     65,
+     35,
+     25
+    ],
+    "COP_air_extrait": [
+     2.54,
+     4.98,
+     4.82,
+     4.02,
+     4.18,
+     2.43,
+     2.33
+    ],
+    "Pabs_air_extrait": [
+     0.49,
+     1.75,
+     1.41,
+     1.48,
+     0.57,
+     0.46,
+     0.74
+    ],
+    "COP_melange": [
+     1.34,
+     3.34,
+     4.98,
+     3.52,
+     4.67,
+     3.72,
+     2.77
+    ],
+    "Pabs_melange": [
+     1.11,
+     1.49,
+     1.64,
+     1.22,
+     0.86,
+     0.41,
+     1.12
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 281.271,
+    "COP_pc": 3.309405,
+    "Pfou_pc_brut": 930.839653755
+   },
+   "intermediate": {
+    "theta_am_borne": 5,
+    "j1": "0",
+    "j2": "5",
+    "C_theta_am": 1,
+    "f_COP": 0.93,
+    "f_Pabs": 0.53,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 33.3,
+    "theta_i1": 25,
+    "theta_i2": 35,
+    "C_theta_av": 0.83,
+    "COP_ligne": [
+     1.34,
+     3.34,
+     4.98,
+     3.52,
+     4.67,
+     3.72,
+     2.77
+    ],
+    "Pabs_ligne": [
+     1.11,
+     1.49,
+     1.64,
+     1.22,
+     0.86,
+     0.41,
+     1.12
+    ]
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "mixed",
+    "theta_amont": 20,
+    "theta_aval": 65,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     1.68,
+     2.63,
+     2.4,
+     4.98,
+     1.49,
+     1.62,
+     1.93
+    ],
+    "Pabs_air_extrait": [
+     1.02,
+     0.97,
+     1.04,
+     0.67,
+     1.55,
+     0.64,
+     1.31
+    ],
+    "COP_melange": [
+     4.54,
+     5,
+     1.47,
+     3.39,
+     1.82,
+     1.44,
+     1.74
+    ],
+    "Pabs_melange": [
+     0.46,
+     0.95,
+     1.19,
+     1.43,
+     0.37,
+     1.01,
+     0.94
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1146.8,
+    "COP_pc": 1.7922,
+    "Pfou_pc_brut": 2055.29496
+   },
+   "intermediate": {
+    "theta_am_borne": 20,
+    "j1": "15",
+    "j2": "20",
+    "C_theta_am": 1,
+    "f_COP": 1.03,
+    "f_Pabs": 1.22,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 65,
+    "theta_i1": 65,
+    "theta_i2": 65,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     4.54,
+     5,
+     1.47,
+     3.39,
+     1.82,
+     1.44,
+     1.74
+    ],
+    "Pabs_ligne": [
+     0.46,
+     0.95,
+     1.19,
+     1.43,
+     0.37,
+     1.01,
+     0.94
+    ]
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 4.5,
+    "theta_aval": 32.7,
+    "Val_theta_aval": [
+     42.5,
+     51,
+     60,
+     23.5,
+     32.5
+    ],
+    "COP_air_extrait": [
+     2.83,
+     2.22,
+     3.79,
+     4.81,
+     2.94
+    ],
+    "Pabs_air_extrait": [
+     1.68,
+     1.19,
+     0.73,
+     0.97,
+     1.46
+    ],
+    "COP_melange": [
+     1.28,
+     4.9,
+     1.7,
+     4.85,
+     4.78
+    ],
+    "Pabs_melange": [
+     1.53,
+     1.67,
+     1.6,
+     1.69,
+     1.76
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 981.148,
+    "COP_pc": 2.35024,
+    "Pfou_pc_brut": 2305.93327552
+   },
+   "intermediate": {
+    "theta_am_borne": 5,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 0,
+    "f_COP": 0.8,
+    "f_Pabs": 0.67,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 32.7,
+    "theta_i1": 32.5,
+    "theta_i2": 42.5,
+    "C_theta_av": 0.02,
+    "COP_ligne": [
+     2.83,
+     2.22,
+     3.79,
+     4.81,
+     2.94
+    ],
+    "Pabs_ligne": [
+     1.68,
+     1.19,
+     0.73,
+     0.97,
+     1.46
+    ]
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "mixed",
+    "theta_amont": 18.8,
+    "theta_aval": 35,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     3.58,
+     1.27,
+     2.11,
+     4.51,
+     4.9,
+     2.27,
+     4.84
+    ],
+    "Pabs_air_extrait": [
+     1.32,
+     0.94,
+     0.81,
+     0.91,
+     0.72,
+     1.62,
+     1.05
+    ],
+    "COP_melange": [
+     1.25,
+     1.2,
+     4.22,
+     3.14,
+     3.59,
+     3.48,
+     3.5
+    ],
+    "Pabs_melange": [
+     0.43,
+     1.08,
+     1.55,
+     0.49,
+     0.74,
+     1.69,
+     1.16
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 571.928,
+    "COP_pc": 3.211592,
+    "Pfou_pc_brut": 1836.799389376
+   },
+   "intermediate": {
+    "theta_am_borne": 18.8,
+    "j1": "15",
+    "j2": "20",
+    "C_theta_am": 0.76,
+    "f_COP": 1.0228,
+    "f_Pabs": 1.1672,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 35,
+    "theta_i1": 35,
+    "theta_i2": 35,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     1.25,
+     1.2,
+     4.22,
+     3.14,
+     3.59,
+     3.48,
+     3.5
+    ],
+    "Pabs_ligne": [
+     0.43,
+     1.08,
+     1.55,
+     0.49,
+     0.74,
+     1.69,
+     1.16
+    ]
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 18.2,
+    "theta_aval": 61.1,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     3.29,
+     3.5,
+     2.08,
+     4.16,
+     4.82
+    ],
+    "Pabs_air_extrait": [
+     1.74,
+     0.48,
+     1.3,
+     1.52,
+     1.15
+    ],
+    "COP_melange": [
+     3.56,
+     4.99,
+     1.53,
+     4.52,
+     1.76
+    ],
+    "Pabs_melange": [
+     0.54,
+     0.62,
+     1.14,
+     1.01,
+     1.67
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1905.136,
+    "COP_pc": 1.793792,
+    "Pfou_pc_brut": 3417.417715712
+   },
+   "intermediate": {
+    "theta_am_borne": 18.2,
+    "j1": "15",
+    "j2": "20",
+    "C_theta_am": 0.64,
+    "f_COP": 1.0192,
+    "f_Pabs": 1.1408,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 60,
+    "theta_i1": 60,
+    "theta_i2": 60,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     3.56,
+     4.99,
+     1.53,
+     4.52,
+     1.76
+    ],
+    "Pabs_ligne": [
+     0.54,
+     0.62,
+     1.14,
+     1.01,
+     1.67
+    ]
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 21.3,
+    "theta_aval": 23.5,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     4,
+     1.41,
+     1.73,
+     2.83,
+     3.87
+    ],
+    "Pabs_air_extrait": [
+     0.98,
+     1.26,
+     1.68,
+     1.09,
+     0.59
+    ],
+    "COP_melange": [
+     3.92,
+     3.58,
+     3.01,
+     1.99,
+     2.81
+    ],
+    "Pabs_melange": [
+     0.87,
+     0.47,
+     1.54,
+     1.02,
+     0.32
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1008.028,
+    "COP_pc": 4,
+    "Pfou_pc_brut": 4032.112
+   },
+   "intermediate": {
+    "theta_am_borne": 21.3,
+    "j1": "20",
+    "j2": "25",
+    "C_theta_am": 0.26,
+    "f_COP": 1,
+    "f_Pabs": 1.0286,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 23.5,
+    "theta_i1": 23.5,
+    "theta_i2": 23.5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     4,
+     1.41,
+     1.73,
+     2.83,
+     3.87
+    ],
+    "Pabs_ligne": [
+     0.98,
+     1.26,
+     1.68,
+     1.09,
+     0.59
+    ]
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 10,
+    "theta_aval": 60.9,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     3.01,
+     2.16,
+     3.76,
+     1.77,
+     1.79,
+     2.32,
+     2.54
+    ],
+    "Pabs_air_extrait": [
+     0.7,
+     1.74,
+     1.36,
+     0.62,
+     1.71,
+     0.61,
+     1.42
+    ],
+    "COP_melange": [
+     1.22,
+     2.74,
+     3.9,
+     4.08,
+     1.98,
+     1.7,
+     1.95
+    ],
+    "Pabs_melange": [
+     1.28,
+     0.62,
+     1.67,
+     1.38,
+     1.64,
+     0.72,
+     1.75
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 848.562,
+    "COP_pc": 2.057832,
+    "Pfou_pc_brut": 1746.198037584
+   },
+   "intermediate": {
+    "theta_am_borne": 10,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 1,
+    "f_COP": 0.84,
+    "f_Pabs": 0.78,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 60.9,
+    "theta_i1": 55,
+    "theta_i2": 65,
+    "C_theta_av": 0.59,
+    "COP_ligne": [
+     3.01,
+     2.16,
+     3.76,
+     1.77,
+     1.79,
+     2.32,
+     2.54
+    ],
+    "Pabs_ligne": [
+     0.7,
+     1.74,
+     1.36,
+     0.62,
+     1.71,
+     0.61,
+     1.42
+    ]
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 0,
+    "theta_aval": 44.2,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     2.27,
+     2.79,
+     4.25,
+     1.99,
+     2.7,
+     3.07,
+     4.4
+    ],
+    "Pabs_air_extrait": [
+     1.32,
+     0.83,
+     1.53,
+     1.03,
+     1.44,
+     1.57,
+     0.68
+    ],
+    "COP_melange": [
+     2.41,
+     3.15,
+     4.07,
+     1.53,
+     2.25,
+     4.48,
+     2.19
+    ],
+    "Pabs_melange": [
+     0.61,
+     1.12,
+     0.42,
+     1.69,
+     0.74,
+     0.94,
+     0.99
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 942.824,
+    "COP_pc": 2.11456,
+    "Pfou_pc_brut": 1993.65791744
+   },
+   "intermediate": {
+    "theta_am_borne": 5,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 0,
+    "f_COP": 0.8,
+    "f_Pabs": 0.67,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 44.2,
+    "theta_i1": 35,
+    "theta_i2": 45,
+    "C_theta_av": 0.92,
+    "COP_ligne": [
+     2.27,
+     2.79,
+     4.25,
+     1.99,
+     2.7,
+     3.07,
+     4.4
+    ],
+    "Pabs_ligne": [
+     1.32,
+     0.83,
+     1.53,
+     1.03,
+     1.44,
+     1.57,
+     0.68
+    ]
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 7.9,
+    "theta_aval": 44.5,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     2.49,
+     3.46,
+     4.78,
+     2.26,
+     3.3
+    ],
+    "Pabs_air_extrait": [
+     1.22,
+     0.75,
+     0.37,
+     1.33,
+     1.25
+    ],
+    "COP_melange": [
+     3.07,
+     2.74,
+     1.6,
+     3.89,
+     4.76
+    ],
+    "Pabs_melange": [
+     1.21,
+     0.96,
+     0.59,
+     1.38,
+     0.77
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 519.2204705882353,
+    "COP_pc": 2.0387265882352943,
+    "Pfou_pc_brut": 1058.5485785442768
+   },
+   "intermediate": {
+    "theta_am_borne": 7.9,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 0.58,
+    "f_COP": 0.9532,
+    "f_Pabs": 0.6692,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 44.5,
+    "theta_i1": 42.5,
+    "theta_i2": 51,
+    "C_theta_av": 0.23529411764705882,
+    "COP_ligne": [
+     3.07,
+     2.74,
+     1.6,
+     3.89,
+     4.76
+    ],
+    "Pabs_ligne": [
+     1.21,
+     0.96,
+     0.59,
+     1.38,
+     0.77
+    ]
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 12.1,
+    "theta_aval": 5,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     2.09,
+     2.92,
+     4.79,
+     4.97,
+     2.25,
+     2.2,
+     2.11
+    ],
+    "Pabs_air_extrait": [
+     0.95,
+     1.42,
+     1.75,
+     0.74,
+     1.38,
+     0.92,
+     1.77
+    ],
+    "COP_melange": [
+     4.87,
+     3.07,
+     2.96,
+     4.86,
+     4.93,
+     4.16,
+     3.28
+    ],
+    "Pabs_melange": [
+     0.67,
+     0.9,
+     0.43,
+     1.12,
+     1.34,
+     1.43,
+     0.54
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 784.89,
+    "COP_pc": 1.773156,
+    "Pfou_pc_brut": 1391.73241284
+   },
+   "intermediate": {
+    "theta_am_borne": 12.1,
+    "j1": "10",
+    "j2": "15",
+    "C_theta_am": 0.42,
+    "f_COP": 0.8484,
+    "f_Pabs": 0.8262,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 5,
+    "theta_i1": 5,
+    "theta_i2": 5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     2.09,
+     2.92,
+     4.79,
+     4.97,
+     2.25,
+     2.2,
+     2.11
+    ],
+    "Pabs_ligne": [
+     0.95,
+     1.42,
+     1.75,
+     0.74,
+     1.38,
+     0.92,
+     1.77
+    ]
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 0,
+    "theta_aval": 24.7,
+    "Val_theta_aval": [
+     32.5,
+     51,
+     23.5,
+     42.5,
+     60
+    ],
+    "COP_air_extrait": [
+     1.65,
+     2.13,
+     1.24,
+     3.38,
+     3.84
+    ],
+    "Pabs_air_extrait": [
+     1.62,
+     1.12,
+     1.09,
+     1.62,
+     0.75
+    ],
+    "COP_melange": [
+     2.65,
+     2.16,
+     1.39,
+     4.5,
+     4.92
+    ],
+    "Pabs_melange": [
+     1.1,
+     1.41,
+     0.97,
+     0.72,
+     0.92
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 777.6466666666666,
+    "COP_pc": 1.0357333333333334,
+    "Pfou_pc_brut": 805.4345742222222
+   },
+   "intermediate": {
+    "theta_am_borne": 5,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 0,
+    "f_COP": 0.8,
+    "f_Pabs": 0.67,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 24.7,
+    "theta_i1": 23.5,
+    "theta_i2": 32.5,
+    "C_theta_av": 0.13333333333333333,
+    "COP_ligne": [
+     1.65,
+     2.13,
+     1.24,
+     3.38,
+     3.84
+    ],
+    "Pabs_ligne": [
+     1.62,
+     1.12,
+     1.09,
+     1.62,
+     0.75
+    ]
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 10,
+    "theta_aval": 32.5,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     2.51,
+     3.89,
+     2.98,
+     1.98,
+     4.8
+    ],
+    "Pabs_air_extrait": [
+     1.67,
+     1.75,
+     1.61,
+     0.98,
+     1.29
+    ],
+    "COP_melange": [
+     2.48,
+     4.56,
+     1.32,
+     1.45,
+     4.38
+    ],
+    "Pabs_melange": [
+     1.49,
+     1.6,
+     0.65,
+     1.07,
+     0.52
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1232,
+    "COP_pc": 4.4232,
+    "Pfou_pc_brut": 5449.3824
+   },
+   "intermediate": {
+    "theta_am_borne": 10,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 1,
+    "f_COP": 0.97,
+    "f_Pabs": 0.77,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 32.5,
+    "theta_i1": 32.5,
+    "theta_i2": 32.5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     2.48,
+     4.56,
+     1.32,
+     1.45,
+     4.38
+    ],
+    "Pabs_ligne": [
+     1.49,
+     1.6,
+     0.65,
+     1.07,
+     0.52
+    ]
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 30,
+    "theta_aval": 43.9,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     2.32,
+     3.08,
+     3.3,
+     1.63,
+     4.89
+    ],
+    "Pabs_air_extrait": [
+     0.5,
+     0.98,
+     0.62,
+     0.63,
+     1.49
+    ],
+    "COP_melange": [
+     3.14,
+     4.07,
+     2.77,
+     3.09,
+     3.81
+    ],
+    "Pabs_melange": [
+     1.26,
+     0.98,
+     0.53,
+     1.44,
+     0.75
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 690.0282352941176,
+    "COP_pc": 3.024941176470588,
+    "Pfou_pc_brut": 2087.294821868512
+   },
+   "intermediate": {
+    "theta_am_borne": 25,
+    "j1": "20",
+    "j2": "25",
+    "C_theta_am": 1,
+    "f_COP": 1,
+    "f_Pabs": 1.11,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 43.9,
+    "theta_i1": 42.5,
+    "theta_i2": 51,
+    "C_theta_av": 0.16470588235294117,
+    "COP_ligne": [
+     2.32,
+     3.08,
+     3.3,
+     1.63,
+     4.89
+    ],
+    "Pabs_ligne": [
+     0.5,
+     0.98,
+     0.62,
+     0.63,
+     1.49
+    ]
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 23.1,
+    "theta_aval": 23.5,
+    "Val_theta_aval": [
+     23.5,
+     60,
+     51,
+     32.5,
+     42.5
+    ],
+    "COP_air_extrait": [
+     4.93,
+     4.68,
+     1.7,
+     2.36,
+     3.15
+    ],
+    "Pabs_air_extrait": [
+     1.28,
+     0.4,
+     1.36,
+     0.76,
+     0.96
+    ],
+    "COP_melange": [
+     4.34,
+     4.82,
+     2.99,
+     2.89,
+     2.67
+    ],
+    "Pabs_melange": [
+     0.8,
+     0.87,
+     0.42,
+     1.61,
+     1.14
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1367.296,
+    "COP_pc": 4.93,
+    "Pfou_pc_brut": 6740.76928
+   },
+   "intermediate": {
+    "theta_am_borne": 23.1,
+    "j1": "20",
+    "j2": "25",
+    "C_theta_am": 0.62,
+    "f_COP": 1,
+    "f_Pabs": 1.0682,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 23.5,
+    "theta_i1": 23.5,
+    "theta_i2": 23.5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     4.93,
+     4.68,
+     1.7,
+     2.36,
+     3.15
+    ],
+    "Pabs_ligne": [
+     1.28,
+     0.4,
+     1.36,
+     0.76,
+     0.96
+    ]
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 30,
+    "theta_aval": 5,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     1.75,
+     3,
+     2.91,
+     2.61,
+     4.03,
+     1.76,
+     4.1
+    ],
+    "Pabs_air_extrait": [
+     0.72,
+     0.83,
+     0.71,
+     0.57,
+     1.18,
+     0.6,
+     1.38
+    ],
+    "COP_melange": [
+     2.92,
+     3.09,
+     4.83,
+     4.12,
+     1.2,
+     4.94,
+     4.76
+    ],
+    "Pabs_melange": [
+     1.46,
+     0.62,
+     1.8,
+     0.56,
+     1.42,
+     1.04,
+     0.79
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 878.4,
+    "COP_pc": 1.75,
+    "Pfou_pc_brut": 1537.2
+   },
+   "intermediate": {
+    "theta_am_borne": 30,
+    "j1": "25",
+    "j2": "30",
+    "C_theta_am": 1,
+    "f_COP": 1,
+    "f_Pabs": 1.22,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 5,
+    "theta_i1": 5,
+    "theta_i2": 5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     1.75,
+     3,
+     2.91,
+     2.61,
+     4.03,
+     1.76,
+     4.1
+    ],
+    "Pabs_ligne": [
+     0.72,
+     0.83,
+     0.71,
+     0.57,
+     1.18,
+     0.6,
+     1.38
+    ]
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 10,
+    "theta_aval": 51,
+    "Val_theta_aval": [
+     32.5,
+     42.5,
+     51,
+     23.5,
+     60
+    ],
+    "COP_air_extrait": [
+     2.98,
+     2.17,
+     1.66,
+     3.38,
+     3.33
+    ],
+    "Pabs_air_extrait": [
+     1.23,
+     1.05,
+     0.37,
+     0.75,
+     0.72
+    ],
+    "COP_melange": [
+     4.88,
+     4.49,
+     2,
+     1.72,
+     1.59
+    ],
+    "Pabs_melange": [
+     0.67,
+     0.87,
+     1.54,
+     1.43,
+     1.52
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 288.6,
+    "COP_pc": 1.3944,
+    "Pfou_pc_brut": 402.42384
+   },
+   "intermediate": {
+    "theta_am_borne": 10,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 1,
+    "f_COP": 0.84,
+    "f_Pabs": 0.78,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 51,
+    "theta_i1": 51,
+    "theta_i2": 51,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     2.98,
+     2.17,
+     1.66,
+     3.38,
+     3.33
+    ],
+    "Pabs_ligne": [
+     1.23,
+     1.05,
+     0.37,
+     0.75,
+     0.72
+    ]
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 30,
+    "theta_aval": 42.5,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     4.86,
+     3.84,
+     3.47,
+     1.98,
+     2.63
+    ],
+    "Pabs_air_extrait": [
+     0.39,
+     0.87,
+     1.09,
+     0.35,
+     1.58
+    ],
+    "COP_melange": [
+     4.95,
+     3.74,
+     4.76,
+     2.55,
+     4.81
+    ],
+    "Pabs_melange": [
+     1.2,
+     1.42,
+     0.51,
+     1.17,
+     1.56
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1209.9,
+    "COP_pc": 3.47,
+    "Pfou_pc_brut": 4198.353
+   },
+   "intermediate": {
+    "theta_am_borne": 25,
+    "j1": "20",
+    "j2": "25",
+    "C_theta_am": 1,
+    "f_COP": 1,
+    "f_Pabs": 1.11,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 42.5,
+    "theta_i1": 42.5,
+    "theta_i2": 42.5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     4.86,
+     3.84,
+     3.47,
+     1.98,
+     2.63
+    ],
+    "Pabs_ligne": [
+     0.39,
+     0.87,
+     1.09,
+     0.35,
+     1.58
+    ]
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 26.9,
+    "theta_aval": 51,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     1.47,
+     2.25,
+     4.13,
+     3.96,
+     1.61
+    ],
+    "Pabs_air_extrait": [
+     1.59,
+     1.69,
+     0.62,
+     1.37,
+     0.85
+    ],
+    "COP_melange": [
+     3.51,
+     3.68,
+     2.97,
+     1.33,
+     2.46
+    ],
+    "Pabs_melange": [
+     0.99,
+     0.52,
+     1.6,
+     0.64,
+     1.63
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 921.6,
+    "COP_pc": 1.4098,
+    "Pfou_pc_brut": 1299.27168
+   },
+   "intermediate": {
+    "theta_am_borne": 25,
+    "j1": "20",
+    "j2": "25",
+    "C_theta_am": 1,
+    "f_COP": 1.06,
+    "f_Pabs": 1.44,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 51,
+    "theta_i1": 51,
+    "theta_i2": 51,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     3.51,
+     3.68,
+     2.97,
+     1.33,
+     2.46
+    ],
+    "Pabs_ligne": [
+     0.99,
+     0.52,
+     1.6,
+     0.64,
+     1.63
+    ]
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 20.3,
+    "theta_aval": 42.5,
+    "Val_theta_aval": [
+     32.5,
+     60,
+     23.5,
+     42.5,
+     51
+    ],
+    "COP_air_extrait": [
+     2.77,
+     2.28,
+     2.62,
+     2.8,
+     3.34
+    ],
+    "Pabs_air_extrait": [
+     0.86,
+     0.81,
+     1.72,
+     0.8,
+     1.66
+    ],
+    "COP_melange": [
+     4.07,
+     3.55,
+     4.18,
+     2.78,
+     3.83
+    ],
+    "Pabs_melange": [
+     1.08,
+     1.13,
+     1.21,
+     1.58,
+     1.02
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1948.456,
+    "COP_pc": 2.868404,
+    "Pfou_pc_brut": 5588.958984224
+   },
+   "intermediate": {
+    "theta_am_borne": 20.3,
+    "j1": "20",
+    "j2": "25",
+    "C_theta_am": 0.06,
+    "f_COP": 1.0318,
+    "f_Pabs": 1.2332,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 42.5,
+    "theta_i1": 42.5,
+    "theta_i2": 42.5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     4.07,
+     3.55,
+     4.18,
+     2.78,
+     3.83
+    ],
+    "Pabs_ligne": [
+     1.08,
+     1.13,
+     1.21,
+     1.58,
+     1.02
+    ]
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 5,
+    "theta_aval": 32.6,
+    "Val_theta_aval": [
+     23.5,
+     42.5,
+     51,
+     60,
+     32.5
+    ],
+    "COP_air_extrait": [
+     3.4,
+     4.17,
+     1.66,
+     4.21,
+     2.57
+    ],
+    "Pabs_air_extrait": [
+     1.39,
+     1.7,
+     1.37,
+     0.86,
+     1.3
+    ],
+    "COP_melange": [
+     3.42,
+     4.76,
+     4.19,
+     3.75,
+     2.21
+    ],
+    "Pabs_melange": [
+     0.32,
+     0.76,
+     0.91,
+     0.8,
+     1.58
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 873.68,
+    "COP_pc": 2.0688,
+    "Pfou_pc_brut": 1807.469184
+   },
+   "intermediate": {
+    "theta_am_borne": 5,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 0,
+    "f_COP": 0.8,
+    "f_Pabs": 0.67,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 32.6,
+    "theta_i1": 32.5,
+    "theta_i2": 42.5,
+    "C_theta_av": 0.01,
+    "COP_ligne": [
+     3.4,
+     4.17,
+     1.66,
+     4.21,
+     2.57
+    ],
+    "Pabs_ligne": [
+     1.39,
+     1.7,
+     1.37,
+     0.86,
+     1.3
+    ]
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 10.6,
+    "theta_aval": 55.7,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     1.39,
+     2.02,
+     4.79,
+     4.53,
+     4.41,
+     1.96,
+     2.68
+    ],
+    "Pabs_air_extrait": [
+     0.85,
+     0.64,
+     0.73,
+     0.7,
+     0.97,
+     1.09,
+     0.49
+    ],
+    "COP_melange": [
+     4.05,
+     1.79,
+     3.07,
+     3.26,
+     3.78,
+     4.99,
+     2.38
+    ],
+    "Pabs_melange": [
+     0.95,
+     1.37,
+     1.55,
+     0.47,
+     1.05,
+     0.53,
+     1.54
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 831.2736,
+    "COP_pc": 1.69356096,
+    "Pfou_pc_brut": 1407.812516038656
+   },
+   "intermediate": {
+    "theta_am_borne": 10.6,
+    "j1": "10",
+    "j2": "15",
+    "C_theta_am": 0.12,
+    "f_COP": 0.8424,
+    "f_Pabs": 0.7932,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 55.7,
+    "theta_i1": 55,
+    "theta_i2": 65,
+    "C_theta_av": 0.07,
+    "COP_ligne": [
+     1.39,
+     2.02,
+     4.79,
+     4.53,
+     4.41,
+     1.96,
+     2.68
+    ],
+    "Pabs_ligne": [
+     0.85,
+     0.64,
+     0.73,
+     0.7,
+     0.97,
+     1.09,
+     0.49
+    ]
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 25,
+    "theta_aval": 42.5,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     3.64,
+     3.24,
+     4.45,
+     4.3,
+     2.47
+    ],
+    "Pabs_air_extrait": [
+     1.39,
+     0.33,
+     1.39,
+     0.53,
+     1.69
+    ],
+    "COP_melange": [
+     4.45,
+     1.94,
+     4.41,
+     3.08,
+     1.59
+    ],
+    "Pabs_melange": [
+     1.16,
+     1.1,
+     0.9,
+     1.29,
+     1.74
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1542.9,
+    "COP_pc": 4.45,
+    "Pfou_pc_brut": 6865.905
+   },
+   "intermediate": {
+    "theta_am_borne": 25,
+    "j1": "20",
+    "j2": "25",
+    "C_theta_am": 1,
+    "f_COP": 1,
+    "f_Pabs": 1.11,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 42.5,
+    "theta_i1": 42.5,
+    "theta_i2": 42.5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     3.64,
+     3.24,
+     4.45,
+     4.3,
+     2.47
+    ],
+    "Pabs_ligne": [
+     1.39,
+     0.33,
+     1.39,
+     0.53,
+     1.69
+    ]
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "mixed",
+    "theta_amont": -3.2,
+    "theta_aval": 5,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     4.5,
+     2.71,
+     2.59,
+     4.57,
+     4.1,
+     4.51,
+     1.42
+    ],
+    "Pabs_air_extrait": [
+     0.72,
+     0.45,
+     0.66,
+     0.66,
+     1.57,
+     1.05,
+     0.55
+    ],
+    "COP_melange": [
+     4.69,
+     3.41,
+     1.88,
+     3.21,
+     4.78,
+     1.82,
+     4.79
+    ],
+    "Pabs_melange": [
+     1.1,
+     1.6,
+     0.69,
+     1,
+     0.37,
+     1.36,
+     0.33
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 330,
+    "COP_pc": 4.221,
+    "Pfou_pc_brut": 1392.93
+   },
+   "intermediate": {
+    "theta_am_borne": 0,
+    "j1": "0",
+    "j2": "5",
+    "C_theta_am": 0,
+    "f_COP": 0.9,
+    "f_Pabs": 0.3,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 5,
+    "theta_i1": 5,
+    "theta_i2": 5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     4.69,
+     3.41,
+     1.88,
+     3.21,
+     4.78,
+     1.82,
+     4.79
+    ],
+    "Pabs_ligne": [
+     1.1,
+     1.6,
+     0.69,
+     1,
+     0.37,
+     1.36,
+     0.33
+    ]
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 6.4,
+    "theta_aval": 42.5,
+    "Val_theta_aval": [
+     32.5,
+     23.5,
+     51,
+     60,
+     42.5
+    ],
+    "COP_air_extrait": [
+     1.85,
+     3.07,
+     2.79,
+     3.4,
+     4.83
+    ],
+    "Pabs_air_extrait": [
+     1.58,
+     0.86,
+     1.7,
+     1.2,
+     0.56
+    ],
+    "COP_melange": [
+     2.41,
+     2.5,
+     1.99,
+     1.56,
+     1.46
+    ],
+    "Pabs_melange": [
+     0.99,
+     0.8,
+     1.2,
+     0.86,
+     1.3
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 392.448,
+    "COP_pc": 3.918096,
+    "Pfou_pc_brut": 1537.648939008
+   },
+   "intermediate": {
+    "theta_am_borne": 6.4,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 0.28,
+    "f_COP": 0.8112,
+    "f_Pabs": 0.7008,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 42.5,
+    "theta_i1": 42.5,
+    "theta_i2": 42.5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     1.85,
+     3.07,
+     2.79,
+     3.4,
+     4.83
+    ],
+    "Pabs_ligne": [
+     1.58,
+     0.86,
+     1.7,
+     1.2,
+     0.56
+    ]
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 4.9,
+    "theta_aval": 30.1,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     4.36,
+     2.71,
+     2.76,
+     4.58,
+     3.75
+    ],
+    "Pabs_air_extrait": [
+     0.74,
+     1.71,
+     1.1,
+     0.71,
+     1.14
+    ],
+    "COP_melange": [
+     4.62,
+     2.64,
+     2.93,
+     4.13,
+     3.39
+    ],
+    "Pabs_melange": [
+     1.67,
+     1.15,
+     1.49,
+     1.41,
+     0.49
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 972.3933333333333,
+    "COP_pc": 2.52,
+    "Pfou_pc_brut": 2450.4312
+   },
+   "intermediate": {
+    "theta_am_borne": 5,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 0,
+    "f_COP": 0.8,
+    "f_Pabs": 0.67,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 30.1,
+    "theta_i1": 23.5,
+    "theta_i2": 32.5,
+    "C_theta_av": 0.7333333333333333,
+    "COP_ligne": [
+     4.36,
+     2.71,
+     2.76,
+     4.58,
+     3.75
+    ],
+    "Pabs_ligne": [
+     0.74,
+     1.71,
+     1.1,
+     0.71,
+     1.14
+    ]
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 28.5,
+    "theta_aval": 21.1,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     1.37,
+     3.55,
+     3.54,
+     4.4,
+     2.99
+    ],
+    "Pabs_air_extrait": [
+     1.49,
+     1.53,
+     1.72,
+     1.13,
+     0.57
+    ],
+    "COP_melange": [
+     4.75,
+     3.64,
+     3.09,
+     2.75,
+     3.83
+    ],
+    "Pabs_melange": [
+     0.82,
+     0.66,
+     0.7,
+     0.79,
+     0.94
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1653.9,
+    "COP_pc": 1.37,
+    "Pfou_pc_brut": 2265.843
+   },
+   "intermediate": {
+    "theta_am_borne": 25,
+    "j1": "20",
+    "j2": "25",
+    "C_theta_am": 1,
+    "f_COP": 1,
+    "f_Pabs": 1.11,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 23.5,
+    "theta_i1": 23.5,
+    "theta_i2": 23.5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     1.37,
+     3.55,
+     3.54,
+     4.4,
+     2.99
+    ],
+    "Pabs_ligne": [
+     1.49,
+     1.53,
+     1.72,
+     1.13,
+     0.57
+    ]
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 2.8,
+    "theta_aval": 32.5,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     1.52,
+     4.77,
+     3.73,
+     1.61,
+     2.95
+    ],
+    "Pabs_air_extrait": [
+     1.65,
+     0.92,
+     1.71,
+     0.73,
+     0.88
+    ],
+    "COP_melange": [
+     2.23,
+     2.72,
+     2.53,
+     3.27,
+     2.58
+    ],
+    "Pabs_melange": [
+     1.79,
+     1.3,
+     0.94,
+     1.68,
+     0.3
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 557.44,
+    "COP_pc": 2.493696,
+    "Pfou_pc_brut": 1390.08589824
+   },
+   "intermediate": {
+    "theta_am_borne": 2.8,
+    "j1": "0",
+    "j2": "5",
+    "C_theta_am": 0.56,
+    "f_COP": 0.9168,
+    "f_Pabs": 0.4288,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 32.5,
+    "theta_i1": 32.5,
+    "theta_i2": 32.5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     2.23,
+     2.72,
+     2.53,
+     3.27,
+     2.58
+    ],
+    "Pabs_ligne": [
+     1.79,
+     1.3,
+     0.94,
+     1.68,
+     0.3
+    ]
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 17.2,
+    "theta_aval": 42.5,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     4.28,
+     2.3,
+     1.9,
+     3.23,
+     4.14
+    ],
+    "Pabs_air_extrait": [
+     1.35,
+     1.03,
+     0.86,
+     0.56,
+     0.51
+    ],
+    "COP_melange": [
+     2.85,
+     3.41,
+     3.17,
+     3.09,
+     2.5
+    ],
+    "Pabs_melange": [
+     1.28,
+     0.55,
+     0.83,
+     1,
+     0.99
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 807.024,
+    "COP_pc": 1.75104,
+    "Pfou_pc_brut": 1413.13130496
+   },
+   "intermediate": {
+    "theta_am_borne": 17.2,
+    "j1": "15",
+    "j2": "20",
+    "C_theta_am": 0.44,
+    "f_COP": 0.9216,
+    "f_Pabs": 0.9384,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 42.5,
+    "theta_i1": 42.5,
+    "theta_i2": 42.5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     4.28,
+     2.3,
+     1.9,
+     3.23,
+     4.14
+    ],
+    "Pabs_ligne": [
+     1.35,
+     1.03,
+     0.86,
+     0.56,
+     0.51
+    ]
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 3.2,
+    "theta_aval": 51,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     2.44,
+     2.52,
+     3.69,
+     1.9,
+     3.57
+    ],
+    "Pabs_air_extrait": [
+     0.91,
+     1.16,
+     0.94,
+     0.82,
+     1.7
+    ],
+    "COP_melange": [
+     2.83,
+     2.7,
+     1.83,
+     3.95,
+     4.64
+    ],
+    "Pabs_melange": [
+     1.23,
+     0.77,
+     0.62,
+     0.53,
+     1.6
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 549.4,
+    "COP_pc": 1.52,
+    "Pfou_pc_brut": 835.088
+   },
+   "intermediate": {
+    "theta_am_borne": 5,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 0,
+    "f_COP": 0.8,
+    "f_Pabs": 0.67,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 51,
+    "theta_i1": 51,
+    "theta_i2": 51,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     2.44,
+     2.52,
+     3.69,
+     1.9,
+     3.57
+    ],
+    "Pabs_ligne": [
+     0.91,
+     1.16,
+     0.94,
+     0.82,
+     1.7
+    ]
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 32.3,
+    "theta_aval": 15,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     4.63,
+     3.62,
+     2.15,
+     1.3,
+     4.95,
+     3.8,
+     4.68
+    ],
+    "Pabs_air_extrait": [
+     0.47,
+     0.99,
+     1.1,
+     0.54,
+     0.61,
+     0.46,
+     0.69
+    ],
+    "COP_melange": [
+     2.24,
+     2.4,
+     3.9,
+     2.74,
+     3.15,
+     3.52,
+     1.26
+    ],
+    "Pabs_melange": [
+     0.9,
+     1.12,
+     1.52,
+     1.43,
+     1.53,
+     0.99,
+     1.11
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1207.8,
+    "COP_pc": 3.62,
+    "Pfou_pc_brut": 4372.236
+   },
+   "intermediate": {
+    "theta_am_borne": 30,
+    "j1": "25",
+    "j2": "30",
+    "C_theta_am": 1,
+    "f_COP": 1,
+    "f_Pabs": 1.22,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 15,
+    "theta_i1": 15,
+    "theta_i2": 15,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     4.63,
+     3.62,
+     2.15,
+     1.3,
+     4.95,
+     3.8,
+     4.68
+    ],
+    "Pabs_ligne": [
+     0.47,
+     0.99,
+     1.1,
+     0.54,
+     0.61,
+     0.46,
+     0.69
+    ]
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 19.2,
+    "theta_aval": 1.9,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     4.26,
+     4.26,
+     3.35,
+     3.07,
+     2.64,
+     1.85,
+     1.7
+    ],
+    "Pabs_air_extrait": [
+     1.48,
+     0.45,
+     1.01,
+     1.58,
+     1.24,
+     0.83,
+     1.43
+    ],
+    "COP_melange": [
+     4.99,
+     2.56,
+     3.21,
+     3.08,
+     4.49,
+     3.75,
+     2.59
+    ],
+    "Pabs_melange": [
+     1.12,
+     1.48,
+     1.67,
+     0.87,
+     1.29,
+     0.48,
+     0.87
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1453.952,
+    "COP_pc": 4.164576,
+    "Pfou_pc_brut": 6055.093604352
+   },
+   "intermediate": {
+    "theta_am_borne": 19.2,
+    "j1": "15",
+    "j2": "20",
+    "C_theta_am": 0.84,
+    "f_COP": 0.9776,
+    "f_Pabs": 0.9824,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 5,
+    "theta_i1": 5,
+    "theta_i2": 5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     4.26,
+     4.26,
+     3.35,
+     3.07,
+     2.64,
+     1.85,
+     1.7
+    ],
+    "Pabs_ligne": [
+     1.48,
+     0.45,
+     1.01,
+     1.58,
+     1.24,
+     0.83,
+     1.43
+    ]
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 12.1,
+    "theta_aval": 35.6,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     4.98,
+     4.52,
+     3.19,
+     3.92,
+     2.9
+    ],
+    "Pabs_air_extrait": [
+     0.55,
+     1.74,
+     0.83,
+     1.55,
+     1.72
+    ],
+    "COP_melange": [
+     1.58,
+     3.92,
+     3.72,
+     1.21,
+     2.36
+    ],
+    "Pabs_melange": [
+     1.42,
+     0.86,
+     1.59,
+     0.61,
+     1.44
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1204.51698,
+    "COP_pc": 3.48497268,
+    "Pfou_pc_brut": 4197.708767896106
+   },
+   "intermediate": {
+    "theta_am_borne": 12.1,
+    "j1": "10",
+    "j2": "15",
+    "C_theta_am": 0.42,
+    "f_COP": 0.8484,
+    "f_Pabs": 0.8262,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 35.6,
+    "theta_i1": 32.5,
+    "theta_i2": 42.5,
+    "C_theta_av": 0.31,
+    "COP_ligne": [
+     4.98,
+     4.52,
+     3.19,
+     3.92,
+     2.9
+    ],
+    "Pabs_ligne": [
+     0.55,
+     1.74,
+     0.83,
+     1.55,
+     1.72
+    ]
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 11,
+    "theta_aval": 60,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     1.87,
+     4.95,
+     2.32,
+     4.99,
+     2.99
+    ],
+    "Pabs_air_extrait": [
+     1.7,
+     1.49,
+     0.97,
+     1.64,
+     0.63
+    ],
+    "COP_melange": [
+     2.54,
+     3.16,
+     4.3,
+     1.32,
+     1.65
+    ],
+    "Pabs_melange": [
+     1.25,
+     0.64,
+     0.71,
+     0.94,
+     1.66
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1354.56,
+    "COP_pc": 1.6104,
+    "Pfou_pc_brut": 2181.383424
+   },
+   "intermediate": {
+    "theta_am_borne": 11,
+    "j1": "10",
+    "j2": "15",
+    "C_theta_am": 0.2,
+    "f_COP": 0.976,
+    "f_Pabs": 0.816,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 60,
+    "theta_i1": 60,
+    "theta_i2": 60,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     2.54,
+     3.16,
+     4.3,
+     1.32,
+     1.65
+    ],
+    "Pabs_ligne": [
+     1.25,
+     0.64,
+     0.71,
+     0.94,
+     1.66
+    ]
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 21.9,
+    "theta_aval": 51,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     4.52,
+     1.65,
+     4.78,
+     3.85,
+     4.85
+    ],
+    "Pabs_air_extrait": [
+     1.11,
+     0.71,
+     1.21,
+     1.12,
+     0.51
+    ],
+    "COP_melange": [
+     3.2,
+     3.55,
+     3.47,
+     3.38,
+     2.41
+    ],
+    "Pabs_melange": [
+     1.64,
+     0.76,
+     1.16,
+     1.5,
+     0.32
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1955.4,
+    "COP_pc": 3.519932,
+    "Pfou_pc_brut": 6882.8750328
+   },
+   "intermediate": {
+    "theta_am_borne": 21.9,
+    "j1": "20",
+    "j2": "25",
+    "C_theta_am": 0.38,
+    "f_COP": 1.0414,
+    "f_Pabs": 1.3036,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 51,
+    "theta_i1": 51,
+    "theta_i2": 51,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     3.2,
+     3.55,
+     3.47,
+     3.38,
+     2.41
+    ],
+    "Pabs_ligne": [
+     1.64,
+     0.76,
+     1.16,
+     1.5,
+     0.32
+    ]
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 20,
+    "theta_aval": 35.9,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     4.6,
+     4.3,
+     4.47,
+     3.75,
+     3.56
+    ],
+    "Pabs_air_extrait": [
+     0.89,
+     1.51,
+     0.35,
+     0.55,
+     0.73
+    ],
+    "COP_melange": [
+     4.18,
+     4.16,
+     2.43,
+     4.16,
+     1.58
+    ],
+    "Pabs_melange": [
+     1.35,
+     1.63,
+     0.44,
+     1.17,
+     0.83
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1115.6,
+    "COP_pc": 4.3578,
+    "Pfou_pc_brut": 4861.56168
+   },
+   "intermediate": {
+    "theta_am_borne": 20,
+    "j1": "15",
+    "j2": "20",
+    "C_theta_am": 1,
+    "f_COP": 1,
+    "f_Pabs": 1,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 35.9,
+    "theta_i1": 32.5,
+    "theta_i2": 42.5,
+    "C_theta_av": 0.34,
+    "COP_ligne": [
+     4.6,
+     4.3,
+     4.47,
+     3.75,
+     3.56
+    ],
+    "Pabs_ligne": [
+     0.89,
+     1.51,
+     0.35,
+     0.55,
+     0.73
+    ]
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "mixed",
+    "theta_amont": 21,
+    "theta_aval": 10.4,
+    "Val_theta_aval": [
+     45,
+     15,
+     65,
+     5,
+     55,
+     25,
+     35
+    ],
+    "COP_air_extrait": [
+     4.47,
+     1.72,
+     2.02,
+     3.35,
+     2.26,
+     4.79,
+     1.46
+    ],
+    "Pabs_air_extrait": [
+     0.83,
+     0.53,
+     1.16,
+     1.77,
+     0.91,
+     0.8,
+     1.63
+    ],
+    "COP_melange": [
+     3.19,
+     2.29,
+     3.55,
+     3.48,
+     4.55,
+     3.16,
+     1.79
+    ],
+    "Pabs_melange": [
+     0.38,
+     1.2,
+     1.16,
+     1.66,
+     0.94,
+     0.92,
+     0.77
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1784.2624,
+    "COP_pc": 2.9395464,
+    "Pfou_pc_brut": 5244.92211457536
+   },
+   "intermediate": {
+    "theta_am_borne": 21,
+    "j1": "20",
+    "j2": "25",
+    "C_theta_am": 0.2,
+    "f_COP": 1.036,
+    "f_Pabs": 1.264,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 10.4,
+    "theta_i1": 5,
+    "theta_i2": 15,
+    "C_theta_av": 0.54,
+    "COP_ligne": [
+     3.19,
+     2.29,
+     3.55,
+     3.48,
+     4.55,
+     3.16,
+     1.79
+    ],
+    "Pabs_ligne": [
+     0.38,
+     1.2,
+     1.16,
+     1.66,
+     0.94,
+     0.92,
+     0.77
+    ]
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 5.1,
+    "theta_aval": 42.5,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     4.14,
+     3.87,
+     4.71,
+     2.16,
+     2.19
+    ],
+    "Pabs_air_extrait": [
+     0.79,
+     1.59,
+     1.26,
+     1.14,
+     1.06
+    ],
+    "COP_melange": [
+     4.5,
+     2.5,
+     1.39,
+     4.33,
+     3.55
+    ],
+    "Pabs_melange": [
+     0.96,
+     1.34,
+     1.75,
+     0.42,
+     1.02
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 846.972,
+    "COP_pc": 3.771768,
+    "Pfou_pc_brut": 3194.581886496
+   },
+   "intermediate": {
+    "theta_am_borne": 5.1,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 0.02,
+    "f_COP": 0.8008,
+    "f_Pabs": 0.6722,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 42.5,
+    "theta_i1": 42.5,
+    "theta_i2": 42.5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     4.14,
+     3.87,
+     4.71,
+     2.16,
+     2.19
+    ],
+    "Pabs_ligne": [
+     0.79,
+     1.59,
+     1.26,
+     1.14,
+     1.06
+    ]
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 16.2,
+    "theta_aval": 35,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     2.92,
+     2.03,
+     4,
+     1.27,
+     3.58,
+     4.41,
+     2.51
+    ],
+    "Pabs_air_extrait": [
+     1.18,
+     1.42,
+     1.47,
+     0.93,
+     0.6,
+     1.74,
+     1.72
+    ],
+    "COP_melange": [
+     2.52,
+     3.78,
+     4.39,
+     1.6,
+     1.51,
+     4.68,
+     2.11
+    ],
+    "Pabs_melange": [
+     1.29,
+     0.53,
+     1.06,
+     1.1,
+     0.86,
+     1.24,
+     0.81
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 852.252,
+    "COP_pc": 1.134872,
+    "Pfou_pc_brut": 967.196931744
+   },
+   "intermediate": {
+    "theta_am_borne": 16.2,
+    "j1": "15",
+    "j2": "20",
+    "C_theta_am": 0.24,
+    "f_COP": 0.8936,
+    "f_Pabs": 0.9164,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 35,
+    "theta_i1": 35,
+    "theta_i2": 35,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     2.92,
+     2.03,
+     4,
+     1.27,
+     3.58,
+     4.41,
+     2.51
+    ],
+    "Pabs_ligne": [
+     1.18,
+     1.42,
+     1.47,
+     0.93,
+     0.6,
+     1.74,
+     1.72
+    ]
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "mixed",
+    "theta_amont": 14.5,
+    "theta_aval": 68,
+    "Val_theta_aval": [
+     25,
+     55,
+     35,
+     45,
+     15,
+     65,
+     5
+    ],
+    "COP_air_extrait": [
+     2.9,
+     2.03,
+     3.22,
+     3.56,
+     3.23,
+     2.08,
+     4.89
+    ],
+    "Pabs_air_extrait": [
+     0.61,
+     1.18,
+     1.21,
+     0.86,
+     1.35,
+     1.13,
+     1.71
+    ],
+    "COP_melange": [
+     3.54,
+     2.36,
+     4.76,
+     4.66,
+     3.14,
+     3.54,
+     4.46
+    ],
+    "Pabs_melange": [
+     1.51,
+     0.73,
+     1.36,
+     0.81,
+     1.66,
+     1.47,
+     1.71
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1436.19,
+    "COP_pc": 3.52938,
+    "Pfou_pc_brut": 5068.8602622
+   },
+   "intermediate": {
+    "theta_am_borne": 14.5,
+    "j1": "10",
+    "j2": "15",
+    "C_theta_am": 0.9,
+    "f_COP": 0.997,
+    "f_Pabs": 0.977,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 65,
+    "theta_i1": 65,
+    "theta_i2": 65,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     3.54,
+     2.36,
+     4.76,
+     4.66,
+     3.14,
+     3.54,
+     4.46
+    ],
+    "Pabs_ligne": [
+     1.51,
+     0.73,
+     1.36,
+     0.81,
+     1.66,
+     1.47,
+     1.71
+    ]
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 4.4,
+    "theta_aval": 43.7,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     3.63,
+     4.51,
+     1.68,
+     4.92,
+     2.53
+    ],
+    "Pabs_air_extrait": [
+     1.78,
+     1.05,
+     0.99,
+     1.76,
+     1.75
+    ],
+    "COP_melange": [
+     4.07,
+     1.63,
+     2.57,
+     1.58,
+     2.05
+    ],
+    "Pabs_melange": [
+     1.78,
+     1.16,
+     1.33,
+     0.6,
+     0.51
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 616.4152470588235,
+    "COP_pc": 2.2513699764705883,
+    "Pfou_pc_brut": 1387.7787802669354
+   },
+   "intermediate": {
+    "theta_am_borne": 4.4,
+    "j1": "0",
+    "j2": "5",
+    "C_theta_am": 0.88,
+    "f_COP": 0.9264,
+    "f_Pabs": 0.5024,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 43.7,
+    "theta_i1": 42.5,
+    "theta_i2": 51,
+    "C_theta_av": 0.1411764705882353,
+    "COP_ligne": [
+     4.07,
+     1.63,
+     2.57,
+     1.58,
+     2.05
+    ],
+    "Pabs_ligne": [
+     1.78,
+     1.16,
+     1.33,
+     0.6,
+     0.51
+    ]
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 9.6,
+    "theta_aval": 45,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     3.78,
+     3.53,
+     4.11,
+     1.29,
+     2.24,
+     2.97,
+     2.73
+    ],
+    "Pabs_air_extrait": [
+     0.38,
+     0.6,
+     0.41,
+     0.76,
+     1.08,
+     1.2,
+     1.6
+    ],
+    "COP_melange": [
+     2.57,
+     2.16,
+     4.76,
+     1.35,
+     4.94,
+     1.91,
+     3.79
+    ],
+    "Pabs_melange": [
+     1.07,
+     1.45,
+     1.33,
+     1.32,
+     1.27,
+     1.68,
+     0.41
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 832.896,
+    "COP_pc": 1.874432,
+    "Pfou_pc_brut": 1561.206915072
+   },
+   "intermediate": {
+    "theta_am_borne": 9.6,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 0.92,
+    "f_COP": 0.8368,
+    "f_Pabs": 0.7712,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 45,
+    "theta_i1": 45,
+    "theta_i2": 45,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     3.78,
+     3.53,
+     4.11,
+     1.29,
+     2.24,
+     2.97,
+     2.73
+    ],
+    "Pabs_ligne": [
+     0.38,
+     0.6,
+     0.41,
+     0.76,
+     1.08,
+     1.2,
+     1.6
+    ]
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 6.8,
+    "theta_aval": 42.5,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     1.72,
+     4.64,
+     4.66,
+     1.78,
+     2.67
+    ],
+    "Pabs_air_extrait": [
+     1.67,
+     1.05,
+     0.36,
+     1.47,
+     0.81
+    ],
+    "COP_melange": [
+     3.59,
+     3.05,
+     4.6,
+     3.24,
+     3.76
+    ],
+    "Pabs_melange": [
+     1.74,
+     0.73,
+     0.34,
+     0.98,
+     1.07
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 209.576,
+    "COP_pc": 4.34424,
+    "Pfou_pc_brut": 910.44844224
+   },
+   "intermediate": {
+    "theta_am_borne": 6.8,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 0.36,
+    "f_COP": 0.9444,
+    "f_Pabs": 0.6164,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 42.5,
+    "theta_i1": 42.5,
+    "theta_i2": 42.5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     3.59,
+     3.05,
+     4.6,
+     3.24,
+     3.76
+    ],
+    "Pabs_ligne": [
+     1.74,
+     0.73,
+     0.34,
+     0.98,
+     1.07
+    ]
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "mixed",
+    "theta_amont": 4.7,
+    "theta_aval": 15,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     1.21,
+     4.58,
+     3.8,
+     3.04,
+     4.7,
+     1.61,
+     3
+    ],
+    "Pabs_air_extrait": [
+     0.72,
+     0.31,
+     0.67,
+     1.39,
+     0.65,
+     0.82,
+     0.53
+    ],
+    "COP_melange": [
+     2.13,
+     1.46,
+     2.44,
+     2.19,
+     2.87,
+     2.82,
+     1.41
+    ],
+    "Pabs_melange": [
+     0.88,
+     1.21,
+     1.66,
+     1.45,
+     1.36,
+     0.49,
+     1.12
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 624.602,
+    "COP_pc": 1.355172,
+    "Pfou_pc_brut": 846.443141544
+   },
+   "intermediate": {
+    "theta_am_borne": 4.7,
+    "j1": "0",
+    "j2": "5",
+    "C_theta_am": 0.94,
+    "f_COP": 0.9282,
+    "f_Pabs": 0.5162,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 15,
+    "theta_i1": 15,
+    "theta_i2": 15,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     2.13,
+     1.46,
+     2.44,
+     2.19,
+     2.87,
+     2.82,
+     1.41
+    ],
+    "Pabs_ligne": [
+     0.88,
+     1.21,
+     1.66,
+     1.45,
+     1.36,
+     0.49,
+     1.12
+    ]
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 5,
+    "theta_aval": 38.7,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     3.91,
+     1.26,
+     4.22,
+     1.61,
+     4.4
+    ],
+    "Pabs_air_extrait": [
+     0.75,
+     1.26,
+     0.87,
+     0.72,
+     1.65
+    ],
+    "COP_melange": [
+     4.77,
+     3.15,
+     3.29,
+     1.55,
+     2.25
+    ],
+    "Pabs_melange": [
+     1.11,
+     1.35,
+     1.68,
+     0.74,
+     1.01
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 682.194,
+    "COP_pc": 2.47616,
+    "Pfou_pc_brut": 1689.22149504
+   },
+   "intermediate": {
+    "theta_am_borne": 5,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 0,
+    "f_COP": 0.8,
+    "f_Pabs": 0.67,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 38.7,
+    "theta_i1": 32.5,
+    "theta_i2": 42.5,
+    "C_theta_av": 0.62,
+    "COP_ligne": [
+     3.91,
+     1.26,
+     4.22,
+     1.61,
+     4.4
+    ],
+    "Pabs_ligne": [
+     0.75,
+     1.26,
+     0.87,
+     0.72,
+     1.65
+    ]
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 29.6,
+    "theta_aval": 25,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     5,
+     1.8,
+     4.72,
+     1.57,
+     1.35,
+     2.2,
+     4.68
+    ],
+    "Pabs_air_extrait": [
+     0.62,
+     1.18,
+     1.06,
+     0.35,
+     0.86,
+     1.77,
+     0.99
+    ],
+    "COP_melange": [
+     4.98,
+     3.49,
+     4.63,
+     4.81,
+     2.24,
+     3.65,
+     4.78
+    ],
+    "Pabs_melange": [
+     1.18,
+     0.58,
+     0.38,
+     0.44,
+     1,
+     1.18,
+     1.43
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1283.872,
+    "COP_pc": 4.72,
+    "Pfou_pc_brut": 6059.87584
+   },
+   "intermediate": {
+    "theta_am_borne": 29.6,
+    "j1": "25",
+    "j2": "30",
+    "C_theta_am": 0.92,
+    "f_COP": 1,
+    "f_Pabs": 1.2112,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 25,
+    "theta_i1": 25,
+    "theta_i2": 25,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     5,
+     1.8,
+     4.72,
+     1.57,
+     1.35,
+     2.2,
+     4.68
+    ],
+    "Pabs_ligne": [
+     0.62,
+     1.18,
+     1.06,
+     0.35,
+     0.86,
+     1.77,
+     0.99
+    ]
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 33.4,
+    "theta_aval": 23.5,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     2.75,
+     2.93,
+     4.6,
+     4.5,
+     3.48
+    ],
+    "Pabs_air_extrait": [
+     1.24,
+     1.3,
+     1.42,
+     0.45,
+     0.53
+    ],
+    "COP_melange": [
+     2.91,
+     2.63,
+     2.33,
+     3.52,
+     3.11
+    ],
+    "Pabs_melange": [
+     0.91,
+     1.16,
+     1.25,
+     0.41,
+     0.41
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1376.4,
+    "COP_pc": 2.75,
+    "Pfou_pc_brut": 3785.1
+   },
+   "intermediate": {
+    "theta_am_borne": 25,
+    "j1": "20",
+    "j2": "25",
+    "C_theta_am": 1,
+    "f_COP": 1,
+    "f_Pabs": 1.11,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 23.5,
+    "theta_i1": 23.5,
+    "theta_i2": 23.5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     2.75,
+     2.93,
+     4.6,
+     4.5,
+     3.48
+    ],
+    "Pabs_ligne": [
+     1.24,
+     1.3,
+     1.42,
+     0.45,
+     0.53
+    ]
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "mixed",
+    "theta_amont": 2.7,
+    "theta_aval": 35,
+    "Val_theta_aval": [
+     35,
+     55,
+     5,
+     65,
+     45,
+     25,
+     15
+    ],
+    "COP_air_extrait": [
+     4.48,
+     2.36,
+     2.55,
+     2.03,
+     1.31,
+     2.59,
+     4.74
+    ],
+    "Pabs_air_extrait": [
+     0.57,
+     0.91,
+     0.94,
+     0.8,
+     1.48,
+     1.42,
+     1
+    ],
+    "COP_melange": [
+     1.8,
+     2.55,
+     4.12,
+     1.76,
+     4.71,
+     1.7,
+     1.8
+    ],
+    "Pabs_melange": [
+     0.77,
+     0.86,
+     1.58,
+     1.42,
+     1.32,
+     1.56,
+     0.93
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 326.634,
+    "COP_pc": 1.64916,
+    "Pfou_pc_brut": 538.67172744
+   },
+   "intermediate": {
+    "theta_am_borne": 2.7,
+    "j1": "0",
+    "j2": "5",
+    "C_theta_am": 0.54,
+    "f_COP": 0.9162,
+    "f_Pabs": 0.4242,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 35,
+    "theta_i1": 35,
+    "theta_i2": 35,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     1.8,
+     2.55,
+     4.12,
+     1.76,
+     4.71,
+     1.7,
+     1.8
+    ],
+    "Pabs_ligne": [
+     0.77,
+     0.86,
+     1.58,
+     1.42,
+     1.32,
+     1.56,
+     0.93
+    ]
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "mixed",
+    "theta_amont": 1.5,
+    "theta_aval": 32.5,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     2.88,
+     4.61,
+     1.98,
+     4.95,
+     4.41
+    ],
+    "Pabs_air_extrait": [
+     0.51,
+     1.07,
+     1.09,
+     1.42,
+     1.25
+    ],
+    "COP_melange": [
+     1.46,
+     2.09,
+     3.98,
+     4.34,
+     3.81
+    ],
+    "Pabs_melange": [
+     1.68,
+     1.51,
+     0.34,
+     1.72,
+     1.39
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 557.19,
+    "COP_pc": 1.89981,
+    "Pfou_pc_brut": 1058.5551339
+   },
+   "intermediate": {
+    "theta_am_borne": 1.5,
+    "j1": "0",
+    "j2": "5",
+    "C_theta_am": 0.3,
+    "f_COP": 0.909,
+    "f_Pabs": 0.369,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 32.5,
+    "theta_i1": 32.5,
+    "theta_i2": 32.5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     1.46,
+     2.09,
+     3.98,
+     4.34,
+     3.81
+    ],
+    "Pabs_ligne": [
+     1.68,
+     1.51,
+     0.34,
+     1.72,
+     1.39
+    ]
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 17.5,
+    "theta_aval": 23.5,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     4.59,
+     3.42,
+     4.89,
+     1.79,
+     3.21
+    ],
+    "Pabs_air_extrait": [
+     0.74,
+     0.38,
+     0.47,
+     0.6,
+     0.64
+    ],
+    "COP_melange": [
+     2.51,
+     4.59,
+     2.76,
+     3.17,
+     4.48
+    ],
+    "Pabs_melange": [
+     1.28,
+     1.13,
+     1.78,
+     0.97,
+     1.74
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 699.3,
+    "COP_pc": 4.2687,
+    "Pfou_pc_brut": 2985.10191
+   },
+   "intermediate": {
+    "theta_am_borne": 17.5,
+    "j1": "15",
+    "j2": "20",
+    "C_theta_am": 0.5,
+    "f_COP": 0.93,
+    "f_Pabs": 0.945,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 23.5,
+    "theta_i1": 23.5,
+    "theta_i2": 23.5,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     4.59,
+     3.42,
+     4.89,
+     1.79,
+     3.21
+    ],
+    "Pabs_ligne": [
+     0.74,
+     0.38,
+     0.47,
+     0.6,
+     0.64
+    ]
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "extract",
+    "theta_amont": 4.2,
+    "theta_aval": 19.5,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     3.51,
+     1.45,
+     3.98,
+     4.65,
+     3.08,
+     4.87,
+     3.35
+    ],
+    "Pabs_air_extrait": [
+     1.4,
+     0.7,
+     1.08,
+     0.87,
+     1.07,
+     1.71,
+     0.77
+    ],
+    "COP_melange": [
+     2.55,
+     1.24,
+     2.24,
+     4.27,
+     1.67,
+     1.67,
+     3.13
+    ],
+    "Pabs_melange": [
+     1.71,
+     0.43,
+     1.32,
+     0.8,
+     0.92,
+     0.67,
+     1
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 583.57,
+    "COP_pc": 2.0708,
+    "Pfou_pc_brut": 1208.456756
+   },
+   "intermediate": {
+    "theta_am_borne": 5,
+    "j1": "5",
+    "j2": "10",
+    "C_theta_am": 0,
+    "f_COP": 0.8,
+    "f_Pabs": 0.67,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 19.5,
+    "theta_i1": 15,
+    "theta_i2": 25,
+    "C_theta_av": 0.45,
+    "COP_ligne": [
+     3.51,
+     1.45,
+     3.98,
+     4.65,
+     3.08,
+     4.87,
+     3.35
+    ],
+    "Pabs_ligne": [
+     1.4,
+     0.7,
+     1.08,
+     0.87,
+     1.07,
+     1.71,
+     0.77
+    ]
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "usage": "heating",
+    "matrice": "extract",
+    "theta_amont": 20.9,
+    "theta_aval": 51,
+    "Val_theta_aval": [
+     23.5,
+     32.5,
+     42.5,
+     51,
+     60
+    ],
+    "COP_air_extrait": [
+     3.25,
+     2.47,
+     2.94,
+     3.36,
+     2.9
+    ],
+    "Pabs_air_extrait": [
+     1.55,
+     0.95,
+     0.5,
+     1.72,
+     0.51
+    ],
+    "COP_melange": [
+     3.18,
+     3.78,
+     2.82,
+     4.4,
+     4.63
+    ],
+    "Pabs_melange": [
+     1.5,
+     1.41,
+     0.7,
+     1.1,
+     0.99
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1754.056,
+    "COP_pc": 3.36,
+    "Pfou_pc_brut": 5893.62816
+   },
+   "intermediate": {
+    "theta_am_borne": 20.9,
+    "j1": "20",
+    "j2": "25",
+    "C_theta_am": 0.18,
+    "f_COP": 1,
+    "f_Pabs": 1.0198,
+    "theta_av_min": 23.5,
+    "theta_av_max": 60,
+    "theta_av_borne": 51,
+    "theta_i1": 51,
+    "theta_i2": 51,
+    "C_theta_av": 0,
+    "COP_ligne": [
+     3.25,
+     2.47,
+     2.94,
+     3.36,
+     2.9
+    ],
+    "Pabs_ligne": [
+     1.55,
+     0.95,
+     0.5,
+     1.72,
+     0.51
+    ]
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "usage": "hot-water",
+    "matrice": "mixed",
+    "theta_amont": 15,
+    "theta_aval": 59.3,
+    "Val_theta_aval": [
+     5,
+     15,
+     25,
+     35,
+     45,
+     55,
+     65
+    ],
+    "COP_air_extrait": [
+     1.46,
+     4.64,
+     2.22,
+     4.8,
+     4.56,
+     4.54,
+     4.78
+    ],
+    "Pabs_air_extrait": [
+     0.56,
+     0.53,
+     0.46,
+     1.6,
+     1.11,
+     0.7,
+     1.76
+    ],
+    "COP_melange": [
+     4,
+     3.15,
+     4.19,
+     3.74,
+     2.75,
+     1.94,
+     1.93
+    ],
+    "Pabs_melange": [
+     1.77,
+     0.63,
+     0.42,
+     1.64,
+     1.56,
+     1.07,
+     1.71
+    ]
+   },
+   "expect": {
+    "Pabs_pc": 1345.2,
+    "COP_pc": 1.9357,
+    "Pfou_pc_brut": 2603.90364
+   },
+   "intermediate": {
+    "theta_am_borne": 15,
+    "j1": "10",
+    "j2": "15",
+    "C_theta_am": 1,
+    "f_COP": 1,
+    "f_Pabs": 1,
+    "theta_av_min": 5,
+    "theta_av_max": 65,
+    "theta_av_borne": 59.3,
+    "theta_i1": 55,
+    "theta_i2": 65,
+    "C_theta_av": 0.43,
+    "COP_ligne": [
+     4,
+     3.15,
+     4.19,
+     3.74,
+     2.75,
+     1.94,
+     1.93
+    ],
+    "Pabs_ligne": [
+     1.77,
+     0.63,
+     0.42,
+     1.64,
+     1.56,
+     1.07,
+     1.71
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,435 @@
+id: ground-duct
+title: Outdoor air that passes through a buried duct
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.8.3.2.2 to 6.8.3.3, Eqs. 722 to 731, 6.11.3, Eqs. 753 and 755 to 757, and Eqs. 413, 414, 487, 488, 657 and 658
+  sheet: 6.8 C_VEN_Puits climatique, 6.11 S1_BAT_assemblage_puits_climatique
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A ground duct (puits climatique, puits canadien) leads outdoor air through buried pipes before the ventilation blows it into a building. The ground warms the air in winter and cools it in summer. A bypass lets the
+  air skip the pipes when that does not help. This component gives the temperature at which the air reaches the ventilation unit in one hour.
+how_often: { is: hour }
+how_to_use: >
+  Run it for each duct, in each hour, with all units that take their air from it. A unit that blows air in can have one, alone or with extraction (p. 456). A unit that only extracts cannot, and no unit can have a duct
+  with air and one with water at the same time (Eq. 386, p. 359).
+  theta_an is the temperature of the fresh air that enters each of those units, the same for all (p. 460). It takes the place of theta_ext in Eqs. 413 and 487, so in the equation theta_an of balanced-ventilation-of-a-dwelling.
+  That component has no ground duct yet and must be given it there. The density of the fresh air (Eq. 418), the bypass of its exchanger (Eq. 494) and the air that enters the exchanger (Eq. 510) then follow theta_an. The air around its own ducts (Eq. 471)
+  keeps the real outdoor temperature.
+  In each hour, first do the run flow-of-the-previous-hour. A unit that just blows air in uses its result, if no balanced unit shares the duct. A balanced unit uses it to find its flow, and then takes theta_an of the run flow-of-this-hour for all that follows. If both kinds share the duct, both take that second result. See the readings
+  flow-of-which-hour and several-units.
+  For a duct without a bypass see the reading duct-without-a-bypass, which says what to give. For its electricity see the reading fan-of-the-duct.
+  The water loop of sheet 6.9 is in ground-water-loop. Table 69 also lists the season of cooling and a class of altitude, which no formula of the sheet uses.
+
+indexes:
+  unit: { meaning: a ventilation unit that takes its fresh air from this duct }
+
+constants:
+  rho_air: { unit: kg/m**3, value: '1.22', table: '69', page: 436, meaning: 'density of the air in the duct. Other sheets have 1.2' }
+  Cp_air: { unit: J/(kg*K), value: '1008', table: '69', page: 436, meaning: 'specific heat of the air in the duct. Sheet 6.3 has 1006 (Table 61, p. 352), and so had the sheet on ground ducts in 2012 (p. 462)' }
+  h_0: { unit: W/(m**2*K), value: '4.13', eq: '725', page: 437, meaning: 'the printed 4,13. The names of the constants from here on are ours' }
+  h_1: { unit: W/(m**2*K), value: '0.23', eq: '725', page: 437, meaning: 'the printed 0,23' }
+  h_2: { unit: W/(m**2*K), value: '0.0077', eq: '725', page: 437, meaning: 'the printed 0,0077, which Eq. 725 subtracts' }
+  cent: { unit: '1', value: '100', eq: '725', page: 437, meaning: 'the printed 100. It divides the temperature in °C, so the quotient has no unit here' }
+  one_degree: { unit: K, value: '1', eq: '725', page: 437, meaning: 'turns a temperature in °C into a number, for Eq. 725' }
+  one_metre: { unit: m, value: '1', eq: '725', page: 437, meaning: 'turns the diameter in m into a number, for Eq. 725' }
+  one_metre_per_second: { unit: m/s, value: '1', eq: '725', page: 437, meaning: 'turns the speed in m/s into a number, for Eq. 725' }
+  facteur: { unit: '1', value: '3600', eq: '726', page: 437, meaning: 'the printed 3600. See the reading seconds-or-hours. The chosen option does not use it' }
+
+inputs:
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: 'outdoor air temperature in this hour, at which the air enters the duct (p. 456)' }
+  we: { unit: '1', from: outdoor-climate, meaning: 'kg of water vapour per kg of dry outdoor air, printed ωext. Can come out slightly below 0' }
+  theta_sol: { unit: degC, from: ground-temperature, meaning: 'temperature of the ground around the duct in this hour (Eq. 721, p. 437)' }
+  q_m_air_neuf: { unit: kg/s, per: unit, meaning: 'mass of fresh air that the unit takes in (Table 69, p. 434), 0 or more. For balanced ventilation it is Eq. 432 (p. 368): all that passes the supply fan, the leaks of the supply ducts included, which balanced-ventilation-of-a-dwelling calculates as q_m_sou_cond. For a unit that only blows air in it is q_m_air_neuf of supply-fan, of the hour before. Which hour it belongs to depends on the run' }
+  Aut_ch: { unit: '1', per: unit, from: season-of-a-network, meaning: '1 in the heating season of the unit, otherwise 0. Table 69 (p. 434) gives it for the day and p. 438 for the hour. A season changes only from one day to the next, so both are the same. Page 456 calls it isaison' }
+  calculation: { unit: choice, one_of: [Th-B, Th-C, Th-D], meaning: 'Bbio, energy use or summer comfort. The Bbio has no ground duct (p. 456). See the reading duct-in-summer-comfort' }
+  n_d: { unit: '1', meaning: 'number of pipes side by side, which share the air equally (Table 69, p. 434)' }
+  L: { unit: m, meaning: 'length of one pipe (Table 69, p. 434). See the reading length-of-one-pipe' }
+  d_i: { unit: m, meaning: 'inner diameter of a pipe (Table 69, p. 434)' }
+  e_p: { unit: m, meaning: 'thickness of the wall of a pipe (Table 69, p. 434)' }
+  lambda_tube: { unit: W/(m*K), meaning: 'thermal conductivity of the wall of a pipe (Table 69, p. 434)' }
+  type_gest_PC: { unit: choice, one_of: [outdoor, outdoor-and-outlet], meaning: 'what steers the bypass (Table 69, p. 434): the outdoor temperature only (0), or also the temperature behind the duct (1). See the reading second-temperature-of-the-control' }
+  theta_ext_arret_PC_hiver: { unit: degC, meaning: 'in the heating season the air passes the duct only if it is colder than this outdoors (p. 438). Table 69 has 0 as the lowest value and no default' }
+  theta_ext_arret_PC_ete: { unit: degC, meaning: 'in the rest of the year the air passes the duct only if it is warmer than this outdoors (p. 439, where "puits hydraulique" is a slip for this duct). See the reading side-of-the-summer-limit' }
+  delta_by_pass_PC: { unit: '1', from: ground-duct-bypass-by-indoor-air, meaning: 'the bypass of sheet 6.10: 1 if it is open. No effect with the option that we chose in the reading which-control. Give 0 then' }
+
+runs:
+  flow-of-the-previous-hour: { page: '364, 409', meaning: 'q_m_air_neuf is the fresh air of the hour before, and everything else belongs to this hour. It is the first temperature for a balanced unit (Eq. 414) and the only one for a unit that just blows air in (Eq. 658). The names of the runs are ours' }
+  flow-of-this-hour: { page: '376, 377', meaning: 'q_m_air_neuf is the fresh air of this hour. A balanced unit takes the temperature again, with Eq. 488, once its flow is known' }
+
+equations:
+  I_climatique: { unit: '1', eq: 756 and 757, page: 458, is: "0 if calculation == 'Th-B' else 1", meaning: '1 if the calculation has the duct, for a unit that is connected to one. For a unit without a duct it is 0 and this component is not needed. See the reading duct-in-summer-comfort' }
+  qm_air: { unit: kg/s, eq: 722 and 753, page: '437, 456', is: 'sum_over(unit, q_m_air_neuf)', meaning: air that enters the duct for all units together }
+  en_chauffage: { unit: '1', eq: '755', page: 456, is: 'max_over(unit, Aut_ch)', meaning: '1 if at least one unit is in its heating season (also p. 438). The name is ours' }
+  qv_air: { unit: m**3/s, eq: '726', page: 437, is: qm_air / (n_d * rho_air) * facteur, meaning: 'volume flow in one pipe. See the reading seconds-or-hours' }
+  v_0: { unit: m/s, eq: '727', page: 437, is: qv_air / (pi() * (d_i / 2)**2), meaning: mean speed of the air in a pipe }
+  a_air: { unit: W/(m**2*K), eq: '725', page: 437, is: h_0 + h_1 * (theta_ext / one_degree / cent) - h_2 * (theta_ext / one_degree / cent)**2, meaning: 'the bracket of Eq. 725, with the outdoor temperature in °C. The name is ours' }
+  h_i: { unit: W/(m**2*K), eq: '725', page: 437, is: a_air * (v_0 / one_metre_per_second)**0.75 / (d_i / one_metre)**0.25, meaning: 'heat that the air exchanges with the inner face of a pipe, per m² and kelvin. See the reading unit-of-h_i' }
+  R_tube: { unit: m*K/W, eq: '724', page: 437, is: 1 / (2 * pi() * lambda_tube) * log((d_i + 2 * e_p) / d_i), meaning: 'resistance of the wall of one metre of pipe, the first term of Eq. 724. The name is ours' }
+  U_g: { unit: W/(m*K), eq: '724', page: 437, is: 1 / (R_tube + 1 / (h_i * pi() * d_i)), meaning: heat that one metre of pipe exchanges with the ground per kelvin }
+  epsilon_sol_air: { unit: '1', eq: '723', page: 437, is: 1 - exp(-U_g * L / (qm_air / n_d * Cp_air)), meaning: 'share of the difference between air and ground that the air makes up in the duct. The formula prints εsolair' }
+  theta_air_out_actif: { unit: degC, eq: '728', page: 438, is: theta_ext + epsilon_sol_air * (theta_sol - theta_ext), meaning: 'temperature of the air behind the duct if it does not take the bypass' }
+  seuil:
+    unit: degC
+    eq: 729 and 730
+    page: '438, 439'
+    is: theta_ext_arret_PC_hiver
+    meaning: 'the outdoor temperature that the control compares with. Both equations print that of winter. The name is ours. See the reading limit-outside-the-heating-season'
+  exterieur_convient:
+    unit: '1'
+    eq: 729 and 730
+    page: '438, 439'
+    is: 1 if en_chauffage == 1 and theta_ext < seuil or en_chauffage == 0 and theta_ext > seuil else 0
+    meaning: '1 if the outdoor temperature lets the air pass the duct: colder than the limit in the heating season, warmer in the rest of the year. Exactly at the limit it is 0. The name is ours'
+  sortie_convient:
+    unit: '1'
+    eq: 729 and 730
+    page: '438, 439'
+    is: "1 if type_gest_PC == 'outdoor' or en_chauffage == 1 and theta_ext < theta_air_out_actif or en_chauffage == 0 and theta_ext > theta_air_out_actif else 0"
+    meaning: '1 if the duct warms the air in the heating season, or cools it in the rest of the year. Always 1 for a control that looks at the outdoor temperature only. The equations print θair-out. See the reading outlet-that-steers-the-bypass. The name is ours'
+  I_activation_PC: { unit: '1', eq: 729 and 730, page: '438, 439', is: exterieur_convient * sortie_convient, meaning: '1 if the air passes the duct, 0 if it takes the bypass. See the readings which-control and duct-without-a-bypass' }
+  theta_air_out_PC: { unit: degC, eq: '731', page: 439, is: theta_ext if I_activation_PC == 0 else theta_air_out_actif, meaning: 'temperature of the air behind the duct and its bypass' }
+  m_air_out_PC: { unit: kg/s, basis: 'The assumption on p. 438 that the flow is the same on both sides of the duct', is: qm_air, meaning: 'air that leaves the duct for all units together (Table 74, p. 455)' }
+  omega_air_out_PC: { unit: '1', basis: 'The assumption on p. 438 that the humidity is the same on both sides of the duct', is: we, meaning: 'its humidity (Table 74, p. 455). No water condenses in the duct (p. 432), however cold the ground is' }
+  theta_an: { unit: degC, eq: '413, 414, 487, 488, 657 and 658', page: '364, 376, 377, 409', is: theta_air_out_PC if I_climatique == 1 else theta_ext, meaning: temperature of the fresh air that enters each unit }
+
+outputs: [theta_an, theta_air_out_PC, theta_air_out_actif, I_activation_PC, I_climatique, m_air_out_PC, omega_air_out_PC]
+
+readings:
+  seconds-or-hours:
+    kind: error
+    question: Does Eq. 726 multiply the volume flow by 3600?
+    where: Eq. 726, p. 437, against Table 69, p. 435, and Eq. 727
+    options:
+      as-printed:
+        says: Yes. A flow in kg/s then becomes one in m³/h, Eq. 727 makes metres per hour of it, and Eq. 725 takes that number as the speed.
+        effect: as-printed
+      per-second:
+        says: No. The flow stays in m³/s and the speed is in m/s.
+        sets:
+          qv_air: qm_air / (n_d * rho_air)
+    chosen: per-second
+    because: >
+      Table 69 has kg/s for the mass flow, m³/s for the volume flow and m/s for the speed. With 3600 the speed is 3600 times too high for these units, and h_i 465 times. 0.05 kg/s in a pipe of 20 cm moves at 1.3 m/s,
+      not at 4700. The printed form leaves little but the resistance of the wall, so it overstates what the duct does: 35 m of that
+      pipe, with a wall of 6 mm and 0.4 W/(m·K), bring air of −4 °C to 9.0 °C and not to 8.3 °C, in ground of 9 °C.
+    in_2012: >
+      Eq. 840, p. 465, prints 3600 too. The table of p. 461 has m³/h for that flow, which fits, but m/s for the speed, which Eq. 841 then does not give. In 2020 the unit of the flow in the table has changed and the formula has not.
+    status: No official answer known. The previous official text prints the same factor.
+  no-air:
+    kind: gap
+    question: What does the duct give in an hour in which no unit takes air?
+    where: Eqs. 723 and 724, p. 437
+    options:
+      as-printed:
+        says: They divide by the flow and by h_i, which are 0, and have no value.
+        effect: as-printed
+      very-slow-air:
+        says: The air becomes as warm as the ground. That is what the equations tend to as the flow goes to 0.
+        sets:
+          U_g: h_i * pi() * d_i / (1 + R_tube * (h_i * pi() * d_i))
+          epsilon_sol_air: 1 if qm_air == 0 else 1 - exp(-U_g * L / (qm_air / n_d * Cp_air))
+      no-exchange:
+        says: The air keeps the temperature outdoors, because nothing passes the duct.
+        sets:
+          U_g: h_i * pi() * d_i / (1 + R_tube * (h_i * pi() * d_i))
+          epsilon_sol_air: 0 if qm_air == 0 else 1 - exp(-U_g * L / (qm_air / n_d * Cp_air))
+    chosen: very-slow-air
+    because: >
+      It changes no result with air, and it is the only value without a jump. h_i falls with the power 0.75 of the flow, so the exponent grows without limit. No heat is moved in such an hour. The temperature can still matter in the next one, if a unit starts with the flow
+      of an hour without air.
+    in_2012: Eqs. 837 and 838, p. 465, have no value there either.
+    status: Algebra, as a limit. No official answer known.
+  unit-of-h_i:
+    kind: contradiction
+    question: Is h_i heat per m² of the inner face, or per metre of pipe?
+    where: Table 69, p. 435, against Eq. 724, p. 437
+    options:
+      per-square-metre:
+        says: Per m², as Eq. 724 uses it, which multiplies it by the circumference π × d_i.
+      per-metre:
+        says: Per metre of pipe, as the table has it. Equation 724 would then have 1 / h_i without the circumference.
+        sets:
+          U_g: h_i * one_metre / (1 + R_tube * h_i * one_metre)
+    chosen: per-square-metre
+    because: Only this unit makes the two terms of Eq. 724 alike. The table seems to repeat the unit of U_g, for which it is right.
+    in_2012: Eq. 838, p. 465, has 1 / h_i without the circumference, and the table of p. 461 has W/(m·K). The formula was changed in 2020 and the table was not.
+    status: Settled by Eq. 724.
+  length-of-one-pipe:
+    kind: wording
+    question: Is L the length of each pipe, or of all pipes together?
+    where: Table 69, p. 434, and Eq. 723, p. 437
+    options:
+      each:
+        says: Of each pipe.
+      together:
+        says: Of all pipes together.
+        sets:
+          epsilon_sol_air: 1 if qm_air == 0 else 1 - exp(-U_g * (L / n_d) / (qm_air / n_d * Cp_air))
+    chosen: each
+    because: The table speaks of the pipe in the singular, and Eq. 723 sets L against the air of one pipe.
+    in_2012: Eq. 837, p. 465, is the same.
+    status: Settled by Eq. 723.
+  air-of-this-sheet:
+    kind: contradiction
+    question: Which density and specific heat does the air of the duct have?
+    where: Table 69, p. 436, against Table 61, p. 352
+    options:
+      of-sheet-6-8:
+        says: 1.22 kg/m³ and 1008 J/(kg·K), as the sheet on the duct prints.
+      of-sheet-6-3:
+        says: 1.2 kg/m³ at 20 °C and 1006 J/(kg·K), as the sheet of the unit has them. To calculate it, change the two constants.
+        effect: not-calculated
+    chosen: of-sheet-6-8
+    because: Each sheet has its own table of constants. The difference is 0.03 K in the example of the reading seconds-or-hours.
+    in_2012: Page 462 has 1.22 and 1006 for the duct.
+    status: Settled by Table 69.
+  outlet-that-steers-the-bypass:
+    kind: error
+    question: Which temperature behind the duct does the control look at?
+    where: Eqs. 729 and 730, pp. 438–439, against p. 432 and Eq. 731
+    options:
+      as-if-not-bypassed:
+        says: The one that the air would have if it passed the duct, θair-out-actif.
+      as-printed:
+        says: >
+          The result θair-out of Eq. 731. It depends on the answer that the control gives, so the equations go in a circle. With the bypass it equals the outdoor temperature, the test fails, and the bypass stays: that is always one solution.
+          It cannot be calculated as it stands.
+        effect: not-calculated
+      previous-hour:
+        says: The result θair-out of the hour before. No page says so. After an hour with the bypass it is the outdoor temperature of that hour. This component does not have it.
+        effect: not-calculated
+    chosen: as-if-not-bypassed
+    because: >
+      Page 432 describes the order. First the duct is calculated as if it were in use, then the control is applied to that potential temperature, and then the real one follows. Against it, p. 438 says that the control comes before the
+      calculation of the temperature behind the duct. Sheet 6.10 (p. 452) has the sentence without that part. It can be true of the real temperature only, because the test needs one.
+    in_2012: The control of 2012 (pp. 470–471) does not look at this temperature.
+    status: Settled by p. 432.
+  limit-outside-the-heating-season:
+    kind: contradiction
+    question: Which limit applies outside the heating season?
+    where: Eq. 730, p. 439, against the sentence above it and p. 438
+    options:
+      as-printed:
+        says: That of winter, as Eq. 730 prints it.
+        effect: as-printed
+      summer:
+        says: That of summer.
+        sets:
+          seuil: theta_ext_arret_PC_hiver if en_chauffage == 1 else theta_ext_arret_PC_ete
+    chosen: summer
+    because: The sentence above the equation names the limit of summer, and p. 438 says that the two limits serve the two parts of the year. As printed, the input for summer would have no use at all.
+    in_2012: Eq. 846, p. 471, the control that this one replaces, takes the limits of summer there.
+    status: No official correction known. The text of p. 439 is clear.
+  side-of-the-summer-limit:
+    kind: contradiction
+    question: Outside the heating season, does the air pass the duct above the limit or below it?
+    where: Table 69, p. 435, against Eq. 730 and the text of p. 439
+    options:
+      above:
+        says: Above it. In cooler weather the building gets the outdoor air as it is.
+      below:
+        says: Below it. The table calls it the temperature above which the duct may be out of use.
+        sets:
+          exterieur_convient: 1 if theta_ext < seuil else 0
+    chosen: above
+    because: The text and the equation agree, and the duct is there to cool when it is hot. The table has the same words for both limits. They are right for that of winter.
+    in_2012: The table of p. 468 has the same words for a bypass that opens above its limit, where they are right for both.
+    status: Settled by p. 439.
+  second-temperature-of-the-control:
+    kind: contradiction
+    question: Does the second kind of control compare the outdoor air with the air behind the duct, or with the air in the rooms?
+    where: Table 69, p. 434, against p. 438 and Eqs. 729 and 730
+    options:
+      behind-the-duct:
+        says: With the air behind the duct.
+      in-the-rooms:
+        says: With the air in the rooms, as the table says. The sheet has no formula for it. Sheet 6.10 has one. See the reading which-control.
+        effect: not-calculated
+    chosen: behind-the-duct
+    because: Page 438 describes this control twice in words and once as an equation, always with the air behind the duct. The table seems to keep the words of sheet 6.10.
+    in_2012: The table of p. 468 has the rooms, for a control that does use them (Eqs. 845 and 846).
+    status: No official correction known. The text of p. 438 is clear.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: in-the-rooms
+      against: 'Table 69 (p. 434) says that the second kind of control compares the outdoor air with the air in the rooms. Sheet 6.10 has a formula for such a control.'
+  which-control:
+    kind: contradiction
+    question: Two sheets control the bypass in different ways. Which one counts?
+    where: §6.8.3.3, pp. 438–439, against §6.10, pp. 449–453, and §6.11, pp. 454–459
+    options:
+      sheet-6-8:
+        says: That of sheet 6.8. The outdoor temperature and the air behind the duct decide.
+      sheet-6-10:
+        says: That of sheet 6.10. The outdoor temperature and the air in the rooms decide. ground-duct-bypass-by-indoor-air calculates it.
+        sets:
+          I_activation_PC: 1 - delta_by_pass_PC
+      both:
+        says: Both. The air passes the duct only if neither sheet asks for the bypass.
+        sets:
+          I_activation_PC: exterieur_convient * sortie_convient * (1 - delta_by_pass_PC)
+    chosen: sheet-6-8
+    because: >
+      Equation 731 takes the result of sheet 6.8, and nothing in sheet 6.8 takes that of sheet 6.10. Page 432 calculates the duct first and the control after it, in the order that sheet 6.8 needs. Against it, sheet 6.11 names 6.10 as the
+      control, puts it before the duct, and sends its result there (Figure 79, p. 459). That figure is titled RT2012, and sheets 6.10 and 6.11 are those of 2012 almost word for word. We take them as left behind when 6.8 was rewritten. The effect can be large:
+      without its bypass a duct also works in mild weather, when it can cool a building that needs heat.
+    in_2012: Eq. 836, p. 465, takes the result of sheet 8.10, which is sheet 6.10 of 2020. In 2012 the sheet on the duct had no control of its own.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: sheet-6-10
+      against: 'Sheet 6.11 (pp. 454 to 459) names sheet 6.10 as the control of the duct, puts it before the duct, and sends its result there in Figure 79 (p. 459).'
+  duct-without-a-bypass:
+    kind: gap
+    question: How is a duct without a bypass calculated?
+    where: Page 432, which says that a bypass is generally planned, and Table 69, p. 434, which has two kinds of control and no value for none
+    options:
+      limits-that-never-act:
+        says: With the control outdoor, a very high limit in winter and the lowest limit, 0 °C, in summer. All air then passes the duct, except outside the heating season at 0 °C or less.
+      not-foreseen:
+        says: The method has no such duct. This component calculates every duct as if it had a bypass.
+        effect: not-calculated
+    chosen: limits-that-never-act
+    because: It needs no other formula. Sheet 6.10 does have a value for no bypass (p. 450), but in a control that we do not follow.
+    in_2012: The table of p. 468 has the value 0 for no bypass.
+    status: No official answer known.
+  flow-of-which-hour:
+    kind: contradiction
+    question: Is the air flow in the duct that of this hour or that of the hour before?
+    where: Eq. 722, p. 437, which prints h, against pp. 364 and 409, and against p. 376
+    options:
+      as-the-unit-asks:
+        says: >
+          Both, in the order of the sheet of the unit. For a balanced unit first the flow of the hour before (Eq. 414) and then that of this hour (Eq. 488). For a unit that only blows air in, the flow of the hour before (Eq. 658). The two
+          runs do this.
+      this-hour:
+        says: That of this hour, always. Use only the run flow-of-this-hour.
+        effect: elsewhere
+        in: caller
+    chosen: as-the-unit-asks
+    because: >
+      Pages 364, 376 and 409 say it in words. The flow of a unit can depend on the temperature of its fresh air, so one of the two has to come first. In the first hour of the year there is no hour before, and no page seen gives a value. Take the
+      flow of the first hour itself then. It matters for one hour only.
+    status: Settled by pp. 364, 376 and 409 for one unit, except for the first hour.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: this-hour
+      against: 'The equation for the air flow in the duct (Eq. 722, p. 437) prints the flow of the current hour.'
+  several-units:
+    kind: gap
+    question: What do several units on one duct do, if each needs the air flow of the others?
+    where: Eq. 722, p. 437, with pp. 364, 376 and 409, against pp. 458 and 460
+    options:
+      all-flows-first:
+        says: >
+          First the run flow-of-the-previous-hour, once for all. Then every unit finds its flow of this hour. Then the run flow-of-this-hour, once, with all these flows, for the balanced units. A unit that just blows air in keeps the result of the first run.
+        effect: elsewhere
+        in: caller
+      one-temperature:
+        says: First the run flow-of-the-previous-hour, once for all. Then every unit finds its flow of this hour. Then the run flow-of-this-hour, once, with all these flows. Where both kinds of unit share the duct, every unit takes the result of this second run.
+    chosen: one-temperature
+    because: >
+      Page 458 says that the temperature behind the duct is the same for all ventilation systems connected to it, and p. 460 repeats it. The duct has one flow, the sum over all units (Eq. 722, p. 437), so it has one outlet temperature. The sheets of the units differ in the hour of the flow: p. 376 calculates again with the new flows, and p. 409 takes those of the hour before. Followed apart, two units would draw air of different temperatures from one duct. The two passages about several units on one duct win.
+      Which of the two flows that common temperature takes is not said. We take that of this hour, by Eq. 722. The order stays: first the run flow-of-the-previous-hour, then the flows of all units, then the run flow-of-this-hour once with all of them. No flow of this hour needs the second run, so nothing goes in a circle.
+      With one unit, or with units of one kind, nothing changes. Two judges who saw only the pages chose this apart from each other, 66 and 84 % sure.
+    in_2012: Page 476 also says that the temperature is the same for all.
+    status: The pages, for the one temperature. No official answer known on the hour of its flow.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: all-flows-first
+      against: 'Page 409 lets a unit that just blows air in use the flows at the end of the hour before, and p. 376 lets a balanced unit calculate again with the new flows.'
+  fan-of-the-duct:
+    kind: contradiction
+    question: Does the duct use electricity of its own?
+    where: Table 64, p. 401, and p. 1390, against sheets 6.8 and 6.11
+    options:
+      none:
+        says: No. The fans of the unit move the air through the duct, and their power has to include its resistance.
+        effect: elsewhere
+        in: supply-fan
+      own-fan:
+        says: Yes, if the project has a fan for it. Its power, Cvent_pc in Table 64, goes to supply-fan. Without such a fan that is 0, and the fans of the unit move the air through the duct.
+    chosen: own-fan
+    because: >
+      Table 64 lists the power of this fan as an input (p. 401) and counts it in the electricity of the ventilation (p. 404), and p. 1390 counts the auxiliaries of ground ducts there too. This sheet has no power in its Table 69, and p. 432 takes the powers of the fans from the unit, so nothing changes in the formulas here: supply-fan counts the fan.
+      balanced-ventilation-of-a-dwelling does not take such a power. Whoever has a separate fan with a balanced unit must add it to the ventilation once.
+    status: No official answer known.
+  duct-in-summer-comfort:
+    kind: gap
+    question: Does the summer comfort calculation Th-D have the ground duct?
+    where: Eqs. 756 and 757, p. 458, and Table 74, p. 455, against Table 1, p. 28
+    options:
+      with-the-duct:
+        says: Yes, like the calculation of energy use.
+      without-the-duct:
+        says: No, like the Bbio.
+        sets:
+          I_climatique: "1 if calculation == 'Th-C' else 0"
+    chosen: with-the-duct
+    because: >
+      The equations number the calculations 0 to 3, with two for summer comfort: one for needs, without the duct, and one for consumption, with it. Table 74 allows 0 to 5. Table 1 (p. 28) has 0 for Th-B, 4 for Th-D and 5 for all together, and neither 4 nor 5 has an equation.
+      We take Th-D as the second one, as the reading system-in-th-d of extract-ventilation-of-a-dwelling does for the installed ventilation.
+    in_2012: Eqs. 850 and 851, p. 476, are the same, with the numbers 0 to 3 in the table of p. 473.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: without-the-duct
+      against: 'The equations on p. 458 have two summer comfort calculations, one of them without the ground duct. No page says which of the two became the present summer indicator.'
+
+domain:
+  - { require: count(unit) >= 1, because: a duct serves at least one unit }
+  - { require: q_m_air_neuf >= 0, per: unit, because: fresh air enters the unit }
+  - { require: Aut_ch == 0 or Aut_ch == 1, per: unit, because: it is an indicator }
+  - { require: delta_by_pass_PC == 0 or delta_by_pass_PC == 1, because: it is an indicator }
+  - { require: n_d >= 1 and n_d == floor(n_d), because: 'pipes are counted, and Table 69 (p. 434) has 1 as the lowest number' }
+  - { require: L > 0, because: a duct has a length. Table 69 prints 0 as the lowest value for this and the next three }
+  - { require: d_i > 0, because: Eq. 725 divides by the diameter }
+  - { require: e_p >= 0, because: a thickness is not negative }
+  - { require: lambda_tube > 0, because: Eq. 724 divides by the conductivity }
+  - { require: theta_ext_arret_PC_hiver >= 0 and theta_ext_arret_PC_ete >= 0, because: 'Table 69 (p. 435) has 0 °C as the lowest value of both' }
+  - { require: a_air > 0, because: 'the exchange of heat is positive. The bracket of Eq. 725 is, in any weather on earth' }
+
+properties:
+  - name: the pipes carry all the air
+    zero: qm_air - n_d * rho_air * v_0 * pi() * d_i**2 / 4
+  - name: the duct brings the air towards the ground and never beyond
+    true: min(theta_ext, theta_sol) <= theta_air_out_actif and theta_air_out_actif <= max(theta_ext, theta_sol)
+  - name: the resistances of the air and of the wall add up
+    when: qm_air > 0
+    zero: 1 / U_g - R_tube - 1 / (h_i * pi() * d_i)
+  - name: the heat that the air takes is the exchange times the logarithmic mean difference
+    when: qm_air > 0 and theta_ext != theta_sol and epsilon_sol_air < 0.999
+    zero: qm_air * Cp_air * log((theta_sol - theta_ext) / (theta_sol - theta_air_out_actif)) - n_d * U_g * L
+  - name: air that takes the bypass keeps its temperature
+    when: I_activation_PC == 0
+    zero: theta_air_out_PC - theta_ext
+  - name: a control that looks behind the duct never cools the air in the heating season
+    when: type_gest_PC == 'outdoor-and-outlet' and en_chauffage == 1
+    true: theta_air_out_PC >= theta_ext
+  - name: a control that looks behind the duct never warms the air in the rest of the year
+    when: type_gest_PC == 'outdoor-and-outlet' and en_chauffage == 0
+    true: theta_air_out_PC <= theta_ext
+  - name: ground as warm as the air changes nothing
+    when: theta_sol == theta_ext
+    zero: theta_an - theta_ext
+  - name: the Bbio has no ground duct
+    when: calculation == 'Th-B'
+    zero: theta_an - theta_ext
+  - name: twice as many pipes with twice the air have the same temperatures
+    scale: { by: '2', of: [q_m_air_neuf, n_d], grows: [m_air_out_PC] }
+  - name: warmer ground never makes the air colder
+    rises: { by: '3', of: [theta_sol], outputs: [theta_air_out_actif, theta_air_out_PC, theta_an] }
+
+accuracy:
+  absolute: '1e-9'
+  basis: Rounding only.

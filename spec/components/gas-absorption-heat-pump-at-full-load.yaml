@@ -1,0 +1,398 @@
+id: gas-absorption-heat-pump-at-full-load
+title: What a gas absorption heat pump gives and uses at full load in one hour
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: the parts of 8.24.3.3.1 to 8.24.3.5.2 on the temperatures of the hour, all by the procedure of 8.24.3.3.1.1.3
+  sheet: 8.24, gas heat pumps with absorption
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  The performance of a machine is known for a few pairs of temperatures only. In a given hour the source and the water lie somewhere between them. This component finds the four neighbouring cells of the tables and takes a weighted average, three times: for the GUE, for the gas and for the electricity. The GUE times the gas is the heat that the machine can give, or the heat that it can take out when it cools.
+how_often: { is: hour, page: 828 }
+how_to_use: >
+  Run it once per machine, per use and per hour. It needs the tables that gas-absorption-heat-pump-gue-table and gas-absorption-heat-pump-power-tables make once a year. The results are for one machine and before any limit, and go to gas-absorption-heat-pump-in-an-hour.
+  For a tank with an exchanger run it twice in the hour, as heat-pump-at-full-load: first at the temperature of the tank, whose Pfou_pc_brut goes to exchanger-of-a-tank-heater, and then at theta_aval of that component. Only the second goes on.
+  The steps are those of heat-pump-at-full-load. It is a component of its own because it has a third table, for the electricity, and columns and units of its own.
+indexes: { row: downstream temperatures of the table }
+
+tables:
+  N_aval:
+    unit: '1'
+    by: [machine]
+    table: Figures 140, 143, 146, 149, 152, 155, 158, 161 and 164
+    page: '831, 838, 843, 848, 854, 859, 864, 870, 871, 877'
+    meaning: 'number of rows of the printed table, printed Nθaval'
+    values: { heating-air-water: '4', heating-air-water-hot: '5', heating-brine-water: '4', heating-brine-water-hot: '5', heating-water-water: '5', hot-water-air-water: '5', hot-water-brine-water: '5', hot-water-water-water: '5', cooling-air: '5', cooling-tower: '5' }
+  dans_table:
+    unit: '1'
+    by: [machine, theta_aval]
+    table: Figures 140, 143, 146, 149, 152, 155, 158, 161 and 164
+    page: '831, 838, 843, 848, 854, 859, 864, 870, 871, 877'
+    meaning: '1 for each row that the printed table of this machine has. A row without an entry is refused. The name is ours'
+    values:
+      heating-air-water: { '30': '1', '35': '1', '45': '1', '50': '1' }
+      heating-air-water-hot: { '30': '1', '35': '1', '45': '1', '50': '1', '60': '1' }
+      heating-brine-water: { '30': '1', '35': '1', '45': '1', '50': '1' }
+      heating-brine-water-hot: { '30': '1', '35': '1', '45': '1', '50': '1', '60': '1' }
+      heating-water-water: { '30': '1', '35': '1', '45': '1', '50': '1', '60': '1' }
+      hot-water-air-water: { '30': '1', '35': '1', '45': '1', '50': '1', '60': '1' }
+      hot-water-brine-water: { '30': '1', '35': '1', '45': '1', '50': '1', '60': '1' }
+      hot-water-water-water: { '30': '1', '35': '1', '45': '1', '50': '1', '60': '1' }
+      cooling-air: { '4': '1', '9.5': '1', '15': '1', '20.5': '1', '26': '1' }
+      cooling-tower: { '4': '1', '9.5': '1', '15': '1', '20.5': '1', '26': '1' }
+  N_amont:
+    unit: '1'
+    by: [machine]
+    table: Figures 140, 143, 146, 149, 152, 155, 158, 161 and 164
+    page: '831, 838, 843, 848, 854, 859, 864, 870, 871, 877'
+    meaning: 'number of columns, printed Nθamont'
+    values: { heating-air-water: '5', heating-air-water-hot: '5', heating-brine-water: '5', heating-brine-water-hot: '5', heating-water-water: '4', hot-water-air-water: '5', hot-water-brine-water: '5', hot-water-water-water: '4', cooling-air: '5', cooling-tower: '5' }
+  Val_theta_amont:
+    unit: degC
+    by: [machine, column]
+    table: Figures 140, 143, 146, 149, 152, 155, 158, 161 and 164
+    page: '831, 838, 843, 848, 854, 859, 864, 870, 871, 877'
+    meaning: 'upstream temperature of each column: of the outdoor air, or the mean of the water or brine that comes and goes back (p. 829). A machine on ground or surface water has four columns'
+    values:
+      heating-air-water: { '1': '-15', '2': '-7', '3': '2', '4': '7', '5': '20' }
+      heating-air-water-hot: { '1': '-15', '2': '-7', '3': '2', '4': '7', '5': '20' }
+      heating-brine-water: { '1': '-2.5', '2': '2.5', '3': '7.5', '4': '12.5', '5': '17.5' }
+      heating-brine-water-hot: { '1': '-2.5', '2': '2.5', '3': '7.5', '4': '12.5', '5': '17.5' }
+      heating-water-water: { '1': '2.5', '2': '7.5', '3': '12.5', '4': '17.5' }
+      hot-water-air-water: { '1': '-15', '2': '-7', '3': '2', '4': '7', '5': '20' }
+      hot-water-brine-water: { '1': '-2.5', '2': '2.5', '3': '7.5', '4': '12.5', '5': '17.5' }
+      hot-water-water-water: { '1': '2.5', '2': '7.5', '3': '12.5', '4': '17.5' }
+      cooling-air: { '1': '5', '2': '15', '3': '25', '4': '35', '5': '45' }
+      cooling-tower: { '1': '2.5', '2': '12.5', '3': '22.5', '4': '32.5', '5': '42.5' }
+  Val_theta_aval_de:
+    unit: degC
+    by: [theta_aval]
+    table: Figures 140, 143, 146, 149, 152, 155, 158, 161 and 164
+    page: '831, 838, 843, 848, 854, 859, 864, 870, 871, 877'
+    meaning: 'temperature of each row, the mean of the water that leaves and returns'
+    values: { '4': '4', '9.5': '9.5', '15': '15', '20.5': '20.5', '26': '26', '30': '30', '35': '35', '45': '45', '50': '50', '60': '60' }
+
+inputs:
+  machine: { unit: choice, one_of: [heating-air-water, heating-air-water-hot, heating-brine-water, heating-brine-water-hot, heating-water-water, hot-water-air-water, hot-water-brine-water, hot-water-water-water, cooling-air, cooling-tower], meaning: 'type of machine and use, as in gas-absorption-heat-pump-gue-table' }
+  theta_amont: { unit: degC, from: [heat-pump-air-source, heat-pump-water-source, heat-pump-soil-source, cooling-tower-water], take: one, serves: { cooling-tower-water: cooling }, meaning: 'temperature of the source in this hour, printed θamont(h): of the outdoor air, or the mean of the water or brine. For a machine that cools it is the air or the water that takes its heat' }
+  theta_aval: { unit: degC, from: [temperature-of-a-generation.theta_aval_ch, temperature-of-a-generation.theta_aval_ecs, exchanger-of-a-tank-heater, tank-temperature-at-the-exchanger.theta_b_moy_ech, demand-and-temperature-for-cooling.theta_aval_fr], take: one, serves: { exchanger-of-a-tank-heater: [heating, hot-water], tank-temperature-at-the-exchanger.theta_b_moy_ech: [heating, hot-water], temperature-of-a-generation.theta_aval_ch: heating, temperature-of-a-generation.theta_aval_ecs: hot-water, demand-and-temperature-for-cooling.theta_aval_fr: cooling }, run: { exchanger-of-a-tank-heater: base, tank-temperature-at-the-exchanger: base }, only_with: { temperature-of-a-generation.theta_aval_ch: heater-without-a-tank, temperature-of-a-generation.theta_aval_ecs: heater-without-a-tank, exchanger-of-a-tank-heater: main-heater, tank-temperature-at-the-exchanger.theta_b_moy_ech: main-heater }, meaning: 'mean temperature of the water that the machine heats or cools in this hour, printed θaval(h)' }
+  ligne_aval: { unit: choice, per: row, one_of: ['4', '9.5', '15', '20.5', '26', '30', '35', '45', '50', '60'], meaning: 'downstream temperature of the row in °C: theta_aval of gas-absorption-heat-pump-gue-table, in the same order' }
+  GUE_util_1: { unit: '1', per: row, from: gas-absorption-heat-pump-gue-table, meaning: 'GUE at full load in this row and column 1' }
+  GUE_util_2: { unit: '1', per: row, from: gas-absorption-heat-pump-gue-table, meaning: 'the same for column 2' }
+  GUE_util_3: { unit: '1', per: row, from: gas-absorption-heat-pump-gue-table, meaning: 'the same for column 3' }
+  GUE_util_4: { unit: '1', per: row, from: gas-absorption-heat-pump-gue-table, meaning: 'the same for column 4' }
+  GUE_util_5: { unit: '1', per: row, from: gas-absorption-heat-pump-gue-table, meaning: 'the same for column 5. It has no effect if the machine has no such column, and is 0 then' }
+  Pabs_util_1: { unit: W, per: row, from: gas-absorption-heat-pump-power-tables, meaning: 'gas that one machine burns at full load in this row and column 1' }
+  Pabs_util_2: { unit: W, per: row, from: gas-absorption-heat-pump-power-tables, meaning: 'the same for column 2' }
+  Pabs_util_3: { unit: W, per: row, from: gas-absorption-heat-pump-power-tables, meaning: 'the same for column 3' }
+  Pabs_util_4: { unit: W, per: row, from: gas-absorption-heat-pump-power-tables, meaning: 'the same for column 4' }
+  Pabs_util_5: { unit: W, per: row, from: gas-absorption-heat-pump-power-tables, meaning: 'the same for column 5. It has no effect if the machine has no such column, and is 0 then' }
+  Paux_util_1: { unit: W, per: row, from: gas-absorption-heat-pump-power-tables, meaning: 'electric power of one machine at full load in this row and column 1' }
+  Paux_util_2: { unit: W, per: row, from: gas-absorption-heat-pump-power-tables, meaning: 'the same for column 2' }
+  Paux_util_3: { unit: W, per: row, from: gas-absorption-heat-pump-power-tables, meaning: 'the same for column 3' }
+  Paux_util_4: { unit: W, per: row, from: gas-absorption-heat-pump-power-tables, meaning: 'the same for column 4' }
+  Paux_util_5: { unit: W, per: row, from: gas-absorption-heat-pump-power-tables, meaning: 'the same for column 5. It has no effect if the machine has no such column, and is 0 then' }
+
+equations:
+  Val_l:
+    unit: degC
+    per: row
+    basis: 'The procedure for the temperatures of the hour, without numbers'
+    page: '833, 834'
+    is: >
+      Val_theta_aval_de[ligne_aval]
+    meaning: 'temperature of the row, printed Valθaval(i)'
+  theta_am_N:
+    unit: degC
+    basis: 'The procedure for the temperatures of the hour, without numbers'
+    page: '833, 834'
+    is: >
+      Val_theta_amont[machine, '4'] if N_amont[machine] == 4 else Val_theta_amont[machine, '5']
+    meaning: 'upstream temperature of the last column, printed Valθamont(Nθamont)'
+  theta_av_1:
+    unit: degC
+    basis: 'The procedure for the temperatures of the hour, without numbers'
+    page: '833, 834'
+    is: >
+      min_over(row, Val_l)
+    meaning: 'lowest downstream temperature of the table, printed Valθaval(1)'
+  theta_av_N:
+    unit: degC
+    basis: 'The procedure for the temperatures of the hour, without numbers'
+    page: '833, 834'
+    is: >
+      max_over(row, Val_l)
+    meaning: 'highest downstream temperature, printed Valθaval(Nθaval)'
+  j2:
+    unit: choice
+    one_of: ['1', '2', '3', '4', '5']
+    basis: 'The procedure for the temperatures of the hour, without numbers'
+    page: '833, 834'
+    is: >
+      '1' if theta_amont < Val_theta_amont[machine, '1'] else ('2' if theta_amont <= Val_theta_amont[machine, '2'] else ('3' if theta_amont <= Val_theta_amont[machine, '3'] else ('4' if theta_amont <= Val_theta_amont[machine, '4'] or N_amont[machine] == 4 else '5')))
+    meaning: 'column on the warm side of the source, printed iθam2: the first one, from the second on, that is not colder. Outside the table it is the nearest column. See the reading loop-over-the-temperatures'
+  j1:
+    unit: choice
+    one_of: ['1', '2', '3', '4', '5']
+    basis: 'The procedure for the temperatures of the hour, without numbers'
+    page: '833, 834'
+    is: >
+      j2 if theta_amont < Val_theta_amont[machine, '1'] or theta_amont > theta_am_N else ('1' if j2 == '2' else ('2' if j2 == '3' else ('3' if j2 == '4' else '4')))
+    meaning: 'column on the cold side, printed iθam1. Outside the table it is the same column as j2'
+  theta_am1:
+    unit: degC
+    basis: 'The procedure for the temperatures of the hour, without numbers'
+    page: '833, 834'
+    is: >
+      theta_amont if theta_amont < Val_theta_amont[machine, '1'] else Val_theta_amont[machine, j1]
+    meaning: 'lower end of the interval. Below the table it is the temperature of the source itself'
+  theta_am2:
+    unit: degC
+    basis: 'The procedure for the temperatures of the hour, without numbers'
+    page: '833, 834'
+    is: >
+      theta_amont if theta_amont > theta_am_N else Val_theta_amont[machine, j2]
+    meaning: 'upper end. Above the table it is the temperature of the source itself'
+  theta_av1:
+    unit: degC
+    basis: 'The procedure for the temperatures of the hour, without numbers'
+    page: '833, 834'
+    is: >
+      theta_aval if theta_aval < theta_av_1 else (theta_av_N if theta_aval > theta_av_N
+      else max_over(row, Val_l if Val_l < theta_aval else theta_av_1))
+    meaning: 'the same for the rows, found without numbers for them: the warmest row that is colder than θaval'
+  theta_av2:
+    unit: degC
+    basis: 'The procedure for the temperatures of the hour, without numbers'
+    page: '833, 834'
+    is: >
+      theta_av_1 if theta_aval < theta_av_1 else (theta_aval if theta_aval > theta_av_N
+      else min_over(row, Val_l if Val_l >= theta_aval and Val_l > theta_av_1 else theta_av_N))
+    meaning: 'the coldest row, from the second on, that is not colder than θaval'
+  theta_i1:
+    unit: degC
+    basis: 'The procedure for the temperatures of the hour, without numbers'
+    page: '833, 834'
+    is: >
+      max(theta_av1, theta_av_1)
+    meaning: 'temperature of the row iθav1. Outside the table both rows are the nearest one'
+  theta_i2:
+    unit: degC
+    basis: 'The procedure for the temperatures of the hour, without numbers'
+    page: '833, 834'
+    is: >
+      min(theta_av2, theta_av_N)
+    meaning: 'temperature of the row iθav2'
+  C_theta_am:
+    unit: '1'
+    basis: 'The procedure for the temperatures of the hour, without numbers'
+    page: 834
+    is: >
+      (theta_amont - theta_am1) / (theta_am2 - theta_am1)
+    meaning: 'weight of the warm column. It has no effect outside the table, where both columns are the same'
+  C_theta_av:
+    unit: '1'
+    basis: 'The procedure for the temperatures of the hour, without numbers'
+    page: 834
+    is: >
+      (theta_aval - theta_av1) / (theta_av2 - theta_av1)
+    meaning: 'weight of the warm row'
+  GUE_j1:
+    unit: '1'
+    per: row
+    basis: 'It picks column j1 of the table. The name is ours'
+    page: '833, 834'
+    is: >
+      GUE_util_1 if j1 == '1' else (GUE_util_2 if j1 == '2' else (GUE_util_3 if j1 == '3' else (GUE_util_4 if j1 == '4' else GUE_util_5)))
+    meaning: 'GUE of each row in the cold column'
+  GUE_j2:
+    unit: '1'
+    per: row
+    basis: 'It picks column j2 of the table. The name is ours'
+    page: '833, 834'
+    is: >
+      GUE_util_1 if j2 == '1' else (GUE_util_2 if j2 == '2' else (GUE_util_3 if j2 == '3' else (GUE_util_4 if j2 == '4' else GUE_util_5)))
+    meaning: 'GUE of each row in the warm column'
+  Pabs_j1:
+    unit: W
+    per: row
+    basis: 'It picks column j1 of the table. The name is ours'
+    page: '833, 834'
+    is: >
+      Pabs_util_1 if j1 == '1' else (Pabs_util_2 if j1 == '2' else (Pabs_util_3 if j1 == '3' else (Pabs_util_4 if j1 == '4' else Pabs_util_5)))
+    meaning: 'gas of each row in the cold column'
+  Pabs_j2:
+    unit: W
+    per: row
+    basis: 'It picks column j2 of the table. The name is ours'
+    page: '833, 834'
+    is: >
+      Pabs_util_1 if j2 == '1' else (Pabs_util_2 if j2 == '2' else (Pabs_util_3 if j2 == '3' else (Pabs_util_4 if j2 == '4' else Pabs_util_5)))
+    meaning: 'gas of each row in the warm column'
+  Paux_j1:
+    unit: W
+    per: row
+    basis: 'It picks column j1 of the table. The name is ours'
+    page: '833, 834'
+    is: >
+      Paux_util_1 if j1 == '1' else (Paux_util_2 if j1 == '2' else (Paux_util_3 if j1 == '3' else (Paux_util_4 if j1 == '4' else Paux_util_5)))
+    meaning: 'electric power of each row in the cold column'
+  Paux_j2:
+    unit: W
+    per: row
+    basis: 'It picks column j2 of the table. The name is ours'
+    page: '833, 834'
+    is: >
+      Paux_util_1 if j2 == '1' else (Paux_util_2 if j2 == '2' else (Paux_util_3 if j2 == '3' else (Paux_util_4 if j2 == '4' else Paux_util_5)))
+    meaning: 'electric power of each row in the warm column'
+  GUE_pc:
+    unit: '1'
+    basis: 'The procedure for the temperatures of the hour, without numbers'
+    page: '834, 839, 845, 850, 856, 861, 866, 870, 873, 879'
+    is: >
+      (1 - C_theta_am) * (1 - C_theta_av) * sum_over(row, GUE_j1 if Val_l == theta_i1 else 0)
+      + C_theta_am * (1 - C_theta_av) * sum_over(row, GUE_j2 if Val_l == theta_i1 else 0)
+      + C_theta_av * (1 - C_theta_am) * sum_over(row, GUE_j1 if Val_l == theta_i2 else 0)
+      + C_theta_am * C_theta_av * sum_over(row, GUE_j2 if Val_l == theta_i2 else 0)
+    meaning: 'GUE at full load in this hour, printed GUEch_pc, GUEfr_pc or GUEecs_pc. Each sum picks one row'
+  Pgazcons_pc:
+    unit: W
+    basis: 'The procedure for the temperatures of the hour, without numbers'
+    page: '835, 841, 846, 851, 857, 862, 867, 870, 874, 880'
+    is: >
+      (1 - C_theta_am) * (1 - C_theta_av) * sum_over(row, Pabs_j1 if Val_l == theta_i1 else 0 * Pabs_j1)
+      + C_theta_am * (1 - C_theta_av) * sum_over(row, Pabs_j2 if Val_l == theta_i1 else 0 * Pabs_j1)
+      + C_theta_av * (1 - C_theta_am) * sum_over(row, Pabs_j1 if Val_l == theta_i2 else 0 * Pabs_j1)
+      + C_theta_am * C_theta_av * sum_over(row, Pabs_j2 if Val_l == theta_i2 else 0 * Pabs_j1)
+    meaning: 'gas that one machine burns at full load in this hour. Pages 874 and 880 print Pconsgaz_pc for it'
+  Paux_pc:
+    unit: W
+    basis: 'The procedure for the temperatures of the hour, without numbers'
+    page: '836 to 837, 842, 847, 853, 858, 863, 869, 870, 875 to 876, 882'
+    is: >
+      (1 - C_theta_am) * (1 - C_theta_av) * sum_over(row, Paux_j1 if Val_l == theta_i1 else 0 * Paux_j1)
+      + C_theta_am * (1 - C_theta_av) * sum_over(row, Paux_j2 if Val_l == theta_i1 else 0 * Paux_j1)
+      + C_theta_av * (1 - C_theta_am) * sum_over(row, Paux_j1 if Val_l == theta_i2 else 0 * Paux_j1)
+      + C_theta_am * C_theta_av * sum_over(row, Paux_j2 if Val_l == theta_i2 else 0 * Paux_j1)
+    meaning: 'electric power of one machine at full load in this hour'
+  Pfou_pc_brut:
+    unit: W
+    basis: 'The equation of the power, without a number'
+    page: '837, 876'
+    is: >
+      Pgazcons_pc * GUE_pc
+    meaning: 'heat that one machine can give at full load, before any limit, or take out when it cools. The GUE and the gas are averaged apart and then multiplied, so it is not the average of the heat in the four cells'
+
+outputs: [GUE_pc, Pgazcons_pc, Paux_pc, Pfou_pc_brut]
+
+readings:
+  below-the-table:
+    kind: wording
+    question: What holds for a source or water that is colder than the first temperature of the table?
+    where: The procedure on p. 833
+    options:
+      nearest-value:
+        says: The value at the edge of the table stays. It is the same rule as above the table.
+      extend-the-line:
+        says: The line through the first two temperatures goes on. This is not calculated here.
+        effect: not-calculated
+    chosen: nearest-value
+    because: >
+      The page has a case of its own for such a temperature, with the same column twice, and says in words that the calculation then uses the lowest values. Its last “Sinon” can be read as belonging to the test for warm temperatures only, and then the loop would replace that result. The remark would then be false. The same choice as in heat-pump-at-full-load.
+    status: The words of the page settle it. No official answer known.
+  loop-over-the-temperatures:
+    kind: wording
+    question: Which interval does the loop choose for a temperature between two columns or rows?
+    where: The loops on pp. 833 and 834
+    options:
+      the-interval-around-it:
+        says: The first one whose upper end is not below the temperature. The loop then stops.
+      the-last-interval:
+        says: The last one that passes the test, as if the loop went on. This is not calculated here.
+        effect: not-calculated
+    chosen: the-interval-around-it
+    because: A line right under each of the two loops says that the loop is cut off there (pp. 833 and 834). It does not say after which interval. Page 828 asks for a linear interpolation between the reference temperatures. Every later interval also passes the test, and with the last one the result would come from two temperatures far away. The same choice as in heat-pump-at-full-load.
+    status: The text itself settles it (pp. 828, 833 and 834). No official correction known.
+  table-for-hot-water:
+    kind: error
+    question: From which matrix does the GUE for hot water come, that of hot water or that of the heating?
+    where: The calculation of GUEecs_pc, pp. 861 and 866, which reads ValGUEch
+    options:
+      of-hot-water:
+        says: That of hot water, ValGUEecs.
+      of-the-heating:
+        says: That of the heating, as printed. Then the table for hot water has no use at all. This is not calculated here.
+        effect: not-calculated
+    chosen: of-hot-water
+    because: >
+      The pages just before it complete ValGUEecs, and nothing else reads that matrix. A machine that only makes hot water has no matrix for the heating. The lines for cooling read their own, ValGUEfr (p. 873).
+    status: Shown from the pages themselves. No official correction known.
+  tables-of-another-machine:
+    kind: wording
+    question: Do all machines use the procedure of the machine that heats with outdoor air?
+    where: The references on pp. 838 to 882
+    options:
+      the-same-procedure:
+        says: Yes, each with the temperatures of its own table.
+      its-temperatures-too:
+        says: Yes, also with the temperatures printed for that machine. This is not calculated here.
+        effect: not-calculated
+    chosen: the-same-procedure
+    because: The procedure names the temperatures by their places, Valθamont(i) and Valθaval(i), and every machine has a figure with its own.
+    status: The text itself settles it. No official answer known.
+
+domain:
+  - { require: 'count(row) == N_aval[machine]', because: 'the list holds all rows of the printed table' }
+  - { require: distinct(ligne_aval), because: 'each sum picks one row. Two rows with the same temperature would both count' }
+  - { require: 'dans_table[machine, ligne_aval] == 1', per: row, because: 'a temperature that the printed table of this machine does not have is refused' }
+  - { require: 'GUE_util_1 > 0 and GUE_util_2 > 0 and GUE_util_3 > 0 and GUE_util_4 > 0 and (GUE_util_5 > 0 or N_amont[machine] == 4)', per: row, because: 'a completed table has no empty cell, and an empty one is written as 0' }
+  - { require: 'Pabs_util_1 > 0 and Pabs_util_2 > 0 and Pabs_util_3 > 0 and Pabs_util_4 > 0 and (Pabs_util_5 > 0 or N_amont[machine] == 4)', per: row, because: 'the same for the gas' }
+  - { require: 'Paux_util_1 > 0 and Paux_util_2 > 0 and Paux_util_3 > 0 and Paux_util_4 > 0 and (Paux_util_5 > 0 or N_amont[machine] == 4)', per: row, because: 'the same for the electricity' }
+
+properties:
+  - name: the GUE lies between the lowest and the highest of the table
+    true: >
+      GUE_pc >= min(min_over(row, GUE_util_1), min_over(row, GUE_util_2), min_over(row, GUE_util_3), min_over(row, GUE_util_4), min_over(row, GUE_util_5 if N_amont[machine] == 5 else GUE_util_4))
+      and GUE_pc <= max(max_over(row, GUE_util_1), max_over(row, GUE_util_2), max_over(row, GUE_util_3), max_over(row, GUE_util_4), max_over(row, GUE_util_5 if N_amont[machine] == 5 else GUE_util_4))
+  - name: within the table, the interval is the closest one around the source
+    when: theta_amont > Val_theta_amont[machine, '1'] and theta_amont <= theta_am_N
+    true: >
+      theta_am1 < theta_amont and theta_am2 >= theta_amont and Val_theta_amont[machine, j1] == theta_am1 and Val_theta_amont[machine, j2] == theta_am2
+      and (Val_theta_amont[machine, '2'] <= theta_am1 or Val_theta_amont[machine, '2'] >= theta_am2) and (Val_theta_amont[machine, '3'] <= theta_am1 or Val_theta_amont[machine, '3'] >= theta_am2) and (Val_theta_amont[machine, '4'] <= theta_am1 or Val_theta_amont[machine, '4'] >= theta_am2)
+  - name: each side of the interval is a row of the table
+    true: sum_over(row, 1 if Val_l == theta_i1 else 0) == 1 and sum_over(row, 1 if Val_l == theta_i2 else 0) == 1
+  - name: no row lies inside the interval
+    true: sum_over(row, 1 if Val_l > theta_i1 and Val_l < theta_i2 else 0) == 0
+  - name: the weights are shares
+    true: C_theta_am >= 0 and C_theta_am <= 1 and C_theta_av >= 0 and C_theta_av <= 1
+  - name: within the table, the weights give back the temperature of the source
+    when: theta_amont >= Val_theta_amont[machine, '1'] and theta_amont <= theta_am_N
+    zero: (1 - C_theta_am) * theta_am1 + C_theta_am * theta_am2 - theta_amont
+  - name: within the table, the weights give back the temperature of the water
+    when: theta_aval >= theta_av_1 and theta_aval <= theta_av_N
+    zero: (1 - C_theta_av) * theta_i1 + C_theta_av * theta_i2 - theta_aval
+  - name: a source warmer than the table changes nothing more
+    when: theta_amont >= theta_am_N
+    shift: { by: '5', of: [theta_amont], outputs: [] }
+  - name: a source colder than the table changes nothing more
+    when: theta_amont <= Val_theta_amont[machine, '1']
+    shift: { by: '-5', of: [theta_amont], outputs: [] }
+  - name: water warmer than the table changes nothing more
+    when: theta_aval >= theta_av_N
+    shift: { by: '5', of: [theta_aval], outputs: [] }
+  - name: water colder than the table changes nothing more
+    when: theta_aval <= theta_av_1
+    shift: { by: '-5', of: [theta_aval], outputs: [] }
+  - name: twice the GUE everywhere is twice the heat, for the same gas and electricity
+    scale: { by: '2', of: [GUE_util_1, GUE_util_2, GUE_util_3, GUE_util_4, GUE_util_5], grows: [GUE_pc, Pfou_pc_brut] }
+  - name: a machine of twice the size gives and uses twice as much
+    scale: { by: '2', of: [Pabs_util_1, Pabs_util_2, Pabs_util_3, Pabs_util_4, Pabs_util_5, Paux_util_1, Paux_util_2, Paux_util_3, Paux_util_4, Paux_util_5], grows: [Pgazcons_pc, Paux_pc, Pfou_pc_brut] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed, and continuous at every limit.

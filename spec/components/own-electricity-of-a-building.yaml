@@ -1,6 +1,6 @@
 id: own-electricity-of-a-building
 title: Electricity that a building makes, uses itself and imports in one hour
-version: 0.1.3
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -13,13 +13,15 @@ source:
 summary: >
   A building can make electricity, with solar panels or with a generator that gives heat and electricity together. In each hour it uses what it makes, as far as it can. The rest of its electricity is
   imported. Every use gets the same share of its own electricity, plug loads too. So a part of the solar electricity goes to appliances that Cep does not count.
+how_often: { is: hour }
 how_to_use: >
   Run it once per hour for the whole building, after energy-use-of-a-zone-or-building, and give every use of electricity, the plug loads too. A use that the building does not have can be left out. Without plug loads the results are wrong. Take the
   uses of the building, or those of each of its zones: every use is multiplied by the same share (Eqs. 2535 and 2536). Each W_elec_IMP is an amount Q_imp of cep-of-a-building with energie elec. Its poste is the use that you gave: ch, fr, ecs, ecl, auxvent and auxdist
   for the W_elec_cons results of the same name, deplacement for W_elec_cons_depl, and mobilier for the plug loads.
   Each hour stands alone, and nothing is stored for the next. What one building does not use is not passed on to another.
   What is left of the production is exported (Eq. 2469, p. 1376). It changes nothing in Cep.
-  Eqs. 2539 to 2541 (p. 1395) are not calculated here. They give the share of a generator of heat and electricity that counts for the building in the environmental impact. They leave much open. They are printed for one hour, and Table 337 (p. 1388) calls the
+  The totals of a month and of the year are in own-electricity-by-month.
+  Eqs. 2539 to 2541 (p. 1395) are not calculated here. The rate of the year, Eq. 2455, is in own-electricity-by-month. They give the share of a generator of heat and electricity that counts for the building in the environmental impact. They leave much open. They are printed for one hour, and Table 337 (p. 1388) calls the
   result yearly. Eq. 2539 divides the fuel by the floor area, and Eq. 2541 adds it to electricity in Wh. The words speak of heat supplied, and the formula takes fuel. Eq. 2540 adds up generators, while Eq. 2539 seems to be for the whole building already. Nothing is said for
   a generator that is off, which gives 0 divided by 0.
 
@@ -34,11 +36,11 @@ constants:
   one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. Eqs. 2524 and 2525 add powers in W (Table 325, p. 1341) and call the result energy. The 2012 method prints the factor 1 h in the same sum (Eq. 116, p. 113)' }
 
 inputs:
-  W_elec_cons: { unit: Wh, per: use, meaning: 'electricity used. It is one of the W_elec_cons results of energy-use-of-a-zone-or-building, or W_cef_mobilier for the plug loads' }
-  P_ond: { unit: W, per: field, from: solar-inverter, meaning: 'power that the panels on the building give after the inverter (Eq. 2374, p. 1354)' }
-  P_ond_projet: { unit: W, per: field_projet, from: solar-inverter.P_ond, meaning: 'the same for panels on the plot' }
-  W_elec_tous_usages_autre: { unit: Wh, per: other, from: energy-use-of-a-zone-or-building.W_elec_tous_usages, meaning: 'electricity that the other building uses in this hour, with its plug loads' }
-  Q_ef_prelec: { unit: Wh, per: generation, meaning: 'electricity that the generation makes, attributed to the group (Table 250, p. 947)' }
+  W_elec_cons: { unit: Wh, per: use, from: [energy-use-of-a-zone-or-building.W_elec_cons_ch, energy-use-of-a-zone-or-building.W_elec_cons_fr, energy-use-of-a-zone-or-building.W_elec_cons_ecs, energy-use-of-a-zone-or-building.W_elec_cons_ecl, energy-use-of-a-zone-or-building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building.W_elec_cons_auxdist, energy-use-of-a-zone-or-building.W_elec_cons_depl, electricity-of-appliances.W_cef_mobilier], take: all, meaning: 'electricity used. It is one of the W_elec_cons results of energy-use-of-a-zone-or-building, or W_cef_mobilier for the plug loads' }
+  P_ond: { unit: W, per: field, from: solar-inverter, only_with: panels-on-the-building, meaning: 'power that the panels on the building give after the inverter (Eq. 2374, p. 1354)' }
+  P_ond_projet: { unit: W, per: field_projet, from: solar-inverter.P_ond, only_with: panels-on-the-plot, meaning: 'the same for panels on the plot' }
+  W_elec_tous_usages_autre: { unit: Wh, per: other, from: energy-use-of-a-zone-or-building.W_elec_tous_usages, only_with: other-buildings, meaning: 'electricity that the other building uses in this hour, with its plug loads. Never that of this building. Without other buildings the list is empty' }
+  Q_ef_prelec: { unit: Wh, per: generation, from: electricity-of-a-generation-by-group, collect: { each: group }, meaning: 'electricity that the generation makes, attributed to the group (Table 250, p. 947). Zero or positive. Take the groups of this building only' }
 
 equations:
   W_elec_tous_usages: { unit: Wh, eq: '2518, 2519', page: 1392, is: 'sum_over(use, W_elec_cons)', meaning: 'electricity that the building uses, with the plug loads. The two equations add seven uses first and the plug loads after' }
@@ -82,6 +84,7 @@ readings:
     options:
       as-printed:
         says: Undefined.
+        effect: as-printed
       none:
         says: None.
         sets:
@@ -102,6 +105,7 @@ readings:
     options:
       as-printed:
         says: Undefined.
+        effect: as-printed
       zero:
         says: 0, as the note does for TAC.
         sets:
@@ -135,6 +139,7 @@ readings:
         says: Yes. Plug loads are one of the uses here.
       without:
         says: No. Take the W_elec_IMP of the plug loads off the result.
+        effect: not-calculated
     chosen: with
     because: >
       The name says all uses, and Table 337 (p. 1387) and the sentence above Eq. 2527 count plug loads among the uses of electricity. In Eqs. 2514 and 2518 the same sum has to leave them out: see plug-loads-among-the-uses in energy-use-of-a-zone-or-building.
@@ -150,6 +155,7 @@ readings:
         says: Left out here. Multiply TAC by the production that you attribute to the zone. The imports of a zone do not need it.
       by-use:
         says: Divide it by the electricity that each zone uses, as Eq. 2525 does between buildings. Not calculated here.
+        effect: not-calculated
     chosen: not-calculated
     because: >
       Eqs. 2520 to 2522 give the electricity made together with heat for a group, a zone and the building. Eqs. 2523 to 2525 give the solar electricity for the building only. Table 332 (p. 1366) lists that of a zone, without a formula.
@@ -157,6 +163,11 @@ readings:
       divide it so. For the building, the sums over the zones agree, if the zones together have all its production.
     in_2012: Eqs. 116 (p. 113) and 119 (p. 114) give both kinds of production for the building, the second as a sum over its groups.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: by-use
+      against: 'No equation gives the solar production of a zone. Between buildings, Eq. 2525 (p. 1393) divides solar electricity by use, and only such a division makes the balance of a zone close.'
   all-production-or-what-is-used:
     kind: wording
     question: Does all production lower the electricity imported, or only what is used in the same hour?
@@ -166,6 +177,7 @@ readings:
         says: Only what is used in the same hour, plug loads included.
       all:
         says: All of it, as in 2012. Not calculated here.
+        effect: not-calculated
     chosen: same-hour
     because: Eq. 2527 takes the smaller of production and use in each hour, and the sentence above it says that plug loads are included.
     in_2012: Eqs. 133 and 134, p. 115, take all production of the year off the energy used. This is a change of the method.

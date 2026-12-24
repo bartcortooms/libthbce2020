@@ -1,0 +1,306 @@
+id: emitter-cooled-by-the-ground
+title: Cold that ground water brings to rooms without a cooling machine
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.31.3.3.2, 8.31.3.3.3 and 8.31.3.4.1
+  sheet: 8.31 C_Sys_Rafraichissement par geocooling (en groupe non-climatisé)
+summary: >
+  Cool water from the ground can run through a ceiling, a floor or fan coils and take heat out of the rooms, without a cooling machine. This is called geocooling. The water is only mildly cool, so it cannot always hold the setpoint.
+  For one emitter and one hour this component finds how warm the water is when it reaches the emitter, how much cold it can give at most, how much it gives, how much water that takes, how warm the water comes back, and what the fan uses.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each emitter that the ground cools (index em), in a group without a cooling system (title of the sheet). Run permission-to-cool-with-the-ground first. The emitters of one group each need their own part of phi_crois_raf.
+  Then run group-heat-balance once more with phi_sys_conv and phi_sys_rad, to find how warm the rooms get. They are negative.
+  After all emitters of the installation comes return-from-emitters-cooled-by-the-ground, which takes q_eff_em, theta_r_dist_em, W_aux_vent_em and the two losses.
+  The edition of 2012 has no sheet like this one.
+  The emitter follows a simple rule: the power is its size times the difference between the room and the mean of the water that comes in and goes out (p. 981). If the size is large against the flow, the water can then come back warmer than the room. See the reading very-large-emitter.
+
+constants:
+  rho_e: { unit: kg/m**3, value: '1006', table: '254', page: 976, meaning: 'density of water. Sheet 8.30 has 1000 (p. 966)' }
+  c_e: { unit: J/(kg*K), value: '4190', table: '254', page: 976, meaning: specific heat of water }
+  s_per_h: { unit: s/h, value: '3600', eq: '1635', page: 987, meaning: seconds in an hour. Only Eq. 1635 of this sheet prints it }
+  facteur: { unit: '1', value: '3600', basis: 'Ours, for the reading seconds-or-hours', meaning: what is missing in the printed equations. Only an option that is not chosen uses it }
+  part_30: { unit: '1', value: '0.3', eq: '1614 to 1618', page: '983, 984', meaning: 'the lower of the two flows for which the power is calculated, as a part of the nominal flow. The name is ours' }
+  one_hour: { unit: h, value: '1', eq: '1622', page: 984, meaning: length of a time step. The equations write a power where an energy is meant }
+
+tables:
+  T255:
+    unit: '1'
+    by: [Typologie_Emetteur_Froid]
+    table: '255'
+    page: '981, 982'
+    meaning: share of the cold that goes straight to the air
+    values: { cold-air: '0.95', cold-beam: '0.80', cooled-ceiling: '0.50', cooled-wall: '0.35', cooled-floor: '0.20', own: '0' }
+
+inputs:
+  Is_On: { unit: '1', from: permission-to-cool-with-the-ground, collect: { own: em }, meaning: '1 if the ground may cool this group in this hour, otherwise 0' }
+  theta_d_dist: { unit: degC, from: permission-to-cool-with-the-ground, meaning: 'water where the pipes of the group begin' }
+  phi_crois_raf: { unit: W, meaning: 'power that would hold the cooling setpoint in this hour, zero or negative (Table 254, p. 972). It is Q_sys_fr_brut of heating-and-cooling-need for one hour, from a run of that component with the setpoint of a cooled group and i_clim = 1 (p. 978). With several emitters in the group, give each its part. The page does not say how to divide it' }
+  theta_i_moy_0_0: { unit: degC, from: group-heat-balance.theta_i_mean, run: without-power, meaning: 'mean air temperature of the hour without emitters' }
+  theta_rm_moy_0_0: { unit: degC, from: group-heat-balance.theta_rm_mean, run: without-power, meaning: 'mean radiant temperature of the hour without emitters' }
+  Typologie_Emetteur_Froid: { unit: choice, one_of: [cold-air, cold-beam, cooled-ceiling, cooled-wall, cooled-floor, own], meaning: 'row of Table 255 (pp. 981 and 982). cold-air is a fan coil or other blown air. Table 254 (p. 972) numbers the kinds from 0 to 6 and does not say which is which. With own, P_em_conv_own counts' }
+  P_em_conv_own: { unit: '1', meaning: 'share of the cold that goes straight to the air, if no row is used (Table 254, p. 972). No effect otherwise, but give a number from 0 to 1' }
+  P_per: { unit: '1', meaning: 'share of the heat that the emitter takes up which comes from behind it and not from the room, printed Pper,em (Table 254, p. 972)' }
+  K_em_100: { unit: W/K, meaning: 'size of the emitter at its nominal flow: power for each kelvin between the room and the mean of the water. For a fan coil, as measured by NF EN 1397 at the middle speed (p. 981)' }
+  K_em_30: { unit: W/K, meaning: the same at 30 % of that flow }
+  q_nom_em: { unit: m**3/h, meaning: 'nominal flow of water through the emitter (Table 254, p. 972)' }
+  L_vc: { unit: m, meaning: 'length of the pipes inside the group, there and back together (p. 981)' }
+  U_vc: { unit: W/(m*K), meaning: 'mean heat loss of those pipes for each metre (Table 254, p. 973)' }
+  P_VCV_MV: { unit: W, meaning: 'power of the local fans at middle speed. 0 without fans (Table 254, p. 972)' }
+  P_VCV_veille: { unit: W, meaning: 'power of the local fans on standby, with that of a smallest flow of air if there is one (p. 984). 0 without fans' }
+
+equations:
+  P_em_conv: { unit: '1', basis: 'Table 255, pp. 981 and 982', is: "P_em_conv_own if Typologie_Emetteur_Froid == 'own' else T255[Typologie_Emetteur_Froid]", meaning: share of the cold that goes straight to the air }
+  H_nom: { unit: W/K, basis: 'qnom × ρe × ce in Eqs. 1606 to 1611. The name is ours', is: q_nom_em * rho_e * c_e / s_per_h * facteur, meaning: 'heat that the nominal flow carries for each kelvin. See the reading seconds-or-hours' }
+  UA_vc: { unit: W/K, basis: 'Uvc × Lvc / 2 in Eqs. 1606 and 1620. The name is ours', is: U_vc * L_vc / 2, meaning: 'heat that the pipes of one direction take up for each kelvin' }
+  theta_e_nom: { unit: degC, eq: '1606', page: 981, is: ((H_nom - UA_vc / 2) * theta_d_dist + UA_vc * theta_i_moy_0_0) / (H_nom + UA_vc / 2), meaning: 'water that enters the emitter at the nominal flow. It is taken for every flow (Eq. 1613, p. 982)' }
+  theta_ref: { unit: degC, eq: '1608', page: 981, is: P_em_conv * theta_i_moy_0_0 + (1 - P_em_conv) * theta_rm_moy_0_0, meaning: temperature of the room as the emitter meets it }
+  K_100: { unit: W/K, eq: '1610', page: 982, is: K_em_100 / (1 - P_per), meaning: 'size of the emitter with its back, printed K′em,100%' }
+  K_30: { unit: W/K, eq: '1616', page: 983, is: K_em_30 / (1 - P_per), meaning: 'the same at 30 % of the flow, printed K′em,30%' }
+  theta_s_nom: { unit: degC, eq: '1609', page: 982, is: ((H_nom - K_100 / 2) * theta_e_nom + K_100 * theta_ref) / (H_nom + K_100 / 2), meaning: water that leaves the emitter at the nominal flow }
+  phi_utile_nom: { unit: W, eq: '1611', page: 982, is: (1 - P_per) * H_nom * (theta_e_nom - theta_s_nom), meaning: 'most cold that the emitter can give to the room, negative' }
+  theta_s_30: { unit: degC, eq: '1614', page: 983, is: ((part_30 * H_nom - K_30 / 2) * theta_e_nom + K_30 * theta_ref) / (part_30 * H_nom + K_30 / 2), meaning: water that leaves the emitter at 30 % of that flow }
+  phi_utile_30: { unit: W, eq: '1615', page: 983, is: (1 - P_per) * part_30 * H_nom * (theta_e_nom - theta_s_30), meaning: 'cold that the emitter gives to the room then, negative' }
+  phi_utile_eff:
+    unit: W
+    eq: '1612'
+    page: 982
+    is: max(phi_utile_nom, phi_crois_raf) if Is_On == 1 else 0 * phi_crois_raf
+    meaning: 'cold that the room gets in this hour, zero or negative. See the reading water-warmer-than-the-room'
+  q_eff_em:
+    unit: m**3/h
+    eq: '1617, 1618'
+    page: 984
+    is: >
+      0 * q_nom_em if phi_utile_eff == 0 else
+      ((abs((phi_utile_eff - phi_utile_30) / (phi_utile_nom - phi_utile_30)) * (1 - part_30) + part_30) * q_nom_em if abs(phi_utile_eff) > abs(phi_utile_30)
+      else abs(phi_utile_eff / phi_utile_nom) * part_30 * q_nom_em)
+    meaning: 'mean flow of the water in this hour, found on the two straight lines of Figure 177 (p. 983). See the reading line-below-30-percent'
+  H_eff: { unit: W/K, basis: 'qeff × ρe × ce in Eqs. 1619 to 1621. The name is ours', is: q_eff_em * rho_e * c_e / s_per_h * facteur, meaning: heat that this flow carries for each kelvin }
+  theta_s_eff: { unit: degC, eq: '1619', page: 984, is: theta_e_nom - phi_utile_eff / H_eff if q_eff_em > 0 else theta_e_nom, meaning: 'water that leaves the emitter. Without flow it is that of the water that enters, which is ours and has no effect. See the reading heat-from-behind-the-emitter' }
+  theta_r_dist_em: { unit: degC, eq: '1620', page: 984, is: ((H_eff - UA_vc / 2) * theta_s_eff + UA_vc * theta_i_moy_0_0) / (H_eff + UA_vc / 2) if q_eff_em > 0 else theta_s_eff, meaning: 'water at the end of the pipes of the group, on its way back. Without flow it has no effect' }
+  phi_pertes_d_em: { unit: W, eq: '1607', page: 981, is: H_nom * (theta_d_dist - theta_e_nom), meaning: 'heat that the pipes to the emitter give to the rooms, negative because they are cold. See the reading flow-in-the-pipes-to-the-emitter' }
+  phi_pertes_r_em: { unit: W, eq: '1621', page: 984, is: H_eff * (theta_r_dist_em - theta_s_eff), meaning: 'the same for the pipes back. See the reading sign-of-the-pipes-back' }
+  W_aux_vent_em: { unit: Wh, eq: '1622, 1623', page: 984, is: P_VCV_MV * one_hour if phi_utile_eff < 0 else P_VCV_veille * one_hour, meaning: 'electricity of the local fans in this hour, for the use ventilation (p. 974)' }
+  phi_sys_conv: { unit: W, basis: 'The meaning of Pem_conv in Table 254, p. 972, with §8.1. The name is that of group-heat-balance', is: P_em_conv * phi_utile_eff, meaning: 'the part of the cold that goes straight to the air, negative' }
+  phi_sys_rad: { unit: W, basis: 'As above', is: (1 - P_em_conv) * phi_utile_eff, meaning: the rest }
+
+outputs: [phi_utile_eff, phi_sys_conv, phi_sys_rad, q_eff_em, theta_s_eff, theta_r_dist_em, phi_pertes_d_em, phi_pertes_r_em, W_aux_vent_em]
+
+readings:
+  seconds-or-hours:
+    kind: error
+    question: Do the products of flow, density and specific heat take the 3600 seconds of an hour into account?
+    where: Eqs. 1606, 1607, 1609, 1611, 1614, 1615 and 1619 to 1621, pp. 981 to 984, against Table 254 and Eq. 1635
+    options:
+      as-printed:
+        says: No. The water then carries 3600 times too much heat.
+        effect: as-printed
+      per-hour:
+        says: Yes. The flow is in m³/h, as in the table.
+        sets:
+          H_nom: q_nom_em * rho_e * c_e / s_per_h
+          H_eff: q_eff_em * rho_e * c_e / s_per_h
+    chosen: per-hour
+    because: >
+      Reason C, broken units. Table 254 gives the flows in m³/h (p. 972) and the specific heat in J (p. 976), and Eq. 1635 (p. 987) has the 3600 that this needs. The equations add this product to the size of the emitter in W/K. As printed the water would hardly warm, by 0.001 K where it should be 3.5 K. Two judges who saw only the pages chose this apart from each other, 98 and 99 % sure.
+    status: Shown from the units. No official correction known.
+  water-warmer-than-the-room:
+    kind: gap
+    question: What does the emitter do if the water is warmer than the room?
+    where: Eq. 1612, p. 982
+    options:
+      as-printed:
+        says: It warms the room, also without a demand, because the larger of the two numbers counts.
+        effect: as-printed
+      nothing:
+        says: It gives nothing, and no water flows.
+        sets:
+          phi_utile_eff: min(0 * phi_crois_raf, max(phi_utile_nom, phi_crois_raf)) if Is_On == 1 else 0 * phi_crois_raf
+    chosen: nothing
+    because: >
+      Reason A. The sentence above the equation says that both powers are negative, and Table 254 defines them so (pp. 974 and 975). The case of a positive one is not foreseen. The second step of the calculation takes place only if a room needs cooling (p. 977). As printed water of 27 °C would heat a room of 26 °C that asks for nothing. Two judges who saw only the pages chose this apart from each other, both 88 % sure.
+    status: No official answer known.
+  line-below-30-percent:
+    kind: error
+    question: To which power does the straight line below 30 % of the flow lead?
+    where: Eq. 1618, p. 984, against Figure 177, p. 983
+    options:
+      as-printed:
+        says: To the power at the nominal flow.
+        effect: as-printed
+      power-at-30-percent:
+        says: To the power at 30 % of the flow.
+        sets:
+          q_eff_em: >
+            0 * q_nom_em if phi_utile_eff == 0 else
+            ((abs((phi_utile_eff - phi_utile_30) / (phi_utile_nom - phi_utile_30)) * (1 - part_30) + part_30) * q_nom_em if abs(phi_utile_eff) > abs(phi_utile_30)
+            else abs(phi_utile_eff / phi_utile_30) * part_30 * q_nom_em)
+    chosen: power-at-30-percent
+    because: >
+      Reasons A and C. The figure draws the line from zero to the power at 30 % of the flow. As printed the flow would jump where the two lines meet, and just below that point the water could leave the emitter warmer than the room. Two judges who saw only the pages chose this apart from each other, both 97 % sure.
+    status: Shown from the figure. No official correction known.
+  heat-from-behind-the-emitter:
+    kind: error
+    question: Does the water that leaves the emitter hold the heat from behind it too?
+    where: Eq. 1619, p. 984, against Eqs. 1610, 1611, 1615 and 1616, pp. 982 and 983
+    options:
+      as-printed:
+        says: No. Only what the room gave.
+        effect: as-printed
+      with-the-back:
+        says: Yes.
+        sets:
+          theta_s_eff: theta_e_nom - phi_utile_eff / ((1 - P_per) * H_eff) if q_eff_em > 0 else theta_e_nom
+    chosen: with-the-back
+    because: >
+      Reasons C and A. Eqs. 1611 and 1615 take the part from behind off the heat in the water, so Eq. 1619 must put it back. As printed the heat from behind vanishes, and at full load the water leaves colder than Eq. 1609 says. Two judges who saw only the pages chose this apart from each other, both 92 % sure.
+    status: Shown from the balance. No official correction known. No effect if P_per is 0.
+  flow-in-the-pipes-to-the-emitter:
+    kind: contradiction
+    question: How much heat do the pipes to the emitter take up when less water flows than nominal?
+    where: Eq. 1607, p. 981, with Eq. 1628, p. 985
+    options:
+      as-printed:
+        says: As much as with the nominal flow.
+        effect: as-printed
+      flow-of-the-hour:
+        says: As much as the water of this hour takes along, and nothing without flow.
+        sets:
+          phi_pertes_d_em: H_eff * (theta_d_dist - theta_e_nom)
+    chosen: flow-of-the-hour
+    because: >
+      Reason C, conservation of energy. The ground gets only the heat that the water of the hour carries (Eq. 1628). With the nominal flow the rooms would lose more heat than the ground receives. At 10 % of the flow that is 576 W against 447 W in an example, and a room whose emitter gets no water would still be cooled while another one runs. The temperatures stay those of the nominal flow, as p. 982 says. Against it, both losses are printed with the nominal flow, and a real pipe takes up nearly as much heat with little water.
+      Of three judges who saw only the pages, two chose this, 62 and 88 % sure, and one the print, 60 % sure.
+    status: No official answer known. No effect at the nominal flow.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: as-printed
+      against: 'Eq. 1607 (p. 981) has the nominal flow, and p. 982 says that a change of flow leaves the temperature at the emitter as it is.'
+  very-large-emitter:
+    kind: gap
+    question: Can the water leave the emitter warmer than the room?
+    where: Eqs. 1609 and 1614, pp. 982 and 983
+    options:
+      as-printed:
+        says: Yes, if the emitter is large against the flow.
+      no-warmer-than-the-room:
+        says: No. It leaves as warm as the room at most.
+        sets:
+          theta_s_nom: "theta_ref if H_nom < K_100 / 2 else ((H_nom - K_100 / 2) * theta_e_nom + K_100 * theta_ref) / (H_nom + K_100 / 2)"
+          theta_s_30: "theta_ref if part_30 * H_nom < K_30 / 2 else ((part_30 * H_nom - K_30 / 2) * theta_e_nom + K_30 * theta_ref) / (part_30 * H_nom + K_30 / 2)"
+    chosen: as-printed
+    because: >
+      Page 981 calls the rule a simplification that is acceptable for most emitters, and the sizes are measured for the mean of the water. So a size that is out of proportion is a fault of the data and not of the equation. The pipes back are another case: there the flow of an ordinary hour can be very small, see very-little-water-in-the-pipes-back. Against it, in nature the water cannot pass the temperature of the room.
+    status: No official answer known.
+  very-little-water-in-the-pipes-back:
+    kind: gap
+    question: Can water in a pipe get warmer than the air around it?
+    where: Eq. 1620, p. 984
+    options:
+      as-printed:
+        says: Yes. With very little water the equation goes past the temperature of the air.
+        effect: as-printed
+      no-further-than-the-air:
+        says: No. It takes that temperature at most, or at least if the air is the colder one.
+        sets:
+          theta_r_dist_em: (theta_s_eff if q_eff_em == 0 else (theta_i_moy_0_0 if H_eff < UA_vc / 2 else ((H_eff - UA_vc / 2) * theta_s_eff + UA_vc * theta_i_moy_0_0) / (H_eff + UA_vc / 2)))
+    chosen: no-further-than-the-air
+    because: >
+      Reason C. The equation takes the mean of the water in the pipe as the average of both ends. With a flow that carries less than half of what the pipe can pass for each kelvin, that puts the end beyond the air. With 1 W/K of water and 6 W/K of pipe, water of 20 °C would come back at 29 °C from a room of 26 °C. We limit it just there and keep the print elsewhere. Against it, the text names no limit, and the heat is small. Two judges who saw only the pages chose this apart from each other, 75 and 85 % sure.
+    status: No official answer known.
+  fans-on-standby-in-winter:
+    kind: gap
+    question: Do the fans on standby count in every hour of the year?
+    where: Eq. 1623, p. 984, with Eq. 811, p. 525
+    options:
+      every-hour:
+        says: Yes, in every hour in which the ground does not cool.
+      outside-the-heating-season:
+        says: No. In the heating season of the group give P_VCV_veille the value 0.
+        effect: elsewhere
+        in: caller
+    chosen: every-hour
+    because: >
+      Page 984 counts the standby in all other hours and names no exception. Against it, p. 525 lets the fans of ordinary emitters run in their seasons only. If the same fan coils heat in winter, their electricity then counts here and in fans-of-the-emitters. Two judges who saw only the pages chose this apart from each other, 66 and 55 % sure. A standby of 5 W makes 44 kWh in a whole year.
+    status: No official answer known. No effect without a standby power.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: outside-the-heating-season
+      against: 'Page 525 says for the emitters of its sheet that local fans run only in the seasons of heating and cooling.'
+  sign-of-the-pipes-back:
+    kind: contradiction
+    question: Do the cold pipes back cool the rooms or warm them?
+    where: Eq. 1621, p. 984, against Eq. 1607, p. 981, with Eq. 1632, p. 986
+    options:
+      as-printed:
+        says: They warm them. The number is positive.
+        effect: as-printed
+      they-cool:
+        says: They cool them, like the pipes to the emitter. The number is negative.
+        sets:
+          phi_pertes_r_em: H_eff * (theta_s_eff - theta_r_dist_em)
+    chosen: they-cool
+    because: >
+      Reasons A and C. The water gets warmer in both pipes, so both take heat from the rooms. Eq. 1632 adds the two and gives the sum to the group as heat. As printed they would nearly cancel. The sheets of the cooling pipes keep these losses at 0 or below (Eq. 882, p. 587, and Eq. 931, p. 609). Two judges who saw only the pages chose this apart from each other, 94 and 93 % sure.
+    status: Shown from the balance. No official correction known.
+
+domain:
+  - { require: Is_On == 0 or Is_On == 1, because: it is an indicator }
+  - { require: phi_crois_raf <= 0, because: 'the power for cooling is negative (Table 254, p. 972)' }
+  - { require: q_nom_em > 0, because: 'water has to flow through the emitter, and the equations divide by it' }
+  - { require: P_em_conv_own >= 0 and P_em_conv_own <= 1, because: 'it is a share (Table 254, p. 972)' }
+  - { require: P_per >= 0 and P_per < 1, because: 'it is a share, and Eq. 1610 divides by the rest' }
+  - { require: K_em_30 >= 0, because: 'it is a size (Table 254, p. 972)' }
+  - { require: K_em_100 >= K_em_30, because: 'more water does not make an emitter smaller. Otherwise the second line of Figure 177 could fall' }
+  - { require: L_vc >= 0 and U_vc >= 0, because: they are a length and a heat loss }
+  - { require: UA_vc <= 2 * H_nom, because: 'with longer pipes Eq. 1606 would bring the water past the temperature of the air' }
+  - { require: P_VCV_MV >= 0 and P_VCV_veille >= 0, because: a fan does not produce electricity }
+
+properties:
+  - name: the water takes up what the room, the back of the emitter and the pipes give
+    when: q_eff_em > 0
+    zero: H_eff * (theta_r_dist_em - theta_d_dist) + phi_utile_eff / (1 - P_per) + phi_pertes_r_em + phi_pertes_d_em
+  - name: at the nominal flow the pipes to the emitter exchange heat with the air around them
+    when: q_eff_em == q_nom_em
+    zero: phi_pertes_d_em - U_vc * L_vc / 2 * ((theta_d_dist + theta_e_nom) / 2 - theta_i_moy_0_0)
+  - name: the pipes back do so at every flow that is not very small
+    when: q_eff_em > 0 and H_eff >= U_vc * L_vc / 4
+    zero: phi_pertes_r_em - U_vc * L_vc / 2 * ((theta_s_eff + theta_r_dist_em) / 2 - theta_i_moy_0_0)
+  - name: at the nominal flow the power is the size of the emitter times the mean difference
+    zero: phi_utile_nom - K_em_100 * ((theta_e_nom + theta_s_nom) / 2 - theta_ref)
+  - name: at 30 % of the flow too, with the size for that flow
+    zero: phi_utile_30 - K_em_30 * ((theta_e_nom + theta_s_30) / 2 - theta_ref)
+  - name: the water does not get warmer in the pipes back than the air around them, nor colder
+    true: (theta_i_moy_0_0 - theta_s_eff) * (theta_i_moy_0_0 - theta_r_dist_em) >= -(theta_i_moy_0_0 - theta_s_eff) ** 2 / 10 ** 9
+  - name: the emitter cools or does nothing, and never more than asked
+    true: phi_utile_eff <= 0 and phi_utile_eff >= phi_crois_raf
+  - name: it gives all that is asked, or all that it can
+    when: Is_On == 1 and phi_utile_nom < 0
+    zero: min(phi_utile_eff - phi_crois_raf, phi_utile_eff - phi_utile_nom)
+  - name: no more water than nominal, and none without cold
+    true: q_eff_em >= 0 and q_eff_em <= q_nom_em * 1.000000001 and (q_eff_em > 0 or phi_utile_eff == 0)
+  - name: up to 30 % of the flow the cold follows the flow
+    when: phi_utile_eff < 0 and phi_utile_eff >= phi_utile_30
+    zero: q_eff_em / q_nom_em * phi_utile_30 - part_30 * phi_utile_eff
+  - name: above it the cold follows the flow on the second line
+    when: phi_utile_eff < phi_utile_30 and phi_utile_eff < 0
+    zero: (phi_utile_eff - phi_utile_30) * (1 - part_30) - (q_eff_em / q_nom_em - part_30) * (phi_utile_nom - phi_utile_30)
+  - name: air and surfaces get all of the cold
+    zero: phi_sys_conv + phi_sys_rad - phi_utile_eff
+  - name: without permission nothing flows
+    when: Is_On == 0
+    true: phi_utile_eff == 0 and q_eff_em == 0 and phi_pertes_r_em == 0 and phi_pertes_d_em == 0
+  - name: water and rooms warmer by 3 K give the same power
+    shift: { by: '3', of: [theta_d_dist, theta_i_moy_0_0, theta_rm_moy_0_0], outputs: [theta_s_eff, theta_r_dist_em] }
+  - name: twice the emitter with twice the need gives twice the cold
+    scale: { by: '2', of: [phi_crois_raf, K_em_100, K_em_30, q_nom_em, L_vc], grows: [phi_utile_eff, phi_sys_conv, phi_sys_rad, q_eff_em, phi_pertes_d_em, phi_pertes_r_em] }
+
+accuracy:
+  absolute: '1e-8'
+  relative: 'yes'
+  basis: Rounding only.

@@ -1,25 +1,28 @@
 id: generation-totals
 title: Energy and warnings of all heaters together
-version: 0.1.3
+version: 0.1.7
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
-  section: 8.17.3.9
+  section: 8.17.3.9, with Eqs. 1054 and 1055 of 8.17.3.8
   sheet: 8.17 C_GEN_Gestion/régulation de la génération
   previous:
     text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
     edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
     pages: pages of the PDF
 summary: >
-  After the heaters of an installation have worked for an hour, this component adds up the electricity that they used and the heat that they and their tanks lost inside the house. It also counts for how many hours in a row
+  After the heaters and coolers of an installation have worked for an hour, this component adds up the electricity that they used and the heat that they and their tanks lost inside the house. For a heat pump it adds the fans or pumps that bring it heat from outside. It also counts for how many hours in a row
   a heater could not meet the demand, and gives a warning when that lasts too long.
+how_often: { is: hour }
 how_to_use: >
   Run it once per generation and per hour, after all its heaters and tanks. A generation is a set of heaters that work together for one or more services (p. 653). phi_vc_tot goes to recovered-losses, which takes the share of each group. The sum here is not shared.
   For a house with electric radiators and an electric tank we take two generations (reading one-generation-or-two of generation-control). Run it for each. For the tank pass 0 for Q_rep_ch and id_relance_ch, because its generation heats no rooms.
   Do not multiply anything here by a number of equal heaters. joule-generator takes the power of all of them, and wood-stove and tank-totals have multiplied already.
-  It covers heating and hot water made with electricity, the cells Qcef(1;50) and Qcef(3;50) of the table. Eq. 1056 adds up every other service and energy in the same way. The wood of a stove is not added here: it is Q_cef_1_40 of wood-stove, one generation by itself.
-  Left out: the auxiliaries of heat sources (Eqs. 1053 to 1055, p. 687), the electricity that a heater produces (second line of Eq. 1058) and the same warnings for cooling (Eqs. 1062 to 1064, pp. 688–689).
-  The page divides neither the electricity, nor phi_vc_tot, nor the warnings among groups. But Eq. 2497 (p. 1389) needs the electricity with gen and gr above it, and Table 110 (p. 659) writes phi_vc_tot in that way. The text does not say how to share the electricity. With one group there is nothing to share.
+  It covers heating, cooling and hot water made with electricity, the cells Qcef(1;50), Qcef(2;50) and Qcef(3;50) of the table. Eq. 1056 adds up every other service and energy in the same way. The wood of a stove is not added here: it is Q_cef_1_40 of wood-stove, one generation by itself.
+  For each heat pump, first calculate the electricity at its source with heat-pump-air-source-fans, heat-pump-source-pumps or cooling-tower-electricity, and its division over the services with source-electricity-by-use, which has the questions about Eq. 1055. For every other heater pass 0 for W_aux_am_gnr and for the three parts. Page 687 adds this electricity to each machine, and p. 688 then adds up the machines. Here both are one step.
+  heat-of-several-heaters gives Q_rep_ch and Q_rep_ecs, also for a single heater: run it once per service, after the last heater. In a cascade take the energies from it too, because it leaves out one heater during a restart.
+  Left out: the electricity that a heater produces (second line of Eq. 1058) and the warnings for cooling (Eqs. 1062 to 1064, pp. 688–689), which are in warnings-for-weak-coolers.
+  Page 688 divides neither the electricity, nor phi_vc_tot, nor the warnings among groups. But Eq. 2497 (p. 1389) needs the electricity with gen and gr above it, and Table 110 (p. 659) writes phi_vc_tot in that way. Eqs. 1484 to 1486 (pp. 948 and 949) share the electricity: see energy-of-a-generation-by-group. With one group there is nothing to share.
   Table 110 also says that phi_vc_tot includes auxiliaries that become heat in the rooms, and Eq. 1058 has no term for them. An electric heater has none (Eq. 1065, p. 692). The count looks at the whole generation, so whether the radiators and the water heater form one generation or two decides whether their hours are added.
   The test on missing heat is exact. In rounded arithmetic, a rest of 1e-13 Wh would count as missing.
   The warnings change no energy. They do not cover tanks, which have their own (p. 688, and Eq. 1780, p. 1095): pass 0 for the hot water that a tank could not give. See the reading rest-of-a-tank.
@@ -35,32 +38,52 @@ constants:
   limite_long: { unit: h, value: '72', eq: '1061', page: 688, meaning: limit for the second warning. The name is ours }
 
 inputs:
-  Q_cef_1_50: { unit: Wh, per: gnr, from: [joule-generator, wood-stove], meaning: 'electricity that the heater used for heating. For a stove that of its fan' }
-  Q_cef_3_50: { unit: Wh, per: gnr, from: joule-generator, meaning: 'electricity that the heater used for hot water. For the element of a tank take Q_cef_3_50 of tank-totals' }
-  W_rechauffe: { unit: Wh, per: dp_e, from: hot-water-pipes-between-groups, meaning: 'electricity of the heater that keeps a shared hot water loop warm (Eq. 1746, p. 1080)' }
-  phi_vc: { unit: Wh, per: gnr, from: [joule-generator, wood-stove], meaning: heat that the heater loses inside the heated volume }
-  phi_vc_sto: { unit: Wh, per: sto, from: tank-totals, meaning: 'heat that a set of equal tanks loses inside the heated volume (Eq. 1961, p. 1163). It is for all tanks of the set, and 0 if the generation stands outside' }
-  Q_rep_ch: { unit: Wh, meaning: 'heating still missing at the end of this hour, Eq. 1028 (p. 677): Q_req_tot_ar of generation-control less Q_fou of the heater. generation-control itself gives it only in the next hour, as Q_rep_1. 0 without heating. See the reading heat-that-waits-for-the-season' }
-  Q_rep_ecs: { unit: Wh, meaning: 'the same for hot water made without a tank. 0 with a tank. See the reading rest-of-a-tank' }
-  id_relance_ch: { unit: '1', from: restart-of-heating.i_relance, meaning: '1 while the heating of the group restarts after an absence (Eq. 1005, p. 670, with one group). i_relance is also 1 when only the cooling restarts: pass 0 then' }
+  Q_cef_1_50: { unit: Wh, per: gnr, from: [heat-of-several-heaters.Q_cef_50_compte, combustion-boiler, cogeneration-unit, heat-pump-in-an-hour, compact-unit-in-an-hour, gas-absorption-heat-pump-in-an-hour, gas-engine-heat-pump-in-an-hour, tank-totals-with-a-backup, tank-totals, joule-generator, wood-stove, gas-radiator], take: one, run: { gas-engine-heat-pump-in-an-hour: heating, gas-absorption-heat-pump-in-an-hour: heating, heat-of-several-heaters: heating, heat-pump-in-an-hour: heating, compact-unit-in-an-hour: heating }, only_with: { gas-engine-heat-pump-in-an-hour: [heats-rooms, heater-without-a-tank], gas-absorption-heat-pump-in-an-hour: [heats-rooms, heater-without-a-tank], heat-of-several-heaters.Q_cef_50_compte: heats-rooms, combustion-boiler: [heats-rooms, heater-without-a-tank], cogeneration-unit: [heats-rooms, heater-without-a-tank], heat-pump-in-an-hour: [heats-rooms, heater-without-a-tank], tank-totals-with-a-backup: heats-rooms, tank-totals: heats-rooms, joule-generator: heats-rooms, wood-stove: heats-rooms, gas-radiator: heats-rooms, compact-unit-in-an-hour: [heats-rooms, heater-without-a-tank] }, meaning: 'electricity that the heater used for heating. With several heaters it is what counts of it, from the run for heating. 0 for a heater that does not heat the rooms. For a tank that serves the heating it is that of tank-totals, or of tank-totals-with-a-backup if the tank has a backup. For a stove that of its fan' }
+  Q_cef_2_50: { unit: Wh, per: gnr, from: [cooling-tower-on-a-water-loop.Q_cef_2_50, heat-pump-in-an-hour, compact-unit-in-an-hour, gas-absorption-heat-pump-in-an-hour, gas-engine-heat-pump-in-an-hour, exchanger-for-cooling-with-the-ground], take: one, run: { gas-engine-heat-pump-in-an-hour: cooling, gas-absorption-heat-pump-in-an-hour: cooling, heat-pump-in-an-hour: cooling, compact-unit-in-an-hour: cooling }, only_with: { gas-engine-heat-pump-in-an-hour: cools-rooms, heat-pump-in-an-hour: cools-rooms, gas-absorption-heat-pump-in-an-hour: cools-rooms, exchanger-for-cooling-with-the-ground: cools-rooms, cooling-tower-on-a-water-loop.Q_cef_2_50: for-a-water-loop, compact-unit-in-an-hour: cools-rooms }, meaning: 'electricity that the machine used for cooling. 0 for a heater that does not cool, and outside its cooling season' }
+  Q_cef_3_50: { unit: Wh, per: gnr, from: [heat-of-several-heaters.Q_cef_50_compte, combustion-boiler, cogeneration-unit, heat-pump-hot-water-before-heating, heat-pump-in-an-hour, gas-absorption-heat-pump-in-an-hour, tank-totals-with-a-backup, tank-totals, joule-generator, gas-water-heater], take: one, run: { gas-absorption-heat-pump-in-an-hour: hot-water, heat-of-several-heaters: hot-water, heat-pump-in-an-hour: hot-water, heat-pump-hot-water-before-heating: hot-water }, only_with: { gas-absorption-heat-pump-in-an-hour: [makes-hot-water, heater-without-a-tank], heat-of-several-heaters.Q_cef_50_compte: makes-hot-water, combustion-boiler: [makes-hot-water, heater-without-a-tank], cogeneration-unit: [makes-hot-water, heater-without-a-tank], heat-pump-hot-water-before-heating: [makes-hot-water, heater-without-a-tank], heat-pump-in-an-hour: [makes-hot-water, heater-without-a-tank], tank-totals-with-a-backup: makes-hot-water, tank-totals: makes-hot-water, joule-generator: makes-hot-water, gas-water-heater: makes-hot-water }, meaning: 'electricity that the heater used for hot water. 0 for a heater that makes none. With several heaters it is what counts of it, from the run for hot water. For a tank, with an element or a heat pump, take Q_cef_3_50 of tank-totals, or of tank-totals-with-a-backup if the tank has a backup' }
+  W_rechauffe: { unit: Wh, per: dp_e, from: hot-water-pipes-between-groups, only_with: makes-hot-water, meaning: 'electricity of the heater that keeps a shared hot water loop warm (Eq. 1746, p. 1080). It belongs to the generation that supplies the loop (Eq. 1057, p. 688), and to no other' }
+  W_aux_am_gnr: { unit: Wh, per: gnr, from: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity], take: one, collect: { each: generator }, meaning: 'electricity of the fans or pumps at the heat source, the part of this machine in this hour, printed Waux,am (Eq. 1053, p. 687). For equal machines that count as one heater, and for equal tanks with a machine each, it is that of all of them. 0 for every other heater' }
+  part_aux_ch: { unit: '1', per: gnr, from: source-electricity-by-use, meaning: 'part of that electricity that counts for heating (Eq. 1055, p. 687). 0 for every other heater, and in an hour in which the machine cooled' }
+  part_aux_ecs: { unit: '1', per: gnr, from: source-electricity-by-use, meaning: 'part of it that counts for hot water. 0 in the same cases' }
+  part_aux_fr: { unit: '1', per: gnr, from: source-electricity-by-use, meaning: 'part of it that counts for cooling. 1 in an hour in which the machine was asked for cold, and 0 for every heater that does not cool' }
+  phi_vc: { unit: Wh, per: gnr, from: [tank-totals-with-a-backup.phi_vc_gnr, tank-totals.phi_vc_gnr, joule-generator, wood-stove, combustion-boiler, cogeneration-unit, gas-water-heater, gas-radiator, district-network-substation, solar-loop], take: one, only_with: { tank-totals-with-a-backup.phi_vc_gnr: not-in-the-homes, tank-totals.phi_vc_gnr: not-in-the-homes, joule-generator: not-in-the-homes, combustion-boiler: not-in-the-homes, cogeneration-unit: not-in-the-homes, gas-water-heater: not-in-the-homes }, meaning: 'heat that the heater loses inside the heated volume. For the heaters of tanks it is that of all of them, from tank-totals, or from tank-totals-with-a-backup if there is a backup (Eq. 1962, p. 1163). Leave out the backup heaters in the homes of a shared solar installation: recovered-losses takes their losses for each group (Eqs. 2059 and 2061, p. 1196), and here they would count twice' }
+  phi_vc_sto: { unit: Wh, per: sto, from: [tank-totals-with-a-backup, tank-totals], take: one, only_with: not-in-the-homes, meaning: 'heat that a set of equal tanks loses inside the heated volume (Eq. 1961, p. 1163). Leave out the tanks in the groups of a central production, which recovered-losses takes by themselves (p. 1338). It is for all tanks of the set, and 0 if the generation stands outside' }
+  Q_rep_ch: { unit: Wh, from: heat-of-several-heaters.Q_rep, run: heating, only_with: heats-rooms, meaning: 'heating still missing at the end of this hour, Eq. 1028 (p. 677): Q_req_tot_ar of generation-control less Q_fou of the heaters. Pass 0 for a remainder of rounding, below 1e-9 of the demand: every hour with more than 0 counts. generation-control has the same number one hour later, as Q_rep_1. 0 without heating. See the reading heat-that-waits-for-the-season' }
+  Q_rep_ecs: { unit: Wh, from: heat-of-several-heaters.Q_rep, run: hot-water, only_with: [makes-hot-water, heater-without-a-tank], meaning: 'the same from the run for hot water, for hot water made without a tank. 0 with a tank. See the reading rest-of-a-tank' }
+  id_relance_ch: { unit: '1', from: [temperature-of-a-generation.id_relance_ch, restart-of-heating.i_relance], take: one, only_with: heats-rooms, meaning: '1 while the heating of at least one group restarts after an absence (Eq. 1005, p. 670). With one group and no pipes it is i_relance of that group. i_relance is also 1 when only the cooling restarts: pass 0 then' }
 
 state:
-  Nb_sousdim_ch_1: { unit: h, from: generation-totals.Nb_sousdim_ch, meaning: Nb_sousdim_ch of the hour before, initial: '0. The sheet gives no first value for the count, only for the warnings. Nothing was missing before the calculation starts' }
-  id_sousdim_court_ch_1: { unit: '1', from: generation-totals.id_sousdim_court_ch, meaning: the first warning as it stood in the hour before, initial: '0 (Table 110, p. 659)' }
-  id_sousdim_long_ch_1: { unit: '1', from: generation-totals.id_sousdim_long_ch, meaning: the second warning as it stood in the hour before, initial: '0 (Table 110, p. 659)' }
+  Nb_sousdim_ch_1: { unit: h, from: generation-totals.Nb_sousdim_ch, meaning: Nb_sousdim_ch of the hour before, initial: { is: 0, because: 'The sheet gives no first value for the count, only for the warnings. Nothing was missing before the calculation starts' } }
+  id_sousdim_court_ch_1: { unit: '1', from: generation-totals.id_sousdim_court_ch, meaning: the first warning as it stood in the hour before, initial: { is: 0, because: 'Table 110, p. 659' } }
+  id_sousdim_long_ch_1: { unit: '1', from: generation-totals.id_sousdim_long_ch, meaning: the second warning as it stood in the hour before, initial: { is: 0, because: 'Table 110, p. 659' } }
 
 equations:
-  Q_cef_gen_1_50: { unit: Wh, eq: '1056', page: 688, is: 'sum_over(gnr, Q_cef_1_50)', meaning: 'electricity of the generation for heating, printed Qcef(po;en) with gen above it' }
-  Q_cef_gen_3_50: { unit: Wh, eq: '1056, 1057', page: 688, is: 'sum_over(gnr, Q_cef_3_50) + sum_over(dp_e, W_rechauffe)', meaning: electricity of the generation for hot water }
+  Q_cef_gen_1_50: { unit: Wh, eq: '1055, 1056', page: '687, 688', is: 'sum_over(gnr, Q_cef_1_50 + part_aux_ch * W_aux_am_gnr)', meaning: 'electricity of the generation for heating, printed Qcef(po;en) with gen above it' }
+  Q_cef_gen_2_50: { unit: Wh, eq: '1055, 1056', page: '687, 688', is: 'sum_over(gnr, Q_cef_2_50 + part_aux_fr * W_aux_am_gnr)', meaning: 'electricity of the generation for cooling, zero or positive' }
+  Q_cef_gen_3_50: { unit: Wh, eq: '1055 to 1057', page: '687, 688', is: 'sum_over(gnr, Q_cef_3_50 + part_aux_ecs * W_aux_am_gnr) + sum_over(dp_e, W_rechauffe)', meaning: electricity of the generation for hot water }
   phi_vc_tot: { unit: Wh, eq: '1058', page: 688, is: 'sum_over(gnr, phi_vc) + sum_over(sto, phi_vc_sto)', meaning: heat that the whole generation loses inside the heated volume }
   insuffisant: { unit: '1', eq: '1059', page: 688, is: 1 if (Q_rep_ch > 0 or Q_rep_ecs > 0) and id_relance_ch == 0 else 0, meaning: '1 if this hour counts as one in which the heaters were too weak. The name is ours. See the reading hour-of-a-restart' }
   Nb_sousdim_ch: { unit: h, eq: '1059', page: 688, is: Nb_sousdim_ch_1 + one_hour if insuffisant == 1 else 0 * one_hour, meaning: 'number of such hours in a row, for heating and hot water together' }
   id_sousdim_court_ch: { unit: '1', eq: '1060', page: 688, is: 1 if Nb_sousdim_ch > limite_court else id_sousdim_court_ch_1, meaning: '1 once the heaters have been too weak for a while. The page writes it with gnr above, as for one heater, but counts for the generation. See the readings one-count-or-one-per-heater, from-or-after-the-limit and warning-that-stays' }
   id_sousdim_long_ch: { unit: '1', eq: '1061', page: 688, is: 1 if Nb_sousdim_ch > limite_long else id_sousdim_long_ch_1, meaning: 1 once that has lasted critically long }
 
-outputs: [Q_cef_gen_1_50, Q_cef_gen_3_50, phi_vc_tot, Nb_sousdim_ch, id_sousdim_court_ch, id_sousdim_long_ch]
+outputs: [Q_cef_gen_1_50, Q_cef_gen_2_50, Q_cef_gen_3_50, phi_vc_tot, Nb_sousdim_ch, id_sousdim_court_ch, id_sousdim_long_ch]
 
 readings:
+  electricity-at-the-source-once:
+    kind: wording
+    question: Eq. 1054 adds the electricity at the source to the auxiliaries of the machine, and Eq. 1055 adds it to its consumption. Does it count twice?
+    where: Eqs. 1054 and 1055, p. 687, with Table 110, p. 659, and Eq. 2497, p. 1389
+    options:
+      once:
+        says: No. The auxiliaries are a result of their own, which this component does not give. Only the consumption goes on.
+      twice:
+        says: Yes, if somebody adds the auxiliaries to the consumption afterwards.
+        effect: not-calculated
+    chosen: once
+    because: Table 110 lists the two as separate results. Eqs. 1056 and 2497 add up only the consumption. The sheet of the balance names auxiliaries of the pipes and of the ventilation (Table 337, p. 1386), and none of a heater.
+    in_2012: Eqs. 1096 and 1097, p. 670, print the same two steps.
+    status: The text itself settles it.
   from-or-after-the-limit:
     kind: contradiction
     question: Does the warning come in the 6th hour in a row or in the 7th, and in the 72nd or the 73rd?
@@ -113,6 +136,22 @@ readings:
     because: Table 110 gives each warning one value per calculation, 0 at the start. The formulas only ever set it to 1.
     in_2012: The same words (p. 637) and formulas (p. 671).
     status: The text itself settles it.
+  hour-in-which-it-cooled:
+    kind: gap
+    question: Do the heaters count as too weak in an hour in which their machine was asked for cold, so that heat had to wait?
+    where: Eq. 1059, p. 688, with p. 667
+    options:
+      counted:
+        says: Yes, as printed. Every hour with missing heat counts.
+      not-counted:
+        says: No. Pass 0 for Q_rep_ch in such an hour. That also sets the count back to 0.
+        effect: elsewhere
+        in: caller
+    chosen: counted
+    because: >
+      Eq. 1059 looks only at the heat that is missing and at the restart. Page 667 says that a machine that is asked for cold meets that alone, so the heat waits, also if the machine is strong enough. Against it, such a machine is not too weak.
+      It matters only on days on which heating and cooling are both in season. The input decides, so no formula changes, and no energy depends on it.
+    status: No official answer known.
   heat-that-waits-for-the-season:
     kind: gap
     question: Do the heaters count as too weak while they are switched off for the season and some heat is still missing?
@@ -122,6 +161,8 @@ readings:
         says: Yes, as printed. Heat that was missing in the last hour of the season gives the long warning after 73 hours.
       not-counted:
         says: No. Pass 0 for Q_rep_ch while the heating is off.
+        effect: elsewhere
+        in: caller
     chosen: counted
     because: >
       Eq. 1059 looks only at the heat that is missing and at the restart, not at the season. In that case the warning is false: a heater that is off is not too weak. It follows from the reading demand-outside-the-season of generation-control. The input decides, so no formula changes, and no energy depends on it.
@@ -137,6 +178,8 @@ readings:
         says: No. Pass 0 for Q_rep_ecs.
       counted:
         says: Yes. Pass for Q_rep_ecs what the tank could not give, Q_rest_ECS of tank-totals.
+        effect: elsewhere
+        in: caller
     chosen: not-counted
     because: >
       The page says that these warnings are only about the heaters, and that tanks are judged apart. Table 110 has Q_rep_ecs only for heaters that give their heat at once (p. 660). Against it, Eq. 1059 prints Q_rep_ecs without an exception, and generation-control does ask again what a tank could not give. The input decides, so no formula changes.
@@ -151,6 +194,8 @@ readings:
         says: One. The warning is then for the whole generation. Hours of heating and of hot water that take turns add up.
       per-heater:
         says: One for each heater. Run the count for each, with only the heat that is missing for its service.
+        effect: elsewhere
+        in: caller
     chosen: one-count
     because: >
       The page calls the warnings common to heating and hot water, and the count has no mark of a heater. Against it, Eqs. 1060 and 1061 and Table 110 write the warnings with gnr above them, as for one heater. If heating and hot water have a generation each, the two options give the same. The input decides, so no formula changes.
@@ -158,8 +203,10 @@ readings:
     status: No official answer known.
 
 domain:
-  - { require: Q_cef_1_50 >= 0 and Q_cef_3_50 >= 0, per: gnr, because: a heater uses electricity and makes none }
+  - { require: Q_cef_1_50 >= 0 and Q_cef_2_50 >= 0 and Q_cef_3_50 >= 0, per: gnr, because: a heater uses electricity and makes none }
   - { require: W_rechauffe >= 0, per: dp_e, because: 'it is electricity used too' }
+  - { require: W_aux_am_gnr >= 0, per: gnr, because: fans and pumps use electricity }
+  - { require: part_aux_ch >= 0 and part_aux_fr >= 0 and part_aux_ecs >= 0 and part_aux_ch + part_aux_fr + part_aux_ecs <= 1 + 1e-9, per: gnr, because: 'they are parts of one amount. All are 0 for a machine outside its seasons. The small margin is for rounding' }
   - { require: Q_rep_ch >= 0 and Q_rep_ecs >= 0, because: 'a heater gives at most what it is asked (Eq. 1067, p. 692)' }
   - { require: id_relance_ch == 0 or id_relance_ch == 1, because: it is an indicator }
   - { require: Nb_sousdim_ch_1 >= 0 * one_hour and floor(Nb_sousdim_ch_1 / one_hour) == Nb_sousdim_ch_1 / one_hour, because: it counts whole hours }
@@ -167,10 +214,23 @@ domain:
   - { require: id_sousdim_long_ch_1 == 0 or id_sousdim_long_ch_1 == 1, because: it is an indicator }
 
 properties:
-  - name: all electricity of the heaters and the loops is counted once
-    zero: Q_cef_gen_1_50 + Q_cef_gen_3_50 - sum_over(gnr, Q_cef_1_50 + Q_cef_3_50) - sum_over(dp_e, W_rechauffe)
+  - name: all electricity of the heaters, their sources and the loops is counted once, but for sources out of season
+    zero: Q_cef_gen_1_50 + Q_cef_gen_2_50 + Q_cef_gen_3_50 + sum_over(gnr, (1 - part_aux_ch - part_aux_fr - part_aux_ecs) * W_aux_am_gnr) - sum_over(gnr, Q_cef_1_50 + Q_cef_2_50 + Q_cef_3_50 + W_aux_am_gnr) - sum_over(dp_e, W_rechauffe)
+  - name: machines that cool add all electricity at their source to cooling
+    when: count(gnr) >= 1 and min_over(gnr, part_aux_fr) == 1
+    zero: Q_cef_gen_2_50 - sum_over(gnr, Q_cef_2_50) - sum_over(gnr, W_aux_am_gnr)
+  - name: without a machine that cools nothing counts for cooling
+    when: count(gnr) >= 1 and max_over(gnr, Q_cef_2_50) == 0 and max_over(gnr, part_aux_fr) == 0
+    true: Q_cef_gen_2_50 == 0
   - name: a loop heater is not heating
+    when: count(gnr) >= 1 and max_over(gnr, part_aux_ch * W_aux_am_gnr) == 0
     zero: Q_cef_gen_1_50 - sum_over(gnr, Q_cef_1_50)
+  - name: machines that only heat add nothing at their source to hot water
+    when: count(gnr) >= 1 and max_over(gnr, part_aux_ecs) == 0
+    zero: Q_cef_gen_3_50 - sum_over(gnr, Q_cef_3_50) - sum_over(dp_e, W_rechauffe)
+  - name: machines that only heat add all of it to heating
+    when: count(gnr) >= 1 and min_over(gnr, part_aux_ch) == 1
+    zero: Q_cef_gen_1_50 - sum_over(gnr, Q_cef_1_50) - sum_over(gnr, W_aux_am_gnr)
   - name: all losses are counted once
     zero: phi_vc_tot - sum_over(gnr, phi_vc) - sum_over(sto, phi_vc_sto)
   - name: an hour without missing heat ends the count
@@ -199,7 +259,7 @@ properties:
   - name: how much is missing does not matter, only whether something is
     scale: { by: '3', of: [Q_rep_ch, Q_rep_ecs], grows: [] }
   - name: twice the energy everywhere is twice every sum
-    scale: { by: '2', of: [Q_cef_1_50, Q_cef_3_50, W_rechauffe, phi_vc, phi_vc_sto], grows: [Q_cef_gen_1_50, Q_cef_gen_3_50, phi_vc_tot] }
+    scale: { by: '2', of: [Q_cef_1_50, Q_cef_2_50, Q_cef_3_50, W_rechauffe, W_aux_am_gnr, phi_vc, phi_vc_sto], grows: [Q_cef_gen_1_50, Q_cef_gen_2_50, Q_cef_gen_3_50, phi_vc_tot] }
 
 accuracy:
   absolute: '1e-9'

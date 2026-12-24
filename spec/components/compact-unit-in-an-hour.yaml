@@ -1,0 +1,516 @@
+id: compact-unit-in-an-hour
+title: What a compact ventilation unit gives and uses in an hour for hot water, cooling or heating
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.19.4.1.1.1, 16.19.4.1.1.5, 16.19.4.1.2, 16.19.4.1.2.4, 16.19.4.1.3.1 and 16.19.4.1.3.5
+  sheet: 16.19, the ventilation unit PKOM4 Classic with heat pumps for air and hot water
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  This unit ventilates a home, warms or cools the air that it blows in, and makes hot water with a heat pump of its own. This component takes what is asked for one of the three in an hour, and says how much the unit gives and how much electricity it uses.
+  When the home needs cold while the unit makes hot water, the hot-water heat pump takes its heat from the air for the rooms. That cold comes without extra electricity.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour and per service, in this order: hot water, cooling, heating (the figures number them 1, 2 and 3, pp. 1743, 1748 and 1753). It takes the place of heat-pump-hot-water-before-heating and heat-pump-in-an-hour, whose formulas differ: see the readings load-after-hot-water and power-at-rest-while-it-makes-hot-water.
+  First come heat-pump-at-full-load for the same service, and for hot water compact-unit-air-for-hot-water. The table for hot water is dhw-outdoor of heat-pump-performance-table: Tables 404 to 407 have its numbers. Those for heating and cooling come from the tests of the unit through heat-pump-of-a-ventilation-unit and cooling-machine-of-a-ventilation-unit, which say where to enter their results. The tables for water that the sheet prints for the rooms are not used: see the reading tables-for-the-rooms.
+  heat-pump-part-load-data gives the fixed data, once per service. W_aux_0 comes from its run for heating, with yes for several_uses. For hot water it refuses that word, so run it as for a machine with one use and take only D_eq, D_fou0, LRcontmin_util and Ccp_util: see the reading part-load-for-hot-water.
+  The run for hot water gives phi_rejet_exp_ECS to the run for cooling of the same hour, and tau_charge as R_fonctecs to demand-on-a-machine-that-cools and demand-on-one-of-several-heaters. They give back the part of the hour that is left.
+  The sheet names the status of the data for part load and of the common power, and no corrections: those of heat-pump-part-load-data hold (pp. 808 to 810). The emitters for the rooms are of kind 4, air.
+  Pmax, the greatest power for the tank, is printed as Qfou. See the reading greatest-power-for-the-tank.
+  Q_cons contains the power at rest. W_aux_pro is something else here: the fan for the outdoor air that is added. It is not in Q_cons. Give Q_cons_sto, the sum of the two, to tank-totals as Q_cons. The other fans of the unit are in balanced-ventilation-with-a-heat-pump, so run no heat-pump-air-source-fans.
+  The electric element in the tank is the backup heater of the tank: joule-generator.
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The sheet compares an energy in Wh with a power in W' }
+  Ret_gnr: { unit: '1', value: '0.6', table: '403', page: 1741, meaning: 'printed Retgnr: the part of the electricity of the compressor that becomes useful heat, see the reading cold-from-the-hot-water' }
+  p_vent_add: { unit: W*h/m**3, value: '0.24', section: 16.19.4.1.1.5, page: 1747, meaning: 'the printed 0,24: electricity to move a cubic metre of added outdoor air. The page gives no unit' }
+  theta_lim_min: { unit: degC, value: '-50', table: '143', page: 751, meaning: 'lowest value that can be entered for a limit of use. This name and the next are ours' }
+  theta_lim_max: { unit: degC, value: '100', table: '143', page: 751, meaning: highest value for the same }
+
+inputs:
+  id_fonction: { unit: choice, one_of: [hot-water, cooling, heating], meaning: 'the service of this run, printed idfonction 3, 2 and 1. It has the name of the run' }
+  Q_req: { unit: Wh, from: [exchanger-of-a-tank-heater, demand-on-a-machine-that-cools, demand-on-one-of-several-heaters], take: one, serves: { exchanger-of-a-tank-heater: hot-water, demand-on-a-machine-that-cools: cooling, demand-on-one-of-several-heaters: heating }, run: { exchanger-of-a-tank-heater: base, demand-on-one-of-several-heaters: heating }, meaning: 'heat asked of all equal units together, or cold as a positive number' }
+  en_service: { unit: '1', from: [tank-thermostat, demand-on-a-machine-that-cools.appel, demand-on-one-of-several-heaters.appel], take: one, serves: { tank-thermostat: hot-water, demand-on-a-machine-that-cools.appel: cooling, demand-on-one-of-several-heaters.appel: heating }, run: { demand-on-one-of-several-heaters: heating }, meaning: '1 if the unit is called for this service in this hour. 0 if it is not, and then Q_req is 0 too. For hot water it must be 1 also in hours without a demand (p. 675), and tank-thermostat gives that. See the reading runs-out-of-season' }
+  i_a_refroidi: { unit: '1', from: demand-on-a-machine-that-cools, meaning: '1 if cold is asked of the unit in the cooling season, also in an hour in which hot water leaves no time. No effect on the other services. See the reading hour-full-of-hot-water' }
+  Q_dem: { unit: Wh, from: demand-on-a-machine-that-cools, meaning: 'the cold that is asked then. It is Q_req if the unit is called. No effect on the other services' }
+  i_ecs_seule: { unit: '1', from: compact-unit-air-for-hot-water, meaning: '1 if the unit can only make hot water in this hour. No effect on the other services' }
+  R_puis_dispo: { unit: '1', from: [demand-on-a-machine-that-cools.R_pui_dispo, demand-on-one-of-several-heaters.R_pui_dispo], take: one, serves: { demand-on-a-machine-that-cools.R_pui_dispo: cooling, demand-on-one-of-several-heaters.R_pui_dispo: heating }, run: { demand-on-one-of-several-heaters: heating }, meaning: 'part of the hour that hot water left for this service, 0 to 1. No effect on hot water, which comes first' }
+  R_dim: { unit: '1', meaning: 'number of equal units (p. 1740)' }
+  phi_rejet_exp_ECS_h: { unit: Wh, from: compact-unit-in-an-hour.phi_rejet_exp_ECS, run: hot-water, meaning: 'cold that the hot water of this hour left for the rooms, from the run for hot water. No effect on the other services, for example 0' }
+  Qv_air_exterieur_add: { unit: m**3/h, from: compact-unit-air-for-hot-water, meaning: 'outdoor air that is added while the unit makes hot water. No effect on the other services' }
+  theta_amont: { unit: degC, from: [compact-unit-air-for-hot-water, heat-pump-air-source], take: one, serves: { compact-unit-air-for-hot-water: hot-water, heat-pump-air-source: [cooling, heating] }, meaning: 'temperature of the air at the source. It counts only for the limits of use' }
+  theta_aval: { unit: degC, from: [exchanger-of-a-tank-heater, demand-and-temperature-for-cooling.theta_aval_fr, temperature-of-a-generation.theta_aval_ch], take: one, serves: { exchanger-of-a-tank-heater: hot-water, demand-and-temperature-for-cooling.theta_aval_fr: cooling, temperature-of-a-generation.theta_aval_ch: heating }, run: { exchanger-of-a-tank-heater: base }, meaning: 'temperature on the side of the service. It counts only for the limits of use. The figures compare θaval itself, not the departure temperature that the words on p. 814 name' }
+  Pabs_pc: { unit: W, from: heat-pump-at-full-load, meaning: 'electric power that one unit absorbs at full load for this service' }
+  Pfou_pc_brut: { unit: W, from: heat-pump-at-full-load, meaning: 'heat or cold that one unit gives then, printed Pfou_pc' }
+  Lim_theta: { unit: choice, one_of: [none, either, both], meaning: 'whether the maker sets limits of use, printed Lim_Theta_Ch for heating and hot water and Lim_Theta_Fr for cooling (pp. 1738 and 1739): 0 none, 1 the unit stops if one of the two temperatures is past its limit, 2 only if both are' }
+  theta_lim_am: { unit: degC, meaning: 'limit of the source: the lowest temperature for heating and hot water (Theta_Min_Am_Ch), the highest for cooling (Theta_Max_Am_Fr). No effect with none, for example 0. If the maker limits only the other one, take either and give −50 here, or 100 for cooling. The name is ours' }
+  theta_lim_av: { unit: degC, meaning: 'limit on the side of the service: the highest temperature for heating and hot water (Theta_Max_Av_Ch), the lowest for cooling (Theta_Min_Av_Fr). The same holds, with 100, or −50 for cooling' }
+  W_aux_0: { unit: W, from: heat-pump-part-load-data, meaning: 'power that one unit uses at rest, printed Paux_commune: the W_aux_0 of the calculation for heating, for all three services. See the reading common-power-at-rest' }
+  D_eq: { unit: '1', from: heat-pump-part-load-data, meaning: 'lost time of each start, as a number of minutes' }
+  D_fou0: { unit: '1', from: heat-pump-part-load-data, meaning: 'time that the unit runs when the load comes close to 0, as a number of minutes' }
+  LRcontmin_util: { unit: '1', from: heat-pump-part-load-data, meaning: 'smallest load without stops, printed LRcontmin. 1 for a compressor that only switches on and off' }
+  Ccp_util: { unit: '1', from: heat-pump-part-load-data, meaning: 'COP or EER at that load divided by the one at full load, printed CCPLRcontmin. 1 if the smallest load is full load' }
+
+runs:
+  hot-water: { meaning: 'for hot water, the first of the hour' }
+  cooling: { meaning: 'to cool the rooms, the second' }
+  heating: { meaning: 'to heat the rooms, the last' }
+
+equations:
+  i_appel: { unit: '1', section: 16.19.4.1.2, page: 1748, basis: 'The name is ours, as is the next', is: "1 if en_service == 1 or (id_fonction == 'cooling' and i_a_refroidi == 1) else 0", meaning: '1 if this run counts: the unit is called, or cold is asked in an hour without time for it. Every result is 0 otherwise' }
+  Q_req_h: { unit: Wh, section: 16.19.4.1.2, page: 1748, basis: 'Qreq in the figure', is: "Q_dem if id_fonction == 'cooling' and i_a_refroidi == 1 else Q_req", meaning: 'what is asked in this hour. See the reading hour-full-of-hot-water' }
+  Q_req_corr: { unit: Wh, section: 16.19.4.1.2, page: 1748, basis: Printed without a number, is: "max(0, Q_req_h - phi_rejet_exp_ECS_h) if id_fonction == 'cooling' else Q_req_h", meaning: 'what the unit must still give, after the cold that came with the hot water' }
+  Q_fou_rejet_ECS: { unit: Wh, section: 16.19.4.1.2, page: 1748, basis: Printed without a number, is: Q_req_h - Q_req_corr, meaning: 'cold for the rooms that came with the hot water. 0 for the other services' }
+  Q_req_act: { unit: Wh, section: 16.19.4.1.1.1, page: '1743, 1748, 1753', basis: Printed without a number, is: Q_req_corr / R_dim, meaning: what is asked of one unit }
+  hors_am: { unit: '1', section: 16.19.4.1.1.1, page: '1743, 1748, 1753', basis: 'The test on θamont. The name is ours, as is the next', is: "1 if (theta_amont > theta_lim_am if id_fonction == 'cooling' else theta_amont < theta_lim_am) else 0", meaning: '1 if the source is past its limit' }
+  hors_av: { unit: '1', section: 16.19.4.1.1.1, page: '1743, 1748, 1753', basis: The test on θaval, is: "1 if (theta_aval < theta_lim_av if id_fonction == 'cooling' else theta_aval > theta_lim_av) else 0", meaning: 1 if the other side is past its limit }
+  hors_limites:
+    unit: '1'
+    section: 16.19.4.1.1.1
+    page: '1743, 1748, 1753'
+    basis: The two lines on Lim_Theta
+    is: >
+      1 if (Lim_theta == 'either' and (hors_am == 1 or hors_av == 1)) or (Lim_theta == 'both' and hors_am == 1 and hors_av == 1) else 0
+    meaning: '1 if the unit cannot work at these temperatures. Exactly at a limit it still works, as printed with < and >. The words « Lim_Theta = 1 et si … ou si … » mean 1 with either of the two: read otherwise, a unit without limits would have one too'
+  R_temps: { unit: '1', section: 16.19.4.1.2.4, page: '1747, 1752, 1757', basis: 'Rpuis_dispo in the first line for cooling and heating. For hot water the line does not have it. The name is ours', is: "1 if id_fonction == 'hot-water' else R_puis_dispo", meaning: part of the hour in which the unit can work for this service }
+  Pfou_LR: { unit: W, section: 16.19.4.1.1.5, page: '1747, 1752, 1757', basis: Printed without a number, is: 'min(Q_req_act / one_hour, Pfou_pc_brut * R_temps) if hors_limites == 0 else 0 * Pfou_pc_brut', meaning: 'heat or cold that one unit gives, averaged over the hour' }
+  Q_rest_act: { unit: Wh, section: 16.19.4.1.1.5, page: '1747, 1752, 1757', basis: Printed without a number, is: Q_req_act - Pfou_LR * one_hour, meaning: 'what is still missing, for each unit. All of it if the unit cannot work' }
+  LR: { unit: '1', section: 16.19.4.1.1.5, page: '1747, 1752, 1757', basis: Printed without a number, is: Pfou_LR / Pfou_pc_brut, meaning: 'load against the full power of the whole hour. See the reading load-after-hot-water' }
+  W_aux_h: { unit: W, section: 16.19.4.1.1.5, page: '1743, 1747, 1748, 1752, 1753, 1757', basis: 'Paux_ECS, Waux_Fr and Waux_Ch, and Pabs_LR of the boxes for a machine without demand', is: "LR * W_aux_0 + i_ecs_seule * (1 - LR) * W_aux_0 if id_fonction == 'hot-water' else R_puis_dispo * W_aux_0", meaning: 'power at rest that belongs to this service in this hour. With a load of 0 it is what the boxes for a machine without demand print. The name is ours' }
+  regime:
+    unit: choice
+    one_of: [rest, cycling, continuous]
+    section: 16.19.4.1.1.5
+    page: '1747, 1752, 1757'
+    basis: 'The test on Pfou_LRcontmin and the two arrows from Fonc_compr. The name is ours'
+    is: "'rest' if Pfou_LR == 0 else ('continuous' if LRcontmin_util < 1 and LR >= LRcontmin_util else 'cycling')"
+    meaning: 'rest: nothing is given. continuous: the compressor runs without stopping at a lower speed. cycling: it goes on and off, at its lowest speed or, with LRcontmin 1, at full power. See the reading two-kinds-of-compressor'
+  Pcomp_pc: { unit: W, section: 16.19.4.1.1.5, page: '1747, 1752, 1757', basis: Printed without a number, is: Pabs_pc - W_aux_h, meaning: 'power of the compressor at full load. See the reading power-at-rest-while-it-makes-hot-water' }
+  COP_pc_net: { unit: '1', eq: '1306', page: 816, is: Pfou_pc_brut / Pcomp_pc, meaning: 'COP or EER of the compressor alone at full load. The figures use the name without a formula. See the reading lines-that-the-figures-cut-off' }
+  CCP_net: { unit: '1', section: 16.19.4.1.1.5, page: '1747, 1752, 1757', basis: 'Printed without a number. The images show the numerator, and the text of the PDF the whole', is: LRcontmin_util * Pcomp_pc * Ccp_util / (LRcontmin_util * Pabs_pc - Ccp_util * W_aux_h), meaning: 'what Ccp_util becomes for the compressor alone, printed CCPLRcontmin_net' }
+  COP_LR_net: { unit: '1', section: 16.19.4.1.1.5, page: '1747, 1752, 1757', basis: 'Printed without a number, for hot water as CCPLR_net, a slip for COPLR_net (p. 1757)', is: "COP_pc_net * (1 + (CCP_net - 1) * (1 - LR) / (1 - LRcontmin_util)) if regime == 'continuous' else COP_pc_net * CCP_net", meaning: 'COP or EER of the compressor alone, on a straight line between full load and the minimum load. Below the minimum load it stays what it is there, printed COPLRcontmin_net' }
+  Pfou_LRcontmin: { unit: W, section: 16.19.4.1.1.5, page: '1747, 1752, 1757', basis: Printed without a number, is: LRcontmin_util * Pfou_pc_brut, meaning: heat or cold at the minimum load }
+  Pcomp_LRcontmin: { unit: W, section: 16.19.4.1.1.5, page: '1747, 1752, 1757', basis: Printed without a number, is: Pfou_LRcontmin / (COP_pc_net * CCP_net), meaning: power of the compressor at the minimum load }
+  LR_cycl: { unit: '1', section: 16.19.4.1.1.5, page: '1747, 1752, 1757', basis: Printed without a number, is: Pfou_LR / Pfou_LRcontmin, meaning: load against the minimum load }
+  Pcomp_LR:
+    unit: W
+    section: 16.19.4.1.1.5
+    page: '1747, 1752, 1757'
+    basis: Printed without a number
+    is: >
+      0 * Pabs_pc if regime == 'rest' else (Pfou_LR / COP_LR_net if regime == 'continuous' else Pcomp_LRcontmin * (1 - (LRcontmin_util - LR) / LRcontmin_util))
+    meaning: 'power of the compressor in this hour, without what the starts cost'
+  Pcompma_LR: { unit: W, eq: '1302, 1316', page: '816, 817', is: "Pcomp_LRcontmin * D_eq * LR_cycl * (1 - LR_cycl) / D_fou0 if regime == 'cycling' else 0 * Pabs_pc", meaning: 'power that the starts cost. The figures add it without a formula. See the reading lines-that-the-figures-cut-off' }
+  Pabs_LR: { unit: W, section: 16.19.4.1.1.5, page: '1747, 1752, 1757', basis: Printed without a number, is: Pcomp_LR + W_aux_h + Pcompma_LR, meaning: 'electric power of one unit for this service, averaged over the hour' }
+  eta_eff: { unit: '1', section: 16.19.4.1.1.5, page: '1743, 1747, 1748, 1752, 1753, 1757', basis: Printed without a number, is: Pfou_LR / Pabs_LR if Pfou_LR > 0 else 0, meaning: 'COP or EER of this hour, printed COPLR and EERLR' }
+  Q_cons: { unit: Wh, section: 16.19.4.1.1.5, page: '1747, 1752, 1757', basis: Printed without a number, is: R_dim * Pabs_LR * one_hour if i_appel == 1 else 0 * Pabs_LR * one_hour, meaning: 'electricity of all units for this service. The 0 for a unit that is not called is ours' }
+  Q_fou: { unit: Wh, section: 16.19.4.1.1.5, page: '1747, 1752, 1757', basis: 'Printed without a number, for cooling as a product with Φrejet_exp_ECS. The sum is ours', is: R_dim * Pfou_LR * one_hour + Q_fou_rejet_ECS, meaning: 'heat that all units give, or cold with what came from the hot water. See the reading cold-that-is-handed-on' }
+  Q_rest: { unit: Wh, section: 16.19.4.1.1.5, page: '1747, 1752, 1757', basis: Printed without a number, is: R_dim * Q_rest_act, meaning: 'what is still missing. The electric element gives it for the tank, and the next hour is asked for the rest' }
+  tau_charge: { unit: '1', section: 16.19.4.1.1.5, page: '1747, 1752, 1757', basis: Printed without a number, is: LR, meaning: 'load of the unit for this service, against the whole hour. For hot water also Rfonct_ECS, the part of the hour that is gone for the rooms' }
+  phi_rejet: { unit: W, section: 16.19.4.1.1.5, page: '1747, 1752, 1757', basis: 'Printed without a number, with Qfou of all units for the heat of one', is: "0 * Pabs_LR if i_appel == 0 else (R_dim * (Pabs_LR + Q_fou / one_hour) if id_fonction == 'cooling' else R_dim * min(0, Pabs_LR - Q_fou / one_hour))", meaning: 'heat that all units give to the air at the source, negative for heating and hot water. Table 403 gives 0 as its smallest value (p. 1740), against the formulas. The page prints Wh, for one hour the same number. See the readings heat-at-the-source-of-several-units and power-at-rest-in-the-heat-at-the-source' }
+  phi_rejet_exp_ECS: { unit: Wh, section: 16.19.4.1.1.5, page: 1747, basis: 'Printed without a number, with Qfou of all units for the heat of one', is: "R_dim * max(0, Q_fou / one_hour - Ret_gnr * (Pabs_LR - W_aux_h)) * one_hour if id_fonction == 'hot-water' else 0 * Pfou_LR * one_hour", meaning: 'cold that the hot water leaves for the rooms. See the readings cold-from-the-hot-water and heat-at-the-source-of-several-units' }
+  W_aux_pro: { unit: Wh, section: 16.19.4.1.1.5, page: '1747, 1752, 1757', basis: Printed without a number, is: "p_vent_add * Qv_air_exterieur_add * tau_charge * one_hour if id_fonction == 'hot-water' else 0 * p_vent_add * Qv_air_exterieur_add * one_hour", meaning: 'electricity of the fan for the added outdoor air. See the reading fan-for-the-added-air' }
+  Q_cons_sto: { unit: Wh, eq: '1960', page: 1163, basis: 'The sum in Eq. 1960. The name is ours', is: Q_cons + W_aux_pro, meaning: 'all electricity of this service, for tank-totals' }
+  Q_cef_1_50: { unit: Wh, section: 16.19.4.1.3.5, page: 1757, basis: 'Printed as Qcef(3 ; 50)', is: "Q_cons if id_fonction == 'heating' else 0 * Q_cons", meaning: 'electricity for heating. See the reading row-of-the-use' }
+  Q_cef_2_50: { unit: Wh, section: 16.19.4.1.2.4, page: 1752, basis: 'Printed as Qcef(3 ; 50)', is: "Q_cons if id_fonction == 'cooling' else 0 * Q_cons", meaning: electricity for cooling }
+
+outputs: [Q_fou, Q_cons, Q_rest, tau_charge, eta_eff, phi_rejet, phi_rejet_exp_ECS, W_aux_pro, Q_cons_sto, Q_cef_1_50, Q_cef_2_50]
+
+readings:
+  cold-that-is-handed-on:
+    kind: error
+    question: How much cold reaches the rooms if a part of it comes with the hot water?
+    where: Qfou in the box of results for cooling, p. 1752, with Qfou_rejet_ECS on p. 1748
+    options:
+      what-was-used:
+        says: That of the unit and the part of the cold from the hot water that was needed.
+      all-that-was-left:
+        says: That of the unit and all the cold that the hot water left, also if that is more than was asked.
+        sets:
+          Q_fou: "R_dim * Pfou_LR * one_hour + (phi_rejet_exp_ECS_h if id_fonction == 'cooling' else 0 * phi_rejet_exp_ECS_h)"
+      unit-alone:
+        says: Only that of the unit. The rooms then lack the cold from the hot water.
+        sets:
+          Q_fou: R_dim * Pfou_LR * one_hour
+      multiplied:
+        says: The two are multiplied, as printed. The result has no unit of energy and is 0 in every hour without hot water. This is not calculated here.
+        effect: not-calculated
+    chosen: what-was-used
+    because: >
+      A product of two energies is no energy, so a sum is the nearest formula with the right unit. Page 1748 works out Qfou_rejet_ECS, and Table 403 calls it the energy that comes from the hot water (p. 1741). No other formula uses it. With all that was left, a small demand would get more cold than it asked for, although Qrest says that nothing more was needed.
+    status: The units settle that it is no product. No official answer known.
+  cold-from-the-hot-water:
+    kind: contradiction
+    question: How much cold does the hot water leave for the rooms, the heat less all or less 60 % of the electricity of the compressor?
+    where: Φrejet_exp_ECS, p. 1747, against Φrejet in the same box, with p. 650
+    options:
+      less-60-percent:
+        says: The heat for the water less 60 % of the electricity of the compressor.
+      less-all:
+        says: The heat less all of it. The cold is then smaller.
+        sets:
+          phi_rejet_exp_ECS: "R_dim * max(0, Pfou_LR - (Pabs_LR - W_aux_h)) * one_hour if id_fonction == 'hot-water' else 0 * Pfou_LR * one_hour"
+    chosen: less-60-percent
+    because: >
+      The formula is printed clearly, and Table 403 gives the factor its value. Sheet 8.16 uses the same factor for the other direction: useful heat is the cold and 60 % of the electricity (p. 650). Both say that 40 % of the electricity leaves the machine another way. The balance then closes, so nothing impossible follows.
+      Against it, Φrejet in the same box takes all the electricity. Page 1736 speaks of a complete recovery of the heat when hot water and cold are asked together, but not of how much cold.
+    in_2012: Page 627 has the formula of p. 650 for the other direction (Eq. 1032).
+    status: No official answer known.
+  heat-at-the-source-of-several-units:
+    kind: error
+    question: Is the heat of all units multiplied by their number once more?
+    where: Φrejet and Φrejet_exp_ECS, pp. 1747, 1752 and 1757
+    options:
+      heat-of-one-unit:
+        says: No. The heat and the electricity in the brackets are those of one unit. For cooling the cold from the hot water stays out too, because that heat is in the tank.
+        sets:
+          phi_rejet: "0 * Pabs_LR if i_appel == 0 else (R_dim * (Pabs_LR + Pfou_LR) if id_fonction == 'cooling' else R_dim * min(0, Pabs_LR - Pfou_LR))"
+          phi_rejet_exp_ECS: "R_dim * max(0, Pfou_LR - Ret_gnr * (Pabs_LR - W_aux_h)) * one_hour if id_fonction == 'hot-water' else 0 * Pfou_LR * one_hour"
+      as-printed:
+        says: Yes. Qfou in the brackets already has the number of units. With two units more heat leaves the source than there is.
+        effect: as-printed
+    chosen: heat-of-one-unit
+    because: As printed the balance does not close with more than one unit. Sheet 8.23 has the heat of one machine at this place (Eqs. 1332 to 1334, p. 820). With one unit only cooling after hot water changes.
+    status: The balance settles it. No official answer known. No effect on heating and hot water with one unit.
+  load-after-hot-water:
+    kind: contradiction
+    question: Is the load for heating and cooling counted against the whole hour or against the time that hot water left?
+    where: LR, pp. 1752 and 1757, against Eqs. 1293 and 1299, pp. 813 and 816
+    options:
+      whole-hour:
+        says: Against the whole hour. A unit that works at full power in the half hour that is left has a load of 0.5.
+      time-left:
+        says: Against the time that is left, as in sheet 8.23. This is not calculated here.
+        effect: not-calculated
+    chosen: whole-hour
+    because: >
+      The two figures limit the heat with the time that is left, and divide it by the full power without that factor. Sheet 8.23 puts the factor in the full power itself. The figures are the text for this unit. A compressor that can slow down then counts as running slowly for a whole hour, which is better than what it does, but not impossible.
+    status: No official answer known. No effect in an hour without hot water.
+  power-at-rest-while-it-makes-hot-water:
+    kind: contradiction
+    question: Which power at rest is taken from the power at full load to get that of the compressor?
+    where: Pcomp_pc with Paux_ECS, Waux_Fr and Waux_Ch, pp. 1747, 1752 and 1757, against Eq. 1305, p. 816
+    options:
+      part-of-this-service:
+        says: The part that belongs to this service in this hour. The compressor then has a little more power at a small load.
+      whole-power-at-rest:
+        says: All of it, as in sheet 8.23.
+        sets:
+          Pcomp_pc: Pabs_pc - W_aux_0
+          CCP_net: LRcontmin_util * Pcomp_pc * Ccp_util / (LRcontmin_util * Pabs_pc - Ccp_util * W_aux_0)
+    chosen: part-of-this-service
+    because: >
+      The three figures print it in the same way, with the name of the service. The two differ by less than the power at rest: for hot water with the default data by up to 0.6 of it. A result that is a little high is no impossible one.
+      Against it, p. 1809 prints a figure of the same form for another machine and takes off the whole power.
+    status: No official answer known.
+  row-of-the-use:
+    kind: contradiction
+    question: Under which use is the electricity for cooling and heating counted?
+    where: Qcef(3 ; 50) on pp. 1752 and 1757, against p. 753 and the title of each figure
+    options:
+      its-own:
+        says: Cooling under cooling (2) and heating under heating (1).
+      hot-water:
+        says: Both under hot water (3), as printed. This is not calculated here.
+        effect: not-calculated
+    chosen: its-own
+    because: Table 403 says that the rows are the uses (p. 1740), and gives heating the number 1, cooling 2 and hot water 3 (p. 1737). The three figures repeat the line of the first. The total does not change.
+    status: Table 403 settles it. No official answer known.
+  common-power-at-rest:
+    kind: gap
+    question: What is the common power at rest?
+    where: Paux_commune, pp. 1743 to 1757, which Table 403 does not have
+    options:
+      from-the-heating:
+        says: The share at rest of the heating times the power absorbed at the pivot for heating.
+      one-for-each-service:
+        says: One value for each service, from its own pivot.
+        effect: elsewhere
+        in: caller
+    chosen: from-the-heating
+    because: The sheet uses the name in all three figures, and its list of inputs has a share for heating only (Taux_Ch, p. 1738). Page 808 says for a machine with several services that the share refers to the power for heating. Pages 1686 and 1764 define the same name in two other sheets, as the power from Taux_ch and the nominal power absorbed for heating.
+    status: Pages 1686 and 1764 settle it. No official answer known.
+  part-load-for-hot-water:
+    kind: contradiction
+    question: Is hot water calculated with the loss of a machine at part load?
+    where: Page 1747, against pp. 809, 810 and 817
+    options:
+      with-the-loss:
+        says: Yes. The data for part load have a set of their own for hot water.
+      always-at-full-load:
+        says: No, as for other machines with several services. Enter 1 for LRcontmin_util and Ccp_util and 0 for D_eq.
+        effect: elsewhere
+        in: caller
+    chosen: with-the-loss
+    because: Page 1747 prints the formulas for hot water, and Table 403 has LRcontmin, Ccp and the kind of compressor for it (p. 1739). Page 1742 sends hot water to section 8.23.3.7.4, the one for part load. The rule of sheet 8.23 is for machines without a sheet of their own.
+    status: The text itself settles it. No official answer known.
+  two-kinds-of-compressor:
+    kind: error
+    question: Which of the two paths does a compressor take that only switches on and off?
+    where: The two boxes « Fonc_compr = 1 », pp. 1747, 1752 and 1757
+    options:
+      the-path-for-cycles:
+        says: That for cycles. The number there should be 2.
+      no-path:
+        says: None. Both boxes print 1, so a compressor with the number 2 cannot be calculated.
+        effect: not-calculated
+    chosen: the-path-for-cycles
+    because: One number cannot lead to two paths. The words under it say cycles for the one and continuous for the other, and p. 751 gives 1 to a compressor that can slow down and 2 to one that cannot. A figure of the same form on p. 1809 has 2 at this place. With 1 for the minimum load the formulas for cycles are those of Eqs. 1301 and 1302.
+    status: The text itself settles it. No official answer known.
+  lines-that-the-figures-cut-off:
+    kind: gap
+    question: What stands in the lines that the boxes of the figures cut off, and what are COP_pc_net, COP_LRcontmin_net and Pcompma_LR?
+    where: The four boxes of pp. 1747, 1752 and 1757
+    options:
+      as-sheet-8.23:
+        says: What sheet 8.23 has there (Eqs. 1302, 1306, 1307, 1309 and 1316), and for COP_LRcontmin_net the product of COP_pc_net and CCP_net.
+      no-cost-of-the-starts:
+        says: The same, but the starts cost nothing, because no formula for them can be seen.
+        sets:
+          Pcompma_LR: 0 * Pabs_pc
+    chosen: as-sheet-8.23
+    because: Page 1742 takes the calculation at part load from section 8.23.3.7.4. The lines that can be seen are its formulas, and the sum of the last box has the cost of the starts by name. Page 1809 prints a figure of the same form whole for another machine, with these formulas, and 0 for the starts in continuous running.
+    status: Page 1809 settles it for a figure of the same form. No official answer known.
+  tables-for-the-rooms:
+    kind: contradiction
+    question: Which tables hold for heating and cooling, those for water or those for air?
+    where: Tables 408 and 412, pp. 1749 and 1754, against pp. 1736, 1742 and 1705
+    options:
+      air-as-sheet-16.18:
+        says: Those for air, with the results of the conversion of sheet 16.18.
+      water-as-printed:
+        says: Those for water, printed for this unit, with rows from 23.5 to 60 °C for heating and 4 to 26 °C for cooling. They have the numbers of heating-water of heat-pump-performance-table and cooling-water of cooling-machine-performance-table.
+        effect: elsewhere
+        in: caller
+    chosen: air-as-sheet-16.18
+    because: >
+      The unit warms and cools the supply air (p. 1736). Page 1742 asks for the performance to come from the conversion of sheet 16.18, configuration B. That gives values at temperatures of air, 5 to 25 °C for heating (pp. 1705 and 1733), and the tables for water have no place for them.
+      Against it, the sheet prints the tables for water in full, with their order and coefficients. They are the tables of sheet 8.23, number for number.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: water-as-printed
+      against: 'Tables 408 to 415 (pp. 1749 to 1756) are printed for this unit, with water on the side of the rooms.'
+  hour-full-of-hot-water:
+    kind: contradiction
+    question: Do the rooms get the cold of the hot water in an hour in which hot water needs the unit at full power all the time?
+    where: Qreq_corr and the case Rpuis_dispo = 0, p. 1748, against p. 676
+    options:
+      still-counted:
+        says: Yes. It lowers the demand, and the rest of the demand is still missing.
+      not-called:
+        says: No. The unit is not called for cooling when no time is left, and the whole demand goes on to the next hour.
+        sets:
+          i_appel: en_service
+          Q_req_h: Q_req
+    chosen: still-counted
+    because: >
+      The figure takes the cold from the demand before it tests Rpuis_dispo, and names the case 0. Page 1736 has the heat recovered whenever hot water and cold are needed together. This sheet describes this unit, and p. 676 every machine.
+      demand-on-a-machine-that-cools follows p. 676 and gives 0 for its call in such an hour. So this component also takes the demand itself, Q_dem.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: not-called
+      against: 'Page 676 calls a machine for cooling only if Rpui_dispo is above 0. The test for 0 also stands in the figure for heating (p. 1753), so it may be no more than a standard line.'
+  power-at-rest-in-the-heat-at-the-source:
+    kind: contradiction
+    question: Does the heat at the source contain the power at rest?
+    where: Φrejet, pp. 1747, 1752 and 1757, against Eqs. 1332 to 1334, p. 820
+    options:
+      with-it:
+        says: Yes, all the electricity of the unit counts, as printed.
+      without-it:
+        says: No, only that of the compressor, as in sheet 8.23. This is not calculated here.
+        effect: not-calculated
+    chosen: with-it
+    because: The three figures print Pabs_LR. Nothing uses this result for the unit, whose fans are in sheet 16.18.
+    status: No official answer known.
+  greatest-power-for-the-tank:
+    kind: error
+    question: What is the greatest power that the exchanger of the tank gets?
+    where: Pmax = Qfou, pp. 1747, 1752 and 1757, with p. 1149
+    options:
+      full-load:
+        says: The power at full load. exchanger-of-a-tank-heater takes Pfou_pc_brut of heat-pump-at-full-load.
+      what-was-given:
+        says: The heat that was given, as printed. This is not calculated here.
+        effect: not-calculated
+    chosen: full-load
+    because: The exchanger needs this power to find the temperature at which the unit then works. The heat that was given follows only from that temperature, so the printed value comes too late.
+    status: No official answer known.
+  limit-of-the-air:
+    kind: contradiction
+    question: Is the heat limited by what the stale air can give?
+    where: The three boxes for full load, pp. 1743, 1748 and 1753, against Eqs. 1291 and 1292, p. 813
+    options:
+      no-limit:
+        says: No. Do not run heat-pump-extract-air-limit for this unit.
+      limited:
+        says: Yes, as for other machines on extracted air. The smaller of the two powers is given here as Pfou_pc_brut.
+        effect: elsewhere
+        in: caller
+    chosen: no-limit
+    because: >
+      The three figures print the heat at full load as COP times power and nothing more, and Table 403 lists neither this limit nor the lowest temperature of the air that it needs. For hot water the unit adds outdoor air for this very reason (p. 1736). Page 1742 lists the sections of sheet 8.23 that hold, and the one with the limit (8.23.3.7.2) is not among them.
+      Against it, for heating the unit has the stale air alone, and the result can be too good with little air. Page 1708 gives units of sheet 16.18 a limit of the rejected air, against frost.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: limited
+      against: 'Page 813 limits the power of every machine on extracted air, for heating, hot water and cooling. heat-pump-extract-air-limit does so for the other units of sheet 16.18.'
+  hot-water-before-cooling:
+    kind: contradiction
+    question: Which comes first in an hour with a demand for both, hot water or cooling?
+    where: Qreq_corr, p. 1748, against p. 667
+    options:
+      hot-water:
+        says: Hot water. Its cold then lowers the demand for cooling in the same hour.
+      cooling-alone:
+        says: Cooling, and the unit then makes no hot water in that hour. This is not calculated here.
+        effect: not-calculated
+    chosen: hot-water
+    because: >
+      The cooling subtracts what the hot water left, and takes the time that is left. Page 1742 names this as the special feature of the unit. Page 811 puts hot water first for every machine with several services.
+      Against it, p. 667 gives the cooling priority over heating and hot water alike, and p. 675 asks a machine for no hot water once it has cooled. That step comes before the cooling, so the condition is never met there.
+    status: Page 1748 settles it for this unit. No official answer known.
+  time-to-change-over:
+    kind: wording
+    question: Does the unit lose time to change from hot water to cooling?
+    where: RECS-REF, p. 1740, against Eq. 1294, p. 814
+    options:
+      no-time:
+        says: No. The time is 0 for this unit.
+      a-quarter:
+        says: A quarter of an hour, as in sheet 8.23. This is not calculated here.
+        effect: not-calculated
+    chosen: no-time
+    because: Table 403 gives the time as 0, and the figure for cooling has no term for it. The unit has a heat pump of its own for hot water.
+    status: The text itself settles it. No official answer known.
+  fan-for-the-added-air:
+    kind: gap
+    question: Is the electricity of the fan for the added outdoor air a part of Q_cons, and where is it counted?
+    where: Waux_pro, p. 1747, with Eq. 1960, p. 1163
+    options:
+      on-top:
+        says: It comes on top. Q_cons_sto holds both.
+      inside:
+        says: It is a part of Q_cons already.
+        sets:
+          Q_cons_sto: Q_cons
+    chosen: on-top
+    because: >
+      No term of Pabs_LR has this flow, and Eq. 1960 adds Waux_pro to the electricity of the heater. In sheet 8.23 Waux_pro is the power at rest, which Q_cons contains, and there we do not add it. Here it is another quantity with the same name.
+      Against it, p. 758 says that the measured power contains all or a part of the power that moves the air at the evaporator.
+    status: No official answer known.
+  runs-out-of-season:
+    kind: gap
+    question: Does the unit use its power at rest for heating and cooling outside their seasons?
+    where: The boxes for a machine without demand, pp. 1748 and 1753, with p. 819
+    options:
+      not-called:
+        says: No. The unit is not called for that service, and its results are 0.
+      in-every-hour:
+        says: Yes, in both runs of every hour. The power at rest is then counted twice.
+        effect: elsewhere
+        in: caller
+    chosen: not-called
+    because: Page 819 counts the power at rest for one service only, and lets the control of the generation decide. In mid-season it is in the run for hot water (p. 1743). When both are in season, it is in the run for heating, and in that for cooling only in an hour with a demand for cold (reading rest-of-a-reversible-machine of heat-pump-in-an-hour).
+    in_2012: Page 789 says that a machine is off outside its season and absorbs 0 then.
+    status: No official answer known.
+
+domain:
+  - { require: Q_req >= 0, because: 'it is an amount of heat or cold' }
+  - { require: en_service == 0 or en_service == 1, because: it is an indicator }
+  - { require: en_service == 1 or Q_req == 0, because: nothing is asked of a unit that is not called }
+  - { require: Q_dem >= 0 and (i_a_refroidi == 0 or i_a_refroidi == 1), because: the first is an amount of cold and the second an indicator }
+  - { require: "id_fonction != 'cooling' or en_service == 0 or i_a_refroidi == 0 or Q_dem == Q_req", because: a unit that is called is asked for the whole demand }
+  - { require: i_ecs_seule == 0 or i_ecs_seule == 1, because: it is an indicator }
+  - { require: R_puis_dispo >= 0 and R_puis_dispo <= 1, because: it is a part of the hour }
+  - { require: R_dim >= 1 and R_dim == floor(R_dim), because: it counts units }
+  - { require: phi_rejet_exp_ECS_h >= 0 and Qv_air_exterieur_add >= 0, because: 'the formulas that give them have 0 as the smallest value' }
+  - { require: theta_lim_am >= theta_lim_min and theta_lim_am <= theta_lim_max and theta_lim_av >= theta_lim_min and theta_lim_av <= theta_lim_max, because: 'bounds of p. 751. Table 403 has wider ones, which no air or water of a home reaches' }
+  - { require: Pfou_pc_brut > 0, because: 'the COP and the power absorbed at full load are both above 0' }
+  - { require: W_aux_0 >= 0, because: a unit at rest makes no electricity }
+  - { require: Pabs_pc > W_aux_0, because: 'the compressor uses power, and the COP of the compressor alone divides by it' }
+  - { require: D_eq >= 0 and D_fou0 > 0, because: 'both are times, and the cost of the starts divides by the second' }
+  - { require: LRcontmin_util > 0 and LRcontmin_util <= 1, because: 'it is a load, and the load for cycles divides by it' }
+  - { require: Ccp_util > 0, because: the unit gives heat at its minimum load }
+  - { require: LRcontmin_util < 1 or Ccp_util == 1, because: 'with 1 the smallest load is full load, and its COP is that of full load' }
+  - { require: LRcontmin_util * Pabs_pc > Ccp_util * W_aux_0, because: 'at its minimum load the unit must absorb more than at rest, or CCP_net has no meaning. W_aux_h can be smaller than W_aux_0, but data that break this rule are wrong in every hour. heat-pump-in-an-hour has the same rule' }
+
+properties:
+  - name: what is asked is given or still missing
+    zero: Q_fou + Q_rest - Q_req_h
+  - name: a unit that cools gives the heat of the rooms and its electricity to the air, and the cold from the hot water costs nothing
+    when: "id_fonction == 'cooling' and i_appel == 1"
+    zero: phi_rejet * one_hour - Q_cons - Q_fou + Q_fou_rejet_ECS
+  - name: heat from the air and electricity make the heat given
+    when: "id_fonction != 'cooling' and en_service == 1 and Pfou_LR >= Pabs_LR"
+    zero: Q_cons - phi_rejet * one_hour - Q_fou
+  - name: at full load for the whole hour the unit uses what the table says
+    when: LR == 1
+    zero: Q_cons - R_dim * Pabs_pc * one_hour
+  - name: at the minimum load the COP is the one that was measured there, if the whole power at rest counts
+    when: "LR == LRcontmin_util and W_aux_h == W_aux_0"
+    zero: eta_eff * Pabs_pc - Ccp_util * Pfou_pc_brut * (1 if LRcontmin_util < 1 else 1 / Ccp_util)
+  - name: a unit at rest uses only its power at rest, and leaves no cold
+    when: "Pfou_LR == 0"
+    true: "Pabs_LR == W_aux_h and phi_rejet_exp_ECS == 0 and tau_charge == 0 and eta_eff == 0 and W_aux_pro == 0"
+  - name: the power at rest of an hour is counted once over hot water and the service after it
+    when: "id_fonction == 'hot-water' and i_ecs_seule == 0"
+    zero: W_aux_h - tau_charge * W_aux_0
+  - name: when the unit only makes hot water its power at rest counts all hour
+    when: "id_fonction == 'hot-water' and i_ecs_seule == 1"
+    zero: W_aux_h - W_aux_0
+  - name: without time the unit uses nothing, and only the cold from the hot water is given
+    when: "id_fonction != 'hot-water' and R_puis_dispo == 0"
+    true: Pfou_LR == 0 and Q_cons == 0 and Q_fou == Q_fou_rejet_ECS
+  - name: past its limits the unit gives nothing of its own
+    when: "Lim_theta != 'none' and hors_am == 1 and hors_av == 1"
+    true: Pfou_LR == 0 and Q_rest == Q_req_corr
+  - name: one limit is enough to stop a unit of the kind either, and not one of the kind both
+    when: "hors_am != hors_av and Q_req_corr > 0 and (id_fonction == 'hot-water' or R_puis_dispo > 0)"
+    true: "(Pfou_LR == 0) == (Lim_theta == 'either')"
+  - name: a unit that is not called uses nothing
+    when: i_appel == 0
+    true: Q_cons == 0 and Q_fou == 0 and W_aux_pro == 0 and phi_rejet == 0
+  - name: the cold that the hot water leaves is less than its heat, and 60 % of the electricity of the compressor is the difference
+    when: "id_fonction == 'hot-water' and phi_rejet_exp_ECS > 0 and en_service == 1"
+    zero: 5 * (Q_fou - phi_rejet_exp_ECS) - 3 * R_dim * (Pcomp_LR + Pcompma_LR) * one_hour
+  - name: the cold from the hot water is used up to the demand
+    when: "id_fonction == 'cooling'"
+    true: Q_fou_rejet_ECS <= phi_rejet_exp_ECS_h and Q_fou_rejet_ECS <= Q_req_h and (Q_fou_rejet_ECS == phi_rejet_exp_ECS_h or Q_fou_rejet_ECS == Q_req_h)
+  - name: the electricity is counted under one use only
+    true: "Q_cef_1_50 + Q_cef_2_50 == (0 * Q_cons if id_fonction == 'hot-water' else Q_cons)"
+  - name: the fan for the outdoor air is counted with the hot water only
+    true: "Q_cons_sto - Q_cons == W_aux_pro and (W_aux_pro == 0 or id_fonction == 'hot-water')"
+  - name: hot water and heating do not see the cold from the hot water or the demand for cold
+    when: "id_fonction != 'cooling'"
+    scale: { by: '2', of: [phi_rejet_exp_ECS_h, Q_dem] }
+  - name: hot water does not depend on the time left, and heating and cooling not on the added air
+    when: "id_fonction != 'hot-water'"
+    scale: { by: '2', of: [Qv_air_exterieur_add] }
+  - name: hot water comes first, so the time that is left has no effect on it
+    when: "id_fonction == 'hot-water'"
+    scale: { by: '0.5', of: [R_puis_dispo] }
+  - name: twice the units for twice the demand
+    scale: { by: '2', of: [Q_req, Q_dem, R_dim, phi_rejet_exp_ECS_h, Qv_air_exterieur_add], grows: [Q_fou, Q_cons, Q_rest, phi_rejet, phi_rejet_exp_ECS, W_aux_pro, Q_cons_sto, Q_cef_1_50, Q_cef_2_50] }
+  - name: a unit of twice the size with twice the demand works in the same way
+    scale: { by: '2', of: [Q_req, Q_dem, Pabs_pc, Pfou_pc_brut, W_aux_0, phi_rejet_exp_ECS_h, Qv_air_exterieur_add], grows: [Q_fou, Q_cons, Q_rest, phi_rejet, phi_rejet_exp_ECS, W_aux_pro, Q_cons_sto, Q_cef_1_50, Q_cef_2_50] }
+  - name: only the ratio of the two times counts
+    scale: { by: '2', of: [D_eq, D_fou0] }
+  - name: more demand never lowers what is given, what is missing or the load
+    when: en_service == 1
+    rises: { by: '100', of: [Q_req, Q_dem], outputs: [Q_fou, Q_rest, tau_charge] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed.

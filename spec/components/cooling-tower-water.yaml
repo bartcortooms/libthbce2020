@@ -1,0 +1,164 @@
+id: cooling-tower-water
+title: Temperature of the water from a cooling tower
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.26.3.2, 8.26.3.3.2.2 and 8.26.3.3.3
+  sheet: 8.26 C_Gen_Sources amont des générateurs thermodynamiques
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A machine that cools a building can give its heat to water, which a cooling tower on the roof cools again. In a dry tower the water comes near the temperature of the outdoor air. In a wet tower some water evaporates, so it can come near the wet-bulb temperature, which is lower when the air is dry.
+  This component gives the temperature of the water that leaves the tower in one hour, and the temperature that the machine works with.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per tower and per hour, before the full-load performance of the machines, in the place of heat-pump-water-source. All machines on the tower get the same temperature (Eq. 1440, p. 926).
+  theta_amont goes to heat-pump-at-full-load. The table of the machine is that of cooling-machine-on-water-table for water. The electricity of the pumps and fans is in cooling-tower-electricity.
+  A tower serves machines that only cool (p. 927). A tower that cools a water loop uses θes_tour of this component as well (p. 643), and the rest of that sheet is in demand-on-heat-pumps-of-a-water-loop, balance-of-a-water-loop and cooling-tower-on-a-water-loop.
+
+indexes:
+  generator: { meaning: 'a cooling machine on this tower, or a number of equal ones that the method treats as one' }
+
+constants:
+  C_a: { unit: J/(kg*K), value: '1006', table: '243', page: 918, meaning: heat capacity of dry air }
+  C_v: { unit: J/(kg*K), value: '1830', table: '243', page: 918, meaning: heat capacity of water vapour }
+  C_e: { unit: J/(kg*K), value: '4180', table: '243', page: 918, meaning: 'heat capacity of water, printed Cpe in the table and Ce in the equations' }
+  H_fg: { unit: J/kg, value: '2500000', table: '243', page: 918, meaning: 'heat that evaporates a kilogram of water. The table prints J/kgK, a slip: Eq. 1430 adds it to a heat capacity times a temperature' }
+  B_sat: { unit: K, value: '4110.34', eq: '1428', page: 924, meaning: a number of the equation. The name is ours }
+  C_sat: { unit: K, value: '235.00', eq: '1428', page: 924, meaning: a number of the equation. The name is ours }
+  theta_ext_low: { unit: degC, value: '-50', basis: Ours. The coldest outdoor air that is accepted, meaning: limit of the domain }
+  theta_ext_high: { unit: degC, value: '60', basis: Ours. The warmest outdoor air that is accepted, meaning: limit of the domain }
+  we_low: { unit: '1', value: '-0.01', basis: Ours, meaning: 'limit of the domain, for the small negative values that outdoor-climate can give' }
+  we_high: { unit: '1', value: '0.1', basis: Ours, meaning: 'limit of the domain, in kg per kg. Saturated air of 50 °C holds less' }
+  theta_low: { unit: degC, value: '-100', basis: Ours. See the reason given with theta_as, meaning: a wet-bulb temperature that is certainly too low }
+  theta_high: { unit: degC, value: '100', basis: Ours. See the reason given with theta_as, meaning: a wet-bulb temperature that is certainly too high }
+
+functions:
+  omega_saturated:
+    of: { theta: degC }
+    unit: '1'
+    eq: '1428'
+    page: 924
+    is: 10 ** (-3) * exp(18.8161 - B_sat / (theta + C_sat))
+    meaning: 'water vapour in saturated air, in kg per kg of dry air. The first line of the system'
+  enthalpy:
+    of: { theta: degC, omega: '1' }
+    unit: J/kg
+    eq: 1428 and 1430
+    page: 924
+    is: C_a * theta + omega * (H_fg + C_v * theta)
+    meaning: 'enthalpy of moist air, per kg of dry air. The second line of the system and Eq. 1430, written once'
+
+inputs:
+  id_tour: { unit: choice, one_of: [wet, dry], meaning: 'type of tower, printed idtour: 1 is wet, 2 is dry (Table 243, p. 915)' }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air in this hour }
+  we: { unit: '1', from: outdoor-climate, meaning: 'kg of water vapour per kg of dry outdoor air, printed wext and ωext. No effect on a dry tower. Can come out slightly below 0, or above what the air can hold: the wet-bulb temperature is then slightly above that of the air. outdoor-climate has readings on both' }
+  delta_theta_tour: { unit: K, meaning: 'how much warmer the water that leaves the tower is than the wet-bulb temperature of the outdoor air, or than the air itself for a dry tower. It has no default (Table 243, p. 915)' }
+  theta_es_tour_consigne: { unit: degC, meaning: 'set temperature of the water that leaves the tower. The tower does not cool it further. It has no default (Table 243, p. 915)' }
+  delta_theta_Cond_FR: { unit: K, meaning: 'by how much the water warms in the machine when it cools rooms. 5 K by default (p. 925)' }
+  delta_theta_Evap_CH: { unit: K, meaning: 'by how much the water would cool in a machine that takes heat from it. 5 K by default (p. 925). No effect with machines that only cool rooms, for which the tower is meant' }
+
+state:
+  phi_rejet_gnr_previous:
+    unit: W
+    per: generator
+    from: [heat-pump-in-an-hour.phi_rejet, gas-absorption-heat-pump-in-an-hour.phi_rejet]
+    take: one
+    collect: { sum: run }
+    meaning: 'heat that the machine gave to the water in the hour before (Eq. 1338, p. 821, in Wh for the hour, the same number). Positive when it cools rooms. With such machines only, it has no effect: see the reading difference-after-an-hour-of-rest'
+    initial: { is: 0, because: 'A machine at rest gives 0. The note on p. 922 says the same for the first hour of a season, for ground water. Table 243 (pp. 914 and 917) describes this heat for captured water only, but Eq. 1452 needs it for a tower too' }
+
+equations:
+  theta_as:
+    unit: degC
+    eq: '1428, 1429, 1431'
+    page: 924
+    zero: >
+      enthalpy(theta_as, omega_saturated(theta_as)) - enthalpy(theta_ext, we)
+      - C_e * theta_as * (omega_saturated(theta_as) - we)
+    between: [theta_low, theta_high]
+    direction: rises
+    solvable: theta_ext > theta_ext_low and theta_ext < theta_ext_high and we > we_low and we < we_high
+    because: >
+      This is the third line of Eq. 1428 without its fraction, which has no value for saturated air. Equations 1429 and 1431 are the same three lines solved for the humidity first, so they give the same temperature.
+      At −100 °C the left side is negative within the whole domain, by at least 20 kJ/kg, and at 100 °C it is far above 0. In between it rises: the vapour that saturated air holds grows by at least 3.6 % for each degree, which counts at least 80 kJ per kg of vapour, against 2.35 kJ that go off.
+    meaning: 'wet-bulb temperature of the outdoor air, printed θ′as: that of air which has been saturated by evaporating water. Pages 917 and 924 call it that of the air which leaves the tower, for the same reason. The equations leave out the altitude and the heat of ice. Calculated for a dry tower too, but not used there'
+  theta_es_tour_cont: { unit: degC, eq: '1432, 1434', page: '924, 925', is: "(theta_as if id_tour == 'wet' else theta_ext) + delta_theta_tour", meaning: water that leaves the tower if it cools as far as it can }
+  theta_es_tour: { unit: degC, eq: '1433, 1435', page: '924, 925', is: 'max(theta_es_tour_cont, theta_es_tour_consigne)', meaning: 'water that leaves the tower and comes to the machine. The load of the machines and the heat of the hour before do not change it' }
+  phi_rejet: { unit: W, eq: '1404', page: 919, is: 'sum_over(generator, phi_rejet_gnr_previous)', meaning: heat given to the water by all machines in the hour before }
+  delta_theta_cond:
+    unit: K
+    basis: 'The two lines below Eq. 1436, p. 925, which have no number. For 0 the term of the equation itself'
+    is: -delta_theta_Evap_CH if phi_rejet < 0 else delta_theta_Cond_FR
+    meaning: how much warmer the water leaves the machine than it came
+  theta_amont: { unit: degC, eq: '1436, 1440', page: '925, 926', is: theta_es_tour + delta_theta_cond / 2, meaning: 'upstream temperature: the mean of the water that comes to the machine and leaves it' }
+
+outputs: [theta_as, theta_es_tour, theta_amont]
+
+readings:
+  difference-after-an-hour-of-rest:
+    kind: gap
+    question: Which difference applies if the machine rested in the hour before, or took heat from the water?
+    where: Eq. 1436 and the two lines below it, p. 925
+    options:
+      as-in-cooling:
+        says: That of a machine that cools, as in the equation. Only after an hour in which heat was taken from the water, the first line below it holds.
+      none:
+        says: None. The machine then works at the temperature of the water that comes from the tower.
+        sets:
+          delta_theta_cond: -delta_theta_Evap_CH if phi_rejet < 0 else (delta_theta_Cond_FR if phi_rejet > 0 else 0)
+      always-as-in-cooling:
+        says: That of a machine that cools, in every hour. The two lines below the equation are then not used.
+        sets:
+          delta_theta_cond: delta_theta_Cond_FR
+    chosen: as-in-cooling
+    because: >
+      Equation 1436 itself contains ΔθCond_FR, the difference in cooling. The two lines below define another symbol, ΔθCond, for heat below and above 0, and leave out 0. Page 927 says that towers serve cooling only, so no other difference can be meant. The third option therefore differs only for a use that is not foreseen. The machine warms the water in its first hour too, and the tables of performances are made for the mean of the water in and out (p. 770). Pumps that follow the load (Eq. 1449, p. 928) keep this difference the same at every load.
+      Against it, the sources in the ground have the same two lines, and there heat-pump-water-source takes no difference after a rest. But Eqs. 1427 and 1439 (pp. 923 and 925) contain ΔθCond, not ΔθCond_FR, and those sources heat as well. With 5 K the other option makes the source 2.5 K colder in the first hour of each run, which favours machines that start often.
+    in_2012: Equation 1282 (p. 876) has ΔθCond_FR, and no lines below it.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: none
+      against: 'The two lines below Eq. 1436 name only heat below and above 0, and the other sources of water have the same lines.'
+
+domain:
+  - { require: theta_ext > theta_ext_low and theta_ext < theta_ext_high, because: 'within these limits there is always one wet-bulb temperature between −100 and 100 °C. A dry tower does not need it, but it is calculated there too' }
+  - { require: we > we_low and we < we_high, because: 'it is in kg per kg of dry air, not in g. Air of 0 °C holds 0.004 at most and air of 35 °C 0.036' }
+  - { require: delta_theta_tour >= 0, because: 'Table 243, p. 915, starts at 0. A tower does not cool water below the temperature it gives its heat to' }
+  - { require: delta_theta_Cond_FR >= 0 and delta_theta_Evap_CH >= 0, because: 'the sign is in the equation' }
+
+properties:
+  - name: the enthalpy that the air gains is that of the water it takes up
+    zero: >
+      C_a * theta_as + omega_saturated(theta_as) * (H_fg + C_v * theta_as) - C_a * theta_ext - we * (H_fg + C_v * theta_ext)
+      - C_e * theta_as * (omega_saturated(theta_as) - we)
+  - name: never warmer than air that can take up water, never colder than air with too much of it
+    true: (theta_as - theta_ext) * (we - omega_saturated(theta_ext)) >= 0 * (theta_as - theta_ext)
+  - name: 'air of 30 °C with 10.6 g of water per kg (40 % humidity at sea level) has a wet-bulb temperature near 20 °C, where saturated air holds 14.8 g, as in tables of moist air'
+    when: omega_saturated(theta_ext) >= 0.0270 and omega_saturated(theta_ext) <= 0.0277 and we >= 0.0104 and we <= 0.0108
+    true: omega_saturated(theta_as) > 0.0143 and omega_saturated(theta_as) < 0.0154
+  - name: the water is never colder than what cools it, nor than the set temperature
+    true: "theta_es_tour >= theta_es_tour_consigne and (theta_es_tour >= theta_ext or id_tour == 'wet') and (theta_es_tour >= theta_as or id_tour == 'dry')"
+  - name: a machine that cools works halfway between the water that comes in and goes out
+    when: sum_over(generator, phi_rejet_gnr_previous) >= 0
+    zero: 2 * theta_amont - theta_es_tour - (theta_es_tour + delta_theta_Cond_FR)
+  - name: a machine that takes heat from the water sees colder water
+    when: sum_over(generator, phi_rejet_gnr_previous) < 0
+    zero: 2 * theta_amont - theta_es_tour - (theta_es_tour - delta_theta_Evap_CH)
+  - name: warmer air never gives colder water
+    rises: { by: '0.5', of: [theta_ext], outputs: [theta_as, theta_es_tour, theta_amont] }
+  - name: moister air never gives colder water
+    rises: { by: '0.001', of: [we], outputs: [theta_as, theta_es_tour, theta_amont] }
+  - name: only the direction of the heat counts
+    scale: { by: '3', of: [phi_rejet_gnr_previous] }
+
+accuracy:
+  absolute: '1e-6'
+  relative: 'yes'
+  basis: >
+    Find theta_as to 1e-7 K or better, by a search between the two limits, such as halving. Page 924 speaks of iteration without saying how. Putting the humidity of Eq. 1429 back into itself again and again does not work: it can jump away and settle at thousands of kilograms of water per kilogram of air.

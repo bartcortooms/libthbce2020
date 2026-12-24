@@ -1,0 +1,4912 @@
+{
+ "component": "energy-of-a-generation-by-group",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-01-ordinary-10-1-10",
+   "origin": "independent-reading",
+   "why": "Gas boiler and heat pump, three uses, two groups, winter and summer hour",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     5200,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     3380,
+     1820
+    ],
+    "Q_cef_gen": 5200
+   }
+  },
+  {
+   "id": "reader-01-ordinary-10-1-50",
+   "origin": "independent-reading",
+   "why": "Gas boiler and heat pump, three uses, two groups, winter and summer hour",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     900
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     585,
+     315
+    ],
+    "Q_cef_gen": 900
+   }
+  },
+  {
+   "id": "reader-01-ordinary-10-1-50-only-hp",
+   "origin": "independent-reading",
+   "why": "One heat pump alone, Eqs. 1487 to 1491",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     900
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     585,
+     315
+    ]
+   }
+  },
+  {
+   "id": "reader-01-ordinary-10-3-10",
+   "origin": "independent-reading",
+   "why": "Gas boiler and heat pump, three uses, two groups, winter and summer hour",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     1300,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.45,
+     0.55
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     585,
+     715
+    ],
+    "Q_cef_gen": 1300
+   }
+  },
+  {
+   "id": "reader-01-ordinary-4500-2-50",
+   "origin": "independent-reading",
+   "why": "Gas boiler and heat pump, three uses, two groups, winter and summer hour",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     0,
+     1400
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.3,
+     0.7
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     420,
+     980
+    ],
+    "Q_cef_gen": 1400
+   }
+  },
+  {
+   "id": "reader-01-ordinary-4500-2-50-only-hp",
+   "origin": "independent-reading",
+   "why": "One heat pump alone, Eqs. 1487 to 1491",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     1400
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.3,
+     0.7
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     420,
+     980
+    ]
+   }
+  },
+  {
+   "id": "reader-01-ordinary-4500-3-10",
+   "origin": "independent-reading",
+   "why": "Gas boiler and heat pump, three uses, two groups, winter and summer hour",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     1700,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.25,
+     0.75
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     425,
+     1275
+    ],
+    "Q_cef_gen": 1700
+   }
+  },
+  {
+   "id": "reader-02-hour-month-limit-744-1-10",
+   "origin": "independent-reading",
+   "why": "Hours 744 and 745, the last of January and the first of February",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     4100
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     2665,
+     1435
+    ],
+    "Q_cef_gen": 4100
+   }
+  },
+  {
+   "id": "reader-02-hour-month-limit-744-1-50",
+   "origin": "independent-reading",
+   "why": "Hours 744 and 745, the last of January and the first of February",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     30
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     19.5,
+     10.5
+    ],
+    "Q_cef_gen": 30
+   }
+  },
+  {
+   "id": "reader-02-hour-month-limit-744-3-10",
+   "origin": "independent-reading",
+   "why": "Hours 744 and 745, the last of January and the first of February",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     600
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.45,
+     0.55
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     270,
+     330
+    ],
+    "Q_cef_gen": 600
+   }
+  },
+  {
+   "id": "reader-02-hour-month-limit-745-1-10",
+   "origin": "independent-reading",
+   "why": "Hours 744 and 745, the last of January and the first of February",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     3300
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.2,
+     0.8
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     660,
+     2640
+    ],
+    "Q_cef_gen": 3300
+   }
+  },
+  {
+   "id": "reader-02-hour-month-limit-745-1-50",
+   "origin": "independent-reading",
+   "why": "Hours 744 and 745, the last of January and the first of February",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     25
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.2,
+     0.8
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     5,
+     20
+    ],
+    "Q_cef_gen": 25
+   }
+  },
+  {
+   "id": "reader-02-hour-month-limit-745-3-10",
+   "origin": "independent-reading",
+   "why": "Hours 744 and 745, the last of January and the first of February",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     750
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     487.5,
+     262.5
+    ],
+    "Q_cef_gen": 750
+   }
+  },
+  {
+   "id": "reader-03-network-column-1-100-1-20",
+   "origin": "independent-reading",
+   "why": "Oil, wood, network heat and cold",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     2100,
+     0,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     1365,
+     735
+    ],
+    "Q_cef_gen": 2100
+   }
+  },
+  {
+   "id": "reader-03-network-column-1-100-1-40",
+   "origin": "independent-reading",
+   "why": "Oil, wood, network heat and cold",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     3700,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     2405,
+     1295
+    ],
+    "Q_cef_gen": 3700
+   }
+  },
+  {
+   "id": "reader-03-network-column-1-100-1-50",
+   "origin": "independent-reading",
+   "why": "Oil, wood, network heat and cold",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     55,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     35.75,
+     19.25
+    ],
+    "Q_cef_gen": 55
+   }
+  },
+  {
+   "id": "reader-03-network-column-1-100-1-60",
+   "origin": "independent-reading",
+   "why": "Oil, wood, network heat and cold",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     0,
+     2600
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     1690,
+     910
+    ],
+    "Q_cef_gen": 2600
+   }
+  },
+  {
+   "id": "reader-03-network-column-1-100-2-60",
+   "origin": "independent-reading",
+   "why": "Oil, wood, network heat and cold",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     0,
+     0,
+     1100
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.2,
+     0.8
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     220,
+     880
+    ],
+    "Q_cef_gen": 1100
+   }
+  },
+  {
+   "id": "reader-03-network-column-1-100-3-20",
+   "origin": "independent-reading",
+   "why": "Oil, wood, network heat and cold",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     400,
+     0,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.45,
+     0.55
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     180,
+     220
+    ],
+    "Q_cef_gen": 400
+   }
+  },
+  {
+   "id": "reader-03-network-column-1-100-3-60",
+   "origin": "independent-reading",
+   "why": "Oil, wood, network heat and cold",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     0,
+     0,
+     900
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.45,
+     0.55
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     405,
+     495
+    ],
+    "Q_cef_gen": 900
+   }
+  },
+  {
+   "id": "reader-06-coal-undefined-50-1-10",
+   "origin": "independent-reading",
+   "why": "Coal has no coefficient in Tableau 251",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     700
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     455,
+     245
+    ],
+    "Q_cef_gen": 700
+   }
+  },
+  {
+   "id": "reader-06-coal-undefined-50-1-30",
+   "origin": "independent-reading",
+   "why": "Coal has no coefficient in Tableau 251",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     2800,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     1820,
+     980
+    ],
+    "Q_cef_gen": 2800
+   }
+  },
+  {
+   "id": "reader-06-coal-undefined-50-3-10",
+   "origin": "independent-reading",
+   "why": "Coal has no coefficient in Tableau 251",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     0,
+     350
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.45,
+     0.55
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     157.5,
+     192.5
+    ],
+    "Q_cef_gen": 350
+   }
+  },
+  {
+   "id": "reader-08-water-loop-30-1-10",
+   "origin": "independent-reading",
+   "why": "Water loop generators, one of A and two of B, heating and cooling (1484, 1485, 1490, 1491)",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     4000,
+     0,
+     0,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     2600,
+     1400
+    ],
+    "Q_cef_gen": 4000
+   }
+  },
+  {
+   "id": "reader-08-water-loop-30-1-50",
+   "origin": "independent-reading",
+   "why": "Water loop generators, one of A and two of B, heating and cooling (1484, 1485, 1490, 1491)",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     310,
+     270,
+     150
+    ],
+    "Q_cef_BE": [
+     310,
+     420
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     310,
+     420
+    ],
+    "Q_cef_gen": 730
+   }
+  },
+  {
+   "id": "reader-08-water-loop-30-1-50-only-loopA",
+   "origin": "independent-reading",
+   "why": "One heat pump alone, Eqs. 1487 to 1491",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     310
+    ],
+    "Q_cef_BE": [
+     310,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     310,
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-08-water-loop-30-1-50-only-loopB1",
+   "origin": "independent-reading",
+   "why": "One heat pump alone, Eqs. 1487 to 1491",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     270
+    ],
+    "Q_cef_BE": [
+     0,
+     270
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     0,
+     270
+    ]
+   }
+  },
+  {
+   "id": "reader-08-water-loop-30-1-50-only-loopB2",
+   "origin": "independent-reading",
+   "why": "One heat pump alone, Eqs. 1487 to 1491",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     150
+    ],
+    "Q_cef_BE": [
+     0,
+     150
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     0,
+     150
+    ]
+   }
+  },
+  {
+   "id": "reader-08-water-loop-30-3-10",
+   "origin": "independent-reading",
+   "why": "Water loop generators, one of A and two of B, heating and cooling (1484, 1485, 1490, 1491)",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     800,
+     0,
+     0,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.45,
+     0.55
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     360,
+     440
+    ],
+    "Q_cef_gen": 800
+   }
+  },
+  {
+   "id": "reader-08-water-loop-4600-1-50",
+   "origin": "independent-reading",
+   "why": "Water loop generators, one of A and two of B, heating and cooling (1484, 1485, 1490, 1491)",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     0,
+     40,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     40
+    ],
+    "Rat_bes": [
+     0.2,
+     0.8
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     0,
+     40
+    ],
+    "Q_cef_gen": 40
+   }
+  },
+  {
+   "id": "reader-08-water-loop-4600-1-50-only-loopB1",
+   "origin": "independent-reading",
+   "why": "One heat pump alone, Eqs. 1487 to 1491",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     40
+    ],
+    "Q_cef_BE": [
+     0,
+     40
+    ],
+    "Rat_bes": [
+     0.2,
+     0.8
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     0,
+     40
+    ]
+   }
+  },
+  {
+   "id": "reader-08-water-loop-4600-2-50",
+   "origin": "independent-reading",
+   "why": "Water loop generators, one of A and two of B, heating and cooling (1484, 1485, 1490, 1491)",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     0,
+     420,
+     380,
+     0
+    ],
+    "Q_cef_BE": [
+     420,
+     380
+    ],
+    "Rat_bes": [
+     0.55,
+     0.45
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     420,
+     380
+    ],
+    "Q_cef_gen": 800
+   }
+  },
+  {
+   "id": "reader-08-water-loop-4600-2-50-only-loopA",
+   "origin": "independent-reading",
+   "why": "One heat pump alone, Eqs. 1487 to 1491",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     420
+    ],
+    "Q_cef_BE": [
+     420,
+     0
+    ],
+    "Rat_bes": [
+     0.55,
+     0.45
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     420,
+     0
+    ]
+   }
+  },
+  {
+   "id": "reader-08-water-loop-4600-2-50-only-loopB1",
+   "origin": "independent-reading",
+   "why": "One heat pump alone, Eqs. 1487 to 1491",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     380
+    ],
+    "Q_cef_BE": [
+     0,
+     380
+    ],
+    "Rat_bes": [
+     0.55,
+     0.45
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     0,
+     380
+    ]
+   }
+  },
+  {
+   "id": "reader-08-water-loop-4600-3-10",
+   "origin": "independent-reading",
+   "why": "Water loop generators, one of A and two of B, heating and cooling (1484, 1485, 1490, 1491)",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     500,
+     0,
+     0,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     325,
+     175
+    ],
+    "Q_cef_gen": 500
+   }
+  },
+  {
+   "id": "reader-09-water-loop-not-in-gen-30-1-10",
+   "origin": "independent-reading",
+   "why": "Same",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     4000
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     2600,
+     1400
+    ]
+   }
+  },
+  {
+   "id": "reader-09-water-loop-not-in-gen-30-3-10",
+   "origin": "independent-reading",
+   "why": "Same",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     800
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.45,
+     0.55
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     360,
+     440
+    ]
+   }
+  },
+  {
+   "id": "reader-09-water-loop-not-in-gen-4600-3-10",
+   "origin": "independent-reading",
+   "why": "Same",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     500
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     325,
+     175
+    ]
+   }
+  },
+  {
+   "id": "reader-10-only-water-loop-31-1-50",
+   "origin": "independent-reading",
+   "why": "Bracket of 1484 is zero: the ratios have no influence",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     600,
+     200
+    ],
+    "Q_cef_BE": [
+     600,
+     200
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     600,
+     200
+    ],
+    "Q_cef_gen": 800
+   }
+  },
+  {
+   "id": "reader-12-loop-hot-water-printed-32-1-10",
+   "origin": "independent-reading",
+   "why": "Water loop generator that makes hot water",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     1000,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     650,
+     350
+    ],
+    "Q_cef_gen": 1000
+   }
+  },
+  {
+   "id": "reader-12-loop-hot-water-printed-32-1-50",
+   "origin": "independent-reading",
+   "why": "Water loop generator that makes hot water",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     300
+    ],
+    "Q_cef_BE": [
+     300,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     300,
+     0
+    ],
+    "Q_cef_gen": 300
+   }
+  },
+  {
+   "id": "reader-12-loop-hot-water-printed-32-3-10",
+   "origin": "independent-reading",
+   "why": "Water loop generator that makes hot water",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     900,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.45,
+     0.55
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     405,
+     495
+    ],
+    "Q_cef_gen": 900
+   }
+  },
+  {
+   "id": "reader-12-loop-hot-water-printed-32-3-50",
+   "origin": "independent-reading",
+   "why": "Water loop generator that makes hot water",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     0,
+     240
+    ],
+    "Q_cef_BE": [
+     240,
+     0
+    ],
+    "Rat_bes": [
+     0.45,
+     0.55
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     108,
+     132
+    ],
+    "Q_cef_gen": 240
+   }
+  },
+  {
+   "id": "reader-14-loop-hot-water-own-group-32-1-10",
+   "origin": "independent-reading",
+   "why": "Same",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     1000,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     650,
+     350
+    ],
+    "Q_cef_gen": 1000
+   }
+  },
+  {
+   "id": "reader-14-loop-hot-water-own-group-32-1-50",
+   "origin": "independent-reading",
+   "why": "Same",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     300
+    ],
+    "Q_cef_BE": [
+     300,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     300,
+     0
+    ],
+    "Q_cef_gen": 300
+   }
+  },
+  {
+   "id": "reader-14-loop-hot-water-own-group-32-3-10",
+   "origin": "independent-reading",
+   "why": "Same",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     900,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.45,
+     0.55
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     405,
+     495
+    ],
+    "Q_cef_gen": 900
+   },
+   "readings": {
+    "hot-water-from-a-water-loop": "its-own-group"
+   }
+  },
+  {
+   "id": "reader-14-loop-hot-water-own-group-32-3-50",
+   "origin": "independent-reading",
+   "why": "Same",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     0,
+     240
+    ],
+    "Q_cef_BE": [
+     240,
+     0
+    ],
+    "Rat_bes": [
+     0.45,
+     0.55
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     240,
+     0
+    ],
+    "Q_cef_gen": 240
+   },
+   "readings": {
+    "hot-water-from-a-water-loop": "its-own-group"
+   }
+  },
+  {
+   "id": "reader-16-no-need-ratios-one-60-1-10",
+   "origin": "independent-reading",
+   "why": "Same",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     80
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.4,
+     0.6
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     32,
+     48
+    ],
+    "Q_cef_gen": 80
+   }
+  },
+  {
+   "id": "reader-16-no-need-ratios-one-60-3-10",
+   "origin": "independent-reading",
+   "why": "Same",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     500
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.45,
+     0.55
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     225,
+     275
+    ],
+    "Q_cef_gen": 500
+   }
+  },
+  {
+   "id": "reader-16-no-need-ratios-one-61-1-10",
+   "origin": "independent-reading",
+   "why": "Same",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     2000
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     1300,
+     700
+    ],
+    "Q_cef_gen": 2000
+   }
+  },
+  {
+   "id": "reader-16-no-need-ratios-one-61-3-10",
+   "origin": "independent-reading",
+   "why": "Same",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     300
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.45,
+     0.55
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     135,
+     165
+    ],
+    "Q_cef_gen": 300
+   }
+  },
+  {
+   "id": "reader-17-one-group-takes-all-10-1-10",
+   "origin": "independent-reading",
+   "why": "Limit: ratios 1 and 0",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     5200,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     1.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     5200,
+     0
+    ],
+    "Q_cef_gen": 5200
+   }
+  },
+  {
+   "id": "reader-17-one-group-takes-all-10-1-50",
+   "origin": "independent-reading",
+   "why": "Limit: ratios 1 and 0",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     900
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     1.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     900,
+     0
+    ],
+    "Q_cef_gen": 900
+   }
+  },
+  {
+   "id": "reader-17-one-group-takes-all-10-3-10",
+   "origin": "independent-reading",
+   "why": "Limit: ratios 1 and 0",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     1300,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     1.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     1300,
+     0
+    ],
+    "Q_cef_gen": 1300
+   }
+  },
+  {
+   "id": "reader-17-one-group-takes-all-4500-2-50",
+   "origin": "independent-reading",
+   "why": "Limit: ratios 1 and 0",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     0,
+     1400
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     1.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     1400,
+     0
+    ],
+    "Q_cef_gen": 1400
+   }
+  },
+  {
+   "id": "reader-17-one-group-takes-all-4500-3-10",
+   "origin": "independent-reading",
+   "why": "Limit: ratios 1 and 0",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     1700,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     1.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     1700,
+     0
+    ],
+    "Q_cef_gen": 1700
+   }
+  },
+  {
+   "id": "reader-19-hour-0-left-out-0-1-10",
+   "origin": "independent-reading",
+   "why": "First and last hour, and an hour 0",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     650,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.2,
+     0.8
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     130,
+     520
+    ],
+    "Q_cef_gen": 650
+   }
+  },
+  {
+   "id": "reader-19-hour-0-left-out-0-1-50",
+   "origin": "independent-reading",
+   "why": "First and last hour, and an hour 0",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     70
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.2,
+     0.8
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     14,
+     56
+    ],
+    "Q_cef_gen": 70
+   }
+  },
+  {
+   "id": "reader-19-hour-0-left-out-0-3-10",
+   "origin": "independent-reading",
+   "why": "First and last hour, and an hour 0",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     110,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.2,
+     0.8
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     22,
+     88
+    ],
+    "Q_cef_gen": 110
+   }
+  },
+  {
+   "id": "reader-19-hour-0-left-out-1-1-10",
+   "origin": "independent-reading",
+   "why": "First and last hour, and an hour 0",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     1500,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     975,
+     525
+    ],
+    "Q_cef_gen": 1500
+   }
+  },
+  {
+   "id": "reader-19-hour-0-left-out-1-1-50",
+   "origin": "independent-reading",
+   "why": "First and last hour, and an hour 0",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     140
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     91,
+     49
+    ],
+    "Q_cef_gen": 140
+   }
+  },
+  {
+   "id": "reader-19-hour-0-left-out-1-3-10",
+   "origin": "independent-reading",
+   "why": "First and last hour, and an hour 0",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     200,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.45,
+     0.55
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     90,
+     110
+    ],
+    "Q_cef_gen": 200
+   }
+  },
+  {
+   "id": "reader-19-hour-0-left-out-8760-1-10",
+   "origin": "independent-reading",
+   "why": "First and last hour, and an hour 0",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     1800,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.45,
+     0.55
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     810,
+     990
+    ],
+    "Q_cef_gen": 1800
+   }
+  },
+  {
+   "id": "reader-19-hour-0-left-out-8760-1-50",
+   "origin": "independent-reading",
+   "why": "First and last hour, and an hour 0",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     190
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.45,
+     0.55
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     85.5,
+     104.5
+    ],
+    "Q_cef_gen": 190
+   }
+  },
+  {
+   "id": "reader-19-hour-0-left-out-8760-3-10",
+   "origin": "independent-reading",
+   "why": "First and last hour, and an hour 0",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     260,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     169,
+     91
+    ],
+    "Q_cef_gen": 260
+   }
+  },
+  {
+   "id": "reader-21-tank-in-generation-10-1-10",
+   "origin": "independent-reading",
+   "why": "Electric back-up of a storage tank",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     5200,
+     0,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     3380,
+     1820
+    ],
+    "Q_cef_gen": 5200
+   }
+  },
+  {
+   "id": "reader-21-tank-in-generation-10-1-50",
+   "origin": "independent-reading",
+   "why": "Electric back-up of a storage tank",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     900,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     585,
+     315
+    ],
+    "Q_cef_gen": 900
+   }
+  },
+  {
+   "id": "reader-21-tank-in-generation-10-3-10",
+   "origin": "independent-reading",
+   "why": "Electric back-up of a storage tank",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     1300,
+     0,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.45,
+     0.55
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     585,
+     715
+    ],
+    "Q_cef_gen": 1300
+   }
+  },
+  {
+   "id": "reader-21-tank-in-generation-10-3-50",
+   "origin": "independent-reading",
+   "why": "Electric back-up of a storage tank",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     0,
+     0,
+     350
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.45,
+     0.55
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     157.5,
+     192.5
+    ],
+    "Q_cef_gen": 350
+   }
+  },
+  {
+   "id": "reader-21-tank-in-generation-4500-2-50",
+   "origin": "independent-reading",
+   "why": "Electric back-up of a storage tank",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     0,
+     1400,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.3,
+     0.7
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     420,
+     980
+    ],
+    "Q_cef_gen": 1400
+   }
+  },
+  {
+   "id": "reader-21-tank-in-generation-4500-3-10",
+   "origin": "independent-reading",
+   "why": "Electric back-up of a storage tank",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     1700,
+     0,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.25,
+     0.75
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     425,
+     1275
+    ],
+    "Q_cef_gen": 1700
+   }
+  },
+  {
+   "id": "reader-21-tank-in-generation-4500-3-50",
+   "origin": "independent-reading",
+   "why": "Electric back-up of a storage tank",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     0,
+     0,
+     290
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.25,
+     0.75
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     72.5,
+     217.5
+    ],
+    "Q_cef_gen": 290
+   }
+  },
+  {
+   "id": "reader-23-auxiliaries-70-1-50",
+   "origin": "independent-reading",
+   "why": "Auxiliaries in two months: they stay with the generator and reach no generation or group total",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     1000
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     650,
+     350
+    ],
+    "Q_cef_gen": 1000
+   }
+  },
+  {
+   "id": "reader-23-auxiliaries-70-3-50",
+   "origin": "independent-reading",
+   "why": "Auxiliaries in two months: they stay with the generator and reach no generation or group total",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     400
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.45,
+     0.55
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     180,
+     220
+    ],
+    "Q_cef_gen": 400
+   }
+  },
+  {
+   "id": "reader-23-auxiliaries-4700-2-50",
+   "origin": "independent-reading",
+   "why": "Auxiliaries in two months: they stay with the generator and reach no generation or group total",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     800
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.2,
+     0.8
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     160,
+     640
+    ],
+    "Q_cef_gen": 800
+   }
+  },
+  {
+   "id": "reader-23-auxiliaries-4700-3-50",
+   "origin": "independent-reading",
+   "why": "Auxiliaries in two months: they stay with the generator and reach no generation or group total",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     250
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.45,
+     0.55
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     112.5,
+     137.5
+    ],
+    "Q_cef_gen": 250
+   }
+  },
+  {
+   "id": "reader-24-efficiency-without-consumption-80-1-10",
+   "origin": "independent-reading",
+   "why": "Idle generator and uses without consumption",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     1200,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.65,
+     0.35
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     780,
+     420
+    ],
+    "Q_cef_gen": 1200
+   }
+  },
+  {
+   "id": "reader-25-ratios-change-by-hour-90-1-10",
+   "origin": "independent-reading",
+   "why": "Sharing hour by hour: A gets 1200 Wh, not half of 4000",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     1000
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.9,
+     0.1
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     900,
+     100
+    ],
+    "Q_cef_gen": 1000
+   }
+  },
+  {
+   "id": "reader-25-ratios-change-by-hour-91-1-10",
+   "origin": "independent-reading",
+   "why": "Sharing hour by hour: A gets 1200 Wh, not half of 4000",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     3000
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.1,
+     0.9
+    ]
+   },
+   "expect": {
+    "Q_cef_gen_gr": [
+     300,
+     2700
+    ],
+    "Q_cef_gen": 3000
+   }
+  },
+  {
+   "id": "one-group",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     1800
+    ],
+    "Rat_bes": [
+     1
+    ],
+    "Q_cef_BE": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 1800,
+    "Q_cef_gen_gr": [
+     1800
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "gas-of-a-shared-boiler",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     4000
+    ],
+    "Rat_bes": [
+     0.25,
+     0.75
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 4000,
+    "Q_cef_gen_gr": [
+     1000,
+     3000
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "two-boilers-for-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     3000,
+     1000
+    ],
+    "Rat_bes": [
+     0.5,
+     0.5,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 4000,
+    "Q_cef_gen_gr": [
+     2000,
+     2000,
+     0
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "cold-from-a-network",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     900
+    ],
+    "Rat_bes": [
+     0.2,
+     0.3,
+     0.5
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 900,
+    "Q_cef_gen_gr": [
+     180,
+     270,
+     450
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "nothing-used",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0
+    ],
+    "Rat_bes": [
+     0.25,
+     0.75
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 0,
+    "Q_cef_gen_gr": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "no-heater",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [],
+    "Rat_bes": [
+     0.25,
+     0.75
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 0,
+    "Q_cef_gen_gr": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "heat-pumps-on-a-loop",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     1000,
+     300,
+     100
+    ],
+    "Rat_bes": [
+     0.25,
+     0.75
+    ],
+    "Q_cef_BE": [
+     300,
+     100
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 1400,
+    "Q_cef_gen_gr": [
+     550,
+     850
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 400
+   }
+  },
+  {
+   "id": "heat-pumps-on-a-loop-that-cool",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     1000,
+     300,
+     100
+    ],
+    "Rat_bes": [
+     0.25,
+     0.75
+    ],
+    "Q_cef_BE": [
+     300,
+     100
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 1400,
+    "Q_cef_gen_gr": [
+     550,
+     850
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 400
+   }
+  },
+  {
+   "id": "only-heat-pumps-on-a-loop",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     300,
+     100
+    ],
+    "Rat_bes": [
+     0.25,
+     0.75
+    ],
+    "Q_cef_BE": [
+     300,
+     100
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 400,
+    "Q_cef_gen_gr": [
+     300,
+     100
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 400
+   }
+  },
+  {
+   "id": "one-machine-on-a-loop",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     100
+    ],
+    "Rat_bes": [
+     0.25,
+     0.75
+    ],
+    "Q_cef_BE": [
+     0,
+     100
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 100,
+    "Q_cef_gen_gr": [
+     0,
+     100
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 100
+   }
+  },
+  {
+   "id": "hot-water-from-a-loop",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     1000,
+     300,
+     100
+    ],
+    "Rat_bes": [
+     0.25,
+     0.75
+    ],
+    "Q_cef_BE": [
+     300,
+     100
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 1400,
+    "Q_cef_gen_gr": [
+     350,
+     1050
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 400
+   }
+  },
+  {
+   "id": "refused-no-group",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     1000
+    ],
+    "Rat_bes": [],
+    "Q_cef_BE": []
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-shares-below-1",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     1000
+    ],
+    "Rat_bes": [
+     0.25,
+     0.7
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-shares-above-1",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     1000
+    ],
+    "Rat_bes": [
+     0.25,
+     0.8
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-share",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     1000
+    ],
+    "Rat_bes": [
+     -0.25,
+     1.25
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-share-above-1-with-a-negative-one",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     1000
+    ],
+    "Rat_bes": [
+     1.5,
+     -0.5
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-energy",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     -1,
+     1000
+    ],
+    "Rat_bes": [
+     0.25,
+     0.75
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-energy-on-the-loop",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     1000
+    ],
+    "Rat_bes": [
+     0.25,
+     0.75
+    ],
+    "Q_cef_BE": [
+     -1,
+     0
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-on-the-loop-than-in-all",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     300
+    ],
+    "Rat_bes": [
+     0.25,
+     0.75
+    ],
+    "Q_cef_BE": [
+     300,
+     100
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     251
+    ],
+    "Rat_bes": [
+     1
+    ],
+    "Q_cef_BE": [
+     251
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 251,
+    "Q_cef_gen_gr": [
+     251
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 251
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     7873,
+     0,
+     2001
+    ],
+    "Rat_bes": [
+     0.44,
+     0.18,
+     0.38
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 9874,
+    "Q_cef_gen_gr": [
+     4344.56,
+     1777.32,
+     3752.12
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     0,
+     4108,
+     723
+    ],
+    "Rat_bes": [
+     1
+    ],
+    "Q_cef_BE": [
+     723
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 4831,
+    "Q_cef_gen_gr": [
+     4831
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 723
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     0
+    ],
+    "Rat_bes": [
+     1
+    ],
+    "Q_cef_BE": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 0,
+    "Q_cef_gen_gr": [
+     0
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     6564
+    ],
+    "Rat_bes": [
+     0.04,
+     0.1,
+     0.85,
+     0.01
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 6564,
+    "Q_cef_gen_gr": [
+     262.56,
+     656.4,
+     5579.4,
+     65.64
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     0,
+     4691,
+     4458
+    ],
+    "Rat_bes": [
+     0.18,
+     0.43,
+     0.01,
+     0.38
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 9149,
+    "Q_cef_gen_gr": [
+     1646.82,
+     3934.07,
+     91.49,
+     3476.62
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     7339,
+     3422
+    ],
+    "Rat_bes": [
+     0.04,
+     0.01,
+     0.26,
+     0.61,
+     0.08
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 10761,
+    "Q_cef_gen_gr": [
+     430.44,
+     107.61,
+     2797.86,
+     6564.21,
+     860.88
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     6175
+    ],
+    "Rat_bes": [
+     0.33,
+     0.67,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 6175,
+    "Q_cef_gen_gr": [
+     2037.75,
+     4137.25,
+     0
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     6334
+    ],
+    "Rat_bes": [
+     0.32,
+     0.6,
+     0.08
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 6334,
+    "Q_cef_gen_gr": [
+     2026.88,
+     3800.4,
+     506.72
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     0,
+     3821
+    ],
+    "Rat_bes": [
+     0.26,
+     0.36,
+     0.38
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 3821,
+    "Q_cef_gen_gr": [
+     993.46,
+     1375.56,
+     1451.98
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     0
+    ],
+    "Rat_bes": [
+     0.11,
+     0.28,
+     0.61
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 0,
+    "Q_cef_gen_gr": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     612,
+     0,
+     7964
+    ],
+    "Rat_bes": [
+     0.08,
+     0.36,
+     0.56
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 8576,
+    "Q_cef_gen_gr": [
+     686.08,
+     3087.36,
+     4802.56
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     676
+    ],
+    "Rat_bes": [
+     0.24,
+     0.41,
+     0.29,
+     0.06
+    ],
+    "Q_cef_BE": [
+     0,
+     676,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 676,
+    "Q_cef_gen_gr": [
+     0,
+     676,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 676
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     3015,
+     0
+    ],
+    "Rat_bes": [
+     0.02,
+     0.16,
+     0,
+     0.07,
+     0.75
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 3015,
+    "Q_cef_gen_gr": [
+     60.3,
+     482.4,
+     0,
+     211.05,
+     2261.25
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     0,
+     6164,
+     0,
+     795,
+     815,
+     95
+    ],
+    "Rat_bes": [
+     0,
+     0.26,
+     0.25,
+     0.49,
+     0
+    ],
+    "Q_cef_BE": [
+     795,
+     815,
+     95,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 7869,
+    "Q_cef_gen_gr": [
+     795,
+     2417.64,
+     1636,
+     3020.36,
+     0
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 1705
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     8910,
+     0,
+     6431
+    ],
+    "Rat_bes": [
+     0.92,
+     0.08
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 15341,
+    "Q_cef_gen_gr": [
+     14113.72,
+     1227.28
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     5462,
+     0,
+     2883
+    ],
+    "Rat_bes": [
+     0.05,
+     0.17,
+     0.78
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 8345,
+    "Q_cef_gen_gr": [
+     417.25,
+     1418.65,
+     6509.1
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     751
+    ],
+    "Rat_bes": [
+     1
+    ],
+    "Q_cef_BE": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 751,
+    "Q_cef_gen_gr": [
+     751
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     3058
+    ],
+    "Rat_bes": [
+     0.7,
+     0.3
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 3058,
+    "Q_cef_gen_gr": [
+     2140.6,
+     917.4
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     6051,
+     0
+    ],
+    "Rat_bes": [
+     1
+    ],
+    "Q_cef_BE": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 6051,
+    "Q_cef_gen_gr": [
+     6051
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     8044,
+     1553
+    ],
+    "Rat_bes": [
+     1
+    ],
+    "Q_cef_BE": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 9597,
+    "Q_cef_gen_gr": [
+     9597
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     0,
+     0,
+     6123
+    ],
+    "Rat_bes": [
+     0.54,
+     0.1,
+     0.36
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 6123,
+    "Q_cef_gen_gr": [
+     3306.42,
+     612.3,
+     2204.28
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     85,
+     99
+    ],
+    "Rat_bes": [
+     0.26,
+     0.59,
+     0.15
+    ],
+    "Q_cef_BE": [
+     85,
+     0,
+     99
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 184,
+    "Q_cef_gen_gr": [
+     47.84,
+     108.56,
+     27.6
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 184
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     1983,
+     7749
+    ],
+    "Rat_bes": [
+     0.45,
+     0.47,
+     0.08
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 9732,
+    "Q_cef_gen_gr": [
+     4379.4,
+     4574.04,
+     778.56
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     2722,
+     39,
+     729
+    ],
+    "Rat_bes": [
+     0.37,
+     0.63
+    ],
+    "Q_cef_BE": [
+     39,
+     729
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 3490,
+    "Q_cef_gen_gr": [
+     1046.14,
+     2443.86
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 768
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     0
+    ],
+    "Rat_bes": [
+     0.24,
+     0.76
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 0,
+    "Q_cef_gen_gr": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.73,
+     0.27
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 0,
+    "Q_cef_gen_gr": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     5337
+    ],
+    "Rat_bes": [
+     0.22,
+     0.78
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 5337,
+    "Q_cef_gen_gr": [
+     1174.14,
+     4162.86
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     0,
+     3405
+    ],
+    "Rat_bes": [
+     1
+    ],
+    "Q_cef_BE": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 3405,
+    "Q_cef_gen_gr": [
+     3405
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     5571,
+     420,
+     419,
+     441,
+     608
+    ],
+    "Rat_bes": [
+     0.39,
+     0.27,
+     0.22,
+     0.12,
+     0
+    ],
+    "Q_cef_BE": [
+     420,
+     419,
+     441,
+     0,
+     608
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 7459,
+    "Q_cef_gen_gr": [
+     2592.69,
+     1923.17,
+     1666.62,
+     668.52,
+     608
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 1888
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     8762,
+     8923
+    ],
+    "Rat_bes": [
+     0.12,
+     0.06,
+     0.55,
+     0.27
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 17685,
+    "Q_cef_gen_gr": [
+     2122.2,
+     1061.1,
+     9726.75,
+     4774.95
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     298
+    ],
+    "Rat_bes": [
+     0.43,
+     0.1,
+     0.12,
+     0.01,
+     0.34
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0,
+     0,
+     298
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 298,
+    "Q_cef_gen_gr": [
+     0,
+     0,
+     0,
+     0,
+     298
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 298
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     0
+    ],
+    "Rat_bes": [
+     0.41,
+     0.59
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 0,
+    "Q_cef_gen_gr": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     5236
+    ],
+    "Rat_bes": [
+     1
+    ],
+    "Q_cef_BE": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 5236,
+    "Q_cef_gen_gr": [
+     5236
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     4540,
+     6151,
+     4476
+    ],
+    "Rat_bes": [
+     1
+    ],
+    "Q_cef_BE": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 15167,
+    "Q_cef_gen_gr": [
+     15167
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     1648,
+     5061,
+     94,
+     222,
+     299,
+     524,
+     159
+    ],
+    "Rat_bes": [
+     0.03,
+     0.55,
+     0.04,
+     0.34,
+     0.04
+    ],
+    "Q_cef_BE": [
+     94,
+     222,
+     299,
+     524,
+     159
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 8007,
+    "Q_cef_gen_gr": [
+     295.27,
+     3911.95,
+     567.36,
+     2805.06,
+     427.36
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 1298
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     5698,
+     8569
+    ],
+    "Rat_bes": [
+     0.6,
+     0.4
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 14267,
+    "Q_cef_gen_gr": [
+     8560.2,
+     5706.8
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     771
+    ],
+    "Rat_bes": [
+     0.69,
+     0.05,
+     0.16,
+     0.1
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0,
+     771
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 771,
+    "Q_cef_gen_gr": [
+     0,
+     0,
+     0,
+     771
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 771
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     0,
+     0,
+     8629,
+     833,
+     31
+    ],
+    "Rat_bes": [
+     0.33,
+     0.13,
+     0.44,
+     0.1
+    ],
+    "Q_cef_BE": [
+     833,
+     0,
+     0,
+     31
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 9493,
+    "Q_cef_gen_gr": [
+     3132.69,
+     1234.09,
+     4176.92,
+     949.3
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 864
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     769,
+     475
+    ],
+    "Rat_bes": [
+     0.62,
+     0.09,
+     0.29
+    ],
+    "Q_cef_BE": [
+     0,
+     769,
+     475
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 1244,
+    "Q_cef_gen_gr": [
+     0,
+     769,
+     475
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 1244
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     315,
+     0
+    ],
+    "Rat_bes": [
+     1
+    ],
+    "Q_cef_BE": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 315,
+    "Q_cef_gen_gr": [
+     315
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     556
+    ],
+    "Rat_bes": [
+     0.83,
+     0.17
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 556,
+    "Q_cef_gen_gr": [
+     461.48,
+     94.52
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     3918,
+     0,
+     31
+    ],
+    "Rat_bes": [
+     1
+    ],
+    "Q_cef_BE": [
+     31
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 3949,
+    "Q_cef_gen_gr": [
+     3949
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 31
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     82,
+     753
+    ],
+    "Rat_bes": [
+     0.58,
+     0.03,
+     0.04,
+     0.35
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     82,
+     753
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 835,
+    "Q_cef_gen_gr": [
+     0,
+     0,
+     82,
+     753
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 835
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     7615
+    ],
+    "Rat_bes": [
+     1
+    ],
+    "Q_cef_BE": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 7615,
+    "Q_cef_gen_gr": [
+     7615
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     0,
+     3438,
+     0
+    ],
+    "Rat_bes": [
+     0.14,
+     0.86
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 3438,
+    "Q_cef_gen_gr": [
+     481.32,
+     2956.68
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     6683,
+     0
+    ],
+    "Rat_bes": [
+     0.03,
+     0.2,
+     0.44,
+     0.33,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 6683,
+    "Q_cef_gen_gr": [
+     200.49,
+     1336.6,
+     2940.52,
+     2205.39,
+     0
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     395,
+     0
+    ],
+    "Rat_bes": [
+     0.12,
+     0.71,
+     0.17
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 395,
+    "Q_cef_gen_gr": [
+     47.4,
+     280.45,
+     67.15
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     0
+    ],
+    "Rat_bes": [
+     0.46,
+     0.38,
+     0.16
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 0,
+    "Q_cef_gen_gr": [
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     6192,
+     1872,
+     8797,
+     245,
+     785,
+     663
+    ],
+    "Rat_bes": [
+     0.41,
+     0.33,
+     0.26
+    ],
+    "Q_cef_BE": [
+     245,
+     785,
+     663
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 18554,
+    "Q_cef_gen_gr": [
+     7158.01,
+     6349.13,
+     5046.86
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 1693
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.82,
+     0.18
+    ],
+    "Q_cef_BE": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 0,
+    "Q_cef_gen_gr": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     0,
+     4334,
+     887,
+     35,
+     438,
+     163
+    ],
+    "Rat_bes": [
+     0.22,
+     0.49,
+     0.01,
+     0.21,
+     0.07
+    ],
+    "Q_cef_BE": [
+     887,
+     0,
+     35,
+     438,
+     163
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 5857,
+    "Q_cef_gen_gr": [
+     1288.54,
+     2869.93,
+     58.57,
+     1229.97,
+     409.99
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 1523
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     312,
+     427,
+     323
+    ],
+    "Rat_bes": [
+     0.28,
+     0.48,
+     0.06,
+     0.05,
+     0.13
+    ],
+    "Q_cef_BE": [
+     312,
+     427,
+     323,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 1062,
+    "Q_cef_gen_gr": [
+     312,
+     427,
+     323,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 1062
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.27,
+     0.05,
+     0.24,
+     0.44
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 0,
+    "Q_cef_gen_gr": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     2028,
+     0
+    ],
+    "Rat_bes": [
+     1
+    ],
+    "Q_cef_BE": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 2028,
+    "Q_cef_gen_gr": [
+     2028
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     4927,
+     541,
+     8,
+     843,
+     406,
+     279
+    ],
+    "Rat_bes": [
+     0.14,
+     0.34,
+     0.33,
+     0.16,
+     0.03
+    ],
+    "Q_cef_BE": [
+     8,
+     843,
+     406,
+     279,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 7004,
+    "Q_cef_gen_gr": [
+     773.52,
+     2702.12,
+     2210.44,
+     1153.88,
+     164.04
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 1536
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     7048,
+     0
+    ],
+    "Rat_bes": [
+     1
+    ],
+    "Q_cef_BE": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 7048,
+    "Q_cef_gen_gr": [
+     7048
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     4780
+    ],
+    "Rat_bes": [
+     0.78,
+     0.09,
+     0.13
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 4780,
+    "Q_cef_gen_gr": [
+     3728.4,
+     430.2,
+     621.4
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     0,
+     0,
+     4957
+    ],
+    "Rat_bes": [
+     0.76,
+     0.12,
+     0.12
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 4957,
+    "Q_cef_gen_gr": [
+     3767.32,
+     594.84,
+     594.84
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     6825
+    ],
+    "Rat_bes": [
+     0.45,
+     0.34,
+     0.21
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 6825,
+    "Q_cef_gen_gr": [
+     3071.25,
+     2320.5,
+     1433.25
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     7050,
+     150
+    ],
+    "Rat_bes": [
+     0.18,
+     0.08,
+     0.27,
+     0.11,
+     0.36
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0,
+     150,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 7200,
+    "Q_cef_gen_gr": [
+     1269,
+     564,
+     1903.5,
+     925.5,
+     2538
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 150
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     3202,
+     0,
+     0
+    ],
+    "Rat_bes": [
+     0.08,
+     0.03,
+     0.89,
+     0
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 3202,
+    "Q_cef_gen_gr": [
+     256.16,
+     96.06,
+     2849.78,
+     0
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     0,
+     308,
+     410
+    ],
+    "Rat_bes": [
+     0.36,
+     0.06,
+     0.22,
+     0.36
+    ],
+    "Q_cef_BE": [
+     308,
+     410,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 718,
+    "Q_cef_gen_gr": [
+     308,
+     410,
+     0,
+     0
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 718
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     2022,
+     6573,
+     7255,
+     515,
+     559,
+     518,
+     498
+    ],
+    "Rat_bes": [
+     0.41,
+     0.33,
+     0.17,
+     0.09
+    ],
+    "Q_cef_BE": [
+     515,
+     559,
+     518,
+     498
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 17940,
+    "Q_cef_gen_gr": [
+     7355.4,
+     5920.2,
+     3049.8,
+     1614.6
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 2090
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     0,
+     0,
+     391,
+     795,
+     133
+    ],
+    "Rat_bes": [
+     0.31,
+     0.13,
+     0.38,
+     0.18
+    ],
+    "Q_cef_BE": [
+     391,
+     795,
+     133,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 1319,
+    "Q_cef_gen_gr": [
+     391,
+     795,
+     133,
+     0
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 1319
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     710,
+     416,
+     53,
+     448
+    ],
+    "Rat_bes": [
+     0.46,
+     0.25,
+     0.04,
+     0.25
+    ],
+    "Q_cef_BE": [
+     710,
+     416,
+     53,
+     448
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 1627,
+    "Q_cef_gen_gr": [
+     710,
+     416,
+     53,
+     448
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 1627
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     0,
+     6419,
+     3663
+    ],
+    "Rat_bes": [
+     0.16,
+     0.12,
+     0.31,
+     0.41
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 10082,
+    "Q_cef_gen_gr": [
+     1613.12,
+     1209.84,
+     3125.42,
+     4133.62
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     1189,
+     8871,
+     0
+    ],
+    "Rat_bes": [
+     0.45,
+     0.36,
+     0.19
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 10060,
+    "Q_cef_gen_gr": [
+     4527,
+     3621.6,
+     1911.4
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "heating",
+    "Q_cef": [
+     7624,
+     2606
+    ],
+    "Rat_bes": [
+     0.29,
+     0.39,
+     0.32
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 10230,
+    "Q_cef_gen_gr": [
+     2966.7,
+     3989.7,
+     3273.6
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "cooling",
+    "Q_cef": [
+     1855
+    ],
+    "Rat_bes": [
+     0.6,
+     0.31,
+     0.07,
+     0.02
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 1855,
+    "Q_cef_gen_gr": [
+     1113,
+     575.05,
+     129.85,
+     37.1
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "id_fonction": "hot-water",
+    "Q_cef": [
+     0,
+     968,
+     8237
+    ],
+    "Rat_bes": [
+     0.27,
+     0.24,
+     0.49
+    ],
+    "Q_cef_BE": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_cef_gen": 9205,
+    "Q_cef_gen_gr": [
+     2485.35,
+     2209.2,
+     4510.45
+    ]
+   },
+   "intermediate": {
+    "Q_cef_BE_tot": 0
+   }
+  }
+ ]
+}

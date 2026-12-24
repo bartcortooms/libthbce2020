@@ -1,0 +1,314 @@
+id: extract-air-heat-pump-part-load-data
+title: What a heat pump on extracted air uses at rest, and how it works below full load
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.6.4.6
+  sheet: 16.6, heat pumps from extracted air to water of NIBE
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  This heat pump slows its compressor down when little heat is asked for. Below a smallest load it switches on and off. Its electronics use some power even when no heat is asked for.
+  This component corrects the few numbers that describe this, according to their proof, and gives a default where there is none.
+how_often: { is: once, page: 1470 }
+how_to_use: >
+  Run it once per machine for its heating, before the first hour of the year. It takes the place of heat-pump-part-load-data, and its results have the same names. They go to heat-pump-in-an-hour for the heating. The hot water works at full load (p. 1462) and only needs W_aux_0.
+  The equations of sheet 16.6 for the hour (Eqs. 2583 to 2603, pp. 1468 to 1472) are those of sheet 8.23, so heat-pump-hot-water-before-heating and heat-pump-in-an-hour calculate them, with outdoor as the word for air. Their readings hold here too, also for the time that is left after hot water (Figure 219, p. 1463). Two lines differ in print: see the readings power-at-rest-while-it-cycles and powers-in-the-time-left. The limits of use are tested in heat-pump-in-an-hour: see its reading temperature-that-is-tested. For the mixture the air before the machine is much warmer than outdoors.
+  The compressor of this machine can always slow down (Fonc_compr = 1, p. 1467), so there is no input for its kind. The check of the data on p. 1468 is in heat-pump-in-an-hour: see the reading check-of-the-data.
+  An input without effect must still be allowed: enter 1 for LRcontmin and for Ccp if nothing was measured, not 0.
+
+constants:
+  f_justified: { unit: '1', value: '0.9', section: 16.6.4.6, page: 1471, meaning: 'factor on a share at rest that was tested and not certified. The names of these numbers are ours' }
+  f_declared: { unit: '1', value: '0.8', section: 16.6.4.6, page: 1471, meaning: 'factor on a share at rest that is only declared by the maker' }
+  taux_defaut: { unit: '1', value: '0.02', section: 16.6.4.6, page: '1470, 1471', meaning: default share at rest }
+  W_per_kW: { unit: W/kW, value: '1000', basis: 'The power at the pivot is in kW (p. 1454), and the hour counts in W', meaning: from kilowatts to watts }
+  d_LR: { unit: '1', value: '0.05', section: 16.6.4.6, page: 1470, meaning: added to a smallest load that was measured }
+  f_Ccp: { unit: '1', value: '0.9', section: 16.6.4.6, page: 1471, meaning: factor on a measured Ccp }
+  LR_defaut: { unit: '1', value: '0.4', section: 16.6.4.6, page: 1470, meaning: default for the smallest load }
+  Ccp_defaut: { unit: '1', value: '1', section: 16.6.4.6, page: 1470, meaning: default for Ccp }
+  D_eq_defaut: { unit: '1', value: '0.5', section: 16.6.4.6, page: '1469, 1470', meaning: 'default for the lost time of each start, in minutes' }
+
+tables:
+  T379:
+    unit: '1'
+    by: [Typo_emetteur]
+    table: '379'
+    page: 1470
+    meaning: 'Dfou0, in minutes'
+    values: { '3': '6', '4': '2' }
+
+inputs:
+  air: { unit: choice, one_of: [extract, mixed], meaning: 'whether the machine can add outdoor air to the extracted air, as in extract-air-heat-pump-source' }
+  Pabs_pivot_ch_air_extrait: { unit: kW, from: extract-air-heat-pump-performance-table.Pabs_pivot_air_extrait, meaning: 'power absorbed at the pivot of the table for extracted air alone, from the run for heating' }
+  Pabs_pivot_ch_melange: { unit: kW, from: extract-air-heat-pump-performance-table.Pabs_pivot_melange, meaning: 'the same for the mixture. No effect on a machine that never mixes, but 0 is refused: the table always gives a value' }
+  Statut_taux: { unit: choice, one_of: [certified, justified, declared, default], meaning: 'where Taux comes from, printed Statut_Taux_Ch: 0, 1, 2 or 3 (p. 1471, and p. 1451 with 2 as the largest number)' }
+  Taux: { unit: '1', meaning: 'power that the machine uses at rest, divided by the power absorbed at the pivot, before any correction. No effect if Statut_taux is default, for example 0' }
+  Statut_fonctionnement: { unit: choice, one_of: [certified, justified, declared, default], meaning: 'where LRcontmin and Ccp come from, printed Statut_Fonctionnement_Ch: 0, 1, 2 or 3 (p. 1470). The list of inputs has other numbers: see the reading numbers-of-the-status' }
+  LRcontmin: { unit: '1', meaning: 'smallest load at which the machine runs without stopping, as a share of full load, as measured. No effect for the default, for example 1' }
+  Ccp: { unit: '1', meaning: 'COP at that load divided by the one at full load, as measured, printed CcpLRcontmin. No effect for the default, for example 1' }
+  D_eq_saisi: { unit: '1', meaning: 'lost time of each start, in minutes, printed Deq. Enter 0.5 if it was not fitted to tests (p. 1469). See the reading lost-time-of-a-start' }
+  Typo_emetteur: { unit: choice, one_of: ['3', '4'], meaning: 'how heavy the emitters are: 3 fan coils, or floor or ceiling of low inertia, and the default for water; 4 air (Table 379). See the reading heavier-emitters' }
+
+equations:
+  Taux_util:
+    unit: '1'
+    section: 16.6.4.6
+    page: 1471
+    basis: The list for Statut_Taux_Ch, printed without a number
+    is: >
+      Taux if Statut_taux == 'certified' else (f_justified * Taux if Statut_taux == 'justified' else (f_declared * Taux if Statut_taux == 'declared' else taux_defaut))
+    meaning: 'share that the calculation uses. See the reading correction-of-the-share-at-rest'
+  Pabs_nom: { unit: kW, basis: 'Pabs_nom on pp. 1470 and 1471, which the sheet does not define', is: "Pabs_pivot_ch_melange if air == 'mixed' else Pabs_pivot_ch_air_extrait", meaning: 'power to which the share at rest refers. See the reading nominal-power' }
+  W_aux_0: { unit: W, section: 16.6.4.6, page: 1471, basis: 'Taux = Paux/Pabs_nom, printed without a number. Eq. 1277 (p. 808) has the same product', is: Taux_util * Pabs_nom * W_per_kW, meaning: 'power that one machine uses at rest, printed Paux and Waux-0. It is the same all year, for heating and hot water' }
+  D_eq: { unit: '1', section: 16.6.4.6, page: '1469, 1470', basis: 'Page 1469 says it in words', is: "D_eq_defaut if Statut_fonctionnement == 'default' else D_eq_saisi", meaning: 'lost time of each start, in minutes. Only its ratio to D_fou0 is used later' }
+  D_fou0: { unit: '1', basis: 'Table 379, p. 1470', is: 'T379[Typo_emetteur]', meaning: 'time that the machine runs when the load comes close to 0, in minutes' }
+  LRcontmin_util:
+    unit: '1'
+    section: 16.6.4.6
+    page: 1470
+    basis: The lines on LRcontmin, printed without a number
+    is: "LR_defaut if Statut_fonctionnement == 'default' else LRcontmin + d_LR"
+    meaning: 'smallest load without stops that the calculation uses. A result of exactly 1 is accepted: heat-pump-in-an-hour then treats the machine as one that switches on and off'
+  Ccp_util:
+    unit: '1'
+    section: 16.6.4.6
+    page: '1470, 1471'
+    basis: The lines on CcpLRcontmin, printed without a number
+    is: "Ccp_defaut if Statut_fonctionnement == 'default' else f_Ccp * Ccp"
+    meaning: 'ratio of the COP at that load to the one at full load. See the reading correction-of-a-measured-value'
+
+outputs: [Taux_util, W_aux_0, D_eq, D_fou0, LRcontmin_util, Ccp_util]
+
+readings:
+  correction-of-a-measured-value:
+    kind: contradiction
+    question: How are the values for part load corrected if they are certified, justified or declared?
+    where: The list for Statut_Fonctionnement_Ch, p. 1470, against the lines below it, pp. 1470 and 1471
+    options:
+      the-same-for-all:
+        says: The smallest load gets 0.05 more and Ccp is multiplied by 0.9, whatever the proof.
+      by-the-proof:
+        says: Ccp is multiplied by 1, 0.9 or 0.8, as in the list. The smallest load gets 0.05 more.
+        sets:
+          Ccp_util: "Ccp_defaut if Statut_fonctionnement == 'default' else (Ccp if Statut_fonctionnement == 'certified' else (f_justified if Statut_fonctionnement == 'justified' else f_declared) * Ccp)"
+      both:
+        says: Ccp is multiplied by the factor of the list and by 0.9.
+        sets:
+          Ccp_util: "Ccp_defaut if Statut_fonctionnement == 'default' else f_Ccp * (1 if Statut_fonctionnement == 'certified' else (f_justified if Statut_fonctionnement == 'justified' else f_declared)) * Ccp"
+      certified-stays:
+        says: A certified value is not corrected, as in sheet 8.23. The others get 0.05 more and 0.9 times.
+        sets:
+          LRcontmin_util: "LR_defaut if Statut_fonctionnement == 'default' else (LRcontmin if Statut_fonctionnement == 'certified' else LRcontmin + d_LR)"
+          Ccp_util: "Ccp_defaut if Statut_fonctionnement == 'default' else (Ccp if Statut_fonctionnement == 'certified' else f_Ccp * Ccp)"
+    chosen: the-same-for-all
+    because: >
+      The lines say it for the statuses 0, 1 and 2 by number, and give the value of the calculation from the measured one. The list has 0.9 and 0.8 in brackets behind two statuses, without the quantity that they multiply. A smallest load times 0.9 would favour the machine with less proof.
+      Against it, a certified value then loses as much as a declared one, and the status has no effect. Sheet 8.23 corrects only a justified value, with the same 0.05 and 0.9 (p. 809).
+    in_2012: The same two corrections, but for a justified value only. A certified one is used as it is (p. 791).
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: by-the-proof
+      against: 'The list on p. 1470 puts 0.9 behind a justified value, 0.8 behind a declared one and nothing behind a certified one.'
+  numbers-of-the-status:
+    kind: contradiction
+    question: Which numbers of the status for part load stand for a declared value and for no data?
+    where: Page 1470 against the list of inputs, p. 1451
+    options:
+      as-page-1470:
+        says: 2 is declared and 3 is default. A declared value can be used.
+      as-page-1451:
+        says: 2 is default, and there is no declared value. Pass default for the number 2, and never declared.
+        effect: elsewhere
+        in: caller
+    chosen: as-page-1470
+    because: >
+      Page 1470 stands beside the values and says what each number does, and its next lines name 0, 1 and 2 again as the statuses with a measured value. The list has the three numbers of sheet 8.23 (p. 751), which has no declared value. It also has another entry, Statut_fonct_part, with 1 for declared and 2 for default, which no page of the sheet uses.
+      This specification uses words, so no formula changes. A program that reads numbers must know which list they follow.
+    status: No official answer known.
+  correction-of-the-share-at-rest:
+    kind: error
+    question: Does a share at rest with less proof become smaller or larger?
+    where: The list for Statut_Taux_Ch, p. 1471, against p. 808
+    options:
+      smaller:
+        says: Smaller, 0.9 times if justified and 0.8 times if declared, as printed.
+      larger:
+        says: Larger, 1.1 times if justified, as in sheet 8.23. For declared we take 1.2 by the same step. No page has that number.
+        sets:
+          Taux_util: >
+            Taux if Statut_taux == 'certified' else (1.1 * Taux if Statut_taux == 'justified' else (1.2 * Taux if Statut_taux == 'declared' else taux_defaut))
+      larger-by-division:
+        says: Larger, divided by 0.9 if justified and by 0.8 if declared. The printed factors then lower the quality of the machine and not the number.
+        sets:
+          Taux_util: >
+            Taux if Statut_taux == 'certified' else (Taux / f_justified if Statut_taux == 'justified' else (Taux / f_declared if Statut_taux == 'declared' else taux_defaut))
+    chosen: smaller
+    because: >
+      The factors are printed clearly behind each status, and the result can be calculated and is possible. But it rewards a maker who proves less, against every other correction of this sheet. Sheets 8.23 (p. 808) and 16.5 (p. 1446) multiply a justified share by 1.1. The two factors are those for a COP, where smaller is worse, so they were probably copied.
+      The effect is small: 2 % at rest of 1.3 kW is 26 W, and a factor changes that by a few watts.
+    in_2012: A justified share is multiplied by 1.1 (p. 791).
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: larger
+      against: 'Two other sheets multiply a justified share by 1.1 (pp. 808 and 1446). A smaller share for less proof favours the machine, against every other correction in this sheet.'
+  nominal-power:
+    kind: gap
+    question: To which power does the share at rest refer?
+    where: Pabs_nom, pp. 1470 and 1471
+    options:
+      pivot-of-the-heating:
+        says: To the power at the pivot for heating, of the mixture for a machine that can mix.
+      always-extracted-air:
+        says: To the power at the pivot for heating with extracted air alone, for every machine.
+        sets:
+          Pabs_nom: Pabs_pivot_ch_air_extrait
+      full-load-of-the-hour:
+        says: To the power absorbed at full load in each hour. The power at rest would then change with the weather. This is not calculated here.
+        effect: not-calculated
+    chosen: pivot-of-the-heating
+    because: >
+      The sheet does not define a nominal power. Equation 1277 and p. 1690 take the power at the pivot, that of the heating for a machine that also makes hot water. A machine that mixes has two such pivots, and the power at rest is one constant. We take the table that it uses for most of the heating season, between −5 and 10 °C.
+      Against it, p. 1456 calls extracted air at 20 °C the only point that is entered. By default the choice is between 26 W and 18 W.
+    status: No official answer known. No effect on a machine that never mixes.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: always-extracted-air
+      against: 'Page 1456 calls the values at 20 °C of extracted air the only ones that can be entered for this machine.'
+  power-at-rest-while-it-cycles:
+    kind: contradiction
+    question: Does the electricity of a machine that switches on and off contain the power at rest?
+    where: Eq. 2591, p. 1470, against the list of three parts on p. 1467 and Eq. 2587, p. 1469
+    options:
+      it-does:
+        says: Yes, as in sheet 8.23.
+      as-printed:
+        says: No. Below the smallest load only the compressor and its losses at each start count. This would need another formula in heat-pump-in-an-hour, so it is not calculated here.
+        effect: not-calculated
+    chosen: it-does
+    because: >
+      Page 1467 says that the electricity at part load has three parts, the third being the auxiliaries, and Eq. 2587 has them just above the smallest load. Without them the power would drop by W_aux_0 at that load. A machine that hardly works would use less than one at rest. Equation 1317 of sheet 8.23 (p. 817), which this one repeats, has the term.
+      Against it, the equation is printed clearly and can be calculated.
+    in_2012: The same equation has the power at rest (Eq. 1220, p. 789).
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-printed
+      against: 'Equation 2591 (p. 1470) prints the sum without the power at rest.'
+  powers-in-the-time-left:
+    kind: contradiction
+    question: After hot water, is only the heat reduced to the time that is left, or the electricity too?
+    where: Page 1462 with Eq. 2583, p. 1468, against Eq. 1293, p. 813
+    options:
+      both:
+        says: Both. That is what heat-pump-in-an-hour does.
+      heat-only:
+        says: Only the heat. A machine at full load in the half hour that is left then uses the electricity of a full hour.
+        effect: elsewhere
+        in: heat-pump-in-an-hour
+    chosen: both
+    because: >
+      Page 1462 says that the factor sets the greatest powers given and absorbed. Equation 2583 prints the COP of the compressor in two forms, and they are equal only if both powers are reduced alike. With 1000 W, a COP of 2.5, 20 W at rest and half an hour left, heat alone gives 1.28 in one form and 2.60 in the other.
+      Equation 1293 of sheet 8.23 reduces only the heat. See the reading electricity-in-the-time-left of heat-pump-in-an-hour.
+    status: The text itself settles it. No official answer known.
+  check-of-the-data:
+    kind: contradiction
+    question: When are the data for part load checked, and against which power?
+    where: The warning on p. 1468 against Eq. 1282, p. 810
+    options:
+      each-hour:
+        says: In each hour, against the power absorbed at full load then. heat-pump-in-an-hour refuses an hour that fails.
+      once-too:
+        says: Also once before the year, against 0.3 times the power at the pivot, as for other machines. This is not calculated here.
+        effect: not-calculated
+    chosen: each-hour
+    because: >
+      Page 1468 prints the check with the power of the hour, right behind the equation that it protects. Beyond it the COP of the compressor is negative. Sheet 16.6 does not repeat the check of sheet 8.23. The page asks for a warning, which says that the data do not allow a correct calculation. We stop, because such an hour has no usable result.
+      The default data pass: 0.4 times the power is far above 2 %, also for the mixture at 0 °C with 0.30 of its power at the pivot.
+    in_2012: The same warning with the power of the hour (p. 787).
+    status: No official answer known.
+  lost-time-of-a-start:
+    kind: contradiction
+    question: Can the lost time of a start be another value than 0.5 minutes?
+    where: Pages 1451 and 1469 against sheet 8.23, p. 808
+    options:
+      entered:
+        says: Yes, if it was fitted to tests at part load. Otherwise it is 0.5.
+      fixed:
+        says: No. It is always 0.5 minutes, as for other heat pumps.
+        sets:
+          D_eq: D_eq_defaut
+    chosen: entered
+    because: Page 1469 calls it a property of the machine that can be fitted to tests, with 0.5 as the default. The list of inputs has it with bounds of 0 and 60. The other sheet fixes it by convention, but this one replaces that section.
+    status: No official answer known.
+  heavier-emitters:
+    kind: gap
+    question: What holds for radiators or a heated floor in the structure?
+    where: Table 379, p. 1470, and Typo_Emetteur_Ch, p. 1452
+    options:
+      default-for-water:
+        says: Six minutes, the value for water distribution by default. Pass type 3.
+      as-sheet-8.23:
+        says: The 32 and 19 minutes of Table 216 (p. 809). They would be two more rows. This is not calculated here.
+        effect: not-calculated
+    chosen: default-for-water
+    because: The table and the list of inputs of this sheet have only the types 3 and 4, and the table calls the first the default for water. Table 216 has two more rows, for heavier emitters. A shorter time costs more electricity at each start, so the choice does not favour the machine.
+    status: The text itself settles it. No official answer known.
+  smallest-load-above-full-load:
+    kind: gap
+    question: What if the correction lifts the smallest load above 1?
+    where: The lines on LRcontmin, p. 1470, with its bounds on p. 1451
+    options:
+      refuse:
+        says: The data are refused.
+      at-most-1:
+        says: The smallest load is 1. This is not calculated here.
+        effect: not-calculated
+    chosen: refuse
+    because: The list of inputs gives it 1 as the largest value. Only a measured load above 0.95 is concerned, which this machine with its variable speed does not have (p. 1467). The same choice as in heat-pump-part-load-data.
+    status: No official answer known.
+
+domain:
+  - { require: Pabs_pivot_ch_air_extrait > 0 and Pabs_pivot_ch_melange > 0, because: the machine absorbs power at the pivot }
+  - { require: Taux >= 0 and Taux <= 1, because: 'bounds of p. 1451' }
+  - { require: LRcontmin > 0 and LRcontmin <= 1, because: 'bounds of p. 1451. With 0 the machine could give nothing without stopping' }
+  - { require: Ccp > 0 and Ccp <= 2, because: 'bounds of p. 1451. With 0 the machine would give no heat at that load' }
+  - { require: D_eq_saisi >= 0 and D_eq_saisi <= 60, because: 'bounds of p. 1451' }
+  - { require: LRcontmin_util <= 1, because: 'see the reading smallest-load-above-full-load' }
+
+properties:
+  - name: a justified share is nine tenths of a certified one, and a declared one eight tenths
+    when: Statut_taux != 'default'
+    zero: "10 * Taux_util - (10 if Statut_taux == 'certified' else (9 if Statut_taux == 'justified' else 8)) * Taux"
+  - name: a default machine uses a fiftieth of its power at rest
+    when: Statut_taux == 'default'
+    zero: "50 * W_aux_0 - W_per_kW * (Pabs_pivot_ch_melange if air == 'mixed' else Pabs_pivot_ch_air_extrait)"
+  - name: a measured smallest load gets a twentieth more, and Ccp loses a tenth
+    when: Statut_fonctionnement != 'default'
+    true: 20 * (LRcontmin_util - LRcontmin) == 1 and 10 * Ccp_util == 9 * Ccp and D_eq == D_eq_saisi
+  - name: without any data the printed defaults hold
+    when: Statut_fonctionnement == 'default'
+    true: 5 * LRcontmin_util == 2 and Ccp_util == 1 and 2 * D_eq == 1
+  - name: water takes three times as long to warm as air
+    zero: "D_fou0 - 2 * (3 if Typo_emetteur == '3' else 1)"
+  - name: twice the power at the pivot gives twice the power at rest, and nothing else
+    scale: { by: '2', of: [Pabs_pivot_ch_air_extrait, Pabs_pivot_ch_melange], grows: [W_aux_0] }
+  - name: only the pivot of the machine counts
+    when: "air == 'mixed'"
+    scale: { by: '3', of: [Pabs_pivot_ch_air_extrait], grows: [] }
+  - name: only the pivot of the machine counts, for extracted air alone
+    when: "air == 'extract'"
+    scale: { by: '3', of: [Pabs_pivot_ch_melange], grows: [] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed.

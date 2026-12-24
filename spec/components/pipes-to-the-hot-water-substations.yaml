@@ -1,0 +1,272 @@
+id: pipes-to-the-hot-water-substations
+title: Shared pipes that bring heating water to the substations in the flats
+version: 0.1.2
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.9.3
+  sheet: 16.9 C_Dist_Distribution_Intergroupe_ECS_MTA
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Shared pipes bring heating water from the boiler room to a small heat exchanger in each flat, which makes the hot water there. The pipes lose heat on the way, inside and outside the heated volume, and need a pump.
+  This component gives those losses, the electricity of the pump, and the heat that the generation has to supply. It also serves modules that heat the rooms.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each shared network, after the component of the modules. The two together replace hot-water-pipes-between-groups for such a building.
+  For modules that only make hot water, Q_sys goes to generation-control as one element of Q_sys, for hot water: see the reading heating-or-hot-water. The network works on every day, so id_encl is 1 there.
+  phi_pertes_vc_prim_e, phi_aux_vc_dp_e and Rat_surface_prim_e go to recovered-losses, and all elements of W_aux_prim_e to energy-use-of-a-zone-or-building.
+  A generation that serves several groups also needs the share of each group in the demand. The sheet has no equation for it. For modules that only make hot water, calculate it as Rat_besoins_prim_e in hot-water-pipes-between-groups (Eq. 1739, p. 1079), which is not run here. For modules that also heat, take Rat_bes_gr of demand-of-the-heat-modules-by-service.
+  One network belongs to exactly one generation and supplies at least one network of a group (p. 1540).
+  The sheet for modules that heat the rooms as well describes its shared pipes with the same equations (Eqs. 2812 to 2823, pp. 1524 and 1525). So this component serves both. For such modules take the inputs from heat-modules-for-heating-and-hot-water, and pass Q_sys and theta_moy to demand-of-the-heat-modules-by-service: it says in which hours the heat counts as heating. The reading heating-or-hot-water is for modules for hot water alone.
+  theta_moy is the temperature at which the generation works for hot water. Pass it as theta_wm_ecs of temperature-of-a-generation, in every hour. See the reading temperature-of-the-generation.
+  Th-BCE 2012 has no sheet on pipes to such modules. The equations come from the sheet on shared heating pipes, 8.10 here (p. 608) and 10.9 in 2012 (p. 589). in_2012 refers to that sheet.
+
+indexes:
+  ds_e: 'one hot water network inside a group, printed ds-e, that the modules supply, as in hot-water-substation-of-a-dwelling'
+
+constants:
+  theta_vc: { unit: degC, value: '20', eq: '2881, 2882', page: 1540, meaning: 'temperature in the heated volume, in every season. The list of inputs gives it the unit W/mK (p. 1539), a slip. The other tables have °C' }
+  P_circ_vc: { unit: '1', value: '0', eq: '2890', page: 1541, meaning: 'share of the electricity of the pump that warms the rooms. The table lists it as a parameter from 0 to 1 (p. 1539). Page 1541 fixes it at 0 for everyone, so it is no input here' }
+  one_hour: { unit: h, value: '1', eq: '2889', page: 1541, meaning: 'length of a time step, printed (.1h). Eqs. 2883, 2884 and 2887 leave it out' }
+
+inputs:
+  A_gr_em: { unit: m**2, per: ds_e, from: hot-water-needs, collect: { each: emitter }, meaning: 'floor area of the group that the emitter of this network serves' }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
+  b_therm: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction factor of the space through which the pipes outside the heated volume run, in this hour. It is b_therm of unglazed-buffer-space or glazed-buffer-space, or 1 outdoors. Without such pipes it has no effect. An unheated space can have a value above 1 or below 0, so no limit is set, as in hot-water-pipes-between-groups' }
+  Mod_pertes: { unit: '1', from: [heat-modules-for-heating-and-hot-water, hot-water-substation-of-a-dwelling], take: one, meaning: 'part of the hour in which the pipes are warm. It is always 1 there (Eqs. 2695 and 2875). Eq. 2807 prints "> 1": see the reading more-than-the-whole-hour of heat-modules-for-heating-and-hot-water' }
+  Mod_circ: { unit: '1', from: [heat-modules-for-heating-and-hot-water, hot-water-substation-of-a-dwelling], take: one, meaning: 'part of its power that the pump uses on average in this hour (Eqs. 2696 to 2699, 2808 to 2811 and 2876 to 2879)' }
+  theta_dep: { unit: degC, from: hot-water-substation-of-a-dwelling.theta_in_prim, meaning: temperature at which the water leaves the generation }
+  theta_ret: { unit: degC, from: [heat-modules-for-heating-and-hot-water.theta_out_prim, hot-water-substation-of-a-dwelling.theta_out_prim], take: one, meaning: 'temperature at which it comes back (Eqs. 2690, 2802 and 2870). The heat that the pipes lose does not lower it. Neither component gives a return warmer than the departure. The equations here hold for any two temperatures, so no rule asks for it' }
+  Q_sys_ds_req: { unit: Wh, from: [heat-modules-for-heating-and-hot-water.Q_totale, hot-water-substation-of-a-dwelling.Q_totale], take: one, meaning: 'heat that the modules take, with their own losses (Eqs. 2688, 2800 and 2868). Eq. 2891 prints it with ch. It can be just below 0 in an hour without a draw, if the modules stand in a very hot space. It is then passed on, and generation-control refuses Q_sys if that is below 0 too' }
+  q_moyen: { unit: m**3/h, from: [heat-modules-for-heating-and-hot-water, hot-water-substation-of-a-dwelling], take: one, meaning: 'average flow in the shared pipes (Eqs. 2689, 2801 and 2869). Here only whether it is 0 counts' }
+  L_vc: { unit: m, meaning: 'length of the main pipes inside the heated volume. See the reading length-of-the-pipes' }
+  L_hvc: { unit: m, meaning: the same outside the heated volume }
+  L_vc_gaines_MTA: { unit: m, meaning: 'length of all pipes between the main pipes and the modules, inside the heated volume' }
+  L_hvc_gaines_MTA: { unit: m, meaning: the same outside the heated volume }
+  U_moy_vc: { unit: W/(m*K), meaning: heat that one metre of the main pipes inside the heated volume loses per kelvin. The equations print Umoyen }
+  U_moy_hvc: { unit: W/(m*K), meaning: the same for the main pipes outside the heated volume }
+  U_moy_vc_gaines_MTA: { unit: W/(m*K), meaning: the same for the pipes to the modules inside the heated volume }
+  U_moy_hvc_gaines_MTA: { unit: W/(m*K), meaning: the same for the pipes to the modules outside the heated volume }
+  P_aux: { unit: W, meaning: 'electric power of the pump of the shared pipes (p. 1539). Page 1541 speaks of the pumps of the secondary network. That is a sentence of sheet 8.10 (p. 608). The table is clear' }
+
+equations:
+  A_dess_e: { unit: m**2, basis: 'Eq. 1738, p. 1079, of the sheet on shared hot water pipes', is: 'sum_over(ds_e, A_gr_em)', meaning: floor area that the shared network serves }
+  Rat_surface_prim_e: { unit: '1', per: ds_e, basis: 'Eq. 1737, p. 1078, of the same sheet. See the reading shares-of-the-groups', is: A_gr_em / A_dess_e, meaning: share of this network of a group in that area }
+  theta_moy: { unit: degC, eq: '2880', page: 1540, is: (theta_ret + theta_dep) / 2, meaning: 'average temperature of the water in the pipes. It also decides how the heaters work (p. 1539). See the reading temperature-of-the-generation' }
+  theta_hvc: { unit: degC, eq: '2864', page: 1536, is: b_therm * theta_ext + (1 - b_therm) * theta_vc, meaning: 'temperature around the pipes outside the heated volume. Eq. 2887 uses it and this part of the sheet does not give it. Eq. 2864, for the modules, and Eq. 924 (p. 608) are the same' }
+  phi_pertes_vc_gaines_MTA:
+    { unit: Wh, eq: '2884, 2885', page: 1540, is: 'U_moy_vc_gaines_MTA * L_vc_gaines_MTA * max(0, theta_moy - theta_vc) * one_hour if q_moyen > 0 else 0 * Q_sys_ds_req',
+      meaning: 'heat lost inside the heated volume by the pipes between the main pipes and the modules. See the reading short-pipes-without-a-flow' }
+  phi_pertes_vc_prim_e: { unit: Wh, eq: '2883', page: 1540, is: 'Mod_pertes * U_moy_vc * L_vc * max(0, theta_moy - theta_vc) * one_hour + phi_pertes_vc_gaines_MTA', meaning: 'heat lost inside the heated volume by all shared pipes, printed φpertes_vc. The name is that of recovered-losses' }
+  phi_pertes_hvc_gaines_MTA:
+    { unit: Wh, eq: '2887, 2888', page: 1541, is: 'U_moy_hvc_gaines_MTA * L_hvc_gaines_MTA * max(0, theta_moy - theta_hvc) * one_hour if q_moyen > 0 else 0 * Q_sys_ds_req',
+      meaning: heat lost outside the heated volume by the pipes between the main pipes and the modules }
+  phi_pertes_hvc_prim_e: { unit: Wh, basis: 'Ours. The page prints no equation for φpertes_hvc. See the reading loss-outside-the-heated-volume', is: phi_pertes_hvc_gaines_MTA, meaning: heat lost outside the heated volume by all shared pipes }
+  W_aux_dp_e: { unit: Wh, eq: '2889', page: 1541, is: Mod_circ * P_aux * one_hour, meaning: 'electricity of the pump, printed Waux' }
+  W_aux_prim_e: { unit: Wh, per: ds_e, basis: 'Eq. 1750, p. 1081, of the sheet on shared hot water pipes', is: W_aux_dp_e * Rat_surface_prim_e, meaning: 'the part of it that counts for this network of a group' }
+  phi_aux_vc_dp_e: { unit: Wh, eq: '2890', page: 1541, is: P_circ_vc * W_aux_dp_e, meaning: 'heat of the pump that warms the rooms, printed φaux_vc. 0 by convention. The equation gives it in W and the table in Wh (p. 1539), the same number' }
+  Q_sys: { unit: Wh, eq: '2891', page: 1541, is: Q_sys_ds_req + phi_pertes_vc_prim_e + phi_pertes_hvc_prim_e, meaning: 'heat that the shared network asks of the generation. The equation prints Qsys_ch and the table Qsys (p. 1539)' }
+
+outputs: [Rat_surface_prim_e, theta_moy, phi_pertes_vc_prim_e, phi_pertes_hvc_prim_e, W_aux_dp_e, W_aux_prim_e, phi_aux_vc_dp_e, Q_sys]
+
+readings:
+  loss-outside-the-heated-volume:
+    kind: error
+    question: How much heat do the pipes outside the heated volume lose?
+    where: Eq. 2886, p. 1541, under the last sentence of p. 1540, and Eq. 2891, p. 1541
+    options:
+      as-printed:
+        says: The page announces the total loss outside the heated volume, and prints θpertes_vc_gaines_MTA = 0 in its place. Only the pipes to the modules (Eq. 2887) are left. The main pipes lose nothing there.
+        effect: as-printed
+      like-the-loss-inside:
+        says: The main pipes and the pipes to the modules together, as Eq. 2883 has it inside.
+        sets:
+          phi_pertes_hvc_prim_e: 'Mod_pertes * U_moy_hvc * L_hvc * max(0, theta_moy - theta_hvc) * one_hour + phi_pertes_hvc_gaines_MTA'
+      nothing:
+        says: The printed line means that the loss outside is 0, whatever the pipes.
+        sets:
+          phi_pertes_hvc_prim_e: 0 * phi_pertes_hvc_gaines_MTA
+      no-loss-of-the-short-pipes-inside:
+        says: The printed line means what it says. The pipes to the modules lose nothing inside the heated volume, against Eq. 2884, and the loss outside is that of like-the-loss-inside.
+        sets:
+          phi_pertes_vc_gaines_MTA: 0 * Q_sys_ds_req
+          phi_pertes_hvc_prim_e: 'Mod_pertes * U_moy_hvc * L_hvc * max(0, theta_moy - theta_hvc) * one_hour + phi_pertes_hvc_gaines_MTA'
+    chosen: like-the-loss-inside
+    because: >
+      Eq. 2891 adds φpertes_hvc, which no equation gives, and the table asks for the length and the insulation of the main pipes outside, which nothing else uses. The printed line repeats Eq. 2885 with θ for φ. The sheet on shared heating pipes has the missing equation at this place, without the pipes to the modules (Eq. 925, p. 608).
+      The sheet on the other modules has the same wrong line (Eq. 2818, p. 1524).
+    in_2012: 'Eqs. 982 and 983, p. 589, of the sheet on shared heating pipes give the temperature outside the heated volume and this loss, for the main pipes. They are Eqs. 924 and 925 of 2020.'
+    status: No official answer known.
+  temperature-of-the-generation:
+    kind: contradiction
+    question: At which temperature does the generation work for these pipes?
+    where: Table of results, p. 1539, against Eq. 1009, p. 671
+    options:
+      average-of-the-pipes:
+        says: At theta_moy, the average of departure and return, in each hour.
+      entered-value:
+        says: At the constant value for hot water that the user enters for the generation, as Eq. 1009 has it.
+        effect: elsewhere
+        in: caller
+    chosen: average-of-the-pipes
+    because: >
+      The table says that this average decides how the heater behaves, and p. 1541 sends the results of the sheet to the generation. Page 671 also defines the working temperature as the average of departure and return at the generation. Against it, Eq. 1009 on the same page gives hot water that is made while it is used one entered value, and says nothing of modules.
+      With a heat pump or a condensing boiler the choice changes the energy used. No formula changes here.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: entered-value
+      against: 'Eq. 1009 (p. 671) gives the heater one constant temperature, entered by the user, when hot water is made while it is used. It makes no exception for substations in the flats.'
+  main-pipes-without-a-flow:
+    kind: gap
+    question: Do the main pipes lose heat in an hour in which no water flows at all?
+    where: Eq. 2883, p. 1540, against Eqs. 2885 and 2888, pp. 1540 and 1541
+    options:
+      as-printed:
+        says: Yes. Only the pipes to the modules stop losing heat.
+      no:
+        says: No. Without a flow nothing is lost.
+        sets:
+          phi_pertes_vc_prim_e: '(Mod_pertes * U_moy_vc * L_vc * max(0, theta_moy - theta_vc) * one_hour if q_moyen > 0 else 0 * Q_sys_ds_req) + phi_pertes_vc_gaines_MTA'
+          phi_pertes_hvc_prim_e: '(Mod_pertes * U_moy_hvc * L_hvc * max(0, theta_moy - theta_hvc) * one_hour if q_moyen > 0 else 0 * Q_sys_ds_req) + phi_pertes_hvc_gaines_MTA'
+    chosen: as-printed
+    because: >
+      The condition on the flow stands only at the pipes to the modules. Mod_pertes, the factor that could stop the losses of the main pipes, is always 1 (Eq. 2875, p. 1538). So the network stays warm all year. Against it, water that stands still cools down.
+      The case needs an hour without a draw, exchangers that are not kept warm, and a smallest flow of 0.
+    in_2012: Eq. 981, p. 589, has no condition on the flow either.
+    status: No official answer known.
+  heating-or-hot-water:
+    kind: wording
+    question: Does the generation supply this heat as heating or as hot water?
+    where: Section 16.9.3.3.4, p. 1541, with the names Qsys_ch and Qsys_ds_req_ch in Eq. 2891
+    options:
+      hot-water:
+        says: Always as hot water. The modules of this sheet heat no rooms.
+      heating-when-rooms-are-heated:
+        says: As heating in an hour in which the generation also has to heat rooms, otherwise as hot water.
+        effect: elsewhere
+        in: caller
+    chosen: hot-water
+    because: >
+      The section sends the results to the heating mode if there are needs for heating to cover. It stands word for word in the sheet on modules that also heat (p. 1525), and there it makes sense. Here the network carries no heating, so the second sentence of the section applies in every hour.
+      Against it, a generation can also heat the building through other pipes, and the section does not say whose needs it means. Then the choice would move energy between heating and hot water. No formula changes here.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: heating-when-rooms-are-heated
+      against: 'Page 1541 sends the results to the heating mode of the generation if there are needs for heating to cover. It does not say that needs met through other pipes are left out.'
+  shares-of-the-groups:
+    kind: gap
+    question: How are the losses and the electricity of the shared pipes divided among the groups?
+    where: Table of inputs, p. 1527, with Eqs. 2883 and 2889, pp. 1540 and 1541
+    options:
+      by-floor-area:
+        says: By the floor area that each network serves, as for shared hot water pipes.
+      not-said:
+        says: The sheet does not say. The caller decides, and W_aux_dp_e and the two losses are for the whole network.
+        effect: not-calculated
+    chosen: by-floor-area
+    because: >
+      The sheet lists the floor area of the group among its inputs and uses it nowhere. The sheet on shared hot water pipes has the same input with the same description, and divides the electricity by it (Eqs. 1737 and 1750, pp. 1078 and 1081). recovered-losses divides the heat in that way too. A building with one group has nothing to divide.
+    status: No official answer known.
+  short-pipes-without-a-flow:
+    kind: contradiction
+    question: Do the pipes to the modules lose heat in an hour in which water flows only through the valve at the top of the riser?
+    where: Eqs. 2884, 2885, 2887 and 2888, pp. 1540 and 1541, against p. 1526
+    options:
+      as-printed:
+        says: Yes. The average flow is above 0, and the equations ask nothing else.
+      no:
+        says: No. They lose heat only if water flows to the modules. This component does not get that flow, so it cannot calculate it. Pass 0 for q_moyen in such an hour, and Mod_circ as it was.
+        effect: elsewhere
+        in: caller
+    chosen: as-printed
+    because: >
+      Eq. 2869 makes the average flow at least q_resid, so with such a valve it is never 0. Against it, p. 1526 says that the valve works when no water circulates in the modules, and then none flows in the short pipes either. If a flow keeps the exchangers warm the question does not arise.
+      One short draw also counts for the whole hour.
+    status: No official answer known.
+  length-of-the-pipes:
+    kind: wording
+    question: Are the lengths those of the way out, or of the way out and back?
+    where: Table of inputs, p. 1539, with Eqs. 2880 and 2883, p. 1540
+    options:
+      out-and-back:
+        says: Both ways together.
+      one-way:
+        says: The way out only. Such a length would have to be doubled first.
+        effect: elsewhere
+        in: caller
+    chosen: out-and-back
+    because: >
+      The table calls it the length of the network. The sentence above Eq. 2880 has a way out and a way back of the same length, and Eq. 2883 multiplies the length once by the average of both temperatures. That is the loss of both only if the length holds both. The sheet on shared hot water pipes notes that a network that goes round is about twice as long as a single pipe (p. 1080). The input decides, so no formula changes.
+      FAQ RE2020 048 of the ministry (last changed on 19 June 2024) asks for both ways in every pipe network for heating, and in a hot water network that goes round: « l’aller et le retour si la distribution est bouclée ». It does not name this sheet.
+    in_2012: The same sentence and average for shared heating pipes (Eqs. 979 and 981, p. 589).
+    status: The text itself settles it, though the table does not say it in so many words. FAQ RE2020 048 of the ministry (last changed on 19 June 2024) has the same rule for other networks.
+
+domain:
+  - { require: count(ds_e) >= 1, because: 'a shared network supplies at least one network of a group (p. 1540)' }
+  - { require: A_gr_em >= 0, per: ds_e, because: an area is not negative }
+  - { require: A_dess_e > 0, because: the shares divide by it }
+  - { require: Mod_pertes >= 0 and Mod_pertes <= 1, because: 'the table gives 0 and 1 as its limits (p. 1528)' }
+  - { require: Mod_circ >= 0, because: 'it is a part of the power. It can be above 1, if the flow is above the design flow' }
+  - { require: q_moyen >= 0, because: a flow has one direction }
+  - { require: L_vc >= 0 and L_hvc >= 0 and L_vc_gaines_MTA >= 0 and L_hvc_gaines_MTA >= 0, because: 'a length is not negative (p. 1539)' }
+  - { require: U_moy_vc >= 0 and U_moy_hvc >= 0 and U_moy_vc_gaines_MTA >= 0 and U_moy_hvc_gaines_MTA >= 0, because: 'warm pipes do not take heat from a colder space (p. 1539)' }
+  - { require: P_aux >= 0, because: 'a pump uses electricity (p. 1539)' }
+
+properties:
+  - name: the generation supplies what the modules take and what the pipes lose
+    zero: Q_sys - Q_sys_ds_req - phi_pertes_vc_prim_e - phi_pertes_hvc_prim_e
+  - name: losses and electricity are never negative
+    true: phi_pertes_vc_prim_e >= 0 and phi_pertes_hvc_prim_e >= 0 and W_aux_dp_e >= 0
+  - name: the water is on average as far below the departure as above the return
+    zero: theta_dep + theta_ret - 2 * theta_moy
+  - name: pipes colder than the rooms lose nothing inside
+    when: theta_dep + theta_ret <= 2 * theta_vc
+    true: phi_pertes_vc_prim_e == 0
+  - name: warm pipes lose what every metre loses, added up
+    when: theta_dep + theta_ret >= 2 * theta_vc and q_moyen > 0
+    zero: 2 * phi_pertes_vc_prim_e - (Mod_pertes * U_moy_vc * L_vc + U_moy_vc_gaines_MTA * L_vc_gaines_MTA) * (theta_dep + theta_ret - 2 * theta_vc) * one_hour
+  - name: outdoors, the loss follows the difference with the outdoor air
+    when: b_therm == 1 and theta_dep + theta_ret >= 2 * theta_ext and q_moyen > 0
+    zero: 2 * phi_pertes_hvc_prim_e - (Mod_pertes * U_moy_hvc * L_hvc + U_moy_hvc_gaines_MTA * L_hvc_gaines_MTA) * (theta_dep + theta_ret - 2 * theta_ext) * one_hour
+  - name: in a space as warm as the rooms the pipes outside lose as if they were inside
+    when: (b_therm == 0 or theta_ext == theta_vc) and theta_dep + theta_ret >= 2 * theta_vc and q_moyen > 0
+    zero: 2 * phi_pertes_hvc_prim_e - (Mod_pertes * U_moy_hvc * L_hvc + U_moy_hvc_gaines_MTA * L_hvc_gaines_MTA) * (theta_dep + theta_ret - 2 * theta_vc) * one_hour
+  - name: without a flow only the main pipes lose heat
+    when: q_moyen == 0 and theta_dep + theta_ret >= 2 * theta_vc
+    zero: 2 * phi_pertes_vc_prim_e - Mod_pertes * U_moy_vc * L_vc * (theta_dep + theta_ret - 2 * theta_vc) * one_hour
+  - name: the same outdoors
+    when: q_moyen == 0 and b_therm == 1 and theta_dep + theta_ret >= 2 * theta_ext
+    zero: 2 * phi_pertes_hvc_prim_e - Mod_pertes * U_moy_hvc * L_hvc * (theta_dep + theta_ret - 2 * theta_ext) * one_hour
+  - name: a pump at full power uses its power for an hour
+    when: Mod_circ == 1
+    zero: W_aux_dp_e - P_aux * one_hour
+  - name: the electricity follows the part of the power that is used
+    scale: { by: '2', of: [Mod_circ], grows: [W_aux_dp_e, W_aux_prim_e, phi_aux_vc_dp_e] }
+  - name: the shares of the area add up to 1
+    zero: sum_over(ds_e, Rat_surface_prim_e) - 1
+  - name: the electricity of the groups adds up to that of the pump
+    zero: sum_over(ds_e, W_aux_prim_e) - W_aux_dp_e
+  - name: only the proportions of the areas matter
+    scale: { by: '3', of: [A_gr_em], grows: [] }
+  - name: warmer water never lowers a loss
+    rises: { by: '5', of: [theta_dep], outputs: [theta_moy, phi_pertes_vc_prim_e, phi_pertes_hvc_prim_e, Q_sys] }
+  - name: a warmer day never raises the loss outside
+    when: b_therm >= 0
+    rises: { by: '-5', of: [theta_ext], outputs: [phi_pertes_hvc_prim_e, Q_sys] }
+  - name: twice the pipes, the pump and the demand give twice the energy
+    scale:
+      by: '2'
+      of: [L_vc, L_hvc, L_vc_gaines_MTA, L_hvc_gaines_MTA, P_aux, Q_sys_ds_req]
+      grows: [phi_pertes_vc_prim_e, phi_pertes_hvc_prim_e, W_aux_dp_e, W_aux_prim_e, phi_aux_vc_dp_e, Q_sys]
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed.

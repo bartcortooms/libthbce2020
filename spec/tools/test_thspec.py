@@ -1,18 +1,23 @@
 """python3 -m unittest discover -s spec/tools"""
 import random
+import subprocess
+import sys
 import unittest
-from types import SimpleNamespace
 from fractions import Fraction
+from pathlib import Path
+from types import SimpleNamespace
 
 import yaml
 
 import samples
 import vectors
 from chain import broken_links
-from check import broken_properties, cut_texts
+from check import arranged, arrangement_faults, broken_properties, cut_texts, circles, how_often, joins, notation, options, serving, times
 from compare import at_a_limit
-from mutate import comparisons, notices
-from thspec import Component, Scope, SpecError, unit_of, parse_unit, evaluate, find_root
+from doubts import Effects, doubt_faults, question_faults, render
+from mutate import Replayed, comparisons, mutants, notices
+from fast import root
+from thspec import Component, Scope, SpecError, SpecFault, unit_of, parse_unit, evaluate, find_root, serves
 
 TEXT = """
 id: toy
@@ -36,6 +41,7 @@ properties: [{ name: balance, zero: 'P - (total + g) * rise' }, { name: size, tr
 accuracy: { absolute: '1e-9', basis: x }
 """
 GIVEN = {'kind': 'heavy', 'U': ['0.1', '0.3'], 'A': [10, 20], 'P': 100}
+FLOATS = {**GIVEN, 'U': [0.1, 0.3]}
 
 
 def toy(**changes):
@@ -115,6 +121,16 @@ class Cases(unittest.TestCase):
         self.assertFalse(vectors.said('spring-day', True))
         self.assertTrue(vectors.said('refused-negative-wind', True))
 
+    def test_a_case_is_run_in_ordinary_floats_too(self):
+        good = {'H': [1, 6], 'total': 17.5, 'rise': 100 / 20.5}
+
+        def faults(expect, **given):
+            return vectors.in_floats(toy(), {'absolute': 1e-9, 'cases': [{'id': 'one', 'given': {**FLOATS, **given}, 'expect': expect}]})
+        self.assertEqual(faults(good), [])
+        self.assertEqual(faults('refused', P=-1), [])
+        self.assertIn('one: total: expected 18, in floats 17.5', faults({**good, 'total': 18}))
+        self.assertEqual(faults('refused'), ['one: expected refused, in floats a result'])
+
 
 class Lists(unittest.TestCase):
     def test_a_formula_for_one_wall_cannot_add_up_all_walls(self):
@@ -134,31 +150,316 @@ class Roots(unittest.TestCase):
             find_root('x * x + 1', 'x', Fraction(-1), Fraction(1), {}, Scope())
 
 
-class Memory(unittest.TestCase):
-    def test_results_that_are_remembered_are_those_that_are_calculated(self):
-        for name in ('tank-draw', 'solar-loop', 'group-windows'):
-            component = Component.load(name)
-            draw = samples.of(name).draw
-            for seed in range(5):
-                given = draw(random.Random(seed))
+class Balances(unittest.TestCase):
+    def balance(self, zero, solvable='P >= 0', direction='falls'):
+        return toy(a=("zero: 'P - loss(total, rise)', between: [0 * P / g, P / g], because: one",
+                      f"zero: '{zero}', between: [0 * P / g, P / g], direction: {direction}, solvable: {solvable}, because: one"))
 
-                def result():
-                    try:
-                        return component.run(given)
-                    except SpecError as error:
-                        return str(error)
-                fresh = result()
-                component.memory = {}
-                self.assertEqual(result(), fresh)
-                filled = len(component.memory)
-                self.assertEqual(result(), fresh)
-                self.assertEqual(len(component.memory), filled)
-                del component.memory
+    def in_floats(self, component, given=FLOATS):
+        return vectors.in_floats(component, {'cases': [{'id': 'x', 'given': given, 'expect': {}}]})
 
-    def test_a_changed_table_is_noticed(self):
-        component = Component.load('solar-loop')
-        other = Component({**component.data, 'constants': {}})
-        self.assertNotEqual(component.surroundings, other.surroundings)
+    def test_the_condition_is_checked_before_the_search(self):
+        component = self.balance('P - loss(total, rise)', solvable='P > 2 * P')
+        self.assertEqual(component.check(), [])
+        with self.assertRaisesRegex(SpecError, 'no solution'):
+            component.run(GIVEN)
+
+    def test_a_solution_can_lie_on_an_end(self):
+        self.assertEqual(self.balance('P - loss(total, rise)').run({**GIVEN, 'P': 0})['rise'], 0)
+        self.assertEqual(self.balance('P - g * rise').run(GIVEN)['rise'], Fraction(100, 3))
+
+    def test_a_promise_that_does_not_hold_is_a_fault_and_no_refusal(self):
+        for component in (self.balance('P + g * rise'), self.balance('P - loss(total, rise)', direction='rises')):
+            with self.assertRaises(SpecFault):
+                component.run(GIVEN)
+
+    def test_ordinary_floats_take_the_end_too(self):
+        self.assertEqual(root(lambda x: x - 1 + 1e-17, 1.0, 2.0, 1), 1.0)
+        self.assertEqual(root(lambda x: x + 1e-16, 0.0, 2.0, 1), 0.0)
+        self.assertEqual(root(lambda x: 2 - x + 1e-16, 0.0, 2.0, -1), 2.0)
+        with self.assertRaises(ValueError):
+            root(lambda x: x + 1, 0.0, 2.0)
+
+    def test_wrong_words_and_units(self):
+        self.assertTrue(any('rises or falls' in f for f in self.balance('P - loss(total, rise)', direction='up').check()))
+        self.assertTrue(self.balance('P - loss(total, rise)', solvable='P > g').check())
+
+
+class Refusals(unittest.TestCase):
+    def test_an_operation_without_a_result_is_a_refusal(self):
+        for formula in ('1 / (x - 1)', 'log(x - 1)', 'log(x - 2)', 'sqrt(x - 2)', 'asin(x + 1)', '(x - 1) ** (-1)'):
+            with self.assertRaises(SpecError, msg=formula):
+                evaluate(formula, {'x': Fraction(1)}, Scope())
+
+    def test_only_what_is_evaluated_counts(self):
+        self.assertEqual(evaluate('0 if x == 1 else 1 / (x - 1)', {'x': Fraction(1)}, Scope()), 0)
+        self.assertTrue(evaluate('x == 1 or 1 / (x - 1) > 0', {'x': Fraction(1)}, Scope()))
+        self.assertFalse(evaluate('x > 1 and 1 / (x - 1) > 0', {'x': Fraction(1)}, Scope()))
+
+    def test_an_empty_cell_and_a_row_that_is_not_there(self):
+        for old, new in (("heavy: '2.5'", "heavy: ''"), (", heavy: '2.5'", '')):
+            with self.assertRaises(SpecError):
+                toy(a=(old, new)).run(GIVEN)
+
+    def test_a_property_without_a_value_is_a_fault(self):
+        with self.assertRaises(SpecFault):
+            broken_properties(toy(a=("zero: 'P - (total + g) * rise'", "zero: 'P / (total - total)'")), GIVEN)
+
+
+class Distinct(unittest.TestCase):
+    RULE = ('{ require: P >= 0,', '{ require: "distinct(A)", because: x }, { require: P >= 0,')
+
+    def test_a_repeated_value_is_refused_exactly_and_in_floats(self):
+        component = toy(a=self.RULE)
+        self.assertEqual(component.check(), [])
+        component.run(GIVEN)
+        component.run({**GIVEN, 'U': [], 'A': []})
+        with self.assertRaises(SpecError):
+            component.run({**GIVEN, 'A': [10, 10]})
+        case = {'id': 'refused-twice', 'given': {**FLOATS, 'A': [10, 10]}, 'expect': 'refused'}
+        self.assertEqual(vectors.in_floats(component, {'cases': [case]}), [])
+
+    def test_it_takes_the_name_of_one_whole_list(self):
+        for rule in ('distinct(P)', 'distinct(A + A)', 'distinct(A, U)'):
+            self.assertTrue(toy(a=(self.RULE[0], self.RULE[1].replace('distinct(A)', rule))).check(), rule)
+
+
+class Notation(unittest.TestCase):
+    """What a component does not say is missing, what it says wrongly is a fault."""
+    def reading(self, option, chosen='{ says: x }'):
+        return toy(a=('outputs: [H', f'readings: {{ r: {{ chosen: a, options: {{ a: {chosen}, b: {option} }} }} }}\noutputs: [H'))
+
+    def test_an_option_without_a_formula_names_its_effect(self):
+        written = '{ says: x, sets: { H: U * A } }'
+        for option, chosen, faults, missing in (
+                ('{ says: y }', '{ says: x }', 0, 1), ('{ says: y }', written, 0, 1), ('{ says: y, effect: none }', '{ says: x }', 0, 0),
+                ('{ says: y, effect: as-printed }', written, 0, 0), ('{ says: y, effect: as-printed }', '{ says: x }', 1, 0),
+                ('{ says: y, effect: odd }', '{ says: x }', 1, 0), ('{ says: y, effect: elsewhere }', '{ says: x }', 0, 1),
+                ('{ says: y, effect: elsewhere, in: caller }', '{ says: x }', 0, 0), ('{ says: y, effect: elsewhere, in: nowhere }', '{ says: x }', 1, 0),
+                ('{ says: y, effect: none, in: caller }', '{ says: x }', 1, 0), ('{ says: y, effect: none, sets: { H: U * A } }', '{ says: x }', 1, 0),
+                ('{ says: y, sets: { H: U * A }, with: { nowhere: { r: a } } }', '{ says: x }', 1, 0),
+                ('{ says: y, sets: { H: U * A }, with: { group-exchanges: { sign-of-the-cold-sky: signed } } }', '{ says: x }', 0, 0)):
+            found = options(self.reading(option, chosen))
+            self.assertEqual([len(part) for part in found], [faults, missing], (option, found))
+
+    def test_states_say_when_and_how_they_start(self):
+        for fields, faults, missing in (
+                ('', 0, 1), ("initial: '0'", 0, 1), ("initial: { is: '0' }", 0, 0), ('initial: { is: first_power }, step: day', 0, 0),
+                ('initial: { is: P }', 0, 0), ('initial: { is: U }', 1, 0), ('initial: { is: 3 W }', 1, 0), ("initial: { is: '0' }, step: week", 1, 0)):
+            component = toy(a=('tables: { T:', f"state: {{ P_1: {{ unit: W, meaning: x{', ' if fields else ''}{fields} }} }}\ntables: {{ T:"),
+                            b=('because: one }', 'direction: falls, solvable: P >= 0, because: one }'))
+            self.assertEqual([len(part) for part in times(component)], [faults, missing], fields)
+
+    def test_a_list_over_time_starts_empty_and_has_an_index(self):
+        balance = ('because: one }', 'direction: falls, solvable: P >= 0, because: one }')
+        for initial, fault in (('', ''), (', initial: { is: [], because: x }', ''), (', initial: The list is empty', 'starts empty'), (', initial: { is: 0 }', 'starts empty')):
+            state = f"state: {{ past: {{ unit: W, per: ago, meaning: x{initial} }} }}\ntables: {{ T:"
+            self.said(times(toy(a=('tables: { T:', state), b=balance, c=('indexes: {', 'indexes: { ago: { window: [-9, -1] },'))), fault)
+        nowhere = ('  P: { unit: W, meaning: x }', '  P: { unit: W, per: nowhere, meaning: x }')
+        self.said(times(toy(a=nowhere, b=balance)), 'is not in indexes')
+
+    def test_a_balance_names_its_direction_and_condition(self):
+        self.assertEqual([len(part) for part in times(toy())], [0, 2])
+
+    def test_a_link_between_different_lists_says_how(self):
+        link = 'from: air-entering-a-group.q_entering'
+        for collect, faults, missing in (('', 0, 1), (', collect: { sum: flow }', 0, 0), (', collect: { own: flow }', 0, 0),
+                                         (', collect: { own: wall }', 1, 1), (', collect: { mean: flow }', 1, 0)):
+            component = toy(a=('P: { unit: W, meaning: x }', f'P: {{ unit: W, {link}{collect}, meaning: x }}'))
+            self.assertEqual([len(part) for part in joins(component)], [faults, missing], collect)
+
+    def said(self, found, fault='', missing=''):
+        """At most one fault and one missing text, which contain these words."""
+        for texts, words in zip(found, (fault, missing)):
+            self.assertEqual(len(texts), bool(words), texts)
+            self.assertIn(words, ''.join(texts))
+
+    def test_several_sources_say_whether_one_or_all_count(self):
+        two, one = 'from: [heat-of-several-heaters.Q_fou_tot, gas-radiator.Q_fou]', 'from: gas-radiator.Q_fou'
+        for link, fault, missing in ((two, '', 'several sources and no take'), (f'{two}, take: one', '', ''), (f'{two}, take: some', 'take is one of one, all', ''),
+                                     (f'{one}, take: one', 'for several sources', ''), (f'{two}, take: all', 'cannot take all sources without a sum', '')):
+            self.said(joins(toy(a=('P: { unit: W, meaning: x }', f'P: {{ unit: W, {link}, meaning: x }}'))), fault, missing)
+
+    def test_all_sources_fill_a_list_or_are_added(self):
+        def taken(name, fields):
+            old = {'P': 'P: { unit: W, meaning: x }', 'A': 'A: { unit: m**2, per: wall, meaning: x }'}[name]
+            return joins(toy(a=(old, old.replace('meaning', f'{fields}, meaning'))))[0]
+        two = 'from: [tank-draw.V_p, tank-draw-with-a-separate-backup.V_p], take: all'
+        self.assertEqual(taken('P', f'{two}, collect: {{ sum: run }}'), [])
+        self.assertFalse([text for text in taken('A', two) if 'take' in text])
+
+    def test_only_what_has_runs_can_be_added_over_them(self):
+        for source, fault in (('tank-draw.V_p', ''), ('gas-radiator.Q_fou', 'has no runs to add up')):
+            self.said(joins(toy(a=('P: { unit: W, meaning: x }', f'P: {{ unit: W, from: {source}, collect: {{ sum: run }}, meaning: x }}'))), fault)
+
+    def test_only_a_state_is_of_an_earlier_hour_but_an_input_can_be_of_an_earlier_run(self):
+        balance = ('because: one }', 'direction: falls, solvable: P >= 0, because: one }')
+        for step, fault in (('run', ''), ("run, initial: { is: '0' }", ''), ('hour', 'is a state'), ('day', 'is a state')):
+            self.said(times(toy(a=('P: { unit: W, meaning: x }', f'P: {{ unit: W, step: {step}, meaning: x }}'), b=balance)), fault)
+        self.said(times(toy(a=('P: { unit: W, meaning: x }', 'P: { unit: W, step: run, initial: {}, meaning: x }'), b=balance)), missing='no initial value')
+
+    def test_sources_in_a_component_with_runs_say_which_run_they_serve(self):
+        two = 'from: [combustion-boiler.Q_fou_ch, combustion-boiler.Q_fou_ecs], take: one'
+        for fields, fault, missing in ((two, '', 'no serves'), (f'{two}, serves: {{}}', '', ''), ('from: gas-radiator.Q_fou', '', ''),
+                                       (f'{two}, serves: {{ combustion-boiler.Q_fou_ch: heating, combustion-boiler.Q_fou_ecs: hot-water }}', '', ''),
+                                       (f'{two}, serves: {{ combustion-boiler: heating }}', 'is not in `from`', ''), (f'{two}, serves: heating', 'for each source', ''),
+                                       (f'{two}, serves: {{ combustion-boiler.Q_fou_ch: cooling }}', 'the runs are heating, hot-water', ''),
+                                       (f'{two}, serves: {{ combustion-boiler.Q_fou_ch: [heating, hot-water] }}', 'leave it out', ''),
+                                       ('from: tank-draw.V_p, run: same, serves: { tank-draw.V_p: heating }', 'has no run heating', '')):
+            with self.subTest(fields):
+                changed = {'a': ('P: { unit: W, meaning: x }', f'P: {{ unit: W, {fields}, meaning: x }}')}
+                self.said(serving(toy(**changed, b=('outputs: [H', 'runs: { heating: { meaning: x }, hot-water: { meaning: x } }\noutputs: [H'))), fault, missing)
+                if 'no serves' in missing:
+                    self.said(serving(toy(**changed)))
+
+    def test_a_link_that_holds_in_some_arrangements_says_so_in_a_known_word(self):
+        one, text = 'from: tank-totals.phi_vc_sto', 'meaning: x'
+        for fields, meaning, fault, missing in (
+                (one, text, '', ''), (f'{one}, only_with: main-heater', text, '', ''), (f'{one}, only_with: [main-heater, one-group]', text, '', ''),
+                (f'{one}, only_with: {{ tank-totals.phi_vc_sto: main-heater }}', text, '', ''), (f'{one}, only_with: main-heating', text, 'main-heating is not in arrangements.yaml', ''),
+                (f'{one}, only_with: {{ tank-totals: main-heater }}', text, 'tank-totals is not in `from`', ''), ('only_with: main-heater', text, 'has no `from`', ''),
+                ('from: heat-pump-in-an-hour.Q_cons, run: { heat-pump-in-an-hour: { heating: rooms-only, hot-water: [makes-hot-water, main-heater] } }', text, '', ''),
+                ('from: heat-pump-in-an-hour.Q_cons, run: { heat-pump-in-an-hour: { heating: rooms } }', text, 'run: rooms is not in arrangements.yaml', ''),
+                (f'{one}, only_with: {{}}', text, 'leave it out', ''), (f'{one}, only_with: []', text, 'a word, or a list', ''),
+                (one, "meaning: 'heat. The link holds for a tank in a home'", '', 'neither only_with nor serves'), (one, "meaning: 'heat. The link is that of a tank for hot water only'", '', 'neither only_with nor serves'),
+                ('from: default-heating-of-a-home.P', "meaning: 'heat. The link holds for a home delivered without heating'", '', '')):
+            with self.subTest(fields, meaning=meaning):
+                self.said(arranged(toy(a=('P: { unit: W, meaning: x }', f'P: {{ unit: W, {fields}, {meaning} }}'))), fault, missing)
+        self.assertEqual(arrangement_faults(), [])
+
+    def test_nothing_waits_for_the_end_of_the_year_but_the_end_of_the_year(self):
+        for often, source, fault in (('hour', 'cep-of-a-building.SREF', 'too late for a component that runs hour'), ('once', 'cep-of-a-building.SREF', 'too late'),
+                                     ('year-end', 'cep-of-a-building.SREF', ''), ('hour', 'reference-area.SREF', '')):
+            component = toy(a=('P: { unit: W, meaning: x }', f'P: {{ unit: W, from: {source}, meaning: x }}'), b=('outputs: [H', f'how_often: {{ is: {often}, because: Ours. x }}\noutputs: [H'))
+            self.said(circles(component), fault)
+
+    def test_a_source_serves_every_run_unless_it_is_named(self):
+        item = {'serves': {'pipes': 'heating', 'tank.Q_1': ['draw-1', 'draw-2']}}
+        for source, output, run, found in (('pipes', 'Q', 'heating', True), ('pipes', 'Q', 'hot-water', False), ('pipes', 'other', 'hot-water', True),
+                                           ('tank', 'Q_1', 'draw-2', True), ('tank', 'Q_1', 'base', False), ('boiler', 'Q', 'base', True)):
+            self.assertEqual(serves(item, 'Q', source, output, run), found, (source, output, run))
+        self.assertTrue(serves({}, 'Q', 'pipes', 'Q', 'hot-water'))
+
+    def test_a_component_says_how_often_it_runs(self):
+        for item, fault, missing in (
+                (None, '', 'toy: no how_often'), ('hour', '`is` is one of once, hour', ''), ('{ is: week }', '`is` is one of once, hour', ''), ('{ is: hour }', '', ''),
+                ('{ is: day }', '', 'no page and no reason'), ('{ is: day, page: 1 }', '', ''), ('{ is: day, because: Ours. x }', '', ''),
+                ('{ is: day, because: x }', 'starts with "Ours"', ''), ('{ is: day, page: 1, when: x }', 'only is, by, page and because', '')):
+            self.said(how_often(toy(a=('outputs: [H', f'how_often: {item}\noutputs: [H')) if item else toy()), fault, missing)
+
+    def test_a_component_that_another_one_runs_names_it(self):
+        for item, fault, missing in (('is: called', '', 'not `by` which component'), ('is: called, by: zone-air-balance', '', ''), ('is: called, by: caller', '', ''), ('is: called, by: nowhere', 'no other component nowhere', ''),
+                                     ('is: called, by: toy', 'no other component toy', ''), ('is: hour, by: zone-air-balance', '`by` belongs to called', '')):
+            self.said(how_often(toy(a=('outputs: [H', f'how_often: {{ {item}, because: Ours. x }}\noutputs: [H'))), fault, missing)
+
+
+def reading(chosen='a', **doubt):
+    options = {'a': {'says': 'one'}, 'b': {'says': 'two', 'effect': 'as-printed'}, 'c': {'says': 'the same', 'effect': 'none'}}
+    given = {'level': 'high', 'sign': 'conflict', 'would_choose': 'b', 'against': 'Page 1 says two.', **doubt}
+    return {'question': 'One or two?', 'options': options, 'chosen': chosen, 'doubt': {k: v for k, v in given.items() if v is not None}}
+
+
+class Doubts(unittest.TestCase):
+    """Each rule about `doubt` and questions.yaml, with an error that it must see."""
+    QUESTION = {'question': 'One or two?', 'answers': {'one': 'One.', 'two': 'Two.'}, 'follows': 'one',
+                'members': {'x.r': {'one': 'a', 'two': 'b'}, 'y.r': {'one': 'a', 'two': 'b'}}}
+
+    def one_fault(self, faults, words):
+        self.assertEqual(len(faults), 1, faults)
+        self.assertIn(words, faults[0])
+
+    def test_a_doubt_names_a_level_a_sign_an_option_and_evidence(self):
+        self.assertEqual(doubt_faults('x', {'r': reading()}), [])
+        for change, words in (({'level': 'medium'}, 'has the level high'), ({'sign': 'feeling'}, 'the sign is one of'), ({'sign': 'outvoted'}, 'has the level medium'),
+                              ({'would_choose': 'z'}, 'there is no option z'), ({'would_choose': 'a'}, 'chosen already'), ({'would_choose': 'c'}, 'the same results'),
+                              ({'against': ' '}, 'names the evidence'), ({'against': None}, 'nothing else'), ({'percent': '60'}, 'nothing else')):
+            self.one_fault(doubt_faults('x', {'r': reading(**change)}), words)
+        self.one_fault(doubt_faults('x', {'r': {**reading(), 'doubt': 'high'}}), 'nothing else')
+
+    def test_check_looks_at_the_doubts_of_a_component(self):
+        component = toy()
+        component.readings = {'r': reading(level='medium')}
+        self.assertTrue(any('has the level high' in fault for fault in notation(component)[0]))
+
+    def questions(self, members=None, readings=None, **changes):
+        item = {**self.QUESTION, **changes, 'members': {**self.QUESTION['members'], **(members or {})}}
+        return question_faults({'q': item}, readings or {'x': {'r': reading()}, 'y': {'r': reading()}})
+
+    def test_a_question_refuses_a_member_that_does_not_exist(self):
+        self.assertEqual(self.questions(), [])
+        self.one_fault(self.questions({'z.r': {'one': 'a'}}), 'there is no reading z.r')
+        self.one_fault(self.questions({'x.s': {'one': 'a'}}), 'there is no reading x.s')
+        self.one_fault(self.questions({'y.r': {'one': 'a', 'two': 'z'}}), 'there is no option z')
+        self.one_fault(self.questions({'y.r': {'one': 'a', 'three': 'b'}}), 'there is no answer three')
+
+    def test_a_member_that_chooses_otherwise_needs_a_reason(self):
+        changed = {'x': {'r': reading()}, 'y': {'r': reading(chosen='b')}}
+        self.one_fault(self.questions(readings=changed), 'change them together')
+        self.one_fault(self.questions({'y.r': {'one': 'a', 'two': 'b', 'otherwise': ' '}}, changed), 'change them together')
+        self.assertEqual(self.questions({'y.r': {'one': 'a', 'two': 'b', 'otherwise': 'Page 2 is about y.'}}, changed), [])
+        self.one_fault(self.questions({'y.r': {'one': 'a', 'otherwise': 'Page 2.'}}), 'leave out `otherwise`')
+
+    def test_a_question_has_answers_and_members_and_shares_none(self):
+        self.one_fault(self.questions(answers={'one': 'One.'}, members={'x.r': {'one': 'a'}, 'y.r': {'one': 'a'}}), 'needs two answers')
+        self.assertTrue(any('and a member' in fault for fault in question_faults({'q': {**self.QUESTION, 'members': {}}}, {})))
+        self.assertTrue(any('follows is one of its answers' in fault for fault in self.questions(follows='three')))
+        self.one_fault(question_faults({'q': {'question': 'x'}}, {}), 'has question, answers, follows and members')
+        two = {'q': self.QUESTION, 'p': self.QUESTION}
+        self.assertEqual(sum('already' in fault for fault in question_faults(two, {'x': {'r': reading()}, 'y': {'r': reading()}})), 2)
+
+    def test_the_page_tells_no_effect_from_not_measured_and_not_calculated(self):
+        component = {'title': 'A thing', 'version': '0.0.2', 'readings': {'r': reading()}}
+        component['readings']['r']['options']['d'] = {'says': 'four', 'effect': 'not-calculated'}
+        data = {'about': 'a house', 'versions': {'x': '0.0.1'}, 'results': {'DH': {'base': 100}}, 'answers': {},
+                'options': {'x.r=b': {'DH': {'base': 5}}}}
+        words = lambda option, found: Effects({**data, 'options': found}, {'x': component}).of_option('x', 'r', option)
+        self.assertEqual(words('b', {'x.r=b': {'DH': {'base': 5}}})[0], 0.05)
+        self.assertIn('Measured with x 0.0.1, which has changed since', words('b', {'x.r=b': {'DH': {'base': 5}}})[1])
+        self.assertEqual(words('b', {'x.r=b': {'DH': {'base': 'not-reached'}}})[0], 0)
+        self.assertIn('never come', words('b', {'x.r=b': {'DH': {'base': 'not-reached'}}})[1])
+        self.assertEqual(words('b', {'x.r=b': {'DH': {'base': 'no-result'}}})[0], None)
+        self.assertIn('No change', words('b', {'x.r=b': {'DH': {'base': 0.0}}})[1])
+        self.assertIn('Not measured', words('b', {})[1])
+        self.assertIn('Not calculated', words('d', {})[1])
+        page = render({'x': component}, {}, data)
+        self.assertIn('### 1. One or two?', page)
+        self.assertIn('DH +5.00 on 100', page)
+
+
+class Replay(unittest.TestCase):
+    """mutate.py calculates only what a planted error can reach. A whole calculation must give the same."""
+
+    @staticmethod
+    def result(component, given):
+        try:
+            return component.run(given)
+        except (SpecError, SpecFault) as error:
+            return type(error)
+
+    def test_a_replayed_run_and_check_are_those_of_a_fresh_component(self):
+        for name in ('tank-draw', 'solar-loop', 'group-windows', 'cooling-lump-sum'):
+            original = Replayed(Component.load(name).data)
+            given = [samples.of(name).draw(random.Random(seed)) for seed in range(4)]
+            for _, label, changed in random.Random(name).sample(list(mutants(original)), 25):
+                fresh = Component(changed.data)
+                self.assertEqual(changed.check(), fresh.check(), label)
+                for values in given if not fresh.check() else []:
+                    self.assertEqual(self.result(changed, values), self.result(fresh, values), label)
+
+    def test_what_an_error_does_not_reach_is_not_calculated_again(self):
+        original = Replayed(Component.load('tank-draw').data)
+        given = samples.of('tank-draw').draw(random.Random(1))
+        original.run(given)
+        same = Replayed(original.data, original)
+        same.run(given)
+        self.assertEqual((same.now.keys(), same.reached), ({'end'}, set()))
+
+
+    def test_several_processes_find_what_one_finds(self):
+        tool = str(Path(__file__).with_name('mutate.py'))
+        one, three = (subprocess.run([sys.executable, tool, 'tank-draw', '--jobs', n], capture_output=True, text=True, check=True).stdout for n in '13')
+        self.assertIn('total', one)
+        self.assertEqual(one, three)
 
 
 class AtALimit(unittest.TestCase):
@@ -239,6 +540,8 @@ class Links(unittest.TestCase):
         self.assertIn('cold, warm', self.fault({'from': 'toy'}, toy_text=runs))
         self.assertIn('cold, warm', self.fault({'from': 'toy', 'run': 'hot'}, toy_text=runs))
         self.assertIn('only one', self.fault({'from': 'toy', 'run': 'warm'}))
+        self.assertIsNone(self.fault({'from': 'toy', 'collect': {'sum': 'run'}}, toy_text=runs))
+        self.assertIn('adds them all up', self.fault({'from': 'toy', 'run': 'warm', 'collect': {'sum': 'run'}}, toy_text=runs))
 
     def test_a_value_can_come_from_one_of_several_components(self):
         source = Component(yaml.load(TEXT, Loader=yaml.BaseLoader))

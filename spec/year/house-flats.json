@@ -1,0 +1,323 @@
+{
+ "about": "An invented small block with four flats on two floors: one zone with two groups, because the flats of the first group let air cross from one front to the other and those of the second do not (Annexe II, p. 12, reason c). One generation, two heat pumps in cascade, heats both groups. The first heat pump also warms the shared tank for hot water, and comes first for the rooms. Shared pipes carry the heating, a loop with a pump the hot water, and one fan draws the air out of all flats. Only what differs from house.json and from the run element of house-cep.json stands here, and its values come in place of theirs. The part element of house-cep.json holds a heater that this home does not have: leave it out. groups holds what belongs to one group: its area, walls, bridges and windows, and for each component the inputs of its run for that group. house holds what is calculated for the zone, the building or the generation. A list there with two values has one for each group, in the order of groups. heating holds the first heat pump when it heats the rooms, and the demand of the rooms. second holds the second heat pump: where it says nothing, take what heating holds. hot-water holds the tank, the first heat pump when it warms the tank, and the demand for hot water. given_by_a_link names values of the older files that an input link replaces here.",
+ "arrangements": {
+  "about": "In place of the lists in house-cep.json. generation is for what both heat pumps give together, and second for the second heat pump.",
+  "house": ["one-network", "counts-electricity", "not-in-the-homes", "not-on-a-shared-solar-loop", "not-behind-a-central-solar-tank"],
+  "generation": ["heats-rooms", "makes-hot-water"],
+  "heating": ["heats-rooms", "makes-hot-water", "main-heater", "heater-without-a-tank", "heat-pump-without-limits"],
+  "second": ["heats-rooms", "heater-without-a-tank", "heat-pump-without-limits", "heater-before-this-one"],
+  "hot-water": ["makes-hot-water", "hot-water-only", "main-heater", "run-of-the-main-heater", "four-equal-zones", "heat-pump-without-limits", "not-in-a-cascade"],
+  "element": []
+ },
+ "replaced": {
+  "about": "In place of the values with these names in house.json, in every component.",
+  "Usage_number": "2",
+  "A_z": 200,
+  "SU_gr": [120, 80],
+  "SHAB_gr": [120, 80],
+  "Nb_lgt": 4,
+  "h_zone": 5,
+  "Q_4Pa_mesure": [0.8, 0.8],
+  "inclinaison_toit": ["above-80", "above-80"],
+  "logements_traversants_ete": 0,
+  "portes_detalonnees": 0,
+  "tall": "no"
+ },
+ "groups": [
+  {
+   "name": "crossing",
+   "about": "Two flats of 60 m², one above the other, with windows in the south and the north",
+   "house": {"A_gr": 120, "V": 300, "SHAB_gr": 120, "flats_crossed": "yes"},
+   "walls": [
+    {"name": "south", "A_k": 38, "U_k": 0.2, "Incl_k": "vertical", "beta_k": 90, "alpha": 0, "S_f_c_k": 0.012, "S_f_e_k": 0.012},
+    {"name": "north", "A_k": 44, "U_k": 0.2, "Incl_k": "vertical", "beta_k": 90, "alpha": 180, "S_f_c_k": 0.012, "S_f_e_k": 0.012},
+    {"name": "east", "A_k": 30, "U_k": 0.2, "Incl_k": "vertical", "beta_k": 90, "alpha": 270, "S_f_c_k": 0.012, "S_f_e_k": 0.012},
+    {"name": "roof", "A_k": 60, "U_k": 0.13, "Incl_k": "upward", "beta_k": 0, "alpha": 0, "S_f_c_k": 0.008, "S_f_e_k": 0.008},
+    {"name": "floor above the crawl space, which is in its U", "A_k": 60, "U_k": 0.2, "Incl_k": "downward", "beta_k": 180, "S_f_c_k": 0, "S_f_e_k": 0}
+   ],
+   "bridges": [
+    {"name": "floors and roof, south", "alpha": 0, "beta": 90, "l_l": 30, "Psi_l": 0.1, "S_f_c_l": 0.004, "S_f_e_l": 0.004},
+    {"name": "floors and roof, north", "alpha": 180, "beta": 90, "l_l": 30, "Psi_l": 0.1, "S_f_c_l": 0.004, "S_f_e_l": 0.004},
+    {"name": "floors and roof, east", "alpha": 270, "beta": 90, "l_l": 18, "Psi_l": 0.1, "S_f_c_l": 0.004, "S_f_e_l": 0.004}
+   ],
+   "windows": [
+    {"name": "south", "A_b": 12, "alpha_b": 0, "l_p": 6, "h_p": 2, "d_hm": 0.5, "d_hp": 0},
+    {"name": "north", "A_b": 6, "alpha_b": 180, "l_p": 3, "h_p": 2, "d_hm": 0, "d_hp": 0}
+   ],
+   "components": {
+    "extract-ventilation-of-a-dwelling": {
+     "q_spec_rep_conv_pointe": [105, 30, 15, 105, 30, 15],
+     "debit_de_base": ["hygiene", "hygiene", "hygiene", "hygiene", "hygiene", "hygiene"],
+     "q_base_hygiene": [45, 30, 15, 45, 30, 15],
+     "Qvarep_spec": [0, 0, 0, 0, 0, 0],
+     "n_manual": [1, 1, 1, 1, 1, 1],
+     "n_timed": [0, 0, 0, 0, 0, 0],
+     "composants": ["self-regulating", "self-regulating", "self-regulating", "self-regulating", "self-regulating", "self-regulating"],
+     "Cdep_eval": [1, 1, 1, 1, 1, 1]
+    },
+    "hot-water-taps": {
+     "App_ecs": ["standard-bath"]
+    },
+    "hot-water-needs": {
+     "Nb_lgt_e": [2]
+    },
+    "hot-water-pipes-of-a-group": {
+     "nb_dist_2nd_e": [2]
+    },
+    "temperatures-of-the-heating-pipes": {"theta_dep_dim_ch": 50, "theta_ret_dim_ch": 42, "dtheta_em_dim_ch": 8, "q_nom_ch": 0.6, "q_resid": 0.05, "id_circ_ch": "constant-pressure"},
+    "losses-of-the-heating-pipes": {"L_vc": 60, "P_aux_ch": 25},
+    "recovered-losses": {
+     "Rat_surf_dp": [0.6]
+    }
+   }
+  },
+  {
+   "name": "one-sided",
+   "about": "Two flats of 40 m², one above the other, with windows in the west only",
+   "house": {"A_gr": 80, "V": 200, "SHAB_gr": 80, "flats_crossed": "no"},
+   "walls": [
+    {"name": "west", "A_k": 30, "U_k": 0.2, "Incl_k": "vertical", "beta_k": 90, "alpha": 90, "S_f_c_k": 0.012, "S_f_e_k": 0.012},
+    {"name": "north", "A_k": 25, "U_k": 0.2, "Incl_k": "vertical", "beta_k": 90, "alpha": 180, "S_f_c_k": 0.012, "S_f_e_k": 0.012},
+    {"name": "south", "A_k": 25, "U_k": 0.2, "Incl_k": "vertical", "beta_k": 90, "alpha": 0, "S_f_c_k": 0.012, "S_f_e_k": 0.012},
+    {"name": "roof", "A_k": 40, "U_k": 0.13, "Incl_k": "upward", "beta_k": 0, "alpha": 0, "S_f_c_k": 0.008, "S_f_e_k": 0.008},
+    {"name": "floor above the crawl space, which is in its U", "A_k": 40, "U_k": 0.2, "Incl_k": "downward", "beta_k": 180, "S_f_c_k": 0, "S_f_e_k": 0}
+   ],
+   "bridges": [
+    {"name": "floors and roof, west", "alpha": 90, "beta": 90, "l_l": 24, "Psi_l": 0.1, "S_f_c_l": 0.004, "S_f_e_l": 0.004},
+    {"name": "floors and roof, north", "alpha": 180, "beta": 90, "l_l": 15, "Psi_l": 0.1, "S_f_c_l": 0.004, "S_f_e_l": 0.004},
+    {"name": "floors and roof, south", "alpha": 0, "beta": 90, "l_l": 15, "Psi_l": 0.1, "S_f_c_l": 0.004, "S_f_e_l": 0.004}
+   ],
+   "windows": [
+    {"name": "west, ground floor", "A_b": 5, "alpha_b": 90, "l_p": 2.5, "h_p": 2, "d_hm": 0.5, "d_hp": 0},
+    {"name": "west, first floor", "A_b": 5, "alpha_b": 90, "l_p": 2.5, "h_p": 2, "d_hm": 0, "d_hp": 0}
+   ],
+   "components": {
+    "extract-ventilation-of-a-dwelling": {
+     "q_spec_rep_conv_pointe": [90, 30, 90, 30],
+     "debit_de_base": ["hygiene", "hygiene", "hygiene", "hygiene"],
+     "q_base_hygiene": [45, 15, 45, 15],
+     "Qvarep_spec": [0, 0, 0, 0],
+     "n_manual": [1, 1, 1, 1],
+     "n_timed": [0, 0, 0, 0],
+     "composants": ["self-regulating", "self-regulating", "self-regulating", "self-regulating"],
+     "Cdep_eval": [1, 1, 1, 1]
+    },
+    "hot-water-taps": {
+     "App_ecs": ["showers"]
+    },
+    "hot-water-needs": {
+     "Nb_lgt_e": [2]
+    },
+    "hot-water-pipes-of-a-group": {
+     "nb_dist_2nd_e": [2]
+    },
+    "temperatures-of-the-heating-pipes": {"theta_dep_dim_ch": 45, "theta_ret_dim_ch": 38, "dtheta_em_dim_ch": 7, "q_nom_ch": 0.4, "q_resid": 0.03, "id_circ_ch": "none"},
+    "losses-of-the-heating-pipes": {"L_vc": 40, "P_aux_ch": 0},
+    "recovered-losses": {
+     "Rat_surf_dp": [0.4]
+    }
+   }
+  }
+ ],
+ "house": {
+  "reference-area": {
+   "Usage_number": ["2", "2"]
+  },
+  "zone-air-balance": {
+   "M": [180, 90],
+   "M_prime": [90, 45],
+   "r": [1, 1]
+  },
+  "hot-water-taps": {"Usage_zone": "collective"},
+  "hot-water-needs": {"Usage_zone": "collective"},
+  "temperatures-of-the-heating-pipes": {"id_type_dp": "collective"},
+  "pipes-between-groups": {
+   "A_gr": [120, 80],
+   "q_resid_ds": [0.05, 0.03],
+   "theta_dep_dim_ch": [50, 45],
+   "theta_ret_dim_ch": [42, 38],
+   "dtheta_em_dim_ch": [8, 7]
+  },
+  "losses-of-the-shared-heating-pipes": {
+   "A_gr": [120, 80],
+   "q_nom_ch_ds": [0.6, 0.4],
+   "b_therm": 1,
+   "L_vc": 12,
+   "L_hvc": 10,
+   "U_moyen_vc_ch": 0.25,
+   "U_moyen_hvc_ch": 0.2,
+   "id_circ_ch": "constant-pressure",
+   "P_aux_ch": 45
+  },
+  "hot-water-pipes-between-groups": {
+   "Type_reseau": "loop",
+   "theta_2nd_e": [53, 53],
+   "b_therm": 1,
+   "U_prim_e": 0.2,
+   "L_vc_prim_bcl_e": 16,
+   "L_hvc_prim_bcl_e": 10,
+   "Is_rechauf_bcl_e": 0,
+   "Type_gest_circ_e": 0,
+   "P_circ_e": 20,
+   "depart_ballon": 0
+  },
+  "season-of-a-generation": {
+   "id_desservi_ch": [1, 1],
+   "id_desservi_fr": [0, 0],
+   "i_clim": [0, 0]
+  },
+  "running-season-of-a-group": {
+   "id_desservi_ch": [1],
+   "id_desservi_fr": [0],
+   "id_raccord_reseau": [1]
+  },
+  "floor-area-shares-of-a-generation": {
+   "A_gr": [120, 80],
+   "dans_batiment": ["yes", "yes"]
+  },
+  "temperature-of-a-generation": {"id_type": "water", "id_gestion_ch": "as-the-networks"},
+  "air-around-the-generation": {"collecteurs_partages": "no", "position": "inside", "b_therm": 1},
+  "heat-pump-air-source": {"air": "outdoor"},
+  "heat-pump-air-source-fans": {
+   "ducted": "no",
+   "P_vent_gaine": 0,
+   "P_ngen": [6900, 6900]
+  },
+  "extract-fan": {
+   "Pventbase": 35,
+   "Pventpointe": 60,
+   "R_rep": [0.6, 0.6],
+   "b": [1, 1]
+  },
+  "electricity-of-appliances": {
+   "A_l": [200]
+  },
+  "energy-use-of-a-zone-or-building": {
+   "poste": ["ch", "ch", "ecs", "ecs"],
+   "energie": ["elec", "elec", "elec", "elec"]
+  },
+  "cooling-lump-sum": {
+   "DH": [508.9, 902.0],
+   "Groupe_is_climatise": [0, 0],
+   "Seuil_haut": [1250, 1250],
+   "Usage_number": ["2", "2"]
+  }
+ },
+ "heating": {
+  "demand-shares-of-a-generation": {"id_fonction": "heating"},
+  "energy-of-a-generation-by-group": {"id_fonction": "heating"},
+  "demand-on-one-of-several-heaters": {
+   "id_fonction": "heating",
+   "id_type_priorite": "cascade",
+   "id_fougen": "heating-and-hot-water",
+   "id_hivernal": "all-year",
+   "id_priorite": 1,
+   "id_priorite_autre": [2],
+   "R_dim": 1,
+   "P_ngen": 6900,
+   "R_dim_autre": [1],
+   "P_ngen_autre": [6900]
+  },
+  "heat-of-several-heaters": {
+   "id_fonction": "heating",
+   "id_type_priorite": "cascade",
+   "id_priorite": [1, 2]
+  },
+  "heat-pump-part-load-data": {"several_uses": "yes"},
+  "source-electricity-by-use": {"id_fougen": "heating-and-hot-water"}
+ },
+ "second": {
+  "demand-on-one-of-several-heaters": {
+   "id_fougen": "heating",
+   "id_priorite": 2,
+   "id_priorite_autre": [1]
+  },
+  "heat-pump-part-load-data": {"several_uses": "no"},
+  "source-electricity-by-use": {"id_fougen": "heating"}
+ },
+ "hot-water": {
+  "demand-shares-of-a-generation": {"id_fonction": "hot-water"},
+  "energy-of-a-generation-by-group": {"id_fonction": "hot-water"},
+  "heat-of-several-heaters": {
+   "id_fonction": "hot-water",
+   "id_type_priorite": "cascade",
+   "id_priorite": [1]
+  },
+  "tank-losses": {"V_tot": 400, "Statut_UA": "certified", "UA_S": 2.2},
+  "tank-thermostat": {"Statut_dtheta": "default", "dtheta_base": 0},
+  "heat-pump-performance-table": {
+   "Sys_Thermo": "dhw-outdoor",
+   "Statut_donnees": "none",
+   "Statut_val_pivot": "declared",
+   "Val_COP": 2.9,
+   "Val_Pabs": 1.9,
+   "M_aval": 1,
+   "M_amont": 1,
+   "theta_aval": ["5", "15", "25", "35", "45", "55", "65"],
+   "Performance_1": [0, 0, 0, 0, 0, 0, 0],
+   "Performance_2": [0, 0, 0, 0, 0, 0, 0],
+   "Performance_3": [0, 0, 0, 0, 0, 0, 0],
+   "Performance_4": [0, 0, 0, 0, 0, 0, 0],
+   "Performance_5": [0, 0, 0, 0, 0, 0, 0],
+   "Performance_6": [0, 0, 0, 0, 0, 0, 0],
+   "Pabs_1": [0, 0, 0, 0, 0, 0, 0],
+   "Pabs_2": [0, 0, 0, 0, 0, 0, 0],
+   "Pabs_3": [0, 0, 0, 0, 0, 0, 0],
+   "Pabs_4": [0, 0, 0, 0, 0, 0, 0],
+   "Pabs_5": [0, 0, 0, 0, 0, 0, 0],
+   "Pabs_6": [0, 0, 0, 0, 0, 0, 0],
+   "COR_1": ["none", "none", "none", "none", "none", "none", "none"],
+   "COR_2": ["none", "none", "none", "none", "none", "none", "none"],
+   "COR_3": ["none", "none", "none", "none", "none", "none", "none"],
+   "COR_4": ["none", "none", "none", "none", "none", "none", "none"],
+   "COR_5": ["none", "none", "none", "none", "none", "none", "none"],
+   "COR_6": ["none", "none", "none", "none", "none", "none", "none"]
+  },
+  "tank-temperature-at-the-exchanger": {"z_ech": 1, "hrel_ech": 0.3},
+  "exchanger-of-a-tank-heater": {"Type_Raccordement_Base": "exchanger", "origine_UA_hx": "unknown", "R_dim": 1, "UA_hx_saisi": 0, "V_tot": 400},
+  "heat-pump-at-full-load": {
+   "N_amont": 5,
+   "Val_theta_aval": [5.0, 15.0, 25.0, 35.0, 45.0, 55.0, 65.0],
+   "Val_theta_amont_1": -7,
+   "Val_theta_amont_2": 2,
+   "Val_theta_amont_3": 7,
+   "Val_theta_amont_4": 20,
+   "Val_theta_amont_5": 35,
+   "Val_theta_amont_6": 0
+  },
+  "heat-pump-hot-water-before-heating": {"R_dim": 1, "Lim_theta": "either", "theta_min_am": -10, "theta_max_av": 62}
+ },
+ "not_there": {
+  "about": "What says that something is absent, and values without effect here. The parts are those above.",
+  "house": {
+   "demand-on-one-of-several-heaters": {
+    "i_a_refroidi": 0,
+    "i_a_refroidi_autre": [0]
+   },
+   "heat-of-several-heaters": {
+    "Q_cef_engen": [0, 0]
+   },
+   "energy-of-a-generation-by-group": {
+    "Q_cef_BE": [0, 0]
+   },
+   "generation-totals": {
+    "Q_cef_2_50": [0, 0]
+   },
+   "energy-use-of-a-zone-or-building": {
+    "W_vent_loc_tot": [0, 0],
+    "W_abs_GA": [0, 0]
+   },
+   "hot-water-pipes-between-groups": {"L_vc_prim_trac_e": 0, "L_hvc_prim_trac_e": 0},
+   "temperature-of-a-generation": {"theta_wm_ch": 0, "theta_wm_ecs": 0}
+  },
+  "heating": {},
+  "second": {},
+  "hot-water": {
+   "heat-of-several-heaters": {
+    "Q_cef_engen": [0],
+    "id_relance_ch": 0
+   }
+  }
+ },
+ "given_by_a_link": ["demand-of-a-group-on-the-generators.Rat_surf_dess", "energy-use-of-a-zone-or-building.W_aux_dp", "energy-use-of-a-zone-or-building.W_aux_prim_e", "energy-use-of-a-zone-or-building.W_cef_ecl_parties_communes", "generation-control#heating.i_a_refroidi", "generation-control#heating.id_fonction", "generation-totals#heating.Q_cef_3_50", "generation-totals#heating.Q_rep_ecs", "generation-totals#heating.phi_vc", "generation-totals#heating.phi_vc_sto", "generation-totals#hot-water.Q_cef_1_50", "generation-totals#hot-water.Q_rep_ch", "generation-totals#hot-water.Q_rep_ecs", "generation-totals#hot-water.id_relance_ch", "generation-totals.W_rechauffe", "heat-pump-in-an-hour#heating.R_puis_dispo", "heat-pump-part-load-data#heating.Pabs_pivot_ch", "recovered-losses.Rat_surf_gen", "recovered-losses.Rat_surface_prim_e", "recovered-losses.phi_aux_vc_dp", "recovered-losses.phi_aux_vc_dp_e", "recovered-losses.phi_pertes_vc_dp", "recovered-losses.phi_pertes_vc_prim_e", "source-electricity-by-use#heating.R_fonctecs", "source-electricity-by-use#heating.R_pui_dispo", "source-electricity-by-use#heating.tau_charge_ecs", "tank-draw#hot-water.theta_depart_aval_ECS"]
+}

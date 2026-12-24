@@ -1,0 +1,130 @@
+id: two-tanks-in-series
+title: Water that passes from a first tank into a second one
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.14.3.2.3
+  sheet: 9.14 S2_GEN_Assemblage de ballons et de générateurs
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  In some houses the water passes through two storage tanks. The main heater warms the first, and a backup heater warms the second, from which the taps or the radiators take their water.
+  Whatever leaves the second tank is replaced from the top of the first, and the first fills up with cold water or with the water that comes back from the heating. This component says for one pass which water enters which tank, and in which zone.
+how_often: { is: hour }
+how_to_use: >
+  It is for a second tank with a heater of its own behind the first: Type_prod_stockage 2 (p. 1155). Each tank has its own tank-losses and tank-zones, with its own volume, temperatures and losses. The order of an hour:
+  (1) tank-losses for each tank.
+  (2) The passes for hot water, up to Nb_iter_vp of passes-of-a-tank. In each: tank-draw gives V_p, with the temperatures of the second tank, V_z_min of passes-of-a-tank as V_z, and as theta_entrant the cold water, also if an exchanger for waste water preheats it (see need-from-the-cold-water in grey-water-recovery). Then this component. Then tank-zones for the first tank, with theta_entrant_principal, and after it tank-zones for the second, with theta_entrant_secondaire. Both get the same V_p.
+  (3) The passes for the heating in the same way, with z_p_principal and z_inj_principal as z_p_ch and z_inj_ch of the first tank, and z_p_secondaire and z_inj_secondaire for the second. The first of them starts from what the hot water has left, see first-pass-for-the-heating in tank-draw. The page has an error message for water that enters above the zone from which it leaves (p. 1093). Here that cannot happen in either tank.
+  (4) The first tank: tank-thermostat, with second-tank as type_prod_stockage, its heater, and tank-zones in the run heating with that heat and the losses.
+  (5) The second tank: tank-thermostat-of-a-backup with the temperatures after the last draw and the losses of this tank, the backup heater, and tank-zones in the run heating with the losses and with that heat as the one of Q_inj_1 to Q_inj_4 that belongs to zone z_ap. Its Q_inj_ap stays 0: that input is for heat that comes after the losses. See the reading losses-of-the-second-tank.
+  Whether the backup works after a main heater that has done enough is a question for tank-thermostat-of-a-backup (sensor-before-or-after-the-base).
+  (6) tank-totals, with what tank-draw left over, the first tank as the tank, theta_c_ap as its setpoint and the top of the second tank as theta_b4. Then tank-totals-with-a-backup.
+  Results are for one pair of tanks.
+  Left out: a tank with a coil for hot water (it may not have a second tank, p. 1142), and shared networks with a loop (Eq. 1951, p. 1159).
+
+constants:
+  rho_w: { unit: kg/L, value: '1', table: '290', page: 1154, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '290', page: 1154, meaning: specific heat of water }
+  z_top: { unit: '1', value: '4', section: 9.14.3.2.3, page: '1161, 1162', meaning: 'the top zone. Hot water leaves the second tank there, and all water leaves the first one there. The names of the two zones are ours' }
+  z_bottom: { unit: '1', value: '1', section: 9.14.3.2.3, page: '1161, 1162', meaning: 'the lowest zone. Cold water enters the first tank there, and all water enters the second one there' }
+
+inputs:
+  service: { unit: choice, one_of: [hot-water, heating], meaning: 'what this pass draws for, as in tank-draw' }
+  theta_entrant: { unit: degC, from: [heating-water-at-a-tank.theta_entrant_ch, grey-water-recovery, outdoor-climate.theta_cw], take: one, serves: { heating-water-at-a-tank.theta_entrant_ch: [rooms-1, rooms-2, rooms-3, rooms-4], grey-water-recovery: [draw-1, draw-2, draw-3, draw-4], outdoor-climate.theta_cw: [draw-1, draw-2, draw-3, draw-4] }, meaning: 'temperature of the water that enters the two tanks together, printed θentrant(h): the water that comes back from the heating networks, or the cold water, preheated if there is an exchanger for waste water' }
+  V_p: { unit: L, from: tank-draw, run: same, meaning: 'water that this pass draws from the second tank' }
+  z_p_ch: { unit: '1', meaning: 'zone of the second tank from which the heating takes its water, from 1 at the bottom to 4 at the top, printed zp,ch^appoint. Entered. No effect for hot water, for example 4' }
+  z_inj_ch: { unit: '1', meaning: 'zone of the first tank in which the water of the heating comes back, printed zinj,ch^principal. Entered. No effect for hot water, for example 1' }
+  V_z_min: { unit: L, from: passes-of-a-tank, meaning: 'smallest zone of the two tanks, the most that one pass can draw' }
+
+runs:
+  draw-1: { page: '1161, 1162', meaning: 'the first pass for hot water, together with the runs of the same name of tank-draw and tank-zones' }
+  draw-2: { page: 1162, meaning: the second }
+  draw-3: { page: 1162, meaning: the third }
+  draw-4: { page: 1162, meaning: 'the fourth. Two tanks have eight passes or more (Eq. 1950, p. 1157): do the next ones like this one' }
+  rooms-1: { page: 1162, meaning: the first pass for the heating }
+  rooms-2: { page: 1162, meaning: the second }
+  rooms-3: { page: 1162, meaning: the third }
+  rooms-4: { page: 1162, meaning: 'the fourth, and the next ones like it' }
+
+state:
+  theta_b4_principal: { unit: degC, from: tank-zones.theta_b4, run: heating, step: run, meaning: 'temperature of the top zone of the first tank before this pass, from the last run of tank-zones made for that tank', initial: { is: 50, because: note on p. 1092 } }
+
+equations:
+  theta_entrant_principal: { unit: degC, basis: 'The words of p. 1162. The name is ours', is: theta_entrant, meaning: 'temperature of the water that enters the first tank' }
+  theta_entrant_secondaire: { unit: degC, basis: 'The words of p. 1162. The name is ours', is: theta_b4_principal, meaning: 'temperature of the water that enters the second tank: the top of the first tank as the pass before left it' }
+  z_p_principal: { unit: '1', basis: 'zp,ECS^principal and zp,ch^principal, p. 1162', is: z_top, meaning: 'zone from which the water leaves the first tank, for both services' }
+  z_inj_principal: { unit: '1', basis: 'pp. 1161 and 1162, printed zinj,ch^principal for the heating', is: "z_bottom if service == 'hot-water' else z_inj_ch", meaning: 'zone in which water enters the first tank' }
+  z_p_secondaire: { unit: '1', basis: 'pp. 1161 and 1162, printed zp,ch^appoint for the heating', is: "z_top if service == 'hot-water' else z_p_ch", meaning: 'zone from which the water leaves the second tank' }
+  z_inj_secondaire: { unit: '1', basis: 'zinj,ECS^appoint and zinj,ch^appoint, p. 1162', is: z_bottom, meaning: 'zone in which water enters the second tank, for both services' }
+  Q_transfert: { unit: Wh, basis: 'Conservation of energy. The page prints no such result. The name is ours', is: rho_w * c_w * V_p * (theta_b4_principal - theta_entrant), meaning: 'heat that leaves the first tank for the second in this pass, counted from the temperature of the water that enters. It is no result of the method. It is there to check the balance of each tank' }
+
+outputs: [theta_entrant_principal, theta_entrant_secondaire, z_p_principal, z_inj_principal, z_p_secondaire, z_inj_secondaire, Q_transfert]
+
+readings:
+  water-of-this-pass-or-the-one-before:
+    kind: wording
+    question: Does the second tank receive the top of the first tank as it was before this pass, or as this pass leaves it?
+    where: The last two items of the list on p. 1162
+    options:
+      before:
+        says: As it was before this pass.
+      after:
+        says: As this pass leaves it, since the first tank is calculated first. Pass the result of tank-zones for the first tank in this pass as theta_b4_principal.
+        effect: elsewhere
+        in: caller
+    chosen: before
+    because: >
+      The page says that the water has the temperature calculated in the pass before. The order in the next item, the first tank and then the second, does not contradict it. It also closes the balance: the water that the pass takes out of the top of the first tank is the water that was there. With the other option the two tanks would lose or gain heat in every pass, since the top of the first is cooler afterwards.
+    in_2012: Page 1041 has the same two sentences, and Eq. 1559 (p. 1040) prints only the hour.
+    status: The text itself settles it.
+  losses-of-the-second-tank:
+    kind: gap
+    question: Does the second tank lose its heat before the backup decides, or in the same step as the backup heats it?
+    where: Steps 3 and 4 of §9.14.3.2.2, pp. 1160 and 1161, with §9.14.3.2.3, p. 1161, and the note on p. 1097
+    options:
+      with-the-backup:
+        says: In the same step. The thermostat adds the losses of the hour to the heat that it asks for, and one run of tank-zones takes both.
+      before-the-backup:
+        says: Before it, as in one tank with a backup inside. A run of its own takes the losses, and the backup then heats what is left. Give the thermostat the temperatures after that run and losses of 0.
+        effect: elsewhere
+        in: caller
+    chosen: with-the-backup
+    because: >
+      Equation 1786 (p. 1097) takes the heat and the losses of a tank in one step, and Eq. 1815 (p. 1110) has the losses in the heat asked for. The note on p. 1097 lets a sheet that assembles the tanks set losses to 0, but this sheet does not do so. In one tank with a backup inside, the losses leave with the heat of the main heater, so they may not count again. No other heater warms the second tank, so nothing has taken its losses yet. Against it, p. 1161 says that the calculation runs exactly as for one tank, apart from the way the water flows.
+      If the backup warms the whole tank, both options ask for the same heat and the tank ends at the same temperature. If it is too weak, or stands higher, the zones can end slightly differently. No heat is lost or counted twice in either.
+    in_2012: Page 1042 takes the losses of the second tank and the heat of its heater in one step. The heat asked for (Eq. 1494, p. 987) leaves out the losses, so that tank ended the hour below its setpoint.
+    status: No official answer known.
+
+domain:
+  - { require: V_p >= 0 and V_p <= V_z_min, because: 'a pass draws at most the smallest zone of the two tanks (Eq. 1949, p. 1156)' }
+  - { require: V_z_min > 0, because: a zone holds water }
+  - { require: z_p_ch == 1 or z_p_ch == 2 or z_p_ch == 3 or z_p_ch == 4, because: the second tank has four zones }
+  - { require: z_inj_ch == 1 or z_inj_ch == 2 or z_inj_ch == 3 or z_inj_ch == 4, because: the first tank has four zones }
+
+properties:
+  - name: the second tank receives exactly what leaves the first
+    zero: Q_transfert - rho_w * c_w * V_p * (theta_entrant_secondaire - theta_entrant_principal)
+  - name: without a draw no heat passes from one tank to the other
+    when: V_p == 0
+    true: Q_transfert == 0
+  - name: hot water passes through both tanks from bottom to top
+    when: service == 'hot-water'
+    true: z_inj_principal == 1 and z_p_principal == 4 and z_inj_secondaire == 1 and z_p_secondaire == 4
+  - name: the heating leaves and enters where the user says
+    when: service == 'heating'
+    true: z_inj_principal == z_inj_ch and z_p_principal == 4 and z_inj_secondaire == 1 and z_p_secondaire == z_p_ch
+  - name: water never enters a tank above the zone from which it leaves
+    true: z_inj_principal <= z_p_principal and z_inj_secondaire <= z_p_secondaire
+  - name: twice the water takes twice the heat
+    scale: { by: '2', of: [V_p, V_z_min], grows: [Q_transfert] }
+  - name: only differences of temperature matter for the heat
+    shift: { by: '-5', of: [theta_entrant, theta_b4_principal], outputs: [theta_entrant_principal, theta_entrant_secondaire] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.
