@@ -59,7 +59,9 @@ export const stepsOf = (upper: Floor, ground: Points): Step[][] =>
       o = outward(upper, i),
       length = lengthOf(upper, i),
       on = ([x, y]: XY, way: XY) => (x - a[0]) * way[0] + (y - a[1]) * way[1],
-      cuts = [0, length, ...ground.map(point => cm(on(point, t)))].filter(u => u >= 0 && u <= length).sort((p, q) => p - q),
+      cuts = [0, length, ...ground.map(point => cm(on(point, t)))]
+        .filter(u => u >= 0 && u <= length)
+        .sort((p, q) => p - q),
       list: Step[] = []
     cuts.slice(1).forEach((to, k) => {
       const from = cuts[k],
@@ -145,7 +147,9 @@ export function follow(plan: Plan, was: Pick<Floor, 'pts' | 'walls'>) {
       const mine = outward(upper, j),
         box = boxOf(ends(upper, j)),
         meets = Math.min(box.x1, under.x1) - Math.max(box.x0, under.x0) + Math.min(box.y1, under.y1) - Math.max(box.y0, under.y0) // prettier-ignore
-      return mine[0] === o[0] && mine[1] === o[1] && close(p[axis], was.pts[k][axis]) && meets > 0.005 ? [{ j, by }] : []
+      return mine[0] === o[0] && mine[1] === o[1] && close(p[axis], was.pts[k][axis]) && meets > 0.005
+        ? [{ j, by }]
+        : []
     })
   })
   // First outwards, so that no wall meets another on the way.

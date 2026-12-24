@@ -68,16 +68,16 @@ export function planOf({ answers, shape, plan }: Described) {
       outline.map(({ xM, yM }) => [xM, yM])
     )
     sides.forEach(({ id }, i) => {
-    const from = outline[i],
-      to = outline[(i + 1) % outline.length],
-      [a, b] = [from, to].map(({ xM, yM }) => [x(xM), y(yM)]),
-      length = Math.hypot(to.xM - from.xM, to.yM - from.yM),
-      on = (metres: number) => [0, 1].map(axis => a[axis] + ((b[axis] - a[axis]) * metres) / length)
-    for (const bay of openings)
-      if (bay.sideId === id) {
-        const [p, q] = [on(bay.startM), on(bay.startM + bay.widthM)]
-        parts.push(s('line.bay', { x1: p[0], y1: p[1], x2: q[0], y2: q[1] }))
-      }
+      const from = outline[i],
+        to = outline[(i + 1) % outline.length],
+        [a, b] = [from, to].map(({ xM, yM }) => [x(xM), y(yM)]),
+        length = Math.hypot(to.xM - from.xM, to.yM - from.yM),
+        on = (metres: number) => [0, 1].map(axis => a[axis] + ((b[axis] - a[axis]) * metres) / length)
+      for (const bay of openings)
+        if (bay.sideId === id) {
+          const [p, q] = [on(bay.startM), on(bay.startM + bay.widthM)]
+          parts.push(s('line.bay', { x1: p[0], y1: p[1], x2: q[0], y2: q[1] }))
+        }
     })
   }
   const [ground, top] = shape.levels

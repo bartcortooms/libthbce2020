@@ -53,10 +53,7 @@ export function stacked(
   if (!upper && !garage) return scene(massing, azimuth, uid, size, dial)
   const origin = centre(footprint),
     turn = ((azimuth - (massing.rotation ?? 0)) * Math.PI) / 180,
-    spin = ([x, y]: Point): Point => [
-      x * Math.cos(turn) - y * Math.sin(turn),
-      x * Math.sin(turn) + y * Math.cos(turn)
-    ],
+    spin = ([x, y]: Point): Point => [x * Math.cos(turn) - y * Math.sin(turn), x * Math.sin(turn) + y * Math.cos(turn)],
     view = ([x, y]: Point): Point => spin([x - origin[0], y - origin[1]]),
     P = (p: Point, z: number): Point => {
       const [x, y] = view(p)
@@ -88,9 +85,13 @@ export function stacked(
   const compass = nodes.at(-1)!
   nodes = nodes.slice(0, -1)
 
-  if (upper) {
+  const raise = (upper: NonNullable<Massing['upper']>) => {
     const own = (node: SVGElement) => node.dataset.id?.startsWith('roof'),
-      body = stand({ ...upper, ...(massing.shutters ? { shutters: true } : {}), ...(guess ? { guess } : {}) }, height, 'u'),
+      body = stand(
+        { ...upper, ...(massing.shutters ? { shutters: true } : {}), ...(guess ? { guess } : {}) },
+        height,
+        'u'
+      ),
       kind = dashed('g.el.roof', guess?.lower),
       flat = lower?.rise === undefined,
       lid = s(flat ? kind : 'g.neutral', flat ? { 'data-id': 'roof:low' } : {}) as Part,
@@ -115,8 +116,9 @@ export function stacked(
       ...body.groups
     ]
   }
-  if (garage) {
-    const [a, b, c, d] = corners,
+  const park = (garage: NonNullable<Massing['garage']>) => {
+    const { corners } = garage,
+      [a, b, c, d] = corners,
       across = Math.abs(a[0] - d[0]) > Math.abs(a[1] - d[1]),
       wide = Math.hypot(a[0] - d[0], a[1] - d[1]),
       body = stand(
@@ -125,7 +127,11 @@ export function stacked(
           rotation: massing.rotation,
           // The ridge runs away from the house.
           ...(garage.slope
-            ? { ridge: garage.height + (wide / 2) * garage.slope, ridgeAxis: across ? ('y' as const) : ('x' as const), attic: true }
+            ? {
+                ridge: garage.height + (wide / 2) * garage.slope,
+                ridgeAxis: across ? ('y' as const) : ('x' as const),
+                attic: true
+              }
             : {})
         },
         0,
@@ -139,6 +145,8 @@ export function stacked(
     }
     nodes.splice(placeOf(nodes, footprint, corners, view) ?? nodes.length, 0, node)
   }
+  if (upper) raise(upper)
+  if (garage) park(garage)
   return { viewBox: main.viewBox, nodes: [...nodes, compass], groups }
 }
 

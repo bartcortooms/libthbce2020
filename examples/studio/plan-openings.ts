@@ -58,7 +58,9 @@ export function trouble(plan: Floor, opening: Opening, room: Room): string | und
       'Derrière le garage : la page ne calcule pas une ouverture vers un local non chauffé.',
       'Behind the garage: the page does not calculate an opening towards an unheated space.'
     )
-  return plan.openings.some(other => meets(opening, other)) ? L('Deux ouvertures se chevauchent.', 'Two openings overlap.') : undefined
+  return plan.openings.some(other => meets(opening, other))
+    ? L('Deux ouvertures se chevauchent.', 'Two openings overlap.')
+    : undefined
 }
 /** Brings an opening back onto its wall, for a hand that pulls it. */
 export function keepOn(plan: Floor, opening: Opening, room: Room) {

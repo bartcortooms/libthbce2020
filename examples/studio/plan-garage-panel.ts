@@ -28,7 +28,14 @@ function standsOn(wall: string, w: number, d: number, assumed: boolean): Own {
     try {
       return tried((_, next) => {
         const { garage } = next
-        next.garage = { ...garage, wall, at: Math.round(spare * share * 10) / 10, w, d, ...(assumed ? { assumed } : {}) }
+        next.garage = {
+          ...garage,
+          wall,
+          at: Math.round(spare * share * 10) / 10,
+          w,
+          d,
+          ...(assumed ? { assumed } : {})
+        }
         if (!assumed) delete next.garage.assumed
         settleGarage(next)
       })
@@ -148,9 +155,7 @@ export function garagePanel(plan: Plan): Child {
       : null,
     h(
       'div.planActs',
-      guess
-        ? button(L('C’est exact', 'This is right'), 'garage-sure', () => attemptOwn(() => set({}, true)))
-        : null,
+      guess ? button(L('C’est exact', 'This is right'), 'garage-sure', () => attemptOwn(() => set({}, true))) : null,
       button(L('Enlever', 'Remove'), 'garage-gone', () => remove('garage', ''), 'link')
     )
   ]

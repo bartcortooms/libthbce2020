@@ -118,11 +118,7 @@ function openingShape(plan: Floor, opening: Opening) {
   return s(
     'g.planOpening',
     {
-      class: [
-        kind === 'door' ? 'door' : '',
-        assumed ? 'guess' : '',
-        on ? 'on' : ''
-      ].join(' '),
+      class: [kind === 'door' ? 'door' : '', assumed ? 'guess' : '', on ? 'on' : ''].join(' '),
       ...handle(
         'opening',
         id,

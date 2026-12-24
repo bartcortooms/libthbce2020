@@ -2,7 +2,18 @@
 // as the visitor changes nothing on it, and what is changed goes back to the answers wherever they can say it.
 import { L } from './i18n.ts'
 import { along, cm, floorOf, indexOf, inner, known, lengthOf, measuresOf, reach, sideOf } from './plan-house.ts'
-import { describe, fits, glassKeys, isJoined, lengthKeys, levelsOf, objection, rounded, settle, sideNames } from './own.ts'
+import {
+  describe,
+  fits,
+  glassKeys,
+  isJoined,
+  lengthKeys,
+  levelsOf,
+  objection,
+  rounded,
+  settle,
+  sideNames
+} from './own.ts'
 import { coveredBy } from './plan-garage.ts'
 import { sizes } from './plan-openings.ts'
 import { merge } from './plan-upper.ts'

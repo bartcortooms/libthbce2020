@@ -221,9 +221,16 @@ function wallPanel(plan: Floor, i: number) {
       wallName(plan, i),
       own.front === undefined ? null : L('regarde ', 'faces ') + facing(bearingOf(plan, i, answers.front))
     ),
-    field('length', L('Longueur, dehors', 'Length, outside'), lengthOf(plan, i), 'm', (value, place) => giveLength(id, value, place), {
-      guess: !known(plan)[i]
-    }),
+    field(
+      'length',
+      L('Longueur, dehors', 'Length, outside'),
+      lengthOf(plan, i),
+      'm',
+      (value, place) => giveLength(id, value, place),
+      {
+        guess: !known(plan)[i]
+      }
+    ),
     openingList(plan, i),
     h(
       'div.planActs.planMore',
@@ -329,7 +336,11 @@ function cornerPanel(plan: Floor, at: number) {
 const garageLine = ({ garage }: Plan) =>
   h(
     'div.planLine',
-    h('span', h('b', L('Garage', 'Garage')), garage ? L(' contre la maison', ' against the house') : L(', non chauffé', ', unheated')),
+    h(
+      'span',
+      h('b', L('Garage', 'Garage')),
+      garage ? L(' contre la maison', ' against the house') : L(', non chauffé', ', unheated')
+    ),
     garage
       ? button(L('Le changer', 'Change it'), 'garage-open', () => goTo({ chosen: { kind: 'garage' } }))
       : button(L('Ajouter', 'Add'), 'garage-add', () => addGarage())

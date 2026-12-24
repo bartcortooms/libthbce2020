@@ -133,16 +133,21 @@ The page says that the result is an estimate and not certified, and that an olde
 - **Taper le tour · Type the round** goes round a paper plan: a length and a direction for each wall. The page works out the last two and asks whether the plan says the same.
 - **It is the same description as the form.** A rectangle whose windows were not touched goes back to the questions. Of a plan that says more, the form shows the lengths and the windows in words, without fields that would write over them. **Revenir aux questions courtes · Back to the short questions** turns the windows into an area for each side again, and can be taken back.
 - **The figures follow** by the calculation of the form, with its town, insulation, equipment and shutters.
-- **What cannot be done says why**, in one line under the plan: a second missing corner, an L with rooms under the slopes, two windows in one place. An opening that no longer fits after an answer in the form is red, is not counted, and the page says so.
+- **What cannot be done says why**, in one line under the plan: a second missing corner, an L with rooms under the slopes, two windows in one place. A value that cannot be is refused at its field, with the reason and the nearest value that can: a window higher than the ceiling, a wall too short for its windows, a ceiling too low for them. The last valid house stays, so no figure is ever that of a house with a part left out. Windows kept for a storey that was away are assumed again where they no longer fit, and the page says so.
 
 | On the plan | What the calculation does with it |
 | --- | --- |
-| Outline | A rectangle or an L, wings of 2 m at least, walls of 40 m at most. An upper floor has the same walls |
-| Windows and sliding doors | Where they stand, with their width, height and sill. The two kinds are the casements and the sliding windows of the form |
+| Outline | A rectangle or an L, wings of 2 m at least, walls of 40 m at most |
+| Upper floor | Over the whole house, until one of its walls is pulled in or gets another length. Each wall then stands above the wall below or steps back by 0.40 m at least. Walls common to both floors move together |
+| Lower roof | Beside a smaller upper floor. Its ceiling area comes from the two outlines. Assumed: sloped where the main roof is and the windows above it leave room, else flat; no steeper than the main roof; insulated like it. The area of its slopes and the part of the upper walls that it hides follow from that |
+| Garage | One, unheated, outside against a wall of the ground floor. Its place and size start as a guess of 6.00 × 3.50 m. Assumed: walls of 2.50 m, not insulated, and a sloped roof beside a house of one storey with a sloped roof, else a flat one. A door between house and garage counts as wall |
+| Windows and sliding doors | Where they stand, with their width, height and sill. The two kinds are the casements and the sliding windows of the form. Each is shaded by the wall like those of the form, for its own size and orientation |
 | Entrance door | Its area is averaged into the U of the walls, with the assumed Ud. Its place has no effect. With none on the plan the assumed door is counted |
 | Until one opening is changed | The openings are assumed again for each new outline |
 
-A garage, an upper floor with walls of its own and roof windows are not offered yet. In `examples/studio`, `plan-house.ts` holds the geometry, `plan-text.ts` the short text in which a plan is saved, `plan-own.ts` the way between questions and plan, and the other `plan-*.ts` what is on screen.
+What the plan does not tell is asked in one place, in grey until it is answered: the garage when it is chosen, the lower roof on the upper floor. In the picture of the house a part drawn in dashes is assumed.
+
+Refused, with the reason: an upper floor over the open air, a garage as high as the upper floor or against a neighbour, and a window behind the garage. Roof windows are not offered. In `examples/studio`, `plan-house.ts` holds the outline, `plan-openings.ts`, `plan-upper.ts` and `plan-garage.ts` what stands on it, `plan-text.ts` the short text in which a plan is saved, `plan-own.ts` the way between questions and plan, and the other `plan-*.ts` what is on screen.
 
 ### Try a change
 

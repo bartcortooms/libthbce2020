@@ -105,6 +105,34 @@ export function tally(budget: HeatBudget, part: Part) {
   })
 }
 
+/** The walls and roofs of a house that is given by its shape: which side, which floor, and what stands behind. */
+function describedPart(id: string) {
+  const [, tail] = /-part-(.+)$/.exec(id) ?? [],
+    roof = {
+      'lower-roof': L('toit bas, plat', 'lower roof, flat'),
+      'lower-ceiling': L('plafond sous le toit bas', 'ceiling under the lower roof'),
+      'upper-roof': L('toit de l’étage', 'roof of the upper floor'),
+      'upper-ceiling': L('plafond de l’étage', 'ceiling of the upper floor')
+    }[tail ?? ''],
+    [, side, inner, level, space] =
+      /^(front|right|back|left)(-inner)?(?:-up)?-([01])(?:-unheated-(garage|lower-attic))?$/.exec(tail ?? '') ?? []
+  if (roof || !side) return roof
+  return (
+    {
+      front: L('mur du devant', 'front wall'),
+      right: L('mur de droite', 'right wall'),
+      back: L('mur de derrière', 'back wall'),
+      left: L('mur de gauche', 'left wall')
+    }[side]! +
+    (inner ? L(', en retrait', ', set back') : '') +
+    (level === '1' ? L(', étage', ', upper floor') : '') +
+    (space
+      ? space === 'garage'
+        ? L(', derrière le garage', ', behind the garage')
+        : L(', derrière le toit bas', ', behind the lower roof')
+      : '')
+  )
+}
 /** A readable name for a declared part. Identifiers of the declaration never reach the page as such. */
 function partName(id: string) {
   const words: Record<string, string> = {
@@ -128,6 +156,8 @@ function partName(id: string) {
     tiles: L('toiture en tuiles', 'tiled roof'),
     masonry: L('maçonnerie', 'masonry')
   }
+  const ours = describedPart(id)
+  if (ours) return ours
   const tail = id.replace(/^.*?-part-/, '').replace(/^wall-/, '')
   return tail
     .split(':')

@@ -16,9 +16,7 @@ export function describedMassing({ own, answers, shape, plan, lower }: Described
   return {
     ...massing,
     ...(massing.lower && lower?.kind === 'attic' ? { lower: { rise: lower.rise } } : {}),
-    ...(massing.garage && plan
-      ? { garage: { ...massing.garage, slope: garageOf(answers, plan).slope } }
-      : {}),
+    ...(massing.garage && plan ? { garage: { ...massing.garage, slope: garageOf(answers, plan).slope } } : {}),
     guess: {
       roof: (answers.storeys !== 'slopes' && !own.roof) || (pitched && own.pitch === undefined),
       lower: Boolean(lower) && (!said?.kind || (lower!.kind === 'attic' && said.rise === undefined)),

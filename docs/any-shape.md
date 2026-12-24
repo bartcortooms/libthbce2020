@@ -40,7 +40,7 @@ const report = await simulate(compileShape(house, climate))
 console.log(report.bbio.value, report.dh.value, report.cep.value)
 ```
 
-`HouseShape` is plain data in metres and degrees. A form, a plan editor or an import can each write it. The Atelier writes it from its questions and from a [plan that a visitor draws](studio.md#draw-the-plan): a rectangle or an L, with every opening in its place.
+`HouseShape` is plain data in metres and degrees. A form, a plan editor or an import can each write it. The Atelier writes it from its questions and from a [plan that a visitor draws](studio.md#draw-the-plan): a rectangle or an L, with every opening in its place, a smaller upper floor and a garage.
 
 ## What it can describe
 
@@ -166,5 +166,5 @@ The 15 importable single houses were changed from the study to the form one grou
 - **DH and Cep were not split in steps.** The import carries no equipment. With the glazing of the study the DH gap falls from +59 to +39 % (A) and from +72 to +42 % (B). The setting of automatic shutters alone moves DH by 78 % of the study in the median of the single houses, so without it no closer figure can be given.
 - **Hot water** alone adds about 20 % of the Cep,nr of the study in four of the five dossiers. The form asks what heats the water. It assumes the product and a tank of 200 L, and does not ask its size: 150 or 300 L moves the Cep of the house at the start by 5 % at most. The five houses with a pellet stove were calculated with a heat pump, since the page refuses a stove above 100 m². Their Cep and Cep,nr are not like for like.
 - **The rows** cannot be imported, so the cause of their low Bbio is not established. The rows with automatic shutters and those with manual ones are both below the study.
-- **A drawn plan** came after these comparisons, which use the areas by side. The plan takes the lengths, the size and the place of each window, and the door. How much closer it comes to the studies is not measured yet.
-- **What the form lacks** for these 34 buildings: an upper floor smaller than the ground floor (19, judged by the areas; the library calculates it, the form does not ask it yet), an unheated space against a wall (12; the library calculates a garage, the form does not ask it yet), roof windows (7).
+- **A drawn plan** came after these comparisons, which use the areas by side. The plan takes the lengths, the size and the place of each window, the door, a smaller upper floor and a garage. How much closer it comes to the studies is not measured yet.
+- **What the form lacks** for these 34 buildings: an upper floor smaller than the ground floor (19, judged by the areas; the plan has it since, the questions do not ask it), an unheated space against a wall (12; the plan has a garage since), roof windows (7).

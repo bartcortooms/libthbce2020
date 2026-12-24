@@ -105,7 +105,9 @@ function besideHouse({ plan, shape, answers }: Described, roof: Roof) {
     covered = {
       ...roof,
       uValue: u ?? roof.uValue,
-      source: u ? note('insulation of the lower roof, chosen by the visitor') : roof.source + ' · ' + note('assumed for the lower roof too')
+      source: u
+        ? note('insulation of the lower roof, chosen by the visitor')
+        : roof.source + ' · ' + note('assumed for the lower roof too')
     }
   return {
     ...(lowerRoof?.kind === 'FLAT' ? { lowerRoof: covered } : {}),

@@ -111,14 +111,10 @@ function orSay(key: Answer, change: (own: Own) => Own, more: () => string = () =
     refuse(key, error.message + more())
   }
 }
-const answer = (patch: Partial<Answers>) =>
-  orSay(Object.keys(patch)[0] as Answer, own => ({ ...own, ...patch }))
+const answer = (patch: Partial<Answers>) => orSay(Object.keys(patch)[0] as Answer, own => ({ ...own, ...patch }))
 /** Back to what the page assumes. */
 const forget = (keys: readonly Answer[]) =>
-  orSay(
-    keys[0],
-    own => Object.fromEntries(Object.entries(own).filter(([key]) => !keys.includes(key as Answer))) as Own
-  )
+  orSay(keys[0], own => Object.fromEntries(Object.entries(own).filter(([key]) => !keys.includes(key as Answer))) as Own)
 
 /** An answer that is a setting of the page as well, or that setting back at what the page assumes. */
 const settle = (key: Decision, patch: Partial<Inputs>, known: boolean) =>
@@ -166,7 +162,10 @@ function number(key: NumberAnswer, answers: Answers, name?: string) {
         key,
         before => ({ ...before, [key]: wanted }),
         () => {
-          const near = n(nearest(now, wanted, to => !objection({ ...own, [key]: rounded(key, to) }), step), 2)
+          const near = n(
+            nearest(now, wanted, to => !objection({ ...own, [key]: rounded(key, to) }), step),
+            2
+          )
           return wanted > now ? L(` Au plus ${near} ici.`, ` At most ${near} here.`) : L(` Au moins ${near} ici.`, ` At least ${near} here.`) // prettier-ignore
         }
       )

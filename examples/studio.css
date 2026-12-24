@@ -239,6 +239,8 @@ svg .change { fill: var(--accent); font-weight: 600; }
 .house3d .frame { fill: none; stroke: var(--paper); stroke-width: 1.8px; }
 .house3d .shutter { fill: var(--track); }
 .ownViews .house3d .el { cursor: grab; } .ownViews .house3d .ring { display: none; }
+.house3d .guess :is(.face, .trim, .frame), .house3d .garage.guess path { stroke-dasharray: 4 3; }
+.house3d .garage { pointer-events: none; } .house3d .garage .face { fill: var(--void); }
 .house3d .ring { fill: none; stroke: none; pointer-events: none; }
 .house3d .el { cursor: pointer; }
 .house3d .el:hover .ring, .house3d .el:focus-visible .ring { stroke: var(--accent); stroke-width: 2.5px; }
@@ -560,7 +562,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .decide { padding: 11px 0; border-top: 1px solid var(--hair); font-size: 13.5px; color: var(--soft); } .decide b { color: var(--ink); font-weight: 600; } .decide small { display: block; font-weight: 400; color: var(--faint); }
 .guessed { color: var(--faint); } .knownHere { font-size: 13px; }
 .plan { display: block; width: 100%; max-width: 640px; max-height: max(180px, calc(50vh - 190px)); margin: 6px auto 0; } .ownViews .house3d { display: block; width: 100%; height: max(180px, calc(50vh - 195px)); margin-top: 6px; } .ownViews .compass { display: none; } .plan text { font-size: 8.5px; fill: var(--soft); } .plan .size { font-size: 9.5px; font-weight: 600; fill: var(--ink); } .plan .needle { fill: var(--soft); }
-.plan .walls { fill: var(--shell); stroke: var(--ink); stroke-width: 2; stroke-linejoin: miter; } .plan .bay { stroke: var(--opening); stroke-width: 3.5; } .plan .neighbour { fill: var(--track); stroke: var(--edge); } .plan .tree { fill: var(--tint); stroke: var(--less); }
+.plan .walls { fill: var(--shell); stroke: var(--ink); stroke-width: 2; stroke-linejoin: miter; } .plan .above { fill: var(--paper); stroke-width: 1.4; } .plan .garage { fill: var(--void); stroke: var(--mark); stroke-dasharray: 4 3; } .plan .bay { stroke: var(--opening); stroke-width: 3.5; } .plan .neighbour { fill: var(--track); stroke: var(--edge); } .plan .tree { fill: var(--tint); stroke: var(--less); }
 .ask { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 0 10px; align-content: center; align-items: center; min-height: 48px; padding: 4px 0; border-top: 1px solid var(--hair); font-size: 13.5px; } .ask > label { font-weight: 600; line-height: 1.25; } .ask > .field { grid-column: 2; grid-row: 1 / span 2; }
 .ask .field { display: flex; align-items: center; gap: 5px; min-width: 0; white-space: nowrap; } .ask select { width: 100%; min-width: 0; flex: 1 1 0; text-overflow: ellipsis; } .ask input { width: 64px; border: 1px solid var(--edge); border-radius: 5px; padding: 6px 7px; background: var(--paper); font: inherit; } .ask [aria-invalid="true"] { border-color: var(--over); }
 .ask > small { grid-column: 2 / -1; color: var(--faint); font-size: 12px; padding-bottom: 3px; } .ask > small.bad { color: var(--over); }
@@ -580,8 +582,11 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .planEdge { fill: none; stroke: var(--ink); stroke-width: 1.2; pointer-events: none; } .planEdge.guess { stroke: var(--mark); }
 .planDrawing [data-grab] { cursor: grab; touch-action: none; } .planDrawing [data-grab]:focus { outline: none; }
 .planOpening .gap { fill: var(--paper); } .planOpening:hover .gap { fill: var(--tint); } .planOpening .jamb { stroke: var(--ink); stroke-width: 1.2; fill: none; } .planOpening .pane { stroke: var(--cooling); stroke-width: 2.2; fill: none; } .planOpening.door .pane { stroke: var(--soft); stroke-width: 1.2; }
-.planOpening.guess :is(.pane, .jamb) { stroke: var(--mark); } .planOpening .hit { fill: transparent; stroke: transparent; stroke-width: 10px; } .planOpening.bad :is(.pane, .jamb) { stroke: var(--over); }
+.planOpening.guess :is(.pane, .jamb) { stroke: var(--mark); } .planOpening .hit { fill: transparent; stroke: transparent; stroke-width: 10px; }
 .planOpening:is(.on, :focus-visible) :is(.pane, .jamb) { stroke: var(--accent); } .planOpening.on .pane { stroke-width: 3; } .planOpening.on.door .pane { stroke-width: 1.6; }
+.planOther { fill: none; stroke: var(--mark); stroke-width: 1.2; stroke-dasharray: 6 4; pointer-events: none; }
+.planGarage .body { fill: var(--void); stroke: var(--ink); stroke-width: 1.2; } .planGarage.guess .body { stroke: var(--mark); stroke-dasharray: 5 4; } .planGarage:is(.on, :focus-visible) .body { stroke: var(--accent); stroke-width: 2; } .planGarage:focus { outline: none; }
+.planDrawing .planGarage text { font-size: 12.5px; fill: var(--soft); pointer-events: none; } .planGarage.guess text { font-style: italic; }
 .planCorner .hit { fill: transparent; } .planCorner .dot { fill: var(--paper); stroke: var(--soft); stroke-width: 1.2; } .planCorner:is(:hover, :focus-visible) .dot { stroke: var(--accent); stroke-width: 2; } .planCorner.on .dot { fill: var(--accent); stroke: var(--accent); }
 .planArea, .planPlace { pointer-events: none; } .planArea text, .planPlace text { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; } .planDrawing .planArea text { font: 620 17px var(--text); } .planDrawing .planArea .small { font: 12px var(--ui); fill: var(--faint); }
 .planPlace path { stroke: var(--accent); stroke-width: 1; fill: none; } .planDrawing .planPlace text { font-size: 12px; fill: var(--accent); } .planGuide { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 3 4; }
