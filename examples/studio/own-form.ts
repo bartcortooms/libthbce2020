@@ -443,8 +443,8 @@ function waterQuestion(own: Own, inputs: Inputs) {
 const productWords = (inputs: Inputs) => {
   const { solar, light } = typicalGlazing
   return L(
-    `Supposés aussi : un vitrage courant (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), placé ${n(setBackM * 100, 0)} cm derrière la face du mur, qui lui fait de l’ombre. Une porte d’entrée de ${n(typicalDoor.areaM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` et un coffre de volet dans le mur au-dessus de chaque fenêtre (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. La porte${inputs.shutters ? ' et les coffres comptent' : ' compte'} avec les murs.`,
-    `Assumed as well: common glazing (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), set ${n(setBackM * 100, 0)} cm behind the face of the wall, which shades it. An entrance door of ${n(typicalDoor.areaM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` and a shutter box in the wall above each window (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. The door${inputs.shutters ? ' and the boxes count' : ' counts'} with the walls.`
+    `Supposés aussi : un vitrage courant (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), placé ${n(setBackM * 100, 0)} cm derrière la face du mur, qui lui fait de l’ombre. Une porte d’entrée de ${n(typicalDoor.areaM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` et un coffre de volet dans le mur au-dessus de chaque fenêtre (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. La porte${inputs.shutters ? ' et les coffres comptent' : ' compte'} avec les murs. Les jonctions entre murs, sols, toit et fenêtres sont supposées courantes.`,
+    `Assumed as well: common glazing (Sw ${n(solar, 2)}, TLw ${n(light, 2)}), set ${n(setBackM * 100, 0)} cm behind the face of the wall, which shades it. An entrance door of ${n(typicalDoor.areaM2, 1)} m² (Ud ${n(typicalDoor.uValue, 1)})${inputs.shutters ? ` and a shutter box in the wall above each window (Uc ${n(typicalBox.uValue.inWall, 1)})` : ''}. The door${inputs.shutters ? ' and the boxes count' : ' counts'} with the walls. The junctions between walls, floors, roof and windows are assumed to be usual ones.`
   )
 }
 

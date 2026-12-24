@@ -1,6 +1,7 @@
 // The described house as a declaration: its shape, with the constructions and the equipment of the example house.
 import { describedBy, siteOf, typicalBox, typicalDoor, typicalGlazing, wallM } from './own.ts'
 import { inWall, setBackM } from './own-glass.ts'
+import { junctionsOf, usual } from './own-junctions.ts'
 import { fit } from './fitted.ts'
 import type { House, ShapedHouse, ShapeOpening } from '../../dist/index.js'
 import type { SideName } from './own.ts'
@@ -9,19 +10,6 @@ import type { Inputs } from './types.ts'
 const note = (text: string) => 'Atelier described house — illustrative value — ' + text
 const without = <T extends object, K extends string>(value: T, ...keys: K[]) =>
   Object.fromEntries(Object.entries(value).filter(([key]) => !keys.includes(key as K))) as Omit<T, K>
-/** The coefficients of the junctions, in W/(m·K): teaching values of our own, those of the example house where it has them. */
-function junctionsOf(house: House) {
-  const [wallRoof, wallFloor, outsideCorner] = house.envelope.bridges.map(junction => without(junction, 'lengthM'))
-  const more = (psiValue: number, sf: number, text: string) => ({ psiValue, sfC: sf, sfE: sf, source: note(text) })
-  return {
-    wallRoof,
-    wallFloor,
-    outsideCorner,
-    insideCorner: more(0.1, 0.004, 'inside corner'),
-    intermediateFloor: more(0.2, 0.008, 'edge of the floor between the levels'),
-    ridge: more(0.05, 0.002, 'ridge')
-  } as ShapedHouse['envelope']['junctions']
-}
 type WindowType = ShapedHouse['envelope']['windowTypes'][string]
 /**
  * A window of the catalogues in its place in the wall. The large windows slide and the others are casements. Beside an inside
@@ -71,10 +59,10 @@ function glazed(shape: ShapedHouse['shape'], clear: WindowType, inputs: Inputs) 
   return { shape: { ...shape, levels } as ShapedHouse['shape'], windowTypes }
 }
 /**
- * The entrance door and the boxes of the shutters. The shape has no place for them, so they are counted in the walls,
- * by area: the walls keep their U, and what they lose has these two in it.
+ * The entrance door, the boxes of the shutters and the window sills. The shape has no place for them, so they are counted in
+ * the walls, by area: the walls keep their U, and what they lose has these three in it.
  */
-function withDoorAndBoxes(wall: House['envelope']['wall'], inputs: Inputs) {
+function withDoorBoxesAndSills(wall: House['envelope']['wall'], inputs: Inputs) {
   const { surfaces, shape } = describedBy(inputs),
     area = surfaces.walls.reduce((sum, { netM2 }) => sum + netM2, 0),
     along = shape.levels.flatMap(({ openings }) => openings).reduce((sum, { widthM }) => sum + widthM, 0),
@@ -85,13 +73,17 @@ function withDoorAndBoxes(wall: House['envelope']['wall'], inputs: Inputs) {
     ...wall,
     uValue:
       uValue +
-      ((typicalDoor.uValue - uValue) * typicalDoor.areaM2 + (typicalBox.uValue.inWall - uValue) * boxM2) / area,
+      ((typicalDoor.uValue - uValue) * typicalDoor.areaM2 +
+        (typicalBox.uValue.inWall - uValue) * boxM2 +
+        usual.sill.psi * along) /
+        area,
     source:
       wall.source +
       ' · ' +
       note(
-        `wall U = ${uValue} averaged with a door of ${typicalDoor.areaM2} m² (Ud = ${typicalDoor.uValue}) and ` +
-          `${boxM2.toFixed(1)} m² of shutter boxes (Uc = ${typicalBox.uValue.inWall})`
+        `wall U = ${uValue} averaged with a door of ${typicalDoor.areaM2} m² (Ud = ${typicalDoor.uValue}), ` +
+          `${boxM2.toFixed(1)} m² of shutter boxes (Uc = ${typicalBox.uValue.inWall}) and ${along.toFixed(1)} m of window ` +
+          `sills (ψ = ${usual.sill.psi}, ${usual.sill.source})`
       )
   }
 }
@@ -111,7 +103,7 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
     limits: { maxima },
     shape,
     envelope: {
-      wall: withDoorAndBoxes(wall, inputs),
+      wall: withDoorBoxesAndSills(wall, inputs),
       // The same insulation as the example houses: R = 4.49 m²·K/W.
       slab: { ...slab, effectiveFloorResistance: 4.49 },
       ...(shape.roof.kind === 'UNHEATED_ATTIC'
@@ -126,7 +118,7 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
           }
         : { roof }),
       windowTypes,
-      junctions: junctionsOf(house)
+      junctions: junctionsOf(inputs)
     }
   } as unknown as ShapedHouse
 }
