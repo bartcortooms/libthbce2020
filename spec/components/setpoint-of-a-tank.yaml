@@ -18,7 +18,8 @@ how_to_use: >
   Run it once for each tank with one heater, also if a separate heater without a tank warms the water further. theta_c_base goes to tank-draw, tank-thermostat and tank-totals. A refusal here means that the description of the house must change (p. 1156).
   A setpoint that is exactly the highest departure temperature is allowed, but such a tank never gives heat in an hour that needs that temperature. A tank gives nothing unless its water is warmer than what must leave (Eqs. 1794 and 1797, pp. 1105 and 1106), and its heater stops at the setpoint. The rest is then carried over from hour to hour. A program should warn the user.
   The tank must also be allowed to be that warm: see the reading value-of-the-maximum of tank-zones.
-  A tank of heating water that only makes hot water, through a coil or an exchanger, takes theta_cons of coil-for-hot-water or exchanger-for-hot-water instead (Table 288, p. 1133). Left out: a tank with a second heater of its own, which has a second setpoint that may not be above this one (p. 1156), a solar tank with a coil for the rooms, whose backup is always kept at 55 °C (Eqs. 2131 and 2145, pp. 1223 and 1234, see tank-thermostat-of-a-backup), and cooling.
+  A tank of heating water that only makes hot water, through a coil or an exchanger, takes theta_cons of coil-for-hot-water or exchanger-for-hot-water instead (Table 288, p. 1133). The setpoint of a backup heater inside the tank or in a second one is in setpoint-of-a-backup. Run this component for the main heater then.
+  Left out: a solar tank with a coil for the rooms, whose backup is always kept at 55 °C (Eqs. 2131 and 2145, pp. 1223 and 1234, see tank-thermostat-of-a-backup), and cooling.
 
 constants:
   theta_c_ecs: { unit: degC, value: '55', eq: '1948', page: 1156, meaning: 'setpoint of a tank for hot water only, and the lowest one of a tank that also serves the heating. The name is ours' }

@@ -15,6 +15,8 @@ def draw(rng):
     if rng.random() < 0.5:
         high = low
     return {
+        'type_prod_stockage': rng.choice(['backup-inside', 'backup-inside', 'second-tank']),
+        'theta_c_ap': rng.choice(['55', '55', '55', pick(rng, 45, 60)]),
         'type_gest_ap': rng.choice(['permanent', 'permanent', 'night', 'day']),
         'hleg': str(rng.randint(0, 23)),
         'Statut_dtheta': rng.choice(['default', 'entered']),
@@ -35,7 +37,7 @@ def tank(names, *values):
 
 
 # A solar tank of 200 L on a dull day. The sun warms the lower half, and the upper half has cooled a little.
-DULL = {'type_gest_ap': 'permanent', 'hleg': '12', 'Statut_dtheta': 'default', 'dtheta_ap': '0', 'z_ap': '3', 'z_reg_ap': '3', **tank(VOLUMES, 50, 50, 50, 50), 'V_p_h': '0',
+DULL = {'type_prod_stockage': 'backup-inside', 'theta_c_ap': '55', 'type_gest_ap': 'permanent', 'hleg': '12', 'Statut_dtheta': 'default', 'dtheta_ap': '0', 'z_ap': '3', 'z_reg_ap': '3', **tank(VOLUMES, 50, 50, 50, 50), 'V_p_h': '0',
         **tank(BASE, 24, 32, 51, 54), **tank(LOSSES, 2, 6, 15, 16), **tank(BEFORE, 20, 31, 51.5, 54.5), 'theta_reg_1': '52'}
 COOLING = {**DULL, **tank(BASE, 24, 32, 53.5, 54), **tank(BEFORE, 20, 31, 54, 54.5), 'theta_reg_1': '54.5'}
 RISING = {**COOLING, 'theta_reg_1': '50'}
@@ -82,7 +84,12 @@ NAMED = {
     'first-hour-of-the-year': {**DULL, 'hleg': '1', **tank(BASE, 49.8, 49.8, 49.7, 49.7), **tank(BEFORE, 50, 50, 50, 50), 'theta_reg_1': '50'},
     'draw-of-the-whole-tank': {**DRAWING, 'V_p_h': '200', **tank(BASE, 10, 10, 10, 10)},
     **{f'refused-empty-zone-{z}': {**DULL, f'V_{z}': '0'} for z in range(1, 5)},
-    'refused-more-water-than-the-tank': {**DRAWING, 'V_p_h': '201'},
+    **{f'second-tank-with-the-backup-in-zone-{z}': {**DULL, 'type_prod_stockage': 'second-tank', 'z_ap': z} for z in '1234'},
+    'second-tank-that-only-lacks-its-losses': {**DRAWING, 'type_prod_stockage': 'second-tank', 'z_ap': '1', **tank(BASE, 55, 55, 55, 55)},
+    'water-for-both-uses': {**DRAWING, 'theta_c_ap': '60', 'V_p_h': '350'},
+    'buffer-at-45': {**DULL, 'theta_c_ap': '45', **tank(BASE, 30, 34, 41, 42), **tank(BEFORE, 31, 35, 42, 43), 'theta_reg_1': '43'},
+    'buffer-at-45-with-warmer-water': {**DULL, 'theta_c_ap': '45'},
+    'buffer-at-45-that-is-still-rising': {**DULL, 'theta_c_ap': '45', **tank(BASE, 30, 34, 44, 44.5), **tank(BEFORE, 30, 34, 44, 44.5), 'theta_reg_1': '43.5'},
     'refused-negative-water': {**DRAWING, 'V_p_h': '-1'},
     'refused-hour-25': {**DULL, 'hleg': '25'},
     'refused-hour-before-0': {**DULL, 'hleg': '-1'},
@@ -96,7 +103,4 @@ NAMED = {
 
 AT_THE_LIMIT = {
     'Q_req_sto_ap: Q_manque > 0 -> Q_manque >= 0': 'Both give 0.',
-    'phi_chauffe: z_ap <= 1 -> z_ap < 1': 'The losses have no effect with the chosen reading.',
-    'phi_chauffe: z_ap <= 2 -> z_ap < 2': 'The losses have no effect with the chosen reading.',
-    'phi_chauffe: z_ap <= 3 -> z_ap < 3': 'The losses have no effect with the chosen reading.',
 }

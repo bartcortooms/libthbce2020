@@ -38,7 +38,7 @@ const evaluate = given => {
 // The library has no night programme for the backup. It takes only a tank as an hour leaves it, with two equal lower and two equal upper zones.
 const possible = cases.filter(item => {
   const { given } = item
-  return !item.readings && item.expect !== 'refused' && given.type_gest_ap !== 'night' && given.V_1 === given.V_2 && given.V_3 === given.V_4
+  return !item.readings && item.expect !== 'refused' && given.type_prod_stockage === 'backup-inside' && given.theta_c_ap === 55 && given.type_gest_ap !== 'night' && given.V_1 === given.V_2 && given.V_3 === given.V_4
     && before(given).every((theta, zone, all) => zone === 0 || all[zone - 1] <= theta)
 })
 // It calculates the temperatures after the base itself, so the heat is compared where the base changes nothing.

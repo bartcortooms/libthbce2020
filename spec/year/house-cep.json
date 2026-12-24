@@ -270,6 +270,7 @@
    "service": "hot-water"
   },
   "tank-thermostat": {
+   "type_prod_stockage": "base-only",
    "type_gest_base": "permanent",
    "z_reg_base": 2
   },

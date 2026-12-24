@@ -98,7 +98,7 @@ const evaluate = g => hour(house({
 
 // The library follows the chosen reading of every ambiguity, so it is not compared with the others.
 // Its setpoint is always 55 °C, and it has one use for the water, so it draws at most the whole tank.
-const done = cases.filter(({ expect, readings, given }) => expect !== 'refused' && !readings && given.theta_c_base === 55 && given.V_p_h <= 4 * given.V_z)
+const done = cases.filter(({ expect, readings, given }) => expect !== 'refused' && !readings && given.theta_c_base === 55 && given.type_prod_stockage === 'base-only' && given.V_p_h <= 4 * given.V_z)
 // The library accepts only a tank as an hour leaves it, and can draw only if the top is warmer than what it delivers.
 const possible = done.filter(({ given: g }) => before(g).every((t, i, all) => i === 0 || t >= all[i - 1]) && (g.V_p_h === 0 || g.theta_b4_prev > 40))
 // The library calculates the temperatures after a draw itself, so the heat is compared without a draw.

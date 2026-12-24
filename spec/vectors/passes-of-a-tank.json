@@ -1,0 +1,1927 @@
+{
+ "component": "passes-of-a-tank",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-b01",
+   "why": "type 1, not a whole number",
+   "origin": "independent-reading",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 500,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.3
+   },
+   "expect": {
+    "V_z_bas": 175,
+    "V_z_haut": 75,
+    "V_z_min": 75,
+    "Nb_iter_vp": 6
+   }
+  },
+  {
+   "id": "reader-b02",
+   "why": "type 1, default f_aux",
+   "origin": "independent-reading",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 500,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 125,
+    "V_z_haut": 125,
+    "V_z_min": 125,
+    "Nb_iter_vp": 4
+   }
+  },
+  {
+   "id": "reader-b03",
+   "why": "type 1, 1-f_aux is the smaller",
+   "origin": "independent-reading",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 500,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.65
+   },
+   "expect": {
+    "V_z_bas": 87.5,
+    "V_z_haut": 162.5,
+    "V_z_min": 87.5,
+    "Nb_iter_vp": 5
+   }
+  },
+  {
+   "id": "reader-b05",
+   "why": "type 1, f_aux at its printed maximum",
+   "origin": "independent-reading",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 500,
+    "V_tot_secondaire": 0,
+    "f_aux": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "reader-b06",
+   "why": "type 2, whole number",
+   "origin": "independent-reading",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 300,
+    "V_tot_secondaire": 200,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 75,
+    "V_z_haut": 75,
+    "V_z_min": 50,
+    "Nb_iter_vp": 10
+   },
+   "intermediate": {
+    "V_z_min_principal": 75,
+    "V_z_min_secondaire": 50
+   }
+  },
+  {
+   "id": "reader-b07",
+   "why": "type 2, not whole, second tank smaller",
+   "origin": "independent-reading",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 300,
+    "V_tot_secondaire": 130,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 75,
+    "V_z_haut": 75,
+    "V_z_min": 32.5,
+    "Nb_iter_vp": 13
+   },
+   "intermediate": {
+    "V_z_min_principal": 75,
+    "V_z_min_secondaire": 32.5
+   }
+  },
+  {
+   "id": "reader-b09",
+   "why": "type 2, equal tanks",
+   "origin": "independent-reading",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 250,
+    "V_tot_secondaire": 250,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 62.5,
+    "V_z_haut": 62.5,
+    "V_z_min": 62.5,
+    "Nb_iter_vp": 8
+   },
+   "intermediate": {
+    "V_z_min_principal": 62.5,
+    "V_z_min_secondaire": 62.5
+   }
+  },
+  {
+   "id": "reader-b10",
+   "why": "type 2, second tank larger than the main tank",
+   "origin": "independent-reading",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 150,
+    "V_tot_secondaire": 400,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 37.5,
+    "V_z_haut": 37.5,
+    "V_z_min": 37.5,
+    "Nb_iter_vp": 14
+   },
+   "intermediate": {
+    "V_z_min_principal": 37.5,
+    "V_z_min_secondaire": 100
+   }
+  },
+  {
+   "id": "reader-b11",
+   "why": "type 3: always 4, f_aux without effect",
+   "origin": "independent-reading",
+   "given": {
+    "type_prod_stockage": "separate-heater",
+    "V_tot": 370,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.3
+   },
+   "expect": {
+    "V_z_bas": 92.5,
+    "V_z_haut": 92.5,
+    "V_z_min": 92.5,
+    "Nb_iter_vp": 4
+   }
+  },
+  {
+   "id": "one-heater",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "base-only",
+    "V_tot": 200,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 50,
+    "V_z_haut": 50,
+    "V_z_min": 50,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 50,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "separate-heater",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "separate-heater",
+    "V_tot": 200,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 50,
+    "V_z_haut": 50,
+    "V_z_min": 50,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 50,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "backup-that-warms-half",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 300,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 75,
+    "V_z_haut": 75,
+    "V_z_min": 75,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 75,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "backup-that-warms-a-third",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 300,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.33
+   },
+   "expect": {
+    "V_z_bas": 100.5,
+    "V_z_haut": 49.5,
+    "V_z_min": 49.5,
+    "Nb_iter_vp": 6
+   },
+   "intermediate": {
+    "V_z_min_principal": 49.5,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "backup-that-warms-two-fifths",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 300,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.4
+   },
+   "expect": {
+    "V_z_bas": 90,
+    "V_z_haut": 60,
+    "V_z_min": 60,
+    "Nb_iter_vp": 5
+   },
+   "intermediate": {
+    "V_z_min_principal": 60,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "backup-that-warms-three-fifths",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 300,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.6
+   },
+   "expect": {
+    "V_z_bas": 60,
+    "V_z_haut": 90,
+    "V_z_min": 60,
+    "Nb_iter_vp": 5
+   },
+   "intermediate": {
+    "V_z_min_principal": 60,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "backup-that-warms-a-tenth",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 300,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.1
+   },
+   "expect": {
+    "V_z_bas": 135,
+    "V_z_haut": 15,
+    "V_z_min": 15,
+    "Nb_iter_vp": 20
+   },
+   "intermediate": {
+    "V_z_min_principal": 15,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "backup-that-warms-nine-tenths",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 300,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.9
+   },
+   "expect": {
+    "V_z_bas": 15,
+    "V_z_haut": 135,
+    "V_z_min": 15,
+    "Nb_iter_vp": 20
+   },
+   "intermediate": {
+    "V_z_min_principal": 15,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "two-tanks",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 500,
+    "V_tot_secondaire": 200,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 125,
+    "V_z_haut": 125,
+    "V_z_min": 50,
+    "Nb_iter_vp": 14
+   },
+   "intermediate": {
+    "V_z_min_principal": 125,
+    "V_z_min_secondaire": 50
+   }
+  },
+  {
+   "id": "two-equal-tanks",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 500,
+    "V_tot_secondaire": 500,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 125,
+    "V_z_haut": 125,
+    "V_z_min": 125,
+    "Nb_iter_vp": 8
+   },
+   "intermediate": {
+    "V_z_min_principal": 125,
+    "V_z_min_secondaire": 125
+   }
+  },
+  {
+   "id": "second-tank-larger-than-the-first",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 200,
+    "V_tot_secondaire": 750,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 50,
+    "V_z_haut": 50,
+    "V_z_min": 50,
+    "Nb_iter_vp": 19
+   },
+   "intermediate": {
+    "V_z_min_principal": 50,
+    "V_z_min_secondaire": 187.5
+   }
+  },
+  {
+   "id": "one-heater-ignores-the-rest",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "base-only",
+    "V_tot": 200,
+    "V_tot_secondaire": 80,
+    "f_aux": 0.2
+   },
+   "expect": {
+    "V_z_bas": 50,
+    "V_z_haut": 50,
+    "V_z_min": 50,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 50,
+    "V_z_min_secondaire": 20
+   }
+  },
+  {
+   "id": "backup-inside-ignores-a-second-tank",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 300,
+    "V_tot_secondaire": 80,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 75,
+    "V_z_haut": 75,
+    "V_z_min": 75,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 75,
+    "V_z_min_secondaire": 20
+   }
+  },
+  {
+   "id": "two-tanks-ignore-the-share-of-a-backup",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 500,
+    "V_tot_secondaire": 200,
+    "f_aux": 0
+   },
+   "expect": {
+    "V_z_bas": 125,
+    "V_z_haut": 125,
+    "V_z_min": 50,
+    "Nb_iter_vp": 14
+   },
+   "intermediate": {
+    "V_z_min_principal": 125,
+    "V_z_min_secondaire": 50
+   }
+  },
+  {
+   "id": "refused-empty-tank",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "base-only",
+    "V_tot": 0,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-empty-second-tank",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 500,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-second-tank",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "base-only",
+    "V_tot": 200,
+    "V_tot_secondaire": -1,
+    "f_aux": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-backup-that-warms-nothing",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 300,
+    "V_tot_secondaire": 0,
+    "f_aux": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-backup-that-warms-everything",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 300,
+    "V_tot_secondaire": 0,
+    "f_aux": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 1347,
+    "V_tot_secondaire": 1175,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 336.75,
+    "V_z_haut": 336.75,
+    "V_z_min": 293.75,
+    "Nb_iter_vp": 8
+   },
+   "intermediate": {
+    "V_z_min_principal": 336.75,
+    "V_z_min_secondaire": 293.75
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "base-only",
+    "V_tot": 169,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.33
+   },
+   "expect": {
+    "V_z_bas": 42.25,
+    "V_z_haut": 42.25,
+    "V_z_min": 42.25,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 42.25,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "separate-heater",
+    "V_tot": 2650,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 662.5,
+    "V_z_haut": 662.5,
+    "V_z_min": 662.5,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 662.5,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 1351,
+    "V_tot_secondaire": 1281,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 337.75,
+    "V_z_haut": 337.75,
+    "V_z_min": 320.25,
+    "Nb_iter_vp": 8
+   },
+   "intermediate": {
+    "V_z_min_principal": 337.75,
+    "V_z_min_secondaire": 320.25
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 2203,
+    "V_tot_secondaire": 1060,
+    "f_aux": 0.4
+   },
+   "expect": {
+    "V_z_bas": 550.75,
+    "V_z_haut": 550.75,
+    "V_z_min": 265,
+    "Nb_iter_vp": 12
+   },
+   "intermediate": {
+    "V_z_min_principal": 550.75,
+    "V_z_min_secondaire": 265
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 493,
+    "V_tot_secondaire": 1168,
+    "f_aux": 0.4
+   },
+   "expect": {
+    "V_z_bas": 123.25,
+    "V_z_haut": 123.25,
+    "V_z_min": 123.25,
+    "Nb_iter_vp": 13
+   },
+   "intermediate": {
+    "V_z_min_principal": 123.25,
+    "V_z_min_secondaire": 292
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 494,
+    "V_tot_secondaire": 1413,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 123.5,
+    "V_z_haut": 123.5,
+    "V_z_min": 123.5,
+    "Nb_iter_vp": 15
+   },
+   "intermediate": {
+    "V_z_min_principal": 123.5,
+    "V_z_min_secondaire": 353.25
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 1826,
+    "V_tot_secondaire": 602,
+    "f_aux": 0.4
+   },
+   "expect": {
+    "V_z_bas": 456.5,
+    "V_z_haut": 456.5,
+    "V_z_min": 150.5,
+    "Nb_iter_vp": 16
+   },
+   "intermediate": {
+    "V_z_min_principal": 456.5,
+    "V_z_min_secondaire": 150.5
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 2261,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.06
+   },
+   "expect": {
+    "V_z_bas": 1062.67,
+    "V_z_haut": 67.83,
+    "V_z_min": 67.83,
+    "Nb_iter_vp": 33
+   },
+   "intermediate": {
+    "V_z_min_principal": 67.83,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 98,
+    "V_tot_secondaire": 82,
+    "f_aux": 0.43
+   },
+   "expect": {
+    "V_z_bas": 27.93,
+    "V_z_haut": 21.07,
+    "V_z_min": 21.07,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 21.07,
+    "V_z_min_secondaire": 20.5
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 2710,
+    "V_tot_secondaire": 293,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 677.5,
+    "V_z_haut": 677.5,
+    "V_z_min": 73.25,
+    "Nb_iter_vp": 40
+   },
+   "intermediate": {
+    "V_z_min_principal": 677.5,
+    "V_z_min_secondaire": 73.25
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "base-only",
+    "V_tot": 512,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.33
+   },
+   "expect": {
+    "V_z_bas": 128,
+    "V_z_haut": 128,
+    "V_z_min": 128,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 128,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 1074,
+    "V_tot_secondaire": 844,
+    "f_aux": 0.4
+   },
+   "expect": {
+    "V_z_bas": 268.5,
+    "V_z_haut": 268.5,
+    "V_z_min": 211,
+    "Nb_iter_vp": 9
+   },
+   "intermediate": {
+    "V_z_min_principal": 268.5,
+    "V_z_min_secondaire": 211
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 168,
+    "V_tot_secondaire": 506,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 42,
+    "V_z_haut": 42,
+    "V_z_min": 42,
+    "Nb_iter_vp": 16
+   },
+   "intermediate": {
+    "V_z_min_principal": 42,
+    "V_z_min_secondaire": 126.5
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "separate-heater",
+    "V_tot": 522,
+    "V_tot_secondaire": 1287,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 130.5,
+    "V_z_haut": 130.5,
+    "V_z_min": 130.5,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 130.5,
+    "V_z_min_secondaire": 321.75
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 2434,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.4
+   },
+   "expect": {
+    "V_z_bas": 730.2,
+    "V_z_haut": 486.8,
+    "V_z_min": 486.8,
+    "Nb_iter_vp": 5
+   },
+   "intermediate": {
+    "V_z_min_principal": 486.8,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 858,
+    "V_tot_secondaire": 954,
+    "f_aux": 0.33
+   },
+   "expect": {
+    "V_z_bas": 214.5,
+    "V_z_haut": 214.5,
+    "V_z_min": 214.5,
+    "Nb_iter_vp": 8
+   },
+   "intermediate": {
+    "V_z_min_principal": 214.5,
+    "V_z_min_secondaire": 238.5
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 1003,
+    "V_tot_secondaire": 639,
+    "f_aux": 0.33
+   },
+   "expect": {
+    "V_z_bas": 250.75,
+    "V_z_haut": 250.75,
+    "V_z_min": 159.75,
+    "Nb_iter_vp": 10
+   },
+   "intermediate": {
+    "V_z_min_principal": 250.75,
+    "V_z_min_secondaire": 159.75
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 2301,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 575.25,
+    "V_z_haut": 575.25,
+    "V_z_min": 575.25,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 575.25,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 507,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 126.75,
+    "V_z_haut": 126.75,
+    "V_z_min": 126.75,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 126.75,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "base-only",
+    "V_tot": 895,
+    "V_tot_secondaire": 589,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 223.75,
+    "V_z_haut": 223.75,
+    "V_z_min": 223.75,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 223.75,
+    "V_z_min_secondaire": 147.25
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 1291,
+    "V_tot_secondaire": 1030,
+    "f_aux": 0.33
+   },
+   "expect": {
+    "V_z_bas": 432.485,
+    "V_z_haut": 213.015,
+    "V_z_min": 213.015,
+    "Nb_iter_vp": 6
+   },
+   "intermediate": {
+    "V_z_min_principal": 213.015,
+    "V_z_min_secondaire": 257.5
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 1638,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.33
+   },
+   "expect": {
+    "V_z_bas": 548.73,
+    "V_z_haut": 270.27,
+    "V_z_min": 270.27,
+    "Nb_iter_vp": 6
+   },
+   "intermediate": {
+    "V_z_min_principal": 270.27,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 863,
+    "V_tot_secondaire": 1291,
+    "f_aux": 0.4
+   },
+   "expect": {
+    "V_z_bas": 215.75,
+    "V_z_haut": 215.75,
+    "V_z_min": 215.75,
+    "Nb_iter_vp": 9
+   },
+   "intermediate": {
+    "V_z_min_principal": 215.75,
+    "V_z_min_secondaire": 322.75
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 1461,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.33
+   },
+   "expect": {
+    "V_z_bas": 489.435,
+    "V_z_haut": 241.065,
+    "V_z_min": 241.065,
+    "Nb_iter_vp": 6
+   },
+   "intermediate": {
+    "V_z_min_principal": 241.065,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "separate-heater",
+    "V_tot": 1009,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.4
+   },
+   "expect": {
+    "V_z_bas": 252.25,
+    "V_z_haut": 252.25,
+    "V_z_min": 252.25,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 252.25,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 664,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 166,
+    "V_z_haut": 166,
+    "V_z_min": 166,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 166,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "base-only",
+    "V_tot": 2674,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 668.5,
+    "V_z_haut": 668.5,
+    "V_z_min": 668.5,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 668.5,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 2368,
+    "V_tot_secondaire": 150,
+    "f_aux": 0.45
+   },
+   "expect": {
+    "V_z_bas": 592,
+    "V_z_haut": 592,
+    "V_z_min": 37.5,
+    "Nb_iter_vp": 67
+   },
+   "intermediate": {
+    "V_z_min_principal": 592,
+    "V_z_min_secondaire": 37.5
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 2258,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.29
+   },
+   "expect": {
+    "V_z_bas": 801.59,
+    "V_z_haut": 327.41,
+    "V_z_min": 327.41,
+    "Nb_iter_vp": 6
+   },
+   "intermediate": {
+    "V_z_min_principal": 327.41,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 1996,
+    "V_tot_secondaire": 348,
+    "f_aux": 0.33
+   },
+   "expect": {
+    "V_z_bas": 499,
+    "V_z_haut": 499,
+    "V_z_min": 87,
+    "Nb_iter_vp": 26
+   },
+   "intermediate": {
+    "V_z_min_principal": 499,
+    "V_z_min_secondaire": 87
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "separate-heater",
+    "V_tot": 1655,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 413.75,
+    "V_z_haut": 413.75,
+    "V_z_min": 413.75,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 413.75,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 491,
+    "V_tot_secondaire": 1247,
+    "f_aux": 0.7
+   },
+   "expect": {
+    "V_z_bas": 122.75,
+    "V_z_haut": 122.75,
+    "V_z_min": 122.75,
+    "Nb_iter_vp": 14
+   },
+   "intermediate": {
+    "V_z_min_principal": 122.75,
+    "V_z_min_secondaire": 311.75
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 1232,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 308,
+    "V_z_haut": 308,
+    "V_z_min": 308,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 308,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 455,
+    "V_tot_secondaire": 417,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 113.75,
+    "V_z_haut": 113.75,
+    "V_z_min": 113.75,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 113.75,
+    "V_z_min_secondaire": 104.25
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 1939,
+    "V_tot_secondaire": 1176,
+    "f_aux": 0.4
+   },
+   "expect": {
+    "V_z_bas": 484.75,
+    "V_z_haut": 484.75,
+    "V_z_min": 294,
+    "Nb_iter_vp": 10
+   },
+   "intermediate": {
+    "V_z_min_principal": 484.75,
+    "V_z_min_secondaire": 294
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 1111,
+    "V_tot_secondaire": 994,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 277.75,
+    "V_z_haut": 277.75,
+    "V_z_min": 248.5,
+    "Nb_iter_vp": 8
+   },
+   "intermediate": {
+    "V_z_min_principal": 277.75,
+    "V_z_min_secondaire": 248.5
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "separate-heater",
+    "V_tot": 1011,
+    "V_tot_secondaire": 1283,
+    "f_aux": 0.4
+   },
+   "expect": {
+    "V_z_bas": 252.75,
+    "V_z_haut": 252.75,
+    "V_z_min": 252.75,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 252.75,
+    "V_z_min_secondaire": 320.75
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 1961,
+    "V_tot_secondaire": 606,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 490.25,
+    "V_z_haut": 490.25,
+    "V_z_min": 490.25,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 490.25,
+    "V_z_min_secondaire": 151.5
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 778,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.33
+   },
+   "expect": {
+    "V_z_bas": 260.63,
+    "V_z_haut": 128.37,
+    "V_z_min": 128.37,
+    "Nb_iter_vp": 6
+   },
+   "intermediate": {
+    "V_z_min_principal": 128.37,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 493,
+    "V_tot_secondaire": 305,
+    "f_aux": 0.93
+   },
+   "expect": {
+    "V_z_bas": 123.25,
+    "V_z_haut": 123.25,
+    "V_z_min": 76.25,
+    "Nb_iter_vp": 10
+   },
+   "intermediate": {
+    "V_z_min_principal": 123.25,
+    "V_z_min_secondaire": 76.25
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 329,
+    "V_tot_secondaire": 1434,
+    "f_aux": 0.37
+   },
+   "expect": {
+    "V_z_bas": 82.25,
+    "V_z_haut": 82.25,
+    "V_z_min": 82.25,
+    "Nb_iter_vp": 21
+   },
+   "intermediate": {
+    "V_z_min_principal": 82.25,
+    "V_z_min_secondaire": 358.5
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 568,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.33
+   },
+   "expect": {
+    "V_z_bas": 190.28,
+    "V_z_haut": 93.72,
+    "V_z_min": 93.72,
+    "Nb_iter_vp": 6
+   },
+   "intermediate": {
+    "V_z_min_principal": 93.72,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 231,
+    "V_tot_secondaire": 850,
+    "f_aux": 0.4
+   },
+   "expect": {
+    "V_z_bas": 69.3,
+    "V_z_haut": 46.2,
+    "V_z_min": 46.2,
+    "Nb_iter_vp": 5
+   },
+   "intermediate": {
+    "V_z_min_principal": 46.2,
+    "V_z_min_secondaire": 212.5
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 1805,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 451.25,
+    "V_z_haut": 451.25,
+    "V_z_min": 451.25,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 451.25,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "separate-heater",
+    "V_tot": 222,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.33
+   },
+   "expect": {
+    "V_z_bas": 55.5,
+    "V_z_haut": 55.5,
+    "V_z_min": 55.5,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 55.5,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 666,
+    "V_tot_secondaire": 717,
+    "f_aux": 0.95
+   },
+   "expect": {
+    "V_z_bas": 166.5,
+    "V_z_haut": 166.5,
+    "V_z_min": 166.5,
+    "Nb_iter_vp": 8
+   },
+   "intermediate": {
+    "V_z_min_principal": 166.5,
+    "V_z_min_secondaire": 179.25
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "separate-heater",
+    "V_tot": 2870,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 717.5,
+    "V_z_haut": 717.5,
+    "V_z_min": 717.5,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 717.5,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 1620,
+    "V_tot_secondaire": 991,
+    "f_aux": 0.4
+   },
+   "expect": {
+    "V_z_bas": 405,
+    "V_z_haut": 405,
+    "V_z_min": 247.75,
+    "Nb_iter_vp": 10
+   },
+   "intermediate": {
+    "V_z_min_principal": 405,
+    "V_z_min_secondaire": 247.75
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 2242,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.4
+   },
+   "expect": {
+    "V_z_bas": 672.6,
+    "V_z_haut": 448.4,
+    "V_z_min": 448.4,
+    "Nb_iter_vp": 5
+   },
+   "intermediate": {
+    "V_z_min_principal": 448.4,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "base-only",
+    "V_tot": 776,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.4
+   },
+   "expect": {
+    "V_z_bas": 194,
+    "V_z_haut": 194,
+    "V_z_min": 194,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 194,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 960,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.33
+   },
+   "expect": {
+    "V_z_bas": 321.6,
+    "V_z_haut": 158.4,
+    "V_z_min": 158.4,
+    "Nb_iter_vp": 6
+   },
+   "intermediate": {
+    "V_z_min_principal": 158.4,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "base-only",
+    "V_tot": 2416,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 604,
+    "V_z_haut": 604,
+    "V_z_min": 604,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 604,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 1378,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.4
+   },
+   "expect": {
+    "V_z_bas": 413.4,
+    "V_z_haut": 275.6,
+    "V_z_min": 275.6,
+    "Nb_iter_vp": 5
+   },
+   "intermediate": {
+    "V_z_min_principal": 275.6,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 1185,
+    "V_tot_secondaire": 719,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 296.25,
+    "V_z_haut": 296.25,
+    "V_z_min": 179.75,
+    "Nb_iter_vp": 10
+   },
+   "intermediate": {
+    "V_z_min_principal": 296.25,
+    "V_z_min_secondaire": 179.75
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 593,
+    "V_tot_secondaire": 1183,
+    "f_aux": 0.33
+   },
+   "expect": {
+    "V_z_bas": 148.25,
+    "V_z_haut": 148.25,
+    "V_z_min": 148.25,
+    "Nb_iter_vp": 11
+   },
+   "intermediate": {
+    "V_z_min_principal": 148.25,
+    "V_z_min_secondaire": 295.75
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 1684,
+    "V_tot_secondaire": 353,
+    "f_aux": 0.33
+   },
+   "expect": {
+    "V_z_bas": 421,
+    "V_z_haut": 421,
+    "V_z_min": 88.25,
+    "Nb_iter_vp": 23
+   },
+   "intermediate": {
+    "V_z_min_principal": 421,
+    "V_z_min_secondaire": 88.25
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 749,
+    "V_tot_secondaire": 693,
+    "f_aux": 0.33
+   },
+   "expect": {
+    "V_z_bas": 187.25,
+    "V_z_haut": 187.25,
+    "V_z_min": 173.25,
+    "Nb_iter_vp": 8
+   },
+   "intermediate": {
+    "V_z_min_principal": 187.25,
+    "V_z_min_secondaire": 173.25
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "base-only",
+    "V_tot": 352,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.4
+   },
+   "expect": {
+    "V_z_bas": 88,
+    "V_z_haut": 88,
+    "V_z_min": 88,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 88,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 1294,
+    "V_tot_secondaire": 964,
+    "f_aux": 0.49
+   },
+   "expect": {
+    "V_z_bas": 323.5,
+    "V_z_haut": 323.5,
+    "V_z_min": 241,
+    "Nb_iter_vp": 9
+   },
+   "intermediate": {
+    "V_z_min_principal": 323.5,
+    "V_z_min_secondaire": 241
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 1315,
+    "V_tot_secondaire": 763,
+    "f_aux": 0.4
+   },
+   "expect": {
+    "V_z_bas": 328.75,
+    "V_z_haut": 328.75,
+    "V_z_min": 190.75,
+    "Nb_iter_vp": 10
+   },
+   "intermediate": {
+    "V_z_min_principal": 328.75,
+    "V_z_min_secondaire": 190.75
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 1468,
+    "V_tot_secondaire": 1058,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 367,
+    "V_z_haut": 367,
+    "V_z_min": 264.5,
+    "Nb_iter_vp": 9
+   },
+   "intermediate": {
+    "V_z_min_principal": 367,
+    "V_z_min_secondaire": 264.5
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 2843,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 710.75,
+    "V_z_haut": 710.75,
+    "V_z_min": 710.75,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 710.75,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 700,
+    "V_tot_secondaire": 735,
+    "f_aux": 0.33
+   },
+   "expect": {
+    "V_z_bas": 175,
+    "V_z_haut": 175,
+    "V_z_min": 175,
+    "Nb_iter_vp": 8
+   },
+   "intermediate": {
+    "V_z_min_principal": 175,
+    "V_z_min_secondaire": 183.75
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 845,
+    "V_tot_secondaire": 654,
+    "f_aux": 0.33
+   },
+   "expect": {
+    "V_z_bas": 211.25,
+    "V_z_haut": 211.25,
+    "V_z_min": 163.5,
+    "Nb_iter_vp": 9
+   },
+   "intermediate": {
+    "V_z_min_principal": 211.25,
+    "V_z_min_secondaire": 163.5
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 751,
+    "V_tot_secondaire": 912,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 187.75,
+    "V_z_haut": 187.75,
+    "V_z_min": 187.75,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 187.75,
+    "V_z_min_secondaire": 228
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 180,
+    "V_tot_secondaire": 278,
+    "f_aux": 0.19
+   },
+   "expect": {
+    "V_z_bas": 45,
+    "V_z_haut": 45,
+    "V_z_min": 45,
+    "Nb_iter_vp": 10
+   },
+   "intermediate": {
+    "V_z_min_principal": 45,
+    "V_z_min_secondaire": 69.5
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 1985,
+    "V_tot_secondaire": 1156,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 496.25,
+    "V_z_haut": 496.25,
+    "V_z_min": 496.25,
+    "Nb_iter_vp": 4
+   },
+   "intermediate": {
+    "V_z_min_principal": 496.25,
+    "V_z_min_secondaire": 289
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 1505,
+    "V_tot_secondaire": 308,
+    "f_aux": 0.5
+   },
+   "expect": {
+    "V_z_bas": 376.25,
+    "V_z_haut": 376.25,
+    "V_z_min": 77,
+    "Nb_iter_vp": 23
+   },
+   "intermediate": {
+    "V_z_min_principal": 376.25,
+    "V_z_min_secondaire": 77
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "backup-inside",
+    "V_tot": 2355,
+    "V_tot_secondaire": 0,
+    "f_aux": 0.4
+   },
+   "expect": {
+    "V_z_bas": 706.5,
+    "V_z_haut": 471,
+    "V_z_min": 471,
+    "Nb_iter_vp": 5
+   },
+   "intermediate": {
+    "V_z_min_principal": 471,
+    "V_z_min_secondaire": 0
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "type_prod_stockage": "second-tank",
+    "V_tot": 330,
+    "V_tot_secondaire": 1079,
+    "f_aux": 0.33
+   },
+   "expect": {
+    "V_z_bas": 82.5,
+    "V_z_haut": 82.5,
+    "V_z_min": 82.5,
+    "Nb_iter_vp": 17
+   },
+   "intermediate": {
+    "V_z_min_principal": 82.5,
+    "V_z_min_secondaire": 269.75
+   }
+  }
+ ]
+}

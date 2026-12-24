@@ -1,6 +1,6 @@
 id: tank-thermostat-of-a-backup
-title: Thermostat of a backup heater inside a hot water tank
-version: 0.1.3
+title: Thermostat of a backup heater inside a storage tank
+version: 0.2.0
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -11,21 +11,22 @@ source:
     edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
     pages: pages of the PDF
 summary: >
-  Solar collectors warm a hot water tank from below, but the sun is not always enough. A second heater, often an electric element, then warms the upper part of the tank.
-  This component decides for one hour whether that backup heater works, and how much heat would bring its part of the tank to 55 °C.
+  Solar collectors, a heat pump or a boiler warm a storage tank from below, but that is not always enough. A second heater, often an electric element, then warms the upper part of the tank.
+  This component decides for one hour whether that backup heater works, and how much heat would bring its part of the tank to its setpoint, 55 °C for a tank that serves hot water only.
 how_often: { is: hour }
 how_to_use: >
   It is for a tank with a base and a backup in the same tank: Type_prod_stockage 1 (p. 1155), and Type_PCAD 0 of sheet 9.16. The base may be a solar loop or a heater with tank-thermostat. If the backup stands behind the tank, use tank-draw-with-a-separate-backup and not this component.
   Run it once per tank and per hour. The order of the hour (pp. 1159–1161): the draws, the heat of the base and the losses in the tank, this component, the backup heater, and its heat into zone z_ap of the tank. The heat of the base with the losses is the run base of tank-zones, and that of the backup the run heating. In that last step the losses are 0, because the tank has lost them already (note on p. 1097, and p. 1188).
+  The setpoint is theta_c_ap of setpoint-of-a-backup. The readings and accuracy say 55 °C, the value for hot water only: with a tank that serves the heating, read its own setpoint there.
+  Use it also for a backup heater in a second tank behind the first (Type_prod_stockage 2, p. 1161). All temperatures, volumes and losses are then those of the second tank. It has no run base: the temperatures with base are those after its last draw, and its run heating takes the losses and the heat of the backup together, the heat as Q_inj_1 to Q_inj_4 in the zone z_ap. two-tanks-in-series has the order of the hour.
   Give Q_req_sto_ap to joule-generator as Q_req, with hot-water as id_fougen and the power of the element of this one tank. Keep theta_reg for the next hour.
   The permitted hours and the hysteresis follow the same equations as in tank-thermostat. Its readings start-or-end-of-the-hour, hour-from-23-to-24, number-of-the-day-programme and temperature-before-the-first-hour hold here too.
-  Left out: the backup of a heat pump with an optimised control (pp. 1110–1113), a backup in a second tank (p. 1161), and a tank whose water also goes to the networks for the rooms, whose setpoint differs (p. 1156). A solar tank with a coil for the rooms does belong here: its setpoint is 55 °C, and z_ap and z_reg_ap are both 3 (Eqs. 2130, 2131, 2144 and 2145, pp. 1223 and 1233). Also a tank whose hot water is heated by an exchanger inside it. Page 1108 speaks of a volume drawn there too, but the table on p. 1115 gives one only for an exchanger outside the tank, so the first condition of Eq. 1813 is not clear.
+  Left out: the backup of a heat pump with an optimised control (pp. 1110–1113), and a tank with zones of unequal volume in a whole hour, because tank-zones has equal ones. A solar tank with a coil for the rooms does belong here: its setpoint is 55 °C, and z_ap and z_reg_ap are both 3 (Eqs. 2130, 2131, 2144 and 2145, pp. 1223 and 1234). Also a tank whose hot water is heated by an exchanger inside it. Page 1108 speaks of a volume drawn there too, but the table on p. 1115 gives one only for an exchanger outside the tank, so the first condition of Eq. 1813 is not clear.
   The page prints the programme and the conditions for “all other cases” than a solar loop as the base (p. 1109). This component takes that as the solar loop itself needing no thermostat, and not its backup.
 
 constants:
   rho_w: { unit: kg/L, value: '1', table: '284', page: 1103, meaning: density of water }
   c_w: { unit: Wh/(kg*K), value: '1.163', table: '284', page: 1103, meaning: specific heat of water }
-  theta_c_ap: { unit: degC, value: '55', eq: '1948', page: 1156, meaning: 'temperature that the backup aims at. Fixed for a tank that serves hot water only, as in Eq. 1982 (p. 1179)' }
   dtheta_default: { unit: K, value: '2', section: 9.10.3.2.2, page: 1110, meaning: 'hysteresis if none is entered. The page prints it for the base, but Table 284 (p. 1102) offers a default for the backup too, and p. 1109 applies the text for the base to it. The name is ours' }
   dtheta_max: { unit: K, value: '20', table: '284', page: 1102, meaning: 'highest hysteresis that can be entered. The name is ours' }
   h_night_from: { unit: h, value: '23', eq: '1811', page: 1109, meaning: the night programme starts after this hour. The names of the four hours are ours }
@@ -36,22 +37,24 @@ constants:
   one_day: { unit: h, value: '24', section: 3.1.3, page: 31, meaning: number of hours in a day }
 
 inputs:
+  theta_c_ap: { unit: degC, from: setpoint-of-a-backup, meaning: 'temperature that the backup aims at, printed θc_ap. 55 °C for a tank that serves hot water only (Eq. 1948, p. 1156, and Eq. 1982, p. 1179)' }
+  type_prod_stockage: { unit: choice, one_of: [backup-inside, second-tank], meaning: 'the arrangement, as in passes-of-a-tank (Table 291, p. 1155): backup-inside for a backup in the same tank as the main heater, second-tank for one in a tank of its own. Printed Type_prod_stockage. It decides whether the losses of the hour are still to come' }
   type_gest_ap: { unit: choice, one_of: [permanent, night, day], meaning: 'hours at which the backup may work (Table 284, p. 1101): 0 always, 1 at night only, 2 by day only. It may differ from that of the base (p. 1109)' }
   hleg: { unit: h, from: legal-time.Hleg_deb, meaning: 'legal time at the start of the hour, a whole number from 0 to 23. 24 is accepted too and counts as 0' }
   Statut_dtheta: { unit: choice, one_of: [entered, default], meaning: 'whether the hysteresis is entered (1) or the default (2) (Table 284, p. 1102)' }
-  dtheta_ap: { unit: K, meaning: 'hysteresis: how far the water may cool below 55 °C before the thermostat reacts, from 0 to 20 K (Table 284, p. 1102). No effect with default' }
+  dtheta_ap: { unit: K, meaning: 'hysteresis: how far the water may cool below the setpoint before the thermostat reacts, from 0 to 20 K (Table 284, p. 1102). No effect with default' }
   z_ap: { unit: '1', meaning: 'zone in which the backup gives its heat, from 1 at the bottom to 4 at the top. It heats this zone and those above it. See the reading zone-of-the-backup' }
-  z_reg_ap: { unit: '1', meaning: 'zone with the temperature sensor of the backup, from 1 to 4. The table has no conventional value (p. 1102), so it must be entered. Below z_ap, the backup does not warm its own sensor' }
+  z_reg_ap: { unit: '1', meaning: 'zone with the temperature sensor of the backup, from 1 to 4. The table has no conventional value (p. 1102), so it must be entered. If the project says nothing, the zone of the backup itself is the best supported value: sheets 9.19 and 9.20 put both in the same zone (pp. 1223 and 1234). Below z_ap, the backup does not warm its own sensor' }
   V_1: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: 'volume of zone 1. The link holds for four equal zones, so with a backup only for f_aux = 0.5, the default (p. 1091). For another f_aux, zones 1 and 2 each hold (1 − f_aux) / 2 of the tank, and zones 3 and 4 each f_aux / 2' }
   V_2: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 2 }
   V_3: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 3 }
   V_4: { unit: L, from: tank-losses.V_z, only_with: four-equal-zones, meaning: the same for zone 4 }
-  V_p_h: { unit: L, from: tank-draw, run: draw-4, only_with: four-equal-zones, meaning: 'water drawn in this hour, printed Vp(h). The link holds for f_aux = 0.5, where four passes are the most (Eq. 1950, p. 1157)' }
-  theta_b1_base: { unit: degC, from: tank-zones.theta_b1, run: base, meaning: 'temperature of zone 1 after the heat of the base and the losses of this hour, the last pass before the backup (p. 1161), printed θbz(i−1). The names with base are ours' }
+  V_p_h: { unit: L, from: tank-draw.V_p, collect: { sum: run }, meaning: 'water drawn in this hour, printed Vp(h): the sum over all passes, for hot water and for the heating, as in tank-thermostat. See the reading draws-that-count there' }
+  theta_b1_base: { unit: degC, from: tank-zones.theta_b1, run: base, meaning: 'temperature of zone 1 after the heat of the base and the losses of this hour, the last pass before the backup (p. 1161), printed θbz(i−1). The link is for a backup in the same tank. For a second tank, take the temperatures after its last draw. The names with base are ours' }
   theta_b2_base: { unit: degC, from: tank-zones.theta_b2, run: base, meaning: the same for zone 2 }
   theta_b3_base: { unit: degC, from: tank-zones.theta_b3, run: base, meaning: the same for zone 3 }
   theta_b4_base: { unit: degC, from: tank-zones.theta_b4, run: base, meaning: the same for zone 4 }
-  phi_pertes_1: { unit: W, from: tank-losses, meaning: 'heat lost by zone 1 in this hour. The losses have no effect with the choices made. See the reading losses-already-taken' }
+  phi_pertes_1: { unit: W, from: tank-losses, meaning: 'heat lost by zone 1 in this hour. With the choices made they count only for a second tank. See the reading losses-already-taken' }
   phi_pertes_2: { unit: W, from: tank-losses, meaning: the same for zone 2 }
   phi_pertes_3: { unit: W, from: tank-losses, meaning: the same for zone 3 }
   phi_pertes_4: { unit: W, from: tank-losses, meaning: the same for zone 4 }
@@ -107,11 +110,12 @@ equations:
     is: ((V_1 * theta_b1_base if z_ap <= 1 else 0 * V_1 * theta_b1_base) + (V_2 * theta_b2_base if z_ap <= 2 else 0 * V_2 * theta_b2_base) + (V_3 * theta_b3_base if z_ap <= 3 else 0 * V_3 * theta_b3_base) + V_4 * theta_b4_base) / V_chauffe
     meaning: 'mean temperature of that water, the fraction in Eq. 1815. The name is ours'
   phi_chauffe: { unit: W, eq: '1815', page: 1110, is: (phi_pertes_1 if z_ap <= 1 else 0 * phi_pertes_1) + (phi_pertes_2 if z_ap <= 2 else 0 * phi_pertes_2) + (phi_pertes_3 if z_ap <= 3 else 0 * phi_pertes_3) + phi_pertes_4, meaning: 'losses of the zones that the backup heats, the last sum of Eq. 1815. The name is ours' }
+  phi_a_couvrir: { unit: W, eq: '1815', page: 1110, is: phi_chauffe, meaning: 'losses that the backup must make up for. See the reading losses-already-taken. The name is ours' }
   Q_manque:
     unit: Wh
     eq: '1815'
     page: 1110
-    is: rho_w * c_w * (V_chauffe * (theta_c_ap - theta_moy)) + phi_chauffe * one_hour
+    is: rho_w * c_w * (V_chauffe * (theta_c_ap - theta_moy)) + phi_a_couvrir * one_hour
     meaning: 'heat that would bring this water to 55 °C: what stands before the 0 in Eq. 1815. The page adds the losses. It does not print the hour, which only makes the units agree. See the reading losses-already-taken. The name is ours'
   Q_req_sto_ap: { unit: Wh, eq: '1815', page: 1110, is: Q_manque if f_p == 1 and i_active_ap == 1 and Q_manque > 0 else 0 * Q_manque, meaning: 'heat asked of the backup, the greater of Q_manque and 0. It is 0 in a forbidden hour (p. 1109) and while the backup is switched off' }
 
@@ -124,16 +128,16 @@ readings:
     where: Eq. 1815, p. 1110, and p. 1109, against the note on p. 1097 and p. 1188
     options:
       left-out:
-        says: No. The heat brings the water exactly to 55 °C.
+        says: No. The heat brings the water exactly to 55 °C. A second tank has not lost them yet, so there they count.
         sets:
-          Q_manque: rho_w * c_w * (V_chauffe * (theta_c_ap - theta_moy))
+          phi_a_couvrir: "phi_chauffe if type_prod_stockage == 'second-tank' else 0 * phi_chauffe"
       as-printed:
         says: Yes, as Eq. 1815 prints for the base. The water then ends a little above 55 °C.
         effect: as-printed
     chosen: left-out
     because: >
       Page 1160 defines what is asked: the energy that brings the tank to the setpoint. Page 1187 says the same of a backup: the energy that keeps the zones it heats at the setpoint. In the step of the backup the losses are in the temperatures already and count as 0 (note on p. 1097, and p. 1188 for sheet 9.16). With them in Eq. 1815 the water would end above the setpoint, so the equation and the definition cannot both be true.
-      The equation is written for the base. There the losses are taken from the tank in the same step as its heat goes in, and the heat must cover them.
+      The equation is written for the base. There, and in a second tank with the backup as its only heater, the losses are taken from the tank in the same step as its heat goes in, and the heat must cover them.
       Against it, p. 1109 says that the formulas for the base hold for the backup unless the text says otherwise, and here it says nothing. The difference is small: the losses of the upper zones, in each hour in which the backup works. That heat stays in the tank.
     in_2012: >
       The backup had a sheet of its own. Eq. 1494 (p. 987) is the same formula without the losses, and the sentence under it says that they are left out so that they do not count twice. The 2020 text describes base and backup together, and that sentence is gone.
@@ -201,13 +205,13 @@ readings:
     where: The sentences above and below Eq. 1814, p. 1110
     options:
       'no':
-        says: No. It is only for a tank without a backup.
+        says: No. It is only for a main heater.
       'yes':
         says: Yes. After a draw, the backup waits if the sensor read more than about 55 °C. Not calculated here, because it needs the losses of the hour before.
         effect: not-calculated
     chosen: 'no'
     because: >
-      The sentence above it limits it to the case of a base alone. Against it, the last sentence of the section speaks of “the condition above” for the backup, and Eq. 1814 is the nearest one. It can matter only after a draw. The backup is then switched on, but asks for heat only if its water is below 55 °C.
+      The sentence above it limits it to the case of a base alone. The heater of a second tank stands alone in its tank, but the page calls it a backup too (p. 1161). Against it, the last sentence of the section speaks of “the condition above” for the backup, and Eq. 1814 is the nearest one. It can matter only after a draw. The backup is then switched on, but asks for heat only if its water is below 55 °C.
     in_2012: The sheet of the backup has only the conditions of Eq. 1493 (p. 987). The other one stood in the sheet of the base (Eq. 1489, p. 983).
     status: The text itself settles it.
   zone-of-the-backup:
@@ -239,7 +243,7 @@ readings:
 
 domain:
   - { require: V_1 > 0 and V_2 > 0 and V_3 > 0 and V_4 > 0, because: a zone holds water }
-  - { require: V_p_h >= 0 and V_p_h <= V_1 + V_2 + V_3 + V_4, because: 'the passes of one hour together draw at most the whole tank (Eq. 1950, p. 1157, with the volumes of p. 1091)' }
+  - { require: V_p_h >= 0, because: 'water leaves the tank and does not come back. More than the tank can pass in an hour, for two services or two tanks' }
   - { require: hleg >= 0 and hleg <= one_day and floor(hleg / one_hour) * one_hour == hleg, because: it is an hour of the day }
   - { require: dtheta_ap >= 0 and dtheta_ap <= dtheta_max, because: 'limits of Table 284, p. 1102' }
   - { require: z_ap == 1 or z_ap == 2 or z_ap == 3 or z_ap == 4, because: the tank has four zones }
@@ -247,31 +251,34 @@ domain:
 
 properties:
   - name: the heat asked for brings the water of the backup to 55 °C
-    when: Q_req_sto_ap > 0
+    when: Q_req_sto_ap > 0 and type_prod_stockage == 'backup-inside'
     zero: Q_req_sto_ap - rho_w * c_w * V_chauffe * (theta_c_ap - theta_moy)
+  - name: in a second tank it also makes up for the losses of the water that it heats
+    when: Q_req_sto_ap > 0 and type_prod_stockage == 'second-tank' and z_ap == 1
+    zero: Q_req_sto_ap - rho_w * c_w * V_chauffe * (theta_c_ap - theta_moy) - (phi_pertes_1 + phi_pertes_2 + phi_pertes_3 + phi_pertes_4) * one_hour
   - name: with the backup in zone 3 only the two upper zones count
-    when: z_ap == 3 and Q_req_sto_ap > 0
+    when: type_prod_stockage == 'backup-inside' and z_ap == 3 and Q_req_sto_ap > 0
     zero: Q_req_sto_ap - rho_w * c_w * (V_3 * (theta_c_ap - theta_b3_base) + V_4 * (theta_c_ap - theta_b4_base))
   - name: with the backup at the top only the top zone counts
-    when: z_ap == 4 and i_active_ap == 1 and theta_b4_base < theta_c_ap
+    when: type_prod_stockage == 'backup-inside' and z_ap == 4 and i_active_ap == 1 and theta_b4_base < theta_c_ap
     zero: Q_req_sto_ap - rho_w * c_w * V_4 * (theta_c_ap - theta_b4_base)
   - name: with the backup in zone 2 the lowest zone does not count
-    when: z_ap == 2 and Q_req_sto_ap > 0
+    when: type_prod_stockage == 'backup-inside' and z_ap == 2 and Q_req_sto_ap > 0
     zero: Q_req_sto_ap - rho_w * c_w * (V_2 * (theta_c_ap - theta_b2_base) + V_3 * (theta_c_ap - theta_b3_base) + V_4 * (theta_c_ap - theta_b4_base))
   - name: with the backup at the bottom the whole tank counts
-    when: z_ap == 1 and Q_req_sto_ap > 0
+    when: type_prod_stockage == 'backup-inside' and z_ap == 1 and Q_req_sto_ap > 0
     zero: Q_req_sto_ap - rho_w * c_w * (V_1 * (theta_c_ap - theta_b1_base) + V_2 * (theta_c_ap - theta_b2_base) + V_3 * (theta_c_ap - theta_b3_base) + V_4 * (theta_c_ap - theta_b4_base))
   - name: a backup in zone 1 that is switched on is asked for at least what the zones from there up lack
-    when: z_ap == 1 and i_active_ap == 1
+    when: type_prod_stockage == 'backup-inside' and z_ap == 1 and i_active_ap == 1
     true: Q_req_sto_ap >= rho_w * c_w * (V_1 * (theta_c_ap - theta_b1_base) + V_2 * (theta_c_ap - theta_b2_base) + V_3 * (theta_c_ap - theta_b3_base) + V_4 * (theta_c_ap - theta_b4_base))
   - name: a backup in zone 2 that is switched on is asked for at least what the zones from there up lack
-    when: z_ap == 2 and i_active_ap == 1
+    when: type_prod_stockage == 'backup-inside' and z_ap == 2 and i_active_ap == 1
     true: Q_req_sto_ap >= rho_w * c_w * (V_2 * (theta_c_ap - theta_b2_base) + V_3 * (theta_c_ap - theta_b3_base) + V_4 * (theta_c_ap - theta_b4_base))
   - name: a backup in zone 3 that is switched on is asked for at least what the zones from there up lack
-    when: z_ap == 3 and i_active_ap == 1
+    when: type_prod_stockage == 'backup-inside' and z_ap == 3 and i_active_ap == 1
     true: Q_req_sto_ap >= rho_w * c_w * (V_3 * (theta_c_ap - theta_b3_base) + V_4 * (theta_c_ap - theta_b4_base))
   - name: a backup that is switched on over cool water is asked for heat
-    when: i_active_ap == 1 and theta_b3_base < theta_c_ap and theta_b4_base < theta_c_ap and z_ap >= 3
+    when: type_prod_stockage == 'backup-inside' and i_active_ap == 1 and theta_b3_base < theta_c_ap and theta_b4_base < theta_c_ap and z_ap >= 3
     true: Q_req_sto_ap > 0
   - name: nothing is asked in a forbidden hour or while the backup is off
     when: f_p == 0 or i_active_ap == 0
@@ -279,7 +286,7 @@ properties:
   - name: heat is never taken out of the tank
     true: Q_req_sto_ap >= 0
   - name: where the base has warmed the water enough, the backup has nothing to do
-    when: theta_b1_base >= theta_c_ap and theta_b2_base >= theta_c_ap and theta_b3_base >= theta_c_ap and theta_b4_base >= theta_c_ap
+    when: type_prod_stockage == 'backup-inside' and theta_b1_base >= theta_c_ap and theta_b2_base >= theta_c_ap and theta_b3_base >= theta_c_ap and theta_b4_base >= theta_c_ap
     true: Q_req_sto_ap == 0
   - name: without a programme every hour is permitted
     when: type_gest_ap == 'permanent'
@@ -310,7 +317,7 @@ properties:
       (z_reg_ap != 1 or theta_reg == theta_b1_prev) and (z_reg_ap != 2 or theta_reg == theta_b2_prev)
       and (z_reg_ap != 3 or theta_reg == theta_b3_prev) and (z_reg_ap != 4 or theta_reg == theta_b4_prev)
   - name: twice the tank with twice the draws needs twice the heat
-    scale: { by: '2', of: [V_1, V_2, V_3, V_4, V_p_h], grows: [Q_req_sto_ap] }
+    scale: { by: '2', of: [V_1, V_2, V_3, V_4, V_p_h, phi_pertes_1, phi_pertes_2, phi_pertes_3, phi_pertes_4], grows: [Q_req_sto_ap] }
   - name: cooler water after the base never needs less heat
     rises: { by: '-3', of: [theta_b1_base, theta_b2_base, theta_b3_base, theta_b4_base] }
 

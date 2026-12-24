@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 155 |
-| Contradictions | Two places in the text disagree | 572 |
-| Gaps | The text does not say what to do, or leaves something undefined | 757 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 348 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 156 |
+| Contradictions | Two places in the text disagree | 573 |
+| Gaps | The text does not say what to do, or leaves something undefined | 762 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 351 |
 
 ## Errors
 
@@ -1454,6 +1454,15 @@ Status: Geometry. No official answer known.
 - `as-printed`: Yes, if the coil is large or the water runs slowly.
 
 Status: Conservation of energy and the direction of heat. No official answer known.
+
+### What is drawn for heating networks that need water exactly as warm as it comes back, from a zone of the same temperature?
+
+[Water drawn from a tank that a separate heater completes](components/tank-draw-with-a-separate-backup.yaml), `networks-at-rest` · Eqs. 1801 and 1805, pp. 1106 and 1107
+
+- `nothing-drawn` **(chosen)**: Nothing. That water gives the networks no heat.
+- `as-printed`: The zone reaches the temperature to deliver, so Eq. 1801 is used. It divides by 0, and the calculation stops.
+
+Status: No official answer known. The equation as printed cannot be calculated.
 
 ### Which number selects the day programme?
 
@@ -6663,7 +6672,7 @@ Status: Conservation of energy. No official answer known.
 
 ### Does the draw go on after a pass with lukewarm water?
 
-[Hot water drawn from a tank that a second heater completes](components/tank-draw-with-a-separate-backup.yaml), `leaving-the-loop` · The words under Eqs. 2001 and 2005, p. 1185, against pp. 1184 and 1185
+[Water drawn from a tank that a separate heater completes](components/tank-draw-with-a-separate-backup.yaml), `leaving-the-loop` · The words under Eqs. 2001 and 2005, p. 1185, against pp. 1184 and 1185
 
 - `stops` **(chosen)**: No. The heater supplies all that is still missing, also if the pass took only one zone of a larger draw.
 - `goes-on`: Yes, until nothing is missing or four passes are done.
@@ -6675,7 +6684,7 @@ Status: No official answer known. Two sheets print the words.
 
 ### What happens if the top zone is exactly as warm as the water to deliver, or as the cold water?
 
-[Hot water drawn from a tank that a second heater completes](components/tank-draw-with-a-separate-backup.yaml), `exactly-at-a-limit` · Eqs. 2000 to 2006, pp. 1184–1185, against Eqs. 1801 to 1807, pp. 1106–1107
+[Water drawn from a tank that a separate heater completes](components/tank-draw-with-a-separate-backup.yaml), `exactly-at-a-limit` · Eqs. 2000 to 2006, pp. 1184–1185, against Eqs. 1801 to 1807, pp. 1106–1107
 
 - `each-sheet` **(chosen)**: With sheet 9.10, water at the temperature to deliver is warm and the loop goes on, and water as cold as the mains is not drawn. With sheet 9.16, both count as lukewarm.
 - `sheet-9-10-for-both`: As sheet 9.10, also for shared collectors.
@@ -6686,7 +6695,7 @@ Status: No official answer known.
 
 ### If the heater behind the tank could not supply everything in the hour before, does the tank have to supply it now?
 
-[Hot water drawn from a tank that a second heater completes](components/tank-draw-with-a-separate-backup.yaml), `rest-of-the-heater` · Eq. 1952, p. 1159, and p. 1106, with p. 1162. Eq. 1985, p. 1180, Eq. 2011, p. 1187, and p. 1196, against p. 1195
+[Water drawn from a tank that a separate heater completes](components/tank-draw-with-a-separate-backup.yaml), `rest-of-the-heater` · Eq. 1952, p. 1159, and p. 1106, with p. 1162. Eq. 1985, p. 1180, Eq. 2011, p. 1187, and p. 1196, against p. 1195
 
 - `heater-only`: No. Q_req_ECS is the demand of this hour alone. The caller adds what the heater left over to what the tank leaves it now.
 - `tank-first`: Yes. Q_req_ECS is the demand with what was left over, as Q_req of generation-control gives it.
@@ -6698,7 +6707,7 @@ Status: No official answer known.
 
 ### Which temperature must the water have, and is it fixed?
 
-[Hot water drawn from a tank that a second heater completes](components/tank-draw-with-a-separate-backup.yaml), `temperature-to-deliver` · Eqs. 1762, p. 1085, and 1976, p. 1178, with Table 278, p. 1069, against Table 271, p. 1044
+[Water drawn from a tank that a separate heater completes](components/tank-draw-with-a-separate-backup.yaml), `temperature-to-deliver` · Eqs. 1762, p. 1085, and 1976, p. 1178, with Table 278, p. 1069, against Table 271, p. 1044
 
 - `entered` **(chosen)**: The temperature that the user enters for the pipes. Pass that value, or 53 if the project gives none.
 - `fifty-three`: Always 53 °C, the value of the sheet on the pipes. Pass 53.
@@ -6792,9 +6801,9 @@ Status: Units. It changes no result with a time step of one hour.
 
 ### Does the backup have to make up for the losses of the hour, which the tank has already lost?
 
-[Thermostat of a backup heater inside a hot water tank](components/tank-thermostat-of-a-backup.yaml), `losses-already-taken` · Eq. 1815, p. 1110, and p. 1109, against the note on p. 1097 and p. 1188
+[Thermostat of a backup heater inside a storage tank](components/tank-thermostat-of-a-backup.yaml), `losses-already-taken` · Eq. 1815, p. 1110, and p. 1109, against the note on p. 1097 and p. 1188
 
-- `left-out` **(chosen)**: No. The heat brings the water exactly to 55 °C.
+- `left-out` **(chosen)**: No. The heat brings the water exactly to 55 °C. A second tank has not lost them yet, so there they count.
 - `as-printed`: Yes, as Eq. 1815 prints for the base. The water then ends a little above 55 °C.
 
 In 2012: The backup had a sheet of its own. Eq. 1494 (p. 987) is the same formula without the losses, and the sentence under it says that they are left out so that they do not count twice. The 2020 text describes base and backup together, and that sentence is gone.
@@ -6803,7 +6812,7 @@ Status: No official answer known for 2020. The previous official text prints the
 
 ### Does the thermostat of the backup look at the water before or after the base has warmed it?
 
-[Thermostat of a backup heater inside a hot water tank](components/tank-thermostat-of-a-backup.yaml), `sensor-before-or-after-the-base` · §9.10.3.2.2, p. 1109, and Eq. 1813, p. 1110, against the introduction of §9.10.3.2, p. 1109, and step 4, p. 1161
+[Thermostat of a backup heater inside a storage tank](components/tank-thermostat-of-a-backup.yaml), `sensor-before-or-after-the-base` · §9.10.3.2.2, p. 1109, and Eq. 1813, p. 1110, against the introduction of §9.10.3.2, p. 1109, and step 4, p. 1161
 
 - `start-of-the-hour` **(chosen)**: Before, at the start of the hour, and compares with one hour earlier.
 - `after-the-base`: After the draws, the heat of the base and the losses, and compares with the start of the hour.
@@ -6831,6 +6840,17 @@ Status: No official answer known.
 
 - `after` **(chosen)**: In the 169th hour, as the condition prints.
 - `from`: In the 168th, as the message itself and the sentence above it say.
+
+Status: No official answer known.
+
+### If the backup is a heat pump, is its power at rest added to its electricity?
+
+[What storage tanks with a backup heater used and lost](components/tank-totals-with-a-backup.yaml), `power-at-rest-of-a-heat-pump` · Eq. 1960, p. 1163, with Eqs. 1336 and 1337, p. 820
+
+- `not-added` **(chosen)**: No. Q_cons_ap contains it.
+- `added`: Yes, as printed for every kind of heater.
+
+In 2012: Eq. 1516, p. 1008, adds the two in the same way.
 
 Status: No official answer known.
 
@@ -13081,6 +13101,17 @@ In 2012: Eqs. 116 (p. 113) and 119 (p. 114) give both kinds of production for th
 
 Status: No official answer known.
 
+### Are the four zones of the second tank equal, although its heater is a backup?
+
+[Smallest zone of one or two tanks, and in how many passes their water is drawn](components/passes-of-a-tank.yaml), `zones-of-the-second-tank` · The list on p. 1091, with p. 1161
+
+- `equal` **(chosen)**: Yes, each a quarter of it.
+- `two-sizes`: No. The two upper ones share f_aux of it and the two lower ones the rest. tank-zones covers only equal zones.
+
+In 2012: Page 1040 says it. Each of the two tanks has one source of heat, and so four zones of equal volume, also the second, although it is called a backup.
+
+Status: No official answer known for 2020. The previous official text settles it.
+
 ### Do networks at rest count in the highest departure temperature?
 
 [What the heating networks of the groups pass on to the generation](components/pipes-between-groups.yaml), `networks-at-rest` · Eq. 907, p. 598, with Eqs. 859 to 861, pp. 576 and 577
@@ -13460,6 +13491,17 @@ Status: No official answer known. The invented flats show it.
 - `last-672-hours`: The sums run over the last 672 hours, whatever the clock says. The totals of whole days cannot give that, so it is not calculated here.
 
 In 2012: Its days start at the first step of the day of the weather file (pp. 84 to 91), so the question does not arise.
+
+Status: No official answer known.
+
+### What happens if the user gives the backup a higher setpoint than the main heater, or a lower one than p. 1156 allows?
+
+[Temperature that the backup heater of a storage tank aims at](components/setpoint-of-a-backup.yaml), `backup-warmer-than-the-main-heater` · p. 1156
+
+- `refused` **(chosen)**: The calculation stops, and the user corrects it.
+- `lowered-or-raised`: The nearest value that is allowed takes its place.
+
+In 2012: Both are fixed at 55 °C, so there is no such case (Eq. 1556, p. 1039, for two tanks).
 
 Status: No official answer known.
 
@@ -14132,7 +14174,7 @@ Status: The text settles it.
 
 ### Are the four zones equal if the backup heater stands outside the tank?
 
-[Hot water drawn from a tank that a second heater completes](components/tank-draw-with-a-separate-backup.yaml), `zones-of-a-tank-for-preheating` · The list on p. 1091, with Eq. 1950, p. 1157
+[Water drawn from a tank that a separate heater completes](components/tank-draw-with-a-separate-backup.yaml), `zones-of-a-tank-for-preheating` · The list on p. 1091, with Eq. 1950, p. 1157
 
 - `equal` **(chosen)**: Yes. Pass V_z of tank-losses, a quarter of the tank.
 - `two-sizes`: No. The two upper zones share f_aux of the tank and the two lower ones the rest. Pass the smallest of the two volumes. tank-zones covers only equal zones.
@@ -14245,7 +14287,7 @@ Status: No official answer known.
 
 ### Is the backup switched on in an hour in which its programme forbids it to work?
 
-[Thermostat of a backup heater inside a hot water tank](components/tank-thermostat-of-a-backup.yaml), `forbidden-hour` · The sentence with f_p, p. 1109, and the last sentences of §9.10.3.2.2, p. 1110
+[Thermostat of a backup heater inside a storage tank](components/tank-thermostat-of-a-backup.yaml), `forbidden-hour` · The sentence with f_p, p. 1109, and the last sentences of §9.10.3.2.2, p. 1110
 
 - `off` **(chosen)**: No. It is then off, whatever the temperatures.
 - `as-printed`: Eq. 1813 is used in a forbidden hour too, although p. 1109 calls for it only in the other hours. The thermostat then decides i_active,appoint alone, and the programme only sets the heat to 0.
@@ -14254,7 +14296,7 @@ Status: No official answer known.
 
 ### In which zone does the backup give its heat, and how much of the tank does it heat?
 
-[Thermostat of a backup heater inside a hot water tank](components/tank-thermostat-of-a-backup.yaml), `zone-of-the-backup` · Table 284, p. 1102, and Eq. 1815, p. 1110, with Table 281, pp. 1087 and 1090, p. 1091 and Figure 183, p. 1086
+[Thermostat of a backup heater inside a storage tank](components/tank-thermostat-of-a-backup.yaml), `zone-of-the-backup` · Table 284, p. 1102, and Eq. 1815, p. 1110, with Table 281, pp. 1087 and 1090, p. 1091 and Figure 183, p. 1086
 
 - `entered` **(chosen)**: In the zone that the user enters. It heats that zone and all zones above it.
 - `third-zone`: Always in zone 3, so that the two upper zones are its part of the tank. Pass 3.
@@ -14301,6 +14343,28 @@ Status: No official answer known. No effect with one tank and one machine.
 - `nowhere`: No. Eq. 1960 replaces what the machine hands over and does not name it. Pass 0 for W_aux_am_gnr to generation-totals.
 
 In 2012: Page 670 has the same step for every machine with a source, and Eq. 1516 (p. 1008) does not name this electricity either.
+
+Status: No official answer known.
+
+### Does the energy of a backup in a second tank count, although the page gives its formula for a backup inside the tank?
+
+[What storage tanks with a backup heater used and lost](components/tank-totals-with-a-backup.yaml), `backup-in-a-second-tank` · The first sentence of §9.14.3.2.5, p. 1163, with Eqs. 1961 and 1962
+
+- `counts` **(chosen)**: Yes, by the same formula.
+- `main-heater-only`: No. As the sentence names only the backup inside.
+
+In 2012: Eq. 1562 (p. 1044) adds the use of the two heaters for the second tank as well.
+
+Status: No official answer known for 2020. The previous official text counts it.
+
+### If the backup of tanks for hot water and heating works in an hour in which nothing is asked, for which use does its energy count?
+
+[What storage tanks with a backup heater used and lost](components/tank-totals-with-a-backup.yaml), `tank-for-both-without-a-demand` · Note 2 under Eq. 1960, p. 1163
+
+- `heating`: For the heating.
+- `hot-water` **(chosen)**: For the hot water.
+
+In 2012: The note under Eq. 1516 names a tank for both, and gives it to the hot water (p. 1008).
 
 Status: No official answer known.
 
@@ -14556,6 +14620,17 @@ Status: No official answer known.
 - `one-without-a-buffer` **(chosen)**: 0 holds for a bridge that leads to a buffer space. Any other bridge has 1.
 
 In 2012: §7.21.3.2, p. 346, prints the same value 0 and the same sentence, and nothing for a bridge without a buffer space. For windows, Eq. 399, p. 306, writes both cases as in 2020.
+
+Status: No official answer known.
+
+### Does the second tank lose its heat before the backup decides, or in the same step as the backup heats it?
+
+[Water that passes from a first tank into a second one](components/two-tanks-in-series.yaml), `losses-of-the-second-tank` · Steps 3 and 4 of §9.14.3.2.2, pp. 1160 and 1161, with §9.14.3.2.3, p. 1161, and the note on p. 1097
+
+- `with-the-backup` **(chosen)**: In the same step. The thermostat adds the losses of the hour to the heat that it asks for, and one run of tank-zones takes both.
+- `before-the-backup`: Before it, as in one tank with a backup inside. A run of its own takes the losses, and the backup then heats what is left. Give the thermostat the temperatures after that run and losses of 0.
+
+In 2012: Page 1042 takes the losses of the second tank and the heat of its heater in one step. The heat asked for (Eq. 1494, p. 987) leaves out the losses, so that tank ended the hour below its setpoint.
 
 Status: No official answer known.
 
@@ -18070,6 +18145,15 @@ In 2012: Eqs. 133 and 134, p. 115, take all production of the year off the energ
 
 Status: Settled by Eq. 2527.
 
+### Is the number of passes that of each service, or of hot water and heating together?
+
+[Smallest zone of one or two tanks, and in how many passes their water is drawn](components/passes-of-a-tank.yaml), `passes-for-each-service` · Eq. 1950, p. 1157, with p. 1160
+
+- `each` **(chosen)**: Of each. A tank for both can draw twice its content in an hour.
+- `together`: Of both together. What the hot water leaves of them is for the heating.
+
+Status: The text itself settles it.
+
 ### How is a house described that has water pipes but none between groups?
 
 [What the heating networks of the groups pass on to the generation](components/pipes-between-groups.yaml), `house-without-shared-pipes` · The notes on pp. 595 and 607, with Tables 99 and 100, pp. 590 and 595
@@ -18518,7 +18602,7 @@ Status: The text itself settles it for this tank.
 
 ### Which number multiplies the energy that is left?
 
-[Hot water drawn from a tank that a second heater completes](components/tank-draw-with-a-separate-backup.yaml), `two-names-for-the-number` · Eq. 2010, p. 1187, against Eq. 1985, p. 1180, and Table 294, p. 1172. Eq. 1953, p. 1159
+[Water drawn from a tank that a separate heater completes](components/tank-draw-with-a-separate-backup.yaml), `two-names-for-the-number` · Eq. 2010, p. 1187, against Eq. 1985, p. 1180, and Table 294, p. 1172. Eq. 1953, p. 1159
 
 - `tanks-of-the-set` **(chosen)**: The number of tanks of the set, by which Eq. 1985 divided.
 - `one-heater`: 1, because each heater sees one tank. Q_rest_ECS is then for one tank too.
@@ -18570,6 +18654,18 @@ Status: The text itself settles it.
 
 Status: No official answer known. No effect in a tank for hot water only.
 
+### Does the condition of Eq. 1814 also hold for the main heater of a tank that another heater follows, with a second tank or without?
+
+[Thermostat and permitted hours of a storage tank](components/tank-thermostat.yaml), `condition-for-one-heater` · The sentence above Eq. 1814, p. 1110, with Table 291, p. 1155
+
+- `no-other-heater-in-the-tank` **(chosen)**: Yes, and for the first of two tanks. The heater behind puts nothing into this tank, so it has one heater.
+- `no-other-heater`: No. Only for a tank with no other heater at all.
+- `every-main-heater`: Yes, and also with a backup inside the same tank. The sentence only says that the condition is not for the backup.
+
+In 2012: Eq. 1489 (p. 983) stands in the sheet of the main heater and holds for every one except the sun. The sheet of the backup (Eq. 1493, p. 987) does not have it. That speaks for the last option.
+
+Status: No official answer known.
+
 ### May the heater work from 23 to 24 h at night?
 
 [Thermostat and permitted hours of a storage tank](components/tank-thermostat.yaml), `hour-from-23-to-24` · Eq. 1811, p. 1109, against p. 1111
@@ -18594,9 +18690,9 @@ Status: No official answer known.
 
 ### Does the condition of Eq. 1814 hold for a backup?
 
-[Thermostat of a backup heater inside a hot water tank](components/tank-thermostat-of-a-backup.yaml), `condition-for-the-base-alone` · The sentences above and below Eq. 1814, p. 1110
+[Thermostat of a backup heater inside a storage tank](components/tank-thermostat-of-a-backup.yaml), `condition-for-the-base-alone` · The sentences above and below Eq. 1814, p. 1110
 
-- `no` **(chosen)**: No. It is only for a tank without a backup.
+- `no` **(chosen)**: No. It is only for a main heater.
 - `yes`: Yes. After a draw, the backup waits if the sensor read more than about 55 °C. Not calculated here, because it needs the losses of the hour before.
 
 In 2012: The sheet of the backup has only the conditions of Eq. 1493 (p. 987). The other one stood in the sheet of the base (Eq. 1489, p. 983).
@@ -18872,6 +18968,17 @@ Status: The text settles it.
 In 2012: Eqs. 458 and 463, pp. 346–347, print the star as a superscript with l on the line after it, and Table 52, p. 344, has the same names. It does not help.
 
 Status: No official answer known.
+
+### Does the second tank receive the top of the first tank as it was before this pass, or as this pass leaves it?
+
+[Water that passes from a first tank into a second one](components/two-tanks-in-series.yaml), `water-of-this-pass-or-the-one-before` · The last two items of the list on p. 1162
+
+- `before` **(chosen)**: As it was before this pass.
+- `after`: As this pass leaves it, since the first tank is calculated first. Pass the result of tank-zones for the first tank in this pass as theta_b4_principal.
+
+In 2012: Page 1041 has the same two sentences, and Eq. 1559 (p. 1040) prints only the hour.
+
+Status: The text itself settles it.
 
 ### Is the factor the gap between the space and outdoors, or between the house and the space?
 

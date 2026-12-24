@@ -1,0 +1,113 @@
+id: passes-of-a-tank
+title: Smallest zone of one or two tanks, and in how many passes their water is drawn
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.14.3.1.6 and 9.14.3.1.7 (Eqs. 1949 and 1950), and 9.9.3.1
+  sheet: 9.14 S2_GEN_Assemblage de ballons et de générateurs, and 9.9 C_STO_Ballon_de_stockage
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  The method cuts a storage tank into four zones, one above the other, and draws the water of an hour in passes of at most one zone. A backup heater inside the tank can make the upper zones smaller or larger than the lower ones, and two tanks in a row have eight zones.
+  This component gives the smallest zone, which limits the water of one pass, and the number of passes in an hour.
+how_often: { is: once, because: 'Ours. Nothing in it changes during the year' }
+how_to_use: >
+  Run it once for each set of tanks. Give V_z_min to tank-draw as V_z, and do up to Nb_iter_vp passes for hot water and as many for the heating (p. 1160). tank-draw and tank-zones name four runs for each: do the passes after the fourth like the fourth, each from the results of the pass before it.
+  For a tank with one heater, or with a backup inside that warms half of it (f_aux = 0.5, the default), it gives four passes and a quarter of the tank, as tank-draw says. It is needed for two tanks, where the number is eight or more.
+  A pass with nothing left to draw changes nothing, so a program may stop as soon as nothing is missing.
+  tank-zones has four equal zones. So for a backup inside the tank with another f_aux, this specification gives the volumes and the number of passes here, but cannot calculate the temperatures.
+
+constants:
+  N_zone: { unit: '1', value: '4', section: 9.9.3.1, page: 1091, meaning: number of zones of a tank }
+  Nb_iter_simple: { unit: '1', value: '4', eq: '1950', page: 1157, meaning: 'number of passes for a tank with one heater, also if a separate heater warms the water behind it. The name is ours' }
+
+inputs:
+  type_prod_stockage: { unit: choice, one_of: [base-only, backup-inside, second-tank, separate-heater], meaning: 'the arrangement, printed Type_prod_stockage (Table 291, p. 1155): 0 one tank with one heater, 1 a backup heater inside the tank, 2 a backup heater in a second tank behind the first, 3 a separate heater that warms the water as it flows. The words are ours' }
+  V_tot: { unit: L, meaning: 'volume of the tank, or of the first of two, printed Vtot^principal. Table 290 (p. 1153) gives it in m³. The equations of a draw need litres, as density is in kg/L' }
+  V_tot_secondaire: { unit: L, meaning: 'volume of the second tank, printed Vtot^secondaire. No effect with another arrangement, for example 0' }
+  f_aux: { unit: '1', meaning: 'share of the tank that the backup inside it warms, more than 0 and less than 1. 0.5 if none is entered (p. 1091). No effect with another arrangement, for example 0.5. Also give 0.5 for a tank with a coil for hot water: p. 1142 makes its zones equal whatever is entered. See equal-zones-with-a-coil in tank-zones' }
+
+equations:
+  V_z_bas: { unit: L, basis: 'The list on p. 1091. The name is ours', is: "(1 - f_aux) * V_tot / 2 if type_prod_stockage == 'backup-inside' else V_tot / N_zone", meaning: 'volume of zone 1, and of zone 2, of the tank or of the first of two' }
+  V_z_haut: { unit: L, basis: 'The list on p. 1091. The name is ours', is: "f_aux * V_tot / 2 if type_prod_stockage == 'backup-inside' else V_tot / N_zone", meaning: 'volume of zone 3, and of zone 4' }
+  V_z_min_principal: { unit: L, basis: 'Where under Eq. 1949, p. 1157', is: 'min(V_z_bas, V_z_haut)', meaning: 'smallest zone of the tank, or of the first of two, printed Vz,min^principal' }
+  V_z_min_secondaire: { unit: L, basis: 'Where under Eq. 1949, p. 1157', is: V_tot_secondaire / N_zone, meaning: 'smallest zone of the second tank, printed Vz,min^secondaire. Its four zones are equal: see the reading zones-of-the-second-tank' }
+  V_z_min: { unit: L, eq: '1949', page: 1156, is: "min(V_z_min_principal, V_z_min_secondaire) if type_prod_stockage == 'second-tank' else V_z_min_principal", meaning: 'the most water that one pass can draw' }
+  Nb_iter_vp:
+    unit: '1'
+    eq: '1950'
+    page: 1157
+    is: >
+      floor(2 / min(f_aux, 1 - f_aux)) if type_prod_stockage == 'backup-inside'
+      else (floor((V_tot + V_tot_secondaire) / V_z_min) if type_prod_stockage == 'second-tank' else Nb_iter_simple)
+    meaning: 'most passes in an hour, for each service, printed Nbiter_vp. The page rounds down. With f_aux = 0.3 a tenth of the tank then cannot be drawn in an hour, although p. 1093 speaks of the whole volume'
+
+outputs: [V_z_bas, V_z_haut, V_z_min, Nb_iter_vp]
+
+readings:
+  zones-of-the-second-tank:
+    kind: gap
+    question: Are the four zones of the second tank equal, although its heater is a backup?
+    where: The list on p. 1091, with p. 1161
+    options:
+      equal:
+        says: Yes, each a quarter of it.
+      two-sizes:
+        says: No. The two upper ones share f_aux of it and the two lower ones the rest. tank-zones covers only equal zones.
+        effect: not-calculated
+    chosen: equal
+    because: >
+      The first item of the list is for a tank into which only one heater gives its heat, and that is so for both tanks here. Table 290 (p. 1153) describes f_aux only for a tank with the main heater and the backup together. Against it, the second item says only “a backup heating system”. With the default f_aux of 0.5 both are the same.
+    in_2012: Page 1040 says it. Each of the two tanks has one source of heat, and so four zones of equal volume, also the second, although it is called a backup.
+    status: No official answer known for 2020. The previous official text settles it.
+  passes-for-each-service:
+    kind: wording
+    question: Is the number of passes that of each service, or of hot water and heating together?
+    where: Eq. 1950, p. 1157, with p. 1160
+    options:
+      each:
+        says: Of each. A tank for both can draw twice its content in an hour.
+      together:
+        says: Of both together. What the hot water leaves of them is for the heating.
+        effect: elsewhere
+        in: caller
+    chosen: each
+    because: >
+      The step for the hot water and the step for the heating each have a loop, and p. 1160 gives the loop for the heating this limit by itself. Two loops follow each other (p. 1093). Against it, p. 1157 speaks of the total number for the total volume drawn from a tank.
+    status: The text itself settles it.
+
+domain:
+  - { require: V_tot > 0, because: a tank holds water }
+  - { require: "type_prod_stockage != 'second-tank' or V_tot_secondaire > 0", because: 'the second tank holds water. Eq. 1950 divides by its zone' }
+  - { require: "type_prod_stockage != 'backup-inside' or (f_aux > 0 and f_aux < 1)", because: 'it is a share (Table 290, p. 1153). At 0 or 1 two zones would hold nothing, and Eq. 1950 divides by the smaller share' }
+  - { require: V_tot_secondaire >= 0, because: it is a volume }
+
+properties:
+  - name: the zones together are the tank
+    zero: 2 * V_z_bas + 2 * V_z_haut - V_tot
+  - name: the passes of an hour never draw more than the tanks hold
+    true: "Nb_iter_vp * V_z_min <= V_tot + (V_tot_secondaire if type_prod_stockage == 'second-tank' else 0 * V_tot_secondaire)"
+  - name: and leave less than one zone of that
+    true: "(Nb_iter_vp + 1) * V_z_min > V_tot + (V_tot_secondaire if type_prod_stockage == 'second-tank' else 0 * V_tot_secondaire)"
+  - name: there are never fewer than four passes
+    true: Nb_iter_vp >= 4
+  - name: a tank with one heater has four passes of a quarter
+    when: type_prod_stockage == 'base-only' or type_prod_stockage == 'separate-heater'
+    true: Nb_iter_vp == 4 and V_z_min * 4 == V_tot
+  - name: a backup that warms half of the tank changes neither
+    when: type_prod_stockage == 'backup-inside' and f_aux * 2 == 1
+    true: Nb_iter_vp == 4 and V_z_min * 4 == V_tot
+  - name: two equal tanks have eight passes
+    when: type_prod_stockage == 'second-tank' and V_tot == V_tot_secondaire
+    true: Nb_iter_vp == 8 and V_z_min * 8 == V_tot + V_tot_secondaire
+  - name: twice the volumes is twice the zones, and the same number of passes
+    scale: { by: '2', of: [V_tot, V_tot_secondaire], grows: [V_z_bas, V_z_haut, V_z_min] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: >
+    The volumes only round. The number of passes jumps where the quotient is a whole number: for f_aux = 0.96 it is exactly 50, and a program in double precision gets 49.99999999999996 and rounds it down to 49. Calculate with exact fractions, or add a billionth before you round down. One pass less matters only in an hour that empties the tanks. No test case depends on it.

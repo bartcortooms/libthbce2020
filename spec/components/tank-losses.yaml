@@ -20,7 +20,7 @@ how_to_use: >
   heating of tank-zones, or base for a tank with a backup heater inside that warms half of it, the default (p. 1091), and only to that one. V_z, UA_S_util and U_z do not change during the year. V_z is also the volume of the
   smallest zone, printed Vz,min, which limits each draw (p. 1105). See the reading unit-of-the-smallest-zone. All results are for one tank. With several identical tanks, do not multiply them here. phi_pertes goes to tank-totals, which multiplies it by the number of tanks and makes
   it 0 if the generation stands outside the heated volume (Eq. 1961, p. 1163). Its result phi_vc_sto then goes to generation-totals. See the reading losses-that-can-warm-the-room.
-  This component covers a tank with one source of heat. It leaves out the unequal zones of a tank
+  This component covers a tank with one source of heat, or with a backup that warms half of it. Of two tanks in a row, each has its own losses. It leaves out the unequal zones of a tank
   whose backup heater warms another part than half (second item of the list, p. 1091), and the default losses of solar tanks (Table 283, p. 1092).
   The links to heat-pump-water-heater-data and solar-water-heater-data hold for a heat pump water heater or a solar water heater that was tested as a whole. For any other machine or tank, enter these inputs.
 

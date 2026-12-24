@@ -35,7 +35,8 @@ how_to_use: >
 
   The page stops the passes as soon as nothing is missing (p. 1105). Here all four can always be done: a pass with nothing to draw has V_p = 0 and leaves the tank as it is. The results of draw-4 are then those of the hour, and those of rooms-4 for the heating.
   Its condition for going on can only mean what the pass before left, since nothing is known yet of the pass to come.
-  Left out: a backup heater inside the tank that warms another part than half of it, with zones of unequal volume (p. 1091) and another number of passes (Eq. 1950), a second tank (p. 1157), a separate backup heater (pp. 1106–1108), which has tank-draw-with-a-separate-backup, a tank with an exchanger for the hot water, which has tank-draw-through-a-coil or tank-draw-through-an-exchanger, one with an exchanger for the heating (p. 1108), and cold water that the heat of used water has warmed before it enters the tank (Eq. 1774, p. 1094).
+  Two tanks in a row (p. 1161) have more passes: passes-of-a-tank gives their number, and two-tanks-in-series the order. The temperatures here are then those of the second tank.
+  Left out: a backup heater inside the tank that warms another part than half of it, with zones of unequal volume (p. 1091) and another number of passes (Eq. 1950), a separate backup heater (pp. 1106–1108), which has tank-draw-with-a-separate-backup, a tank with an exchanger for the hot water, which has tank-draw-through-a-coil or tank-draw-through-an-exchanger, one with an exchanger for the heating (p. 1108), and cold water that the heat of used water has warmed before it enters the tank (Eq. 1774, p. 1094).
 
 constants:
   rho_w: { unit: kg/L, value: '1', table: '284', page: 1103, meaning: density of water }
@@ -53,7 +54,7 @@ inputs:
   theta_depart_aval_ch: { unit: degC, from: heating-water-at-a-tank, meaning: 'temperature that the water must have when it leaves for the heating networks, printed θdépart,aval,ch. No effect for hot water' }
   z_p_ch: { unit: '1', meaning: 'zone from which the heating takes its water, from 1 at the bottom to 4 at the top, printed zp,ch (Table 284, p. 1102), as in tank-zones. The table gives no conventional value. No effect for hot water' }
   theta_c_base: { unit: degC, from: setpoint-of-a-tank, meaning: 'temperature that the heater of the tank aims at. Used only to refuse hot water that must be warmer' }
-  V_z: { unit: L, from: tank-losses, meaning: 'volume of the smallest zone, printed Vz,min. The four zones of this tank are equal' }
+  V_z: { unit: L, from: [passes-of-a-tank.V_z_min, tank-losses.V_z], take: one, serves: {}, meaning: 'volume of the smallest zone, printed Vz,min. The four zones of a tank are equal. With two tanks it is the smallest of both' }
   Q_report_before: { unit: Wh, from: tank-draw.Q_w_sto_unit_report, run: draw-1, step: run, meaning: 'energy still missing after the pass before, printed Q_w_sto_unit_report(i−1). The link is that of draw-2. draw-3 takes it from draw-2, and draw-4 from draw-3, and rooms-2 to rooms-4 do the same among themselves. Pass 0 if rounding left it just below 0: a negative rest is refused. No effect in the first pass' }
   V_p_before: { unit: L, from: tank-draw.V_p_h, run: draw-1, step: run, meaning: 'water drawn in the earlier passes of this hour, in the same way. No effect in the first pass. The name is ours' }
 

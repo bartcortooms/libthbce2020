@@ -12,6 +12,7 @@ def draw(rng):
     setpoint = rng.choice(['55', '55', '55', pick(rng, 45, 60)])
     return {
         'theta_c_base': setpoint,
+        'type_prod_stockage': rng.choice(['base-only', 'base-only', 'backup-inside', 'second-tank', 'separate-heater']),
         'type_gest_base': rng.choice(['permanent', 'permanent', 'night', 'day']),
         'hleg': str(rng.randint(0, 23)),
         'Statut_dtheta': rng.choice(['default', 'entered']),
@@ -32,7 +33,7 @@ def tank(names, *values):
 
 
 # A tank of 200 L that has cooled a little since it was last heated.
-COOLING = {'theta_c_base': '55', 'type_gest_base': 'permanent', 'hleg': '12', 'Statut_dtheta': 'default', 'dtheta_base': '0', 'z_reg_base': '1', 'V_z': '50', 'V_p_h': '0',
+COOLING = {'theta_c_base': '55', 'type_prod_stockage': 'base-only', 'type_gest_base': 'permanent', 'hleg': '12', 'Statut_dtheta': 'default', 'dtheta_base': '0', 'z_reg_base': '1', 'V_z': '50', 'V_p_h': '0',
            **tank(DRAWN, 54, 54, 54, 54), **tank(LOSSES, 14, 14, 14, 14), **tank(BEFORE, 54, 54, 54, 54), 'theta_reg_1': '54.25', 'phi_pertes_reg_1': '14.5'}
 COOL = {**COOLING, **tank(DRAWN, 20, 40, 50, 52), **tank(BEFORE, 20, 40, 50, 52), 'theta_reg_1': '21', **tank(LOSSES, 0, 8, 12, 13)}
 RISING = {**COOLING, 'theta_reg_1': '45'}
@@ -85,8 +86,12 @@ NAMED = {
     'buffer-at-65-with-water-at-60': {**COOLING, 'theta_c_base': '65', **tank(DRAWN, 60, 60, 60, 60), **tank(BEFORE, 60, 60, 60, 60)},
     'buffer-exactly-at-its-setpoint-and-rising': {**RISING, 'theta_c_base': '45', **tank(DRAWN, 45, 45, 45, 45), **tank(BEFORE, 45, 45, 45, 45), 'theta_reg_1': '44'},
     'water-for-both-uses-of-two-whole-tanks': {**DRAWING, 'theta_c_base': '60', 'V_p_h': '400', **tank(DRAWN, 30, 30, 30, 30)},
+    **{f'{k}-after-a-draw-from-warm-water': {**ABOVE, 'type_prod_stockage': k, **tank(BEFORE, 60, 60, 60, 60)} for k in ('backup-inside', 'second-tank', 'separate-heater')},
+    'separate-heater-without-a-draw': {**COOLING, 'type_prod_stockage': 'separate-heater'},
+    'more-water-than-a-small-first-tank-holds': {**DRAWING, 'type_prod_stockage': 'second-tank', 'V_p_h': '900'},
     'refused-empty-zone': {**COOL, 'V_z': '0'},
     'refused-more-water-than-the-tank': {**DRAWING, 'V_p_h': '401'},
+    'refused-more-water-than-a-tank-with-a-backup': {**DRAWING, 'type_prod_stockage': 'backup-inside', 'V_p_h': '401'},
     'refused-negative-water': {**DRAWING, 'V_p_h': '-1'},
     'refused-hour-25': {**COOL, 'hleg': '25'},
     'refused-hour-before-0': {**COOL, 'hleg': '-1'},
