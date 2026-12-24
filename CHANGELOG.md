@@ -8,6 +8,7 @@ Each version says what it changes in **calculated results** and in **declaration
 
 - **A house whose upper floor is smaller than its ground floor** is calculated by `compileShape`, with a flat roof or an unheated attic over the rest of the ground floor. It was refused before. (AMB-093)
 - **A wall against an unheated garage** is calculated by `compileShape`, with the coefficient b of the garage from Annexe IV §1.5.2 and its shade on the windows. (AMB-094)
+- **The reveal of a window beside an inside corner** is now part of its near masks, in drawings and in `compileShape`, from the declared distance between the glazing and the face of the wall. It was left out, so these windows received too much sun and light. A house with such a window changes. (AMB-095)
 
 The 21 examples keep their results.
 
@@ -19,6 +20,11 @@ Added:
 - An attic of `cep.thermalInputRoute.nonSolarizedAttics` accepts `walls`, the walls of a higher level behind it.
 - `HouseShape` accepts a `garage`, and `ShapeEnvelope` its insulation, air loss and `junctions.garageEdge` ([how to describe it](docs/any-shape.md#an-unheated-garage-against-the-house)). `measureShape` then returns `garage`.
 - `cep.thermalInputRoute` accepts `nonSolarizedSpaces`, a garage with the walls towards it. The reduction b is recalculated from it and compared.
+- An overhang bay accepts `revealDepthM`, and `equivalent-contour-inclusive` masks accept `reveal`. Without them the result stays the same and the assumptions of the report say that no reveal is counted.
+
+Changed:
+
+- `revealNearMask` of kind `contiguous-reveal` is refused. The factors of a window have its reveal in them, so it was counted twice.
 
 ## 0.4.0
 

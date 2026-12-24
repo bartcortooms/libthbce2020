@@ -308,7 +308,7 @@ function assessEquivalentMaskBay(window: Window, index: number,
   for (const field of [`${itemPath}.solarFactorBasis`, ...(lateralOnly ? [
     `${itemPath}.solarFactorBasis.glazingPosition`, `${itemPath}.solarFactorBasis.glazingToExteriorPlaneM`] : []),
     ...(protectedBay ? [`${itemPath}.protectedFactorBasis`] : []),
-    ...['physicalInstallation', 'head', 'left', 'right'].map(slot => `${path}.revealNearMask.${slot}`),
+    ...['physicalInstallation', 'head', 'left', 'right', ...(reveal.reveal === undefined ? [] : ['reveal'])].map(slot => `${path}.revealNearMask.${slot}`),
     `${path}.bareLight.tlw`, `${path}.bareLight.integration`]) {
     const missing = sourceFor(field, window.id);
     if (missing !== undefined) return missing;

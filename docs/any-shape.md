@@ -102,7 +102,7 @@ No equation of the method is written here. The compact route first authors and c
 | Quantity | How it is found |
 | --- | --- |
 | Areas and lengths | Between interior faces (Annexe IV §1.3.5). A wall is net of its openings |
-| Windows beside an inside corner | The other wing is a lateral mask (Annexe III §3.2.3.11). Their type needs `besideCorner`, because the method then takes the light from the transmission of the product (Annexe IV §3.3.3.2.2) |
+| Windows beside an inside corner | The other wing is a lateral mask (Annexe III §3.2.3.11). Their type needs `besideCorner`, because the method then takes the light from the transmission of the product (Annexe IV §3.3.3.2.2). The depth of the reveal, `glazingToExteriorPlaneM`, is part of the masks ([AMB-095](choices-envelope.md)) |
 | Inside corner | A receiver 0.30 m wide beside the other wing (Annexe III §3.2.3) |
 | Shade in front of a side | 36 azimuthal sectors for the walls and windows of that side ([AMB-085](choices-envelope.md)) |
 | Party wall | Not a loss surface ([AMB-084](choices-envelope.md)) |

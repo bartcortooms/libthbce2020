@@ -120,7 +120,8 @@ export type ShapeWindowType = Envelope['windowTypes'][string] & {
   /**
    * For a window on one of the two sides of an inside corner. The other wing is then a lateral mask of that window, and
    * the method wants its light from the transmission TLw of the whole product (Annexe IV §3.3.3.2.2, Table 52) and the
-   * place of the glazing in the wall (Table 39). `tlw` describes a product that does not scatter light.
+   * place of the glazing in the wall (Table 39). `glazingToExteriorPlaneM` is also the depth of the reveal, which those masks
+   * take in (AMB-095). `tlw` describes a product that does not scatter light.
    */
   besideCorner?: { tlw: number, glazingPosition: 'NEAR_INTERIOR' | 'OTHER', glazingToExteriorPlaneM: number }
 }
@@ -702,6 +703,8 @@ function placeWindows(target: StudyDeclaration, house: ShapedHouse, { bays }: Di
     const { besideCorner, source } = house.envelope.windowTypes[opening.typeId]!
     if (!besideCorner) return invalid('envelope.windowTypes.' + opening.typeId + '.besideCorner', 'Declare the light and the mounting of the product for a window beside an inside corner.')
     const { tlw, ...solarMounting } = besideCorner
+    const { glazingToExteriorPlaneM: depth } = solarMounting
+    const reveal = depth > 0 ? { reveal: { depth, width: opening.widthM, height: opening.heightM } } : {}
     const lateral = (kind: string) => nearMasks.find(mask => mask.kind === kind) ?? { kind: 'none' }
     const entry = 'cep.thermalInputRoute.equivalentMaskBays[' + masked.length + ']'
     masked.push({ windowId: window.id, windowPath: path, solarFactorBasis: { kind: 'LATERAL_ONLY_FBATI_1_TABLE_39', ...solarMounting },
@@ -709,13 +712,14 @@ function placeWindows(target: StudyDeclaration, house: ShapedHouse, { bays }: Di
     target.assumptions = target.assumptions.filter(({ inputPath }) => inputPath !== path + '.bareLight')
     target.assumptions.push(
       ...['bareLight.tlw', 'bareLight.integration'].map(field => claim(path + '.' + field, window.id, source)),
+      ...(reveal.reveal ? [claim(path + '.revealNearMask.reveal', window.id, source)] : []),
       ...['physicalInstallation', 'head', 'left', 'right'].map(field => claim(path + '.revealNearMask.' + field, window.id, house.shape.source)),
       ...(route ? ['', '.glazingPosition', '.glazingToExteriorPlaneM'].map(field => claim(entry + '.solarFactorBasis' + field, window.id, source)) : []),
       ...(route && window.pmType !== undefined ? [claim(entry + '.protectedFactorBasis', window.id, source)] : []))
     const integration = { kind: 'transparent', integrationFamily: 'destination-handled-lateral-or-overhang', width: opening.widthM, height: opening.heightM,
       opaqueWallThickness: house.shape.wallThicknessM, framePosition: solarMounting.glazingPosition === 'OTHER' ? 'other' : 'interior-flush', diffusion: { kind: 'non-diffusing' } }
     return { ...placed, bareLight: { kind: 'product-tlw', tlw, integration }, revealNearMask: { kind: 'equivalent-contour-inclusive', physicalInstallation: 'lateral-only',
-      left: lateral('vertical-left'), right: lateral('vertical-right'), head: { kind: 'none' } } } as typeof window
+      left: lateral('vertical-left'), right: lateral('vertical-right'), head: { kind: 'none' }, ...reveal } } as typeof window
   })
   if (route && masked.length) Object.assign(route, { equivalentMaskBays: masked })
 }

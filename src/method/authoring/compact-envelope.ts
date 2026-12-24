@@ -202,7 +202,7 @@ function validateStoreys(input: CompactEnvelopeInput,
       'system to heat « une maison à étages … dans la limite d\'un niveau au-dessus de lui » (100 m² in total).');
 }
 
-const EQUIVALENT_BAY_KEYS = ['windowIndex', 'headDepthM', 'headClearanceM', 'cheeks', 'swBasis', 'protectedBasis'];
+const EQUIVALENT_BAY_KEYS = ['windowIndex', 'headDepthM', 'headClearanceM', 'cheeks', 'swBasis', 'protectedBasis', 'revealDepthM'];
 const MASK_KEYS = ['baySolar', 'nearMasks', 'azimuthalMasks'];
 /**
  * The reveal cheeks meet the bay edge, so their wall-to-fin clearance is zero.
@@ -250,6 +250,8 @@ function authorExternalShading(e: CompactEnvelope, need: (condition: boolean, in
     need(!exists || !seen.has(index), `${path}.windowIndex`, 'Each bay takes one equivalent head record.');
     need(positive(bay.headDepthM), `${path}.headDepthM`, 'Declare the positive equivalent head depth d_hm; it is never derived from a canopy depth or a reveal.');
     need(nonnegative(bay.headClearanceM), `${path}.headClearanceM`, 'Declare the nonnegative equivalent head clearance d_hp.');
+    need(bay.revealDepthM === undefined || positive(bay.revealDepthM), `${path}.revealDepthM`,
+      'Declare the positive distance from the outer face of the wall to the glazing, or omit it.');
     const cheeks = bay.cheeks;
     const cheeksValid = cheeks === 'NONE' || (cheeks !== null && typeof cheeks === 'object' &&
       Object.keys(cheeks).every(key => key === 'leftDepthM' || key === 'rightDepthM') &&
@@ -283,7 +285,8 @@ function authorExternalShading(e: CompactEnvelope, need: (condition: boolean, in
         '(Tableaux 44/45; 1 only when e < 5 cm, §3.3.3.2.2 A4:6130); either would then count the contour twice.');
     }
     if (integration?.kind !== 'transparent' || integration.integrationFamily !== 'destination-handled-lateral-or-overhang' ||
-        !positive(bay.headDepthM) || !nonnegative(bay.headClearanceM) || !cheeksValid) continue;
+        !positive(bay.headDepthM) || !nonnegative(bay.headClearanceM) || !cheeksValid ||
+        (bay.revealDepthM !== undefined && !positive(bay.revealDepthM))) continue;
     const width = integration.width, height = integration.height;
     const fins = cheeks === 'NONE' ? undefined : cheeks;
     const carrier: WindowEquivalentContourMasks = { kind: 'equivalent-contour-inclusive',
@@ -291,7 +294,8 @@ function authorExternalShading(e: CompactEnvelope, need: (condition: boolean, in
       left: fins === undefined ? { kind: 'none' } : { kind: 'vertical-left', depth: meters(fins.leftDepthM), clearance: CONTIGUOUS_CHEEK_CLEARANCE, width },
       right: fins === undefined ? { kind: 'none' } : { kind: 'vertical-right', depth: meters(fins.rightDepthM), clearance: CONTIGUOUS_CHEEK_CLEARANCE, width },
       head: { kind: 'horizontal-head', depth: meters(bay.headDepthM), clearance: meters(bay.headClearanceM), width, height,
-        engineeringAssumption: EQ20_HEAD_CLEARANCE_ASSUMPTION } };
+        engineeringAssumption: EQ20_HEAD_CLEARANCE_ASSUMPTION },
+      ...(bay.revealDepthM === undefined ? {} : { reveal: { depth: meters(bay.revealDepthM), width, height } }) };
     try {
       validateWindowRevealNearMask(carrier, degrees(90), `Compact overhang bay ${index + 1}`);
       validateWindowRevealAndBareBayGeometry(carrier, light!, `Compact overhang bay ${index + 1}`);
@@ -307,6 +311,11 @@ function authorExternalShading(e: CompactEnvelope, need: (condition: boolean, in
     'Destination-handled light belongs only to a bay named in EQUIVALENT_HEAD_MASKS.');
   }
   return carriers;
+}
+
+/** AMB-095. The masks of a drawn bay start at the outer face of the wall, and its product says how far behind it the glazing stands. */
+function revealOf({ glazingToExteriorPlaneM: depth }: { glazingToExteriorPlaneM: number }, { widthM, heightM }: { widthM: number; heightM: number }) {
+  return depth > 0 ? { reveal: { depth: meters(depth), width: meters(widthM), height: meters(heightM) } } : {};
 }
 
 /** Capture geometry, source declarations and independent exposure choices together. */
@@ -865,7 +874,7 @@ export function buildCompactEnvelope(selected: CompactEnvelopeInput, facts: Capt
           return mask !== undefined && mask.kind === 'vertical-left' ? { kind: 'vertical-left' as const, depth: mask.depth, clearance: mask.clearance, width: mask.width } : { kind: 'none' as const }; })(),
         right: (() => { const mask = physicalBay.nearMasks.find(m => m.kind === 'vertical-right');
           return mask !== undefined && mask.kind === 'vertical-right' ? { kind: 'vertical-right' as const, depth: mask.depth, clearance: mask.clearance, width: mask.width } : { kind: 'none' as const }; })(),
-        head: { kind: 'none' } } : undefined;
+        head: { kind: 'none' }, ...revealOf(physical!.windowTypes[physicalBay.typeId].solarMounting, physicalBay) } : undefined;
     if (lateral !== undefined) overhangCarriers.set(index, lateral);
     return { id: physicalBay === undefined ? `${buildingId}-bay-${index + 1}` : `${buildingId}-${physicalBay.id}`, name: physicalBay === undefined ? `Bay ${index + 1}` : physicalBay.id, groupId,
       area: squareMeters(bay.areaM2), orientation: physicalBay === undefined ? facadeOrientation[e.windows[index].facade] : physicalBay.orientation, inclination: degrees(90),
@@ -1028,7 +1037,7 @@ export function buildCompactEnvelope(selected: CompactEnvelopeInput, facts: Capt
   const shadingBays = e.externalShading.kind === 'EQUIVALENT_HEAD_MASKS' ? e.externalShading.bays : [];
   const shadingDerivations = physical !== undefined ? overhangIndices.map(index => ({
     inputPath: `house.bays[${index}]`, outputPath: `building.envelope.windows[${index}].revealNearMask`,
-    rule: 'Annexe III Eq19 actual external reentrant wing depth/clearance and independent receiver width; diffuse/reflected identity. Annexe IV lateral Fbati1 with independently declared Table39 Ks and Table52 K.'
+    rule: 'Annexe III Eq19 actual external reentrant wing depth/clearance and independent receiver width; diffuse/reflected identity. Annexe IV lateral Fbati1 with independently declared Table39 Ks and Table52 K. The reveal of the product is part of the masks (AMB-095).'
   })) : overhangIndices.map(index => ({
     inputPath: `envelope.externalShading.bays[${shadingBays.findIndex(bay => bay.windowIndex === index)}]`,
     outputPath: `building.envelope.windows[${index}].revealNearMask`,
@@ -1108,6 +1117,8 @@ export function buildCompactEnvelope(selected: CompactEnvelopeInput, facts: Capt
       source(`building.envelope.windows[${index}].baySolar`, bay.id, e.externalShading.source);
       if (overhangCarriers.has(index)) for (const field of ['physicalInstallation', 'head', 'left', 'right'])
         source(`building.envelope.windows[${index}].revealNearMask.${field}`, bay.id, e.externalShading.source);
+      if (bay.revealNearMask?.kind === 'equivalent-contour-inclusive' && bay.revealNearMask.reveal !== undefined)
+        source(`building.envelope.windows[${index}].revealNearMask.reveal`, bay.id, physical === undefined ? e.externalShading.source : reference);
       for (const field of ['uValue', 'assembledSolarFactors.c', 'assembledSolarFactors.e'])
         source(`building.envelope.windows[${index}].${field}`, bay.id, reference);
       if (bay.bareLight?.kind === 'product-tlw') for (const field of ['bareLight.tlw', 'bareLight.integration'])
