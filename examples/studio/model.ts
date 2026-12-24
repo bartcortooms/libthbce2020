@@ -158,7 +158,7 @@ export function declare(inputs: Inputs): Declared {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let house: any =
     type === 'shell' ? exampleShell() : drawn ? equipped(drawings[type](), equipment(inputs)) : equipment(inputs)
-  if (inputs.shutters) house = shuttered(house, inputs.protectedU)
+  if (inputs.shutters) house = shuttered(house, inputs.protectedU, inputs.shutters)
   if (type === 'shell' && inputs.filing) house.bbioFiling = filed(inputs)
   // The example houses stand at the reference weather station of the chosen zone.
   house.site = { ...house.site, ...siteOfZone(inputs.zone) }

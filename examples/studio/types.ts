@@ -41,6 +41,12 @@ export interface Equipment {
   cooling: boolean
   solar: boolean
 }
+/**
+ * Roller shutters: none, worked by hand, or on the visitor's own house by a motor or an automatic control. The settings
+ * of that control are not known, so `auto` stands for two houses: itself, which closes often, and `auto-seldom`, which
+ * no choice offers. See ends.ts.
+ */
+export type Shutters = boolean | 'motor' | 'auto' | 'auto-seldom'
 /** Every setting of the house, in the units of the calculation. `json` holds a declaration of the visitor's own. */
 export interface Inputs extends Equipment {
   example: Example
@@ -52,7 +58,7 @@ export interface Inputs extends Equipment {
   roof: number
   glass: number
   /** Roller shutters on every window. `protectedU` is the U-value of a window behind a closed one. */
-  shutters: boolean
+  shutters: Shutters
   protectedU: number
   open: number
   side: number

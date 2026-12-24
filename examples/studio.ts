@@ -6,7 +6,7 @@ import { embed } from './studio/results.ts'
 import { onPhoneChange, phone } from './studio/screen.ts'
 import { catchDrops, restoreFromLink } from './studio/open.ts'
 import { keepLater, keepOnLeaving, restoreSession } from './studio/session.ts'
-import { renderTop, renderVerdict, renderTabs } from './studio/head.ts'
+import { renderHeadline, renderTop, renderVerdict, renderTabs } from './studio/head.ts'
 import { renderToast } from './studio/houses.ts'
 import { renderStage, renderBusy } from './studio/stage.ts'
 import { renderSide } from './studio/side.ts'
@@ -79,6 +79,8 @@ function figuresSoon() {
     drawing = undefined
     late = pressed
     if (late) return
+    // The other end of automatic shutters can change what the headline says, and it says that it is on its way.
+    safely('verdict', renderHeadline)
     safely('tabs', renderTabs)
     safely('aside', renderSide)
     // The range of what is still to be decided stands with the questions.

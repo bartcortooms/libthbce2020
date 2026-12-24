@@ -24,11 +24,12 @@ import {
   siteOfDeclaration
 } from '../examples/studio/model.ts'
 import { packages } from '../examples/studio/packages.ts'
-import { allowed, equipmentKeys, offers, refusal, sizeOffer } from '../examples/studio/equipment.ts'
+import { allowed, equipmentKeys, offers, refusal, sizeOffer, waterBy, waterWord } from '../examples/studio/equipment.ts'
 import { prepare } from '../examples/studio/compile.ts'
 import { departments } from '../examples/studio/departments.ts'
 import { airFlow, hasHygro } from '../examples/studio/fitted.ts'
-import { describedBy, fits, mostGlass, read, settle, shapeOf, sideNames, write } from '../examples/studio/own.ts'
+import { between, bothEnds, drawnEnd } from '../examples/studio/ends.ts'
+import { controlRange, describedBy, fits, mostGlass, read, settle, shapeOf, sideNames, write } from '../examples/studio/own.ts'
 import { closedBehind, withGlass } from '../examples/studio/glazing.ts'
 import { changesBetween } from '../examples/studio/changes.ts'
 import { direction, lessonFor, lessons } from '../examples/studio/lessons.ts'
@@ -2024,11 +2025,18 @@ describe('A described house', () => {
     expect(refused).toBeGreaterThan(50)
     expect(refused).toBeLessThan(300)
   })
+  /** The described house with the glazing of the example, and no door or shutter box in its walls. */
+  const withoutProducts = (house, plain) => {
+    const { assembledSolarFactors, bareLight } = plain.envelope.windowTypes.clear
+    house.envelope.wall = plain.envelope.wall
+    for (const type of Object.values(house.envelope.windowTypes)) Object.assign(type, { assembledSolarFactors, bareLight })
+    return house
+  }
   it('gives the same three figures as the example house of the same size', { timeout: 60000 }, async () => {
     // One level of 10 × 8 m inside under a flat roof, with the windows of the example on the same sides.
     const own = { width: 10.7, depth: 8.7, roof: 'flat', area: 76, rooms: 4 },
       plain = declare(defaults),
-      house = declare(describedInputs(own)),
+      house = withoutProducts(declare(describedInputs(own)), plain),
       total = windows => windows.reduce((sum, { areaM2 }) => sum + areaM2, 0),
       climate = teachingClimate(siteOf(plain))
     expect(measureShape(house.shape).windowsM2).toBeCloseTo(total(plain.envelope.windows), 9)
@@ -2038,6 +2046,72 @@ describe('A described house', () => {
     ]
     // The windows lie lower or higher in the wall, and the rooms ask for 105 m³/h in place of 90.
     for (const key of ['bbio', 'dh', 'cep']) expect(Math.abs(b[key].value / a[key].value - 1), key).toBeLessThan(0.08)
+  })
+  it('counts the assumed glazing, door and shutter boxes, and names them', () => {
+    const { envelope, shape } = declare(describedInputs({})),
+      { netM2, along } = {
+        netM2: measureShape(shape).walls.reduce((sum, wall) => sum + wall.netM2, 0),
+        along: shape.levels[0].openings.reduce((sum, { widthM }) => sum + widthM, 0)
+      }
+    // A door of 1.94 m² at 1.1 and boxes of 0.3 m at 0.8 in walls at 0.22 W/(m²·K).
+    const more = 1.94 * (1.1 - 0.22) + along * 0.3 * (0.8 - 0.22)
+    expect(envelope.wall.uValue).toBeCloseTo(0.22 + more / netM2, 9)
+    expect(envelope.wall.source).toMatch(/door of 1.94 m².*shutter boxes/)
+    for (const { assembledSolarFactors, bareLight } of Object.values(envelope.windowTypes)) {
+      for (const { sw1, sw2 } of Object.values(assembledSolarFactors)) expect(sw1 + sw2).toBeCloseTo(0.54, 9)
+      expect(bareLight.tliSp).toBe(0.67)
+    }
+    const bare = declare({ ...describedInputs({}), shutters: false })
+    expect(bare.envelope.wall.uValue).toBeCloseTo(0.22 + (1.94 * (1.1 - 0.22)) / netM2, 9)
+    // The example keeps its own.
+    expect(declare(defaults).envelope.wall.uValue).toBe(0.22)
+  })
+  it('works its shutters by hand, by a motor or by a control with two ends', () => {
+    const mine = describedInputs({}),
+      clear = shutters => declare({ ...mine, shutters }).envelope.windowTypes.clear
+    expect(clear(true)).toMatchObject({ gpmControl: 'manual', pmMotorized: false })
+    expect(clear('motor')).toMatchObject({ gpmControl: 'manual', pmMotorized: true })
+    expect(clear('auto')).toMatchObject({ gpmControl: 'auto', gpmAutoController: controlRange.closesOften })
+    expect(clear('auto-seldom')).toMatchObject({ gpmControl: 'auto', gpmAutoController: controlRange.closesSeldom })
+    expect(clear('auto')).not.toHaveProperty('pmMotorized')
+    expect(clear(false)).not.toHaveProperty('gpmControl')
+    const list = choices('shutters', mine)
+    expect(list.map(({ words }) => words[0])).toEqual(['à la main', 'motorisés', 'automatiques', 'non'])
+    expect(choices('shutters', defaults)).toHaveLength(2)
+    const auto = { ...mine, shutters: 'auto' },
+      saved = snapshot(true, { ...session, inputs: auto, before: undefined })
+    expect(readStudy(JSON.parse(JSON.stringify(saved)), true).current.shutters).toBe('auto')
+    for (const current of [
+      { ...saved.current, shutters: 'auto-seldom' },
+      { ...saved.current, shutters: 'yes' }
+    ])
+      expect(() => readStudy({ ...saved, current }, true)).toThrow()
+    expect(() => readStudy({ ...saved, current: { ...defaults, shutters: 'auto' } }, false)).toThrow()
+    expect(changesBetween(mine, auto).map(({ text }) => text)).toEqual(['à la main → automatiques'])
+  })
+  it('gives automatic shutters as a range, and never as one figure', () => {
+    const inputs = { ...describedInputs({}), shutters: 'auto' }
+    expect(bothEnds(inputs).map(({ shutters }) => shutters)).toEqual(['auto', 'auto-seldom'])
+    expect(bothEnds(describedInputs({}))).toHaveLength(1)
+    const ends = [612.4, 431.2].map(dh => ({ values: { dh }, limits: {}, over: {} }))
+    expect(between(ends, 'dh')).toBe('431–612')
+    expect(between([ends[0], undefined], 'dh')).toBe('612–…')
+    expect(between([ends[0], ends[0]], 'dh')).toBe('612')
+    expect(drawnEnd(inputs)).toMatch(/se fermer souvent/)
+    expect(drawnEnd(defaults)).toBe('')
+  })
+  it('finds the heating that goes with an answer on hot water, unless the heating is decided', () => {
+    const mine = describedInputs({})
+    expect(waterWord(mine)).toBe('same')
+    expect(waterBy('tank', mine, false)).toEqual({ heat: 'pump', water: 'tank' })
+    // Gas for the water is a boiler that does both, while nobody has said what heats the rooms.
+    expect(waterBy('gas', mine, true)).toEqual({ heat: 'gas', water: 'same' })
+    expect(waterBy('gas', mine, false)).toBeUndefined()
+    expect(waterBy('gas', { ...mine, heat: 'panels', water: 'tank' }, false)).toEqual({ heat: 'panels', water: 'gas' })
+    const boiler = { ...mine, heat: 'gas' }
+    expect(waterWord(boiler)).toBe('gas')
+    expect(waterBy('same', boiler, true)).toEqual({ heat: 'pump', water: 'same' })
+    expect(waterBy('same', boiler, false)).toBeUndefined()
   })
   it('is written in a file and in a link with its answers, and no draft of another house', () => {
     const inputs = describedInputs({ place: '67', storeys: 'two', decided: ['wall'] }),

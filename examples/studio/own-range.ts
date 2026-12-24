@@ -5,6 +5,7 @@ import { L, n } from './i18n.ts'
 import { effectOf, lacking } from './effects.ts'
 import { ceilingOn, digits, names } from './figures.ts'
 import { refusal } from './equipment.ts'
+import { bothEnds } from './ends.ts'
 import { possible } from './options.ts'
 import { decisions, describedBy, type Decision } from './own.ts'
 import { figuresFor } from './results.ts'
@@ -29,15 +30,21 @@ function endsOf(home: Home, fig: Figure) {
   const all = effects as Effect[]
   return {
     all,
-    ends: (['best', 'worst'] as const).map(end =>
-      together(
-        home.inputs,
-        all.map(item => item[end])
+    // The other end of automatic shutters belongs to the house itself, and to both of its extremes.
+    ends: [
+      home.inputs,
+      ...(['best', 'worst'] as const).map(end =>
+        together(
+          home.inputs,
+          all.map(item => item[end])
+        )
       )
-    )
+    ]
+      .flatMap(bothEnds)
+      .slice(1)
   }
 }
-/** The two years that the range still needs, once the settings are known one by one. */
+/** The years that the range still needs, once the settings are known one by one. */
 export const rangeProbes = (home: Home, fig: Figure): Probe[] =>
   (endsOf(home, fig)?.ends ?? []).map(inputs => ({ inputs, files: home.files, fig }))
 /** The lowest and the highest figure of every year calculated for this house, or nothing while some are missing. */
@@ -57,7 +64,16 @@ export function rangeBox(home: Home, fig: Figure) {
   const open = undecided(home.inputs),
     { short, unit } = names()[fig]
   if (!open.length)
-    return h('p.reach', L('Isolation et équipements sont décidés.', 'Insulation and equipment are decided.'))
+    return h(
+      'p.reach',
+      L('Isolation et équipements sont décidés.', 'Insulation and equipment are decided.'),
+      bothEnds(home.inputs).length > 1
+        ? L(
+            ' Restent les volets automatiques : chaque chiffre va d’un bout de leur réglage à l’autre.',
+            ' That leaves the automatic shutters: each figure goes from one end of their setting to the other.'
+          )
+        : null
+    )
   const range = rangeOf(home, fig),
     head = h('b', short, L(' selon ce qui reste à décider', ' depending on what is still to be decided'))
   if (!range)

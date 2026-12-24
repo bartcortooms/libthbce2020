@@ -5,6 +5,7 @@ import { L } from './i18n.ts'
 import { ahead, backToShown, change, go, houseBefore, reference, shown, stale, state } from './store.ts'
 import { backTo } from './houses.ts'
 import { caveats } from './changes.ts'
+import { drawnEnd } from './ends.ts'
 import { available, mains, names } from './figures.ts'
 import { jumps } from './jumps.ts'
 import { threeDays } from './picture-days.ts'
@@ -140,7 +141,10 @@ export function renderStage() {
     if (study) (parts[0] as Element).querySelector('h2')?.after(whosePicture())
   }
   // What a difference also includes is said under the picture it is read in.
-  const notes = other ? caveats(other, run) : []
+  const notes = [
+    ...(other ? caveats(other, run) : []),
+    drawnEnd(run.inputs) || (other ? drawnEnd(other.inputs) : '')
+  ].filter(Boolean)
   fill(root, studyLead(), parts, state.near ? adds(run) : null, notes.length ? h('p.caveat', notes.join(' ')) : null)
   renderYear(run, other)
   if (state.near || !fitFirstScreen(root)) steady(root)

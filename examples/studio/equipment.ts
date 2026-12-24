@@ -252,6 +252,34 @@ export function allowed(inputs: Inputs): Inputs {
   ]
   return [{}, ...patches].map(patch => ({ ...inputs, ...patch })).find(house => !refusal(house)) ?? inputs
 }
+/** What can heat the water, as somebody says it who does not know the machine. */
+export type WaterWord = 'same' | 'heat-pump' | 'tank' | 'gas'
+export const waterWord = ({ heat, water }: Inputs): WaterWord =>
+  heat === 'gas' && water === 'same' ? 'gas' : water === 'heat-pump-only' ? 'heat-pump' : water
+/**
+ * The equipment that goes with this answer. The heating follows only while nobody has decided it: gas for the water is
+ * then a boiler that does both. Without a result the present heating rules the answer out.
+ */
+export function waterBy(
+  word: WaterWord,
+  inputs: Inputs,
+  freeHeat: boolean
+): Pick<Inputs, 'heat' | 'water'> | undefined {
+  if (word === waterWord(inputs)) return { heat: inputs.heat, water: inputs.water }
+  const { heat } = inputs,
+    pairs: Pick<Inputs, 'heat' | 'water'>[] =
+      word === 'gas'
+        ? [
+            ...(heat === 'gas' ? [{ heat, water: 'same' } as const] : [{ heat, water: 'gas' } as const]),
+            ...(freeHeat ? [{ heat: 'gas', water: 'same' } as const] : [])
+          ]
+        : [
+            // The boiler that heats the water is called gas above, and no heat pump.
+            ...(word === 'same' && heat === 'gas' ? [] : [{ heat, water: word }]),
+            ...(freeHeat ? [{ heat: 'pump', water: word } as const] : [])
+          ]
+  return pairs.find(pair => !refusal({ ...inputs, ...pair }) || !refusal({ ...inputs, ...pair, vent: 'fixed' }))
+}
 /** The useful areas on offer, in m². The example has 76. */
 export const sizes = [76, 100, 120]
 /** Any other area between these can be typed. */

@@ -131,6 +131,7 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 .gauge > i.over { background: var(--over); }
 .gauge > i.warm { background: var(--excess); }
 .gauge > i.plain { background: var(--mark); }
+.gauge > i.upTo { top: 0; bottom: 0; opacity: .45; }
 /* While the year adds up, what speaks of the whole year steps back and keeps its place. */
 .replaying .verdictLine > :not(h1), .replaying .tab[aria-selected="true"] .tabValue em { visibility: hidden; }
 .replaying .stageHead p, .replaying .flowLead { opacity: .45; }
@@ -140,7 +141,7 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 .standing { grid-column: 1 / -1; font-size: 12.5px; color: var(--soft); }
 .standing b { color: var(--good); font-weight: 600; }
 .standing.over { color: var(--soft); }
-.standing.over b { color: var(--over); }
+.standing.over b { color: var(--over); } .standing b.either { color: var(--ink); }
 .standing small { font-size: 12px; color: var(--faint); }
 
 /* It opens over the page: the picture keeps its place. */
@@ -570,6 +571,7 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .leverHead { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 14px; font-size: 12.5px; color: var(--soft); align-items: end; }
 .leverHead > div { display: flex; justify-content: space-between; } .leverHead em { font-style: normal; font-size: 12px; } .toLess { color: var(--less); } .toLess::before { content: "‹ "; } .toMore { color: var(--more); } .toMore::after { content: " ›"; }
 /* It keeps its height, so the list does not move when the last value arrives. */
+.house p.drawnEnd, #numbers .drawnEnd, .trial .drawnEnd { font-size: 12px; color: var(--soft); margin: 0 0 6px; }
 .leverState { min-height: 19px; font-size: 12px !important; line-height: 19px; margin: 0 0 3px !important; color: var(--faint) !important; }
 .lever { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 0 14px; width: calc(100% + 32px); margin: 0 -16px; padding: 0 16px; min-height: 47px; border-top: 1px solid var(--hair); align-content: center; font-size: 13.5px; text-align: left; }
 .lever:hover { background: var(--tint); } .lever.changed { box-shadow: inset 3px 0 var(--accent); }

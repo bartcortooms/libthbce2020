@@ -4,6 +4,8 @@
 // kind being the most common (43 %), and 98.5 % ventilate by single-flow extraction.
 // The product figures below are illustrative. They describe no particular product.
 import type { exampleHouse, House } from '../../dist/index.js'
+import { controlRange } from './own.ts'
+import type { Shutters } from './types.ts'
 type AirWaterHouse = ReturnType<typeof exampleHouse<'air-water'>>
 
 const note = (text: string) => 'Atelier typical house — illustrative value, not a real product — ' + text
@@ -85,9 +87,28 @@ export function hygro<Kind extends House>(house: Kind): Kind {
   }
 }
 
-/** A manual exterior roller shutter on every window. `closedU` is the window's U with the shutter down. */
-export function shuttered<Kind extends House>(house: Kind, closedU: number): Kind {
-  const types = house.envelope.windowTypes
+/** What works the shutters, as the library takes it. An automatic control has a clock and no presence detector. */
+function worked(shutters: Shutters) {
+  if (shutters !== 'auto' && shutters !== 'auto-seldom')
+    return {
+      words: shutters === 'motor' ? 'motorised' : 'manual',
+      control: { gpmControl: 'manual', pmMotorized: shutters === 'motor' }
+    } as const
+  const { eclimAutoLux, tophLimHighC, tophLimLowC } = controlRange[shutters === 'auto' ? 'closesOften' : 'closesSeldom']
+  return {
+    words: `automatic (${eclimAutoLux} lux, ${tophLimHighC} and ${tophLimLowC} °C, one end of what products offer)`,
+    control: {
+      gpmControl: 'auto',
+      gpmClockType: 1,
+      pmDetecPres: false,
+      gpmAutoController: { eclimAutoLux, tophLimHighC, tophLimLowC }
+    }
+  } as const
+}
+/** An exterior roller shutter on every window. `closedU` is the window's U with the shutter down. */
+export function shuttered<Kind extends House>(house: Kind, closedU: number, shutters: Shutters = true): Kind {
+  const types = house.envelope.windowTypes,
+    { words, control } = worked(shutters)
   return {
     ...house,
     envelope: {
@@ -99,10 +120,9 @@ export function shuttered<Kind extends House>(house: Kind, closedU: number): Kin
           source:
             types.clear.source +
             ' · ' +
-            note('manual exterior roller shutter, solar and light factors of the library shading example'),
+            note(words + ' exterior roller shutter, solar and light factors of the library shading example'),
           pmType: 'volet',
-          gpmControl: 'manual',
-          pmMotorized: false,
+          ...control,
           pmAirPassageClass: 1,
           uValueWithPM: closedU,
           protectedAssembledSolarFactors: {

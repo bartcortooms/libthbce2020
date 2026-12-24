@@ -5,10 +5,11 @@ import { L, lower, n } from './i18n.ts'
 import { state, go, draw, reference } from './store.ts'
 import { changesBetween } from './changes.ts'
 import { context, effectOf, lacking, levers, orderOf, slight } from './effects.ts'
+import { endLine } from './ends.ts'
 import { asOne, digits, mains, names, tightest } from './figures.ts'
 import { placeOf, possible, settingsOf, titles, wordsFor } from './options.ts'
 import { touch } from './screen.ts'
-import { decisions, describedBy } from './own.ts'
+import { askedInForm, decisions, describedBy } from './own.ts'
 import type { Decision } from './own.ts'
 import type { Effect, Home, Order, Point } from './effects.ts'
 import type { Offered } from './options.ts'
@@ -24,6 +25,10 @@ const assumedMark = (key: Offered, inputs: Inputs) =>
   !describedBy(inputs).own.decided?.includes(key as Decision)
     ? h('i.guessed', L('supposé : ', 'assumed: '))
     : null
+
+/** The settings of the list. Two of them are asked in the form while the visitor's house is described. */
+const listed = (inputs: Inputs) =>
+  levers(inputs).filter(key => !(state.describing && askedInForm.includes(key as Decision)))
 
 /** The order on screen for each figure, and the effects drawn last: a row keeps its bar until the new one is known. */
 const shown = new Map<Figure, Order>(),
@@ -46,7 +51,7 @@ export const inOrder = (fig: Figure): Offered[] => {
   return order ? [...order.better, ...order.best, ...order.still] : []
 }
 function orderFor(fig: Figure, home: Home, effects: Effect[], complete: boolean, root: HTMLElement): [Order, boolean] {
-  const all = levers(home.inputs),
+  const all = listed(home.inputs),
     now = shown.get(fig),
     // Before anything is known the settings stand as the house is described: walls first, then its shape and machines.
     plain: Order = { better: all, best: [], still: [] }
@@ -56,10 +61,10 @@ function orderFor(fig: Figure, home: Home, effects: Effect[], complete: boolean,
   moved = false
   // A setting that only this type of house has joins the list, and one that it has not leaves it.
   const fits = (order: Order): Order => {
-    const listed = [...order.better, ...order.best, ...order.still],
+    const present = [...order.better, ...order.best, ...order.still],
       keep = (keys: Offered[]) => keys.filter(key => all.includes(key))
     return {
-      better: [...keep(order.better), ...all.filter(key => !listed.includes(key))],
+      better: [...keep(order.better), ...all.filter(key => !present.includes(key))],
       best: keep(order.best),
       still: keep(order.still)
     }
@@ -105,7 +110,7 @@ export function leverList(root: HTMLElement) {
   const { fig } = state,
     home: Home = state,
     { inputs } = home,
-    all = levers(inputs),
+    all = listed(inputs),
     name = titles(inputs),
     { short } = names()[fig],
     missing = lacking(home, fig)
@@ -225,6 +230,7 @@ export function leverList(root: HTMLElement) {
             )
           : null
     ),
+    endLine(inputs),
     h(
       'div.leverRows',
       order.better.map(key => row(key, 'better'))

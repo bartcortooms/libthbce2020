@@ -826,13 +826,54 @@ describe('The visitor’s own house', () => {
     expect(await page.locator('.own .follows').innerText()).toMatch(/Ventilation\s:\ssimple flux à débit fixe/)
     await close()
   })
+  for (const size of [widths[0], widths[2]])
+    it(
+      size[0] + ' px: gives automatic shutters as a range, and asks what heats the water',
+      { timeout: 240000 },
+      async () => {
+        const { page, errors, close } = await visit(size),
+          ranged = () =>
+            page.waitForFunction(
+              () =>
+                ['bbio', 'dh', 'cep'].every(key =>
+                  /^[\d\s,]+–[\d\s,]+$/.test(document.getElementById('value-' + key)?.textContent)
+                ),
+              null,
+              { timeout: 100000 }
+            )
+        await describeIt(page, size)
+        await page.locator('[data-key="more-daily"]').click()
+        await page.locator('#own-shutters').selectOption('auto')
+        await calculated(page)
+        await ranged()
+        expect(await page.locator('[data-key="forget-shutters"]').count()).toBe(1)
+        await sound(page, 'the form with a range')
+        // Nobody has decided the heating: gas for the water brings its boiler, and the page says so.
+        await page.locator('#own-water').selectOption('gas')
+        await calculated(page)
+        expect(await page.locator('.own .follows').innerText()).toMatch(/Chauffage\s:\schaudière gaz/)
+        expect(await page.locator('#own-water').inputValue()).toBe('gas')
+        await page.locator('[data-key="described"]').click()
+        await ranged()
+        expect(await page.locator('#image .caveat').innerText()).toMatch(/se fermer souvent/)
+        const cut = await page.evaluate(() =>
+          [...document.querySelectorAll('.tab .tabValue')]
+            .filter(node => node.getBoundingClientRect().right > node.closest('.tab').getBoundingClientRect().right)
+            .map(node => node.innerText)
+        )
+        expect(cut).toEqual([])
+        await sound(page, 'the pictures with a range')
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
   it('stands beside the example, takes trials and is found again after a reload', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[3])
     await describeIt(page, widths[3])
     await page.locator('#own-place').selectOption('67')
     await calculated(page)
     // How far it was from real studies is said where the figures are read.
-    expect(await page.locator('.honest').innerText()).toMatch(/Près d’un plafond.*30\s% environ.*DH toujours trop haut/)
+    expect(await page.locator('.honest').innerText()).toMatch(/Près d’un plafond.*37\s% trop bas.*DH de 10\s% trop bas/)
     // What is chosen beside the questions is an answer, and no change to measure.
     await choose(page, 'roof', 3)
     await page.locator('[data-key="keep"]').click()

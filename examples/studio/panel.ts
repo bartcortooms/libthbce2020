@@ -5,6 +5,7 @@ import { attempt, change, describe, go, startOf, state } from './store.ts'
 import { sizeOffer, sizeRange } from './equipment.ts'
 import { choices, exacts, titles } from './options.ts'
 import { digits, mains, names, tightest } from './figures.ts'
+import { between, endsFor } from './ends.ts'
 import { figuresFor } from './results.ts'
 import { ownEntry } from './houses.ts'
 import { isSection, largestBay } from './model.ts'
@@ -91,6 +92,11 @@ function about(key: Offered, inputs: Inputs, exception: string) {
         'The part of their area that the windows can open. In summer that is how the heat leaves.'
       )
     case 'shutters':
+      if (inputs.example === 'mine')
+        return L(
+          'Automatiques : la maison se calcule aux deux bouts de ce que règlent les produits.',
+          'Automatic: the house is calculated at both ends of what products can be set to.'
+        )
       return L(
         'Des volets roulants sur toutes les fenêtres, ou sur aucune.',
         'Roller shutters on every window, or on none.'
@@ -184,6 +190,11 @@ function knownHere(key: Offered) {
         ]
   )
 }
+/** A range in a narrow column stands on two lines. */
+const stacked = (range: string) => {
+  const [low, high] = range.split('–')
+  return high ? [low + '–', h('br'), high] : low
+}
 export function panel(key: Offered) {
   const { inputs, files } = startOf(key),
     { trial, fig } = state,
@@ -200,10 +211,13 @@ export function panel(key: Offered) {
           )
         : list[i].now
   const ceilings = key === 'zone',
-    near = (i: number, k: Figure) => {
-      const item = figures(i, k)
-      return item ? tightest(item, k) : undefined
-    }
+    ends = (i: number, k: Figure) => (list[i].blocked ? [] : endsFor(after[i], files, k)),
+    /** The end that comes closest to the ceiling, or exceeds it the most. */
+    near = (i: number, k: Figure) =>
+      ends(i, k)
+        .filter(item => item !== undefined)
+        .map(item => tightest(item, k))
+        .toSorted((a, b) => (b.share ?? 0) - (a.share ?? 0))[0]
   const cell = (i: number, k: Figure) => {
     const item = figures(i, k),
       value = item?.values[k],
@@ -218,7 +232,13 @@ export function panel(key: Offered) {
             ? L('au-dessus du plafond Cep,nr', 'above the Cep,nr ceiling')
             : L('au-dessus du plafond', 'above the ceiling')
       },
-      !item ? '…' : value === undefined ? '–' : fixed(value, digits[k])
+      !item
+        ? '…'
+        : value === undefined
+          ? '–'
+          : ends(i, k).length > 1
+            ? stacked(between(ends(i, k), k, 0))
+            : fixed(value, digits[k])
     )
   }
   const spoken = (i: number) =>
@@ -228,7 +248,7 @@ export function panel(key: Offered) {
         k =>
           names()[k].short +
           ' ' +
-          n(figures(i, k)!.values[k], digits[k]) +
+          between(ends(i, k), k) +
           (ceilings ? L(', plafond ', ', ceiling ') + n(near(i, k)!.limit, digits[k]) : '')
       )
   const current = Math.max(
