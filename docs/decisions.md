@@ -25,8 +25,8 @@ A numbered **REQ** groups the code for one calculation. **AMB** identifies a cho
 A check mark in a code comment marks a source rule, a clipboard a clarification, and a wrench an engineering choice. Where a note includes an A or J locator, A denotes the consolidated annex and J the Journal officiel text. The following numbers are text-extraction lines and can vary by conversion. Prefer the cited chapter, table or equation.
 
 - [Envelope, heat balance, loads and windows](choices-envelope.md) covers AMB-004 through AMB-040, AMB-083 through AMB-087, AMB-093 through AMB-095, and AMB-097.
-- [Controls, seasons and comfort](choices-comfort.md) covers AMB-042 through AMB-058, and AMB-088: [every group has a cooling season in Th-D](choices-comfort.md#every-group-has-a-cooling-season-in-th-d-amb-088), decided on 23 December 2026.
-- [Equipment, energy accounting and reporting](choices-equipment.md) covers AMB-059 through AMB-082, AMB-089 through AMB-092, and AMB-096.
+- [Controls, seasons and comfort](choices-comfort.md) covers AMB-042 through AMB-058, AMB-099, and AMB-088: [every group has a cooling season in Th-D](choices-comfort.md#every-group-has-a-cooling-season-in-th-d-amb-088), decided on 23 December 2026.
+- [Equipment, energy accounting and reporting](choices-equipment.md) covers AMB-059 through AMB-082, AMB-089 through AMB-092, AMB-096, AMB-098 and AMB-100.
 
 ### Requirement index
 
@@ -50,10 +50,12 @@ Look for `REQ-xxx` in the relevant module to see the physical operands, units an
 | Subject | Treatment in the library |
 | --- | --- |
 | Boiler standby | The default standby loss of a condensing boiler uses the documented [2012 correlation](gas-water.md). The printed 2020 expression (Eq. 1074) gives implausible losses. Measured values are required outside the selected scope. |
-| Restart of a sole heat pump | With one heat pump, electricity consumed during heating restart remains in the total. See AMB-081 for the distinction from a backup cascade. |
+| Restart of a heat pump | The heat and the electricity of a restart remain in the total, also those of an electric backup (AMB-081). |
+| Boiler for heating and hot water | Each hour at rest counts once (AMB-098). The efficiency is at most 100 % of the higher heating value (AMB-100). |
+| Two-week heat storage | Class light takes the 260 of the Th-Bat rules (AMB-099). |
 | Opening height | Ordinary studies use the general rule. A submitted-file diagnostic can retain the entered height even when the file's category disagrees. |
 
-Six rules are followed although their result is [doubtful](validation.md#rules-followed-as-printed-with-a-doubtful-result).
+Two rules on heat recovery are followed although their result is [doubtful](validation.md#rules-followed-as-printed-with-a-doubtful-result).
 
 The [validation notes](validation.md#known-differences-from-the-regulatory-engine) list every known or suspected difference, where it lives in the code and what it changes, and describe the limits of the external evidence. Input and weather data used for private comparisons are excluded from the software.
 

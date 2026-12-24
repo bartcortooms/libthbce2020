@@ -2,6 +2,23 @@
 
 Each version says what it changes in **calculated results** and in **declarations and the interface**. [Releases](docs/releases.md) explains when the version changes. The newest version comes first, and a version is released when its [tag](https://github.com/bartcortooms/libthbce2020/tags) exists.
 
+## 0.7.0
+
+### Calculated results
+
+- **A gas boiler for heating and hot water** counts each hour at rest once. In the heating season it counted the rest of an hour with hot water twice, once for each service. Gas, electricity and Cep are lower. The `combi` example goes from a Cep of 99.6 to 96.5. (AMB-098, [#124](https://github.com/bartcortooms/libthbce2020/issues/124))
+- **A condensing boiler with cool water** has an efficiency of at most 100 % of the higher heating value. A very efficient one passed it and gave more heat than its gas holds. Its gas and Cep are higher. The default efficiencies stay below the limit. (AMB-100, [#125](https://github.com/bartcortooms/libthbce2020/issues/125))
+- **The electric backup of a heat pump** counts its heat and its electricity also while heating restarts after a setback. Cep is higher. (AMB-081, [#129](https://github.com/bartcortooms/libthbce2020/issues/129))
+- **DH with a declared two-week inertia class**: light beside a heavy daily class is calculated, where it was refused. A two-week class with a larger exchange area than the daily one is refused with a message that says why, where the calculation ran away and stopped. Class light takes 260 kJ/(K·m²) instead of 250. (AMB-099, [#128](https://github.com/bartcortooms/libthbce2020/issues/128))
+
+Of the 21 examples only `combi` changes.
+
+### Declarations and interface
+
+Removed:
+
+- `accounting` of `heatingBackup` in the Th-C periods and hours. `supplied` and `consumed` now are what counts. (AMB-081)
+
 ## 0.6.0
 
 ### Calculated results

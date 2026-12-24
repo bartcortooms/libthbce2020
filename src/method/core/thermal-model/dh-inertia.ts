@@ -79,7 +79,7 @@ function capacityDensity(
   if (input.type === 1 || (kind === 'sequential' && input.type === 2)) return preceding;
   if (kind === 'sequential') {
     switch (input.type) {
-      case 3: return 250;
+      case 3: return 260; // AMB-099: Table 54 prints 250, the Th-Bat rules in force 260 (Tables 89 and 110).
       case 4: return 500;
       case 5: return 850;
     }
@@ -106,7 +106,7 @@ export function resolveDhGroupInertia(input: DhGroupInertiaInput): DhResolvedGro
   if (daily.cmqSurf === 0) throw new Error('The DH RC solver requires positive daily capacity.');
   const his = THERMAL_CONSTANTS.his;
   const dailyResistance = 1 / (his * daily.amqSurf * area);
-  const additional = (ratio: number, difference: number): DhAdditionalInertiaParameters => {
+  const additional = (kind: 'sequential' | 'annual', ratio: number, difference: number): DhAdditionalInertiaParameters => {
     nonnegative(difference, 'capacity-density difference');
     const capacityDifference = nonnegative(difference * area * 1000, 'capacity difference (J/K)');
     if (difference !== 0 && capacityDifference === 0) {
@@ -123,7 +123,12 @@ export function resolveDhGroupInertia(input: DhGroupInertiaInput): DhResolvedGro
       throw new Error('Unsupported indistinguishable DH resistances for unequal authored exchange areas.');
     }
     // Eqs. 329/330 explicitly prescribe zero conductance for equal resistances.
-    const conductanceDifference = resistanceDifference === 0 ? 0 : 1 / resistanceDifference;
+    // AMB-099: below zero, heat would flow from cold to warm. Without extra capacity nothing is stored, so the area has no effect.
+    if (resistanceDifference < 0 && capacityDifference > 0) {
+      throw new Error(`The ${kind === 'sequential' ? 'two-week' : 'annual'} heat storage of this group has a larger exchange area (${ratio} m²/m²) ` +
+        `than the daily one (${daily.amqSurf} m²/m²). Annexe III Eqs. 329 and 330 have no meaning then. Choose another inertia class or exchange area.`);
+    }
+    const conductanceDifference = resistanceDifference <= 0 ? 0 : 1 / resistanceDifference;
     if (!Number.isFinite(conductanceDifference)) throw new Error('Unsupported non-finite DH inertia conductance.');
     return { capacityDifference: joulesPerKelvin(capacityDifference),
       conductanceDifference: wattsPerKelvin(conductanceDifference) };
@@ -138,7 +143,7 @@ export function resolveDhGroupInertia(input: DhGroupInertiaInput): DhResolvedGro
     dailyCapacityPerArea: daily.cmqSurf as ThermalCapacityPerArea,
     dailyCapacity: joulesPerKelvin(dailyCapacity),
     Hgis: wattsPerKelvin(Hgis), Hgmqs: wattsPerKelvin(Hgmqs),
-    sequential: additional(ams, cms - daily.cmqSurf), annual: additional(ama, cma - cms),
+    sequential: additional('sequential', ams, cms - daily.cmqSurf), annual: additional('annual', ama, cma - cms),
   };
 }
 

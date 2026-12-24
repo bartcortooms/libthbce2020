@@ -235,8 +235,8 @@ describe('inertia (AIII pp. 312–313)', () => {
   it.each([[1, 2.5, 80], [2, 2.5, 110], [3, 2.5, 165], [4, 3, 260], [5, 3.5, 370]])('table 53, daily class %i', (inertiaClass, amqSurf, cmqSurf) => {
     expect(getDailyInertiaParameters(inertiaClass)).toEqual({ amqSurf, cmqSurf })
   })
-  // Table 54 numbers its classes otherwise: 1 default, 2 very light, 3 light, 4 medium, 5 heavy. The first two take Cmq.
-  const TABLE_54 = [[1, 110], [2, 110], [3, 250], [4, 500], [5, 850]]
+  // Table 54 numbers its classes otherwise: 1 default, 2 very light, 3 light, 4 medium, 5 heavy. The first two take Cmq. Light is the 260 of the Th-Bat rules (AMB-099).
+  const TABLE_54 = [[1, 110], [2, 110], [3, 260], [4, 500], [5, 850]]
   it.each(TABLE_54)('table 54, sequential class %i: Cms = %i, as the comfort calculation uses it', (type, cms) => {
     const inertia = resolveDhGroupInertia({ area: 100, daily: { inertiaClass: 2 }, sequential: { type }, annual: { type: 1 }, sequentialExchangeAreaRatio: 2, annualExchangeAreaRatio: 1.5 })
     expect(inertia.sequential.capacityDifference).toBeCloseTo((cms - 110) * 100 * 1000, 3)

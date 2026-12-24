@@ -382,15 +382,13 @@ export interface ThCPeriodEnergy {
   /** REQ-094: integrated Joule backup; consumed is included once in ECS electricity. */
   integratedTankBackup?: { requested: WattHours; supplied: WattHours; consumed: WattHours; saturatedHours: number };
 }
-/** REQ-093: physical Joule backup Wh; §8.17.3.5.6 accounting is explicit alongside Eqs1066–1071. */
+/** REQ-093: Joule backup Wh, Eqs. 1066–1071. Restart hours count as every other hour (AMB-081). */
 export interface SharedHeatingBackupPeriod {
   /** Σ Q_req at the backup: the heat pump's remainder in the hours it was called (in season, A:23818). */
   requested: WattHours;
   supplied: WattHours;
-  /** Raw Q_cons = Q_fou (Eq1068); relaunch accounting below determines the source-counted Cef. */
+  /** Q_cons = Q_fou (Eq1068). */
   consumed: WattHours;
-  /** Source-counted heat/Cef; the count includes only relaunch hours with positive physical backup supply. */
-  accounting: { supplied: WattHours; consumed: WattHours; relaunchExcludedHours: number };
   calledHours: number;
   /** Called hours ending at P_ngen with a remainder left, i.e. the Eq1035 carry passes the backup. */
   saturatedHours: number;
@@ -401,7 +399,6 @@ export interface SharedHeatingBackupHourLedger {
   readonly requested: WattHours;
   readonly supplied: WattHours;
   readonly consumed: WattHours;
-  readonly accounting: { readonly supplied: WattHours; readonly consumed: WattHours; readonly relaunchExcluded: boolean };
   readonly remaining: WattHours;
   readonly loadingRatio: number;
 }
@@ -1149,9 +1146,6 @@ function accumulate(period: ThCPeriodEnergy, row: ResidentialThCHour) {
     backup.requested = wattHours(backup.requested + hour.requested);
     backup.supplied = wattHours(backup.supplied + hour.supplied);
     backup.consumed = wattHours(backup.consumed + hour.consumed);
-    backup.accounting.supplied = wattHours(backup.accounting.supplied + hour.accounting.supplied);
-    backup.accounting.consumed = wattHours(backup.accounting.consumed + hour.accounting.consumed);
-    if (hour.accounting.relaunchExcluded && hour.supplied > 0) backup.accounting.relaunchExcludedHours++;
     if (hour.called) backup.calledHours++;
     if (hour.called && hour.remaining > 0) backup.saturatedHours++;
   } else if (period.heatingBackup !== undefined || row.heatingBackup !== undefined) {
@@ -1454,8 +1448,7 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
   const reversibleSelected = input.generators.heating.kind === 'AIR_OUTDOOR_RECYCLED_AIR_REVERSIBLE';
   const withHeatingBackup = (period: ThCPeriodEnergy): ThCPeriodEnergy => hydraulicInput === undefined ||
     !('heatingBackup' in hydraulicInput) || hydraulicInput.heatingBackup === undefined ? period : { ...period,
-      heatingBackup: { requested: wattHours(0), supplied: wattHours(0), consumed: wattHours(0),
-        accounting: { supplied: wattHours(0), consumed: wattHours(0), relaunchExcludedHours: 0 }, calledHours: 0, saturatedHours: 0 } };
+      heatingBackup: { requested: wattHours(0), supplied: wattHours(0), consumed: wattHours(0), calledHours: 0, saturatedHours: 0 } };
   const annual = withHeatingBackup(withCooling(withPhotovoltaic(beginPeriod(1, input.initialCheckpoint.state, fanSelected, heatPumpSelected), pvSelected),
     input.initialCheckpoint.state, reversibleSelected));
   let previous = input.initialCheckpoint.state;
@@ -1471,9 +1464,6 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
     });
     if (endHour >= 8755) finalLookaheads.push({ endHour, selectors: [...heatingScenarioLookahead] });
     const result = sequence.advance({ endHour, heatingScenarioLookahead });
-    if (result.heatingBackup !== undefined && result.heatingBackupAccounting === undefined) {
-      throw new Error('Th-C physical heating backup requires its source relaunch account.');
-    }
     const service = (name: Service) => name === 'heating' && result.heatingCascade !== undefined
       ? { freshDemand: result.freshGenerationDemand.heating, requestedEnergy: result.heatingCascade.requestedEnergy,
         suppliedEnergy: result.heatingCascade.suppliedEnergy, remainingEnergy: result.heatingCascade.remainingEnergy }
@@ -1506,8 +1496,6 @@ function simulateDirectResidentialThC(input: DirectFamilyThCAnnualInput, trace?:
       ...(result.heatingBackup === undefined ? {} : { heatingBackup: { called: result.heatingBackup.called,
         requested: result.heatingBackup.called ? result.heatingBackup.requestedEnergy : wattHours(0),
         supplied: result.heatingBackup.suppliedEnergy, consumed: result.heatingBackup.consumedEnergy,
-        accounting: { supplied: result.heatingBackupAccounting!.suppliedEnergy,
-          consumed: result.heatingBackupAccounting!.consumedEnergy, relaunchExcluded: result.heatingBackupAccounting!.relaunchExcluded },
         remaining: result.heatingBackup.remainingEnergy, loadingRatio: result.heatingBackup.loadingRatio } }),
       ...(standaloneGasHour === undefined ? {} : { standaloneGas: { carrier: 'NATURAL_GAS' as const, consumed: { ecs: standaloneGasHour.generation.gasEnergy }, imported: { ecs: standaloneGasHour.generation.gasEnergy }, totalConsumed: standaloneGasHour.generation.gasEnergy, totalImported: standaloneGasHour.generation.gasEnergy },
         standaloneGasHotWater: { generation: standaloneGasHour.generation,
@@ -1697,7 +1685,7 @@ function sharedPeriod(startHour: number, previous: ResidentialSharedThCState, wi
   if (electric !== undefined) period.electricEmitter = { fresh: wattHours(0), supplied: wattHours(0), consumed: wattHours(0) };
   const fanPeriod = withFan ? { ...period, ceilingFan: { motorElectricity: wattHours(0), recoveredHeat: wattHours(0) } } : period;
   return withBackup ? { ...fanPeriod, heatingBackup: { requested: wattHours(0), supplied: wattHours(0),
-    consumed: wattHours(0), accounting: { supplied: wattHours(0), consumed: wattHours(0), relaunchExcludedHours: 0 },
+    consumed: wattHours(0),
     calledHours: 0, saturatedHours: 0 } } : fanPeriod;
 }
 
@@ -1749,9 +1737,6 @@ function simulateSharedResidentialThC(input: ResidentialSharedThCAnnualInput, tr
     if (endHour >= 8755) finalLookaheads.push({ endHour, selectors: [...heatingScenarioLookahead] });
     const result = sequence.advance({ endHour, heatingScenarioLookahead });
     const connected = result.connected;
-    if (connected.heatingBackup !== undefined && connected.heatingBackupAccounting === undefined) {
-      throw new Error('Shared Th-C physical heating backup requires its source relaunch account.');
-    }
     const service = connected.service;
     const cooledGroup = 'cooledGroup' in result ? result.cooledGroup : undefined;
     if ((cooledGroup === undefined) !== (cooled === undefined)) throw new Error('Shared Th-C cooled group hour must follow the declared cooled group.');
@@ -1796,8 +1781,6 @@ function simulateSharedResidentialThC(input: ResidentialSharedThCAnnualInput, tr
       ...(connected.heatingBackup === undefined ? {} : { heatingBackup: { called: connected.heatingBackup.called,
         requested: connected.heatingBackup.called ? connected.heatingBackup.requestedEnergy : wattHours(0),
         supplied: connected.heatingBackup.suppliedEnergy, consumed: connected.heatingBackup.consumedEnergy,
-        accounting: { supplied: connected.heatingBackupAccounting!.suppliedEnergy,
-          consumed: connected.heatingBackupAccounting!.consumedEnergy, relaunchExcluded: connected.heatingBackupAccounting!.relaunchExcluded },
         remaining: connected.heatingBackup.remainingEnergy, loadingRatio: connected.heatingBackup.loadingRatio } }),
       ...(connected.electricEmitter === undefined ? {} : { electricEmitter: { fresh: connected.electricEmitter.fresh,
         requested: connected.electricEmitter.requested, supplied: connected.electricEmitter.supplied,
