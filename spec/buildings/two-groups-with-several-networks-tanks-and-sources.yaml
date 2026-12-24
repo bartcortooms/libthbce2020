@@ -243,7 +243,7 @@ things:
     is: 'the heat pump on the ground water'
     part_of: building
     with: [ground-water]
-    words: [heats-rooms, cools-rooms]
+    words: [heats-rooms, cools-rooms, not-for-a-water-loop]
     runs: { heat-pump-in-an-hour: [heating, cooling] }
   tower:
     is: 'a cooling tower on the roof'
@@ -254,7 +254,7 @@ things:
     is: 'the cooling machine on the tower'
     part_of: building
     with: [tower]
-    words: [cools-rooms]
+    words: [cools-rooms, not-for-a-water-loop]
     runs: { heat-pump-in-an-hour: [cooling] }
   loop-plant:
     is: 'a second water loop, for another block, a generation of its own'
@@ -295,13 +295,13 @@ things:
     is: 'the heat pump of the lower flats on the water loop'
     part_of: lower
     with: [water-loop]
-    words: [heats-rooms, cools-rooms, on-a-water-loop]
+    words: [heats-rooms, cools-rooms, on-a-water-loop, not-for-a-water-loop]
     runs: { heat-pump-in-an-hour: [heating, cooling] }
   upper-loop-machine:
     is: 'the heat pump of the upper flats on the water loop'
     part_of: upper
     with: [water-loop]
-    words: [heats-rooms, cools-rooms, on-a-water-loop]
+    words: [heats-rooms, cools-rooms, on-a-water-loop, not-for-a-water-loop]
     runs: { heat-pump-in-an-hour: [heating, cooling] }
   heating-collectors:
     is: 'other solar collectors, which help the plant with the gas machine and not the hot water'
