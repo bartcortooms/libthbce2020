@@ -145,7 +145,9 @@ function staysUnder(item: Figures, who: string) {
 const named = () =>
   stale() && !ahead()
     ? { inputs: state.run!.inputs, before: undefined, from: undefined }
-    : { inputs: state.inputs, before: state.before }
+    : state.side === 'before' && state.before
+      ? { inputs: state.before.inputs, before: undefined }
+      : { inputs: state.inputs, before: state.before }
 const sentence = (words: string) => words[0].toUpperCase() + words.slice(1)
 /** Without figures there is nothing to judge. */
 const waiting = () =>
