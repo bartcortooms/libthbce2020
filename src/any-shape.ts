@@ -11,6 +11,7 @@ import { deriveResidentialHouseGeometry, HouseGeometryError, type DerivedHouseBa
 import { selectAtticBFactor } from './method/core/building/attic-b-factor.js'
 import { expressCalculatedOpaqueUValue } from './method/core/building/opaque-surface-resistance.js'
 import { annexAzimuthToOrientation, orientationToRepositoryAzimuth, repositoryToAnnexAzimuth } from './method/core/solar/orientation-conventions.js'
+import { cornerKind, gableArea, partySpan, shared, type PartySpan, type ShapeNeighbour } from './shape-neighbour.js'
 import { contactsOf, distanceTo, garageOn, stepBetween, type GarageContact, type LevelPlan, type ShapeStep, type StepFault } from './shape-step.js'
 
 /** A point of the plan in metres. With no rotation x runs east and y north. */
@@ -31,6 +32,8 @@ export interface ShapeSide {
   /** AMB-084. `HEATED_NEIGHBOUR` is a party wall with a heated building, over the full height, with no gap open to outdoor air. */
   beyond: 'OUTSIDE' | 'HEATED_NEIGHBOUR'
   obstacle?: ShapeObstacle
+  /** Only for a party wall: where the joined building stands, when it ends before or after this side. */
+  neighbour?: ShapeNeighbour
 }
 
 /** A window or glazed door of a level, positioned as seen from outside. */
@@ -163,6 +166,10 @@ export interface ShapeEnvelope {
     partyWallRoof?: ShapeJunction
     /** The upright edge between a party wall and an outdoor wall. */
     partyWallCorner?: ShapeJunction
+    /** The same edge where the joined building goes on past this house, whose wall ends against it. */
+    partyWallRecess?: ShapeJunction
+    /** Where the joined building ends and the wall of this house goes on outdoors. */
+    partyWallStep?: ShapeJunction
   }
 }
 
@@ -198,8 +205,11 @@ export interface ShapeSurfaces {
   meanHeightM: number
   /** `intermediateFloor` leaves out what lies between two heated neighbours. The other lengths include those along party walls. */
   bridgesM: { wallFloor: number, wallRoof: number, outsideCorners: number, insideCorners: number, intermediateFloor: number, ridge: number }
-  /** Only with a party wall: the part of these lengths that lies along it. */
-  partyBridgesM?: { wallFloor: number, wallRoof: number, corners: number, lowerWallRoof: number }
+  /**
+   * Only with a party wall: the part of these lengths that lies along it. `corners` and `recesses` are outside corners, and
+   * `steps`, where a joined building ends before this house does, come on top of them.
+   */
+  partyBridgesM?: { wallFloor: number, wallRoof: number, corners: number, lowerWallRoof: number, recesses: number, steps: number }
   /** Envelope of the unheated attic towards the outside. */
   atticOuterM2?: number
   /** Only when the upper floor is smaller than the ground floor. */
@@ -220,7 +230,8 @@ export interface ShapeSurfaces {
 export const isShaped = (input: unknown): input is ShapedHouse =>
   input !== null && typeof input === 'object' && Object.hasOwn(input, 'shape')
 
-interface Face extends Pick<DerivedHouseFace, 'orientation' | 'nearMasks'> { side: ShapeSide, level: number, grossM2: number, centreM: number }
+/** The part of a wall that is `open`, towards the outside or an unheated space, or the part that is not. */
+interface Face extends Pick<DerivedHouseFace, 'orientation' | 'nearMasks'> { side: ShapeSide, level: number, grossM2: number, centreM: number, open: boolean }
 interface Bay extends Pick<DerivedHouseBay, 'orientation' | 'nearMasks' | 'areaM2'> { side: ShapeSide, opening: ShapeOpening, centreM: number, horizon: object[] }
 /** Wall of a level that has an unheated space behind it, and not the outside. */
 interface Hidden { level: number, sideId: string, areaM2: number }
@@ -280,6 +291,15 @@ function insideCornerOf(outline: readonly ShapePoint[]): number | undefined {
   return at < 0 ? undefined : at
 }
 
+function checkNeighbour(plan: Plan, i: number, path: string) {
+  const { neighbour, beyond } = plan.sides[i]!, inside = insideCornerOf(plan.outline)
+  if (!neighbour) return
+  requireKeys(neighbour, ['startM', 'widthM', 'depthM', 'heightM'], path + '.neighbour')
+  if (beyond !== 'HEATED_NEIGHBOUR') invalid(path + '.neighbour', 'Only a party wall has a joined building.')
+  if (!Number.isFinite(neighbour.startM)) invalid(path + '.neighbour.startM', 'Declare where the building begins on its side, in metres.')
+  for (const key of ['widthM', 'depthM', 'heightM'] as const) if (!positive(neighbour[key])) invalid(path + '.neighbour.' + key, 'Declare a positive value for the joined building.')
+  if (i === inside || inside !== undefined && i === before(plan, inside)) refuse(path + '.neighbour', 'In the inside corner of an L a joined building covers its whole side.')
+}
 function checkSides(plan: Plan, at: string) {
   const { outline, sides } = plan
   if (!Array.isArray(sides) || !Array.isArray(outline) || sides.length !== outline.length) {
@@ -287,8 +307,9 @@ function checkSides(plan: Plan, at: string) {
   }
   for (const [i, side] of sides.entries()) {
     const path = at + '.sides[' + i + ']', { obstacle } = side
-    requireKeys(side, ['id', 'beyond', 'obstacle'], path)
+    requireKeys(side, ['id', 'beyond', 'obstacle', 'neighbour'], path)
     if (side.beyond !== 'OUTSIDE' && side.beyond !== 'HEATED_NEIGHBOUR') invalid(path + '.beyond', 'Choose OUTSIDE or HEATED_NEIGHBOUR.')
+    checkNeighbour(plan, i, path)
     if (!obstacle) continue
     requireKeys(obstacle, ['distanceM', 'heightM', 'leaves'], path + '.obstacle')
     if (side.beyond === 'HEATED_NEIGHBOUR') invalid(path + '.obstacle', 'A party wall receives no sun: leave out the obstacle.')
@@ -374,29 +395,39 @@ const isAlong = (outline: readonly ShapePoint[], i: number, axis: 'x' | 'y') => 
   return axis === 'x' ? from.yM === to.yM : from.xM === to.xM
 }
 
+/** What stands against the house: the garage, and a joined building that ends before or after its side. */
+function besideHouse(shape: HouseShape): { corners: ShapePoint[], heightM: number }[] {
+  const { garage, outline, sides, levels } = shape
+  const joined = [shape, ...levels.flatMap(({ outline, sides }) => outline && sides ? [{ outline, sides }] : [])].flatMap(plan => plan.sides.flatMap(({ neighbour }, i) =>
+    neighbour ? [{ corners: garageOn(plan.outline, i, neighbour.startM, neighbour.widthM, neighbour.depthM), heightM: neighbour.heightM }] : []))
+  return garage ? [...joined, { corners: garageOn(outline, sides.findIndex(({ id }) => id === garage.sideId), garage.startM, garage.widthM, garage.depthM), heightM: garage.heightM }] : joined
+}
+
 /**
- * AMB-094. The garage as a horizon of 36 sectors (Annexe III §3.2.3.14, Figure 10), seen from the middle of an opening:
- * in the middle of each sector, the angle of its top where that direction first meets it.
+ * AMB-094 and AMB-084. A garage or a joined building as a horizon of 36 sectors (Annexe III §3.2.3.14, Figure 10), seen from the
+ * middle of an opening: in the middle of each sector, the highest angle at which that direction first meets one of them.
  */
-function garageHorizon({ garage, outline, sides }: HouseShape, own: readonly ShapePoint[], ownSides: readonly ShapeSide[], opening: ShapeOpening, elevation: number): object[] {
-  const above = garage ? garage.heightM - elevation - opening.sillM - opening.heightM / 2 : 0
-  if (!garage || above <= 0) return []
-  const plan = garageOn(outline, sides.findIndex(({ id }) => id === garage.sideId), garage.startM, garage.widthM, garage.depthM)
+function besideHorizon(boxes: ReturnType<typeof besideHouse>, own: readonly ShapePoint[], ownSides: readonly ShapeSide[], opening: ShapeOpening, elevation: number): object[] {
+  const seen = boxes.map(({ corners, heightM }) => ({ corners, above: heightM - elevation - opening.sillM - opening.heightM / 2 })).filter(({ above }) => above > 0)
+  if (!seen.length) return []
   const i = ownSides.findIndex(({ id }) => id === opening.sideId), from = own[i]!, to = own[(i + 1) % own.length]!
   const length = Math.hypot(to.xM - from.xM, to.yM - from.yM), x = (to.xM - from.xM) / length, y = (to.yM - from.yM) / length
   const middle = opening.startM + opening.widthM / 2, eye = { xM: from.xM + x * middle, yM: from.yM + y * middle }
   const horizon = Array.from({ length: 36 }, (_, sector) => {
     // Clockwise from the normal (y, -x) of the side.
     const angle = (-175 + 10 * sector) * radians, cos = Math.cos(angle), sin = Math.sin(angle)
-    const far = cos > 0 ? distanceTo(plan, eye, { xM: y * cos - x * sin, yM: -x * cos - y * sin }) : undefined
-    return far === undefined ? 0 : Math.atan(above / far) / radians
+    if (cos <= 0) return 0
+    return Math.max(...seen.map(({ corners, above }) => {
+      const far = distanceTo(corners, eye, { xM: y * cos - x * sin, yM: -x * cos - y * sin })
+      return far === undefined ? 0 : Math.atan(above / far) / radians
+    }))
   })
   return horizon.some(angle => angle > 0) ? [{ kind: 'permanent', horizon }] : []
 }
 
 /** Every wall and opening of every level, with its height above the ground floor. A gable goes up to the ridge. */
 function lift(shape: HouseShape, gable: Extract<ShapeRoof, { kind: 'HEATED_GABLE' }> | undefined, span: number, rise: number) {
-  const faces: Face[] = [], bays: Bay[] = []
+  const faces: Face[] = [], bays: Bay[] = [], boxes = besideHouse(shape)
   let elevation = 0
   for (const [index, level] of shape.levels.entries()) {
     const { outline, sides } = planOf(shape, index)
@@ -405,16 +436,19 @@ function lift(shape: HouseShape, gable: Extract<ShapeRoof, { kind: 'HEATED_GABLE
     const plain = dimension(shape, index, level.heightM, level.openings.filter(({ sideId }) => !isGable(sideId)))
     const high = under && dimension(shape, index, level.heightM + rise, level.openings.filter(({ sideId }) => isGable(sideId)))
     for (const [i, face] of plain.faces.entries()) {
-      const side = sides[i]!, triangle = isGable(side.id) ? span * rise / 2 : 0
-      faces.push({ side, level: index, orientation: face.orientation, nearMasks: face.nearMasks, grossM2: face.interiorLengthM * level.heightM + triangle,
-        centreM: elevation + level.heightM / 2 })
+      const side = sides[i]!, party = partyOf(planOf(shape, index), plain, i), grossM2 = face.interiorLengthM * level.heightM + (isGable(side.id) ? span * rise / 2 : 0)
+      const behind = party && { start: party.start - face.opposingStartM, end: party.end - face.opposingStartM }
+      const partyM2 = behind ? (behind.end - behind.start) * level.heightM + (isGable(side.id) ? gableArea(behind, span, rise) : 0) : 0
+      const common = { side, level: index, orientation: face.orientation, nearMasks: face.nearMasks, centreM: elevation + level.heightM / 2 }
+      if (!party || grossM2 - partyM2 > 1e-9) faces.push({ ...common, open: true, grossM2: grossM2 - partyM2 })
+      if (party) faces.push({ ...common, open: false, grossM2: partyM2 })
     }
     const measured = [...plain.bays, ...high?.bays ?? []]
     for (const opening of level.openings) {
       const bay = measured.find(({ id }) => id === opening.id)!, face = plain.faces.find(({ id }) => id === bay.faceId)!
       if (isGable(bay.faceId)) checkUnderSlopes(opening, face.opposingStartM, face.opposingEndM, level.heightM, rise)
       bays.push({ side: sides.find(({ id }) => id === bay.faceId)!, opening, orientation: bay.orientation, nearMasks: bay.nearMasks,
-        areaM2: bay.areaM2, centreM: elevation + bay.sillM + bay.heightM / 2, horizon: garageHorizon(shape, outline, sides, opening, elevation) })
+        areaM2: bay.areaM2, centreM: elevation + bay.sillM + bay.heightM / 2, horizon: besideHorizon(boxes, outline, sides, opening, elevation) })
     }
     elevation += level.heightM + (shape.intermediateFloorM ?? 0)
   }
@@ -422,6 +456,14 @@ function lift(shape: HouseShape, gable: Extract<ShapeRoof, { kind: 'HEATED_GABLE
 }
 
 type Level = ReturnType<typeof dimension>
+/** The part of side i that has a joined house behind it. */
+function partyOf({ sides, outline }: Plan, { faces }: Level, i: number): PartySpan | undefined {
+  const side = sides[i]!, from = outline[i]!, to = outline[(i + 1) % outline.length]!, face = faces[i]!
+  if (side.beyond !== 'HEATED_NEIGHBOUR') return undefined
+  const party = partySpan(side.neighbour, Math.hypot(to.xM - from.xM, to.yM - from.yM), { start: face.opposingStartM, end: face.opposingEndM })
+  if (!(party.end - party.start > 1e-6)) invalid('shape', 'The joined building of side ' + side.id + ' does not touch the rooms behind it.')
+  return party
+}
 /** The interior corners before rotation, from the exterior ones and the ends of the opposed faces. */
 function levelPlan(shape: HouseShape, index: number, { faces }: Level): LevelPlan {
   const { outline } = planOf(shape, index)
@@ -501,35 +543,47 @@ function garageOf(shape: HouseShape, ground: Level): { behind: Hidden[], measure
 }
 
 /** The vertical junctions of a level. Two party walls that meet have no outside corner. A corner with one of them keeps its bridge. */
-function cornersOf({ sides }: Plan, { junctions }: Level) {
-  const outdoors = (id: string) => sides.find(side => side.id === id)?.beyond === 'OUTSIDE'
-  const of = (kind: string) => junctions.filter(junction => junction.kind === kind && junction.faceIds.some(outdoors))
-  const convex = of('CONVEX_VERTICAL')
-  return { outside: convex.length, inside: of('REENTRANT_VERTICAL').length, party: convex.filter(({ faceIds }) => !faceIds.every(outdoors)).length }
+function cornersOf(plan: Plan, level: Level) {
+  const { sides } = plan, outdoors = (id: string) => sides.find(side => side.id === id)?.beyond === 'OUTSIDE'
+  const inside = insideCornerOf(plan.outline), parties = sides.map((_, i) => partyOf(plan, level, i))
+  const kinds = sides.flatMap((_, i) => i === inside ? [] : [cornerKind(parties[before(plan, i)]?.atEnd, parties[i]?.atStart)])
+  const count = (...wanted: string[]) => kinds.filter(kind => wanted.includes(kind)).length
+  return { outside: count('OPEN', 'PARTY', 'RECESS'), party: count('PARTY'), recess: count('RECESS'),
+    inside: level.junctions.filter(({ kind, faceIds }) => kind === 'REENTRANT_VERTICAL' && faceIds.some(outdoors)).length,
+    steps: sum(parties.map(party => party ? [party.atStart, party.atEnd].filter(end => end === 'SHORT').length : 0)) }
 }
 
-/** How much of these lengths, one for each side, lies along party walls: the whole interior length unless others are given. */
-const alongParty = ({ sides }: Plan, { faces }: Level, lengths = faces.map(face => face.interiorLengthM)) =>
-  sum(lengths.filter((_, i) => sides[i]!.beyond === 'HEATED_NEIGHBOUR'))
+/** How much of these lengths, one for each side, lies along party walls: of the whole interior length unless others are given. */
+const alongParty = (plan: Plan, level: Level, lengths = level.faces.map(face => face.interiorLengthM)) => sum(lengths.map((length, i) => {
+  const party = partyOf(plan, level, i)
+  return party ? length * (party.end - party.start) / level.faces[i]!.interiorLengthM : 0
+}))
 const partyEdges = (partyBridgesM: NonNullable<ShapeSurfaces['partyBridgesM']>) => Object.values(partyBridgesM).some(length => length > 0) ? { partyBridgesM } : {}
 
 /**
  * AMB-084. Along each side of the upper floor, the edge of the floor between the levels, where the wall below or above it looks
  * outdoors or on an unheated space (Annexe IV §1.3.4). Between two heated neighbours no wall of that junction does.
  */
-function floorEdge(shape: HouseShape, upper: Level, stepsM: readonly number[] = []): number {
+function floorEdge(shape: HouseShape, ground: Level, upper: Level, stepsM: readonly number[] = []): number {
   const [below, above] = [planOf(shape, 0), planOf(shape, 1)]
   const line = ({ outline }: Plan, i: number) => {
-    const from = outline[i]!, to = outline[(i + 1) % outline.length]!
-    // The direction of the side and how far it lies from the origin, across it.
-    return from.yM === to.yM ? { way: Math.sign(to.xM - from.xM), upright: false, at: from.yM } : { way: Math.sign(to.yM - from.yM), upright: true, at: from.xM }
+    const from = outline[i]!, to = outline[(i + 1) % outline.length]!, upright = from.yM !== to.yM
+    // The direction of the side, how far it lies from the origin across it, and where it begins along it.
+    return upright ? { way: Math.sign(to.yM - from.yM), upright, at: from.xM, start: from.yM } : { way: Math.sign(to.xM - from.xM), upright, at: from.yM, start: from.xM }
   }
-  const under = (i: number) => below.sides.find((_, k) => {
-    const [a, b] = [line(above, i), line(below, k)]
-    return a.way === b.way && a.upright === b.upright && Math.abs(a.at - b.at) < 1e-6
-  })
-  return sum(upper.faces.map(({ interiorLengthM }, i) =>
-    above.sides[i]!.beyond === 'HEATED_NEIGHBOUR' && under(i)?.beyond === 'HEATED_NEIGHBOUR' ? 0 : Math.max(0, interiorLengthM - (stepsM[i] ?? 0))))
+  /** The part of side i of a level behind a joined house, as a stretch of its line. */
+  const party = (plan: Plan, level: Level, i: number) => {
+    const span = partyOf(plan, level, i), { way, start } = line(plan, i)
+    return span && (way > 0 ? { start: start + span.start, end: start + span.end } : { start: start - span.end, end: start - span.start })
+  }
+  return sum(upper.faces.map(({ interiorLengthM }, i) => {
+    const mine = party(above, upper, i), here = line(above, i)
+    const hidden = mine ? sum(below.sides.map((_, k) => {
+      const there = line(below, k), other = party(below, ground, k)
+      return other && here.way === there.way && here.upright === there.upright && Math.abs(here.at - there.at) < 1e-6 ? shared(mine, other) : 0
+    })) : 0
+    return Math.max(0, interiorLengthM - (stepsM[i] ?? 0) - hidden)
+  }))
 }
 
 /** The rectangle with the area and the perimeter of a level. An L has one, because it is less compact than any rectangle. */
@@ -549,10 +603,11 @@ function edgesOf(shape: HouseShape, ground: Level, ridgeM: number, rakeM: number
   return {
     bridgesM: {
       wallFloor: ground.groundPerimeterM, wallRoof: gable ? 2 * ridgeM + 4 * rakeM : ground.groundPerimeterM, ridge: gable ? ridgeM : 0,
-      intermediateFloor: levels.length === 2 && !levels[1].outline ? floorEdge(shape, ground) : 0,
+      intermediateFloor: levels.length === 2 && !levels[1].outline ? floorEdge(shape, ground, ground) : 0,
       outsideCorners: corners.outside * heightM, insideCorners: corners.inside * heightM
     },
-    ...partyEdges({ wallFloor: alongParty(shape, ground), wallRoof: alongParty(shape, ground, roofEdges), corners: corners.party * heightM, lowerWallRoof: 0 })
+    ...partyEdges({ wallFloor: alongParty(shape, ground), wallRoof: alongParty(shape, ground, roofEdges), lowerWallRoof: 0,
+      corners: corners.party * heightM, recesses: corners.recess * heightM, steps: corners.steps * heightM })
   }
 }
 
@@ -572,13 +627,13 @@ function measure(shape: HouseShape): Dimensions {
   const lowWidth = gable ? Math.min(span / 2, Math.max(0, lowCeilingM - top.heightM) / Math.tan(gable.pitchDegrees * radians)) : 0
   const heights = shape.levels.map(level => level === top && gable ? (Math.max(lowCeilingM, top.heightM) + top.heightM + rise) / 2 : level.heightM)
   const habitableM2 = sum(shape.levels.map(level => level.habitableM2))
-  const outsideOnly = faces.filter(({ side }) => side.beyond === 'OUTSIDE')
+  const outsideOnly = faces.filter(({ open }) => open)
   const upperPlan = shape.levels[1]?.outline ? dimension(shape, 1, top.heightM, []) : undefined
   const topPlan = upperPlan ?? ground, topM2 = topPlan.floorAreaM2
   const surfaces: ShapeSurfaces = {
     footprintM2, perimeterM, habitableM2, volumeM3: footprintM2 * heightM + footprintM2 * rise / 2,
     walls: outsideOnly.map(face => ({ sideId: face.side.id, level: face.level, grossM2: face.grossM2, netM2: netOf(face, bays, shape) })),
-    grossWallsM2: sum(outsideOnly.map(face => face.grossM2)), partyWallsM2: sum(faces.filter(({ side }) => side.beyond !== 'OUTSIDE').map(face => face.grossM2)),
+    grossWallsM2: sum(outsideOnly.map(face => face.grossM2)), partyWallsM2: sum(faces.filter(({ open }) => !open).map(face => face.grossM2)),
     windowsM2: sum(bays.map(bay => bay.areaM2)), roofM2: gable ? 2 * ridgeLength * Math.hypot(span / 2, rise) : topM2,
     ...(gable ? { ridgeHeightM: top.heightM + rise } : {}), lowFloorM2: 2 * lowWidth * ridgeLength,
     meanHeightM: sum(shape.levels.map((level, i) => level.habitableM2 * heights[i]!)) / habitableM2,
@@ -609,10 +664,11 @@ function stepped(shape: HouseShape, { bridgesM, partyBridgesM }: ShapeSurfaces, 
   const below = cornersOf(shape, ground), above = cornersOf(planOf(shape, 1), upper), roofStepM = sum(step.stepsM)
   return {
     volumeM3: ground.floorAreaM2 * lowerM + upper.floorAreaM2 * upperM,
-    bridgesM: { ...bridgesM, wallRoof: upper.groundPerimeterM, intermediateFloor: floorEdge(shape, upper, step.stepsM),
+    bridgesM: { ...bridgesM, wallRoof: upper.groundPerimeterM, intermediateFloor: floorEdge(shape, ground, upper, step.stepsM),
       outsideCorners: below.outside * lowerM + above.outside * upperM, insideCorners: below.inside * lowerM + above.inside * upperM },
     ...partyEdges({ wallFloor: partyBridgesM?.wallFloor ?? 0, wallRoof: alongParty(planOf(shape, 1), upper),
-      corners: below.party * lowerM + above.party * upperM, lowerWallRoof: alongParty(shape, ground, step.lowerEdgesM) }),
+      corners: below.party * lowerM + above.party * upperM, recesses: below.recess * lowerM + above.recess * upperM, steps: below.steps * lowerM + above.steps * upperM,
+      lowerWallRoof: sum(step.lowerSpans.map((spans, i) => { const party = partyOf(shape, ground, i); return party ? sum(spans.map(span => shared(span, party))) : 0 })) }),
     step: { upperFootprintM2: upper.floorAreaM2, upperPerimeterM: upper.groundPerimeterM, lowerRoofM2: step.lowerRoofM2,
       wallBehindAtticM2: sum(step.behind.map(({ areaM2 }) => areaM2)), lowerWallRoofM: sum(step.lowerEdgesM), roofStepM }
   }
@@ -648,15 +704,16 @@ function horizonOf(side: ShapeSide, centreM: number): object[] {
 }
 
 /** The lengths that take the junction of a party wall. The others keep that of an outdoor wall. */
-function splitEdges({ bridgesM, partyBridgesM, step }: ShapeSurfaces, { partyWallFloor, partyWallRoof, partyWallCorner }: ShapeEnvelope['junctions']) {
-  const party = { wallFloor: 0, wallRoof: 0, corners: 0, lowerWallRoof: 0, ...partyBridgesM }
+function splitEdges({ bridgesM, partyBridgesM, step }: ShapeSurfaces, { partyWallFloor, partyWallRoof, partyWallCorner, partyWallRecess }: ShapeEnvelope['junctions']) {
+  const party = { wallFloor: 0, wallRoof: 0, corners: 0, lowerWallRoof: 0, recesses: 0, steps: 0, ...partyBridgesM }
   if (!partyWallFloor) party.wallFloor = 0
   if (!partyWallRoof) party.wallRoof = party.lowerWallRoof = 0
   if (!partyWallCorner) party.corners = 0
+  if (!partyWallRecess) party.recesses = 0
   // A sum of lengths can miss its whole by the last digit.
   const rest = (whole: number, part: number) => whole - part > 1e-9 ? whole - part : 0
   return { party, wallFloor: rest(bridgesM.wallFloor, party.wallFloor), wallRoof: rest(bridgesM.wallRoof, party.wallRoof),
-    outsideCorners: rest(bridgesM.outsideCorners, party.corners), lowerWallRoof: rest(step?.lowerWallRoofM ?? 0, party.lowerWallRoof) }
+    outsideCorners: rest(bridgesM.outsideCorners, party.corners + party.recesses), lowerWallRoof: rest(step?.lowerWallRoofM ?? 0, party.lowerWallRoof) }
 }
 
 const facades = ['SOUTH', 'WEST', 'NORTH', 'EAST'] as const
@@ -712,7 +769,9 @@ function hostOf(house: ShapedHouse, { surfaces, widthM, depthM, bays, hosted }: 
         ...bridge(() => need(junctions.garageEdge, 'junctions.garageEdge'), surfaces.garage?.edgeM ?? 0),
         ...bridge(() => junctions.partyWallFloor!, edges.party.wallFloor),
         ...bridge(() => junctions.partyWallRoof!, edges.party.wallRoof + edges.party.lowerWallRoof),
-        ...bridge(() => junctions.partyWallCorner!, edges.party.corners)
+        ...bridge(() => junctions.partyWallCorner!, edges.party.corners),
+        ...bridge(() => junctions.partyWallRecess!, edges.party.recesses),
+        ...bridge(() => need(junctions.partyWallStep, 'junctions.partyWallStep'), edges.party.steps)
       ],
       // An upper floor that stands back on every side has none. `placeStep` then takes this one out again.
       ...(upper ? { intermediateFloorJunction: lengths.intermediateFloor ? need(junctions.intermediateFloor, 'junctions.intermediateFloor') : junctions.roofStep } : {})
@@ -738,7 +797,7 @@ function placeWalls(target: StudyDeclaration, house: ShapedHouse, { faces, bays,
   const { envelope } = target.building, { wall } = house.envelope, prefix = target.building.id + '-'
   const model = envelope.walls[0]!
   const claims: Claim[] = []
-  const exposed = faces.filter(({ side }) => side.beyond === 'OUTSIDE').map(face => {
+  const exposed = faces.filter(({ open }) => open).map(face => {
     // What an attic or a garage hides of a wall comes with that space, in `placeBehind`.
     const hidden = sum([...behindAttic, ...behindGarage].filter(({ level, sideId }) => level === face.level && sideId === face.side.id).map(({ areaM2 }) => areaM2))
     return { face, hidden, area: netOf(face, bays, house.shape) - hidden }

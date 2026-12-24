@@ -2,10 +2,10 @@
 // north. It is drawn from the answers at once, while the picture of the page waits for its year.
 import { s } from './dom.ts'
 import { L, n } from './i18n.ts'
-import { sideNames, type SideName } from './own.ts'
+import { joinedSpan, sideNames, type SideName } from './own.ts'
 import { describedMassing } from './own-massing.ts'
 import { cornersOf } from './plan-garage.ts'
-import { boxOf } from './plan-house.ts'
+import { boxOf, type XY } from './plan-house.ts'
 import type { ShapePoint } from '../../dist/index.js'
 import type { Described } from './own.ts'
 
@@ -28,7 +28,15 @@ export function planOf(described: Described) {
     guess = describedMassing(described).guess,
     bays = shape.levels.flatMap(({ openings }) => openings),
     garage = plan && cornersOf(plan),
-    box = boxOf([[0, 0], [width, depth], ...(garage ?? [])]),
+    walls: XY[] = [
+      [0, 0],
+      [width, depth]
+    ],
+    // A joined house that stands out needs its room as well.
+    shifted = sideNames
+      .filter(name => answers[`${name}Beside`] === 'joined' && answers[`${name}Shift`])
+      .flatMap(name => joinedSpan(answers, name, walls).map((at): XY => (name === 'left' || name === 'right' ? [0, at] : [at, 0]))), // prettier-ignore
+    box = boxOf([...walls, ...shifted, ...(garage ?? [])]),
     k = Math.min(room.w / (box.x1 - box.x0), room.h / (box.y1 - box.y0)),
     x = (value: number) => W / 2 + (value - (box.x0 + box.x1) / 2) * k,
     y = (value: number) => H / 2 - (value - (box.y0 + box.y1) / 2) * k,
@@ -46,15 +54,17 @@ export function planOf(described: Described) {
       deep = 13,
       // The place of the side nearest the house, going out.
       at = { front: y1 + gap, back: y0 - gap - deep, left: x0 - gap - deep, right: x1 + gap }[name]
-    if (beside !== 'trees')
+    if (beside !== 'trees') {
+      const [from, to] = beside === 'joined' ? joinedSpan(answers, name, walls) : [0, upright ? depth : width]
       return parts.push(
         s('rect.neighbour', {
-          x: upright ? at : x0,
-          y: upright ? y0 : at,
+          x: upright ? at : x(from),
+          y: upright ? y(to) : at,
           width: upright ? deep : long,
           height: upright ? long : deep
         })
       )
+    }
     const count = Math.max(2, Math.round(long / 15))
     for (let i = 0; i < count; i++) {
       const along = (upright ? y0 : x0) + (long * (i + 0.5)) / count

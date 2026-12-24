@@ -228,6 +228,8 @@ export interface Massing {
   shutters?: boolean
   /** Edges against a heated neighbour: they lose no heat. */
   joined?: number[]
+  /** Of these, the walls that a joined house covers only from one place to another, in metres along the wall. */
+  joinedPart?: Map<number, readonly [from: number, to: number]>
   /** The number of its first edge, for a volume that stands on another one. */
   first?: number
   /** An upper floor smaller than the ground floor. Its edges and windows are counted on from those below. */
@@ -312,7 +314,13 @@ export function shapeMassing(shape: HouseShape): Massing {
     ...main,
     faces: [...main.faces, ...above.faces],
     windows: [...main.windows, ...windows],
-    upper: { ...above, first, windows, joined: above.joined!.map(edge => edge + first) },
+    upper: {
+      ...above,
+      first,
+      windows,
+      joined: above.joined!.map(edge => edge + first),
+      joinedPart: new Map([...above.joinedPart!].map(([edge, part]) => [edge + first, part]))
+    },
     lower: {},
     ...(shape.garage ? { garage: garageBox(shape) } : {})
   }
@@ -371,6 +379,16 @@ function volume({
     schematic: false,
     floors,
     joined: sides.flatMap(({ beyond }, i) => (beyond === 'OUTSIDE' ? [] : [i])),
+    joinedPart: new Map(
+      sides.flatMap(({ neighbour }, i) => {
+        if (!neighbour) return []
+        const [a, b] = [footprint[i], footprint[(i + 1) % footprint.length]],
+          { startM, widthM } = neighbour
+        return [
+          [i, [Math.max(0, startM), Math.min(Math.hypot(b[0] - a[0], b[1] - a[1]), startM + widthM)] as const] as const
+        ]
+      })
+    ),
     ...(pitch
       ? {
           pitch,

@@ -1,15 +1,14 @@
 // The equipment of the example house, fitted into a described one: the rooms around a stove, one indoor unit per
 // floor, the slab that heats, and an air flow that goes with the rooms. The products stay those of the examples.
-import { roomsBy, type Wet } from './own.ts'
+import { reach, roomsIn, wetRooms, type Rooms } from './rooms.ts'
+import type { Wet } from './own.ts'
 import type { House } from '../../dist/index.js'
 
 type Part = Record<string, unknown>
 /** What of a house the equipment has to go with. */
-export interface Fit {
-  rooms: number
-  wet: Wet
-  /** Habitable area of each floor, in m². */
-  floors: readonly number[]
+export interface Fit extends Rooms {
+  /** The living room, with an open kitchen, in m². */
+  living: number
 }
 const note = (text: string) => 'Atelier described house — illustrative value — ' + text
 
@@ -20,13 +19,6 @@ interface WetRooms {
   numberOfBathroomsWithoutWc: number
   numberOfOtherWetRooms: number
   numberOfSeparateWcs: number
-}
-/** Bathrooms with a WC, bathrooms without one, separate WCs. */
-const wetRooms: Record<Wet, readonly [number, number, number]> = {
-  shared: [1, 0, 0],
-  one: [0, 1, 1],
-  two: [0, 2, 1],
-  'two-two': [0, 2, 2]
 }
 export function inventory({ rooms, wet }: Fit): WetRooms {
   const [withWc, withoutWc, wcs] = wetRooms[wet]
@@ -153,29 +145,8 @@ interface Survey {
   electricOwnership?: { electricAB: Circuit }
 }
 const levelNames = ['ground', 'upper']
-/** A list of rooms that fills each floor: the living room with the kitchen, the bedrooms, the bathrooms and the WCs. */
-function roomsIn({ rooms, wet, floors }: Fit) {
-  const [withWc, withoutWc, wcs] = wetRooms[wet],
-    byFloor = roomsBy(rooms, floors.length),
-    list = floors.map((): { roomId: string; model: string; size: number }[] => [])
-  list[0].push({ roomId: 'living', model: 'living', size: 35 })
-  let bedroom = 0
-  byFloor.forEach((count, i) => {
-    for (let left = i ? count : count - 1; left > 0; left--)
-      list[i].push({ roomId: 'bedroom-' + ++bedroom, model: 'bedroom-1', size: 11 })
-  })
-  // The first WC is downstairs, the first bathroom beside the bedrooms.
-  for (let i = 0; i < wcs; i++)
-    list[Math.min(i, floors.length - 1)].push({ roomId: 'wc' + (i ? '-2' : ''), model: 'wc', size: 2 })
-  for (let i = 0; i < withWc + withoutWc; i++)
-    list[Math.max(0, floors.length - 1 - i)].push({ roomId: 'bath' + (i ? '-2' : ''), model: 'bath', size: 6 })
-  return list.flatMap((items, i) => {
-    const all = items.reduce((sum, { size }) => sum + size, 0)
-    return items.map(({ size, ...room }) => ({ ...room, levelId: levelNames[i], areaM2: (size * floors[i]) / all }))
-  })
-}
-/** The largest area that one stove or one indoor unit may heat, in m². For cooling alone the method sets no limit. */
-export const reach = 100
+/** The room of the example that each kind takes its emitter and its door from. */
+const models = { living: 'living', bedroom: 'bedroom-1', bath: 'bath', wc: 'wc', hall: 'wc' } as const
 /**
  * The bedrooms that a pellet stove leaves to their electric heaters in a large house (Annexe III §8.2.4): whole rooms, from
  * the last one, until the rest without the bathrooms has 100 m² at most. Nothing where the stove would then heat no more
@@ -184,25 +155,25 @@ export const reach = 100
 export function beyondStove(fit: Fit): string[] | undefined {
   const rooms = roomsIn(fit),
     area = (list: typeof rooms) => list.reduce((sum, { areaM2 }) => sum + areaM2, 0),
-    baths = rooms.filter(({ model }) => model === 'bath'),
-    served = rooms.filter(({ model }) => model !== 'bath'),
+    baths = rooms.filter(({ kind }) => kind === 'bath'),
+    served = rooms.filter(({ kind }) => kind !== 'bath'),
     left: typeof rooms = []
   while (area(served) > reach) {
-    const last = served.findLastIndex(({ model }) => model === 'bedroom-1')
+    const last = served.findLastIndex(({ kind }) => kind === 'bedroom')
     if (last < 0) return undefined
     left.push(...served.splice(last, 1))
   }
   return served.length > 1 && served[0].areaM2 > area(baths) + area(left) ? left.map(({ roomId }) => roomId) : undefined
 }
 function survey(emitter: Survey, fit: Fit) {
-  const models = new Map(emitter.rooms.map(room => [room.roomId, room])),
+  const example = new Map(emitter.rooms.map(room => [room.roomId, room])),
     door = emitter.connections[0]
-  emitter.rooms = roomsIn(fit).map(({ model, roomId, levelId, areaM2 }) => ({
-    ...models.get(model)!,
+  emitter.rooms = roomsIn(fit).map(({ kind, roomId, floor, areaM2 }) => ({
+    ...example.get(models[kind])!,
     roomId,
-    levelId,
+    levelId: levelNames[floor],
     areaM2,
-    source: note(roomId + ', ' + levelId + ' floor')
+    source: note(roomId + ', ' + levelNames[floor] + ' floor')
   }))
   const beyond = emitter.electricB ? (beyondStove(fit) ?? []) : []
   if (emitter.electricB && beyond.length) {

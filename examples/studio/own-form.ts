@@ -5,7 +5,7 @@ import { L, language, n, upper } from './i18n.ts'
 import { adopt, describe, draw, fromHere, go, state } from './store.ts'
 import { palette } from './color.ts'
 import { departments } from './departments.ts'
-import { allowed, equipmentKeys, equipmentWords, refusal, waterBy, waterWord } from './equipment.ts'
+import { allowed, asksLiving, equipmentKeys, equipmentWords, refusal, waterBy, waterWord } from './equipment.ts'
 import { drawHouse } from './house3d.ts'
 import { defaults, describedInputs } from './model.ts'
 import { titles } from './options.ts'
@@ -34,12 +34,14 @@ import {
 import { describedMassing } from './own-massing.ts'
 import { howFar } from './estimate.ts'
 import { setBackM } from './own-glass.ts'
+import { shifted, shiftKey, shiftQuestion, wayChoice } from './own-neighbour.ts'
 import { planOf, sideWords } from './own-plan.ts'
 import { nearest, Refused } from './plan-house.ts'
 import { brought, partOf, withoutPlan, withPart } from './plan-own.ts'
 import { garageLine, guessesOf, lostWords, placesWindows, wallsLine, windowsLine } from './plan-summary.ts'
 import { rangeBox, undecided } from './own-range.ts'
 import { asksRecharge, hasTank, hoursOpen, rechargeable, rechargeHours } from './own-water.ts'
+import { mostLiving, reach } from './rooms.ts'
 import { phone } from './screen.ts'
 import type { WaterWord } from './equipment.ts'
 import type { Answer, Answers, Beside, Corner, Decision, Described, Own, SideName } from './own.ts'
@@ -161,8 +163,14 @@ function number(key: NumberAnswer, answers: Answers, name?: string) {
         { own } = describedBy(state.inputs)
       orSay(
         key,
-        before => ({ ...before, [key]: wanted }),
+        before => {
+          const next = { ...before, [key]: wanted }
+          if (key === 'living') checkLiving(next, state.inputs)
+          return next
+        },
         () => {
+          // These say how far it goes themselves.
+          if (key === 'living') return ''
           const near = n(
             nearest(now, wanted, to => !objection({ ...own, [key]: rounded(key, to) }), step),
             2
@@ -375,6 +383,37 @@ function shapeQuestions({ own, answers, plan }: Described) {
     )
   ]
 }
+/** How far the house stands from the joined one on this side: 0 until somebody says so. */
+function shiftField(name: SideName, { own, answers }: Described) {
+  const key = shiftKey(name),
+    now = answers[key]
+  return question(
+    shiftQuestion(),
+    'own-' + key,
+    [
+      h('input', {
+        id: 'own-' + key,
+        type: 'number',
+        inputmode: 'decimal',
+        min: 0,
+        max: limits[key][1],
+        step: 0.1,
+        value: Math.abs(now),
+        'aria-invalid': fault?.key === key ? 'true' : undefined,
+        onchange: event => {
+          const value = event.target.valueAsNumber
+          if (!(value >= 0 && value <= limits[key][1]))
+            return refuse(key, L(`De 0 à ${limits[key][1]}.`, `From 0 to ${limits[key][1]}.`))
+          answer({ [key]: shifted(name, answers, value) })
+        }
+      }),
+      ' m',
+      wayChoice(name, answers, `own-${key}-way`, shift => answer({ [key]: shift }))
+    ],
+    mark(own, key),
+    wrong(key)
+  )
+}
 function sideQuestions(described: Described) {
   const { own, answers, plan } = described,
     placed = placesWindows(described),
@@ -416,7 +455,8 @@ function sideQuestions(described: Described) {
         ],
         mark(own, beside),
         wrong(beside, away)
-      )
+      ),
+      joined ? shiftField(name, described) : null
     )
   }
   return [
@@ -433,7 +473,43 @@ function sideQuestions(described: Described) {
     )
   ]
 }
-function insideQuestions(own: Own, answers: Answers) {
+/** Refuses a living room that these rooms or this stove cannot have. */
+function checkLiving(own: Own, inputs: Inputs) {
+  const next = { ...inputs, own: write(own) },
+    {
+      floors,
+      answers: { rooms, wet }
+    } = describedBy(next),
+    most = mostLiving({ rooms, wet, floors })
+  if (own.living! > most)
+    throw new Refused(
+      most === reach
+        ? L(`Au plus ${reach} m² : la méthode ne donne pas plus à un poêle.`, `At most ${reach} m²: the method gives a stove no more.`)
+        : L(`Au plus ${most} m² ici : il faut de la place pour les autres pièces.`, `At most ${most} m² here: the other rooms need their space.`) // prettier-ignore
+    )
+  const why = refusal(inputs) ? undefined : refusal(next)
+  if (why) throw new Refused(why)
+}
+/** What the stove heats alone. */
+const livingQuestion = ({ own, answers, floors }: Described) =>
+  question(
+    L(
+      'Quelle surface fait le séjour, cuisine ouverte comprise ?',
+      'How large is the living room, with an open kitchen?'
+    ),
+    'own-living',
+    [number('living', answers), ' m²'],
+    mark(own, 'living'),
+    wrong('living') ??
+      ((own.living ?? 0) > answers.living
+        ? L(
+            `il reste ${n(mostLiving({ ...answers, floors }), 0)} m² au plus à côté des autres pièces`,
+            `beside the other rooms there are ${n(mostLiving({ ...answers, floors }), 0)} m² at most`
+          )
+        : null)
+  )
+function insideQuestions(described: Described, inputs: Inputs) {
+  const { own, answers } = described
   return [
     question(
       L('Surface habitable', 'Living area'),
@@ -456,6 +532,7 @@ function insideQuestions(own: Own, answers: Answers) {
       mark(own, 'rooms'),
       L('séjour et chambres', 'living room and bedrooms')
     ),
+    asksLiving(inputs) ? livingQuestion(described) : null,
     question(
       L('Pièces d’eau', 'Wet rooms'),
       'own-wet',
@@ -609,6 +686,8 @@ export function assumed(inputs: Inputs) {
     if (drawn.includes(key)) return false
     const side = sideNames.find(name => key.startsWith(name) && key !== 'front')
     if (side && key.endsWith('Away')) return ['house', 'trees'].includes(answers[`${side}Beside`])
+    if (side && key.endsWith('Shift')) return answers[`${side}Beside`] === 'joined'
+    if (key === 'living') return asksLiving(inputs)
     if (side && key.endsWith('Glass')) return answers[`${side}Beside`] !== 'joined'
     if (key === 'cutWidth' || key === 'cutDepth') return answers.corner !== 'none'
     if (key === 'corner' || key === 'roof') return !slopes
@@ -760,7 +839,7 @@ export function ownForm() {
         waterQuestion(own, inputs),
         asksRecharge(inputs) ? rechargeQuestion(own, answers) : null
       ]),
-      more('inside', L('Surface, pièces et altitude', 'Area, rooms and altitude'), insideQuestions(own, answers)),
+      more('inside', L('Surface, pièces et altitude', 'Area, rooms and altitude'), insideQuestions(described, inputs)),
       small
         ? h(
             'button.second.wide.decide',

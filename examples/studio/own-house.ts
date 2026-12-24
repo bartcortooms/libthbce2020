@@ -132,7 +132,7 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
     { wall, slab, roof } = envelope as Extract<House['envelope'], { roof: { uValue: number } }>,
     // The shape gives the height and the low floor itself.
     maxima = without(limits!.maxima!, 'finishedAtticFloorAreaBelow1p8', 'ceilingHeight')
-  fit(rest, { rooms: answers.rooms, wet: answers.wet, floors }, answers.storeys === 'slopes')
+  fit(rest, { rooms: answers.rooms, wet: answers.wet, living: answers.living, floors }, answers.storeys === 'slopes')
   waterFor(rest.installation, inputs)
   return {
     ...rest,
