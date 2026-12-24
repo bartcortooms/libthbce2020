@@ -275,6 +275,24 @@ A drawn house is an estimate like one that the questions describe: the headline 
 
 Refused, with the reason: an upper floor over the open air, a garage as high as the upper floor or against a neighbour, and a window behind the garage. Also refused is a roof window in a flat roof, over an unheated attic or in a lower roof. In `examples/studio`, `plan-house.ts` holds the outline, `plan-openings.ts`, `plan-upper.ts` and `plan-garage.ts` what stands on it, `plan-text.ts` the short text in which a plan is saved, `plan-own.ts` the way between questions and plan, and the other `plan-*.ts` what is on screen.
 
+#### A plan from Sweet Home 3D
+
+No page offers this yet. `importSweetHome3D` in `plan-import.ts` takes the bytes of an `.sh3d` file and returns a drawn plan, with lists of what was read, what was simplified, what could not be used and what is left to ask. It refuses with a reason in words.
+
+What we know of the format, and from where:
+
+- The file is a zip. [Since version 5.3](https://sweethome3d.com/blog/2016/11/18/sweet_home_3d_5_3.html) (November 2016) its entry `Home.xml` describes the house. The older entry `Home` is a [serialised Java object](https://www.sweethome3d.com/support/forum/printpost_post,38322). It is never opened: a file with only that one is refused, with the advice to save it again.
+- The [DTD](https://www.sweethome3d.com/SweetHome3D.dtd) lists the elements. It has no roof, no insulation and no front side, so these stay assumed.
+- Units and axes are not in the DTD. They come from the [Javadoc](https://www.sweethome3d.com/javadoc/com/eteks/sweethome3d/model/LengthUnit.html) and the [published code](https://www.sweethome3d.com/jsdoc/files.html) of the program: centimetres, radians, y down the sheet, north clockwise from the top, a wall as its centre line, and a door or window as a box of which a part lies in the wall.
+
+The choices that are ours:
+
+- The outline is what the open air cannot reach, so that inner walls need no recognising. Wall ends that miss the next wall by 0.30 m or less are extended to it. On the ground floor, walls under 1.80 m are garden walls.
+- The rectangle or L that differs least from the drawing is taken. The area before and after is said, and a difference of more than 10 % of the area is refused.
+- The page has one thickness of outer wall. The outside measures are kept, and the change of the area inside is said.
+- A garage is one only if a room is named so. A compass that points up is as in a new file, so it counts as not answered.
+- A door is solid or glazed by its name, because the format has no field for it.
+
 ### Try a change
 
 Open a setting to see its choices with the physical value the calculation uses, such as `U = 0.15 W/(m²·K)`, and what each gives for the three figures. **Valeur exacte · Exact value** sets any value in its range. A choice is tried at once, and the answer stands under the settings, so the picture keeps its place. On a phone it opens the sheet, under the picture. It gives:
