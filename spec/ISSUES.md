@@ -13,7 +13,7 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 235 |
 | Contradictions | Two places in the text disagree | 1029 |
 | Gaps | The text does not say what to do, or leaves something undefined | 826 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 934 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 935 |
 
 ## Errors
 
@@ -21662,6 +21662,16 @@ Status: Followed as printed. No official answer known on whether the number was 
 In 2012: Table 75, p. 493, has 0.80.
 
 Status: Followed as printed. No official answer known on whether the number was meant.
+
+### Can a heat pump with a gas engine (sheet 8.25) heat or cool the loop?
+
+[What a water loop needs from its heater and its cooler](components/balance-of-a-water-loop.yaml), `gas-engine-for-the-loop` · The two lists on p. 641, with pp. 637 and 664, against the machines of p. 891
+
+- `heats-or-cools` **(chosen)**: Yes, either, if it is a machine for outdoor air and water. It takes its demand, its call and its water temperature from here, like every other heater or cooler of the loop.
+- `cools-only`: It can cool the loop but not heat it.
+- `neither`: No.
+
+Status: No official answer known.
 
 ### In which unit is Pngen in the two equations for the temperature?
 

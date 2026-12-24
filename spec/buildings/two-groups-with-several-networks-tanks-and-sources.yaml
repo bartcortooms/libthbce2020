@@ -256,6 +256,21 @@ things:
     with: [tower]
     words: [cools-rooms]
     runs: { heat-pump-in-an-hour: [cooling] }
+  loop-plant:
+    is: 'a second water loop, for another block, a generation of its own'
+    part_of: building
+    words: [heats-rooms, cools-rooms, not-in-a-cascade]
+    runs: { generation-totals: all, balance-of-a-water-loop: all }
+  loop-gas-heater:
+    is: 'the heat pump with a gas engine that heats it'
+    part_of: loop-plant
+    words: [for-a-water-loop, heats-rooms, heater-without-a-tank, not-in-a-cascade]
+    runs: { gas-engine-heat-pump-at-full-load: [heating], gas-engine-heat-pump-in-an-hour: [heating] }
+  loop-gas-cooler:
+    is: 'another one that cools it'
+    part_of: loop-plant
+    words: [for-a-water-loop, cools-rooms, not-in-a-cascade]
+    runs: { gas-engine-heat-pump-at-full-load: [cooling], gas-engine-heat-pump-in-an-hour: [cooling] }
   water-loop:
     is: 'a loop of water through the block for two small heat pumps'
     part_of: building
@@ -395,6 +410,16 @@ things:
     runs: { district-network-substation: [hot-water] }
 
 expected:
+  - { input: gas-engine-heat-pump-at-full-load@loop-gas-heater/heating.theta_aval, from: balance-of-a-water-loop@loop-plant.theta_aval_chaud, page: '642', because: 'the temperature on the side of the loop, and not that of the rooms' }
+  - { input: gas-engine-heat-pump-in-an-hour@loop-gas-heater/heating.Q_req, from: balance-of-a-water-loop@loop-plant.Q_req_chaud, page: '642', because: 'what the loop asks of this machine, with what was left' }
+  - { input: gas-engine-heat-pump-in-an-hour@loop-gas-heater/heating.en_service, from: balance-of-a-water-loop@loop-plant.appel_chaud, page: '642', because: 'the machine is called in the season of the generation' }
+  - { input: balance-of-a-water-loop@loop-plant.Q_rest_chaud_1, from: gas-engine-heat-pump-in-an-hour@loop-gas-heater/heating.Q_rest, page: '643', because: 'what the machine of the loop could not do in the hour before' }
+  - { input: gas-engine-heat-pump-at-full-load@loop-gas-cooler/cooling.theta_aval, from: balance-of-a-water-loop@loop-plant.theta_aval_froid, page: '645', because: 'the temperature on the side of the loop, and not that of the rooms' }
+  - { input: gas-engine-heat-pump-in-an-hour@loop-gas-cooler/cooling.Q_req, from: balance-of-a-water-loop@loop-plant.Q_req_froid, page: '645', because: 'what the loop asks of this machine, with what was left' }
+  - { input: gas-engine-heat-pump-in-an-hour@loop-gas-cooler/cooling.en_service, from: balance-of-a-water-loop@loop-plant.appel_froid, page: '645', because: 'the machine is called in the season of the generation' }
+  - { input: balance-of-a-water-loop@loop-plant.Q_rest_froid_1, from: gas-engine-heat-pump-in-an-hour@loop-gas-cooler/cooling.Q_rest, page: '646', because: 'what the machine of the loop could not do in the hour before' }
+  - { input: generation-totals@loop-plant.Q_rep_ch, from: [gas-engine-heat-pump-in-an-hour@loop-gas-heater/heating.Q_rest, balance-of-a-water-loop@loop-plant.Q_attente_chaud], page: '642, 643, 688', because: 'what the heater of the loop could not give, and the heat that waits outside the season' }
+  - { input: balance-of-a-water-loop@loop-plant.phi_rejet, from: nothing, page: '640', because: 'the file does not describe the heat pumps on this loop' }
   - { input: heating-through-heat-modules@modules-of-the-floor.q_eff_ds, from: temperatures-of-the-heating-pipes@lower-floor-pipes.q_eff, page: '575, 1493', because: 'the sum runs over the networks behind these modules (Eq. 2642), here only that of the floor heating' }
   - { input: heating-through-heat-modules@modules-of-the-floor.theta_dep_ds, from: temperatures-of-the-heating-pipes@lower-floor-pipes.theta_dep, page: '1484, 1493', because: 'the same network' }
   - { input: heating-through-heat-modules@modules-of-the-floor.theta_ret_ds, from: temperatures-of-the-heating-pipes@lower-floor-pipes.theta_ret, page: '1484, 1493', because: 'the same network' }

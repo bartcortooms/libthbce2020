@@ -11,7 +11,7 @@ The official text of Th-BCE 2020 leaves questions open. We chose an answer to ea
 
 This file is written by `tools/doubts.py`. Change the component, [questions.yaml](questions.yaml) or the measurement, not this file. [PROCESS.md](PROCESS.md#doubt) has the rule for the levels.
 
-Of 3,024 readings 649 have a doubt: 179 high and 470 medium. Readings that rest on the same question count as one here, which leaves 580.
+Of 3,025 readings 649 have a doubt: 179 high and 470 medium. Readings that rest on the same question count as one here, which leaves 580.
 
 ## Which of these change a result?
 
