@@ -20,6 +20,7 @@ how_to_use: >
   Run it once per zone and per hour. First calculate the wind pressure coefficients, the indicator of vertical air
   transfer and the leakage coefficients of each group (Eqs. 138 to 140 and 150, Tables 22 to 24). They do not change during
   the year. Then convert the flows of the ventilation systems to masses (Eqs. 152 to 159 and 162 to 166) and add them up per group.
+  The air that an air handling unit draws out comes from flows-of-an-air-handling-unit if its flow does not follow the need (types 2 and 3), and from supply-ducts-of-an-air-unit if it does (type 4). Both have a result with the name q_m_spec_repris.
   Neither calculation is part of this component. A group has nine openings: a leak and an inlet at each of four places on
   the facades (windward or leeward, low or high), and a leak in the roof. The law of an inlet is that of the component
   air-inlets, repeated here in functions because the balance needs it at every pressure that is tried. The air that

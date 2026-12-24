@@ -345,7 +345,7 @@ A name can stand in several places: in a link, in the file of a home and in `hou
 4. **A value of the wall, thermal bridge or window itself,** then of `every_wall`, `every_bridge` or `every_window`. Likewise the `plane` of collectors or panels, and in `flats` the `house` of the group.
 5. **The timetables and the weather** of the hour.
 6. **`initial`,** in the first step of a state.
-7. **A value of the whole house:** `house`, `bbio`, `not_there` or `without_effect` of `house.json`, or `values` of `scenarios.json`. A name stands in only one of them.
+7. **A value of the whole house:** `house`, `bbio`, `not_there` or `without_effect` of `house.json`, or `values` of `scenarios.json`. `bbio` counts in all calculations, not in the Bbio alone. A name stands in only one of them.
 
 **`replaced`** is not in this list, because it is done before anything is looked up. Each value under it takes the place of the value with the same name in `house.json`, and what stands under `every_window` there takes the place of a value under `every_window`. `in` says in which calculations. First comes `replaced` of `house-cep.json` or `house-dh.json`, then that of the home. `given_by_a_link` decides nothing. It lists where place 2 wins from place 3.
 
@@ -552,7 +552,7 @@ Its Bbio is 117.6 points. Its DH is 254.6 (east), 219.1 (west) and 313.3 (meetin
 5. The water balance of each group, with the air that the unit really blew in.
 6. The pipes of each unit, the boiler and the machine, then the energy.
 
-**Balances.** In every hour of the year these agree to rounding: the air of each group with the hall, the water of each group, the need of the rooms and what the air brings them, the coils and their pipes, the pipes with their losses and the boiler or the machine, and gas and electricity by group and by use. Over the year of Th-C:
+**Balances.** In every hour of the year these agree to rounding: the air of each group with the hall, the water of each group, the need of the rooms and what the air brings them, the coils and their pipes, the pipes with their losses and the boiler or the machine, and gas and electricity by group and by use. The Bbio has no equipment. There the air and the water of each group close too, and the needs and the light of all hours and groups add up to those of the building. Over the year of Th-C:
 
 | | Heat, kWh | Cold, kWh |
 | --- | --- | --- |
@@ -563,20 +563,20 @@ Its Bbio is 117.6 points. Its DH is 254.6 (east), 219.1 (west) and 313.3 (meetin
 
 The fans use 7 199 kWh, more than the cooling and the light together. In 51 hours the boiler cannot give all that is asked, and the rest waits for the next hour. Nothing is left at the end of the year.
 
-**What changes the results without a warning.** Two spells of eleven days, in winter and in summer, each from the same state. Two numbers are winter and summer, one number is the season in which it counts most.
+**What changes the results without a warning.** Two spells of eleven days, in winter and in summer, each from the same state. Two numbers are winter and summer, one number is the season in which it counts most. Effects on the Cep and the DH are those of the whole year, against 112.4 and 254.6, 219.1 and 313.3.
 
 | Mistake | Effect |
 | --- | --- |
 | The groups in the air drawn out in the order of the links, meeting rooms first. `q_m_spec_souffle` and `q_m_spec_repris` name the units in different orders | Winter: gas +1.5 %. Summer: need for cold −1.4 %. Cep of the year +0.22 |
-| The unit for both sides has type 4. Only the fans get type 3 | Fans +102 % and +108 % |
-| Only the supply air gets type 3 | Fans +125 % and +39 % |
+| The unit for both sides has type 4. Only the fans get type 3 | Cep +66.2, DH +49.2, +45.2 and −0.9 |
+| Only the supply air gets type 3 | Cep +34.9, DH unchanged |
 | Only the flows get type 3 | Gas +13 %, electricity of the machine −20 % |
 | `calcul: first` in the second calculation of the stale air | Gas +4.7 %, machine −1.5 % |
 | The water balance gets the air of the first calculation, not that behind the coils | Machine +14 % |
-| The pipes of a unit that changes its flow get the word `balanced` | Gas −73 % |
+| The pipes of a unit that changes its flow get the word `balanced` | Cep −31.2, DH unchanged |
 | The unit for both sides has the fan powers of the other unit in the second calculation only | Fans −28 % and −16 % |
 | Air is used again in one of the two groups of a unit only | Gas +4.6 %, machine +3.2 % |
-| `Is_froid` 0 in the unit for both sides | Machine −72 % |
+| `Is_froid` 0 in the unit for both sides | Cep −10.6, DH unchanged |
 | The temperatures of the pipes of one unit follow what both units ask | Pumps +70 %, gas +1.1 %. The links now name the unit |
 | The losses of the pipes take the shares of both networks | Pumps +100 %. The links now name the network |
 | extra-ventilation gets the temperature of the first group for both | Cep of the year −0.11, DH +1.4, −0.5 and −2.7 |

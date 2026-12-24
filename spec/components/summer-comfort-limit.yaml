@@ -17,7 +17,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per hour. The limit before the correction is the same for all groups of a zone (p. 1401). The correction, and so
-  theta_op_conf_ch_corr, belongs to a group. Pass theta_op_conf_ch_corr to summer-degree-hours. Pass dtheta_conf_adapt to the
+  theta_op_conf_ch_corr, belongs to a group. If the correction is the same in all groups, one run for the zone will do. Pass theta_op_conf_ch_corr to summer-degree-hours. Pass dtheta_conf_adapt to the
   opening of windows (Eqs. 242 and 243, p. 262) and to fans (Eqs. 1646 and 1647, p. 998). It uses the limit without the correction, so the fans do not
   depend on themselves. Page 1400 asks for this sheet only in the modes 4 (Th-D) and 5 (Th-D, Th-B and Th-C together).
   Every group is calculated, also one with cooling, which is then run as if the cooling were removed (p. 1399).

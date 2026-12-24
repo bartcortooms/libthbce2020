@@ -155,7 +155,7 @@
     "house": ["systems-of-this-group"]
   },
   "bbio": {
-    "about": "Fixed because this is the Bbio: no losses of systems, no adaptive comfort, a climate class that allows cooling, a mode that heats and cools, no store that is slower than a day. From theta_iich_relance on: no restart, and the one conventional emitter of p. 513.",
+    "about": "Fixed because this is the Bbio. Th-C and Th-D take these values too, where nothing else gives one: no losses of systems, no adaptive comfort, a climate class that allows cooling, a mode that heats and cools, no store that is slower than a day. From theta_iich_relance on: no restart, and the one conventional emitter of p. 513.",
     "calculation": "Th-B",
     "is_confort_adaptatif": 0,
     "i_clim": 1,

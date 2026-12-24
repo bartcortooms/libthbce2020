@@ -11,7 +11,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per unit as heating in every hour in which active-flows-of-an-air-handling-unit gives chauffe = 1, and as cooling if it gives refroidit = 1, after the second run of the components that follow the air as far as the supply fan. tau and theta_souf_CHFR go to active-coils-of-an-air-handling-unit, and tau also to results-of-an-air-handling-unit.
-  If trop_chaud is above 6, the method gives the message that the unit is too small (p. 393). Page 394 goes on only if there was no message. Set trop_chaud_1 to 0 after an hour without this run or without a need for heat. The temperature itself has no limit at 60 °C.
+  If trop_chaud is above 6, the method gives the message that the unit is too small (p. 393). Page 394 goes on only if there was no message. Set trop_chaud_1 to 0 after an hour without this run or without a need for heat. It counts hours of heating: as cooling pass 0, which has no effect. The temperature itself has no limit at 60 °C.
 
 indexes:
   group: { meaning: 'a group of rooms that the unit serves. If it has ducts with different lengths or insulation, once for each set of ducts: see several-ducts-in-a-group of supply-ducts-of-an-air-unit' }

@@ -174,6 +174,7 @@ readings:
       Page 554 says that the rule applies only to the energy calculation (Th-C). Without it nothing joins the group to others. Against it, Eq. 91 is for the Bbio only, p. 456 knows a summer comfort calculation in the mode of the energy calculation (Th-DC), and Eq. 78 uses Autch,eff without an exception for Th-D.
       If the generations serve no other group, both options are the same. Cooling is off either way: no group counts as cooled (p. 1399). The inputs decide, so no formula changes.
       season-of-the-day leaves this value to its caller, in its reading effective-season-in-summer-comfort.
+      Equipment that heats in Th-D still needs a season, and no page gives one. This is ours: a generation, a network between groups or an air handling unit heats if at least one of its groups has its heating season. It changes with the groups, at 9 h and not at the first hour of the day. A generation never cools there, so its Aut_fr is 0.
     in_2012: The same sentence (p. 538). Its comfort calculation, Th-E, was not looked at for this.
     status: No official answer known.
 
