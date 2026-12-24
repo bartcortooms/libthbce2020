@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 227 |
-| Contradictions | Two places in the text disagree | 792 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1072 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 480 |
+| Contradictions | Two places in the text disagree | 800 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1087 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 485 |
 
 ## Errors
 
@@ -2983,6 +2983,33 @@ In 2012: Eqs. 1115 and 1116, p. 682, refuse only above one. For boilers the firs
 
 Status: No official answer known.
 
+### Does the electricity of the auxiliaries count 2.3 times?
+
+[Boiler that warms a hot water tank with computers](components/boiler-with-computers.yaml), `factor-of-primary-energy` · Eq. 3151, p. 1675, against Table 397, p. 1674, and Table 333 with Eq. 2426, pp. 1371 and 1372
+
+- `once` **(chosen)**: No. It counts as it is. The factor of primary energy comes later, for the whole building.
+- `as-printed`: Yes, 2.3 times. The building then multiplies it by 2.3 again.
+
+Status: No official answer known. The table and the second half of the sheet support the choice.
+
+### Is the line for the reduced power that of one boiler, or of all boilers together?
+
+[Boiler that warms a hot water tank with computers](components/boiler-with-computers.yaml), `line-of-several-boilers` · Eq. 3148, p. 1674, against Eq. 3147 and Table 397, p. 1673
+
+- `of-one-boiler` **(chosen)**: Of one boiler. It is multiplied by their number.
+- `of-all-boilers`: Of all together, as printed. Whoever enters the two numbers must have multiplied them.
+
+Status: No official answer known.
+
+### Is the power of the auxiliaries that of one boiler, or of all boilers together?
+
+[Boiler that warms a hot water tank with computers](components/boiler-with-computers.yaml), `auxiliaries-of-several-boilers` · Eqs. 3150 and 3151, pp. 1674 and 1675, against Table 397, p. 1673
+
+- `of-one-boiler` **(chosen)**: Of one boiler. It is multiplied by their number.
+- `of-all-boilers`: Of all together, as the equations print.
+
+Status: No official answer known. The table supports the choice.
+
 ### Does the conductance of a window follow its shutters from hour to hour?
 
 [What an unheated space sees of the heated rooms beside it](components/buffer-space-heated-side.yaml), `shutters-of-the-window` · Eq. 106 and the sentence under Eq. 107, p. 123, against Table 14, p. 104
@@ -5340,6 +5367,51 @@ Status: No official answer known.
 - `no-tank`: No tank, because the list has none. The boiler makes hot water while it is used.
 
 Status: The sentences settle it. No official answer known.
+
+### Is the line for the reduced power that of one boiler, or of all boilers together?
+
+[Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `line-of-several-boilers` · Eq. 3153, p. 1678, against Eq. 3152 and Table 398, p. 1676
+
+- `of-one-boiler` **(chosen)**: Of one boiler. It is multiplied by their number.
+- `of-all-boilers`: Of all together, as printed. Whoever enters the two numbers must have multiplied them.
+
+Status: No official answer known.
+
+### Is the power of the auxiliaries that of one boiler, or of all boilers together?
+
+[Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `auxiliaries-of-several-boilers` · Eq. 3157, p. 1678, against Table 398, p. 1676
+
+- `of-one-boiler` **(chosen)**: Of one boiler. It is multiplied by their number.
+- `of-all-boilers`: Of all together, as the equation prints.
+
+Status: No official answer known. The table supports the choice.
+
+### Is the power of the auxiliaries in watts or in kilowatts?
+
+[Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `unit-of-the-auxiliaries` · Table 398, p. 1676, against Table 397, p. 1673, and Eqs. 3150 and 3157
+
+- `watts` **(chosen)**: In watts.
+- `kilowatts`: In kilowatts. Multiply by 1000 before passing it.
+
+Status: The text itself settles it for the formula. Whoever reads the power from a file must check its unit there.
+
+### Which temperature decides whether the computers still cool?
+
+[Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `temperature-that-counts` · The three conditions and Eq. 3153, p. 1678, against the sentences between them
+
+- `mean-of-the-loop` **(chosen)**: The mean temperature of the loop.
+- `water-that-comes-back`: The temperature of the water that comes back, 2.5 K lower.
+
+Status: The text itself settles it.
+
+### Do the auxiliaries count on days without hot water, in the holidays of a school?
+
+[Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `heater-that-is-switched-off` · Eq. 3157, p. 1678, against pp. 62 and 674
+
+- `nothing` **(chosen)**: No. The network is stopped, and the boiler with it.
+- `every-hour-of-the-year`: Yes, as printed.
+
+Status: No official answer known.
 
 ### With which temperature of the source are the COP and the power read from the table?
 
@@ -11197,6 +11269,71 @@ In 2012: Page 678 calls it consumption without load, and says no more.
 
 Status: No official answer known.
 
+### What is the power if the line falls below 0 before the second limit, or lies above the nominal power?
+
+[Boiler that warms a hot water tank with computers](components/boiler-with-computers.yaml), `line-without-bounds` · Eq. 3148, p. 1674
+
+- `at-least-0` **(chosen)**: 0 below 0. Above the nominal power the line counts as it is entered.
+- `as-printed`: The line, always. Below 0 the boiler would take heat out of the tank.
+- `between-0-and-nominal`: Never below 0 and never above the nominal power.
+
+Status: No official answer known.
+
+### Do the computers go on and give their heat when less is asked, or nothing?
+
+[Boiler that warms a hot water tank with computers](components/boiler-with-computers.yaml), `heat-that-nobody-asks-for` · Table 397, p. 1674, and pp. 1671 to 1675, with Eq. 3155, p. 1678
+
+- `never` **(chosen)**: No. The boiler gives no more than what is asked.
+- `always`: Yes. It gives all of its power in every hour.
+
+Status: No official answer known.
+
+### Do the auxiliaries count in an hour in which the boiler gives no heat, because nothing is asked or the water is too warm?
+
+[Boiler that warms a hot water tank with computers](components/boiler-with-computers.yaml), `auxiliaries-at-rest` · Eq. 3151, p. 1675, with pp. 1672 and 1674
+
+- `every-hour` **(chosen)**: Yes, in every hour in which the boiler is not switched off.
+- `only-while-it-heats`: No. They count only in an hour with heat.
+- `in-proportion`: They count for the part of the hour that the boilers need for the heat they give.
+
+Status: No official answer known.
+
+### Do the auxiliaries count while the boiler is switched off, for example in the holidays of a school?
+
+[Boiler that warms a hot water tank with computers](components/boiler-with-computers.yaml), `heater-that-is-switched-off` · Eq. 3151, p. 1675, with pp. 674 and 678
+
+- `nothing` **(chosen)**: No. A heater that is switched off uses nothing.
+- `every-hour-of-the-year`: Yes. The router stays on.
+
+Status: No official answer known.
+
+### Is the electricity of the auxiliaries also given as Waux,pro, the auxiliaries of a heater?
+
+[Boiler that warms a hot water tank with computers](components/boiler-with-computers.yaml), `standby-as-an-auxiliary` · Table 397, p. 1674, with pp. 659, 675 and 1163
+
+- `no` **(chosen)**: No. It is in Qcons only. Pass 0 for the auxiliaries.
+- `yes`: Yes. It is given once more as Waux,pro.
+
+Status: No official answer known.
+
+### Is the electricity of the computers part of any use of the building, for example when it has solar panels?
+
+[Boiler that warms a hot water tank with computers](components/boiler-with-computers.yaml), `who-pays-for-the-computing` · Pages 1674 and 1675, with Eqs. 2518, 2519 and 2527, pp. 1392 and 1394
+
+- `nowhere` **(chosen)**: No. It is in no use, no import and no own use of solar electricity.
+- `own-use-of-the-panels`: It is free for the hot water, but solar electricity that it takes counts as used on the spot.
+
+Status: No official answer known.
+
+### Does a thousandth of the computing count, for the time without internet, as for the radiator with computers?
+
+[Boiler that warms a hot water tank with computers](components/boiler-with-computers.yaml), `cut-off-of-the-internet` · Page 1675, against p. 1664 and Eq. 3146, p. 1670, of sheet 16.14
+
+- `no` **(chosen)**: No. Only the auxiliaries count.
+- `yes`: Yes, a thousandth of the electricity of the computers.
+
+Status: The text itself settles it.
+
 ### What is rounded up when there are spaces for motorcycles?
 
 [Electricity of the fans of a car park in one hour, and the share of each zone](components/car-park-fans.yaml), `rounding-up` · Page 1323
@@ -14266,6 +14403,81 @@ Status: No official answer known.
 In 2012: The 2012 text does not have this water heater.
 
 Status: No official answer known.
+
+### What is the power if the line falls below 0 before the second limit, or lies above the nominal power?
+
+[Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `line-without-bounds` · Eq. 3153, p. 1678
+
+- `at-least-0` **(chosen)**: 0 below 0. Above the nominal power the line counts as it is entered.
+- `as-printed`: The line, always. Below 0 the boiler would take heat out of the loop.
+- `between-0-and-nominal`: Never below 0 and never above the nominal power.
+
+Status: No official answer known.
+
+### What is asked of the boiler in the loop?
+
+[Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `heat-asked-of-the-loop-heater` · Qreq(h) in Eq. 3155, p. 1678
+
+- `losses-of-the-loop` **(chosen)**: What the loop loses in this hour, and 0 if it takes in heat.
+- `losses-and-draws`: The losses and the demand of the groups together.
+
+Status: The text itself settles it.
+
+### Do the computers go on and give their heat when less is asked, or nothing?
+
+[Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `heat-that-nobody-asks-for` · Page 1678, with p. 1672
+
+- `never` **(chosen)**: No. The boiler gives no more than the loop loses.
+- `always`: Yes. The loop, and then the tank, would get all of its power.
+
+Status: The text itself settles it.
+
+### Do the auxiliaries count in an hour in which the boiler gives no heat, because the loop loses nothing or the water is too warm?
+
+[Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `auxiliaries-at-rest` · Eq. 3157, p. 1678, with p. 1672
+
+- `every-hour` **(chosen)**: Yes, in every hour of a day with hot water.
+- `only-while-it-heats`: No. They count only in an hour with heat.
+- `in-proportion`: They count for the part of the hour that the boilers need for the heat they give.
+
+Status: No official answer known.
+
+### Is the electricity of the computers part of any use of the building, for example when it has solar panels?
+
+[Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `who-pays-for-the-computing` · Page 1678, with Eqs. 2518, 2519 and 2527, pp. 1392 and 1394
+
+- `nowhere` **(chosen)**: No. It is in no use, no import and no own use of solar electricity.
+- `own-use-of-the-panels`: It is free for the hot water, but solar electricity that it takes counts as used on the spot.
+
+Status: No official answer known.
+
+### Does a thousandth of the computing count, for the time without internet, as for the radiator with computers?
+
+[Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `cut-off-of-the-internet` · Page 1678, against p. 1664 and Eq. 3146, p. 1670, of sheet 16.14
+
+- `no` **(chosen)**: No. Only the auxiliaries count.
+- `yes`: Yes, a thousandth of the electricity of the computers.
+
+Status: The text itself settles it.
+
+### Is the pump of the loop one of the auxiliaries of the boiler?
+
+[Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `pump-of-the-loop` · Pcirc in Table 398, p. 1676, with Eq. 3150, p. 1674, and Eqs. 1747 and 1749, pp. 1080 and 1081
+
+- `counted-apart` **(chosen)**: No. It counts with the shared pipes, as in every loop. Only a pump of the boiler itself belongs here.
+- `part-of-the-boiler`: Yes. Pass its power here, and 0 to hot-water-pipes-between-groups.
+
+Status: The text itself settles it.
+
+### How warm is the water that enters a tank if the boiler leaves a part of the losses to it?
+
+[Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `rest-of-the-loop-at-the-tank` · Eq. 1951, p. 1159, with p. 1678
+
+- `only-the-part-left-over` **(chosen)**: The part of the loop water that the boiler did not warm enters as it comes back, mixed with the cold water.
+- `cold-water`: As cold as the water from the mains, as with every other heater in the loop.
+- `all-water-of-the-loop`: All water of the loop passes through the tank, a little warmer after the boiler.
+
+Status: No official answer known. Two judges who read only the pages chose the same.
 
 ### Does the liquid run in an hour in which the heat pump does not work?
 
@@ -21594,6 +21806,33 @@ In 2012: Page 684 multiplies a declared value by 0.8.
 
 Status: The text itself settles it.
 
+### Which equation counts at exactly one of the two temperatures, where two conditions hold at once?
+
+[Boiler that warms a hot water tank with computers](components/boiler-with-computers.yaml), `at-the-two-limits` · The three conditions on p. 1674
+
+- `the-first-that-holds` **(chosen)**: The first one on the page. The boiler has its full power at the first limit, and still works at the second.
+- `the-last-that-holds`: The last one. The line counts at the first limit, and the boiler stops at the second.
+
+Status: The text itself settles it.
+
+### Does the line give the power that is left, or the power that is lost?
+
+[Boiler that warms a hot water tank with computers](components/boiler-with-computers.yaml), `line-is-power-or-loss` · Eq. 3148, p. 1674, against the names of its two numbers
+
+- `power-that-is-left` **(chosen)**: The power that is left.
+- `power-that-is-lost`: The loss. It is taken off the nominal power.
+
+Status: The text itself settles it.
+
+### Which temperature decides whether the computers still cool?
+
+[Boiler that warms a hot water tank with computers](components/boiler-with-computers.yaml), `temperature-that-counts` · θaval in Table 397, p. 1673, against the sentences on p. 1674
+
+- `downstream-of-the-heater` **(chosen)**: The temperature downstream, as for every other heater of a tank.
+- `water-that-enters`: The temperature of the water that enters the boiler. With an exchanger or pipes it is lower than the mean of the water that comes and goes.
+
+Status: The text itself settles it.
+
 ### How long do the fans of homes run for each car that moves, if they have a control?
 
 [Electricity of the fans of a car park in one hour, and the share of each zone](components/car-park-fans.yaml), `time-for-each-movement` · Eq. 2343, p. 1326, with p. 1319
@@ -23100,6 +23339,24 @@ Status: The definition of the name settles it. For the limit of the heating we t
 - `twice`: Twice, first when the table is filled with Eqs. 1238, 1256 and 1257 and again when the general sheet reads it with the number 2.
 
 Status: The text itself settles it. No official answer known.
+
+### Which equation counts at exactly one of the two temperatures, where two conditions hold at once?
+
+[Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `at-the-two-limits` · The three conditions on p. 1678
+
+- `the-first-that-holds` **(chosen)**: The first one on the page. The boiler has its full power at the first limit, and still works at the second.
+- `the-last-that-holds`: The last one. The line counts at the first limit, and the boiler stops at the second.
+
+Status: The text itself settles it.
+
+### Does the line give the power that is left, or the power that is lost?
+
+[Heater with computers that keeps a hot water loop warm](components/loop-heater-with-computers.yaml), `line-is-power-or-loss` · Eq. 3153, p. 1678, against the names of its two numbers
+
+- `power-that-is-left` **(chosen)**: The power that is left.
+- `power-that-is-lost`: The loss. It is taken off the nominal power.
+
+Status: The text itself settles it.
 
 ### With which temperature do the pipes from the collectors to the heat pump lose heat?
 

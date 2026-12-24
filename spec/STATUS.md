@@ -27,6 +27,7 @@ Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA
 | [bbio-ventilation](components/bbio-ventilation.yaml) | 132, 133, 156, 157, 374–382 | One reader, 32 cases | Yes, then corrected | 4 of 192 | Python, agrees | Agrees on the air. It stops without supplied air, and has 0.34 where Eq. 382 needs another unit, in a value that only a report uses |
 | [bbio-ventilation-flows](components/bbio-ventilation-flows.yaml) | 387–390, 399–408, 412–414, Table 56-1 | One reader, 24 cases | Yes, then corrected | 7 of 465, all in Table 56-1 | Python, agrees | Agrees for homes, offices and schools, the uses it has |
 | [boiler-performance](components/boiler-performance.yaml), gas, oil and coal | 1072–1077, Tables 116 and 118 | One reader, 17 cases | Yes, then corrected | 0 of 480 | Python, agrees | Agrees on natural gas with a measured loss. Its default loss at rest is that of 2012 |
+| [boiler-with-computers](components/boiler-with-computers.yaml) | 3147–3151 | One reader, 33 cases | Yes, then corrected | 0 | Python, agrees except on refusals added later | Has none |
 | [buffer-space-heated-side](components/buffer-space-heated-side.yaml) | 106–108 | One reader, 51 cases | Yes, then corrected | 0 of 36 | Python, agrees | Agrees where one function covers it. Eq. 106 lies elsewhere and is not compared |
 | [car-park-fans](components/car-park-fans.yaml) | 2326–2345, Table 321 | One reader, 212 cases | Yes, then corrected | 0 of 944 | Python, agrees | Has none |
 | [car-park-light](components/car-park-light.yaml) | 2347–2353, Table 323 | One reader, 357 cases | Yes, then corrected | 0 of 1,112 | Python, agrees | Has none |
@@ -117,6 +118,7 @@ Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA
 | [hot-water-table-of-a-hybrid-heat-pump](components/hot-water-table-of-a-hybrid-heat-pump.yaml) | None with a number | One reader, 12 cases | Yes, then corrected | 2 of 376 | Python, agrees | Has none |
 | [limits-of-a-hybrid-heat-pump](components/limits-of-a-hybrid-heat-pump.yaml) | None with a number | One reader, 8 cases | Yes, then corrected | 3 of 93 | Python, agrees | Has none |
 | [limits-of-a-water-heater-on-solar-panels](components/limits-of-a-water-heater-on-solar-panels.yaml) | None with a number | One reader, 24 cases | Yes, then corrected | 1 of 29, without effect | Python, agrees | Has none |
+| [loop-heater-with-computers](components/loop-heater-with-computers.yaml) | 3152–3157 | One reader, 29 cases | Yes, then corrected | 0 | Python, agrees except on a refusal added later | Has none |
 | [loop-of-unglazed-collectors](components/loop-of-unglazed-collectors.yaml) | 2892, 2894–2897 | One reader, 10 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [pipes-inside-or-outside](components/pipes-inside-or-outside.yaml) | None with a number | One reader, 24 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [radiator-with-computers](components/radiator-with-computers.yaml) | 3134–3146 | One reader, 24 cases | Yes, then corrected | 0 | Python, agrees | Has none |

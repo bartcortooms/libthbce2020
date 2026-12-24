@@ -1,0 +1,338 @@
+id: boiler-with-computers
+title: Boiler that warms a hot water tank with computers
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.15.1 to 16.15.3, Eqs. 3147 to 3151
+  sheet: 16.15 C_GEN_Chaudière numérique et réchauffeur de boucle QB1
+summary: >
+  This boiler holds computers that work for others, over the internet. Water flows past their processors, takes up the heat and warms the lower part of a hot water tank. Another heater brings the water to its full temperature.
+  If the water that reaches the boiler is too warm, the computers cannot cool. They then work less, and above a second limit they stop.
+  The method calls the electricity of the computers free. Only what the router, the control boards and the pumps use counts for the building.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each tank, for all the equal boilers that warm this tank together. It is for the boiler QB1 of the maker Qarnot Computing only, for hot water shared by a building and never for the rooms (p. 1672). For the same boiler in a hot water loop see loop-heater-with-computers.
+  It is the main heater of the tank. tank-thermostat gives the heat that is asked, and exchanger-of-a-tank-heater the temperature, also for a boiler connected by pipes. Give the nominal power there as P_max, in W, for one boiler.
+  Then Q_fou_ecs goes into the tank with tank-zones, or with tank-warmed-through-pipes for a boiler connected by pipes, and Q_cons goes to tank-totals. Q_cef_3_50 is the same electricity for one tank. tank-totals counts it, so do not add it again.
+  The boiler gives only the base (p. 1671). The backup heater is a component of its own, for example joule-generator.
+  The boiler loses no heat to the rooms: the page says that the heat of the router and the boards is not recovered (p. 1674), and names no other loss.
+  W_non_compte is electricity that no result of the method contains. It is shown so that the balance can be followed. Do not add it to anything.
+  The equations have one temperature for all boilers. We keep that also for boilers in a row, one behind the other, although each would warm the water for the next.
+  Two marks in Table 397 (p. 1673) do not fit their own lists and have no effect here. Idfluide_aval has 3, the ground, for water. ID_En_Gen is described as the service, although its name stands for the kind of energy.
+  The sheet has no load of the boiler and no separate electricity of auxiliaries among its results (Table 397, p. 1674).
+
+constants:
+  W_per_kW: { unit: W/kW, value: '1000', eq: '3147', page: 1674, meaning: 'the 1000 in the equation' }
+  coef_2_3: { unit: '1', value: '2.3', eq: '3151', page: 1675, meaning: 'factor in the equation, without a name there. With the chosen reading it has no effect. The name is ours' }
+  theta_plafond: { unit: degC, value: '100', table: '397', page: 1673, meaning: 'highest value that the table allows for both temperatures. The name is ours' }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The equations print a power and give its unit as Wh' }
+
+inputs:
+  Q_req_ecs: { unit: Wh, from: [tank-thermostat.Q_req_sto_base, exchanger-of-a-tank-heater.Q_req], take: one, run: { exchanger-of-a-tank-heater: base }, only_with: main-heater, meaning: 'heat asked of these boilers in this hour. Table 397 (p. 1673) gives the unit W, for a power over one hour' }
+  theta_aval: { unit: degC, from: exchanger-of-a-tank-heater, run: base, only_with: main-heater, meaning: 'temperature downstream of the boiler, on the side of the tank. See the reading temperature-that-counts' }
+  en_service: { unit: '1', from: tank-thermostat, only_with: main-heater, meaning: '1 in an hour in which the heater of the tank may work, 0 if it is switched off. tank-thermostat always gives 1, see its reading days-without-hot-water. The name is ours. See the reading heater-that-is-switched-off' }
+  R_dim: { unit: '1', meaning: 'number of equal boilers that warm this one tank, a whole number. The component does not check that' }
+  P_nom_chaudiere: { unit: kW, meaning: 'nominal heating power of one boiler. A module gives up to 3 kW (p. 1671), and a boiler has up to 4 modules (Figure 222, p. 1672). The equations do not check that' }
+  P_aux_electronique: { unit: W, meaning: 'electric power of the router and the control boards of one boiler, whose heat is not recovered (p. 1674). See the reading auxiliaries-of-several-boilers' }
+  P_aux_circulation: { unit: W, meaning: 'electric power of the pumps that one boiler needs to work (p. 1674), 0 without any. A pump that another component counts already does not belong here' }
+  theta_max_Pmax: { unit: degC, meaning: 'highest temperature downstream at which the boiler gives its nominal power' }
+  theta_max: { unit: degC, meaning: highest temperature downstream at which the boiler works }
+  alpha_Pfou: { unit: W/K, meaning: 'slope of the line for the power of one boiler between the two temperatures, printed αPfou_QB-1. Normally negative. Table 397 also allows a positive one, and Table 398 (p. 1676) does not. Table 397 prints its unit as W.°C. See the reading line-of-several-boilers' }
+  beta_Pfou: { unit: W, meaning: 'the same line at 0 °C, printed βPfou_QB-1' }
+
+equations:
+  mode: { unit: choice, one_of: [full-power, reduced, stopped], basis: 'The three conditions on p. 1674. The words are ours', is: "'full-power' if theta_aval <= theta_max_Pmax else ('reduced' if theta_aval <= theta_max else 'stopped')", meaning: 'how the computers work at this temperature. See the reading at-the-two-limits' }
+  P_ligne: { unit: W, eq: '3148', page: 1674, is: alpha_Pfou * theta_aval + beta_Pfou, meaning: 'value of the line, printed Pfou. It counts only between the two temperatures. The name is ours. See the reading line-of-several-boilers' }
+  P_reste: { unit: W, basis: 'Ours, for the reading line-is-power-or-loss', is: P_ligne, meaning: 'power that is left by the line' }
+  P_reduite: { unit: W, basis: 'Ours, for the reading line-without-bounds', is: P_reste, meaning: 'power of the boilers between the two temperatures' }
+  P_fou: { unit: W, eq: '3147, 3148, 3149', page: 1674, is: "P_nom_chaudiere * R_dim * W_per_kW if mode == 'full-power' else (P_reduite if mode == 'reduced' else 0)", meaning: 'heating power that the boilers have at this temperature. It is an energy in Wh over one hour, as the page prints it' }
+  Q_fou_ecs: { unit: Wh, basis: 'Table 397, p. 1674, with Eq. 3155, p. 1678, which prints it for the loop', is: 'min(Q_req_ecs, P_fou * one_hour)', meaning: 'heat that the boilers give the tank. See the reading heat-that-nobody-asks-for' }
+  Q_rest: { unit: Wh, basis: 'Table 397, p. 1674, with Eq. 3155, p. 1678', is: 'max(0, Q_req_ecs - P_fou * one_hour)', meaning: 'heat that is still missing, printed Qaux. The thermostat asks for it again in the next hour, and the backup may give it' }
+  P_aux: { unit: W, eq: '3150', page: 1674, is: P_aux_electronique + P_aux_circulation, meaning: electric power of the auxiliaries of all boilers }
+  marche: { unit: '1', basis: 'Ours, for the reading heater-that-is-switched-off', is: '1', meaning: '1 if the auxiliaries count in this hour' }
+  Q_aux: { unit: Wh, eq: '3151', page: 1675, is: P_aux * one_hour if marche == 1 else 0, meaning: 'electricity of the auxiliaries of all boilers, the part Paux of the equation. The name is ours. See the reading auxiliaries-at-rest' }
+  Q_cons: { unit: Wh, eq: '3151', page: 1675, is: coef_2_3 * Q_aux, meaning: 'electricity that counts for the building. See the reading factor-of-primary-energy' }
+  Q_cef_3_50: { unit: Wh, basis: 'Table 397, p. 1674', is: Q_cons, meaning: 'the same as electricity for hot water, printed Qcef_ecs(id_engen): 3 is hot water and 50 is electricity' }
+  W_non_compte: { unit: Wh, basis: 'Ours, from the first sentence on p. 1675', is: Q_fou_ecs, meaning: 'electricity of the computers that counts nowhere: at least as much as the heat that they gave. The sheet gives no losses of their supply. See the reading who-pays-for-the-computing' }
+
+outputs: [P_fou, Q_fou_ecs, Q_rest, Q_cons, Q_cef_3_50, W_non_compte]
+
+readings:
+  factor-of-primary-energy:
+    kind: contradiction
+    question: Does the electricity of the auxiliaries count 2.3 times?
+    where: Eq. 3151, p. 1675, against Table 397, p. 1674, and Table 333 with Eq. 2426, pp. 1371 and 1372
+    options:
+      once:
+        says: No. It counts as it is. The factor of primary energy comes later, for the whole building.
+        sets:
+          Q_cons: Q_aux
+      as-printed:
+        says: 'Yes, 2.3 times. The building then multiplies it by 2.3 again.'
+        effect: as-printed
+    chosen: once
+    because: >
+      Reason A. Table 397 calls the result a consumption in final energy. The factor that turns electricity into primary energy is 2.3 (Table 333), and Eq. 2426 applies it to the final energy of the building. With Eq. 3151 as printed it would count twice, 5.29 in all. Equation 3157 gives the same auxiliaries of the same boiler in a loop without a factor, and calls the result final energy too (p. 1678). Sheet 16.23, which also warms a tank with waste heat, prints Qcons = Paux (Eq. 3372, p. 1835).
+      Against it, the factor is printed clearly, and no sentence explains it.
+    status: No official answer known. The table and the second half of the sheet support the choice.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-printed
+      against: 'Eq. 3151 (p. 1675) clearly prints the factor 2.3.'
+  line-of-several-boilers:
+    kind: contradiction
+    question: Is the line for the reduced power that of one boiler, or of all boilers together?
+    where: Eq. 3148, p. 1674, against Eq. 3147 and Table 397, p. 1673
+    options:
+      of-one-boiler:
+        says: Of one boiler. It is multiplied by their number.
+        sets:
+          P_ligne: R_dim * (alpha_Pfou * theta_aval + beta_Pfou)
+      of-all-boilers:
+        says: Of all together, as printed. Whoever enters the two numbers must have multiplied them.
+        effect: as-printed
+    chosen: of-one-boiler
+    because: >
+      Reason A. Table 397 defines the line as the loss of power between the temperature up to which one boiler gives its nominal power and the one at which it stops. Equation 3147 multiplies that power by the number of boilers. Without the number in Eq. 3148, two boilers would drop to about the power of one as soon as the water is a little above the first limit.
+      Against it, the equation is printed without the number twice (also Eq. 3153, p. 1678), and the table does not say for how many boilers the two numbers are.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: of-all-boilers
+      against: 'Eq. 3148 (p. 1674) prints the line without the number of boilers, right below an equation that has it.'
+  auxiliaries-of-several-boilers:
+    kind: contradiction
+    question: Is the power of the auxiliaries that of one boiler, or of all boilers together?
+    where: Eqs. 3150 and 3151, pp. 1674 and 1675, against Table 397, p. 1673
+    options:
+      of-one-boiler:
+        says: Of one boiler. It is multiplied by their number.
+        sets:
+          P_aux: R_dim * (P_aux_electronique + P_aux_circulation)
+      of-all-boilers:
+        says: Of all together, as the equations print.
+        effect: as-printed
+    chosen: of-one-boiler
+    because: >
+      Reason A. Table 397 defines Paux_chaudière as the power of the auxiliaries of one boiler, and Table 398 (p. 1676) does so again for the loop. The radiator of the same maker multiplies its standby power by the number of radiators (Eq. 3134, p. 1668), and sheet 8.20 the auxiliaries of a heater that burns fuel by the number of heaters (Eq. 1167, p. 726).
+      Against it, Eq. 3150 prints Paux without the word chaudière, and several boilers may share one router.
+    status: No official answer known. The table supports the choice.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: of-all-boilers
+      against: 'Eqs. 3150 and 3151 (pp. 1674 and 1675) print the auxiliaries without the number of boilers.'
+  at-the-two-limits:
+    kind: wording
+    question: Which equation counts at exactly one of the two temperatures, where two conditions hold at once?
+    where: The three conditions on p. 1674
+    options:
+      the-first-that-holds:
+        says: The first one on the page. The boiler has its full power at the first limit, and still works at the second.
+      the-last-that-holds:
+        says: The last one. The line counts at the first limit, and the boiler stops at the second.
+        sets:
+          mode: "'full-power' if theta_aval < theta_max_Pmax else ('reduced' if theta_aval < theta_max else 'stopped')"
+    chosen: the-first-that-holds
+    because: Table 397 calls the first temperature the highest at which the boiler gives its nominal power, and the second the highest at which it works. The sentence under the third condition speaks of water above the limit.
+    status: The text itself settles it.
+  line-is-power-or-loss:
+    kind: wording
+    question: Does the line give the power that is left, or the power that is lost?
+    where: Eq. 3148, p. 1674, against the names of its two numbers
+    options:
+      power-that-is-left:
+        says: The power that is left.
+      power-that-is-lost:
+        says: The loss. It is taken off the nominal power.
+        sets:
+          P_reste: P_nom_chaudiere * R_dim * W_per_kW - P_ligne
+    chosen: power-that-is-left
+    because: >
+      The equation has the power on its left side. Table 398 (p. 1676) allows only a slope of 0 or below and a height of 0 or above, so the line falls as the water gets warmer, as a power does and a loss does not.
+      Against it, the tables call it a function of the loss of power, and Table 397 (p. 1673) also allows a positive slope.
+    status: The text itself settles it.
+  line-without-bounds:
+    kind: gap
+    question: What is the power if the line falls below 0 before the second limit, or lies above the nominal power?
+    where: Eq. 3148, p. 1674
+    options:
+      at-least-0:
+        says: '0 below 0. Above the nominal power the line counts as it is entered.'
+        sets:
+          P_reduite: max(0, P_reste)
+      as-printed:
+        says: The line, always. Below 0 the boiler would take heat out of the tank.
+        effect: as-printed
+      between-0-and-nominal:
+        says: Never below 0 and never above the nominal power.
+        sets:
+          P_reduite: min(P_nom_chaudiere * R_dim * W_per_kW, max(0, P_reste))
+    chosen: at-least-0
+    because: >
+      Reason C for the lower bound: computers cannot take heat out of water that cools them, and Table 397 starts the heat at 0. No bound is printed. A power a little above the nominal one is not impossible, so the print stays there, though the page speaks of a loss of power.
+      Both happen only if the entered line does not fit the two limits.
+    status: No official answer known.
+  heat-that-nobody-asks-for:
+    kind: gap
+    question: Do the computers go on and give their heat when less is asked, or nothing?
+    where: Table 397, p. 1674, and pp. 1671 to 1675, with Eq. 3155, p. 1678
+    options:
+      never:
+        says: No. The boiler gives no more than what is asked.
+      always:
+        says: Yes. It gives all of its power in every hour.
+        sets:
+          Q_fou_ecs: P_fou * one_hour * en_service
+    chosen: never
+    because: >
+      No equation of this half of the sheet uses the demand. Table 397 lists it as an input, and as a result the heat that is still missing because it exceeds the greatest power, so the demand is compared with the power. Equation 3155 prints that comparison for the loop, and p. 1674 calls the power the heat that is available. The general sheet stops a heater of a tank at the setpoint.
+      Sheet 16.23 limits its waste heat to the demand of the tank too (Eq. 3366, p. 1834).
+      Against it, p. 1672 wants the boiler to work continuously for the base of the need. That is an aim for the design: the text does not say where such heat would go.
+    status: No official answer known.
+  auxiliaries-at-rest:
+    kind: gap
+    question: Do the auxiliaries count in an hour in which the boiler gives no heat, because nothing is asked or the water is too warm?
+    where: Eq. 3151, p. 1675, with pp. 1672 and 1674
+    options:
+      every-hour:
+        says: Yes, in every hour in which the boiler is not switched off.
+      only-while-it-heats:
+        says: No. They count only in an hour with heat.
+        sets:
+          Q_aux: 'P_aux * one_hour if marche == 1 and Q_fou_ecs > 0 else 0'
+      in-proportion:
+        says: They count for the part of the hour that the boilers need for the heat they give.
+        sets:
+          Q_aux: 'P_aux * Q_fou_ecs / P_fou if marche == 1 and P_fou > 0 else 0'
+    chosen: every-hour
+    because: >
+      The equation has no condition, and the boiler is meant to work continuously (p. 1672). The radiator of the same maker counts its router and sensors without a demand too (p. 1669), and sheet 16.23 the electricity of its pump and control (p. 1834).
+      Against it, p. 1674 says that the supplies are switched off when the water is too warm. That sentence is about the servers.
+      For the third option, p. 1674 wants the power of the pumps at its real contribution. Against it, the sheet gives no load to share by.
+    status: No official answer known.
+  heater-that-is-switched-off:
+    kind: gap
+    question: Do the auxiliaries count while the boiler is switched off, for example in the holidays of a school?
+    where: Eq. 3151, p. 1675, with pp. 674 and 678
+    options:
+      nothing:
+        says: No. A heater that is switched off uses nothing.
+        sets:
+          marche: en_service
+      every-hour-of-the-year:
+        says: Yes. The router stays on.
+        effect: as-printed
+    chosen: nothing
+    because: >
+      Pages 674 and 678 switch the heaters for hot water off outside its period, and a heater that is not called gives no results. The radiator of the same maker is treated in the same way outside its season (sheet 16.14).
+      It has no effect as long as the heater of a tank is never switched off, which is the chosen option of days-without-hot-water in tank-thermostat. Against it, Eq. 3151 has no condition.
+    status: No official answer known.
+  standby-as-an-auxiliary:
+    kind: gap
+    question: Is the electricity of the auxiliaries also given as Waux,pro, the auxiliaries of a heater?
+    where: Table 397, p. 1674, with pp. 659, 675 and 1163
+    options:
+      'no':
+        says: No. It is in Qcons only. Pass 0 for the auxiliaries.
+      'yes':
+        says: Yes. It is given once more as Waux,pro.
+        effect: elsewhere
+        in: tank-totals
+    chosen: 'no'
+    because: >
+      The sheet lists no Waux,pro among its results, although p. 675 expects one of every heater. Equation 3151 makes it the whole of Qcons. Equation 1960 (p. 1163) adds Qcons and Waux,pro of the heater of a tank, so it would count twice. Sheet 16.23 is built in the same way and prints Waux,pro = 0 (Eq. 3377, p. 1835).
+      Against it, p. 659 describes Qcons as the energy without the auxiliaries of the heater.
+    status: No official answer known.
+  who-pays-for-the-computing:
+    kind: gap
+    question: Is the electricity of the computers part of any use of the building, for example when it has solar panels?
+    where: Pages 1674 and 1675, with Eqs. 2518, 2519 and 2527, pp. 1392 and 1394
+    options:
+      nowhere:
+        says: No. It is in no use, no import and no own use of solar electricity.
+      own-use-of-the-panels:
+        says: 'It is free for the hot water, but solar electricity that it takes counts as used on the spot.'
+        effect: elsewhere
+        in: own-electricity-of-a-building
+    chosen: nowhere
+    because: >
+      Page 1675 says that the heat of the computers must not be counted, and p. 1674 calls their electricity free. Equations 2518 and 2519 add up the uses of the building and the plug loads, and Eq. 2527 compares the panels with that sum.
+      Against it, the computers stand in the building, and neither sheet names the other.
+    status: No official answer known.
+  cut-off-of-the-internet:
+    kind: gap
+    question: Does a thousandth of the computing count, for the time without internet, as for the radiator with computers?
+    where: Page 1675, against p. 1664 and Eq. 3146, p. 1670, of sheet 16.14
+    options:
+      'no':
+        says: No. Only the auxiliaries count.
+      'yes':
+        says: Yes, a thousandth of the electricity of the computers.
+        sets:
+          Q_aux: 'P_aux * one_hour * marche + 0.001 * Q_fou_ecs'
+    chosen: 'no'
+    because: This sheet says that only the auxiliaries count, and has no such number in its tables. Sheet 16.14 prints the number for that radiator only, as what its processors use while the connection is lost (pp. 1668 and 1670).
+    status: The text itself settles it.
+  temperature-that-counts:
+    kind: wording
+    question: Which temperature decides whether the computers still cool?
+    where: θaval in Table 397, p. 1673, against the sentences on p. 1674
+    options:
+      downstream-of-the-heater:
+        says: The temperature downstream, as for every other heater of a tank.
+      water-that-enters:
+        says: The temperature of the water that enters the boiler. With an exchanger or pipes it is lower than the mean of the water that comes and goes.
+        effect: elsewhere
+        in: caller
+    chosen: downstream-of-the-heater
+    because: >
+      The table, the three conditions and the equations all name the temperature downstream of the generator. For the heater of a tank sheet 9.13 calculates it (p. 1149); p. 671 leaves such heaters out of the common temperature of the generation. Against it, the sentences on p. 1674 speak of the water at the entry of the boiler.
+    status: The text itself settles it.
+
+domain:
+  - { require: Q_req_ecs >= 0, because: a heater is asked for heat and not for cold }
+  - { require: en_service == 0 or en_service == 1, because: it is an indicator }
+  - { require: en_service == 1 or Q_req_ecs == 0, because: nothing is asked of a heater that is switched off }
+  - { require: R_dim >= 1, because: 'Table 397 starts at one boiler (p. 1673)' }
+  - { require: P_nom_chaudiere >= 0, because: a power is not negative }
+  - { require: P_aux_electronique >= 0 and P_aux_circulation >= 0, because: a power is not negative }
+  - { require: theta_max_Pmax >= 0 and theta_max <= theta_plafond, because: 'the values that Table 397 allows (p. 1673)' }
+  - { require: theta_max_Pmax <= theta_max, because: the boiler cannot give its full power where it no longer works }
+  - { require: beta_Pfou >= 0, because: 'the lowest value in Table 397 (p. 1673)' }
+
+properties:
+  - name: the heat given and the heat left over make up the demand
+    zero: Q_req_ecs - Q_fou_ecs - Q_rest
+  - name: nobody is given heat that was not asked, nor more than the boilers have
+    true: Q_fou_ecs >= 0 and Q_fou_ecs <= Q_req_ecs and Q_fou_ecs <= P_fou * one_hour
+  - name: something is left over only if the boilers give all they have
+    true: Q_rest == 0 or Q_fou_ecs == P_fou * one_hour
+  - name: cool water leaves the full power
+    when: theta_aval <= theta_max_Pmax
+    zero: P_fou - W_per_kW * R_dim * P_nom_chaudiere
+  - name: water above the highest temperature gets no heat
+    when: theta_aval > theta_max
+    true: P_fou == 0 and Q_fou_ecs == 0 and Q_rest == Q_req_ecs
+  - name: only the auxiliaries count, whatever the boilers give
+    zero: Q_cons - en_service * R_dim * (P_aux_electronique + P_aux_circulation) * one_hour
+  - name: a boiler that is switched off gives and uses nothing
+    when: en_service == 0
+    true: Q_fou_ecs == 0 and Q_cons == 0 and W_non_compte == 0
+  - name: the hot water bears all that counts
+    zero: Q_cef_3_50 - Q_cons
+  - name: the computers turn all their electricity into heat for the water
+    zero: W_non_compte - Q_fou_ecs
+  - name: twice the boilers with twice the demand give twice of everything
+    scale: { by: '2', of: [Q_req_ecs, R_dim], grows: [P_fou, Q_fou_ecs, Q_rest, Q_cons, Q_cef_3_50, W_non_compte] }
+  - name: more demand never lowers the heat given or the heat left over
+    when: en_service == 1
+    rises: { by: '100', of: [Q_req_ecs], outputs: [Q_fou_ecs, Q_rest] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Next to the two temperatures the power can jump, if the entered line does not meet the nominal power or 0 there.

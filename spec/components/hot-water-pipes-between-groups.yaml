@@ -28,7 +28,7 @@ how_to_use: >
   makes up for them. The sheet of that system does not say whether that is meant: see the reading loop-with-a-heater of central-solar-tank.
   theta_entrant_prim_e goes to tank-draw and tank-zones for a tank behind the loop, in place of the cold water. See the reading flow-of-the-loop.
   A tank of heating water that makes hot water (sheet 9.12) does not use it. It warms the loop in a pass of its own, with Q_rechauf_boucle and theta_retour_prim_e: see tank-that-keeps-a-loop-warm.
-  Not here: networks that bring heating water to a small heat exchanger in each flat. They have sheets of their own (16.8, p. 1481, and 16.9, p. 1526). For the second see hot-water-substation-of-a-dwelling and pipes-to-the-hot-water-substations, for the first also heating-through-heat-modules, heat-modules-for-heating-and-hot-water and demand-of-the-heat-modules-by-service. A loop heater that is a digital boiler has one too (p. 1675).
+  Not here: networks that bring heating water to a small heat exchanger in each flat. They have sheets of their own (16.8, p. 1481, and 16.9, p. 1526). For the second see hot-water-substation-of-a-dwelling and pipes-to-the-hot-water-substations, for the first also heating-through-heat-modules, heat-modules-for-heating-and-hot-water and demand-of-the-heat-modules-by-service. A loop heater that is a boiler with computers has one too (p. 1675): run this component with a heater in the loop, and then loop-heater-with-computers, which replaces four results.
   A single pipe that neither goes round nor has a wire cannot be described. Type_reseau none ignores its losses.
 
 indexes:

@@ -1,0 +1,386 @@
+id: loop-heater-with-computers
+title: Heater with computers that keeps a hot water loop warm
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.15.1, 16.15.2 and 16.15.4, Eqs. 3152 to 3157
+  sheet: 16.15 C_GEN_Chaudière numérique et réchauffeur de boucle QB1
+summary: >
+  In a block of flats hot water goes round in a loop, so that nobody waits long for it. The loop loses heat all the time. A boiler that holds computers can make up for that: water flows past their processors and takes up the heat.
+  If the boiler is too weak, or the water too warm for the computers, the boiler room gives the rest.
+  The method calls the electricity of the computers free. Only what the router, the control boards and the pumps of the boiler use counts for the building.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for each loop that has such a boiler at its end, right after hot-water-pipes-between-groups. It is for the boiler QB1 of the maker Qarnot Computing only (p. 1675). For the same boiler at a tank see boiler-with-computers.
+  Give 1 for Is_rechauf_bcl_e and loop for Type_reseau in hot-water-pipes-between-groups. That component still gives the losses, the temperatures, the days with hot water, the shares of the groups and the electricity of the pump of the loop.
+  Four of its results are replaced by those from here: Q_w_prim_e, W_rechauffe, theta_entrant_prim_e and Q_rechauf_boucle. There they are for an electric heater that always makes up for all losses.
+  Q_w_prim_e is what the generation is asked for. W_rechauffe belongs to the generation that supplies the loop (Eq. 1057, p. 688).
+  Not for a loop behind a central solar tank with a heater in every flat (sheet 9.17): central-solar-tank calculates the heat for the loop itself and does not know what this boiler leaves over. That limit is ours: Table 398 (p. 1675) lists the temperature of the central tank for this very case, as sheet 9.8 does, and does not say how the two sheets fit together.
+  W_non_compte is electricity that no result of the method contains. It is shown so that the balance can be followed. Do not add it to anything.
+  The heat reaches the loop through a heat exchanger (p. 1678), although p. 1671 has the water flow through the boiler itself. The page gives no efficiency for it, so nothing is lost there. The equations have one temperature for all boilers. We keep that also for boilers in a row, although each would warm the water for the next.
+  Without such a boiler (Isrechauf_bcl-e = 0 in Table 398) sheet 9.8 holds as it is, and this component does not run.
+  Table 398 (pp. 1675 to 1677) also lists most of what sheet 9.8 calculates. Only what differs is here. On p. 1676 the table prints kW for both temperatures, and it names three rows θmax: the last two are the slope and the height of the line. It lists Qrest among the entered values, but Eq. 3155 calculates it. Equation 3152 prints PPfou for Pfou.
+
+indexes:
+  ds_e: 'one hot water network inside a group that the loop supplies, as in hot-water-pipes-between-groups'
+
+constants:
+  W_per_kW: { unit: W/kW, value: '1000', eq: '3152', page: 1678, meaning: 'the 1000 in the equation' }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The equations print a power and give its unit as Wh' }
+
+inputs:
+  Q_w_2nd_e: { unit: Wh, per: ds_e, from: hot-water-pipes-of-a-group, collect: { each: emitter }, meaning: 'heat that the network of the group asks for in this hour, with its own losses, the same as in hot-water-pipes-between-groups' }
+  phi_pertes_vc_prim_e: { unit: Wh, from: hot-water-pipes-between-groups, meaning: heat that the loop loses inside the heated volume }
+  phi_pertes_hvc_prim_e: { unit: Wh, from: hot-water-pipes-between-groups, meaning: heat that the loop loses outside the heated volume }
+  theta_depart_prim_e: { unit: degC, from: hot-water-pipes-between-groups, meaning: temperature of the water that leaves the generation }
+  theta_moy_prim_e: { unit: degC, from: hot-water-pipes-between-groups, meaning: 'mean temperature of the water in the loop. See the reading temperature-that-counts' }
+  theta_retour_prim_e: { unit: degC, from: hot-water-pipes-between-groups, meaning: 'temperature of the water that comes back, before the boiler. It may be below that of the cold water, and theta_entrant_prim_e then too. See the reading rest-of-the-loop-at-the-tank' }
+  theta_cw: { unit: degC, from: outdoor-climate, meaning: temperature of the cold water }
+  id_encl: { unit: '1', from: hot-water-pipes-between-groups, meaning: '1 on a day on which at least one of the networks of the groups works, otherwise 0. See the reading heater-that-is-switched-off' }
+  R_dim: { unit: '1', meaning: 'number of equal boilers in this loop, a whole number. The component does not check that' }
+  P_nom_chaudiere: { unit: kW, meaning: 'nominal heating power of one boiler. See P_nom_chaudiere in boiler-with-computers' }
+  P_aux_electronique: { unit: W, meaning: 'electric power of the router and the control boards of one boiler (p. 1674). See the readings auxiliaries-of-several-boilers and unit-of-the-auxiliaries' }
+  P_aux_circulation: { unit: W, meaning: 'electric power of the pumps that one boiler needs beside the pump of the loop, 0 without any. See the reading pump-of-the-loop' }
+  theta_max_Pmax: { unit: degC, meaning: 'highest temperature at which the boiler gives its nominal power' }
+  theta_max: { unit: degC, meaning: highest temperature at which the boiler works }
+  alpha_Pfou: { unit: W/K, meaning: 'slope of the line for the power of one boiler between the two temperatures, printed αPfou_QB-1. 0 or negative (Table 398, p. 1676); for a boiler at a tank Table 397 also allows a positive one. See the reading line-of-several-boilers' }
+  beta_Pfou: { unit: W, meaning: 'the same line at 0 °C, printed βPfou_QB-1' }
+
+equations:
+  theta_ref: { unit: degC, basis: 'The three conditions on p. 1678. The name is ours', is: theta_moy_prim_e, meaning: 'temperature that decides whether the computers still cool. See the reading temperature-that-counts' }
+  mode: { unit: choice, one_of: [full-power, reduced, stopped], basis: 'The three conditions on p. 1678. The words are ours', is: "'full-power' if theta_ref <= theta_max_Pmax else ('reduced' if theta_ref <= theta_max else 'stopped')", meaning: 'how the computers work at this temperature. See the reading at-the-two-limits' }
+  P_ligne: { unit: W, eq: '3153', page: 1678, is: alpha_Pfou * theta_ref + beta_Pfou, meaning: 'value of the line, printed Pfou. It counts only between the two temperatures. The name is ours. See the reading line-of-several-boilers' }
+  P_reste: { unit: W, basis: 'Ours, for the reading line-is-power-or-loss', is: P_ligne, meaning: 'power that is left by the line' }
+  P_reduite: { unit: W, basis: 'Ours, for the reading line-without-bounds', is: P_reste, meaning: 'power of the boilers between the two temperatures' }
+  P_fou: { unit: W, eq: '3152, 3153, 3154', page: 1678, is: "P_nom_chaudiere * R_dim * W_per_kW if mode == 'full-power' else (P_reduite if mode == 'reduced' else 0)", meaning: 'heating power that the boilers have at this temperature. It is an energy in Wh over one hour, as the page prints it' }
+  Q_req: { unit: Wh, basis: 'The sentences on p. 1678, with Qrest in Table 398, p. 1676', is: 'max(0, phi_pertes_vc_prim_e + phi_pertes_hvc_prim_e)', meaning: 'heat asked of the boilers, printed Qreq(h) and defined nowhere: what the loop loses. 0 if the loop takes in heat. See the reading heat-asked-of-the-loop-heater' }
+  Q_rest: { unit: Wh, eq: '3155', page: 1678, is: 'max(0, Q_req - P_fou * one_hour)', meaning: 'part of the losses that the generation must supply' }
+  Q_fou: { unit: Wh, basis: 'Ours, from Eq. 3155, p. 1678', is: Q_req - Q_rest, meaning: 'heat that the boilers give the loop. See the reading heat-that-nobody-asks-for' }
+  Q_2nd_total: { unit: Wh, eq: '3156', page: 1678, is: 'sum_over(ds_e, Q_w_2nd_e)', meaning: 'the sum in the equation. The name is ours' }
+  Q_w_prim_e: { unit: Wh, eq: '3156', page: 1678, is: Q_rest + Q_2nd_total, meaning: 'heat that the shared network asks of the generation. It takes the place of the result of Eq. 1752, pp. 1081 and 1082' }
+  Q_rechauf_boucle: { unit: Wh, basis: 'Table 286, p. 1125, with Eq. 3156', is: Q_rest, meaning: 'the part of Q_w_prim_e that the generation gives to the loop, printed Qwrechauboucle' }
+  P_aux: { unit: W, eq: '3157', page: 1678, is: P_aux_electronique + P_aux_circulation, meaning: 'electric power of the auxiliaries of all boilers. The sum in brackets is that of Eq. 3150, p. 1674' }
+  marche: { unit: '1', basis: 'Ours, for the reading heater-that-is-switched-off', is: '1', meaning: '1 if the auxiliaries count in this hour' }
+  W_rechauffe: { unit: Wh, eq: '3157', page: 1678, is: P_aux * one_hour if marche == 1 else 0, meaning: 'electricity of the boilers that counts, printed Wrechauf_prim_e. See the reading auxiliaries-at-rest' }
+  W_non_compte: { unit: Wh, basis: 'Ours, from p. 1678', is: Q_fou, meaning: 'electricity of the computers that counts nowhere: at least as much as the heat that they gave. The sheet gives no losses of their supply. See the reading who-pays-for-the-computing' }
+  boucle_au_ballon: { unit: '1', basis: 'Ours, as in hot-water-pipes-between-groups', is: 1 if Q_rest > 0 and theta_depart_prim_e > theta_cw else 0, meaning: '1 if the generation still warms water of the loop' }
+  part_froide: { unit: Wh/K, basis: 'Vsoutiré,ECS of Eq. 1951, p. 1159, times the heat that warms one litre by one kelvin', is: Q_2nd_total / (theta_depart_prim_e - theta_cw) if boucle_au_ballon == 1 else 0, meaning: 'cold water that replaces what the homes drew. The name is ours' }
+  part_boucle: { unit: Wh/K, basis: 'qvboucleECS of Eq. 1951, p. 1159, in the same form', is: Q_rest / (theta_depart_prim_e - theta_retour_prim_e), meaning: 'water of the loop that the boilers did not warm. The name is ours. See the reading rest-of-the-loop-at-the-tank' }
+  theta_entrant_prim_e: { unit: degC, basis: 'Eq. 1951, p. 1159, which hot-water-pipes-between-groups has for other loops', is: (part_froide * theta_cw + part_boucle * theta_retour_prim_e) / (part_froide + part_boucle) if boucle_au_ballon == 1 else theta_cw, meaning: 'temperature of the water that enters a tank behind the loop, printed θentrant,ECS' }
+
+outputs: [P_fou, Q_fou, Q_rest, Q_w_prim_e, W_rechauffe, theta_entrant_prim_e, Q_rechauf_boucle, W_non_compte]
+
+readings:
+  line-of-several-boilers:
+    kind: contradiction
+    question: Is the line for the reduced power that of one boiler, or of all boilers together?
+    where: Eq. 3153, p. 1678, against Eq. 3152 and Table 398, p. 1676
+    options:
+      of-one-boiler:
+        says: Of one boiler. It is multiplied by their number.
+        sets:
+          P_ligne: R_dim * (alpha_Pfou * theta_ref + beta_Pfou)
+      of-all-boilers:
+        says: Of all together, as printed. Whoever enters the two numbers must have multiplied them.
+        effect: as-printed
+    chosen: of-one-boiler
+    because: >
+      Reason A. Table 398 defines the line as the loss of power between the temperature up to which one boiler gives its nominal power and the one at which it stops. Equation 3152 multiplies that power by the number of boilers. Without the number in Eq. 3153, two boilers would drop to about the power of one as soon as the water is a little above the first limit.
+      Against it, the equation is printed without the number twice (also Eq. 3148, p. 1674), and the table does not say for how many boilers the two numbers are.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: of-all-boilers
+      against: 'Eq. 3153 (p. 1678) prints the line without the number of boilers, right below an equation that has it.'
+  auxiliaries-of-several-boilers:
+    kind: contradiction
+    question: Is the power of the auxiliaries that of one boiler, or of all boilers together?
+    where: Eq. 3157, p. 1678, against Table 398, p. 1676
+    options:
+      of-one-boiler:
+        says: Of one boiler. It is multiplied by their number.
+        sets:
+          P_aux: R_dim * (P_aux_electronique + P_aux_circulation)
+      of-all-boilers:
+        says: Of all together, as the equation prints.
+        effect: as-printed
+    chosen: of-one-boiler
+    because: >
+      Reason A. Table 398 defines Paux_chaudière as the power of the auxiliaries of one boiler, and Table 397 (p. 1673) does so too for the tank. The sentence above Eq. 3157 speaks of the auxiliaries of the system. The radiator of the same maker multiplies its standby power by the number of radiators (Eq. 3134, p. 1668), and sheet 8.20 the auxiliaries of a heater that burns fuel by the number of heaters (Eq. 1167, p. 726).
+      Against it, the equation is printed clearly, and several boilers may share one router.
+    status: No official answer known. The table supports the choice.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: of-all-boilers
+      against: 'Eq. 3157 (p. 1678) prints the auxiliaries without the number of boilers.'
+  unit-of-the-auxiliaries:
+    kind: contradiction
+    question: Is the power of the auxiliaries in watts or in kilowatts?
+    where: Table 398, p. 1676, against Table 397, p. 1673, and Eqs. 3150 and 3157
+    options:
+      watts:
+        says: In watts.
+      kilowatts:
+        says: In kilowatts. Multiply by 1000 before passing it.
+        effect: elsewhere
+        in: caller
+    chosen: watts
+    because: Table 397 and Eq. 3150 give W for the same quantity. Equation 3157 sets it equal to a result in Wh, without the 1000 of Eq. 3152. Table 398 prints kW for the two temperatures below it as well.
+    status: The text itself settles it for the formula. Whoever reads the power from a file must check its unit there.
+  at-the-two-limits:
+    kind: wording
+    question: Which equation counts at exactly one of the two temperatures, where two conditions hold at once?
+    where: The three conditions on p. 1678
+    options:
+      the-first-that-holds:
+        says: The first one on the page. The boiler has its full power at the first limit, and still works at the second.
+      the-last-that-holds:
+        says: The last one. The line counts at the first limit, and the boiler stops at the second.
+        sets:
+          mode: "'full-power' if theta_ref < theta_max_Pmax else ('reduced' if theta_ref < theta_max else 'stopped')"
+    chosen: the-first-that-holds
+    because: Table 398 calls the first temperature the highest at which the boiler gives its nominal power, and the second the highest at which it works. The sentence under the third condition speaks of water above the limit.
+    status: The text itself settles it.
+  line-is-power-or-loss:
+    kind: wording
+    question: Does the line give the power that is left, or the power that is lost?
+    where: Eq. 3153, p. 1678, against the names of its two numbers
+    options:
+      power-that-is-left:
+        says: The power that is left.
+      power-that-is-lost:
+        says: The loss. It is taken off the nominal power.
+        sets:
+          P_reste: P_nom_chaudiere * R_dim * W_per_kW - P_ligne
+    chosen: power-that-is-left
+    because: >
+      The equation has the power on its left side. Table 398 (p. 1676) allows only a slope of 0 or below and a height of 0 or above, so the line falls as the water gets warmer, as a power does and a loss does not.
+      Against it, the tables call it a function of the loss of power, and Table 397 (p. 1673) also allows a positive slope.
+    status: The text itself settles it.
+  line-without-bounds:
+    kind: gap
+    question: What is the power if the line falls below 0 before the second limit, or lies above the nominal power?
+    where: Eq. 3153, p. 1678
+    options:
+      at-least-0:
+        says: '0 below 0. Above the nominal power the line counts as it is entered.'
+        sets:
+          P_reduite: max(0, P_reste)
+      as-printed:
+        says: The line, always. Below 0 the boiler would take heat out of the loop.
+        effect: as-printed
+      between-0-and-nominal:
+        says: Never below 0 and never above the nominal power.
+        sets:
+          P_reduite: min(P_nom_chaudiere * R_dim * W_per_kW, max(0, P_reste))
+    chosen: at-least-0
+    because: >
+      Reason C for the lower bound: computers cannot take heat out of water that cools them. No bound is printed. A power a little above the nominal one is not impossible, so the print stays there, though the page speaks of a loss of power.
+      Both happen only if the entered line does not fit the two limits.
+    status: No official answer known.
+  temperature-that-counts:
+    kind: contradiction
+    question: Which temperature decides whether the computers still cool?
+    where: The three conditions and Eq. 3153, p. 1678, against the sentences between them
+    options:
+      mean-of-the-loop:
+        says: The mean temperature of the loop.
+      water-that-comes-back:
+        says: The temperature of the water that comes back, 2.5 K lower.
+        sets:
+          theta_ref: theta_retour_prim_e
+    chosen: mean-of-the-loop
+    because: >
+      All three conditions and the equation print it. Against it, the boiler stands at the end of the loop (p. 1675), and the sentences speak of the water at the entry of the boiler. The mean is a simplification that breaks no balance.
+    status: The text itself settles it.
+  heat-asked-of-the-loop-heater:
+    kind: gap
+    question: What is asked of the boiler in the loop?
+    where: Qreq(h) in Eq. 3155, p. 1678
+    options:
+      losses-of-the-loop:
+        says: What the loop loses in this hour, and 0 if it takes in heat.
+      losses-and-draws:
+        says: The losses and the demand of the groups together.
+        sets:
+          Q_req: max(0, phi_pertes_vc_prim_e + phi_pertes_hvc_prim_e) + sum_over(ds_e, Q_w_2nd_e)
+    chosen: losses-of-the-loop
+    because: >
+      No table defines this Qreq. Page 1678 says that the boiler makes up for the losses of the loop, and Table 398 calls the rest the energy still needed to make up for them. Equation 3156 adds the whole demand of the groups to the rest, so with the second option it would count twice. Equation 1746 (p. 1080) gives the same losses to an electric heater in the loop.
+    status: The text itself settles it.
+  heat-that-nobody-asks-for:
+    kind: gap
+    question: Do the computers go on and give their heat when less is asked, or nothing?
+    where: Page 1678, with p. 1672
+    options:
+      never:
+        says: No. The boiler gives no more than the loop loses.
+      always:
+        says: Yes. The loop, and then the tank, would get all of its power.
+        effect: not-calculated
+    chosen: never
+    because: >
+      Page 1678 says that the boiler makes up for the losses, and Eq. 3155 keeps the rest at 0 when the power is higher, so heat beyond that would show up nowhere.
+      Against it, p. 1672 wants the boiler to work continuously. That is an aim for the design: the text does not say where such heat would go.
+    status: The text itself settles it.
+  auxiliaries-at-rest:
+    kind: gap
+    question: Do the auxiliaries count in an hour in which the boiler gives no heat, because the loop loses nothing or the water is too warm?
+    where: Eq. 3157, p. 1678, with p. 1672
+    options:
+      every-hour:
+        says: Yes, in every hour of a day with hot water.
+      only-while-it-heats:
+        says: No. They count only in an hour with heat.
+        sets:
+          W_rechauffe: 'P_aux * one_hour if marche == 1 and Q_fou > 0 else 0'
+      in-proportion:
+        says: They count for the part of the hour that the boilers need for the heat they give.
+        sets:
+          W_rechauffe: 'P_aux * Q_fou / P_fou if marche == 1 and P_fou > 0 else 0'
+    chosen: every-hour
+    because: >
+      The equation has no condition, and the boiler is meant to work continuously (p. 1672). The radiator of the same maker counts its router and sensors without a demand too (p. 1669).
+      Against it, p. 1678 says that the supplies are switched off when the water is too warm. That sentence is about the servers.
+      For the third option, p. 1674 wants the power of the pumps at its real contribution. Against it, the sheet gives no load to share by.
+    status: No official answer known.
+  heater-that-is-switched-off:
+    kind: contradiction
+    question: Do the auxiliaries count on days without hot water, in the holidays of a school?
+    where: Eq. 3157, p. 1678, against pp. 62 and 674
+    options:
+      nothing:
+        says: No. The network is stopped, and the boiler with it.
+        sets:
+          marche: id_encl
+      every-hour-of-the-year:
+        says: Yes, as printed.
+        effect: as-printed
+    chosen: nothing
+    because: >
+      Reason A. Page 62 stops the shared hot water network in the holidays of buildings for teaching, and p. 674 switches the heaters for hot water off then. An electric heater in the loop uses nothing on such days, because the losses are 0 (Eqs. 1744 and 1746, p. 1080). The radiator of the same maker is treated in the same way outside its season (sheet 16.14).
+      Against it, Eq. 3157 has no condition, and the pump of a loop without control goes on (Eq. 1748, p. 1081). It has an effect only if every zone on the loop is a building for teaching.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: every-hour-of-the-year
+      against: 'Eq. 3157 (p. 1678) gives the power of the auxiliaries for every hour, without a condition.'
+  who-pays-for-the-computing:
+    kind: gap
+    question: Is the electricity of the computers part of any use of the building, for example when it has solar panels?
+    where: Page 1678, with Eqs. 2518, 2519 and 2527, pp. 1392 and 1394
+    options:
+      nowhere:
+        says: No. It is in no use, no import and no own use of solar electricity.
+      own-use-of-the-panels:
+        says: 'It is free for the hot water, but solar electricity that it takes counts as used on the spot.'
+        effect: elsewhere
+        in: own-electricity-of-a-building
+    chosen: nowhere
+    because: >
+      Page 1678 calls the electricity of the loop heater free, except for the auxiliaries. Equations 2518 and 2519 add up the uses of the building and the plug loads, and Eq. 2527 compares the panels with that sum.
+      Against it, the computers stand in the building, and neither sheet names the other.
+    status: No official answer known.
+  cut-off-of-the-internet:
+    kind: gap
+    question: Does a thousandth of the computing count, for the time without internet, as for the radiator with computers?
+    where: Page 1678, against p. 1664 and Eq. 3146, p. 1670, of sheet 16.14
+    options:
+      'no':
+        says: No. Only the auxiliaries count.
+      'yes':
+        says: Yes, a thousandth of the electricity of the computers.
+        sets:
+          W_rechauffe: P_aux * one_hour * marche + 0.001 * Q_fou
+    chosen: 'no'
+    because: This sheet says that only the auxiliaries count, and has no such number in its tables. Sheet 16.14 prints the number for that radiator only, as what its processors use while the connection is lost (pp. 1668 and 1670).
+    status: The text itself settles it.
+  pump-of-the-loop:
+    kind: gap
+    question: Is the pump of the loop one of the auxiliaries of the boiler?
+    where: Pcirc in Table 398, p. 1676, with Eq. 3150, p. 1674, and Eqs. 1747 and 1749, pp. 1080 and 1081
+    options:
+      counted-apart:
+        says: No. It counts with the shared pipes, as in every loop. Only a pump of the boiler itself belongs here.
+      part-of-the-boiler:
+        says: Yes. Pass its power here, and 0 to hot-water-pipes-between-groups.
+        effect: elsewhere
+        in: hot-water-pipes-between-groups
+    chosen: counted-apart
+    because: Table 398 lists the power of the pumps of the loop and the electricity of the auxiliaries of the shared pipes, both apart from the auxiliaries of the boiler. Counted here too, the same pump would count twice.
+    status: The text itself settles it.
+  rest-of-the-loop-at-the-tank:
+    kind: gap
+    question: How warm is the water that enters a tank if the boiler leaves a part of the losses to it?
+    where: Eq. 1951, p. 1159, with p. 1678
+    options:
+      only-the-part-left-over:
+        says: The part of the loop water that the boiler did not warm enters as it comes back, mixed with the cold water.
+      cold-water:
+        says: As cold as the water from the mains, as with every other heater in the loop.
+        sets:
+          theta_entrant_prim_e: theta_cw
+      all-water-of-the-loop:
+        says: All water of the loop passes through the tank, a little warmer after the boiler.
+        effect: not-calculated
+    chosen: only-the-part-left-over
+    because: >
+      Equation 1951 mixes the cold water with the water of the loop, and neither sheet names this case. With our choice the water that leaves the tank takes exactly the heat of Eq. 3156, as in hot-water-pipes-between-groups (its reading flow-of-the-loop). If the boiler gives nothing, the result is that of a loop without a heater, and if it gives everything, that of a loop with one.
+      The third option takes the same heat from the tank with more water. Page 1080 calls the flow of a loop constant, which speaks for it.
+    status: No official answer known. Two judges who read only the pages chose the same.
+
+domain:
+  - { require: count(ds_e) >= 1, because: 'a shared network supplies at least one network of a group (p. 1677)' }
+  - { require: Q_w_2nd_e >= 0, per: ds_e, because: hot-water-pipes-between-groups refuses a negative demand too }
+  - { require: theta_retour_prim_e < theta_depart_prim_e, because: 'the water of a loop comes back 5 K cooler (Eq. 1742, p. 1079). Table 398 allows a loop only (p. 1676)' }
+  - { require: id_encl == 0 or id_encl == 1, because: it is an indicator }
+  - { require: id_encl == 1 or phi_pertes_vc_prim_e + phi_pertes_hvc_prim_e == 0, because: 'a network that is stopped loses nothing (Eq. 1744, p. 1080)' }
+  - { require: R_dim >= 1, because: 'Table 398 starts at one boiler (p. 1675)' }
+  - { require: P_nom_chaudiere >= 0, because: a power is not negative }
+  - { require: P_aux_electronique >= 0 and P_aux_circulation >= 0, because: a power is not negative }
+  - { require: theta_max_Pmax >= 0, because: 'the lowest value in Table 398 (p. 1676), which has no highest one. Table 397 (p. 1673) ends at 100 °C for the same boiler' }
+  - { require: theta_max_Pmax <= theta_max, because: the boiler cannot give its full power where it no longer works }
+  - { require: alpha_Pfou <= 0, because: 'the boiler loses power as the water gets warmer (Table 398, p. 1676)' }
+  - { require: beta_Pfou >= 0, because: 'the lowest value in Table 398 (p. 1676)' }
+
+properties:
+  - name: the boilers and the generation together supply what the groups ask and the loop loses
+    when: phi_pertes_vc_prim_e + phi_pertes_hvc_prim_e >= 0
+    zero: Q_fou + Q_w_prim_e - sum_over(ds_e, Q_w_2nd_e) - phi_pertes_vc_prim_e - phi_pertes_hvc_prim_e
+  - name: a loop that takes in heat asks nothing
+    when: phi_pertes_vc_prim_e + phi_pertes_hvc_prim_e <= 0
+    true: Q_fou == 0 and Q_rest == 0 and theta_entrant_prim_e == theta_cw
+  - name: the boilers never give more than they have
+    true: Q_fou >= 0 and Q_fou <= P_fou * one_hour + 1e-12 * Q_req
+  - name: the generation helps the loop only if the boilers give all they have
+    when: Q_rest > 0
+    zero: (Q_fou - P_fou * one_hour) / (Q_req + P_fou * one_hour)
+  - name: cool water leaves the full power
+    when: theta_moy_prim_e <= theta_max_Pmax
+    zero: P_fou - W_per_kW * R_dim * P_nom_chaudiere
+  - name: above the highest temperature the generation supplies all losses
+    when: theta_moy_prim_e > theta_max and phi_pertes_vc_prim_e + phi_pertes_hvc_prim_e >= 0
+    zero: P_fou * one_hour + abs(Q_rest - phi_pertes_vc_prim_e - phi_pertes_hvc_prim_e)
+  - name: only the auxiliaries count, on days with hot water, whatever the boilers give
+    zero: W_rechauffe - id_encl * R_dim * (P_aux_electronique + P_aux_circulation) * one_hour
+  - name: the computers turn all their electricity into heat for the loop
+    zero: W_non_compte - Q_fou
+  - name: what the generation gives beyond the demand of the groups goes to the loop
+    zero: Q_w_prim_e - sum_over(ds_e, Q_w_2nd_e) - Q_rechauf_boucle
+  - name: warming the water that enters to the temperature of departure takes the heat asked of the generation
+    when: Q_rest > 0 and theta_depart_prim_e > theta_cw
+    zero: (sum_over(ds_e, Q_w_2nd_e) / (theta_depart_prim_e - theta_cw) + Q_rest / (theta_depart_prim_e - theta_retour_prim_e)) * (theta_depart_prim_e - theta_entrant_prim_e) - Q_w_prim_e
+  - name: if the boilers make up for all losses, cold water enters
+    when: Q_rest == 0
+    zero: theta_entrant_prim_e - theta_cw
+  - name: twice the boilers for twice the losses and draws give twice of everything
+    scale: { by: '2', of: [Q_w_2nd_e, phi_pertes_vc_prim_e, phi_pertes_hvc_prim_e, R_dim], grows: [P_fou, Q_fou, Q_rest, Q_w_prim_e, W_rechauffe, Q_rechauf_boucle, W_non_compte] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Next to the two temperatures the power can jump, if the entered line does not meet the nominal power or 0 there.

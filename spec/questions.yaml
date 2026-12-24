@@ -2054,3 +2054,118 @@ number-of-draws-from-a-store:
   members:
     two-part-store-draw.number-of-draws: { the-number: as-many, one-more: one-more }
     cold-store-draw.number-of-passes: { the-number: four, one-more: five }
+
+electricity-of-computers-that-heat:
+  question: 'A radiator or a boiler heats with computers that work for others. Is the electricity of the computing part of any use of the building?'
+  answers:
+    nowhere: 'No. It is in no use, no import and no own use of solar electricity. Only a small part counts, where the sheet says so.'
+    own-use-of-the-panels: 'It is free for the heating or the hot water, but solar electricity that it takes counts as used on the spot.'
+  follows: nowhere
+  members:
+    radiator-with-computers.who-pays-for-the-computing: { nowhere: nowhere, own-use-of-the-panels: own-use-of-the-panels }
+    boiler-with-computers.who-pays-for-the-computing: { nowhere: nowhere, own-use-of-the-panels: own-use-of-the-panels }
+    loop-heater-with-computers.who-pays-for-the-computing: { nowhere: nowhere, own-use-of-the-panels: own-use-of-the-panels }
+
+heat-of-computers-that-nobody-asks-for:
+  question: 'Can computers that heat go on working, and give their heat, while nobody asks for it?'
+  answers:
+    never: 'No. They give no more heat than is asked.'
+    sometimes: 'Yes. They give heat beyond what is asked.'
+  follows: never
+  members:
+    radiator-with-computers.computers-without-a-demand: { never: never, sometimes: sometimes }
+    boiler-with-computers.heat-that-nobody-asks-for: { never: never, sometimes: always }
+    loop-heater-with-computers.heat-that-nobody-asks-for: { never: never, sometimes: always }
+
+computers-that-are-switched-off:
+  question: 'A heater with computers is out of service, outside the heating season or on days without hot water. Do its router and control still use electricity that counts?'
+  answers:
+    nothing: 'No. A heater that is switched off uses nothing.'
+    always-on: 'Yes, in every hour of the year.'
+  follows: nothing
+  members:
+    radiator-with-computers.outside-the-season: { nothing: nothing, always-on: standby }
+    boiler-with-computers.heater-that-is-switched-off: { nothing: nothing, always-on: every-hour-of-the-year }
+    loop-heater-with-computers.heater-that-is-switched-off: { nothing: nothing, always-on: every-hour-of-the-year }
+
+router-of-computers-as-an-auxiliary:
+  question: 'The router and the control of a heater with computers use electricity. Is it given once more as electricity of the auxiliaries of the heater?'
+  answers:
+    'no': 'No. It is in the consumption of the heater only.'
+    'yes': 'Yes, in both.'
+  follows: 'no'
+  members:
+    radiator-with-computers.standby-as-an-auxiliary: { 'no': 'no', 'yes': 'yes' }
+    boiler-with-computers.standby-as-an-auxiliary: { 'no': 'no', 'yes': 'yes' }
+
+boilers-with-computers-at-rest:
+  question: 'A boiler with computers is in service, but nothing is asked, or the water is too warm for the computers. Do its router, control and pumps still count?'
+  answers:
+    every-hour: 'Yes, in every hour.'
+    only-while-it-heats: 'No, only in an hour in which it gives heat.'
+    in-proportion: 'Only for the part of the hour that it needs for its heat.'
+  follows: every-hour
+  members:
+    boiler-with-computers.auxiliaries-at-rest: { every-hour: every-hour, only-while-it-heats: only-while-it-heats, in-proportion: in-proportion }
+    loop-heater-with-computers.auxiliaries-at-rest: { every-hour: every-hour, only-while-it-heats: only-while-it-heats, in-proportion: in-proportion }
+
+power-line-of-several-boilers-with-computers:
+  question: 'The power of a boiler with computers falls along a line when the water gets warmer. With several boilers, is the line that of one boiler?'
+  answers:
+    of-one-boiler: 'Yes. It is multiplied by the number of boilers.'
+    of-all-boilers: 'No. It is that of all boilers together.'
+  follows: of-one-boiler
+  members:
+    boiler-with-computers.line-of-several-boilers: { of-one-boiler: of-one-boiler, of-all-boilers: of-all-boilers }
+    loop-heater-with-computers.line-of-several-boilers: { of-one-boiler: of-one-boiler, of-all-boilers: of-all-boilers }
+
+auxiliaries-of-several-boilers-with-computers:
+  question: 'With several boilers with computers, is the power of the router, the control and the pumps that of one boiler?'
+  answers:
+    of-one-boiler: 'Yes. It is multiplied by the number of boilers.'
+    of-all-boilers: 'No. It is that of all boilers together.'
+  follows: of-one-boiler
+  members:
+    boiler-with-computers.auxiliaries-of-several-boilers: { of-one-boiler: of-one-boiler, of-all-boilers: of-all-boilers }
+    loop-heater-with-computers.auxiliaries-of-several-boilers: { of-one-boiler: of-one-boiler, of-all-boilers: of-all-boilers }
+
+limits-of-boilers-with-computers:
+  question: 'Two rules hold at once when the water is exactly at a limit of a boiler with computers. Which one counts?'
+  answers:
+    first: 'The first on the page. At the limit the boiler still gives what it gave below it.'
+    last: 'The last on the page.'
+  follows: first
+  members:
+    boiler-with-computers.at-the-two-limits: { first: the-first-that-holds, last: the-last-that-holds }
+    loop-heater-with-computers.at-the-two-limits: { first: the-first-that-holds, last: the-last-that-holds }
+
+line-of-boilers-with-computers-as-a-loss:
+  question: 'Does the line for warm water give the power that a boiler with computers has left, or the power that it has lost?'
+  answers:
+    left: 'The power that is left.'
+    lost: 'The power that is lost.'
+  follows: left
+  members:
+    boiler-with-computers.line-is-power-or-loss: { left: power-that-is-left, lost: power-that-is-lost }
+    loop-heater-with-computers.line-is-power-or-loss: { left: power-that-is-left, lost: power-that-is-lost }
+
+bounds-of-boilers-with-computers:
+  question: 'What if the line for warm water gives a boiler with computers a power below 0, or above its nominal power?'
+  answers:
+    at-least-0: 'Below 0 it is 0. Above the nominal power it counts as it is.'
+    as-printed: 'It counts as it is in both cases.'
+    between: 'It stays between 0 and the nominal power.'
+  follows: at-least-0
+  members:
+    boiler-with-computers.line-without-bounds: { at-least-0: at-least-0, as-printed: as-printed, between: between-0-and-nominal }
+    loop-heater-with-computers.line-without-bounds: { at-least-0: at-least-0, as-printed: as-printed, between: between-0-and-nominal }
+
+cuts-of-the-internet-for-boilers-with-computers:
+  question: 'The radiator with computers counts a thousandth of the computing, for the time without internet. Does the boiler of the same maker?'
+  answers:
+    'no': 'No. Only its router, control and pumps count.'
+    'yes': 'Yes, the same thousandth.'
+  follows: 'no'
+  members:
+    boiler-with-computers.cut-off-of-the-internet: { 'no': 'no', 'yes': 'yes' }
+    loop-heater-with-computers.cut-off-of-the-internet: { 'no': 'no', 'yes': 'yes' }

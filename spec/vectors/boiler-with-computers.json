@@ -1,0 +1,3857 @@
+{
+ "component": "boiler-with-computers",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-t01",
+   "why": "cold water, one boiler, more power than the demand. as printed; Qfou,ecs and Qaux from T5-A (no printed equation)",
+   "origin": "independent-reading",
+   "readings": {
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 7300,
+    "theta_aval": 41.5,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -480,
+    "beta_Pfou": 32640
+   },
+   "expect": {
+    "P_fou": 9600,
+    "Q_fou_ecs": 7300,
+    "Q_rest": 0,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 7300
+   }
+  },
+  {
+   "id": "reader-t02",
+   "why": "cold water, one boiler, too little power. as printed; Qfou,ecs and Qaux from T5-A (no printed equation)",
+   "origin": "independent-reading",
+   "readings": {
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 15250,
+    "theta_aval": 41.5,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -480,
+    "beta_Pfou": 32640
+   },
+   "expect": {
+    "P_fou": 9600,
+    "Q_fou_ecs": 9600,
+    "Q_rest": 5650,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 9600
+   }
+  },
+  {
+   "id": "reader-t03",
+   "why": "demand exactly equal to the power. as printed; Qfou,ecs and Qaux from T5-A (no printed equation)",
+   "origin": "independent-reading",
+   "readings": {
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 9600,
+    "theta_aval": 41.5,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -480,
+    "beta_Pfou": 32640
+   },
+   "expect": {
+    "P_fou": 9600,
+    "Q_fou_ecs": 9600,
+    "Q_rest": 0,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 9600
+   }
+  },
+  {
+   "id": "reader-t04",
+   "why": "no demand, auxiliaries still counted. as printed; Qfou,ecs and Qaux from T5-A (no printed equation); T8-A",
+   "origin": "independent-reading",
+   "readings": {
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 0,
+    "theta_aval": 41.5,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -480,
+    "beta_Pfou": 32640
+   },
+   "expect": {
+    "P_fou": 9600,
+    "Q_fou_ecs": 0,
+    "Q_rest": 0,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 0
+   }
+  },
+  {
+   "id": "reader-t05",
+   "why": "no demand, auxiliaries stopped. T8-C: counted only in an hour with a demand",
+   "origin": "independent-reading",
+   "readings": {
+    "auxiliaries-at-rest": "only-while-it-heats"
+   },
+   "given": {
+    "Q_req_ecs": 0,
+    "theta_aval": 41.5,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -480,
+    "beta_Pfou": 32640
+   },
+   "expect": {
+    "P_fou": 9600,
+    "Q_fou_ecs": 0,
+    "Q_rest": 0,
+    "Q_cons": 0,
+    "Q_cef_3_50": 0,
+    "W_non_compte": 0
+   }
+  },
+  {
+   "id": "reader-t06",
+   "why": "just below theta_max_Pmax, line not joined to the nominal power. as printed; Qfou,ecs and Qaux from T5-A (no printed equation)",
+   "origin": "independent-reading",
+   "readings": {
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 7300,
+    "theta_aval": 47.99,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -415,
+    "beta_Pfou": 29000
+   },
+   "expect": {
+    "P_fou": 9600,
+    "Q_fou_ecs": 7300,
+    "Q_rest": 0,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 7300
+   }
+  },
+  {
+   "id": "reader-t07",
+   "why": "exactly at theta_max_Pmax, line not joined. T2-A: Eq. 3147 at the limit",
+   "origin": "independent-reading",
+   "readings": {
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 7300,
+    "theta_aval": 48,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -415,
+    "beta_Pfou": 29000
+   },
+   "expect": {
+    "P_fou": 9600,
+    "Q_fou_ecs": 7300,
+    "Q_rest": 0,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 7300
+   }
+  },
+  {
+   "id": "reader-t08",
+   "why": "exactly at theta_max_Pmax, line not joined. T2-B: Eq. 3148 at the limit",
+   "origin": "independent-reading",
+   "readings": {
+    "at-the-two-limits": "the-last-that-holds",
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 7300,
+    "theta_aval": 48,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -415,
+    "beta_Pfou": 29000
+   },
+   "expect": {
+    "P_fou": 9080,
+    "Q_fou_ecs": 7300,
+    "Q_rest": 0,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 7300
+   }
+  },
+  {
+   "id": "reader-t09",
+   "why": "just above theta_max_Pmax, line not joined. as printed; Qfou,ecs and Qaux from T5-A (no printed equation)",
+   "origin": "independent-reading",
+   "readings": {
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 7300,
+    "theta_aval": 48.01,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -415,
+    "beta_Pfou": 29000
+   },
+   "expect": {
+    "P_fou": 9075.85,
+    "Q_fou_ecs": 7300,
+    "Q_rest": 0,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 7300
+   }
+  },
+  {
+   "id": "reader-t10",
+   "why": "exactly at theta_max_Pmax, joined line: both equations agree. T2-B (T2-A gives the same)",
+   "origin": "independent-reading",
+   "readings": {
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 7300,
+    "theta_aval": 48,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -480,
+    "beta_Pfou": 32640
+   },
+   "expect": {
+    "P_fou": 9600,
+    "Q_fou_ecs": 7300,
+    "Q_rest": 0,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 7300
+   }
+  },
+  {
+   "id": "reader-t11",
+   "why": "reduced power, too little for the demand. as printed; Qfou,ecs and Qaux from T5-A (no printed equation)",
+   "origin": "independent-reading",
+   "readings": {
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 7300,
+    "theta_aval": 55.25,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -480,
+    "beta_Pfou": 32640
+   },
+   "expect": {
+    "P_fou": 6120,
+    "Q_fou_ecs": 6120,
+    "Q_rest": 1180,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 6120
+   }
+  },
+  {
+   "id": "reader-t12",
+   "why": "just below theta_max. as printed; Qfou,ecs and Qaux from T5-A (no printed equation)",
+   "origin": "independent-reading",
+   "readings": {
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 7300,
+    "theta_aval": 61.99,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -480,
+    "beta_Pfou": 32640
+   },
+   "expect": {
+    "P_fou": 2884.8,
+    "Q_fou_ecs": 2884.8,
+    "Q_rest": 4415.2,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 2884.8
+   }
+  },
+  {
+   "id": "reader-t13",
+   "why": "exactly at theta_max. T2-C: Eq. 3148 at the limit",
+   "origin": "independent-reading",
+   "readings": {
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 7300,
+    "theta_aval": 62,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -480,
+    "beta_Pfou": 32640
+   },
+   "expect": {
+    "P_fou": 2880,
+    "Q_fou_ecs": 2880,
+    "Q_rest": 4420,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 2880
+   }
+  },
+  {
+   "id": "reader-t14",
+   "why": "exactly at theta_max. T2-D: Eq. 3149 at the limit",
+   "origin": "independent-reading",
+   "readings": {
+    "at-the-two-limits": "the-last-that-holds",
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 7300,
+    "theta_aval": 62,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -480,
+    "beta_Pfou": 32640
+   },
+   "expect": {
+    "P_fou": 0,
+    "Q_fou_ecs": 0,
+    "Q_rest": 7300,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 0
+   }
+  },
+  {
+   "id": "reader-t15",
+   "why": "just above theta_max, stopped, auxiliaries still counted. as printed; Qfou,ecs and Qaux from T5-A (no printed equation); T8-A",
+   "origin": "independent-reading",
+   "readings": {
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 7300,
+    "theta_aval": 62.01,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -480,
+    "beta_Pfou": 32640
+   },
+   "expect": {
+    "P_fou": 0,
+    "Q_fou_ecs": 0,
+    "Q_rest": 7300,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 0
+   }
+  },
+  {
+   "id": "reader-t16",
+   "why": "above theta_max, auxiliaries stopped with the servers. T8-B: counted only when Pfou > 0",
+   "origin": "independent-reading",
+   "readings": {
+    "auxiliaries-at-rest": "only-while-it-heats"
+   },
+   "given": {
+    "Q_req_ecs": 7300,
+    "theta_aval": 62.01,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -480,
+    "beta_Pfou": 32640
+   },
+   "expect": {
+    "P_fou": 0,
+    "Q_fou_ecs": 0,
+    "Q_rest": 7300,
+    "Q_cons": 0,
+    "Q_cef_3_50": 0,
+    "W_non_compte": 0
+   }
+  },
+  {
+   "id": "reader-t17",
+   "why": "three boilers at nominal power. as printed; Qfou,ecs and Qaux from T5-A (no printed equation); T7-A: Paux is for all boilers",
+   "origin": "independent-reading",
+   "readings": {
+    "auxiliaries-of-several-boilers": "of-all-boilers",
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 24500,
+    "theta_aval": 41.5,
+    "en_service": 1,
+    "R_dim": 3,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -480,
+    "beta_Pfou": 32640
+   },
+   "expect": {
+    "P_fou": 28800,
+    "Q_fou_ecs": 24500,
+    "Q_rest": 0,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 24500
+   }
+  },
+  {
+   "id": "reader-t18",
+   "why": "three boilers, auxiliaries per boiler. T7-B: Paux times Rdim",
+   "origin": "independent-reading",
+   "readings": {
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 24500,
+    "theta_aval": 41.5,
+    "en_service": 1,
+    "R_dim": 3,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -480,
+    "beta_Pfou": 32640
+   },
+   "expect": {
+    "P_fou": 28800,
+    "Q_fou_ecs": 24500,
+    "Q_rest": 0,
+    "Q_cons": 655.5,
+    "Q_cef_3_50": 655.5,
+    "W_non_compte": 24500
+   }
+  },
+  {
+   "id": "reader-t19",
+   "why": "three boilers, reduced power, line given for one boiler, formula as printed. T1-A: no Rdim in Eq. 3148",
+   "origin": "independent-reading",
+   "readings": {
+    "line-of-several-boilers": "of-all-boilers",
+    "auxiliaries-of-several-boilers": "of-all-boilers",
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 24500,
+    "theta_aval": 52.5,
+    "en_service": 1,
+    "R_dim": 3,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -480,
+    "beta_Pfou": 32640
+   },
+   "expect": {
+    "P_fou": 7440,
+    "Q_fou_ecs": 7440,
+    "Q_rest": 17060,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 7440
+   }
+  },
+  {
+   "id": "reader-t20",
+   "why": "same as T19. T1-B: Eq. 3148 times Rdim",
+   "origin": "independent-reading",
+   "readings": {
+    "auxiliaries-of-several-boilers": "of-all-boilers",
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 24500,
+    "theta_aval": 52.5,
+    "en_service": 1,
+    "R_dim": 3,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -480,
+    "beta_Pfou": 32640
+   },
+   "expect": {
+    "P_fou": 22320,
+    "Q_fou_ecs": 22320,
+    "Q_rest": 2180,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 22320
+   }
+  },
+  {
+   "id": "reader-t21",
+   "why": "three boilers, line given for the three together (-1440, 97920), as printed; equals T20. T1-A",
+   "origin": "independent-reading",
+   "readings": {
+    "line-of-several-boilers": "of-all-boilers",
+    "auxiliaries-of-several-boilers": "of-all-boilers",
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 24500,
+    "theta_aval": 52.5,
+    "en_service": 1,
+    "R_dim": 3,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -1440,
+    "beta_Pfou": 97920
+   },
+   "expect": {
+    "P_fou": 22320,
+    "Q_fou_ecs": 22320,
+    "Q_rest": 2180,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 22320
+   }
+  },
+  {
+   "id": "reader-t22",
+   "why": "line below zero before theta_max. T3-A: as printed, negative; Qaux exceeds the demand",
+   "origin": "independent-reading",
+   "readings": {
+    "line-without-bounds": "as-printed",
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 7300,
+    "theta_aval": 60.5,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -900,
+    "beta_Pfou": 52800
+   },
+   "expect": {
+    "P_fou": -1650,
+    "Q_fou_ecs": -1650,
+    "Q_rest": 8950,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": -1650
+   }
+  },
+  {
+   "id": "reader-t23",
+   "why": "same as T22. T3-B: not below zero",
+   "origin": "independent-reading",
+   "readings": {
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 7300,
+    "theta_aval": 60.5,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -900,
+    "beta_Pfou": 52800
+   },
+   "expect": {
+    "P_fou": 0,
+    "Q_fou_ecs": 0,
+    "Q_rest": 7300,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 0
+   }
+  },
+  {
+   "id": "reader-t24",
+   "why": "line above the nominal power. T3-A: as printed",
+   "origin": "independent-reading",
+   "readings": {
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 12000,
+    "theta_aval": 49.5,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -415,
+    "beta_Pfou": 31500
+   },
+   "expect": {
+    "P_fou": 10957.5,
+    "Q_fou_ecs": 10957.5,
+    "Q_rest": 1042.5,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 10957.5
+   }
+  },
+  {
+   "id": "reader-t25",
+   "why": "same as T24. T3-C: between zero and the nominal power",
+   "origin": "independent-reading",
+   "readings": {
+    "line-without-bounds": "between-0-and-nominal",
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 12000,
+    "theta_aval": 49.5,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -415,
+    "beta_Pfou": 31500
+   },
+   "expect": {
+    "P_fou": 9600,
+    "Q_fou_ecs": 9600,
+    "Q_rest": 2400,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 9600
+   }
+  },
+  {
+   "id": "reader-t26",
+   "why": "positive slope, allowed by table 397 only; power rises with temperature. T4-A: Eq. 3148 is the power",
+   "origin": "independent-reading",
+   "readings": {
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 7300,
+    "theta_aval": 55.25,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": 65,
+    "beta_Pfou": 210
+   },
+   "expect": {
+    "P_fou": 3801.25,
+    "Q_fou_ecs": 3801.25,
+    "Q_rest": 3498.75,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 3801.25
+   }
+  },
+  {
+   "id": "reader-t27",
+   "why": "same as T26. T4-B: Eq. 3148 is the power lost, taken from the nominal power",
+   "origin": "independent-reading",
+   "readings": {
+    "line-is-power-or-loss": "power-that-is-lost",
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 7300,
+    "theta_aval": 55.25,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": 65,
+    "beta_Pfou": 210
+   },
+   "expect": {
+    "P_fou": 5798.75,
+    "Q_fou_ecs": 5798.75,
+    "Q_rest": 1501.25,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 5798.75
+   }
+  },
+  {
+   "id": "reader-t28",
+   "why": "more power than the demand. T5-B: Qfou,ecs is Pfou, whatever the demand",
+   "origin": "independent-reading",
+   "readings": {
+    "factor-of-primary-energy": "as-printed",
+    "heat-that-nobody-asks-for": "always"
+   },
+   "given": {
+    "Q_req_ecs": 7300,
+    "theta_aval": 41.5,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -480,
+    "beta_Pfou": 32640
+   },
+   "expect": {
+    "P_fou": 9600,
+    "Q_fou_ecs": 9600,
+    "Q_rest": 0,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 9600
+   }
+  },
+  {
+   "id": "reader-t29",
+   "why": "final energy without the factor 2.3. T6-B: Qcons = Paux x 1 h",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 7300,
+    "theta_aval": 41.5,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -480,
+    "beta_Pfou": 32640
+   },
+   "expect": {
+    "P_fou": 9600,
+    "Q_fou_ecs": 7300,
+    "Q_rest": 0,
+    "Q_cons": 95,
+    "Q_cef_3_50": 95,
+    "W_non_compte": 7300
+   }
+  },
+  {
+   "id": "reader-t30",
+   "why": "auxiliaries in proportion to the use. T8-D: share min(Qreq,Pfou)/Pfou",
+   "origin": "independent-reading",
+   "readings": {
+    "auxiliaries-at-rest": "in-proportion",
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 7300,
+    "theta_aval": 41.5,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -480,
+    "beta_Pfou": 32640
+   },
+   "expect": {
+    "P_fou": 9600,
+    "Q_fou_ecs": 7300,
+    "Q_rest": 0,
+    "Q_cons": 166.151041666667,
+    "Q_cef_3_50": 166.151041666667,
+    "W_non_compte": 7300
+   }
+  },
+  {
+   "id": "reader-t32",
+   "why": "both limits equal: all three equations apply. T2, Eq. 3147 at the limit",
+   "origin": "independent-reading",
+   "readings": {
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 7300,
+    "theta_aval": 60,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 60,
+    "theta_max": 60,
+    "alpha_Pfou": -480,
+    "beta_Pfou": 32640
+   },
+   "expect": {
+    "P_fou": 9600,
+    "Q_fou_ecs": 7300,
+    "Q_rest": 0,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 7300
+   }
+  },
+  {
+   "id": "reader-t34",
+   "why": "both limits equal: all three equations apply. T2, Eq. 3149 at the limit",
+   "origin": "independent-reading",
+   "readings": {
+    "at-the-two-limits": "the-last-that-holds",
+    "factor-of-primary-energy": "as-printed"
+   },
+   "given": {
+    "Q_req_ecs": 7300,
+    "theta_aval": 60,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 60,
+    "theta_max": 60,
+    "alpha_Pfou": -480,
+    "beta_Pfou": 32640
+   },
+   "expect": {
+    "P_fou": 0,
+    "Q_fou_ecs": 0,
+    "Q_rest": 7300,
+    "Q_cons": 218.5,
+    "Q_cef_3_50": 218.5,
+    "W_non_compte": 0
+   }
+  },
+  {
+   "id": "reader-t35",
+   "why": "no demand and stopped, three boilers. T7-B with T8-A and T6-B",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 0,
+    "theta_aval": 70,
+    "en_service": 1,
+    "R_dim": 3,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 57,
+    "theta_max_Pmax": 48,
+    "theta_max": 62,
+    "alpha_Pfou": -480,
+    "beta_Pfou": 32640
+   },
+   "expect": {
+    "P_fou": 0,
+    "Q_fou_ecs": 0,
+    "Q_rest": 0,
+    "Q_cons": 285,
+    "Q_cef_3_50": 285,
+    "W_non_compte": 0
+   }
+  },
+  {
+   "id": "enough-power",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5000,
+    "theta_aval": 40,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": {
+    "P_fou": 8000,
+    "Q_fou_ecs": 5000,
+    "Q_rest": 0,
+    "Q_cons": 150,
+    "Q_cef_3_50": 150,
+    "W_non_compte": 5000
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 11000,
+    "P_reste": 11000,
+    "P_reduite": 11000,
+    "P_aux": 150,
+    "marche": 1,
+    "Q_aux": 150
+   }
+  },
+  {
+   "id": "too-little-power",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 9500,
+    "theta_aval": 40,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": {
+    "P_fou": 8000,
+    "Q_fou_ecs": 8000,
+    "Q_rest": 1500,
+    "Q_cons": 150,
+    "Q_cef_3_50": 150,
+    "W_non_compte": 8000
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 11000,
+    "P_reste": 11000,
+    "P_reduite": 11000,
+    "P_aux": 150,
+    "marche": 1,
+    "Q_aux": 150
+   }
+  },
+  {
+   "id": "just-enough-power",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 8000,
+    "theta_aval": 40,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": {
+    "P_fou": 8000,
+    "Q_fou_ecs": 8000,
+    "Q_rest": 0,
+    "Q_cons": 150,
+    "Q_cef_3_50": 150,
+    "W_non_compte": 8000
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 11000,
+    "P_reste": 11000,
+    "P_reduite": 11000,
+    "P_aux": 150,
+    "marche": 1,
+    "Q_aux": 150
+   }
+  },
+  {
+   "id": "nothing-asked",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 0,
+    "theta_aval": 40,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": {
+    "P_fou": 8000,
+    "Q_fou_ecs": 0,
+    "Q_rest": 0,
+    "Q_cons": 150,
+    "Q_cef_3_50": 150,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 11000,
+    "P_reste": 11000,
+    "P_reduite": 11000,
+    "P_aux": 150,
+    "marche": 1,
+    "Q_aux": 150
+   }
+  },
+  {
+   "id": "reduced-power",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 6000,
+    "theta_aval": 50,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": {
+    "P_fou": 5000,
+    "Q_fou_ecs": 5000,
+    "Q_rest": 1000,
+    "Q_cons": 150,
+    "Q_cef_3_50": 150,
+    "W_non_compte": 5000
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 5000,
+    "P_reste": 5000,
+    "P_reduite": 5000,
+    "P_aux": 150,
+    "marche": 1,
+    "Q_aux": 150
+   }
+  },
+  {
+   "id": "at-the-first-limit",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 9000,
+    "theta_aval": 45,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": {
+    "P_fou": 8000,
+    "Q_fou_ecs": 8000,
+    "Q_rest": 1000,
+    "Q_cons": 150,
+    "Q_cef_3_50": 150,
+    "W_non_compte": 8000
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 8000,
+    "P_reste": 8000,
+    "P_reduite": 8000,
+    "P_aux": 150,
+    "marche": 1,
+    "Q_aux": 150
+   }
+  },
+  {
+   "id": "at-the-first-limit-of-a-line-that-misses-the-nominal-power",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 9000,
+    "theta_aval": 45,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17000
+   },
+   "expect": {
+    "P_fou": 8000,
+    "Q_fou_ecs": 8000,
+    "Q_rest": 1000,
+    "Q_cons": 150,
+    "Q_cef_3_50": 150,
+    "W_non_compte": 8000
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 7000,
+    "P_reste": 7000,
+    "P_reduite": 7000,
+    "P_aux": 150,
+    "marche": 1,
+    "Q_aux": 150
+   }
+  },
+  {
+   "id": "just-above-the-first-limit",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 9000,
+    "theta_aval": 45.1,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": {
+    "P_fou": 7940,
+    "Q_fou_ecs": 7940,
+    "Q_rest": 1060,
+    "Q_cons": 150,
+    "Q_cef_3_50": 150,
+    "W_non_compte": 7940
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 7940,
+    "P_reste": 7940,
+    "P_reduite": 7940,
+    "P_aux": 150,
+    "marche": 1,
+    "Q_aux": 150
+   }
+  },
+  {
+   "id": "at-the-second-limit",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5000,
+    "theta_aval": 55,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": {
+    "P_fou": 2000,
+    "Q_fou_ecs": 2000,
+    "Q_rest": 3000,
+    "Q_cons": 150,
+    "Q_cef_3_50": 150,
+    "W_non_compte": 2000
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 2000,
+    "P_reste": 2000,
+    "P_reduite": 2000,
+    "P_aux": 150,
+    "marche": 1,
+    "Q_aux": 150
+   }
+  },
+  {
+   "id": "just-above-the-second-limit",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5000,
+    "theta_aval": 55.1,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": {
+    "P_fou": 0,
+    "Q_fou_ecs": 0,
+    "Q_rest": 5000,
+    "Q_cons": 150,
+    "Q_cef_3_50": 150,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "stopped",
+    "P_ligne": 1940,
+    "P_reste": 1940,
+    "P_reduite": 1940,
+    "P_aux": 150,
+    "marche": 1,
+    "Q_aux": 150
+   }
+  },
+  {
+   "id": "too-warm-and-nothing-asked",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 0,
+    "theta_aval": 60,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": {
+    "P_fou": 0,
+    "Q_fou_ecs": 0,
+    "Q_rest": 0,
+    "Q_cons": 150,
+    "Q_cef_3_50": 150,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "stopped",
+    "P_ligne": -1000,
+    "P_reste": -1000,
+    "P_reduite": 0,
+    "P_aux": 150,
+    "marche": 1,
+    "Q_aux": 150
+   }
+  },
+  {
+   "id": "both-limits-equal",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5000,
+    "theta_aval": 45,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 45,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": {
+    "P_fou": 8000,
+    "Q_fou_ecs": 5000,
+    "Q_rest": 0,
+    "Q_cons": 150,
+    "Q_cef_3_50": 150,
+    "W_non_compte": 5000
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 8000,
+    "P_reste": 8000,
+    "P_reduite": 8000,
+    "P_aux": 150,
+    "marche": 1,
+    "Q_aux": 150
+   }
+  },
+  {
+   "id": "line-below-0",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5000,
+    "theta_aval": 54,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 16000
+   },
+   "expect": {
+    "P_fou": 0,
+    "Q_fou_ecs": 0,
+    "Q_rest": 5000,
+    "Q_cons": 150,
+    "Q_cef_3_50": 150,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": -400,
+    "P_reste": -400,
+    "P_reduite": 0,
+    "P_aux": 150,
+    "marche": 1,
+    "Q_aux": 150
+   }
+  },
+  {
+   "id": "line-above-the-nominal-power",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 12000,
+    "theta_aval": 46,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 18500
+   },
+   "expect": {
+    "P_fou": 9400,
+    "Q_fou_ecs": 9400,
+    "Q_rest": 2600,
+    "Q_cons": 150,
+    "Q_cef_3_50": 150,
+    "W_non_compte": 9400
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 9400,
+    "P_reste": 9400,
+    "P_reduite": 9400,
+    "P_aux": 150,
+    "marche": 1,
+    "Q_aux": 150
+   }
+  },
+  {
+   "id": "line-that-rises",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 6000,
+    "theta_aval": 50,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": 20,
+    "beta_Pfou": 1500
+   },
+   "expect": {
+    "P_fou": 5000,
+    "Q_fou_ecs": 5000,
+    "Q_rest": 1000,
+    "Q_cons": 150,
+    "Q_cef_3_50": 150,
+    "W_non_compte": 5000
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 5000,
+    "P_reste": 5000,
+    "P_reduite": 5000,
+    "P_aux": 150,
+    "marche": 1,
+    "Q_aux": 150
+   }
+  },
+  {
+   "id": "line-at-height-0",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 6000,
+    "theta_aval": 50,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": 40,
+    "beta_Pfou": 0
+   },
+   "expect": {
+    "P_fou": 4000,
+    "Q_fou_ecs": 4000,
+    "Q_rest": 2000,
+    "Q_cons": 150,
+    "Q_cef_3_50": 150,
+    "W_non_compte": 4000
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 4000,
+    "P_reste": 4000,
+    "P_reduite": 4000,
+    "P_aux": 150,
+    "marche": 1,
+    "Q_aux": 150
+   }
+  },
+  {
+   "id": "highest-second-limit",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5000,
+    "theta_aval": 50,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 100,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": {
+    "P_fou": 5000,
+    "Q_fou_ecs": 5000,
+    "Q_rest": 0,
+    "Q_cons": 150,
+    "Q_cef_3_50": 150,
+    "W_non_compte": 5000
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 5000,
+    "P_reste": 5000,
+    "P_reduite": 5000,
+    "P_aux": 150,
+    "marche": 1,
+    "Q_aux": 150
+   }
+  },
+  {
+   "id": "level-line",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5000,
+    "theta_aval": 50,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": 0,
+    "beta_Pfou": 2500
+   },
+   "expect": {
+    "P_fou": 5000,
+    "Q_fou_ecs": 5000,
+    "Q_rest": 0,
+    "Q_cons": 150,
+    "Q_cef_3_50": 150,
+    "W_non_compte": 5000
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 5000,
+    "P_reste": 5000,
+    "P_reduite": 5000,
+    "P_aux": 150,
+    "marche": 1,
+    "Q_aux": 150
+   }
+  },
+  {
+   "id": "one-boiler",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5000,
+    "theta_aval": 50,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": {
+    "P_fou": 2500,
+    "Q_fou_ecs": 2500,
+    "Q_rest": 2500,
+    "Q_cons": 75,
+    "Q_cef_3_50": 75,
+    "W_non_compte": 2500
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 2500,
+    "P_reste": 2500,
+    "P_reduite": 2500,
+    "P_aux": 75,
+    "marche": 1,
+    "Q_aux": 75
+   }
+  },
+  {
+   "id": "three-boilers-with-reduced-power",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 7000,
+    "theta_aval": 52,
+    "en_service": 1,
+    "R_dim": 3,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": {
+    "P_fou": 5700,
+    "Q_fou_ecs": 5700,
+    "Q_rest": 1300,
+    "Q_cons": 225,
+    "Q_cef_3_50": 225,
+    "W_non_compte": 5700
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 5700,
+    "P_reste": 5700,
+    "P_reduite": 5700,
+    "P_aux": 225,
+    "marche": 1,
+    "Q_aux": 225
+   }
+  },
+  {
+   "id": "switched-off",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 0,
+    "theta_aval": 40,
+    "en_service": 0,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": {
+    "P_fou": 8000,
+    "Q_fou_ecs": 0,
+    "Q_rest": 0,
+    "Q_cons": 0,
+    "Q_cef_3_50": 0,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 11000,
+    "P_reste": 11000,
+    "P_reduite": 11000,
+    "P_aux": 150,
+    "marche": 0,
+    "Q_aux": 0
+   }
+  },
+  {
+   "id": "without-auxiliaries",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5000,
+    "theta_aval": 40,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 0,
+    "P_aux_circulation": 0,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": {
+    "P_fou": 8000,
+    "Q_fou_ecs": 5000,
+    "Q_rest": 0,
+    "Q_cons": 0,
+    "Q_cef_3_50": 0,
+    "W_non_compte": 5000
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 11000,
+    "P_reste": 11000,
+    "P_reduite": 11000,
+    "P_aux": 0,
+    "marche": 1,
+    "Q_aux": 0
+   }
+  },
+  {
+   "id": "boiler-without-power",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5000,
+    "theta_aval": 40,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 0,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": {
+    "P_fou": 0,
+    "Q_fou_ecs": 0,
+    "Q_rest": 5000,
+    "Q_cons": 150,
+    "Q_cef_3_50": 150,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 11000,
+    "P_reste": 11000,
+    "P_reduite": 11000,
+    "P_aux": 150,
+    "marche": 1,
+    "Q_aux": 150
+   }
+  },
+  {
+   "id": "widest-limits",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5000,
+    "theta_aval": 30,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 0,
+    "theta_max": 100,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": {
+    "P_fou": 17000,
+    "Q_fou_ecs": 5000,
+    "Q_rest": 0,
+    "Q_cons": 150,
+    "Q_cef_3_50": 150,
+    "W_non_compte": 5000
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 17000,
+    "P_reste": 17000,
+    "P_reduite": 17000,
+    "P_aux": 150,
+    "marche": 1,
+    "Q_aux": 150
+   }
+  },
+  {
+   "id": "refused-negative-demand",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": -1,
+    "theta_aval": 40,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-demand-while-switched-off",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5000,
+    "theta_aval": 40,
+    "en_service": 0,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-service-that-is-no-mark",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 0,
+    "theta_aval": 40,
+    "en_service": 0.5,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-boiler",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5000,
+    "theta_aval": 40,
+    "en_service": 1,
+    "R_dim": 0.5,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-power",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5000,
+    "theta_aval": 40,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": -1,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-electronics",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5000,
+    "theta_aval": 40,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": -1,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-pumps",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5000,
+    "theta_aval": 40,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": -1,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-limits-in-the-wrong-order",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5000,
+    "theta_aval": 40,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 44,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-first-limit-below-0",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5000,
+    "theta_aval": 40,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": -1,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-second-limit-above-100",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5000,
+    "theta_aval": 40,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 100.5,
+    "alpha_Pfou": -300,
+    "beta_Pfou": 17500
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-line-that-starts-below-0",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5000,
+    "theta_aval": 40,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 30,
+    "P_aux_circulation": 45,
+    "theta_max_Pmax": 45,
+    "theta_max": 55,
+    "alpha_Pfou": -300,
+    "beta_Pfou": -1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 38700,
+    "theta_aval": 42,
+    "en_service": 1,
+    "R_dim": 6,
+    "P_nom_chaudiere": 4.3,
+    "P_aux_electronique": 53,
+    "P_aux_circulation": 60,
+    "theta_max_Pmax": 42,
+    "theta_max": 42,
+    "alpha_Pfou": -3890,
+    "beta_Pfou": 167680
+   },
+   "expect": {
+    "P_fou": 25800,
+    "Q_fou_ecs": 25800,
+    "Q_rest": 12900,
+    "Q_cons": 678,
+    "Q_cef_3_50": 678,
+    "W_non_compte": 25800
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 25800,
+    "P_reste": 25800,
+    "P_reduite": 25800,
+    "P_aux": 678,
+    "marche": 1,
+    "Q_aux": 678
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 0,
+    "theta_aval": 43.7,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 11.1,
+    "P_aux_electronique": 59,
+    "P_aux_circulation": 60,
+    "theta_max_Pmax": 36,
+    "theta_max": 39,
+    "alpha_Pfou": -3330,
+    "beta_Pfou": 130980
+   },
+   "expect": {
+    "P_fou": 0,
+    "Q_fou_ecs": 0,
+    "Q_rest": 0,
+    "Q_cons": 238,
+    "Q_cef_3_50": 238,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "stopped",
+    "P_ligne": -29082,
+    "P_reste": -29082,
+    "P_reduite": 0,
+    "P_aux": 238,
+    "marche": 1,
+    "Q_aux": 238
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 6080,
+    "theta_aval": 55,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 7.6,
+    "P_aux_electronique": 55,
+    "P_aux_circulation": 25,
+    "theta_max_Pmax": 43,
+    "theta_max": 55,
+    "alpha_Pfou": -570,
+    "beta_Pfou": 32110
+   },
+   "expect": {
+    "P_fou": 760,
+    "Q_fou_ecs": 760,
+    "Q_rest": 5320,
+    "Q_cons": 80,
+    "Q_cef_3_50": 80,
+    "W_non_compte": 760
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 760,
+    "P_reste": 760,
+    "P_reduite": 760,
+    "P_aux": 80,
+    "marche": 1,
+    "Q_aux": 80
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 0,
+    "theta_aval": 46,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 5.9,
+    "P_aux_electronique": 50,
+    "P_aux_circulation": 25,
+    "theta_max_Pmax": 38,
+    "theta_max": 46,
+    "alpha_Pfou": -664,
+    "beta_Pfou": 31432
+   },
+   "expect": {
+    "P_fou": 888,
+    "Q_fou_ecs": 0,
+    "Q_rest": 0,
+    "Q_cons": 75,
+    "Q_cef_3_50": 75,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 888,
+    "P_reste": 888,
+    "P_reduite": 888,
+    "P_aux": 75,
+    "marche": 1,
+    "Q_aux": 75
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 4260,
+    "theta_aval": 38,
+    "en_service": 1,
+    "R_dim": 6,
+    "P_nom_chaudiere": 7.1,
+    "P_aux_electronique": 21,
+    "P_aux_circulation": 25,
+    "theta_max_Pmax": 38,
+    "theta_max": 50,
+    "alpha_Pfou": -552,
+    "beta_Pfou": 28076
+   },
+   "expect": {
+    "P_fou": 42600,
+    "Q_fou_ecs": 4260,
+    "Q_rest": 0,
+    "Q_cons": 276,
+    "Q_cef_3_50": 276,
+    "W_non_compte": 4260
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 42600,
+    "P_reste": 42600,
+    "P_reduite": 42600,
+    "P_aux": 276,
+    "marche": 1,
+    "Q_aux": 276
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 760,
+    "theta_aval": 59,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 7.6,
+    "P_aux_electronique": 28,
+    "P_aux_circulation": 60,
+    "theta_max_Pmax": 50,
+    "theta_max": 62,
+    "alpha_Pfou": -570,
+    "beta_Pfou": 35700
+   },
+   "expect": {
+    "P_fou": 2070,
+    "Q_fou_ecs": 760,
+    "Q_rest": 0,
+    "Q_cons": 88,
+    "Q_cef_3_50": 88,
+    "W_non_compte": 760
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 2070,
+    "P_reste": 2070,
+    "P_reduite": 2070,
+    "P_aux": 88,
+    "marche": 1,
+    "Q_aux": 88
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 50400,
+    "theta_aval": 48.3,
+    "en_service": 1,
+    "R_dim": 6,
+    "P_nom_chaudiere": 10.5,
+    "P_aux_electronique": 12,
+    "P_aux_circulation": 60,
+    "theta_max_Pmax": 35,
+    "theta_max": 43,
+    "alpha_Pfou": -1181,
+    "beta_Pfou": 51835
+   },
+   "expect": {
+    "P_fou": 0,
+    "Q_fou_ecs": 0,
+    "Q_rest": 50400,
+    "Q_cons": 432,
+    "Q_cef_3_50": 432,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "stopped",
+    "P_ligne": -31243.8,
+    "P_reste": -31243.8,
+    "P_reduite": 0,
+    "P_aux": 432,
+    "marche": 1,
+    "Q_aux": 432
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 2480,
+    "theta_aval": 59.6,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 3.1,
+    "P_aux_electronique": 12,
+    "P_aux_circulation": 0,
+    "theta_max_Pmax": 53,
+    "theta_max": 56,
+    "alpha_Pfou": -930,
+    "beta_Pfou": 52390
+   },
+   "expect": {
+    "P_fou": 0,
+    "Q_fou_ecs": 0,
+    "Q_rest": 2480,
+    "Q_cons": 12,
+    "Q_cef_3_50": 12,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "stopped",
+    "P_ligne": -3038,
+    "P_reste": -3038,
+    "P_reduite": 0,
+    "P_aux": 12,
+    "marche": 1,
+    "Q_aux": 12
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 660,
+    "theta_aval": 38,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 6.6,
+    "P_aux_electronique": 69,
+    "P_aux_circulation": 0,
+    "theta_max_Pmax": 38,
+    "theta_max": 41,
+    "alpha_Pfou": -1980,
+    "beta_Pfou": 81840
+   },
+   "expect": {
+    "P_fou": 6600,
+    "Q_fou_ecs": 660,
+    "Q_rest": 0,
+    "Q_cons": 69,
+    "Q_cef_3_50": 69,
+    "W_non_compte": 660
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 6600,
+    "P_reste": 6600,
+    "P_reduite": 6600,
+    "P_aux": 69,
+    "marche": 1,
+    "Q_aux": 69
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 1920,
+    "theta_aval": 37,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 2.4,
+    "P_aux_electronique": 20,
+    "P_aux_circulation": 60,
+    "theta_max_Pmax": 37,
+    "theta_max": 40,
+    "alpha_Pfou": -740,
+    "beta_Pfou": 29780
+   },
+   "expect": {
+    "P_fou": 2400,
+    "Q_fou_ecs": 1920,
+    "Q_rest": 0,
+    "Q_cons": 80,
+    "Q_cef_3_50": 80,
+    "W_non_compte": 1920
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 2400,
+    "P_reste": 2400,
+    "P_reduite": 2400,
+    "P_aux": 80,
+    "marche": 1,
+    "Q_aux": 80
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 2120,
+    "theta_aval": 71.2,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 5.3,
+    "P_aux_electronique": 27,
+    "P_aux_circulation": 25,
+    "theta_max_Pmax": 54,
+    "theta_max": 66,
+    "alpha_Pfou": -398,
+    "beta_Pfou": 26792
+   },
+   "expect": {
+    "P_fou": 0,
+    "Q_fou_ecs": 0,
+    "Q_rest": 2120,
+    "Q_cons": 52,
+    "Q_cef_3_50": 52,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "stopped",
+    "P_ligne": -1545.6,
+    "P_reste": -1545.6,
+    "P_reduite": 0,
+    "P_aux": 52,
+    "marche": 1,
+    "Q_aux": 52
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 0,
+    "theta_aval": 48,
+    "en_service": 1,
+    "R_dim": 3,
+    "P_nom_chaudiere": 5.2,
+    "P_aux_electronique": 44,
+    "P_aux_circulation": 25,
+    "theta_max_Pmax": 36,
+    "theta_max": 48,
+    "alpha_Pfou": -390,
+    "beta_Pfou": 19540
+   },
+   "expect": {
+    "P_fou": 2460,
+    "Q_fou_ecs": 0,
+    "Q_rest": 0,
+    "Q_cons": 207,
+    "Q_cef_3_50": 207,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 2460,
+    "P_reste": 2460,
+    "P_reduite": 2460,
+    "P_aux": 207,
+    "marche": 1,
+    "Q_aux": 207
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 0,
+    "theta_aval": 51,
+    "en_service": 0,
+    "R_dim": 1,
+    "P_nom_chaudiere": 2.5,
+    "P_aux_electronique": 40,
+    "P_aux_circulation": 0,
+    "theta_max_Pmax": 51,
+    "theta_max": 51,
+    "alpha_Pfou": -2270,
+    "beta_Pfou": 117870
+   },
+   "expect": {
+    "P_fou": 2500,
+    "Q_fou_ecs": 0,
+    "Q_rest": 0,
+    "Q_cons": 0,
+    "Q_cef_3_50": 0,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 2100,
+    "P_reste": 2100,
+    "P_reduite": 2100,
+    "P_aux": 40,
+    "marche": 0,
+    "Q_aux": 0
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 0,
+    "theta_aval": 56.7,
+    "en_service": 0,
+    "R_dim": 1,
+    "P_nom_chaudiere": 2.6,
+    "P_aux_electronique": 11,
+    "P_aux_circulation": 25,
+    "theta_max_Pmax": 54,
+    "theta_max": 57,
+    "alpha_Pfou": -780,
+    "beta_Pfou": 44320
+   },
+   "expect": {
+    "P_fou": 94,
+    "Q_fou_ecs": 0,
+    "Q_rest": 0,
+    "Q_cons": 0,
+    "Q_cef_3_50": 0,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 94,
+    "P_reste": 94,
+    "P_reduite": 94,
+    "P_aux": 36,
+    "marche": 0,
+    "Q_aux": 0
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 6200,
+    "theta_aval": 36,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 3.1,
+    "P_aux_electronique": 50,
+    "P_aux_circulation": 0,
+    "theta_max_Pmax": 36,
+    "theta_max": 44,
+    "alpha_Pfou": -349,
+    "beta_Pfou": 15664
+   },
+   "expect": {
+    "P_fou": 6200,
+    "Q_fou_ecs": 6200,
+    "Q_rest": 0,
+    "Q_cons": 100,
+    "Q_cef_3_50": 100,
+    "W_non_compte": 6200
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 6200,
+    "P_reste": 6200,
+    "P_reduite": 6200,
+    "P_aux": 100,
+    "marche": 1,
+    "Q_aux": 100
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 18600,
+    "theta_aval": 23.4,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 9.3,
+    "P_aux_electronique": 67,
+    "P_aux_circulation": 0,
+    "theta_max_Pmax": 36,
+    "theta_max": 48,
+    "alpha_Pfou": -698,
+    "beta_Pfou": 34728
+   },
+   "expect": {
+    "P_fou": 18600,
+    "Q_fou_ecs": 18600,
+    "Q_rest": 0,
+    "Q_cons": 134,
+    "Q_cef_3_50": 134,
+    "W_non_compte": 18600
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 36789.6,
+    "P_reste": 36789.6,
+    "P_reduite": 36789.6,
+    "P_aux": 134,
+    "marche": 1,
+    "Q_aux": 134
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 3480,
+    "theta_aval": 40,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 8.7,
+    "P_aux_electronique": 48,
+    "P_aux_circulation": 25,
+    "theta_max_Pmax": 40,
+    "theta_max": 48,
+    "alpha_Pfou": -979,
+    "beta_Pfou": 47460
+   },
+   "expect": {
+    "P_fou": 8700,
+    "Q_fou_ecs": 3480,
+    "Q_rest": 0,
+    "Q_cons": 73,
+    "Q_cef_3_50": 73,
+    "W_non_compte": 3480
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 8300,
+    "P_reste": 8300,
+    "P_reduite": 8300,
+    "P_aux": 73,
+    "marche": 1,
+    "Q_aux": 73
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 3270,
+    "theta_aval": 44,
+    "en_service": 1,
+    "R_dim": 3,
+    "P_nom_chaudiere": 10.9,
+    "P_aux_electronique": 70,
+    "P_aux_circulation": 25,
+    "theta_max_Pmax": 44,
+    "theta_max": 56,
+    "alpha_Pfou": -818,
+    "beta_Pfou": 47192
+   },
+   "expect": {
+    "P_fou": 32700,
+    "Q_fou_ecs": 3270,
+    "Q_rest": 0,
+    "Q_cons": 285,
+    "Q_cef_3_50": 285,
+    "W_non_compte": 3270
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 33600,
+    "P_reste": 33600,
+    "P_reduite": 33600,
+    "P_aux": 285,
+    "marche": 1,
+    "Q_aux": 285
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5280,
+    "theta_aval": 46,
+    "en_service": 1,
+    "R_dim": 3,
+    "P_nom_chaudiere": 2.2,
+    "P_aux_electronique": 70,
+    "P_aux_circulation": 25,
+    "theta_max_Pmax": 46,
+    "theta_max": 46,
+    "alpha_Pfou": -1980,
+    "beta_Pfou": 93280
+   },
+   "expect": {
+    "P_fou": 6600,
+    "Q_fou_ecs": 5280,
+    "Q_rest": 0,
+    "Q_cons": 285,
+    "Q_cef_3_50": 285,
+    "W_non_compte": 5280
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 6600,
+    "P_reste": 6600,
+    "P_reduite": 6600,
+    "P_aux": 285,
+    "marche": 1,
+    "Q_aux": 285
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5040,
+    "theta_aval": 56,
+    "en_service": 1,
+    "R_dim": 3,
+    "P_nom_chaudiere": 2.1,
+    "P_aux_electronique": 79,
+    "P_aux_circulation": 25,
+    "theta_max_Pmax": 52,
+    "theta_max": 55,
+    "alpha_Pfou": -650,
+    "beta_Pfou": 35900
+   },
+   "expect": {
+    "P_fou": 0,
+    "Q_fou_ecs": 0,
+    "Q_rest": 5040,
+    "Q_cons": 312,
+    "Q_cef_3_50": 312,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "stopped",
+    "P_ligne": -1500,
+    "P_reste": -1500,
+    "P_reduite": 0,
+    "P_aux": 312,
+    "marche": 1,
+    "Q_aux": 312
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 3040,
+    "theta_aval": 37.3,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 7.6,
+    "P_aux_electronique": 15,
+    "P_aux_circulation": 60,
+    "theta_max_Pmax": 37,
+    "theta_max": 40,
+    "alpha_Pfou": -2300,
+    "beta_Pfou": 92300
+   },
+   "expect": {
+    "P_fou": 6510,
+    "Q_fou_ecs": 3040,
+    "Q_rest": 0,
+    "Q_cons": 75,
+    "Q_cef_3_50": 75,
+    "W_non_compte": 3040
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 6510,
+    "P_reste": 6510,
+    "P_reduite": 6510,
+    "P_aux": 75,
+    "marche": 1,
+    "Q_aux": 75
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 6400,
+    "theta_aval": 52,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 4,
+    "P_aux_electronique": 27,
+    "P_aux_circulation": 0,
+    "theta_max_Pmax": 52,
+    "theta_max": 52,
+    "alpha_Pfou": -3620,
+    "beta_Pfou": 192540
+   },
+   "expect": {
+    "P_fou": 8000,
+    "Q_fou_ecs": 6400,
+    "Q_rest": 0,
+    "Q_cons": 54,
+    "Q_cef_3_50": 54,
+    "W_non_compte": 6400
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 8600,
+    "P_reste": 8600,
+    "P_reduite": 8600,
+    "P_aux": 54,
+    "marche": 1,
+    "Q_aux": 54
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 0,
+    "theta_aval": 49,
+    "en_service": 0,
+    "R_dim": 6,
+    "P_nom_chaudiere": 3.3,
+    "P_aux_electronique": 75,
+    "P_aux_circulation": 0,
+    "theta_max_Pmax": 37,
+    "theta_max": 49,
+    "alpha_Pfou": -268,
+    "beta_Pfou": 12816
+   },
+   "expect": {
+    "P_fou": 0,
+    "Q_fou_ecs": 0,
+    "Q_rest": 0,
+    "Q_cons": 0,
+    "Q_cef_3_50": 0,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": -1896,
+    "P_reste": -1896,
+    "P_reduite": 0,
+    "P_aux": 450,
+    "marche": 0,
+    "Q_aux": 0
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 0,
+    "theta_aval": 36.4,
+    "en_service": 1,
+    "R_dim": 3,
+    "P_nom_chaudiere": 5.3,
+    "P_aux_electronique": 63,
+    "P_aux_circulation": 0,
+    "theta_max_Pmax": 36,
+    "theta_max": 39,
+    "alpha_Pfou": -1610,
+    "beta_Pfou": 63260
+   },
+   "expect": {
+    "P_fou": 13968,
+    "Q_fou_ecs": 0,
+    "Q_rest": 0,
+    "Q_cons": 189,
+    "Q_cef_3_50": 189,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 13968,
+    "P_reste": 13968,
+    "P_reduite": 13968,
+    "P_aux": 189,
+    "marche": 1,
+    "Q_aux": 189
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 17550,
+    "theta_aval": 58.7,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 11.7,
+    "P_aux_electronique": 29,
+    "P_aux_circulation": 0,
+    "theta_max_Pmax": 54,
+    "theta_max": 57,
+    "alpha_Pfou": -3510,
+    "beta_Pfou": 201540
+   },
+   "expect": {
+    "P_fou": 0,
+    "Q_fou_ecs": 0,
+    "Q_rest": 17550,
+    "Q_cons": 29,
+    "Q_cef_3_50": 29,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "stopped",
+    "P_ligne": -4497,
+    "P_reste": -4497,
+    "P_reduite": 0,
+    "P_aux": 29,
+    "marche": 1,
+    "Q_aux": 29
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 3960,
+    "theta_aval": 41.5,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.9,
+    "P_aux_electronique": 43,
+    "P_aux_circulation": 0,
+    "theta_max_Pmax": 45,
+    "theta_max": 45,
+    "alpha_Pfou": -8910,
+    "beta_Pfou": 410850
+   },
+   "expect": {
+    "P_fou": 9900,
+    "Q_fou_ecs": 3960,
+    "Q_rest": 0,
+    "Q_cons": 43,
+    "Q_cef_3_50": 43,
+    "W_non_compte": 3960
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 41085,
+    "P_reste": 41085,
+    "P_reduite": 41085,
+    "P_aux": 43,
+    "marche": 1,
+    "Q_aux": 43
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 15840,
+    "theta_aval": 49,
+    "en_service": 1,
+    "R_dim": 3,
+    "P_nom_chaudiere": 6.6,
+    "P_aux_electronique": 43,
+    "P_aux_circulation": 0,
+    "theta_max_Pmax": 49,
+    "theta_max": 49,
+    "alpha_Pfou": -5940,
+    "beta_Pfou": 297960
+   },
+   "expect": {
+    "P_fou": 19800,
+    "Q_fou_ecs": 15840,
+    "Q_rest": 0,
+    "Q_cons": 129,
+    "Q_cef_3_50": 129,
+    "W_non_compte": 15840
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 20700,
+    "P_reste": 20700,
+    "P_reduite": 20700,
+    "P_aux": 129,
+    "marche": 1,
+    "Q_aux": 129
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 62400,
+    "theta_aval": 53.5,
+    "en_service": 1,
+    "R_dim": 6,
+    "P_nom_chaudiere": 10.4,
+    "P_aux_electronique": 28,
+    "P_aux_circulation": 25,
+    "theta_max_Pmax": 51,
+    "theta_max": 51,
+    "alpha_Pfou": -9380,
+    "beta_Pfou": 488780
+   },
+   "expect": {
+    "P_fou": 0,
+    "Q_fou_ecs": 0,
+    "Q_rest": 62400,
+    "Q_cons": 318,
+    "Q_cef_3_50": 318,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "stopped",
+    "P_ligne": -78300,
+    "P_reste": -78300,
+    "P_reduite": 0,
+    "P_aux": 318,
+    "marche": 1,
+    "Q_aux": 318
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 33000,
+    "theta_aval": 52,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 11,
+    "P_aux_electronique": 36,
+    "P_aux_circulation": 60,
+    "theta_max_Pmax": 52,
+    "theta_max": 55,
+    "alpha_Pfou": -3300,
+    "beta_Pfou": 182900
+   },
+   "expect": {
+    "P_fou": 22000,
+    "Q_fou_ecs": 22000,
+    "Q_rest": 11000,
+    "Q_cons": 192,
+    "Q_cef_3_50": 192,
+    "W_non_compte": 22000
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 22600,
+    "P_reste": 22600,
+    "P_reduite": 22600,
+    "P_aux": 192,
+    "marche": 1,
+    "Q_aux": 192
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 0,
+    "theta_aval": 43.7,
+    "en_service": 0,
+    "R_dim": 1,
+    "P_nom_chaudiere": 10.3,
+    "P_aux_electronique": 10,
+    "P_aux_circulation": 0,
+    "theta_max_Pmax": 40,
+    "theta_max": 43,
+    "alpha_Pfou": -3090,
+    "beta_Pfou": 134200
+   },
+   "expect": {
+    "P_fou": 0,
+    "Q_fou_ecs": 0,
+    "Q_rest": 0,
+    "Q_cons": 0,
+    "Q_cef_3_50": 0,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "stopped",
+    "P_ligne": -833,
+    "P_reste": -833,
+    "P_reduite": 0,
+    "P_aux": 10,
+    "marche": 0,
+    "Q_aux": 0
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 0,
+    "theta_aval": 48,
+    "en_service": 1,
+    "R_dim": 3,
+    "P_nom_chaudiere": 7.2,
+    "P_aux_electronique": 79,
+    "P_aux_circulation": 0,
+    "theta_max_Pmax": 48,
+    "theta_max": 48,
+    "alpha_Pfou": -6500,
+    "beta_Pfou": 319200
+   },
+   "expect": {
+    "P_fou": 21600,
+    "Q_fou_ecs": 0,
+    "Q_rest": 0,
+    "Q_cons": 237,
+    "Q_cef_3_50": 237,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 21600,
+    "P_reste": 21600,
+    "P_reduite": 21600,
+    "P_aux": 237,
+    "marche": 1,
+    "Q_aux": 237
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 1920,
+    "theta_aval": 53,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 9.6,
+    "P_aux_electronique": 55,
+    "P_aux_circulation": 0,
+    "theta_max_Pmax": 53,
+    "theta_max": 53,
+    "alpha_Pfou": -8640,
+    "beta_Pfou": 467520
+   },
+   "expect": {
+    "P_fou": 19200,
+    "Q_fou_ecs": 1920,
+    "Q_rest": 0,
+    "Q_cons": 110,
+    "Q_cef_3_50": 110,
+    "W_non_compte": 1920
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 19200,
+    "P_reste": 19200,
+    "P_reduite": 19200,
+    "P_aux": 110,
+    "marche": 1,
+    "Q_aux": 110
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 3150,
+    "theta_aval": 54,
+    "en_service": 1,
+    "R_dim": 3,
+    "P_nom_chaudiere": 10.5,
+    "P_aux_electronique": 36,
+    "P_aux_circulation": 60,
+    "theta_max_Pmax": 54,
+    "theta_max": 54,
+    "alpha_Pfou": -9450,
+    "beta_Pfou": 520400
+   },
+   "expect": {
+    "P_fou": 31500,
+    "Q_fou_ecs": 3150,
+    "Q_rest": 0,
+    "Q_cons": 288,
+    "Q_cef_3_50": 288,
+    "W_non_compte": 3150
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 30300,
+    "P_reste": 30300,
+    "P_reduite": 30300,
+    "P_aux": 288,
+    "marche": 1,
+    "Q_aux": 288
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 1080,
+    "theta_aval": 33.5,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 2.7,
+    "P_aux_electronique": 40,
+    "P_aux_circulation": 60,
+    "theta_max_Pmax": 45,
+    "theta_max": 45,
+    "alpha_Pfou": -2450,
+    "beta_Pfou": 112950
+   },
+   "expect": {
+    "P_fou": 2700,
+    "Q_fou_ecs": 1080,
+    "Q_rest": 0,
+    "Q_cons": 100,
+    "Q_cef_3_50": 100,
+    "W_non_compte": 1080
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 30875,
+    "P_reste": 30875,
+    "P_reduite": 30875,
+    "P_aux": 100,
+    "marche": 1,
+    "Q_aux": 100
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 7920,
+    "theta_aval": 36,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.9,
+    "P_aux_electronique": 55,
+    "P_aux_circulation": 0,
+    "theta_max_Pmax": 36,
+    "theta_max": 44,
+    "alpha_Pfou": -1114,
+    "beta_Pfou": 50304
+   },
+   "expect": {
+    "P_fou": 9900,
+    "Q_fou_ecs": 7920,
+    "Q_rest": 0,
+    "Q_cons": 55,
+    "Q_cef_3_50": 55,
+    "W_non_compte": 7920
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 10200,
+    "P_reste": 10200,
+    "P_reduite": 10200,
+    "P_aux": 55,
+    "marche": 1,
+    "Q_aux": 55
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 7680,
+    "theta_aval": 36,
+    "en_service": 1,
+    "R_dim": 3,
+    "P_nom_chaudiere": 6.4,
+    "P_aux_electronique": 59,
+    "P_aux_circulation": 60,
+    "theta_max_Pmax": 36,
+    "theta_max": 36,
+    "alpha_Pfou": -5780,
+    "beta_Pfou": 214480
+   },
+   "expect": {
+    "P_fou": 19200,
+    "Q_fou_ecs": 7680,
+    "Q_rest": 0,
+    "Q_cons": 357,
+    "Q_cef_3_50": 357,
+    "W_non_compte": 7680
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 19200,
+    "P_reste": 19200,
+    "P_reduite": 19200,
+    "P_aux": 357,
+    "marche": 1,
+    "Q_aux": 357
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 6720,
+    "theta_aval": 56.4,
+    "en_service": 1,
+    "R_dim": 3,
+    "P_nom_chaudiere": 5.6,
+    "P_aux_electronique": 62,
+    "P_aux_circulation": 60,
+    "theta_max_Pmax": 54,
+    "theta_max": 62,
+    "alpha_Pfou": -630,
+    "beta_Pfou": 39620
+   },
+   "expect": {
+    "P_fou": 12264,
+    "Q_fou_ecs": 6720,
+    "Q_rest": 0,
+    "Q_cons": 366,
+    "Q_cef_3_50": 366,
+    "W_non_compte": 6720
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 12264,
+    "P_reste": 12264,
+    "P_reduite": 12264,
+    "P_aux": 366,
+    "marche": 1,
+    "Q_aux": 366
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 6750,
+    "theta_aval": 57.7,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 4.5,
+    "P_aux_electronique": 67,
+    "P_aux_circulation": 0,
+    "theta_max_Pmax": 47,
+    "theta_max": 55,
+    "alpha_Pfou": -506,
+    "beta_Pfou": 27882
+   },
+   "expect": {
+    "P_fou": 0,
+    "Q_fou_ecs": 0,
+    "Q_rest": 6750,
+    "Q_cons": 67,
+    "Q_cef_3_50": 67,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "stopped",
+    "P_ligne": -1314.2,
+    "P_reste": -1314.2,
+    "P_reduite": 0,
+    "P_aux": 67,
+    "marche": 1,
+    "Q_aux": 67
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 9440,
+    "theta_aval": 47.5,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 11.8,
+    "P_aux_electronique": 67,
+    "P_aux_circulation": 25,
+    "theta_max_Pmax": 52,
+    "theta_max": 55,
+    "alpha_Pfou": -3540,
+    "beta_Pfou": 195880
+   },
+   "expect": {
+    "P_fou": 11800,
+    "Q_fou_ecs": 9440,
+    "Q_rest": 0,
+    "Q_cons": 92,
+    "Q_cef_3_50": 92,
+    "W_non_compte": 9440
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 27730,
+    "P_reste": 27730,
+    "P_reduite": 27730,
+    "P_aux": 92,
+    "marche": 1,
+    "Q_aux": 92
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 0,
+    "theta_aval": 54,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 9.4,
+    "P_aux_electronique": 51,
+    "P_aux_circulation": 0,
+    "theta_max_Pmax": 46,
+    "theta_max": 54,
+    "alpha_Pfou": -1078,
+    "beta_Pfou": 58988
+   },
+   "expect": {
+    "P_fou": 776,
+    "Q_fou_ecs": 0,
+    "Q_rest": 0,
+    "Q_cons": 51,
+    "Q_cef_3_50": 51,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 776,
+    "P_reste": 776,
+    "P_reduite": 776,
+    "P_aux": 51,
+    "marche": 1,
+    "Q_aux": 51
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 1860,
+    "theta_aval": 62,
+    "en_service": 1,
+    "R_dim": 6,
+    "P_nom_chaudiere": 3.1,
+    "P_aux_electronique": 34,
+    "P_aux_circulation": 60,
+    "theta_max_Pmax": 50,
+    "theta_max": 62,
+    "alpha_Pfou": -232,
+    "beta_Pfou": 14700
+   },
+   "expect": {
+    "P_fou": 1896,
+    "Q_fou_ecs": 1860,
+    "Q_rest": 0,
+    "Q_cons": 564,
+    "Q_cef_3_50": 564,
+    "W_non_compte": 1860
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 1896,
+    "P_reste": 1896,
+    "P_reduite": 1896,
+    "P_aux": 564,
+    "marche": 1,
+    "Q_aux": 564
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 16480,
+    "theta_aval": 40,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 10.3,
+    "P_aux_electronique": 38,
+    "P_aux_circulation": 60,
+    "theta_max_Pmax": 40,
+    "theta_max": 40,
+    "alpha_Pfou": -9270,
+    "beta_Pfou": 381400
+   },
+   "expect": {
+    "P_fou": 20600,
+    "Q_fou_ecs": 16480,
+    "Q_rest": 0,
+    "Q_cons": 196,
+    "Q_cef_3_50": 196,
+    "W_non_compte": 16480
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 21200,
+    "P_reste": 21200,
+    "P_reduite": 21200,
+    "P_aux": 196,
+    "marche": 1,
+    "Q_aux": 196
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 1080,
+    "theta_aval": 44.9,
+    "en_service": 1,
+    "R_dim": 6,
+    "P_nom_chaudiere": 1.8,
+    "P_aux_electronique": 34,
+    "P_aux_circulation": 60,
+    "theta_max_Pmax": 43,
+    "theta_max": 51,
+    "alpha_Pfou": -202,
+    "beta_Pfou": 10086
+   },
+   "expect": {
+    "P_fou": 6097.2,
+    "Q_fou_ecs": 1080,
+    "Q_rest": 0,
+    "Q_cons": 564,
+    "Q_cef_3_50": 564,
+    "W_non_compte": 1080
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 6097.2,
+    "P_reste": 6097.2,
+    "P_reduite": 6097.2,
+    "P_aux": 564,
+    "marche": 1,
+    "Q_aux": 564
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 0,
+    "theta_aval": 47,
+    "en_service": 0,
+    "R_dim": 3,
+    "P_nom_chaudiere": 12,
+    "P_aux_electronique": 54,
+    "P_aux_circulation": 25,
+    "theta_max_Pmax": 47,
+    "theta_max": 55,
+    "alpha_Pfou": -1370,
+    "beta_Pfou": 76390
+   },
+   "expect": {
+    "P_fou": 36000,
+    "Q_fou_ecs": 0,
+    "Q_rest": 0,
+    "Q_cons": 0,
+    "Q_cef_3_50": 0,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 36000,
+    "P_reste": 36000,
+    "P_reduite": 36000,
+    "P_aux": 237,
+    "marche": 0,
+    "Q_aux": 0
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 4560,
+    "theta_aval": 48.1,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 11.4,
+    "P_aux_electronique": 48,
+    "P_aux_circulation": 60,
+    "theta_max_Pmax": 39,
+    "theta_max": 47,
+    "alpha_Pfou": -1282,
+    "beta_Pfou": 61398
+   },
+   "expect": {
+    "P_fou": 0,
+    "Q_fou_ecs": 0,
+    "Q_rest": 4560,
+    "Q_cons": 108,
+    "Q_cef_3_50": 108,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "stopped",
+    "P_ligne": -266.2,
+    "P_reste": -266.2,
+    "P_reduite": 0,
+    "P_aux": 108,
+    "marche": 1,
+    "Q_aux": 108
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 4560,
+    "theta_aval": 54,
+    "en_service": 1,
+    "R_dim": 3,
+    "P_nom_chaudiere": 3.8,
+    "P_aux_electronique": 55,
+    "P_aux_circulation": 25,
+    "theta_max_Pmax": 54,
+    "theta_max": 62,
+    "alpha_Pfou": -428,
+    "beta_Pfou": 26912
+   },
+   "expect": {
+    "P_fou": 11400,
+    "Q_fou_ecs": 4560,
+    "Q_rest": 0,
+    "Q_cons": 240,
+    "Q_cef_3_50": 240,
+    "W_non_compte": 4560
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 11400,
+    "P_reste": 11400,
+    "P_reduite": 11400,
+    "P_aux": 240,
+    "marche": 1,
+    "Q_aux": 240
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 730,
+    "theta_aval": 37.5,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 7.3,
+    "P_aux_electronique": 29,
+    "P_aux_circulation": 60,
+    "theta_max_Pmax": 41,
+    "theta_max": 49,
+    "alpha_Pfou": -821,
+    "beta_Pfou": 41261
+   },
+   "expect": {
+    "P_fou": 7300,
+    "Q_fou_ecs": 730,
+    "Q_rest": 0,
+    "Q_cons": 89,
+    "Q_cef_3_50": 89,
+    "W_non_compte": 730
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 10473.5,
+    "P_reste": 10473.5,
+    "P_reduite": 10473.5,
+    "P_aux": 89,
+    "marche": 1,
+    "Q_aux": 89
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 310,
+    "theta_aval": 59.3,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 3.1,
+    "P_aux_electronique": 59,
+    "P_aux_circulation": 25,
+    "theta_max_Pmax": 52,
+    "theta_max": 60,
+    "alpha_Pfou": -349,
+    "beta_Pfou": 21248
+   },
+   "expect": {
+    "P_fou": 552.3,
+    "Q_fou_ecs": 310,
+    "Q_rest": 0,
+    "Q_cons": 84,
+    "Q_cef_3_50": 84,
+    "W_non_compte": 310
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 552.3,
+    "P_reste": 552.3,
+    "P_reduite": 552.3,
+    "P_aux": 84,
+    "marche": 1,
+    "Q_aux": 84
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 30600,
+    "theta_aval": 41.6,
+    "en_service": 1,
+    "R_dim": 3,
+    "P_nom_chaudiere": 6.8,
+    "P_aux_electronique": 41,
+    "P_aux_circulation": 25,
+    "theta_max_Pmax": 40,
+    "theta_max": 43,
+    "alpha_Pfou": -2060,
+    "beta_Pfou": 89500
+   },
+   "expect": {
+    "P_fou": 11412,
+    "Q_fou_ecs": 11412,
+    "Q_rest": 19188,
+    "Q_cons": 198,
+    "Q_cef_3_50": 198,
+    "W_non_compte": 11412
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 11412,
+    "P_reste": 11412,
+    "P_reduite": 11412,
+    "P_aux": 198,
+    "marche": 1,
+    "Q_aux": 198
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 24000,
+    "theta_aval": 39,
+    "en_service": 1,
+    "R_dim": 6,
+    "P_nom_chaudiere": 5,
+    "P_aux_electronique": 35,
+    "P_aux_circulation": 0,
+    "theta_max_Pmax": 39,
+    "theta_max": 39,
+    "alpha_Pfou": -4500,
+    "beta_Pfou": 180500
+   },
+   "expect": {
+    "P_fou": 30000,
+    "Q_fou_ecs": 24000,
+    "Q_rest": 0,
+    "Q_cons": 210,
+    "Q_cef_3_50": 210,
+    "W_non_compte": 24000
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 30000,
+    "P_reste": 30000,
+    "P_reduite": 30000,
+    "P_aux": 210,
+    "marche": 1,
+    "Q_aux": 210
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 6480,
+    "theta_aval": 46.4,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 8.1,
+    "P_aux_electronique": 23,
+    "P_aux_circulation": 25,
+    "theta_max_Pmax": 42,
+    "theta_max": 45,
+    "alpha_Pfou": -2430,
+    "beta_Pfou": 110160
+   },
+   "expect": {
+    "P_fou": 0,
+    "Q_fou_ecs": 0,
+    "Q_rest": 6480,
+    "Q_cons": 96,
+    "Q_cef_3_50": 96,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "stopped",
+    "P_ligne": -5184,
+    "P_reste": -5184,
+    "P_reduite": 0,
+    "P_aux": 96,
+    "marche": 1,
+    "Q_aux": 96
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 1560,
+    "theta_aval": 50.5,
+    "en_service": 1,
+    "R_dim": 2,
+    "P_nom_chaudiere": 7.8,
+    "P_aux_electronique": 16,
+    "P_aux_circulation": 60,
+    "theta_max_Pmax": 52,
+    "theta_max": 60,
+    "alpha_Pfou": -878,
+    "beta_Pfou": 53456
+   },
+   "expect": {
+    "P_fou": 15600,
+    "Q_fou_ecs": 1560,
+    "Q_rest": 0,
+    "Q_cons": 152,
+    "Q_cef_3_50": 152,
+    "W_non_compte": 1560
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 18234,
+    "P_reste": 18234,
+    "P_reduite": 18234,
+    "P_aux": 152,
+    "marche": 1,
+    "Q_aux": 152
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5100,
+    "theta_aval": 42,
+    "en_service": 1,
+    "R_dim": 3,
+    "P_nom_chaudiere": 1.7,
+    "P_aux_electronique": 62,
+    "P_aux_circulation": 0,
+    "theta_max_Pmax": 42,
+    "theta_max": 42,
+    "alpha_Pfou": -1530,
+    "beta_Pfou": 65960
+   },
+   "expect": {
+    "P_fou": 5100,
+    "Q_fou_ecs": 5100,
+    "Q_rest": 0,
+    "Q_cons": 186,
+    "Q_cef_3_50": 186,
+    "W_non_compte": 5100
+   },
+   "intermediate": {
+    "mode": "full-power",
+    "P_ligne": 5100,
+    "P_reste": 5100,
+    "P_reduite": 5100,
+    "P_aux": 186,
+    "marche": 1,
+    "Q_aux": 186
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 0,
+    "theta_aval": 50.7,
+    "en_service": 1,
+    "R_dim": 1,
+    "P_nom_chaudiere": 2.3,
+    "P_aux_electronique": 21,
+    "P_aux_circulation": 25,
+    "theta_max_Pmax": 49,
+    "theta_max": 57,
+    "alpha_Pfou": -279,
+    "beta_Pfou": 15571
+   },
+   "expect": {
+    "P_fou": 1425.7,
+    "Q_fou_ecs": 0,
+    "Q_rest": 0,
+    "Q_cons": 46,
+    "Q_cef_3_50": 46,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "reduced",
+    "P_ligne": 1425.7,
+    "P_reste": 1425.7,
+    "P_reduite": 1425.7,
+    "P_aux": 46,
+    "marche": 1,
+    "Q_aux": 46
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 0,
+    "theta_aval": 54.9,
+    "en_service": 1,
+    "R_dim": 3,
+    "P_nom_chaudiere": 8.5,
+    "P_aux_electronique": 53,
+    "P_aux_circulation": 25,
+    "theta_max_Pmax": 46,
+    "theta_max": 49,
+    "alpha_Pfou": -2550,
+    "beta_Pfou": 125800
+   },
+   "expect": {
+    "P_fou": 0,
+    "Q_fou_ecs": 0,
+    "Q_rest": 0,
+    "Q_cons": 234,
+    "Q_cef_3_50": 234,
+    "W_non_compte": 0
+   },
+   "intermediate": {
+    "mode": "stopped",
+    "P_ligne": -42585,
+    "P_reste": -42585,
+    "P_reduite": 0,
+    "P_aux": 234,
+    "marche": 1,
+    "Q_aux": 234
+   }
+  }
+ ]
+}
