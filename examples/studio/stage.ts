@@ -8,7 +8,7 @@ import { beforeNote } from './before-after.ts'
 import { changeOver } from './changed.ts'
 import { caveats } from './changes.ts'
 import { drawnEnd } from './ends.ts'
-import { available, mains, names } from './figures.ts'
+import { asOne, available, figuresOf, judges, mains, names, tightest } from './figures.ts'
 import { jumps } from './jumps.ts'
 import { threeDays } from './picture-days.ts'
 import { oneHour } from './picture-hour.ts'
@@ -73,6 +73,12 @@ function steady(root: HTMLElement) {
   root.style.minHeight = tallest + 'px'
 }
 
+/** On a phone the tabs have no room for what a figure judges: the chosen one says it over its picture. */
+function judgesHere() {
+  const figures = shown() && figuresOf(shown()!.report),
+    key = state.fig === 'cep' && figures && asOne(figures) ? tightest(figures, 'cep').key : state.fig
+  return h('p.judgesHere', L('Le ', ''), h('b', names()[key].short), ' ', judges()[key].join(''), '.')
+}
 export function renderStage() {
   const root = el('image'),
     run = shown(),
@@ -156,7 +162,7 @@ export function renderStage() {
   if (over && !phone()) (parts[0] as Element).append(over)
   fill(
     root,
-    phone() ? over : null,
+    phone() ? [judgesHere(), over] : null,
     studyLead(),
     parts,
     state.near ? adds(run) : null,

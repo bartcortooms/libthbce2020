@@ -132,6 +132,10 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 .tab[aria-selected="true"]::before { content: ""; position: absolute; inset: -1px -1px auto; height: 3px; background: var(--accent); border-radius: 7px 7px 0 0; }
 .tabName { font-weight: 600; white-space: nowrap; }
 .tabName small { margin-left: 7px; color: var(--faint); font-size: 12.5px; font-weight: 500; }
+/* What the figure judges, on a line of its own that begins with its short name. A phone says it over the picture. */
+.judges { grid-column: 1 / -1; font-size: 12.5px; line-height: 1.3; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .judges small { font-size: inherit; font-weight: 600; color: var(--ink); }
+.judgesHere { font-size: 13px; color: var(--soft); margin-bottom: 6px; } .judgesHere b { color: var(--ink); font-weight: 600; }
+@media (min-width: 960px) { .tabName small { display: none; } } @media (max-width: 1240px) { .judges > span { display: none; } } @media (max-width: 959px) { .judges { display: none; } }
 .tabValue b { font-size: 23px; font-weight: 640; line-height: 1; }
 .tabValue { white-space: nowrap; }
 /* The figure before, then an arrow: smaller and quieter than the figure it became. */
