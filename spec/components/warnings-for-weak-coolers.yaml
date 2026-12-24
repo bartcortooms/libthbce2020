@@ -15,13 +15,13 @@ summary: >
   The warnings change no energy. They tell the designer that the machines may be too small.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per hour for each generation that cools rooms, the text's word for the machines that work together (p. 653), after all its machines. It holds for all three ways of working together, for machines that share the demand, that work one after the other, or that take turns.
-  Q_rep_fr is what is left over. demand-and-temperature-for-cooling has the same number one hour later, as Q_rep_fr_1, and adds it to the new demand. Keep the results named under state for the next hour.
+  Run it once per hour for each generation that cools rooms, the text's word for the machines that work together (p. 653), after all its machines. A water loop is such a generation too (pp. 637 and 673). What counts there is the heat that its tower or cooler could not take away (pp. 644 and 646), and not the cold that the heat pumps on it give to the rooms. It holds for all three ways of working together, for machines that share the demand, that work one after the other, or that take turns.
+  Q_rep_fr is what is left over. demand-and-temperature-for-cooling has the same number one hour later, as Q_rep_fr_1, and adds it to the new demand. For a water loop balance-of-a-water-loop does so. Keep the results named under state for the next hour.
   Run it in every hour of the year. See the reading rest-that-waits-for-the-season.
   Left out: the heating and the hot water, which have a count of their own in generation-totals, and tanks of cold water: p. 688 has the tanks checked elsewhere.
 
 indexes:
-  gnr: 'machines of the generation that cool, also those that were not switched on. Equal machines count as one, with what they give together'
+  gnr: 'machines of the generation that cool, also those that were not switched on. Of a water loop only its tower or its cooler. Equal machines count as one, with what they give together'
 
 constants:
   pas: { unit: h, value: '1', eq: '1062', page: 688, meaning: 'the printed 1. The count is in time steps, and Table 110 (p. 662) gives it in hours' }
@@ -30,8 +30,8 @@ constants:
   tolerance: { unit: '1', value: '1e-9', basis: 'Ours, as in heat-of-several-heaters. The cold of several machines is a sum of rounded numbers', meaning: part of the demand below which a rest is only rounding }
 
 inputs:
-  Q_req_tot_ar_fr: { unit: Wh, from: demand-and-temperature-for-cooling, meaning: 'cold asked of the generation in this hour, with what was left over from the hour before, zero or positive (Eq. 1015, p. 673)' }
-  Q_fou_fr: { unit: Wh, per: gnr, from: [heat-pump-in-an-hour.Q_fou, compact-unit-in-an-hour.Q_fou, gas-absorption-heat-pump-in-an-hour.Q_fou, gas-engine-heat-pump-in-an-hour.Q_fou, district-network-substation.Q_fou, exchanger-for-cooling-with-the-ground.Q_fou], take: one, run: { gas-engine-heat-pump-in-an-hour: cooling, gas-absorption-heat-pump-in-an-hour: cooling, heat-pump-in-an-hour: cooling, compact-unit-in-an-hour: cooling, district-network-substation: cooling }, meaning: 'cold that the machine gave in this hour, a positive number. 0 if it was not switched on (p. 668)' }
+  Q_req_tot_ar_fr: { unit: Wh, from: [balance-of-a-water-loop.Q_tot_froid, demand-and-temperature-for-cooling], take: one, only_with: { balance-of-a-water-loop.Q_tot_froid: in-this-generation }, meaning: 'cold asked of the generation in this hour, with what was left over from the hour before, zero or positive (Eq. 1015, p. 673). For a water loop it is the heat to take out of its water (Eqs. 972 and 977, pp. 643 and 645)' }
+  Q_fou_fr: { unit: Wh, per: gnr, from: [cooling-tower-on-a-water-loop.Q_fou, heat-pump-in-an-hour.Q_fou, compact-unit-in-an-hour.Q_fou, gas-absorption-heat-pump-in-an-hour.Q_fou, gas-engine-heat-pump-in-an-hour.Q_fou, district-network-substation.Q_fou, exchanger-for-cooling-with-the-ground.Q_fou], take: one, run: { gas-engine-heat-pump-in-an-hour: cooling, gas-absorption-heat-pump-in-an-hour: cooling, heat-pump-in-an-hour: cooling, compact-unit-in-an-hour: cooling, district-network-substation: cooling }, only_with: { cooling-tower-on-a-water-loop.Q_fou: [for-a-water-loop, in-this-generation], heat-pump-in-an-hour.Q_fou: [not-on-a-water-loop, in-this-generation], compact-unit-in-an-hour.Q_fou: in-this-generation, gas-absorption-heat-pump-in-an-hour.Q_fou: in-this-generation, gas-engine-heat-pump-in-an-hour.Q_fou: in-this-generation, district-network-substation.Q_fou: in-this-generation, exchanger-for-cooling-with-the-ground.Q_fou: in-this-generation }, meaning: 'cold that the machine gave in this hour, a positive number. Of a water loop only its tower or cooler counts, not the heat pumps on it. 0 if it was not switched on (p. 668)' }
   id_relance_fr: { unit: '1', from: demand-and-temperature-for-cooling, meaning: '1 while the cooling of at least one group restarts after an absence (Eq. 1006, p. 670). Only an option that is not chosen uses it, see hour-of-a-restart' }
 
 state:

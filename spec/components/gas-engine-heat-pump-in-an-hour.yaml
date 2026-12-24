@@ -45,9 +45,9 @@ inputs:
   P_pompe_ecs: { unit: W, meaning: 'electric power of the pump between one machine and the hot-water tank, printed Ppompe,ECS (p. 892). 0 if there is none' }
 
 runs:
-  heating: { meaning: 'for the rooms, or for a tank that heats them, with heating as id_fonction. The names of the runs are ours' }
+  heating: { meaning: 'for the rooms, for a tank that heats them, or for a water loop, with heating as id_fonction. The names of the runs are ours' }
   hot-water: { meaning: 'for a tank with hot water, on waste water (sheet 16.13), with hot-water as id_fonction' }
-  cooling: { meaning: 'to cool the rooms, with cooling as id_fonction' }
+  cooling: { meaning: 'to cool the rooms or a water loop, with cooling as id_fonction' }
 
 equations:
   Paux_pc: { unit: W, eq: '1371', page: 908, is: Paux_uext_pc + Paux_uint_pc, meaning: 'electric power of one machine at full load, with its indoor units' }
@@ -96,7 +96,7 @@ equations:
   P_ECS_LR: { unit: W, eq: '1389', page: 910, is: Pgaz_LR * eta_th_ecs * LIM_ECS, meaning: 'heat for hot water that one engine gives. The gas of the starts is not in it, as printed' }
   W_pompe_ecs: { unit: Wh, eq: '1391', page: 910, is: P_pompe_ecs * one_hour if P_ECS_LR > 0 else 0 * P_pompe_ecs * one_hour, meaning: 'electricity of its pump, which runs all hour as soon as there is any heat' }
   Q_cons: { unit: Wh, eq: '1392, 1393', page: 910, is: Pgaz_LR * one_hour * R_dim, meaning: 'gas of all machines on the lower heating value. See the reading gas-of-the-starts' }
-  Q_fou: { unit: Wh, eq: '1394', page: 910, is: Pfou_LR * one_hour * R_dim, meaning: 'heat that all machines give, or take out of the rooms when they cool' }
+  Q_fou: { unit: Wh, eq: '1394', page: 910, is: Pfou_LR * one_hour * R_dim, meaning: 'heat that all machines give, or take out of the rooms or of the water of a loop when they cool' }
   Q_rest: { unit: Wh, eq: '1395', page: 910, is: Q_rest_act * R_dim, meaning: 'heat that is still missing. A backup heater gives it, or it is asked again in the next hour' }
   tau_charge: { unit: '1', eq: '1396', page: 911, is: LR, meaning: 'load of the machine in this hour' }
   W_aux_pro: { unit: Wh, eq: '1397', page: 911, is: "(Paux_LR * one_hour + W_pompe_ecs) * R_dim if en_service == 1 else 0 * Paux_LR * one_hour", meaning: 'electricity of all machines, with the pumps for hot water. See the reading electricity-out-of-season' }
