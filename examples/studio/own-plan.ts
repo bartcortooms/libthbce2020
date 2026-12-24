@@ -61,7 +61,7 @@ export function planOf({ answers, shape, plan }: Described) {
     parts.push(
       s('polygon.' + kind, { points: corners.map(([a, b]) => x(a).toFixed(1) + ',' + y(b).toFixed(1)).join(' ') })
     )
-  if (garage) polygon('garage', garage as (readonly number[])[])
+  if (garage) polygon(plan?.garage?.assumed ? 'garage.guess' : 'garage', garage as (readonly number[])[])
   const storey = (outline: ShapePoint[], sides: HouseSides, openings: Openings, kind: string) => {
     polygon(
       kind,

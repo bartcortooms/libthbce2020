@@ -711,7 +711,8 @@ export function ownForm() {
         'div.ownViews',
         planOf(described),
         small ? null : viewOf(described, Boolean(inputs.shutters)),
-        dashes(described)
+        // A phone shows the plan alone, where only the garage can have dashes.
+        small && !described.plan?.garage?.assumed ? null : dashes(described)
       ),
       range
     ),

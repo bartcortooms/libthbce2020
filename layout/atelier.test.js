@@ -1180,8 +1180,11 @@ describe('The plan of the visitor’s house', () => {
         await part('done').click()
         await calculated(page)
         await sound(page, 'the questions')
-        expect(await page.locator('.own .house3d .guess').count()).toBeGreaterThan(2)
-        expect(await page.locator('.own .house3d .garage').count()).toBe(1)
+        expect(await page.locator('.own .plan .garage.guess').count()).toBe(1)
+        if (!isPhone(size[0])) {
+          expect(await page.locator('.own .house3d .guess').count()).toBeGreaterThan(2)
+          expect(await page.locator('.own .house3d .garage').count()).toBe(1)
+        }
         expect(errors).toEqual([])
         await close()
       }
@@ -1200,14 +1203,18 @@ describe('The plan of the visitor’s house', () => {
     expect(await page.locator('.planSide .bad').innerText()).toMatch(/plafond.*Au plus/s)
     expect(await page.locator('.planSide li.on input').nth(1).inputValue()).toBe(was)
     expect(await value(page)).toBe(figure)
-    // Placed where it is, it holds the ceiling up.
-    await page.locator('[data-key="plan-opening-g0"]').focus()
-    await page.keyboard.press('ArrowLeft')
+    // One that fits holds the ceiling up from then on.
+    await high.fill('2,4')
+    await high.press('Enter')
     await calculated(page)
     await page.locator('[data-key="plan-done"]').click()
-    await page.locator('#own-ceiling').fill('2')
+    const lower = await value(page)
+    await page.locator('[data-key="more-shape"]').click()
+    await page.locator('#own-ceiling').fill('2.3')
     await page.locator('#own-ceiling').press('Tab')
-    expect(await page.locator('.own .bad').first().innerText()).toMatch(/Au moins/)
+    expect(await page.locator('.own .bad').first().innerText()).toMatch(/plafond.*Au moins 2,45 m? ?ici/s)
+    expect(await page.locator('#own-ceiling').inputValue()).toBe('2.5')
+    expect(await value(page)).toBe(lower)
     expect(errors).toEqual([])
     await close()
   })

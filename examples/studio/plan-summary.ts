@@ -37,7 +37,7 @@ export const garageLine = ({ w, d, assumed }: Garage) =>
   h(
     'span',
     { class: assumed ? 'guessed' : '' },
-    `${metres(w)} × ${metres(d)} m` + L(', selon le plan', ', from the plan')
+    `${metres(w)} × ${metres(d)} m` + (assumed ? L(', supposés', ', assumed') : L(', selon le plan', ', from the plan'))
   )
 /** What goes with the plan, for somebody who thinks of leaving it. */
 export const lostWords = ({ upper, garage }: Plan) =>
