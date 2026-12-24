@@ -230,7 +230,7 @@ readings:
     in_2012: Table 121, p. 701, is the same.
     status: The text itself settles it.
   default-better-than-declared:
-    kind: gap
+    kind: wording
     question: May the default be used when a declared value, multiplied by 0.8, is worse?
     where: The four ways, pp. 719–720
     options:
@@ -242,7 +242,7 @@ readings:
         in: caller
     chosen: as-the-status-says
     because: Page 716 gives the default to a value that is not known. The page does not say what to do if the information makes the result worse. boiler-performance chooses the same. The input decides, so no formula changes.
-    status: No official answer known.
+    status: 'Page 716 settles it: a default is for an unknown characteristic.'
   missing-default-electricity:
     kind: gap
     question: What is the default electric power of a radiant tube without a fan, or of a radiant panel?

@@ -137,7 +137,7 @@ readings:
     in_2012: The same words (p. 637) and formulas (p. 671).
     status: The text itself settles it.
   hour-in-which-it-cooled:
-    kind: gap
+    kind: wording
     question: Do the heaters count as too weak in an hour in which their machine was asked for cold, so that heat had to wait?
     where: Eq. 1059, p. 688, with p. 667
     options:
@@ -151,7 +151,7 @@ readings:
     because: >
       Eq. 1059 looks only at the heat that is missing and at the restart. Page 667 says that a machine that is asked for cold meets that alone, so the heat waits, also if the machine is strong enough. Against it, such a machine is not too weak.
       It matters only on days on which heating and cooling are both in season. The input decides, so no formula changes, and no energy depends on it.
-    status: No official answer known.
+    status: 'Eq. 1059 settles it as printed: a restart is the only exception.'
   heat-that-waits-for-the-season:
     kind: gap
     question: Do the heaters count as too weak while they are switched off for the season and some heat is still missing?
@@ -170,7 +170,7 @@ readings:
     in_2012: The same condition, without the restart (Eq. 1101, p. 671).
     status: No official answer known.
   rest-of-a-tank:
-    kind: gap
+    kind: wording
     question: Does hot water that a tank could not give count as an hour in which the heaters were too weak?
     where: Eq. 1059 and the sentence above it, p. 688
     options:
@@ -184,7 +184,7 @@ readings:
     because: >
       The page says that these warnings are only about the heaters, and that tanks are judged apart. Table 110 has Q_rep_ecs only for heaters that give their heat at once (p. 660). Against it, Eq. 1059 prints Q_rep_ecs without an exception, and generation-control does ask again what a tank could not give. The input decides, so no formula changes.
     in_2012: The same sentence and the same names (pp. 671 and 637).
-    status: No official answer known.
+    status: 'The sentence above Eq. 1059 settles it.'
   one-count-or-one-per-heater:
     kind: contradiction
     question: Is there one count for the whole generation or one for each heater?

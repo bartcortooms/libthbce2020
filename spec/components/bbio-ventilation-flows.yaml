@@ -289,13 +289,14 @@ readings:
         effect: not-calculated
     chosen: both
     because: >
-      Isouf describes a mouth, not a group, and each kind of mouth gets the whole flow for the area of the group. Giving that to several mouths
-      would count the same floor twice, and p. 331 defines the flows for the group. The Bbio system has a supply and an extract fan and
-      a heat exchanger between them (p. 324). Against it, p. 332 supposes that a room has either supply or extraction, but there it speaks of opening windows.
+      Isouf describes a mouth, not a group, and each kind of mouth gets the whole flow for the area of the group. Giving that to several mouths would count
+      the same floor twice, and p. 331 defines the flows for the group. The Bbio system has a supply and an extract fan and a heat exchanger between them
+      (p. 324). Against it, p. 332 supposes that a room has either supply or extraction, but there it speaks of opening windows. Annexe II describes the
+      system for the Bbio as « de type double flux à débit soufflé et extrait constants » (page numbered 94).
     in_2012: Pages 373 and 375 leave both flows to the user.
     status: No official answer known.
   floor-of-60:
-    kind: gap
+    kind: wording
     question: To what does the lowest flow of 60 m³/h belong?
     where: Eqs. 405 and 408, p. 334
     options:
@@ -309,7 +310,7 @@ readings:
       The equation compares 60 with a flow for the area of the group, and p. 331 defines all flows for the group. The way a building is divided into groups
       then changes its result, which no page mentions.
     in_2012: The sheet has no such floor on pp. 373 to 378.
-    status: The formula as printed. No official answer known.
+    status: 'Page 331 and Eqs. 405 and 408 settle it together.'
   floor-where-the-table-has-0:
     kind: wording
     question: Does the lowest flow of 60 m³/h also hold for a use whose Param_inoccupation is 0?

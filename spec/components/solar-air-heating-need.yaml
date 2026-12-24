@@ -92,7 +92,7 @@ readings:
       Page 1765 names two in one sentence. The list describes one, for 100 % of the area and 100 % of the need, and leaves nothing for another.
     status: No official answer known.
   variation-of-the-imaginary-emitter:
-    kind: gap
+    kind: wording
     question: Which variation in time has the emitter of the first calculation?
     where: Variation temporelle, p. 1767
     options:
@@ -105,9 +105,9 @@ readings:
     chosen: default
     because: >
       The page asks for a pair of controller and emitter that can stop, and gives no value. The method has a default for exactly that (pp. 517 and 518). A certified value belongs to a real product, and this emitter is imaginary.
-    status: No official answer known.
+    status: 'Page 1767 has the words of a row of Table 87 (p. 518), and that row has 1.8 K.'
   electricity-of-the-panels:
-    kind: gap
+    kind: contradiction
     question: Is the electricity that the house makes and uses itself taken off the heating of the first calculation?
     where: 'The panels in the first calculation, p. 1768, and Cep chauffage, p. 1769'
     options:
@@ -119,8 +119,17 @@ readings:
         in: caller
     chosen: not-taken-off
     because: >
-      The first calculation has one aim, the heating need of the house (p. 1765), and that need does not depend on who makes the electricity. Against it, p. 1769 calls the number the Cep of heating, p. 1770 the consumption by the regulation, and Cep counts the energy that is imported (Eq. 2463, p. 1375). Page 1768 tells us to describe the photovoltaic panels in the first calculation. Only houses with such panels are concerned.
-    status: No official answer known.
+      The first calculation has one aim, the heating need of the house (p. 1765), and that need does not depend on who makes the electricity. Against it, p.
+      1769 calls the number the Cep of heating, p. 1770 the consumption by the regulation, and Cep counts the energy that is imported (Eq. 2463, p. 1375).
+      Page 1768 tells us to describe the photovoltaic panels in the first calculation. Only houses with such panels are concerned. Annexe II says that the
+      energies counted in Cep are « importées, c’est-à-dire après déduction de la part d’électricité produite sur site et autoconsommée » (page numbered
+      95). Of two readers who did not know our choice, one chose this and the other the opposite.
+    status: 'The aim of the first calculation speaks for our choice, and the name of the number against it. No official answer known.'
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: taken-off
+      against: 'Page 1770 calls the number the consumption of heating by the regulation, and Annexe II takes the electricity that the house makes and uses itself off every consumption in Cep.'
   need-above-14:
     kind: gap
     question: What is the need of an hour above 14 °C?

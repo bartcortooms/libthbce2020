@@ -151,7 +151,7 @@ readings:
       Reasons A and C. The sentence speaks of the return temperatures of the pipes of the groups, and Table 254 (p. 975) uses these words for θr,dist,em. As printed nothing would use the result of Eq. 1620, and the heat that those pipes take from the rooms would never reach the ground. Two judges who saw only the pages chose this apart from each other, 93 and 92 % sure.
     status: Shown from the words and the balance. No official correction known.
   pipe-with-an-unknown-name:
-    kind: gap
+    kind: wording
     question: Which pipe do Uvc,Lmax and Lmax stand for?
     where: Eq. 1626, p. 985. No table has these names
     options:
@@ -164,7 +164,7 @@ readings:
     chosen: half-of-the-shared-pipes
     because: >
       The page says that the method is that of section 8.31.3.3.1, which takes half of the total length for one direction (p. 980). With all of it the pipes would count one and a half times. Two judges who saw only the pages chose this apart from each other, 93 and 95 % sure.
-    status: Follows from pp. 980 and 985.
+    status: 'Pages 980 and 985 settle it together.'
   very-little-water-in-the-shared-pipes-back:
     kind: gap
     question: Can water in a pipe get warmer than the air around it?

@@ -225,7 +225,7 @@ readings:
     because: The equation takes the larger of 0 and the difference. Page 1667 counts only what goes beyond the losses that belong to the computing.
     status: The text itself settles it.
   load-of-the-radiator:
-    kind: gap
+    kind: wording
     question: What is the load of the radiators?
     where: τcharge in Table 396, p. 1665
     options:
@@ -236,8 +236,11 @@ readings:
         sets:
           tau_charge: Q_CM / (R_dim * P_w_max_CM_pc * one_hour) if P_w_max_CM_pc > 0 else 0
     chosen: part-of-full-power
-    because: The table lists the load and no equation gives it. Page 692 (Eq. 1069) divides the heat by the greatest power for an ordinary electric radiator, and p. 1663 calls this one its analogue. It only decides in which band an hour counts (p. 956).
-    status: No official answer known. Sheet 8.18 supports the choice.
+    because: >
+      The table lists the load and no equation gives it. Page 692 (Eq. 1069) divides the heat by the greatest power for an ordinary electric radiator, and
+      p. 1663 calls this one its analogue. It only decides in which band an hour counts (p. 956). Annexe II defines the load of every heater as the ratio of
+      the need to its « puissance maximale » in each hour (page numbered 44).
+    status: 'Annexe II settles it.'
   efficiency-with-free-electricity:
     kind: gap
     question: Is the efficiency the heat for all electricity, or only for the electricity that counts?

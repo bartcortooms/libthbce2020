@@ -1,6 +1,6 @@
 id: solar-air-ducts
 title: How much heat and air the ducts of a solar air system lose
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -25,7 +25,7 @@ constants:
   R_surface: { unit: m**2*K/W, value: '0.02', eq: '3296', page: 1773, meaning: 'the printed 0.02, added to the resistance of the duct. The name is ours' }
   part_ext: { unit: '1', value: '0.75', eq: '3298', page: 1773, meaning: 'the printed 0.75: part of the duct outside the heated rooms. The name is ours. See the reading part-outside' }
   un_m2: { unit: m**2, value: '1', basis: 'Ours, for the option as-printed of the reading resistance-of-a-whole-duct', meaning: what is missing in the units there }
-  Ratsurfcond: { unit: '1', value: '0.1', section: 16.20.4.3.2, page: 1774, meaning: 'm² of duct per m² of living area, for the leaks. See the reading area-for-the-leaks' }
+  Ratsurfcond: { unit: '1', value: '0.1', section: 16.20.4.3.2, page: 1774, meaning: 'm² of supply duct per m² of living area, for the leaks and for the loss of heat. See the readings area-for-the-leaks and area-for-the-heat-loss' }
   dP: { unit: Pa, value: '80', section: 16.20.4.3.2, page: 1774, meaning: 'pressure difference between the duct and its surroundings' }
   s_per_h: { unit: s/h, value: '3600', eq: '3301', page: 1774, meaning: the printed 3600 }
 
@@ -46,15 +46,15 @@ inputs:
   Ratfuitevc: { unit: '1', meaning: 'share of the ducts in the heated rooms, 0 to 1. 0 if unknown (p. 1759), where Table 60 (p. 340) has 0.25 for a house' }
 
 equations:
-  A_colonne: { unit: m**2, per: column, basis: 'Outer area of an insulated duct. The sheet calls Acond,souf the outer area and prints no formula for it (p. 1773). See the reading area-for-the-heat-loss', is: 2 * pi() * (r + ep) * L_colonne, meaning: 'outer area of the duct of this column, printed Acond,souf. The name is ours' }
-  A_souf: { unit: m**2, basis: The same for the duct behind the box, is: 2 * pi() * (r + ep) * L_souf, meaning: 'outer area of the duct behind the box, printed Acond,souf' }
+  A_fuites: { unit: m**2, basis: 'Described on p. 1774, printed Acond,soufflé. The name is ours', is: Ratsurfcond * SHAB, meaning: area of the supply duct }
+  A_colonne: { unit: m**2, per: column, basis: 'Outer area of an insulated duct. The sheet calls Acond,souf the outer area and prints no formula for it (p. 1773). See the reading area-of-the-ducts-of-the-columns', is: 2 * pi() * (r + ep) * L_colonne, meaning: 'outer area of the duct of this column, printed Acond,souf. The name is ours' }
+  A_souf: { unit: m**2, basis: 'The area of the supply duct on p. 1774. See the reading area-for-the-heat-loss', is: A_fuites if L_souf > 0 else 0 * A_fuites, meaning: 'area of the duct behind the box, printed Acond,souf. 0 without a duct' }
   A_colonne_ext: { unit: m**2, per: column, eq: '3298', page: 1773, is: (1 - Ratfuitevc) * A_colonne, meaning: 'the part of it outside the heated rooms, printed Acond,souf,ext' }
   A_souf_ext: { unit: m**2, eq: '3298', page: 1773, is: (1 - Ratfuitevc) * A_souf, meaning: the same behind the box }
   R_colonne: { unit: m**2*K/W, per: column, eq: '3297', page: 1773, is: 'A_colonne * log((r + ep) / r) / (2 * pi() * lambda_gaine * L_colonne) if L_colonne > 0 else 0 * R_surface', meaning: 'resistance of the insulation, printed Rsoufflé and Rrep. The page has no area in the formula: see the reading resistance-of-a-whole-duct. 0 without a duct, which then has no area either' }
   R_souffle: { unit: m**2*K/W, eq: '3297', page: 1773, is: 'A_souf * log((r + ep) / r) / (2 * pi() * lambda_gaine * L_souf) if L_souf > 0 else 0 * R_surface', meaning: the same behind the box }
   H_col: { unit: W/K, per: column, eq: '3296', page: 1773, is: A_colonne_ext / (R_colonne + R_surface), meaning: 'heat that the duct of this column loses per kelvin, printed Hcond,souf,ext. The name is ours' }
   H_souf: { unit: W/K, eq: '3296', page: 1773, is: A_souf_ext / (R_souffle + R_surface), meaning: the same behind the box }
-  A_fuites: { unit: m**2, basis: 'Described on p. 1774, printed Acond,soufflé. The name is ours', is: Ratsurfcond * SHAB, meaning: area of the ducts for the leaks }
   q_souffle_fuites: { unit: m**3/h, eq: '3301', page: 1774, is: 's_per_h * T59[Cletres] * A_fuites * dP**0.667', meaning: 'air that leaks out of the ducts' }
   q_pertes: { unit: m**3/h, eq: '3302', page: 1774, is: (1 - Ratfuitevc) * q_souffle_fuites, meaning: 'the part of it that is lost outside the heated rooms' }
 
@@ -67,7 +67,11 @@ readings:
     where: Eqs. 3296 and 3297, p. 1773
     options:
       times-the-area:
-        says: 'Eq. 3297 gives the resistance of the whole duct, in K/W. Times its outer area it is that of a square metre, in m²K/W, as Eq. 3296 needs it.'
+        says: 'Eq. 3297 gives the resistance of the whole duct, in K/W. Times the area by which Eq. 3296 divides it is that of a square metre, in m²K/W, as Eq. 3296 needs it.'
+      per-square-metre-of-the-tube:
+        says: 'Eq. 3297 is multiplied by the outer area of the tube itself. For the duct behind the box the length then has no effect, only whether there is a duct.'
+        sets:
+          R_souffle: '(r + ep) * log((r + ep) / r) / lambda_gaine if L_souf > 0 else 0 * R_surface'
       as-printed:
         says: 'The numbers are added as they are. The loss per metre then grows with the length of the duct.'
         sets:
@@ -75,9 +79,18 @@ readings:
           R_souffle: 'un_m2 * log((r + ep) / r) / (2 * pi() * lambda_gaine * L_souf) if L_souf > 0 else 0 * R_surface'
     chosen: times-the-area
     because: >
-      The units do not agree as printed. Eq. 3297 divides by the length and is in K/W. Eq. 3296 divides an area by the resistance to get W/K, so it needs m²K/W, the unit of the same equation in sheet 6.3 (Eq. 395, p. 360).
-      As printed, a duct of 10 m outside the heated rooms loses 51 W/K, and ten ducts of 1 m lose 6.0 W/K together. With the area they lose 9.0 W/K both. The 0.02 then stands for a surface of one square metre, as in sheet 6.3.
-    status: No official answer known. Settled by the units.
+      The units do not agree as printed. Eq. 3297 divides by the length and is in K/W. Eq. 3296 divides an area by the resistance to get W/K, so it needs
+      m²K/W, the unit of the same equation in sheet 6.3 (Eq. 395, p. 360). Times the area by which Eq. 3296 divides, both equations keep their meaning, and
+      the length that p. 1773 asks for sets the loss. The area then only sets how much the 0.02 of the surface counts. An example is a house of 100 m² with
+      the duct behind the box all outside the heated rooms. A duct of 5 m loses 4.58 W/K and one of 15 m 13.5 W/K. As printed they lose 42.3 and 108.5 W/K,
+      several times what 25 mm of insulation lets through. With the resistance of a square metre of the tube both lose 13.6 W/K, so the length would do
+      nothing. Two judges who saw only the pages chose this apart from each other, 62 and 68 % sure.
+    status: 'No official answer known. The units show the error and not the repair.'
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: per-square-metre-of-the-tube
+      against: 'In chapter 6.4 the loss is in proportion to the area. With our choice the area has almost no effect, though Eq. 3298 calculates it.'
   part-outside:
     kind: contradiction
     question: Which part of the ducts loses heat outside the heated rooms, 0.75 or the part that the leaks use?
@@ -117,20 +130,44 @@ readings:
     status: No official answer known.
   area-for-the-heat-loss:
     kind: gap
-    question: Which area do the ducts have for the loss of heat, that of a tube of the given length or a tenth of the living area?
+    question: 'Which area does the duct behind the box have for the loss of heat, a tenth of the living area or that of a tube of the given length?'
     where: Acond,souf in Eq. 3298, p. 1773, and Acond,soufflé below Eq. 3301, p. 1774
     options:
+      tenth-of-the-living-area:
+        says: A tenth of the living area.
       tube:
         says: That of the tube, with its insulation.
-      tenth-of-the-living-area:
-        says: A tenth of the living area for the duct behind the box. This option leaves the ducts of the columns as they are, because the sheet does not say how to divide the area over them.
         sets:
-          A_souf: 'Ratsurfcond * SHAB if L_souf > 0 else 0 * SHAB'
-          R_souffle: 'log((r + ep) / r) * (r + ep) / lambda_gaine if L_souf > 0 else 0 * R_surface'
-    chosen: tube
+          A_souf: 2 * pi() * (r + ep) * L_souf
+    chosen: tenth-of-the-living-area
     because: >
-      Page 1773 describes the outer area of the duct and gives its radius, its insulation and its length, which is enough for the area. Page 1774 gives the tenth for the leaks. Against it, the two symbols are nearly the same, and p. 1774 calls the tenth the area of the supply duct by the method. The method itself uses one area for both: that of Eqs. 421 and 423 (pp. 339 and 340) for the leaks, and Acond,souf in Eq. 667 (p. 410) for the loss of heat.
+      Page 1774 has the only definition of this area in the sheet: that of the supply duct by the method, with a tenth of the living area. The method uses
+      one area for both: that of Eqs. 421 and 423 (pp. 339 and 340) for the leaks, and Acond,souf in Eq. 667 (p. 410) for the loss of heat. The 0.75 of Eq.
+      3298 is from the same row of Table 60 (p. 340). Against it, p. 1773 calls it the outer area of the duct and gives its radius, its insulation and its
+      length, and p. 1774 gives the tenth for the leaks. Three readers who did not know our choice read it so, 70, 75 and 85 % sure. The choice hardly
+      matters, because the resistance is taken times the same area: a duct of 5 m in a house of 100 m², all outside the heated rooms, loses 4.58 W/K, and
+      4.50 W/K with the area of the tube. Until version 0.1.1 this specification took the tube.
+    status: 'Page 1774 has the tenth, and p. 1773 describes a tube. No official answer known.'
+  area-of-the-ducts-of-the-columns:
+    kind: gap
+    question: Which area do the ducts from the columns to the box have for the loss of heat?
+    where: Acond,souf in Eq. 3298, p. 1773, with pp. 1772 and 1774
+    options:
+      tubes:
+        says: Each that of its own tube, with its insulation.
+      parts-of-the-tenth:
+        says: 'Together a tenth of the living area. Each gets a part by its flow, which is the same for every column.'
+        sets:
+          A_colonne: 'Ratsurfcond * SHAB / count(column) if L_colonne > 0 else 0 * SHAB'
+    chosen: tubes
+    because: >
+      Page 1772 asks for the same calculation for them and gives no area. Page 1774 gives the tenth to the supply duct only, and says that the ducts of the columns have different lengths. Page 1773 has what the area of a tube needs. One judge who saw only the pages divided the tenth over them, 60 % sure, as p. 340 divides the area of ducts by their flow. The choice hardly matters: see the reading resistance-of-a-whole-duct.
     status: No official answer known.
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: parts-of-the-tenth
+      against: 'The one definition of the area in the sheet is the tenth of the living area, and p. 340 divides the area of the ducts of one circuit by their flow.'
   area-for-the-leaks:
     kind: contradiction
     question: How much duct does the house have for the leaks, 0.1 or 0.05 m² per m² of living area?
@@ -144,7 +181,9 @@ readings:
           A_fuites: Ratsurfcond / 2 * SHAB
     chosen: as-printed
     because: >
-      Page 1774 prints the number for this system. It calls it the conventional value of the Th-BCE method, and Table 60 now has 0.05, so the page may quote an older edition. The number for this system stands closer. The choice changes no other result, because nothing uses the leaks.
+      Page 1774 prints the number for this system. It calls it the conventional value of the Th-BCE method, and Table 60 now has 0.05, so the page may quote
+      an older edition. The number for this system stands closer. Nothing uses the leaks. The area also counts for the heat that the duct behind the box
+      loses, but half of it changes that by less than a tenth.
     in_2012: 'Table 61, p. 381, has 0.1 for houses.'
     status: No official answer known.
 
@@ -155,13 +194,13 @@ domain:
   - { require: Ratfuitevc >= 0 and Ratfuitevc <= 1, because: it is a share }
 
 properties:
-  - name: twice the length loses twice the heat
-    scale: { by: '2', of: [L_colonne, L_souf], grows: [H_col, H_souf] }
+  - name: twice the length of the ducts to the box loses twice the heat
+    scale: { by: '2', of: [L_colonne], grows: [H_col] }
   - name: a metre of duct loses what a bare layer of insulation of its shape would, less the surface
     per: column
     zero: H_col * ((r + ep) * log(1 + ep / r) + R_surface * lambda_gaine) - 2 * (1 - Ratfuitevc) * pi() * lambda_gaine * (r + ep) * L_colonne
-  - name: the same for the duct behind the box
-    zero: H_souf * ((r + ep) * log(1 + ep / r) + R_surface * lambda_gaine) - 2 * (1 - Ratfuitevc) * pi() * lambda_gaine * (r + ep) * L_souf
+  - name: the same for the duct behind the box, with a tenth of the living area as its surface
+    zero: H_souf * (Ratsurfcond * SHAB * log(1 + ep / r) + 2 * pi() * lambda_gaine * R_surface * L_souf) - 2 * (1 - Ratfuitevc) * pi() * lambda_gaine * L_souf * Ratsurfcond * SHAB
   - name: the surface can only lower the loss
     true: H_souf * log(1.3125) <= 2 * (1 - Ratfuitevc) * pi() * lambda_gaine * L_souf
   - name: ducts in the heated rooms lose no air outside
@@ -170,7 +209,9 @@ properties:
   - name: no more air is lost than leaks
     true: q_pertes >= 0 * q_pertes and q_pertes <= q_souffle_fuites
   - name: a larger house leaks more
-    scale: { by: '3', of: [SHAB], grows: [q_souffle_fuites, q_pertes] }
+    zero: q_souffle_fuites - s_per_h * T59[Cletres] * Ratsurfcond * SHAB * dP**0.667
+  - name: a larger house never loses less heat
+    rises: { by: '30', of: [SHAB] }
 
 accuracy:
   absolute: '1e-9'

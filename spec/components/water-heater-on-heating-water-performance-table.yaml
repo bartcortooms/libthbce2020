@@ -157,7 +157,7 @@ readings:
       would_choose: as-in-the-table
       against: 'Table 390 (p. 1601) clearly prints 0.90 for this very machine, and it can be calculated. Table 188 (p. 789) prints it too. Both blind judges chose it.'
   correction-for-the-proof:
-    kind: gap
+    kind: contradiction
     question: Is a COP that is justified or only declared reduced, as in the general sheet?
     where: Statut_Val_Pivot_ECS, pp. 1592, 1596 and 1599, for which sheet 16.12 prints no rule
     options:
@@ -172,9 +172,9 @@ readings:
       Page 1599 takes over the algorithms for hot water from ground water, section 8.23.3.4.4, and changes only the temperatures of the table. That section corrects the values by their status (p. 788, with Eq. 1238, p. 763). The status would have no use otherwise.
       Against it, sheet 16.21 uses a justified value as entered (p. 1798). But it says so, and this sheet does not.
       Page 1591 asks to enter the results of the test without a correction. That is about the tool, and p. 1288 says that the calculation of the year makes the reduction for justified values.
-    status: The reference on p. 1599 leads to the choice. No official answer known.
+    status: 'Page 1599 takes over the section with this rule. No official answer known.'
   largest-useful-value:
-    kind: gap
+    kind: wording
     question: What is the largest useful COP of this machine, which limits a declared COP and gives the default?
     where: Page 1599 with Val_Util_Max on p. 788. Sheet 16.12 prints none
     options:
@@ -189,7 +189,7 @@ readings:
     chosen: as-ground-water
     because: >
       Page 1599 takes over section 8.23.3.4.4, which starts with this value. Against it, 3.7 belongs to ground water with a mean of 8.5 °C at the pivot, and here the water has 25 °C, with which any machine is better. The limit is thus severe, but only for a COP that nobody has proved.
-    status: No official answer known. No effect with a certified or justified COP.
+    status: 'Pages 788 and 1599 settle it together.'
   power-at-the-pivot:
     kind: wording
     question: Which power counts if it is not certified, or not known?

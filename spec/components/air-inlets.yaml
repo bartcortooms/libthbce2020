@@ -82,7 +82,7 @@ outputs: [q_v_EA]
 
 readings:
   fixed-inlet:
-    kind: gap
+    kind: wording
     question: How is a fixed inlet described?
     where: Under Eq. 141, p. 147, and Eq. 144, p. 148
     options:
@@ -100,7 +100,7 @@ readings:
     chosen: named-kind
     because: No finite pressure difference exceeds an infinite dP_1, so the flow is the same. The slope and the crossing are unused and set to 0.
     in_2012: Page 182 prints the same infinite dP_1, and Eq. 253, p. 183, the same formulas.
-    status: Algebra. No interpretation needed.
+    status: 'Page 147 settles it, with ΔP1 = ∞. The name of the kind is our way to write that.'
   unit-of-the-module:
     kind: contradiction
     question: In which unit does the module enter, and in which does the flow come out?

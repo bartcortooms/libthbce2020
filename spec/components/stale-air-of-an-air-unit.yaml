@@ -153,7 +153,7 @@ readings:
     in_2012: Eq. 659, p. 413, gives this mean for the same rule.
     status: Read in the sheet and in the previous official text. No official answer known for 2020.
   ducts-outside:
-    kind: gap
+    kind: wording
     question: How much of the ducts is outside the heated volume?
     where: Acond,rep,ext in Table 61, p. 348, and Eq. 395, p. 360
     options:
@@ -168,7 +168,7 @@ readings:
     because: >
       The table and p. 360 describe the area in words, and we found no formula in this sheet. Two other sheets calculate the same area as 1 − Ratfuitevc: Eq. 651 (p. 408), and Eq. 3186 (p. 1717) for a balanced unit with a heat pump. Against it, Table 61 does not list Ratfuitevc. Sheet 6.2 has it, and its Table 60 calls it a share of ducts.
     in_2012: Eq. 652, p. 411, has this formula in the same sheet.
-    status: Read in sheet 6.5 and in the previous official text.
+    status: 'Eq. 3186 (p. 1717) settles it: it prints this formula « pour rappel » for a unit that is calculated by sheet 6.3.'
   several-ducts-in-a-group:
     kind: wording
     question: What if a group has several ducts on one side, with different lengths or insulation?

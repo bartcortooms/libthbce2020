@@ -86,7 +86,7 @@ readings:
     because: 'Without new water no later result uses the value. The number only keeps the formulas going.'
     status: No official answer known, and none is needed.
   layers-the-wrong-way-round:
-    kind: gap
+    kind: wording
     question: What if the water that leaves last was warmer than the mean, or the new water is colder?
     where: Eq. 3053, p. 1630
     options:
@@ -98,7 +98,7 @@ readings:
           delta_strat: 'max(0 * (theta_EGech_1 - theta_S_1), min(theta_EGech_1 - theta_S_1, theta_EGdec - theta_EGech_1)) if V_PR > 0 and V_PS > 0 and h > premiere_heure else 0 * (theta_EGech_1 - theta_S_1)'
     chosen: as-printed
     because: 'The formula has no lower limit, can be calculated, and keeps the heat of the water in both cases. The heat pump cools the water that leaves first (Eq. 3072), so the case is rare: it needs an hour in which little heat was taken from the water that left last, or new water that is colder than the vat.'
-    status: No official answer known.
+    status: 'Eq. 3053 settles it: its one exception is a volume of 0.'
 
 domain:
   - { require: h >= premiere_heure and h / premiere_heure == floor(h / premiere_heure), because: 'it counts the hours of the year, from 1' }

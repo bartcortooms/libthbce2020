@@ -157,7 +157,7 @@ readings:
     because: 'The print cannot be calculated in such an hour, and the scenarios have weeks of holiday without water. The value is ours. It changes nothing, because every later formula multiplies it by a volume of 0.'
     status: No official answer known, and none is needed.
   clock-of-the-machines:
-    kind: gap
+    kind: wording
     question: Do the columns 1 to 24 follow legal time or UTC?
     where: Tables of p. 1614
     options:
@@ -168,8 +168,10 @@ readings:
         effect: elsewhere
         in: caller
     chosen: legal-time
-    because: 'The tables have the form of the scenarios: days 1 to 7, hours 1 to 24, weeks 1 to 5 and months 1 to 12, with five weeks in the same four months. Page 56 finds a scenario in legal time and numbers its hours in this way.'
-    status: No official answer known.
+    because: >
+      The tables have the form of the scenarios: days 1 to 7, hours 1 to 24, weeks 1 to 5 and months 1 to 12, with five weeks in the same four months. Page
+      56 finds a scenario in legal time and numbers its hours in this way. It says « Les fichiers descriptifs sont décrits en heure légale ».
+    status: 'Page 56 settles it for all scenarios of this form.'
   last-day-of-the-year:
     kind: gap
     question: Which week holds in the last 25 hours of the year?

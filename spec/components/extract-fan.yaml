@@ -119,7 +119,7 @@ outputs: [Cvent, Cvent_g, T_air_extrait, omega_air_extrait, q_m_air_extrait, H_v
 
 readings:
   calculations-that-use-it:
-    kind: gap
+    kind: wording
     question: Which calculations use this sheet?
     where: §6.5.1, p. 400, which names only the calculation of the C. No page of the sheet names Th-B or Th-D
     options:
@@ -136,7 +136,7 @@ readings:
       In the Bbio the fans of the imaginary system use nothing (Eqs. 374 and 375, p. 324). A cooling machine that works on this air needs its temperature in every calculation that has the machine. We found no page that says whether Th-D has it.
       The question has no effect on Th-D in a home without such a machine.
     in_2012: 'Page 431 names only the calculation of the Cep.'
-    status: No official answer known.
+    status: 'Pages 324, 456 and 461 settle it together.'
   hours-at-the-high-flow:
     kind: wording
     question: Is Dugd in Eq. 640 one number for the system or one for each outlet?

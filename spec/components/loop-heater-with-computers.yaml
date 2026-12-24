@@ -270,7 +270,7 @@ readings:
       would_choose: every-hour-of-the-year
       against: 'Eq. 3157 (p. 1678) gives the power of the auxiliaries for every hour, without a condition.'
   who-pays-for-the-computing:
-    kind: gap
+    kind: wording
     question: Is the electricity of the computers part of any use of the building, for example when it has solar panels?
     where: Page 1678, with Eqs. 2518, 2519 and 2527, pp. 1392 and 1394
     options:
@@ -284,7 +284,7 @@ readings:
     because: >
       Page 1678 calls the electricity of the loop heater free, except for the auxiliaries. Equations 2518 and 2519 add up the uses of the building and the plug loads, and Eq. 2527 compares the panels with that sum.
       Against it, the computers stand in the building, and neither sheet names the other.
-    status: No official answer known.
+    status: 'Page 1678 and Eqs. 2518 to 2527 settle it as printed.'
   cut-off-of-the-internet:
     kind: wording
     question: Does a thousandth of the computing count, for the time without internet, as for the radiator with computers?

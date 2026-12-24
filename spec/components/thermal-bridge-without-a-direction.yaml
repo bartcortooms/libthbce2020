@@ -73,7 +73,7 @@ readings:
     because: The parameter has no index of a bridge, in Table 49 nor in the figure, and it belongs to the calculation of « une collection de ponts thermiques ». Against it, p. 39 asks for a detailed description of bridges with distant masks, p. 296 describes the simplified way for one bridge that four replace, and no sentence forbids both kinds in one group.
     status: No official answer known. It decides what may be entered and not how it is calculated.
   bridge-beside-a-buffer-space:
-    kind: gap
+    kind: contradiction
     question: What if a bridge entered by its length only does touch an unheated space, or lies in the shade?
     where: 'The sentence in bold print on p. 296'
     options:
@@ -85,7 +85,7 @@ readings:
         in: caller
     chosen: as-outdoors
     because: The page calls it an assumption that none of the four has a mask or a buffer space, and not a condition for using the simplified way. Page 297 repeats it, and p. 301 takes buffer spaces into account in the detailed calculation only. The loss is then mostly too high. Without the shade the solar heat is too high as well, which helps in winter and harms in summer. Against it, p. 39 asks for a detailed description of a bridge with distant masks.
-    status: No official answer known.
+    status: 'Page 296 calls it an assumption, and p. 39 asks for a detailed description of some of these bridges. No official answer known.'
 
 domain:
   - { require: l_entered >= 0, because: a length is not negative. Table 50 allows 0 }

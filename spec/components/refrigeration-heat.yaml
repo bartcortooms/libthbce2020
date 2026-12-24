@@ -140,8 +140,9 @@ readings:
         says: The one that starts at 7.
     chosen: start
     because: >
-      Table 424 lets Hleg run from 0 to 23, and p. 1112 calls 4 h the hour from 4 to 5, for the same name. A table that starts at 0 then starts with the hour after midnight.
-      Against it, p. 31 defines Hleg as the legal time at the end of the step. Two judges who saw only the pages chose this apart from each other, 70 and 77 % sure.
+      Table 424 lets Hleg run from 0 to 23, and p. 1112 calls 4 h the hour from 4 to 5, for the same name. A table that starts at 0 then starts with the
+      hour after midnight. Against it, p. 31 defines Hleg as the legal time at the end of the step. Two judges who saw only the pages chose this apart from
+      each other, 70 and 77 % sure. Page 462 also calls it the legal time « au début pas de temps h (entre 0 et 23 h) ».
     in_2012: The annex for Th-BCE 2012 has the same table and the same words.
     status: No official answer known.
     doubt: { level: medium, sign: inferred-both-ways, would_choose: end, against: 'Page 31 defines Hleg as the legal time at the end of the step.' }

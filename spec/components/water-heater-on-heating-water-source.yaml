@@ -96,7 +96,7 @@ readings:
       In July the curve is at its lowest, 20 °C, although the rooms then warm the water and are warmer than that (p. 1590).
     status: The equations settle it. No official answer known.
   heat-that-the-water-can-give:
-    kind: gap
+    kind: wording
     question: Is there a limit to the heat that the machine can take from the water, for example in summer when the heating is off?
     where: Pages 1590 and 1598 to 1605, which name none
     options:
@@ -109,7 +109,7 @@ readings:
     because: >
       The equations of the sheet have no such term. The general sheet limits the power only for extracted air (Eq. 1291, p. 813).
       Two judges who saw only the pages chose this apart from each other, 93 and 90 % sure.
-    status: No official answer known.
+    status: 'Page 813 settles it: the limit is a special case for extracted air.'
   water-cooled-by-the-machine:
     kind: contradiction
     question: Is the upstream temperature that of the water that arrives, or the mean of the water in and out, as for other machines on water?

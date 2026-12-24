@@ -304,7 +304,7 @@ readings:
       Both protect the same divisor. This sheet prints its own section on part load, with a warning of its own, in the place of section 8.23.3.6 with Eq. 1282. With the default values both checks pass.
     status: No official answer known. It changes no result, only which data are refused.
   pump-of-the-water-heater:
-    kind: gap
+    kind: contradiction
     question: Where does the electricity of the small pump count that draws water from the heating pipes?
     where: Pages 1590 and 1598, with p. 758
     options:
@@ -318,7 +318,9 @@ readings:
     because: >
       Page 1590 names this pump as a part of the machine, and no input has its power. Page 1598 says that the source is modelled in the machine, so sheet 8.26 with its pumps is not used. Page 758 says that the power absorbed holds all or a part of what moves the water through the evaporator.
       Against it, for machines on water the power absorbed holds only what the exchanger itself costs the pump (p. 913), and p. 1590 lets the pump run in summer to warm the water from the rooms, which would cost electricity that no formula names.
-    status: No official answer known.
+    status: >
+      Pages 758 and 1590 put the pump in the machine, and the definition of the power of machines on water leaves a part of it out. No official answer
+      known.
   numbers-of-the-limits:
     kind: contradiction
     question: What do the numbers 1 and 2 of Lim_θ_ecs mean?

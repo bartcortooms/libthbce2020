@@ -68,7 +68,7 @@ outputs: [couvre_B, Rat_s_A, Rat_s_B, Rat_s_SDB, Rat_s_hors, Rat_t_air_A, Rat_t_
 
 readings:
   rooms-out-of-reach:
-    kind: gap
+    kind: contradiction
     question: How do the rooms that the unit does not heat enter the shares?
     where: The table on p. 532, against the limit of 100 m² on p. 531
     options:
@@ -81,7 +81,7 @@ readings:
         effect: as-printed
     chosen: as-a-fourth-part
     because: Page 531 defines Rats as the area served, divided by the area of the whole group. The table has three parts, and a home above the limit has a fourth. Without such rooms both options are the same.
-    status: No official answer known. Page 531 supports the choice.
+    status: 'The definition on p. 531 says what the shares are, and the table on p. 532 leaves these rooms out.'
   unit-that-is-too-small:
     kind: wording
     question: What are the shares if the unit cannot give 1.3 times the need of part A?
@@ -129,7 +129,7 @@ readings:
       would_choose: every-other-room
       against: 'The description of the method on p. 531 says that this part is all other rooms except the bathrooms, without naming a limit there.'
   bathrooms-in-the-limit:
-    kind: gap
+    kind: wording
     question: Do the bathrooms count in the 100 m² that a unit can heat?
     where: p. 531
     options:
@@ -141,9 +141,9 @@ readings:
         in: caller
     chosen: not-counted
     because: The limit is on what the unit heats, and part B leaves the bathrooms out. For stoves the text says outright that bathrooms do not count (p. 532 for wood, p. 536 for gas). Against it, p. 531 has no such sentence for air units.
-    status: No official answer known.
+    status: 'Page 531 settles it: the limit is on what the unit heats, and part B is « hors salle(s) de bains ».'
   several-homes-in-one-group:
-    kind: gap
+    kind: wording
     question: What are the shares if one group holds several flats, each with a unit?
     where: p. 531, which divides by the area of the group, with the table on p. 530, which allows flats
     options:
@@ -154,7 +154,7 @@ readings:
         effect: not-calculated
     chosen: scaled-to-the-group
     because: Page 531 defines Rats by the area of the whole group. The limits of 100 m² and of 1.3 times the need are for one unit, so they must be checked for each flat.
-    status: No official answer known. The definition on p. 531 supports the choice.
+    status: 'The definition of the share on p. 531 settles it.'
   part-b-without-another-heater:
     kind: gap
     question: What is the share of the unit in a room that has no other heater and no connection for one?

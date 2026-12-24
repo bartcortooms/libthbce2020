@@ -175,7 +175,7 @@ readings:
     because: Page 1003 speaks of works that the buyer reserves for himself (arrêté du 28 octobre 2019). Article 45 names no such condition, and FAQ RE2020 038 sends every residential building without heating to this chapter.
     status: Settled by FAQ RE2020 038 of the ministry (5 February 2026).
   which-uses:
-    kind: gap
+    kind: wording
     question: For which uses does the chapter hold?
     where: The word « résidentiel », p. 1003, with Table 4, p. 57
     options:
@@ -188,7 +188,7 @@ readings:
     chosen: homes
     because: >
       Page 1003 refers to the works that a buyer of a home may keep for himself. Elsewhere the Annexe names lodging beside residential use when it means both (pp. 109 and 138). FAQ RE2020 003 treats a residence whose rooms have a kitchen of their own as housing, and one without as a hotel. It also lets small rooms of another use count as part of the homes. They then have the use of the homes here too.
-    status: No official answer known on hotels and care homes. FAQ RE2020 038 only separates residential from other use.
+    status: 'Page 16 settles it: it explains « bâtiments résidentiels » as houses and collective housing.'
   rooms-of-different-heights:
     kind: gap
     question: What if the ceilings of a group have different heights?

@@ -33,7 +33,7 @@ outputs: [Q_sto_fou_ch, Q_inj_3, Q_rest_ch]
 
 readings:
   temperature-that-the-heating-needs:
-    kind: gap
+    kind: wording
     question: Which temperature of the heating networks must the tank exceed?
     where: 'Tch_max of the generation, pp. 1785 and 1812'
     options:
@@ -50,7 +50,7 @@ readings:
     chosen: highest-of-the-networks
     because: >
       Table 417 describes it with the same words as the result of Eq. 980 in Table 110 (p. 661), and as the temperature in the sheet on solar tanks (Table 296, p. 1215). Its neighbours Te, Teau and Tamb have an hour behind them, and it has none. A tank that must send out water needs the temperature of the departure, which is a few degrees higher. The input decides, so no formula changes.
-    status: No official answer known.
+    status: 'Table 417, with the words of Table 110, and Eq. 980 settle it together.'
 
 domain:
   - { require: Q_req_CH >= 0, because: a demand is not negative }

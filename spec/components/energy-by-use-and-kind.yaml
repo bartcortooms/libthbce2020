@@ -142,8 +142,11 @@ readings:
         with: { monthly-needs-of-a-group: { which-month: scenarios } }
     chosen: calendar
     because: >
-      Page 1366 speaks of the months of the year and does not say more. The sheet with the outputs for Bbio uses the number of the month in Table 1 (p. 28) for its winter means (p. 1362). Neither says by which clock an hour at the edge of a month is placed. IMOIS follows UTC: see its reading clock-of-the-month.
-      Against it, p. 56 calls the months of the scenarios the months of the year too, and p. 81 uses them in the sheet on seasons. The months of the scenarios end on other days: 31 January is in the second.
+      Page 1366 speaks of the months of the year and does not say more. The sheet with the outputs for Bbio uses the number of the month in Table 1 (p. 28)
+      for its winter means (p. 1362). Neither says by which clock an hour at the edge of a month is placed. IMOIS follows UTC: see its reading
+      clock-of-the-month. Against it, p. 56 calls the months of the scenarios the months of the year too, and p. 81 uses them in the sheet on seasons. The
+      months of the scenarios end on other days: 31 January is in the second. For the calendar speaks too that the calculation is for « une année civile non
+      bissextile » (Annexe II, page numbered 14), and that the text says « au sens des scénarios » where it means the others (pp. 81 and 85).
     in_2012: Page 1155 lists monthly results and does not say it either.
     status: No official answer known. It moves energy between months and changes nothing in the year.
   unit-of-a-month:

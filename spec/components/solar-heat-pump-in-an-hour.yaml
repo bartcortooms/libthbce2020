@@ -138,7 +138,7 @@ readings:
     because: 'The same box multiplies the heat and the electricity of the machine by Rdim, and not this one. The tables speak of the pump of the loop and of the circuit, and there is one loop for all machines (Eq. 2892).'
     status: The page itself settles it. No official answer known.
   electricity-of-the-pumps:
-    kind: gap
+    kind: contradiction
     question: Where does the electricity of the two pumps enter the totals?
     where: 'Qcef(3;50), Qcef(1;50) and Waux_pro in the boxes of results, pp. 1558, 1559 and 1564'
     options:
@@ -152,7 +152,7 @@ readings:
     because: >
       The box puts the pumps in a result of their own and does not say who takes it. For the main heater of a tank Eq. 1960 (p. 1163) adds that result to the electricity, and p. 1804 does so for a like machine: its pumps go into Qcef(3;50). For heating without a tank the sum of a generation (Eq. 1056, p. 688) names only Qcef. The method counts pumps everywhere else, for example those of the source on p. 687, and pp. 1804 and 1811 add the same quantity for another heat pump with a tank. Left out, electricity would be used and counted nowhere.
       In other sheets on heat pumps this symbol is the power at rest, which must not be added again. Here it is the two pumps only.
-    status: No official answer known.
+    status: 'Eq. 1960 counts it for a tank, and Eq. 1056 leaves it out for heating without one. No official answer known.'
   power-at-rest-and-the-source:
     kind: contradiction
     question: Is the power at rest taken off the heat that the machine draws from the liquid?
@@ -183,7 +183,7 @@ readings:
       For a machine with both uses the page replaces the result of step 2 in the same hour, so the two amounts of heat add up. For a machine that only heats rooms p. 1564 repeats the formula, but there is no step 2. The liquid reaches the machine at Tentree_PAC and leaves it cooler by the heat taken. Starting from the hour before would leave out what the collectors gave, and the sun would then have no effect on the loop at all.
     status: No official answer known.
   heating-outside-the-season:
-    kind: gap
+    kind: wording
     question: What does the run for heating use outside the heating season?
     where: 'Step 3, p. 1559, with idECS_seul in step 2, p. 1558'
     options:
@@ -196,7 +196,7 @@ readings:
     chosen: nothing
     because: >
       Step 2 gives the hot water the power at rest of the whole hour if only hot water can be made. If step 3 also counted it for the free part, that part would be paid twice. The control of the generation does not call a heater for the rooms outside the season (p. 677). For a machine that only heats rooms the same follows from p. 677. Step 3 itself prints no condition.
-    status: No official answer known.
+    status: 'Pages 685 and 686 settle it: the heater is not called for the rooms then.'
   limits-of-the-source:
     kind: gap
     question: What are the limits of the temperature of the source if the maker gives none?

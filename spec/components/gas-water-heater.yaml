@@ -275,7 +275,7 @@ readings:
     in_2012: Eqs. 1166 and 1173, pp. 695–696, and the paragraph are the same.
     status: No official answer known. The equation is clear.
   connection-of-a-single-heater:
-    kind: gap
+    kind: wording
     question: Is a water heater that works alone connected all the time, or can it be shut off?
     where: idraccord_gnr in Table 123, p. 711, and p. 724
     options:
@@ -290,7 +290,7 @@ readings:
       The table describes how heaters are connected to each other, for heaters with an order of priority, and p. 724 speaks of that case only. For a heater alone only the default is left. Against it, a tank stays full of hot water and loses heat day and night. A default tank heater of 20 kW with water at 55 °C and air at 20 °C
       would take some 10 kWh of gas a day for that, so the choice matters much for a heater with a tank. The input decides, so no formula changes.
     in_2012: Page 696 has the same two cases, in the same words.
-    status: No official answer known.
+    status: 'Pages 723 and 724 settle it: only a heater « avec priorité » stays connected.'
   heater-with-a-tank:
     kind: wording
     question: Is a gas heater with a tank calculated as a heater that gives its heat at once, or with the sheets of the tanks?
@@ -502,7 +502,7 @@ readings:
     in_2012: Table 117, p. 697, is the same.
     status: No official answer known.
   water-in-an-hour-without-demand:
-    kind: gap
+    kind: wording
     question: Which temperature of the water counts for the loss at rest in an hour without demand?
     where: Eqs. 1127 and 1157, pp. 718 and 724, with Eq. 1009, p. 671
     options:
@@ -516,7 +516,7 @@ readings:
     because: >
       Eq. 1157 takes the larger of the two in the first hour of rest and Q_P0 alone afterwards, so Q_P0 must have a value without demand. Eq. 1009 gives a fixed temperature, whatever the demand. It only matters for a heater that stays connected, and as long as the water has one temperature only the air makes a difference.
     in_2012: Eq. 1170, p. 696, is the same as Eq. 1157.
-    status: No official answer known.
+    status: 'Eqs. 1127 and 1157 settle it, with Eq. 1009.'
   value-without-a-certificate:
     kind: contradiction
     question: What if the efficiency is known from a test or from the maker, but not certified?

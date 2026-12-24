@@ -231,7 +231,7 @@ readings:
       would_choose: 'C'
       against: 'Our choice is marked uncertain. The list of radiant emitters (p. 513) does not name water radiators, and Table 85 (p. 515) says that they give 70 % of their heat to the air.'
   convection-of-a-gas-stove:
-    kind: gap
+    kind: wording
     question: Which share of convection has a gas stove?
     where: Table 85, p. 515, which names inserts and wood stoves, and §8.2.5, p. 535
     options:
@@ -246,7 +246,7 @@ readings:
       Page 535 sends gas stoves and inserts to what sheet 8.1 says about stoves and inserts, and that row of Table 85 has inserts without naming a fuel. Against it, the row says wood for stoves, and p. 535 speaks of appliances
       that heat by convection. Whoever fills in convection decides, so no formula changes.
     in_2012: The table has the same rows, p. 514.
-    status: No official answer known.
+    status: 'Page 535 with Table 85 settles it.'
   emitter-in-no-row:
     kind: gap
     question: Which share of convection has an emitter that Table 85 does not name, such as a beam that heats?
@@ -279,7 +279,9 @@ readings:
         says: None. Such a stove cannot be described.
         effect: not-calculated
     chosen: as-two
-    because: 1.4 K is the highest value that the table has. It is probably too low, since a second storey already adds 0.5 K. The text gives no way to a higher one.
+    because: >
+      1.4 K is the highest value that the table has. It is probably too low, since a second storey already adds 0.5 K. Page 513 also allows a value of its
+      own where it can be justified. That is the only way to a higher one: enter it as such.
     in_2012: Table 79, p. 513, has the same two columns.
     status: No official answer known.
   stove-under-a-high-ceiling:
@@ -466,7 +468,7 @@ readings:
       1.111 instead of 1.125 times the heat for the room.
     status: No official answer known.
   heated-walls-and-ceilings:
-    kind: gap
+    kind: wording
     question: What does a heated wall or ceiling lose behind it?
     where: §8.1.3.1.5, p. 517
     options:
@@ -479,7 +481,7 @@ readings:
     chosen: same-formula
     because: The text says that the losses of all emitters built into walls towards outdoors or an unheated space must be counted. It prints the formula under a line that names floors only. The reason for the formula holds for any flat layer.
     in_2012: Page 515 has the same demand without a formula.
-    status: No official answer known.
+    status: 'Page 517 settles it: the losses of emitters « intégrés aux parois » must be counted, with this formula.'
   unheated-space-behind:
     kind: gap
     question: Is the back loss smaller if an unheated space, and not outdoors, lies behind the emitter?
@@ -492,9 +494,12 @@ readings:
         effect: elsewhere
         in: caller
     chosen: as-given
-    because: Eq. 795 has no such factor. It calls U_e an equivalent transmittance, and does not say whether the unheated space is part of it.
+    because: >
+      Eq. 795 has no such factor. It calls U_e an equivalent transmittance. The method Th-Bat defines that one as taking account of the wall and of its
+      surroundings, and names a crawl space, an unheated basement and the ground (page 229 of its PDF). So for these the reduction is in U_e already, and a
+      factor would count it twice. Neither text says it for another unheated room.
     in_2012: Page 515 prints no formula.
-    status: No official answer known.
+    status: 'Follows from Th-Bat for a crawl space, an unheated basement and the ground. No official answer known for another unheated room.'
   conventional-values:
     kind: gap
     question: Are the 0.5 of the thermostat and the −0.15 K of presence detection fixed, or defaults that a project may replace?
@@ -562,7 +567,7 @@ readings:
     in_2012: Eqs. 862 and 863, p. 517, print the same.
     status: Settled by Eq. 797.
   group-without-emitters:
-    kind: gap
+    kind: wording
     question: What is the equivalent emitter of a group without any heating?
     where: §8.1.3.2, p. 520, with Eqs. 802, 809 and 810, pp. 521 and 524
     options:
@@ -579,7 +584,7 @@ readings:
       FAQ RE2020 038 of the ministry (5 February 2026) says that homes delivered without heating « doivent être évalué avec un système chauffage par défaut décrit au chapitre 8.33 », and refers to article 45 of the arrêté. That is wider than p. 1003, which speaks of works reserved for the buyer. Both stand. Other buildings without heating have no limit on their Cep: they are judged on Bbio, Ic construction and DH.
       So do not take the zeros for the Cep of such a home. default-heating-of-a-home gives the emitter, the heater and the networks to enter.
     in_2012: Page 517 has the same sentence.
-    status: For homes, FAQ RE2020 038 of the ministry (5 February 2026) asks for the default heating of chapter 8.33, so for the other option. The zeros are what p. 520 gives, and hold for other buildings. Both stand, and default-heating-of-a-home covers the homes.
+    status: 'Page 520 settles it, and pp. 1003 and 1012 for a home that is delivered without heating.'
   emitters-that-only-cool:
     kind: gap
     question: Does an emitter that only cools count in Eq. 797 for heating?
@@ -591,7 +596,10 @@ readings:
         says: Yes, if a share for heating was entered for it. List it with that share. Heat would then disappear, because Eq. 810 multiplies its part by 0.
         effect: not-calculated
     chosen: left-out
-    because: The sums of Eqs. 797 and 798 run over all emitters without a condition, while Eq. 810 has one. Only with a share of 0 is the whole need asked of an emitter. Whoever gives the list decides, so no formula changes.
+    because: >
+      The sums of Eqs. 797 and 798 run over all emitters without a condition, while Eq. 810 has one. Only with a share of 0 is the whole need asked of an
+      emitter. Whoever gives the list decides, so no formula changes. Page 508 defines the share as the part of the heat that this emitter provides, which
+      is 0 here.
     in_2012: Eqs. 862 and 863, p. 517, have no condition either.
     status: No official answer known. The balance of heat supports the choice.
   surface-resistance-in-the-back-loss:

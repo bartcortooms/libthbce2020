@@ -159,7 +159,7 @@ readings:
     in_2012: No limit is printed (pp. 989 and 990).
     status: No official answer known.
   volume-that-counts:
-    kind: gap
+    kind: wording
     question: Which volume gives the coefficient if there is a backup heater too, in the same tank or in a second one?
     where: Vtot in Table 219 of 2012, p. 989, with the kinds of assembly on p. 1155 of 2020
     options:
@@ -177,7 +177,7 @@ readings:
     because: >
       The table calls it the total volume of the tank. Page 1155 describes a second tank as a tank of its own, with its own heater. The exchanger of a backup is often smaller, but no page gives another rule for it. The input decides, so no formula changes. The question does not arise for a tank with one heater.
     in_2012: The sheet names the main heater and the backup together, with one formula (pp. 989 and 990).
-    status: No official answer known.
+    status: 'Page 1115 settles it, as the table of 2012 does: « volume total du ballon dans lequel se situe l’échangeur interne ».'
   temperature-of-the-greatest-power:
     kind: gap
     question: The power of a heat pump depends on the temperature that is sought here. At which temperature is P_max taken?
@@ -233,7 +233,7 @@ readings:
     in_2012: Table 219 calls it only the downstream temperature of the heater (p. 989).
     status: 'Pages 671, 695 and 758 settle it, in the sheets that take the temperature.'
   condenser-of-a-water-heater:
-    kind: gap
+    kind: wording
     question: Does a heat pump water heater, whose refrigerant pipe is wound around the tank, have this exchanger too?
     where: p. 1147, with pp. 1155 and 1269
     options:
@@ -245,8 +245,10 @@ readings:
         in: caller
     chosen: 'yes'
     because: >
-      Page 1147 speaks of heaters with water, but also of an exchanger in or around the tank. Page 1269 describes the machine tested as a tank on one side, and the heat pump and an exchanger on the other. The input decides, so no formula changes.
-    status: No official answer known.
+      Page 1147 speaks of heaters with water, but also of an exchanger in or around the tank. Page 1269 describes the machine tested as a tank on one side,
+      and the heat pump and an exchanger on the other. The input decides, so no formula changes. Page 1096 calls the condenser the exchanger of such a water
+      heater.
+    status: 'Pages 1096, 1147 and 1269 settle it together.'
 
 domain:
   - { require: Q_req_sto >= 0, because: 'a thermostat never asks to cool the tank (Eq. 1815, p. 1110)' }

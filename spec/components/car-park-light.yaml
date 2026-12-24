@@ -198,7 +198,7 @@ readings:
       would_choose: given
       against: 'Page 1327 counts the weeks of closing and the opening hours among the things that describe a car park, and page 1330 speaks of opening hours by default.'
   which-zones:
-    kind: gap
+    kind: contradiction
     question: Which zones pay for the car park?
     where: §10.4.3.9, p. 1333, with pp. 1323, 1326 and 1327
     options:
@@ -212,7 +212,7 @@ readings:
     because: >
       Page 1327 describes a car park for the whole project and shares its light over each zone of the buildings. Page 1326 shares the fans over the different zones of the building. Against it, a car park is made for each kind of use (p. 1323), and p. 1327 also speaks of the zone that belongs to the car park.
       The total over all zones is the same either way. Do the same for the light and the fans.
-    status: No official answer known.
+    status: 'Page 1327 names all zones, and p. 1323 makes a car park for each kind of use. No official answer known.'
 
 domain:
   - { require: Typeusage == 0 or Typeusage == 1 or Typeusage == 2, because: 'it is a kind of car park (Table 322, p. 1328)' }

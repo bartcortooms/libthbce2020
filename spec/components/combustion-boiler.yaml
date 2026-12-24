@@ -531,7 +531,7 @@ readings:
       would_choose: always-losses
       against: 'The table on page 695 asks how the boiler is connected, which no equation of the sheet uses. The sheet for other combustion heaters (pages 723 and 724) gives one that stays connected losses in later hours of rest.'
   first-hour-after-the-heating-season:
-    kind: gap
+    kind: wording
     question: What does the boiler lose in the first hour after the season if it heated the rooms just before?
     where: Eq. 1089 and the sentence above it, p. 705
     options:
@@ -543,7 +543,7 @@ readings:
     chosen: as-printed
     because: The page says that the last work must have been for hot water, which does not hold in this hour. It is one hour a year.
     in_2012: Eq. 1173, p. 696, multiplies by the same part and so gives the same.
-    status: No official answer known.
+    status: 'Page 705 settles it as printed, for this hour too.'
   rest-after-hot-water:
     kind: wording
     question: Does a boiler at rest lose less after an hour with hot water than after an hour with heating?
@@ -603,7 +603,9 @@ readings:
         says: No. The sheet has no values for it.
         effect: not-calculated
     chosen: classic
-    because: Table 111 has the type, but Tables 115 and 120 know only classic and condensing boilers. A low-temperature boiler does not condense. The input decides, so no formula changes.
+    because: >
+      Table 111 has the type, but Tables 115 and 120 know only classic and condensing boilers. A low-temperature boiler does not condense. The input
+      decides, so no formula changes. Page 694 names low-temperature boilers among those that the sheet treats.
     in_2012: The low-temperature boiler has exactly the values of the classic one of 2020, 40 °C as the lowest temperature (p. 682) and the slopes and temperatures of Tables 113 and 114 (p. 685).
     status: No official answer known for 2020. The previous official text agrees.
   part-load-power-above-full-power:
@@ -663,7 +665,9 @@ readings:
         effect: elsewhere
         in: caller
     chosen: nothing
-    because: The sheet gives no first values. generation-control starts from 0 too. The state decides, so no formula changes.
+    because: >
+      The sheet gives no first values. generation-control starts from 0 too. The state decides, so no formula changes. Table 114 (p. 698) has 0 as the
+      default of the part of the hour used for hot water.
     in_2012: Table 110, pp. 677–680, has no first values either.
     status: No official answer known.
   fan-and-damper:

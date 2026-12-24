@@ -103,7 +103,7 @@ outputs: [Rat_pngen, Q_dem, i_ecs_seule, i_ecs_fonction, R_pui_dispo, appel, Q_r
 
 readings:
   heat-pump-and-backup:
-    kind: gap
+    kind: wording
     question: Do a heat pump and its backup heater work one after the other, or do they share the demand?
     where: p. 654, with Table 110, p. 658, §8.17.3.6, p. 673, and p. 537
     options:
@@ -119,7 +119,7 @@ readings:
       Without priority an electric backup would give its part in every hour of the year. The input decides, so no formula changes. If the description of the building says which mode it has, take that.
       FAQ RE2020 230 of the ministry (20 October 2026) says that every backup heater (« appoint ») counts in the calculation. Only emergency equipment (« secours ») does not. That is a heater which is not needed in normal use, which only people can start by hand, close to it, and which stops by itself at most 12 hours later (Annexe II, 2.3.12). So give the electric element of a heat pump as a heater here. The FAQ does not say how the two share the demand.
     in_2012: The same modes (p. 635) and the same rule for tanks (p. 652).
-    status: No official answer known on how they share the demand. That the backup counts is answered by FAQ RE2020 230 of the ministry (20 October 2026).
+    status: 'Page 537 settles it for heaters of one generation.'
   name-in-the-first-step:
     kind: error
     question: Does a cascade begin with the whole demand or only with what was left over from the hour before?
@@ -292,7 +292,7 @@ readings:
     in_2012: There is no such value (p. 635).
     status: No official answer known.
   months-of-a-heater-for-both:
-    kind: gap
+    kind: wording
     question: In which months can a heater for rooms and hot water make hot water?
     where: Table 110, p. 657, with pp. 675 and 678
     options:
@@ -314,9 +314,10 @@ readings:
             or (id_hivernal == 'summer' and IMOIS >= 5 and IMOIS <= 10)) else 0
     chosen: all-year
     because: >
-      Table 110 defines the value only for a heater whose sole function is hot water, and the page does not say what it is for another. A heat pump for both services that makes hot water in no month cannot be meant.
+      Table 110 defines the value only for a heater whose sole function is hot water, and the page does not say what it is for another. A heat pump for both
+      services that makes hot water in no month cannot be meant. Page 1024 lets every heater with this service make hot water.
     in_2012: There is no such value (p. 635).
-    status: No official answer known.
+    status: 'Table 110 and p. 1024 settle it together.'
   rest-without-new-demand:
     kind: contradiction
     question: Without priority, is hot water that was left over made in an hour without new demand?
@@ -350,7 +351,7 @@ readings:
     in_2012: Eqs. 1068 and 1070 (pp. 655 and 656) divide the demand too.
     status: The text itself settles it.
   power-of-a-heat-pump:
-    kind: gap
+    kind: wording
     question: Which power of a heat pump counts for its part of a shared demand?
     where: Table 110, p. 657, with Eqs. 1017 and 1018, p. 674
     options:
@@ -363,7 +364,7 @@ readings:
     because: >
       Table 110 has one nominal power for heating and hot water, the note on p. 674 calls it common to both, and the parts are set at the start of the calculation. The sheet does not say at which temperatures the nominal power of a heat pump is taken, or for which service if they differ. The input decides, so no formula changes.
     in_2012: The same one value (p. 635).
-    status: No official answer known.
+    status: 'Page 674 settles it: one power, set at the start of the calculation.'
   one-mode-for-all-services:
     kind: contradiction
     question: Can the heaters work in cascade for one service and without priority for the other?
@@ -385,7 +386,7 @@ readings:
       would_choose: one-for-each-service
       against: 'Page 673 lets the way of sharing depend on two order numbers, one for heating and one for hot water. The two services could then differ.'
   part-of-a-heater-that-is-off:
-    kind: gap
+    kind: wording
     question: Without priority, who gives the part of a heater that cannot work in this hour, or that is too weak for it?
     where: Eqs. 1018, 1020 and 1026, pp. 674, 675 and 677, with Eq. 1028, p. 677
     options:
@@ -396,9 +397,11 @@ readings:
         effect: not-calculated
     chosen: nobody
     because: >
-      The equations take only heaters that cooled out of the sum. A heater outside its months, or one that needed the whole hour for hot water, stays in it. Nothing passes on what one heater leaves. The same holds for a heat pump that gives less than its nominal power in the cold, while the other has power to spare.
+      The equations take only heaters that cooled out of the sum. A heater outside its months, or one that needed the whole hour for hot water, stays in it.
+      Nothing passes on what one heater leaves. The same holds for a heat pump that gives less than its nominal power in the cold, while the other has power
+      to spare. Page 631 says that what a generation could not give is taken up in the next hour.
     in_2012: The same equations (Eqs. 1068, 1070 and 1071, pp. 655 to 657).
-    status: No official answer known.
+    status: 'Eq. 1028 settles it, with p. 631.'
   order-that-does-not-begin-with-1:
     kind: gap
     question: What is the order if no heater has number 1?

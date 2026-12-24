@@ -205,7 +205,7 @@ readings:
     in_2012: Page 377 has a note like note 4. In Table 59, p. 379, the third line covers all products with an assessment, not only those that follow humidity.
     status: 'Table 58 and Eq. 412 settle it as printed.'
   outlet-without-flow:
-    kind: gap
+    kind: contradiction
     question: Are the ducts free of leaks when their own outlet draws no air, or only when the whole network draws none?
     where: The condition qrep,dep = 0, p. 339, whose flow has the index of the group and the system
     options:
@@ -220,7 +220,7 @@ readings:
       The flow has the index of the group and the system, not of an outlet, and the ducts of one fan share its pressure. Against it, p. 331 defines the flows for each outlet, and p. 339 speaks of the ducts of "l'objet bouche_conduit concerné", which can be one outlet with its duct.
       It matters mostly with own ducts and an outlet that never draws air. By default such an outlet has no ducts, except in collective housing if it has a high flow but no hours for it. A caller who follows the second option then leaves that outlet out.
     in_2012: Page 380 has the same condition.
-    status: No official answer known.
+    status: 'The condition is printed for the flow of the group and the system, and p. 339 speaks of one outlet with its duct. No official answer known.'
   negative-normal-flow:
     kind: gap
     question: What if the formula for systems that follow humidity gives a normal flow below 0?
@@ -269,7 +269,7 @@ readings:
       would_choose: page-1774
       against: 'Page 1774 of the same method calls 0.1 m² of duct per m² of living area the conventional value of the Th-BCE method. It says so while describing a product that blows in solar heated air.'
   attached-houses:
-    kind: gap
+    kind: wording
     question: Do attached houses get the default ducts of a house or those of collective housing?
     where: Eqs. 421 and 424 and Table 60, pp. 339 and 340, which name "maison individuelle" and "bâtiment collectif", against Table 4, p. 57
     options:
@@ -283,7 +283,7 @@ readings:
     because: >
       Table 4 has one use, "Maisons individuelles ou accolées", and keeps it apart from collective housing. Page 64 also sets a building of attached houses against collective housing. Against it, the rules on flows name attached houses (p. 332) and those on ducts do not. But Table 57 (p. 336) leaves them out as well, below a title that names them, so the short name seems to include them.
     in_2012: Table 61 and the title above Eq. 559, p. 381, print "Maison individuelle ou accolée", and so does Table 58, p. 377. This supports the choice.
-    status: No official answer known for 2020. The previous official text names attached houses with houses.
+    status: 'Pages 57 and 64 settle it: attached houses are no collective building.'
   low-pressure-fan:
     kind: contradiction
     question: What pressure do the ducts of a mechanical extract system at low pressure have?
@@ -368,8 +368,11 @@ readings:
         in: caller
     chosen: group
     because: >
-      The result of Eq. 421 has the index of a group and a system, the only area that Table 56 lists is that of the group (p. 327), and the flows are defined for the group (p. 331). Against it, a group of bedrooms without outlets
-      then has ducts that draw no air, so the house loses that part of the leaks. The note on p. 340 divides by normal flow, but only among the outlets of one group. The third option counts the ducts once for each group. A house that is one group does not meet the question.
+      The result of Eq. 421 has the index of a group and a system, the only area that Table 56 lists is that of the group (p. 327), and the flows are
+      defined for the group (p. 331). Against it, a group of bedrooms without outlets then has ducts that draw no air, so the house loses that part of the
+      leaks. The note on p. 340 divides by normal flow, but only among the outlets of one group. The third option counts the ducts once for each group. A
+      house that is one group does not meet the question. The note under Eq. 423 (p. 340) divides the area by flow only between ducts of one group, and has
+      nothing for several groups.
     in_2012: Eq. 559, p. 381, has the same indexes and no note.
     status: No official answer known.
   own-share-with-default-area:

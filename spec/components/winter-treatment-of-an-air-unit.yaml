@@ -245,7 +245,7 @@ readings:
     because: The condition of the calculation is strict, and the table only describes the setting.
     status: Settled by the condition.
   steam-made-with-electricity:
-    kind: gap
+    kind: wording
     question: Where does the energy for steam count if the humidifier makes it with electricity and no hot water?
     where: Eq. 529, p. 381, with Eq. 939, p. 615, and Eq. 778, p. 469
     options:
@@ -257,9 +257,14 @@ readings:
         in: caller
     chosen: network-without-pipes
     because: >
-      Eq. 939 adds the heat of the steam if the network supplies it (« si elles sont assurées par le réseau »). Eq. 778 calls it an electric power, but no equation of the sheet adds it to the electricity of the unit: of the humidifier, Eqs. 568 and 570 count only the pump. Sheet 8.11 has networks that do not exist as pipes (« réseau de distribution fictif », Table 103, p. 612). Page 610 uses them for a coil with a heating element (« batterie à effet joule »), and p. 615 asks that a unit that humidifies be tied to a network with that function. So an electric device belongs there. Otherwise the energy would be used and never counted.
+      Eq. 939 adds the heat of the steam if the network supplies it (« si elles sont assurées par le réseau »). Eq. 778 calls it an electric power, but no
+      equation of the sheet adds it to the electricity of the unit: of the humidifier, Eqs. 568 and 570 count only the pump. Sheet 8.11 has networks that do
+      not exist as pipes (« réseau de distribution fictif », Table 103, p. 612). Page 610 uses them for a coil with a heating element (« batterie à effet
+      joule »), and p. 615 asks that a unit that humidifies be tied to a network with that function. So an electric device belongs there. Otherwise the
+      energy would be used and never counted. Page 615 asks for a network for every unit that humidifies, and p. 610 describes a heater without pipes as «
+      un réseau fictif ».
     in_2012: Page 410 sends the energy of a steam humidifier to the electricity meter, and Eq. 743, p. 426, calls it an electric power too.
-    status: No official answer known.
+    status: 'Pages 610 and 615 settle it together.'
   outdoor-or-fresh-air:
     kind: contradiction
     question: Behind a ground duct or a water loop in the ground, does the coil follow the outdoor air or the fresh air at the unit?

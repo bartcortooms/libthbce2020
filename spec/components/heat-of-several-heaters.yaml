@@ -156,7 +156,7 @@ readings:
     in_2012: Page 661 prints Qfou_ch.
     status: No official answer known. The 2012 text agrees.
   one-rest-for-two-services:
-    kind: gap
+    kind: wording
     question: In a cascade, is what is missing kept apart for hot water and heating?
     where: Eqs. 1029, 1030 and 1034, pp. 678 and 681
     options:
@@ -169,7 +169,7 @@ readings:
     because: >
       All three equations have the mark of the service, [po.], so they are meant for each. With one value, hot water that is missing would be forgotten or replaced by missing heating. For heaters that take turns, Eq. 1052 (p. 687) has a rest for each service.
     in_2012: The same steps (Eqs. 1072 and 1079, pp. 658 and 661).
-    status: No official answer known.
+    status: 'Page 674 settles it: the equations hold for each service, which their mark [po.] stands for.'
   heater-that-gives-more:
     kind: gap
     question: What happens if the heaters give more than they were asked for?
@@ -185,7 +185,9 @@ readings:
         effect: not-calculated
     chosen: refused
     because: >
-      A tiny excess from rounding is accepted. A heater gives at most what it is asked, or less if it is too weak (p. 654, and for example Eq. 1067, p. 692), so more is a mistake in the inputs. generation-control refuses it too. The domain decides, so no formula changes.
+      A tiny excess from rounding is accepted. A heater gives at most what it is asked, or less if it is too weak (p. 654, and for example Eq. 1067, p.
+      692), so more is a mistake in the inputs. generation-control refuses it too. The domain decides, so no formula changes. Page 631 has something left
+      over only if the generation « a été incapable d’assurer la demande ».
     in_2012: The same equation (Eq. 1071, p. 657).
     status: No official answer known.
 

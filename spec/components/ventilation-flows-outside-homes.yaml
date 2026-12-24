@@ -191,7 +191,7 @@ readings:
       Page 335 speaks of the control « des terminaux de soufflage et de reprise », and the second line of the table of « détection d’utilisation du local ». Page 331 defines the flows for each terminal. Against it, the sentence above the table multiplies « les débits nominaux des systèmes ». If all rooms have the same control, both agree.
     status: The pages lead to the choice. No official answer known.
   more-air-when-empty:
-    kind: gap
+    kind: contradiction
     question: Which flow gives the default area of the ducts if more air flows when the building is empty?
     where: Eqs. 424 and 425, p. 340, with Eqs. 383 to 386, p. 331
     options:
@@ -205,9 +205,9 @@ readings:
     because: >
       Equations 383 and 384 define max as the flow in use and nothing else, and Eqs. 424 and 425 take that. Page 465 also calls it « débits d’occupation ». Against it, the words « débit maximal » and « débit minimal » (p. 331) expect that the flow in use is the larger one. Table 56-1 (p. 334) shows for the Bbio that it need not be: hotels with 3 to 5 stars, the part for the night, have 2 m³/h per m² in use and 2.2 when empty.
     in_2012: Eqs. 522 to 525, 560 and 561 (pp. 373 and 381) are the same.
-    status: The equations are followed as printed.
+    status: 'Eqs. 383, 384, 424 and 425 are clear, and the words « débit maximal » speak against them. No official answer known.'
   leaks-in-an-hour-without-flow:
-    kind: gap
+    kind: wording
     question: Do the ducts leak in hours in which the clock has stopped the system?
     where: The condition qrep,dep = 0 or qsouf,dep = 0, p. 339
     options:
@@ -221,7 +221,7 @@ readings:
     because: >
       qrep,dep is the flow of the hour, because Eqs. 400 to 402 give another one in empty hours, and the page sets the pressure to 0 when it is 0. A fan that stands still puts no pressure on its ducts.
     in_2012: Page 380 has the same condition.
-    status: Read in the equations.
+    status: 'Page 339 settles it with Eqs. 400 to 402.'
   leaks-while-only-the-extra-flow-runs:
     kind: gap
     question: Do the ducts leak at the extra flow if the clock has stopped the ordinary flow?
@@ -245,7 +245,7 @@ readings:
       would_choose: at-the-usual-pressure
       against: 'Eq. 775 (p. 468) adds leaks to the extra flow without a condition, and the fan that moves this flow puts the ducts under pressure. Page 339 names the ordinary flow only, and probably means ducts through which no air flows.'
   leaks-of-a-side-that-stands-still:
-    kind: gap
+    kind: contradiction
     question: Do ducts without extra flow leak while stronger ventilation runs elsewhere in the system?
     where: Eq. 775, p. 468, against p. 339
     options:
@@ -259,7 +259,7 @@ readings:
     chosen: as-in-other-hours
     because: >
       Page 468 takes the leaks from sheet 6.2, which knows nothing of the extra flow. Against it, that sheet sets the pressure to 0 on a side without flow (p. 339). It matters if the project gives no extra flow for one side of a group.
-    status: No official answer known.
+    status: 'Page 468 takes the leaks from sheet 6.2 for the ordinary flow, and that sheet has no pressure where no air flows. No official answer known.'
   excess-on-the-extra-flow:
     kind: contradiction
     question: Does the excess Cdep of Table 58 come on top of the extra flow?

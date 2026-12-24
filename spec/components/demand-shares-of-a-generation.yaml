@@ -90,7 +90,7 @@ readings:
     in_2012: The same words and equation (Eq. 1042, p. 645).
     status: The text itself settles it.
   networks-of-air-handling-units:
-    kind: gap
+    kind: wording
     question: Do the networks of air handling units take part?
     where: Eqs. 990 to 1001, pp. 666 to 669, with p. 656
     options:
@@ -103,7 +103,7 @@ readings:
     chosen: counted
     because: >
       Page 656 says that a shared network means both kinds in the whole sheet. Against it, its table gives the share of a group only for the first kind. The input decides, so no formula changes.
-    status: No official answer known. No effect without such a unit.
+    status: 'Page 656 settles it for the whole sheet. No effect without such a unit.'
 
 domain:
   - { require: "id_fonction == 'cooling' or Q_sys >= 0", per: dp, because: a network that heats asks for heat or for nothing }

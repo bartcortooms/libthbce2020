@@ -248,7 +248,7 @@ readings:
       Against it, p. 659 describes Qcons as the energy without the auxiliaries of the heater.
     status: No official answer known.
   who-pays-for-the-computing:
-    kind: gap
+    kind: wording
     question: Is the electricity of the computers part of any use of the building, for example when it has solar panels?
     where: Pages 1674 and 1675, with Eqs. 2518, 2519 and 2527, pp. 1392 and 1394
     options:
@@ -262,7 +262,7 @@ readings:
     because: >
       Page 1675 says that the heat of the computers must not be counted, and p. 1674 calls their electricity free. Equations 2518 and 2519 add up the uses of the building and the plug loads, and Eq. 2527 compares the panels with that sum.
       Against it, the computers stand in the building, and neither sheet names the other.
-    status: No official answer known.
+    status: 'Pages 1674 and 1675 and Eqs. 2518 to 2527 settle it as printed.'
   cut-off-of-the-internet:
     kind: wording
     question: Does a thousandth of the computing count, for the time without internet, as for the radiator with computers?

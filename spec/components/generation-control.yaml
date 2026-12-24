@@ -172,10 +172,15 @@ readings:
         in: heat-of-several-heaters
     chosen: without-priority
     because: >
-      The mode is a property of the generation (p. 658). The only place that fills it in for one heater, the default electric heating (Table 261, p. 1014), prints 1, without priority. In a cascade the only heater gets the whole demand too, and what it leaves is carried over (Eq. 1034, p. 681). But p. 670 adds that during a restart, the heat and the
-      consumption of the heater with the highest priority number do not count in a cascade. With one heater, all heat of the restart would be made only after it.
-      There is no choice for a generation with a tank: it must be a cascade (pp. 667 and 673). For hot water that makes no difference, because the rule for the restart is about heating. If the radiators belonged to that generation, their only heater would be left out in a restart. The same holds for a heat pump that warms a tank and the rooms. See the readings one-generation-or-two and heater-left-out-in-a-restart, and only-heater-in-a-restart of heat-of-several-heaters.
-      Eqs. 1029 and 1030 (p. 678) print Qrep_tot_ar, a name that Table 110 does not have. We take it for Qreq_tot_ar, and set it anew for each service, which the page prints only once.
+      The mode is a property of the generation (p. 658). The only place that fills it in for one heater, the default electric heating (Table 261, p. 1014),
+      prints 1, without priority. In a cascade the only heater gets the whole demand too, and what it leaves is carried over (Eq. 1034, p. 681). But p. 670
+      adds that during a restart, the heat and the consumption of the heater with the highest priority number do not count in a cascade. With one heater,
+      all heat of the restart would be made only after it. There is no choice for a generation with a tank: it must be a cascade (pp. 667 and 673). For hot
+      water that makes no difference, because the rule for the restart is about heating. If the radiators belonged to that generation, their only heater
+      would be left out in a restart. The same holds for a heat pump that warms a tank and the rooms. See the readings one-generation-or-two and
+      heater-left-out-in-a-restart, and only-heater-in-a-restart of heat-of-several-heaters. Eqs. 1029 and 1030 (p. 678) print Qrep_tot_ar, a name that
+      Table 110 does not have. We take it for Qreq_tot_ar, and set it anew for each service, which the page prints only once. Page 1014 gives the default
+      electric heating, one heater alone, the mode without priority.
     in_2012: The three modes are the same (p. 653). Eq. 1072, p. 658, prints Qreq_tot_ar. The rule for the restart is not between Eqs. 1052 and 1053, p. 649.
     status: No official answer known.
   one-generation-or-two:
@@ -199,7 +204,7 @@ readings:
     in_2012: The same definition (p. 630) and the same rule for tanks (pp. 646 and 652).
     status: No official answer known.
   equal-heaters:
-    kind: gap
+    kind: wording
     question: Does one run stand for one heater or for all equal ones, such as the radiators of a house?
     where: Rat_dim, p. 658, with Eqs. 1017 and 1018 and Figure 112, p. 674
     options:
@@ -214,7 +219,7 @@ readings:
       Eqs. 1017 and 1018 multiply the power of one by the number, Rat_dim. If all heaters are equal, the share is 1 whatever the number, so Eqs. 1020 and 1026 ask the whole demand of them together. Figure 112 says that one call describes a heater or a number of equal ones. But sheet 8.18 takes the power without a number (Eq. 1066, p. 692).
       Passing the power of one with the whole demand would leave most of it unmet. For a heater without losses both options give the same energy. joule-generator chooses the same, in its reading several-heaters. The input decides, so no formula changes.
     in_2012: The number is there (p. 636), and Figure 90, p. 653, says the same.
-    status: No official answer known.
+    status: 'Eq. 1018 and Figure 112 settle it together.'
   heater-left-out-in-a-restart:
     kind: gap
     question: What becomes of the demand on the heater that does not count during a restart?

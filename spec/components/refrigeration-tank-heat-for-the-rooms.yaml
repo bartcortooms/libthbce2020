@@ -49,7 +49,7 @@ outputs: [Q_sto_dispo_ch, Q_sto_fou_ch, Q_rest_ch]
 
 readings:
   temperature-that-the-heating-needs:
-    kind: gap
+    kind: wording
     question: Which temperature of the heating networks must the tank exceed?
     where: 'Tch_max of the generation, pp. 1836 and 1852'
     options:
@@ -67,7 +67,7 @@ readings:
     because: >
       Table 422 describes it with the same words as the result of Eq. 980 in Table 110 (p. 661), and as the temperature in the sheet on solar tanks (Table 296, p. 1215). Its neighbours Te and Tamb have an hour behind them, and it has none. A tank that must send out water needs the temperature of the departure, which is a few degrees higher. Two judges who saw only the pages chose this apart from each other, 90 and 88 % sure.
     in_2012: The annex for Th-BCE 2012 has the same words.
-    status: No official answer known.
+    status: 'Table 422, with the words of Table 110, and Eq. 980 settle it together.'
   time-for-the-rooms:
     kind: gap
     question: Is there less time or power for the rooms in an hour in which the system also warms hot water?

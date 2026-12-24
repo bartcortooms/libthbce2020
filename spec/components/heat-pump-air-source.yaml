@@ -104,7 +104,7 @@ readings:
       would_choose: first-result
       against: 'Page 388 gives the values of the second calculation a name of their own. The sheet that gives the heat pump its air (p. 919) does not use that name.'
   air-of-a-heated-room:
-    kind: gap
+    kind: wording
     question: What is the temperature for a heat pump water heater that stands in a heated room and takes its heat from the air there?
     where: p. 919, with the kinds of source in Table 243, p. 915, and “air ambiant”, p. 786
     options:
@@ -116,7 +116,7 @@ readings:
     chosen: not-covered
     because: Table 243 has three kinds of air, and the second is that of a volume that is not heated. Page 748 says the same. Pages 750 and 786 speak only of ambient air, without saying which room is meant. We found no page that takes the heat of such a machine out of a heated room.
     in_2012: The same three kinds (p. 867) and the same formulas (p. 871).
-    status: No official answer known.
+    status: 'Table 243 and p. 748 settle it: they list every kind of source, and this one is not there.'
 
 properties:
   - name: outdoors, neither the house nor its ventilation matters

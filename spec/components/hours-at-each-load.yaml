@@ -107,7 +107,9 @@ readings:
             else ((0 if R_fonc_ECS == 1 else (tau_charge - R_fonc_ECS) / (1 - R_fonc_ECS)) if id_fougen == 'heating-and-hot-water' or id_fougen == 'all-three' else tau_charge))
     chosen: zero
     because: >
-      The formula cannot be calculated. The machine gave the rooms nothing in that hour, so the hour counts as one without load. It happens in cold weeks with a small machine. The counts change and no energy does.
+      The formula cannot be calculated. The machine gave the rooms nothing in that hour, so the hour counts as one without load. It happens in cold weeks
+      with a small machine. The counts change and no energy does. For electric heat pumps p. 818 prints the same: « si Pfou,PC(h) est nul, LR(h) est pris
+      égale à 0 ».
     in_2012: The same formula, p. 903.
     status: No official answer known.
   when-the-service-is-on:
@@ -143,7 +145,10 @@ readings:
         says: The rule for heating and hot water and the rule for heating and cooling together. In an hour the machine works for the rooms either for heating or for cooling, in the time that hot water left. Its load for hot water is the part R_fonc_ECS, as on p. 958 for a machine that heats too.
     chosen: both-rules
     because: >
-      The pages have no line for it. The updates of the load on pp. 675 to 677 multiply the load for heating and that for cooling by the part that hot water left, so this is their inverse. Page 667 goes further: if a machine is asked for cold and for heat in the same hour, only the cold is given. The part for hot water is then 0, and the formulas are the same. It changes nothing for the machines in the table.
+      The pages have no line for it. The updates of the load on pp. 675 to 677 multiply the load for heating and that for cooling by the part that hot water
+      left, so this is their inverse. Page 667 goes further: if a machine is asked for cold and for heat in the same hour, only the cold is given. The part
+      for hot water is then 0, and the formulas are the same. It changes nothing for the machines in the table. The sheet on electric heat pumps knows such
+      a machine (pp. 753 and 761). Page 813 lets it work for hot water first, and then for heating or for cooling.
     status: No official answer known.
   load-of-one-service:
     kind: wording

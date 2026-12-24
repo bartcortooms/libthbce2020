@@ -128,7 +128,7 @@ readings:
     in_2012: The same MIN (Eq. 974, p. 582) and the same introduction (p. 572).
     status: The text itself settles it.
   networks-at-rest:
-    kind: gap
+    kind: contradiction
     question: Do networks at rest count in the lowest departure temperature?
     where: Eq. 916, p. 601, with Eqs. 868 and 869, p. 579
     options:
@@ -142,7 +142,7 @@ readings:
     because: >
       Eq. 916 takes all networks and names no exception. Against it, the introduction speaks of the temperatures that the groups require (p. 588), and a network at rest requires none. The options differ only if a room at rest is colder than the water in every network that runs. The same choice as for heating in pipes-between-groups.
     in_2012: The same equation (Eq. 974, p. 582) and introduction (p. 572).
-    status: No official answer known.
+    status: 'Eq. 916 takes all networks, and p. 588 speaks of the temperatures that the groups require. No official answer known.'
   weights-of-the-air:
     kind: contradiction
     question: Does the air of a group count by its whole useful area, or by the part that these coolers cool?
@@ -205,7 +205,7 @@ readings:
     in_2012: The same equations (Eqs. 972 and 974, p. 582, and Eq. 976, p. 583).
     status: 'Eqs. 912 and 916 and p. 602 settle it.'
   restart-of-heating-too:
-    kind: gap
+    kind: wording
     question: Does a restart of heating count as a restart for a cooling network?
     where: Eq. 888, p. 593, with Eq. 1006, p. 670
     options:
@@ -218,7 +218,7 @@ readings:
     chosen: any-restart
     because: >
       The sheets pass on one mark for heating and cooling. Eq. 1006 chooses the cooling networks but not the kind of restart. The same choice as for heating, see restart-of-cooling of pipes-between-groups. The input decides, so no formula changes.
-    status: No official answer known.
+    status: 'Eqs. 848 and 888 settle it: a group has one mark for both.'
 
 domain:
   - { require: Q_sys_fr_ds <= 0, per: ds, because: 'a need for cold is zero or negative (Eq. 810, p. 524)' }

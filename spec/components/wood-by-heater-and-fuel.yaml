@@ -82,7 +82,9 @@ readings:
         effect: elsewhere
         in: caller
     chosen: wood
-    because: The page speaks of a division by type of fuel, and electricity is not one of the three. It would also be counted twice, because it is in the column of electricity.
+    because: >
+      The page speaks of a division by type of fuel, and electricity is not one of the three. It would also be counted twice, because it is in the column of
+      electricity. Page 1369 also calls the quantities « sous-décomposées par type de combustible bois ».
     status: No official answer known.
   heater-of-several-zones:
     kind: gap

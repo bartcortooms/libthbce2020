@@ -215,8 +215,10 @@ readings:
           eta_eff: Q_fou / Q_cons if Q_cons > 0 else 1
     chosen: zero
     because: >
-      Page 668 sets the results of every heater to 0 at the start of a time step. In an hour without demand but with losses, Eq. 1477 itself gives 0. It happens for cooling without demand, and for hot water without demand in the heating season, which page 675 does not run. Against it, joule-generator returns 1 without demand.
-      No energy here depends on it.
+      Page 668 sets the results of every heater to 0 at the start of a time step. In an hour without demand but with losses, Eq. 1477 itself gives 0. It
+      happens for cooling without demand, and for hot water without demand in the heating season, which page 675 does not run. Against it, joule-generator
+      returns 1 without demand. No energy here depends on it. For a boiler and a cogenerator pp. 708 and 743 print it: « si Qcons(h) est nul, alors ηeff(h)
+      l’est également ».
     in_2012: Eq. 1314, p. 886, is the same.
     status: No official answer known.
   other-networks:

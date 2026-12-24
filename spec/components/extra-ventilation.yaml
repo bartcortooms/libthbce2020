@@ -136,7 +136,7 @@ readings:
       would_choose: really-ran
       against: 'Table 75 (p. 464) calls the value of the previous hour the effective status, activated or not. These are its words for whether the function really ran.'
   other-conditions:
-    kind: gap
+    kind: wording
     question: Does the function depend on whether people are there, or on whether the heating or the cooling runs?
     where: The title of Figure 81, p. 467, and Table 75, p. 462, against Eq. 766, p. 466
     options:
@@ -155,7 +155,7 @@ readings:
     because: >
       No equation has another condition, and p. 465 says that the function works in the same way for every use. For the second option speaks only that the title of the figure ends with "en inoccupation" and that some symbols contain "inocc". In a home people are in at night, so it would leave little.
       Table 75 lists an indicator for homes and lodgings, ihebergement, that no equation of the sheet uses. As for heating, p. 466 allows codes 2 and 4 all year, without exception. As for cooling, p. 461 says only that the function lets it start later, and a note on p. 468 assumes for some units that no need for cooling remains.
-    status: No official answer known.
+    status: 'Page 466 settles it: the function depends on irafnoc_active, and the season allows it « toute l’année ».'
   last-hour-of-the-period:
     kind: wording
     question: Does the function still run in the hour that begins at the end time?

@@ -125,7 +125,7 @@ readings:
       Two things speak for the start. The same text says that nothing moves from 0 to 8 h, which fits only if column 8 begins at 8. And the columns for offices, 9 to 18, are then their opening hours, 9 to 19 h. The total of a day is the same either way.
     status: No official answer known.
   rounding-up:
-    kind: gap
+    kind: wording
     question: What is rounded up when there are spaces for motorcycles?
     where: Page 1323
     options:
@@ -139,7 +139,7 @@ readings:
     because: >
       The rule stands in the line on motorcycles, before the line on other spaces. It makes no difference while the spaces for cars are whole. They need not be after sharing them over several uses, and the page does not say whether to round before or after that.
       It is a matter of which Npl is given.
-    status: No official answer known.
+    status: 'Page 1323 settles it: the rule stands in the line on motorcycles and rounds « le nombre de places ainsi obtenu ».'
   default-flag:
     kind: contradiction
     question: Does IsParamVentilationDefaut = 1 mean that the defaults apply?
@@ -182,7 +182,7 @@ readings:
       would_choose: line
       against: 'The line above the table on page 1324 says that no cars move from 0 to 8 h, whatever the use. The table has movements in the hour that ends at 8.'
   more-air-than-the-fans-give:
-    kind: gap
+    kind: wording
     question: What if the car park needs more air than the fans give at their second speed?
     where: Eq. 2342, p. 1325
     options:
@@ -195,7 +195,7 @@ readings:
     chosen: as-printed
     because: >
       The page has no limit. The formula is the power of the second speed for a part of the hour, and above Dvent2 this part would be more than 1. With the default flows the air needed never comes near it in an ordinary car park.
-    status: No official answer known.
+    status: 'Eqs. 2341 and 2342 settle it as printed. The page has no limit.'
   closed-days-in-homes:
     kind: contradiction
     question: Do the fans of a car park for homes stop on closed days if they have no control?
@@ -248,7 +248,7 @@ readings:
       The page prints S_RT and its table of symbols does not have it. The sheet on light shares by SREF in the same sentence (p. 1333), and p. 1323 shares the parking spaces by reference area.
     status: No official answer known.
   which-zones:
-    kind: gap
+    kind: contradiction
     question: Which zones pay for the car park?
     where: §10.3.3.8, p. 1326, with pp. 1323 and 1327
     options:
@@ -262,7 +262,7 @@ readings:
     because: >
       Page 1327 describes a car park for the whole project and shares its light over each zone of the buildings. Page 1326 shares the fans over the different zones of the building. Against it, a car park is made for each kind of use (p. 1323), and p. 1327 also speaks of the zone that belongs to the car park.
       The total over all zones is the same either way. Do the same for the light and the fans.
-    status: No official answer known.
+    status: 'Pages 1326 and 1327 name all zones, and p. 1323 makes a car park for each kind of use. No official answer known.'
   time-for-each-movement:
     kind: wording
     question: How long do the fans of homes run for each car that moves, if they have a control?

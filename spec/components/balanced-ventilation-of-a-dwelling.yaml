@@ -303,7 +303,7 @@ readings:
     in_2012: Table 63, p. 408, has 20 °C in this sheet too.
     status: No official answer known.
   ducts-outside:
-    kind: gap
+    kind: wording
     question: How much of the ducts, and of their leaks, is outside the heated volume?
     where: Acond,rep,ext and Acond,souf,ext, Table 61, p. 348, and Eq. 395, p. 360. The leaks qfuites,hvc, Table 61, p. 344, and Eqs. 429 and 451, pp. 367 and 371
     options:
@@ -319,7 +319,7 @@ readings:
       The table and p. 360 describe the areas in words, and we found no formula in this sheet. Two other sheets calculate the same area as 1 − Ratfuitevc: Eq. 651 (p. 408) for extraction, and Eq. 3186 (p. 1717) for a balanced unit with a heat pump. Against it, Table 61 does not list Ratfuitevc. Sheet 6.2 has it, and its Table 60 calls it a share of ducts.
       The leaks have a formula in the sheet on a balanced unit with a heat pump: the share 1 − Ratfuitevc of all leaks (Eq. 3184, p. 1717). The flow of the fan less that of the group is the same number, and only with it does Eq. 451 return the flow of Eq. 428.
     in_2012: Eqs. 652 and 672, pp. 411 and 415, have this formula in the same sheet.
-    status: Read in the sheets of two neighbouring systems and in the previous official text.
+    status: 'Eqs. 3184 and 3186 (p. 1717) settle it: they print these formulas « pour rappel » for a unit that is calculated by sheet 6.3.'
   group-without-air:
     kind: gap
     question: What do the equations give for a group that the unit only supplies, or only extracts from?
@@ -504,8 +504,10 @@ readings:
         in: caller
     chosen: supplied-by-the-caller
     because: >
-      We found no first value in the sheet. The density of Eq. 564 at the temperature of the first indoor air is a natural value to supply. Its effect fades quickly, because the density of one hour only enters the next through the warming by the fan and the cooling in the ducts.
-      In an hour at 3 °C outdoors, 1.2 kg/m³ or the density of the outdoor air made 0.08 K of difference in the supplied air, and less than 0.001 K one hour later.
+      We found no first value in the sheet. The density of Eq. 564 at the temperature of the first indoor air is a natural value to supply. Its effect fades
+      quickly, because the density of one hour only enters the next through the warming by the fan and the cooling in the ducts. In an hour at 3 °C
+      outdoors, 1.2 kg/m³ or the density of the outdoor air made 0.08 K of difference in the supplied air, and less than 0.001 K one hour later. For a unit
+      with a heat pump p. 1724 starts the same density at ρref, 1.2 kg/m³. That is a good first value here too.
     status: No official answer known.
   flow-of-the-fan-power:
     kind: gap

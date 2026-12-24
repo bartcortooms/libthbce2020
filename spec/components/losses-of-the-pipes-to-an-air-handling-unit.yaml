@@ -81,7 +81,7 @@ readings:
     in_2012: The same value in the table (p. 601).
     status: No official answer known.
   temperature-behind-the-space-outside:
-    kind: gap
+    kind: wording
     question: Which temperature of the rooms counts for the space through which the pipes outside the heated volume run?
     where: 'Eqs. 876 and 883, pp. 586 and 587, with the note on p. 622'
     options:
@@ -94,7 +94,7 @@ readings:
     because: >
       For the other shared pipes the page prints the conventional temperature in this place too (Eqs. 924 and 932, pp. 608 and 609), and the note says that these pipes are treated like them. Against it, the note speaks only of the losses into the heated volume, and with several groups the page does not say which rooms count.
     in_2012: The same note (p. 603).
-    status: No official answer known. No effect outdoors.
+    status: 'The note on p. 622 and Eqs. 924 and 932 settle it together.'
   pump-of-each-group:
     kind: gap
     question: Which part of the electricity of the pump counts for each group?
@@ -108,8 +108,11 @@ readings:
         in: caller
     chosen: by-the-highest-flow
     because: >
-      The only equation that divides the pump of shared pipes between groups takes the fixed share in the area, in every hour (Eq. 1750, for hot water), although those pipes have a share in the demand too (Eq. 1739, p. 1079). Eq. 944 gives the fixed share here, for the losses of these same pipes.
-      Against it, p. 616 calls the other ratios shares of the consumption, though only of the heat and the cold. The electricity of the fans of this same unit is divided by the flows of the hour (Eqs. 570 and 618, pp. 386 and 395). For the shared pipes of radiators we follow the demand, see losses-of-the-shared-heating-pipes.
+      The only equation that divides the pump of shared pipes between groups takes the fixed share in the area, in every hour (Eq. 1750, for hot water),
+      although those pipes have a share in the demand too (Eq. 1739, p. 1079). Eq. 944 gives the fixed share here, for the losses of these same pipes.
+      Against it, p. 616 calls the other ratios shares of the consumption, though only of the heat and the cold. The electricity of the fans of this same
+      unit is divided by the flows of the hour (Eqs. 570 and 618, pp. 386 and 395). For the shared pipes of radiators we follow the demand, see
+      losses-of-the-shared-heating-pipes. Page 616 also calls the ratio of the demand that of the « consommations », and the pump consumes.
     status: No official answer known. The sum over the groups is the same.
     doubt:
       level: medium

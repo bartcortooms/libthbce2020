@@ -135,7 +135,7 @@ readings:
     because: 'Only that load is known when the vat is calculated (reason B against the table).'
     status: The equation settles it.
   water-colder-than-its-limit:
-    kind: gap
+    kind: wording
     question: Does a part of the waste water that is colder than the lowest temperature allowed count against the heat of the other parts?
     where: 'Eq. 3060, p. 1630, with Eqs. 3072 to 3078, pp. 1632 and 1633'
     options:
@@ -147,7 +147,7 @@ readings:
           P_cuve_max_potentielle: rho_w * c_w * (V_PR * max(0, theta_PR - theta_EGmin) + V_PS * max(0, theta_PS - theta_EGmin) + V_NR * max(0, theta_NR - theta_EGmin) + V_NS * max(0, theta_NS - theta_EGmin)) / one_hour
     chosen: counts-against
     because: 'The sum has no limit for each part. It happens only next to very cold air, because the water of the taps comes in far above 6 °C. Eqs. 3072 to 3077 also charge the heat that such a part lacks to the parts after it, which agrees with this. See the reading water-below-the-limit of waste-water-vat-end for what happens when they have too little.'
-    status: The formula as printed. No official answer known.
+    status: 'Eqs. 3060 and 3061 settle it: the sum has no limit for a part.'
   one-machine-or-all:
     kind: wording
     question: Is the power in the limit of the buffer tank that of one machine or of all?

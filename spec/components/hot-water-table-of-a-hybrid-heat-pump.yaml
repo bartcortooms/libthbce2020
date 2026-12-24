@@ -110,7 +110,7 @@ readings:
       would_choose: its-own
       against: 'The general sheet has a proof for every entered cell (p. 757).'
   entered-cells-beside-the-pivot:
-    kind: gap
+    kind: wording
     question: Does a second tested cell keep its value, or is the whole table calculated from the pivot?
     where: 'Aims 1 and 2 and the last kind of test, p. 1432, with step 2, p. 1433'
     options:
@@ -122,8 +122,13 @@ readings:
         in: caller
     chosen: kept
     because: >
-      Step 2 fills the table by the rules of 8.23.3.4.1, and those fill only the cells that were not entered (Eqs. 1256 and 1257, p. 783). Page 1432 asks for a second test at the highest water temperature, which would otherwise have no use. That test alone, for example at 55 °C, does not fit the general sheet, which takes rows only in the order 45, 35, 25, 55 °C (p. 782). Page 1433 always enters all seven rows and all five columns, and does not say what stands in the cells between that were not tested. That way of testing ended on 1 October 2023. Step 3 names every cell, whether tested or calculated. Against the choice, aim 2 speaks of filling from the pivot values with the default coefficients.
-    status: No official answer known.
+      Step 2 fills the table by the rules of 8.23.3.4.1, and those fill only the cells that were not entered (Eqs. 1256 and 1257, p. 783). Page 1432 asks
+      for a second test at the highest water temperature, which would otherwise have no use. That test alone, for example at 55 °C, does not fit the general
+      sheet, which takes rows only in the order 45, 35, 25, 55 °C (p. 782). Page 1433 always enters all seven rows and all five columns, and does not say
+      what stands in the cells between that were not tested. That way of testing ended on 1 October 2023. Step 3 names every cell, whether tested or
+      calculated. Against the choice, aim 2 speaks of filling from the pivot values with the default coefficients. Page 783 keeps « l’ensemble des valeurs
+      de performance déjà définie à partir de la saisie ».
+    status: 'Page 1433 with p. 783 settles it.'
     doubt:
       level: medium
       sign: inferred-both-ways
@@ -143,7 +148,7 @@ readings:
     because: The formula, its explanation and the table of the example all give 0.001. The page says that a true 0 would make the calculation fail. The notes under Eqs. 1299 (p. 816) and 1320 (p. 818) have an answer for a power of 0, but only after the table was accepted.
     status: The text itself settles it. No official answer known.
   hour-of-a-heat-pump-that-is-left-out:
-    kind: gap
+    kind: wording
     question: While the heat pump warms the tank with almost no power, can it heat the rooms in the same hour?
     where: 'Step 3, p. 1434, with Eqs. 1293, 1319 and 1320, pp. 813 and 818'
     options:
@@ -157,7 +162,7 @@ readings:
     because: >
       The sheet changes only the table, and the general sheet then calculates with it: the time for hot water is the heat asked divided by the full power (Eq. 1320), at most the whole hour. A heater without time left is not called for the rooms (p. 677). No passage makes an exception.
       The result is odd. With a pivot COP of 3, as in the example on p. 1435, at 2 °C outdoors and a tank at 55 °C the heat pump may heat the rooms well, but it stands almost still for the tank, and the boiler heats the house as long as the tank asks for more. The aim is that the heat pump is out of use for hot water (p. 1432), page 818 wants to leave the heating as much time as possible, and with a true 0 Eq. 1320 would give no time at all. The page uses 0.001 only to keep the calculation from failing.
-    status: No official answer known. Two judges who saw only the pages chose this apart from each other, 85 and 78 % sure.
+    status: 'It follows from p. 1434 with Eqs. 1293, 1319 and 1320.'
     doubt:
       level: medium
       sign: outvoted

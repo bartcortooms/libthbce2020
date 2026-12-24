@@ -201,7 +201,7 @@ readings:
     because: Both columns are equally near. The lower one does not credit the first system with more power than it has. This reason is ours.
     status: Ours. No official answer known.
   more-power-than-the-table:
-    kind: gap
+    kind: wording
     question: Which shares hold if the first system has more than 0.9 of the power needed, or even more than all of it?
     where: Tables on pp. 540 and 541, with the definition on p. 536
     options:
@@ -213,7 +213,7 @@ readings:
     chosen: highest-column
     because: >
       Page 541 asks for the nearest column and forbids to extrapolate. Neither page gives an upper limit, while both give a lower one. Against it, p. 536 says that a base system always gives less than is needed. But it explains this by a lower setpoint, not by a lack of power.
-    status: No official answer known.
+    status: 'Page 541 settles it: the nearest column, without extrapolation.'
   too-little-power:
     kind: gap
     question: Which shares hold if the first system has less than 0.3 of the power needed, or less than 0.5 for backup-for-cold-weather?
@@ -247,7 +247,7 @@ readings:
     because: Figure 91 draws emitter 1 between the design temperature and the point of change, and emitter 2 above it. In the example on p. 539 the first would then be the boiler and the second the heat pump.
     status: Settled by Figure 91.
   one-heat-source:
-    kind: gap
+    kind: wording
     question: Do the shares for help in cold weather also hold if both systems get their heat from the same generation?
     where: p. 537, §8.2.6.1.2
     options:
@@ -259,7 +259,7 @@ readings:
         in: caller
     chosen: not-then
     because: The page says that the method already handles generators of one generation (sheet 8.17), and gives the shares for different sources or generators. This component cannot see it, so the caller must check.
-    status: The text supports the choice.
+    status: 'Page 537 settles it.'
   shares-for-cooling:
     kind: gap
     question: Do the shares also hold for cooling?

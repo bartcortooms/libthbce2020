@@ -34,7 +34,7 @@ outputs: [DHU]
 
 readings:
   which-hours:
-    kind: gap
+    kind: wording
     question: Which hours of the year count in the degree-hours?
     where: Nb.Degré.Heure.Chaud, p. 1770
     options:
@@ -49,7 +49,7 @@ readings:
     because: >
       Page 1770 says that the sum depends on the climate zone and takes the heating period of the seasonal systems into account. It does not say how that period is found. We take the days on which the method lets the heating of the house run, because the heating of the first calculation falls on those days.
       Against it, a sum that depends on the climate zone alone could be a number from a table, the same for all houses of the zone. The sheet prints no such table, and we found none in the document.
-    status: No official answer known.
+    status: 'Page 1770 settles that the heating period counts. That it is the one of the first calculation is our choice.'
   hours-above-14:
     kind: gap
     question: Does an hour above 14 °C in the heating season take something off the sum?

@@ -101,7 +101,7 @@ readings:
     because: Eq. 1054 (p. 687) adds the electricity at the source to Waux of the heater, so Eq. 1527 needs no term of its own for it.
     status: Settled by Eq. 1054.
   cold-is-positive:
-    kind: gap
+    kind: wording
     question: Does the cold given enter with a plus sign?
     where: Eqs. 1521 and 1525, pp. 956 and 959
     options:
@@ -114,7 +114,7 @@ readings:
     chosen: positive
     because: The note below Eq. 1526 calls the result for a machine that cools its EER, which is positive. The demand for cold on a generation is positive too (Eq. 994, p. 668).
     in_2012: The same equations, pp. 902 and 906.
-    status: No official answer known.
+    status: 'Eqs. 994, 1329 and 1335 settle it together.'
 
 domain:
   - { require: Q_fou_ch >= 0, per: hour, because: 'heat and cold given are sizes' }

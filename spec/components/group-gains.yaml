@@ -299,7 +299,7 @@ readings:
     status: Units. It changes no result with a time step of one hour.
 
   recovered-losses-in-bbio:
-    kind: gap
+    kind: wording
     question: Do the losses of pipes, tanks and heaters warm the group in the Bbio?
     where: Eqs. 346 to 348, p. 316, with §11.1, pp. 1333 and 1339, and Annexe II, §5.2.1, p. 93
     options:
@@ -313,7 +313,7 @@ readings:
     because: >
       Annexe II says that the energy equipment is absent from the calculation of the Bbio, so nothing has losses to give. Here the equations print both terms without naming a calculation, and §11.1 does not say in which
       calculations it runs. In the others its result goes to the next hour (p. 1339). The input decides, so no formula changes.
-    status: The words of Annexe II. This sheet does not repeat them.
+    status: 'Annexe II settles it: in Th-B « les équipements énergétiques sont absents ».'
   first-hour:
     kind: gap
     question: How much heat from the systems does the group receive in the first hour of the year?

@@ -133,7 +133,10 @@ readings:
       nothing:
         says: Nothing.
     chosen: nothing
-    because: The power is 0, so the fraction is 0 for every other flow. Without supplied air the temperature has no effect on the group. Without extracted air see the reading exchanger-without-extracted-air.
+    because: >
+      The power is 0, so the fraction is 0 for every other flow. Without supplied air the temperature has no effect on the group. Without extracted air see
+      the reading exchanger-without-extracted-air. For the real systems p. 380 says it in words: without flow the air behind the fan is as warm as before
+      it.
     in_2012: Eqs. 516 and 518, pp. 367–368, are the same.
     status: Algebra.
   exchanger-without-extracted-air:
@@ -154,7 +157,7 @@ readings:
     in_2012: Eq. 517, p. 368, is the same.
     status: 'Table 55 and Eq. 378 settle it as printed. No official answer known on whether it was meant.'
   recovery-all-year:
-    kind: gap
+    kind: wording
     question: Does the exchanger also work when recovery warms a house that is already too warm?
     where: §6.1.3, pp. 324–325, with Table 55, p. 322
     options:
@@ -166,7 +169,7 @@ readings:
     chosen: all-year
     because: The page does not speak of it. We infer it from what is absent. The sheet has no bypass, no season and no setpoint among its inputs, and the efficiency is fixed.
     in_2012: The sheet on pp. 365–368 has none either.
-    status: Inferred. No official answer known.
+    status: 'Eqs. 378 and 382 settle it: they have a fixed efficiency and no condition.'
   flow-in-H_vent:
     kind: error
     question: Which flow does Eq. 382 take?

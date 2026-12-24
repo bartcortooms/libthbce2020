@@ -73,7 +73,7 @@ readings:
     in_2012: The same words and equations (p. 895).
     status: The text itself settles it.
   heater-in-a-shared-loop:
-    kind: gap
+    kind: wording
     question: A shared hot water loop can have an electric heater of its own. Who bears its electricity if the generation has several loops?
     where: Eq. 1057, p. 688, with the sentence on p. 687, and Eq. 1486, p. 949
     options:
@@ -86,9 +86,9 @@ readings:
     because: >
       Page 687 adds this electricity to the energy of the generation, and Eq. 1486 shares all of that by the demand for hot water. generation-totals does the first step. Against it, for the heat pumps on a water loop the page does keep apart what belongs to one group.
       With one loop both give the energy to the same groups.
-    status: Follows from the two equations. No official answer known.
+    status: 'Page 687 and Eqs. 1057 and 1486 settle it together.'
   hot-water-from-a-water-loop:
-    kind: gap
+    kind: wording
     question: Who bears the energy that a heat pump on a water loop uses for hot water?
     where: Eq. 1486, p. 949, beside Eqs. 1484 and 1485, and Eqs. 1489 to 1491, p. 950
     options:
@@ -100,9 +100,12 @@ readings:
           Q_cef_gen_gr: (Q_cef_gen - Q_cef_BE_tot) * Rat_bes + Q_cef_BE
     chosen: shared
     because: >
-      The page prints Eq. 1486 without the terms of the loop, and we follow it. The sheet on water loops lets these machines only heat or cool rooms (p. 637), so the case should not occur. Against it, p. 950 ties a machine on a loop directly to its group, without a word on the use, and prints no line for hot water there.
+      The page prints Eq. 1486 without the terms of the loop, and we follow it. The sheet on water loops lets these machines only heat or cool rooms (p.
+      637), so the case should not occur. Against it, p. 950 ties a machine on a loop directly to its group, without a word on the use, and prints no line
+      for hot water there. Page 664 puts the heat pumps on a water loop among those that heat air, and all generators of hot water among those that heat
+      water.
     in_2012: The same three equations (Eqs. 1321 to 1323, p. 895).
-    status: No official answer known. No effect if these machines make no hot water.
+    status: 'Page 664 settles it: the case cannot occur.'
 
 domain:
   - { require: count(group) >= 1, because: a generation serves something }

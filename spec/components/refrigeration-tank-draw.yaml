@@ -74,8 +74,10 @@ readings:
         in: caller
     chosen: hot-water-tank
     because: >
-      Page 1836 says that the exchanger brings the heat from the heating tank into the tank of hot water, and Pech_ecs is the power of the exchanger connected to that tank (p. 1839). A tank asks its main heater through its thermostat (Eq. 1815, p. 1110).
-      Against it, Table 422 says that the control of the generation passes the demand on. Two judges who saw only the pages chose this apart from each other, 75 and 78 % sure.
+      Page 1836 says that the exchanger brings the heat from the heating tank into the tank of hot water, and Pech_ecs is the power of the exchanger
+      connected to that tank (p. 1839). A tank asks its main heater through its thermostat (Eq. 1815, p. 1110). Against it, Table 422 says that the control
+      of the generation passes the demand on. Two judges who saw only the pages chose this apart from each other, 75 and 78 % sure. Page 673 gives the tanks
+      a paragraph of their own, before the heaters that make hot water at once.
     in_2012: 'The annex for Th-BCE 2012 says that the system is the base of a tank with an exchanger, with its backup inside, in a second tank or behind it (p. 20). Annexe III left this out.'
     status: No official answer known for 2020. The previous official text says it.
     doubt: { level: medium, sign: outvoted, would_choose: taps, against: 'Table 422 (p. 1836) says that the control of the generation passes the demand on.' }
