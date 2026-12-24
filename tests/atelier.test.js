@@ -29,7 +29,18 @@ import { prepare } from '../examples/studio/compile.ts'
 import { departments } from '../examples/studio/departments.ts'
 import { airFlow, hasHygro } from '../examples/studio/fitted.ts'
 import { between, bothEnds, drawnEnd } from '../examples/studio/ends.ts'
-import { controlRange, describedBy, fits, mostGlass, read, settle, shapeOf, sideNames, write } from '../examples/studio/own.ts'
+import {
+  compared,
+  controlRange,
+  describedBy,
+  fits,
+  mostGlass,
+  read,
+  settle,
+  shapeOf,
+  sideNames,
+  write
+} from '../examples/studio/own.ts'
 import { inWall } from '../examples/studio/own-glass.ts'
 import { closedBehind, withGlass } from '../examples/studio/glazing.ts'
 import { changesBetween } from '../examples/studio/changes.ts'
@@ -57,6 +68,7 @@ import { compute, halt, listen } from '../examples/studio/worker.ts'
 import { hottest } from '../examples/studio/lanes.ts'
 import { daysIn, legal, lengthOf, rowOf, rowsIn, startOf, sum } from '../examples/studio/tools.ts'
 import { curvesOf, tooHot } from '../examples/studio/curves.ts'
+import { howFar, standOf } from '../examples/studio/estimate.ts'
 import { ceilingOn, figuresOf, indicators, tightest } from '../examples/studio/figures.ts'
 import { statement, withResults, writeStudy } from '../examples/studio/rsee.ts'
 import { headlineOf, meaningOf, placeOf, pointsOf, printed, titleOf } from '../examples/studio/study-figures.ts'
@@ -327,6 +339,62 @@ describe('The time chosen on the year', () => {
       setLanguage('fr')
       vi.unstubAllGlobals()
     }
+  })
+})
+
+describe('What an estimate says of a ceiling', () => {
+  // One year with a figure at a share of its ceiling.
+  const year = (key, share) => ({
+      values: { [key]: 100 * share },
+      limits: { [key]: 100 },
+      over: { [key]: share > 1 }
+    }),
+    stand = (key, ...shares) =>
+      standOf(
+        key,
+        shares.map(share => year(key, share))
+      )
+
+  it('concludes only where the gaps seen against real studies would not turn it around', () => {
+    // A figure p % too low belongs to a study of figure / (1 − p), and one too high to figure / (1 + p).
+    for (const key of ['bbio', 'dh', 'cepNr']) {
+      const { low, high } = { low: 1 + compared[key].low / 100, high: 1 + compared[key].high / 100 }
+      expect(stand(key, low * 0.999)).toBe('under')
+      expect(stand(key, low * 1.001)).toBe('near')
+      expect(stand(key, high * 0.999)).toBe('near')
+      expect(stand(key, high * 1.001)).toBe('over')
+    }
+    // Only Cep,nr was compared with studies. Cep is taken to be as far.
+    expect(stand('cep', 1 + compared.cepNr.high / 100 + 0.001)).toBe('over')
+  })
+
+  it('concludes for every year the house can still be, or not at all', () => {
+    expect(stand('bbio', 0.5, 0.6)).toBe('under')
+    expect(stand('bbio', 0.5, 0.9)).toBe('near')
+    expect(stand('bbio', 0.5, 1.5)).toBe('open')
+    // Some of them are still to be calculated.
+    expect(standOf('bbio', undefined)).toBe('open')
+  })
+
+  it('states the same gaps in both languages', () => {
+    vi.stubGlobal('document', { documentElement: {} })
+    for (const [language, below, above] of [
+      ['fr', 'trop bas', 'trop haut'],
+      ['en', 'too low', 'too high']
+    ]) {
+      setLanguage(language)
+      for (const key of ['bbio', 'dh', 'cepNr']) {
+        const { low, high } = compared[key]
+        const words = howFar().slice(howFar().indexOf({ bbio: 'Bbio', dh: 'DH', cepNr: 'Cep,nr' }[key]))
+        expect(words).toMatch(
+          new RegExp(
+            `^[^%]* ${Math.abs(low)}\\s?% ${low < 0 ? below : above}[^%]* ${Math.abs(high)}\\s?% ${high < 0 ? below : above}`
+          )
+        )
+      }
+    }
+    setLanguage('fr')
+    vi.unstubAllGlobals()
   })
 })
 
@@ -2056,7 +2124,8 @@ describe('A described house', () => {
       const { psiValue, sfC, sfE } = plain.envelope.bridges[i]
       Object.assign(house.envelope.junctions[kind], { psiValue, sfC, sfE })
     })
-    for (const type of Object.values(house.envelope.windowTypes)) Object.assign(type, { assembledSolarFactors, bareLight })
+    for (const type of Object.values(house.envelope.windowTypes))
+      Object.assign(type, { assembledSolarFactors, bareLight })
     return house
   }
   it('gives the same three figures as the example house of the same size', { timeout: 60000 }, async () => {
@@ -2125,10 +2194,38 @@ describe('A described house', () => {
   // Worked out by hand from the tables of Annexe IV. 1.2 × 1.2 m: Ks = 0.6 / 0.2 = 3 and K = 0.6 / 0.35 = 1.714.
   it.each([
     // South, winter: 0.55 × (0.65 + 0.6 × 0.25) + 0.45 × (0.55 + 0.6 × 0.25) × 0.95.
-    ['south', 0, {}, 0.55 * 0.8 + 0.45 * 0.7 * 0.95, 0.4 * 0.52 * 0.9 + 0.6 * 0.7 * 0.95, 0.5 * (0.45 + 0.25 * 0.7143) + 0.5 * (0.5 + 0.2 * 0.7143)],
-    ['west', 90, {}, 0.95 * (0.45 * 0.65 + 0.55 * 0.7), 0.95 * (0.45 * 0.65 + 0.55 * 0.7), 0.4 * (0.55 + 0.2 * 0.7143) + 0.6 * (0.5 + 0.2 * 0.7143)],
-    ['north', 180, {}, 0.95 * (0.05 * 0.14 + 0.95 * 0.7), 0.95 * (0.05 * 0.14 + 0.95 * 0.7), 0.05 * (0.15 + 0.15 * 0.7143) + 0.95 * (0.5 + 0.2 * 0.7143)],
-    ['south of a cooled house', 360, { cooled: true }, 0.95 * (0.55 * 0.68 + 0.45 * 0.7), 0.4 * 0.52 * 0.9 + 0.6 * 0.7 * 0.95, 0.5 * (0.45 + 0.25 * 0.7143) + 0.5 * (0.5 + 0.2 * 0.7143)],
+    [
+      'south',
+      0,
+      {},
+      0.55 * 0.8 + 0.45 * 0.7 * 0.95,
+      0.4 * 0.52 * 0.9 + 0.6 * 0.7 * 0.95,
+      0.5 * (0.45 + 0.25 * 0.7143) + 0.5 * (0.5 + 0.2 * 0.7143)
+    ],
+    [
+      'west',
+      90,
+      {},
+      0.95 * (0.45 * 0.65 + 0.55 * 0.7),
+      0.95 * (0.45 * 0.65 + 0.55 * 0.7),
+      0.4 * (0.55 + 0.2 * 0.7143) + 0.6 * (0.5 + 0.2 * 0.7143)
+    ],
+    [
+      'north',
+      180,
+      {},
+      0.95 * (0.05 * 0.14 + 0.95 * 0.7),
+      0.95 * (0.05 * 0.14 + 0.95 * 0.7),
+      0.05 * (0.15 + 0.15 * 0.7143) + 0.95 * (0.5 + 0.2 * 0.7143)
+    ],
+    [
+      'south of a cooled house',
+      360,
+      { cooled: true },
+      0.95 * (0.55 * 0.68 + 0.45 * 0.7),
+      0.4 * 0.52 * 0.9 + 0.6 * 0.7 * 0.95,
+      0.5 * (0.45 + 0.25 * 0.7143) + 0.5 * (0.5 + 0.2 * 0.7143)
+    ],
     ['south beside an inside corner', 0, { corner: true }, 0.55 + 0.45 * 0.95, 0.4 * 0.9 + 0.6 * 0.95, 1]
   ])('takes the shade of the wall around a window to the %s', (_, towards, more, winter, summer, lit) => {
     const kept = inWall({ widthM: 1.2, heightM: 1.2, towards, wallM: 0.35, cooled: false, corner: false, ...more })
@@ -2138,7 +2235,9 @@ describe('A described house', () => {
   })
   it('turns that shade with the house', () => {
     const sun = (own, side) => {
-      const { assembledSolarFactors } = Object.entries(declare(describedInputs(own)).envelope.windowTypes).find(([key]) => key.startsWith('casement-' + side))[1]
+      const { assembledSolarFactors } = Object.entries(declare(describedInputs(own)).envelope.windowTypes).find(
+        ([key]) => key.startsWith('casement-' + side)
+      )[1]
       return assembledSolarFactors.c.sw1
     }
     // A front to the west turns the left side to the north and the right side to the south.

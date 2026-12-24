@@ -40,7 +40,7 @@ export function renderYear(run?: Run, before?: ShownRun) {
   const peaks = [
     jumps(run!).map(([label, at]) =>
       h(
-        'button.chip',
+        'button.jump',
         {
           type: 'button',
           title: stamp(at),

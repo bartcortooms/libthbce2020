@@ -322,7 +322,7 @@ function build() {
 
   /** Beside a long date there is less room for the names of the peaks: one that would be cut is left out, the last one first. */
   function onlyWhole(head: HTMLElement) {
-    const chips = [...head.querySelectorAll<HTMLElement>('.peaks .chip')]
+    const chips = [...head.querySelectorAll<HTMLElement>('.peaks .jump')]
     while (chips.some(chip => chip.scrollWidth > chip.clientWidth + 1)) chips.pop()!.hidden = true
   }
   function update(next: StripView) {

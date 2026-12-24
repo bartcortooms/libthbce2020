@@ -1,0 +1,53 @@
+// A described house is an estimate: some of its settings are assumed, and the form knows less of a house than its study.
+// What can be said of its ceilings follows from the years calculated for it and from how far such figures were seen to be.
+import { L } from './i18n.ts'
+import { verdict } from './figures.ts'
+import { compared } from './own.ts'
+import type { Figures, Judged } from './types.ts'
+
+/** The comparison gives Cep,nr, and Cep is taken to be as far. */
+const gapOf = (key: Judged) => compared[key === 'cep' ? 'cepNr' : key]
+
+/** « de 28 % trop bas à 20 % trop haut », for a sentence that names the figure before. */
+export function gapWords(key: 'bbio' | 'dh' | 'cepNr') {
+  const { low: least, high: most } = compared[key],
+    [low, high] = [least, most].map(share => {
+      const size = Math.abs(share)
+      return share < 0
+        ? L(`${size}\u00a0% trop bas`, `${size}% too low`)
+        : L(`${size}\u00a0% trop haut`, `${size}% too high`)
+    })
+  return L(`de ${low} à ${high}`, `from ${low} to ${high}`)
+}
+
+/**
+ * What an estimate can say of one ceiling. `near`: the study could be on the other side of it. `open`: what is not
+ * decided yet already puts the house on both sides, or its years are not all calculated.
+ */
+export type Stand = 'under' | 'over' | 'near' | 'open'
+/** `years` are those of the house as it stands and of all it can still be, or nothing while some are missing. */
+export function standOf(key: Judged, years: readonly Figures[] | undefined): Stand {
+  if (!years?.length) return 'open'
+  const { low, high } = gapOf(key),
+    over = years.map(year => Boolean(year.over[key]))
+  if (over.includes(true) && over.includes(false)) return 'open'
+  // The study is the figure of the form without its gap.
+  const furthest = 1 + (over[0] ? high : low) / 100
+  return years.every(year => year.values[key]! / furthest > year.limits[key]! === over[0])
+    ? over[0]
+      ? 'over'
+      : 'under'
+    : 'near'
+}
+/** Every ceiling of the house, each with what can be said of it. */
+export const standsOf = (item: Figures, years: (key: Judged) => readonly Figures[] | undefined) =>
+  verdict(item).judged.map(key => ({ key, stand: standOf(key, years(key)) }))
+/** The same for a reader. */
+export function howFar() {
+  const { buildings, aboveBbio } = compared,
+    [fewest, most] = aboveBbio
+  return L(
+    `Pour ${buildings} bâtiments neufs réels décrits ainsi, le Bbio allait ${gapWords('bbio')}, le DH ${gapWords('dh')} et le Cep,nr ${gapWords('cepNr')}. Tous respectent leur plafond de Bbio, et la page en plaçait ${fewest} à ${most} au-dessus.`,
+    `For ${buildings} real new buildings described this way, the Bbio went ${gapWords('bbio')}, the DH ${gapWords('dh')} and the Cep,nr ${gapWords('cepNr')}. All of them meet their Bbio ceiling, and the page put ${fewest} to ${most} of them above it.`
+  )
+}

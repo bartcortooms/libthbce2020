@@ -180,6 +180,7 @@ export const compared = {
   buildings: 34,
   bbio: { low: -30, high: 18 },
   dh: { low: -15, high: 127 },
+  cepNr: { low: -10, high: 73 },
   /** How many of them the form puts above their Bbio ceiling, by the setting of the shutters. */
   aboveBbio: [3, 6]
 } as const

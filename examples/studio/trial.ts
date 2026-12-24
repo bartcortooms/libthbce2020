@@ -3,6 +3,7 @@
 import { el, h } from './dom.ts'
 import { L, rich } from './i18n.ts'
 import { fromHere, giveBack, go, keep, stale, state } from './store.ts'
+import { beforeAfter } from './before-after.ts'
 import { causeOf } from './causes.ts'
 import { fall } from './fall.ts'
 import { available, figuresOf, names, tightest } from './figures.ts'
@@ -135,13 +136,16 @@ export function trialBrief() {
     changeOf(trial),
     h(
       'p.briefLine',
-      line
-        ? [
-            line.words + L(' : ', ': '),
-            line.from ? line.from + ' → ' : null,
-            h('b', { class: ['less', '', 'more'][line.way + 1] }, line.to)
-          ]
-        : L('Calcul de l’année…', 'Calculating the year…'),
+      h(
+        'span.briefAnswer',
+        line
+          ? [
+              line.words + L(' : ', ': '),
+              line.from ? line.from + ' → ' : null,
+              h('b', { class: ['less', '', 'more'][line.way + 1] }, line.to)
+            ]
+          : L('Calcul de l’année…', 'Calculating the year…')
+      ),
       ' ',
       h(
         'button.link',
@@ -149,6 +153,7 @@ export function trialBrief() {
         L('Pourquoi ?', 'Why?')
       )
     ),
+    beforeAfter(),
     replies(null)
   )
 }
@@ -188,6 +193,7 @@ export function trialPanel() {
     cause ? h('p.cause', rich(cause.words)) : years ? without() : coming(Boolean(line)),
     both ? (endLine(trial.to) ?? endLine(trial.from)) : null,
     both ? fall(both[0], both[1], fig) : null,
+    beforeAfter(),
     replies(cause?.look ? lookAt(cause.look, both![0]) : null)
   )
 }

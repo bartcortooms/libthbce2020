@@ -1,24 +1,9 @@
-// The top of the page: what the house achieves, what the visitor changed, and the three figures that open the pictures.
+// The top of the page: what the house achieves, and the three figures that open the pictures.
 import { h, el, fill } from './dom.ts'
 import { L, n, signed, fixed, language, setLanguage } from './i18n.ts'
-import {
-  state,
-  ahead,
-  go,
-  change,
-  undoAll,
-  fromHere,
-  giveBack,
-  shown,
-  reference,
-  changes,
-  draw,
-  emit,
-  onScreen,
-  stale
-} from './store.ts'
+import { state, ahead, go, shown, reference, draw, emit, onScreen, stale } from './store.ts'
 import { phone } from './screen.ts'
-import { figuresOf, mains, names, digits, visible, tightest, asOne, verdict, allowanceFrom } from './figures.ts'
+import { figuresOf, judges, mains, names, digits, visible, tightest, asOne, verdict, allowanceFrom } from './figures.ts'
 import { figuresFor } from './results.ts'
 import { between, bothEnds, drawnEnd, endsFor } from './ends.ts'
 import { distancesToMaxima, type Report } from '../../dist/index.js'
@@ -31,11 +16,11 @@ import { ofStudy } from './rsee.ts'
 import { studyTitle } from './study.ts'
 import { hasFigures, printed } from './study-figures.ts'
 import { describedAs, nameOf, otherHouse } from './houses.ts'
+import { howFar, standsOf, type Stand } from './estimate.ts'
+import { undecided, yearsOf } from './own-range.ts'
 import { companions } from './side.ts'
-import { trialBrief } from './trial.ts'
-import type { Figure, Figures, Judged, Nearest, NeedRun, Run, View } from './types.ts'
+import type { Figure, Figures, Judged, Nearest, NeedRun, Run } from './types.ts'
 import type { Path } from './budget.ts'
-import type { Change } from './changes.ts'
 import type { Child } from './dom.ts'
 
 const link = (text: string, act: () => void, title?: string) =>
@@ -105,86 +90,114 @@ const currentEnds = (item: Figures) => endsFor(subject(), house().files, undefin
 const listed = (words: string[]) =>
   words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + L(' et ', ' and ') + words.at(-1)
 
-/** What the headline says where the setting of the shutters decides, or while its other end is being calculated. */
-function unsettled(item: Figures, over: string[], who: string) {
-  const ends = currentEnds(item)
-  if (ends.length < 2) return
-  const other = ends[1]
-  if (!other)
-    return who + L(' se calcule à deux réglages de ses volets…', ' is being calculated at two shutter settings…')
-  const meta = names(),
-    there = verdict(other).over.map(key => meta[key].short),
-    sure = over.filter(name => there.includes(name)),
-    either = [...over, ...there].filter(name => !sure.includes(name))
-  if (!either.length) return
-  return sure.length
+/** What can be said of each ceiling of a described house, whose figures are an estimate. Nothing for any other house. */
+const estimated = (item: Figures) =>
+  subject().example === 'mine'
+    ? standsOf(item, key => yearsOf({ inputs: subject(), files: house().files }, key === 'cepNr' ? 'cep' : key))
+    : undefined
+/** The headline of an estimate concludes only what no gap seen so far would turn around. */
+function estimate(stands: NonNullable<ReturnType<typeof estimated>>, who: string, under: string) {
+  const { inputs, files } = house(),
+    named = (stand: Stand) => stands.filter(item => item.stand === stand).map(({ key }) => names()[key].short),
+    [over, open, near] = [named('over'), named('open'), named('near')]
+  if (over.length) return exceeds(who, over)
+  if (open.length) {
+    if (undecided(inputs).length)
+      return L('trop de valeurs supposées pour conclure', 'too many assumed values to conclude')
+    // Only the shutters are left, and their other year may still be on its way.
+    return endsFor(inputs, files).includes(undefined)
+      ? who + L(' se calcule à deux réglages de ses volets…', ' is being calculated at two shutter settings…')
+      : L(
+          `selon le réglage des volets, ${who} dépasse ou non ${listed(open.map(name => 'le plafond de ' + name))}`,
+          `depending on the shutter setting, ${who} exceeds its ${listed(open)} ceiling${open.length > 1 ? 's' : ''} or not`
+        )
+  }
+  if (!near.length) return under
+  return near.length === stands.length
     ? L(
-        `${who} dépasse ${sure.length > 1 ? 'ses plafonds' : 'son plafond'} ${listed(sure.map(name => 'de ' + name))} et, selon le réglage des volets, ${listed(either.map(name => 'celui de ' + name))}`,
-        `${who} exceeds its ${listed(sure)} ceiling${sure.length > 1 ? 's' : ''} and, depending on the shutter setting, that for ${listed(either)}`
+        `trop proche ${near.length > 1 ? 'des plafonds' : 'du plafond'} pour conclure`,
+        `too close to the ceiling${near.length > 1 ? 's' : ''} to conclude`
       )
     : L(
-        `Selon le réglage des volets, ${who[0].toLowerCase() + who.slice(1)} dépasse ou non ${listed(either.map(name => 'le plafond de ' + name))}`,
-        `Depending on the shutter setting, ${who[0].toLowerCase() + who.slice(1)} exceeds its ${listed(either)} ceiling${either.length > 1 ? 's' : ''} or not`
+        `trop proche ${listed(near.map(name => 'du plafond de ' + name))} pour conclure`,
+        `too close to the ${listed(near)} ceiling${near.length > 1 ? 's' : ''} to conclude`
       )
+}
+const exceeds = (who: string, over: string[]) =>
+  L(
+    `${who} dépasse ${over.length > 1 ? 'ses plafonds' : 'son plafond'} ${listed(over.map(name => 'de ' + name))}`,
+    `${who} exceeds its ${listed(over)} ceiling${over.length > 1 ? 's' : ''}`
+  )
+/** Under every ceiling. A summer above the first threshold of the method is named there: its tab is no longer green. */
+function staysUnder(item: Figures, who: string) {
+  const { judged } = verdict(item),
+    { short } = names()[judged[0]]
+  if (judged.length === 1) return who + L(' reste sous son plafond de ', ' stays under its ceiling for ') + short
+  return warm('dh', tightest(item, 'dh'))
+    ? who +
+        L(
+          ' reste sous ses plafonds, mais passe le premier seuil d’inconfort d’été',
+          ' stays under its ceilings, but passes the first discomfort threshold'
+        )
+    : who + L(' reste sous ses plafonds thermiques', ' stays under its thermal ceilings')
 }
 /** The headline speaks of the house whose figures it reads: a changed one that has none yet is judged by nothing. */
 const named = () =>
   stale() && !ahead()
     ? { inputs: state.run!.inputs, before: undefined, from: undefined }
-    : { inputs: state.inputs, before: state.before }
+    : state.side === 'before' && state.before
+      ? { inputs: state.before.inputs, before: undefined }
+      : { inputs: state.inputs, before: state.before }
+const sentence = (words: string) => words[0].toUpperCase() + words.slice(1)
+/** Without figures there is nothing to judge. */
+const waiting = () =>
+  state.error
+    ? L('Cette maison n’a pas pu être calculée', 'This house could not be calculated')
+    : state.notice
+      ? L('Il manque un fichier météo', 'A weather file is missing')
+      : L('Calcul de la première année…', 'Calculating the first year…')
+/** Three tabs stand under the headline and there can be four ceilings, so those it counts are named. */
+function judgement(item: Figures, who: string) {
+  const { judged, over: above } = verdict(item),
+    over = above.map(key => names()[key].short),
+    count = L(['deux', 'trois', 'quatre'], ['two', 'three', 'four'])
+  if (!over.length) return staysUnder(item, who)
+  if (over.length < 3) return exceeds(who, over)
+  return (
+    (over.length === judged.length
+      ? L(
+          `${who} dépasse ses ${count[over.length - 2]} plafonds`,
+          `${who} exceeds its ${count[over.length - 2]} ceilings`
+        )
+      : L(
+          `${who} dépasse ${count[over.length - 2]} de ses ${count[judged.length - 2]} plafonds`,
+          `${who} exceeds ${count[over.length - 2]} of its ${count[judged.length - 2]} ceilings`
+        )) +
+    L(' : ', ': ') +
+    listed(over)
+  )
+}
 function title(item: Figures | undefined) {
   // What the study says does not wait for the calculation.
   const study = studyTitle()
   if (study) return study
-  if (!item)
-    return state.error
-      ? L('Cette maison n’a pas pu être calculée', 'This house could not be calculated')
-      : state.notice
-        ? L('Il manque un fichier météo', 'A weather file is missing')
-        : L('Calcul de la première année…', 'Calculating the first year…')
-  const meta = names(),
-    { judged, over: above } = verdict(item),
-    over = above.map(key => meta[key].short)
-  // The house says its own name. That of a file is no subject for a sentence: it stands beside.
-  const who = ['own', 'described'].includes(onScreen().origin)
-      ? nameOf({ ...onScreen(), ...named() })
-      : L('cette maison', 'this house'),
-    all = over.length === judged.length,
-    count = L(['deux', 'trois', 'quatre'], ['two', 'three', 'four'])
-  const inputs = subject(),
-    unsure = unsettled(item, over, who)
-  if (!judged.length)
+  if (!item) return waiting()
+  if (!verdict(item).judged.length)
     return L('L’Atelier ne connaît pas de plafond pour cette maison', 'The Atelier knows no ceiling for this house')
-  const future = inputs.climate === 'csv' || inputs.future === 'now' ? '' : climateShort()[inputs.future]
-  // Three tabs stand under this line and there can be four ceilings, so those it counts are named.
-  const words =
-    unsure ??
-    (over.length > 2
-      ? (all
-          ? L(
-              `${who} dépasse ses ${count[over.length - 2]} plafonds`,
-              `${who} exceeds its ${count[over.length - 2]} ceilings`
-            )
-          : L(
-              `${who} dépasse ${count[over.length - 2]} de ses ${count[judged.length - 2]} plafonds`,
-              `${who} exceeds ${count[over.length - 2]} of its ${count[judged.length - 2]} ceilings`
-            )) +
-        L(' : ', ': ') +
-        listed(over)
-      : over.length
-        ? L(
-            `${who} dépasse ${over.length > 1 ? 'ses plafonds' : 'son plafond'} ${listed(over.map(name => 'de ' + name))}`,
-            `${who} exceeds its ${listed(over)} ceiling${over.length > 1 ? 's' : ''}`
-          )
-        : judged.length === 1
-          ? who + L(' reste sous son plafond de ', ' stays under its ceiling for ') + meta[judged[0]].short
-          : who + L(' reste sous ses plafonds thermiques', ' stays under its thermal ceilings'))
-  return future
-    ? L(
-        `Avec le ${future}, ${words[0].toLowerCase() + words.slice(1)}`,
-        `With the ${future}, ${words[0].toLowerCase() + words.slice(1)}`
-      )
-    : words[0].toUpperCase() + words.slice(1)
+  // The house says its own name. That of a file is no subject for a sentence: it stands beside.
+  // Until its first year is there, the figures beside a described house are still those of the example.
+  const { origin } = onScreen(),
+    name = ['own', 'described'].includes(origin)
+      ? nameOf({ ...onScreen(), ...named(), origin: subject().example === 'mine' ? 'described' : 'own' })
+      : L('cette maison', 'this house'),
+    who = name[0].toLowerCase() + name.slice(1),
+    inputs = subject(),
+    stands = estimated(item),
+    future = inputs.climate === 'csv' || inputs.future === 'now' ? '' : climateShort()[inputs.future],
+    words =
+      (future ? L(`avec le ${future}, `, `with the ${future}, `) : '') +
+      (stands ? estimate(stands, who, staysUnder(item, who)) : judgement(item, who))
+  return sentence((stands ? L('estimation : ', 'estimate: ') : '') + words)
 }
 function about() {
   const inputs = subject(),
@@ -289,8 +302,11 @@ function differences(before: NeedRun, after: NeedRun) {
 
 /** The exact figures behind the headline: the headroom under each ceiling and, after a change, what moved. */
 function details(before: Run | undefined, run: Run | undefined) {
-  // One headroom would be that of one setting of the shutters: the tabs have both.
-  const room = run && bothEnds(run.inputs).length > 1 ? undefined : margins(run),
+  // The headroom of an estimate would say more than is known: how far it can be stands in its place.
+  const guess = run?.inputs.example === 'mine',
+    room = guess
+      ? { label: L('Précision de l’estimation', 'How close the estimate is'), lines: [h('span', howFar())] }
+      : margins(run),
     moved = before && differences(before as NeedRun, run as NeedRun)
   if (!room && !moved) return
   return h(
@@ -301,7 +317,9 @@ function details(before: Run | undefined, run: Run | undefined) {
       'div.readings',
       moved && run && drawnEnd(run.inputs) ? h('span', drawnEnd(run.inputs)) : null,
       moved,
-      moved && room ? h('b.lead', L('Marge sous chaque plafond', 'Headroom under each ceiling')) : null,
+      moved && room
+        ? h('b.lead', guess ? room.label : L('Marge sous chaque plafond', 'Headroom under each ceiling'))
+        : null,
       room?.lines
     )
   )
@@ -311,39 +329,6 @@ const origin = () => [
   link(L('Origine et limites', 'Origin and limits'), () => go({ sheet: 'origin' }))
 ]
 
-/** What the visitor changed. One change is named on the line. Several open from their number, so the picture stays in its place. */
-function changed(list: Change[]) {
-  const items = h(
-    'ul',
-    { 'aria-label': L('Vos changements', 'Your changes') },
-    list.map(item =>
-      h(
-        'li',
-        { title: [item.label, item.text, item.detail].filter(Boolean).join(' · ') },
-        h('span', h('b', item.label), ' ', item.text),
-        h(
-          'button',
-          {
-            type: 'button',
-            'aria-label': L('Annuler : ', 'Undo: ') + item.label,
-            title: L('Annuler ce changement', 'Undo this change'),
-            onclick: () => (state.trial ? giveBack() : change(item.back))
-          },
-          '✕'
-        )
-      )
-    )
-  )
-  const all = list.length > 1 ? link(L('Tout annuler', 'Undo all'), undoAll) : null
-  return phone() || list.length < 2
-    ? [items, all]
-    : h(
-        'details.pop.several',
-        { open: el('verdict').querySelector<HTMLDetailsElement>('.several')?.open },
-        h('summary', L(`${list.length} changements`, `${list.length} changes`)),
-        h('div.readings', items, all)
-      )
-}
 /** The headline alone, when a new figure changes what it says. Nothing beside it is drawn again. */
 export function renderHeadline() {
   const line = document.getElementById('headline'),
@@ -351,47 +336,6 @@ export function renderHeadline() {
   if (line && line.textContent !== words) line.textContent = words
 }
 export function renderVerdict() {
-  const { trial } = state,
-    list = state.describing ? [] : changes(),
-    before = state.before,
-    comparing = before && state.run && before !== state.run
-  const switcher = comparing
-    ? h(
-        'div.seg.small',
-        { role: 'group', 'aria-label': L('Maison montrée', 'House shown') },
-        [
-          ['before', L('Avant', 'Before')],
-          ['after', L('Après', 'After')]
-        ].map(([side, label]) =>
-          h(
-            'button',
-            {
-              type: 'button',
-              'aria-pressed': String((state.side === 'before') === (side === 'before')),
-              onclick: () => go({ side: side as View['side'] })
-            },
-            label
-          )
-        )
-      )
-    : null
-  const mine = list.length
-    ? h(
-        'div.changes',
-        changed(list),
-        switcher,
-        comparing && !state.busy && !trial
-          ? link(
-              L('Repartir d’ici', 'Start from here'),
-              fromHere,
-              L(
-                'Les prochains écarts se mesureront depuis cette maison.',
-                'The next differences will be measured from this house.'
-              )
-            )
-          : null
-      )
-    : null
   fill(
     el('verdict'),
     state.warning
@@ -409,12 +353,11 @@ export function renderVerdict() {
     h(
       'div.verdictLine',
       h('h1#headline', { tabindex: -1 }, title(current())),
-      mine,
-      mine ? null : h('p', { class: subject().example === 'custom' ? '' : 'place' }, about()),
+      h('p', { class: subject().example === 'custom' ? '' : 'place' }, about()),
       otherHouse(),
       details(state.busy ? undefined : reference(), shown()),
-      // Nothing stands beside the picture: the way to the two companions, and the answer to a trial.
-      phone() || state.beside ? null : h('div.openers', trial ? trialBrief() : null, companions('.second'))
+      // Nothing stands beside the picture: the way to the two companions.
+      phone() || state.beside ? null : h('div.openers', companions('.second'))
     )
   )
 }
@@ -433,13 +376,20 @@ const ranked = (key: Figure, ends: Figures[]) => {
     )
     .toSorted((a, b) => a.value - b.value)
 }
-function gauge(key: Figure, ends: Figures[], before: Figures | undefined) {
+function gauge(key: Figure, ends: Figures[], before: Figures | undefined, stand: Stand | undefined) {
   const [low, high = low] = ranked(key, ends),
     { key: by, value, limit } = low,
     was = before?.values[by],
     top = Math.max((limit ?? high.value) * 1.25, high.value * 1.04, (was ?? 0) * 1.04, 1e-9),
     at = (x: number) => (100 * x) / top + '%',
-    tone = (near: Known) => (limit === undefined ? 'plain' : near.over ? 'over' : warm(key, near) ? 'warm' : '')
+    tone = (near: Known) =>
+      limit === undefined || stand === 'near' || stand === 'open'
+        ? 'plain'
+        : near.over
+          ? 'over'
+          : warm(key, near)
+            ? 'warm'
+            : ''
   return h(
     'span.gauge',
     { 'aria-hidden': 'true' },
@@ -451,7 +401,7 @@ function gauge(key: Figure, ends: Figures[], before: Figures | undefined) {
     limit === undefined ? null : h('i.limit', { style: { left: at(limit) } })
   )
 }
-function standing(key: Figure, ends: Figures[]) {
+function standing(key: Figure, ends: Figures[], stand: Stand | undefined) {
   const [item] = ends,
     [near, high = near] = ranked(key, ends),
     { key: by, limit, over } = near,
@@ -464,11 +414,20 @@ function standing(key: Figure, ends: Figures[]) {
         ? L('Plafond : donnez une date de permis', 'Ceiling: give a permit date')
         : L('Sans plafond ici', 'No ceiling here')
     )
-  if (over !== high.over)
+  if (stand === 'near')
+    return h(
+      'span.standing',
+      h('b.either', L('Trop proche ', 'Too close ')),
+      L('', 'to '),
+      h('span.spare', L('du plafond ', 'the ceiling of ')),
+      L('de ', '') + n(limit, digits[by])
+    )
+  if (stand === 'open' || over !== high.over)
     return h(
       'span.standing',
       h('b.either', L('Sous ou au-dessus ', 'Under or above ')),
-      L('du plafond de ', 'the ceiling of ') + n(limit, digits[by])
+      h('span.spare', L('du plafond ', 'the ceiling of ')),
+      L('de ', '') + n(limit, digits[by])
     )
   if (warm(key, near) && warm(key, high))
     return h(
@@ -514,6 +473,7 @@ export function renderTabs() {
     run = shown(),
     from = file ? undefined : ahead() ? state.before : reference(),
     // A range that the house started from has no one mark: the trial gives it.
+    stands = item && !file ? estimated(item) : undefined,
     before = from && bothEnds(from.inputs).length < 2 ? figuresOf(from.report) : undefined,
     meta = names()
   const tab = (key: Figure, ...inside: Child[]) =>
@@ -553,8 +513,10 @@ export function renderTabs() {
         was = before?.values[named],
         // A range leaves no room for the figure before: the trial has both.
         moved = ends.length < 2 && value !== undefined && was !== undefined && visible(key, value - was)
-      const label = h('span.tabName', { title: meta[named].name }, meta[key].name, ' ', h('small', short))
-      if (value === undefined) return tab(key, label, h('span.standing', missingWords(study, run, item)))
+      const label = h('span.tabName', { title: meta[named].name }, meta[key].name, ' ', h('small', short)),
+        judged = h('span.judges', h('small', short), ' ', judges()[named][0], h('span', judges()[named][1]))
+      const stand = item && stands?.find(found => found.key === tightest(item, key).key)?.stand
+      if (value === undefined) return tab(key, label, judged, h('span.standing', missingWords(study, run, item)))
       return tab(
         key,
         label,
@@ -575,8 +537,9 @@ export function renderTabs() {
             : null,
           h('b#value-' + key, ends.length > 1 ? between(ends, named) : fixed(value, digits[key]))
         ),
-        gauge(key, whole, before),
-        standing(key, whole)
+        judged,
+        gauge(key, whole, before, stand),
+        standing(key, whole, stand)
       )
     })
   )
