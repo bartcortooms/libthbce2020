@@ -1,6 +1,6 @@
 id: balanced-ventilation-of-a-dwelling
 title: Air that a heat-recovery unit blows into a dwelling
-version: 0.1.5
+version: 0.1.6
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -21,7 +21,7 @@ how_to_use: >
   With stronger ventilation against heat, extra-ventilation gives i_rafnoc_active for the hour. If it is 1, the flows from balanced-ventilation-flows are already those of that hour, the fans have other powers and the exchanger is passed. All else is calculated as in any hour. The mass flows below then hold the extra air: add it nowhere else.
   Pass q_m_spec_souffle and q_m_spec_repris to zone-air-balance, and T_air_souffle with omega_air_souffle to air-entering-a-group. Keep rho_air_souffle for the next hour.
   W_aux_v_gr is the electricity of ventilation of each group (Eq. 570). Do not count W_vent and W_ech as well: they are its parts. The heat of the fans is already in the temperatures.
-  T_air_extrait and q_m_air_extrait serve a heat pump that works on the air that leaves the unit. Without one they change nothing.
+  T_air_extrait and q_m_air_extrait serve a heat pump that works on the air that leaves the unit. Without one they change nothing. If the heat pump stands in the unit and warms the fresh air, run balanced-ventilation-with-a-heat-pump after the demand of the hour is known. Its results then replace these, and it takes theta_souf2 and delta_bypass.
   Sheets 6.1 and 6.5 also give Hvent (Eqs. 382 and 655). Sheet 6.3 has no formula for it, so this component does not give it.
   Not covered: a coil against frost (Eqs. 507 and 508), other coils, humidifiers, a ground duct (the component ground-duct gives its air), and an exchanger described by its UA value (Eqs. 499 to 505).
 
@@ -179,7 +179,7 @@ equations:
   q_m_spec_repris: { unit: kg/s, per: group, eq: '156', page: 155, is: rho_int * s_per_h**(-1) * q_spec_repris, meaning: 'mass flow drawn out of the group, negative. See the reading mass-flow-of-the-group' }
   q_m_spec_souffle: { unit: kg/s, per: group, eq: '157', page: 155, is: rho_air_souff_56 * s_per_h**(-1) * q_spec_souffle, meaning: mass flow blown into the group. See the same reading }
 
-outputs: [T_air_souffle, omega_air_souffle, q_m_spec_souffle, q_m_spec_repris, rho_air_souffle, W_vent, W_ech, W_aux_v_gr, T_air_extrait, omega_extr1, q_m_air_extrait]
+outputs: [T_air_souffle, omega_air_souffle, q_m_spec_souffle, q_m_spec_repris, rho_air_souffle, W_vent, W_ech, W_aux_v_gr, T_air_extrait, omega_extr1, q_m_air_extrait, theta_souf2, delta_bypass]
 
 readings:
   frost-without-a-coil:

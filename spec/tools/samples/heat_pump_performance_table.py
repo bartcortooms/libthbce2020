@@ -7,10 +7,12 @@ TAPS = ('dhw-outdoor', 'dhw-extract', 'dhw-ambient', 'dhw-ground-water', 'dhw-so
 ROWS = {
     **{system: ['23.5', '32.5', '42.5', '51', '60'] for system in TO_WATER}, **{system: ['5', '10', '15', '20', '25'] for system in TO_AIR},
     **{system: ['5', '15', '25', '35', '45', '55', '65'] for system in TAPS}, 'heating-soil-to-soil': ['35'],
+    'heating-extract-to-air': ['-15', '-7', '2', '7', '20'],
 }
 FIRST_ROWS = {
     **{system: ['32.5', '42.5', '51', '23.5', '60'] for system in TO_WATER}, **{system: ['20', '15', '25', '10', '5'] for system in TO_AIR},
     **{system: ['45', '35', '25', '55', '15', '65', '5'] for system in TAPS}, 'heating-soil-to-soil': ['35'],
+    'heating-extract-to-air': ['7', '-7', '2', '20', '-15'],
 }
 FIRST_COLUMNS = {
     'heating-water': [4, 2, 3, 5, 1], 'heating-air': [4, 2, 3, 5, 1], 'dhw-outdoor': [3, 2, 4, 1, 5],
@@ -18,6 +20,7 @@ FIRST_COLUMNS = {
     **{system: [2, 1, 3, 4] for system in ('heating-ground-water-to-water', 'heating-ground-water-to-air', 'dhw-ground-water')},
     **{system: [2, 3, 4, 1, 5] for system in ('heating-brine-to-water', 'dhw-brine')}, 'heating-loop-to-air': [3, 2, 4, 1, 5],
     **{system: [3, 2, 1, 4] for system in ('heating-soil-to-water', 'heating-soil-to-soil', 'dhw-soil')},
+    'heating-extract-to-air': [4, 3, 5, 2, 1],
 }
 
 
@@ -82,6 +85,12 @@ NAMED = {
     'heating-row-51-starts-from-an-entered-row': machine('heating-water', invented, 2, 1),
     'heating-row-60-starts-from-an-entered-row': machine('heating-water', invented, 4, 1),
     'heating-minus-15-starts-from-an-entered-column': machine('heating-water', invented, 1, 4),
+    'extract-to-fresh-air-three-rows-and-four-columns': machine('heating-extract-to-air', invented, 3, 4),
+    'extract-to-fresh-air-only-the-pivot': machine('heating-extract-to-air', invented, 1, 1),
+    'extract-to-fresh-air-declared-exactly-at-the-cap': machine('heating-extract-to-air', Statut_val_pivot='declared', Val_COP='3.125'),
+    'extract-to-fresh-air-declared-above-the-cap': machine('heating-extract-to-air', Statut_val_pivot='declared', Val_COP='4'),
+    'extract-to-fresh-air-above-100-kW': machine('heating-extract-to-air', Val_Pabs='60'),
+    'refused-extract-to-fresh-air-with-a-sixth-column': {**machine('heating-extract-to-air', invented, 5, 5), 'M_amont': '6'},
     'heating-to-air-three-columns': machine('heating-air', invented, 1, 3),
     'extract-air-five-columns': machine('dhw-extract', invented, 1, 5),
     'heating-rows-in-another-order': machine('heating-water', invented, 3, 3, ['60', '32.5', '23.5', '51', '42.5']),

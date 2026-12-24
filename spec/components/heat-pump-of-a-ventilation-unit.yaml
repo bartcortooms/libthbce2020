@@ -1,0 +1,566 @@
+id: heat-pump-of-a-ventilation-unit
+title: The heat pump inside a ventilation unit, taken apart from the heat exchanger in its test
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.18.6 for heating, Eqs. 3269 to 3276
+  sheet: 16.18, heat-recovery ventilation with a heat pump (double-flux thermodynamique)
+summary: >
+  A ventilation unit with a heat pump is tested as a whole. If it also has a heat exchanger, a part of the heat in the test comes from the exchanger, and the heat pump works between other temperatures than those of the rooms and the outdoors. This component takes the exchanger out of the test results for heating.
+  It gives the COP and the power of the heat pump alone, and the temperatures of the air that reaches it. With one to three tests it fills a table of five by five temperatures.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it once per unit, before the first hour of the year. It is for a unit with an exchanger that works while it heats, or one that mixes air of the rooms or outdoor air into the two streams. Without either, the test results need no correction (p. 1731): enter them in heat-pump-performance-table as heating-extract-to-air.
+  The results are a table with temperatures of its own. The method wants another one (step 3, p. 1733): five downstream temperatures, 5, 10, 15, 20 and 25 °C, by five upstream temperatures, −15, −7, 2, 7 and 20 °C. Find its 25 cells with heat-pump-at-full-load, one run for each. It keeps the value at the edge for a cell outside the five by five temperatures, which many are: the exchanger makes the supply air warmer than 10 °C at most outdoor temperatures. There, theta_aval and theta_amont are the temperatures of the cell, and N_amont is 5. Val_theta_aval is theta_av, and Val_theta_amont_1 to _5 are theta_am_1 to _5.
+  COP_util_1 to _5 are COP_int_1 to _5, and Pabs_util_1 to _5 are Pabs_int_1 to _5. Enter COP_pc and Pabs_pc of each run, the last divided by 1000, in heat-pump-performance-table as heating-air, with 5 rows and 5 columns. The status, certified or justified, is that of the tests (p. 1729).
+  In every hour the machine then takes its two temperatures from balanced-ventilation-with-a-heat-pump: they are those behind the exchanger too.
+  theta_min_am is the lowest upstream temperature for heat-pump-in-an-hour, if the maker gives a lowest outdoor temperature.
+  A unit that mixes room air into the supply air and has no exchanger has one upstream temperature at all outdoor temperatures. heat-pump-at-full-load then needs a single column: N_amont is 1. Take the fourth, that of the compulsory test. The page does not say this. A perfect exchanger without fan power has one downstream temperature in the same way: that domain is not covered by step 3.
+  The conversion for cooling (Eqs. 3277 to 3280) is not covered.
+
+indexes:
+  row: 'the five temperatures of fresh air of the calculation, in any order'
+
+constants:
+  theta_rep: { unit: degC, value: '20', section: 16.18.6.3.1, page: 1731, meaning: temperature of the air drawn out of the rooms in the tests for heating }
+  theta_ref: { unit: degC, value: '20', section: 16.18.6.2, page: 1730, meaning: temperature at which air has the reference density }
+  rho_ref: { unit: kg/m**3, value: '1.2', section: 16.18.6.2, page: 1730, meaning: reference density of air }
+  C_p: { unit: J/(kg*K), value: '1006', section: 16.18.6.2, page: 1730, meaning: specific heat of air }
+  T_0: { unit: K, value: '273', eq: '3269', page: 1731, meaning: 'the printed 273 that turns °C into kelvins. Not 273.15' }
+  s_per_h: { unit: s/h, value: '3600', eq: 3271 and 3272, page: 1732, meaning: seconds in an hour }
+  W_per_kW: { unit: W/kW, value: '1000', eq: '3272', page: 1732, meaning: the printed 1000 }
+  a_av_COP: { unit: 1/K, value: '-0.020', eq: '3275', page: 1732, meaning: 'change of the COP for each degree downstream. The names of the numbers in this list are ours' }
+  b_av_COP_imprime: { unit: '1', value: '0.14', eq: '3275', page: 1732, meaning: 'the number that is printed beside it. See the reading line-of-the-cop' }
+  b_av_COP_tableau: { unit: '1', value: '1.4', table: '154', page: '766, 767', meaning: 'the number that belongs there. The five values of Table 154 lie on the line −0.020 × θ + 1.4' }
+  a_am_COP: { unit: 1/K, value: '0.026', eq: '3275', page: 1733, meaning: change of the COP for each degree upstream }
+  b_am_COP: { unit: '1', value: '0.76', eq: '3275', page: 1733, meaning: the number beside it }
+  a_av_Pabs: { unit: 1/K, value: '-0.010', eq: '3276', page: 1733, meaning: change of the power for each degree downstream }
+  b_av_Pabs: { unit: '1', value: '1.2', eq: '3276', page: 1733, meaning: the number beside it }
+  a_am_Pabs_imprime: { unit: 1/K, value: '-0.001', eq: '3276', page: 1733, meaning: 'printed change of the power for each degree upstream. See the reading line-of-the-power' }
+  a_am_Pabs_tableau: { unit: 1/K, value: '0.010', table: '155, and the rule of 1 % on p. 758', page: '767, 758', meaning: the number that belongs there }
+  b_am_Pabs: { unit: '1', value: '0.93', eq: '3276', page: 1733, meaning: the number beside it }
+
+tables:
+  T_an:
+    unit: degC
+    by: [theta_an]
+    table: the sentence above Eq. 3269
+    page: 1731
+    meaning: temperature of the fresh air of each row
+    values: { '-15': '-15', '-7': '-7', '2': '2', '7': '7', '20': '20' }
+
+inputs:
+  theta_an: { unit: choice, per: row, one_of: ['-15', '-7', '2', '7', '20'], meaning: 'temperature of the fresh air in °C. Give all five, each once' }
+  Q_souf: { unit: m**3/h, meaning: 'fresh air blown in by the unit while it heats, in the test (p. 1729)' }
+  Q_rep: { unit: m**3/h, meaning: stale air drawn out then }
+  Q_recycl_souf: { unit: m**3/h, meaning: 'air of the rooms that the unit adds to the fresh air before the heat pump. 0 if it does not' }
+  Q_recycl_rep: { unit: m**3/h, meaning: 'outdoor air that it adds to the stale air before the heat pump. 0 if it does not' }
+  epsilon: { unit: '1', meaning: 'efficiency of the exchanger while the unit heats, certified or justified, 0 to 1. 0 without an exchanger. See the reading status-of-the-efficiency' }
+  W_souf: { unit: W, meaning: power of the supply fan while the unit heats }
+  W_rep: { unit: W, meaning: the same for the extract fan }
+  COP_20_7: { unit: '1', meaning: 'COP of the whole unit at full load, with 20 °C in the rooms and 7 °C outdoors. This test must be there' }
+  Pabs_20_7: { unit: kW, meaning: electric power absorbed in that test }
+  COP_20_2: { unit: '1', meaning: 'the same COP with 2 °C outdoors. 0 if this test was not made' }
+  Pabs_20_2: { unit: kW, meaning: 'power absorbed in that test, or 0' }
+  COP_20_m7: { unit: '1', meaning: 'the same COP with −7 °C outdoors. 0 if this test was not made' }
+  Pabs_20_m7: { unit: kW, meaning: 'power absorbed in that test, or 0' }
+  theta_an_min: { unit: degC, meaning: 'lowest outdoor temperature at which the unit heats, if it has a limit. Without one give any number, for example −15, and do not use theta_min_am' }
+
+functions:
+  masse:
+    of: { q: m**3/h, theta: degC }
+    unit: kg/h
+    eq: 3269 and 3270
+    page: 1731
+    is: q * rho_ref * (T_0 + theta_ref) / (T_0 + theta)
+    meaning: 'mass flow of air that has this temperature, the four equations written once'
+
+equations:
+  t_an: { unit: degC, per: row, basis: 'The sentence above Eq. 3269, p. 1731', is: 'T_an[theta_an]', meaning: 'the same as a temperature, printed θan' }
+  mesure_2: { unit: '1', basis: 'The word Facultatif on pp. 1730 and 1733', is: 1 if COP_20_2 > 0 else 0, meaning: '1 if the unit was tested with 2 °C outdoors. The name is ours' }
+  mesure_m7: { unit: '1', basis: the same, is: 1 if COP_20_m7 > 0 else 0, meaning: '1 if it was tested with −7 °C outdoors' }
+  qm_rep: { unit: kg/h, eq: '3269', page: 1731, is: 'masse(Q_rep, theta_rep)', meaning: mass of stale air from the rooms }
+  qm_souf: { unit: kg/h, per: row, eq: '3269', page: 1731, is: 'masse(Q_souf, t_an)', meaning: 'mass of fresh air. The same volume of colder air is heavier' }
+  qm_recycle_rep: { unit: kg/h, per: row, eq: '3270', page: 1731, is: 'masse(Q_rep, t_an)', meaning: mass of outdoor air added to the stale air. See the reading flow-that-is-mixed-in }
+  qm_recycle_souf: { unit: kg/h, eq: '3270', page: 1731, is: 'masse(Q_souf, theta_rep)', meaning: mass of room air added to the fresh air. The same reading holds }
+  theta_av:
+    unit: degC
+    per: row
+    eq: '3271'
+    page: 1732
+    is: >
+      (qm_souf * (t_an + epsilon * (theta_rep - t_an)) + qm_recycle_souf * theta_rep) / (qm_souf + qm_recycle_souf)
+      + s_per_h * W_souf / (C_p * (qm_souf + qm_recycle_souf))
+    meaning: 'downstream temperature: that of the supply air that enters the heat pump, behind the exchanger, the mixing and the fan. See the reading density-in-the-warming-by-the-fan'
+  theta_rejet: { unit: degC, per: row, eq: '3271', page: 1732, is: theta_rep - epsilon * (theta_rep - t_an), meaning: 'stale air behind the exchanger, a part of the equation. See the reading unequal-flows. The name is ours' }
+  theta_am:
+    unit: degC
+    per: row
+    eq: '3271'
+    page: 1732
+    is: >
+      (qm_rep * theta_rejet + qm_recycle_rep * t_an) / (qm_rep + qm_recycle_rep)
+      + s_per_h * W_rep / (C_p * (qm_rep + qm_recycle_rep))
+    meaning: 'upstream temperature: that of the stale air that enters the heat pump'
+  theta_am_1: { unit: degC, basis: It picks one row, is: "sum_over(row, theta_am if theta_an == '-15' else 0 * theta_am)", meaning: 'upstream temperature with −15 °C outdoors, for the first column of the table, printed θam20/-15' }
+  theta_am_2: { unit: degC, basis: the same, is: "sum_over(row, theta_am if theta_an == '-7' else 0 * theta_am)", meaning: 'the same with −7 °C, for column 2' }
+  theta_am_3: { unit: degC, basis: the same, is: "sum_over(row, theta_am if theta_an == '2' else 0 * theta_am)", meaning: 'with 2 °C, for column 3' }
+  theta_am_4: { unit: degC, basis: the same, is: "sum_over(row, theta_am if theta_an == '7' else 0 * theta_am)", meaning: 'with 7 °C, for column 4' }
+  theta_am_5: { unit: degC, basis: the same, is: "sum_over(row, theta_am if theta_an == '20' else 0 * theta_am)", meaning: 'with 20 °C, for column 5' }
+  qm_souf_min: { unit: kg/h, eq: '3269', page: 1731, is: 'masse(Q_souf, theta_an_min)', meaning: mass of fresh air at the lowest outdoor temperature }
+  qm_recycle_rep_min: { unit: kg/h, eq: '3270', page: 1731, is: 'masse(Q_rep, theta_an_min)', meaning: mass of outdoor air added to the stale air then }
+  theta_rejet_min: { unit: degC, eq: '3271', page: 1732, is: theta_rep - epsilon * (theta_rep - theta_an_min), meaning: stale air behind the exchanger then }
+  theta_min_am:
+    unit: degC
+    eq: 3271 and 3274
+    page: 1732
+    is: >
+      (qm_rep * theta_rejet_min + qm_recycle_rep_min * theta_an_min) / (qm_rep + qm_recycle_rep_min)
+      + s_per_h * W_rep / (C_p * (qm_rep + qm_recycle_rep_min))
+    meaning: lowest upstream temperature at which the heat pump works
+  P_ech: { unit: kW, per: row, eq: '3272', page: 1732, is: 1 / (W_per_kW * s_per_h) * qm_souf * C_p * epsilon * (theta_rep - t_an), meaning: 'heat that the exchanger gives, printed Pfouech' }
+  COP_sans_echangeur_7: { unit: '1', eq: 3272 and 3273, page: 1732, is: "(COP_20_7 * Pabs_20_7 - sum_over(row, P_ech if theta_an == '7' else 0 * P_ech)) / Pabs_20_7", meaning: 'COP of the heat pump alone in the test at 7 °C: the heat of the unit less that of the exchanger, divided by its electricity. Printed COP_sans_échangeur' }
+  COP_sans_echangeur_2: { unit: '1', eq: 3272 and 3273, page: 1732, is: "(COP_20_2 * Pabs_20_2 - sum_over(row, P_ech if theta_an == '2' else 0 * P_ech)) / Pabs_20_2 if mesure_2 == 1 else 0", meaning: 'the same in the test at 2 °C, or 0 without that test' }
+  COP_sans_echangeur_m7: { unit: '1', eq: 3272 and 3273, page: 1732, is: "(COP_20_m7 * Pabs_20_m7 - sum_over(row, P_ech if theta_an == '-7' else 0 * P_ech)) / Pabs_20_m7 if mesure_m7 == 1 else 0", meaning: 'the same in the test at −7 °C, or 0' }
+  b_av_COP: { unit: '1', eq: '3275', page: 1732, is: b_av_COP_imprime, meaning: number in the line for the COP and the downstream temperature }
+  a_am_Pabs: { unit: 1/K, eq: '3276', page: 1733, is: a_am_Pabs_imprime, meaning: slope of the line for the power and the upstream temperature }
+  F_av_COP: { unit: '1', per: row, eq: '3275', page: 1732, is: a_av_COP * theta_av + b_av_COP, meaning: 'line that says how the COP changes with the downstream temperature. Only the ratio of two of its values counts. The name is ours' }
+  F_am_COP: { unit: '1', per: row, eq: '3275', page: 1733, is: a_am_COP * theta_am + b_am_COP, meaning: the same for the upstream temperature }
+  F_av_COP_m7: { unit: '1', basis: It picks one row, is: "sum_over(row, F_av_COP if theta_an == '-7' else 0)", meaning: 'the first line at the downstream temperature of the test at −7 °C' }
+  F_av_COP_2: { unit: '1', basis: It picks one row, is: "sum_over(row, F_av_COP if theta_an == '2' else 0)", meaning: 'the first line at the downstream temperature of the test at 2 °C' }
+  F_av_COP_7: { unit: '1', basis: It picks one row, is: "sum_over(row, F_av_COP if theta_an == '7' else 0)", meaning: 'the first line at the downstream temperature of the test at 7 °C' }
+  F_am_COP_1: { unit: '1', basis: It picks one row, is: "sum_over(row, F_am_COP if theta_an == '-15' else 0)", meaning: 'the second line at the upstream temperature for fresh air of −15 °C' }
+  F_am_COP_2: { unit: '1', basis: It picks one row, is: "sum_over(row, F_am_COP if theta_an == '-7' else 0)", meaning: 'the second line at the upstream temperature for fresh air of −7 °C' }
+  F_am_COP_3: { unit: '1', basis: It picks one row, is: "sum_over(row, F_am_COP if theta_an == '2' else 0)", meaning: 'the second line at the upstream temperature for fresh air of 2 °C' }
+  F_am_COP_4: { unit: '1', basis: It picks one row, is: "sum_over(row, F_am_COP if theta_an == '7' else 0)", meaning: 'the second line at the upstream temperature for fresh air of 7 °C' }
+  F_am_COP_5: { unit: '1', basis: It picks one row, is: "sum_over(row, F_am_COP if theta_an == '20' else 0)", meaning: 'the second line at the upstream temperature for fresh air of 20 °C' }
+  F_av_Pabs: { unit: '1', per: row, eq: '3276', page: 1733, is: a_av_Pabs * theta_av + b_av_Pabs, meaning: 'line that says how the power changes with the downstream temperature. Only the ratio of two of its values counts. The name is ours' }
+  F_am_Pabs: { unit: '1', per: row, eq: '3276', page: 1733, is: a_am_Pabs * theta_am + b_am_Pabs, meaning: the same for the upstream temperature }
+  F_av_Pabs_m7: { unit: '1', basis: It picks one row, is: "sum_over(row, F_av_Pabs if theta_an == '-7' else 0)", meaning: 'the first line at the downstream temperature of the test at −7 °C' }
+  F_av_Pabs_2: { unit: '1', basis: It picks one row, is: "sum_over(row, F_av_Pabs if theta_an == '2' else 0)", meaning: 'the first line at the downstream temperature of the test at 2 °C' }
+  F_av_Pabs_7: { unit: '1', basis: It picks one row, is: "sum_over(row, F_av_Pabs if theta_an == '7' else 0)", meaning: 'the first line at the downstream temperature of the test at 7 °C' }
+  F_am_Pabs_1: { unit: '1', basis: It picks one row, is: "sum_over(row, F_am_Pabs if theta_an == '-15' else 0)", meaning: 'the second line at the upstream temperature for fresh air of −15 °C' }
+  F_am_Pabs_2: { unit: '1', basis: It picks one row, is: "sum_over(row, F_am_Pabs if theta_an == '-7' else 0)", meaning: 'the second line at the upstream temperature for fresh air of −7 °C' }
+  F_am_Pabs_3: { unit: '1', basis: It picks one row, is: "sum_over(row, F_am_Pabs if theta_an == '2' else 0)", meaning: 'the second line at the upstream temperature for fresh air of 2 °C' }
+  F_am_Pabs_4: { unit: '1', basis: It picks one row, is: "sum_over(row, F_am_Pabs if theta_an == '7' else 0)", meaning: 'the second line at the upstream temperature for fresh air of 7 °C' }
+  F_am_Pabs_5: { unit: '1', basis: It picks one row, is: "sum_over(row, F_am_Pabs if theta_an == '20' else 0)", meaning: 'the second line at the upstream temperature for fresh air of 20 °C' }
+  COP_int_4:
+    unit: '1'
+    per: row
+    eq: 3275, with the arrows of the table on p. 1733
+    page: '1732, 1733'
+    is: COP_sans_echangeur_7 * F_av_COP / F_av_COP_7
+    meaning: 'COP of the machine at the downstream temperature of this row and the upstream temperature of the test at 7 °C. This column is filled first, up and down from the test that must be there'
+  COP_2_4:
+    unit: '1'
+    eq: 3275, with the arrows of the table on p. 1733
+    page: '1732, 1733'
+    is: "sum_over(row, COP_int_4 if theta_an == '2' else 0 * COP_int_4)"
+    meaning: the cell of this column in the row of 2 °C. The names of the cells are ours
+  COP_2_2:
+    unit: '1'
+    eq: 3275, with the arrows of the table on p. 1733
+    page: '1732, 1733'
+    is: COP_sans_echangeur_2 if mesure_2 == 1 else COP_2_4 * F_am_COP_3 / F_am_COP_4
+    meaning: 'the cell of the test at 2 °C. Without that test it follows from the cell on its right'
+  COP_m7_2:
+    unit: '1'
+    eq: 3275, with the arrows of the table on p. 1733
+    page: '1732, 1733'
+    is: COP_2_2 * F_av_COP_m7 / F_av_COP_2
+    meaning: the cell above it
+  COP_m7_m7:
+    unit: '1'
+    eq: 3275, with the arrows of the table on p. 1733
+    page: '1732, 1733'
+    is: COP_sans_echangeur_m7 if mesure_m7 == 1 else COP_m7_2 * F_am_COP_2 / F_am_COP_3
+    meaning: 'the cell of the test at −7 °C. Without that test it follows from the cell on its right'
+  COP_int_3:
+    unit: '1'
+    per: row
+    eq: 3275, with the arrows of the table on p. 1733
+    page: '1732, 1733'
+    is: "COP_int_4 * F_am_COP_3 / F_am_COP_4 if theta_an == '7' or theta_an == '20' else COP_2_2 * F_av_COP / F_av_COP_2"
+    meaning: 'the same at the upstream temperature of 2 °C. Rows 7 and 20 start from column 4, the colder ones from the cell of the test at 2 °C'
+  COP_int_2:
+    unit: '1'
+    per: row
+    eq: 3275, with the arrows of the table on p. 1733
+    page: '1732, 1733'
+    is: "COP_int_4 * F_am_COP_2 / F_am_COP_4 if theta_an == '7' or theta_an == '20' else (COP_2_2 * F_am_COP_2 / F_am_COP_3 if theta_an == '2' else COP_m7_m7 * F_av_COP / F_av_COP_m7)"
+    meaning: the same at that of −7 °C
+  COP_int_1:
+    unit: '1'
+    per: row
+    eq: 3275, with the arrows of the table on p. 1733
+    page: '1732, 1733'
+    is: "COP_int_4 * F_am_COP_1 / F_am_COP_4 if theta_an == '7' or theta_an == '20' else (COP_2_2 * F_am_COP_1 / F_am_COP_3 if theta_an == '2' else COP_int_2 * F_am_COP_1 / F_am_COP_2)"
+    meaning: the same at that of −15 °C
+  COP_int_5:
+    unit: '1'
+    per: row
+    eq: 3275, with the arrows of the table on p. 1733
+    page: '1732, 1733'
+    is: COP_int_4 * F_am_COP_5 / F_am_COP_4
+    meaning: 'the same at that of 20 °C, in every row from column 4'
+  Pabs_int_4:
+    unit: kW
+    per: row
+    eq: 3276, with the arrows of the table on p. 1733
+    page: 1733
+    is: Pabs_20_7 * F_av_Pabs / F_av_Pabs_7
+    meaning: 'power absorbed of the machine at the downstream temperature of this row and the upstream temperature of the test at 7 °C. This column is filled first, up and down from the test that must be there'
+  Pabs_2_4:
+    unit: kW
+    eq: 3276, with the arrows of the table on p. 1733
+    page: 1733
+    is: "sum_over(row, Pabs_int_4 if theta_an == '2' else 0 * Pabs_int_4)"
+    meaning: the cell of this column in the row of 2 °C. The names of the cells are ours
+  Pabs_2_2:
+    unit: kW
+    eq: 3276, with the arrows of the table on p. 1733
+    page: 1733
+    is: Pabs_20_2 if mesure_2 == 1 else Pabs_2_4 * F_am_Pabs_3 / F_am_Pabs_4
+    meaning: 'the cell of the test at 2 °C. Without that test it follows from the cell on its right'
+  Pabs_m7_2:
+    unit: kW
+    eq: 3276, with the arrows of the table on p. 1733
+    page: 1733
+    is: Pabs_2_2 * F_av_Pabs_m7 / F_av_Pabs_2
+    meaning: the cell above it
+  Pabs_m7_m7:
+    unit: kW
+    eq: 3276, with the arrows of the table on p. 1733
+    page: 1733
+    is: Pabs_20_m7 if mesure_m7 == 1 else Pabs_m7_2 * F_am_Pabs_2 / F_am_Pabs_3
+    meaning: 'the cell of the test at −7 °C. Without that test it follows from the cell on its right'
+  Pabs_int_3:
+    unit: kW
+    per: row
+    eq: 3276, with the arrows of the table on p. 1733
+    page: 1733
+    is: "Pabs_int_4 * F_am_Pabs_3 / F_am_Pabs_4 if theta_an == '7' or theta_an == '20' else Pabs_2_2 * F_av_Pabs / F_av_Pabs_2"
+    meaning: 'the same at the upstream temperature of 2 °C. Rows 7 and 20 start from column 4, the colder ones from the cell of the test at 2 °C'
+  Pabs_int_2:
+    unit: kW
+    per: row
+    eq: 3276, with the arrows of the table on p. 1733
+    page: 1733
+    is: "Pabs_int_4 * F_am_Pabs_2 / F_am_Pabs_4 if theta_an == '7' or theta_an == '20' else (Pabs_2_2 * F_am_Pabs_2 / F_am_Pabs_3 if theta_an == '2' else Pabs_m7_m7 * F_av_Pabs / F_av_Pabs_m7)"
+    meaning: the same at that of −7 °C
+  Pabs_int_1:
+    unit: kW
+    per: row
+    eq: 3276, with the arrows of the table on p. 1733
+    page: 1733
+    is: "Pabs_int_4 * F_am_Pabs_1 / F_am_Pabs_4 if theta_an == '7' or theta_an == '20' else (Pabs_2_2 * F_am_Pabs_1 / F_am_Pabs_3 if theta_an == '2' else Pabs_int_2 * F_am_Pabs_1 / F_am_Pabs_2)"
+    meaning: the same at that of −15 °C
+  Pabs_int_5:
+    unit: kW
+    per: row
+    eq: 3276, with the arrows of the table on p. 1733
+    page: 1733
+    is: Pabs_int_4 * F_am_Pabs_5 / F_am_Pabs_4
+    meaning: 'the same at that of 20 °C, in every row from column 4'
+
+outputs: [theta_av, theta_am_1, theta_am_2, theta_am_3, theta_am_4, theta_am_5, COP_int_1, COP_int_2, COP_int_3, COP_int_4, COP_int_5, Pabs_int_1, Pabs_int_2, Pabs_int_3, Pabs_int_4, Pabs_int_5, COP_sans_echangeur_7, COP_sans_echangeur_2, COP_sans_echangeur_m7, theta_min_am]
+
+readings:
+  line-of-the-cop:
+    kind: contradiction
+    question: Is the number beside the downstream temperature 0.14 or 1.4?
+    where: Eq. 3275, p. 1732, against Table 154, pp. 766 and 767
+    options:
+      as-printed:
+        says: 0.14. The COP then becomes 0 at 7 °C downstream and negative above, and the ratio has no meaning.
+        effect: as-printed
+      from-the-table:
+        says: 1.4. The line then goes through all five values of the table.
+        sets:
+          b_av_COP: b_av_COP_tableau
+    chosen: from-the-table
+    because: >
+      The sentence above the equation says that these lines are the coefficients Cnnav_COP of the method for a machine from outdoor air to room air. Those are 1.3, 1.2, 1.1, 1 and 0.9 at 5, 10, 15, 20 and 25 °C (Table 154), which is −0.020 × θ + 1.4 without any remainder. With 0.14 the numerator and the denominator are both below 0 above 7 °C, and warmer supply air would raise the COP. This breaks the rule of the table and of p. 758.
+    status: Shown from the table. No official correction known.
+  line-of-the-cop-upstream:
+    kind: contradiction
+    question: Does the COP follow the line of Eq. 3275 with the upstream temperature, or the steps of the table that it stands for?
+    where: Eq. 3275, second line, p. 1733, against the table on p. 766
+    options:
+      the-line:
+        says: 'The line, 0.026 × θ + 0.76. Beside 7 °C it gives 0.61 at −7 °C, 0.86 at 2 °C and 1.36 at 20 °C.'
+      the-table:
+        says: 'The table, with 0.50, 0.80 and 1.25 at those temperatures, or 0.60 at −7 °C above 100 kW.'
+        effect: not-calculated
+    chosen: the-line
+    because: >
+      The equation is clear, can be calculated and runs the right way. It draws one line through values that do not lie on one. The other three lines pass through theirs, once two of their numbers are corrected. The upstream temperatures here are not those of the table either, so some rule between its values is needed.
+      Against it, the sentence above the equation says that the lines are the coefficients of the method.
+    status: No official answer known.
+  line-of-the-power:
+    kind: contradiction
+    question: How does the power change with the upstream temperature?
+    where: The last line of Eq. 3276, p. 1733, against Table 155, p. 767, and the rule on p. 758
+    options:
+      as-printed:
+        says: It falls by about 0.1 % for each degree.
+        effect: as-printed
+      from-the-table:
+        says: It rises by about 1 % for each degree. The printed −0.001 is then 0.010.
+        sets:
+          a_am_Pabs: a_am_Pabs_tableau
+    chosen: from-the-table
+    because: >
+      These lines stand for the coefficients Cnnam_Pabs of the method. Table 155 gives 0.86, 0.95, 1 and 1.13 at −7, 2, 7 and 20 °C, and 0.86 × 0.92 = 0.79 at −15 °C. The line 0.010 × θ + 0.93 gives 0.86, 0.95, 1, 1.13 and 0.78, so the printed 0.93 fits only this slope. Page 758 says that the power changes by 1 % for each degree upstream and rises with it.
+      Against it, the slope is printed with a sign and three digits. The choice changes the power at −7 °C by about a tenth behind an exchanger of 50 %, and up to a fifth without one, if only the test at 7 °C was made.
+    status: Shown from the table. No official correction known.
+  flow-that-is-mixed-in:
+    kind: contradiction
+    question: Which flows does the unit mix into the two streams?
+    where: Eq. 3270, p. 1731, against the list of inputs, p. 1729
+    options:
+      as-printed:
+        says: As much as the whole flow of the unit, Qrep and Qsouf, in every unit.
+        effect: as-printed
+      flows-of-the-mixing:
+        says: Qrecycl_rep and Qrecycl_souf, which are 0 in a unit that does not mix.
+        sets:
+          qm_recycle_rep: masse(Q_recycl_rep, t_an)
+          qm_recycle_souf: masse(Q_recycl_souf, theta_rep)
+          qm_recycle_rep_min: masse(Q_recycl_rep, theta_an_min)
+    chosen: flows-of-the-mixing
+    because: >
+      The list on p. 1729 has the two flows as inputs, and with the equation as printed nothing would use them. Page 1731 tells what to do if they are 0. As printed, a unit without any mixing would count as one that mixes half and half.
+    status: Shown from the list of inputs. No official correction known.
+  density-in-the-warming-by-the-fan:
+    kind: error
+    question: Is the power of the fan divided by the density of air as well?
+    where: Eq. 3271, p. 1732
+    options:
+      as-printed:
+        says: Yes. The result is then not a temperature.
+        effect: not-calculated
+      without-the-density:
+        says: No.
+    chosen: without-the-density
+    because: >
+      The flows in this equation are masses in kg/h (p. 1731). A power divided by a mass flow and by the specific heat is a temperature difference. With the density it is not, so the formula fails on its units and we leave the density out. The density would belong there if the flows were volumes. As printed, the fan would warm the air by a sixth less, about 0.1 to 0.2 K.
+    status: Shown from the units. No official correction known.
+  unequal-flows:
+    kind: error
+    question: How warm is the stale air behind the exchanger if the two mass flows are not equal?
+    where: Eq. 3271 for θam, next to that for θav and Eq. 3272, p. 1732
+    options:
+      as-printed:
+        says: It loses as many kelvins as the fresh air gains.
+        effect: as-printed
+      same-heat:
+        says: It loses the heat that the exchanger gives to the fresh air by Eq. 3272.
+        sets:
+          theta_rejet: theta_rep - epsilon * (theta_rep - t_an) * qm_souf / qm_rep
+          theta_rejet_min: theta_rep - epsilon * (theta_rep - theta_an_min) * qm_souf_min / qm_rep
+    chosen: same-heat
+    because: >
+      As printed, energy appears in the exchanger. The masses differ even in a unit with equal volumes, because the fresh air is colder: by 14 % at −15 °C and 5 % at 7 °C. The heat of Eq. 3272 is that of the fresh air, so the stale air must lose the same. balanced-ventilation-with-a-heat-pump and balanced-ventilation-of-a-dwelling make the same choice, and the temperatures of an hour are looked up in the table that starts here.
+      Against it, the equation is explicit, and it describes a tool that exists. With 80 % and equal volumes the upstream temperature at −15 °C falls from −8 to about −12 °C.
+    status: Shown from the equations. No official correction known.
+  stale-air-colder-than-outdoors:
+    kind: gap
+    question: May the stale air leave the exchanger colder than the outdoor air?
+    where: Eqs. 3271 and 3272, p. 1732, with the reading unequal-flows
+    options:
+      no-limit:
+        says: Yes, if the numbers give it. The efficiency holds at every flow.
+      limited:
+        says: No. The exchanger then recovers less, so that the stale air stops at the temperature of the fresh air.
+        effect: not-calculated
+    chosen: no-limit
+    because: >
+      The text gives no limit, and balanced-ventilation-of-a-dwelling has none either. With equal volumes it matters only at −15 °C and with an efficiency above 0.88, and then by a few tenths of a kelvin up to 5 K for a perfect exchanger.
+      Against it, no exchanger can do this, and two of our readers would limit it. In the detailed method of sheet 6.3, Eq. 505 (p. 379) lowers the efficiency if more air is blown in than drawn out.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: limited
+      against: 'No exchanger can cool the stale air below the temperature of the fresh air, and the text has no rule for this case.'
+  status-of-the-efficiency:
+    kind: gap
+    question: Does a justified efficiency lose a tenth here, as in the hourly calculation?
+    where: The description of ε, p. 1729, against Eq. 3198, p. 1719
+    options:
+      as-documented:
+        says: No. Give the value as it was measured.
+      reduced:
+        says: Yes. Give nine tenths of a justified value.
+        effect: elsewhere
+        in: caller
+    chosen: as-documented
+    because: >
+      Page 1729 allows a certified or a justified value and mentions no reduction. The aim is to find the heat that the exchanger gave in the test, and that follows from the measured value. The input decides, so no formula changes.
+    status: No official answer known.
+  tests-that-are-there:
+    kind: wording
+    question: From which cell does each cell of the table start?
+    where: The arrows in the table on p. 1733
+    options:
+      nearest-test:
+        says: From the test at 7 °C up and down its column, then to the left and right. The column of a test at 2 or −7 °C starts from that test, upwards, and so does its row, to the left.
+      only-the-test-at-7:
+        says: All from the test at 7 °C. The other tests fill their own cell only.
+        effect: not-calculated
+    chosen: nearest-test
+    because: >
+      The arrows show it. Between the cell at 2 °C and the column of 7 °C an arrow points to the left, which gives the cell its value if the test was not made. The sentence above the table says that this order is meant to make use of the optional tests. With the test at 7 °C alone, every order gives the same table, because every step multiplies by a ratio of the same two lines.
+    status: Settled by the figure.
+  warming-by-the-fans:
+    kind: contradiction
+    question: How much of the power of a fan warms the air, and does the extract fan stand before the exchanger or behind it?
+    where: Eq. 3271, p. 1732, against Eq. 3227, p. 1724, and Table 401, p. 1715
+    options:
+      as-printed:
+        says: All of it, and the extract fan stands behind the exchanger.
+      as-in-the-hour:
+        says: 80 % of it, and the extract fan stands before the exchanger.
+        effect: not-calculated
+    chosen: as-printed
+    because: >
+      Both texts are clear, each for its own calculation, so we follow both. The share moves a temperature by 0.1 to 0.2 K. The place of the fan moves the upstream temperature by about half a kelvin with an exchanger of 80 %. The table is then read at temperatures that are not quite those for which it was made.
+    status: No official answer known.
+  outside-the-calculated-temperatures:
+    kind: gap
+    question: What are the cells of the final table that lie outside the temperatures of the results?
+    where: Step 3, p. 1733, and Eqs. 1283 to 1287, pp. 811 and 812
+    options:
+      value-at-the-edge:
+        says: The value at the edge.
+      lines-continued:
+        says: The value from the lines of Eqs. 3275 and 3276, taken further.
+        effect: elsewhere
+        in: heat-pump-at-full-load
+    chosen: value-at-the-edge
+    because: >
+      Page 1733 asks for the interpolation of sheet 8.23, and that keeps the value at the edge. Many cells lie outside. An hour between an inner cell and such a cell is then off by up to about 4 %.
+    status: Settled by the reference of the page.
+  heat-of-the-supply-fan:
+    kind: gap
+    question: Is the heat of the supply fan a part of the heat that the test gives to the heat pump?
+    where: Eqs. 3271 to 3273, p. 1732
+    options:
+      as-printed:
+        says: It is not taken off. The heat of the unit less that of the exchanger all counts for the heat pump.
+      taken-off:
+        says: It is taken off too, because it already warms the air in Eq. 3271.
+        effect: not-calculated
+    chosen: as-printed
+    because: >
+      The equations are clear and take off the exchanger only. Whether the heat of the test holds that of the fan depends on the standard NF EN 13141-7, which we have not read. If it does, the COP of the heat pump alone comes out too high by the power of the fan divided by that of the unit, about 0.1.
+    status: No official answer known.
+
+domain:
+  - { require: 'count(row) == 5 and distinct(theta_an)', because: 'the calculation has five temperatures of fresh air (p. 1731)' }
+  - { require: Q_souf > 0 and Q_rep > 0, because: the unit moves air both ways }
+  - { require: Q_recycl_souf >= 0 and Q_recycl_rep >= 0, because: 'the lower bound is 0 (p. 1729)' }
+  - { require: epsilon >= 0 and epsilon <= 1, because: 'page 1729 gives these limits' }
+  - { require: epsilon > 0 or Q_recycl_souf > 0 or Q_recycl_rep > 0, because: 'page 1731: without an exchanger or mixing the tool gives a message and no result' }
+  - { require: W_souf >= 0 and W_rep >= 0, because: 'the lower bound is 0 (p. 1729)' }
+  - { require: COP_20_7 > 0 and Pabs_20_7 > 0, because: 'this test is compulsory (p. 1730)' }
+  - { require: (COP_20_2 > 0 and Pabs_20_2 > 0) or (COP_20_2 == 0 and Pabs_20_2 == 0), because: a test gives both values }
+  - { require: (COP_20_m7 > 0 and Pabs_20_m7 > 0) or (COP_20_m7 == 0 and Pabs_20_m7 == 0), because: likewise }
+  - { require: COP_sans_echangeur_7 > 0 and (mesure_2 == 0 or COP_sans_echangeur_2 > 0) and (mesure_m7 == 0 or COP_sans_echangeur_m7 > 0), because: 'if the exchanger gives all the heat of a test, nothing is left for the heat pump, and the values do not belong together' }
+  - { require: F_av_COP > 0 and F_am_COP > 0 and F_av_Pabs > 0 and F_am_Pabs > 0, per: row, because: 'the lines are for ordinary temperatures. Below 0 they would give a negative COP or power' }
+  - { require: theta_an_min > -T_0, because: the density divides by the temperature in kelvins }
+
+properties:
+  - name: the exchanger and the heat pump together give the heat of the test
+    zero: "COP_sans_echangeur_7 * Pabs_20_7 + epsilon * masse(Q_souf, T_an['7']) * C_p * (theta_rep - T_an['7']) / s_per_h / W_per_kW - COP_20_7 * Pabs_20_7"
+  - name: also in the other tests
+    when: mesure_2 == 1 and mesure_m7 == 1
+    true: COP_sans_echangeur_2 <= COP_20_2 and COP_sans_echangeur_m7 <= COP_20_m7 and (epsilon == 0 or (COP_sans_echangeur_2 < COP_20_2 and COP_sans_echangeur_m7 < COP_20_m7))
+  - name: at 2 °C
+    when: mesure_2 == 1
+    zero: "COP_sans_echangeur_2 * Pabs_20_2 + epsilon * masse(Q_souf, T_an['2']) * C_p * (theta_rep - T_an['2']) / s_per_h / W_per_kW - COP_20_2 * Pabs_20_2"
+  - name: at −7 °C
+    when: mesure_m7 == 1
+    zero: "COP_sans_echangeur_m7 * Pabs_20_m7 + epsilon * masse(Q_souf, T_an['-7']) * C_p * (theta_rep - T_an['-7']) / s_per_h / W_per_kW - COP_20_m7 * Pabs_20_m7"
+  - name: what the two airs hold after the exchanger, the mixing and the fans is what they held before, with the power of the fans
+    per: row
+    zero: >
+      (qm_souf + qm_recycle_souf) * (theta_av - t_an) + (qm_rep + qm_recycle_rep) * (theta_am - t_an)
+      - (qm_rep + qm_recycle_souf) * (theta_rep - t_an) - s_per_h * (W_souf + W_rep) / C_p
+  - name: a test stays in its own cell
+    per: row
+    true: >
+      (theta_an != '7' or (abs(COP_int_4 - COP_sans_echangeur_7) <= COP_int_4 / 10 ** 9 and abs(Pabs_int_4 - Pabs_20_7) <= Pabs_int_4 / 10 ** 9))
+      and (theta_an != '2' or mesure_2 == 0 or (abs(COP_int_3 - COP_sans_echangeur_2) <= COP_int_3 / 10 ** 9 and abs(Pabs_int_3 - Pabs_20_2) <= Pabs_int_3 / 10 ** 9))
+      and (theta_an != '-7' or mesure_m7 == 0 or (abs(COP_int_2 - COP_sans_echangeur_m7) <= COP_int_2 / 10 ** 9 and abs(Pabs_int_2 - Pabs_20_m7) <= Pabs_int_2 / 10 ** 9))
+  - name: each column has the upstream temperature of its own row, and the lines are taken there
+    per: row
+    true: >
+      (theta_an != '-15' or (theta_am_1 == theta_am and F_am_COP_1 == F_am_COP and F_am_Pabs_1 == F_am_Pabs))
+      and (theta_an != '-7' or (theta_am_2 == theta_am and F_am_COP_2 == F_am_COP and F_am_Pabs_2 == F_am_Pabs))
+      and (theta_an != '2' or (theta_am_3 == theta_am and F_am_COP_3 == F_am_COP and F_am_Pabs_3 == F_am_Pabs))
+      and (theta_an != '7' or (theta_am_4 == theta_am and F_am_COP_4 == F_am_COP and F_am_Pabs_4 == F_am_Pabs))
+      and (theta_an != '20' or (theta_am_5 == theta_am and F_am_COP_5 == F_am_COP and F_am_Pabs_5 == F_am_Pabs))
+  - name: the power rises by a hundredth for each degree upstream and falls by one for each degree downstream
+    per: row
+    zero: F_am_Pabs + F_av_Pabs - 0.93 - 1.2 - a_am_Pabs_tableau * (theta_am - theta_av)
+  - name: a test that was not made leaves no COP
+    true: (COP_20_2 > 0) == (COP_sans_echangeur_2 != 0) and (COP_20_m7 > 0) == (COP_sans_echangeur_m7 != 0)
+  - name: with the test at 7 °C alone the whole table follows two lines
+    per: row
+    when: mesure_2 == 0 and mesure_m7 == 0
+    true: >
+      abs(COP_int_1 * F_am_COP_4 - COP_int_4 * F_am_COP_1) <= COP_int_1 / 10 ** 9 and abs(COP_int_2 * F_am_COP_4 - COP_int_4 * F_am_COP_2) <= COP_int_2 / 10 ** 9
+      and abs(COP_int_3 * F_am_COP_4 - COP_int_4 * F_am_COP_3) <= COP_int_3 / 10 ** 9 and abs(COP_int_5 * F_am_COP_4 - COP_int_4 * F_am_COP_5) <= COP_int_5 / 10 ** 9
+  - name: and the powers too
+    per: row
+    when: mesure_2 == 0 and mesure_m7 == 0
+    true: >
+      abs(Pabs_int_1 * F_am_Pabs_4 - Pabs_int_4 * F_am_Pabs_1) <= Pabs_int_1 / 10 ** 9 and abs(Pabs_int_2 * F_am_Pabs_4 - Pabs_int_4 * F_am_Pabs_2) <= Pabs_int_2 / 10 ** 9
+      and abs(Pabs_int_3 * F_am_Pabs_4 - Pabs_int_4 * F_am_Pabs_3) <= Pabs_int_3 / 10 ** 9 and abs(Pabs_int_5 * F_am_Pabs_4 - Pabs_int_4 * F_am_Pabs_5) <= Pabs_int_5 / 10 ** 9
+  - name: along the column of the compulsory test, twice the line gives twice the value
+    per: row
+    zero: COP_int_4 * F_av_COP_7 - COP_sans_echangeur_7 * F_av_COP
+  - name: the same for the power
+    per: row
+    zero: Pabs_int_4 * F_av_Pabs_7 - Pabs_20_7 * F_av_Pabs
+  - name: colder rows follow the test at 2 °C in its column, and that at −7 °C in its own
+    per: row
+    when: theta_an != '7' and theta_an != '20'
+    true: >
+      abs(COP_int_3 * F_av_COP_2 - COP_2_2 * F_av_COP) <= COP_int_3 / 10 ** 9 and abs(Pabs_int_3 * F_av_Pabs_2 - Pabs_2_2 * F_av_Pabs) <= Pabs_int_3 / 10 ** 9
+      and (theta_an == '2' or (abs(COP_int_2 * F_av_COP_m7 - COP_m7_m7 * F_av_COP) <= COP_int_2 / 10 ** 9 and abs(Pabs_int_2 * F_av_Pabs_m7 - Pabs_m7_m7 * F_av_Pabs) <= Pabs_int_2 / 10 ** 9))
+  - name: in every row the last cell on the left follows the one beside it
+    per: row
+    true: >
+      abs(COP_int_1 * F_am_COP_2 - COP_int_2 * F_am_COP_1) <= COP_int_1 / 10 ** 9 and abs(Pabs_int_1 * F_am_Pabs_2 - Pabs_int_2 * F_am_Pabs_1) <= Pabs_int_1 / 10 ** 9
+      and abs(COP_int_5 * F_am_COP_4 - COP_int_4 * F_am_COP_5) <= COP_int_5 / 10 ** 9 and abs(Pabs_int_5 * F_am_Pabs_4 - Pabs_int_4 * F_am_Pabs_5) <= Pabs_int_5 / 10 ** 9
+  - name: and the cell at −7 °C the one at 2 °C, unless it is a test or stands above one
+    per: row
+    when: mesure_m7 == 0 or theta_an == '2' or theta_an == '7' or theta_an == '20'
+    true: >
+      abs(COP_int_2 * F_am_COP_3 - COP_int_3 * F_am_COP_2) <= COP_int_2 / 10 ** 9 and abs(Pabs_int_2 * F_am_Pabs_3 - Pabs_int_3 * F_am_Pabs_2) <= Pabs_int_2 / 10 ** 9
+  - name: the line for the COP gives 1 at 20 °C downstream, as Table 154 does
+    zero: (b_av_COP + a_av_COP * theta_ref) - 1
+  - name: that for the power gives 1 at 7 °C upstream, as Table 155 does
+    zero: "(b_am_Pabs + a_am_Pabs * T_an['7']) - 1"
+  - name: a warmer source gives a better COP in every row
+    per: row
+    when: epsilon < 0.8 and mesure_2 == 0 and mesure_m7 == 0
+    true: (COP_int_5 > COP_int_4) == (theta_am_5 > theta_am_4) and (COP_int_1 < COP_int_2) == (theta_am_1 < theta_am_2)
+  - name: the lowest temperature of the source is that of the same calculation at that outdoor temperature
+    true: >
+      (theta_an_min != T_an['-15'] or abs(theta_min_am - theta_am_1) <= T_0 / 10 ** 11) and (theta_an_min != T_an['-7'] or abs(theta_min_am - theta_am_2) <= T_0 / 10 ** 11)
+      and (theta_an_min != T_an['2'] or abs(theta_min_am - theta_am_3) <= T_0 / 10 ** 11)
+  - name: twice the flows, the fans and the power of the tests change no temperature and no COP
+    scale:
+      by: '2'
+      of: [Q_souf, Q_rep, Q_recycl_souf, Q_recycl_rep, W_souf, W_rep, Pabs_20_7, Pabs_20_2, Pabs_20_m7]
+      grows: [Pabs_int_1, Pabs_int_2, Pabs_int_3, Pabs_int_4, Pabs_int_5]
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: 'Sums, products and quotients. Nothing is rounded'

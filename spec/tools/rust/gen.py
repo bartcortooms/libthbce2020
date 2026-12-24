@@ -45,8 +45,9 @@ def quoted(text):
 
 
 class Gen:
-    def __init__(self, data):
-        self.d, self.id = data, data['id']
+    def __init__(self, data, per=lambda link: ''):
+        """`per` says what a result of another component is given for."""
+        self.d, self.id, self.per_of = data, data['id'], per
         sec = lambda k: data.get(k) or {}
         self.constants, self.inputs, self.state = sec('constants'), sec('inputs'), sec('state')
         self.equations, self.functions, self.tables = sec('equations'), sec('functions'), sec('tables')
@@ -206,7 +207,8 @@ class Gen:
         if isinstance(n, ast.Call):
             name = n.func.id
             if name == 'distinct':
-                need(n.args[0], 'n')
+                if go(n.args[0])[0] != 'c':
+                    need(n.args[0], 'n')
                 return ('b',)
             if name in REDUCE:
                 if name != 'count':
@@ -287,6 +289,8 @@ class Gen:
         if name == 'distinct':   # of one whole list
             index = self.items[n.args[0].id]['per']
             one = self.rust(n.args[0], (*active, index), f)
+            if self.infer(n.args[0], f)[0] == 'c':
+                one = f'({one}) as usize as f64'
             return f'distinct((0..len_{index}).map(|ix_{index}| {one}).collect())'
         if name in REDUCE:
             index = n.args[0].id
@@ -483,11 +487,17 @@ class Gen:
                 index = indexes.get(per)
                 window = index.get('window', '') if isinstance(index, dict) else ''
                 first = item['initial']['is'] if isinstance(item.get('initial'), dict) else ''
-                (how, what), = (item.get('collect') or {'': ''}).items()
+                # one word for all sources, or one for each: that whose index is what the source is given for
+                collect = item.get('collect') or {'': ''}
+                how, what = ('sum', collect['sum']) if 'sum' in collect else next(iter(collect.items()))
+                own = {} if len(collect) == 1 else {l: [w for w, index in collect.items() if index == self.per_of(l)] for l in links}
+                if any(w not in ([how], ['each'], []) for w in own.values()):
+                    raise Untranslatable(f'{n}: collect joins its sources in ways that cannot stand together')
+                apart = [l.split('.')[0] for l, w in own.items() if w == ['each']]
                 choice = item['unit'] == 'choice'
                 fields.append(f'{ident(n)}: v[{len(rows)}].{"word" if choice else "number"}{"s" if per else ""}("{n}")?')
                 rows.append(f'    Input {{ name: {q(n)}, state: {q(title == "State")}, choice: {q(choice)}, per: {q(per)}, from: &{q(links)}, runs: &{q(runs)}, serves: &[{", ".join("&" + q(s) for s in serves)}], step: {q(item.get("step", ""))}, take: {q(item.get("take", ""))}, '
-                            f'how: {q(how)}, what: {q(what)}, window: {q(",".join(window) if isinstance(window, list) else window)}, first: {q(str(first))} }},')
+                            f'how: {q(how)}, what: {q(what)}, apart: &{q(apart)}, window: {q(",".join(window) if isinstance(window, list) else window)}, first: {q(str(first))} }},')
             build.append(f'{title} {{ {", ".join(fields)} }}')
         results = []
         for n in self.d['outputs']:
@@ -512,9 +522,14 @@ def main():
     spec, out = Path(sys.argv[1]), Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
     names = sorted(p.stem for p in (spec / 'components').glob('*.yaml'))
+    parts = {n: yaml.load((spec / 'components' / f'{n}.yaml').read_text(encoding='utf8'), Loader=yaml.BaseLoader) for n in names}
+
+    def per(link):
+        of, item = link.split('.')
+        return next((part[item].get('per', '') for part in (parts[of].get(k) or {} for k in ('equations', 'state', 'inputs')) if item in part), '')
     for name in names:
         try:
-            (out / f'{name.replace("-", "_")}.rs').write_text(Gen(yaml.load((spec / 'components' / f'{name}.yaml').read_text(encoding='utf8'), Loader=yaml.BaseLoader)).module())
+            (out / f'{name.replace("-", "_")}.rs').write_text(Gen(parts[name], per).module())
         except (Untranslatable, SyntaxError, KeyError) as error:
             sys.exit(f'{name}: not translated: {type(error).__name__} {error}')
     modules = [n.replace('-', '_') for n in names]

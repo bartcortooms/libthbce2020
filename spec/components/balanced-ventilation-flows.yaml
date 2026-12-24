@@ -1,6 +1,6 @@
 id: balanced-ventilation-flows
 title: Volume of air on one side of the balanced ventilation of a dwelling
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -21,6 +21,7 @@ how_to_use: >
   A group without inlets, or without outlets, has an empty list on that side. The word terminal stands for an outlet or an inlet.
   It is for the installed system, not for the Bbio: see the reading system-in-th-d of extract-ventilation-of-a-dwelling. That component is for a system that only draws air out, and adds its mass. For the same outlets and ducts the two give the same volume flows.
   Sheet 6.2 gives neither the leaks outside the heated volume nor the area of the ducts there, although sheet 6.3 needs both (Eqs. 395, 429 and 451). balanced-ventilation-of-a-dwelling finds them from q_cond less q_spec, and from A_cond and Ratfuitevc.
+  q_dep and q_fuites are for a unit with a heat pump, which moves more air while it heats: see balanced-ventilation-with-a-heat-pump.
   Its other readings hold here too, with the same choices: weekly-mean-or-hour-by-hour, excess-on-an-assessed-flow, outlet-without-flow, negative-normal-flow, area-of-the-ducts, attached-houses, several-networks-in-a-group, system-for-several-zones, whose-living-area,
   own-share-with-default-area and class-D. Only the questions that balanced ventilation adds are answered below.
 
@@ -115,7 +116,7 @@ equations:
   q_spec: { unit: m**3/h, eq: '428, 429 and 775', page: '341, 468', is: q_rafnoc + Ratfuitevc * q_fuites_rafnoc if i_rafnoc_active == 1 else q_dep + Ratfuitevc * q_fuites, meaning: 'air drawn out of the group, negative, or blown into it, positive: through the terminals, and through leaks of the ducts in the heated volume. Printed qspec_repris and qspec_soufflé' }
   q_cond: { unit: m**3/h, eq: '430, 431 and 775', page: '341, 468', is: q_rafnoc + q_fuites_rafnoc if i_rafnoc_active == 1 else q_dep + q_fuites, meaning: 'air that passes the fan, with all leaks. Printed qrepris,cond and qsoufflé,cond, and in Table 61 (p. 344) qrep,rafnoc_cond and qsou,rafnoc_cond for the extra flow. That has no excess Cdep and no reduction Crdbnr (p. 468)' }
 
-outputs: [q_spec, q_cond, A_cond, Ratfuitevc, Dugd]
+outputs: [q_spec, q_cond, A_cond, Ratfuitevc, Dugd, q_dep, q_fuites]
 
 readings:
   section-for-homes:
@@ -344,7 +345,7 @@ properties:
     scale:
       by: '2'
       of: [SHAB_gr, A_cond_projet, q_spec_conv_pointe, q_base_hygiene, Qvarep_spec, q_rafnoc]
-      grows: [q_spec, q_cond, A_cond]
+      grows: [q_spec, q_cond, A_cond, q_dep, q_fuites]
   - name: with own ducts, or in collective housing, the living area does not count
     when: Is_surf_cond_def == '0' or Usage_number == '2'
     scale: { by: '3', of: [SHAB_gr] }

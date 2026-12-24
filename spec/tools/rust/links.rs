@@ -14,7 +14,7 @@ pub struct Input {
     pub name: &'static str, pub state: bool, pub choice: bool, pub per: &'static str, pub from: &'static [&'static str], pub runs: &'static [&'static str],
     /// The runs or services that each source counts for. Empty: all.
     pub serves: &'static [&'static [&'static str]],
-    pub step: &'static str, pub take: &'static str, pub how: &'static str, pub what: &'static str, pub window: &'static str, pub first: &'static str,
+    pub step: &'static str, pub take: &'static str, pub how: &'static str, pub what: &'static str, pub apart: &'static [&'static str], pub window: &'static str, pub first: &'static str,
 }
 pub type Chosen = Vec<(&'static str, &'static str)>;
 pub struct Component {
@@ -234,7 +234,9 @@ impl World {
             Source::Times(n) if i.what == "day" => self.slots[*n].now.clone().unwrap(),
             Source::Times(n) => Val::V(self.times(i, &self.slots[*n])),
         };
-        Some(match (i.how, i.what, v) {
+        // a source that gives its values for each element is not added up, also where another source of this input is
+        let apart = match s { Source::Now(ids) | Source::Before(ids, _) => i.apart.iter().any(|of| self.slots[ids[0]].key.split(['@', '.']).next() == Some(of)), _ => false };
+        Some(match (if apart { "each" } else { i.how }, i.what, v) {
             ("sum", _, v) if !v.v().is_empty() => Val::N(v.v().iter().sum()),
             ("own", "temperature", Val::V(l)) => Val::N(l[self.own[i.name]]),
             ("own", "day", Val::V(l)) if l.len() == 365 => {

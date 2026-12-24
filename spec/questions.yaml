@@ -1324,6 +1324,17 @@ fan-that-moves-no-air:
     supply-fan.system-without-air: { refused: refused, power-only: power-only }
     low-pressure-extract-fan.duct-without-air: { refused: refused, power-only: power-only }
 
+exchanger-with-unequal-flows:
+  question: 'An exchanger warms the fresh air with the stale air, and the two flows are not equal. How much does the stale air cool?'
+  answers:
+    same-heat: 'It loses as much heat as the fresh air gains.'
+    as-printed: 'It loses as many kelvins as the fresh air gains.'
+  follows: same-heat
+  members:
+    balanced-ventilation-of-a-dwelling.unequal-flows: { same-heat: same-heat, as-printed: as-printed }
+    balanced-ventilation-with-a-heat-pump.unequal-flows: { same-heat: same-heat, as-printed: as-printed }
+    heat-pump-of-a-ventilation-unit.unequal-flows: { same-heat: same-heat, as-printed: as-printed }
+
 group-without-air-in-a-ventilation-system:
   question: 'A group of rooms belongs to a ventilation system but gets no air from it, or gives none. The formulas then divide by zero. What holds?'
   answers:
@@ -1335,6 +1346,7 @@ group-without-air-in-a-ventilation-system:
     extract-fan.group-without-air: { does-not-count: does-not-count, as-printed: as-printed }
     supply-fan.group-without-air: { does-not-count: does-not-count, as-printed: as-printed, as-around-the-ducts: as-around-the-ducts }
     balanced-ventilation-of-a-dwelling.group-without-air: { does-not-count: does-not-count, as-printed: as-printed, as-around-the-ducts: as-around-the-ducts }
+    balanced-ventilation-with-a-heat-pump.group-without-air: { does-not-count: does-not-count, as-printed: as-printed }
 
 first-density-of-the-supplied-air:
   question: 'The supplied air needs its density of the hour before. What is it in the very first hour?'

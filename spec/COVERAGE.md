@@ -1,6 +1,6 @@
 # What of Annexe III is covered
 
-**1,877 of 3,387 equation numbers are cited (about 55 %). 35 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**1,927 of 3,387 equation numbers are cited (about 57 %). 34 of the 124 sheets in the table have nothing: no component and no cited equation.**
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026. STATUS.md may not list the newest components yet.
 
@@ -59,8 +59,8 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 8.5 | Restart after a pause (*relance*) | 556–561 | 5 of 6 | [restart-of-heating](components/restart-of-heating.yaml) | 849 | Eq. 849, the restart of a central unit that serves several groups. |
 | 8.7 | Control of the pipes of a group | 569–580 | 19 of 22 | [temperatures-of-the-cooling-pipes](components/temperatures-of-the-cooling-pipes.yaml), [temperatures-of-the-heating-pipes](components/temperatures-of-the-heating-pipes.yaml) | 850, 852–853 | The checks and the zero results that link these pipes to the rest (852, 853). The components say them in words. |
 | 8.8 | Heat losses of the pipes of a group | 581–587 | 14 of 16 | [losses-of-the-cooling-pipes](components/losses-of-the-cooling-pipes.yaml), [losses-of-the-heating-pipes](components/losses-of-the-heating-pipes.yaml) | 872–873 | The case without a water network (872, 873), where the demand passes unchanged. |
-| 8.9 | Control of the pipes between groups | 588–602 | 24 of 31 | [cooling-pipes-between-groups](components/cooling-pipes-between-groups.yaml), [demand-of-a-group-on-the-generators](components/demand-of-a-group-on-the-generators.yaml), [losses-of-the-shared-cooling-pipes](components/losses-of-the-shared-cooling-pipes.yaml), [losses-of-the-shared-heating-pipes](components/losses-of-the-shared-heating-pipes.yaml), [pipes-between-groups](components/pipes-between-groups.yaml) | 899, 901, 904–905, 909, 913–914 | Coils in the supply air (899), and pipes of air handling units. |
-| 8.10 | Pipes between groups | 603–609 | 18 of 18 | [cooling-pipes-between-groups](components/cooling-pipes-between-groups.yaml), [losses-of-the-shared-cooling-pipes](components/losses-of-the-shared-cooling-pipes.yaml), [losses-of-the-shared-heating-pipes](components/losses-of-the-shared-heating-pipes.yaml), [pipes-between-groups](components/pipes-between-groups.yaml) | – | Every numbered equation is cited. |
+| 8.9 | Control of the pipes between groups | 588–602 | 25 of 31 | [cooling-pipes-between-groups](components/cooling-pipes-between-groups.yaml), [demand-of-a-group-on-the-generators](components/demand-of-a-group-on-the-generators.yaml), [losses-of-the-shared-cooling-pipes](components/losses-of-the-shared-cooling-pipes.yaml), [losses-of-the-shared-heating-pipes](components/losses-of-the-shared-heating-pipes.yaml), [pipes-between-groups](components/pipes-between-groups.yaml) | 901, 904–905, 909, 913–914 | Coils in the supply air (899), and pipes of air handling units. |
+| 8.10 | Pipes between groups | 603–609 | 18 of 18 | [balanced-ventilation-with-a-heat-pump](components/balanced-ventilation-with-a-heat-pump.yaml), [cooling-pipes-between-groups](components/cooling-pipes-between-groups.yaml), [losses-of-the-shared-cooling-pipes](components/losses-of-the-shared-cooling-pipes.yaml), [losses-of-the-shared-heating-pipes](components/losses-of-the-shared-heating-pipes.yaml), [pipes-between-groups](components/pipes-between-groups.yaml) | – | Every numbered equation is cited. |
 | 8.11 | Control of the pipes to air handling units | 610–618 | 0 of 20 | – | 937–956 | Nothing written yet. |
 | 8.12 | Pipes to air handling units | 619–622 | none | – | – | Nothing written yet. The sheet has no equations of its own and refers to 8.8. |
 | 8.13 | Pipes inside or outside the heated volume | 623–625 | none | – | – | Rules and drawings to classify pipes, without equations. Nothing written. |
@@ -72,7 +72,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 8.20 | Other heaters with a flame: gas stoves, gas water heaters, warm air heaters, radiant tubes and panels | 710–726 | 49 of 54 | [gas-radiator](components/gas-radiator.yaml), [gas-water-heater](components/gas-water-heater.yaml) | 1122, 1129–1130, 1150, 1153 | Warm air heaters (1122, 1129, 1130, and their case of 1123, which is cited for water heaters only), two cases of loss at rest (1150, 1153), and water heaters that work only in winter or only in summer. |
 | 8.21 | Combined heat and power (*cogénération*) | 727–743 | 0 of 52 | – | 1173–1224 | Nothing written yet. |
 | 8.22 | Wood stoves and inserts | 744–747 | 13 of 13 | [wood-stove](components/wood-stove.yaml) | – | Every numbered equation is cited. |
-| 8.23 | Electric heat pumps | 748–821 | 88 of 101 | [cooling-machine-performance-table](components/cooling-machine-performance-table.yaml), [heat-pump-at-full-load](components/heat-pump-at-full-load.yaml), [heat-pump-extract-air-limit](components/heat-pump-extract-air-limit.yaml), [heat-pump-hot-water-before-heating](components/heat-pump-hot-water-before-heating.yaml), [heat-pump-in-an-hour](components/heat-pump-in-an-hour.yaml), [heat-pump-part-load-data](components/heat-pump-part-load-data.yaml), [heat-pump-performance-table](components/heat-pump-performance-table.yaml) | 1243–1244, 1267–1276, 1338 | Heat pumps from extracted air to fresh air (1243, 1244), and machines that cool on other sources than outdoor air (1267–1276). |
+| 8.23 | Electric heat pumps | 748–821 | 90 of 101 | [cooling-machine-performance-table](components/cooling-machine-performance-table.yaml), [heat-pump-at-full-load](components/heat-pump-at-full-load.yaml), [heat-pump-extract-air-limit](components/heat-pump-extract-air-limit.yaml), [heat-pump-hot-water-before-heating](components/heat-pump-hot-water-before-heating.yaml), [heat-pump-in-an-hour](components/heat-pump-in-an-hour.yaml), [heat-pump-part-load-data](components/heat-pump-part-load-data.yaml), [heat-pump-performance-table](components/heat-pump-performance-table.yaml) | 1267–1276, 1338 | Machines that cool on other sources than outdoor air (1267–1276). |
 | 8.24 | Gas absorption heat pumps | 822–889 | 0 of 28 | – | 1339–1366 | Nothing written yet. |
 | 8.25 | Heat pumps with a gas engine | 890–911 | 0 of 35 | – | 1367–1401 | Nothing written yet. |
 | 8.26 | Heat sources of heat pumps (*sources amont*) | 912–929 | 44 of 56 | [ground-temperature-of-the-month](components/ground-temperature-of-the-month.yaml), [heat-pump-air-source](components/heat-pump-air-source.yaml), [heat-pump-air-source-fans](components/heat-pump-air-source-fans.yaml), [heat-pump-extract-air-limit](components/heat-pump-extract-air-limit.yaml), [heat-pump-ground-water-exchanger](components/heat-pump-ground-water-exchanger.yaml), [heat-pump-source-pumps](components/heat-pump-source-pumps.yaml), [heat-pump-water-source](components/heat-pump-water-source.yaml) | 1428–1436, 1449–1451 | Cooling towers: the temperature of their water (1428–1436) and their pumps and fans (1449–1451). |
@@ -139,7 +139,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 16.15 | Boiler with computers (QB1) | 1671–1678 | 0 of 11 | – | 3147–3157 | Nothing written yet. |
 | 16.16 | Heat pump as a backup of a tank | 1679–1692 | 0 of 11 | – | 3158–3168 | Nothing written yet. |
 | 16.17 | Shared heating with a hot water tank in each home (AUER LOGIX) | 1693–1701 | 0 of 14 | – | 3169–3182 | Nothing written yet. |
-| 16.18 | Balanced ventilation with a heat pump | 1701–1735 | 0 of 98 | – | 3183–3280 | Nothing written yet. |
+| 16.18 | Balanced ventilation with a heat pump | 1701–1735 | 47 of 98 | [balanced-ventilation-with-a-heat-pump](components/balanced-ventilation-with-a-heat-pump.yaml), [heat-pump-of-a-ventilation-unit](components/heat-pump-of-a-ventilation-unit.yaml) | 3185, 3189, 3194, 3200–3214, 3234, 3241–3268, 3277–3280 | Recirculated air (3200–3210, 3241–3268) and the conversion of a test for cooling (3277–3280). |
 | 16.19 | Balanced ventilation with heat pumps for air and hot water (PKOM4 Classic) | 1736–1757 | 0 of 9 | – | 3281–3289 | Nothing written yet. |
 | 16.20 | Fresh air heated under solar panels (Systovi) | 1758–1783 | 0 of 24 | – | 3290–3313 | Nothing written yet. |
 | 16.21 | Heat pumps with a tank of heating water (YACK Bionic) | 1784–1817 | 0 of 14 | – | 3314–3327 | Nothing written yet. |
@@ -165,7 +165,7 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 Counted on 23 December 2026.
 
 - The equation numbers of the Annexe run from 1 to 3,387. 834 of them are in part 16.
-- 1,877 are cited by at least one of the 192 components, about 55 %.
+- 1,927 are cited by at least one of the 194 components, about 57 %.
 
 A script takes the numbers at the right margin of the PDF’s text, sheet by sheet, and compares them with the single numbers, lists and ranges under `eq` in each component.
 
@@ -185,5 +185,5 @@ The order is our estimate of how often houses and flats have it. It does not com
 2. **A tank for heating with a second heater** (9.14).
 3. **Hot water made through technical water in blocks with a loop** (9.12), and the exchanger of 9.11.
 4. **Heaters that take turns** (8.17).
-5. **Heat pumps from extracted air to fresh air** (8.23), and machines that cool on water or soil.
+5. **Machines that cool** on water, soil or extracted air (8.23), and ventilation units with a heat pump that recirculate air (16.18).
 6. **Other systems:** the water loop in the ground for fresh air (6.9), combined heat and power (8.21), gas heat pumps (8.24 and 8.25), cooling with the ground (8.30 and 8.31) and most of part 16.
