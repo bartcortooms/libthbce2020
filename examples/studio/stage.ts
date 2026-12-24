@@ -18,6 +18,7 @@ import { endReplay } from './replay.ts'
 import { breadth, isNarrow } from './screen.ts'
 import { studyLead, studyOnScreen, studyPicture, whosePicture } from './study.ts'
 import { adds } from './sum.ts'
+import { movedNote } from './uncounted.ts'
 import { renderYear } from './year.ts'
 import type { Unavailable } from './reasons.ts'
 import type { Run } from './types.ts'
@@ -141,6 +142,8 @@ export function renderStage() {
     }
     if (study) (parts[0] as Element).querySelector('h2')?.after(whosePicture())
   }
+  const note = movedNote()
+  if (note) (parts[0] as Element).querySelector('div')?.append(note)
   // What a difference also includes is said under the picture it is read in.
   const notes = [
     ...(other ? caveats(other, run) : []),

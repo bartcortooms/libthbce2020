@@ -1190,6 +1190,7 @@ describe('Nothing changes or misleads unannounced', () => {
   it('keeps the time chosen from one figure to the next', { timeout: 60000 }, async () => {
     const { page, close } = await visit(widths[3]),
       time = () => page.locator('.timeHead h2').innerText()
+    await page.getByRole('button', { name: 'Pic de froid' }).click()
     for (const zoom of zooms.fr) {
       await page.locator('#tab-bbio').click()
       await page.getByRole('button', { name: zoom, exact: true }).click()
@@ -1199,12 +1200,43 @@ describe('Nothing changes or misleads unannounced', () => {
         expect(await time(), figure).toBe(chosen)
       }
     }
-    // A winter hour stays on screen, and the page says that DH does not count it.
-    expect(await time()).toMatch(/décembre|janvier|février/)
-    await page.locator('#tab-dh').click()
-    expect(await page.locator('.stageHead').innerText()).toMatch(/ne compte|hors|compte pas/)
     await close()
   })
+  for (const size of [widths[0], [1280, 720]])
+    it(
+      size[0] + ' px: goes from a time that DH does not count to its peak, says so and comes back',
+      { timeout: 60000 },
+      async () => {
+        const { page, errors, close } = await visit(size),
+          time = () => page.locator('.timeHead h2').innerText(),
+          zoom = name => page.getByRole('button', { name, exact: true }).click(),
+          note = page.locator('.movedNote')
+        for (const name of ['Une heure', 'Trois jours', 'Un mois', 'Une saison']) {
+          await page.locator('#tab-bbio').click()
+          await zoom('L’année')
+          await page.getByRole('button', { name: 'Pic de chauffage' }).click()
+          await zoom(name)
+          const chosen = await time()
+          expect(chosen, name).toMatch(/décembre|janvier|février|hiver/i)
+          await page.locator('#tab-dh').click()
+          expect(await time(), name).toMatch(/juin|juillet|août|septembre/i)
+          expect(await note.innerText()).toMatch(/Le DH ne compte rien .* : voici le pic d’inconfort/)
+          expect(await page.locator('.stageHead h2').innerText()).not.toMatch(/ne compte rien/)
+          await page.locator('#tab-cep').click()
+          expect(await time(), name).toBe(chosen)
+          expect(await note.count()).toBe(0)
+        }
+        // Another time that is chosen in DH stays with the other figures.
+        await page.locator('#tab-bbio').click()
+        await zoom('Un mois')
+        await page.locator('#tab-dh').click()
+        await zoom('L’année')
+        await page.locator('#tab-bbio').click()
+        expect(await time()).toBe('L’année entière')
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
 })
 
 describe('Before the picture is ready', () => {

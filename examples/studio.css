@@ -182,6 +182,8 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 .stageHead:not(:has(p)) { min-height: 0; margin-bottom: 8px; }
 .stageHead h2, .absent h2 { font: 620 20px/1.2 var(--text); }
 .stageHead p, .flowLead { color: var(--soft); max-width: 960px; margin-top: 3px; line-height: 1.4; }
+/* The page went to another time by itself: it says so where the eye starts. */
+.stageHead .movedNote { padding-left: 10px; border-left: 2px solid var(--accent); color: var(--ink); }
 .stageHead strong, .flowLead strong { color: var(--ink); }
 .round { width: 26px; height: 26px; border: 1px solid var(--edge); border-radius: 50%; text-align: center; font-size: 16px; line-height: 1; }
 .round:disabled { color: var(--mark); border-color: var(--rule); background: none; }
