@@ -6,6 +6,7 @@
 import {
   type Kelvin, type KilogramsPerKilogram, type KilogramsPerCubicMeter,
   kelvin, kilogramsPerKilogram, kilogramsPerCubicMeter, isValidTemperature,
+  TemperatureRangeError,
 } from '../../utils/units.js';
 
 export interface DhExtractionStartupState {
@@ -33,6 +34,8 @@ export interface DhStationaryStartupResidual extends DhExtractionStartupResidual
 
 interface StartupStartDiagnostic<S, R> {
   readonly seed: S;
+  /** Where the search began, if the first hour from the seed itself reached a temperature that cannot exist. */
+  readonly movedStart?: S;
   readonly state: S;
   readonly iterations: number;
   readonly evaluations: number;
@@ -67,6 +70,11 @@ const TOLERANCES: Readonly<Vector> = [1e-7, 1e-7, 1e-7, 1e-10, 1e-9];
 const MAX_ITERATIONS = 60;
 /** @source 🔧 At most 24 halvings of a Newton step, without clipping a physical state. */
 const MAX_BACKTRACKS = 24;
+/**
+ * @source 🔧 AMB-039. A seed far from the setpoint can ask for so much heat in its one hour that the water passes 100 °C.
+ * It then begins halfway to the mean of all seeds, at most so many times. Distinct seeds stay distinct.
+ */
+const MAX_SEED_MOVES = 4;
 /** @source 🔧 Relative forward-difference step for the actual-coordinate residual Jacobian. */
 const DIFFERENCE_STEP = 1e-6;
 /** @source 🔧 Relative numerical pivot threshold, after row scaling. */
@@ -151,7 +159,10 @@ function solveLinear(source: readonly (readonly number[])[], sourceRhs: readonly
  *
  * The callback must be deterministic/pure and freeze first-hour forcings and
  * source-prescribed histories. Each call receives a frozen copy of the five
- * unknowns. Callback errors propagate; no physical fallback is attempted.
+ * unknowns. A trial that reaches a temperature outside the valid range is no
+ * state of the house: a start moves towards the mean of the seeds and a step
+ * gets shorter. If that does not help, and for every other callback error, the
+ * error propagates; no physical fallback is attempted.
  */
 export function solveDhStationaryStartup(
   initialNumericalSeeds: readonly DhStationaryStartupState[],
@@ -192,6 +203,27 @@ export function solveDhExtractionStartup(
       residualRecord: extractionResidualRecord, scales: SCALES.slice(0, 4), tolerances: TOLERANCES.slice(0, 4) });
 }
 
+/** The result, or the error if a temperature was reached that cannot exist. Every other error propagates. */
+function possible<T>(calculate: () => T): T | TemperatureRangeError {
+  try { return calculate(); }
+  catch (error) {
+    if (error instanceof TemperatureRangeError) return error;
+    throw error;
+  }
+}
+
+/** The first of so many points from which the hour can be calculated. If there is none, the error of the first. */
+function firstPossible(attempts: number, pointOf: (attempt: number) => Vector, evaluate: (point: Vector) => Vector) {
+  let first: TemperatureRangeError | undefined;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    const point = pointOf(attempt);
+    const residual = possible(() => evaluate(point));
+    if (!(residual instanceof TemperatureRangeError)) return { attempt, point, residual };
+    first ??= residual;
+  }
+  throw first!;
+}
+
 function solveStartup<S, R>(
   initialNumericalSeeds: readonly S[], evaluateFrozenFirstHour: (state: Readonly<S>) => S,
   coordinates: { raw: (state: S) => Vector; checkedState: (values: Vector, context: string) => S;
@@ -210,6 +242,8 @@ function solveStartup<S, R>(
   if (new Set(seeds.map(seed => JSON.stringify(raw(seed)))).size !== seeds.length) {
     throw new Error('DH stationary startup numerical seeds must be distinct for multi-start verification.');
   }
+  const middle = scales.map((scale, index) =>
+    seeds.reduce((sum, seed) => sum + raw(seed)[index], 0) / seeds.length / scale);
   const starts = seeds.map((seed, startIndex): StartupStartDiagnostic<S, R> => {
     let evaluations = 0;
     const evaluate = (point: Vector): Vector => {
@@ -218,17 +252,22 @@ function solveStartup<S, R>(
       evaluations++;
       return raw(next).map((value, index) => value / scales[index] - point[index]) as Vector;
     };
-    let point = raw(seed).map((value, index) => value / scales[index]) as Vector;
-    let residual = evaluate(point);
+    const seedPoint = raw(seed).map((value, index) => value / scales[index]) as Vector;
+    const start = firstPossible(MAX_SEED_MOVES + 1, move =>
+      seedPoint.map((value, index) => value + (1 - 2 ** -move) * (middle[index] - value)) as Vector, evaluate);
+    const movedStart = start.attempt === 0 ? undefined
+      : checkedState(start.point.map((value, index) => value * scales[index]) as Vector, `moved start ${startIndex}`);
+    let { point, residual } = start;
     for (let iteration = 0; iteration <= MAX_ITERATIONS; iteration++) {
       const jacobian = Array.from({ length: dimension }, () => Array.from({ length: dimension }, () => 0));
       for (let column = 0; column < dimension; column++) {
         const h = DIFFERENCE_STEP * Math.max(1, Math.abs(point[column]));
-        const probe = [...point] as Vector;
-        probe[column] += h;
-        if (!admissible(probe.map((value, index) => value * scales[index]))) probe[column] = point[column] - h;
+        const shiftedBy = (step: number) => point.map((value, index) => index === column ? value + step : value) as Vector;
+        const forward = admissible(shiftedBy(h).map((value, index) => value * scales[index]));
+        const { point: probe, residual: shifted } = forward
+          ? firstPossible(2, side => shiftedBy(side === 0 ? h : -h), evaluate)
+          : firstPossible(1, () => shiftedBy(-h), evaluate);
         const step = probe[column] - point[column];
-        const shifted = evaluate(probe);
         for (let row = 0; row < dimension; row++) jacobian[row][column] = (shifted[row] - residual[row]) / step;
       }
       const correction = solveLinear(jacobian, residual.map(value => -value));
@@ -239,7 +278,7 @@ function solveStartup<S, R>(
         if (norm(verified) > 1 || norm(verified.map((value, index) => value - residual[index])) > 1) {
           throw new Error('DH stationary startup frozen evaluator is not repeatable at the accepted state.');
         }
-        return { seed, state: checkedState(point.map((value, index) => value * scales[index]) as Vector, 'accepted state'),
+        return { seed, ...(movedStart === undefined ? {} : { movedStart }), state: checkedState(point.map((value, index) => value * scales[index]) as Vector, 'accepted state'),
           iterations: iteration, evaluations, residual: residualRecord(verified.map((value, index) => value * scales[index])),
           scaledResidualNorm: norm(verified), scaledNewtonCorrectionNorm: correctionNorm };
       }
@@ -249,8 +288,8 @@ function solveStartup<S, R>(
         const factor = 2 ** -backtrack;
         const trial = point.map((value, index) => value + factor * correction[index]) as Vector;
         if (!admissible(trial.map((value, index) => value * scales[index]))) continue;
-        const next = evaluate(trial);
-        if (norm(next) < residualNorm) {
+        const next = possible(() => evaluate(trial));
+        if (!(next instanceof TemperatureRangeError) && norm(next) < residualNorm) {
           accepted = { point: trial, residual: next };
           break;
         }
