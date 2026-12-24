@@ -1,14 +1,51 @@
 # State of each component
 
-Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA-256 `13c1aad3…`. On 23 December 2026 it was byte for byte the file on the ministry's site. Every formula was read from images of its pages. Two components come from another official document, the Règles Th-Bat in the version of 29 April 2026, to which Annexe III refers, and greenhouse-gas-of-energy comes from Annexe II. Each component names its source.
+This page says how each component was checked. **Reader, reviewer and judge mean AI agents here**, language models of one family. They worked apart from each other, but they can share a mistake. No review by a person is recorded.
+
+<!-- checked: written by tools/coverage.py -->
+- **Read blind:** 345 of 346 components, all but demand-of-a-group-on-the-generators.
+- **Reviewed:** 345 of 346 components, all but reference-area.
+- **Planted errors:** the tests notice every one in 249 components. In the others the column says how many they miss.
+- **Implemented blind:** 344 of 346 components, all but electricity-of-one-machine and reference-area.
+- **Compared with the library in `src/`:** 120 components, some of them in part. For the other 226 the library has nothing to compare, or nobody compared.
+<!-- end -->
+
+**Not checked at all:**
+
+- No result has been compared with the official calculation engine.
+- A year has been calculated for a few invented homes only, see [the whole year](#the-whole-year). A component that they do not use has been tested alone, with its written cases.
+- Text and links that changed after a review were not always read again. The [journal](JOURNAL.md) says where we know it.
+
+## What the columns say
+
+| Column | Meaning |
+| --- | --- |
+| Equations | The numbers that the component cites. [tools/coverage.py](tools/coverage.py) writes them from its `eq` fields, with words from [sheets.yaml](sheets.yaml). “Repeats” lists numbers that print the same equations again on another sheet, from [repeats.yaml](repeats.yaml) |
+| Read blind | How many cases an independent reader worked out from the official pages, without seeing the component. One reader often did several components of a sheet |
+| Reviewed | Whether a reviewer compared every statement with the pages |
+| Planted errors missed | We changed one formula or number at a time. This is how many of the changes that alter a result no test noticed. Swaps of `<` and `≤` are not in it. `mutate.py --comparisons` tries them apart: a case notices each one, or the sampler says why no case can. Errors of meaning are harder to find, see the [journal](JOURNAL.md) |
+| Implemented blind | Whether a program by someone who had only the text of the component gives the same. These programs calculate the chosen options. About one case in eleven follows another option: only our own tools and a [mechanical translation into Rust](tools/rust) calculate those. `compare.py` says how many it left out |
+| Library | How it compares with the library in `src/`, which was written before. “Has none” means that the library does not have this calculation |
+
+## The edition
+
+We read the official PDF of Annexe III, consolidated to 19 March 2026, SHA-256 `13c1aad3…`. On 23 December 2026 it was byte for byte the file on the ministry's site. Every formula was read from images of its pages. Two components come from another official document, the Règles Th-Bat in the version of 29 April 2026, to which Annexe III refers, and greenhouse-gas-of-energy comes from Annexe II. Each component names its source.
 
 **It is not the whole law.** The [order of 4 November 2026](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055088913) amends Annexe III too, and the ministry's PDF does not contain it yet. According to its title and the trade press it concerns digital radiators, in part 16. We have not read its text, so we cannot confirm that the components below are unaffected.
 
-**How to read “Equations”.** These are the numbers that the component cites. [tools/coverage.py](tools/coverage.py) writes them from its `eq` fields, with words from [sheets.yaml](sheets.yaml). “Repeats” lists numbers that print the same equations again on another sheet, from [repeats.yaml](repeats.yaml).
+## Where the draft was not blind to the reader
 
-**How to read “Read blind”.** The number counts the cases in the file of that component that an independent reader worked out from the pages. One reader often did several components of a sheet.
+The readers never saw a draft. But in five groups a summary of the reader reached the author before the draft was finished, so agreement shows less there: mixed emitters and cooling emitters (emitter-shares-*, cooling-coils-of-the-emitters, cooling-need-with-drying, equivalent-cooling-emitter-of-a-group, fans-of-the-emitters), extra ventilation (extra-ventilation, ducts-for-extra-ventilation), the ground duct (ground-duct, ground-duct-bypass-by-indoor-air, ground-temperature, outdoor-temperatures-of-the-year), gas heaters (gas-water-heater, gas-radiator) and natural ventilation (natural-and-hybrid-ventilation, natural-draught-in-a-duct, low-pressure-extract-fan). Whether it touched every one of these we did not record.
 
-**Where the draft was not blind to the reader.** The readers never saw a draft. But in five groups a summary of the reader reached the author before the draft was finished, so agreement shows less there: mixed emitters and cooling emitters (emitter-shares-*, cooling-coils-of-the-emitters, cooling-need-with-drying, equivalent-cooling-emitter-of-a-group, fans-of-the-emitters), extra ventilation (extra-ventilation, ducts-for-extra-ventilation), the ground duct (ground-duct, ground-duct-bypass-by-indoor-air, ground-temperature, outdoor-temperatures-of-the-year), gas heaters (gas-water-heater, gas-radiator) and natural ventilation (natural-and-hybrid-ventilation, natural-draught-in-a-duct, low-pressure-extract-fan). Whether it touched every one of these we did not record.
+## The whole year
+
+The Bbio, the energy use (Cep) and the summer comfort (degree-hours) of one invented house were each calculated by two programs that agree to rounding. They share the components and the order of the steps. So this shows that the parts fit, not that the readings are right.
+
+The same house was also calculated with a machine that cools, with a buffer tank, and with a wood stove, solar hot water and panels. So was a small block of flats with two groups. The totals changed on 24 December 2026, and an AI agent with only this folder, without results or programs, has found the new ones as well. For the buffer tank our own program was corrected after the comparison, so its agreement is weaker evidence.
+
+[YEAR.md](YEAR.md) has the results and `tools/rust/run.sh` repeats them.
+
+## The components
 
 | Component | Equations | Read blind | Reviewed | Planted errors missed | Implemented blind | Library |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -359,8 +396,3 @@ Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA
 | [zone-schedules](components/zone-schedules.yaml) | 30–31, 45–49, 54–55, Tables 4–6 | One reader, 22 cases | Yes, then corrected | 0 of 682 | Python, agrees | Agrees. It has the timetables of homes and offices only, and numbers offices as the method of 2012 did |
 | [zone-wind-leaks](components/zone-wind-leaks.yaml) | 138–140, 150, Tables 22–24, 29 and 30 | One reader, 84 cases | Yes, then corrected | 0 of 715 | Python, agrees | Agrees for the five uses it has. It refuses a crossing zone with a mean height above 50 m, and a wall at exactly 30° from the vertical |
 
-*Planted errors* are single small changes to a formula or number that change a result. The counts leave out swaps of `<` and `≤`, which `mutate.py --comparisons` tries apart: each one is noticed by a case, or the sampler says why no case can. Errors of meaning are harder. See the [journal](JOURNAL.md).
-
-*Implemented blind* means a program by someone who had only the text of the component. Those programs calculate the chosen options. About one case in eight follows an option that is not chosen: only our own tools, and a [mechanical translation into Rust](tools/rust), calculate those. `compare.py` says how many it left out.
-
-*The whole year.* The Bbio, the energy use (Cep) and the summer comfort (degree-hours) of one invented house were each calculated by two programs that agree to rounding. They share the components and the order of the steps, so this shows that the parts fit, not that the readings are right. The same house was also calculated with a machine that cools, with a buffer tank, and with a wood stove, solar hot water and panels, and so was a small block of flats with two groups. The totals changed on 24 December 2026, and an AI agent with only this folder, without results or programs, has found the new ones as well. For the buffer tank our own program was corrected after the comparison, so its agreement is weaker evidence. [YEAR.md](YEAR.md) has the results and `tools/rust/run.sh` repeats them. No result here has been compared with the official calculation engine.

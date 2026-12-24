@@ -1,10 +1,10 @@
-"""Write what can be counted: the equations of each component in STATUS.md, and the table of COVERAGE.md.
+"""Write what can be counted: the equations of each component and the counts in STATUS.md, the table of COVERAGE.md, and two lines of README.md.
 
-    python3 spec/tools/coverage.py            write both
+    python3 spec/tools/coverage.py            write them
     python3 spec/tools/coverage.py --check    fail if one is out of date
 
 The numbers come from the `eq` fields of the components that have a row in STATUS.md, from repeats.yaml, and from
-sheets.yaml, which says which numbers each sheet prints. Everything else in the two files is written by hand and stays:
+sheets.yaml, which says which numbers each sheet prints. Everything else in these files is written by hand and stays:
 in COVERAGE.md the title of a sheet and its last cell, in STATUS.md all other cells. A line of repeats.yaml goes
 once a component cites its number.
 """
@@ -54,6 +54,40 @@ def without_cited(text, components):
     """repeats.yaml without the numbers that a component cites by now."""
     known = {number for component in components.values() for number, _ in cited_by(component)}
     return re.sub(r'^  (\d+): .*\n', lambda m: '' if int(m[1]) in known else m[0], text, flags=re.M)
+
+
+def listed_names(names):
+    return ', '.join(names[:-1]) + f' and {names[-1]}' if len(names) > 1 else ''.join(names)
+
+
+def checked(text, unlisted):
+    """How many components had each check, from the cells of STATUS.md that are written by hand, and the files in components/ without a row."""
+    rows = [[cell.strip() for cell in line.strip().strip('|').split(' | ')] for line in text.splitlines() if ROW.match(line)]
+
+    def without(column, *words):
+        return [ROW.match(f'| {row[0]} | x |')[2] for row in rows if row[column].startswith(words)]
+
+    def but(names):
+        return f'all {len(rows)} components' if not names else f'{len(rows) - len(names)} of {len(rows)} components, all but {listed_names(names)}'
+
+    apart = without(6, 'Has none', 'No counterpart', 'Not compared', 'Leaves', '–')
+    words = [f'- **Read blind:** {but(without(2, "None"))}.',
+             f'- **Reviewed:** {but(without(3, "No"))}.',
+             f'- **Planted errors:** the tests notice every one in {len(without(4, "0"))} components. In the others the column says how many they miss.',
+             f'- **Implemented blind:** {but(without(5, "No"))}.',
+             f'- **Compared with the library in `src/`:** {len(rows) - len(apart)} components, some of them in part. For the other {len(apart)} the library has nothing to compare, or nobody compared.']
+    if unlisted:
+        words.append(f'- **Not finished:** {listed_names(sorted(unlisted))}. They are in `components/` but have no row here, and nothing on this page or in the other lists counts them.')
+    return '\n'.join(words)
+
+
+def extent(components, done, every):
+    return (f'It has {len(components)} components. They cite {len(done):,} of the {len(every):,} numbered equations of the Annexe, and most of the others repeat one of these or need no calculation. '
+            '[COVERAGE.md](COVERAGE.md) goes through the sheets, and says [what is not there yet](COVERAGE.md#what-a-project-needs-that-is-not-there-yet).')
+
+
+def write(text, said):
+    return COUNTS.sub(lambda m: f'{m[1]}\n{said[m[2]]}\n{m[3]}', text)
 
 
 def of_annexe(component):
@@ -147,17 +181,18 @@ def coverage(text, components, lines, sheets):
     done = {number for _, number in cited}
     said = {
         'summary': f'**{len(done):,} of {len(every):,} equation numbers are cited (about {100 * len(done) / len(every):.0f} %). '
-                   f'{len(empty)} of the {len(SHEET.findall(text))} sheets in the table have nothing: no component and no cited equation.**',
+                   f'{len(SHEET.findall(text)) - len(empty)} of the {len(SHEET.findall(text))} sheets in the table have a component or a cited equation.**'
+                   + (f' The remark of {listed_names(empty)} says why there is none.' if empty else ''),
         'counts': f'- The equation numbers of the Annexe run from {min(every)} to {max(every):,}.\n'
                   f'- {len(done):,} are cited by at least one of the {len(components)} components.\n'
-                  f'- Of the others, {total["again"]} repeat another equation or need no calculation, {total["missing"]} are missing, '
-                  f'and nobody has sorted {total["left"]}. A number on two sheets counts twice here.',
+                  f'- Of the others, {total["again"]} repeat another equation or need no calculation, missing: {total["missing"]}, '
+                  f'and not looked at one by one: {total["left"]}. A number on two sheets counts twice here.',
     }
-    return COUNTS.sub(lambda m: f'{m[1]}\n{said[m[2]]}\n{m[3]}', text)
+    return write(text, said)
 
 
 def main(check):
-    before = {name: (SPEC / name).read_text(encoding='utf8') for name in ('STATUS.md', 'COVERAGE.md', 'repeats.yaml')}
+    before = {name: (SPEC / name).read_text(encoding='utf8') for name in ('STATUS.md', 'COVERAGE.md', 'README.md', 'repeats.yaml')}
     data = read(SPEC / 'sheets.yaml')
     components = {match[2]: read(SPEC / 'components' / f'{match[2]}.yaml') for match in ROW.finditer(before['STATUS.md'])}
     after = {'repeats.yaml': without_cited(before['repeats.yaml'], components)}
@@ -169,7 +204,10 @@ def main(check):
     faults += repeats.check(lines, {**every, **components}, finished=components)
     if faults:
         sys.exit('\n'.join(faults))
-    after['STATUS.md'] = status(before['STATUS.md'], components, lines, data['words'])
+    after['STATUS.md'] = write(status(before['STATUS.md'], components, lines, data['words']), {'checked': checked(before['STATUS.md'], every.keys() - components.keys())})
+    numbered = set().union(*(numbers(sheet.get('numbers', '')) for sheet in data['sheets'].values()))
+    cited = {number for component in components.values() for number, _ in cited_by(component)}
+    after['README.md'] = write(before['README.md'], {'extent': extent(components, cited, numbered)})
     after['COVERAGE.md'] = coverage(before['COVERAGE.md'], components, lines, data['sheets'])
     old = [name for name in after if after[name] != before[name]]
     if check and old:

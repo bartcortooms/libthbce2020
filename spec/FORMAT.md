@@ -1,6 +1,8 @@
 # How to read a component
 
-A component is one calculation of the method, small enough to be read, implemented and tested alone. Each is a YAML file in `components/`. This page is all you need to implement one, in any language.
+A component is one calculation of the method, small enough to be read, implemented and tested alone. Each is a YAML file in `components/`.
+
+**To implement one component,** read as far as [Functions](#functions), then [Units](#units), [Rounding](#rounding) and [Test cases](#test-cases). **To join several,** read also [How often](#how-often), [Links](#links) and [Time](#time), and then [YEAR.md](YEAR.md). The rules for writing a component are in [PROCESS.md](PROCESS.md).
 
 ## The parts of a component
 
@@ -15,7 +17,7 @@ A component is one calculation of the method, small enough to be read, implement
 | `how_often` | When the component runs. See [How often](#how-often) |
 | `runs` | Only on a component that is calculated several times for the same hour, day or building, with other inputs: its runs, each with a name |
 | `outputs` | The names whose values a test case checks |
-| `readings` | Places where the text is unclear, incomplete or contradictory. `kind` is `error`, `contradiction`, `gap` or `wording`; [ISSUES.md](ISSUES.md) lists them all and explains the kinds. See [Gaps](#gaps) before you write one |
+| `readings` | Places where the text is unclear, incomplete or contradictory. `kind` is `error`, `contradiction`, `gap` or `wording`; [ISSUES.md](ISSUES.md) lists them all and explains the kinds. See [PROCESS.md](PROCESS.md#gaps) before you write one |
 | `domain` | Conditions that must hold. Refuse anything outside them, never return a number. A condition can use a name from `equations`: check it as soon as that name is calculated, and the others first |
 | `properties` | Statements that are true of every result, whatever the inputs |
 | `accuracy` | How far a result may lie from the expected one. Its `basis` can also hold a rule for the caller about rounding, so read it |
@@ -36,56 +38,11 @@ A component is one calculation of the method, small enough to be read, implement
 
 `in_2012` says what the previous official method, Th-BCE 2012 (arrêté du 30 avril 2013), prints at the same place. The 2020 text grew out of it. It is evidence of what the authors meant, not a rule for 2020.
 
-`doubt` marks a choice that could reasonably change. See [Doubt](#doubt). It changes nothing in the calculation.
+`doubt` marks a choice that could reasonably change. It changes nothing in the calculation. [DOUBTS.md](DOUBTS.md) lists them with their effects, and [PROCESS.md](PROCESS.md#doubt) says when a reading gets one. [`questions.yaml`](questions.yaml) lists the questions on which several readings rest, so that they change together.
 
 **To implement a component, start from every `is`, then apply the `sets` of each chosen option.** Two chosen options never replace the same formula. To follow another option, swap its `sets`. If it then sets a formula that the chosen option of another reading sets too, the reading that stands later in the file counts. If your implementation departs from a chosen option, say so by the name of the reading.
 
 `eq` holds numbers only, as in `12, 14 to 16`. Words beside them go to `basis`, `table` or `section`. An equation that cites no equation number gives a `basis` instead: the text prints no such formula, and `is` holds ours.
-
-### Gaps
-
-A `gap` says in public that an official text leaves something out. It is one only after a search of the whole document, Annexe II and the Th-Bat rules included, and not of the sheet alone:
-
-1. by the symbol, in every spelling that the text uses, also in the tables of symbols
-2. by the words for the thing and for the case, in French
-3. in the sheets that calculate the same for another machine, and in those that give or take the value.
-
-Name in `because` the passages that bear on the question, with their pages, also those that speak against the choice. If a passage answers the question, the reading is `wording`, and `status` names the passage. If another passage says something else, it is a `contradiction`. A formula that gives an answer without a condition is an answer too. Where the text settles only a part, `status` says what stays open, and does not use the word settled. `check.py` refuses a gap that calls itself settled.
-
-An `error` needs a result that cannot be right when the print is followed. A misprint on which no result depends, or a wrong unit in a table whose formulas are right, is `wording`.
-
-### Doubt
-
-A reading has a `doubt` only if there is evidence for another option. Most have none: that nobody has given an official answer is not a doubt.
-
-```yaml
-doubt:
-  level: high
-  sign: conflict
-  would_choose: cooling-season-only
-  against: 'Pages 989 and 999 let fans run in the cooling season only, without an exception for summer comfort.'
-```
-
-`against` gives the strongest evidence for the option `would_choose`, with its page. `sign` says what kind of evidence it is, and `level` follows from it. First leave out every option that cannot be calculated, breaks the units or the conservation of energy, gives the same results, follows a plain slip of the print (a sum that never empties, a condition that is never true), or is ruled out by an official answer. Then take the first line that fits:
-
-| `sign` | `level` | When |
-| --- | --- | --- |
-| `second-reader` | `high` | A second reader chose the other option, or the reading calls our choice uncertain while a passage points to the other |
-| `probable-misprint` | `high` | We follow the print, and the reading says why something else was probably meant |
-| `conflict` | `high` | A direct passage in force says the other option, and at most one says ours |
-| `judged-again` | `medium` | It was `high` by one of the lines above. A judge who saw only the question, the options in random order and the pages then chose as we do, at least 80 % sure |
-| `outvoted` | `medium` | A direct passage in force says the other option, but two or more separate ones say ours |
-| `medium-confidence` | `medium` | The reading states medium confidence |
-| `inferred-both-ways` | `medium` | No direct passage for either. One in force elsewhere points to the other option |
-| `other-document` | `medium` | Nothing in force points to either. The method of 2012 or the report of the expert group of 2019 points to the other |
-
-*In force* is Annexe III, the other annexes, the Th-Bat rules and the answers and guides of the ministry. *Direct* means about this very quantity in this very case. A direct passage for ours, with only an inference or an older document against it, is no doubt. The size of the effect plays no part in the level. What a program does is never evidence for a doubt.
-
-### Questions that several readings share
-
-[`questions.yaml`](questions.yaml) lists questions on which several readings rest, so that they change together. `answers` are the possible answers, `follows` the one that we follow, and `members` says which option of each reading belongs to which answer. A member whose chosen option is another one says why under `otherwise`. An answer that a member leaves out has no option there. A question with one member says in plain words what that reading asks.
-
-[DOUBTS.md](DOUBTS.md) puts doubts, questions and measured effects together.
 
 ## Notation
 
@@ -194,15 +151,7 @@ Of a sum, or a list of all sources, without a word for what belongs, `tools/foll
 
 **Every energy has a source.** For each input in Wh or W, also per m², that a component calculates during the year, a building file runs one of its sources, or says with a page why there is none: a line with `from: nothing`, or a row in `has_none` or `left_out` that names all components of the link. `follow.py` fails on any other, because a forgotten component leaves a year without that heat and no number shows it.
 
-**A reason must hold by itself.** Somebody reads it with only its page and the description of the building. In one reading of all reasons, a third had a weak reason or a wrong page, nearly always by one of these:
-
-- The page has the formula or the sentence, not a page near it, and is of the same case: with or without a cascade, for a zone or a building, for pipes with water or a fictitious network.
-- It names what this building has, and says which case holds. “Each fuel, if there is any” or “no hot water, or it comes from a tank” says neither.
-- It does not lean on another line, as “the same for zone 2” does.
-- Where the page is silent, open or prints something else, it names our reading and the component that has it. An empty `because` is for a page that says it plainly.
-- In `left_out` it says what would come on top. What the building surely lacks goes in `has_none`.
-
-Use a line for a heater, because new kinds of heaters join the links, and a row for a thing that the building lacks altogether. What a person enters, such as areas and nominal powers, is only counted, and `--nothing` lists it. An input without any `from` is not checked.
+What a person enters, such as areas and nominal powers, is only counted, and `--nothing` lists it. An input without any `from` is not checked.
 
 ### Buildings with data
 

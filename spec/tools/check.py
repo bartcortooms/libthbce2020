@@ -144,7 +144,7 @@ def conventional(component):
 
 
 def settled_gaps(component):
-    """A gap whose status says that something settles it is none: FORMAT.md, Gaps."""
+    """A gap whose status says that something settles it is none: PROCESS.md, Gaps."""
     return [f'{component.id}: the gap {name} calls itself settled: {reading["status"]}' for name, reading in (component.data.get('readings') or {}).items()
             if reading.get('kind') == 'gap' and re.search(r'(?i)\b(?<!not )settle[sd]?\b(?! in part)', str(reading.get('status')))]
 

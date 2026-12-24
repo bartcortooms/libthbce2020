@@ -2,9 +2,11 @@
 
 Places where Annexe III, as printed, contradicts itself, leaves something out, or can be read in more than one way. What the specification does there is our choice, not an official answer, unless the status says otherwise.
 
+**This list is long, and there will be problems that we have not found.** To find something, search for the name of a component, a page such as `p. 1105`, or an equation such as `Eq. 1773`. For the choices that matter most, read the [doubts](DOUBTS.md) instead.
+
 This file is written by `tools/issues.py` from the `readings` of the components that have a row in [STATUS.md](STATUS.md). Change the component, not this file. The reasons and the formulas of every option are in the component.
 
-**How far to trust this list.** On 24 December 2026 every claim here that the text is silent or wrong went to a reader who did not know our choice and searched the whole document for an answer. We had called 1196 places gaps and 261 errors. For 295 gaps (25 %) the text does answer the question, nearly always as we chose, and they now stand under unclear wording. 94 more are contradictions. Of the errors, 13 were no more than unclear wording and 14 were contradictions. Each claim had one reader, so some mistakes will be left.
+**How far to trust this list.** On 24 December 2026 every claim here that the text is silent or wrong went to an AI agent that did not know our choice and searched the whole document for an answer. We had called 1196 places gaps and 261 errors. For 295 gaps (25 %) the text does answer the question, nearly always as we chose, and they now stand under unclear wording. 94 more are contradictions. Of the errors, 13 were no more than unclear wording and 14 were contradictions. Each claim had one such reader, so some mistakes will be left.
 
 | Kind | Meaning | Found |
 | --- | --- | --- |

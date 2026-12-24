@@ -37,6 +37,19 @@ class Coverage(unittest.TestCase):
         self.assertIn('| 9.1 | Tank | 50–59 | 4 of 8 | [tank](components/tank.yaml) | 2 | 11 | 17 | By hand |', text)
         self.assertIn('**4 of 8 equation numbers', text)
 
+    def test_the_counts_of_the_checks(self):
+        row = '| [{}](components/{}.yaml) | 1 | {} | {} | {} | {} | {} |\n'
+        text = (row.format('tank', 'tank', 'One reader, 3 cases', 'Yes, then corrected', '0 of 12', 'Python, agrees', 'Has none')
+                + row.format('pipe', 'pipe', 'None. By hand', 'Yes', '2 of 9', 'No', 'Agrees'))
+        said = coverage.checked(text, {'draft'})
+        self.assertIn('**Read blind:** 1 of 2 components, all but pipe.', said)
+        self.assertIn('**Reviewed:** all 2 components.', said)
+        self.assertIn('every one in 1 components', said)
+        self.assertIn('**Implemented blind:** 1 of 2 components, all but pipe.', said)
+        self.assertIn('in `src/`:** 1 components', said)
+        self.assertIn('**Not finished:** draft.', said)
+        self.assertNotIn('Not finished', coverage.checked(text, set()))
+
     def test_the_page_decides_between_two_sheets(self):
         self.assertEqual({'pipe'}, coverage.placed(COMPONENTS, SHEETS)[0]['9.2', 10])
         self.assertEqual({'tank'}, coverage.placed(COMPONENTS, SHEETS)[0]['9.1', 10])
