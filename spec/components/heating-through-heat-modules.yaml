@@ -13,7 +13,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each shared network with such modules, after losses-of-the-heating-pipes. Then run heat-modules-for-heating-and-hot-water, which joins heating and hot water. All modules of the network are alike and are calculated together.
-  Describe the heating pipes and the pump behind the modules as a heating network of the group, in temperatures-of-the-heating-pipes and losses-of-the-heating-pipes. A pump that sits in the module belongs there too (pp. 1500 and 1521).
+  Describe the heating pipes and the pump behind the modules as a heating network of the group, in temperatures-of-the-heating-pipes and losses-of-the-heating-pipes. A pump that sits in the module belongs there too (pp. 1500 and 1521). An indirect module always has one (pp. 1483 and 1484).
   The page lists six kinds of control of the heating part (p. 1483). None has an equation of its own here: they are the kinds of flow and of departure temperature of that network. See the reading direct-modules-that-do-not-mix. A valve that only opens and closes is a network with intermittent flow.
   For modules that only make hot water do not run it.
   With indirect modules the default coefficients of p. 1512 give no result for a flat that needs less than about 5.5 kW while its heating runs. Enter the tested values of the heating exchanger. See the reading exchanger-too-small.

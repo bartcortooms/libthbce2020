@@ -16,7 +16,7 @@ summary: >
 how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once per machine, before the first hour, and give the results to cogeneration-unit.
-  It covers combustion engines, Stirling engines and micro-turbines that burn less than 70 kW of fuel and give less than 50 kW of electricity (p. 727). The page does not say on which heating value the 70 kW are, so nothing is refused for it here. Check it yourself: 50 kW of heat at 66 % already need 76 kW. Fuel cells are left out by the sheet.
+  It covers combustion engines, Stirling engines and micro-turbines that burn less than 70 kW of fuel and give less than 50 kW of electricity (p. 727). The page does not say on which heating value the 70 kW are, so nothing is refused for it here. Check it yourself: 50 kW of heat at 66 % already need 76 kW. Fuel cells are left out by the sheet, and so are machines that do not belong to the building.
   The machine is described at two loads: the engine alone at full load (chp100+sup0, here sup0), and the engine and its burner both at full load (chp100+sup100, here sup100). Without a burner only the first exists, and the results for sup100 are those for sup0.
   Efficiencies are in percent of the higher heating value (PCS), as Table 135 says (p. 729): 60 and not 0.60. That of the electricity is what the engine makes, for the fuel burnt. What the auxiliaries use is not taken off: it is counted apart.
   All powers are those of one machine, also if several equal ones work together.

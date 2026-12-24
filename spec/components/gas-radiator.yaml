@@ -19,7 +19,7 @@ how_to_use: >
   Q_fou goes back to generation-control as Q_fou_1 in the next hour. phi_vc and Q_cef_1_50 go to generation-totals. Q_cef_1_engen goes to energy-use-of-a-zone-or-building, as gas for heating. It is on the lower heating value (PCI).
   Efficiencies are in percent of the lower heating value here (Table 123, p. 712): 84 and not 0.84.
   P_ngen is the power of one appliance, and R_dim counts them. The default efficiency depends on the power of one, so do not add up their powers, as generation-control says for electric heaters. Q_req and the results in Wh are for all of them.
-  emitter-shares-with-a-stove finds which part of the heating falls to a gas stove.
+  emitter-shares-with-a-stove finds which part of the heating falls to a gas stove. Open fires and decorative appliances are excluded there (p. 535).
   Left out: gas water heaters, which are in gas-water-heater, and warm-air heaters (types 106 and 107), which are in warm-air-heater.
   Without hot water the whole hour is there for heating, so Rpuis_dispo of Eqs. 1137 and 1156 is 1 (p. 677).
 

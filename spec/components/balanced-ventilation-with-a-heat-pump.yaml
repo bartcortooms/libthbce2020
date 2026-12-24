@@ -17,7 +17,8 @@ how_to_use: >
   T_air_extrait_recalcule goes to heat-pump-air-source, with extracted air as source, and q_m_air_extrait_recalcule to heat-pump-extract-air-limit. That is for a machine entered as extracted air to fresh air. One entered with Sys_Thermo_Ch = 2, as behind an exchanger, has no such limit for heating: see the reading kinds-of-machine there.
   The heat pump itself is a machine from extracted air to fresh air if nothing stands between the rooms and the machine (Sys_Thermo_Ch = 3, p. 1705), also in the third arrangement. Behind an exchanger it is entered as a machine from outdoor air to room air (Sys_Thermo_Ch = 2, pp. 1705 and 1706), with values that heat-pump-of-a-ventilation-unit gives. Its values for cooling come from cooling-machine-of-a-ventilation-unit. The fans are counted here, so give the machine no fan power of its own (Pvent_gaine = 0).
   The powers of the fans for ventilation alone are not needed here. Page 1717 repeats their equation, and prints the power of the extract fan in the line for the supply fan (Eq. 3185). Sheet 6.3 has it right (Eq. 391, p. 360), and balanced-ventilation-of-a-dwelling uses that.
-  The emitter of the group blows warm air and has no fan of its own. Its networks are fictitious and lose nothing (p. 1704). If the measured control of its temperature is justified and not certified, its variation in time gets 0.5 K more (p. 1704).
+  The emitter of the group blows warm air and has no fan of its own. Its networks are fictitious and lose nothing (p. 1704). If the measured control of its temperature is justified and not certified, its variation in time gets 0.5 K more, and for cooling 0.5 K less (p. 1704). Without a measured value take the default of a control that can stop the heat completely. In space it has class B2 for heating and B for cooling.
+  The unit must be the base heating of the rooms, and not a backup (p. 1703). One control may serve 100 m² at most (p. 1702).
 
 indexes:
   group: { meaning: a group of rooms that the unit serves }
@@ -59,7 +60,7 @@ inputs:
   q_sou_modeCH_dep: { unit: m**3/h, meaning: air blown in through all inlets while the unit heats }
   q_rep_modeFR_dep: { unit: m**3/h, meaning: 'air drawn out while it cools. No effect for a unit that only heats, for example 0' }
   q_sou_modeFR_dep: { unit: m**3/h, meaning: air blown in while it cools. The same holds }
-  Pvent_rep_modeCH: { unit: W, meaning: 'power of the extract fan while the unit heats (Table 401, p. 1711), without the part that overcomes the resistance of the two coils of the heat pump. That part is in the tested power of the machine (pp. 1704 and 1705). The pages give an estimate for that part: volume flow in m³/s × pressure drop of the coil / 0.3' }
+  Pvent_rep_modeCH: { unit: W, meaning: 'power of the extract fan while the unit heats (Table 401, p. 1711), without the part that overcomes the resistance of the two coils of the heat pump. That part is in the tested power of the machine (pp. 1704 and 1705). The pages fix the power to enter: nominal volume flow while the unit heats, in m³/s, × external static pressure of the test, in Pa, / 0.3. See the reading fan-with-several-speeds' }
   Pvent_sou_modeCH: { unit: W, meaning: the same for the supply fan }
   Pvent_rep_modeFR: { unit: W, meaning: power of the extract fan while it cools. No effect for a unit that only heats }
   Pvent_sou_modeFR: { unit: W, meaning: the same for the supply fan }
@@ -202,6 +203,21 @@ equations:
 outputs: [id_ch, id_fr, Q_sys_ch_recalcule, Q_sys_fr_recalcule, T_air_souffle_recalcule, q_m_spec_souffle_recalcule, T_air_extrait_recalcule, q_m_air_extrait_recalcule, W_vent_recalcule, W_aux_v_gr_recalcule, rho_air_souffle_recalcule, theta_i_aval_eq]
 
 readings:
+  fan-with-several-speeds:
+    kind: gap
+    question: Which flows and fan powers hold for a unit whose fans have several speeds while it heats?
+    where: 'Page 1702, against configurations A and B on pp. 1704 and 1705'
+    options:
+      nominal-flow:
+        says: Those of the nominal flow for heating, in every hour.
+      flow-of-the-hour:
+        says: Those that belong to the load of the hour.
+        effect: elsewhere
+        in: caller
+    chosen: nominal-flow
+    because: >
+      Page 1702 lets the sheet cover fans with one speed and with several. The procedure on pp. 1704 and 1705 then has a constant flow while the unit heats, and defines q as the nominal volume flow of that mode. The inputs hold one flow for each mode. Against it, real fans turn slower at a small load.
+    status: No official answer known.
   open-bypass:
     kind: contradiction
     question: Does the exchanger work while its bypass is open, or while it is closed?

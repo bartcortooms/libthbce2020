@@ -17,8 +17,9 @@ how_to_use: >
   There, variations says what to enter for the variation in space and in time. With second, give both emitters the inputs for the variations of the second, with first those of the first, and with own each its own. Their other inputs, such as the convection and the loss behind them, stay their own.
 
   The three ways are these (pp. 536 to 539). base-and-backup: the first system always gives less than is needed, because its setpoint is lower, and the second is always used to reach the setpoint. backup-for-cold-weather: the first gives everything in mild weather, and the second helps when its power falls short.
-  alternating: the two never run at the same time. The first heats in cold weather and the second in mild weather, and the outdoor temperature decides. The shares are for the year, and the method uses them in every hour. The text has none for three systems in the same rooms.
+  alternating: the two never run at the same time. The first heats in cold weather and the second in mild weather, and the outdoor temperature decides. This is not the way in which heaters take turns by the load, in heater-that-takes-turns (p. 539). The shares are for the year, and the method uses them in every hour. The text has none for three systems in the same rooms.
 
+  A towel radiator with water and an electric element is two emitters, one for each energy (p. 538). It is one of the examples of backup-for-cold-weather. List it apart from the other emitters, also if the same heater warms their water.
   It does not cover air units without ducts in houses, nor wood or gas stoves in houses (p. 536). In a flat it holds for an air unit without ducts that shares its rooms with another heater: see the reading air-unit-without-ducts, and emitter-shares-with-an-air-unit and emitter-shares-with-a-stove. We found no such rule in the 2012 method.
 
 constants:

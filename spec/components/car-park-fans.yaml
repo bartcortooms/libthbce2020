@@ -15,7 +15,7 @@ how_to_use: >
   A car park that serves homes, offices and shops counts as one car park for each of these uses (p. 1323). Give each space to its use. If that is not known, share the spaces by reference area.
   Npl counts each space for a car as 1, each space for a motorcycle as 0.33 and each space for a bicycle as 0, and is rounded up (p. 1323). See the reading rounding-up. Round before you give Npl: the component does not. See also less-than-one-space. After sharing it over uses it need not be whole.
   The defaults of Eq. 2326 come as a set. If only some of the numbers are known, no rule says what to do. Figure 211 (p. 1332) asks for them in two groups: Pvent600 for homes, the four others for the rest.
-  An open car park, and one without fans, uses nothing here. Type is the same for the light (p. 1321). For a car park with a roof and open sides, give int without fans: ext means that the whole sky is visible (p. 1327). The auxiliary devices of the fans are not counted (p. 1318).
+  An open car park, and one without fans, uses nothing here. Type is the same for the light (p. 1321). For a car park with a roof and open sides, give int without fans: ext means that the whole sky is visible (p. 1327). The auxiliary devices of the fans are not counted (p. 1318). Outside homes neither is the electricity at rest nor the wind that airs the car park (p. 1319).
   Give Typeusage to car-park-light.
   Table 320 lists the total of the year too, Event (Eq. 2346). It is in yearly-energy-of-a-car-park.
   Th-BCE 2012 has no sheet on this: a search of its text for car parks finds only their light, in two lists of lighting that it leaves out (pp. 19 and 480 of its PDF). So no reading here has an in_2012.

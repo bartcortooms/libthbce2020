@@ -11,7 +11,7 @@ summary: >
   This component turns the floor areas into those shares, and checks whether the unit is powerful enough to count beyond its own room.
 how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
-  Run it once per home, that is a house or a flat (p. 530). If a group has several homes, see the reading several-homes-in-one-group. Nothing here changes during the year. The results are the inputs Rat_s_ch and Rat_t_ch of equivalent-emitter-of-a-group. List there, each with its two shares, those that exist:
+  An air unit without ducts stirs or blows the air of one room and follows the temperature of that room (p. 530). Run it once per home, that is a house or a flat (p. 530). If a group has several homes, see the reading several-homes-in-one-group. Nothing here changes during the year. The results are the inputs Rat_s_ch and Rat_t_ch of equivalent-emitter-of-a-group. List there, each with its two shares, those that exist:
   the unit (Rat_s_air, Rat_t_air: see the reading unit-in-two-lines), the other emitter in part B (Rat_s_B, Rat_t_autre_B), the emitter of the bathrooms (Rat_s_SDB, 1) and that of the remaining rooms (Rat_s_hors, 1).
   If different emitters heat different rooms of one part, divide its Rat_s among them by floor area, as the definition of Rat_s on p. 531 asks. Every emitter keeps its own variation in space and in time. Where there are only connections for later heaters, take the default variation in time (p. 532), which is temporal_source default there.
 

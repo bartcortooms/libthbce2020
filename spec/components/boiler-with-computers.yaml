@@ -15,7 +15,7 @@ how_to_use: >
   Run it once per hour for each tank, for all the equal boilers that warm this tank together. It is for the boiler QB1 of the maker Qarnot Computing only, for hot water shared by a building and never for the rooms (p. 1672). For the same boiler in a hot water loop see loop-heater-with-computers.
   It is the main heater of the tank. tank-thermostat gives the heat that is asked, and exchanger-of-a-tank-heater the temperature, also for a boiler connected by pipes. Give the nominal power there as P_max, in W, for one boiler.
   Then Q_fou_ecs goes into the tank with tank-zones, or with tank-warmed-through-pipes for a boiler connected by pipes, and Q_cons goes to tank-totals. Q_cef_3_50 is the same electricity for one tank. tank-totals counts it, so do not add it again.
-  The boiler gives only the base (p. 1671). The backup heater is a component of its own, for example joule-generator.
+  The boiler gives only the base and must have a backup heater (p. 1671). That heater is a component of its own, for example joule-generator.
   The boiler loses no heat to the rooms: the page says that the heat of the router and the boards is not recovered (p. 1674), and names no other loss.
   W_non_compte is electricity that no result of the method contains. It is shown so that the balance can be followed. Do not add it to anything.
   The equations have one temperature for all boilers. We keep that also for boilers in a row, one behind the other, although each would warm the water for the next.

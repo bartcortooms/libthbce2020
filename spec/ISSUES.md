@@ -10,7 +10,7 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 235 |
 | Contradictions | Two places in the text disagree | 1013 |
-| Gaps | The text does not say what to do, or leaves something undefined | 891 |
+| Gaps | The text does not say what to do, or leaves something undefined | 893 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 840 |
 
 ## Errors
@@ -13133,6 +13133,15 @@ In 2012: We found no such sentence.
 
 Status: No official answer known. Read on the same page.
 
+### Which flows and fan powers hold for a unit whose fans have several speeds while it heats?
+
+[Air of a ventilation unit with a heat pump, after the demand of the hour is known](components/balanced-ventilation-with-a-heat-pump.yaml), `fan-with-several-speeds` · Page 1702, against configurations A and B on pp. 1704 and 1705
+
+- `nominal-flow` **(chosen)**: Those of the nominal flow for heating, in every hour.
+- `flow-of-the-hour`: Those that belong to the load of the hour.
+
+Status: No official answer known.
+
 ### What do the equations give for a group that the unit only supplies, or only extracts from?
 
 [Air of a ventilation unit with a heat pump, after the demand of the hour is known](components/balanced-ventilation-with-a-heat-pump.yaml), `group-without-air` · Eq. 3224, p. 1723, and Eq. 3237, p. 1725
@@ -16518,6 +16527,15 @@ Status: No official answer known. The formula is ours.
 - `not-at-all`: Not at all. The section would then hold only for exchangers inside one group.
 
 Status: No official answer known.
+
+### When does a unit with stronger ventilation in summer blow more air because of the duct?
+
+[Outdoor air that passes through a buried duct](components/ground-duct.yaml), `stronger-ventilation-with-the-duct` · Page 432, against sheet 6.12, pp. 466 to 468, and Eq. 419, p. 365
+
+- `by-its-own-rule`: When the rule for stronger ventilation says so. The duct does not start it.
+- `whenever-the-duct-is-used` **(chosen)**: In every hour outside the heating season in which the air passes the duct (I_activation_PC is 1), besides the hours of its own rule. Your caller gives the larger flow.
+
+Status: No official answer known. No effect without stronger ventilation in step with the duct.
 
 ### What does the duct give in an hour in which no unit takes air?
 

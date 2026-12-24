@@ -14,6 +14,7 @@ how_to_use: >
   Run it once per use and per hour, after gas-engine-heat-pump-at-full-load. gas-engine-heat-pump-part-load-data gives its fixed data once a year.
   Q_cons is gas on the lower heating value, as for boilers. This sheet does not name the heating value, so enter a GUE of the same kind. For a machine that heats and cools see the reading rest-of-a-reversible-machine. The electricity is apart, in W_aux_pro and in Q_cef_1_50 or Q_cef_2_50, which is W_aux_pro again: count it once. It contains the fans of the indoor units and the pump for hot water.
   phi_rejet goes to the component of the source, for the next hour. Backup heaters take Q_rest.
+  A machine that warms the air of the rooms brings the refrigerant to them itself (p. 890), so its networks are without water: id_type air, no pipes and no pump.
   Q_ecs is there for the hot-water tank in the next hour (p. 911). See the reading who-takes-the-heat.
 
 constants:

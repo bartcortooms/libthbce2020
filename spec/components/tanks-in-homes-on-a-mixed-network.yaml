@@ -13,7 +13,7 @@ summary: >
   This component gives the number of charges per day, the length and the pump of that loop, and the size and the losses of that tank.
 how_often: { is: once, because: 'Ours. It needs the weather of the whole year, and hours use the results' }
 how_to_use: >
-  Run it once per network, before the hourly calculation. It needs the outdoor temperature of all hours of the year. Test cases have far fewer hours.
+  It is for collective housing only (p. 1693). Run it once per network, before the hourly calculation. It needs the outdoor temperature of all hours of the year. Test cases have far fewer hours.
   Then calculate the building with two generations (pp. 1695 and 1696), each with its own shared network.
   The first generation is for the rooms. It stands outside the heated volume and has the real boiler, without a tank. Its shared heating pipes, in pipes-between-groups and losses-of-the-shared-heating-pipes, have the real
   lengths L_vc_LOGIX and L_hvc_LOGIX, the real losses per metre U_vc_LOGIX and U_hvc_LOGIX, and the power Pcirc_LOGIX and the kind of the real pump. It has no hot water pipes.
@@ -64,7 +64,7 @@ inputs:
   Nb_LOGIX: { unit: '1', meaning: 'number of substations with a tank, one in each home (p. 1695)' }
   V_LOGIX: { unit: L, meaning: 'volume of the tank of one home (p. 1695), 80 or 120 litres (p. 1693). See the reading tanks-of-two-sizes' }
   UA_LOGIX: { unit: W/K, meaning: 'loss coefficient of the tank of one home (p. 1695)' }
-  L_vc_LOGIX: { unit: m, from: pipes-inside-or-outside.L_vc, run: shared-heating, meaning: 'length of the shared pipes inside the heated volume, from the boiler room to the last substation (p. 1695), there and back together: the formulas take half of it for each way' }
+  L_vc_LOGIX: { unit: m, from: pipes-inside-or-outside.L_vc, run: shared-heating, meaning: 'length of the shared pipes inside the heated volume, from the boiler room to the last substation, with the branches to all the tanks (p. 1695), there and back together: the formulas take half of it for each way' }
   L_hvc_LOGIX: { unit: m, from: pipes-inside-or-outside.L_hvc, run: shared-heating, meaning: the same outside the heated volume }
   U_vc_LOGIX: { unit: W/(m*K), meaning: 'heat that one metre of these pipes loses per kelvin inside the heated volume (p. 1694)' }
   U_hvc_LOGIX: { unit: W/(m*K), meaning: 'the same outside the heated volume. Without pipes there it has no effect. Give any number above 0 then' }

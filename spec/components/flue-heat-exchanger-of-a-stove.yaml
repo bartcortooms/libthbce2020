@@ -11,7 +11,7 @@ summary: >
   This component finds the power of that heater, the part of the heating that it takes over from the other heaters, and the electricity of its fan. It turns them into data for the ordinary calculation of heating.
 how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
-  Run it once per house, after emitter-shares-with-a-stove, before the calculation of energy use (Th-C). It is only for the exchangers of the maker Poujoulat, in a house with a wood stove of 3 to 12 kW (pp. 1417 and 1418). The Bbio has emitters by convention (p. 513). The house is one group (p. 1422).
+  Run it once per house, after emitter-shares-with-a-stove, before the calculation of energy use (Th-C). It is only for the exchangers of the maker Poujoulat, in a house, not a flat, with a wood stove of 3 to 12 kW (pp. 1417 and 1418). The fan must have an electronic motor that keeps the flow constant, with alliance that of the balanced ventilation. Under an unused attic all ducts must be insulated (p. 1419). The Bbio has emitters by convention (p. 513). The house is one group (p. 1422).
 
   1. The stove itself is calculated as without the exchanger (p. 1419): emitter-shares-with-a-stove gives its shares, and wood-stove its wood.
   2. The exchanger is a second generation with one heater of type 403, a wood stove, for heating only (p. 1420). Run wood-stove a second time for it, with P_ngen, eta_H_sys_n, P_aux_vent and R_dim from here.

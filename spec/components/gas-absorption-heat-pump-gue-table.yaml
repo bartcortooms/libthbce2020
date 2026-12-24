@@ -16,7 +16,7 @@ summary: >
   One cell of the table, the pivot, is always filled. This component corrects the values that were entered, according to their proof, and completes all other cells with printed coefficients.
 how_often: { is: once, page: 828 }
 how_to_use: >
-  Run it once per machine and per use, before the first hour of the year. A machine that heats rooms and makes hot water has a table for each, and so has one that also cools.
+  Run it once per machine and per use, before the first hour of the year. A machine that heats rooms and makes hot water has a table for each, and so has one that also cools. The machines work with water. Heating by a machine that is made to cool first is not in the sheet: p. 822 leaves it to a separate approval (« titre V »).
   The gas and the electricity of the same cells are in gas-absorption-heat-pump-power-tables. The table goes to gas-absorption-heat-pump-at-full-load. Machines with a gas engine are on another sheet (8.25), and electric ones in heat-pump-performance-table.
   Give all rows of the printed table, also the empty ones. Lists have one value for each row, in the same order everywhere.
 indexes: { row: downstream temperatures of the table }

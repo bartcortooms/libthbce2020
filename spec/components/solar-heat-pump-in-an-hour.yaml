@@ -11,7 +11,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   In every hour, first loop-of-unglazed-collectors. Then for hot water, if the machine makes it: heat-pump-at-full-load with the temperatures of the hot water, and this component, run hot-water. Then for the rooms, if the machine heats them: the same two, run heating, with what is left of the hour.
-  The machine always warms a tank for the hot water, as its main heater (p. 1543). exchanger-of-a-tank-heater has the order of the hour around the tank. Q_fou goes to tank-zones, and Q_elec to tank-totals as Q_cons. The tank may ask up to 55 °C, and the machine warms it to theta_cons only: a backup in the tank, in a second one or behind it does the rest.
+  The machine always warms a tank for the hot water, as its main heater (p. 1543). exchanger-of-a-tank-heater has the order of the hour around the tank. Q_fou goes to tank-zones, and Q_elec to tank-totals as Q_cons. The tank may ask up to 55 °C, and the machine warms it to theta_cons only: a backup in the tank, in a second one or behind it does the rest. There must be one (p. 1543).
   The machine stands before the backup heater of the rooms (p. 1542), as the first of a cascade.
   heat-pump-in-an-hour and heat-pump-hot-water-before-heating are not for this machine. They differ in the setpoint of the hot water, in the losses of the starts, which count here for hot water too, in the power at rest and in the pumps. Do not calculate heat-pump-source-pumps for this machine: its two pumps are counted here. A store in two parts has two-part-store-heat-pump.
 

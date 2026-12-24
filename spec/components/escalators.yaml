@@ -47,7 +47,7 @@ tables:
 inputs:
   Slowspeed: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether the machines slow down when nobody rides. The page has 1 and 0' }
   ScVeille: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether the standby is known. The page has 1 and 0' }
-  Pnoload_m: { unit: W, meaning: 'power of all machines that go up, empty and at nominal speed, with their controls and light. Not used if they slow down' }
+  Pnoload_m: { unit: W, meaning: 'power of all machines that go up, empty and at nominal speed, with their controls, light, displays and sensors (p. 1309). Not used if they slow down' }
   Pnoload_d: { unit: W, meaning: the same for those that go down }
   Pslowspeed_m: { unit: W, meaning: 'power of all machines that go up, empty and at low speed. Used only if Slowspeed is yes. See the reading slow-speed-by-direction' }
   Pslowspeed_d: { unit: W, meaning: the same for those that go down }

@@ -21,6 +21,7 @@ how_to_use: >
   keeps the real outdoor temperature.
   In each hour, first do the run flow-of-the-previous-hour. A unit that just blows air in uses its result, if no balanced unit shares the duct. A balanced unit uses it to find its flow, and then takes theta_an of the run flow-of-this-hour for all that follows. If both kinds share the duct, both take that second result. See the readings
   flow-of-which-hour and several-units.
+  In summer the duct can start stronger ventilation: see the reading stronger-ventilation-with-the-duct. In the heating season the unit keeps its normal flow (p. 432).
   For a duct without a bypass see the reading duct-without-a-bypass, which says what to give. For its electricity see the reading fan-of-the-duct.
   The water loop of sheet 6.9 is in ground-water-loop. Table 69 also lists the season of cooling and a class of altitude, which no formula of the sheet uses.
 
@@ -99,6 +100,27 @@ equations:
 outputs: [theta_an, theta_air_out_PC, theta_air_out_actif, I_activation_PC, I_climatique, m_air_out_PC, omega_air_out_PC]
 
 readings:
+  stronger-ventilation-with-the-duct:
+    kind: gap
+    question: When does a unit with stronger ventilation in summer blow more air because of the duct?
+    where: Page 432, against sheet 6.12, pp. 466 to 468, and Eq. 419, p. 365
+    options:
+      by-its-own-rule:
+        says: When the rule for stronger ventilation says so. The duct does not start it.
+        effect: elsewhere
+        in: caller
+      whenever-the-duct-is-used:
+        says: In every hour outside the heating season in which the air passes the duct (I_activation_PC is 1), besides the hours of its own rule. Your caller gives the larger flow.
+    chosen: whenever-the-duct-is-used
+    because: >
+      Reason A. Page 432 says that some units have stronger ventilation in step with the duct, and that the flows and the fan powers of stronger ventilation then apply. Page 440 says the same of a water loop, in the same words, and the reading stronger-ventilation-with-the-pump of ground-water-loop chooses the same.
+      Against it, no equation does this. The tables on pp. 347 and 402 have a choice for it with a water loop and none with a duct.
+    status: No official answer known. No effect without stronger ventilation in step with the duct.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: by-its-own-rule
+      against: 'Eqs. 419 (p. 365), 775 (p. 468) and 779 (p. 469) apply the larger flow and power only with the mark of Eq. 766, which does not look at the duct.'
   seconds-or-hours:
     kind: error
     question: Does Eq. 726 multiply the volume flow by 3600?

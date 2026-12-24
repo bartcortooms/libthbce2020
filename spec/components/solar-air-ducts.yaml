@@ -11,6 +11,7 @@ summary: >
 how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once per house. H_col and H_souf go to solar-air-flow-search, which turns them into a loss of temperature with Eq. 3295, once for the duct of each column and once for the duct behind the box (p. 1772). The leaks q_pertes have no further use: see the reading leaks of solar-air-heat-and-fan.
+  The box with the fan must stand inside the building (p. 1759). Under an unused attic all ducts must be insulated (p. 1758).
   The sheet refers to chapter 6.4 and Table 60 of the method. Those were their numbers in an older edition: the calculation of the ducts is now in sheet 6.3 (pp. 360 and 385), and the leaks of ducts are in Table 59 (p. 339).
   The three equations for the heat loss are printed for the supply duct. We use them for the ducts of the columns too, because p. 1772 asks for the loss twice and gives no other formulas.
 

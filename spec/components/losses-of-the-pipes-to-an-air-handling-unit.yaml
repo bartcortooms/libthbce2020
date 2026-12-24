@@ -45,7 +45,7 @@ inputs:
   L_hvc: { unit: m, from: pipes-inside-or-outside, run: { pipes-inside-or-outside: { shared-heating: air-unit-pipes-that-heat, shared-cooling: air-unit-pipes-that-cool } }, meaning: the same outside the heated volume }
   U_moyen_vc: { unit: W/(m*K), meaning: 'average heat loss of these pipes per metre inside the heated volume, printed Umoyen_vc_ch or Umoyen_vc_fr' }
   U_moyen_hvc: { unit: W/(m*K), meaning: 'the same outside the heated volume' }
-  P_aux: { unit: W, meaning: 'electric power of the pump of these pipes, printed Paux_ch or Paux_fr' }
+  P_aux: { unit: W, meaning: 'electric power of the pump of these pipes, printed Paux_ch or Paux_fr. With a heat pump or an electric cooler: if its test counts the part for its own exchanger, enter only the part for the pipes, otherwise the whole (p. 913)' }
 
 equations:
   Mod_p: { unit: '1', basis: '§8.8.3.1, p. 585: without pipes there are no losses', is: "Mod_pertes if id_type == 'water' else 0", meaning: 'Mod_pertes, or 0 without pipes. The name is ours' }

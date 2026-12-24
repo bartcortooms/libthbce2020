@@ -50,7 +50,7 @@ inputs:
   Typeusage: { unit: '1', from: car-park-fans, meaning: 'kind of car park: 0 offices, 1 shops, 2 homes. Page 1327 looks for the table of uses in Table 322, but it is on pp. 1319 and 1320' }
   Npl: { unit: '1', meaning: 'number of parking spaces, as in car-park-fans' }
   par_defaut: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether the power of the light is not known and takes its default. Figure 211 (p. 1332) asks this. The name is ours' }
-  Pecins_saisi: { unit: W, meaning: 'power of all light in the car park, with ramps and paths. Not used with the default. The name is ours: the page has Pecins' }
+  Pecins_saisi: { unit: W, meaning: 'power of all light in the car park, with ramps and paths. It is the full power: dimming does not count (p. 1327). Not used with the default. The name is ours: the page has Pecins' }
   Ex: { unit: '1', meaning: '0 if the light goes off when the car park is closed, 1 if it stays on. The page calls it extinction, but 1 is no' }
   NbjO: { unit: '1', meaning: '1 on a day on which the car park is open, otherwise 0. See the reading days-that-are-closed' }
   jsem: { unit: '1', from: legal-time, meaning: 'day of the week in legal time, 1 for Monday to 7 for Sunday' }

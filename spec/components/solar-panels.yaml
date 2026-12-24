@@ -17,6 +17,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each set of equal panels that share one inverter, one slope and one direction (§12.2, p. 1343). Then give P_PV, N and Pc to solar-inverter.
+  The sheets are for panels that are connected to the grid (p. 1340).
   Sheet 16.22 (pp. 1818 to 1824) prints the same formulas for the panels of a water heater, with other numbers. Those panels have no inverter: run this component for them alone, and give P_PV to water-heater-on-solar-panels and to nothing else.
   First run sun-and-sky-on-a-surface with the slope and the direction of the panels, beta and alpha in degrees, and an albedo of 0.2 (Table 326, p. 1344).
   Then run shading-by-horizon and shading-by-masks for the distant masks. Fins and overhangs do not apply to collectors (p. 34), so give them a depth of 0.

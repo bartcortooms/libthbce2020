@@ -15,6 +15,7 @@ summary: >
   When the home needs cold while the unit makes hot water, the hot-water heat pump takes its heat from the air for the rooms. That cold comes without extra electricity.
 how_often: { is: hour }
 how_to_use: >
+  The unit is for homes only, with cooling, of category CE1 (p. 1736).
   Run it once per hour and per service, in this order: hot water, cooling, heating (the figures number them 1, 2 and 3, pp. 1743, 1748 and 1753). It takes the place of heat-pump-hot-water-before-heating and heat-pump-in-an-hour, whose formulas differ: see the readings load-after-hot-water and power-at-rest-while-it-makes-hot-water.
   First come heat-pump-at-full-load for the same service, and for hot water compact-unit-air-for-hot-water. The table for hot water is dhw-outdoor of heat-pump-performance-table: Tables 404 to 407 have its numbers. Those for heating and cooling come from the tests of the unit through heat-pump-of-a-ventilation-unit and cooling-machine-of-a-ventilation-unit, which say where to enter their results. The tables for water that the sheet prints for the rooms are not used: see the reading tables-for-the-rooms.
   heat-pump-part-load-data gives the fixed data, once per service. W_aux_0 comes from its run for heating, with yes for several_uses. For hot water it refuses that word, so run it as for a machine with one use and take only D_eq, D_fou0, LRcontmin_util and Ccp_util: see the reading part-load-for-hot-water.

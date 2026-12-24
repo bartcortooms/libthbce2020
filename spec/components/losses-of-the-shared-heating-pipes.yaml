@@ -51,7 +51,7 @@ inputs:
     unit: choice
     one_of: [none, constant-speed, constant-pressure, reduced-pressure]
     meaning: 'pump of the shared pipes (Table 99, p. 590): none (0), constant speed (1), variable speed that keeps the pressure difference constant (2), variable speed that lowers it (3)'
-  P_aux_ch: { unit: W, meaning: 'electric power of the pump of the shared pipes. No effect with none' }
+  P_aux_ch: { unit: W, meaning: 'electric power of the pump of the shared pipes. With a heat pump or an electric cooler: if its test counts the part for its own exchanger, enter only the part for the pipes, otherwise the whole (p. 913). No effect with none' }
 
 equations:
   Q_sys_ds_req_ch: { unit: Wh, eq: '889', page: 593, is: 'sum_over(ds, Q_sys_ch_ds)', meaning: 'heat that all networks of the groups ask for, the same as in pipes-between-groups' }

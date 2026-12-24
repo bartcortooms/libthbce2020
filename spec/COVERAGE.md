@@ -45,7 +45,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 6.5 | Fans for extraction or supply only (*simple flux*) | 400–410 | 41 of 45 | [coil-of-a-ground-water-loop](components/coil-of-a-ground-water-loop.yaml), [extract-fan](components/extract-fan.yaml), [supply-fan](components/supply-fan.yaml) | 4 | – | – | Fan power in other uses than homes (636–639), and a water loop in the ground (628–635, 659–661). |
 | 6.6 | Natural and hybrid ventilation through ducts | 411–428 | 42 of 42 | [natural-and-hybrid-ventilation](components/natural-and-hybrid-ventilation.yaml), [natural-draught-in-a-duct](components/natural-draught-in-a-duct.yaml) | – | – | – | The components are written for homes. |
 | 6.7 | Ventilation by opening windows | 429–431 | 4 of 4 | [ventilation-by-opening-windows](components/ventilation-by-opening-windows.yaml) | – | – | – | – |
-| 6.8 | Air duct in the ground (*puits climatique*) | 432–439 | 13 of 13 | [ground-duct](components/ground-duct.yaml), [ground-temperature](components/ground-temperature.yaml), [outdoor-temperatures-of-the-year](components/outdoor-temperatures-of-the-year.yaml) | – | – | – | Not the duct in step with a water loop. |
+| 6.8 | Air duct in the ground (*puits climatique*) | 432–439 | 13 of 13 | [ground-duct](components/ground-duct.yaml), [ground-temperature](components/ground-temperature.yaml), [outdoor-temperatures-of-the-year](components/outdoor-temperatures-of-the-year.yaml) | – | – | – | – |
 | 6.9 | Water loop in the ground for fresh air (*puits hydraulique*) | 440–448 | 18 of 18 | [ground-water-loop](components/ground-water-loop.yaml) | – | – | – | Units that heat or cool with their air use it only by a text. |
 | 6.10 | Bypass of the air duct in the ground | 449–453 | 3 of 3 | [ground-duct-bypass-by-indoor-air](components/ground-duct-bypass-by-indoor-air.yaml) | – | – | – | – |
 | 6.11 | Assembly of the air duct in the ground | 454–460 | 5 of 5 | [ground-duct](components/ground-duct.yaml), [ground-duct-bypass-by-indoor-air](components/ground-duct-bypass-by-indoor-air.yaml) | – | – | – | – |
@@ -155,13 +155,32 @@ These parts have no calculation of their own:
 - 2.1 (pp. 17–27): describes the conventional use of buildings.
 - 5.1, 5.2, 5.7, 5.8 and 5.15 (pp. 98–107, 161–178 and 281–283): how sheets are joined.
 - 8.6 and 8.14 (pp. 562–568 and 626–631): how sheets are joined.
-- 9.1 to 9.4 (pp. 1019–1041): how the sheets of four kinds of hot water production are joined.
+- 9.1 to 9.4 (pp. 1019–1041): how the sheets of four kinds of hot water production are joined. The control of the generation stays that of sheet 8.17 (p. 1037).
 - 12.1 and 12.2 (pp. 1340–1345): how panels and inverters are joined. solar-panels reads them too.
 - 14 and 15 (pp. 1407–1409): the glossary, and where to find the timetables.
 
 Sheets 4.2 to 4.4 (pp. 64–70) print no equation, but rules that decide on results: [contact-between-dwellings](components/contact-between-dwellings.yaml) says which homes are one building, [kind-of-residential-building](components/kind-of-residential-building.yaml) tells a house from collective housing, and [extension-of-a-building](components/extension-of-a-building.yaml) says what counts as an extension.
+Two things there are not covered. The maximum values of a building with several uses are weighted by the floor areas of its zones (p. 65): those values stand in the arrêté and not in the Annexe. And two steps of §4.3.3 (p. 69) are left to the person who describes the building: which parts the regulation leaves out (step 2), and which type of room stands in for one that is not on the list, namely the one with the nearest internal gains (step 4).
 
 Three components come from other texts: [unheated-space-factor](components/unheated-space-factor.yaml) and [unheated-space-factor-default](components/unheated-space-factor-default.yaml) from the Règles Th-Bat, and [greenhouse-gas-of-energy](components/greenhouse-gas-of-energy.yaml) from Annexe II.
+
+## Rules in words
+
+The introductions and limits of use of all sheets of parts 6 to 16 were read from the first sentence to the table of symbols, on 24 December 2026. What changes a result, refuses a building or chooses a sheet stands in the components. These rules do not, because they change no number here:
+
+- 6.12 (p. 461): with a timer alone, flow and hours are to be chosen on the safe side.
+- 7.1 (p. 474): below 20 W/m² a sales area needs extra light. No formula uses it.
+- 8.3 (p. 543): moisture that the walls and furniture store is neglected, as water-balance-of-a-group does.
+- 8.32 (p. 989): fans must hang where they are no danger to people.
+- 10.3 (p. 1318): the two kinds of car park follow the arrêté of 31 January 1986 and the instruction of 3 March 1975.
+- 12.1 (p. 1340): the text speaks of panels on the building. Eq. 2525 (p. 1393) also counts those on the plot.
+- 16.1 (p. 1411, Table 343): the least number of slots for the width of the glass.
+- 16.2 and 16.20 (pp. 1419, 1758 and 1759): diameter, fire class and temperature range of the ducts, the slope of the panels, a valve for excess pressure and an outlet in the roof.
+- 16.2 (p. 1418): the least flow of each room while the sun warms the air, and the place of the electric heater in the duct.
+- 16.8 and 16.9 (pp. 1482, 1488, 1526 and 1530): modules have a thermostat that notices the flow, and the hot water pipes of a group hang on one shared network.
+- 16.13 (p. 1606): the machine may take its electricity from a small cogeneration unit. No equation follows it.
+- 16.18 (pp. 1702 and 1703): the tests follow NF EN 13141-7 and EN 14511-4.
+- 16.3, 16.10, 16.12, 16.15, 16.16, 16.21 and 16.24: any building, climate or altitude.
 
 ## How many equations
 
@@ -187,4 +206,4 @@ The order is our estimate of how often houses and flats have it. It does not com
 
 1. **A year with several zones.** [YEAR.md](YEAR.md) joins the components for one zone, with one group or two, also with a machine that cools or with a buffer tank.
 2. **A second tank for the backup** in a block of flats with technical water (9.12).
-3. **Other systems:** machines that heat and cool at once (8.16) and most of part 16.
+3. **Other systems:** most of part 16.
