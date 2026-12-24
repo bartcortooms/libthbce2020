@@ -149,7 +149,8 @@ export type NeedCurves = Record<
   | 'coolTo'
   | 'heatOn'
   | 'coolOn'
-  | 'opening',
+  | 'opening'
+  | 'shut',
   Series
 >
 export type SummerCurves = Record<
@@ -166,7 +167,8 @@ export type SummerCurves = Record<
   | 'walls'
   | 'mass'
   | 'rolling'
-  | 'drift',
+  | 'drift'
+  | 'shut',
   Series
 >
 /** A use that a house never has from a carrier has no curve. */

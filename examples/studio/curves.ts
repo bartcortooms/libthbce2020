@@ -5,6 +5,16 @@ import type { Curves, EnergyCurves, NeedCurves, Series, SummerCurves, Use } from
 import type { BbioGroupHour, BbioHour, EnergyHour, HourlyResults } from '../../dist/index.js'
 
 const curve = <Row>(rows: readonly Row[], read: (row: Row) => number): Series => Float32Array.from(rows, read)
+/** The part of the glazing behind a closed shutter, from 0 to 1. A window without one counts as open. */
+function shutOf(bays: readonly { areaM2: number; shade?: { rprot: number } }[]) {
+  let all = 0,
+    shut = 0
+  for (const { areaM2, shade } of bays) {
+    all += areaM2
+    shut += areaM2 * (shade?.rprot ?? 0)
+  }
+  return all ? shut / all : 0
+}
 /** What an hour spent on each post of the method. */
 type Post = keyof EnergyHour['importedWh']
 type Posts = Readonly<Partial<Record<Post, number>>>
@@ -69,7 +79,8 @@ export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' |
       coolTo: b(r => r.coolingSetpointC),
       heatOn: b(r => (r.heatingAuthorized ? 1 : 0)),
       coolOn: b(r => (r.coolingAuthorized ? 1 : 0)),
-      opening: b(r => r.bays.reduce((area, bay) => area + (bay.opening?.actualM2 ?? 0), 0))
+      opening: b(r => r.bays.reduce((area, bay) => area + (bay.opening?.actualM2 ?? 0), 0)),
+      shut: b(r => shutOf(r.bays))
     }
   }
   if (comfort.length)
@@ -87,7 +98,8 @@ export function curvesOf({ bbio, comfort, energy }: Pick<HourlyResults, 'bbio' |
       walls: curve(comfort, r => r.end.radiantC),
       mass: curve(comfort, r => r.end.massC),
       rolling: curve(comfort, r => r.rollingOutdoorC),
-      drift: curve(comfort, r => r.operativeDriftK)
+      drift: curve(comfort, r => r.operativeDriftK),
+      shut: curve(comfort, r => shutOf(r.bays))
     }
   if (energy.length) {
     const [first] = energy as [EnergyHour],

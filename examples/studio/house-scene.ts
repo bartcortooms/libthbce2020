@@ -24,17 +24,17 @@ interface Side {
 export const elevation = (30 * Math.PI) / 180,
   sinE = Math.sin(elevation),
   cosE = Math.cos(elevation)
-const PLINTH = 0.4,
+export const PLINTH = 0.4,
   PLINTH_DEPTH = 0.3 // ground slab: margin beyond the walls and visible thickness
 export const EAVES = 0.4,
   VERGE = 0.3,
   SLAB = 0.24 // roof overhang at the eaves and gable ends, roof thickness
-const REVEAL = 0.2 // window set back from the wall face
+export const REVEAL = 0.2 // window set back from the wall face
 const SHUTTER = 0.3 // the part of a roller shutter that is always seen, under the lintel
 const LIGHT = [-0.82, -0.57] // in the view plan, towards the light: from the front left
 const CAST = [0.38, 0.2] // ground shadow offset per metre of height, in the view plan
 
-function polygonArea(points: Point[]) {
+export function polygonArea(points: Point[]) {
   let area = 0
   for (let i = 0; i < points.length; i++) {
     const [x1, y1] = points[i],
@@ -63,7 +63,7 @@ const lerp = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 
 /** Outward unit normal of edge a→b for a polygon of the given orientation (1 counter-clockwise). */
-function normal(a: Point, b: Point, orient: number): Point {
+export function normal(a: Point, b: Point, orient: number): Point {
   const dx = b[0] - a[0],
     dy = b[1] - a[1],
     length = Math.hypot(dx, dy) || 1
@@ -71,7 +71,7 @@ function normal(a: Point, b: Point, orient: number): Point {
 }
 
 /** Grow a polygon by a distance with mitred corners. */
-function offset(points: Point[], distance: number, orient: number) {
+export function offset(points: Point[], distance: number, orient: number) {
   return points.map((p, i): Point => {
     const prev = points[(i + points.length - 1) % points.length],
       next = points[(i + 1) % points.length]
@@ -125,7 +125,7 @@ export const path = (points: Point[]) => 'M' + points.map(p => p[0].toFixed(3) +
 const line = (points: Point[]) => 'M' + points.map(p => p[0].toFixed(3) + ' ' + p[1].toFixed(3)).join('L')
 
 /** One plane of the roof over an L, or a free gable, as corners on the drawing. */
-interface Plane {
+export interface Plane {
   corners: Corner[]
   /** The way down, in plan. A gable has none: it faces the way of its wing. */
   down?: Point
@@ -136,7 +136,7 @@ interface Plane {
  * Two ridges over an L with one pitch: a hip over the outer corner, a valley over the inner one, and a gable at the end
  * of each wing. `u` runs from the outer corner along the wider wing, `w` along the other one.
  */
-function overWings(footprint: Point[], height: number, pitch: number): Plane[] {
+export function overWings(footprint: Point[], height: number, pitch: number): Plane[] {
   const { corner, ends, widths } = wingsOf(footprint),
     // The wing along x is the wider one, or the axes change places.
     along = widths[0] >= widths[1] ? 0 : 1,

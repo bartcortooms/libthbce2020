@@ -75,6 +75,12 @@ export const palette = {
   'shell-edge': '#aeb8c4',
   'arrow-cold': '#93afc9',
   'arrow-warm': '#d9a88a',
+  // The scale model: white card, cooler and darker where the sun does not reach. The shade multiplies a colour.
+  card: '#fbfbf9',
+  'card-plain': '#f1f2f1',
+  'card-deep': '#dfe3e4',
+  'card-shutter': '#cfd5d9',
+  shade: '#c3cdd9',
   void: '#e9ecf0',
   reveal: '#cdd2d9'
 }

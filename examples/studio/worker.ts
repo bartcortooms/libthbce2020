@@ -57,6 +57,12 @@ export const recall = (inputs: Inputs) => {
   return name && recent.find(item => item.name === name)?.run
 }
 
+/** A year that was calculated elsewhere joins those in memory. Its hours are calculated again when they are asked for. */
+export function recognize(run: Run) {
+  const name = nameOf(run.inputs)
+  if (name && !recall(run.inputs)) recent.push({ name, run })
+}
+
 function stop() {
   worker?.terminate()
   worker = undefined
