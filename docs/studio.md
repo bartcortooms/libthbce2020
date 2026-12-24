@@ -287,11 +287,16 @@ What we know of the format, and from where:
 
 The choices that are ours:
 
-- The outline is what the open air cannot reach, so that inner walls need no recognising. Wall ends that miss the next wall by 0.30 m or less are extended to it. On the ground floor, walls under 1.80 m are garden walls.
+- The outline is what the open air cannot reach, so that inner walls need no recognising. Wall ends that miss the next wall by 0.30 m or less are extended to it.
+- A garden behind a wall is closed too, and counted as house it would give a figure that looks normal. Walls of 1.80 m or lower on the ground floor are left out. A closed space goes by the name of its room. One without a room is left out when windows of the house look onto it, and asked about. Any other space without a room is counted, and asked about. `facts.doubts` has these areas.
 - The rectangle or L that differs least from the drawing is taken. The area before and after is said, and a difference of more than 10 % of the area is refused.
-- The page has one thickness of outer wall. The outside measures are kept, and the change of the area inside is said.
+- Refused too are a third storey with rooms, an upper floor over the open air, and rooms that are not 2.30 to 3.20 m high. An attic or a basement with rooms is left out, and asked about.
+- The page has one thickness of outer wall, 35 cm. The outside measures are kept. The area of the drawn rooms is passed on in `facts.roomsM2`, but the page takes no more than its own inside, and the list says so when that is less.
 - A garage is one only if a room is named so. A compass that points up is as in a new file, so it counts as not answered.
-- A door is solid or glazed by its name, because the format has no field for it.
+- A door is taken for solid or glazed by its name, because the format has no field for it. This is asked, not said to be read.
+- A window higher than the ceiling is cut there, and goes on upstairs when there is a floor.
+
+It was tried on files that the program saved: the nine [demos in its source](https://sourceforge.net/p/sweethome3d/code/HEAD/tree/trunk/SweetHome3D/src/com/eteks/sweethome3d/io/resources/examples/) (CC-BY 3.0 or GPL, as the files say) and the eleven homes of its [gallery](https://www.sweethome3d.com/gallery/) (no licence stated for the files). None is kept here. Thirteen were read and seven refused with a reason. In the six demos with one level, the area of the rooms was within 1 % of the total area that their authors wrote in the file.
 
 ### Try a change
 

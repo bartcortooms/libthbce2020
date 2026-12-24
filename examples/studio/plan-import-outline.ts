@@ -280,15 +280,17 @@ const isIn = (pts: readonly XY[], [x, y]: XY) =>
   }).length %
     2 ===
   1
-/** How much of each closed space, and of the open air, a drawn room covers. */
-export function coveredSpaces(fields: Fields, room: readonly XY[]) {
+/** How much of each closed space, and of the open air, drawn rooms cover together. */
+export function coveredSpaces(fields: Fields, ...rooms: readonly (readonly XY[])[]) {
   const { xs, ys, wall, space } = fields,
     wide = xs.length - 1,
     found = new Map<number, number>()
   for (let j = 0; j < ys.length - 1; j++)
     for (let i = 0; i < wide; i++) {
       const k = j * wide + i
-      if (wall[k] || !isIn(room, [(xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2])) continue
+      if (wall[k]) continue
+      const middle: XY = [(xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2]
+      if (!rooms.some(room => isIn(room, middle))) continue
       found.set(space[k], (found.get(space[k]) ?? 0) + areaAt(fields, k))
     }
   return found

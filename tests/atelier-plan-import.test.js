@@ -151,7 +151,7 @@ describe('the outline', () => {
       [10, 8],
       [0, 8]
     ])
-    expect(result.facts.floors).toEqual([{ drawnM2: expect.closeTo(80, 6), planM2: expect.closeTo(80, 6) }])
+    expect(result.facts.floors).toMatchObject([{ drawnM2: expect.closeTo(80, 6), planM2: expect.closeTo(80, 6) }])
     // 9.6 by 7.6 m as drawn, 9.3 by 7.3 m with walls of 35 cm.
     expect(said(result)).toMatch('passe de 73,0 à 67,9 m²')
   })
@@ -336,11 +336,91 @@ describe('openings, storeys and orientation', () => {
     expect(plan.upper).toBeUndefined()
     expect(plan.openings).toMatchObject([{ level: 'two' }])
   })
+  it('takes no crawl space for a floor, no roof for a storey, and refuses a third one', () => {
+    const under = level('c', 'Vide', 0, 100) + level('g', 'Rez', 100),
+      crawl = ring(box, { ...on('c'), height: 90 }),
+      roof = level('r', 'Toit', 362) + ring(box, { ...on('r'), height: 80 }),
+      one = planOfHome(home(under + roof + crawl + ring(box, on('g'))))
+    expect(one.facts.storeys).toBe('one')
+    expect(said(one)).toMatch('Niveaux laissés : « Vide », « Toit »')
+    const three = ['a', 'b', 'c'].map((id, i) => level(id, 'N' + i, i * 262) + ring(box, on(id))).join('')
+    expect(refusal(home(three))).toMatch('des pièces plus haut (« N2 »)')
+  })
+  it('goes by the height of the walls, and refuses one that the page does not calculate', () => {
+    expect(planOfHome(home(ring(box, { height: 280 }))).facts.ceiling).toBe(2.8)
+    expect(refusal(home(ring(box, { height: 400 })))).toMatch('ce plan en a de 4,00 m')
+  })
+  it('carries a window over two storeys on upstairs', () => {
+    const { plan } = planOfHome(
+      home(level('g', 'Rez', 0) + level('u', 'Étage', 262) + opening('Window', 500, 790, 200, 380, 90, on('g')) + ring(box, on('g')) + ring(box, on('u'))) // prettier-ignore
+    )
+    expect(plan.openings).toMatchObject([
+      { level: 'ground', sill: 0.9, h: 1.6 },
+      { level: 'two', sill: 0, h: 2.08 }
+    ])
+  })
+  it('puts frames that overlap a little side by side', () => {
+    const { plan } = planOfHome(
+      home(opening('Window', 500, 790, 100, 100, 100) + opening('Window', 590, 790, 100, 100, 100) + ring(box))
+    )
+    expect(plan.openings).toMatchObject([
+      { at: 4.5, w: 1 },
+      { at: 5.5, w: 0.9 }
+    ])
+  })
   it('refuses an upper floor above the open air', () => {
     const wide = [[10, 10], [1290, 10], [1290, 790], [10, 790]] // prettier-ignore
     expect(
       refusal(home(level('g', 'Rez', 0) + level('u', 'Étage', 262) + ring(box, on('g')) + ring(wide, on('u'))))
     ).toMatch('au-dessus du vide')
+  })
+})
+
+describe('what is house and what is garden', () => {
+  // A house of 10 by 8 m, and a wall of full height from its right side round a garden of 10 by 8 m more.
+  const garden = more =>
+      wall(990, 10, 1990, 10, more) + wall(1990, 10, 1990, 790, more) + wall(1990, 790, 990, 790, more),
+    lounge = room('Salon', [[20, 20], [980, 20], [980, 780], [20, 780]]), // prettier-ignore
+    lawn = name => room(name, [[1000, 20], [1980, 20], [1980, 780], [1000, 780]]), // prettier-ignore
+    view = opening('Double French window', 990, 400, 180, 215, 0, { angle: Math.PI / 2 }),
+    floorOf = xml => {
+      const result = planOfHome(home(xml))
+      return [Math.round(areaOf(result.plan.pts)), result.facts.doubts.map(({ counted }) => counted), said(result)]
+    }
+  it('drops walls of 1.80 m, and keeps those of 2 m', () => {
+    expect(floorOf(ring(box) + garden({ height: 180 }))[0]).toBe(80)
+    expect(floorOf(ring(box) + garden({ height: 200 }))[0]).toBe(160)
+  })
+  it('goes by the name of the room', () => {
+    const [area, doubts, words] = floorOf(ring(box) + garden() + lounge + lawn('Jardin'))
+    expect([area, doubts]).toEqual([80, []])
+    expect(words).toMatch('d’après le nom de la pièce')
+  })
+  it('leaves out what the windows look onto, and asks', () => {
+    const [area, doubts, words] = floorOf(view + ring(box) + garden() + lounge)
+    expect([area, doubts]).toEqual([80, [false]])
+    expect(words).toMatch('sans doute un jardin clos. Ils ne sont pas comptés. Est-ce juste ?')
+    expect(words).toMatch('1 porte ou baie')
+  })
+  it('counts a space without a room or a window onto it, and asks', () => {
+    const [area, doubts, words] = floorOf(ring(box) + garden() + lounge)
+    expect([area, doubts]).toEqual([160, [true]])
+    expect(words).toMatch(/n’ont pas de pièce\. Ils sont comptés dans la maison\. Est-ce juste/)
+  })
+  it('asks of the whole when no room is drawn', () => {
+    const [area, doubts, words] = floorOf(view + ring(box) + garden())
+    expect([area, doubts]).toEqual([160, [true]])
+    expect(words).toMatch('aucune pièce n’est dessinée')
+    expect(words).toMatch('d’un espace fermé sur un autre')
+  })
+  it('takes the drawn rooms for the area only when they fill the house', () => {
+    const { facts } = planOfHome(home(ring(box) + lounge))
+    expect(facts.roomsM2).toBeCloseTo(9.6 * 7.6, 6)
+    expect(facts.insideM2).toBeCloseTo(9.3 * 7.3, 6)
+    expect(facts.wallM).toBe(0.2)
+    const half = planOfHome(home(ring(box) + room('Salon', [[20, 20], [500, 20], [500, 780], [20, 780]]))) // prettier-ignore
+    expect(half.facts.roomsM2).toBeUndefined()
+    expect(said(half)).toMatch('Quelle est la surface habitable ?')
   })
 })
 
