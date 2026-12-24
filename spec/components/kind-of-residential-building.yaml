@@ -52,7 +52,7 @@ readings:
           genre: "('other-use' if usage_choisi == 'use-of-the-building' else 'collective-housing') if logement_de_fonction == 'yes' else ('house' if N_log == 1 else (('house' if porte_commune == 'all-homes' or N_superposes == 2 else 'attached-houses') if N_log == 2 else ('collective-housing' if N_superposes > 2 else 'attached-houses')))"
     chosen: collective
     because: >
-      The diagram is the procedure that p. 65 prescribes. It asks for the door in a box of its own, and note (**) explains that box. Against it, the definition on p. 64 asks for more than two homes on top of each other, and that of attached houses does not speak of a door. No example in the table has three or more homes and a shared door.
+      The diagram is the procedure that p. 65 prescribes. It asks for the door in a box of its own, and note (**) explains that box. Against it, the definition on p. 64 asks for more than two homes on top of each other, and that of attached houses speaks of a door only for two homes. No example in the table has three or more homes and a shared door.
       Two judges who saw only the pages chose this apart from each other, 87 and 82 % sure.
     status: No official answer known.
     doubt:
@@ -97,7 +97,7 @@ readings:
     because: >
       The diagram asks only whether the two are on top of each other. Against it, both definitions on p. 64 hold here: at least two homes against each other with at most one on top, and two homes against each other without a shared entrance.
       Two judges who saw only the pages chose this apart from each other, 82 and 78 % sure.
-    status: No official answer known. Usage_number is 1 both ways. But pp. 53, 1043 and 1050 speak of a number of homes above 1 for attached houses, so what is entered there can differ.
+    status: No official answer known. Usage_number is 1 both ways. But p. 53 asks for the number of homes in attached houses and not in a house, and pp. 1043 and 1050 want a number above 1 for attached houses, so what is entered there can differ.
     doubt:
       level: medium
       sign: judged-again
@@ -144,7 +144,7 @@ readings:
         in: caller
     chosen: house
     because: >
-      The diagram sends every building with one home to the house, and the remark makes an exception for staff flats only. Against it, the diagram is about residential buildings, and a flat above a shop looks more like the staff flat of case 12 (p. 68) than like a house. Two judges who saw only the pages chose this apart from each other, both 58 % sure.
+      The diagram sends every building with one home to the house, and the remark makes an exception for staff flats only. Against it, the diagram is about residential buildings, and a flat above a shop looks more like the staff flat of case 12 (p. 68) than like a house. FAQ RE2020 227 of the ministry has a house beside a heated workshop as a house, but not a flat above a shop. Two judges who saw only the pages chose this apart from each other, both 58 % sure.
     status: No official answer known. Uncertain.
   small-enough-staff-flat:
     kind: wording
@@ -158,7 +158,7 @@ readings:
         effect: not-calculated
     chosen: both-limits
     because: The page itself refers to the conditions of article 2. FAQ RE2020 031 of the ministry names both limits, and joins them with « et ».
-    status: Settled by FAQ RE2020 031 of the ministry (5 February 2026).
+    status: 'Settled by FAQ RE2020 031 of the ministry (5 February 2026), which is about staff flats. At exactly 150 m² or 10 % FAQ RE2020 226 differs: it says below or equal, for a store room and a canteen.'
 
 domain:
   - { require: N_log >= 1 and N_log == floor(N_log), because: 'a residential building has a whole number of homes, and at least one' }
@@ -181,6 +181,9 @@ properties:
   - name: three homes on top of each other are collective housing, whatever the doors
     when: N_superposes >= 3
     true: "genre == 'collective-housing' and Usage_number == '2'"
+  - name: one pair on top of each other does not make collective housing without a door for all
+    when: "N_log >= 3 and N_superposes == 2 and porte_commune != 'all-homes'"
+    true: "genre == 'attached-houses' and Usage_number == '1'"
   - name: a row of homes with their own doors is a row of attached houses
     when: "N_log >= 2 and N_superposes == 0 and porte_commune != 'all-homes'"
     true: "genre == 'attached-houses' and Usage_number == '1'"

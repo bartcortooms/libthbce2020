@@ -21,7 +21,7 @@ Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA
 | [air-warming-window-flow](components/air-warming-window-flow.yaml) | 403, 2554–2562 | One reader, 14 cases, 7 of them for options that are not chosen | Yes, then corrected | 1 of 353: a class of ducts in place of another | Python, agrees except on a later rule for a network without air | Has none |
 | [airing-flow-outside-homes](components/airing-flow-outside-homes.yaml) | 383–386, 400–402, 412–413, 428–429 | One reader, 2 cases | Yes, then corrected | 2 of 345 | Python, agrees, before one choice changed | Has none |
 | [artificial-lighting](components/artificial-lighting.yaml), dwellings only | 781, 784, 786, 789–790 | One reader, 22 cases | Yes, then corrected | 0 of 1,460 | Python, agrees | Agrees |
-| [fans-of-an-air-handling-unit](components/fans-of-an-air-handling-unit.yaml) | 457, 460–468 | One reader, 67 cases | Yes, then corrected | 0 | Python, agrees | Has none |
+| [fans-of-an-air-handling-unit](components/fans-of-an-air-handling-unit.yaml) | 457, 460–468 | One reader, 60 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [flows-of-an-air-handling-unit](components/flows-of-an-air-handling-unit.yaml) | 132, 156, 412, 419, 421–431, 433, 442, 444–451, 453 | One reader, 88 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [fresh-air-of-an-air-handling-unit](components/fresh-air-of-an-air-handling-unit.yaml) | 412, 430, 432–441, 452, 454–456; repeats 777 | One reader, 85 cases | Yes, then corrected | 1 | Python, agrees | Has none |
 | [hours-of-an-air-handling-unit](components/hours-of-an-air-handling-unit.yaml) | 849 | One reader, 38 cases | Yes, then corrected | 0 | Python, agrees | Has none |

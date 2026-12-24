@@ -272,8 +272,7 @@ readings:
     chosen: supplements-too
     because: >
       The tables have a row for summer with a protection, with the same numbers as in winter. Without the supplements that row would have no use. The page
-      explains only what is different in summer, and that is the bare window. Page 238 gives a window behind its protection the same solar factor in Th-D as
-      in the other calculations.
+      explains only what is different in summer, and that is the bare window. Page 238 gives a window behind its protection the same solar factor in Th-D as in the other calculations, by default and for protections other than venetian blinds.
     status: 'Table 346 and Eq. 216 (p. 238) settle it.'
   season-of-the-supplements:
     kind: wording
@@ -392,7 +391,7 @@ readings:
     chosen: outdoor
     because: >
       Page 1410 says that the heat that the air recovers is put into the U-value, and that of the sun into the solar factor. Eqs. 2565 and 2566 take off
-      just the heat that warms the air. Page 142 takes the outdoor temperature for all fresh air that does not come through a buffer space.
+      just the heat that warms the air. Page 142 takes the outdoor temperature for fresh air from an air inlet that does not come through a buffer space.
     status: 'Pages 142 and 1410 settle it.'
 
 domain:

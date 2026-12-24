@@ -128,7 +128,7 @@ readings:
       A group without heating in a winter hour then pays for its own hot water. The two losses are divided in the same proportion. The table lists the floor
       area of each group and uses it nowhere. That could mean shares by area, but the sheet on shared hot water pipes uses the same input for the pump, for
       the recovered losses and for an hour without demand, and not otherwise for the demand (Eqs. 1737 to 1739 and 1750, pp. 1078 to 1081). Against it,
-      Table 110 defines two shares for a generation, one for the heating and one for the hot water (p. 656), and Eqs. 893 and 1739 calculate each for its
+      Table 110 lists the share of a group in a shared network apart for heating and for hot water (p. 656), and Eqs. 893 and 1739 calculate each for its
       own service.
     status: No official answer known.
   electricity-of-the-modules:

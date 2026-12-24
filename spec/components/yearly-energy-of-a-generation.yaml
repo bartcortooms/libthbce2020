@@ -39,9 +39,9 @@ inputs:
   RatENR_rdch: { unit: '1', meaning: 'renewable and recovered share of the energy of the district heating network, from 0 to 1, as in cep-of-a-building. Used only by one option of the reading which-column. Otherwise pass 0' }
 
 runs:
-  heater: { page: '943, 951', meaning: 'one heater alone, as yearly-efficiency-of-a-heater needs it. The names of the runs are ours' }
-  generation: { page: '945, 946, 951', meaning: 'a whole generation, heaters that work together' }
-  group: { page: '946, 947, 951 to 954', meaning: 'the part of one group in it, or in one heat pump' }
+  heater: { page: '943, 951 to 953, 960', meaning: 'one heater alone, as yearly-efficiency-of-a-heater needs it. The names of the runs are ours' }
+  generation: { page: '945, 946, 951, 953, 954, 960, 961', meaning: 'a whole generation, heaters that work together' }
+  group: { page: '946, 947, 951 to 954, 961, 962', meaning: 'the part of one group in it, or in one heat pump' }
 
 equations:
   CoefEP_reseau_ch: { unit: '1', basis: 'Table 251, p. 948', is: CoefEP_reseau, meaning: 'primary energy for 1 kWh from a district heating network. See the reading which-column' }

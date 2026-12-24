@@ -96,9 +96,12 @@ readings:
     chosen: workbook
     because: >
       Page 27 says that part 15 describes the scenarios in detail, and p. 1409 gives the workbook there as the approved scenarios. Page 23 calls pp. 24 to 26 a summary (« synthèse »). Against it, they are printed in the Annexe itself.
-      All setpoints and, for all 28 uses, the shares of the rooms, the people and the gains are the same, apart from rounding. These differ:
-      In uses 12 to 17, 22 and 27 the heating and cooling start and stop before the people come and go, mostly by an hour, at the same time as the light. The summary has one column for people, heating and cooling, with the hours of the people.
+      All setpoints and, for all 28 uses, the shares of the rooms and the nominal numbers of people and gains are the same, apart from rounding. These differ:
+      For flats (2) the summary prints Monday, Tuesday, Thursday and Friday only. The workbook has the Wednesdays, the weekends and the empty week in December of houses.
+      In uses 12 to 17, 22 and 27 the heating and cooling start before the people come, mostly by an hour, at the same time as the light. They also stop before the people go, except in 13 and 22, which end at midnight. The summary has one column for people, heating and cooling, with the hours of the people.
       In primary schools (4) the heating stops at 16 h on Fridays, and not at 17 h.
+      In schools (4 and 5) heating and cooling are reduced in the third week of December, while light, ventilation, gains and hot water run on. In secondary schools (5) the zone also counts as occupied then.
+      In hotel bedrooms (8 and 9) the gains that the summary gives for empty hours are those of the night, from 23 to 6 h, and there are none from 9 to 18 h. In the bedrooms of uses 19 and 20, which are never empty, they are also those of the night. In the circulation of airports (22) nobody is there in any week, and the summary has 0.08 people per m².
       In hotels at night (8 and 9) the light is on from 6 to 9 h and from 18 to 23 h, and not whenever somebody is there.
       In shops (17) light and ventilation run at half from 6 to 7 h. In changing rooms (18) the ventilation runs an hour longer.
       Uses 18, 25 and 28 are empty in the first week of January too, and not only in one week of December.

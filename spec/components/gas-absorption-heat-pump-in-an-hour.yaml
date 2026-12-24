@@ -199,14 +199,9 @@ readings:
       cooling it then multiplies the load of the heater by it, so that load must be the one in the time that is left. This sheet does not list the number
       among its inputs and does not use it. With the option whole-hour one machine could burn gas at full power for two hours in one. Eq. 1293 (p. 813) does
       the same reduction for an electric machine. That sheet also takes off 15 minutes to change from hot water to cooling. This one says nothing of it, and
-      we do not add it. Page 667 gives the heating the part 1 − Rfonct_ecs of the hour, for any heater that makes both.
+      we do not add it. Page 667 gives the heating the part 1 − Rfonct_ecs of the hour, for any heater that makes both, and p. 676 gives cooling the same part.
     in_2012: The pages that we looked at (pp. 857 to 862) have no such time either.
-    status: 'Page 667 settles it for every heater.'
-    doubt:
-      level: medium
-      sign: inferred-both-ways
-      would_choose: whole-hour
-      against: 'The sheet of this machine has no input for the time that is left, while the sheet of the electric machines has one and an equation for it (p. 813).'
+    status: 'Pages 667 and 676 settle it for every heater.'
   electricity-out-of-season:
     kind: contradiction
     question: Does a machine that is not called in this hour, as a machine that only heats in summer, use its electricity at rest?

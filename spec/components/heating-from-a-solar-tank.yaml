@@ -36,7 +36,7 @@ constants:
 inputs:
   appoint_ch: { unit: choice, one_of: [independent, connected], meaning: 'who gives the rest of the heating: another system (Type_prod_stockage 4, sheet 9.19) or the backup heater of this tank (5, sheet 9.20) (Table 296, p. 1215). The name and the words are ours' }
   Q_req_ch: { unit: Wh, from: generation-control.Q_req, run: heating, meaning: 'heat that the heating asks of the installation in this hour, with what was left over from the hour before, printed Qreq_ch(h)' }
-  theta_ch_max: { unit: degC, from: temperature-of-a-generation.theta_dist_ch_max, meaning: 'highest temperature of the heating networks: the average of departure and return under design conditions, printed θch_max with gen above it. See the reading temperature-that-the-heating-needs' }
+  theta_ch_max: { unit: degC, from: temperature-of-a-generation.theta_dist_ch_max, meaning: 'highest design temperature of the heating networks: the average of departure and return, or the departure for a network to an air handling unit, printed θch_max with gen above it. See the reading temperature-that-the-heating-needs' }
   theta_amb: { unit: degC, from: air-around-the-generation, meaning: 'temperature of the air around the tank. Used only with independent' }
   dtheta_reg_bcl_ch: { unit: K, meaning: 'control value of the coil: how much warmer than the air around it the tank must be, 0 or more. The page gives no usual value. Used only with independent. See the reading control-value-with-a-connected-heater' }
   z_ech_ch: { unit: '1', meaning: 'zone in which the coil stands, from 1 at the bottom to 4 at the top. Both kinds of installation have it in zone 2 (Eqs. 2129 and 2143, pp. 1223 and 1233)' }
@@ -155,7 +155,7 @@ readings:
     where: Eq. 2117, p. 1217, with Table 296, p. 1215
     options:
       highest-of-the-networks:
-        says: The highest average of departure and return under design conditions, of all networks. It is the same in every hour (Eq. 980, p. 664).
+        says: The highest design temperature of all networks. For a network to the rooms that is the average of departure and return (Eq. 900, p. 597), for one to an air handling unit the departure (Eq. 953, p. 618). It is the same in every hour (Eq. 980, p. 664).
       of-this-hour:
         says: The temperature at which heaters work for the heating in this hour, theta_aval_ch of temperature-of-a-generation. Pass that value.
         effect: elsewhere

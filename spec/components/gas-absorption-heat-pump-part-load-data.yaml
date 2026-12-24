@@ -164,7 +164,7 @@ readings:
     chosen: from-ten
     because: >
       The equation is clear and can be calculated, and the result is possible. But it looks like a slip. The line divides by 400 − 20, so it is meant to begin at 20, as in Eq. 1364 just above, whose lines all meet. The 10 belongs to the machine that cools, whose losses stand below it with 200 − 10.
-      We looked at pp. 822 to 889 for another passage on these losses. Page 885 refers to this one, and none contradicts the number. So the print stays. The difference is 121 W of losses for every power between 20 and 400 kW, and nothing up to 20 kW, as in most houses.
+      We looked at pp. 822 to 889 for another passage on these losses. Page 885 refers to this one, and none contradicts the number. So the print stays. The difference is 121 W of losses for heating, and 133 W for hot water, for every power between 20 and 400 kW, and nothing up to 20 kW, as in most houses.
     in_2012: The words ask for a linear interpolation between 20 and 400 kW, without an equation (p. 862).
     status: 'The denominator of the same line speaks for 20 kW. No official correction known. The previous official text says from 20 kW.'
     doubt:
@@ -249,7 +249,7 @@ readings:
             else (Ccp_defaut_ecs if usage == 'hot-water' else Ccp_defaut))
     chosen: 'no'
     because: >
-      Ccp is the GUE at the lowest load divided by the GUE at full load (p. 824). For this burner they are the same load, so any other number would
+      Ccp is the GUE at the lowest load divided by the GUE at full load (p. 883). For this burner they are the same load, so any other number would
       contradict the GUE that was measured. The default would cost up to 11 percent more gas for heating and 33 percent for hot water. Page 824 says of the
       lowest load « = 1 si machine tout ou rien ».
     in_2012: Page 862 has the same defaults for Ccp without an exception. It makes one for the lowest load, which is 1 for such a burner.

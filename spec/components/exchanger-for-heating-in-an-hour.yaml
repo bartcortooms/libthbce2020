@@ -70,8 +70,7 @@ readings:
     chosen: left-out
     because: >
       (C) With flows in m³/h and the specific heat in Wh, the units are right without it. It belongs to a specific heat in joules. Eq. 1852 for a coil in
-      the same sheet has no such factor. For hot water the factor stands in two equations and cancels out. Here UA_ech is entered, and it does not. Sheets
-      9.1 and 9.2 print the same formula with the factor (pp. 968 and 987), and give the specific heat in joules there (4190, p. 966). Table 285 of this
+      the same sheet has no such factor. For hot water the factor stands in two equations and cancels out. Here UA_ech is entered, and it does not. Sheets 8.30 and 8.31 print the same formula with the factor (pp. 968 and 987), and give the specific heat in joules there (4190, pp. 966 and 976). Table 285 of this
       sheet gives 1.163 Wh, so the factor came along and the unit did not.
     status: Units. No official answer known.
 

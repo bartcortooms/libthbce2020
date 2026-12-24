@@ -2909,7 +2909,7 @@ Status: No official correction known.
 
 In 2012: The same steps (pp. 621 to 623).
 
-Status: Pages 643, 644 and 646 say the chosen option, and p. 80 speaks for the other. No official answer known. No effect if the heater and the cooler are strong enough.
+Status: Pages 643, 644 and 646 write the remainder only in the season and do not say what becomes of it outside. Page 80 speaks for the other option. No official answer known. No effect if the heater and the cooler are strong enough.
 
 ### Which part of sheet 6.2 gives the flows of balanced ventilation in a home?
 
@@ -4534,7 +4534,7 @@ Status: No official answer known.
 - `one-group`: The warmest group. One group that is warm enough suffices.
 - `plain-mean`: The mean of the groups, each counted once.
 
-Status: Page 363 says the chosen option in words. The index of the condition and the note on p. 357 speak against it. No official answer known.
+Status: Page 363 says the mean in words, and pp. 348 and 369 that it is weighted. The index of the condition and the note on p. 357 speak against it. No official answer known.
 
 ### May water evaporate only in the cooling season, or whenever the unit does not heat?
 
@@ -4764,7 +4764,7 @@ Status: No official answer known.
 
 In 2012: The same numbers (p. 635) and the same condition (p. 654).
 
-Status: Page 819 says the chosen option, and the number in the condition speaks against it. No official answer known.
+Status: The power at rest on p. 819 fits the chosen option, and the number in the condition speaks against it. No official answer known.
 
 ### Without any demand, does the electricity of a machine for heating and cooling count under cooling or under heating?
 
@@ -5533,13 +5533,13 @@ Status: No official answer known.
 
 [What a heat pump on extracted air uses at rest, and how it works below full load](components/extract-air-heat-pump-part-load-data.yaml), `correction-of-the-share-at-rest` · The list for Statut_Taux_Ch, p. 1471, against p. 808
 
-- `smaller` **(chosen)**: Smaller, 0.9 times if justified and 0.8 times if declared, as printed.
-- `larger`: Larger, 1.1 times if justified, as in sheet 8.23. For declared we take 1.2 by the same step. No page has that number.
+- `smaller`: Smaller, 0.9 times if justified and 0.8 times if declared, as printed.
+- `larger` **(chosen)**: Larger, 1.1 times if justified, as in sheet 8.23. For declared we take 1.2, the printed step of 20 percent turned the other way. No page has that number for this share.
 - `larger-by-division`: Larger, divided by 0.9 if justified and by 0.8 if declared. The printed factors then lower the quality of the machine and not the number.
 
 In 2012: A justified share is multiplied by 1.1 (p. 791).
 
-Status: The page is clear, and sheets 8.23 and 16.5 correct the other way. No official answer known.
+Status: FAQ RE2020 046 of the ministry speaks of all data without a certificate, and p. 1471 prints the other direction. No official correction known.
 
 ### Does the electricity of a machine that switches on and off contain the power at rest?
 
@@ -6066,7 +6066,7 @@ Status: The words settle it. No official answer known.
 - `default` **(chosen)**: No. Only a certified or justified value counts, and otherwise the default. Pass default.
 - `as-entered`: Yes, unchanged. Pass known.
 
-Status: Page 898 says the chosen option, and the word on p. 893 speaks against it. No official answer known.
+Status: Page 898 names only certified and justified values beside the default, and the word on p. 893 speaks against the chosen option. No official answer known.
 
 ### With which gas are the electric powers of a machine that heats water compared?
 
@@ -6090,10 +6090,10 @@ Status: No official answer known.
 
 [Gas, electricity and heat for hot water of a heat pump with a gas engine at full load, for all pairs of temperatures](components/gas-engine-heat-pump-power-tables.yaml), `direction-of-the-correction` · The list on hot water, p. 898
 
-- `up` **(chosen)**: Up, by 10 percent if it was tested and by 20 percent if it is only declared.
-- `down`: Down by the same shares, like every other performance without a certificate.
+- `up`: Up, by 10 percent if it was tested and by 20 percent if it is only declared, as printed.
+- `down` **(chosen)**: Down by the same shares, like every other performance without a certificate.
 
-Status: The page prints it twice, and pp. 896 to 898 correct the other way. No official correction known.
+Status: FAQ RE2020 046 of the ministry speaks of all data without a certificate, and p. 898 prints the other direction. No official correction known.
 
 ### How much electricity does the outdoor unit of a machine that heats air need at −15 °C?
 
@@ -7351,7 +7351,7 @@ Status: No official answer known.
 - `both` **(chosen)**: Yes. It loses heat in the drain of the group and again in the shared one.
 - `shared-only`: No. The drain of the group exists only for recovery inside one group. To calculate it, give grey-water-recovery the lengths 0.
 
-Status: Figure 205 and Table 301 say the chosen option, and the introduction on p. 1258 speaks against it. No official answer known.
+Status: Figure 205 and the temperature in Table 301 (p. 1259) say the chosen option. The introduction and both lengths of that table (p. 1258) speak against it. No official answer known.
 
 ### Where may the preheated water of an exchanger go that several groups share?
 
@@ -8706,7 +8706,7 @@ Status: No official answer known.
 - `house` **(chosen)**: A house (« maison individuelle »).
 - `attached-houses`: Attached houses. Enter 0 for N_superposes.
 
-Status: No official answer known. Usage_number is 1 both ways. But pp. 53, 1043 and 1050 speak of a number of homes above 1 for attached houses, so what is entered there can differ.
+Status: No official answer known. Usage_number is 1 both ways. But p. 53 asks for the number of homes in attached houses and not in a house, and pp. 1043 and 1050 want a number above 1 for attached houses, so what is entered there can differ.
 
 ### What is the legal time when the sum passes 24?
 
@@ -14777,21 +14777,21 @@ Status: No official answer known. Read on the same page.
 
 Status: No official answer known.
 
-### What is an existing room, barn or garage of which a wall is built or rebuilt?
+### What is an existing room, barn or garage of which a wall is built or rebuilt, while others stand?
 
-[Whether works on an existing building count as an extension](components/extension-of-a-building.yaml), `rebuilt-wall` · The last line of the second list against the first list, p. 70
+[Whether works on an existing building count as an extension](components/extension-of-a-building.yaml), `rebuilt-wall` · The last line of the second list against the first list, p. 70, with FAQ RE2020 012 of the ministry
 
-- `construction` **(chosen)**: Construction of a part of the building.
-- `no-construction`: No construction, because the room was there.
+- `no-construction` **(chosen)**: No construction, as long as a piece of its own walls stands.
+- `construction`: Construction of a part of the building, whatever stands.
 
-Status: No official answer known. Uncertain.
+Status: No official answer known for an added wall. For a rebuilt one we follow FAQ RE2020 012 of the ministry (10 June 2025).
 
 ### What are the other works that neither list describes, such as an attic whose ridge rises by 1 m, or a new floor with new windows?
 
 [Whether works on an existing building count as an extension](components/extension-of-a-building.yaml), `works-in-neither-list` · The two lists on p. 70
 
 - `no-construction` **(chosen)**: No construction of a part of a building.
-- `construction`: Construction, because the second list only frees works that leave the envelope as it is.
+- `construction`: Construction, because only the works on the second list are free. This also holds for the attic of a building that is no house, even if its envelope stays as it is.
 
 Status: No official answer known. Uncertain.
 
@@ -22039,7 +22039,7 @@ Status: Eqs. 2556 and 2557 and p. 1415 settle it as printed.
 - `without-the-lowest-floors` **(chosen)**: No.
 - `whole-envelope`: Yes. The caller gives A_T_zn of envelope-of-a-zone. No formula changes.
 
-Status: Page 1361 settles it.
+Status: The unit of the leak on p. 1361 settles it, against the symbol.
 
 ### Do C1 = 0.9 and full access to daylight (Ratio_ecl_nat = 1) also hold in Th-B?
 
@@ -23226,7 +23226,7 @@ Status: Settled by p. 1383. FAQ RE2020 010, 027 and 032 of the ministry, all las
 - `no-change-upstream` **(chosen)**: The value from the column of the test, at every upstream temperature.
 - `lines-continued`: The value from the upstream lines of Eqs. 3279 and 3280, taken further.
 
-Status: Pages 811 and 1733 settle it.
+Status: Pages 811, 1733 and 1735 settle it.
 
 ### Is the power that pushes the air through the machine part of the power of the fans here, or of that of the test?
 
@@ -23367,7 +23367,7 @@ Status: Eqs. 848 and 888 settle it: a group has one mark for both.
 - `as-uncooled` **(chosen)**: All its groups count as not cooled. So the unit has the season of Eq. 411, and its cold coil is off. In Th-D the caller passes Is_climatise = 0 for every group and Is_prefroid = 0, and leaves out precooling-coil-of-an-air-unit.
 - `as-in-the-project`: The groups stay cooled. The caller passes what the project gives. The unit has the season of its groups with Aut_fr_eff, from a run of the seasons with cooled groups, and its cold coil works in it.
 
-Status: Page 1399 settles it.
+Status: Page 1399 settles it for the groups. For the season and the cold coil of the unit it follows from Eqs. 389 and 411.
 
 ### Does a unit with constant flows let water evaporate fully or not at all, or in part?
 
@@ -23589,7 +23589,7 @@ Status: The text itself settles it.
 
 In 2012: The same equations (Eqs. 1066 and 1071, pp. 654 and 657).
 
-Status: Page 651 settles it.
+Status: Pages 676 and 679 settle it, and p. 651 says it for heating.
 
 ### What do the machines do if both seasons run and the group asks for cold, alone or together with heat?
 
@@ -24703,7 +24703,7 @@ Status: The text itself settles it. No official answer known.
 
 In 2012: The pages that we looked at (pp. 857 to 862) have no such time either.
 
-Status: Page 667 settles it for every heater.
+Status: Pages 667 and 676 settle it for every heater.
 
 ### When does a machine of the second kind stop, the one with a limit on both temperatures?
 
@@ -26719,7 +26719,7 @@ Status: Follows the equations.
 
 [Heat that a solar tank gives to the heating of the rooms](components/heating-from-a-solar-tank.yaml), `temperature-that-the-heating-needs` · Eq. 2117, p. 1217, with Table 296, p. 1215
 
-- `highest-of-the-networks` **(chosen)**: The highest average of departure and return under design conditions, of all networks. It is the same in every hour (Eq. 980, p. 664).
+- `highest-of-the-networks` **(chosen)**: The highest design temperature of all networks. For a network to the rooms that is the average of departure and return (Eq. 900, p. 597), for one to an air handling unit the departure (Eq. 953, p. 618). It is the same in every hour (Eq. 980, p. 664).
 - `of-this-hour`: The temperature at which heaters work for the heating in this hour, theta_aval_ch of temperature-of-a-generation. Pass that value.
 - `highest-departure`: The highest temperature at which water leaves for the networks, theta_dep_dim_ch of pipes-between-groups. Pass that value.
 - `with-hot-water`: The highest one of the networks for heating and for hot water, as the name θmax in Figures 203 and 204 (pp. 1227 and 1238) can be read. Pass that value.
@@ -26978,7 +26978,7 @@ Status: The text settles it.
 - `both-limits` **(chosen)**: If its reference area is below 150 m² and also below 10 % of that of the other zone.
 - `always`: Whenever one likes, as the table on p. 68 seems to say.
 
-Status: Settled by FAQ RE2020 031 of the ministry (5 February 2026).
+Status: Settled by FAQ RE2020 031 of the ministry (5 February 2026), which is about staff flats. At exactly 150 m² or 10 % FAQ RE2020 226 differs: it says below or equal, for a store room and a canteen.
 
 ### Does the weekday change at midnight in legal time or in UTC?
 

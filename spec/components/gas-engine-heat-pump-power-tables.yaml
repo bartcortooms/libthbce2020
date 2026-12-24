@@ -1,6 +1,6 @@
 id: gas-engine-heat-pump-power-tables
 title: Gas, electricity and heat for hot water of a heat pump with a gas engine at full load, for all pairs of temperatures
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -514,22 +514,24 @@ readings:
     where: The list on hot water, p. 898
     options:
       up:
-        says: Up, by 10 percent if it was tested and by 20 percent if it is only declared.
+        says: Up, by 10 percent if it was tested and by 20 percent if it is only declared, as printed.
+        effect: as-printed
       down:
         says: Down by the same shares, like every other performance without a certificate.
         sets:
           eta_pivot: >
             0 if Statut_ECS == 'none' else (Val_eta if Statut_ECS == 'certified' else ((1 - part_10) * Val_eta if Statut_ECS == 'justified'
             else (min((1 - part_20) * Val_eta, eta_max) if Statut_ECS == 'declared' else (1 - part_20) * eta_max)))
-    chosen: up
+    chosen: down
     because: >
-      The page prints an increase twice, and a result with it is possible, so there is no reason to leave the print. But it is probably a slip. More heat for hot water is better for the building, so a value without proof gets a bonus. The words are those of the list on electric power one page earlier, where an increase is a penalty. The default below it is reduced by 20 percent.
-    status: 'The page prints it twice, and pp. 896 to 898 correct the other way. No official correction known.'
+      Reason A. FAQ RE2020 046 of the ministry says that a value without a certificate, justified or declared, is « dégradée », and Annexe II has a penalty for them, « une pénalisation plus ou moins importante » (§ 2.4.1, page numbered 40). More heat for hot water is better for the building (Eq. 1389, p. 910), so an increase would be a bonus, and the largest one for the weakest proof. We change the direction only. The 10 and 20 percent, the limit and the default stay as printed. Against it, the page prints an increase twice, clearly, and a result with it is possible, and Annexe II leaves it to the method to say which data are concerned and which penalties apply. The words are those of the list on electric power one page earlier, where an increase is a penalty. The default below it is reduced by 20 percent.
+      Two judges who saw only the official texts chose this apart from each other, both 93 % sure.
+    status: 'FAQ RE2020 046 of the ministry speaks of all data without a certificate, and p. 898 prints the other direction. No official correction known.'
     doubt:
-      level: high
-      sign: probable-misprint
-      would_choose: down
-      against: 'Every other performance without a certificate is reduced (pp. 896 and 897), and so is the default for hot water itself (p. 898).'
+      level: medium
+      sign: judged-again
+      would_choose: up
+      against: 'Page 898 prints an increase twice for this very value.'
   electricity-in-hard-frost:
     kind: contradiction
     question: How much electricity does the outdoor unit of a machine that heats air need at −15 °C?
@@ -575,11 +577,11 @@ readings:
         says: Yes, every value.
         sets:
           eta_pivot: >
-            0 if Statut_ECS == 'none' else (min(Val_eta, eta_max) if Statut_ECS == 'certified' else (min((1 + part_10) * Val_eta, eta_max) if Statut_ECS == 'justified'
-            else (min((1 + part_20) * Val_eta, eta_max) if Statut_ECS == 'declared' else (1 - part_20) * eta_max)))
+            0 if Statut_ECS == 'none' else (min(Val_eta, eta_max) if Statut_ECS == 'certified' else (min((1 - part_10) * Val_eta, eta_max) if Statut_ECS == 'justified'
+            else (min((1 - part_20) * Val_eta, eta_max) if Statut_ECS == 'declared' else (1 - part_20) * eta_max)))
     chosen: 'no'
     because: >
-      The list prints the limit for a declared value and not for the other two. A tested value of 0.15 for heating becomes 0.165, above the limit. The GUE has the same rule (cap-on-other-cells in gas-engine-heat-pump-gue-table).
+      The list prints the limit for a declared value and not for the other two. A tested value of 0.17 for heating becomes 0.153, above the limit. The GUE has the same rule (cap-on-other-cells in gas-engine-heat-pump-gue-table).
     status: The text itself settles it. No official answer known.
 
 domain:
@@ -639,6 +641,9 @@ properties:
   - name: a declared value for hot water stays within the largest useful one
     when: Statut_ECS == 'declared' or Statut_ECS == 'default'
     true: eta_pivot <= eta_max
+  - name: a part for hot water without a certificate is never raised
+    when: Statut_ECS == 'justified' or Statut_ECS == 'declared'
+    true: eta_pivot <= Val_eta
   - name: a machine of twice the size uses twice as much
     scale: { by: '2', of: [Val_Pabs, Val_Paux, Pabs_1, Pabs_2, Pabs_3, Pabs_4, Pabs_5, Paux_1, Paux_2, Paux_3, Paux_4, Paux_5], grows: [Pabs_p, Pabs_util_1, Pabs_util_2, Pabs_util_3, Pabs_util_4, Pabs_util_5, Paux_util_1, Paux_util_2, Paux_util_3, Paux_util_4, Paux_util_5] }
   - name: a higher declared power never lowers the result

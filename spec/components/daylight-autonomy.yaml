@@ -34,7 +34,7 @@ inputs:
   Einat_0: { unit: lx, per: hour, from: artificial-lighting-of-other-uses, meaning: 'daylight in large rooms from windows that do not light them evenly, printed Einat(0) (p. 484). 0 without such rooms' }
   Einat_1: { unit: lx, per: hour, from: artificial-lighting-of-other-uses, meaning: 'daylight in large rooms from roof windows that light them evenly, printed Einat(1) (p. 483). 0 without such rooms' }
   Einat_2: { unit: lx, per: hour, from: [artificial-lighting, artificial-lighting-of-other-uses], take: one, meaning: 'daylight in ordinary rooms, printed Einat(2) (p. 484). 0 without such rooms, or if daylight reaches none of them' }
-  Seuil_auto_lumi: { unit: lx, meaning: 'daylight that is enough, chosen for the group. 300 lx by convention (Table 77, p. 476)' }
+  Seuil_auto_lumi: { unit: lx, meaning: 'daylight that is enough in the group. 300 lx by convention (Table 77, p. 476)' }
   Ratio_local: { unit: '1', per: local, meaning: 'part of the floor area of the group in this room (Table 77, p. 476). Together they are 1' }
   Ratio_ecl_nat: { unit: '1', per: local, meaning: 'part of the floor of the room that daylight reaches (Table 77, p. 476). 1 for a large room that roof windows light evenly' }
 
@@ -151,7 +151,7 @@ readings:
         effect: elsewhere
         in: caller
     chosen: as-described
-    because: 'Table 77 sets 1 for rooms with windows of type 1. Page 482 has « type 1 et/ou 0 » for the even light of roof windows, and then a line of its own for type 0, where the light is not even and no share is fixed. Page 494 has formulas for large rooms with windows of type 0 and a share of 0.7 or less, and p. 491 sets 1 for evenly spread roof windows only.'
+    because: 'Table 77 sets 1 for rooms with windows of type 1. Page 482 has « type 1 (GVU) et/ou 0 (GV) » for the even light of roof windows, and then a line of its own for type 0, where the light is not even and no share is fixed. Page 494 has formulas for large rooms with windows of type 0 and a share of 0.7 or less, and p. 491 sets 1 for evenly spread roof windows only.'
     status: Page 494 settles it.
   back-of-a-deep-room:
     kind: contradiction

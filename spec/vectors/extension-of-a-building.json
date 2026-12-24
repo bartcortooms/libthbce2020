@@ -1,6 +1,6 @@
 {
  "component": "extension-of-a-building",
- "version": "0.1.0",
+ "version": "0.1.1",
  "absolute": 1e-09,
  "cases": [
   {
@@ -413,6 +413,9 @@
     "liste": "neither",
     "genre": "part-of-a-building",
     "is_extension": "yes"
+   },
+   "readings": {
+    "rebuilt-wall": "construction"
    }
   },
   {
@@ -677,8 +680,62 @@
     "parois": "built"
    },
    "expect": {
+    "genre": "no-construction",
+    "is_extension": "no",
+    "liste": "neither"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "barn-built-again-against-the-house-with-a-door",
+   "origin": "evaluator",
+   "given": {
+    "travaux": "existing-room",
+    "accolee": "yes",
+    "communique": "yes",
+    "h_faitage": 0,
+    "enveloppe": "kept",
+    "parois": "none-left"
+   },
+   "expect": {
     "genre": "part-of-a-building",
     "is_extension": "yes",
+    "liste": "neither"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "barn-built-again-without-a-door",
+   "origin": "evaluator",
+   "given": {
+    "travaux": "existing-room",
+    "accolee": "yes",
+    "communique": "no",
+    "h_faitage": 0,
+    "enveloppe": "kept",
+    "parois": "none-left"
+   },
+   "expect": {
+    "genre": "separate-building",
+    "is_extension": "no",
+    "liste": "neither"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "barn-built-again-across-the-garden",
+   "origin": "evaluator",
+   "given": {
+    "travaux": "existing-room",
+    "accolee": "no",
+    "communique": "no",
+    "h_faitage": 0,
+    "enveloppe": "kept",
+    "parois": "none-left"
+   },
+   "expect": {
+    "genre": "separate-building",
+    "is_extension": "no",
     "liste": "neither"
    },
    "intermediate": {}
@@ -710,7 +767,7 @@
    "expect": "refused"
   },
   {
-   "id": "random-17",
+   "id": "random-20",
    "origin": "evaluator",
    "given": {
     "travaux": "storey-on-top",
@@ -718,7 +775,7 @@
     "communique": "no",
     "h_faitage": 0,
     "enveloppe": "kept",
-    "parois": "kept"
+    "parois": "none-left"
    },
    "expect": {
     "genre": "part-of-a-building",
@@ -728,69 +785,15 @@
    "intermediate": {}
   },
   {
-   "id": "random-18",
+   "id": "random-21",
    "origin": "evaluator",
    "given": {
     "travaux": "existing-room",
     "accolee": "no",
     "communique": "yes",
-    "h_faitage": 2.4,
-    "enveloppe": "changed",
-    "parois": "kept"
-   },
-   "expect": {
-    "genre": "no-construction",
-    "is_extension": "no",
-    "liste": "second"
-   },
-   "intermediate": {}
-  },
-  {
-   "id": "random-19",
-   "origin": "evaluator",
-   "given": {
-    "travaux": "new-part",
-    "accolee": "yes",
-    "communique": "no",
-    "h_faitage": 0,
-    "enveloppe": "kept",
-    "parois": "kept"
-   },
-   "expect": {
-    "genre": "separate-building",
-    "is_extension": "no",
-    "liste": "neither"
-   },
-   "intermediate": {}
-  },
-  {
-   "id": "random-20",
-   "origin": "evaluator",
-   "given": {
-    "travaux": "intermediate-floor",
-    "accolee": "yes",
-    "communique": "yes",
-    "h_faitage": 0,
-    "enveloppe": "changed",
-    "parois": "kept"
-   },
-   "expect": {
-    "genre": "no-construction",
-    "is_extension": "no",
-    "liste": "neither"
-   },
-   "intermediate": {}
-  },
-  {
-   "id": "random-21",
-   "origin": "evaluator",
-   "given": {
-    "travaux": "attic-of-another-building",
-    "accolee": "no",
-    "communique": "no",
     "h_faitage": 2.9,
     "enveloppe": "changed",
-    "parois": "kept"
+    "parois": "built"
    },
    "expect": {
     "genre": "no-construction",
@@ -804,11 +807,11 @@
    "origin": "evaluator",
    "given": {
     "travaux": "new-part",
-    "accolee": "no",
-    "communique": "yes",
-    "h_faitage": 1.3,
-    "enveloppe": "changed",
-    "parois": "built"
+    "accolee": "yes",
+    "communique": "no",
+    "h_faitage": 0,
+    "enveloppe": "kept",
+    "parois": "kept"
    },
    "expect": {
     "genre": "separate-building",
@@ -821,16 +824,16 @@
    "id": "random-23",
    "origin": "evaluator",
    "given": {
-    "travaux": "existing-room",
-    "accolee": "no",
+    "travaux": "intermediate-floor",
+    "accolee": "yes",
     "communique": "yes",
     "h_faitage": 0,
     "enveloppe": "changed",
-    "parois": "built"
+    "parois": "kept"
    },
    "expect": {
-    "genre": "part-of-a-building",
-    "is_extension": "yes",
+    "genre": "no-construction",
+    "is_extension": "no",
     "liste": "neither"
    },
    "intermediate": {}
@@ -839,17 +842,17 @@
    "id": "random-24",
    "origin": "evaluator",
    "given": {
-    "travaux": "storey-on-top",
-    "accolee": "yes",
+    "travaux": "attic-of-another-building",
+    "accolee": "no",
     "communique": "no",
-    "h_faitage": 0,
+    "h_faitage": 1.8,
     "enveloppe": "changed",
-    "parois": "kept"
+    "parois": "none-left"
    },
    "expect": {
-    "genre": "part-of-a-building",
-    "is_extension": "yes",
-    "liste": "first"
+    "genre": "no-construction",
+    "is_extension": "no",
+    "liste": "neither"
    },
    "intermediate": {}
   },
@@ -857,12 +860,30 @@
    "id": "random-25",
    "origin": "evaluator",
    "given": {
-    "travaux": "intermediate-floor",
+    "travaux": "existing-room",
     "accolee": "yes",
-    "communique": "yes",
+    "communique": "no",
     "h_faitage": 0,
     "enveloppe": "kept",
-    "parois": "kept"
+    "parois": "built"
+   },
+   "expect": {
+    "genre": "no-construction",
+    "is_extension": "no",
+    "liste": "neither"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "travaux": "attic-of-a-house",
+    "accolee": "yes",
+    "communique": "no",
+    "h_faitage": 0,
+    "enveloppe": "kept",
+    "parois": "built"
    },
    "expect": {
     "genre": "no-construction",
@@ -872,38 +893,20 @@
    "intermediate": {}
   },
   {
-   "id": "random-26",
+   "id": "random-27",
    "origin": "evaluator",
    "given": {
-    "travaux": "new-part",
-    "accolee": "yes",
+    "travaux": "intermediate-floor",
+    "accolee": "no",
     "communique": "yes",
     "h_faitage": 0,
     "enveloppe": "kept",
     "parois": "built"
    },
    "expect": {
-    "genre": "part-of-a-building",
-    "is_extension": "yes",
-    "liste": "first"
-   },
-   "intermediate": {}
-  },
-  {
-   "id": "random-27",
-   "origin": "evaluator",
-   "given": {
-    "travaux": "storey-on-top",
-    "accolee": "yes",
-    "communique": "no",
-    "h_faitage": 0,
-    "enveloppe": "kept",
-    "parois": "kept"
-   },
-   "expect": {
-    "genre": "part-of-a-building",
-    "is_extension": "yes",
-    "liste": "first"
+    "genre": "no-construction",
+    "is_extension": "no",
+    "liste": "second"
    },
    "intermediate": {}
   },
@@ -911,17 +914,17 @@
    "id": "random-28",
    "origin": "evaluator",
    "given": {
-    "travaux": "existing-room",
+    "travaux": "new-part",
     "accolee": "yes",
-    "communique": "no",
-    "h_faitage": 2,
+    "communique": "yes",
+    "h_faitage": 0.7,
     "enveloppe": "changed",
-    "parois": "built"
+    "parois": "none-left"
    },
    "expect": {
     "genre": "part-of-a-building",
     "is_extension": "yes",
-    "liste": "neither"
+    "liste": "first"
    },
    "intermediate": {}
   },
@@ -929,8 +932,8 @@
    "id": "random-29",
    "origin": "evaluator",
    "given": {
-    "travaux": "new-part",
-    "accolee": "yes",
+    "travaux": "storey-on-top",
+    "accolee": "no",
     "communique": "yes",
     "h_faitage": 0,
     "enveloppe": "kept",
@@ -949,7 +952,7 @@
    "given": {
     "travaux": "storey-on-top",
     "accolee": "yes",
-    "communique": "no",
+    "communique": "yes",
     "h_faitage": 0,
     "enveloppe": "kept",
     "parois": "kept"
@@ -968,9 +971,9 @@
     "travaux": "attic-of-another-building",
     "accolee": "yes",
     "communique": "yes",
-    "h_faitage": 1.8,
-    "enveloppe": "changed",
-    "parois": "built"
+    "h_faitage": 0,
+    "enveloppe": "kept",
+    "parois": "kept"
    },
    "expect": {
     "genre": "no-construction",
@@ -984,15 +987,15 @@
    "origin": "evaluator",
    "given": {
     "travaux": "existing-room",
-    "accolee": "no",
-    "communique": "yes",
-    "h_faitage": 2.3,
+    "accolee": "yes",
+    "communique": "no",
+    "h_faitage": 1,
     "enveloppe": "changed",
-    "parois": "built"
+    "parois": "none-left"
    },
    "expect": {
-    "genre": "part-of-a-building",
-    "is_extension": "yes",
+    "genre": "separate-building",
+    "is_extension": "no",
     "liste": "neither"
    },
    "intermediate": {}
@@ -1001,8 +1004,8 @@
    "id": "random-33",
    "origin": "evaluator",
    "given": {
-    "travaux": "intermediate-floor",
-    "accolee": "no",
+    "travaux": "existing-room",
+    "accolee": "yes",
     "communique": "yes",
     "h_faitage": 0,
     "enveloppe": "kept",
@@ -1019,9 +1022,99 @@
    "id": "random-34",
    "origin": "evaluator",
    "given": {
-    "travaux": "attic-of-a-house",
+    "travaux": "new-part",
     "accolee": "yes",
     "communique": "yes",
+    "h_faitage": 0,
+    "enveloppe": "kept",
+    "parois": "none-left"
+   },
+   "expect": {
+    "genre": "part-of-a-building",
+    "is_extension": "yes",
+    "liste": "first"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "travaux": "storey-on-top",
+    "accolee": "yes",
+    "communique": "yes",
+    "h_faitage": 1.4,
+    "enveloppe": "changed",
+    "parois": "built"
+   },
+   "expect": {
+    "genre": "part-of-a-building",
+    "is_extension": "yes",
+    "liste": "first"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "travaux": "intermediate-floor",
+    "accolee": "no",
+    "communique": "no",
+    "h_faitage": 1.8,
+    "enveloppe": "changed",
+    "parois": "none-left"
+   },
+   "expect": {
+    "genre": "no-construction",
+    "is_extension": "no",
+    "liste": "neither"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "travaux": "attic-of-a-house",
+    "accolee": "no",
+    "communique": "no",
+    "h_faitage": 0,
+    "enveloppe": "kept",
+    "parois": "kept"
+   },
+   "expect": {
+    "genre": "no-construction",
+    "is_extension": "no",
+    "liste": "second"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "travaux": "new-part",
+    "accolee": "yes",
+    "communique": "yes",
+    "h_faitage": 0,
+    "enveloppe": "kept",
+    "parois": "none-left"
+   },
+   "expect": {
+    "genre": "part-of-a-building",
+    "is_extension": "yes",
+    "liste": "first"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "travaux": "intermediate-floor",
+    "accolee": "no",
+    "communique": "no",
     "h_faitage": 0,
     "enveloppe": "changed",
     "parois": "kept"
@@ -1034,7 +1127,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-35",
+   "id": "random-40",
    "origin": "evaluator",
    "given": {
     "travaux": "new-part",
@@ -1052,7 +1145,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-36",
+   "id": "random-41",
    "origin": "evaluator",
    "given": {
     "travaux": "intermediate-floor",
@@ -1070,7 +1163,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-37",
+   "id": "random-42",
    "origin": "evaluator",
    "given": {
     "travaux": "new-part",
@@ -1088,7 +1181,7 @@
    "intermediate": {}
   },
   {
-   "id": "random-38",
+   "id": "random-43",
    "origin": "evaluator",
    "given": {
     "travaux": "intermediate-floor",
@@ -1102,96 +1195,6 @@
     "genre": "no-construction",
     "is_extension": "no",
     "liste": "second"
-   },
-   "intermediate": {}
-  },
-  {
-   "id": "random-39",
-   "origin": "evaluator",
-   "given": {
-    "travaux": "attic-of-a-house",
-    "accolee": "yes",
-    "communique": "yes",
-    "h_faitage": 0,
-    "enveloppe": "changed",
-    "parois": "built"
-   },
-   "expect": {
-    "genre": "no-construction",
-    "is_extension": "no",
-    "liste": "neither"
-   },
-   "intermediate": {}
-  },
-  {
-   "id": "random-40",
-   "origin": "evaluator",
-   "given": {
-    "travaux": "attic-of-a-house",
-    "accolee": "no",
-    "communique": "yes",
-    "h_faitage": 0,
-    "enveloppe": "changed",
-    "parois": "kept"
-   },
-   "expect": {
-    "genre": "no-construction",
-    "is_extension": "no",
-    "liste": "neither"
-   },
-   "intermediate": {}
-  },
-  {
-   "id": "random-41",
-   "origin": "evaluator",
-   "given": {
-    "travaux": "attic-of-another-building",
-    "accolee": "yes",
-    "communique": "yes",
-    "h_faitage": 1.8,
-    "enveloppe": "changed",
-    "parois": "kept"
-   },
-   "expect": {
-    "genre": "no-construction",
-    "is_extension": "no",
-    "liste": "neither"
-   },
-   "intermediate": {}
-  },
-  {
-   "id": "random-42",
-   "origin": "evaluator",
-   "given": {
-    "travaux": "intermediate-floor",
-    "accolee": "yes",
-    "communique": "yes",
-    "h_faitage": 2.5,
-    "enveloppe": "changed",
-    "parois": "built"
-   },
-   "expect": {
-    "genre": "no-construction",
-    "is_extension": "no",
-    "liste": "neither"
-   },
-   "intermediate": {}
-  },
-  {
-   "id": "random-43",
-   "origin": "evaluator",
-   "given": {
-    "travaux": "attic-of-another-building",
-    "accolee": "yes",
-    "communique": "yes",
-    "h_faitage": 0,
-    "enveloppe": "kept",
-    "parois": "kept"
-   },
-   "expect": {
-    "genre": "no-construction",
-    "is_extension": "no",
-    "liste": "neither"
    },
    "intermediate": {}
   },
@@ -1201,15 +1204,15 @@
    "given": {
     "travaux": "attic-of-a-house",
     "accolee": "yes",
-    "communique": "no",
+    "communique": "yes",
     "h_faitage": 0,
-    "enveloppe": "kept",
-    "parois": "kept"
+    "enveloppe": "changed",
+    "parois": "built"
    },
    "expect": {
     "genre": "no-construction",
     "is_extension": "no",
-    "liste": "second"
+    "liste": "neither"
    },
    "intermediate": {}
   },
@@ -1217,11 +1220,29 @@
    "id": "random-45",
    "origin": "evaluator",
    "given": {
-    "travaux": "storey-on-top",
+    "travaux": "attic-of-a-house",
+    "accolee": "no",
+    "communique": "yes",
+    "h_faitage": 0,
+    "enveloppe": "changed",
+    "parois": "none-left"
+   },
+   "expect": {
+    "genre": "no-construction",
+    "is_extension": "no",
+    "liste": "neither"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "travaux": "new-part",
     "accolee": "yes",
     "communique": "yes",
-    "h_faitage": 1.6,
-    "enveloppe": "changed",
+    "h_faitage": 0,
+    "enveloppe": "kept",
     "parois": "built"
    },
    "expect": {
@@ -1232,38 +1253,20 @@
    "intermediate": {}
   },
   {
-   "id": "random-46",
-   "origin": "evaluator",
-   "given": {
-    "travaux": "attic-of-a-house",
-    "accolee": "yes",
-    "communique": "yes",
-    "h_faitage": 0,
-    "enveloppe": "kept",
-    "parois": "kept"
-   },
-   "expect": {
-    "genre": "no-construction",
-    "is_extension": "no",
-    "liste": "second"
-   },
-   "intermediate": {}
-  },
-  {
    "id": "random-47",
    "origin": "evaluator",
    "given": {
-    "travaux": "attic-of-a-house",
-    "accolee": "no",
+    "travaux": "existing-room",
+    "accolee": "yes",
     "communique": "no",
     "h_faitage": 0,
-    "enveloppe": "kept",
-    "parois": "kept"
+    "enveloppe": "changed",
+    "parois": "none-left"
    },
    "expect": {
-    "genre": "no-construction",
+    "genre": "separate-building",
     "is_extension": "no",
-    "liste": "second"
+    "liste": "neither"
    },
    "intermediate": {}
   },
@@ -1272,9 +1275,9 @@
    "origin": "evaluator",
    "given": {
     "travaux": "intermediate-floor",
-    "accolee": "yes",
+    "accolee": "no",
     "communique": "yes",
-    "h_faitage": 2,
+    "h_faitage": 1.8,
     "enveloppe": "changed",
     "parois": "kept"
    },
@@ -1289,7 +1292,7 @@
    "id": "random-49",
    "origin": "evaluator",
    "given": {
-    "travaux": "new-part",
+    "travaux": "storey-on-top",
     "accolee": "yes",
     "communique": "yes",
     "h_faitage": 0,
@@ -1307,17 +1310,17 @@
    "id": "random-50",
    "origin": "evaluator",
    "given": {
-    "travaux": "attic-of-a-house",
-    "accolee": "yes",
+    "travaux": "attic-of-another-building",
+    "accolee": "no",
     "communique": "yes",
-    "h_faitage": 2.8,
-    "enveloppe": "changed",
+    "h_faitage": 0,
+    "enveloppe": "kept",
     "parois": "kept"
    },
    "expect": {
-    "genre": "part-of-a-building",
-    "is_extension": "yes",
-    "liste": "first"
+    "genre": "no-construction",
+    "is_extension": "no",
+    "liste": "neither"
    },
    "intermediate": {}
   },
@@ -1325,15 +1328,15 @@
    "id": "random-51",
    "origin": "evaluator",
    "given": {
-    "travaux": "attic-of-another-building",
+    "travaux": "new-part",
     "accolee": "yes",
-    "communique": "yes",
-    "h_faitage": 1.8,
+    "communique": "no",
+    "h_faitage": 1.6,
     "enveloppe": "changed",
-    "parois": "kept"
+    "parois": "built"
    },
    "expect": {
-    "genre": "no-construction",
+    "genre": "separate-building",
     "is_extension": "no",
     "liste": "neither"
    },
@@ -1343,17 +1346,17 @@
    "id": "random-52",
    "origin": "evaluator",
    "given": {
-    "travaux": "storey-on-top",
+    "travaux": "attic-of-a-house",
     "accolee": "yes",
     "communique": "yes",
     "h_faitage": 0,
-    "enveloppe": "changed",
-    "parois": "built"
+    "enveloppe": "kept",
+    "parois": "kept"
    },
    "expect": {
-    "genre": "part-of-a-building",
-    "is_extension": "yes",
-    "liste": "first"
+    "genre": "no-construction",
+    "is_extension": "no",
+    "liste": "second"
    },
    "intermediate": {}
   },
@@ -1362,16 +1365,16 @@
    "origin": "evaluator",
    "given": {
     "travaux": "attic-of-a-house",
-    "accolee": "yes",
-    "communique": "yes",
+    "accolee": "no",
+    "communique": "no",
     "h_faitage": 0,
-    "enveloppe": "changed",
+    "enveloppe": "kept",
     "parois": "kept"
    },
    "expect": {
     "genre": "no-construction",
     "is_extension": "no",
-    "liste": "neither"
+    "liste": "second"
    },
    "intermediate": {}
   },
@@ -1379,15 +1382,15 @@
    "id": "random-54",
    "origin": "evaluator",
    "given": {
-    "travaux": "new-part",
-    "accolee": "no",
+    "travaux": "intermediate-floor",
+    "accolee": "yes",
     "communique": "yes",
-    "h_faitage": 0,
-    "enveloppe": "kept",
+    "h_faitage": 2,
+    "enveloppe": "changed",
     "parois": "kept"
    },
    "expect": {
-    "genre": "separate-building",
+    "genre": "no-construction",
     "is_extension": "no",
     "liste": "neither"
    },
@@ -1415,12 +1418,30 @@
    "id": "random-56",
    "origin": "evaluator",
    "given": {
-    "travaux": "attic-of-another-building",
-    "accolee": "no",
-    "communique": "no",
-    "h_faitage": 0,
+    "travaux": "attic-of-a-house",
+    "accolee": "yes",
+    "communique": "yes",
+    "h_faitage": 2.8,
     "enveloppe": "changed",
-    "parois": "built"
+    "parois": "kept"
+   },
+   "expect": {
+    "genre": "part-of-a-building",
+    "is_extension": "yes",
+    "liste": "first"
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "travaux": "attic-of-another-building",
+    "accolee": "yes",
+    "communique": "yes",
+    "h_faitage": 1.8,
+    "enveloppe": "changed",
+    "parois": "kept"
    },
    "expect": {
     "genre": "no-construction",
@@ -1430,33 +1451,15 @@
    "intermediate": {}
   },
   {
-   "id": "random-57",
-   "origin": "evaluator",
-   "given": {
-    "travaux": "existing-room",
-    "accolee": "yes",
-    "communique": "yes",
-    "h_faitage": 0,
-    "enveloppe": "kept",
-    "parois": "kept"
-   },
-   "expect": {
-    "genre": "no-construction",
-    "is_extension": "no",
-    "liste": "second"
-   },
-   "intermediate": {}
-  },
-  {
    "id": "random-58",
    "origin": "evaluator",
    "given": {
-    "travaux": "new-part",
+    "travaux": "storey-on-top",
     "accolee": "yes",
     "communique": "yes",
     "h_faitage": 0,
-    "enveloppe": "kept",
-    "parois": "kept"
+    "enveloppe": "changed",
+    "parois": "built"
    },
    "expect": {
     "genre": "part-of-a-building",
@@ -1469,16 +1472,16 @@
    "id": "random-59",
    "origin": "evaluator",
    "given": {
-    "travaux": "existing-room",
+    "travaux": "attic-of-a-house",
     "accolee": "yes",
     "communique": "yes",
-    "h_faitage": 0.3,
+    "h_faitage": 0,
     "enveloppe": "changed",
-    "parois": "built"
+    "parois": "kept"
    },
    "expect": {
-    "genre": "part-of-a-building",
-    "is_extension": "yes",
+    "genre": "no-construction",
+    "is_extension": "no",
     "liste": "neither"
    },
    "intermediate": {}
@@ -1488,16 +1491,16 @@
    "origin": "evaluator",
    "given": {
     "travaux": "new-part",
-    "accolee": "yes",
+    "accolee": "no",
     "communique": "yes",
-    "h_faitage": 1.8,
-    "enveloppe": "changed",
-    "parois": "built"
+    "h_faitage": 0,
+    "enveloppe": "kept",
+    "parois": "none-left"
    },
    "expect": {
-    "genre": "part-of-a-building",
-    "is_extension": "yes",
-    "liste": "first"
+    "genre": "separate-building",
+    "is_extension": "no",
+    "liste": "neither"
    },
    "intermediate": {}
   }

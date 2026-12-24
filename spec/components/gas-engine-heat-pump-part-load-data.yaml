@@ -100,8 +100,7 @@ readings:
     chosen: default-for-all
     because: >
       The equation makes no difference between machines, and what is not declared takes the default (p. 898). The fans of the rooms on such a water circuit
-      belong to the emitters, so a project normally declares 0 here. Against it, the 6 percent rest on Eq. 1368, which takes the cell (4,4) of a table that
-      machines on air have, and p. 899 names the electricity of all auxiliaries for a machine on water.
+      belong to the emitters, so a project normally declares 0 here. Against it, for heating the 6 percent rest on Eq. 1368, which takes the cell (4,4) of a table that machines on air have, and p. 899 names the electricity of all auxiliaries for a machine on water.
     status: No official answer known.
   minimum-load-above-full-load:
     kind: gap
@@ -131,8 +130,8 @@ readings:
         in: caller
     chosen: default
     because: >
-      Page 898 keeps a certified or justified value and takes 120 W in the other cases. The word declared on p. 893 stands for any value that is entered, against the default.
-    status: 'Page 898 says the chosen option, and the word on p. 893 speaks against it. No official answer known.'
+      Page 898 keeps a certified or justified value and takes 120 W by default. It does not name a declared one. The word declared on p. 893 stands for any value that is entered, against the default.
+    status: 'Page 898 names only certified and justified values beside the default, and the word on p. 893 speaks against the chosen option. No official answer known.'
 
 domain:
   - { require: "Fonct_moteur == 'on-off' or (LRcontmin_util > 0 and LRcontmin_util < 1)", because: 'an engine whose speed changes has a lowest load between nothing and full load. See the reading minimum-load-above-full-load' }
