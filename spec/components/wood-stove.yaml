@@ -18,6 +18,7 @@ how_to_use: >
   Run it once per hour for a stove, or for a number of equal stoves. It serves wood stoves and inserts, for logs or pellets, with or without slow release of heat (p. 744). Gas stoves are in sheet 8.20 (p. 535): see gas-radiator.
   The demand comes from generation-control, as for joule-generator. Give it the stove as a generation of its own (reading own-generation): Q_sys there is Q_sys_ch_em of heating-and-cooling-need for the stove, or the sum of the two if the stove is entered as two emitters. Keep Q_fou for its next hour.
   emitter-shares-with-a-stove finds which part of the heating falls to the stove.
+  Run it a second time for a heat exchanger in the flue, which counts as a wood stove of its own (p. 1420): see flue-heat-exchanger-of-a-stove.
   Do not add up the power of several stoves, as generation-control says for electric heaters. P_ngen is that of one, and R_dim counts them. Q_req, Q_fou, Q_rest and the energies are for all of them.
   Q_cef_1_40 goes to energy-use-of-a-zone-or-building, as wood for heating. Q_cef_1_50 goes to generation-totals, which passes the electricity on. Do not give it to energy-use-of-a-zone-or-building as well, or it counts twice. For greenhouse gas the text keeps the wood of stoves apart from that of boilers, and logs, chips and pellets apart (p. 1374).
   A stove without demand uses nothing: it has no losses at zero load (Eq. 1229) and no electricity while it does not burn (p. 747).
@@ -33,10 +34,10 @@ constants:
 
 inputs:
   Q_req: { unit: Wh, from: [demand-on-one-of-several-heaters, heater-that-takes-turns, generation-control], take: one, run: { generation-control: heating, demand-on-one-of-several-heaters: heating, heater-that-takes-turns: heating }, meaning: 'heat asked of all these stoves in this hour, with what was left from earlier' }
-  P_ngen: { unit: kW, meaning: 'nominal power of one stove, measured by the standard for its kind: NF EN 13240 for stoves, NF EN 13229 for inserts, NF EN 14785 for pellets, NF EN 15250 for slow release of heat (p. 744). The sheet has no default. See the readings several-powers and value-that-is-not-known' }
-  eta_H_sys_n: { unit: '1', meaning: 'average efficiency in percent, measured by the same standard: 80 and not 0.8, which would be accepted and would mean 0.8 %. The sheet has no default. See the readings heating-value and proof-of-the-value' }
-  P_aux_vent: { unit: W, meaning: 'electric power of the auxiliaries of one stove while it burns. Table 141 names the fan. 0 for a stove without electricity. The sheet has no default' }
-  R_dim: { unit: '1', meaning: number of equal stoves }
+  P_ngen: { unit: kW, from: flue-heat-exchanger-of-a-stove, only_with: stands-for-a-flue-exchanger, meaning: 'nominal power of one stove, measured by the standard for its kind: NF EN 13240 for stoves, NF EN 13229 for inserts, NF EN 14785 for pellets, NF EN 15250 for slow release of heat (p. 744). The sheet has no default. See the readings several-powers and value-that-is-not-known. The link, here and at the next three, is for the heater that stands for a heat exchanger in the flue. For a real stove the project gives them' }
+  eta_H_sys_n: { unit: '1', from: flue-heat-exchanger-of-a-stove, only_with: stands-for-a-flue-exchanger, meaning: 'average efficiency in percent, measured by the same standard: 80 and not 0.8, which would be accepted and would mean 0.8 %. The sheet has no default. See the readings heating-value and proof-of-the-value' }
+  P_aux_vent: { unit: W, from: flue-heat-exchanger-of-a-stove, only_with: stands-for-a-flue-exchanger, meaning: 'electric power of the auxiliaries of one stove while it burns. Table 141 names the fan. 0 for a stove without electricity. The sheet has no default' }
+  R_dim: { unit: '1', from: flue-heat-exchanger-of-a-stove, only_with: stands-for-a-flue-exchanger, meaning: number of equal stoves }
 
 equations:
   Q_reqact: { unit: Wh, eq: '1225', page: 746, is: Q_req / R_dim, meaning: 'heat asked of one stove. Table 141 calls it a power, in Wh' }

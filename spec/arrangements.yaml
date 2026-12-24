@@ -26,6 +26,8 @@ hybrid-heat-pump: 'The heater is the heat pump of a hybrid product: a small elec
 co2-heat-pump: 'The heater is a CO2 heat pump of sheet 16.5. It makes hot water only and takes in water at the temperature of the mains (p. 1443). The one of sheet 16.21 is not meant.'
 on-the-return-of-the-heating: 'The heater is a heat pump water heater of sheet 16.12, which takes its heat from the water that comes back from a floor heating or another loop of 20 to 35 °C (p. 1590). A heat pump on the water loop of a building is not meant.'
 burns-wood: The cogeneration unit burns wood.
+stands-for-a-flue-exchanger: 'The heater is the imaginary wood stove that stands for the heat exchanger in the flue of a real one (sheet 16.2). The real stove is not meant.'
+supply-air-through-a-flue-exchanger: 'The supply fan of this ventilation unit also moves the air through a heat exchanger in the flue of a wood stove (assembly ALLIANCE of sheet 16.2).'
 
 heater-before-this-one: 'The generation is a cascade, or its heaters take turns, and this is not its first heater. The link then means the result of the heater just before this one, never that of this one.'
 other-heaters-beside-this-one: The generation has more heaters and is no cascade. The link then means their results.
@@ -44,7 +46,10 @@ emitter-in-the-second-part: 'The emitter heats the second part, printed B: the o
 emitter-in-the-bathrooms: The emitter heats the bathrooms.
 emitter-in-the-remaining-rooms: The emitter heats the rooms that the stove or the air unit does not reach.
 first-emitter-in-these-rooms: 'The emitter is the stove, that of the solar air, or the first of the two in emitter-shares-of-linked-emitters.'
-second-emitter-in-these-rooms: 'Another emitter heats the same rooms, and that one is the stove, the air unit, that of the solar air or the first of the two in emitter-shares-of-linked-emitters.'
+emitter-of-the-flue-exchanger: 'The emitter is the warm air of a heat exchanger in the flue of a stove (sheet 16.2). It is neither the first nor the second emitter in these rooms.'
+rooms-with-air-from-the-flue: 'The house has a heat exchanger in the flue of its stove, and its warm air comes into the rooms of this emitter. True of the emitter of the exchanger and of another heater there, never of the stove. Describe one emitter for the rooms with this air and one for those without.'
+rooms-without-air-from-the-flue: 'The house has a heat exchanger in the flue of its stove, and its warm air does not come into the rooms of this emitter. Never true of the stove.'
+second-emitter-in-these-rooms: 'Another emitter heats the same rooms, and that one is the stove, the heat exchanger in its flue, the air unit, that of the solar air or the first of the two in emitter-shares-of-linked-emitters. Never true of the stove or of that exchanger.'
 
 tanks-or-heaters-in-the-homes: 'A central production also has tanks or backup heaters in the groups (p. 1338). The link then means those. generation-totals leaves them out.'
 not-in-the-homes: 'This tank or heater is not one of those in the groups of a central production (p. 1338). In any other building the word is true of all tanks and heaters.'

@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 219 |
-| Contradictions | Two places in the text disagree | 760 |
-| Gaps | The text does not say what to do, or leaves something undefined | 992 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 441 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 220 |
+| Contradictions | Two places in the text disagree | 768 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1016 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 446 |
 
 ## Errors
 
@@ -811,6 +811,17 @@ Status: Shown from the equation. No official correction known.
 In 2012: Eqs. 773 and 774, p. 436, are the same.
 
 Status: Shown from the equations. No official correction known.
+
+### What if the exchanger could provide more than the stove leaves over?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `share-that-is-too-large` · Eq. 2569, p. 1422, with Tables 350 to 354, pp. 1424–1428
+
+- `limit-in-each-part` **(chosen)**: It provides at most what the stove leaves over: 0.5 or 0.75 of the heating in part B, and all of it in zone C. The other heater then provides nothing there.
+- `one-limit`: The tables use one and the same share in both parts, so the limit of part B holds in zone C too.
+- `other-heater-at-zero`: The other heater provides nothing, and the exchanger keeps its share. Together the heaters of a part then provide more than all.
+- `as-printed`: No limit. The share of the other heater, 0.5 − Rat_Ech or 0.75 − Rat_Ech, falls below 0. equivalent-emitter-of-a-group refuses it.
+
+Status: No official answer known.
 
 ### From which matrix does the GUE for hot water come, that of hot water or that of the heating?
 
@@ -4804,6 +4815,78 @@ Status: The text itself settles it. No official answer known.
 In 2012: Table 65, p. 434, says the same of Cvent_g, and Eq. 765, p. 436, leaves the fan out too.
 
 Status: No official correction known. No effect on a home without a ground duct.
+
+### What is the floor area of the exchanger if not every room of part B, or of zone C, gets its air?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `rooms-without-warm-air` · Eq. 2568, p. 1422, against the shares SB / Shab and SC / Shab in Tables 350 to 354, pp. 1424–1428
+
+- `rooms-that-get-it` **(chosen)**: Only the rooms that get the air. In the other rooms the heating is shared out as without an exchanger.
+- `whole-part`: The whole of each part in which at least one room gets the air, as the tables print it.
+
+Status: No official answer known.
+
+### Do the stove, the exchanger and the backup heater call each other in turn, or does each provide its share?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `generation-of-its-own` · The list of priorities, pp. 1419 and 1420, against Points 1 and 2 and Tables 350 to 354
+
+- `by-shares` **(chosen)**: Each provides its share. They are separate generations, and the order in the list changes nothing.
+- `in-turn`: In the order of the list: what the stove cannot give is asked of the exchanger, and then of the backup heater. The shares then no longer decide.
+
+Status: No official answer known. Page 1420 supports the choice.
+
+### Where does the electricity of the supply fan count in the assembly ALLIANCE?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `power-of-the-ventilation-fan` · Montage 2, p. 1421, against §16.2.3.4, p. 1422
+
+- `in-the-ventilation` **(chosen)**: In the ventilation. Its power at the normal and at the high flow is raised by 10 %, and the heater that stands for the exchanger has no fan.
+- `in-both`: In both. The ventilation has the raised power, and the heater 1.10 times the largest power of the same fan.
+
+Status: No official answer known. Page 1421 supports the choice.
+
+### Which power is raised in ALLIANCE, that of each flow or the largest one?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `power-at-the-normal-flow` · Montage 2, p. 1421, against §16.2.3.4, p. 1422
+
+- `each-flow` **(chosen)**: That of each flow, the normal and the high one.
+- `largest`: The largest one, and it counts at both flows.
+
+Status: The text itself settles it.
+
+### Can the assembly ALLIANCE be calculated if part B has no other heater?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `alliance-without-its-heater` · Montage 2, p. 1418, against the same page on the kit BOOSTY and Table 350, p. 1424
+
+- `not-covered` **(chosen)**: No. The kit BOOSTY belongs to it, so the rooms of part B with warm air always have another heater.
+- `allowed`: Yes, with Table 350, for any assembly.
+
+Status: No official answer known.
+
+### Has the emitter of the exchanger the variations of a wood stove, as its heater is one?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `emitter-of-a-stove` · Point 2, p. 1421, against Point 1, p. 1420, and Tables 83 and 88, pp. 514 and 518
+
+- `warm-air-emitter` **(chosen)**: No. It has class C and the default for an emitter that cannot be stopped: 0.4 K in space under a ceiling below 4 m, and 2.0 K in time.
+- `as-a-stove`: Yes: 0.9 or 1.4 K in space and 2 or 2.5 K in time.
+
+Status: The text itself settles it.
+
+### Is the emitter in class C, or in class B2 like other emitters that blow air?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `class-of-warm-air` · Point 2, p. 1421, against the list of classes, p. 513
+
+- `C` **(chosen)**: Class C: 0.4 K under a ceiling below 4 m.
+- `B2`: Class B2, blown air: 0 K.
+
+Status: The text itself settles it.
+
+### Do the ducts of the warm air lose heat and air?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `ducts-outside-the-heated-rooms` · The default for the ducts, p. 1419, against Point 2, p. 1421
+
+- `no-losses` **(chosen)**: No. The network of the exchanger is absent or without losses. The default class of airtightness and the share of ducts in the heated volume are for the ducts of the ventilation: of ALLIANCE, and of any other unit that the project has.
+- `as-ventilation-ducts`: Yes. They leak by the default class, and all of them lie outside the heated volume. The sheet has no formula that takes this heat off the exchanger.
+
+Status: No official answer known.
 
 ### Which value do the empty cells of the critical zone take, and where is that zone for a machine that cools?
 
@@ -13089,6 +13172,226 @@ Status: No official answer known.
 In 2012: Page 382 has the same words on the flow of the fan, and p. 432 the same names of the powers.
 
 Status: No official answer known.
+
+### Is a ratio of powers also the share of the heating over the year?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `power-as-a-share-of-the-year` · Eq. 2569, p. 1422, against the table on p. 540
+
+- `as-printed` **(chosen)**: Yes. The ratio is the share in every hour.
+- `by-the-table-for-linked-emitters`: No. In mild weather the same power covers more of the need. Page 540 gives an emitter with half of the power needed 0.69 of the heating, or 0.59 in the south (H3).
+
+Status: The text itself settles it.
+
+### If bedrooms in part B and in zone C get warm air, over which of them is the heat loss added up?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `heat-losses-of-both-parts` · Eq. 2569, p. 1422, with Tables 352 and 354, pp. 1426 and 1428
+
+- `all-of-them` **(chosen)**: Over all bedrooms with warm air. One share holds in both parts.
+- `each-part-apart`: Over those of each part, so each part has a share of its own.
+
+Status: The text itself settles it.
+
+### What provides the rest of the heating of part B if there are only the stove and the exchanger, as in Table 350?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `night-rooms-without-another-heater` · Table 350, p. 1424, against Tables 351 and 352, pp. 1425 and 1426
+
+- `shares-as-printed` **(chosen)**: Nothing else. The stove has 0.5 and the exchanger Rat_Ech, together less than 1. Eq. 797 (p. 520) then divides by the sum of all shares, so all heaters of the house provide a little more.
+- `another-heater`: Another heater, which the table leaves out: 0.5 − Rat_Ech, as in Table 351.
+- `exchanger-provides-the-rest`: The exchanger provides all that the stove does not, whatever its power.
+
+Status: No official answer known.
+
+### Are the logs or pellets of the exchanger those of the stove?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `fuel-of-the-exchanger` · Point 1, p. 1420, with Eq. 2444, p. 1374
+
+- `that-of-the-stove` **(chosen)**: Yes. Give wood-by-heater-and-fuel the fuel of the stove for both.
+- `not-divided`: The text names no fuel. Its wood then has no place among the parts that greenhouse-gas-of-energy needs.
+
+Status: No official answer known. It changes greenhouse gas only, not the energy.
+
+### Does the exchanger change the power, the efficiency or the shares of the stove itself?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `stove-beside-its-exchanger` · §16.2.3, p. 1419, with Tables 350 to 354, pp. 1424–1428
+
+- `unchanged` **(chosen)**: No.
+- `cooler-smoke`: Yes. A part of the lost heat becomes useful, so the stove counts with a higher efficiency.
+
+Status: The text itself settles it.
+
+### Does the exchanger also raise the temperature of the air that the ventilation of ALLIANCE blows in?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `heat-in-the-supply-air` · Montage 2, p. 1418, with Point 2, pp. 1420 and 1421
+
+- `only-the-emitter` **(chosen)**: No. Its heat reaches the rooms through its emitter only, and the ventilation is calculated as if the exchanger were not there, apart from the power of the fan.
+- `supply-air-too`: Yes. The air enters the bedrooms warmer.
+
+Status: The text itself settles it.
+
+### How is a house with two stoves and two exchangers calculated?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `second-exchanger` · p. 532, which allows another stove above 100 m², with p. 1420
+
+- `one-run-for-each` **(chosen)**: Run the component for each stove with its own exchanger, with the rooms of the other stove in S_hors, as the reading second-stove of emitter-shares-with-a-stove says for the stoves. Rat_s_C_reste of one run then also holds the rooms of the other stove. The radiators in the rooms that neither stove serves get only what is left without them.
+- `not-covered`: The sheet speaks of one stove and one exchanger.
+
+Status: No official answer known.
+
+### Can the exchanger give heat in an hour in which the stove burns little or nothing?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `exchanger-while-the-stove-rests` · Points 1 and 2, pp. 1420 and 1421, against pp. 1417 and 1418
+
+- `independent` **(chosen)**: Yes. It is a heater like any other, with its own demand and its full power in every hour of the heating season.
+- `follows-the-stove`: No. Its power is at most Pmoy_Ech times the load of the stove in that hour.
+
+Status: No official answer known.
+
+### Who gives the heat if the share of the exchanger asks for more than its power in an hour?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `hour-in-which-it-is-too-weak` · Pmoy_Ech, p. 1421, with Eqs. 1028 and 1237, pp. 677 and 747
+
+- `the-next-hour` **(chosen)**: The exchanger itself, in the next hours, as every generation does.
+- `the-other-heaters`: The other heaters, in the same hour.
+
+Status: No official answer known. It follows from the general rules.
+
+### When does the fan of the exchanger use electricity, and where does it count?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `hours-of-the-fan` · Pelec_aux_Ech, §16.2.3.4, p. 1422, and Point 3, p. 1421
+
+- `with-the-heater` **(chosen)**: As the auxiliary of the heater that stands for the exchanger: in proportion to its load, and not while it rests (p. 747).
+- `with-the-emitter`: As a fan of a warm air emitter, in the hours that Eqs. 811 and 812 (pp. 525 and 526) give. Give P_aux_vent, which is 0 with alliance, to fans-of-the-emitters as P_VCV_GV, P_VCV_MV and P_VCV_PV, and 0 to wood-stove.
+- `all-year`: In every hour of the year.
+
+Status: No official answer known.
+
+### Does the electricity of the fan warm the rooms?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `heat-of-the-fan` · Eq. 1235, p. 747, with p. 1338
+
+- `not-counted` **(chosen)**: No, as for the fan of a real stove: Eq. 1235 gives 0.
+- `in-the-rooms`: Yes, all of it, as p. 1338 says for the fans of emitters. To calculate it, follow the option fan-only of the reading heat-of-the-fan of wood-stove for this heater.
+
+Status: No official answer known. It is a matter of a few watts.
+
+### Is the supply fan of ALLIANCE raised by 10 % in every hour?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `hours-of-the-ventilation` · Montage 2, p. 1421
+
+- `every-hour` **(chosen)**: Yes, also in summer and while the stove rests.
+- `while-the-stove-burns`: No, only while the exchanger warms the air.
+
+Status: No official answer known.
+
+### In which unit is the temperature of the smoke?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `units-of-the-pair` · Eq. 2567, p. 1421, and Table 348, p. 1422
+
+- `celsius` **(chosen)**: In °C. a is then in W/K, and b in W.
+- `kelvin`: In kelvins. To calculate it, add 273.15 to Tf_nom.
+
+Status: No official answer known.
+
+### What if the power comes out at 0 or below?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `smoke-that-is-too-cool` · Eq. 2567, p. 1421
+
+- `refused` **(chosen)**: There is no result. Below 44 to 99 °C, by flue and stove, the formula gives nothing.
+- `no-exchanger`: The exchanger gives no heat. Calculate the house without it, and add the electricity of its fan.
+
+Status: No official answer known.
+
+### Under which conditions are the heat losses of the bedrooms calculated?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `which-heat-loss` · Pdep_Ch, p. 1422
+
+- `design-conditions` **(chosen)**: At the outdoor design temperature of the place with its correction for altitude (p. 31) and 19 °C indoors, through the walls and by ventilation and leaks, without extra power to warm up again.
+- `walls-only`: The same without the air. The share of the exchanger is then larger.
+- `figure-of-the-project`: Any figure that the project gives, whatever its conditions.
+
+Status: No official answer known. The share is proportional to 1 over this number, so ask the designer for its conditions.
+
+### Which share has the electric heater in the air duct (kit BOOSTY) in houses that Table 351 does not show?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `electric-heater-in-the-duct` · Table 351, p. 1425, with pp. 1418, 1423 and 536
+
+- `as-the-other-heater` **(chosen)**: That of the other heater of the same rooms, also with warm air in zone C. Beside a stove without a thermostat the main heating has that share, and the kit gets none unless it is the main heating there.
+- `linked-to-the-wood`: The wood heats first, and the kit is its backup, with the shares and variations of sheet 8.2.6 (pp. 536–542).
+
+Status: No official answer known.
+
+### May the exchanger warm only rooms that the stove does not serve?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `exchanger-beyond-100-m2-only` · Pages 1419 and 1420, with Tables 352 and 354, pp. 1426 and 1428
+
+- `allowed`: Yes. Part B is then heated as without an exchanger.
+- `not-covered` **(chosen)**: No. The exchanger always serves part B, and zone C only besides.
+
+Status: No official answer known.
+
+### As which heater and emitter does the kit BOOSTY enter the calculation?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `emitter-of-the-heater-in-the-duct` · Appoint régulé Kit BOOSTY, p. 1418, with pp. 513 and 1012
+
+- `general-rules` **(chosen)**: As direct electric heating (joule-generator), below 2 kW, with a warm air emitter whose class and variation in time follow from the general lists: B2 (p. 513) and the default or a certified value (pp. 517 and 518).
+- `convector`: With class C and 1.8 K, as p. 1012 has it for an electric convector that blows warm air.
+- `as-the-exchanger`: With the emitter of the exchanger, class C and 2.0 K, because both blow through the same outlets.
+
+Status: No official answer known.
+
+### What if a bathroom gets warm air too?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `bathroom-with-warm-air` · Zone D, p. 1423, with Eq. 2568, p. 1422
+
+- `not-covered` **(chosen)**: The sheet gives no share for it. The bathroom keeps its own heater, with a share of 1.
+- `as-a-bedroom`: Count its area and its heat loss among the bedrooms, with a share of the exchanger in zone D too.
+
+Status: The text itself settles it.
+
+### Which part of the heat of this emitter goes straight to the air?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `heat-that-goes-to-the-air` · Point 2, pp. 1420 and 1421, with Table 85, p. 515
+
+- `as-warm-air` **(chosen)**: 0.95, the row of blown air.
+- `as-a-stove`: 0.50, the row of wood stoves.
+
+Status: No official answer known.
+
+### Which power has the fan R2E at setting 6, for which the table prints ≤ 30 W?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `fan-at-its-highest-setting` · Table 349, p. 1422
+
+- `thirty` **(chosen)**: 30 W, the highest that is allowed.
+- `own-value`: The value of the maker. The sheet has none. To calculate it, describe the fan as that of sunwood and give its power as P_Modul_R.
+
+Status: No official answer known. It is a matter of a few watts.
+
+### What if the fan R2E is set between two columns of the table?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `setting-between-two-columns` · Table 349, p. 1422
+
+- `next-higher` **(chosen)**: Take the next higher setting.
+- `interpolated`: Interpolate between the two.
+
+Status: No official answer known. It is a matter of a few watts.
+
+### Does the sheet count the warm air from under the solar panels in the assembly SUNWOOD?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `solar-heat-of-sunwood` · Montage 3, p. 1418, with sheet 16.20, pp. 1758–1783
+
+- `wood-only` **(chosen)**: No. It describes this air and has no formula for it. Only the exchanger is calculated here.
+- `with-the-solar-sheet`: Yes, by sheet 16.20, which is for such systems of one maker. The two sheets do not say how their shares go together. The fan Modul-R may then count only once.
+
+Status: No official answer known. The result is then on the safe side.
+
+### Does the exchanger count with the stove when it is decided whether wood is the main energy?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `wood-as-the-main-energy` · The condition on p. 533, with pp. 1419 and 1420
+
+- `with-the-stove` **(chosen)**: Yes, because its heater is a wood stove by type. To find out, add Rat_ch_Ech to the share of the stove.
+- `among-the-others`: No. It is one of the other emitters. With another heater in part B the answer is the same as without an exchanger.
+
+Status: No official answer known. No energy depends on it.
 
 ### Which table does a machine for high temperatures take when it makes hot water?
 
@@ -21619,6 +21922,51 @@ Status: Read in the sheet. No other power fits.
 In 2012: Page 436 has the same sentence, and Table 65, p. 434, has W.
 
 Status: No effect with steps of one hour.
+
+### Which of the two shares is the Rat_Ech of the tables?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `share-without-an-index` · Tables 350 to 354, pp. 1424–1428, against Eqs. 2568 and 2569, p. 1422
+
+- `share-of-the-heating` **(chosen)**: Ratt_Ech, the part of the heating.
+- `product-of-both`: The product of both, as Eq. 796 (p. 519) uses a name without an index.
+
+Status: The text itself settles it.
+
+### Does the heat of the exchanger count as wood that is burnt?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `wood-for-the-exchanger` · Point 1, p. 1420, against the introduction, p. 1417
+
+- `as-wood` **(chosen)**: Yes. The heater that stands for it is a wood stove with an efficiency of 100 %, so 1 kWh of heat counts as 1 kWh of wood.
+- `free-heat`: No. The heat comes from smoke that would be lost, and the wood was already counted with the stove. To calculate it, leave the wood of this heater out of the energy use.
+
+Status: The text itself settles it.
+
+### Is the electricity of the fan its whole power and 10 % more, or only the 10 %?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `whole-power-or-the-increase` · Point 3, p. 1421, against §16.2.3.4, p. 1422
+
+- `whole-power` **(chosen)**: The whole: a fan of 15 W counts as 16.5 W.
+- `only-the-increase`: Only the increase: 1.5 W.
+
+Status: The text itself settles it.
+
+### Which floor area is meant?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `kind-of-area` · Eq. 2568, p. 1422, against pp. 518 and 531
+
+- `living-area` **(chosen)**: The living area (surface habitable), for the bedrooms and the house.
+- `useful-area`: The useful area (surface utile), as for the shares of other emitters.
+
+Status: The text itself settles it.
+
+### Do the shares divide by the area of the whole house, or by the parts that the stove can serve?
+
+[Heat exchanger in the flue of a wood stove, which warms air for the bedrooms](components/flue-heat-exchanger-of-a-stove.yaml), `area-of-the-whole-house` · Eq. 2568 and Tables 350 to 354, pp. 1422–1428, against the tables on pp. 533 and 534
+
+- `whole-house` **(chosen)**: By the whole living area, zone C included.
+- `without-the-rooms-out-of-reach`: By parts A and B and the bathrooms, as the tables without an exchanger print it. With a zone C the shares then add up to more than 1. To calculate it, pass that sum as SHab_Tot. The domain refuses it if zone C is larger than part A and the bathrooms.
+
+Status: The text itself settles it.
 
 ### What holds for a source or water that is colder than the first temperature of the table?
 

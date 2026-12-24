@@ -250,7 +250,7 @@ def serving(component):
 
 
 # These run only in the arrangement that a `meaning` names, so without it there is no result to follow
-ONLY_THERE = {'default-heating-of-a-home', 'emitter-shares-with-a-stove', 'emitter-shares-with-an-air-unit', 'losses-of-the-shared-heating-pipes', 'losses-of-the-shared-cooling-pipes', 'pipes-to-the-hot-water-substations'}
+ONLY_THERE = {'default-heating-of-a-home', 'emitter-shares-with-a-stove', 'emitter-shares-with-an-air-unit', 'flue-heat-exchanger-of-a-stove', 'losses-of-the-shared-heating-pipes', 'losses-of-the-shared-cooling-pipes', 'pipes-to-the-hot-water-substations'}
 RESTRICTS = re.compile(r'\blinks? (to [\w-]+ )?(holds?|(is|are) (only|that of|those of|for))\b', re.I)
 
 

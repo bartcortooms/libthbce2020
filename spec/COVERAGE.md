@@ -1,6 +1,6 @@
 # What of Annexe III is covered
 
-**2,382 of 3,387 equation numbers are cited (about 70 %). 14 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**2,385 of 3,387 equation numbers are cited (about 70 %). 13 of the 124 sheets in the table have nothing: no component and no cited equation.**
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026. STATUS.md may not list the newest components yet.
 
@@ -123,7 +123,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 13.6 | Indicators per occupant | 1404–1410 | 2 of 2 | [cep-per-occupant](components/cep-per-occupant.yaml) | – | Every numbered equation is cited. |
 | | **16. Named products and special systems (former “Titres V”)** | | | | | |
 | 16.1 | Windows that preheat fresh air (Ridoret) | 1410–1416 | 13 of 13 | [air-warming-window-factors](components/air-warming-window-factors.yaml), [air-warming-window-flow](components/air-warming-window-flow.yaml) | – | Every numbered equation is cited. Table 343, a rule for the product, stands in words only. |
-| 16.2 | Chimney heat exchanger on a wood stove (Poujoulat) | 1417–1428 | 0 of 3 | – | 2567–2569 | Nothing written yet. |
+| 16.2 | Chimney heat exchanger on a wood stove (Poujoulat) | 1417–1428 | 3 of 3 | [flue-heat-exchanger-of-a-stove](components/flue-heat-exchanger-of-a-stove.yaml) | – | Every numbered equation is cited. |
 | 16.3 | Heat pumps for three uses (Aldes T.One, Hitachi Triple C) | 1429–1429 | 0 of 1 | – | 2570 | Nothing written. The sheet refers to 8.23 and sets one parameter. |
 | 16.4 | Hybrid heat pumps, electric and gas | 1430–1436 | none | [hot-water-table-of-a-hybrid-heat-pump](components/hot-water-table-of-a-hybrid-heat-pump.yaml), [limits-of-a-hybrid-heat-pump](components/limits-of-a-hybrid-heat-pump.yaml) | – | Rules for the data, with formulas that have no numbers. The machine itself is a heat pump of 8.23 and a boiler of 8.19. |
 | 16.5 | CO₂ heat pumps for hot water | 1437–1447 | 2 of 12 | [co2-heat-pump-performance-table](components/co2-heat-pump-performance-table.yaml) | 2571, 2574–2582 | Nothing is missing. The other numbers repeat equations of the electric heat pump (8.23), whose components are used with this table. The electric element for breakdowns (p. 1438) is not calculated. |
@@ -165,7 +165,7 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 Counted on 23 December 2026.
 
 - The equation numbers of the Annexe run from 1 to 3,387. 834 of them are in part 16.
-- 2,382 are cited by at least one of the 267 components, about 70 %.
+- 2,385 are cited by at least one of the 268 components, about 70 %.
 
 A script takes the numbers at the right margin of the PDF’s text, sheet by sheet, and compares them with the single numbers, lists and ranges under `eq` in each component.
 
