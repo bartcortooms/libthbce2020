@@ -38,9 +38,10 @@ domain:
 
 properties:
   - name: with a steady power the total is that power times the hours
-    when: max_over(hour, Pvent) == min_over(hour, Pvent) and max_over(hour, Pecapp) == min_over(hour, Pecapp)
+    when: count(hour) > 0 and max_over(hour, Pvent) == min_over(hour, Pvent) and max_over(hour, Pecapp) == min_over(hour, Pecapp)
     zero: abs(Event - max_over(hour, Pvent) * count(hour) * one_hour) + abs(Eec - max_over(hour, Pecapp) * count(hour) * one_hour)
   - name: a total is at least the highest power for one hour, and at most that power for all hours
+    when: count(hour) > 0
     true: >
       Event <= max_over(hour, Pvent) * count(hour) * one_hour and Event >= max_over(hour, Pvent) * one_hour
       and Eec <= max_over(hour, Pecapp) * count(hour) * one_hour and Eec >= max_over(hour, Pecapp) * one_hour

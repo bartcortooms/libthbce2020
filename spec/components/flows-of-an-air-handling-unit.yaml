@@ -4,7 +4,7 @@ version: 0.1.0
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
-  section: 6.3.3.4.3.1, 6.3.3.4.3.2 and 6.3.3.4.3.4 for Type_ventilation_mecaniq = 2, 3 and 4, Eqs. 412, 419, 421 to 431, 442 and 444 to 453, with 5.6.3.1.1 and 5.6.3.4.2, Eqs. 132 and 156
+  section: 6.3.3.4.3.1, 6.3.3.4.3.2 and 6.3.3.4.3.4 for Type_ventilation_mecaniq = 2, 3 and 4, Eqs. 412, 419, 421 to 431, 442 and 444 to 453, with 5.6.3.1.1, 5.6.3.4.2 and 5.6.3.4.3, Eqs. 132 and 156 to 158
   sheet: 6.3 C_VEN_CTA et Double_flux
   previous:
     text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
@@ -16,7 +16,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per unit and per hour, after hours-of-an-air-handling-unit and cooling-season-of-an-air-unit, for a unit of type 2, 3 or 4 (p. 353). A unit of type 1 has flows-of-a-balanced-ventilation-unit. Then come fresh-air-of-an-air-handling-unit and fans-of-an-air-handling-unit, and after them the same chain as for type 1: stale-air-of-an-air-unit, exchanger-of-an-air-unit, supply-fan-of-an-air-unit, the coils and humidifiers, and supply-ducts-of-an-air-unit.
-  This is the first calculation of the hour. A unit of type 3 or 4 that then heats or cools calculates its flows once more (pp. 387 and 388).
+  This is the first calculation of the hour. A unit of type 3 or 4 that then heats or cools calculates its flows once more (pp. 387 and 388), but not while stronger ventilation runs, and with direct evaporative cooling not in the cooling season (p. 387).
   A group that stands in the list more than once has a part of q_m_spec_repris in each entry: add them.
   Air drawn out is negative in all flows.
 
@@ -102,7 +102,7 @@ equations:
   q_m_sou_spec: { unit: kg/s, eq: '431', page: 368, is: 'sum_over(group, q_m_sou_spec_g)', meaning: 'the same for all groups' }
   q_m_sou_cond: { unit: kg/s, eq: '430', page: 367, is: 'sum_over(group, q_m_sou_cond_g)', meaning: mass that passes the supply fan }
   neutre_g: { unit: '1', per: group, eq: '433', page: 368, is: 1 if q_m_sou_cond_g == q_m_sou_neutre_g else 0, meaning: '1 if the group gets exactly the neutral flow. The page then writes « pas de recyclage ». The name is ours' }
-  q_spec_souffle: { unit: m**3/h, per: group, eq: '158', page: 155, is: s_per_h / rho_air_souffle_1 * q_m_sou_spec_g, meaning: 'volume of air that reaches the group in this hour, with the density with which its mass was made. Page 155 turns it into the mass for the air balance' }
+  q_spec_souffle: { unit: m**3/h, per: group, basis: 'Ours. The mass of Eq. 429 (p. 367) turned back into a volume, which Eqs. 157 and 158 (p. 155) take', is: s_per_h / rho_air_souffle_1 * q_m_sou_spec_g, meaning: 'volume of air that reaches the group in this hour, with the density with which its mass was made. Page 155 turns it into the mass for the air balance' }
   q_m_rep_plein_g: { unit: kg/s, per: group, eq: 444 and 446, page: 370, is: 1 / s_per_h * rho_i_fin * q_repCH_cond, meaning: 'mass drawn out at the active flow, negative. The name is ours' }
   q_m_rep_neutre_g: { unit: kg/s, per: group, eq: '445, 447, 448 and 450', page: '370, 371', is: 1 / s_per_h * rho_i_fin * q_repZN_cond, meaning: 'mass drawn out at the neutral flow of this hour, negative. The name is ours' }
   q_m_rep_avant_g: { unit: kg/s, per: group, basis: 'Ours. The equation takes the flow of the hour before as it is. See the reading flow-that-is-kept', is: q_m_rep_cond_1, meaning: 'flow of the hour before from which the steered flow goes on. The name is ours' }
@@ -312,7 +312,7 @@ properties:
     true: neutre_g == 1 and q_m_rep_cond_g == q_m_rep_neutre_g
   - name: rooms at the upper limit get all the air
     per: group
-    when: regle == 1 and theta_s >= theta_hum_2
+    when: regle == 1 and theta_s >= theta_hum_2 and theta_s > theta_hum_4
     true: q_m_sou_cond_g == q_m_sou_plein_g and q_m_rep_cond_g == q_m_rep_plein_g
   - name: the fans move at least what the group gets or gives
     per: group

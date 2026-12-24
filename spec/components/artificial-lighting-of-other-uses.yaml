@@ -1,6 +1,6 @@
 id: artificial-lighting-of-other-uses
 title: Artificial lighting of a group in a building that is no home
-version: 0.1.0
+version: 0.1.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -236,6 +236,7 @@ domain:
   - { require: C1 >= 0 and C1 <= 1, per: local, because: it is a part of the time }
   - { require: E_iref > 0 and E_iref <= Ei_J, per: local, because: 'a room needs light. Above 2800 lux point D of Table 79 would lie below 0, and Table 78 has at most 500' }
   - { require: A_eclnat_gv >= 0 and A_eclnat2 >= 0, because: an area is not negative }
+  - { require: "baies_type_1 == 'yes' or (Flt1_1 == 0 and Flt2_1 == 0 and Flt3_1 == 0)", because: 'without evenly spread roof windows no light enters through them (p. 494)' }
 
 properties:
   - { name: nobody there and no control means no electricity, when: 'I_ecl == 0 and max_over(local, P_ecl_aux) == 0', zero: C_ECL_GR }

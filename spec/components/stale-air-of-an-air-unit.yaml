@@ -29,7 +29,7 @@ constants:
 
 inputs:
   q_m_rep_spec_g: { unit: kg/s, per: group, from: [flows-of-a-balanced-ventilation-unit, flows-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: 'mass drawn out of the group, negative (Eq. 451, p. 371). 0 for a group without outlets' }
-  q_m_rep_cond_g: { unit: kg/s, per: group, from: [flows-of-a-balanced-ventilation-unit, flows-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: 'the same with the leaks of the ducts outside the heated volume, as it passes the fan, negative (Eq. 443, p. 369)' }
+  q_m_rep_cond_g: { unit: kg/s, per: group, from: [flows-of-a-balanced-ventilation-unit, flows-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: 'the same with the leaks of the ducts outside the heated volume, as it passes the fan, negative (Eqs. 442 to 450, pp. 369 to 371)' }
   Pvent_rep: { unit: W, from: [flows-of-a-balanced-ventilation-unit, fans-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: electric power of the extract fan in this hour }
   q_m_rep_cond: { unit: kg/s, from: [flows-of-a-balanced-ventilation-unit, fresh-air-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: 'mass that passes the extract fan, negative. It is the sum of the groups, unless a unit that recirculates air needs more stale air than that (Eq. 454, p. 372). See the reading flow-of-the-fan-or-of-the-groups' }
   A_cond_rep: { unit: m**2, per: group, from: [balanced-ventilation-flows.A_cond, ventilation-flows-outside-homes.A_cond, air-handling-unit-flows.A_cond], take: one, serves: {}, run: extract, meaning: 'area of the extract ducts of the group, inside and outside the heated volume (Table 61, p. 344). With stronger ventilation against heat it is the larger area of Eq. 760 (p. 465)' }
@@ -82,7 +82,7 @@ readings:
         says: They have no value, so such an hour cannot be calculated.
         effect: as-printed
       goes-on:
-        says: The air that stands in the unit has the plain mean of the entries in the list of groups. No heat depends on it.
+        says: The air that stands in the unit has the plain mean of the entries in the list of groups. Heat depends on it only if the unit still recirculates air.
         with: { stale-air-of-an-air-unit: { lowest-flow-of-the-extract-fan: as-the-supply-fan }, flows-of-a-balanced-ventilation-unit: { hour-without-air: goes-on }, supply-ducts-of-an-air-unit: { hour-without-air: goes-on } }
         sets:
           theta_extr1: sum_over(group, theta_extr1_g) / count(group) if q_m_rep_groupes == 0 else sum_over(group, q_m_rep_cond_g * theta_extr1_g) / q_m_rep_groupes

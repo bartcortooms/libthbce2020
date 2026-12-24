@@ -27,7 +27,7 @@ constants:
 inputs:
   boite_melange: { unit: choice, one_of: ['0', '1'], meaning: '1 if the unit has a mixing box, so if it can recirculate air (p. 380). 0 for type 1. The name is ours' }
   q_m_sou_cond: { unit: kg/s, from: [flows-of-a-balanced-ventilation-unit, flows-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: 'mass that passes the supply fan (Eq. 430, p. 367)' }
-  q_m_air_neuf: { unit: kg/s, from: [flows-of-a-balanced-ventilation-unit, fresh-air-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: 'the part of it that is fresh air (Eq. 432, p. 368)' }
+  q_m_air_neuf: { unit: kg/s, from: [flows-of-a-balanced-ventilation-unit, fresh-air-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: 'the part of it that is fresh air (Eqs. 432 to 440, pp. 368 and 369)' }
   Pvent_sou: { unit: W, from: [flows-of-a-balanced-ventilation-unit, fans-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: electric power of the supply fan in this hour }
   theta_souf1: { unit: degC, from: exchanger-of-an-air-unit, run: same, meaning: fresh air behind the exchanger }
   omega_souf1: { unit: '1', from: exchanger-of-an-air-unit, run: same, meaning: its humidity in kg of water vapour per kg of dry air }

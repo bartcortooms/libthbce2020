@@ -5,7 +5,7 @@ source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
   section: 7.1.3.5, Eq. 785 and the formulas below it
-  sheet: 7.1 C_ECL_Consommation éclairage
+  sheet: 7.1 C_ECL_éclairage
   previous:
     text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
     edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
@@ -16,7 +16,7 @@ summary: >
 how_often: { is: year-end, because: Ours. It takes results of the whole year }
 how_to_use: >
   Run it once per group at the end of the year, with one line per hour. The pages do not name a calculation: Einat and the hours with light are those of the one that you give. The results of parts of a year add up, but the share Taux_occ_einat_sup does not: calculate it from the sums.
-  The daylight is that of artificial-lighting in homes, which have ordinary rooms only: pass 0 for Einat_0 and Einat_1. The homes count as one room with a Ratio_local and a Ratio_ecl_nat of 1. That is ours: artificial-lighting has no rooms for homes. For other uses it is that of artificial-lighting-of-other-uses, and you describe every room of the group.
+  The daylight is that of artificial-lighting in homes, which have ordinary rooms only: pass 0 for Einat_0 and Einat_1. The homes count as one room with a Ratio_local and a Ratio_ecl_nat of 1. Page 500 sets Ratio_ecl_nat to 1 for homes. The single room is ours: artificial-lighting has no rooms for homes. For other uses it is that of artificial-lighting-of-other-uses, and you describe every room of the group.
   In a group without daylight Einat is 0, so its hours of the day count as hours without enough.
   The lamps do not follow Seuil_auto_lumi. They have a curve of their own (pp. 491 to 501).
 
@@ -123,7 +123,7 @@ readings:
   part-of-a-large-room:
     kind: contradiction
     question: Does daylight reach the whole floor of a large room without evenly spread roof windows?
-    where: 'Ratioecl_nat, p. 482, with Table 77, p. 476'
+    where: 'Ratioecl_nat, p. 482, with Table 77, p. 476, and pp. 491 and 494'
     options:
       as-described:
         says: 'As much as the project says. Only evenly spread roof windows, alone or with others, make it the whole floor.'
@@ -132,8 +132,8 @@ readings:
         effect: elsewhere
         in: caller
     chosen: as-described
-    because: 'Table 77 sets 1 for rooms with windows of type 1. Page 482 has « type 1 et/ou 0 » for the even light of roof windows, and then a line of its own for type 0, where the light is not even and the share stands in the formula.'
-    status: No official answer known. It informs only.
+    because: 'Table 77 sets 1 for rooms with windows of type 1. Page 482 has « type 1 et/ou 0 » for the even light of roof windows, and then a line of its own for type 0, where the light is not even and no share is fixed. Page 494 has formulas for large rooms with windows of type 0 and a share of 0.7 or less, and p. 491 sets 1 for evenly spread roof windows only.'
+    status: Page 494 settles it.
   back-of-a-deep-room:
     kind: contradiction
     question: Is the second share the part of a deep room with daylight or without it?

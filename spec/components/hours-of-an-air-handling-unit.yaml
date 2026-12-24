@@ -78,7 +78,7 @@ readings:
           in_use: 1 if occupied == 1 or i_relance_CTA == 1 or besoin_1 == 1 else 0
     chosen: only-after-an-empty-hour
     because: >
-      The condition stands before the equations for a unit in use on all these pages, and Table 56 (p. 327) also speaks of needs in the hour before « en inoccupation ». Against it, p. 355 gives an empty hour the active flow when needs were found in the hour before, and names no condition on that hour. For a unit of type 2 the answer decides the whole hour, because it has no second calculation (p. 387).
+      The condition stands before the equations for a unit in use on all these pages, and Table 56 (p. 327) also speaks of needs in the hour before « en inoccupation ». Against it, p. 355 gives an empty hour the active flow when needs were found in the hour before, and names no condition on that hour. The sentences on type 2 on pp. 365 and 369 name none either. For a unit of type 2 the answer decides the whole hour, because it has no second calculation (p. 387).
     status: Read in the equations and in the table.
     doubt:
       level: medium
@@ -97,7 +97,7 @@ readings:
         effect: not-calculated
     chosen: any-need
     because: >
-      Table 61 calls it an indicator of the needs, and p. 365 speaks of a need found in at least one of the groups. Page 355 adds the missing energy for a unit of type 3 (isreport_ch and isreport_fr of the hour before). But no condition on pp. 365 to 373 has it, and energy can only be missing if there was a need. So the two differ only in the first empty hour after an occupied one. If the unit heats or cools in that hour, its second calculation takes the full flow anyway (p. 387 and Eq. 573). It has none during stronger ventilation or, with evaporation in the supply air, in the cooling season. Two judges who saw only the pages chose this apart from each other, 84 and 80 % sure.
+      Table 61 calls it an indicator of the needs, and p. 365 speaks of a need found in at least one of the groups. Page 355 adds the missing energy for a unit of type 3 (isreport_ch and isreport_fr of the hour before). Page 356 says the same of a unit of type 4. But no condition on pp. 365 to 373 has it. Energy can still be missing after an hour without a need, because it is carried from hour to hour (Eqs. 1014, 1015 and 1028, pp. 673 and 677). So the two differ only if energy was still missing in the hour before: in the first empty hour after an occupied one, and after an empty hour without a need. If the unit heats or cools in that hour, its second calculation takes the full flow anyway (p. 387 and Eq. 573). It has none during stronger ventilation or, with evaporation in the supply air, in the cooling season. Two judges who saw only the pages chose this apart from each other, 84 and 80 % sure.
     status: Read in the conditions.
     doubt:
       level: medium
@@ -122,7 +122,7 @@ readings:
         effect: not-calculated
     chosen: flows-of-the-hour-before
     because: >
-      Page 366 names the mean temperature, and the equations carry the mark s of the system, not that of a group. Page 369 describes the mean as weighted by the extracted flows. The flows of this hour depend on the mean, so they would run in a circle: those of the hour before are the last that are known. Without any flow the division has no value.
+      Page 366 names the mean temperature, and the equations carry the mark s of the system, not that of a group. Page 369 describes the mean as weighted by the extracted flows, Table 61 (p. 348) has a weighted mean of the groups without naming the weights, and p. 363 speaks of the mean temperature of the groups that one unit serves. Against it, the symbol θi,moy has the mark g of a group on pp. 348, 363, 366 and 369. The flows of this hour depend on the mean, so they would run in a circle: those of the hour before are the last that are known. Without any flow the division has no value.
       Two judges who saw only the pages chose one mean (90 and 92 % sure) with these weights (60 and 70 %).
     in_2012: Equation 659, p. 413, weights a mean of the groups by the extracted flows for the bypass.
     status: Read in the same sheet, but for the hour of the flows.

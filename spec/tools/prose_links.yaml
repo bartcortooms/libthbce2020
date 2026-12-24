@@ -355,7 +355,6 @@ untaken:
     results:
       compact-unit-in-an-hour: [phi_rejet]
       extract-fan: [Cvent]
-      gas-radiator: [Q_rest]
       heat-from-cold-rooms: [Q_rest, Q_cef_ecs]
       refrigeration-tank-totals: [Q_rest_ecs, Q_cons]
       solar-water-heater-data: [V_ap, dtheta_reg]

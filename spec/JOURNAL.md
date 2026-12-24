@@ -477,3 +477,5 @@ Some faults of the files themselves came out. In solar air beside electric radia
 No result of a published year comes from these files, but their joins are what a reader copies, so a wrong reason there does harm.
 
 **Our claims, part five.** The first 218 gaps of the new components are read against the whole document. In 52 of them (24 %) the text gives the answer, and it is the one that we had chosen. 26 more have passages on both sides and are contradictions now. No value changes. A check refuses an input with a conventional value that does not say so.
+
+**The last arrivals, read again.** Fresh readers read the twelve components for yearly sums, glare, the light of other buildings and air handling units whole, and the lines that changed with them in older ones. They found 6 of 6 planted errors. No result with a chosen option changes. The light of other uses refuses halls that are said to be lit from the roof without roof windows (p. 494), and a stove or a gas radiator is named among the heaters that share a demand, as Table 111 (p. 665) has it. The three components about residential buildings still have to be read this way.

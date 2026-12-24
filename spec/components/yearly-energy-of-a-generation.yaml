@@ -40,8 +40,8 @@ inputs:
 
 runs:
   heater: { page: '943, 951', meaning: 'one heater alone, as yearly-efficiency-of-a-heater needs it. The names of the runs are ours' }
-  generation: { page: '945, 951', meaning: 'a whole generation, heaters that work together' }
-  group: { page: '946, 947, 951, 952', meaning: 'the part of one group in it, or in one heat pump' }
+  generation: { page: '945, 946, 951', meaning: 'a whole generation, heaters that work together' }
+  group: { page: '946, 947, 951 to 954', meaning: 'the part of one group in it, or in one heat pump' }
 
 equations:
   CoefEP_reseau_ch: { unit: '1', basis: 'Table 251, p. 948', is: CoefEP_reseau, meaning: 'primary energy for 1 kWh from a district heating network. See the reading which-column' }
@@ -146,7 +146,7 @@ readings:
         sets:
           C_ep_ecs: "sum_over(amount, Q_cef * Coef_ep if poste == 'ch' else 0 * Q_cef)"
     chosen: the-same
-    because: The number 3 is hot water (Table 252, p. 948). Eq. 1508 prints Qcef(3;en) in the same place, and so do the first lines of Eqs. 1511 and 1513. Eqs. 2028, 2032, 2083 and 2085 (pp. 1193, 1194, 1210 and 1211) print the same sums for shared solar systems, all without the letters ch. No table has a Qcef_ch. With the energy for heating the uses would not add up to the kinds of energy.
+    because: The number 3 is hot water (Table 252, p. 948). Eq. 1508 prints Qcef(3;en) in the same place, and so do the first lines of Eqs. 1511 and 1513. Eqs. 2028, 2032, 2083 and 2085 (pp. 1193, 1194, 1210 and 1211) print the same sums for shared solar systems, all without the letters ch. Table 250 has no Qcef_ch. Table 143 (p. 752) has one for heat pumps, which is the energy for heating, with only the kind of energy in brackets and no number of the use. With the energy for heating the uses would not add up to the kinds of energy.
     status: The text itself settles it.
 
 domain:

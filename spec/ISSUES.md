@@ -10340,12 +10340,12 @@ Status: No official answer known. It informs only.
 
 ### Does daylight reach the whole floor of a large room without evenly spread roof windows?
 
-[Hours of the year in which daylight is enough in a group of rooms](components/daylight-autonomy.yaml), `part-of-a-large-room` · Ratioecl_nat, p. 482, with Table 77, p. 476
+[Hours of the year in which daylight is enough in a group of rooms](components/daylight-autonomy.yaml), `part-of-a-large-room` · Ratioecl_nat, p. 482, with Table 77, p. 476, and pp. 491 and 494
 
 - `as-described` **(chosen)**: As much as the project says. Only evenly spread roof windows, alone or with others, make it the whole floor.
 - `always-whole`: Always the whole floor. To calculate it, pass 1.
 
-Status: No official answer known. It informs only.
+Status: Page 494 settles it.
 
 ### Is the second share the part of a deep room with daylight or without it?
 
@@ -12750,7 +12750,7 @@ Status: No official answer known.
 [Rooms and lamps of a group in a building that is no home](components/rooms-and-lamps-of-other-uses.yaml), `power-in-summer-comfort` · The heading of §7.1.3.2, p. 481, which names Th-C only
 
 - `as-in-the-energy-use` **(chosen)**: Yes. Th-D takes the same lamps as Th-C.
-- `as-declared`: No. Th-D takes the power as declared.
+- `as-declared`: No. Th-D takes the power as declared, except in the bedrooms that have the power of the Bbio.
 
 In 2012: The heading on p. 486 names Th-C only, too.
 
@@ -16370,7 +16370,7 @@ Status: No official answer known.
 [Stale air on its way from the rooms to the exchanger of an air unit](components/stale-air-of-an-air-unit.yaml), `hour-without-air` · Eqs. 472 and 473, p. 374, which divide by the flow
 
 - `as-printed`: They have no value, so such an hour cannot be calculated.
-- `goes-on` **(chosen)**: The air that stands in the unit has the plain mean of the entries in the list of groups. No heat depends on it.
+- `goes-on` **(chosen)**: The air that stands in the unit has the plain mean of the entries in the list of groups. Heat depends on it only if the unit still recirculates air.
 
 Status: No official answer known.
 
@@ -17610,13 +17610,13 @@ Status: No official answer known.
 
 ### How do the limit of extracted air and the time left after hot water go together?
 
-[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `air-limit-in-the-time-left` · Eqs. 1291 to 1294, pp. 813 and 814
+[Heat or cold and electricity of an electric heat pump in one hour](components/heat-pump-in-an-hour.yaml), `air-limit-in-the-time-left` · Eqs. 1291 to 1294, pp. 813 and 814, with p. 929 and Tables 148 and 149, pp. 760 and 761
 
 - `both` **(chosen)**: The air limits the power, and the time that is left then reduces it.
 - `time-only`: Eq. 1293 replaces Eq. 1291, and for cooling Eq. 1294 replaces Eq. 1292. The air does not limit the heating or the cooling of such a machine after hot water. This does not cover an hour without hot water, in which the inputs do not show that the machine has several services and the air still limits it.
 - `air-of-the-whole-hour`: The time reduces the heat of full load, and the air of the whole hour limits the result.
 
-Status: No official answer known. No effect on a machine with one service, or on other air.
+Status: No official answer known. No effect on a machine with one service, or on other air. Tables 148 and 149 (pp. 760 and 761) list no machine with two or three services on extracted air.
 
 ### What holds for a compressor that can slow down, but whose smallest load is full load?
 

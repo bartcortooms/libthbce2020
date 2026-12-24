@@ -56,7 +56,7 @@ runs:
   neutral: { page: 358, meaning: 'the first calculation of the hour, before the needs of the rooms are known: "Modélisation en hypothèse zone neutre". The name is ours' }
 
 equations:
-  R_rep: { unit: '1', eq: '467', page: '373', is: '(s_per_h * sum_over(group, q_m_rep_cond_g / rho_i_fin) - sum_over(group, q_repZN_cond)) / (sum_over(group, q_repCH_cond) - sum_over(group, q_repZN_cond))', meaning: 'how far the flow on this side has gone from the neutral to the active one, 0 to 1. See the reading two-equal-flows' }
+  R_rep: { unit: '1', eq: '467', page: 373, is: '(s_per_h * sum_over(group, q_m_rep_cond_g / rho_i_fin) - sum_over(group, q_repZN_cond)) / (sum_over(group, q_repCH_cond) - sum_over(group, q_repZN_cond))', meaning: 'how far the flow on this side has gone from the neutral to the active one, 0 to 1. See the reading two-equal-flows' }
   R_sou: { unit: '1', eq: '467', page: '374', is: '(s_per_h * sum_over(group, q_m_sou_cond_g / rho_air_souffle_1) - sum_over(group, q_souZN_cond)) / (sum_over(group, q_souCH_cond) - sum_over(group, q_souZN_cond))', meaning: 'how far the flow on this side has gone from the neutral to the active one, 0 to 1. See the reading two-equal-flows' }
   Pvent_rep:
     unit: W

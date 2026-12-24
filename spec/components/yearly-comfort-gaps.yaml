@@ -102,14 +102,19 @@ properties:
   - name: twice the gaps are twice the degree-hours
     scale: { by: '2', of: [dtheta_op_inc_cons_ch, dtheta_op_inc_cons_fr, dtheta_op_inc_C1_fr, dtheta_op_inc_C2_fr, dtheta_op_inc_C3_fr], grows: [DHinc_cons_ch, DHinc_cons_fr, DHinc_C1_fr, DHinc_C2_fr, DHinc_C3_fr] }
   - name: the degree-hours of cons ch are at least its largest gap for one hour, and at most that gap in every hour that counts
+    when: count(hour) > 0
     true: DHinc_cons_ch >= max_over(hour, dtheta_op_inc_cons_ch) * one_hour and DHinc_cons_ch <= max_over(hour, dtheta_op_inc_cons_ch) * Nbhinc_cons_ch
   - name: the degree-hours of cons fr are at least its largest gap for one hour, and at most that gap in every hour that counts
+    when: count(hour) > 0
     true: DHinc_cons_fr >= max_over(hour, dtheta_op_inc_cons_fr) * one_hour and DHinc_cons_fr <= max_over(hour, dtheta_op_inc_cons_fr) * Nbhinc_cons_fr
   - name: the degree-hours of C1 fr are at least its largest gap for one hour, and at most that gap in every hour that counts
+    when: count(hour) > 0
     true: DHinc_C1_fr >= max_over(hour, dtheta_op_inc_C1_fr) * one_hour and DHinc_C1_fr <= max_over(hour, dtheta_op_inc_C1_fr) * Nbhinc_C1_fr
   - name: the degree-hours of C2 fr are at least its largest gap for one hour, and at most that gap in every hour that counts
+    when: count(hour) > 0
     true: DHinc_C2_fr >= max_over(hour, dtheta_op_inc_C2_fr) * one_hour and DHinc_C2_fr <= max_over(hour, dtheta_op_inc_C2_fr) * Nbhinc_C2_fr
   - name: the degree-hours of C3 fr are at least its largest gap for one hour, and at most that gap in every hour that counts
+    when: count(hour) > 0
     true: DHinc_C3_fr >= max_over(hour, dtheta_op_inc_C3_fr) * one_hour and DHinc_C3_fr <= max_over(hour, dtheta_op_inc_C3_fr) * Nbhinc_C3_fr
 
 accuracy:

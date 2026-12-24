@@ -12,7 +12,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each zone, after own-electricity-of-a-building. A building with one zone does not need it: the results are those of the building.
-  All zones have the share TAC of the building. What it gives is the electricity of this zone that is used somewhere in the building. It can be more than the zone uses, if its generator makes much.
+  All zones have the share TAC of the building. What it gives is the electricity of this zone that is used somewhere in the building. Page 1369 speaks of electricity used in the zone, but Eqs. 2532 to 2534 take the share of the building. It can be more than the zone uses, if its generator makes much.
 
 indexes:
   generation: { meaning: 'the part of one group of the zone in the electricity of one generation that makes heat and electricity. May be empty, and the sum is then 0' }

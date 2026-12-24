@@ -4,7 +4,7 @@ version: 0.2.0
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
-  section: 6.3.3.3.2, 6.3.3.4.12 and 6.3.3.4.13, Eqs. 395, 560 to 565 and 570, with 5.6.3.1.1 and 5.6.3.4.2, Eqs. 133 and 157
+  section: 6.3.3.3.2, 6.3.3.4.12 and 6.3.3.4.13, Eqs. 395, 560 to 565 and 570, with 5.6.3.1.1, 5.6.3.4.2 and 5.6.3.4.3, Eqs. 133 and 157 to 159
   sheet: 6.3 C_VEN_CTA et Double_flux
   previous:
     text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
@@ -39,7 +39,7 @@ inputs:
   theta_souf3: { unit: degC, from: [evaporative-cooler-of-an-air-unit.theta_out, precooling-coil-of-an-air-unit.theta_souf3, winter-treatment-of-an-air-unit.theta_souf3, supply-fan-of-an-air-unit.theta_souf2], take: one, serves: {}, run: { evaporative-cooler-of-an-air-unit: supply-air, supply-fan-of-an-air-unit: same }, only_with: { evaporative-cooler-of-an-air-unit.theta_out: water-in-the-supply-air }, meaning: 'air that leaves the unit. Without a coil or a humidifier behind the fan it is the air behind the fan (Eq. 558, p. 385)' }
   omega_souf3: { unit: '1', from: [evaporative-cooler-of-an-air-unit.omega_out, precooling-coil-of-an-air-unit.omega_souf3, winter-treatment-of-an-air-unit.omega_souf3, supply-fan-of-an-air-unit.omega_souf2], take: one, serves: {}, run: { evaporative-cooler-of-an-air-unit: supply-air, supply-fan-of-an-air-unit: same }, only_with: { evaporative-cooler-of-an-air-unit.omega_out: water-in-the-supply-air }, meaning: 'its humidity in kg of water vapour per kg of dry air (Eq. 557, p. 385)' }
   theta_lnc: { unit: degC, per: group, from: stale-air-of-an-air-unit, run: same, meaning: 'temperature around the ducts outside the heated volume (Eq. 471, p. 374)' }
-  q_m_sou_cond_g: { unit: kg/s, per: group, from: [flows-of-a-balanced-ventilation-unit, flows-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: 'mass that passes the supply fan for this group (Eq. 420, p. 365). 0 for a group without inlets' }
+  q_m_sou_cond_g: { unit: kg/s, per: group, from: [flows-of-a-balanced-ventilation-unit, flows-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: 'mass that passes the supply fan for this group (Eqs. 419 to 428, pp. 365 to 367). 0 for a group without inlets' }
   q_m_sou_spec_g: { unit: kg/s, per: group, from: [flows-of-a-balanced-ventilation-unit, flows-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: 'mass that reaches the group as sheet 6.3 has it (Eq. 429, p. 367). Used only by an option of the reading mass-flow-of-the-group' }
   q_spec_souffle: { unit: m**3/h, per: group, from: [balanced-ventilation-flows.q_spec, ventilation-flows-outside-homes.q_spec, flows-of-an-air-handling-unit.q_spec_souffle], take: one, serves: {}, run: { balanced-ventilation-flows: supply, ventilation-flows-outside-homes: supply, flows-of-an-air-handling-unit: same }, meaning: 'volume of air blown into the group, with the leaks of the ducts in the heated volume (sheet 6.2, p. 341)' }
   q_souffle_max: { unit: m**3/h, per: group, meaning: 'highest flow blown into the group, without stronger ventilation: qsoufflé,max of sheet 6.2 (Eq. 941, p. 615), as in pipes-to-an-air-handling-unit. It does not change during the year. Used only while the unit blows in no air: see the reading hour-without-air' }
@@ -85,7 +85,7 @@ equations:
     page: 142
     is: rho_ref * (T_0 + theta_ref_56) / (T_0 + T_air_souffle) * ((1 + omega_air_souffle) / (1 + omega_air_souffle * (M_a / M_w)))
     meaning: 'density of the air blown in as sheet 5.6 has it, with its humidity. The name is ours'
-  q_m_spec_souffle: { unit: kg/s, per: group, eq: '157', page: 155, is: rho_air_souff_56 * s_per_h**(-1) * q_spec_souffle, meaning: 'mass flow blown into the group, for the air balance of the zone. See the reading mass-flow-of-the-group' }
+  q_m_spec_souffle: { unit: kg/s, per: group, eq: '157, 158', page: 155, is: rho_air_souff_56 * s_per_h**(-1) * q_spec_souffle, meaning: 'mass flow blown into the group, for the air balance of the zone. See the reading mass-flow-of-the-group' }
   q_m_spec_repris: { unit: kg/s, per: group, eq: '159', page: 155, is: -q_m_spec_souffle, meaning: 'mass drawn out of the group for the air balance of the zone, negative: only for a unit whose flow follows the need (type 4). See the reading air-drawn-out-by-a-variable-unit' }
 
 outputs: [T_air_souffle, omega_air_souffle, rho_air_souffle, q_m_spec_souffle, q_m_spec_repris, W_vent, W_aux_v_gr]
@@ -168,7 +168,7 @@ readings:
           q_m_spec_souffle: q_m_sou_spec_g
     chosen: sheet-5-6
     because: >
-      Equation 157 stands in the sheet of the air balance and names balanced ventilation. All other flows of the balance use the same densities, and the balance compares them. Table 21 (p. 137) gives sheet 5.6 the volume flows as inputs, and Table 61 has no mass flow to the groups among the results of sheet 6.3 (pp. 347 and 348), only among its internal variables (p. 350). Against it, the text and Figure 72 on p. 358 hand the mass flow of the supplied air from sheet 6.3 to the thermal calculation, and p. 136 says that the mass flows of sheet 5.6 are in dry air, while its Eqs. 132 and 133 (p. 142) give the density of moist air. balanced-ventilation-of-a-dwelling makes the same choice.
+      Equation 157 stands in the sheet of the air balance and names balanced ventilation. All other flows of the balance use the same densities, and the balance compares them. Table 21 (p. 137) gives sheet 5.6 the volume flows as inputs, and Table 61 has no mass flow to the groups among the results of sheet 6.3 (pp. 347 and 348), only among its internal variables (p. 350). Against it, the text and Figure 72 on p. 358 hand the mass flow of the supplied air from sheet 6.3 to the thermal calculation, the figure also lists it among the outputs, and p. 136 says that the mass flows of sheet 5.6 are in dry air, while its Eqs. 132 and 133 (p. 142) give the density of moist air. balanced-ventilation-of-a-dwelling makes the same choice.
     status: No official answer known.
     doubt:
       level: medium

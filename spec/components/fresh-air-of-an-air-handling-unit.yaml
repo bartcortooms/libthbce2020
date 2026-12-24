@@ -33,7 +33,7 @@ inputs:
   theta_an: { unit: degC, from: [ground-duct, ground-water-loop, outdoor-climate.theta_ext], take: one, serves: {}, run: { ground-duct: flow-of-the-previous-hour, ground-water-loop: flow-of-the-previous-hour }, collect: { own: unit }, meaning: 'fresh air that enters the unit, with the flow of the hour before (Eqs. 413 to 417, p. 364). Without a ground duct or a ground water loop it is the outdoor air' }
   T_ENC: { unit: degC, meaning: 'at this temperature of the fresh air and below, the unit takes the smallest share of fresh air (Table 61, p. 345, printed θENC). We saw no default' }
   T_ENF: { unit: degC, meaning: 'from this temperature on the kind of control decides (Table 61, p. 345, printed θENF). Between the two the share rises to all fresh air' }
-  Type_regul_AN: { unit: choice, one_of: [standard, optimised], meaning: 'control of the fresh air (Table 61, p. 345): standard (0) or optimised (1). standard if nothing is known' }
+  Type_regul_AN: { unit: choice, one_of: [standard, optimised], meaning: 'control of the fresh air (Table 61, p. 345): standard (0) or optimised (1). standard if nothing is known (p. 368)' }
   type_ete: { unit: choice, one_of: [none, direct, indirect], meaning: 'evaporative cooling of the unit, printed Type_Humidification_Ete: none (0), direct (1) or indirect (2). See code-of-the-indirect-way of cooling-season-of-an-air-unit' }
   Aut_adiab: { unit: '1', from: cooling-season-of-an-air-unit, meaning: '1 in an hour in which evaporative cooling is allowed (p. 363), otherwise 0' }
   occupied: { unit: '1', from: hours-of-an-air-handling-unit, meaning: '1 in an hour with people, otherwise 0. See the reading free-cooling-while-nobody-is-there' }
