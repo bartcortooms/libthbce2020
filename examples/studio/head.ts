@@ -17,6 +17,7 @@ import { studyTitle } from './study.ts'
 import { hasFigures, printed } from './study-figures.ts'
 import { describedAs, nameOf, otherHouse } from './houses.ts'
 import { howFar, standsOf, type Stand } from './estimate.ts'
+import { describedBy } from './own.ts'
 import { undecided, yearsOf } from './own-range.ts'
 import { companions } from './side.ts'
 import type { Figure, Figures, Judged, Nearest, NeedRun, Run } from './types.ts'
@@ -305,7 +306,10 @@ function details(before: Run | undefined, run: Run | undefined) {
   // The headroom of an estimate would say more than is known: how far it can be stands in its place.
   const guess = run?.inputs.example === 'mine',
     room = guess
-      ? { label: L('Précision de l’estimation', 'How close the estimate is'), lines: [h('span', howFar())] }
+      ? {
+          label: L('Précision de l’estimation', 'How close the estimate is'),
+          lines: [h('span', howFar(Boolean(describedBy(run.inputs).plan)))]
+        }
       : margins(run),
     moved = before && differences(before as NeedRun, run as NeedRun)
   if (!room && !moved) return
@@ -517,6 +521,9 @@ export function renderTabs() {
         judged = h('span.judges', h('small', short), ' ', judges()[named][0], h('span', judges()[named][1]))
       const stand = item && stands?.find(found => found.key === tightest(item, key).key)?.stand
       if (value === undefined) return tab(key, label, judged, h('span.standing', missingWords(study, run, item)))
+      const words = standing(key, whole, stand)
+      // While the figures are old: what they were judged gives its place to why they are pale.
+      words.append(h('span.again', L('Calcul en cours…', 'Calculating…')))
       return tab(
         key,
         label,
@@ -539,7 +546,7 @@ export function renderTabs() {
         ),
         judged,
         gauge(key, whole, before, stand),
-        standing(key, whole, stand)
+        words
       )
     })
   )

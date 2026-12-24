@@ -1,0 +1,399 @@
+// Beside the plan: what can be said of the part that is chosen, in fields. Everything that a pointer does can be typed.
+import { h, type Child } from './dom.ts'
+import { fixed, L } from './i18n.ts'
+import { state } from './store.ts'
+import { backOf } from './own.ts'
+import { addGarage, garagePanel } from './plan-garage-panel.ts'
+import { indexOf, inner, inside, lengthOf, known, metres, Refused, sideOf } from './plan-house.ts'
+import { giveLength, typed } from './plan-lengths.ts'
+import { insist, place } from './plan-openings.ts'
+import { cut, remove } from './plan-pull.ts'
+import { bearingOf, facing, openingsHere, takesOpenings } from './plan-sheet.ts'
+import {
+  answerHere,
+  attemptOwn,
+  changeOpenings,
+  desk,
+  goTo,
+  levelNow,
+  roomNow,
+  seen,
+  tried,
+  triedValue
+} from './plan-state.ts'
+import { upperPanel } from './plan-upper-panel.ts'
+import { beginWalk, walkPanel } from './plan-walk.ts'
+import { kindName, wallName } from './plan-words.ts'
+import type { Floor, Opening, OpeningKind, Plan } from './plan-house.ts'
+import type { Own } from './own.ts'
+
+/** Says beside a field why what was typed in it is not taken. */
+export const refusedAt = (id: string) =>
+  desk.refused && desk.field === id ? h('p.bad', { role: 'alert' }, desk.refused) : null
+export const field = (
+  id: string,
+  label: string,
+  value: number,
+  unit: string,
+  give: (value: number, field: string) => unknown,
+  { guess = false, digits = 2 } = {}
+) => [
+  h(
+    'label.planField',
+    h('span', label),
+    h(
+      'span.planIn',
+      h('input', {
+        id: 'plan-' + id,
+        type: 'text',
+        inputmode: 'decimal',
+        autocomplete: 'off',
+        class: guess ? 'guess' : '',
+        value: fixed(value, digits),
+        'aria-invalid': desk.refused && desk.field === id ? 'true' : undefined,
+        onfocus: (event: FocusEvent) => (event.target as HTMLInputElement).select(),
+        onkeydown: (event: KeyboardEvent) => {
+          if (event.key === 'Enter') (event.target as HTMLInputElement).blur()
+        },
+        onchange: event => {
+          const given = typed(event.target.value)
+          return given === undefined
+            ? goTo({ refused: L('Tapez un nombre, par exemple 1,20.', 'Type a number, for example 1.20.'), field: id })
+            : give(given, id)
+        }
+      }),
+      unit
+    )
+  ),
+  refusedAt(id)
+]
+/** A choice among words, for what the plan says of a part. The first one stands for what is assumed. */
+export const choice = (
+  id: string,
+  label: string,
+  options: readonly (readonly [value: string, words: string])[],
+  now: string,
+  give: (value: string, field: string) => unknown
+) => [
+  h(
+    'label.planField',
+    h('span', label),
+    h(
+      'select',
+      {
+        id: 'plan-' + id,
+        class: now ? '' : 'guess',
+        onchange: event => give(event.target.value, id)
+      },
+      options.map(([value, words]) => h('option', { value, selected: value === now }, words))
+    )
+  ),
+  refusedAt(id)
+]
+export const button = (words: string, key: string, act: () => unknown, kind = 'second') =>
+  h('button.' + kind, { type: 'button', 'data-key': 'plan-' + key, onclick: act }, words)
+export const head = (title: Child, note?: Child, close = true) =>
+  h(
+    'div.planHead',
+    h('h3', title),
+    note ? h('p', note) : null,
+    close
+      ? h(
+          'button.x',
+          {
+            type: 'button',
+            'data-key': 'plan-close',
+            'aria-label': L('Fermer', 'Close'),
+            onclick: () => goTo({ chosen: undefined })
+          },
+          '✕'
+        )
+      : null
+  )
+
+// ---- A wall and what stands on it
+function openingRow(opening: Opening) {
+  const { id, kind, at, w, h: high, sill, assumed, wall } = opening,
+    on = desk.chosen?.kind === 'opening' && desk.chosen.id === id,
+    change = (patch: Partial<Opening>) =>
+      tried(next => {
+        const own = next.openings.find(item => item.id === id)!
+        Object.assign(own, patch)
+        delete own.assumed
+        insist(next, own, roomNow())
+      }, true),
+    // What was typed is taken as it is or not at all.
+    set = (name: 'at' | 'w' | 'h' | 'sill') => (wanted: number, place: string) =>
+      attemptOwn(
+        () =>
+          triedValue(opening[name], wanted, value => {
+            const [least, most] = { at: [0, 40], w: [0.3, 8], h: [0.3, 4], sill: [0, 9] }[name]
+            if (value < least || value > most)
+              throw new Refused(L('Ce n’est pas une ouverture de maison.', 'This is no opening of a house.'))
+            return change({ [name]: value })
+          }),
+        place
+      ),
+    guess = Boolean(assumed)
+  return h(
+    'li',
+    { class: on ? 'on' : '' },
+    h(
+      'button.planRow',
+      {
+        type: 'button',
+        'data-key': 'plan-row-' + id,
+        'aria-expanded': String(on),
+        onclick: () => goTo({ chosen: on ? { kind: 'wall', id: wall } : { kind: 'opening', id } })
+      },
+      h('b', kindName(kind)),
+      h('span', { class: guess ? 'guess' : '' }, `${metres(w)} × ${metres(high)} m`)
+    ),
+    on
+      ? h(
+          'div',
+          field('w-' + id, L('Largeur', 'Width'), w, 'm', set('w'), { guess }),
+          field('h-' + id, L('Hauteur', 'Height'), high, 'm', set('h'), { guess }),
+          kind === 'door'
+            ? null
+            : field('s-' + id, L('Bas, depuis le sol', 'Bottom, from the floor'), sill, 'm', set('sill'), {
+                guess
+              }),
+          field(
+            'a-' + id,
+            L('Du coin gauche, vu de dehors', 'From the left corner, seen from outside'),
+            at,
+            'm',
+            set('at'),
+            { guess }
+          ),
+          h(
+            'div.planActs',
+            guess ? button(L('C’est exact', 'This is right'), 'sure-' + id, () => attemptOwn(() => change({}))) : null,
+            button(L('Enlever', 'Remove'), 'gone-' + id, () => remove('opening', id), 'link')
+          )
+        )
+      : null
+  )
+}
+function add(wall: string, kind: OpeningKind) {
+  const level = levelNow()!,
+    count = seen().floor.openings.filter(opening => opening.level === level).length,
+    done = changeOpenings(plan => place(plan, indexOf(plan, wall), level, kind, 'new', roomNow()))
+  if (done) goTo({ chosen: { kind: 'opening', id: level[0] + count } })
+}
+function openingList(plan: Floor, i: number): Child {
+  const { id, joined } = plan.walls[i],
+    level = levelNow(),
+    here = openingsHere(plan)
+      .filter(({ wall }) => wall === id)
+      .sort((a, b) => a.at - b.at)
+  if (joined || !level) return null
+  if (!takesOpenings(plan, i))
+    return h(
+      'p.planNote',
+      L(
+        'Sous la pente, ce mur n’a qu’un mètre de haut : pas de fenêtre.',
+        'Under the slope this wall is only one metre high: no window.'
+      )
+    )
+  return [
+    here.length
+      ? h(
+          'ul.planList',
+          here.map(opening => openingRow(opening))
+        )
+      : null,
+    h(
+      'div.planActs',
+      h('span', L('Ajouter', 'Add')),
+      button(L('Fenêtre', 'Window'), 'add-window', () => add(id, 'window')),
+      level === 'slopes' ? null : button(L('Baie', 'Sliding door'), 'add-bay', () => add(id, 'bay')),
+      level === 'ground' ? button(L('Porte', 'Door'), 'add-door', () => add(id, 'door')) : null
+    )
+  ]
+}
+function wallPanel(plan: Floor, i: number) {
+  const { answers, own } = seen().described,
+    { id, joined } = plan.walls[i],
+    back = backOf(seen().plan, plan, i)
+  return [
+    head(
+      wallName(plan, i),
+      own.front === undefined ? null : L('regarde ', 'faces ') + facing(bearingOf(plan, i, answers.front))
+    ),
+    field(
+      'length',
+      L('Longueur, dehors', 'Length, outside'),
+      lengthOf(plan, i),
+      'm',
+      (value, place) => giveLength(id, value, place),
+      {
+        guess: !known(plan)[i]
+      }
+    ),
+    openingList(plan, i),
+    h(
+      'div.planActs.planMore',
+      inner(plan, i) || back > 0.005
+        ? null
+        : button(
+            joined
+              ? L('Pas de maison contre ce mur', 'No house against this wall')
+              : L('Maison voisine contre ce mur', 'A neighbour’s house against this wall'),
+            'joined',
+            () => answerHere({ [sideOf(plan, i) + 'Beside']: joined ? 'open' : 'joined' } as Partial<Own>),
+            'link'
+          ),
+      desk.upstairs || joined || seen().plan.garage
+        ? null
+        : button(L('Garage contre ce mur', 'Garage against this wall'), 'garage-here', () => addGarage(id), 'link')
+    )
+  ]
+}
+
+// ---- Nothing chosen
+/** Where the bottom of the plan looks, which is the front of the house. */
+function frontSelect() {
+  const { own, answers } = seen().described,
+    { front, storeys } = answers,
+    given = own.front !== undefined,
+    step = storeys === 'slopes' ? 90 : 45,
+    list = Array.from({ length: 360 / step }, (_, i) => i * step)
+  return h(
+    'select',
+    {
+      id: 'plan-front',
+      class: given ? '' : 'guess',
+      onchange: event => answerHere({ front: Number(event.target.value) })
+    },
+    given ? null : h('option', { value: '', selected: true }, facing(front) + L(' ? (supposé)', '? (assumed)')),
+    front % step ? h('option', { value: front, selected: true }, `${facing(front)}, ${front}°`) : null,
+    list.map(value => h('option', { value, selected: given && value === front }, facing(value)))
+  )
+}
+const frontLine = () =>
+  h(
+    'div.planLine',
+    h(
+      'label',
+      { for: 'plan-front' },
+      h('b', L('Le devant', 'The front')),
+      L(', en bas, regarde', ', at the bottom, faces')
+    ),
+    frontSelect()
+  )
+function northPanel() {
+  const { own, answers } = seen().described
+  return [
+    head(
+      L('Le nord', 'North'),
+      L(
+        'Tournez la boussole du plan, ou dites où regarde le devant.',
+        'Turn the compass of the plan, or say where the front looks.'
+      )
+    ),
+    frontLine(),
+    answers.storeys === 'slopes'
+      ? h(
+          'p.planNote',
+          L(
+            'Avec des chambres sous les pentes, la page calcule quatre orientations.',
+            'With rooms under the slopes the page calculates four orientations.'
+          )
+        )
+      : field(
+          'angle',
+          L('Angle depuis le sud, vers l’ouest', 'Angle from the south, towards the west'),
+          answers.front,
+          '°',
+          value => answerHere({ front: (((Math.round(value / 5) * 5) % 360) + 360) % 360 }),
+          { digits: 0, guess: own.front === undefined }
+        )
+  ]
+}
+function cornerPanel(plan: Floor, at: number) {
+  const hollow = inside(plan, at),
+    one = hollow || plan.pts.length === 4
+  return [
+    head(
+      hollow ? L('Coin rentrant', 'Inside corner') : L('Coin', 'Corner'),
+      L('Tirez-le pour déplacer ses deux murs.', 'Pull it to move both its walls.')
+    ),
+    one
+      ? h(
+          'div.planActs',
+          button(
+            hollow
+              ? L('Remplir ce coin', 'Fill this corner')
+              : L('Enlever ce coin, pour un L', 'Remove this corner, for an L'),
+            'cut',
+            () => cut(at)
+          )
+        )
+      : h('p.planNote', L('La page calcule un seul coin en moins.', 'The page calculates one missing corner only.'))
+  ]
+}
+const garageLine = ({ garage }: Plan) =>
+  h(
+    'div.planLine',
+    h(
+      'span',
+      h('b', L('Garage', 'Garage')),
+      garage ? L(' contre la maison', ' against the house') : L(', non chauffé', ', unheated')
+    ),
+    garage
+      ? button(
+          `${metres(garage.w)} × ${metres(garage.d)} m`,
+          'garage-open',
+          () => goTo({ chosen: { kind: 'garage' } }),
+          garage.assumed ? 'setting.guess' : 'setting'
+        )
+      : button(L('Ajouter', 'Add'), 'garage-add', () => addGarage())
+  )
+function wholePanel(plan: Plan) {
+  const guesses = openingsHere(plan).filter(({ assumed }) => assumed).length,
+    count = L(`${guesses} ouverture${guesses > 1 ? 's' : ''}`, `${guesses} opening${guesses > 1 ? 's' : ''}`)
+  return [
+    head(
+      L('Votre plan', 'Your plan'),
+      L('Touchez un mur, un coin ou une fenêtre pour le changer.', 'Touch a wall, a corner or a window to change it.'),
+      false
+    ),
+    h(
+      'div.planLine',
+      h('span', h('b', L('Plan papier', 'Paper plan')), L(' : vous avez les cotes', ': you have the lengths')),
+      button(L('Taper le tour', 'Type the round'), 'walk', beginWalk)
+    ),
+    frontLine(),
+    garageLine(plan),
+    guesses
+      ? h(
+          'div.planLine',
+          h('span', h('b', count), L(` supposée${guesses > 1 ? 's' : ''}`, ' assumed')),
+          button(L('Les enlever', 'Remove them'), 'guesses', () =>
+            changeOpenings(next => {
+              next.openings = next.openings.filter(({ assumed, level }) => !assumed || level !== levelNow())
+            })
+          )
+        )
+      : null
+  ]
+}
+/** The wall that is chosen, or the one of the chosen opening. */
+function wallChosen(plan: Floor) {
+  const { chosen } = desk,
+    id = chosen?.kind === 'opening' ? plan.openings.find(item => item.id === chosen.id)?.wall : undefined
+  return indexOf(plan, chosen?.kind === 'wall' ? chosen.id : (id ?? ''))
+}
+export function panel(): Child {
+  if (desk.walk) return walkPanel()
+  const { plan, floor } = seen(),
+    { chosen } = desk,
+    wall = wallChosen(floor)
+  if (chosen?.kind === 'north') return northPanel()
+  if (chosen?.kind === 'corner' && floor.pts[chosen.at]) return cornerPanel(floor, chosen.at)
+  if (chosen?.kind === 'garage' && plan.garage) return garagePanel(plan)
+  if (wall >= 0) return wallPanel(floor, wall)
+  return desk.upstairs ? upperPanel(state.inputs.roof) : wholePanel(plan)
+}

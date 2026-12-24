@@ -228,6 +228,29 @@ export interface Massing {
   shutters?: boolean
   /** Edges against a heated neighbour: they lose no heat. */
   joined?: number[]
+  /** The number of its first edge, for a volume that stands on another one. */
+  first?: number
+  /** An upper floor smaller than the ground floor. Its edges and windows are counted on from those below. */
+  upper?: Massing & { first: number }
+  /** What covers the ground floor beside it: a flat roof, or slopes that rise by some metres against the upper floor. */
+  lower?: { rise?: number }
+  /** An unheated garage: its corners, counterclockwise from the house, and the slope of its roof. */
+  garage?: { corners: Point[]; height: number; slope: number }
+  /** What nobody said of the house. It is drawn in grey. Walls go by the number of their edge. */
+  guess?: {
+    roof?: boolean
+    lower?: boolean
+    garage?: boolean
+    walls?: ReadonlySet<number>
+    windows?: ReadonlySet<number>
+  }
+}
+/** Every edge of a house by its number, those of a smaller upper floor after those of the ground floor. */
+export function edgeOf({ footprint, upper }: Massing, edge: number): [Point, Point] {
+  const above = edge >= footprint.length && upper,
+    points = above ? above.footprint : footprint,
+    i = above ? edge - above.first : edge
+  return [points[i], points[(i + 1) % points.length]]
 }
 const facades = ['SOUTH', 'EAST', 'NORTH', 'WEST']
 
@@ -267,7 +290,47 @@ export const describedInputs = (own: Own): Inputs => ({
   zone: zoneFor(own)
 })
 /** The massing of a house that is given by its shape. */
-export function shapeMassing({
+export function shapeMassing(shape: HouseShape): Massing {
+  const { sides, levels, roof, intermediateFloorM = 0, rotationClockwiseDegrees } = shape,
+    [ground, top] = levels
+  if (!top?.outline) return { ...volume(shape), ...(shape.garage ? { garage: garageBox(shape) } : {}) }
+  // Two volumes: the ground floor without a roof of its own, and the upper floor from there on.
+  const main = volume({ ...shape, levels: [ground], roof: { kind: 'FLAT' } }),
+    first = sides.length,
+    above = volume({
+      ...{ outline: top.outline, sides: top.sides!, roof, rotationClockwiseDegrees, source: shape.source },
+      wallThicknessM: shape.wallThicknessM,
+      levels: [{ ...top, heightM: top.heightM + intermediateFloorM }]
+    }),
+    windows = above.windows.map(bay => ({
+      ...bay,
+      index: bay.index + main.windows.length,
+      edge: bay.edge + first,
+      sill: bay.sill + intermediateFloorM
+    }))
+  return {
+    ...main,
+    faces: [...main.faces, ...above.faces],
+    windows: [...main.windows, ...windows],
+    upper: { ...above, first, windows, joined: above.joined!.map(edge => edge + first) },
+    lower: {},
+    ...(shape.garage ? { garage: garageBox(shape) } : {})
+  }
+}
+function garageBox({ garage, outline, sides }: HouseShape) {
+  const { sideId, startM, widthM, depthM, heightM } = garage!,
+    i = sides.findIndex(({ id }) => id === sideId),
+    [a, b] = [outline[i], outline[(i + 1) % outline.length]],
+    length = Math.hypot(b.xM - a.xM, b.yM - a.yM),
+    [x, y] = [(b.xM - a.xM) / length, (b.yM - a.yM) / length],
+    at = (u: number, v: number): Point => [a.xM + x * u + y * v, a.yM + y * u - x * v]
+  return {
+    corners: [at(startM, 0), at(startM, depthM), at(startM + widthM, depthM), at(startM + widthM, 0)],
+    height: heightM,
+    slope: 0
+  }
+}
+function volume({
   outline,
   sides,
   levels,

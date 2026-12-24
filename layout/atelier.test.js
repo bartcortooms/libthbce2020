@@ -936,6 +936,335 @@ describe('The visitor’s own house', () => {
   })
 })
 
+describe('The plan of the visitor’s house', () => {
+  const drawIt = async (page, size) => {
+    if (isPhone(size[0])) await openSettings(page)
+    await page.locator('[data-key="entry"]').click()
+    await calculated(page)
+    await page.locator('[data-key="draw-plan"]').click()
+  }
+  const lengths = page => page.locator('.planLength').evaluateAll(nodes => nodes.map(node => node.value))
+  const hint = page => page.locator('.planHint').innerText()
+  /** Lengths that lie over a door, over each other or off the sheet. */
+  const hidden = page =>
+    page.evaluate(() => {
+      const boxOf = node => node.getBoundingClientRect(),
+        meet = (a, b) => a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2,
+        sheet = boxOf(document.querySelector('.planSheet')),
+        fields = [...document.querySelectorAll('.planLength:not(:focus)')],
+        doors = [...document.querySelectorAll('.planOpening.door .pane')].map(boxOf)
+      return fields
+        .filter((node, i) => {
+          const box = boxOf(node)
+          return (
+            box.left < sheet.left ||
+            box.right > sheet.right ||
+            doors.some(door => meet(box, door)) ||
+            fields.some((other, k) => k > i && meet(box, boxOf(other)))
+          )
+        })
+        .map(node => node.value)
+    })
+  /** The round of an L of 12 × 9.50 m, from a paper plan. */
+  const goRound = async page => {
+    await page.locator('[data-key="plan-walk"]').click()
+    for (const [length, way] of [
+      ['8,40', 'right'],
+      ['3,2', 'up'],
+      ['3.6', 'right'],
+      ['6,30', 'up']
+    ]) {
+      await page.locator('#plan-leg').fill(length)
+      await page.locator(`[data-key="plan-way-${way}"]`).click()
+    }
+  }
+  for (const size of [widths[0], widths[2]])
+    for (const language of ['fr', 'en'])
+      it(
+        `${size[0]} px, ${language}: starts from the answers and is typed from paper`,
+        { timeout: 120000 },
+        async () => {
+          const { page, errors, close } = await visit(size, language)
+          await drawIt(page, size)
+          const first = await value(page)
+          expect(await page.locator('.planLength.guess').count()).toBe(4)
+          expect(await page.locator('.planOpening.guess').count()).toBeGreaterThan(4)
+          await sound(page, 'the first plan')
+          await goRound(page)
+          await sound(page, 'the round')
+          await page.locator('[data-key="plan-finish"]').click()
+          await calculated(page)
+          const dot = text => text.replace(',', '.')
+          expect((await lengths(page)).map(dot)).toEqual(['8.40', '3.20', '3.60', '6.30', '12.00', '9.50'])
+          expect(await page.locator('.planLength.guess').count()).toBe(0)
+          expect(await hidden(page)).toEqual([])
+          expect(await value(page)).not.toBe(first)
+          for (const part of ['wall-m1', 'corner-1', 'north-north']) {
+            await page.locator(`[data-key="plan-${part}"]`).focus()
+            await page.keyboard.press('Enter')
+            await sound(page, part)
+          }
+          await page.locator('[data-key="plan-upstairs"]').click()
+          await sound(page, 'no upper floor')
+          if (isPhone(size[0]))
+            expect(
+              await page.evaluate(() =>
+                [...document.querySelectorAll('.planEditor :is(button, select), .planSide input')]
+                  .filter(node => node.offsetHeight && node.offsetHeight < 44)
+                  .map(node => node.dataset.key ?? node.id)
+              )
+            ).toEqual([])
+          expect(errors).toEqual([])
+          await close()
+        }
+      )
+  it('is typed wall after wall with the keyboard, and a refused length says why', { timeout: 90000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await drawIt(page, widths[2])
+    await page.locator('#plan-length-m0').focus()
+    await page.keyboard.type('10,40')
+    await page.keyboard.press('Enter')
+    expect(await focused(page)).toBe('plan-length-m1')
+    await page.keyboard.type('8,2')
+    await page.keyboard.press('Tab')
+    await calculated(page)
+    expect(await lengths(page)).toEqual(['10,40', '8,20', '10,40', '8,20'])
+    await page.locator('#plan-length-m0').fill('0,1')
+    await page.keyboard.press('Enter')
+    expect(await hint(page)).toMatch(/de 0,30 à 40 m/)
+    expect(await focused(page)).toBe('plan-length-m0')
+    // An arrow moves the wall by ten centimetres, and an opening along its wall.
+    await page.locator('[data-key="plan-wall-m1"]').focus()
+    await page.keyboard.press('ArrowRight')
+    await page.locator('[data-key="plan-opening-g0"]').focus()
+    await page.keyboard.press('ArrowLeft')
+    await calculated(page)
+    expect((await lengths(page))[0]).toBe('10,50')
+    expect(await page.locator('[data-key="plan-opening-g0"]').getAttribute('class')).not.toMatch(/guess/)
+    await page.keyboard.press('Control+z')
+    await page.keyboard.press('Control+z')
+    await calculated(page)
+    expect((await lengths(page))[0]).toBe('10,40')
+    expect(await page.locator('.planOpening:not(.guess)').count()).toBe(0)
+    await page.locator('[data-key="plan-redo"]').click()
+    expect((await lengths(page))[0]).toBe('10,50')
+    expect(errors).toEqual([])
+    await close()
+  })
+  it('pulls a wall by mouse and goes back when it is taken back', { timeout: 90000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await drawIt(page, widths[2])
+    const corner = await page.locator('[data-key="plan-corner-1"] .dot').boundingBox()
+    await page.mouse.move(corner.x + 4, corner.y - 20)
+    await page.mouse.down()
+    await page.mouse.move(corner.x + 50, corner.y - 20, { steps: 5 })
+    await page.mouse.up()
+    await calculated(page)
+    expect(Number((await lengths(page))[0].replace(',', '.'))).toBeGreaterThan(12.5)
+    await page.locator('[data-key="plan-undo"]').click()
+    await calculated(page)
+    expect((await lengths(page))[0]).toBe('12,00')
+    // The arrow keys go on with the window that was clicked.
+    const bay = page.locator('[data-key="plan-opening-g0"]')
+    await bay.click()
+    const before = (await bay.boundingBox()).x
+    await page.keyboard.press('ArrowLeft')
+    await calculated(page)
+    expect((await bay.boundingBox()).x).toBeLessThan(before)
+    expect(errors).toEqual([])
+    await close()
+  })
+  it('is one description with the questions, there and back and after a reload', { timeout: 120000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await drawIt(page, widths[2])
+    // What the questions can say goes to them.
+    await page.locator('#plan-length-m0').fill('13,4')
+    await page.keyboard.press('Tab')
+    await calculated(page)
+    await page.locator('[data-key="plan-done"]').click()
+    expect(await page.locator('#own-width').inputValue()).toBe('13.4')
+    await page.locator('#own-depth').fill('8')
+    await page.locator('#own-depth').press('Tab')
+    await calculated(page)
+    await page.locator('[data-key="draw-plan"]').click()
+    expect(await lengths(page)).toEqual(['13,40', '8,00', '13,40', '8,00'])
+    // What they cannot say stays with the plan, and no field would write over it.
+    await page.locator('#plan-length-m1').click()
+    await page.locator('[data-key="plan-add-window"]').click()
+    await calculated(page)
+    const figure = await value(page),
+      count = await page.locator('.planOpening').count()
+    await page.locator('[data-key="plan-done"]').click()
+    expect(await page.locator('#own-width, #own-rightGlass').count()).toBe(0)
+    expect(await page.locator('.own').innerText()).toMatch(/13,40 × 8,00 m/)
+    await page.locator('#own-place').selectOption('67')
+    await calculated(page)
+    expect(await value(page)).not.toBe(figure)
+    await page.locator('#own-place').selectOption('37')
+    await calculated(page)
+    expect(await value(page)).toBe(figure)
+    await page.waitForTimeout(600)
+    await page.reload()
+    await calculated(page)
+    expect(await value(page)).toBe(figure)
+    await page.locator('[data-key="own"]').click()
+    await page.locator('[data-key="draw-plan"]').click()
+    expect(await page.locator('.planOpening').count()).toBe(count)
+    // The way back of the browser leaves the plan for the questions.
+    await page.goBack()
+    await page.locator('[data-key="drop-plan"]').click()
+    await calculated(page)
+    expect(await page.locator('#own-width').inputValue()).toBe('13.4')
+    await page.locator('[data-key="plan-back"]').click()
+    await calculated(page)
+    expect(await value(page)).toBe(figure)
+    expect(errors).toEqual([])
+    await close()
+  })
+  it('gives automatic shutters as a range, and says what it does not calculate', { timeout: 240000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await page.locator('[data-key="entry"]').click()
+    await calculated(page)
+    await page.locator('[data-key="more-daily"]').click()
+    await page.locator('#own-shutters').selectOption('auto')
+    await page.locator('#own-storeys').selectOption('slopes')
+    await calculated(page)
+    await page.locator('[data-key="draw-plan"]').click()
+    await page.locator('#plan-length-m0').fill('10,40')
+    await page.keyboard.press('Tab')
+    await page.waitForFunction(() => /\d–\d/.test(document.getElementById('value-dh')?.textContent), null, {
+      timeout: 100000
+    })
+    await page.locator('[data-key="plan-corner-2"]').click()
+    await page.locator('[data-key="plan-cut"]').click()
+    expect(await hint(page)).toMatch(/un rectangle seulement/)
+    expect(errors).toEqual([])
+    await close()
+  })
+  for (const [size, language] of [
+    [widths[0], 'fr'],
+    [widths[2], 'en']
+  ])
+    it(
+      `${size[0]} px, ${language}: has a smaller upper floor and a garage, and marks what is assumed`,
+      { timeout: 120000 },
+      async () => {
+        const { page, errors, close } = await visit(size, language),
+          part = key => page.locator(`[data-key="plan-${key}"]`)
+        await drawIt(page, size)
+        await part('upstairs').click()
+        await part('upper-two').click()
+        await page.locator('#plan-length-m0').fill('7')
+        await page.locator('#plan-length-m0').press('Enter')
+        await calculated(page)
+        const figure = await value(page)
+        expect(await page.locator('.planOther').count()).toBeGreaterThan(0)
+        await sound(page, 'the upper floor')
+        // Over the open air it cannot be: the figures stay those of the last house that can.
+        await page.locator('#plan-length-m0').fill('13')
+        await page.locator('#plan-length-m0').press('Enter')
+        expect(await hint(page)).toMatch(/au-dessus du vide|open air/)
+        expect(await value(page)).toBe(figure)
+        await page.keyboard.press('Escape')
+        await part('close').click()
+        await sound(page, 'the lower roof')
+        expect(await page.locator('.planSide select.guess').count()).toBe(2)
+        await part('downstairs').click()
+        await part('garage-add').click()
+        await calculated(page)
+        await sound(page, 'the garage')
+        // What grey means is said once, and again only where a phone has the small house far below.
+        expect((await page.locator('.planEditor').innerText()).match(/en gris|in grey/gi)).toHaveLength(
+          isPhone(size[0]) ? 2 : 1
+        )
+        expect(await page.locator('.planGarage.guess').count()).toBe(1)
+        expect(await value(page)).not.toBe(figure)
+        await page.locator('#plan-garage-height').fill('3,2')
+        await page.locator('#plan-garage-height').press('Enter')
+        expect(await page.locator('.planSide .bad').innerText()).toMatch(/étage|upper floor/)
+        // A plan sounds no surer than the short questions.
+        expect(await page.locator('h1').innerText()).toMatch(/^Estima/)
+        await part('done').click()
+        await calculated(page)
+        expect(await page.locator('.honest').innerText()).toMatch(/n’est pas mesuré|is not measured/)
+        await sound(page, 'the questions')
+        expect(await page.locator('.own .plan .garage.guess').count()).toBe(1)
+        if (!isPhone(size[0])) {
+          expect(await page.locator('.own .house3d .guess').count()).toBeGreaterThan(2)
+          expect(await page.locator('.own .house3d .garage').count()).toBe(1)
+        }
+        expect(errors).toEqual([])
+        await close()
+      }
+    )
+  it(
+    'stays clear while the figures are made again, and these go pale after half a second',
+    { timeout: 90000 },
+    async () => {
+      const { page, errors, close } = await visit(widths[2])
+      await drawIt(page, widths[2])
+      await calculated(page)
+      await page.evaluate(() => {
+        window.seen = { image: 1, tooSoon: false }
+        const from = performance.now(),
+          look = () => {
+            const { stale, pale } = document.body.dataset
+            if (stale === 'true') window.since ??= performance.now()
+            if (pale === 'true' && performance.now() - (window.since ?? from) < 400) window.seen.tooSoon = true
+            window.seen.image = Math.min(window.seen.image, getComputedStyle(document.getElementById('image')).opacity)
+            requestAnimationFrame(look)
+          }
+        look()
+      })
+      await page.locator('#plan-length-m0').fill('10,4')
+      await page.keyboard.press('Tab')
+      await page.waitForFunction(() => getComputedStyle(document.querySelector('.tabValue')).opacity < 0.6)
+      // Pale is old: a word says so, where a grey bar says that nothing can be concluded.
+      expect(await page.locator('.tab .again').evaluateAll(nodes => nodes.map(node => node.checkVisibility()))).toEqual(
+        [true, true, true]
+      )
+      // The plan takes the next length meanwhile.
+      await page.locator('#plan-length-m1').fill('8,2')
+      await page.keyboard.press('Tab')
+      expect(await lengths(page)).toEqual(['10,40', '8,20', '10,40', '8,20'])
+      await calculated(page)
+      await page.waitForFunction(() => getComputedStyle(document.querySelector('.tabValue')).opacity === '1')
+      expect(await page.evaluate(() => window.seen)).toEqual({ image: 1, tooSoon: false })
+      expect(await page.locator('.tab .again').first().isVisible()).toBe(false)
+      expect(errors).toEqual([])
+      await close()
+    }
+  )
+  it('refuses a window that cannot be, and a ceiling too low for one', { timeout: 90000 }, async () => {
+    const { page, errors, close } = await visit(widths[2])
+    await drawIt(page, widths[2])
+    await page.locator('[data-key="plan-opening-g0"]').focus()
+    await page.keyboard.press('Enter')
+    await calculated(page)
+    const figure = await value(page),
+      high = page.locator('.planSide li.on input').nth(1),
+      was = await high.inputValue()
+    await high.fill('2,9')
+    await high.press('Enter')
+    expect(await page.locator('.planSide .bad').innerText()).toMatch(/plafond.*Au plus/s)
+    expect(await page.locator('.planSide li.on input').nth(1).inputValue()).toBe(was)
+    expect(await value(page)).toBe(figure)
+    // One that fits holds the ceiling up from then on.
+    await high.fill('2,4')
+    await high.press('Enter')
+    await calculated(page)
+    await page.locator('[data-key="plan-done"]').click()
+    const lower = await value(page)
+    await page.locator('[data-key="more-shape"]').click()
+    await page.locator('#own-ceiling').fill('2.3')
+    await page.locator('#own-ceiling').press('Tab')
+    expect(await page.locator('.own .bad').first().innerText()).toMatch(/plafond.*Au moins 2,45 m? ?ici/s)
+    expect(await page.locator('#own-ceiling').inputValue()).toBe('2.5')
+    expect(await value(page)).toBe(lower)
+    expect(errors).toEqual([])
+    await close()
+  })
+})
 describe('A useful area of one’s own', () => {
   for (const size of [widths[0], widths[3]])
     it(
