@@ -31,6 +31,7 @@ The tools need Python 3 with `pyyaml` and `mpmath`:
 
 ```sh
 python3 spec/tools/check.py                          # units, order, citations and properties
+python3 spec/tools/check.py --jobs 3                 # the same, over three processes. vectors.py --check takes it too
 python3 spec/tools/compare.py COMPONENT --random 1000 -- ./your-program
 python3 spec/tools/mutate.py COMPONENT --jobs 4      # which planted errors would go unnoticed
 python3 spec/tools/mutate.py COMPONENT --comparisons # only < for <= and > for >=, much faster

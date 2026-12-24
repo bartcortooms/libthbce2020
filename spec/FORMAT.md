@@ -140,7 +140,7 @@ An equation can have the unit `choice` too. Its formula then gives one of the wo
 - If a project does not run the source, the value comes from the building, the weather or the scenarios. `only_with` says when a link holds only for some of those that run it.
 - On an input, it is the result for the hour or day that is being calculated. On a state, it is the result of an earlier one, see [Time](#time). The component itself can be the source.
 - Lists of the same index are joined element by element. An input with `per` whose source gives a single value takes one run of the source for each element: of each wall, each group or each hour.
-- Otherwise `collect` says how: `{ own: group }` takes the element for which this component is calculated, `{ each: emitter }` all elements one after the other, and `{ sum: system }` their sum. Only those count that belong to what is being calculated: a network adds up its own emitters, not all of the group. The word after `sum` is an index of the source, or what the source is calculated for. `{ sum: run }` adds up its runs, and then `run` is left out. With two words, as in `{ sum: emitter, each: group }`, each source follows the word whose index is its own: one that gives a value for each emitter is added up, one that gives a value for each group gives an element for each.
+- Otherwise `collect` says how: `{ own: group }` takes the element for which this component is calculated, `{ each: emitter }` all elements one after the other, and `{ sum: system }` their sum. Only those count that belong to what is being calculated: a network adds up its own emitters, not all of the group. A word in `only_with` says so, and is then asked of each element: `emitter-on-this-network`, `taps-on-this-system`, `networks-of-this-group`. The word after `sum` is an index of the source, or what the source is calculated for. `{ sum: run }` adds up its runs, and then `run` is left out. With two words, as in `{ sum: emitter, each: group }`, each source follows the word whose index is its own: one that gives a value for each emitter is added up, one that gives a value for each group gives an element for each.
 
 An input without `from` comes from the building, the weather or the scenarios, or from several components. Its `meaning` says which.
 
@@ -152,6 +152,7 @@ Each file in [`buildings/`](buildings) describes an invented building and says *
 | --- | --- |
 | `things` | What the building has: heaters, tanks, generations, the home itself. `is` describes it |
 | `part_of`, `with` | What a thing belongs to, and what stands beside it. A heater is part of the tank that it warms. A result is taken from the thing itself, from what it is part of, from its own parts or from what stands beside it |
+| `element` | `emitter` for a thing that is one emitter of heat of its group. A value with one number for each emitter then has an address for each of these things, and `with` names the network of each. A building without them has one network for all its emitters |
 | `after` | The heater just before this one in a cascade |
 | `words`, `words_for` | The words of [`arrangements.yaml`](arrangements.yaml) that are true of it, always or for one service only |
 | `runs` | The components that are calculated for it: `all`, or the names of the runs. For a component without `runs`, the services for which it is calculated apart |
@@ -165,7 +166,7 @@ An address is `component@thing/run.name`. `tank-draw@tank/draw-1|draw-2.V_z` is 
 
 What is calculated once for each kind of energy is a thing for each kind: the gas of a generation, with the boiler and the tank that report it under `with`, and its electricity.
 
-**Words about a tank are asked of the tank,** also where its heater takes something: `rooms-only`, `hot-water-only`, `heating-draws-from-the-tank`, `backup-in-the-tank`, `four-equal-zones` and the two on solar tanks. `in-a-cascade` and `not-in-a-cascade` are asked of the generation. `main-heater` and `backup-heater` are asked of the heater, also where its tank takes something. `run-of-the-main-heater` follows from the run and is not listed here.
+**Words about a tank are asked of the tank,** also where its heater takes something: `rooms-only`, `hot-water-only`, `heating-draws-from-the-tank`, `backup-in-the-tank`, `four-equal-zones` and the two on solar tanks. `in-a-cascade` and `not-in-a-cascade` are asked of the generation. `main-heater` and `backup-heater` are asked of the heater, also where its tank takes something. `run-of-the-main-heater` follows from the run and is not listed here. `emitter-on-this-network` and `loop-of-this-tank` follow from `with`.
 
 `tools/follow.py` follows the links of the components through these buildings and fails on a missing, wrong or double source. `--open` lists the inputs with a choice for which nobody has written the source. They are not checked.
 

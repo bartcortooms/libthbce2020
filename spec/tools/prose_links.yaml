@@ -306,6 +306,7 @@ untaken:
   - reason: 'It has a taker in words that a link cannot express. The meaning of the input there says so'
     results:
       demand-of-the-heat-modules-by-service: [Rat_bes_gr]
+      emitter-shares-with-an-air-unit: [Rat_s_A]
       gas-engine-heat-pump-in-an-hour: [Q_ecs]
       ground-water-loop: [W_elec_PH_S]
       heat-modules-for-heating-and-hot-water: [phi_recup]

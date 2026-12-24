@@ -69,11 +69,18 @@ enum Source {
     Now(Vec<usize>), Before(Vec<usize>, bool), DayBefore(usize), LastRun(Vec<String>), Times(usize),
     /// One source for each group of rooms, for a run that is for all of them.
     Groups(Vec<Source>),
+    /// For a list with a value for each emitter: the result that its own words choose, or what the house says of it.
+    Emitters(Vec<Result<usize, f64>>),
 }
 #[derive(Clone)]
 struct Slot { key: String, now: Option<Val>, at: i64, order: u64, before: Option<Val>, before_that: Option<Val>, slow: bool, late: bool, all: Option<Vec<f64>> }
 #[derive(Clone)]
 struct Plan { sources: Vec<Source>, outs: Vec<usize> }
+/// The two words that hold for a pair: an emitter and its network, a loop of collectors and its tank.
+const EMITTER: &str = "emitter-on-this-network";
+const LOOP: &str = "loop-of-this-tank";
+/// Of a list with a network for each group, the one of this group.
+const OF_THE_GROUP: &str = "networks-of-this-group";
 type Data = HashMap<String, HashMap<String, Val>>;
 type Given = Vec<(&'static str, Val)>;
 
@@ -90,8 +97,6 @@ pub struct World {
     pub members: HashMap<&'static str, Vec<&'static str>>, pub own: HashMap<&'static str, usize>, pub first: HashMap<&'static str, f64>,
     /// The tags of the groups of rooms, if there are several: `g0`, and `g0/w0` for its window. A list per group, or per network with one network in each group, has their order.
     pub groups: Vec<&'static str>,
-    /// Tags that work on the same tank: each finds the results of the other if it has none of its own. No field says this.
-    pub beside: Vec<[&'static str; 2]>,
     /// The hours of the month, and the hour in which the day from nine to nine began.
     pub month: (i64, i64), pub nine: i64,
     /// Every input that came with the call, and every first value that has only a name, if this is asked: its first value, and whether it changed.
@@ -123,7 +128,7 @@ impl World {
         World {
             parts: all.iter().map(|c| (c.name, *c)).collect(), data, slots: vec![], ids: HashMap::new(), plans: HashMap::new(), changed: vec![], slow: all.iter().filter(|c| c.often != "hour").map(|c| c.name).collect(),
             watched: all.iter().flat_map(|c| c.inputs).filter(|i| !i.window.is_empty() || i.step == "day").flat_map(|i| i.from).map(|l| l.to_string()).collect(),
-            order: 0, h: 0, options: HashMap::new(), reached: None, hourly: HashMap::new(), members: HashMap::new(), own: HashMap::new(), first: HashMap::new(), groups: vec![], beside: vec![], month: (0, 0), nine: 0, given: None, taken: Default::default(),
+            order: 0, h: 0, options: HashMap::new(), reached: None, hourly: HashMap::new(), members: HashMap::new(), own: HashMap::new(), first: HashMap::new(), groups: vec![], month: (0, 0), nine: 0, given: None, taken: Default::default(),
         }
     }
     fn id(&mut self, key: &str) -> usize {
@@ -138,22 +143,42 @@ impl World {
     }
     /// The number of the group for which this is calculated.
     fn group(&self, tag: &str) -> Option<usize> { self.groups.iter().position(|g| Some(*g) == tag.split('/').next()) }
+    /// The tag that the house names as `part_of` of this one, and the one that is part of it.
+    fn whole(&self, tag: &str) -> Option<&'static str> { match self.data.get(tag)?.get("part_of") { Some(Val::W(t)) => Some(t), _ => None } }
+    fn loop_of(&self, tag: &str) -> Option<&str> { self.data.iter().find(|(_, d)| d.get("part_of") == Some(&Val::W(forever(tag)))).map(|(t, _)| &t[..]) }
+    /// The generation of each emitter, if the house has several with a network each.
+    fn owners(&self) -> &[&'static str] { match self.data.get("emitters").and_then(|d| d.get("generation")) { Some(Val::Ws(l)) => l, _ => &[] } }
     /// The result that a link means for this calculation, the nearest first.
-    fn find(&self, link: &str, run: &str, tag: &str, good: fn(&Slot) -> bool) -> Option<usize> {
+    fn find(&self, link: &str, run: &str, tag: &str, words: &[&str], good: fn(&Slot) -> bool) -> Option<usize> {
         let (of, out) = link.split_once('.').unwrap();
         let runs = self.parts.get(of).map_or(&[][..], |c| c.runs);
         let (usage, own) = tag.split_once('/').unwrap_or((tag, tag));
         let tags = |usage: &str, tag: &str| if run == "same" { if runs.contains(&own) { vec![join(usage, own), own.into()] } else { vec![] } }
             else if runs.contains(&run) { vec![join(usage, run), run.into()] }
             else { vec![tag.into(), usage.into(), String::new()] };
-        let beside = self.beside.iter().find_map(|b| b.iter().position(|t| *t == usage).map(|n| b[1 - n]));
-        tags(usage, tag).into_iter().chain(beside.into_iter().flat_map(|b| tags(b, b))).find_map(|t| self.ids.get(&address(of, &t, out)).copied().filter(|i| good(&self.slots[*i])))
+        // what this is part of, and for a link between a tank and its loop the loop too
+        let whole = self.whole(usage).or_else(|| if words.contains(&LOOP) { self.loop_of(usage) } else { None });
+        tags(usage, tag).into_iter().chain(whole.into_iter().flat_map(|b| tags(b, b))).find_map(|t| self.ids.get(&address(of, &t, out)).copied().filter(|i| good(&self.slots[*i])))
     }
     fn resolve(&self, c: &'static Component, tag: &str, i: &Input, picked: Option<&[&'static str]>) -> Source {
         let usage = tag.split('/').next().unwrap();
         let me = address(c.name, tag, i.name);
         let now = tag.rsplit('/').next().unwrap();
-        let is = |word: &str| ["*", if usage.is_empty() { "generation" } else { usage }, tag].iter().any(|s| self.data.get(*s).and_then(|d| d.get("arrangements")).map_or(false, |v| matches!(v, Val::Ws(l) if l.contains(&word))));
+        let said = |word: &str| ["*", if usage.is_empty() { "generation" } else { usage }, tag].iter().any(|s| self.data.get(*s).and_then(|d| d.get("arrangements")).map_or(false, |v| matches!(v, Val::Ws(l) if l.contains(&word))));
+        // the two words for a pair: a list with a value for each network asks each network, below
+        let is = |word: &str| said(word) || word == EMITTER && (i.per == "dp" && !self.owners().is_empty() || self.owners().contains(&usage)) || word == LOOP && (self.whole(usage).is_some() || self.loop_of(usage).is_some());
+        // each emitter of the house has words of its own
+        let emitters = self.elements("emitter");
+        if i.per == "emitter" && picked.is_none() && !emitters.is_empty() {
+            let has = |e: &str, word: &str| matches!(self.data(&format!("{e}.arrangements")), Some(Val::Ws(l)) if l.contains(&word));
+            if i.only.iter().flat_map(|l| l.iter()).any(|word| emitters.iter().any(|e| has(e, word))) {
+                let own = match self.data(&format!("{}.{}", c.name, i.name)) { Some(Val::V(l)) => l.clone(), _ => vec![] };
+                if !own.is_empty() { self.taken.borrow_mut().insert((c.name.into(), i.name)); }
+                let each = emitters.iter().enumerate().map(|(k, e)| (0..i.from.len()).filter(|n| i.only[*n].iter().all(|word| is(word) || has(e, word)))
+                    .find_map(|n| self.find(i.from[n], i.runs[n], tag, i.only[n], |s| s.now.is_some())).ok_or(own.get(k).copied().unwrap_or(f64::NAN))).collect();
+                return Source::Emitters(each);
+            }
+        }
         // a generation with a name of its own serves what its words say
         let service = |n: usize| now == usage && self.members.get("gen").map_or(false, |l| l.contains(&now)) && !now.is_empty() && [("heats-rooms", "heating"), ("makes-hot-water", "hot-water")].iter().any(|(word, s)| i.serves[n].contains(s) && is(word));
         let serves = |n: usize| (i.serves[n].is_empty() || i.serves[n].contains(&now) || service(n)) && i.only[n].iter().all(|word| is(word));
@@ -182,11 +207,11 @@ impl World {
             if picked.is_none() && !serves(n) { continue; }
             let (of, out) = l.split_once('.').unwrap();
             if (i.how, i.what) == ("sum", "run") {
-                let runs: Vec<usize> = self.parts[of].runs.iter().filter_map(|r| self.find(l, r, tag, good)).collect();
+                let runs: Vec<usize> = self.parts[of].runs.iter().filter_map(|r| self.find(l, r, tag, i.only[n], good)).collect();
                 if !runs.is_empty() { found.push((of, runs)); }
                 continue;
             }
-            if let Some(id) = self.find(l, i.runs[n], tag, good) { found.push((if picked.is_some() { "" } else { of }, vec![id])); continue; }
+            if let Some(id) = self.find(l, i.runs[n], tag, i.only[n], good) { found.push((if picked.is_some() { "" } else { of }, vec![id])); continue; }
             // tanks and heaters have a calculation of their own too: a component of the group or the house takes that of each
             let of_all = if tag.is_empty() && ["sto", "gnr"].contains(&i.per) { "gen" } else { i.per };
             let each: Vec<usize> = self.members.get(&*format!("{usage}:{of_all}")).or_else(|| self.members.get(of_all)).into_iter().flatten().filter_map(|t| self.ids.get(&address(of, t, out)).copied()).filter(|n| good(&self.slots[*n])).collect();
@@ -236,11 +261,13 @@ impl World {
             }
         }
     }
+    /// Whether the link that gave this result has the word for an emitter and its network.
+    fn asks_the_emitter(&self, i: &Input, key: &str) -> bool { let of = (key.split(['@', '.']).next().unwrap(), key.rsplit('.').next().unwrap()); i.from.iter().zip(i.only).any(|(l, words)| l.split_once('.') == Some(of) && words.contains(&EMITTER)) }
     fn value(&self, i: &Input, s: &Source, me: &str) -> Option<Val> {
         // of a list per group, or per network with one in each group, the element of this one
         let mine = |s: &Slot, v: Val| {
             match (self.group(tag_of(me)), &v) {
-                (Some(n), Val::V(l)) if matches!((i.how, i.what), ("own", "group") | ("sum", "ds" | "ds_e")) && self.group(tag_of(&s.key)).is_none() && l.len() == self.groups.len() => Val::N(l[n]),
+                (Some(n), Val::V(l)) if ((i.how, i.what) == ("own", "group") || i.only.iter().any(|l| l.contains(&OF_THE_GROUP))) && self.group(tag_of(&s.key)).is_none() && l.len() == self.groups.len() => Val::N(l[n]),
                 _ => v,
             }
         };
@@ -260,6 +287,18 @@ impl World {
                 return Some(if i.per.is_empty() { assert!(i.how == "sum", "{me}.{} has one value for each group", i.name); Val::N(all.v().iter().sum()) } else { all });
             }
             Source::Missing => return None,
+            Source::Emitters(all) => {
+                let all: Vec<f64> = all.iter().map(|x| x.map_or_else(|own| own, |n| current(&n).n())).collect();
+                if all.iter().any(|x| x.is_nan()) { return None; }
+                return Some(Val::V(all));
+            }
+            // of a list per emitter only those on this network, and for a list of networks the sum of each
+            Source::Now(ids) if ids.len() == 1 && !self.owners().is_empty() && (self.asks_the_emitter(i, &self.slots[ids[0]].key) || (i.per, i.how, i.what) == ("dp", "sum", "emitter")) => {
+                let (l, asks) = (current(&ids[0]).v(), self.asks_the_emitter(i, &self.slots[ids[0]].key));
+                let of = |network: &str| l.iter().zip(self.owners()).filter(|(_, o)| !asks || **o == network).map(|(x, _)| *x).collect::<Vec<f64>>();
+                if i.per == "dp" { return Some(Val::V(self.members["dp"].iter().map(|s| of(s).iter().sum()).collect())); }
+                Val::V(of(tag_of(me).split('/').next().unwrap()))
+            }
             Source::Now(ids) if ids.len() == 1 => current(&ids[0]),
             Source::Now(ids) => Val::V(ids.iter().flat_map(|n| current(n).v()).collect()),
             Source::Before(ids, two) => {
@@ -357,7 +396,7 @@ impl World {
     }
     /// Where each input of each run comes from, but for data, hours and first values: input, `<-` and the addresses.
     pub fn sources(&self) -> Vec<String> {
-        fn ids(s: &Source) -> Vec<usize> { match s { Source::Now(l) | Source::Before(l, _) => l.clone(), Source::DayBefore(n) | Source::Times(n) => vec![*n], Source::Groups(l) => l.iter().flat_map(ids).collect(), _ => vec![] } }
+        fn ids(s: &Source) -> Vec<usize> { match s { Source::Now(l) | Source::Before(l, _) => l.clone(), Source::Emitters(l) => l.iter().filter_map(|x| x.ok()).collect(), Source::DayBefore(n) | Source::Times(n) => vec![*n], Source::Groups(l) => l.iter().flat_map(ids).collect(), _ => vec![] } }
         let mut all: Vec<String> = self.plans.iter().flat_map(|((c, tag), p)| self.parts[c].inputs.iter().zip(&p.sources).map(move |(i, s)| (address(c, tag, i.name), ids(s))))
             .filter(|(_, l)| !l.is_empty()).map(|(k, l)| format!("{k} <- {}", l.iter().map(|n| &self.slots[*n].key[..]).collect::<Vec<_>>().join(" "))).collect();
         all.sort();

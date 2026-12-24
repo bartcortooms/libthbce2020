@@ -22,6 +22,16 @@ things:
     with: [rooms-generation, sun-generation, water-generation, solar-air]
     words: []
     runs: { artificial-lighting: all, extract-fan: all, running-season-of-a-group: all, equivalent-emitter-of-a-group: all, restart-of-heating: all, heating-and-cooling-need: all, hot-water-needs: all, recovered-losses: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, pipes-between-groups: all, fans-of-the-emitters: all }
+  radiators-in-the-rooms:
+    is: 'the electric radiators as an emitter of the group'
+    element: emitter
+    part_of: group
+    words: [second-emitter-in-these-rooms]
+  solar-air-in-the-rooms:
+    is: 'the solar air as an emitter of the group: warm air in all rooms'
+    element: emitter
+    part_of: group
+    words: [first-emitter-in-these-rooms]
   south:
     is: 'the thermal collectors on the south side, which make no electricity: another column of the solar air system'
     part_of: solar-air
@@ -240,10 +250,14 @@ expected:
   - { input: solar-air-share-of-heating@solar-air.C_ventil, from: solar-air-heat-and-fan@solar-air.C_ventil, page: 1779 }
   - { input: solar-air-share-of-heating@solar-air.Cep_ch_simulation_n1, from: solar-air-heating-need@solar-air.Cep_ch_simulation_n1, page: 1778 }
   - { input: solar-air-share-of-heating@solar-air.SREF, from: reference-area@building.SREF, page: '1769, 1778' }
-  - { input: equivalent-emitter-of-a-group@group.Rat_t_ch, from: [solar-air-share-of-heating@solar-air.Rat_t_principal, solar-air-share-of-heating@solar-air.Rat_t_solaire], page: '1780, 1782', because: 'the radiators take the rest' }
-  - { input: fans-of-the-emitters@group.P_VCV_GV, from: solar-air-share-of-heating@solar-air.P_moy_ventil, page: '1779, 1781', because: 'the same power at each speed, for the emitter of the solar air' }
-  - { input: fans-of-the-emitters@group.P_VCV_MV, from: solar-air-share-of-heating@solar-air.P_moy_ventil, page: '1779, 1781', because: 'the same power at each speed, for the emitter of the solar air' }
-  - { input: fans-of-the-emitters@group.P_VCV_PV, from: solar-air-share-of-heating@solar-air.P_moy_ventil, page: '1779, 1781', because: 'the same power at each speed, for the emitter of the solar air' }
+  - { input: equivalent-emitter-of-a-group@radiators-in-the-rooms.Rat_t_ch, from: solar-air-share-of-heating@solar-air.Rat_t_principal, page: '1780, 1782', because: 'the radiators take the rest' }
+  - { input: equivalent-emitter-of-a-group@solar-air-in-the-rooms.Rat_t_ch, from: solar-air-share-of-heating@solar-air.Rat_t_solaire, page: '1780, 1782' }
+  - { input: fans-of-the-emitters@solar-air-in-the-rooms.P_VCV_GV, from: solar-air-share-of-heating@solar-air.P_moy_ventil, page: '1779, 1781', because: 'the same power at each speed, for the emitter of the solar air' }
+  - { input: fans-of-the-emitters@radiators-in-the-rooms.P_VCV_GV, from: nothing, page: '1779, 1781', because: 'the fan is that of the solar air, and the radiators have none' }
+  - { input: fans-of-the-emitters@solar-air-in-the-rooms.P_VCV_MV, from: solar-air-share-of-heating@solar-air.P_moy_ventil, page: '1779, 1781', because: 'the same power at each speed, for the emitter of the solar air' }
+  - { input: fans-of-the-emitters@radiators-in-the-rooms.P_VCV_MV, from: nothing, page: '1779, 1781', because: 'the fan is that of the solar air, and the radiators have none' }
+  - { input: fans-of-the-emitters@solar-air-in-the-rooms.P_VCV_PV, from: solar-air-share-of-heating@solar-air.P_moy_ventil, page: '1779, 1781', because: 'the same power at each speed, for the emitter of the solar air' }
+  - { input: fans-of-the-emitters@radiators-in-the-rooms.P_VCV_PV, from: nothing, page: '1779, 1781', because: 'the fan is that of the solar air, and the radiators have none' }
   - { input: generation-control@rooms-generation/heating.Aut_ch, from: season-of-a-generation@rooms-generation.Aut_ch, page: 554 }
   - { input: air-around-the-generation@rooms-generation.Aut_ch, from: season-of-a-generation@rooms-generation.Aut_ch, page: 554 }
   - { input: air-around-the-generation@rooms-generation.Aut_fr, from: season-of-a-generation@rooms-generation.Aut_fr, page: 554, because: '0, the group is not cooled' }

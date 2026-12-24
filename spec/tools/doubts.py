@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-import yaml
+from thspec import read_yaml
 
 SPEC = Path(__file__).resolve().parent.parent
 
@@ -95,11 +95,11 @@ def question_faults(questions, readings):
 
 def load_questions():
     path = SPEC / 'questions.yaml'
-    return (yaml.load(path.read_text(encoding='utf8'), Loader=yaml.BaseLoader) or {}) if path.exists() else {}
+    return (read_yaml(path) or {}) if path.exists() else {}
 
 
 def load_components():
-    return {path.stem: yaml.load(path.read_text(encoding='utf8'), Loader=yaml.BaseLoader) for path in sorted((SPEC / 'components').glob('*.yaml'))}
+    return {path.stem: read_yaml(path) for path in sorted((SPEC / 'components').glob('*.yaml'))}
 
 
 def all_faults():

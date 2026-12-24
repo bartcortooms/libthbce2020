@@ -123,6 +123,52 @@ class Paper(unittest.TestCase):
         self.assertNotIn('only_with', text)
 
 
+HOME = """
+title: A stove and radiators, with a network each
+things:
+  building: { words: [], runs: {} }
+  group: { part_of: building, with: [first, second], words: [], runs: { need: all } }
+  first: { part_of: building, runs: { network: all } }
+  second: { part_of: building, runs: { network: all } }
+  stove: { element: emitter, part_of: group, with: [first], words: [emitter-in-the-first-part] }
+  radiator: { element: emitter, part_of: group, with: [second], words: [emitter-in-the-bathrooms] }
+"""
+PARTS = {
+    'need': """
+        inputs: { Rat: { unit: '1', per: emitter, from: [network.A, network.B], take: one, only_with: { network.A: emitter-in-the-first-part, network.B: emitter-in-the-bathrooms }, meaning: x } }
+        indexes: { emitter: a kind of appliance }
+        outputs: [Q_em]
+        equations: { Q_em: { unit: Wh, per: emitter } }""",
+    'network': """
+        inputs: { Q: { unit: Wh, per: ds, from: need.Q_em, collect: { sum: emitter }, only_with: emitter-on-this-network, meaning: x } }
+        outputs: [A, B]
+        equations: { A: { unit: '1' }, B: { unit: '1' } }""",
+}
+MADE_HOME = {name: SimpleNamespace(id=name, data=yaml.load(text, Loader=yaml.BaseLoader)) for name, text in PARTS.items()}
+
+
+@patch('follow.component_of', MADE_HOME.get)
+class Emitters(unittest.TestCase):
+    def takes(self, text=HOME):
+        return {label: found for label, _, found in Building('home', yaml.load(text, Loader=yaml.BaseLoader)).links()}
+
+    def test_a_network_adds_up_its_own_emitters(self):
+        found = self.takes()
+        self.assertEqual((found['network@first.Q'], found['network@second.Q']), (['need@stove.Q_em'], ['need@radiator.Q_em']))
+
+    def test_without_the_word_it_adds_up_all(self):
+        with patch.dict(MADE_HOME['network'].data['inputs'], {'Q': {'unit': 'Wh', 'per': 'ds', 'from': 'need.Q_em', 'collect': {'sum': 'emitter'}, 'meaning': 'x'}}):
+            self.assertEqual(self.takes()['network@first.Q'], ['need@stove.Q_em', 'need@radiator.Q_em'])
+
+    def test_each_emitter_takes_what_its_own_words_choose(self):
+        found = self.takes()
+        self.assertEqual({a.partition('.')[2] for a in found['need@stove.Rat']}, {'A'})
+        self.assertEqual({a.partition('.')[2] for a in found['need@radiator.Rat']}, {'B'})
+
+    def test_a_word_for_a_pair_is_not_listed(self):
+        self.assertIn('holds for a pair', ''.join(Building('home', yaml.load(HOME.replace('emitter-in-the-bathrooms', 'emitter-on-this-network'), Loader=yaml.BaseLoader)).faults()))
+
+
 class Names(unittest.TestCase):
     def test_a_name_says_its_service(self):
         for name, service in (('hot-water', 'hot-water'), ('draw-2', 'hot-water'), ('Q_fou_ECS', 'hot-water'), ('Q_cef_3_50', 'hot-water'), ('Q_sys_ch', 'heating'), ('Q_cef_1_engen', 'heating'),

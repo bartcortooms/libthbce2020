@@ -2,7 +2,7 @@
  "about": "Invented data of the house and the weather for the summer comfort (Th-D), by component: the names are those of its inputs. Everything not named here is that of house.json, scenarios.json and weather.json. The solar factors under conditions e are those of house.json.",
  "arrangements": {
   "about": "Only for the house without pipes and a tank. With them the lists are those of house-cep.json and of the file of the home.",
-  "house": ["emitters-without-pipes"]
+  "house": ["emitters-without-pipes", "emitter-on-this-network"]
  },
  "weather": {
   "about": "weather.json with a hot spell.",

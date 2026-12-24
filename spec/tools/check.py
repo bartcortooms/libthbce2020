@@ -1,4 +1,6 @@
-"""Check every component: python3 spec/tools/check.py [component ...]
+"""Check every component: python3 spec/tools/check.py [component ...] [--jobs N]
+
+--jobs N shares the components over N processes. The result is the same.
 
 "missing:" stands before what a component does not say yet, such as the `effect` of an option. The rest is wrong.
 """
@@ -8,10 +10,8 @@ import re
 import sys
 from fractions import Fraction
 
-import yaml
-
 from doubts import all_faults, doubt_faults
-from thspec import ROOT, Component, SpecError, SpecFault, run_of, runs_of, serves, elements, evaluate, parse_unit, real, words_in
+from thspec import ROOT, Component, SpecError, SpecFault, run_of, runs_of, serves, elements, evaluate, jobs_in, parse_unit, read_yaml, real, side_by_side, words_in
 import samples
 
 
@@ -48,7 +48,7 @@ def broken_properties(component, given, options=None, env=None, reached=None):
     given = {n: env[n] for n in given}
 
     def moved(prop, action):
-        return component.run({**given, **{n: change(given[n], action) for n in prop['of']}}, options)
+        return component.moved({**given, **{n: change(given[n], action) for n in prop['of']}}, options, env, prop['of'])
 
     def rows(prop):
         """The values that a property looks at: once, or once for each element for which its condition holds."""
@@ -140,7 +140,7 @@ def options(component):
             elif effect == 'as-printed' and printed:
                 faults.append(f'{label}: the chosen option keeps the printed formulas too')
             for other, choices in (option.get('with') or {}).items():
-                found = Component.load(other).readings if (ROOT / 'components' / f'{other}.yaml').exists() else {}
+                found = Component.beside(other).readings if (ROOT / 'components' / f'{other}.yaml').exists() else {}
                 faults += [f'{label}: with: there is no {other}.{r}={o}' for r, o in choices.items() if o not in found.get(r, {}).get('options', {})]
             places = option.get('in') or []
             places = [places] if isinstance(places, str) else places
@@ -243,7 +243,7 @@ def serving(component):
     for name, item, source, output in component.links():
         path = ROOT / 'components' / f'{source}.yaml'
         if run_of(item, source) == 'same' and 'serves' in item and isinstance(item['serves'], dict) and path.exists():
-            theirs = Component.load(path).data.get('runs') or {}
+            theirs = Component.beside(path.stem).data.get('runs') or {}
             faults += [f'{component.id}: {name}: {source} has no run {run}, so serves must leave it out of that run' for run in runs
                        if run not in theirs and serves(item, name, source, output, run)]
     return faults, missing
@@ -251,11 +251,11 @@ def serving(component):
 
 # These run only in the arrangement that a `meaning` names, so without it there is no result to follow
 ONLY_THERE = {'default-heating-of-a-home', 'emitter-shares-with-a-stove', 'emitter-shares-with-an-air-unit', 'losses-of-the-shared-heating-pipes', 'losses-of-the-shared-cooling-pipes', 'pipes-to-the-hot-water-substations'}
-RESTRICTS = re.compile(r'\blinks? (to [\w-]+ )?(holds?|(is|are) (only|that of|those of))\b', re.I)
+RESTRICTS = re.compile(r'\blinks? (to [\w-]+ )?(holds?|(is|are) (only|that of|those of|for))\b', re.I)
 
 
 def arrangements():
-    return yaml.load((ROOT / 'arrangements.yaml').read_text(encoding='utf8'), Loader=yaml.BaseLoader)
+    return read_yaml(ROOT / 'arrangements.yaml')
 
 
 def words_of(item):
@@ -299,7 +299,7 @@ def arrangement_faults():
     """Words that no link uses, and words of a house that do not exist."""
     known, used = arrangements(), set()
     for path in (ROOT / 'components').glob('*.yaml'):
-        data = yaml.load(path.read_text(encoding='utf8'), Loader=yaml.BaseLoader)
+        data = Component.beside(path.stem).data
         used |= {word for section in ('inputs', 'state') for item in (data.get(section) or {}).values() for words in [*(w for _, w in words_of(item)), *words_of_runs(item)] for word in words}
     faults = [f'{word}: no link has this word in only_with' for word in known if word not in used]
     for path in sorted((ROOT / 'year').glob('house*.json')):
@@ -313,7 +313,7 @@ def circles(component):
     often = (component.data.get('how_often') or {}).get('is')
     paths = ((name, source, ROOT / 'components' / f'{source}.yaml') for name, _, source, _ in component.links())
     return [f'{component.id}: {name}: {source} runs at the year-end, too late for a component that runs {often}' for name, source, path in paths
-            if often in HOW_OFTEN and often != 'year-end' and path.exists() and (Component.load(path).data.get('how_often') or {}).get('is') == 'year-end'], []
+            if often in HOW_OFTEN and often != 'year-end' and path.exists() and (Component.beside(path.stem).data.get('how_often') or {}).get('is') == 'year-end'], []
 
 
 def joins(component):
@@ -333,11 +333,11 @@ def joins(component):
         if not isinstance(collect, dict) or not set(collect) <= set(COLLECT):
             faults.append(f'{label}: collect holds {", ".join(COLLECT)}')
         elif path.exists():
-            there = Component.load(path).scope.per.get(output)
+            there = Component.beside(path.stem).scope.per.get(output)
             if there and there != item.get('per') and there not in collect.values():
                 missing.append(f'{label}: {source} gives {output} per {there}: no collect')
             wrong = [index for word, index in collect.items() if word != 'sum' and index != there]
-            if collect.get('sum') == 'run' and isinstance(item['from'], str) and not Component.load(path).data.get('runs'):
+            if collect.get('sum') == 'run' and isinstance(item['from'], str) and not Component.beside(path.stem).data.get('runs'):
                 faults.append(f'{label}: {source} has no runs to add up')
             if wrong and isinstance(item['from'], str):
                 faults.append(f'{label}: {source} does not give {output} per {", ".join(wrong)}')
@@ -358,7 +358,7 @@ def notation(component):
 def connections(component):
     """An input or state that names its source must match an output there. A component that is not written yet is no fault."""
     paths = ((link, ROOT / 'components' / f'{link[2]}.yaml') for link in component.links())
-    found = (component.broken_link(name, item, output, Component.load(path)) for (name, item, _, output), path in paths if path.exists())
+    found = (component.broken_link(name, item, output, Component.beside(path.stem)) for (name, item, _, output), path in paths if path.exists())
     return [fault for fault in found if fault]
 
 
@@ -388,11 +388,16 @@ def check(component, tries=None, seed=1):
     return [f'{component.id}: broken property: {name}, for example with {given}' for name, given in seen.items()]
 
 
+def check_named(name):
+    return check(Component.load(name))
+
+
 if __name__ == '__main__':
-    wanted = sys.argv[1:] or sorted(p.stem for p in (ROOT / 'components').glob('*.yaml'))
+    words = sys.argv[1:]
+    jobs = jobs_in(words)
+    wanted = words or sorted(p.stem for p in (ROOT / 'components').glob('*.yaml'))
     bad = 0
-    for item in wanted:
-        faults = check(Component.load(item))
+    for item, faults in zip(wanted, side_by_side(check_named, wanted, jobs)):
         bad += bool(faults)
         print(f'{item}: ' + ('ok' if not faults else '\n  '.join(['', *faults])))
     # A changed choice can break a question, and a changed link an arrangement, so these are checked with one component too
