@@ -97,6 +97,17 @@ temperature-that-opens-the-bypass:
     balanced-ventilation-of-a-dwelling.temperature-for-the-bypass: { mean-by-flow: mean-by-flow, coolest-group: coolest-group, plain-mean: plain-mean }
     stale-air-of-an-air-unit.temperature-for-the-bypass: { mean-by-flow: mean-by-flow, coolest-group: coolest-group, plain-mean: plain-mean }
 
+temperature-of-several-groups:
+  question: 'A ventilation unit serves several groups. Which temperature of the rooms steers its evaporative cooling and its flow?'
+  answers:
+    weighted: 'Their mean at the end of the hour before, weighted by the air that was drawn out of each.'
+    plain: 'Their mean, each group counted once.'
+    of-each-group: 'The temperature of each group by itself.'
+  follows: weighted
+  members:
+    cooling-season-of-an-air-unit.mean-of-the-groups: { weighted: weighted-by-the-flows, plain: plain-mean, of-each-group: each-group }
+    hours-of-an-air-handling-unit.weights-of-the-mean: { weighted: flows-of-the-hour-before, plain: plain-mean, of-each-group: each-group }
+
 power-of-the-supply-fan-on-warm-nights:
   question: 'Which power has the supply fan while the fans run faster to cool the rooms?'
   answers:
@@ -106,6 +117,7 @@ power-of-the-supply-fan-on-warm-nights:
   members:
     balanced-ventilation-of-a-dwelling.power-of-the-supply-fan: { its-own: its-own, of-the-other-fan: that-of-the-extract-fan }
     flows-of-a-balanced-ventilation-unit.power-of-the-supply-fan: { its-own: its-own, of-the-other-fan: as-printed }
+    fans-of-an-air-handling-unit.power-of-the-supply-fan: { its-own: its-own, of-the-other-fan: as-printed }
 
 grams-in-the-humidity-of-saturated-air:
   question: 'The rule for how much water air can take up adds kilograms to grams. Which unit holds?'
@@ -1620,6 +1632,7 @@ hour-that-is-partly-occupied:
     bbio-ventilation-flows.partly-occupied: { occupied: occupied-above-zero, empty: only-one-is-occupied, mean: weighted }
     ventilation-flows-outside-homes.partly-occupied: { occupied: occupied-above-zero, empty: only-one-is-occupied, mean: weighted }
     flows-of-a-balanced-ventilation-unit.partly-occupied: { occupied: occupied-above-zero, empty: only-one-is-occupied, mean: weighted }
+    hours-of-an-air-handling-unit.partly-occupied: { occupied: occupied-above-zero, empty: only-one-is-occupied }
 
 constant-flow-of-the-imaginary-ventilation:
   question: 'Page 324 calls the ventilation flow in the calculation of needs (Bbio) constant. May it still differ between hours with and without people?'
@@ -1651,6 +1664,7 @@ sign-of-the-air-that-a-fan-hands-on:
   members:
     balanced-ventilation-of-a-dwelling.sign-of-the-extracted-air: { positive: positive, negative: as-printed }
     flows-of-a-balanced-ventilation-unit.sign-of-the-extracted-air: { positive: positive, negative: as-printed }
+    fresh-air-of-an-air-handling-unit.sign-of-the-extracted-air: { positive: positive, negative: as-printed }
     extract-fan.sign-of-the-extracted-air: { positive: positive, negative: as-printed }
 
 main-test-point-with-indoor-air:

@@ -38,6 +38,7 @@ things:
     runs: { pipes-to-an-air-handling-unit: all }
 
 has_none:
+  - { components: [hours-of-an-air-handling-unit, flows-of-an-air-handling-unit, fresh-air-of-an-air-handling-unit, fans-of-an-air-handling-unit], page: '353, 355', because: 'the unit is a balanced one that blows in fresh air only (type 1)' }
   - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
   - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'the office is small and has no lift or escalator' }
   - { components: [light-of-common-parts], page: '502', because: 'the sheet is for the halls and stairs that several homes share. This is an office' }

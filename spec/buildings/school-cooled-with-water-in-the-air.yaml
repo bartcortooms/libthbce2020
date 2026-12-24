@@ -32,6 +32,7 @@ things:
     runs: { flows-of-a-balanced-ventilation-unit: all, stale-air-of-an-air-unit: all, exchanger-of-an-air-unit: all, supply-fan-of-an-air-unit: all, supply-ducts-of-an-air-unit: all, extra-ventilation: all, season-of-a-network: all, cooling-season-of-an-air-unit: all, evaporative-cooler-of-an-air-unit: [stale-air] }
 
 has_none:
+  - { components: [hours-of-an-air-handling-unit, flows-of-an-air-handling-unit, fresh-air-of-an-air-handling-unit, fans-of-an-air-handling-unit], page: '353, 355', because: 'the unit is a balanced one that blows in fresh air only (type 1)' }
   - { components: [losses-of-the-pipes-to-an-air-handling-unit], page: '610, 619', because: 'the units have no coil on a heating or cooling network, so no such pipes go to them' }
   - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
   - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'the school has no lift or escalator' }

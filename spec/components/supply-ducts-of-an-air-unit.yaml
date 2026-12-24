@@ -1,6 +1,6 @@
 id: supply-ducts-of-an-air-unit
 title: Supply ducts of an air unit, the air that enters the rooms, and the electricity of the unit
-version: 0.1.0
+version: 0.2.0
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -14,8 +14,8 @@ summary: >
   Ducts bring the air of an air unit to the groups of rooms. Outside the heated volume they lose heat and leak. This component gives the temperature, the humidity and the mass of the air that enters each group. It also adds up the electricity of the unit and divides it over the groups.
 how_often: { is: hour }
 how_to_use: >
-  It ends the chain of components that begins with flows-of-a-balanced-ventilation-unit. Run it once per unit and per hour.
-  Pass q_m_spec_souffle to zone-air-balance, together with q_m_spec_repris of that first component, and T_air_souffle with omega_air_souffle to air-entering-a-group. Keep rho_air_souffle for the next hour.
+  It ends the chain of components that begins with flows-of-a-balanced-ventilation-unit for a unit of type 1, and with hours-of-an-air-handling-unit for the others. Run it once per unit and per hour.
+  Pass q_m_spec_souffle to zone-air-balance, together with the air drawn out: q_m_spec_repris of flows-of-a-balanced-ventilation-unit for type 1, of flows-of-an-air-handling-unit for types 2 and 3, and of this component for type 4. Pass T_air_souffle with omega_air_souffle to air-entering-a-group. Keep rho_air_souffle for the next hour.
   W_aux_v_gr is all the electricity of the unit for each group: fans, exchanger, humidifiers and the pump of a ground water loop. Do not count any of these again. The heat of the fans is already in the temperatures.
   A group that stands in the list more than once has a part of q_m_spec_souffle and of W_aux_v_gr in each entry: add them (Eq. 570, p. 386, sums over the ducts of a group).
   Sheets 6.1 and 6.5 also give Hvent (Eqs. 382 and 655). Sheet 6.3 has no formula for it, so this component does not give it.
@@ -39,15 +39,15 @@ inputs:
   theta_souf3: { unit: degC, from: [evaporative-cooler-of-an-air-unit.theta_out, precooling-coil-of-an-air-unit.theta_souf3, winter-treatment-of-an-air-unit.theta_souf3, supply-fan-of-an-air-unit.theta_souf2], take: one, serves: {}, run: { evaporative-cooler-of-an-air-unit: supply-air, supply-fan-of-an-air-unit: same }, only_with: { evaporative-cooler-of-an-air-unit.theta_out: water-in-the-supply-air }, meaning: 'air that leaves the unit. Without a coil or a humidifier behind the fan it is the air behind the fan (Eq. 558, p. 385)' }
   omega_souf3: { unit: '1', from: [evaporative-cooler-of-an-air-unit.omega_out, precooling-coil-of-an-air-unit.omega_souf3, winter-treatment-of-an-air-unit.omega_souf3, supply-fan-of-an-air-unit.omega_souf2], take: one, serves: {}, run: { evaporative-cooler-of-an-air-unit: supply-air, supply-fan-of-an-air-unit: same }, only_with: { evaporative-cooler-of-an-air-unit.omega_out: water-in-the-supply-air }, meaning: 'its humidity in kg of water vapour per kg of dry air (Eq. 557, p. 385)' }
   theta_lnc: { unit: degC, per: group, from: stale-air-of-an-air-unit, run: same, meaning: 'temperature around the ducts outside the heated volume (Eq. 471, p. 374)' }
-  q_m_sou_cond_g: { unit: kg/s, per: group, from: flows-of-a-balanced-ventilation-unit, run: same, meaning: 'mass that passes the supply fan for this group (Eq. 420, p. 365). 0 for a group without inlets' }
-  q_m_sou_spec_g: { unit: kg/s, per: group, from: flows-of-a-balanced-ventilation-unit, run: same, meaning: 'mass that reaches the group as sheet 6.3 has it (Eq. 429, p. 367). Used only by an option of the reading mass-flow-of-the-group' }
-  q_spec_souffle: { unit: m**3/h, per: group, from: [balanced-ventilation-flows.q_spec, ventilation-flows-outside-homes.q_spec], take: one, serves: {}, run: supply, meaning: 'volume of air blown into the group, with the leaks of the ducts in the heated volume (sheet 6.2, p. 341)' }
+  q_m_sou_cond_g: { unit: kg/s, per: group, from: [flows-of-a-balanced-ventilation-unit, flows-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: 'mass that passes the supply fan for this group (Eq. 420, p. 365). 0 for a group without inlets' }
+  q_m_sou_spec_g: { unit: kg/s, per: group, from: [flows-of-a-balanced-ventilation-unit, flows-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: 'mass that reaches the group as sheet 6.3 has it (Eq. 429, p. 367). Used only by an option of the reading mass-flow-of-the-group' }
+  q_spec_souffle: { unit: m**3/h, per: group, from: [balanced-ventilation-flows.q_spec, ventilation-flows-outside-homes.q_spec, flows-of-an-air-handling-unit.q_spec_souffle], take: one, serves: {}, run: { balanced-ventilation-flows: supply, ventilation-flows-outside-homes: supply, flows-of-an-air-handling-unit: same }, meaning: 'volume of air blown into the group, with the leaks of the ducts in the heated volume (sheet 6.2, p. 341)' }
   q_souffle_max: { unit: m**3/h, per: group, meaning: 'highest flow blown into the group, without stronger ventilation: qsoufflé,max of sheet 6.2 (Eq. 941, p. 615), as in pipes-to-an-air-handling-unit. It does not change during the year. Used only while the unit blows in no air: see the reading hour-without-air' }
-  A_cond_souffle: { unit: m**2, per: group, from: [balanced-ventilation-flows.A_cond, ventilation-flows-outside-homes.A_cond], take: one, serves: {}, run: supply, meaning: 'area of the supply ducts of the group, inside and outside the heated volume (Table 61, p. 344, printed Acond,souf). With stronger ventilation against heat it is the larger area of Eq. 761 (p. 465)' }
-  Ratfuitevc_souffle: { unit: '1', per: group, from: [balanced-ventilation-flows.Ratfuitevc, ventilation-flows-outside-homes.Ratfuitevc], take: one, serves: {}, run: supply, meaning: 'share of these ducts in the heated volume, 0 to 1 (Table 56, p. 328). See the reading ducts-outside' }
+  A_cond_souffle: { unit: m**2, per: group, from: [balanced-ventilation-flows.A_cond, ventilation-flows-outside-homes.A_cond, air-handling-unit-flows.A_cond], take: one, serves: {}, run: supply, meaning: 'area of the supply ducts of the group, inside and outside the heated volume (Table 61, p. 344, printed Acond,souf). With stronger ventilation against heat it is the larger area of Eq. 761 (p. 465)' }
+  Ratfuitevc_souffle: { unit: '1', per: group, from: [balanced-ventilation-flows.Ratfuitevc, ventilation-flows-outside-homes.Ratfuitevc, air-handling-unit-flows.Ratfuitevc], take: one, serves: {}, run: supply, meaning: 'share of these ducts in the heated volume, 0 to 1 (Table 56, p. 328). See the reading ducts-outside' }
   R_sou: { unit: m**2*K/W, per: group, meaning: 'thermal resistance of the supply ducts outside the heated volume (Table 61, p. 344). We saw no default value' }
-  Pvent_rep: { unit: W, from: flows-of-a-balanced-ventilation-unit, run: same, meaning: electric power of the extract fan in this hour }
-  Pvent_sou: { unit: W, from: flows-of-a-balanced-ventilation-unit, run: same, meaning: electric power of the supply fan in this hour }
+  Pvent_rep: { unit: W, from: [flows-of-a-balanced-ventilation-unit, fans-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: electric power of the extract fan in this hour }
+  Pvent_sou: { unit: W, from: [flows-of-a-balanced-ventilation-unit, fans-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: electric power of the supply fan in this hour }
   W_ech: { unit: W, from: exchanger-of-an-air-unit, run: same, meaning: electricity of the exchanger }
   W_aux_adiab: { unit: W, from: evaporative-cooler-of-an-air-unit, run: { evaporative-cooler-of-an-air-unit: { stale-air: water-in-the-stale-air, supply-air: water-in-the-supply-air } }, meaning: 'electricity of the pump of a humidifier that cools the air (Eqs. 566 and 567, p. 386). 0 without one' }
   W_aux_chaudHR: { unit: W, from: winter-treatment-of-an-air-unit, meaning: 'electricity of the pump of a humidifier for winter (Eqs. 568 and 569, p. 386). 0 without one' }
@@ -86,8 +86,9 @@ equations:
     is: rho_ref * (T_0 + theta_ref_56) / (T_0 + T_air_souffle) * ((1 + omega_air_souffle) / (1 + omega_air_souffle * (M_a / M_w)))
     meaning: 'density of the air blown in as sheet 5.6 has it, with its humidity. The name is ours'
   q_m_spec_souffle: { unit: kg/s, per: group, eq: '157', page: 155, is: rho_air_souff_56 * s_per_h**(-1) * q_spec_souffle, meaning: 'mass flow blown into the group, for the air balance of the zone. See the reading mass-flow-of-the-group' }
+  q_m_spec_repris: { unit: kg/s, per: group, eq: '159', page: 155, is: -q_m_spec_souffle, meaning: 'mass drawn out of the group for the air balance of the zone, negative: only for a unit whose flow follows the need (type 4). See the reading air-drawn-out-by-a-variable-unit' }
 
-outputs: [T_air_souffle, omega_air_souffle, rho_air_souffle, q_m_spec_souffle, W_vent, W_aux_v_gr]
+outputs: [T_air_souffle, omega_air_souffle, rho_air_souffle, q_m_spec_souffle, q_m_spec_repris, W_vent, W_aux_v_gr]
 
 readings:
   hour-without-air:
@@ -137,6 +138,22 @@ readings:
       Reason B. A kitchen and a bathroom often have extraction only. The last option is what Eq. 562 approaches for a very small flow, but a group without inlets has no such duct. The only effect is on the density for the first hour in which a unit that stood still runs again.
     in_2012: Eq. 670, p. 415, divides by the flow too.
     status: Algebra.
+  air-drawn-out-by-a-variable-unit:
+    kind: contradiction
+    question: How much air does a unit with a variable flow draw out of a group, for the air balance of the zone?
+    where: Eq. 159, p. 155, against Eq. 451, p. 371
+    options:
+      as-much-as-it-blows-in:
+        says: Exactly the mass that it blows in.
+      by-its-own-outlets:
+        says: What its outlets draw out, with the density of the air of the rooms, as for other units.
+        effect: elsewhere
+        in: caller
+    chosen: as-much-as-it-blows-in
+    because: >
+      Equation 159 stands under « Dans le cas d’une CTA à débits variables », and Eq. 156 under balanced units and units « à débits constants ». Equation 451 is the flow that the unit itself reckons with, for its fan and its exchanger. Figure 72 (p. 358) hands only the air blown in to the thermal calculation. Units of types 2 and 3 have a constant flow (p. 353), so they take q_m_spec_repris of flows-of-an-air-handling-unit. Against it, air that a unit blows into one group and draws out of another then no longer flows between the two.
+      Two judges who saw only the pages chose this apart from each other, 82 and 78 % sure.
+    status: Followed as printed.
   mass-flow-of-the-group:
     kind: contradiction
     question: Which mass flows enter the air balance, those of sheet 6.3 or those of sheet 5.6?
@@ -269,11 +286,14 @@ properties:
     zero: >
       q_m_spec_souffle / (1 + omega_air_souffle) * (1 / M_a + omega_air_souffle / M_w) * (T_0 + T_air_souffle)
       - q_spec_souffle / s_per_h * rho_ref / M_a * (T_0 + theta_ref_56)
+  - name: a variable unit draws out of the group what it blows in
+    per: group
+    zero: q_m_spec_repris + q_m_spec_souffle
   - name: twice the ducts, the flows and the electricity give the same air, twice as much
     scale:
       by: '2'
       of: [q_m_sou_cond_g, q_m_sou_spec_g, q_spec_souffle, q_souffle_max, A_cond_souffle, Pvent_rep, Pvent_sou, W_ech, W_aux_adiab, W_aux_chaudHR, W_elec_PH_S]
-      grows: [q_m_spec_souffle, W_vent, W_aux_v_gr]
+      grows: [q_m_spec_souffle, q_m_spec_repris, W_vent, W_aux_v_gr]
 
 accuracy:
   absolute: '1e-9'

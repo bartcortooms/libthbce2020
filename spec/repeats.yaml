@@ -11,8 +11,6 @@
   101: { page: 114, kind: setting, in: glazed-buffer-space-control.Aut_ouv_et, prints: 'id_surv = 1' }
 
 '5.6':
-  158: { page: 155, kind: repeats, of: 157, compare: names }
-  159: { page: 155, kind: missing, prints: 'Air handling unit with variable flow: q_m,spec_repris = - q_m,spec_souffle', note: 'Air handling units with a variable flow or recirculation, only in buildings other than homes' }
   166: { page: 156, kind: repeats, of: 154, compare: identical }
 
 '5.10':
@@ -42,9 +40,6 @@
 
 '8.3':
   829: { page: 546, kind: says, in: water-balance-of-a-group.omega_i_end, prints: 'd(omega_i)/dt = [ sum Qmaj (omega_maj - omega_i) + A_omega_int + sum over the emitters of Qm_recirc_eff x MIN(0 ; omega_sat - omega_i) ] / (V x rho_i)' }
-
-'8.5':
-  849: { page: 561, kind: missing, prints: 'i_relance of the air handling unit = MAX over its groups of i_relance', note: 'The same maximum as Eq. 938 (p. 615), here for the flows of units that warm or cool the air of several groups. Not in homes' }
 
 '8.7':
   850: { page: 573, kind: says, prints: 'id_fonction_ch or id_fonction_fr of the group must be that of its shared network' }

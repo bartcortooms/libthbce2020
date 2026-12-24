@@ -1,6 +1,6 @@
 {
  "component": "cooling-season-of-an-air-unit",
- "version": "0.1.0",
+ "version": "0.2.0",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -1655,13 +1655,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 1
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 23,
-    "Aut_adiab": 1,
     "dry": [
      1
     ]
@@ -1692,13 +1692,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 1,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 23,
-    "Aut_adiab": 1,
     "dry": [
      1
     ]
@@ -1729,13 +1729,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 23,
-    "Aut_adiab": 1,
     "dry": [
      1
     ]
@@ -1766,13 +1766,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 23,
-    "Aut_adiab": 1,
     "dry": [
      1
     ]
@@ -1803,13 +1803,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 1
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 23,
-    "Aut_adiab": 1,
     "dry": [
      1
     ]
@@ -1840,13 +1840,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 23,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]
@@ -1881,13 +1881,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 23,
-    "Aut_adiab": 0,
     "dry": [
      1,
      1
@@ -1923,13 +1923,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 1
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 23,
-    "Aut_adiab": 1,
     "dry": [
      1,
      1
@@ -1961,13 +1961,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 23,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]
@@ -1998,13 +1998,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 23,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]
@@ -2035,13 +2035,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 23,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]
@@ -2072,13 +2072,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 23,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]
@@ -2109,13 +2109,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]
@@ -2150,13 +2150,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 23,
-    "Aut_adiab": 1,
     "dry": [
      1,
      0
@@ -2192,13 +2192,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 1,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 23,
-    "Aut_adiab": 1,
     "dry": [
      1,
      0
@@ -2234,13 +2234,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 1
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 23,
-    "Aut_adiab": 1,
     "dry": [
      1,
      1
@@ -2439,13 +2439,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 1
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 1,
     "dry": [
      1
     ]
@@ -2476,13 +2476,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]
@@ -2521,13 +2521,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 25.6,
-    "Aut_adiab": 0,
     "dry": [
      1,
      0,
@@ -2560,13 +2560,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      0
     ]
@@ -2597,13 +2597,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      0
     ]
@@ -2634,13 +2634,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]
@@ -2675,13 +2675,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 1,
     "dry": [
      0,
      1
@@ -2713,13 +2713,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 1
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 22,
-    "Aut_adiab": 1,
     "dry": [
      1
     ]
@@ -2758,13 +2758,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1,
      1,
@@ -2797,13 +2797,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      0
     ]
@@ -2842,13 +2842,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1,
      0,
@@ -2885,13 +2885,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1,
      1
@@ -2923,13 +2923,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]
@@ -2964,13 +2964,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 1,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 1,
     "dry": [
      1,
      1
@@ -3002,13 +3002,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      0
     ]
@@ -3043,13 +3043,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1,
      1
@@ -3081,13 +3081,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]
@@ -3118,13 +3118,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      0
     ]
@@ -3163,13 +3163,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 1,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 1,
     "dry": [
      1,
      1,
@@ -3210,13 +3210,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 24.5,
-    "Aut_adiab": 0,
     "dry": [
      1,
      1,
@@ -3257,13 +3257,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 1
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 1,
     "dry": [
      1,
      1,
@@ -3300,13 +3300,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 22.6,
-    "Aut_adiab": 1,
     "dry": [
      1,
      1
@@ -3342,13 +3342,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      0,
      0
@@ -3380,13 +3380,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]
@@ -3421,13 +3421,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22.6,
-    "Aut_adiab": 1,
     "dry": [
      0,
      0
@@ -3459,13 +3459,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 1
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 1,
     "dry": [
      1
     ]
@@ -3500,13 +3500,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 1
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 1,
     "dry": [
      1,
      1
@@ -3538,13 +3538,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]
@@ -3583,13 +3583,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 25.8,
-    "Aut_adiab": 0,
     "dry": [
      1,
      1,
@@ -3630,13 +3630,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 1,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 22,
-    "Aut_adiab": 1,
     "dry": [
      0,
      1,
@@ -3669,13 +3669,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]
@@ -3714,13 +3714,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1,
      0,
@@ -3757,13 +3757,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 1
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 22,
-    "Aut_adiab": 1,
     "dry": [
      1,
      1
@@ -3799,13 +3799,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 24.5,
-    "Aut_adiab": 1,
     "dry": [
      0,
      1
@@ -3837,13 +3837,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 24.2,
-    "Aut_adiab": 0,
     "dry": [
      0
     ]
@@ -3874,13 +3874,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 1
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 1,
     "dry": [
      1
     ]
@@ -3911,13 +3911,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]
@@ -3948,13 +3948,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 1
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 23.7,
-    "Aut_adiab": 1,
     "dry": [
      1
     ]
@@ -3989,13 +3989,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      0,
      0
@@ -4027,13 +4027,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]
@@ -4064,13 +4064,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 1
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 24.6,
-    "Aut_adiab": 1,
     "dry": [
      1
     ]
@@ -4101,13 +4101,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      0
     ]
@@ -4142,13 +4142,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 22,
-    "Aut_adiab": 1,
     "dry": [
      0,
      1
@@ -4184,13 +4184,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 1
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 1,
     "dry": [
      1,
      1
@@ -4226,13 +4226,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 22,
-    "Aut_adiab": 1,
     "dry": [
      1,
      1
@@ -4264,13 +4264,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]
@@ -4305,13 +4305,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1,
      1
@@ -4343,13 +4343,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 1,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 22,
-    "Aut_adiab": 1,
     "dry": [
      0
     ]
@@ -4380,13 +4380,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]
@@ -4421,13 +4421,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 1
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 1,
     "dry": [
      1,
      1
@@ -4459,13 +4459,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]
@@ -4496,13 +4496,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]
@@ -4537,13 +4537,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1,
      0
@@ -4583,13 +4583,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 1,
     "dry": [
      1,
      0,
@@ -4622,13 +4622,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 1,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 26.5,
-    "Aut_adiab": 1,
     "dry": [
      0
     ]
@@ -4667,13 +4667,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1,
      0,
@@ -4714,13 +4714,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      0,
      1,
@@ -4753,13 +4753,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      0
     ]
@@ -4798,13 +4798,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1,
      1,
@@ -4841,13 +4841,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 1,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 1
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 1,
     "dry": [
      1,
      1
@@ -4879,13 +4879,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]
@@ -4916,13 +4916,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]
@@ -4953,13 +4953,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]
@@ -4998,13 +4998,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 26.9,
-    "Aut_adiab": 0,
     "dry": [
      1,
      1,
@@ -5045,13 +5045,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 25.5,
-    "Aut_adiab": 0,
     "dry": [
      1,
      1,
@@ -5084,13 +5084,13 @@
    },
    "expect": {
     "Aut_fr": 0,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 0,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]
@@ -5121,13 +5121,13 @@
    },
    "expect": {
     "Aut_fr": 1,
+    "Aut_adiab": 0,
     "Aut_adiab_indirect": 0,
     "Aut_adiab_direct": 0
    },
    "intermediate": {
     "climatised": 1,
     "theta_base": 22,
-    "Aut_adiab": 0,
     "dry": [
      1
     ]

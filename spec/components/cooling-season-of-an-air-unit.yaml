@@ -1,6 +1,6 @@
 id: cooling-season-of-an-air-unit
 title: When an air handling unit may cool the air, with a coil or with water that evaporates
-version: 0.1.0
+version: 0.2.0
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -15,7 +15,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per unit and per hour for a unit with a precooling coil or with evaporative cooling. Another unit does not need it.
-  Aut_fr goes to precooling-coil-of-an-air-unit. The two last results go to evaporative-cooler-of-an-air-unit, and Aut_adiab_indirect also closes the bypass of exchanger-of-an-air-unit.
+  Aut_fr goes to precooling-coil-of-an-air-unit. Aut_adiab goes to flows-of-an-air-handling-unit and fresh-air-of-an-air-handling-unit. It does not ask whether the unit has water to evaporate: they do. The two last results go to evaporative-cooler-of-an-air-unit, and Aut_adiab_indirect also closes the bypass of exchanger-of-an-air-unit.
   The heating season of the unit is Aut_ch of season-of-a-network (Eq. 409).
 
 indexes:
@@ -41,7 +41,7 @@ inputs:
   Is_climatise: { unit: choice, one_of: ['0', '1'], per: group, meaning: '1 if the group is cooled, otherwise 0 (Table 61, p. 343). In Th-D 0 for every group: see the reading cooled-groups-in-summer-comfort' }
   Aut_fr_eff: { unit: '1', from: season-of-a-network.Aut_fr, meaning: '1 if the unit is in its cooling season, printed Autfr,eff(j). It counts only if at least one group is cooled' }
   Aut_fr_pro: { unit: '1', per: group, from: season-of-the-day, only_with: season-with-cooling, meaning: '1 if the group is in its own cooling season. It counts only if no group is cooled. In Th-C take it then from a run of season-of-the-day of its own with i_clim = 1: see the reading season-without-cooling' }
-  theta_i_moy: { unit: degC, from: stale-air-of-an-air-unit.theta_i_bypass, run: neutral, meaning: 'mean temperature of the groups at the end of the hour before, weighted by the air drawn out of them (Table 61, p. 348, "moyenne barycentrique"). A unit with a variable flow (type 4) weighs them by the flows of the hour before. See the reading mean-of-the-groups' }
+  theta_i_moy: { unit: degC, from: [hours-of-an-air-handling-unit.theta_s, stale-air-of-an-air-unit.theta_i_bypass], take: one, run: { stale-air-of-an-air-unit: neutral }, meaning: 'mean temperature of the groups at the end of the hour before, weighted by the air drawn out of them (Table 61, p. 348, "moyenne barycentrique"). A unit of type 2, 3 or 4 weighs them by the flows of the hour before: hours-of-an-air-handling-unit gives that mean. See the reading mean-of-the-groups' }
   theta_i_base: { unit: degC, meaning: 'the water may evaporate only while the rooms are warmer than this (Table 61, p. 346). Below 22 °C it counts as 22 °C: see the reading lowest-base. Any number without evaporative cooling' }
   i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. If the project ties it to a ground water loop (Type_Surventilation_PH = 1, p. 347), also 1 while the pump of that loop runs outside the heating season, see stronger-ventilation-with-the-pump of ground-water-loop. 0 in a unit without this function' }
   type_ete: { unit: choice, one_of: [none, direct, indirect], meaning: 'evaporative cooling of the unit, printed Type_Humidification_Ete and Type_HR_Ete: none (0), water in the supply air (direct, 1) or in the stale air (indirect, 2). See the reading code-of-the-indirect-way' }
@@ -60,7 +60,7 @@ equations:
   Aut_adiab_indirect: { unit: '1', section: 6.3.3.4.5.3, page: 375, basis: 'The condition below the title', is: "Aut_adiab if type_ete == 'indirect' else 0", meaning: '1 if water evaporates in the stale air in this hour. The name is ours' }
   Aut_adiab_direct: { unit: '1', section: 6.3.3.4.11, page: 384, basis: 'The two conditions above Eq. 550', is: "Aut_adiab * min_over(group, dry) if type_ete == 'direct' else 0", meaning: '1 if water evaporates in the supply air in this hour. The name is ours' }
 
-outputs: [Aut_fr, Aut_adiab_indirect, Aut_adiab_direct]
+outputs: [Aut_fr, Aut_adiab, Aut_adiab_indirect, Aut_adiab_direct]
 
 readings:
   season-without-cooling:

@@ -16,7 +16,9 @@ goes-to:
   grey-water-recovery-of-several-groups > hot-water-needs: 'As for grey-water-recovery'
   grey-water-recovery > hot-water-needs: 'It takes the place of a result of that component. The link is at the pipes that follow'
   flows-of-a-balanced-ventilation-unit > ground-duct: 'The flow is that of the hour before in one run and of this hour in the other. A link has one step for all runs'
+  fresh-air-of-an-air-handling-unit > ground-duct: 'The flow is that of the hour before in one run and of this hour in the other. A link has one step for all runs'
   flows-of-a-balanced-ventilation-unit > ground-water-loop: 'The flow is that of the hour before in one run and of this hour in the other. A link has one step for all runs'
+  fresh-air-of-an-air-handling-unit > ground-water-loop: 'The flow is that of the hour before in one run and of this hour in the other. A link has one step for all runs'
   ground-temperature-of-the-month > water-heater-on-heating-water-source: 'The other way round. The three numbers come from there, and theta_b goes to the machine'
   heat-modules-for-heating-and-hot-water > hot-water-substation-of-a-dwelling: 'Only a reading there is named'
   heat-pump-in-an-hour > cooling-tower-electricity: 'By way of source-electricity-by-use, which is linked'
@@ -275,6 +277,9 @@ untaken:
       air-inlets: all
       balanced-ventilation-of-a-dwelling: [omega_extr1]
       flows-of-a-balanced-ventilation-unit: [Taux_AN, q_m_sou_spec, q_m_rep_spec]
+      flows-of-an-air-handling-unit: [q_m_sou_spec, q_m_rep_spec]
+      fresh-air-of-an-air-handling-unit: [Taux_AN]
+      hours-of-an-air-handling-unit: [i_relance_CTA]
       cogeneration-unit: [eta_eff]
       cold-store-co2-heat-pump: [tau_charge]
       cold-store-water-heat-pump: [tau_charge]
@@ -374,9 +379,6 @@ untaken:
       emitter-shares-of-linked-emitters: [variations]
       emitter-shares-with-an-air-unit: [Rat_ch_air, Rat_ch_autres]
       solar-air-share-of-heating: [generateur_solaire, L_vc_principal, L_hvc_principal, L_vc_solaire, L_hvc_solaire]
-  - reason: 'Its taker is not written yet: the part of sheet 6.3 on air handling units of types 2 to 4 (pp. 365 to 370)'
-    results:
-      air-handling-unit-flows: [q_spec_CH, q_cond_CH, q_spec_ZN, q_cond_ZN, q_spec_rafnoc, q_cond_rafnoc, A_cond, Ratfuitevc, Taux_AN_min]
   - reason: 'With the chosen readings nothing uses it'
     results:
       artificial-lighting: [F_ecl_ne]

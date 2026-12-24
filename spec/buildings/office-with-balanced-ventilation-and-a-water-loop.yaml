@@ -38,6 +38,7 @@ things:
     runs: { ground-water-loop: all, coil-of-a-ground-water-loop: all }
 
 has_none:
+  - { components: [hours-of-an-air-handling-unit, flows-of-an-air-handling-unit, fresh-air-of-an-air-handling-unit, fans-of-an-air-handling-unit], page: '353, 355', because: 'the unit is a balanced one that blows in fresh air only (type 1)' }
   - { components: [winter-treatment-of-an-air-unit, evaporative-cooler-of-an-air-unit, precooling-coil-of-an-air-unit], page: '380, 383, 384', because: 'the unit has no coil or humidifier behind its fan, and none in the stale air' }
   - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
   - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'the office is small and has no lift or escalator' }

@@ -4,12 +4,14 @@ Places where Annexe III, as printed, contradicts itself, leaves something out, o
 
 This file is written by `tools/issues.py` from the `readings` of the components that have a row in [STATUS.md](STATUS.md). Change the component, not this file. The reasons and the formulas of every option are in the component.
 
+**Not every gap in this list is one.** On 24 December 2026 we drew 80 gaps and 40 errors at random. Readers who did not know our reasons searched the whole document for an answer. For 21 of the 80 gaps (26 %, with a margin from 18 to 37 %) the text does answer the question, and nearly always as we chose. One of the 40 errors is a misprint that changes no result. We are checking all gaps and errors in this way and correct them here.
+
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 260 |
-| Contradictions | Two places in the text disagree | 891 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1234 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 543 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 263 |
+| Contradictions | Two places in the text disagree | 904 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1239 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 547 |
 
 ## Errors
 
@@ -46,6 +48,35 @@ Status: No official answer known for 2020. The previous official text prints the
 In 2012: Eq. 857, p. 489, is another formula for the daylight. It divides by the area once.
 
 Status: Units and algebra.
+
+### When does the temperature of the rooms rise, so that the flow follows the right-hand branch of Figure 73?
+
+[Mass of air through an air handling unit that can recirculate air or change its flow](components/flows-of-an-air-handling-unit.yaml), `direction-of-the-temperature` · The conditions « Si θi,fin ≤ θi,fin » in Eqs. 427 and 449, pp. 367 and 371
+
+- `against-the-hour-before` **(chosen)**: If it was not lower at the end of the hour before than one hour earlier. A temperature that stays the same counts as rising.
+- `always`: Always. The two sides of the condition are the same symbol, so it holds in every hour, and the falling branch is never used.
+
+In 2012: Page 245 prints the same steps for windows that open by themselves, with the hours: θop,fin(h-2) ≤ θop,fin(h-1).
+
+Status: Shown by the words beside the condition and by the figure.
+
+### Which of two flows drawn out does the control take, the larger or the smaller one?
+
+[Mass of air through an air handling unit that can recirculate air or change its flow](components/flows-of-an-air-handling-unit.yaml), `larger-flow-with-a-minus-sign` · MAX and MIN in Eq. 449, p. 371, with flows that are negative
+
+- `as-printed`: The highest number while the temperature rises. With negative flows that is the smaller one, so the unit goes on drawing out little air until the upper limit.
+- `as-the-supply` **(chosen)**: The larger flow while the temperature rises and the smaller one while it falls, as for the air blown in.
+
+Status: Shown from the text of p. 370. No official correction known.
+
+### Is the flow of the extracted air negative where the exchanger and a heat pump take it?
+
+[Fresh air, recirculated air and air that is thrown out in an air handling unit](components/fresh-air-of-an-air-handling-unit.yaml), `sign-of-the-extracted-air` · Eqs. 455 and 456, p. 372, against Eq. 499, p. 378, and Eqs. 1453 and 1454, p. 929
+
+- `as-printed`: Yes, like every flow that leaves.
+- `positive` **(chosen)**: No. Its size counts.
+
+Status: Shown from the equations. No official correction known.
 
 ### Which numbers stand for the halls (Circulation Accueil) of a building with changing rooms (use 18) in Table 78?
 
@@ -2935,6 +2966,110 @@ Status: No official answer known for 2020. The previous official text has the ch
 In 2012: The light has no types there (Table 74, p. 482). It does not help.
 
 Status: No official answer known.
+
+### Which power does the supply fan have while stronger ventilation runs?
+
+[Power of the two fans of an air handling unit](components/fans-of-an-air-handling-unit.yaml), `power-of-the-supply-fan` · Eq. 457, p. 372, against Eq. 779, p. 469
+
+- `as-printed`: That of the extract fan, as Eq. 457 prints it.
+- `its-own` **(chosen)**: Its own, Pvent_rafnoc_souf.
+
+Status: Two places on these pages support the choice. No official answer known.
+
+### Which power has a unit of type 4 in an empty hour with a restart or a need, before it heats or cools?
+
+[Power of the two fans of an air handling unit](components/fans-of-an-air-handling-unit.yaml), `power-in-an-empty-hour` · Eq. 464, p. 373, against Eq. 425, p. 366
+
+- `with-people` **(chosen)**: That of the neutral flow with people, although the flow is that of an empty hour.
+- `without-people`: That of the neutral flow of an empty hour. The caller passes in_use = 0 to this component in such an hour, if regle is 0.
+
+Status: The equations are followed as printed.
+
+### From which flow does the control by temperature start in an empty hour with a restart or a need, the neutral flow of an empty hour or that of an occupied one?
+
+[Mass of air through an air handling unit that can recirculate air or change its flow](components/flows-of-an-air-handling-unit.yaml), `neutral-flow-under-the-control` · The text of pp. 366 and 370 and Figure 73, against Eqs. 427, 449 and 467
+
+- `of-this-hour` **(chosen)**: That of this hour, so the small one of an empty hour. The equations print the neutral flow of hour h.
+- `of-an-occupied-hour`: That of an occupied hour. No formula changes. In such an hour the caller takes both neutral flows and Taux_AN_min from air-handling-unit-flows with I_vent = 1.
+
+Status: Read in the equations. No official answer known.
+
+### Does the temperature of the rooms steer the flow in an empty hour with a restart or a need, if water may evaporate?
+
+[Mass of air through an air handling unit that can recirculate air or change its flow](components/flows-of-an-air-handling-unit.yaml), `control-in-an-empty-hour` · The conditions of Eqs. 427 and 449, pp. 366 and 370, against p. 357
+
+- `as-in-use` **(chosen)**: Yes, as in an hour with people.
+- `neutral-flow`: No. The unit runs at the neutral flow of an empty hour, with fresh air only. The caller passes in_use = 0 to this component and to the fans in such an hour.
+
+Status: The equations are followed. No official answer known.
+
+### Does a unit of type 4 without evaporation run at the active flow in a restart, in the first calculation of the hour?
+
+[Mass of air through an air handling unit that can recirculate air or change its flow](components/flows-of-an-air-handling-unit.yaml), `restart-of-a-variable-unit` · Eqs. 425 and 448, pp. 366 and 370, against p. 356
+
+- `neutral-flow` **(chosen)**: No. It runs at the neutral flow, and only heating or cooling in the second calculation raises it.
+- `active-flow`: Yes, also if no group turns out to need heat or cold.
+
+Status: Read in the equations and in the order of the calculation.
+
+### How much fresh air does a unit take at least while its flow lies between the neutral and the active one?
+
+[Fresh air, recirculated air and air that is thrown out in an air handling unit](components/fresh-air-of-an-air-handling-unit.yaml), `fresh-air-between-the-two-flows` · Eq. 433, p. 368, against pp. 356 and 357
+
+- `as-printed`: The smallest share times the flow of this hour. Just above the neutral flow that is much less than the fresh air that hygiene asks.
+- `as-at-the-active-flow` **(chosen)**: As much as at the active flow, so what hygiene asks.
+- `the-neutral-flow`: The neutral flow itself, with all its leaks.
+
+Status: No official answer known.
+
+### Does the unit take more fresh air than hygiene asks in an hour without people, if the outdoor air can cool?
+
+[Fresh air, recirculated air and air that is thrown out in an air handling unit](components/fresh-air-of-an-air-handling-unit.yaml), `free-cooling-while-nobody-is-there` · Eqs. 435 to 439, pp. 368 and 369, against pp. 355 and 356
+
+- `in-every-hour`: Yes. The equations have no condition on people.
+- `only-with-people` **(chosen)**: No. Without people the fresh air is always the smallest flow.
+
+In 2012: Page 416 has these controls under « En occupation » only, and p. 417 gives an empty hour no fresh air.
+
+Status: No official answer known.
+
+### How much fresh air does the unit take while the outdoor air lies between the two limits?
+
+[Fresh air, recirculated air and air that is thrown out in an air handling unit](components/fresh-air-of-an-air-handling-unit.yaml), `fresh-air-between-the-two-temperatures` · Eq. 436, p. 368, against Table 61, p. 345
+
+- `a-growing-share` **(chosen)**: A share that grows from the smallest flow at the lower limit to all at the upper limit.
+- `only-fresh-air`: Fresh air only.
+
+In 2012: Equations 681 and 683, p. 416, print the same growing share.
+
+Status: Followed as printed.
+
+### Does a unit of type 2 or 3 also take fresh air only while water evaporates in its stale air?
+
+[Fresh air, recirculated air and air that is thrown out in an air handling unit](components/fresh-air-of-an-air-handling-unit.yaml), `indirect-cooling-with-a-constant-flow` · Eq. 440, p. 369, against p. 357
+
+- `fresh-air-only` **(chosen)**: Yes, like a unit of type 4.
+- `as-without-water`: No. Its fresh air follows Eqs. 435 to 439. The caller passes Aut_adiab = 0 to this component for such a unit.
+
+Status: The equation is followed. No official answer known.
+
+### Is an hour whose indicator lies between 0 and 1 an occupied one?
+
+[Whether an air handling unit is in use in this hour, and how warm its rooms were](components/hours-of-an-air-handling-unit.yaml), `partly-occupied` · The condition isvent(h) = 1, pp. 365 to 373, with the schedules of the uses
+
+- `occupied-above-zero` **(chosen)**: Yes.
+- `only-one-is-occupied`: No, only an hour with the value 1.
+
+Status: No official answer known.
+
+### Does a need in the hour before count if people were there in that hour?
+
+[Whether an air handling unit is in use in this hour, and how warm its rooms were](components/hours-of-an-air-handling-unit.yaml), `need-after-an-occupied-hour` · The condition isvent(h−1) = 0, pp. 365 to 373, against p. 355
+
+- `only-after-an-empty-hour` **(chosen)**: No. The first empty hour after people leave is one at rest, unless a group is being brought back to its temperature.
+- `after-every-hour`: Yes.
+
+Status: Read in the equations and in the table.
 
 ### A room is deeper than daylight reaches, and all its lamps have one common control. Which share of it has access to daylight?
 
@@ -6259,6 +6394,24 @@ Status: No official answer known.
 - `tables`: The printed tables in all cases.
 
 Status: No official answer known.
+
+### Which flow counts in a unit that recirculates more air than its groups give, that of the fan or that of the groups?
+
+[Stale air on its way from the rooms to the exchanger of an air unit](components/stale-air-of-an-air-unit.yaml), `flow-of-the-fan-or-of-the-groups` · Eqs. 472 to 474, pp. 374 and 375, after Eq. 454, p. 372
+
+- `as-printed`: That of the fan, which Eq. 454 has raised, in all three equations and in the mean for the bypass.
+- `groups-for-the-mean` **(chosen)**: The sum of the groups in the two means of Eqs. 472 and 473, and the flow of the fan in Eq. 474.
+
+Status: Shown from the equations. No official answer known.
+
+### How much air does a unit with a variable flow draw out of a group, for the air balance of the zone?
+
+[Supply ducts of an air unit, the air that enters the rooms, and the electricity of the unit](components/supply-ducts-of-an-air-unit.yaml), `air-drawn-out-by-a-variable-unit` · Eq. 159, p. 155, against Eq. 451, p. 371
+
+- `as-much-as-it-blows-in` **(chosen)**: Exactly the mass that it blows in.
+- `by-its-own-outlets`: What its outlets draw out, with the density of the air of the rooms, as for other units.
+
+Status: Followed as printed.
 
 ### Which mass flows enter the air balance, those of sheet 6.3 or those of sheet 5.6?
 
@@ -12141,6 +12294,54 @@ Status: No official answer known.
 In 2012: Page 501 gives one set of values in the same way, for use with the sum over rooms of Eq. 859, p. 491. It does not settle the question.
 
 Status: No official answer known. Open for collective housing whose group contains circulation areas.
+
+### What is the power of a fan if the active and the neutral flow on its side are the same?
+
+[Power of the two fans of an air handling unit](components/fans-of-an-air-handling-unit.yaml), `two-equal-flows` · Eq. 467, pp. 373 and 374, which divides by their difference
+
+- `as-printed`: The equation has no value.
+- `that-of-the-neutral-flow` **(chosen)**: The power for the neutral flow. The flow has not gone up.
+
+Status: No official answer known.
+
+### From which flow does the control go on if the hour before had another mode, such as an empty hour or stronger ventilation?
+
+[Mass of air through an air handling unit that can recirculate air or change its flow](components/flows-of-an-air-handling-unit.yaml), `flow-that-is-kept` · qm,sou,cond(h−1) and qm,rep,cond(h−1) in Eqs. 427 and 449, pp. 367 and 371
+
+- `as-printed`: From that flow, whatever it was.
+- `within-the-two-flows` **(chosen)**: From that flow, but at least the neutral and at most the active flow of this hour.
+
+Status: Read in the text and the figure. No official answer known.
+
+### What is the mean temperature of the air drawn out if the unit draws out none?
+
+[Fresh air, recirculated air and air that is thrown out in an air handling unit](components/fresh-air-of-an-air-handling-unit.yaml), `mean-temperature-without-air` · θi,moy in Eq. 438, p. 369
+
+- `plain-mean` **(chosen)**: The plain mean of the entries in the list of groups.
+- `no-value`: It has no value, so such an hour cannot be calculated.
+
+Status: No official answer known.
+
+### What does the unit do in an hour in which it blows in no air?
+
+[Fresh air, recirculated air and air that is thrown out in an air handling unit](components/fresh-air-of-an-air-handling-unit.yaml), `hour-without-air` · Eq. 441, p. 369, which divides by the flow
+
+- `as-printed`: The equation has no value, so such an hour cannot be calculated.
+- `goes-on` **(chosen)**: The hour is calculated. No air is all fresh air.
+
+Status: No official answer known.
+
+### How is the mean temperature of the groups formed that steers the flow?
+
+[Whether an air handling unit is in use in this hour, and how warm its rooms were](components/hours-of-an-air-handling-unit.yaml), `weights-of-the-mean` · θi,moy(h−1) in the text of p. 366, and θi,fin with the mark s in Eqs. 427 and 449, pp. 366 to 371
+
+- `flows-of-the-hour-before` **(chosen)**: Weighted by the air that was drawn out of each group in the hour before. If none was, the plain mean.
+- `plain-mean`: Each group counts once.
+- `each-group`: No mean. The flow of each group follows its own temperature.
+
+In 2012: Equation 659, p. 413, weights a mean of the groups by the extracted flows for the bypass.
+
+Status: Read in the same sheet, but for the hour of the flows.
 
 ### Which lamps does a bedroom of a hotel or a care home have outside the Bbio?
 
@@ -24379,6 +24580,42 @@ Status: No official answer known.
 - `one-sash`: Over the inlets of one sash. The flow of that sash is then divided by the number of sashes once more.
 
 Status: No official answer known.
+
+### While the flow is kept, does its mass stay the same or its volume?
+
+[Mass of air through an air handling unit that can recirculate air or change its flow](components/flows-of-an-air-handling-unit.yaml), `mass-or-volume-that-is-kept` · qm,sou,cond(h−1) and qm,rep,cond(h−1) in Eqs. 427 and 449, against Figure 73, p. 366
+
+- `mass` **(chosen)**: Its mass.
+- `volume`: Its volume, so the mass changes with the density of the air.
+
+Status: Read in the equations.
+
+### Of which hour is the mean temperature of the rooms with which the outdoor air is compared?
+
+[Fresh air, recirculated air and air that is thrown out in an air handling unit](components/fresh-air-of-an-air-handling-unit.yaml), `hour-of-the-mean-temperature` · θi,moy(h) in Eq. 438, p. 369
+
+- `end-of-the-hour-before` **(chosen)**: That of the end of the hour before, with the flows of this hour as weights.
+- `mean-over-this-hour`: The mean over this hour, as the symbol says.
+
+Status: Follows from the order of the calculation.
+
+### Does the optimised control also take more fresh air outside the cooling season?
+
+[Fresh air, recirculated air and air that is thrown out in an air handling unit](components/fresh-air-of-an-air-handling-unit.yaml), `optimised-control-in-winter` · Eq. 438, p. 369, against « en mode refroidissement » in the sentence above it
+
+- `by-the-temperatures-only` **(chosen)**: Yes, whenever the outdoor air is above the upper limit and below the temperature of the rooms.
+- `in-the-cooling-season`: Only in the cooling season of the unit.
+
+Status: Read in the equation. No official answer known.
+
+### When did a group need heat or cold in the hour before?
+
+[Whether an air handling unit is in use in this hour, and how warm its rooms were](components/hours-of-an-air-handling-unit.yaml), `need-of-the-hour-before` · Is_besoin_ch(h−1) and Is_besoin_fr(h−1), Table 61, p. 343, and p. 355
+
+- `any-need` **(chosen)**: If the calculation of its needs gave more than nothing, for heat or for cold.
+- `also-energy-still-missing`: Also if the machines could not deliver all the energy of the hour before.
+
+Status: Read in the conditions.
 
 ### In which unit is Pngen in the two equations for the temperature?
 
