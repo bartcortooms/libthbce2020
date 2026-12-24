@@ -1,0 +1,177 @@
+id: cold-from-making-hot-water-data
+title: How much cold a heat pump gives for free while it makes hot water, from the maker's table
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.11.4.1.1.1 (p. 1583) and 16.11.4.2 (pp. 1584 to 1588)'
+  sheet: 16.11 C_GEN_pompe a chaleur multifonction Acquarevia+
+summary: >
+  One kind of heat pump for blocks of flats and hotels, the aCQUAREVIA+, can cool the rooms with the same work that warms the hot water: the heat that it takes out of the rooms goes into the water. This component reads two facts about it from the tables of the sheet: how much cold comes with each unit of heat for the water, and how many compressors it has.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it once for the machine. cold-from-making-hot-water then takes the ratio in every hour.
+  The rest of the machine is entered as two ordinary ones (pp. 1582 to 1584): a cooler from outdoor air to water, and a heat pump from outdoor air to water that heats the rooms and a tank for hot water.
+  For the cooler run cooling-machine-performance-table with cooling-water. The page has three rows, at 9.5, 15 and 20.5 °C, and three columns, at 15, 25 and 35 °C. Only the EER at 9.5 and 35 °C counts as certified (COR 1), the other eight as justified (COR 2), so 0.9 of them count (Eq. 1238, p. 763). Enter on-off as the kind of compressor in heat-pump-part-load-data, and none for the limits of use in heat-pump-in-an-hour. See the reading limits-of-the-cooler.
+  The power at rest is entered, or default is taken, which is 1 % for cooling (p. 808). Page 1583 numbers its status as p. 808 does, with 2 for the default. Page 1579 has other numbers.
+
+tables:
+  R_table:
+    unit: '1'
+    by: [Modele, Regime]
+    table: 386
+    page: '1585 to 1588'
+    meaning: 'cold for each unit of heat for the hot water, printed Recs/fr'
+    values:
+      LCP-41: { '1': '0.66213592', '2': '0.69863014', '3': '0.70519263', '4': '0.71031097', '5': '0.71794872', '6': '0.73111782', '7': '0.76' }
+      LCP-51: { '1': '0.65017668', '2': '0.68847352', '3': '0.69604863', '4': '0.70326409', '5': '0.70869565', '6': '0.7250342', '7': '0.75510204' }
+      LCP-61: { '1': '0.66216216', '2': '0.7001321', '3': '0.70671835', '4': '0.71248424', '5': '0.7188656', '6': '0.7340302', '7': '0.76175869' }
+      LCP-71: { '1': '0.64905149', '2': '0.68899522', '3': '0.69626168', '4': '0.70285714', '5': '0.70949721', '6': '0.72544879', '7': '0.75673166' }
+      LCP-81: { '1': '0.65599051', '2': '0.69801463', '3': '0.70408163', '4': '0.71215139', '5': '0.71789883', '6': '0.73394495', '7': '0.76527331' }
+      LCP-94: { '1': '0.66247582', '2': '0.69991475', '3': '0.70558799', '4': '0.71149144', '5': '0.71815287', '6': '0.73212942', '7': '0.75862069' }
+      LCP-104: { '1': '0.65377856', '2': '0.69242658', '3': '0.69992441', '4': '0.70531758', '5': '0.71191336', '6': '0.72739633', '7': '0.75686977' }
+      LCP-124: { '1': '0.65987934', '2': '0.69807565', '3': '0.70428016', '4': '0.70975919', '5': '0.716677', '6': '0.73146527', '7': '0.76041131' }
+      LCP-144: { '1': '0.64741848', '2': '0.68727491', '3': '0.69460727', '4': '0.70126147', '5': '0.70779585', '6': '0.72337043', '7': '0.75581395' }
+      LCP-164: { '1': '0.65014925', '2': '0.69331931', '3': '0.69974293', '4': '0.70747617', '5': '0.71400588', '6': '0.72987974', '7': '0.76153846' }
+      LCP-194: { '1': '0.65515516', '2': '0.69678272', '3': '0.70232959', '4': '0.70959596', '5': '0.71681052', '6': '0.73245444', '7': '0.7633458' }
+      LCP-214: { '1': '0.64919179', '2': '0.68925683', '3': '0.69699248', '4': '0.70400294', '5': '0.71002515', '6': '0.72606925', '7': '0.75892857' }
+      LCP-244: { '1': '0.66391834', '2': '0.70120898', '3': '0.70748988', '4': '0.71367381', '5': '0.71975547', '6': '0.73473108', '7': '0.76396685' }
+      LCP-274: { '1': '0.67410556', '2': '0.70881345', '3': '0.71402495', '4': '0.72010708', '5': '0.72507992', '6': '0.73874863', '7': '0.76739706' }
+      LCP-294: { '1': '0.66656061', '2': '0.70352744', '3': '0.70916553', '4': '0.71615487', '5': '0.72229465', '6': '0.73640167', '7': '0.76503678' }
+      LCP-324: { '1': '0.65830172', '2': '0.6965251', '3': '0.70324692', '4': '0.70908196', '5': '0.71607014', '6': '0.73094374', '7': '0.76121188' }
+  Pn_fr:
+    unit: kW
+    by: [Modele, Regime]
+    table: 386
+    page: '1585 to 1588'
+    meaning: 'cold that the machine gives while it warms water from 47 to 55 °C. Only an option that is not chosen uses it'
+    values:
+      LCP-41: { '1': '37', '2': '44.4', '3': '45.9', '4': '47.4', '5': '48.9', '6': '52.8', '7': '62.3' }
+      LCP-51: { '1': '40.3', '2': '48.6', '3': '50.3', '4': '52', '5': '53.7', '6': '58.2', '7': '69' }
+      LCP-61: { '1': '47.9', '2': '57.6', '3': '59.5', '4': '61.5', '5': '63.5', '6': '68.7', '7': '81.4' }
+      LCP-71: { '1': '52.4', '2': '63.2', '3': '65.3', '4': '67.5', '5': '69.7', '6': '75.5', '7': '89.5' }
+      LCP-81: { '1': '60.1', '2': '72.8', '3': '75.3', '4': '77.9', '5': '80.5', '6': '87.4', '7': '104.1' }
+      LCP-94: { '1': '74', '2': '88.8', '3': '91.9', '4': '94.8', '5': '97.9', '6': '105.7', '7': '124.7' }
+      LCP-104: { '1': '80.6', '2': '97.5', '3': '100.6', '4': '104.1', '5': '107.6', '6': '116.3', '7': '138.5' }
+      LCP-124: { '1': '94.8', '2': '113.9', '3': '117.8', '4': '121.7', '5': '125.8', '6': '136.1', '7': '161' }
+      LCP-144: { '1': '103.8', '2': '125', '3': '129.2', '4': '133.6', '5': '137.8', '6': '149.2', '7': '177.3' }
+      LCP-164: { '1': '118.1', '2': '143.2', '3': '148.2', '4': '153', '5': '158', '6': '171.8', '7': '204.4' }
+      LCP-194: { '1': '141.8', '2': '171.7', '3': '177.3', '4': '183', '5': '189.3', '6': '205.3', '7': '244.4' }
+      LCP-214: { '1': '161.4', '2': '194.7', '3': '201.8', '4': '208.3', '5': '215', '6': '233.3', '7': '277.3' }
+      LCP-244: { '1': '184.1', '2': '222.2', '3': '229.7', '4': '237.6', '5': '245.2', '6': '265.5', '7': '316.1' }
+      LCP-274: { '1': '207.4', '2': '250.2', '3': '258.3', '4': '267', '5': '276.2', '6': '299.9', '7': '355.5' }
+      LCP-294: { '1': '226.3', '2': '274.4', '3': '283.3', '4': '293.7', '5': '303.1', '6': '328.3', '7': '388.4' }
+      LCP-324: { '1': '243.8', '2': '293.1', '3': '302.9', '4': '313.1', '5': '322.9', '6': '350.1', '7': '413.9' }
+  Pn_ecs:
+    unit: kW
+    by: [Modele, Regime]
+    table: 386
+    page: '1585 to 1588'
+    meaning: 'heat for the hot water that it gives at the same time. Used in the same option only'
+    values:
+      LCP-41: { '1': '54', '2': '61.6', '3': '63', '4': '64.6', '5': '66.1', '6': '70.2', '7': '80' }
+      LCP-51: { '1': '59.5', '2': '68', '3': '69.6', '4': '71.4', '5': '73.1', '6': '77.7', '7': '88.8' }
+      LCP-61: { '1': '69.8', '2': '79.7', '3': '81.6', '4': '83.6', '5': '85.7', '6': '91', '7': '103.9' }
+      LCP-71: { '1': '77.4', '2': '88.2', '3': '90.3', '4': '92.5', '5': '94.8', '6': '100.6', '7': '114.8' }
+      LCP-81: { '1': '88.3', '2': '101', '3': '103.5', '4': '106', '5': '108.6', '6': '115.5', '7': '132.4' }
+      LCP-94: { '1': '108', '2': '123.1', '3': '126.2', '4': '129.2', '5': '132.4', '6': '140.4', '7': '160.1' }
+      LCP-104: { '1': '119', '2': '136.1', '3': '139.4', '4': '142.9', '5': '146.4', '6': '155.3', '7': '178' }
+      LCP-124: { '1': '138.7', '2': '158.2', '3': '162.2', '4': '166.1', '5': '170.3', '6': '180.7', '7': '206.3' }
+      LCP-144: { '1': '154.1', '2': '175.3', '3': '179.5', '4': '184', '5': '188.2', '6': '199.5', '7': '228.1' }
+      LCP-164: { '1': '175.1', '2': '199.9', '3': '204.8', '4': '209.7', '5': '214.6', '6': '228.4', '7': '261.5' }
+      LCP-194: { '1': '208.9', '2': '238.6', '3': '244.2', '4': '250', '5': '256.2', '6': '272.3', '7': '311.7' }
+      LCP-214: { '1': '239.4', '2': '272.8', '3': '279.8', '4': '286.3', '5': '293.5', '6': '311.4', '7': '355.8' }
+      LCP-244: { '1': '272.4', '2': '310.7', '3': '318.2', '4': '326.2', '5': '333.8', '6': '354.1', '7': '405.1' }
+      LCP-274: { '1': '306.5', '2': '349.2', '3': '357.3', '4': '365.9', '5': '375', '6': '398.7', '7': '455' }
+      LCP-294: { '1': '332.7', '2': '381.1', '3': '390.2', '4': '400.6', '5': '410.1', '6': '435.4', '7': '496.6' }
+      LCP-324: { '1': '358.9', '2': '408.6', '3': '418.4', '4': '428.8', '5': '438.7', '6': '466.2', '7': '531.5' }
+  N_comp:
+    unit: '1'
+    by: [Modele]
+    table: 385
+    page: 1583
+    meaning: number of compressors
+    values: { LCP-41: '2', LCP-51: '2', LCP-61: '2', LCP-71: '2', LCP-81: '2', LCP-94: '4', LCP-104: '4', LCP-124: '4', LCP-144: '4', LCP-164: '4', LCP-194: '4', LCP-214: '4', LCP-244: '4', LCP-274: '4', LCP-294: '4', LCP-324: '4' }
+
+inputs:
+  Modele: { unit: choice, one_of: [LCP-41, LCP-51, LCP-61, LCP-71, LCP-81, LCP-94, LCP-104, LCP-124, LCP-144, LCP-164, LCP-194, LCP-214, LCP-244, LCP-274, LCP-294, LCP-324], meaning: 'size of the machine, printed 1 to 16 (p. 1580)' }
+  Regime: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7'], meaning: 'temperatures of the chilled water, back from the rooms and to them: 1 is 6.5 and 1.5 °C, 2 is 12 and 7, 3 is 13 and 8, 4 is 14 and 9, 5 is 15 and 10, 6 is 17.5 and 12.5, 7 is 23 and 18 (pp. 1580 and 1584). Table 384 allows an 8 that no page describes' }
+
+equations:
+  R_ecs_fr: { unit: '1', eq: '2926', page: '1584, 1585', is: 'R_table[Modele, Regime]', meaning: 'cold that comes with each Wh of heat for the hot water' }
+  R_dim: { unit: '1', page: 1583, basis: 'Rdim in the list, with Table 385', is: 'N_comp[Modele]', meaning: 'number of equal machines to enter for the cooler' }
+
+outputs: [R_ecs_fr, R_dim]
+
+readings:
+  table-or-the-two-powers:
+    kind: contradiction
+    question: Is the ratio the printed one, or the cold power divided by the hot power beside it?
+    where: 'Table 386, pp. 1585 to 1588, against Eq. 2926, p. 1584'
+    options:
+      table:
+        says: The printed ratio.
+      two-powers:
+        says: 'The quotient of the two powers in the same line. It is 0.4 to 4.3 % higher, 3 % on average.'
+        sets:
+          R_ecs_fr: 'Pn_fr[Modele, Regime] / Pn_ecs[Modele, Regime]'
+    chosen: table
+    because: >
+      In none of the 112 lines is the printed ratio the quotient of the two powers. For the LCP 41 with water of 1.5 °C the powers 37 and 54 kW give 0.685, and the table prints 0.662. The page introduces the table as the values of the ratio, prints them with eight digits, and the formula of the hour uses the ratio only. The difference is too even for slips: powers and ratios seem to come from two sets of data. The printed ratio is that of 34.1 and 51.5 kW.
+      Against it, Eq. 2926 defines the ratio by the two powers, for the same water temperatures as the table.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: two-powers
+      against: 'Eq. 2926 (p. 1584) says that the ratio is the quotient of the two powers, and the table prints both.'
+  power-of-one-compressor:
+    kind: gap
+    question: The cooler is entered as two or four equal machines. Is the power that is entered that of the whole machine or of one compressor?
+    where: 'Rdim, Pabs and Table 385, p. 1583, against p. 1580'
+    options:
+      one-compressor:
+        says: 'That of one compressor: divide the power of the machine by the number of compressors.'
+      whole-machine:
+        says: 'That of the whole machine, as in the data sheet. The cooler is then two or four times as strong as it is.'
+        effect: elsewhere
+        in: caller
+    chosen: one-compressor
+    because: 'Page 1580 calls Rdim the number of identical machines, and all formulas multiply the power of one of them by it (Eqs. 2930 and 2933, p. 1588). The page only says that the power follows from the technical data. With the power of the whole machine the cooler could give two or four times what it can.'
+    status: Shown from the equations. No official answer known.
+  limits-of-the-cooler:
+    kind: contradiction
+    question: Does the cooler have limits of use?
+    where: 'Lim_θ_fr, p. 1578, against Theta_Max_Am and Theta_Min_Av, p. 1583'
+    options:
+      without:
+        says: 'No. Give none in heat-pump-in-an-hour, and the two temperatures have no effect.'
+      with-limits:
+        says: 'Yes: up to 45 °C outside and down to 0 °C for the water. Give either there with these two.'
+        effect: elsewhere
+        in: caller
+    chosen: without
+    because: 'Table 384 prints 0, no limits, as the lowest, the highest and the only value. With it Eq. 1297 (p. 815) does not look at the two temperatures. Against it, p. 1583 gives them among the values to enter. It should hardly ever be 45 °C outside, and the coldest water in Table 386 is 1.5 °C, so both give the same in practice.'
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: with-limits
+      against: 'Page 1583 lists 45 °C and 0 °C among the values that must be entered for the cooler.'
+
+domain: []
+
+properties:
+  - name: more cold than heat cannot come out
+    true: R_ecs_fr > 0.6 and R_ecs_fr < 0.8
+  - name: the two powers beside the ratio give a little more
+    true: Pn_fr[Modele, Regime] / Pn_ecs[Modele, Regime] > R_ecs_fr and Pn_fr[Modele, Regime] / Pn_ecs[Modele, Regime] < 1.05 * R_ecs_fr
+  - name: the machine makes at least as much hot water as it takes out of the rooms
+    true: Pn_ecs[Modele, Regime] > Pn_fr[Modele, Regime]
+  - name: two or four compressors
+    true: R_dim == 2 or R_dim == 4
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed

@@ -1,0 +1,3882 @@
+{
+ "component": "hot-water-needs-of-other-uses",
+ "version": "0.1.0",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "correction-of-zero",
+   "origin": "independent-reading",
+   "why": "the correction multiplies the weekly litres, so 0 leaves nothing but the need before it",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 1000,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     0
+    ],
+    "ah": 0.02,
+    "theta_cw": 30,
+    "Nu_em": [
+     1000
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     1250
+    ],
+    "V_uw_hebdo_corr": [
+     0
+    ],
+    "Q_w_em": [
+     0
+    ],
+    "Q_w_gr": 0,
+    "Q_w_bruts_gr": 290.75
+   }
+  },
+  {
+   "id": "office-one-emitter",
+   "origin": "independent-reading",
+   "why": "workbook use 3, Monday, hour case 10, week factor 1",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 1000,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02533333333,
+    "theta_cw": 12,
+    "Nu_em": [
+     1000
+    ]
+   },
+   "expect": {
+    "A_gr_em": [
+     1000
+    ],
+    "V_uw_hebdo": [
+     1250.0
+    ],
+    "V_uw_hebdo_corr": [
+     1250.0
+    ],
+    "V_uw_em": [
+     31.66666667
+    ],
+    "Q_w_em": [
+     1031.193333
+    ],
+    "Q_w_gr": 1031.193333,
+    "Q_w_bruts_gr": 1031.193333
+   }
+  },
+  {
+   "id": "office-one-emitter-thrifty-taps-and-showers",
+   "origin": "independent-reading",
+   "why": "corr = (1-0.5*0.05)*(1-0.05) = 0.92625, p. 1046-1048",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 1000,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     0.92625
+    ],
+    "ah": 0.02533333333,
+    "theta_cw": 12,
+    "Nu_em": [
+     1000
+    ]
+   },
+   "expect": {
+    "A_gr_em": [
+     1000
+    ],
+    "V_uw_hebdo": [
+     1250.0
+    ],
+    "V_uw_hebdo_corr": [
+     1157.8125
+    ],
+    "V_uw_em": [
+     29.33125
+    ],
+    "Q_w_em": [
+     955.142825
+    ],
+    "Q_w_gr": 955.142825,
+    "Q_w_bruts_gr": 1031.193333
+   }
+  },
+  {
+   "id": "office-two-emitters-0-3-and-0-7",
+   "origin": "independent-reading",
+   "why": "corrections made up",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 1000,
+    "Rat_eme": [
+     0.3,
+     0.7
+    ],
+    "corr_e": [
+     0.95,
+     1.02
+    ],
+    "ah": 0.02533333333,
+    "theta_cw": 12,
+    "Nu_em": [
+     300.0,
+     700.0
+    ]
+   },
+   "expect": {
+    "A_gr_em": [
+     300.0,
+     700.0
+    ],
+    "V_uw_hebdo": [
+     375.0,
+     875.0
+    ],
+    "V_uw_hebdo_corr": [
+     356.25,
+     892.5
+    ],
+    "V_uw_em": [
+     9.025,
+     22.61
+    ],
+    "Q_w_em": [
+     293.8901,
+     736.27204
+    ],
+    "Q_w_gr": 1030.16214,
+    "Q_w_bruts_gr": 1031.193333
+   }
+  },
+  {
+   "id": "office-seasonal-factor-0-5",
+   "origin": "independent-reading",
+   "why": "July week 1",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 1000,
+    "Rat_eme": [
+     0.3,
+     0.7
+    ],
+    "corr_e": [
+     0.95,
+     1.02
+    ],
+    "ah": 0.012666666665,
+    "theta_cw": 12,
+    "Nu_em": [
+     300.0,
+     700.0
+    ]
+   },
+   "expect": {
+    "A_gr_em": [
+     300.0,
+     700.0
+    ],
+    "V_uw_hebdo": [
+     375.0,
+     875.0
+    ],
+    "V_uw_hebdo_corr": [
+     356.25,
+     892.5
+    ],
+    "V_uw_em": [
+     4.5125,
+     11.305
+    ],
+    "Q_w_em": [
+     146.94505,
+     368.13602
+    ],
+    "Q_w_gr": 515.08107,
+    "Q_w_bruts_gr": 515.5966667
+   }
+  },
+  {
+   "id": "hotel-0-2-stars-night-part",
+   "origin": "independent-reading",
+   "why": "Monday case 20",
+   "given": {
+    "Usage_number": "8",
+    "A_gr": 800,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     0.95
+    ],
+    "ah": 0.033,
+    "theta_cw": 10,
+    "Nu_em": [
+     800
+    ]
+   },
+   "expect": {
+    "A_gr_em": [
+     800
+    ],
+    "V_uw_hebdo": [
+     18298.4
+    ],
+    "V_uw_hebdo_corr": [
+     17383.48
+    ],
+    "V_uw_em": [
+     573.65484
+    ],
+    "Q_w_em": [
+     20014.81737
+    ],
+    "Q_w_gr": 20014.81737,
+    "Q_w_bruts_gr": 21068.22881
+   }
+  },
+  {
+   "id": "hotel-3-5-stars-night-part-factor-1-2",
+   "origin": "independent-reading",
+   "why": "Friday case 9, July: factor above 1 must not be clamped",
+   "given": {
+    "Usage_number": "9",
+    "A_gr": 800,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.05279999999999999,
+    "theta_cw": 14,
+    "Nu_em": [
+     800
+    ]
+   },
+   "expect": {
+    "A_gr_em": [
+     800
+    ],
+    "V_uw_hebdo": [
+     15184.0
+    ],
+    "V_uw_hebdo_corr": [
+     15184.0
+    ],
+    "V_uw_em": [
+     801.7152
+    ],
+    "Q_w_em": [
+     24242.26422
+    ],
+    "Q_w_gr": 24242.26422,
+    "Q_w_bruts_gr": 24242.26422
+   }
+  },
+  {
+   "id": "restaurant-use-16-with-19-5-table-277-and-summary",
+   "origin": "independent-reading",
+   "why": "Monday case 13",
+   "given": {
+    "Usage_number": "16",
+    "A_gr": 200,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     0.95
+    ],
+    "ah": 0.1,
+    "theta_cw": 12,
+    "Nu_em": [
+     200
+    ]
+   },
+   "expect": {
+    "A_gr_em": [
+     200
+    ],
+    "V_uw_hebdo": [
+     3900.0
+    ],
+    "V_uw_hebdo_corr": [
+     3705.0
+    ],
+    "V_uw_em": [
+     370.5
+    ],
+    "Q_w_em": [
+     12064.962
+    ],
+    "Q_w_gr": 12064.962,
+    "Q_w_bruts_gr": 12699.96
+   },
+   "readings": {
+    "restaurant-open-six-days": "as-in-the-table"
+   }
+  },
+  {
+   "id": "restaurant-use-16-with-4-7-workbook",
+   "origin": "independent-reading",
+   "why": "same, only the unit need differs; ratio 4.149",
+   "given": {
+    "Usage_number": "16",
+    "A_gr": 200,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     0.95
+    ],
+    "ah": 0.1,
+    "theta_cw": 12,
+    "Nu_em": [
+     200
+    ]
+   },
+   "expect": {
+    "A_gr_em": [
+     200
+    ],
+    "V_uw_hebdo": [
+     940.0
+    ],
+    "V_uw_hebdo_corr": [
+     893.0
+    ],
+    "V_uw_em": [
+     89.3
+    ],
+    "Q_w_em": [
+     2907.9652
+    ],
+    "Q_w_gr": 2907.9652,
+    "Q_w_bruts_gr": 3061.016
+   }
+  },
+  {
+   "id": "cold-water-at-40-c",
+   "origin": "independent-reading",
+   "why": "heat 0, litres remain",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 1000,
+    "Rat_eme": [
+     0.3,
+     0.7
+    ],
+    "corr_e": [
+     0.95,
+     1.02
+    ],
+    "ah": 0.02533333333,
+    "theta_cw": 40,
+    "Nu_em": [
+     300.0,
+     700.0
+    ]
+   },
+   "expect": {
+    "A_gr_em": [
+     300.0,
+     700.0
+    ],
+    "V_uw_hebdo": [
+     375.0,
+     875.0
+    ],
+    "V_uw_hebdo_corr": [
+     356.25,
+     892.5
+    ],
+    "V_uw_em": [
+     9.025,
+     22.61
+    ],
+    "Q_w_em": [
+     0.0,
+     0.0
+    ],
+    "Q_w_gr": 0.0,
+    "Q_w_bruts_gr": 0.0
+   }
+  },
+  {
+   "id": "cold-water-at-42-c",
+   "origin": "independent-reading",
+   "why": "outside normal weather; formula gives negative heat, the text has no floor",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 1000,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02533333333,
+    "theta_cw": 42,
+    "Nu_em": [
+     1000
+    ]
+   },
+   "expect": {
+    "A_gr_em": [
+     1000
+    ],
+    "V_uw_hebdo": [
+     1250.0
+    ],
+    "V_uw_hebdo_corr": [
+     1250.0
+    ],
+    "V_uw_em": [
+     31.66666667
+    ],
+    "Q_w_em": [
+     -73.65666667
+    ],
+    "Q_w_gr": -73.65666667,
+    "Q_w_bruts_gr": -73.65666667
+   }
+  },
+  {
+   "id": "hour-share-0",
+   "origin": "independent-reading",
+   "why": "hour share 0",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 1000,
+    "Rat_eme": [
+     0.3,
+     0.7
+    ],
+    "corr_e": [
+     0.95,
+     1.02
+    ],
+    "ah": 0,
+    "theta_cw": 12,
+    "Nu_em": [
+     300.0,
+     700.0
+    ]
+   },
+   "expect": {
+    "A_gr_em": [
+     300.0,
+     700.0
+    ],
+    "V_uw_hebdo": [
+     375.0,
+     875.0
+    ],
+    "V_uw_hebdo_corr": [
+     356.25,
+     892.5
+    ],
+    "V_uw_em": [
+     0.0,
+     0.0
+    ],
+    "Q_w_em": [
+     0.0,
+     0.0
+    ],
+    "Q_w_gr": 0.0,
+    "Q_w_bruts_gr": 0.0
+   }
+  },
+  {
+   "id": "area-0",
+   "origin": "independent-reading",
+   "why": "area 0",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 0,
+    "Rat_eme": [
+     0.3,
+     0.7
+    ],
+    "corr_e": [
+     0.95,
+     1.02
+    ],
+    "ah": 0.02533333333,
+    "theta_cw": 12,
+    "Nu_em": [
+     0.0,
+     0.0
+    ]
+   },
+   "expect": {
+    "A_gr_em": [
+     0.0,
+     0.0
+    ],
+    "V_uw_hebdo": [
+     0.0,
+     0.0
+    ],
+    "V_uw_hebdo_corr": [
+     0.0,
+     0.0
+    ],
+    "V_uw_em": [
+     0.0,
+     0.0
+    ],
+    "Q_w_em": [
+     0.0,
+     0.0
+    ],
+    "Q_w_gr": 0.0,
+    "Q_w_bruts_gr": 0.0
+   }
+  },
+  {
+   "id": "primary-school-week-factor-0",
+   "origin": "independent-reading",
+   "why": "January week 1",
+   "given": {
+    "Usage_number": "4",
+    "A_gr": 500,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.0,
+    "theta_cw": 12,
+    "Nu_em": [
+     500
+    ]
+   },
+   "expect": {
+    "A_gr_em": [
+     500
+    ],
+    "V_uw_hebdo": [
+     100.0
+    ],
+    "V_uw_hebdo_corr": [
+     100.0
+    ],
+    "V_uw_em": [
+     0.0
+    ],
+    "Q_w_em": [
+     0.0
+    ],
+    "Q_w_gr": 0.0,
+    "Q_w_bruts_gr": 0.0
+   }
+  },
+  {
+   "id": "changing-rooms-factor-1-2",
+   "origin": "independent-reading",
+   "why": "Monday, the hour with the largest share",
+   "given": {
+    "Usage_number": "18",
+    "A_gr": 50,
+    "Rat_eme": [
+     0.3,
+     0.7
+    ],
+    "corr_e": [
+     0.93,
+     1
+    ],
+    "ah": 0.042,
+    "theta_cw": 11,
+    "Nu_em": [
+     15.0,
+     35.0
+    ]
+   },
+   "expect": {
+    "A_gr_em": [
+     15.0,
+     35.0
+    ],
+    "V_uw_hebdo": [
+     1185.0,
+     2765.0
+    ],
+    "V_uw_hebdo_corr": [
+     1102.05,
+     2765.0
+    ],
+    "V_uw_em": [
+     46.2861,
+     116.13
+    ],
+    "Q_w_em": [
+     1561.091295,
+     3916.71651
+    ],
+    "Q_w_gr": 5477.807805,
+    "Q_w_bruts_gr": 5595.3093
+   }
+  },
+  {
+   "id": "school-with-saturday-share-one-emitter",
+   "origin": "independent-reading",
+   "why": "Saturday case 11",
+   "given": {
+    "Usage_number": "5",
+    "A_gr": 2000,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.08333333333,
+    "theta_cw": 13,
+    "Nu_em": [
+     2000
+    ]
+   },
+   "expect": {
+    "A_gr_em": [
+     2000
+    ],
+    "V_uw_hebdo": [
+     400.0
+    ],
+    "V_uw_hebdo_corr": [
+     400.0
+    ],
+    "V_uw_em": [
+     33.33333333
+    ],
+    "Q_w_em": [
+     1046.7
+    ],
+    "Q_w_gr": 1046.7,
+    "Q_w_bruts_gr": 1046.7
+   }
+  },
+  {
+   "id": "value-of-use-3",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     125.0
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-4",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "4",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     20.0
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-5",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "5",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     20.0
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-6",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "6",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     20.0
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-7",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "7",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     20.0
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-8",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "8",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     2287.3
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-9",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "9",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     1898.0
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-10",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "10",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     569.4
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-11",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "11",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     476.0
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-12",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "12",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     71.4
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-13",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "13",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     1950.0
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-14",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "14",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     220.0
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-15",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "15",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     530.0
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-16",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "16",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     1950.0
+    ]
+   },
+   "readings": {
+    "restaurant-open-six-days": "as-in-the-table"
+   }
+  },
+  {
+   "id": "value-of-use-17",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "17",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     24.0
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-18",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "18",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     7900.0
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-19",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "19",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     280.0
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-20",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "20",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     168.0
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-21",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "21",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     2520.0
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-22",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "22",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     24.0
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-23",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "23",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     24.0
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-24",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "24",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     24.0
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-25",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "25",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     1320.0
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-26",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "26",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     450.0
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-27",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "27",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     980.0
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-28",
+   "origin": "independent-reading",
+   "why": "value of Table 277, read a second time from the page",
+   "given": {
+    "Usage_number": "28",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     3390.0
+    ]
+   }
+  },
+  {
+   "id": "value-of-use-16-in-the-workbook",
+   "origin": "independent-reading",
+   "why": "value of the workbook, read a second time",
+   "given": {
+    "Usage_number": "16",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0,
+    "theta_cw": 10,
+    "Nu_em": [
+     100
+    ]
+   },
+   "expect": {
+    "V_uw_hebdo": [
+     470
+    ]
+   }
+  },
+  {
+   "id": "use-3",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     125
+    ],
+    "V_uw_hebdo_corr": [
+     125
+    ],
+    "V_uw_em": [
+     2.5
+    ],
+    "Q_w_em": [
+     87.225
+    ],
+    "Q_w_gr": 87.225,
+    "Q_w_bruts_gr": 87.225
+   },
+   "intermediate": {
+    "a": 1.25
+   }
+  },
+  {
+   "id": "use-4",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "4",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     20
+    ],
+    "V_uw_hebdo_corr": [
+     20
+    ],
+    "V_uw_em": [
+     0.4
+    ],
+    "Q_w_em": [
+     13.956
+    ],
+    "Q_w_gr": 13.956,
+    "Q_w_bruts_gr": 13.956
+   },
+   "intermediate": {
+    "a": 0.2
+   }
+  },
+  {
+   "id": "use-5",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "5",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     20
+    ],
+    "V_uw_hebdo_corr": [
+     20
+    ],
+    "V_uw_em": [
+     0.4
+    ],
+    "Q_w_em": [
+     13.956
+    ],
+    "Q_w_gr": 13.956,
+    "Q_w_bruts_gr": 13.956
+   },
+   "intermediate": {
+    "a": 0.2
+   }
+  },
+  {
+   "id": "use-6",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "6",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     20
+    ],
+    "V_uw_hebdo_corr": [
+     20
+    ],
+    "V_uw_em": [
+     0.4
+    ],
+    "Q_w_em": [
+     13.956
+    ],
+    "Q_w_gr": 13.956,
+    "Q_w_bruts_gr": 13.956
+   },
+   "intermediate": {
+    "a": 0.2
+   }
+  },
+  {
+   "id": "use-7",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "7",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     20
+    ],
+    "V_uw_hebdo_corr": [
+     20
+    ],
+    "V_uw_em": [
+     0.4
+    ],
+    "Q_w_em": [
+     13.956
+    ],
+    "Q_w_gr": 13.956,
+    "Q_w_bruts_gr": 13.956
+   },
+   "intermediate": {
+    "a": 0.2
+   }
+  },
+  {
+   "id": "use-8",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "8",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     2287.3
+    ],
+    "V_uw_hebdo_corr": [
+     2287.3
+    ],
+    "V_uw_em": [
+     45.746
+    ],
+    "Q_w_em": [
+     1596.07794
+    ],
+    "Q_w_gr": 1596.07794,
+    "Q_w_bruts_gr": 1596.07794
+   },
+   "intermediate": {
+    "a": 22.873
+   }
+  },
+  {
+   "id": "use-9",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "9",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     1898
+    ],
+    "V_uw_hebdo_corr": [
+     1898
+    ],
+    "V_uw_em": [
+     37.96
+    ],
+    "Q_w_em": [
+     1324.4244
+    ],
+    "Q_w_gr": 1324.4244,
+    "Q_w_bruts_gr": 1324.4244
+   },
+   "intermediate": {
+    "a": 18.98
+   }
+  },
+  {
+   "id": "use-10",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "10",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     569.4
+    ],
+    "V_uw_hebdo_corr": [
+     569.4
+    ],
+    "V_uw_em": [
+     11.388
+    ],
+    "Q_w_em": [
+     397.32732
+    ],
+    "Q_w_gr": 397.32732,
+    "Q_w_bruts_gr": 397.32732
+   },
+   "intermediate": {
+    "a": 5.694
+   }
+  },
+  {
+   "id": "use-11",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "11",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     476
+    ],
+    "V_uw_hebdo_corr": [
+     476
+    ],
+    "V_uw_em": [
+     9.52
+    ],
+    "Q_w_em": [
+     332.1528
+    ],
+    "Q_w_gr": 332.1528,
+    "Q_w_bruts_gr": 332.1528
+   },
+   "intermediate": {
+    "a": 4.76
+   }
+  },
+  {
+   "id": "use-12",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "12",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     71.4
+    ],
+    "V_uw_hebdo_corr": [
+     71.4
+    ],
+    "V_uw_em": [
+     1.428
+    ],
+    "Q_w_em": [
+     49.82292
+    ],
+    "Q_w_gr": 49.82292,
+    "Q_w_bruts_gr": 49.82292
+   },
+   "intermediate": {
+    "a": 0.714
+   }
+  },
+  {
+   "id": "use-13",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "13",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     1950
+    ],
+    "V_uw_hebdo_corr": [
+     1950
+    ],
+    "V_uw_em": [
+     39
+    ],
+    "Q_w_em": [
+     1360.71
+    ],
+    "Q_w_gr": 1360.71,
+    "Q_w_bruts_gr": 1360.71
+   },
+   "intermediate": {
+    "a": 19.5
+   }
+  },
+  {
+   "id": "use-14",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "14",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     220
+    ],
+    "V_uw_hebdo_corr": [
+     220
+    ],
+    "V_uw_em": [
+     4.4
+    ],
+    "Q_w_em": [
+     153.516
+    ],
+    "Q_w_gr": 153.516,
+    "Q_w_bruts_gr": 153.516
+   },
+   "intermediate": {
+    "a": 2.2
+   }
+  },
+  {
+   "id": "use-15",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "15",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     530
+    ],
+    "V_uw_hebdo_corr": [
+     530
+    ],
+    "V_uw_em": [
+     10.6
+    ],
+    "Q_w_em": [
+     369.834
+    ],
+    "Q_w_gr": 369.834,
+    "Q_w_bruts_gr": 369.834
+   },
+   "intermediate": {
+    "a": 5.3
+   }
+  },
+  {
+   "id": "use-16",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "16",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     470
+    ],
+    "V_uw_hebdo_corr": [
+     470
+    ],
+    "V_uw_em": [
+     9.4
+    ],
+    "Q_w_em": [
+     327.966
+    ],
+    "Q_w_gr": 327.966,
+    "Q_w_bruts_gr": 327.966
+   },
+   "intermediate": {
+    "a": 4.7
+   }
+  },
+  {
+   "id": "use-17",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "17",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     24
+    ],
+    "V_uw_hebdo_corr": [
+     24
+    ],
+    "V_uw_em": [
+     0.48
+    ],
+    "Q_w_em": [
+     16.7472
+    ],
+    "Q_w_gr": 16.7472,
+    "Q_w_bruts_gr": 16.7472
+   },
+   "intermediate": {
+    "a": 0.24
+   }
+  },
+  {
+   "id": "use-18",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "18",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     7900
+    ],
+    "V_uw_hebdo_corr": [
+     7900
+    ],
+    "V_uw_em": [
+     158
+    ],
+    "Q_w_em": [
+     5512.62
+    ],
+    "Q_w_gr": 5512.62,
+    "Q_w_bruts_gr": 5512.62
+   },
+   "intermediate": {
+    "a": 79
+   }
+  },
+  {
+   "id": "use-19",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "19",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     280
+    ],
+    "V_uw_hebdo_corr": [
+     280
+    ],
+    "V_uw_em": [
+     5.6
+    ],
+    "Q_w_em": [
+     195.384
+    ],
+    "Q_w_gr": 195.384,
+    "Q_w_bruts_gr": 195.384
+   },
+   "intermediate": {
+    "a": 2.8
+   }
+  },
+  {
+   "id": "use-20",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "20",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     168
+    ],
+    "V_uw_hebdo_corr": [
+     168
+    ],
+    "V_uw_em": [
+     3.36
+    ],
+    "Q_w_em": [
+     117.2304
+    ],
+    "Q_w_gr": 117.2304,
+    "Q_w_bruts_gr": 117.2304
+   },
+   "intermediate": {
+    "a": 1.68
+   }
+  },
+  {
+   "id": "use-21",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "21",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     2520
+    ],
+    "V_uw_hebdo_corr": [
+     2520
+    ],
+    "V_uw_em": [
+     50.4
+    ],
+    "Q_w_em": [
+     1758.456
+    ],
+    "Q_w_gr": 1758.456,
+    "Q_w_bruts_gr": 1758.456
+   },
+   "intermediate": {
+    "a": 25.2
+   }
+  },
+  {
+   "id": "use-22",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "22",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     24
+    ],
+    "V_uw_hebdo_corr": [
+     24
+    ],
+    "V_uw_em": [
+     0.48
+    ],
+    "Q_w_em": [
+     16.7472
+    ],
+    "Q_w_gr": 16.7472,
+    "Q_w_bruts_gr": 16.7472
+   },
+   "intermediate": {
+    "a": 0.24
+   }
+  },
+  {
+   "id": "use-23",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "23",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     24
+    ],
+    "V_uw_hebdo_corr": [
+     24
+    ],
+    "V_uw_em": [
+     0.48
+    ],
+    "Q_w_em": [
+     16.7472
+    ],
+    "Q_w_gr": 16.7472,
+    "Q_w_bruts_gr": 16.7472
+   },
+   "intermediate": {
+    "a": 0.24
+   }
+  },
+  {
+   "id": "use-24",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "24",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     24
+    ],
+    "V_uw_hebdo_corr": [
+     24
+    ],
+    "V_uw_em": [
+     0.48
+    ],
+    "Q_w_em": [
+     16.7472
+    ],
+    "Q_w_gr": 16.7472,
+    "Q_w_bruts_gr": 16.7472
+   },
+   "intermediate": {
+    "a": 0.24
+   }
+  },
+  {
+   "id": "use-25",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "25",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     1320
+    ],
+    "V_uw_hebdo_corr": [
+     1320
+    ],
+    "V_uw_em": [
+     26.4
+    ],
+    "Q_w_em": [
+     921.096
+    ],
+    "Q_w_gr": 921.096,
+    "Q_w_bruts_gr": 921.096
+   },
+   "intermediate": {
+    "a": 13.2
+   }
+  },
+  {
+   "id": "use-26",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "26",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     450
+    ],
+    "V_uw_hebdo_corr": [
+     450
+    ],
+    "V_uw_em": [
+     9
+    ],
+    "Q_w_em": [
+     314.01
+    ],
+    "Q_w_gr": 314.01,
+    "Q_w_bruts_gr": 314.01
+   },
+   "intermediate": {
+    "a": 4.5
+   }
+  },
+  {
+   "id": "use-27",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "27",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     980
+    ],
+    "V_uw_hebdo_corr": [
+     980
+    ],
+    "V_uw_em": [
+     19.6
+    ],
+    "Q_w_em": [
+     683.844
+    ],
+    "Q_w_gr": 683.844,
+    "Q_w_bruts_gr": 683.844
+   },
+   "intermediate": {
+    "a": 9.8
+   }
+  },
+  {
+   "id": "use-28",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "28",
+    "A_gr": 100,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     100
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.02,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     100
+    ],
+    "V_uw_hebdo": [
+     3390
+    ],
+    "V_uw_hebdo_corr": [
+     3390
+    ],
+    "V_uw_em": [
+     67.8
+    ],
+    "Q_w_em": [
+     2365.542
+    ],
+    "Q_w_gr": 2365.542,
+    "Q_w_bruts_gr": 2365.542
+   },
+   "intermediate": {
+    "a": 33.9
+   }
+  },
+  {
+   "id": "office-in-the-morning",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 750,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     750
+    ],
+    "corr_e": [
+     0.95
+    ],
+    "ah": 0.0253,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     750
+    ],
+    "V_uw_hebdo": [
+     937.5
+    ],
+    "V_uw_hebdo_corr": [
+     890.625
+    ],
+    "V_uw_em": [
+     22.5328125
+    ],
+    "Q_w_em": [
+     786.169828125
+    ],
+    "Q_w_gr": 786.169828125,
+    "Q_w_bruts_gr": 827.5471875
+   },
+   "intermediate": {
+    "a": 1.25
+   }
+  },
+  {
+   "id": "office-at-night",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 750,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     750
+    ],
+    "corr_e": [
+     0.95
+    ],
+    "ah": 0,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     750
+    ],
+    "V_uw_hebdo": [
+     937.5
+    ],
+    "V_uw_hebdo_corr": [
+     890.625
+    ],
+    "V_uw_em": [
+     0
+    ],
+    "Q_w_em": [
+     0
+    ],
+    "Q_w_gr": 0,
+    "Q_w_bruts_gr": 0
+   },
+   "intermediate": {
+    "a": 1.25
+   }
+  },
+  {
+   "id": "two-systems-in-a-hotel",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "8",
+    "A_gr": 1200,
+    "Rat_eme": [
+     0.3,
+     0.7
+    ],
+    "Nu_em": [
+     360,
+     840
+    ],
+    "corr_e": [
+     0.9,
+     1.02
+    ],
+    "ah": 0.033,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     360,
+     840
+    ],
+    "V_uw_hebdo": [
+     8234.28,
+     19213.32
+    ],
+    "V_uw_hebdo_corr": [
+     7410.852,
+     19597.5864
+    ],
+    "V_uw_em": [
+     244.558116,
+     646.7203512
+    ],
+    "Q_w_em": [
+     8532.63266724,
+     22564.073053368
+    ],
+    "Q_w_gr": 31096.705720608,
+    "Q_w_bruts_gr": 31602.343212
+   },
+   "intermediate": {
+    "a": 22.873
+   }
+  },
+  {
+   "id": "an-emitter-without-area",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 750,
+    "Rat_eme": [
+     0,
+     1
+    ],
+    "Nu_em": [
+     0,
+     750
+    ],
+    "corr_e": [
+     1,
+     0.95
+    ],
+    "ah": 0.0253,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     0,
+     750
+    ],
+    "V_uw_hebdo": [
+     0,
+     937.5
+    ],
+    "V_uw_hebdo_corr": [
+     0,
+     890.625
+    ],
+    "V_uw_em": [
+     0,
+     22.5328125
+    ],
+    "Q_w_em": [
+     0,
+     786.169828125
+    ],
+    "Q_w_gr": 786.169828125,
+    "Q_w_bruts_gr": 827.5471875
+   },
+   "intermediate": {
+    "a": 1.25
+   }
+  },
+  {
+   "id": "no-area",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 0,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     0
+    ],
+    "corr_e": [
+     0.95
+    ],
+    "ah": 0.0253,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     0
+    ],
+    "V_uw_hebdo": [
+     0
+    ],
+    "V_uw_hebdo_corr": [
+     0
+    ],
+    "V_uw_em": [
+     0
+    ],
+    "Q_w_em": [
+     0
+    ],
+    "Q_w_gr": 0,
+    "Q_w_bruts_gr": 0
+   },
+   "intermediate": {
+    "a": 1.25
+   }
+  },
+  {
+   "id": "fewer-units-than-the-area",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 750,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     500
+    ],
+    "corr_e": [
+     0.95
+    ],
+    "ah": 0.0253,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     750
+    ],
+    "V_uw_hebdo": [
+     625
+    ],
+    "V_uw_hebdo_corr": [
+     593.75
+    ],
+    "V_uw_em": [
+     15.021875
+    ],
+    "Q_w_em": [
+     524.11321875
+    ],
+    "Q_w_gr": 524.11321875,
+    "Q_w_bruts_gr": 551.698125
+   },
+   "intermediate": {
+    "a": 1.25
+   }
+  },
+  {
+   "id": "refused-negative-units",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 750,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     -1
+    ],
+    "corr_e": [
+     0.95
+    ],
+    "ah": 0.0253,
+    "theta_cw": 10
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "cold-water-at-40-degrees",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 750,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     750
+    ],
+    "corr_e": [
+     0.95
+    ],
+    "ah": 0.0253,
+    "theta_cw": 40
+   },
+   "expect": {
+    "A_gr_em": [
+     750
+    ],
+    "V_uw_hebdo": [
+     937.5
+    ],
+    "V_uw_hebdo_corr": [
+     890.625
+    ],
+    "V_uw_em": [
+     22.5328125
+    ],
+    "Q_w_em": [
+     0
+    ],
+    "Q_w_gr": 0,
+    "Q_w_bruts_gr": 0
+   },
+   "intermediate": {
+    "a": 1.25
+   }
+  },
+  {
+   "id": "cold-water-above-40-degrees",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 750,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     750
+    ],
+    "corr_e": [
+     0.95
+    ],
+    "ah": 0.0253,
+    "theta_cw": 41
+   },
+   "expect": {
+    "A_gr_em": [
+     750
+    ],
+    "V_uw_hebdo": [
+     937.5
+    ],
+    "V_uw_hebdo_corr": [
+     890.625
+    ],
+    "V_uw_em": [
+     22.5328125
+    ],
+    "Q_w_em": [
+     -26.2056609375
+    ],
+    "Q_w_gr": -26.2056609375,
+    "Q_w_bruts_gr": -27.58490625
+   },
+   "intermediate": {
+    "a": 1.25
+   }
+  },
+  {
+   "id": "three-thirds",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 750,
+    "Rat_eme": [
+     0.333,
+     0.333,
+     0.333
+    ],
+    "Nu_em": [
+     250,
+     250,
+     250
+    ],
+    "corr_e": [
+     1,
+     1,
+     1
+    ],
+    "ah": 0.0253,
+    "theta_cw": 10
+   },
+   "expect": {
+    "A_gr_em": [
+     249.75,
+     249.75,
+     249.75
+    ],
+    "V_uw_hebdo": [
+     312.5,
+     312.5,
+     312.5
+    ],
+    "V_uw_hebdo_corr": [
+     312.5,
+     312.5,
+     312.5
+    ],
+    "V_uw_em": [
+     7.90625,
+     7.90625,
+     7.90625
+    ],
+    "Q_w_em": [
+     275.8490625,
+     275.8490625,
+     275.8490625
+    ],
+    "Q_w_gr": 827.5471875,
+    "Q_w_bruts_gr": 827.5471875
+   },
+   "intermediate": {
+    "a": 1.25
+   }
+  },
+  {
+   "id": "refused-shares-below-one",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 750,
+    "Rat_eme": [
+     0.33,
+     0.33,
+     0.33
+    ],
+    "Nu_em": [
+     250,
+     250,
+     250
+    ],
+    "corr_e": [
+     1,
+     1,
+     1
+    ],
+    "ah": 0.0253,
+    "theta_cw": 10
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-area",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": -1,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     750
+    ],
+    "corr_e": [
+     0.95
+    ],
+    "ah": 0.0253,
+    "theta_cw": 10
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-share",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 750,
+    "Rat_eme": [
+     -0.2,
+     1.2
+    ],
+    "Nu_em": [
+     0,
+     750
+    ],
+    "corr_e": [
+     1,
+     1
+    ],
+    "ah": 0.0253,
+    "theta_cw": 10
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-correction",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 750,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     750
+    ],
+    "corr_e": [
+     -0.1
+    ],
+    "ah": 0.0253,
+    "theta_cw": 10
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-hour",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 750,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     750
+    ],
+    "corr_e": [
+     0.95
+    ],
+    "ah": -0.01,
+    "theta_cw": 10
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "15",
+    "A_gr": 4619.9,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     4619.9
+    ],
+    "corr_e": [
+     1.02
+    ],
+    "ah": 0.1,
+    "theta_cw": 12.4
+   },
+   "expect": {
+    "A_gr_em": [
+     4619.9
+    ],
+    "V_uw_hebdo": [
+     24485.47
+    ],
+    "V_uw_hebdo_corr": [
+     24975.1794
+    ],
+    "V_uw_em": [
+     2497.51794
+    ],
+    "Q_w_em": [
+     80167.328852472
+    ],
+    "Q_w_gr": 80167.328852472,
+    "Q_w_bruts_gr": 78595.4204436
+   },
+   "intermediate": {
+    "a": 5.3
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "23",
+    "A_gr": 1213.3,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     1213.3
+    ],
+    "corr_e": [
+     0.95
+    ],
+    "ah": 0.1,
+    "theta_cw": 9.7
+   },
+   "expect": {
+    "A_gr_em": [
+     1213.3
+    ],
+    "V_uw_hebdo": [
+     291.192
+    ],
+    "V_uw_hebdo_corr": [
+     276.6324
+    ],
+    "V_uw_em": [
+     27.66324
+    ],
+    "Q_w_em": [
+     974.822148036
+    ],
+    "Q_w_gr": 974.822148036,
+    "Q_w_bruts_gr": 1026.12857688
+   },
+   "intermediate": {
+    "a": 0.24
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "8",
+    "A_gr": 0,
+    "Rat_eme": [
+     0.3,
+     0.7
+    ],
+    "Nu_em": [
+     0,
+     0
+    ],
+    "corr_e": [
+     0.95,
+     0.8928
+    ],
+    "ah": 0.012,
+    "theta_cw": 3.8
+   },
+   "expect": {
+    "A_gr_em": [
+     0,
+     0
+    ],
+    "V_uw_hebdo": [
+     0,
+     0
+    ],
+    "V_uw_hebdo_corr": [
+     0,
+     0
+    ],
+    "V_uw_em": [
+     0,
+     0
+    ],
+    "Q_w_em": [
+     0,
+     0
+    ],
+    "Q_w_gr": 0,
+    "Q_w_bruts_gr": 0
+   },
+   "intermediate": {
+    "a": 22.873
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "18",
+    "A_gr": 414.4,
+    "Rat_eme": [
+     0.5,
+     0.5
+    ],
+    "Nu_em": [
+     207.2,
+     207.2
+    ],
+    "corr_e": [
+     1.02,
+     1.02
+    ],
+    "ah": 0.012,
+    "theta_cw": 16.9
+   },
+   "expect": {
+    "A_gr_em": [
+     207.2,
+     207.2
+    ],
+    "V_uw_hebdo": [
+     16368.8,
+     16368.8
+    ],
+    "V_uw_hebdo_corr": [
+     16696.176,
+     16696.176
+    ],
+    "V_uw_em": [
+     200.354112,
+     200.354112
+    ],
+    "Q_w_em": [
+     5382.5733251136,
+     5382.5733251136
+    ],
+    "Q_w_gr": 10765.1466502272,
+    "Q_w_bruts_gr": 10554.06534336
+   },
+   "intermediate": {
+    "a": 79
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "6",
+    "A_gr": 4197.7,
+    "Rat_eme": [
+     0.2,
+     0.35,
+     0.45
+    ],
+    "Nu_em": [
+     307.8,
+     1469.2,
+     1889
+    ],
+    "corr_e": [
+     0.8928,
+     0.8,
+     1
+    ],
+    "ah": 0.0253,
+    "theta_cw": 7.8
+   },
+   "expect": {
+    "A_gr_em": [
+     839.54,
+     1469.195,
+     1888.965
+    ],
+    "V_uw_hebdo": [
+     61.56,
+     293.84,
+     377.8
+    ],
+    "V_uw_hebdo_corr": [
+     54.960768,
+     235.072,
+     377.8
+    ],
+    "V_uw_em": [
+     1.3905074304,
+     5.9473216,
+     9.55834
+    ],
+    "Q_w_em": [
+     52.07255655807744,
+     222.71886766976,
+     357.946451324
+    ],
+    "Q_w_gr": 632.7378755518374,
+    "Q_w_bruts_gr": 694.670032056
+   },
+   "intermediate": {
+    "a": 0.2
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "20",
+    "A_gr": 1089.2,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     1089.2
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.033,
+    "theta_cw": 13.1
+   },
+   "expect": {
+    "A_gr_em": [
+     1089.2
+    ],
+    "V_uw_hebdo": [
+     1829.856
+    ],
+    "V_uw_hebdo_corr": [
+     1829.856
+    ],
+    "V_uw_em": [
+     60.385248
+    ],
+    "Q_w_em": [
+     1889.1343681056
+    ],
+    "Q_w_gr": 1889.1343681056,
+    "Q_w_bruts_gr": 1889.1343681056
+   },
+   "intermediate": {
+    "a": 1.68
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "13",
+    "A_gr": 3822.2,
+    "Rat_eme": [
+     0.2,
+     0.35,
+     0.45
+    ],
+    "Nu_em": [
+     764.4,
+     1337.8,
+     1720
+    ],
+    "corr_e": [
+     0.95,
+     0.8928,
+     1.02
+    ],
+    "ah": 0,
+    "theta_cw": 15.8
+   },
+   "expect": {
+    "A_gr_em": [
+     764.44,
+     1337.77,
+     1719.99
+    ],
+    "V_uw_hebdo": [
+     14905.8,
+     26087.1,
+     33540
+    ],
+    "V_uw_hebdo_corr": [
+     14160.51,
+     23290.56288,
+     34210.8
+    ],
+    "V_uw_em": [
+     0,
+     0,
+     0
+    ],
+    "Q_w_em": [
+     0,
+     0,
+     0
+    ],
+    "Q_w_gr": 0,
+    "Q_w_bruts_gr": 0
+   },
+   "intermediate": {
+    "a": 19.5
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "17",
+    "A_gr": 2195.2,
+    "Rat_eme": [
+     0.5,
+     0.5
+    ],
+    "Nu_em": [
+     1097.6,
+     1097.6
+    ],
+    "corr_e": [
+     0.95,
+     0.8
+    ],
+    "ah": 0.012,
+    "theta_cw": 14.8
+   },
+   "expect": {
+    "A_gr_em": [
+     1097.6,
+     1097.6
+    ],
+    "V_uw_hebdo": [
+     263.424,
+     263.424
+    ],
+    "V_uw_hebdo_corr": [
+     250.2528,
+     210.7392
+    ],
+    "V_uw_em": [
+     3.0030336,
+     2.5288704
+    ],
+    "Q_w_em": [
+     88.01170753536,
+     74.11512213504
+    ],
+    "Q_w_gr": 162.1268296704,
+    "Q_w_bruts_gr": 185.2878053376
+   },
+   "intermediate": {
+    "a": 0.24
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "22",
+    "A_gr": 4798.4,
+    "Rat_eme": [
+     0.5,
+     0.5
+    ],
+    "Nu_em": [
+     2399.2,
+     2399.2
+    ],
+    "corr_e": [
+     1.02,
+     0.95
+    ],
+    "ah": 0.0253,
+    "theta_cw": 19
+   },
+   "expect": {
+    "A_gr_em": [
+     2399.2,
+     2399.2
+    ],
+    "V_uw_hebdo": [
+     575.808,
+     575.808
+    ],
+    "V_uw_hebdo_corr": [
+     587.32416,
+     547.0176
+    ],
+    "V_uw_em": [
+     14.859301248,
+     13.83954528
+    ],
+    "Q_w_em": [
+     362.908714379904,
+     338.00321437344
+    ],
+    "Q_w_gr": 700.911928753344,
+    "Q_w_bruts_gr": 711.5857144704
+   },
+   "intermediate": {
+    "a": 0.24
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "7",
+    "A_gr": 5000,
+    "Rat_eme": [
+     0.2,
+     0.35,
+     0.45
+    ],
+    "Nu_em": [
+     1000,
+     1750,
+     2250
+    ],
+    "corr_e": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "ah": 0.1,
+    "theta_cw": 15.9
+   },
+   "expect": {
+    "A_gr_em": [
+     1000,
+     1750,
+     2250
+    ],
+    "V_uw_hebdo": [
+     200,
+     350,
+     450
+    ],
+    "V_uw_hebdo_corr": [
+     160,
+     280,
+     360
+    ],
+    "V_uw_em": [
+     16,
+     28,
+     36
+    ],
+    "Q_w_em": [
+     448.4528,
+     784.7924,
+     1009.0188
+    ],
+    "Q_w_gr": 2242.264,
+    "Q_w_bruts_gr": 2802.83
+   },
+   "intermediate": {
+    "a": 0.2
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "18",
+    "A_gr": 1074.9,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     763.1
+    ],
+    "corr_e": [
+     1.02
+    ],
+    "ah": 0.012,
+    "theta_cw": 12.2
+   },
+   "expect": {
+    "A_gr_em": [
+     1074.9
+    ],
+    "V_uw_hebdo": [
+     60284.9
+    ],
+    "V_uw_hebdo_corr": [
+     61490.598
+    ],
+    "V_uw_em": [
+     737.887176
+    ],
+    "Q_w_em": [
+     23856.9254421264
+    ],
+    "Q_w_gr": 23856.9254421264,
+    "Q_w_bruts_gr": 23389.14259032
+   },
+   "intermediate": {
+    "a": 79
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 2193.4,
+    "Rat_eme": [
+     0.3,
+     0.7
+    ],
+    "Nu_em": [
+     658,
+     1535.4
+    ],
+    "corr_e": [
+     0.8,
+     0.8
+    ],
+    "ah": 0.033,
+    "theta_cw": 1.8
+   },
+   "expect": {
+    "A_gr_em": [
+     658.02,
+     1535.38
+    ],
+    "V_uw_hebdo": [
+     822.5,
+     1919.25
+    ],
+    "V_uw_hebdo_corr": [
+     658,
+     1535.4
+    ],
+    "V_uw_em": [
+     21.714,
+     50.6682
+    ],
+    "Q_w_em": [
+     964.6791924,
+     2251.01585412
+    ],
+    "Q_w_gr": 3215.69504652,
+    "Q_w_bruts_gr": 4019.61880815
+   },
+   "intermediate": {
+    "a": 1.25
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "6",
+    "A_gr": 2601.3,
+    "Rat_eme": [
+     0.2,
+     0.35,
+     0.45
+    ],
+    "Nu_em": [
+     520.3,
+     910.5,
+     1170.6
+    ],
+    "corr_e": [
+     0.8,
+     0.8,
+     1
+    ],
+    "ah": 0.033,
+    "theta_cw": 17.2
+   },
+   "expect": {
+    "A_gr_em": [
+     520.26,
+     910.455,
+     1170.585
+    ],
+    "V_uw_hebdo": [
+     104.06,
+     182.1,
+     234.12
+    ],
+    "V_uw_hebdo_corr": [
+     83.248,
+     145.68,
+     234.12
+    ],
+    "V_uw_em": [
+     2.747184,
+     4.80744,
+     7.72596
+    ],
+    "Q_w_em": [
+     72.8454298176,
+     127.476002016,
+     204.864645744
+    ],
+    "Q_w_gr": 405.1860775776,
+    "Q_w_bruts_gr": 455.266435536
+   },
+   "intermediate": {
+    "a": 0.2
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "7",
+    "A_gr": 1474.7,
+    "Rat_eme": [
+     0,
+     1
+    ],
+    "Nu_em": [
+     0,
+     1474.7
+    ],
+    "corr_e": [
+     1.02,
+     1.02
+    ],
+    "ah": 0.0253,
+    "theta_cw": 23.6
+   },
+   "expect": {
+    "A_gr_em": [
+     0,
+     1474.7
+    ],
+    "V_uw_hebdo": [
+     0,
+     294.94
+    ],
+    "V_uw_hebdo_corr": [
+     0,
+     300.8388
+    ],
+    "V_uw_em": [
+     0,
+     7.61122164
+    ],
+    "Q_w_em": [
+     0,
+     145.170352584048
+    ],
+    "Q_w_gr": 145.170352584048,
+    "Q_w_bruts_gr": 142.3238750824
+   },
+   "intermediate": {
+    "a": 0.2
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "20",
+    "A_gr": 3905.9,
+    "Rat_eme": [
+     0.5,
+     0.5
+    ],
+    "Nu_em": [
+     1953,
+     1953
+    ],
+    "corr_e": [
+     1.02,
+     0.8928
+    ],
+    "ah": 0.012,
+    "theta_cw": 5.3
+   },
+   "expect": {
+    "A_gr_em": [
+     1952.95,
+     1952.95
+    ],
+    "V_uw_hebdo": [
+     3281.04,
+     3281.04
+    ],
+    "V_uw_hebdo_corr": [
+     3346.6608,
+     2929.312512
+    ],
+    "V_uw_em": [
+     40.1599296,
+     35.151750144
+    ],
+    "Q_w_em": [
+     1620.69813493056,
+     1418.5875439862784
+    ],
+    "Q_w_gr": 3039.2856789168386,
+    "Q_w_bruts_gr": 3177.839480256
+   },
+   "intermediate": {
+    "a": 1.68
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "A_gr": 0,
+    "Rat_eme": [
+     1
+    ],
+    "Nu_em": [
+     0
+    ],
+    "corr_e": [
+     1
+    ],
+    "ah": 0.0315,
+    "theta_cw": 17.8
+   },
+   "expect": {
+    "A_gr_em": [
+     0
+    ],
+    "V_uw_hebdo": [
+     0
+    ],
+    "V_uw_hebdo_corr": [
+     0
+    ],
+    "V_uw_em": [
+     0
+    ],
+    "Q_w_em": [
+     0
+    ],
+    "Q_w_gr": 0,
+    "Q_w_bruts_gr": 0
+   },
+   "intermediate": {
+    "a": 1.25
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "14",
+    "A_gr": 1064.1,
+    "Rat_eme": [
+     0.2,
+     0.35,
+     0.45
+    ],
+    "Nu_em": [
+     212.8,
+     372.4,
+     478.8
+    ],
+    "corr_e": [
+     1,
+     0.8928,
+     0.8
+    ],
+    "ah": 0.0253,
+    "theta_cw": 1.6
+   },
+   "expect": {
+    "A_gr_em": [
+     212.82,
+     372.435,
+     478.845
+    ],
+    "V_uw_hebdo": [
+     468.16,
+     819.28,
+     1053.36
+    ],
+    "V_uw_hebdo_corr": [
+     468.16,
+     731.453184,
+     842.688
+    ],
+    "V_uw_em": [
+     11.844448,
+     18.5057655552,
+     21.3200064
+    ],
+    "Q_w_em": [
+     528.9635721216,
+     826.4526850827879,
+     952.13442981888
+    ],
+    "Q_w_gr": 2307.550687023268,
+    "Q_w_bruts_gr": 2644.817860608
+   },
+   "intermediate": {
+    "a": 2.2
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "19",
+    "A_gr": 4258.3,
+    "Rat_eme": [
+     0.5,
+     0.5
+    ],
+    "Nu_em": [
+     2129.2,
+     2129.2
+    ],
+    "corr_e": [
+     1,
+     1.02
+    ],
+    "ah": 0,
+    "theta_cw": 15.3
+   },
+   "expect": {
+    "A_gr_em": [
+     2129.15,
+     2129.15
+    ],
+    "V_uw_hebdo": [
+     5961.76,
+     5961.76
+    ],
+    "V_uw_hebdo_corr": [
+     5961.76,
+     6080.9952
+    ],
+    "V_uw_em": [
+     0,
+     0
+    ],
+    "Q_w_em": [
+     0,
+     0
+    ],
+    "Q_w_gr": 0,
+    "Q_w_bruts_gr": 0
+   },
+   "intermediate": {
+    "a": 2.8
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "19",
+    "A_gr": 0,
+    "Rat_eme": [
+     0,
+     1
+    ],
+    "Nu_em": [
+     554.6,
+     0
+    ],
+    "corr_e": [
+     0.95,
+     0.95
+    ],
+    "ah": 0.033,
+    "theta_cw": 21.9
+   },
+   "expect": {
+    "A_gr_em": [
+     0,
+     0
+    ],
+    "V_uw_hebdo": [
+     1552.88,
+     0
+    ],
+    "V_uw_hebdo_corr": [
+     1475.236,
+     0
+    ],
+    "V_uw_em": [
+     48.682788,
+     0
+    ],
+    "Q_w_em": [
+     1024.7872922364,
+     0
+    ],
+    "Q_w_gr": 1024.7872922364,
+    "Q_w_bruts_gr": 1078.723465512
+   },
+   "intermediate": {
+    "a": 2.8
+   }
+  }
+ ]
+}

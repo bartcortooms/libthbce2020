@@ -6,6 +6,7 @@
 //!   given                                   every input that no link and no file gives here, with its value, or `varies`
 //!   names                                   the address of every result, for rows=
 //!   links                                   which results each input took
+//!   order                                   the sequence of the calculations before the year (hour 0) and in each hour, those with the same sequence together. And what takes an earlier result or a value of the data
 //!   refusals                                in how many hours these options are refused, each hour taken beside the year with the chosen readings
 #![allow(non_snake_case, non_camel_case_types, non_upper_case_globals, unused, clippy::all)]
 mod links;
@@ -47,7 +48,7 @@ fn year(args: &[String]) -> links::Go<()> {
     let read = |n: &str| std::fs::read_to_string(format!("{}/{n}.txt", args[1])).map(|t| forever(&t)).map_err(|e| format!("{n}: {e}"));
     let files = Files::read(read("tables")?, read("weather")?);
     let mut w = World::new(read("house")?, all::ALL);
-    let (mut rows, mut options, mut refusals, mut names, mut links) = (vec![], vec![], false, false, false);
+    let (mut rows, mut options, mut refusals, mut names, mut links, mut order) = (vec![], vec![], false, false, false, false);
     for a in &args[2..] {
         match a.split_once('=') {
             Some(("rows", l)) => rows = l.split(',').collect(),
@@ -61,6 +62,7 @@ fn year(args: &[String]) -> links::Go<()> {
             None if a == "refusals" => refusals = true,
             None if a == "names" => names = true,
             None if a == "links" => links = true,
+            None if a == "order" => { order = true; w.calls = Some(vec![]); }
             None if a == "given" => w.given = Some(Default::default()),
             None => return Err(format!("{a}?")),
         }
@@ -80,9 +82,26 @@ fn year(args: &[String]) -> links::Go<()> {
         y.w.end_of_hour();
     }
     if refusals { println!("{refused} hours, first {first}"); return Ok(()); }
+    let hourly = y.w.calls.as_ref().map_or(0, |c| c.len());
     for (k, v) in y.end()? { println!("{k} = {}", text(&v)); }
     if y.w.given.is_some() { for k in y.w.not_taken() { println!("not-taken {k}"); } }
     if links { for k in y.w.sources() { println!("link {k}"); } }
+    if order {
+        for (k, v) in y.w.data_taken() { println!("data {k} {}", text(&v)); }
+        for k in y.w.earlier_sources() { println!("earlier {k}"); }
+        // the look ahead comes first, then what runs once, then the hours. Hours with the same sequence stand together
+        let calls = y.w.calls.take().unwrap();
+        let once = calls.iter().position(|c| c.0 == 0).unwrap();
+        let mut hours: Vec<(i64, Vec<String>)> = vec![];
+        let name = |c: &(i64, &'static str, &'static str)| if c.2.is_empty() { c.1.to_string() } else { format!("{}@{}", c.1, c.2) };
+        for (part, calls) in [("ahead", &calls[..once]), ("hours", &calls[once..hourly]), ("end", &calls[hourly..])] {
+            hours.clear();
+            for c in calls { if hours.last().map_or(true, |x| x.0 != c.0) { hours.push((c.0, vec![])); } hours.last_mut().unwrap().1.push(name(c)); }
+            let mut kinds: Vec<(&Vec<String>, Vec<String>)> = vec![];
+            for (h, l) in &hours { match kinds.iter_mut().find(|k| k.0 == l) { Some(k) => k.1.push(h.to_string()), None => kinds.push((l, vec![h.to_string()])) } }
+            for (l, h) in kinds { println!("{part} {} {}", h.join(","), l.join(" ")); }
+        }
+    }
     if names { for k in y.w.names() { println!("name {k}"); } }
     for (k, (v, varies)) in y.w.given.iter().flatten() { println!("given {k} {}", if *varies { "varies".into() } else { text(v) }); }
     if let Some(all) = &y.w.reached { for ((c, r, o), n) in all { println!("reached {c} {r} {o} {n}"); } }

@@ -604,8 +604,14 @@ class Links(unittest.TestCase):
         self.assertIn('cold, warm', self.fault({'from': 'toy'}, toy_text=runs))
         self.assertIn('cold, warm', self.fault({'from': 'toy', 'run': 'hot'}, toy_text=runs))
         self.assertIn('only one', self.fault({'from': 'toy', 'run': 'warm'}))
+        self.assertIsNone(self.fault({'from': 'toy', 'run': 'heating'}))
         self.assertIsNone(self.fault({'from': 'toy', 'collect': {'sum': 'run'}}, toy_text=runs))
         self.assertIn('adds them all up', self.fault({'from': 'toy', 'run': 'warm', 'collect': {'sum': 'run'}}, toy_text=runs))
+
+    def test_the_same_run_is_that_of_the_service_in_a_component_without_runs(self):
+        for runs, fault in (('heating: { meaning: x }, hot-water: { meaning: x }', None), ('cold: { meaning: x }, warm: { meaning: x }', 'no run with the name of one here')):
+            found = self.fault({'from': 'toy', 'run': 'same'}, toy_text=TEXT + f'runs: {{ {runs} }}\n')
+            self.assertIn(fault, found) if fault else self.assertIsNone(found)
 
     def test_a_value_can_come_from_one_of_several_components(self):
         source = Component(yaml.load(TEXT, Loader=yaml.BaseLoader))

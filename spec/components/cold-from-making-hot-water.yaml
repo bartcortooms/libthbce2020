@@ -1,0 +1,320 @@
+id: cold-from-making-hot-water
+title: Cooling that comes for free while a heat pump makes hot water, in one hour
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.11.4.2 and 16.11.4.3 (pp. 1584 to 1589), without the table'
+  sheet: 16.11 C_GEN_pompe a chaleur multifonction Acquarevia+
+summary: >
+  A block of flats often needs hot water and cool rooms in the same hour. The heat pump aCQUAREVIA+ then takes heat out of the rooms and puts it into the hot water. This component says how much of the cooling comes with the hot water, how much is left for the ordinary cooler, and how much electricity that takes.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour for the generation, the text's word for the machines that work together (p. 653), after the cooler. The method first calculates the building as if it had two ordinary machines, and then corrects the electricity for cooling (p. 1582).
+  First cold-from-making-hot-water-data, once. In each hour demand-shares-of-a-generation in the run cooling for each group, hot-water-needs for each group, then demand-and-temperature-for-cooling, demand-on-a-machine-that-cools, heat-pump-at-full-load and heat-pump-in-an-hour in the run cooling for the cooler, all with the whole demand for cold. Then this component.
+  Q_cef_2_50 takes the place of Q_cef_2_50 of heat-pump-in-an-hour. With several groups C_ef_fr is the electricity of each, and energy-of-a-generation-by-group is not needed for the cooling.
+  The cooler has the whole hour, and so has the heat pump for hot water. The other results of the cooler stay as heat-pump-in-an-hour gives them: Eqs. 2930 to 2936 (pp. 1588 and 1589) repeat Eqs. 1327 to 1334 (p. 820). See the readings electricity-that-counts, number-for-hot-water and heat-to-the-air.
+  Outside the cooling season the cooler is not called and reports 0, and so does this component. The fans at the source are counted apart, in source-electricity-by-use.
+  The electricity for the hot water does not change: the heat pump for hot water is calculated as if it took its heat from the air.
+  It holds if this machine makes all the hot water of the groups that it cools, and is the only cooler of the generation. Two different machines of this kind in one generation are not covered. A group that it cools and that has no hot water gets 0.
+
+indexes:
+  group: 'groups of rooms that the machine cools'
+
+inputs:
+  R_ecs_fr: { unit: '1', from: cold-from-making-hot-water-data, meaning: 'cold that comes with each Wh of heat for the hot water' }
+  Q_req_fr_gr: { unit: Wh, per: group, from: demand-shares-of-a-generation.Q_req_gr, run: cooling, meaning: 'cold that the group asks for in this hour, zero or positive, printed Qreq-fr with gr. See the readings cold-left-over and cold-of-the-rooms-or-of-the-generation' }
+  Q_w_bruts_gr: { unit: Wh, per: group, from: [hot-water-needs, hot-water-needs-of-other-uses], take: one, meaning: 'heat that the hot water at the taps of the group needs in this hour, before what saves water or gives heat back (Eq. 1694, p. 1057). See the reading which-hot-water' }
+  Rat_bes_fr: { unit: '1', per: group, from: demand-shares-of-a-generation.Rat_bes, run: cooling, meaning: 'share of the group in what is asked of the cooler. It counts only in an hour in which the cooler gives nothing' }
+  EER_LR: { unit: '1', from: heat-pump-in-an-hour.eta_eff, run: cooling, meaning: 'cold for each unit of electricity of the cooler in this hour, printed EERLR, and EERLH in Eq. 2929. 0 if it gives nothing. See the readings which-efficiency and cooler-calculated-once' }
+  Q_cons: { unit: Wh, from: heat-pump-in-an-hour, run: cooling, meaning: 'electricity that the cooler itself reports for this hour (Eq. 2930, p. 1588). It counts only if the cooler gives nothing' }
+
+equations:
+  Q_req_tot: { unit: Wh, basis: 'Ours, for an option that is not chosen', is: 'sum_over(group, Q_req_fr_gr)', meaning: 'cold that all groups ask for. Only the option together of each-group-by-itself uses it, and the next one' }
+  Q_w_tot: { unit: Wh, basis: 'Ours, for the same option', is: 'sum_over(group, Q_w_bruts_gr)', meaning: need for hot water of all groups }
+  Q_recup: { unit: Wh, per: group, eq: '2927', page: 1585, is: 'min(Q_req_fr_gr, Q_w_bruts_gr * R_ecs_fr)', meaning: 'cold that comes with the hot water, printed Qreq-fr/ecs' }
+  Q_rest: { unit: Wh, per: group, eq: '2928', page: 1588, is: Q_req_fr_gr - Q_recup, meaning: 'cold that is left for the cooler, printed Qreq-fr_rest' }
+  C_ef_fr: { unit: Wh, per: group, eq: '2929', page: 1588, is: Q_rest / EER_LR if EER_LR > 0 else Q_cons * Rat_bes_fr, meaning: 'electricity for the cooling of the group, printed Cef-fr. See the reading cooler-that-gives-nothing' }
+  Q_cef_2_50: { unit: Wh, basis: 'Ours, the sum over the groups', is: 'sum_over(group, C_ef_fr)', meaning: 'electricity for the cooling of all groups together. The 2 stands for cooling (p. 1389)' }
+
+outputs: [Q_recup, Q_rest, C_ef_fr, Q_cef_2_50]
+
+readings:
+  electricity-that-counts:
+    kind: contradiction
+    question: The page gives the electricity for cooling twice. Which one goes on?
+    where: 'Eq. 2929 against Eqs. 2930 and 2931, p. 1588'
+    options:
+      corrected:
+        says: 'That of Eq. 2929, for the cold that is left.'
+      of-the-machine:
+        says: 'That of Eqs. 2930 and 2931: what the cooler reports for all the cold. What comes with the hot water then changes nothing.'
+        sets:
+          C_ef_fr: Q_cons * Rat_bes_fr
+    chosen: corrected
+    because: 'Page 1582 gives the purpose: to calculate the corrected electricity for cooling. Eqs. 2930 to 2936 are the lines that the general sheet prints for any machine (Eqs. 1327 to 1334, p. 820). If the cooler was calculated with all the cold, they do not see the correction.'
+    status: Shown from the purpose of the sheet. No official answer known.
+  cooler-calculated-once:
+    kind: wording
+    question: Is the cooler calculated with all the cold, and its electricity corrected afterwards, or is it calculated with the cold that is left?
+    where: 'Pp. 1582 and 1588'
+    options:
+      afterwards:
+        says: 'With all the cold. The efficiency of that calculation then counts for what is left.'
+      with-what-is-left:
+        says: 'With what is left. The cooler then works at a lower load. Eqs. 2929 and 2930 give the same if something is left and the cooler can give it.'
+        effect: elsewhere
+        in: caller
+    chosen: afterwards
+    because: >
+      Page 1582 calls it a treatment afterwards that corrects the electricity of the cooler, and Eq. 2929 divides what is left by an efficiency that is there already. If the cooler were calculated with what is left, that equation would not be needed.
+      Against it, Table 384 (p. 1582) calls the remaining cold what is still to be made in the mode from air to water, and all equations from 2929 to 2935 would then agree. A cooler at a lower load works a little worse, because its power at rest and its starts count for more.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: with-what-is-left
+      against: 'Eq. 2930 (p. 1588) gives the electricity of the machine after the remaining cold has been found, and only agrees with Eq. 2929 in this way. A like machine (sheet 16.19, p. 1748) takes the cold off first.'
+  which-efficiency:
+    kind: contradiction
+    question: Is the efficiency that of the hour or that of the year?
+    where: 'The sentence before Eq. 2929, p. 1588, against the equation'
+    options:
+      of-the-hour:
+        says: 'That of the hour, EERLR(h).'
+      of-the-year:
+        says: 'That of the year: all cold of the year divided by all electricity of the cooler.'
+        effect: elsewhere
+        in: caller
+    chosen: of-the-hour
+    because: 'The sentence says yearly, but the equation prints EER with (h), and page 1582 wants the calculation hour by hour. The index LH is printed nowhere else. Table 384 has EER_LR(h), the efficiency at the load of the hour, and Eq. 2932 uses it on the same page. No equation gives an efficiency of the year.'
+    status: No official answer known.
+  cooler-that-gives-nothing:
+    kind: gap
+    question: What is the electricity in an hour in which the cooler gives nothing and its efficiency is 0?
+    where: Eq. 2929, p. 1588
+    options:
+      as-the-cooler-reports:
+        says: 'What the cooler reports: its power at rest, shared like the demand.'
+      nothing:
+        says: Nothing.
+        sets:
+          C_ef_fr: 'Q_rest / EER_LR if EER_LR > 0 else 0 * Q_rest'
+    chosen: as-the-cooler-reports
+    because: 'The equation would divide by zero. In such an hour nothing is asked, or the machine cannot work, so there is nothing to correct, and Eq. 2930 gives the electricity. With nothing, the power at rest of the cooler would be lost.'
+    status: Shown from the equation. No official answer known.
+  cooler-with-nothing-left:
+    kind: wording
+    question: If the hot water brings all the cold, does the cooler still use its power at rest?
+    where: Eq. 2929, p. 1588
+    options:
+      nothing:
+        says: 'No, as printed: nothing left, no electricity.'
+      power-at-rest:
+        says: 'Yes, as in an hour in which nothing is asked.'
+        effect: not-calculated
+    chosen: nothing
+    because: 'The equation gives 0 and can be calculated. It is odd that the cooler then uses less than in an hour in which nobody asks for cold, for pp. 818 and 819 count the power at rest of a cooler in every hour of its season in which it gives nothing. But the real machine is one, and it is running for the hot water.'
+    status: The page itself settles it. No official answer known.
+  cooler-that-is-too-weak:
+    kind: wording
+    question: If the cooler cannot give all the cold of the hour, does the electricity count for all of it?
+    where: Eqs. 2928 and 2929, p. 1588
+    options:
+      for-all:
+        says: 'Yes, as printed. It can then be more than the cooler can use in an hour.'
+      as-much-as-it-can-use:
+        says: 'No. It is at most what the cooler reports.'
+        sets:
+          C_ef_fr: 'min(Q_rest / EER_LR, Q_cons * Rat_bes_fr) if EER_LR > 0 else Q_cons * Rat_bes_fr'
+    chosen: for-all
+    because: 'The equation has no limit. The cold that is missing is made in a later hour, and the demand of that hour does not contain it here: see the reading cold-left-over. So over the year the cold is counted once. With the limit its electricity would be lost.'
+    status: The page itself settles it. No official answer known.
+  time-for-hot-water:
+    kind: gap
+    question: Has the cooler the whole hour, although the same machine also makes hot water?
+    where: 'Pp. 1582 and 1583, with p. 679'
+    options:
+      whole-hour:
+        says: 'Yes. It is entered as a machine of its own.'
+      what-hot-water-leaves:
+        says: 'No. The time for hot water is taken off, as for a machine for both uses.'
+        effect: elsewhere
+        in: caller
+    chosen: whole-hour
+    because: 'The sheet enters two separate machines, and p. 679 takes off only the time in which the same machine makes hot water. While the real machine makes hot water it can cool as well, which is the point of the sheet. Against it, Table 384 (p. 1578) lists the part of the hour that is available among the inputs of this machine. The general sheet has that input for every machine, and no equation of this sheet uses it.'
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: what-hot-water-leaves
+      against: 'Table 384 (p. 1578) lists the part of the hour that is available among the inputs, and it is less than 1 only if hot water takes time.'
+  cold-left-over:
+    kind: wording
+    question: Does the cold of the hour include what the cooler could not give in the hours before?
+    where: 'Qreq-fr in Eqs. 2927 and 2928, pp. 1585 and 1588'
+    options:
+      this-hour-alone:
+        says: 'No. It is what the group asks for in this hour (Eq. 1003, p. 669).'
+      with-the-rest:
+        says: 'Yes, as in the demand on the machines (Eq. 1015, p. 673).'
+        effect: elsewhere
+        in: caller
+    chosen: this-hour-alone
+    because: 'The sentence speaks of the needs of the hour. Eq. 1003 gives what a group asks of the generation in one hour, without anything from before. The demand with the rest is that of all groups together and has another name (Qreq_tot_ar). Eq. 2929 takes the electricity from all the cold that is left, also if the cooler is too weak for it. So the cold that waits is counted once, in the hour in which it is asked for. With the rest it would be counted again in each hour in which it waits. This machine has no limits of temperature with the choice limits-of-the-cooler in cold-from-making-hot-water-data. With limits, cold that is asked for past them would be made later, and its electricity would be counted in no hour.'
+    status: No official answer known.
+  cold-of-the-rooms-or-of-the-generation:
+    kind: contradiction
+    question: Is the cold what the coolers in the rooms need, or what is asked of the machine, with the losses of the pipes?
+    where: 'Qreq-fr with gr in Eqs. 2927 and 2928, pp. 1585 and 1588, and Table 384, p. 1577, against Eq. 2498, p. 1389'
+    options:
+      asked-of-the-cooler:
+        says: 'What is asked of the machine, with the losses of the pipes.'
+      of-the-rooms:
+        says: 'What the coolers in the rooms need, without those losses.'
+        effect: elsewhere
+        in: caller
+    chosen: asked-of-the-cooler
+    because: >
+      Table 384 of this sheet lists Qreq_fr as the demand at the generation, and Eq. 2929 divides what is left by the efficiency of the machine, which must make the cold that the pipes lose too. With the need of the rooms the electricity for those losses would be counted nowhere.
+      Against it, the exact symbol of Eq. 2927 stands for the need at the coolers in the rooms on pp. 1366, 1387 and 1389. On p. 1366 it is beside the same symbol for hot water. There the demand at the generation has « gen » in its name.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: of-the-rooms
+      against: 'Eq. 2498 (p. 1389) and the lists on pp. 1366 and 1387 define the same symbol as the need at the coolers in the rooms.'
+  each-group-by-itself:
+    kind: wording
+    question: Can the hot water of one group bring the cold of another?
+    where: Eq. 2927, p. 1585
+    options:
+      by-itself:
+        says: 'No. The smaller of the two is taken for each group.'
+      together:
+        says: 'Yes. The smaller of the two is taken for all groups together and shared like the cold that they ask for.'
+        sets:
+          Q_recup: 'Q_req_fr_gr * min(1, Q_w_tot * R_ecs_fr / Q_req_tot) if Q_req_tot > 0 else 0 * Q_req_fr_gr'
+    chosen: by-itself
+    because: 'All amounts of cold, hot water and electricity in Eqs. 2927 to 2929 have gr above them. Only the ratio and the efficiency, which belong to the machine, have not. One machine makes the hot water of all groups, so in a real building the second would hold. No sentence says so.'
+    status: The page itself settles it. No official answer known.
+  which-hot-water:
+    kind: wording
+    question: Which heat for hot water brings the cold?
+    where: 'Qw_bruts with gr in Eq. 2927, p. 1585'
+    options:
+      need-at-the-taps:
+        says: 'What the taps need, as printed.'
+      asked-of-the-generation:
+        says: 'What is asked of the generation, with the losses of the pipes.'
+        effect: elsewhere
+        in: caller
+      after-taps-that-save-water:
+        says: 'What the taps need after the correction for those that save water (Eq. 1693, p. 1057).'
+        effect: elsewhere
+        in: caller
+      given-to-the-tank:
+        says: What the heat pump gives to the tank in this hour.
+        effect: elsewhere
+        in: caller
+    chosen: need-at-the-taps
+    because: 'The symbol is that of the gross need for hot water of a group (Eq. 1694, p. 1057), and the sentence says hourly needs for hot water. Table 384 (p. 1577) also lists Qreq,ecs, the demand at the generation, and the equation does not use it. The heat pump warms the tank in other hours than those in which water is drawn, so the machine itself would follow the last option. The page sets the hourly need as the limit. Against it, p. 1057 says that this need only serves as an indicator to show.'
+    status: The page itself settles it. No official answer known.
+  cold-power-of-the-machine:
+    kind: gap
+    question: Is the cold that comes with the hot water also limited by the cold power of the machine?
+    where: 'The sentence before Eq. 2926, p. 1584, with Eq. 2927, p. 1585'
+    options:
+      ratio-only:
+        says: 'No. The ratio is the only limit from the machine.'
+      power-for-an-hour:
+        says: 'Yes. In one hour it cannot be more than the cold power of Table 386 for one hour.'
+        effect: not-calculated
+    chosen: ratio-only
+    because: 'The page says that the free part is limited by what the machine can do, and that the ratio stands for this. Eq. 2927 has two terms only. The powers of Table 386 serve no other formula. A large draw of water can then bring more cold in an hour than the machine could make in it.'
+    status: The page itself settles it. No official answer known.
+  other-results-of-the-cooler:
+    kind: wording
+    question: Do the other results of the cooler change, such as the cold that it gives and its load?
+    where: 'Eqs. 2930 and 2932 to 2936, pp. 1588 and 1589'
+    options:
+      stay:
+        says: 'No. They are those of the cooler with all the cold.'
+      without-the-free-cold:
+        says: 'Yes. The cold that comes with the hot water is taken out of them too.'
+        effect: not-calculated
+    chosen: stay
+    because: 'The equations print them from the calculation of the machine (Pfou_LR, LR and Pabs_LR), and only Eq. 2929 has the remaining cold. The rooms get all the cold in any case. Against it, the electricity that Eq. 1336 (p. 820) adds up then differs from the corrected one.'
+    status: No official answer known.
+  number-for-hot-water:
+    kind: error
+    question: Does the electricity of the cooler count for cooling or for hot water?
+    where: 'Qcef(3;50) in Eq. 2931, p. 1588, against Table 338, p. 1389'
+    options:
+      cooling:
+        says: 'For cooling, number 2, although the page prints 3.'
+      hot-water:
+        says: 'For hot water, number 3 as printed.'
+        effect: elsewhere
+        in: caller
+    chosen: cooling
+    because: 'Table 338 numbers the uses: 1 heating, 2 cooling, 3 hot water. The title over Eq. 2931 says that it is the mode for cooling, and p. 1583 enters the machine for cooling alone. The Cep would be the same. Page 1752 prints the same number for the cooling of another machine.'
+    status: Shown from p. 1389. No official correction known.
+  heat-to-the-air:
+    kind: error
+    question: How much heat does the cooler give to the air outside?
+    where: 'Eq. 2936, p. 1589, against Eq. 1334, p. 820'
+    options:
+      as-in-the-general-sheet:
+        says: 'The cold and the electricity of the compressor together, a positive number, without the 0 that the page prints.'
+      never-any:
+        says: 'As printed: the smaller of 0 and a sum that is never below 0, so always 0.'
+        effect: elsewhere
+        in: heat-pump-in-an-hour
+    chosen: as-in-the-general-sheet
+    because: 'As printed the heat taken out of the rooms would vanish. Eq. 1334 prints the same sum without the 0, and p. 820 says that it counts above 0 for cooling. The 0 belongs to the lines for heating and hot water. Nothing takes this result for a machine on outdoor air.'
+    status: Shown from the balance and from p. 820. No official correction known.
+
+domain:
+  - { require: R_ecs_fr > 0 and R_ecs_fr < 1, because: 'the hot water gets the heat of the rooms and that of the electricity' }
+  - { require: 'min_over(group, Q_req_fr_gr) >= 0', because: 'cold is counted above 0 here (Eq. 994, p. 668)' }
+  - { require: 'min_over(group, Q_w_bruts_gr) >= 0', because: a need is not negative }
+  - { require: 'min_over(group, Rat_bes_fr) >= 0 and abs(sum_over(group, Rat_bes_fr) - 1) <= 1e-9', because: 'the shares make one whole. The small margin is for rounding' }
+  - { require: EER_LR >= 0 and Q_cons >= 0, because: no machine makes electricity here }
+
+properties:
+  - name: the cold comes with the hot water or from the cooler
+    per: group
+    zero: Q_recup + Q_rest - Q_req_fr_gr
+  - name: neither part is negative
+    per: group
+    true: Q_recup >= 0 and Q_rest >= 0
+  - name: the hot water never brings more cold than its own heat
+    per: group
+    true: Q_recup <= Q_w_bruts_gr
+  - name: something is left only if the hot water has brought all it can
+    per: group
+    when: Q_rest > 0
+    zero: Q_recup - R_ecs_fr * Q_w_bruts_gr
+  - name: without hot water nothing comes for free
+    per: group
+    when: Q_w_bruts_gr == 0
+    zero: Q_recup
+  - name: the cooler makes the rest with the efficiency of the hour
+    per: group
+    when: EER_LR > 0
+    zero: C_ef_fr * EER_LR - Q_rest
+  - name: a cooler that gives nothing uses what it reports
+    when: EER_LR == 0
+    zero: Q_cef_2_50 - Q_cons
+  - name: each group bears its share of the power at rest
+    per: group
+    when: EER_LR == 0
+    zero: C_ef_fr - Rat_bes_fr * Q_cons
+  - name: twice the building uses twice as much
+    scale: { by: '2', of: [Q_req_fr_gr, Q_w_bruts_gr, Q_cons], grows: [Q_recup, Q_rest, C_ef_fr, Q_cef_2_50] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed

@@ -1,0 +1,3728 @@
+{
+ "component": "refrigeration-tank-totals",
+ "version": "0.1.3",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-one-draw-1",
+   "why": "first hour, tank at 60, small draw within one zone",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 1500.0,
+    "Q_w_sto_unit": 1500.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 100.8,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 1500.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 4.0,
+    "Q_cef_3_50": 4.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 100.8
+   }
+  },
+  {
+   "id": "reader-several-draws-1",
+   "why": "draw over three passes, partial recharge by limited condensation power",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 5000.0,
+    "Q_w_sto_unit": 5000.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 100.8,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 5000.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 13.3333333333333,
+    "Q_cef_3_50": 13.3333333333333,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 100.8
+   }
+  },
+  {
+   "id": "reader-tank-emptied-1",
+   "why": "more asked than the tank holds: four full shifts, fifth pass at the singular threshold",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 20000.0,
+    "Q_w_sto_unit": 20000.0,
+    "Q_w_sto_unit_report": 11859.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 100.8,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 8141.0,
+    "Q_rest_ecs": 11859.0,
+    "Q_cons": 0,
+    "W_aux_pro": 21.7093333333333,
+    "Q_cef_3_50": 21.7093333333333,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 100.8
+   }
+  },
+  {
+   "id": "reader-exchanger-limit-1",
+   "why": "Pech_ecs 3 kW limits; Qrest R1, R2, R3 differ",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 7000.0,
+    "Q_w_sto_unit": 3000.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 3.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 100.8,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 3000.0,
+    "Q_rest_ecs": 4000.0,
+    "Q_cons": 0,
+    "W_aux_pro": 80.0,
+    "Q_cef_3_50": 80.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 100.8
+   }
+  },
+  {
+   "id": "reader-exchanger-exact-1",
+   "why": "Qreq_ecs equal to Pech_ecs",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 3000.0,
+    "Q_w_sto_unit": 3000.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 3.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 100.8,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 3000.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 80.0,
+    "Q_cef_3_50": 80.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 100.8
+   }
+  },
+  {
+   "id": "reader-demand-zero-1",
+   "why": "no demand, tank at set point: test E3 false at 60",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 0.0,
+    "Q_w_sto_unit": 0.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 100.8,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 0.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 0.0,
+    "Q_cef_3_50": 0.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 100.8
+   }
+  },
+  {
+   "id": "reader-too-cold-branch-1",
+   "why": "T4 just under theta_aval + DeltaTech: no supply, loop turns five times",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 2000.0,
+    "Q_w_sto_unit": 2000.0,
+    "Q_w_sto_unit_report": 2000.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 80.34,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 0.0,
+    "Q_rest_ecs": 2000.0,
+    "Q_cons": 0,
+    "W_aux_pro": 0.0,
+    "Q_cef_3_50": 0.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 80.34
+   }
+  },
+  {
+   "id": "reader-stratified-1",
+   "why": "stratified start, inversion after draw and mixing",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 4000.0,
+    "Q_w_sto_unit": 4000.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 94.2,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 4000.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 10.6666666666667,
+    "Q_cef_3_50": 10.6666666666667,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 94.2
+   }
+  },
+  {
+   "id": "reader-aval-57-1",
+   "why": "theta_aval 57: threshold equals the set point 60 exactly",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 2500.0,
+    "Q_w_sto_unit": 2500.0,
+    "Q_w_sto_unit_report": 2500.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 100.8,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 0.0,
+    "Q_rest_ecs": 2500.0,
+    "Q_cons": 0,
+    "W_aux_pro": 0.0,
+    "Q_cef_3_50": 0.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 100.8
+   }
+  },
+  {
+   "id": "reader-aval-57-2",
+   "why": "theta_aval 57: threshold equals the set point 60 exactly",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 2500.0,
+    "Q_w_sto_unit": 2500.0,
+    "Q_w_sto_unit_report": 2500.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 100.591986242476,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 0.0,
+    "Q_rest_ecs": 2500.0,
+    "Q_cons": 0,
+    "W_aux_pro": 0.0,
+    "Q_cef_3_50": 0.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 100.591986242476
+   }
+  },
+  {
+   "id": "reader-threshold-f1-1",
+   "why": "T4 exactly at the threshold with colder zones below, then a draw next hour",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 1000.0,
+    "Q_w_sto_unit": 1000.0,
+    "Q_w_sto_unit_report": 1000.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 69.6,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 0.0,
+    "Q_rest_ecs": 1000.0,
+    "Q_cons": 0,
+    "W_aux_pro": 0.0,
+    "Q_cef_3_50": 0.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 69.6
+   }
+  },
+  {
+   "id": "reader-threshold-f1-2",
+   "why": "T4 exactly at the threshold with colder zones below, then a draw next hour",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 1000.0,
+    "Q_w_sto_unit": 1000.0,
+    "Q_w_sto_unit_report": 1000.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 72.056543422184,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 0.0,
+    "Q_rest_ecs": 1000.0,
+    "Q_cons": 0,
+    "W_aux_pro": 0.0,
+    "Q_cef_3_50": 0.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 72.056543422184
+   }
+  },
+  {
+   "id": "reader-passes-g1-1",
+   "why": "number of passes, stratified and emptied",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 9000.0,
+    "Q_w_sto_unit": 9000.0,
+    "Q_w_sto_unit_report": 5511.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 86.4,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 3489.0,
+    "Q_rest_ecs": 5511.0,
+    "Q_cons": 0,
+    "W_aux_pro": 9.304,
+    "Q_cef_3_50": 9.304,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 86.4
+   }
+  },
+  {
+   "id": "reader-tiny-tank-1",
+   "why": "1 L tank",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 1500.0,
+    "Q_w_sto_unit": 1500.0,
+    "Q_w_sto_unit_report": 1491.859,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 4.2,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 8.141,
+    "Q_rest_ecs": 1491.859,
+    "Q_cons": 0,
+    "W_aux_pro": 0.0217093333333333,
+    "Q_cef_3_50": 0.0217093333333333,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 4.2
+   }
+  },
+  {
+   "id": "reader-huge-tank-1",
+   "why": "100 000 L tank, 500 kW exchanger, large plant",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 400000.0,
+    "Q_w_sto_unit": 400000.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 500.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 2520.0,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 400000.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 64.0,
+    "Q_cef_3_50": 64.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 2520.0
+   }
+  },
+  {
+   "id": "reader-huge-tank-2",
+   "why": "100 000 L tank, 500 kW exchanger, large plant",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 600000.0,
+    "Q_w_sto_unit": 500000.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 500.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 2461.95012897678,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 500000.0,
+    "Q_rest_ecs": 100000.0,
+    "Q_cons": 0,
+    "W_aux_pro": 80.0,
+    "Q_cef_3_50": 80.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 2461.95012897678
+   }
+  },
+  {
+   "id": "reader-status-1-1",
+   "why": "UA justified: 1.1 UA",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 1500.0,
+    "Q_w_sto_unit": 1500.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 110.88,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 1500.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 4.0,
+    "Q_cef_3_50": 4.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 110.88
+   }
+  },
+  {
+   "id": "reader-status-2-1",
+   "why": "UA default: 0.175 Vtot^0.55 (50 digits)",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 1500.0,
+    "Q_w_sto_unit": 1500.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 328.312440230958,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 1500.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 4.0,
+    "Q_cef_3_50": 4.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 328.312440230958
+   }
+  },
+  {
+   "id": "reader-no-condensation-1",
+   "why": "no refrigeration power: tank runs down over four hours",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 2500.0,
+    "Q_w_sto_unit": 2500.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 100.8,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 2500.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 6.66666666666667,
+    "Q_cef_3_50": 6.66666666666667,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 100.8
+   }
+  },
+  {
+   "id": "reader-no-condensation-2",
+   "why": "no refrigeration power: tank runs down over four hours",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 2500.0,
+    "Q_w_sto_unit": 2500.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 95.4329148753224,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 2500.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 6.66666666666667,
+    "Q_cef_3_50": 6.66666666666667,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 95.4329148753224
+   }
+  },
+  {
+   "id": "reader-no-condensation-3",
+   "why": "no refrigeration power: tank runs down over four hours",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 2500.0,
+    "Q_w_sto_unit": 2500.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 90.0769054207216,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 2500.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 6.66666666666667,
+    "Q_cef_3_50": 6.66666666666667,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 90.0769054207216
+   }
+  },
+  {
+   "id": "reader-no-condensation-4",
+   "why": "no refrigeration power: tank runs down over four hours",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 2500.0,
+    "Q_w_sto_unit": 2500.0,
+    "Q_w_sto_unit_report": 2025.18428803609,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 84.7319487801285,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 474.815711963909,
+    "Q_rest_ecs": 2025.18428803609,
+    "Q_cons": 0,
+    "W_aux_pro": 1.26617523190376,
+    "Q_cef_3_50": 1.26617523190376,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 84.7319487801285
+   }
+  },
+  {
+   "id": "reader-only-positive-2",
+   "why": "positive cold only, hour 9 (1) and hour 8 (0.8), September",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 5000.0,
+    "Q_w_sto_unit": 5000.0,
+    "Q_w_sto_unit_report": 519.8,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 93.2454686156492,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 4480.2,
+    "Q_rest_ecs": 519.8,
+    "Q_cons": 0,
+    "W_aux_pro": 11.9472,
+    "Q_cef_3_50": 11.9472,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 93.2454686156492
+   }
+  },
+  {
+   "id": "reader-only-negative-2",
+   "why": "negative cold only, hours 23 and 0",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 5000.0,
+    "Q_w_sto_unit": 5000.0,
+    "Q_w_sto_unit_report": 1059.8,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 92.1311092003439,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 3940.2,
+    "Q_rest_ecs": 1059.8,
+    "Q_cons": 0,
+    "W_aux_pro": 10.5072,
+    "Q_cef_3_50": 10.5072,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 92.1311092003439
+   }
+  },
+  {
+   "id": "reader-mixing-i1-1",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 2500.0,
+    "Q_w_sto_unit": 2500.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 2000.0,
+    "phi_pertes": 94.2,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 2500.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 6.66666666666667,
+    "Q_cef_3_50": 6.66666666666667,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 2000.0,
+    "phi_vc": 94.2
+   }
+  },
+  {
+   "id": "reader-mixing-i1-2",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 2500.0,
+    "Q_w_sto_unit": 2500.0,
+    "Q_w_sto_unit_report": 471.45,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 2000.0,
+    "phi_pertes": 88.186173688736,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 2028.55,
+    "Q_rest_ecs": 471.45,
+    "Q_cons": 0,
+    "W_aux_pro": 5.40946666666667,
+    "Q_cef_3_50": 5.40946666666667,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 2000.0,
+    "phi_vc": 88.186173688736
+   }
+  },
+  {
+   "id": "reader-mixing-i1-3",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 2500.0,
+    "Q_w_sto_unit": 2500.0,
+    "Q_w_sto_unit_report": 2138.18617368874,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 2000.0,
+    "phi_pertes": 84.7466493406251,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 361.813826311264,
+    "Q_rest_ecs": 2138.18617368874,
+    "Q_cons": 0,
+    "W_aux_pro": 0.964836870163371,
+    "Q_cef_3_50": 0.964836870163371,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 2000.0,
+    "phi_vc": 84.7466493406251
+   }
+  },
+  {
+   "id": "reader-mixing-i2-2",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 2500.0,
+    "Q_w_sto_unit": 2500.0,
+    "Q_w_sto_unit_report": 2500.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 2000.0,
+    "phi_pertes": 88.186173688736,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 0.0,
+    "Q_rest_ecs": 2500.0,
+    "Q_cons": 0,
+    "W_aux_pro": 0.0,
+    "Q_cef_3_50": 0.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 2000.0,
+    "phi_vc": 88.186173688736
+   }
+  },
+  {
+   "id": "reader-mixing-i2-3",
+   "why": "mixing procedure, hot water and heating over three hours",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 2500.0,
+    "Q_w_sto_unit": 2500.0,
+    "Q_w_sto_unit_report": 2500.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 2000.0,
+    "phi_pertes": 88.9328230293612,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 0.0,
+    "Q_rest_ecs": 2500.0,
+    "Q_cons": 0,
+    "W_aux_pro": 0.0,
+    "Q_cef_3_50": 0.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 2000.0,
+    "phi_vc": 88.9328230293612
+   }
+  },
+  {
+   "id": "reader-losses-loop-j1-1",
+   "why": "loss of zone 4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 500.0,
+    "Q_w_sto_unit": 500.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 426.0,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 500.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 1.33333333333333,
+    "Q_cef_3_50": 1.33333333333333,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 426.0
+   }
+  },
+  {
+   "id": "reader-losses-loop-j1-2",
+   "why": "loss of zone 4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 0.0,
+    "Q_w_sto_unit": 0.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 443.89165950129,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 0.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 0.0,
+    "Q_cef_3_50": 0.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 443.89165950129
+   }
+  },
+  {
+   "id": "reader-losses-loop-j2-1",
+   "why": "loss of zone 4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 500.0,
+    "Q_w_sto_unit": 500.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 315.0,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 500.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 1.33333333333333,
+    "Q_cef_3_50": 1.33333333333333,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 315.0
+   }
+  },
+  {
+   "id": "reader-losses-loop-j2-2",
+   "why": "loss of zone 4",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 0.0,
+    "Q_w_sto_unit": 0.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 333.777730008598,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 0.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 0.0,
+    "Q_cef_3_50": 0.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 333.777730008598
+   }
+  },
+  {
+   "id": "reader-losses-temperature-k1-1",
+   "why": "field before or after the draw",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 6000.0,
+    "Q_w_sto_unit": 6000.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 504.0,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 6000.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 16.0,
+    "Q_cef_3_50": 16.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 504.0
+   }
+  },
+  {
+   "id": "reader-losses-temperature-k1-2",
+   "why": "field before or after the draw",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 3000.0,
+    "Q_w_sto_unit": 3000.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 469.392949269132,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 3000.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 8.0,
+    "Q_cef_3_50": 8.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 469.392949269132
+   }
+  },
+  {
+   "id": "reader-losses-sign-l1-1",
+   "why": "warm room, cold tank",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 1500.0,
+    "Q_w_sto_unit": 1500.0,
+    "Q_w_sto_unit_report": 1500.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": -39.0,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 0.0,
+    "Q_rest_ecs": 1500.0,
+    "Q_cons": 0,
+    "W_aux_pro": 0.0,
+    "Q_cef_3_50": 0.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": -39.0
+   }
+  },
+  {
+   "id": "reader-losses-sign-l1-2",
+   "why": "warm room, cold tank",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 0.0,
+    "Q_w_sto_unit": 0.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": -35.347377472055,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 0.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 0.0,
+    "Q_cef_3_50": 0.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": -35.347377472055
+   }
+  },
+  {
+   "id": "reader-losses-sign-l2-1",
+   "why": "warm room, cold tank",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 1500.0,
+    "Q_w_sto_unit": 1500.0,
+    "Q_w_sto_unit_report": 1500.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 9.0,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 0.0,
+    "Q_rest_ecs": 1500.0,
+    "Q_cons": 0,
+    "W_aux_pro": 0.0,
+    "Q_cef_3_50": 0.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 9.0
+   }
+  },
+  {
+   "id": "reader-losses-sign-l2-2",
+   "why": "warm room, cold tank",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 0.0,
+    "Q_w_sto_unit": 0.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 8.90713671539123,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 0.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 0.0,
+    "Q_cef_3_50": 0.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 8.90713671539123
+   }
+  },
+  {
+   "id": "reader-recharge-test-m1-2",
+   "why": "four hours without demand",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 0.0,
+    "Q_w_sto_unit": 0.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 100.591986242476,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 0.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 0.0,
+    "Q_cef_3_50": 0.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 100.591986242476
+   }
+  },
+  {
+   "id": "reader-heating-part-1",
+   "why": "hot water then heating in one hour, demand met",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 1500.0,
+    "Q_w_sto_unit": 1500.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 3000.0,
+    "phi_pertes": 100.8,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 1500.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 4.0,
+    "Q_cef_3_50": 4.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 3000.0,
+    "phi_vc": 100.8
+   }
+  },
+  {
+   "id": "reader-heating-all-1",
+   "why": "heating asks more than is above Tch_max; T4 far below before mixing",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 1000.0,
+    "Q_w_sto_unit": 1000.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 16834.2,
+    "phi_pertes": 100.8,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 1000.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 2.66666666666667,
+    "Q_cef_3_50": 2.66666666666667,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 16834.2,
+    "phi_vc": 100.8
+   }
+  },
+  {
+   "id": "reader-heating-exactly-available-1",
+   "why": "demand equals what is available",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 0.0,
+    "Q_w_sto_unit": 0.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 17445.0,
+    "phi_pertes": 0.0,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 0.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 0.0,
+    "Q_cef_3_50": 0.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 17445.0,
+    "phi_vc": 0.0
+   }
+  },
+  {
+   "id": "reader-heating-too-warm-network-1",
+   "why": "Tch_max 60 equal to tank, 65 above: nothing",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 0.0,
+    "Q_w_sto_unit": 0.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0.0,
+    "phi_pertes": 100.8,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 0.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 0.0,
+    "Q_cef_3_50": 0.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0.0,
+    "phi_vc": 100.8
+   }
+  },
+  {
+   "id": "reader-heating-stratified-1",
+   "why": "lower zones under Tch_max: the two top zones end exactly at Tch_max before the recharge",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 0.0,
+    "Q_w_sto_unit": 0.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 4026.1,
+    "phi_pertes": 73.2,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 0.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 0.0,
+    "Q_cef_3_50": 0.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 4026.1,
+    "phi_vc": 73.2
+   }
+  },
+  {
+   "id": "reader-shared-power-1",
+   "why": "condensation power partly used in E4, rest in C3, then exhausted",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 3000.0,
+    "Q_w_sto_unit": 3000.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 6000.0,
+    "phi_pertes": 100.8,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 3000.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 8.0,
+    "Q_cef_3_50": 8.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 6000.0,
+    "phi_vc": 100.8
+   }
+  },
+  {
+   "id": "reader-shared-power-2",
+   "why": "condensation power partly used in E4, rest in C3, then exhausted",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 4000.0,
+    "Q_w_sto_unit": 4000.0,
+    "Q_w_sto_unit_report": 1529.8,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 6000.0,
+    "phi_pertes": 89.0975752364574,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 2470.2,
+    "Q_rest_ecs": 1529.8,
+    "Q_cons": 0,
+    "W_aux_pro": 6.5872,
+    "Q_cef_3_50": 6.5872,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 6000.0,
+    "phi_vc": 89.0975752364574
+   }
+  },
+  {
+   "id": "reader-field-kept-p1a-1",
+   "why": "Fonct_Systeme 1, not hot water only, heating not called in the first hour",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 6000.0,
+    "Q_w_sto_unit": 6000.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 100.8,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 6000.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 16.0,
+    "Q_cef_3_50": 16.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 100.8
+   }
+  },
+  {
+   "id": "reader-field-kept-p1a-2",
+   "why": "Fonct_Systeme 1, not hot water only, heating not called in the first hour",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 6000.0,
+    "Q_w_sto_unit": 6000.0,
+    "Q_w_sto_unit_report": 809.8,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 2000.0,
+    "phi_pertes": 94.7106448839209,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 5190.2,
+    "Q_rest_ecs": 809.8,
+    "Q_cons": 0,
+    "W_aux_pro": 13.8405333333333,
+    "Q_cef_3_50": 13.8405333333333,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 2000.0,
+    "phi_vc": 94.7106448839209
+   }
+  },
+  {
+   "id": "reader-hot-water-only-1",
+   "why": "Fonct_Systeme 1 with iECS_seule 1: no heating",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 3000.0,
+    "Q_w_sto_unit": 3000.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 100.8,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 3000.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 8.0,
+    "Q_cef_3_50": 8.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 100.8
+   }
+  },
+  {
+   "id": "reader-heating-alone-q1-1",
+   "why": "second and third hour without hot-water demand",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 3000.0,
+    "Q_w_sto_unit": 3000.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 2000.0,
+    "phi_pertes": 100.8,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 3000.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 8.0,
+    "Q_cef_3_50": 8.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 2000.0,
+    "phi_vc": 100.8
+   }
+  },
+  {
+   "id": "reader-heating-alone-q1-2",
+   "why": "second and third hour without hot-water demand",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 0.0,
+    "Q_w_sto_unit": 0.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 5000.0,
+    "phi_pertes": 97.3520894239037,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 0.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 0.0,
+    "Q_cef_3_50": 0.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 5000.0,
+    "phi_vc": 97.3520894239037
+   }
+  },
+  {
+   "id": "reader-heating-alone-q1-3",
+   "why": "second and third hour without hot-water demand",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 0.0,
+    "Q_w_sto_unit": 0.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 30.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 5000.0,
+    "phi_pertes": 94.9224720424614,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 0.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 0.0,
+    "Q_cef_3_50": 0.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 5000.0,
+    "phi_vc": 94.9224720424614
+   }
+  },
+  {
+   "id": "reader-winter-day-1",
+   "why": "24 hours in January, hot water and heating: asked, given, remaining, electricity",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 300.0,
+    "Q_w_sto_unit": 300.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 5.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 2500.0,
+    "phi_pertes": 143.22,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 300.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 4.8,
+    "Q_cef_3_50": 4.8,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 2500.0,
+    "phi_vc": 143.22
+   }
+  },
+  {
+   "id": "reader-winter-day-9",
+   "why": "24 hours in January, hot water and heating: asked, given, remaining, electricity",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 3800.0,
+    "Q_w_sto_unit": 3800.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 5.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 1200.0,
+    "phi_pertes": 138.855822461202,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 3800.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 60.8,
+    "Q_cef_3_50": 60.8,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 1200.0,
+    "phi_vc": 138.855822461202
+   }
+  },
+  {
+   "id": "reader-winter-day-14",
+   "why": "24 hours in January, hot water and heating: asked, given, remaining, electricity",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 2100.0,
+    "Q_w_sto_unit": 2100.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 5.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 1200.0,
+    "phi_pertes": 143.22,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 2100.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 33.6,
+    "Q_cef_3_50": 33.6,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 1200.0,
+    "phi_vc": 143.22
+   }
+  },
+  {
+   "id": "reader-winter-day-20",
+   "why": "24 hours in January, hot water and heating: asked, given, remaining, electricity",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 5200.0,
+    "Q_w_sto_unit": 5000.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 5.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 2500.0,
+    "phi_pertes": 143.22,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 5000.0,
+    "Q_rest_ecs": 200.0,
+    "Q_cons": 0,
+    "W_aux_pro": 80.0,
+    "Q_cef_3_50": 80.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 2500.0,
+    "phi_vc": 143.22
+   }
+  },
+  {
+   "id": "reader-summer-day-1",
+   "why": "24 hours in July, hot water only, small plant",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 300.0,
+    "Q_w_sto_unit": 300.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 5.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 86.4,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 300.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 4.8,
+    "Q_cef_3_50": 4.8,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 86.4
+   }
+  },
+  {
+   "id": "reader-summer-day-9",
+   "why": "24 hours in July, hot water only, small plant",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 3800.0,
+    "Q_w_sto_unit": 3800.0,
+    "Q_w_sto_unit_report": 876.462631126397,
+    "P_ech_ecs": 5.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 75.6330951722241,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 2923.5373688736,
+    "Q_rest_ecs": 876.462631126397,
+    "Q_cons": 0,
+    "W_aux_pro": 46.7765979019776,
+    "Q_cef_3_50": 46.7765979019776,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 75.6330951722241
+   }
+  },
+  {
+   "id": "reader-summer-day-14",
+   "why": "24 hours in July, hot water only, small plant",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 2100.0,
+    "Q_w_sto_unit": 2100.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 5.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 86.4,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 2100.0,
+    "Q_rest_ecs": 0.0,
+    "Q_cons": 0,
+    "W_aux_pro": 33.6,
+    "Q_cef_3_50": 33.6,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 86.4
+   }
+  },
+  {
+   "id": "reader-summer-day-20",
+   "why": "24 hours in July, hot water only, small plant",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 5200.0,
+    "Q_w_sto_unit": 5000.0,
+    "Q_w_sto_unit_report": 0.0,
+    "P_ech_ecs": 5.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 84.2612553740327,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 5000.0,
+    "Q_rest_ecs": 200.0,
+    "Q_cons": 0,
+    "W_aux_pro": 80.0,
+    "Q_cef_3_50": 80.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 84.2612553740327
+   }
+  },
+  {
+   "id": "reader-twelve-months-1",
+   "why": "every month, demand without end",
+   "origin": "independent-reading",
+   "given": {
+    "Q_req_ecs": 9000.0,
+    "Q_w_sto_unit": 9000.0,
+    "Q_w_sto_unit_report": 9000.0,
+    "P_ech_ecs": 50.0,
+    "P_circu_ecs": 80.0,
+    "Q_sto_fou_ch": 0,
+    "phi_pertes": 4.8,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 0.0,
+    "Q_rest_ecs": 9000.0,
+    "Q_cons": 0,
+    "W_aux_pro": 0.0,
+    "Q_cef_3_50": 0.0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 0,
+    "phi_vc": 4.8
+   }
+  },
+  {
+   "id": "all-is-given",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 9000,
+    "Q_w_sto_unit": 9000,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 30,
+    "P_circu_ecs": 90,
+    "Q_sto_fou_ch": 6000,
+    "phi_pertes": 120,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 9000,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 27,
+    "Q_cef_3_50": 27,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 6000,
+    "phi_vc": 120
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "a-part-is-missing",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 9000,
+    "Q_w_sto_unit": 9000,
+    "Q_w_sto_unit_report": 2500,
+    "P_ech_ecs": 30,
+    "P_circu_ecs": 90,
+    "Q_sto_fou_ch": 6000,
+    "phi_pertes": 120,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 6500,
+    "Q_rest_ecs": 2500,
+    "Q_cons": 0,
+    "W_aux_pro": 19.5,
+    "Q_cef_3_50": 19.5,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 6000,
+    "phi_vc": 120
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "nothing-is-given",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 9000,
+    "Q_w_sto_unit": 9000,
+    "Q_w_sto_unit_report": 9000,
+    "P_ech_ecs": 30,
+    "P_circu_ecs": 90,
+    "Q_sto_fou_ch": 6000,
+    "phi_pertes": 120,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 0,
+    "Q_rest_ecs": 9000,
+    "Q_cons": 0,
+    "W_aux_pro": 0,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 6000,
+    "phi_vc": 120
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "nothing-is-asked",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 0,
+    "Q_w_sto_unit": 0,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 30,
+    "P_circu_ecs": 90,
+    "Q_sto_fou_ch": 6000,
+    "phi_pertes": 120,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 0,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 0,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 6000,
+    "phi_vc": 120
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "exchanger-too-small",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 45000,
+    "Q_w_sto_unit": 30000,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 30,
+    "P_circu_ecs": 90,
+    "Q_sto_fou_ch": 6000,
+    "phi_pertes": 120,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 30000,
+    "Q_rest_ecs": 15000,
+    "Q_cons": 0,
+    "W_aux_pro": 90,
+    "Q_cef_3_50": 90,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 6000,
+    "phi_vc": 120
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "without-a-pump",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 9000,
+    "Q_w_sto_unit": 9000,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 30,
+    "P_circu_ecs": 0,
+    "Q_sto_fou_ch": 6000,
+    "phi_pertes": 120,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 9000,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 0,
+    "Q_cef_3_50": 0,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 6000,
+    "phi_vc": 120
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "outside-the-heated-volume",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 9000,
+    "Q_w_sto_unit": 9000,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 30,
+    "P_circu_ecs": 90,
+    "Q_sto_fou_ch": 6000,
+    "phi_pertes": 120,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 9000,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 27,
+    "Q_cef_3_50": 27,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 6000,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "tank-that-is-colder-than-the-room",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 9000,
+    "Q_w_sto_unit": 9000,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 30,
+    "P_circu_ecs": 90,
+    "Q_sto_fou_ch": 6000,
+    "phi_pertes": -14,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 9000,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 27,
+    "Q_cef_3_50": 27,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 6000,
+    "phi_vc": -14
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-exchanger-without-power",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 0,
+    "Q_w_sto_unit": 0,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 0,
+    "P_circu_ecs": 90,
+    "Q_sto_fou_ch": 6000,
+    "phi_pertes": 120,
+    "Id_pos_gen": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-pump",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 9000,
+    "Q_w_sto_unit": 9000,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 30,
+    "P_circu_ecs": -1,
+    "Q_sto_fou_ch": 6000,
+    "phi_pertes": 120,
+    "Id_pos_gen": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "rest-that-rounding-left-below-nothing",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 9000,
+    "Q_w_sto_unit": 9000,
+    "Q_w_sto_unit_report": -1e-06,
+    "P_ech_ecs": 30,
+    "P_circu_ecs": 90,
+    "Q_sto_fou_ch": 6000,
+    "phi_pertes": 120,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 9000.000001,
+    "Q_rest_ecs": -1e-06,
+    "Q_cons": 0,
+    "W_aux_pro": 27.000000003,
+    "Q_cef_3_50": 27.000000003,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 6000,
+    "phi_vc": 120
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-negative-rest",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 9000,
+    "Q_w_sto_unit": 9000,
+    "Q_w_sto_unit_report": -1,
+    "P_ech_ecs": 30,
+    "P_circu_ecs": 90,
+    "Q_sto_fou_ch": 6000,
+    "phi_pertes": 120,
+    "Id_pos_gen": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-missing-than-asked",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 9000,
+    "Q_w_sto_unit": 9000,
+    "Q_w_sto_unit_report": 9001,
+    "P_ech_ecs": 30,
+    "P_circu_ecs": 90,
+    "Q_sto_fou_ch": 6000,
+    "phi_pertes": 120,
+    "Id_pos_gen": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-than-was-asked",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 8999,
+    "Q_w_sto_unit": 9000,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 30,
+    "P_circu_ecs": 90,
+    "Q_sto_fou_ch": 6000,
+    "phi_pertes": 120,
+    "Id_pos_gen": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-than-the-exchanger-can-pass-on",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 31000,
+    "Q_w_sto_unit": 31000,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 30,
+    "P_circu_ecs": 90,
+    "Q_sto_fou_ch": 6000,
+    "phi_pertes": 120,
+    "Id_pos_gen": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-rooms-that-give-heat",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 9000,
+    "Q_w_sto_unit": 9000,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 30,
+    "P_circu_ecs": 90,
+    "Q_sto_fou_ch": -1,
+    "phi_pertes": 120,
+    "Id_pos_gen": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-inside",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 9000,
+    "Q_w_sto_unit": 9000,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 30,
+    "P_circu_ecs": 90,
+    "Q_sto_fou_ch": 6000,
+    "phi_pertes": 120,
+    "Id_pos_gen": 0.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 3946,
+    "Q_w_sto_unit": 3946,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 17,
+    "P_circu_ecs": 222,
+    "Q_sto_fou_ch": 7398,
+    "phi_pertes": 71.2,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 3946,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 51.53011764705882,
+    "Q_cef_3_50": 51.53011764705882,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 7398,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 27365,
+    "Q_w_sto_unit": 24000,
+    "Q_w_sto_unit_report": 8311,
+    "P_ech_ecs": 24,
+    "P_circu_ecs": 99,
+    "Q_sto_fou_ch": 1387,
+    "phi_pertes": 176.4,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 15689,
+    "Q_rest_ecs": 11676,
+    "Q_cons": 0,
+    "W_aux_pro": 64.717125,
+    "Q_cef_3_50": 64.717125,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 1387,
+    "phi_vc": 176.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 21038,
+    "Q_w_sto_unit": 16000,
+    "Q_w_sto_unit_report": 13875,
+    "P_ech_ecs": 16,
+    "P_circu_ecs": 114,
+    "Q_sto_fou_ch": 14573,
+    "phi_pertes": 68.7,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 2125,
+    "Q_rest_ecs": 18913,
+    "Q_cons": 0,
+    "W_aux_pro": 15.140625,
+    "Q_cef_3_50": 15.140625,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 14573,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 1276,
+    "Q_w_sto_unit": 1276,
+    "Q_w_sto_unit_report": 616,
+    "P_ech_ecs": 50,
+    "P_circu_ecs": 107,
+    "Q_sto_fou_ch": 22922,
+    "phi_pertes": -14.1,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 660,
+    "Q_rest_ecs": 616,
+    "Q_cons": 0,
+    "W_aux_pro": 1.4124,
+    "Q_cef_3_50": 1.4124,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 22922,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 78683,
+    "Q_w_sto_unit": 58000,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 58,
+    "P_circu_ecs": 148,
+    "Q_sto_fou_ch": 22675,
+    "phi_pertes": 61.5,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 58000,
+    "Q_rest_ecs": 20683,
+    "Q_cons": 0,
+    "W_aux_pro": 148,
+    "Q_cef_3_50": 148,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 22675,
+    "phi_vc": 61.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 64673,
+    "Q_w_sto_unit": 64673,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 75,
+    "P_circu_ecs": 41,
+    "Q_sto_fou_ch": 7295,
+    "phi_pertes": 154.8,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 64673,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 35.354573333333335,
+    "Q_cef_3_50": 35.354573333333335,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 7295,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 97822,
+    "Q_w_sto_unit": 75000,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 75,
+    "P_circu_ecs": 236,
+    "Q_sto_fou_ch": 10996,
+    "phi_pertes": 191.4,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 75000,
+    "Q_rest_ecs": 22822,
+    "Q_cons": 0,
+    "W_aux_pro": 236,
+    "Q_cef_3_50": 236,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 10996,
+    "phi_vc": 191.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 24118,
+    "Q_w_sto_unit": 24118,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 66,
+    "P_circu_ecs": 56,
+    "Q_sto_fou_ch": 20246,
+    "phi_pertes": 111.3,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 24118,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 20.463757575757576,
+    "Q_cef_3_50": 20.463757575757576,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 20246,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 6634,
+    "Q_w_sto_unit": 6634,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 21,
+    "P_circu_ecs": 170,
+    "Q_sto_fou_ch": 21640,
+    "phi_pertes": 238.5,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 6634,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 53.703809523809525,
+    "Q_cef_3_50": 53.703809523809525,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 21640,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 6237,
+    "Q_w_sto_unit": 6237,
+    "Q_w_sto_unit_report": 4039,
+    "P_ech_ecs": 7,
+    "P_circu_ecs": 229,
+    "Q_sto_fou_ch": 24893,
+    "phi_pertes": 58.2,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 2198,
+    "Q_rest_ecs": 4039,
+    "Q_cons": 0,
+    "W_aux_pro": 71.906,
+    "Q_cef_3_50": 71.906,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 24893,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 8797,
+    "Q_w_sto_unit": 6000,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 6,
+    "P_circu_ecs": 222,
+    "Q_sto_fou_ch": 20621,
+    "phi_pertes": 91.6,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 6000,
+    "Q_rest_ecs": 2797,
+    "Q_cons": 0,
+    "W_aux_pro": 222,
+    "Q_cef_3_50": 222,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 20621,
+    "phi_vc": 91.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 7732,
+    "Q_w_sto_unit": 7732,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 36,
+    "P_circu_ecs": 47,
+    "Q_sto_fou_ch": 18282,
+    "phi_pertes": 122.8,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 7732,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 10.094555555555555,
+    "Q_cef_3_50": 10.094555555555555,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 18282,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 62287,
+    "Q_w_sto_unit": 50000,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 50,
+    "P_circu_ecs": 148,
+    "Q_sto_fou_ch": 7624,
+    "phi_pertes": 74.9,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 50000,
+    "Q_rest_ecs": 12287,
+    "Q_cons": 0,
+    "W_aux_pro": 148,
+    "Q_cef_3_50": 148,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 7624,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 8483,
+    "Q_w_sto_unit": 8483,
+    "Q_w_sto_unit_report": 7549,
+    "P_ech_ecs": 10,
+    "P_circu_ecs": 92,
+    "Q_sto_fou_ch": 23854,
+    "phi_pertes": 110.2,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 934,
+    "Q_rest_ecs": 7549,
+    "Q_cons": 0,
+    "W_aux_pro": 8.5928,
+    "Q_cef_3_50": 8.5928,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 23854,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 54024,
+    "Q_w_sto_unit": 54024,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 65,
+    "P_circu_ecs": 33,
+    "Q_sto_fou_ch": 5189,
+    "phi_pertes": -1.4,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 54024,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 27.42756923076923,
+    "Q_cef_3_50": 27.42756923076923,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 5189,
+    "phi_vc": -1.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 18837,
+    "Q_w_sto_unit": 18837,
+    "Q_w_sto_unit_report": 11366,
+    "P_ech_ecs": 20,
+    "P_circu_ecs": 66,
+    "Q_sto_fou_ch": 8524,
+    "phi_pertes": 176.1,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 7471,
+    "Q_rest_ecs": 11366,
+    "Q_cons": 0,
+    "W_aux_pro": 24.6543,
+    "Q_cef_3_50": 24.6543,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 8524,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 51253,
+    "Q_w_sto_unit": 51253,
+    "Q_w_sto_unit_report": 27613,
+    "P_ech_ecs": 66,
+    "P_circu_ecs": 3,
+    "Q_sto_fou_ch": 11049,
+    "phi_pertes": 239.4,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 23640,
+    "Q_rest_ecs": 27613,
+    "Q_cons": 0,
+    "W_aux_pro": 1.0745454545454545,
+    "Q_cef_3_50": 1.0745454545454545,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 11049,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 4076,
+    "Q_w_sto_unit": 4076,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 6,
+    "P_circu_ecs": 63,
+    "Q_sto_fou_ch": 18149,
+    "phi_pertes": 212.3,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 4076,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 42.798,
+    "Q_cef_3_50": 42.798,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 18149,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 23817,
+    "Q_w_sto_unit": 23817,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 38,
+    "P_circu_ecs": 237,
+    "Q_sto_fou_ch": 20112,
+    "phi_pertes": 105.8,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 23817,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 148.54286842105265,
+    "Q_cef_3_50": 148.54286842105265,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 20112,
+    "phi_vc": 105.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 23233,
+    "Q_w_sto_unit": 23233,
+    "Q_w_sto_unit_report": 7810,
+    "P_ech_ecs": 72,
+    "P_circu_ecs": 157,
+    "Q_sto_fou_ch": 11173,
+    "phi_pertes": 67.3,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 15423,
+    "Q_rest_ecs": 7810,
+    "Q_cons": 0,
+    "W_aux_pro": 33.63070833333333,
+    "Q_cef_3_50": 33.63070833333333,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 11173,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 30223,
+    "Q_w_sto_unit": 30223,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 59,
+    "P_circu_ecs": 233,
+    "Q_sto_fou_ch": 23491,
+    "phi_pertes": 224.4,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 30223,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 119.3552372881356,
+    "Q_cef_3_50": 119.3552372881356,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 23491,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 1497,
+    "Q_w_sto_unit": 1497,
+    "Q_w_sto_unit_report": 921,
+    "P_ech_ecs": 43,
+    "P_circu_ecs": 216,
+    "Q_sto_fou_ch": 11380,
+    "phi_pertes": 178.6,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 576,
+    "Q_rest_ecs": 921,
+    "Q_cons": 0,
+    "W_aux_pro": 2.8933953488372093,
+    "Q_cef_3_50": 2.8933953488372093,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 11380,
+    "phi_vc": 178.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 31291,
+    "Q_w_sto_unit": 31291,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 74,
+    "P_circu_ecs": 43,
+    "Q_sto_fou_ch": 9226,
+    "phi_pertes": 92.9,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 31291,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 18.18260810810811,
+    "Q_cef_3_50": 18.18260810810811,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 9226,
+    "phi_vc": 92.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 66738,
+    "Q_w_sto_unit": 66738,
+    "Q_w_sto_unit_report": 10109,
+    "P_ech_ecs": 76,
+    "P_circu_ecs": 54,
+    "Q_sto_fou_ch": 28341,
+    "phi_pertes": 9.9,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 56629,
+    "Q_rest_ecs": 10109,
+    "Q_cons": 0,
+    "W_aux_pro": 40.23639473684211,
+    "Q_cef_3_50": 40.23639473684211,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 28341,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 26462,
+    "Q_w_sto_unit": 18000,
+    "Q_w_sto_unit_report": 2134,
+    "P_ech_ecs": 18,
+    "P_circu_ecs": 82,
+    "Q_sto_fou_ch": 22902,
+    "phi_pertes": 13.4,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 15866,
+    "Q_rest_ecs": 10596,
+    "Q_cons": 0,
+    "W_aux_pro": 72.27844444444445,
+    "Q_cef_3_50": 72.27844444444445,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 22902,
+    "phi_vc": 13.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 11565,
+    "Q_w_sto_unit": 10000,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 10,
+    "P_circu_ecs": 102,
+    "Q_sto_fou_ch": 18510,
+    "phi_pertes": -3.5,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 10000,
+    "Q_rest_ecs": 1565,
+    "Q_cons": 0,
+    "W_aux_pro": 102,
+    "Q_cef_3_50": 102,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 18510,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 41681,
+    "Q_w_sto_unit": 28000,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 28,
+    "P_circu_ecs": 247,
+    "Q_sto_fou_ch": 13711,
+    "phi_pertes": 224.7,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 28000,
+    "Q_rest_ecs": 13681,
+    "Q_cons": 0,
+    "W_aux_pro": 247,
+    "Q_cef_3_50": 247,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 13711,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 69597,
+    "Q_w_sto_unit": 60000,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 60,
+    "P_circu_ecs": 164,
+    "Q_sto_fou_ch": 8149,
+    "phi_pertes": 83.6,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 60000,
+    "Q_rest_ecs": 9597,
+    "Q_cons": 0,
+    "W_aux_pro": 164,
+    "Q_cef_3_50": 164,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 8149,
+    "phi_vc": 83.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 81018,
+    "Q_w_sto_unit": 77000,
+    "Q_w_sto_unit_report": 43686,
+    "P_ech_ecs": 77,
+    "P_circu_ecs": 77,
+    "Q_sto_fou_ch": 17089,
+    "phi_pertes": 65.1,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 33314,
+    "Q_rest_ecs": 47704,
+    "Q_cons": 0,
+    "W_aux_pro": 33.314,
+    "Q_cef_3_50": 33.314,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 17089,
+    "phi_vc": 65.1
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 37007,
+    "Q_w_sto_unit": 37007,
+    "Q_w_sto_unit_report": 8772,
+    "P_ech_ecs": 54,
+    "P_circu_ecs": 118,
+    "Q_sto_fou_ch": 12992,
+    "phi_pertes": 115.9,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 28235,
+    "Q_rest_ecs": 8772,
+    "Q_cons": 0,
+    "W_aux_pro": 61.69870370370371,
+    "Q_cef_3_50": 61.69870370370371,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 12992,
+    "phi_vc": 115.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 28229,
+    "Q_w_sto_unit": 28229,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 55,
+    "P_circu_ecs": 177,
+    "Q_sto_fou_ch": 7909,
+    "phi_pertes": 110.8,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 28229,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 90.84605454545455,
+    "Q_cef_3_50": 90.84605454545455,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 7909,
+    "phi_vc": 110.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 9751,
+    "Q_w_sto_unit": 9751,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 42,
+    "P_circu_ecs": 150,
+    "Q_sto_fou_ch": 15393,
+    "phi_pertes": 109,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 9751,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 34.825,
+    "Q_cef_3_50": 34.825,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 15393,
+    "phi_vc": 109
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 94419,
+    "Q_w_sto_unit": 64000,
+    "Q_w_sto_unit_report": 17678,
+    "P_ech_ecs": 64,
+    "P_circu_ecs": 27,
+    "Q_sto_fou_ch": 28290,
+    "phi_pertes": 191.3,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 46322,
+    "Q_rest_ecs": 48097,
+    "Q_cons": 0,
+    "W_aux_pro": 19.54209375,
+    "Q_cef_3_50": 19.54209375,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 28290,
+    "phi_vc": 191.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 47237,
+    "Q_w_sto_unit": 47237,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 58,
+    "P_circu_ecs": 221,
+    "Q_sto_fou_ch": 436,
+    "phi_pertes": 217.9,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 47237,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 179.98925862068967,
+    "Q_cef_3_50": 179.98925862068967,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 436,
+    "phi_vc": 217.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 30850,
+    "Q_w_sto_unit": 24000,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 24,
+    "P_circu_ecs": 59,
+    "Q_sto_fou_ch": 7674,
+    "phi_pertes": 197.3,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 24000,
+    "Q_rest_ecs": 6850,
+    "Q_cons": 0,
+    "W_aux_pro": 59,
+    "Q_cef_3_50": 59,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 7674,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 82157,
+    "Q_w_sto_unit": 74000,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 74,
+    "P_circu_ecs": 72,
+    "Q_sto_fou_ch": 7750,
+    "phi_pertes": 93.7,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 74000,
+    "Q_rest_ecs": 8157,
+    "Q_cons": 0,
+    "W_aux_pro": 72,
+    "Q_cef_3_50": 72,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 7750,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 2083,
+    "Q_w_sto_unit": 2083,
+    "Q_w_sto_unit_report": 808,
+    "P_ech_ecs": 15,
+    "P_circu_ecs": 115,
+    "Q_sto_fou_ch": 10251,
+    "phi_pertes": 241.6,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 1275,
+    "Q_rest_ecs": 808,
+    "Q_cons": 0,
+    "W_aux_pro": 9.775,
+    "Q_cef_3_50": 9.775,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 10251,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 50274,
+    "Q_w_sto_unit": 44000,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 44,
+    "P_circu_ecs": 46,
+    "Q_sto_fou_ch": 7331,
+    "phi_pertes": 192.2,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 44000,
+    "Q_rest_ecs": 6274,
+    "Q_cons": 0,
+    "W_aux_pro": 46,
+    "Q_cef_3_50": 46,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 7331,
+    "phi_vc": 192.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 846,
+    "Q_w_sto_unit": 846,
+    "Q_w_sto_unit_report": 456,
+    "P_ech_ecs": 19,
+    "P_circu_ecs": 127,
+    "Q_sto_fou_ch": 17454,
+    "phi_pertes": 231,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 390,
+    "Q_rest_ecs": 456,
+    "Q_cons": 0,
+    "W_aux_pro": 2.606842105263158,
+    "Q_cef_3_50": 2.606842105263158,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 17454,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 6881,
+    "Q_w_sto_unit": 5000,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 5,
+    "P_circu_ecs": 135,
+    "Q_sto_fou_ch": 11862,
+    "phi_pertes": 124.6,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 5000,
+    "Q_rest_ecs": 1881,
+    "Q_cons": 0,
+    "W_aux_pro": 135,
+    "Q_cef_3_50": 135,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 11862,
+    "phi_vc": 124.6
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 18253,
+    "Q_w_sto_unit": 18253,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 30,
+    "P_circu_ecs": 213,
+    "Q_sto_fou_ch": 29427,
+    "phi_pertes": 77.1,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 18253,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 129.5963,
+    "Q_cef_3_50": 129.5963,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 29427,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 54464,
+    "Q_w_sto_unit": 54464,
+    "Q_w_sto_unit_report": 51010,
+    "P_ech_ecs": 64,
+    "P_circu_ecs": 121,
+    "Q_sto_fou_ch": 6318,
+    "phi_pertes": 40.7,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 3454,
+    "Q_rest_ecs": 51010,
+    "Q_cons": 0,
+    "W_aux_pro": 6.53021875,
+    "Q_cef_3_50": 6.53021875,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 6318,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 6380,
+    "Q_w_sto_unit": 6380,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 7,
+    "P_circu_ecs": 210,
+    "Q_sto_fou_ch": 29065,
+    "phi_pertes": 182,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 6380,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 191.4,
+    "Q_cef_3_50": 191.4,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 29065,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5785,
+    "Q_w_sto_unit": 5785,
+    "Q_w_sto_unit_report": 2996,
+    "P_ech_ecs": 68,
+    "P_circu_ecs": 221,
+    "Q_sto_fou_ch": 14792,
+    "phi_pertes": 170.8,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 2789,
+    "Q_rest_ecs": 2996,
+    "Q_cons": 0,
+    "W_aux_pro": 9.06425,
+    "Q_cef_3_50": 9.06425,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 14792,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 32884,
+    "Q_w_sto_unit": 32884,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 70,
+    "P_circu_ecs": 225,
+    "Q_sto_fou_ch": 18153,
+    "phi_pertes": 193.9,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 32884,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 105.69857142857143,
+    "Q_cef_3_50": 105.69857142857143,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 18153,
+    "phi_vc": 193.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 35567,
+    "Q_w_sto_unit": 35567,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 48,
+    "P_circu_ecs": 214,
+    "Q_sto_fou_ch": 24424,
+    "phi_pertes": 6.5,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 35567,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 158.56954166666668,
+    "Q_cef_3_50": 158.56954166666668,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 24424,
+    "phi_vc": 6.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 32199,
+    "Q_w_sto_unit": 30000,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 30,
+    "P_circu_ecs": 208,
+    "Q_sto_fou_ch": 6397,
+    "phi_pertes": 107.7,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 30000,
+    "Q_rest_ecs": 2199,
+    "Q_cons": 0,
+    "W_aux_pro": 208,
+    "Q_cef_3_50": 208,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 6397,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 10623,
+    "Q_w_sto_unit": 10623,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 31,
+    "P_circu_ecs": 26,
+    "Q_sto_fou_ch": 29747,
+    "phi_pertes": -19.3,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 10623,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 8.909612903225806,
+    "Q_cef_3_50": 8.909612903225806,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 29747,
+    "phi_vc": -19.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 36529,
+    "Q_w_sto_unit": 33000,
+    "Q_w_sto_unit_report": 13456,
+    "P_ech_ecs": 33,
+    "P_circu_ecs": 119,
+    "Q_sto_fou_ch": 27843,
+    "phi_pertes": 127.5,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 19544,
+    "Q_rest_ecs": 16985,
+    "Q_cons": 0,
+    "W_aux_pro": 70.47684848484849,
+    "Q_cef_3_50": 70.47684848484849,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 27843,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 29371,
+    "Q_w_sto_unit": 29371,
+    "Q_w_sto_unit_report": 1117,
+    "P_ech_ecs": 37,
+    "P_circu_ecs": 120,
+    "Q_sto_fou_ch": 25523,
+    "phi_pertes": 29.3,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 28254,
+    "Q_rest_ecs": 1117,
+    "Q_cons": 0,
+    "W_aux_pro": 91.63459459459459,
+    "Q_cef_3_50": 91.63459459459459,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 25523,
+    "phi_vc": 29.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 3526,
+    "Q_w_sto_unit": 3526,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 20,
+    "P_circu_ecs": 76,
+    "Q_sto_fou_ch": 9655,
+    "phi_pertes": -3.5,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 3526,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 13.3988,
+    "Q_cef_3_50": 13.3988,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 9655,
+    "phi_vc": -3.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 28292,
+    "Q_w_sto_unit": 26000,
+    "Q_w_sto_unit_report": 22510,
+    "P_ech_ecs": 26,
+    "P_circu_ecs": 212,
+    "Q_sto_fou_ch": 13952,
+    "phi_pertes": 98.3,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 3490,
+    "Q_rest_ecs": 24802,
+    "Q_cons": 0,
+    "W_aux_pro": 28.456923076923076,
+    "Q_cef_3_50": 28.456923076923076,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 13952,
+    "phi_vc": 98.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5327,
+    "Q_w_sto_unit": 5327,
+    "Q_w_sto_unit_report": 5196,
+    "P_ech_ecs": 54,
+    "P_circu_ecs": 198,
+    "Q_sto_fou_ch": 15642,
+    "phi_pertes": 65.8,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 131,
+    "Q_rest_ecs": 5196,
+    "Q_cons": 0,
+    "W_aux_pro": 0.48033333333333333,
+    "Q_cef_3_50": 0.48033333333333333,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 15642,
+    "phi_vc": 65.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 65151,
+    "Q_w_sto_unit": 65151,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 77,
+    "P_circu_ecs": 107,
+    "Q_sto_fou_ch": 16400,
+    "phi_pertes": 206.2,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 65151,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 90.5345064935065,
+    "Q_cef_3_50": 90.5345064935065,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 16400,
+    "phi_vc": 206.2
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 26053,
+    "Q_w_sto_unit": 26053,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 57,
+    "P_circu_ecs": 99,
+    "Q_sto_fou_ch": 25885,
+    "phi_pertes": 74.8,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 26053,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 45.249947368421054,
+    "Q_cef_3_50": 45.249947368421054,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 25885,
+    "phi_vc": 74.8
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 29042,
+    "Q_w_sto_unit": 29042,
+    "Q_w_sto_unit_report": 15088,
+    "P_ech_ecs": 52,
+    "P_circu_ecs": 225,
+    "Q_sto_fou_ch": 29201,
+    "phi_pertes": 92.3,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 13954,
+    "Q_rest_ecs": 15088,
+    "Q_cons": 0,
+    "W_aux_pro": 60.377884615384616,
+    "Q_cef_3_50": 60.377884615384616,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 29201,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 54473,
+    "Q_w_sto_unit": 39000,
+    "Q_w_sto_unit_report": 2553,
+    "P_ech_ecs": 39,
+    "P_circu_ecs": 32,
+    "Q_sto_fou_ch": 29721,
+    "phi_pertes": 207,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 36447,
+    "Q_rest_ecs": 18026,
+    "Q_cons": 0,
+    "W_aux_pro": 29.90523076923077,
+    "Q_cef_3_50": 29.90523076923077,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 29721,
+    "phi_vc": 207
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 25834,
+    "Q_w_sto_unit": 25834,
+    "Q_w_sto_unit_report": 17986,
+    "P_ech_ecs": 65,
+    "P_circu_ecs": 115,
+    "Q_sto_fou_ch": 17777,
+    "phi_pertes": 48,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 7848,
+    "Q_rest_ecs": 17986,
+    "Q_cons": 0,
+    "W_aux_pro": 13.884923076923076,
+    "Q_cef_3_50": 13.884923076923076,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 17777,
+    "phi_vc": 48
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5449,
+    "Q_w_sto_unit": 5449,
+    "Q_w_sto_unit_report": 2364,
+    "P_ech_ecs": 33,
+    "P_circu_ecs": 238,
+    "Q_sto_fou_ch": 27056,
+    "phi_pertes": -15.9,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 3085,
+    "Q_rest_ecs": 2364,
+    "Q_cons": 0,
+    "W_aux_pro": 22.24939393939394,
+    "Q_cef_3_50": 22.24939393939394,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 27056,
+    "phi_vc": -15.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5696,
+    "Q_w_sto_unit": 5696,
+    "Q_w_sto_unit_report": 2927,
+    "P_ech_ecs": 11,
+    "P_circu_ecs": 75,
+    "Q_sto_fou_ch": 2887,
+    "phi_pertes": 212,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 2769,
+    "Q_rest_ecs": 2927,
+    "Q_cons": 0,
+    "W_aux_pro": 18.879545454545454,
+    "Q_cef_3_50": 18.879545454545454,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 2887,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 44867,
+    "Q_w_sto_unit": 44867,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 70,
+    "P_circu_ecs": 35,
+    "Q_sto_fou_ch": 22728,
+    "phi_pertes": 205.9,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 44867,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 22.4335,
+    "Q_cef_3_50": 22.4335,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 22728,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 1290,
+    "Q_w_sto_unit": 1290,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 33,
+    "P_circu_ecs": 198,
+    "Q_sto_fou_ch": 23890,
+    "phi_pertes": 175.3,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 1290,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 7.74,
+    "Q_cef_3_50": 7.74,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 23890,
+    "phi_vc": 175.3
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 12054,
+    "Q_w_sto_unit": 12054,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 57,
+    "P_circu_ecs": 83,
+    "Q_sto_fou_ch": 18806,
+    "phi_pertes": 11.6,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 12054,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 17.552315789473685,
+    "Q_cef_3_50": 17.552315789473685,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 18806,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5369,
+    "Q_w_sto_unit": 5369,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 18,
+    "P_circu_ecs": 21,
+    "Q_sto_fou_ch": 2074,
+    "phi_pertes": 26.7,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 5369,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 6.263833333333333,
+    "Q_cef_3_50": 6.263833333333333,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 2074,
+    "phi_vc": 26.7
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 52909,
+    "Q_w_sto_unit": 52909,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 53,
+    "P_circu_ecs": 20,
+    "Q_sto_fou_ch": 7926,
+    "phi_pertes": 158.4,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 52909,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 19.96566037735849,
+    "Q_cef_3_50": 19.96566037735849,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 7926,
+    "phi_vc": 158.4
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 31017,
+    "Q_w_sto_unit": 31017,
+    "Q_w_sto_unit_report": 27604,
+    "P_ech_ecs": 50,
+    "P_circu_ecs": 1,
+    "Q_sto_fou_ch": 12706,
+    "phi_pertes": -12.9,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 3413,
+    "Q_rest_ecs": 27604,
+    "Q_cons": 0,
+    "W_aux_pro": 0.06826,
+    "Q_cef_3_50": 0.06826,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 12706,
+    "phi_vc": -12.9
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 25351,
+    "Q_w_sto_unit": 25351,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 35,
+    "P_circu_ecs": 157,
+    "Q_sto_fou_ch": 28100,
+    "phi_pertes": 9.5,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 25351,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 113.71734285714285,
+    "Q_cef_3_50": 113.71734285714285,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 28100,
+    "phi_vc": 9.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 3043,
+    "Q_w_sto_unit": 3043,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 9,
+    "P_circu_ecs": 154,
+    "Q_sto_fou_ch": 8093,
+    "phi_pertes": 52.6,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 3043,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 52.06911111111111,
+    "Q_cef_3_50": 52.06911111111111,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 8093,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 15576,
+    "Q_w_sto_unit": 11000,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 11,
+    "P_circu_ecs": 157,
+    "Q_sto_fou_ch": 15248,
+    "phi_pertes": -2.2,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 11000,
+    "Q_rest_ecs": 4576,
+    "Q_cons": 0,
+    "W_aux_pro": 157,
+    "Q_cef_3_50": 157,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 15248,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 5986,
+    "Q_w_sto_unit": 5986,
+    "Q_w_sto_unit_report": 5967,
+    "P_ech_ecs": 69,
+    "P_circu_ecs": 46,
+    "Q_sto_fou_ch": 22096,
+    "phi_pertes": 183.2,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 19,
+    "Q_rest_ecs": 5967,
+    "Q_cons": 0,
+    "W_aux_pro": 0.012666666666666666,
+    "Q_cef_3_50": 0.012666666666666666,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 22096,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 728,
+    "Q_w_sto_unit": 728,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 12,
+    "P_circu_ecs": 31,
+    "Q_sto_fou_ch": 5749,
+    "phi_pertes": 76.5,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 728,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 1.8806666666666667,
+    "Q_cef_3_50": 1.8806666666666667,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 5749,
+    "phi_vc": 76.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 2007,
+    "Q_w_sto_unit": 2007,
+    "Q_w_sto_unit_report": 343,
+    "P_ech_ecs": 24,
+    "P_circu_ecs": 174,
+    "Q_sto_fou_ch": 21203,
+    "phi_pertes": 160.5,
+    "Id_pos_gen": 0
+   },
+   "expect": {
+    "Q_fou_ecs": 1664,
+    "Q_rest_ecs": 343,
+    "Q_cons": 0,
+    "W_aux_pro": 12.064,
+    "Q_cef_3_50": 12.064,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 21203,
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Q_req_ecs": 9967,
+    "Q_w_sto_unit": 9967,
+    "Q_w_sto_unit_report": 0,
+    "P_ech_ecs": 16,
+    "P_circu_ecs": 169,
+    "Q_sto_fou_ch": 18146,
+    "phi_pertes": 178.8,
+    "Id_pos_gen": 1
+   },
+   "expect": {
+    "Q_fou_ecs": 9967,
+    "Q_rest_ecs": 0,
+    "Q_cons": 0,
+    "W_aux_pro": 105.2764375,
+    "Q_cef_3_50": 105.2764375,
+    "Q_cef_1_50": 0,
+    "Q_fou_ch": 18146,
+    "phi_vc": 178.8
+   },
+   "intermediate": {}
+  }
+ ]
+}

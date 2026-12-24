@@ -1,0 +1,159 @@
+id: hot-water-needs-of-other-uses
+title: Hot water that an office, hotel, school or shop needs in one hour
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.6.3.1 to 9.6.3.5.1, for all uses but homes
+  sheet: 9.6 C_EIN_besoins_ECS
+summary: >
+  In every building that is not a home, the method assumes a fixed amount of water at 40 °C per week for each square metre of floor. The amount depends on the use: little in an office, much in a hotel or a changing room.
+  Economical taps and showers reduce it, and a timetable spreads it over the hours of the week. This component returns the water drawn in one hour and the heat needed to warm it from the temperature of the cold water to 40 °C. Losses of pipes, tanks and heaters are not included.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per group and per hour. The weekly volumes do not change during the year; ah holds the correction of each week. It is the counterpart of hot-water-needs, which does the same for homes: a group has one of the two, and the results have the same names.
+  A zone has one use (p. 57). The night part and the day part of a hotel or of a health building are two uses, so two zones, each with its own groups and its own amount.
+  An emitter here is what the text calls an equivalent emitter (p. 1045): all the taps, showers and baths of the group that one hot water system supplies.
+  A new building without hot water still has this need if its use is on the list of sheet 9.24 (p. 1294), which leaves out extensions. See default-hot-water-of-a-building, which gives the heaters, and its reading other-uses for the buildings that are not on the list.
+  ah comes from zone-schedules, which takes it from the workbook of conventional scenarios to which p. 1409 refers, with one sheet per use. The workbook repeats the weekly amount.
+  Three readings of hot-water-needs hold here too, occupancy-indicator, factors-or-indicators and altitude-of-the-cold-water: do not stop the water in hours without occupants, nor in school holidays for which the workbook has some (see also hot-water-while-the-circuit-stops of zone-schedules), take the numbers of the workbook as they are, and correct the cold water for the altitude.
+  The areas that the emitters serve make up the whole group, so rooms without taps count too.
+  Heat recovery from waste water starts from V_uw_em. See grey-water-recovery.
+
+indexes:
+  emitter: 'an equivalent hot water emitter: all the draw-off points of the group on one hot water system'
+
+constants:
+  rho_w: { unit: kg/L, value: '1', table: '276', page: 1052, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '276', page: 1052, meaning: specific heat of water }
+  theta_uw: { unit: degC, value: '40', table: '276', page: 1052, meaning: temperature of the mixed water at the tap }
+  a_16_workbook: { unit: L/m**2, value: '4.7', section: 'workbook of 29 April 2026, sheet RES_2RJ-6J7, row 120', page: 1409, meaning: 'the amount for use 16 in the workbook. See the reading restaurant-open-six-days. The name is ours' }
+
+tables:
+  T277_a:
+    unit: L/m**2
+    by: [Usage_number]
+    table: '277'
+    page: '1053, 1054'
+    meaning: 'water at 40 °C per week and per m² of useful floor area'
+    values: { '3': '1.25', '4': '0.2', '5': '0.2', '6': '0.2', '7': '0.2', '8': '22.873', '9': '18.98', '10': '5.694', '11': '4.76', '12': '0.714', '13': '19.5', '14': '2.2', '15': '5.3', '16': '19.5', '17': '0.24', '18': '79', '19': '2.8', '20': '1.68', '21': '25.2', '22': '0.24', '23': '0.24', '24': '0.24', '25': '13.2', '26': '4.5', '27': '9.8', '28': '33.9' }
+
+inputs:
+  Usage_number: { unit: choice, one_of: ['3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, by its number in Table 4 (p. 57): 3 offices, 4 to 7 teaching and libraries, 8 to 11 hotels (8 and 9 nights, 10 and 11 days), 12 nurseries, 13 to 16 restaurants, 17 shops, 18 changing rooms, 19 to 21 health, 22 airport terminals, 23 and 24 industry and crafts, 25 and 28 sports, 26 and 27 school restaurants. Homes are 1 and 2: see hot-water-needs' }
+  A_gr: { unit: m**2, meaning: 'useful floor area of the group, halls and stairs included (Table 276, p. 1050)' }
+  Rat_eme: { unit: '1', per: emitter, meaning: 'share of that area which the emitter serves. The shares of a group add up to 1 (Eq. 1673, p. 1046)' }
+  Nu_em: { unit: m**2, per: emitter, meaning: 'number of units that the emitter serves, as entered: the m² of useful floor area (Table 277). It should be the share of the emitter times the area of the group, A_gr_em. See the readings what-is-counted and entered-or-calculated' }
+  corr_e: { unit: '1', per: emitter, from: hot-water-taps, meaning: 'correction for the taps, showers and baths (Eq. 1678, p. 1048). Below 1 they save water, above 1 they use more' }
+  ah: { unit: '1', from: zone-schedules, meaning: 'share of the hot water of an ordinary week that is drawn in this hour (Eq. 46, p. 62)' }
+  theta_cw: { unit: degC, from: outdoor-climate, meaning: 'temperature of the cold water in this hour, from the weather. The text sets no bound. Above 40 °C the need would be negative' }
+
+equations:
+  A_gr_em: { unit: m**2, per: emitter, eq: '1682', page: 1055, is: Rat_eme * A_gr, meaning: 'useful floor area that the emitter serves. Eq. 1674 (p. 1046) prints the same' }
+  a: { unit: L/m**2, basis: 'Table 277, pp. 1053 and 1054', is: 'T277_a[Usage_number]', meaning: 'water at 40 °C per unit and per week. For use 16 see the reading restaurant-open-six-days. It is the same for all emitters of a zone (p. 1055)' }
+  V_uw_hebdo: { unit: L, per: emitter, eq: '1691', page: 1056, is: a * Nu_em, meaning: 'water at 40 °C per week, before the correction' }
+  V_uw_hebdo_corr: { unit: L, per: emitter, eq: '1692', page: 1057, is: V_uw_hebdo * corr_e, meaning: water at 40 °C per week }
+  V_uw_em: { unit: L, per: emitter, eq: '1681', page: 1053, is: V_uw_hebdo_corr * ah, meaning: 'water at 40 °C drawn in this hour. Eq. 1681 is a × ah × Nu, and the page adds that §9.6.3.3 corrects these' }
+  Q_w_em: { unit: Wh, per: emitter, eq: '1680, 1693', page: '1053, 1057', is: rho_w * c_w * V_uw_em * (theta_uw - theta_cw), meaning: heat needed for that water }
+  Q_w_gr: { unit: Wh, eq: '1693', page: 1057, is: 'rho_w * c_w * (sum_over(emitter, V_uw_hebdo_corr) * ah) * (theta_uw - theta_cw)', meaning: 'the same for the whole group. The number 1693 covers both formulas' }
+  Q_w_bruts_gr: { unit: Wh, eq: '1694', page: 1057, is: 'rho_w * c_w * (sum_over(emitter, V_uw_hebdo) * ah) * (theta_uw - theta_cw)', meaning: 'the same without the correction. The sheet calls it an indicator for information only, but Eq. 2927 (p. 1585) uses it to limit the cold from a heat pump water heater, and the monthly needs start from it (p. 1366)' }
+
+outputs: [A_gr_em, V_uw_hebdo, V_uw_hebdo_corr, V_uw_em, Q_w_em, Q_w_gr, Q_w_bruts_gr]
+
+readings:
+  restaurant-open-six-days:
+    kind: contradiction
+    question: How much hot water does a restaurant with two meals a day on six days need?
+    where: Table 277, use 16, p. 1054, and the summary on p. 25, against p. 1055 and the workbook of 29 April 2026, sheet RES_2RJ-6J7, row 120
+    options:
+      as-in-the-table:
+        says: 19.5 litres per m² and per week, as p. 1054 and p. 25 print. That is four times as much.
+        effect: as-printed
+      as-in-the-workbook:
+        says: 4.7 litres, as the workbook prints.
+        sets:
+          a: "a_16_workbook if Usage_number == '16' else T277_a[Usage_number]"
+    chosen: as-in-the-workbook
+    because: >
+      Page 1055 says that this amount is fixed in the conventional scenarios, and p. 1409 names the workbook as those scenarios. For all 25 other uses the workbook and the table have the same number. A restaurant with the same meals on seven days needs 5.3 litres, and six sevenths of that is 4.5. 19.5 is the number of use 13, a restaurant that is open 18 hours a day, so it looks like a slip of copying.
+      Against it, the method itself prints 19.5 twice.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: as-in-the-table
+      against: 'Table 277 (p. 1054) and the summary on p. 25 both print 19.5.'
+  what-is-counted:
+    kind: contradiction
+    question: Is the water counted per square metre, or per bedroom or other piece of equipment?
+    where: Page 19 against Table 277, pp. 1053 and 1054
+    options:
+      floor-area:
+        says: Per square metre of useful floor area.
+      equipment:
+        says: By the number of pieces of equipment, such as the bedrooms of a hotel. No amount per bedroom is printed.
+        effect: not-calculated
+    chosen: floor-area
+    because: Table 277 names the m² as the unit for every one of these uses. The summary on pp. 24 to 26 has litres per m² above its column, and the workbook has the m² as its unit too, although a note beside the number for airport terminals says per occupant. Against it, p. 19 says that these needs depend on a number of items, and names the bedrooms of a hotel as an example. Its sentence on needs per unit of area stands in the part on homes. No table gives an amount per bedroom.
+    in_2012: The table of scenarios counts litres per bedroom for hotels, so the sentence on p. 19 looks like a remnant.
+    status: The table settles it.
+  entered-or-calculated:
+    kind: wording
+    question: Does the user enter the number of square metres that an emitter serves, or does it follow from the area of the group?
+    where: '§9.6.3.2.2.1, p. 1055, and Table 276, p. 1050, against Eq. 1682, p. 1055'
+    options:
+      entered:
+        says: It is entered for each emitter.
+      from-the-group:
+        says: It is the area of the group times the share of the emitter. Pass A_gr_em as Nu_em.
+        effect: elsewhere
+        in: caller
+    chosen: entered
+    because: Page 1055 says so, and Table 276 lists the number beside the share of the area as something of its own. Against it, its unit is the m² of useful area, and Eq. 1682 gives that same area. So an entry that differs is a mistake of the user. Page 1045 asks for an error message if the areas served do not add up to that of the group. The domain checks that for the shares, and not for the units entered.
+    status: The text settles it. Both are the same if the entry is right.
+  weekly-total-of-the-key:
+    kind: contradiction
+    question: Must the hourly shares of a week be scaled so that they add up to 1?
+    where: Eq. 46, p. 62, and §9.6.3.4, p. 1057, against the workbook of 29 April 2026, one sheet per use
+    options:
+      as-given:
+        says: Use the values of the workbook as they are.
+      scaled:
+        says: Divide each value by the total of its week before passing it on.
+        effect: elsewhere
+        in: caller
+    chosen: as-given
+    because: The text spreads the weekly volume with them, so one expects a total of 1. For most uses it is 1. The totals of the others go from 0.9972 (use 7) to 1.002 (use 8). Nothing in the text asks for a correction, and homes have such totals too.
+    status: No official answer known. The difference is at most 0.3 %.
+
+domain:
+  - { require: A_gr >= 0, because: an area is not negative. Table 276 allows 0 }
+  - { require: Rat_eme >= 0, per: emitter, because: 'a share is not negative. Table 276 allows 0' }
+  - { require: 'abs(sum_over(emitter, Rat_eme) - 1) <= 1 / 900', because: 'Page 1045 asks for an error message when the areas served do not add up to that of the group. The margin is ours, the same as in hot-water-needs' }
+  - { require: Nu_em >= 0, per: emitter, because: 'a number of units is not negative. Table 276 allows 0' }
+  - { require: corr_e >= 0, per: emitter, because: a volume of water is not negative }
+  - { require: ah >= 0, because: 'a share of the water is not negative' }
+
+properties:
+  - name: the need of the group is that of its emitters
+    zero: Q_w_gr - sum_over(emitter, Q_w_em)
+  - name: the emitters share out the whole area
+    when: sum_over(emitter, Rat_eme) == 1
+    zero: sum_over(emitter, A_gr_em) - A_gr
+  - name: the savings of each emitter explain the difference between the two needs of the group
+    zero: Q_w_bruts_gr - Q_w_gr - sum_over(emitter, V_uw_hebdo - V_uw_hebdo_corr) * ah * rho_w * c_w * (theta_uw - theta_cw)
+  - name: no heat is needed for cold water of 40 °C
+    when: theta_cw == theta_uw
+    true: Q_w_gr == 0 and Q_w_bruts_gr == 0
+  - name: the area of the group gives the areas served, and not the water
+    scale: { by: '2', of: [A_gr], grows: [A_gr_em] }
+  - name: twice the units take twice the water
+    scale: { by: '2', of: [Nu_em], grows: [V_uw_hebdo, V_uw_hebdo_corr, V_uw_em, Q_w_em, Q_w_gr, Q_w_bruts_gr] }
+  - name: taps that let through twice as much double the corrected values only
+    scale: { by: '2', of: [corr_e], grows: [V_uw_hebdo_corr, V_uw_em, Q_w_em, Q_w_gr] }
+  - name: the timetable changes the hour and not the week
+    scale: { by: '2', of: [ah], grows: [V_uw_em, Q_w_em, Q_w_gr, Q_w_bruts_gr] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed.

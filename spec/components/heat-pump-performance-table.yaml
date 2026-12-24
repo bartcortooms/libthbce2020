@@ -1,6 +1,6 @@
 id: heat-pump-performance-table
 title: Performance of an electric heat pump at full load, for all pairs of temperatures
-version: 0.1.7
+version: 0.1.8
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -20,6 +20,7 @@ how_to_use: >
   to room air, ground water to water and to room air, brine (water with antifreeze, from probes in the ground) to water, a water loop to room air, refrigerant pipes in the soil to water or to soil, and extracted air to the fresh air that is blown in. For hot water: outdoor air, extracted air, ambient air, ground water, brine and soil. It also has the two heat pumps around a tank with a cold reserve (sheet 16.21): store-co2, a CO2 heat pump on outdoor air, and store-water, which takes heat from the cold water of the tank.
   The kind heating-solar-loop is a heat pump on unglazed solar collectors that only heats rooms (sheet 16.10, pp. 1560 to 1562). One that makes hot water has solar-heat-pump-performance-table.
   A machine for heating and hot water has the same source in both runs (Table 148, p. 760). A machine from extracted air to fresh air (heating-extract-to-air) stands in the ventilation unit of a home. If that unit also has a heat exchanger that works while it heats, or mixes in room air or outdoor air, enter it as heating-air with the results of heat-pump-of-a-ventilation-unit (pp. 1705 to 1708). An exchanger that the air passes by while the unit heats does not count (p. 1706). The tables for cooling are in cooling-machine-performance-table and cooling-machine-on-water-table.
+  A machine that heats and cools the air of the rooms and warms a tank (Sys_thermo_ts = 5, Table 149, p. 761) has heating-air and dhw-outdoor here, and its cooling in cooling-machine-performance-table for the air of the rooms. Sheet 16.3 (Eq. 2570, p. 1429) gives this number to the units Aldes T.One AquaAir and Hitachi Triple C and changes nothing else. They serve one group of a home, and the electric element in their tank is a backup of its own (joule-generator).
   A list holds one value for each row of the printed table, in any order. Column 1 is the coldest source: −15, −7, 2, 7 and 20 °C for heating, −7, 2, 7, 20 and 35 °C for hot water from outdoor air and for store-co2,
   and 5, 10, 15, 20, 25 and 30 °C for hot water from extracted and ambient air. Heating from extracted air has the first five of these. Table T_amont has them all, also those of water and soil. The numbers of rows and columns are those of the page. Most tables have five columns, those of ground water and soil four, and those of hot water from extracted and ambient air and of store-water six (table N_amont). The outputs for a column that a table does not have are 0: do not use them as a COP or as a power. The next step finds the values of each hour by linear interpolation between four cells (p. 756). It is not done here.
   The links to heat-pump-water-heater-data hold for a heat pump water heater that was tested as a whole. For any other machine or tank, enter these inputs.
@@ -566,6 +567,38 @@ equations:
 outputs: [COP_pivot, Pabs_pivot, COP_util_1, COP_util_2, COP_util_3, COP_util_4, COP_util_5, COP_util_6, Pabs_util_1, Pabs_util_2, Pabs_util_3, Pabs_util_4, Pabs_util_5, Pabs_util_6]
 
 readings:
+  three-services-without-cooling:
+    kind: gap
+    question: How is a machine of sheet 16.3 entered that was bought without cooling?
+    where: '« en option », p. 1429, with Tables 148 and 149, pp. 760 and 761'
+    options:
+      double-service:
+        says: As a machine for heating and hot water, number 5 of Table 148. Its tables are the same, heating-air and dhw-outdoor, and it has none for cooling.
+      triple-service:
+        says: As one for three services all the same. Enter a table for cooling, and the group as cooled if its emitters can cool.
+        effect: elsewhere
+        in: caller
+    chosen: double-service
+    because: >
+      Page 1429 calls cooling an option and then gives only the number for three services. Table 148 has the same machine without cooling under the same number 5, « PAC air extérieur/ air avec production ECS ». The sheet has no formula of its own, so nothing is lost.
+      Against it, Eq. 2570 names no other case.
+    status: No official answer known. Two judges who saw only the pages chose this apart from each other, 80 and 63 % sure.
+  fans-of-the-indoor-units:
+    kind: contradiction
+    question: Where does the electricity of the fans in the indoor units count, for a machine that gives heat or cold to the air of the rooms?
+    where: 'Pabs, p. 758, and the units of sheet 16.3, p. 1429, with pp. 908, 912 and 913, against pp. 507 and 524'
+    options:
+      in-the-machine:
+        says: In the power that the machine absorbs, with all its indoor units. Enter Pabs with them, and no local fans for the emitters. A unit that blows through ducts has only the part for its exchangers in Pabs. Enter the part for the ducts as local fans.
+      in-the-emitters:
+        says: As local fans of the emitters, in fans-of-the-emitters. Enter Pabs without them.
+        effect: elsewhere
+        in: caller
+    chosen: in-the-machine
+    because: >
+      Page 758 puts all or a part of the fans at the evaporator and the condenser in Pabs, « selon le type de machine ». Page 908, on air heat pumps with a gas engine, says what holds for the electric ones: by convention their auxiliaries hold those of all connected indoor units and of the outdoor unit. Page 912 says the same of machines from air to air without ducts, and of those with ducts that the power holds only what the exchangers need. The rest counts on the side of the use (p. 913). Entered as local fans too, the fans would count twice.
+      Against it, the sheet on emitters has local fans for units « gainés ou carrossés » like fan coils (p. 524), and asks for their power (p. 507). Page 913 puts the part of the ducts in the air distribution network. To enter it as local fans is ours, because a unit without a network of its own has no other place for it.
+    status: No official answer known. Two judges who saw only the pages chose this apart from each other, 80 and 88 % sure.
   nominal-power-at-7-degrees:
     kind: gap
     question: Which power is compared with 100 kW?

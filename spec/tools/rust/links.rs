@@ -101,6 +101,8 @@ pub struct World {
     pub month: (i64, i64), pub nine: i64,
     /// Every input that came with the call, and every first value that has only a name, if this is asked: its first value, and whether it changed.
     pub given: Option<std::collections::BTreeMap<String, (Val, bool)>>,
+    /// Every calculation in its sequence, if this is asked: the hour, the component and its tag.
+    pub calls: Option<Vec<(i64, &'static str, &'static str)>>,
     /// The values of the data that a calculation took.
     taken: std::cell::RefCell<HashSet<(String, &'static str)>>,
 }
@@ -128,7 +130,7 @@ impl World {
         World {
             parts: all.iter().map(|c| (c.name, *c)).collect(), data, slots: vec![], ids: HashMap::new(), plans: HashMap::new(), changed: vec![], slow: all.iter().filter(|c| c.often != "hour").map(|c| c.name).collect(),
             watched: all.iter().flat_map(|c| c.inputs).filter(|i| !i.window.is_empty() || i.step == "day").flat_map(|i| i.from).map(|l| l.to_string()).collect(),
-            order: 0, h: 0, options: HashMap::new(), reached: None, hourly: HashMap::new(), members: HashMap::new(), own: HashMap::new(), first: HashMap::new(), groups: vec![], month: (0, 0), nine: 0, given: None, taken: Default::default(),
+            order: 0, h: 0, options: HashMap::new(), reached: None, hourly: HashMap::new(), members: HashMap::new(), own: HashMap::new(), first: HashMap::new(), groups: vec![], month: (0, 0), nine: 0, given: None, calls: None, taken: Default::default(),
         }
     }
     fn id(&mut self, key: &str) -> usize {
@@ -155,6 +157,8 @@ impl World {
         let (usage, own) = tag.split_once('/').unwrap_or((tag, tag));
         let tags = |usage: &str, tag: &str| if run == "same" { if runs.contains(&own) { vec![join(usage, own), own.into()] } else { vec![] } }
             else if runs.contains(&run) { vec![join(usage, run), run.into()] }
+            // without runs of its own a source can have a calculation for each service
+            else if runs.is_empty() && ["heating", "cooling", "hot-water"].contains(&run) { vec![join(usage, run), run.into(), tag.into(), usage.into(), String::new()] }
             else { vec![tag.into(), usage.into(), String::new()] };
         // what this is part of, and for a link between a tank and its loop the loop too
         let whole = self.whole(usage).or_else(|| if words.contains(&LOOP) { self.loop_of(usage) } else { None });
@@ -364,6 +368,7 @@ impl World {
     pub fn run(&mut self, name: &'static str, tag: &'static str, given: Given) -> Go<()> {
         let result = self.ask(name, tag, given)?;
         self.order += 1;
+        if let Some(calls) = &mut self.calls { calls.push((self.h, name, tag)); }
         for (id, v) in self.plans[&(name, tag)].outs.clone().into_iter().zip(result) { self.put(id, v); }
         Ok(())
     }
@@ -400,6 +405,20 @@ impl World {
         let mut all: Vec<String> = self.plans.iter().flat_map(|((c, tag), p)| self.parts[c].inputs.iter().zip(&p.sources).map(move |(i, s)| (address(c, tag, i.name), ids(s))))
             .filter(|(_, l)| !l.is_empty()).map(|(k, l)| format!("{k} <- {}", l.iter().map(|n| &self.slots[*n].key[..]).collect::<Vec<_>>().join(" "))).collect();
         all.sort();
+        all
+    }
+    /// The inputs that take a result of an earlier hour, day or run by their fields: input, `<-` and the addresses.
+    pub fn earlier_sources(&self) -> Vec<String> {
+        fn keys(w: &World, s: &Source) -> Vec<String> { match s { Source::Before(l, _) => l.iter().map(|n| w.slots[*n].key.clone()).collect(), Source::DayBefore(n) | Source::Times(n) => vec![w.slots[*n].key.clone()], Source::LastRun(l) => l.iter().filter(|k| w.ids.contains_key(*k)).cloned().collect(), Source::Groups(l) => l.iter().flat_map(|s| keys(w, s)).collect(), _ => vec![] } }
+        let mut all: Vec<String> = self.plans.iter().flat_map(|((c, tag), p)| self.parts[c].inputs.iter().zip(&p.sources).map(move |(i, s)| (address(c, tag, i.name), keys(self, s))))
+            .filter(|(_, l)| !l.is_empty()).map(|(k, l)| format!("{k} <- {}", l.join(" "))).collect();
+        all.sort();
+        all
+    }
+    /// The inputs that take a value of the data, with the value.
+    pub fn data_taken(&self) -> Vec<(String, Val)> {
+        let mut all: Vec<(String, Val)> = self.plans.iter().flat_map(|((c, tag), p)| self.parts[c].inputs.iter().zip(&p.sources).filter_map(move |(i, s)| match s { Source::Fixed(v) => Some((address(c, tag, i.name), v.clone())), _ => None })).collect();
+        all.sort_by(|a, b| a.0.cmp(&b.0));
         all
     }
     /// The address of every result so far.

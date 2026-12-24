@@ -48,8 +48,8 @@ inputs:
   psi: { unit: '1', meaning: 'azimuth of the sun in radians: 0 in the south, negative in the morning (east), positive in the afternoon (west). A full turn more or less is the same direction. See the readings azimuth-or-hour-angle and range-of-the-azimuths' }
   T_eciel: { unit: degC, from: outdoor-climate, meaning: 'temperature of the sky. See the reading unit-of-the-sky-temperature. Whether it follows the altitude is a reading of outdoor-climate' }
   T_e: { unit: degC, from: outdoor-climate, meaning: 'outdoor air temperature at the site, after the altitude correction of p. 31' }
-  alpha: { unit: '1', meaning: 'direction that the surface faces, in degrees: 0 south, 90 west, 180 north, 270 or −90 east. A horizontal surface has none, and any value within the domain gives the same irradiances. Unlike the sun, it is given in degrees' }
-  beta: { unit: '1', meaning: 'slope in degrees: 0 faces up, 90 is vertical, 180 faces down' }
+  alpha: { unit: '1', from: thermal-bridge-without-a-direction, only_with: bridge-without-a-direction, meaning: 'direction that the surface faces, in degrees: 0 south, 90 west, 180 north, 270 or −90 east. A horizontal surface has none, and any value within the domain gives the same irradiances. Unlike the sun, it is given in degrees' }
+  beta: { unit: '1', from: thermal-bridge-without-a-direction, only_with: bridge-without-a-direction, meaning: 'slope in degrees: 0 faces up, 90 is vertical, 180 faces down' }
   alb: { unit: '1', meaning: 'share of the sunlight that the ground reflects. Table 2 (p. 35) gives the conventional value 0.2' }
   alb_ecl: { unit: '1', meaning: 'the same for visible light, also 0.2 by convention' }
 

@@ -1,0 +1,197 @@
+id: refrigeration-heat
+title: Heat that refrigeration gives to a tank in one hour
+version: 0.1.2
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.24.4 (pp. 1843 and 1845) and 16.24.4.3, steps E3, E4, C2 and C3, pp. 1848 to 1854'
+  sheet: 16.24 C_GEN_Récupération_de_chaleur_sur_installations_frigorifiques_RIDEL_Energy
+  previous:
+    text: Annex to the arrêté on this system for Th-BCE 2012 (NOR LOGL2026871A), 21 pages
+    edition: d9d262d4c70df0aaa02542127a655377b89670db1084ce14df7b9ffe5123f849
+    pages: pages of the PDF
+summary: >
+  The machines that keep food cold or frozen give off heat in their condensers. How much depends on the hour and the month: less at night, when nobody opens the cold rooms, and less in winter.
+  This component says how much heat the tank asks for, how much the machines have in this hour, and how much of it goes into the tank. What the tank does not ask goes outdoors.
+how_often: { is: hour }
+how_to_use: >
+  Run it twice per hour: hot-water after the draws for the hot water tank, and heating after the rooms have taken their heat. The second run gets what the first one left. refrigeration-tank-draw describes the hour.
+  Enter the power of the condensers of all machines that are connected to the tank, those that cool (above 0 °C) and those that freeze (below 0 °C) apart. The electricity of these machines is counted nowhere. See the reading electricity-of-the-refrigeration.
+
+constants:
+  rho_w: { unit: kg/L, value: '1', table: '423', page: 1840, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '423', page: 1840, meaning: specific heat of water }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step. The sheet adds powers in W and energies in Wh }
+  W_per_kW: { unit: W/kW, value: '1000', basis: 'The step mixes kW with W and Wh. See the reading kilowatts-and-watt-hours', meaning: turns kilowatts into watts }
+  theta_cons_sto: { unit: degC, value: '60', table: '423', page: 1840, meaning: 'temperature to which the tank is warmed, printed Tcons_sto' }
+
+tables:
+  Mod_fr_pos_h: { unit: '1', by: [numero_heure], table: 'without a number, 16.24.4', page: 1843, meaning: 'part of the power of the machines that cool, by the hour of the clock', values: { '0': '0.2', '1': '0.2', '2': '0.2', '3': '0.2', '4': '0.2', '5': '0.4', '6': '0.4', '7': '0.7', '8': '0.8', '9': '1', '10': '1', '11': '1', '12': '1', '13': '1', '14': '1', '15': '0.9', '16': '0.8', '17': '0.7', '18': '0.6', '19': '0.5', '20': '0.4', '21': '0.2', '22': '0.2', '23': '0.2' } }
+  Mod_fr_neg_h: { unit: '1', by: [numero_heure], table: 'without a number, 16.24.4', page: 1843, meaning: 'the same for the machines that freeze', values: { '0': '0.5', '1': '0.5', '2': '0.5', '3': '0.5', '4': '0.5', '5': '0.6', '6': '0.6', '7': '0.7', '8': '0.8', '9': '0.8', '10': '0.9', '11': '1', '12': '1', '13': '1', '14': '1', '15': '1', '16': '1', '17': '0.9', '18': '0.9', '19': '0.8', '20': '0.7', '21': '0.6', '22': '0.5', '23': '0.5' } }
+  Mod_fr_m: { unit: '1', by: [IMOIS], table: 'without a number, 16.24.4', page: 1845, meaning: 'part of the power of all machines, by the month', values: { '1': '0.7', '2': '0.7', '3': '0.7', '4': '0.8', '5': '0.9', '6': '1', '7': '1', '8': '1', '9': '0.9', '10': '0.8', '11': '0.7', '12': '0.7' } }
+
+inputs:
+  usage: { unit: choice, one_of: [hot-water, heating], meaning: 'the run for which it is calculated' }
+  P_cond_fr_pos: { unit: kW, meaning: 'power of the condensers of all machines that cool to temperatures above 0 °C and are connected to the tank (Table 424, p. 1841). 0 if there are none' }
+  P_cond_fr_neg: { unit: kW, meaning: 'the same for the machines that freeze' }
+  Hleg: { unit: h, from: legal-time, meaning: 'legal time at the end of the hour, 0 to 23. Only an option of the reading start-or-end-of-the-hour uses it' }
+  Hleg_deb: { unit: h, from: legal-time, meaning: 'legal time at the start of the hour, 0 to 23, printed Hleg (Table 424, p. 1840). See that reading' }
+  IMOIS: { unit: '1', from: legal-time, meaning: 'month of the calendar, 1 to 12 (Table 424, p. 1840)' }
+  Fonct_Systeme: { unit: choice, one_of: [hot-water, hot-water-and-heating], meaning: 'what the system does (Table 423, p. 1839): 0, hot water only, or 1, also heating' }
+  Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 in the heating season of the generation, 0 outside it. Outside it idEcs_seul is 1 (pp. 1190 and 1837). It is also 1 for a system that makes hot water only, which Fonct_Systeme says here' }
+  theta_b1: { unit: degC, from: refrigeration-tank-zones.theta_b1, run: draw-5, serves: { refrigeration-tank-zones.theta_b1: hot-water }, meaning: 'temperature of zone 1, at the bottom, printed T1(i). The link is that of the run hot-water, after the last draw. In the run heating it comes from the run rooms of refrigeration-tank-zones. The same holds for the next three' }
+  theta_b2: { unit: degC, from: refrigeration-tank-zones.theta_b2, run: draw-5, serves: { refrigeration-tank-zones.theta_b2: hot-water }, meaning: 'the same for zone 2' }
+  theta_b3: { unit: degC, from: refrigeration-tank-zones.theta_b3, run: draw-5, serves: { refrigeration-tank-zones.theta_b3: hot-water }, meaning: 'the same for zone 3' }
+  theta_b4: { unit: degC, from: refrigeration-tank-zones.theta_b4, run: draw-5, serves: { refrigeration-tank-zones.theta_b4: hot-water }, meaning: 'the same for zone 4, at the top' }
+  V_z: { unit: L, from: refrigeration-tank-losses, meaning: volume of each zone }
+  phi_pertes_1: { unit: W, from: refrigeration-tank-losses, serves: { refrigeration-tank-losses: hot-water }, meaning: 'heat that zone 1 loses in this hour. No effect in the run heating, where the losses are already taken off (p. 1853)' }
+  phi_pertes: { unit: W, from: refrigeration-tank-losses, serves: { refrigeration-tank-losses: hot-water }, meaning: 'the same for the whole tank' }
+  Q_fou_before: { unit: Wh, from: refrigeration-heat.Q_fou_sto_recup, run: hot-water, step: run, serves: { refrigeration-heat.Q_fou_sto_recup: heating }, meaning: 'heat that the run hot-water of this hour already took. No effect in that run itself, for example 0. The name is ours' }
+
+runs:
+  hot-water: { page: '1848, 1850', meaning: 'steps E3 and E4, in every hour of the year. The names of the runs are ours' }
+  heating: { page: '1853, 1854', meaning: 'steps C2 and C3, after the rooms' }
+
+equations:
+  numero_heure: { unit: '1', basis: The first column of the table on p. 1843, is: Hleg_deb / one_hour, meaning: 'row of the table of the hours. See the reading start-or-end-of-the-hour. The name is ours' }
+  P_cond_total: { unit: W, page: 1850, basis: 'Step E4, printed without a number', is: 'Mod_fr_m[IMOIS] * (Mod_fr_pos_h[numero_heure] * P_cond_fr_pos + Mod_fr_neg_h[numero_heure] * P_cond_fr_neg) * W_per_kW', meaning: 'heat that the condensers give in this hour, printed Pcond_dispo before anything is taken. The name is ours. See the reading kilowatts-and-watts' }
+  P_cond_dispo: { unit: W, page: '1850, 1854', basis: 'Steps E4 and C3, printed without a number', is: "P_cond_total if usage == 'hot-water' else max(P_cond_total - Q_fou_before / one_hour, 0 * P_cond_total)", meaning: 'what is left of it for this run, printed Pcond_dispo. The maximum only takes away what rounding leaves below 0' }
+  marche: { unit: '1', page: '1846, 1851', basis: 'The last lines of the box on p. 1846, and the title of 16.24.4.3.2', is: "1 if usage == 'hot-water' or (Fonct_Systeme == 'hot-water-and-heating' and Aut_ch == 1) else 0", meaning: '1 if the run is done. The name is ours. See the reading second-refill' }
+  C_z: { unit: Wh/K, basis: 'The factor ρw × cw × Vz of all these steps. The name is ours', is: rho_w * c_w * V_z, meaning: heat that warms one zone by one kelvin }
+  pertes_1: { unit: Wh, page: 1848, basis: 'Step E3, printed without a number', is: "phi_pertes_1 * one_hour if usage == 'hot-water' else 0 * phi_pertes_1 * one_hour", meaning: 'losses of zone 1 that count in this run. The name is ours' }
+  pertes: { unit: Wh, page: 1848, basis: 'Step E3, printed without a number', is: "phi_pertes * one_hour if usage == 'hot-water' else 0 * phi_pertes * one_hour", meaning: 'the same for the whole tank' }
+  trop_froid: { unit: '1', page: '1848, 1853', basis: 'Steps E3 and C2, printed without a number', is: 1 if marche == 1 and theta_b1 < theta_cons_sto - pertes_1 / C_z else 0, meaning: '1 if the bottom is so cool that the tank asks for heat. The name is ours. See the reading when-the-tank-asks' }
+  Q_req_sto_recup: { unit: Wh, page: '1848, 1853', basis: 'Steps E3 and C2, printed without a number', is: 'max(4 * C_z * (theta_cons_sto - (theta_b1 + theta_b2 + theta_b3 + theta_b4) / 4) + pertes, 0 * pertes) if trop_froid == 1 else 0 * pertes', meaning: 'heat that warms the whole tank to 60 °C. In the run hot-water it also covers the losses. The bottom zone alone decides whether the tank asks, and then all four zones count, as printed' }
+  Q_fou_sto_recup: { unit: Wh, page: '1850, 1854', basis: 'Steps E4 and C3, printed without a number', is: 'min(Q_req_sto_recup, P_cond_dispo * one_hour)', meaning: 'heat that goes into the tank' }
+
+outputs: [P_cond_dispo, Q_req_sto_recup, Q_fou_sto_recup]
+
+readings:
+  electricity-of-the-refrigeration:
+    kind: gap
+    question: Who bears the electricity of the machines that cool the food?
+    where: 16.24 as a whole, with the results on pp. 1846 and 1851
+    options:
+      not-counted:
+        says: Nobody. The heat is free but for the pump of the exchanger, and the machines are counted nowhere.
+      a-share-for-the-heat:
+        says: The hot water and the heating pay for a part of it. No page says how much.
+        effect: not-calculated
+    chosen: not-counted
+    because: >
+      Page 1846 sets Qcons to 0 and the final energy for hot water to that of the pump. Page 1851 sets all energy for the heating to 0. The sheet asks for no performance of the machines. Their work is to cool food, which this method does not count. Two judges who saw only the pages chose this apart from each other, 90 and 90 % sure.
+    in_2012: The annex for Th-BCE 2012 has the same results (pp. 10 and 16).
+    status: No official answer known. The formulas leave no other way.
+  heat-that-nobody-asks:
+    kind: gap
+    question: What happens to heat of the condensers that the tank does not ask?
+    where: Steps E4 and C3, pp. 1850 and 1854
+    options:
+      lost:
+        says: It is not used. It is not kept for a later hour and warms no rooms.
+      kept:
+        says: It is kept for a later hour.
+        effect: not-calculated
+    chosen: lost
+    because: Pcond_dispo starts afresh in each hour from the powers and the factors of that hour. The run heating uses what the run hot-water left, and nothing takes what is then still over. The store of this system is the tank.
+    status: The text itself settles it.
+  when-the-tank-asks:
+    kind: wording
+    question: When does the tank ask for heat?
+    where: The test in step E3, p. 1848
+    options:
+      below-60-degrees-less-the-losses:
+        says: 'If zone 1 is cooler than 60 °C by more than it loses in this hour.'
+      below-60-degrees-after-the-losses:
+        says: 'If zone 1 will be cooler than 60 °C once it has lost its heat of this hour. The minus sign of the test is then a plus sign.'
+        sets:
+          trop_froid: 1 if marche == 1 and theta_b1 < theta_cons_sto + pertes_1 / C_z else 0
+    chosen: below-60-degrees-less-the-losses
+    because: >
+      The test prints 60 °C minus the losses, and it can be calculated. It leaves a small margin before the tank asks. A full tank loses heat for one hour and is refilled in the next. Over a day the heat is nearly the same.
+      Against it, the same test for ordinary tanks has a plus sign (Eq. 1814, p. 1110), and the heat that is then asked covers the losses too. So a slip of the sign is likely. Two judges who saw only the pages chose this apart from each other, 58 and 62 % sure.
+    in_2012: The annex for Th-BCE 2012 prints the same test (p. 13).
+    status: The text itself settles it.
+    doubt: { level: high, sign: probable-misprint, would_choose: below-60-degrees-after-the-losses, against: 'Eq. 1814 (p. 1110) has the same test for ordinary tanks with a plus sign.' }
+  second-refill:
+    kind: wording
+    question: Is the tank refilled a second time in an hour of the heating season in which the rooms ask for nothing?
+    where: 'The box on p. 1846 and 16.24.4.3.2, p. 1851'
+    options:
+      in-the-whole-season:
+        says: Yes, if the system also heats and the hour lies in the heating season.
+      only-with-a-demand:
+        says: 'No. The steps for the rooms are done only if the rooms ask for heat. Pass 0 for Aut_ch in the other hours.'
+        effect: elsewhere
+        in: caller
+    chosen: in-the-whole-season
+    because: 'Page 1846 ends the hour after the hot water in only two cases: a system for hot water only, and an hour with idEcs_seul 1. In all others the steps of p. 1851 follow, with a demand that can be 0, and pp. 677 and 680 call a heater for the rooms without asking for a demand. The second refill then gives something only if the first one left zone 1 below 60 °C and the condensers have heat left, for example after an hour of losses. Two judges who saw only the pages chose this apart from each other, 87 and 85 % sure.'
+    status: The text itself settles it. No official answer known.
+  start-or-end-of-the-hour:
+    kind: gap
+    question: Is hour 7 of the table the hour that ends at 7 or the one that starts at 7?
+    where: The table on p. 1843, with Hleg in Table 424, p. 1840
+    options:
+      end:
+        says: The one that ends at 7.
+        sets:
+          numero_heure: Hleg / one_hour
+      start:
+        says: The one that starts at 7.
+    chosen: start
+    because: >
+      Table 424 lets Hleg run from 0 to 23, and p. 1112 calls 4 h the hour from 4 to 5, for the same name. A table that starts at 0 then starts with the hour after midnight.
+      Against it, p. 31 defines Hleg as the legal time at the end of the step. Two judges who saw only the pages chose this apart from each other, 70 and 77 % sure.
+    in_2012: The annex for Th-BCE 2012 has the same table and the same words.
+    status: No official answer known.
+    doubt: { level: medium, sign: inferred-both-ways, would_choose: end, against: 'Page 31 defines Hleg as the legal time at the end of the step.' }
+  kilowatts-and-watts:
+    kind: error
+    question: In which unit is Pcond_dispo, and how is it compared with a heat in Wh?
+    where: 'Step E4, p. 1850, with Table 424, p. 1841'
+    options:
+      watts-during-one-hour:
+        says: 'In W, as Table 424 says. The powers in kW are turned into W, and hold during one hour.'
+      as-printed:
+        says: 'It gets the number of kilowatts. A cold store of 50 kW then gives at most 50 Wh in an hour.'
+        effect: not-calculated
+    chosen: watts-during-one-hour
+    because: 'Reason C: the units do not agree. Table 424 has the entered powers in kW and Pcond_dispo in W, and step E4 prints no factor between them. Two judges who saw only the pages chose this apart from each other, 96 and 96 % sure.'
+    in_2012: The annex for Th-BCE 2012 has the same units (pp. 6 and 15).
+    status: Shown from the units. No official correction known.
+
+domain:
+  - { require: P_cond_fr_pos >= 0 and P_cond_fr_neg >= 0, because: 'a condenser gives heat (Table 424, p. 1841)' }
+  - { require: Hleg >= 0 and Hleg < 24 * one_hour and Hleg / one_hour == floor(Hleg / one_hour), because: 'the table has the hours 0 to 23' }
+  - { require: Hleg_deb >= 0 and Hleg_deb < 24 * one_hour and Hleg_deb / one_hour == floor(Hleg_deb / one_hour), because: the same }
+  - { require: IMOIS >= 1 and IMOIS <= 12 and IMOIS == floor(IMOIS), because: 'the table has twelve months' }
+  - { require: Aut_ch == 0 or Aut_ch == 1, because: it is an indicator }
+  - { require: V_z > 0, because: a tank holds water }
+  - { require: Q_fou_before >= 0, because: the refrigeration gives heat }
+  - { require: "usage == 'hot-water' or 1000000 * Q_fou_before <= 1000001 * P_cond_total * one_hour", because: 'the run hot-water takes no more than there is. The millionth leaves room for rounding' }
+
+properties:
+  - name: no more heat than was asked and than there is
+    true: Q_fou_sto_recup <= Q_req_sto_recup and Q_fou_sto_recup <= P_cond_dispo * one_hour
+  - name: a tank that asks gets heat, unless the condensers have none
+    when: Q_req_sto_recup > 0 and P_cond_dispo > 0
+    true: Q_fou_sto_recup > 0
+  - name: the heat asked brings the mean of the tank to 60 °C after the losses
+    when: Q_req_sto_recup > 0
+    zero: (theta_b1 + theta_b2 + theta_b3 + theta_b4 - 4 * theta_cons_sto) * C_z + Q_req_sto_recup - pertes
+  - name: a tank of 60 °C or more asks for nothing
+    when: theta_b1 >= theta_cons_sto and phi_pertes_1 >= 0
+    zero: Q_req_sto_recup
+  - name: a system for hot water only does nothing for the rooms
+    when: usage == 'heating' and (Fonct_Systeme == 'hot-water' or Aut_ch == 0)
+    zero: Q_req_sto_recup + Q_fou_sto_recup
+  - name: the condensers never give more than their power
+    when: usage == 'hot-water'
+    true: P_cond_dispo <= (P_cond_fr_pos + P_cond_fr_neg) * W_per_kW and P_cond_dispo >= (P_cond_fr_pos + P_cond_fr_neg) * W_per_kW / 10
+  - name: a larger condenser never lowers the heat
+    rises: { by: '5', of: [P_cond_fr_pos], outputs: [P_cond_dispo, Q_fou_sto_recup] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed

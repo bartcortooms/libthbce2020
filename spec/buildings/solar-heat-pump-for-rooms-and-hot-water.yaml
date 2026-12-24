@@ -5,7 +5,7 @@ things:
   building:
     is: 'the block of flats, with its weather, people and pipes'
     words: [one-group, not-in-the-homes, one-network]
-    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-a-generation: all, air-around-the-generation: all, pipes-between-groups: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, reference-area: all, energy-use-of-a-zone-or-building: all }
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-a-generation: all, air-around-the-generation: all, pipes-between-groups: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, reference-area: all, energy-use-of-a-zone-or-building: all, electricity-of-appliances: all, artificial-lighting: all, extract-fan: all, light-of-common-parts: all, heating-and-cooling-need: all, hot-water-needs: all, temperatures-of-the-heating-pipes: all, losses-of-the-heating-pipes: all }
   generation:
     is: 'the generation of heat, for the rooms and for hot water'
     part_of: building
@@ -42,6 +42,21 @@ things:
     words: [heats-rooms, heater-before-this-one]
     words_for: { heating: [heater-without-a-tank, in-a-cascade] }
     runs: { boiler-performance: all, combustion-boiler: all, demand-on-one-of-several-heaters: [heating] }
+
+has_none:
+  - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
+  - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
+  - { components: [exchanger-for-cooling-with-the-ground], page: '963', because: 'no exchanger here takes cold from the ground or from ground water beside a machine' }
+  - { components: [tank-draw-through-a-coil, tank-draw-through-a-coil-with-a-separate-backup], page: '1093, 1094', because: 'no coil in the tank takes heat out: the hot water itself is drawn, which Eq. 1773 counts by its volume' }
+  - { components: [tank-warmed-through-pipes], page: '1097, 1156', because: 'the heater gives its heat inside the tank, in the lowest zone (Eq. 1947), and not through water that enters higher up' }
+  - { components: [exchanger-for-hot-water-in-an-hour, tank-that-keeps-a-loop-warm], page: '1138', because: 'no exchanger for hot water stands beside the tank, so there is no pump for one' }
+  - { components: [tank-draw-for-heating-through-an-exchanger], page: '1118, 1120', because: 'no exchanger for the heating stands beside the tank, so there is no pump for one' }
+  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity], page: '1558, 1559', because: 'the pumps of the collectors and of the machine are in the electricity of the solar heat pump' }
+
+left_out:
+  - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'whether the building has a lift or an escalator is not described. Its electricity would come on top' }
+  - { components: [fans-of-the-emitters], page: '524', because: 'whether the emitters have fans is not described. Their electricity would come on top' }
+  - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes], page: '595, 608, 609', because: 'the block counts as one group and the file gives all pipes to that group. Shared pipes would add losses and a pump' }
 
 expected:
   - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_3_50, heat-of-several-heaters@generation/heating.Q_cef_engen_compte], zero: [tank-totals@tank.Q_cef_3_engen, tank-totals-with-a-backup@tank.Q_cef_3_engen_ap], page: '1389, 688, 670', because: 'one group, so the results are taken at once. The other parts are 0' }
@@ -156,7 +171,6 @@ expected:
   - { input: demand-on-one-of-several-heaters@boiler/heating.R_fonctecs, from: nothing, page: '667-668, 704' }
   - { input: solar-heat-pump-in-an-hour@pump/hot-water.Q_req, from: [exchanger-of-a-tank-heater@pump/base.Q_req], page: '1149, 1558' }
   - { input: solar-heat-pump-in-an-hour@pump/hot-water.en_service, from: [tank-thermostat@tank.en_service], page: '667, 673, 1149' }
-  - { input: solar-heat-pump-in-an-hour@pump/hot-water.i_ecs_seule, from: [demand-on-one-of-several-heaters@pump/heating.i_ecs_seule], page: '678, 1558' }
   - { input: solar-heat-pump-in-an-hour@pump/hot-water.R_puis_dispo, from: nothing, page: '1558, 1559, 1575 and 1576' }
   - { input: solar-heat-pump-in-an-hour@pump/hot-water.theta_aval, from: [exchanger-of-a-tank-heater@pump/base.theta_aval], page: '1149-1150, 1558' }
   - { input: solar-heat-pump-in-an-hour@pump/hot-water.theta_avant, from: [loop-of-unglazed-collectors@loop.theta_boucle], page: '1558' }
@@ -172,3 +186,6 @@ expected:
   - { input: combustion-boiler@boiler.theta_aval_ecs, from: without-effect, page: '671, 704-707', because: 'With no heat for hot water, its weight is 0 in the losses and in P_max; the common temperature theta_aval_ecs of the generation would be the formal source.' }
   - { input: combustion-boiler@boiler.theta_aval_ch, from: [temperature-of-a-generation@generation.theta_aval_ch], page: '671-672, 703-706' }
   - { input: combustion-boiler@boiler.id_encl, from: without-effect, page: '670, 705', because: 'the boiler makes no hot water' }
+  - { input: generation-totals@generation.Q_cef_2_50, from: nothing, page: '688', because: 'this generation does not cool' }
+  - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.Q_req_CH, from: nothing, page: '1159, 1160', because: 'the tank is for hot water only (Id_fousto = 3), so nothing is asked for the rooms' }
+  - { input: tank-totals@tank.Q_w_sto_unit_report_ch, from: nothing, page: '1156, 1160', because: 'the tank is for hot water only (Id_fousto = 3), so the second step, for the rooms, is not done' }

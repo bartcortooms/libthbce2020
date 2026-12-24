@@ -1,0 +1,128 @@
+id: refrigeration-tank-heat-for-the-rooms
+title: Heat for the rooms from a tank warmed by refrigeration
+version: 0.1.3
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.24.4.3.2, step C1, p. 1852'
+  sheet: 16.24 C_GEN_Récupération_de_chaleur_sur_installations_frigorifiques_RIDEL_Energy
+  previous:
+    text: Annex to the arrêté on this system for Th-BCE 2012 (NOR LOGL2026871A), 21 pages
+    edition: d9d262d4c70df0aaa02542127a655377b89670db1084ce14df7b9ffe5123f849
+    pages: pages of the PDF
+summary: >
+  After the hot water, the rooms may take heat from the same tank, as far as its water is warmer than the heating needs. What is missing after that is asked of the backup of the generation.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour, after the run hot-water of refrigeration-tank-zones. Q_sto_fou_ch then goes to its run rooms. refrigeration-tank-draw describes the hour.
+  For the rooms this system is the first heater of a cascade, and Q_rest_ch is what the next heater is asked. Table 424 lists it as an input for the condensers (p. 1841), but no step uses it.
+
+constants:
+  rho_w: { unit: kg/L, value: '1', table: '423', page: 1840, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '423', page: 1840, meaning: specific heat of water }
+
+inputs:
+  Fonct_Systeme: { unit: choice, one_of: [hot-water, hot-water-and-heating], meaning: 'what the system does (Table 423, p. 1839): 0, hot water only, or 1, also heating' }
+  Q_req_CH: { unit: Wh, from: [demand-on-one-of-several-heaters.Q_req, generation-control.Q_req], take: one, run: heating, only_with: heats-rooms, meaning: 'heat asked of this system for the rooms in this hour, with what was left over from the hour before, printed Qreq_ch. 0 outside the season, and 0 for a system for hot water only' }
+  theta_ch_max: { unit: degC, from: temperature-of-a-generation.theta_dist_ch_max, meaning: 'highest temperature of the shared heating networks, printed Tch_max of the generation (p. 1836). It is the same in every hour. See the reading temperature-that-the-heating-needs' }
+  theta_b1: { unit: degC, from: refrigeration-tank-zones, run: hot-water, meaning: 'temperature of zone 1, at the bottom, after the steps for hot water, printed T1(i)' }
+  theta_b2: { unit: degC, from: refrigeration-tank-zones, run: hot-water, meaning: 'the same for zone 2' }
+  theta_b3: { unit: degC, from: refrigeration-tank-zones, run: hot-water, meaning: 'the same for zone 3' }
+  theta_b4: { unit: degC, from: refrigeration-tank-zones, run: hot-water, meaning: 'the same for zone 4, at the top' }
+  V_z: { unit: L, from: refrigeration-tank-losses, meaning: volume of each zone }
+
+functions:
+  chaleur_au_dessus:
+    of: { theta: degC, theta_min: degC }
+    unit: K
+    basis: 'Step C1, printed without a number'
+    page: 1852
+    is: 'max(theta - theta_min, 0 * (theta - theta_min))'
+    meaning: 'by how much a zone is warmer than the heating needs. The name is ours'
+
+equations:
+  Q_sto_dispo_ch: { unit: Wh, page: 1852, basis: 'Step C1, printed without a number', is: 'rho_w * c_w * V_z * (chaleur_au_dessus(theta_b1, theta_ch_max) + chaleur_au_dessus(theta_b2, theta_ch_max) + chaleur_au_dessus(theta_b3, theta_ch_max) + chaleur_au_dessus(theta_b4, theta_ch_max))', meaning: 'heat of the four zones above the temperature that the heating needs' }
+  Q_sto_fou_ch: { unit: Wh, page: 1852, basis: 'Step C1, printed without a number', is: "min(Q_req_CH, Q_sto_dispo_ch) if Fonct_Systeme == 'hot-water-and-heating' else 0 * Q_req_CH", meaning: 'heat that the tank gives to the rooms' }
+  Q_rest_ch: { unit: Wh, page: 1852, basis: 'Step C1, printed without a number', is: Q_req_CH - Q_sto_fou_ch, meaning: 'heat that is still missing, asked of the backup' }
+
+outputs: [Q_sto_dispo_ch, Q_sto_fou_ch, Q_rest_ch]
+
+readings:
+  temperature-that-the-heating-needs:
+    kind: gap
+    question: Which temperature of the heating networks must the tank exceed?
+    where: 'Tch_max of the generation, pp. 1836 and 1852'
+    options:
+      highest-of-the-networks:
+        says: 'The highest average of departure and return under design conditions, of all networks. It is the same in every hour (Eq. 980, p. 664).'
+      of-this-hour:
+        says: 'The temperature at which water must leave for the heating in this hour. Pass theta_depart_aval_ch of heating-water-at-a-tank.'
+        effect: elsewhere
+        in: caller
+      highest-departure:
+        says: 'The highest temperature at which water leaves for the networks, theta_dep_dim_ch of pipes-between-groups. Pass that value.'
+        effect: elsewhere
+        in: caller
+    chosen: highest-of-the-networks
+    because: >
+      Table 422 describes it with the same words as the result of Eq. 980 in Table 110 (p. 661), and as the temperature in the sheet on solar tanks (Table 296, p. 1215). Its neighbours Te and Tamb have an hour behind them, and it has none. A tank that must send out water needs the temperature of the departure, which is a few degrees higher. Two judges who saw only the pages chose this apart from each other, 90 and 88 % sure.
+    in_2012: The annex for Th-BCE 2012 has the same words.
+    status: No official answer known.
+  time-for-the-rooms:
+    kind: gap
+    question: Is there less time or power for the rooms in an hour in which the system also warms hot water?
+    where: 'Step C1, p. 1852, with p. 680'
+    options:
+      as-much-as-the-tank-has:
+        says: 'No. The heat in the tank is the only limit.'
+      what-hot-water-leaves:
+        says: 'Yes. The heat for the rooms is at most what the system can give in the part of the hour that hot water leaves. What goes above that is added to Q_rest_ch, so that the backup is asked for it.'
+        effect: elsewhere
+        in: caller
+    chosen: as-much-as-the-tank-has
+    because: >
+      Page 680 takes off the part of the hour that a heater used for hot water, Rfonct_ecs. This sheet does not give that value (Table 422, p. 1837), and step C1 has no limit of power. The rooms get water from the tank and not through the exchanger, whose pump may work in the same hour.
+    status: No official answer known.
+  hot-water-before-the-rooms:
+    kind: wording
+    question: Is a part of the tank kept for the hot water?
+    where: 'Step C1, p. 1852, with the order of pp. 1846 and 1851'
+    options:
+      nothing-is-kept:
+        says: 'No. The hot water only comes first in each hour. The rooms may then take all four zones down to the temperature of the heating.'
+      top-is-kept:
+        says: 'Yes, the top zone, as in the sheet on heat pumps around a tank (p. 1812).'
+        effect: not-calculated
+    chosen: nothing-is-kept
+    because: 'Step C1 adds up all zones from 1 to 4 and takes the heat out of zone 4.'
+    in_2012: The annex for Th-BCE 2012 prints the same sum (p. 17).
+    status: The step itself settles it.
+
+domain:
+  - { require: Q_req_CH >= 0, because: a demand is not negative }
+  - { require: V_z > 0, because: a tank holds water }
+
+properties:
+  - name: what was asked is given or still missing
+    zero: Q_req_CH - Q_sto_fou_ch - Q_rest_ch
+  - name: nothing it returns is negative
+    true: Q_sto_dispo_ch >= 0 and Q_sto_fou_ch >= 0 and Q_rest_ch >= 0
+  - name: a system for hot water only gives the rooms nothing
+    when: Fonct_Systeme == 'hot-water'
+    zero: Q_sto_fou_ch
+  - name: a tank that is no warmer than the heating needs gives nothing
+    when: theta_b1 <= theta_ch_max and theta_b2 <= theta_ch_max and theta_b3 <= theta_ch_max and theta_b4 <= theta_ch_max
+    zero: Q_sto_fou_ch
+  - name: if heat is missing, the tank has given all it could
+    when: Q_rest_ch > 0 and Fonct_Systeme == 'hot-water-and-heating'
+    zero: Q_sto_dispo_ch - Q_sto_fou_ch
+  - name: an evenly warm tank has the heat of all its water above that temperature
+    when: theta_b1 == theta_b2 and theta_b2 == theta_b3 and theta_b3 == theta_b4 and theta_b1 >= theta_ch_max
+    zero: Q_sto_dispo_ch - 4 * rho_w * c_w * V_z * (theta_b1 - theta_ch_max)
+  - name: only differences of temperature matter
+    shift: { by: '3', of: [theta_b1, theta_b2, theta_b3, theta_b4, theta_ch_max], outputs: [] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed

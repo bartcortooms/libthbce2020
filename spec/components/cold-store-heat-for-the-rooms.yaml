@@ -17,7 +17,7 @@ constants:
   c_w: { unit: Wh/(kg*K), value: '1.163', table: '417', page: 1787, meaning: specific heat of water }
 
 inputs:
-  Q_req_CH: { unit: Wh, from: generation-control.Q_req, run: heating, meaning: 'heat asked for the rooms in this hour, with what was left over from the hour before, printed Qreq_ch. 0 outside the season' }
+  Q_req_CH: { unit: Wh, from: generation-control.Q_req, run: heating, meaning: 'heat asked for the rooms in this hour, with what was left over from the hour before, printed Qreq_ch. 0 outside the season, and in an hour of a restart in which this tank does not count (p. 670, see heat-of-several-heaters)' }
   theta_ch_max: { unit: degC, from: temperature-of-a-generation.theta_dist_ch_max, meaning: 'highest temperature of the shared heating networks, printed Tch_max of the generation (p. 1785). It is the same in every hour. See the reading temperature-that-the-heating-needs' }
   theta_b2: { unit: degC, from: cold-store-zones, run: co2-hot-water, meaning: 'temperature of zone 2 after the CO2 heat pump worked for hot water, printed T2(i)' }
   theta_b3: { unit: degC, from: cold-store-zones, run: co2-hot-water, meaning: the same for zone 3 }

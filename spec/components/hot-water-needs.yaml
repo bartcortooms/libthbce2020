@@ -26,7 +26,7 @@ how_to_use: >
   p. 1409 refers, sheet MI for houses and sheet LC for collective housing. The PDF does not print them. Section 4.1.3.1 (p. 56) says
   which month, week, day and hour of that workbook, in legal time, belong to an hour of the simulation.
   The last row of the table on p. 56 does not follow the others: by the row for iteration 1895 it would be hour 1 of the day, not 2. No hot water is drawn in either. theta_cw comes from the weather.
-  The other uses (Table 277, pp. 1053–1054) have a fixed volume per m² and are not covered here.
+  The other uses (Table 277, pp. 1053–1054) have a fixed volume per m²: see hot-water-needs-of-other-uses.
   Nor is the recovery of heat from waste water (§9.6.3.5.2, from Eq. 1695 on), which starts from V_uw_em. A recovery device that
   only preheats the cold water of the tank leaves the needs of this component unchanged (pp. 1064–1065). The two other positions replace them.
 

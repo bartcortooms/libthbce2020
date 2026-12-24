@@ -1,0 +1,104 @@
+id: thermal-bridge-without-a-direction
+title: A thermal bridge entered by its length only
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 5.18
+  sheet: 5.18 S1_BAT_assemblage_ponts_thermiques
+summary: >
+  A thermal bridge is a line where the insulation is weaker, such as the edge of a floor. Such an edge often runs around the whole building. Instead of describing it side by side, the user may enter its total length only.
+  The method then treats it as four vertical bridges of equal length, one facing south, one west, one north and one east. This component gives those four.
+how_often: { is: once, because: Ours. Nothing in it changes during the year }
+how_to_use: >
+  Run it for a group whose bridges are entered in the simplified way: four times for each bridge, once for each direction, before the first hour. Each run gives one bridge for thermal-bridges. A bridge described in detail does not need it: take its own direction, slope, length, masks and buffer space.
+  Give each of the four the Psi_l, S_f_c_l and S_f_e_l that were entered. See the reading what-is-still-entered.
+  Then calculate the four like any other bridge. sun-and-sky-on-a-surface takes alpha and beta. shading-by-masks takes them too, and mask for the depth of the fins and the overhang and for the height of a distant building. Nothing then shades the bridge, and its width and height have no effect. For a horizon by sectors and for trees pass factors of 1.
+  A bridge entered this way counts as vertical, whatever its real slope: also the edge of a roof or a floor.
+  thermal-bridges takes l_l, other_side, b_therm_l and b_solaire_l, and adds up all bridges of the group.
+
+inputs:
+  direction: { unit: choice, one_of: [south, west, north, east], meaning: 'which of the four bridges this run gives. The words are ours' }
+  l_entered: { unit: m, meaning: 'length of the bridge as entered, the whole of it. Printed l_l, like the length of one part' }
+
+constants:
+  n_parts: { unit: '1', value: '4', section: 5.18.3, page: 296, meaning: 'number of bridges that take its place. The name is ours' }
+
+tables:
+  T_alpha:
+    unit: '1'
+    by: [direction]
+    table: 'Eq. 298'
+    page: 296
+    meaning: 'the four values of α in Eq. 298, in degrees. Page 35 says which direction each of them is'
+    values: { south: '0', west: '90', north: '180', east: '270' }
+
+equations:
+  alpha: { unit: '1', eq: '298', page: 296, is: 'T_alpha[direction]', meaning: 'direction that this part faces, in degrees: 0 south, 90 west, 180 north, 270 east' }
+  beta: { unit: '1', eq: '298', page: 296, is: '90', meaning: 'slope in degrees: vertical. It then exchanges no heat with the sky (Eq. 17, p. 41)' }
+  l_l: { unit: m, basis: 'In words on p. 296', is: l_entered / n_parts, meaning: length of this part }
+  other_side: { unit: choice, one_of: [outdoors], basis: 'In words on p. 296: no buffer space', is: "'outdoors'", meaning: 'the part leads outdoors. See the reading bridge-beside-a-buffer-space' }
+  b_therm_l: { unit: '1', basis: 'The same', is: '1', meaning: no reduction of the heat loss by a buffer space }
+  b_solaire_l: { unit: '1', basis: 'The same', is: '1', meaning: no reduction of the solar heat by a buffer space }
+  mask: { unit: m, basis: 'In words on p. 296: no masks', is: '0', meaning: 'depth of the fins and the overhang, and height of a distant building: there are none. The name is ours' }
+
+outputs: [alpha, beta, l_l, other_side, b_therm_l, b_solaire_l, mask]
+
+readings:
+  what-is-still-entered:
+    kind: wording
+    question: Does the user of the simplified way enter anything but the length?
+    where: '« seule la longueur est saisie », p. 296, with Table 50, pp. 299 and 300'
+    options:
+      length-and-properties:
+        says: Yes. The linear transmittance and the two solar factors of the bridge are entered as in the detailed way.
+      length-only:
+        says: No. The method would then need default values for them, and prints none.
+        effect: not-calculated
+    chosen: length-and-properties
+    because: The sentence speaks of the parameters « d’intégration » only. Table 50 lists the transmittance and the solar factors under another heading, the intrinsic parameters. The figure on p. 297 brings no other values.
+    status: The text settles it.
+  per-bridge-or-per-group:
+    kind: gap
+    question: Is the simplified way chosen for each bridge or for all bridges of a group together?
+    where: 'Niveau_detail_calcul in Table 49, p. 295, and the figure on p. 297'
+    options:
+      whole-group:
+        says: For the group. All its bridges are then entered in the same way.
+      each-bridge:
+        says: For each bridge. A group can have bridges of both kinds. Run this component for the simplified ones only.
+        effect: elsewhere
+        in: caller
+    chosen: whole-group
+    because: The parameter has no index of a bridge, in Table 49 nor in the figure, and it belongs to the calculation of « une collection de ponts thermiques ». Against it, p. 39 asks for a detailed description of bridges with distant masks, p. 296 describes the simplified way for one bridge that four replace, and no sentence forbids both kinds in one group.
+    status: No official answer known. It decides what may be entered and not how it is calculated.
+  bridge-beside-a-buffer-space:
+    kind: gap
+    question: What if a bridge entered by its length only does touch an unheated space, or lies in the shade?
+    where: 'The sentence in bold print on p. 296'
+    options:
+      as-outdoors:
+        says: It is calculated as if it led outdoors, in full light. Whoever wants the unheated space or the shade to count describes the bridges of the group in detail.
+      refuse:
+        says: Such a bridge must be described in detail.
+        effect: elsewhere
+        in: caller
+    chosen: as-outdoors
+    because: The page calls it an assumption that none of the four has a mask or a buffer space, and not a condition for using the simplified way. The loss is then mostly too high. Without the shade the solar heat is too high as well, which helps in winter and harms in summer. Against it, p. 39 asks for a detailed description of a bridge with distant masks.
+    status: No official answer known.
+
+domain:
+  - { require: l_entered >= 0, because: a length is not negative. Table 50 allows 0 }
+
+properties:
+  - name: the four parts are as long as the bridge
+    zero: 4 * l_l - l_entered
+  - name: the directions go round by quarter turns from the south over the west
+    true: "alpha == (0 if direction == 'south' else (90 if direction == 'west' else (180 if direction == 'north' else 270)))"
+  - name: twice the length gives parts twice as long
+    scale: { by: '2', of: [l_entered], grows: [l_l] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

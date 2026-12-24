@@ -10,7 +10,8 @@
   "element": []
  },
  "replaced": {
-  "about": "In place of the values with these names in house.json, in every component.",
+  "about": "In place of the values with these names in house.json. They describe the building, so they count in the summer comfort too.",
+  "in": ["Th-C", "Th-D"],
   "Usage_number": "2",
   "A_z": 200,
   "SU_gr": [120, 80],
@@ -285,7 +286,7 @@
    "Val_theta_amont_5": 35,
    "Val_theta_amont_6": 0
   },
-  "heat-pump-hot-water-before-heating": {"R_dim": 1, "Lim_theta": "either", "theta_min_am": -10, "theta_max_av": 62}
+  "heat-pump-hot-water-before-heating": {"services": "heating-and-hot-water", "R_dim": 1, "Lim_theta": "either", "theta_min_am": -10, "theta_max_av": 62}
  },
  "not_there": {
   "about": "What says that something is absent, and values without effect here. The parts are those above.",

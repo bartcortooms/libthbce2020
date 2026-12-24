@@ -1,6 +1,6 @@
 id: loop-of-unglazed-collectors
 title: Solar collectors that warm the source of a heat pump
-version: 0.1.0
+version: 0.1.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -67,15 +67,16 @@ readings:
         says: 'With that of the liquid at the entry of the machine, as printed.'
       mean-of-the-liquid:
         says: 'With the mean of the liquid that comes in and goes out, as for other machines on water (Eq. 1427, p. 923). With 5 K of cooling it is 2.5 K lower.'
-        effect: not-calculated
+        effect: elsewhere
+        in: caller
     chosen: at-the-entry
     because: 'Every flowchart of the sheet sets the two equal, and it can be calculated. The columns of the tables are means: the point 10/7 °C of a test stands at 8.5 °C. The general sheet for machines on water therefore first takes off half of the cooling. Page 758 too speaks of the mean of the water that comes and goes. This sheet does not name that step, and the flow of its loop is so large that one machine cools the liquid by a few degrees at most.'
     status: No official answer known.
     doubt:
       level: medium
-      sign: inferred-both-ways
+      sign: outvoted
       would_choose: mean-of-the-liquid
-      against: 'The tables have the mean of the liquid in their columns, and Eq. 1427 (p. 923) and p. 758 use the mean for other machines on water.'
+      against: 'The tables of this sheet (pp. 1554 to 1569) have the mean of the liquid in their columns, and Eq. 1427 (p. 923) and p. 758 use the mean for other machines on water.'
   second-half-of-the-pipes:
     kind: wording
     question: With which temperature do the pipes from the collectors to the heat pump lose heat?

@@ -1,0 +1,3208 @@
+{
+ "component": "default-hot-water-of-a-building",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "cases": [
+  {
+   "id": "office-749",
+   "origin": "independent-reading",
+   "why": "below the limit, five floors: one heater",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     149.0,
+     150.0,
+     150.0,
+     150.0,
+     150.0
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "position": "vertical",
+    "Statut_UA": "default",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "App_ecs": "showers",
+    "part_melangeur": 0.0,
+    "part_mitigeur": 1.0,
+    "part_temporisateur": 0.0
+   }
+  },
+  {
+   "id": "office-750-joins-less",
+   "origin": "independent-reading",
+   "why": "exactly 750 m2",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     150.0,
+     150.0,
+     150.0,
+     150.0,
+     150.0
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "position": "vertical",
+    "Statut_UA": "default",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "App_ecs": "showers",
+    "part_melangeur": 0.0,
+    "part_mitigeur": 1.0,
+    "part_temporisateur": 0.0
+   }
+  },
+  {
+   "id": "office-750-joins-more",
+   "origin": "independent-reading",
+   "why": "exactly 750 m2",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     150.0,
+     150.0,
+     150.0,
+     150.0,
+     150.0
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 5,
+    "V_tot": 15,
+    "position": "vertical",
+    "Statut_UA": "default",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "App_ecs": "showers",
+    "part_melangeur": 0.0,
+    "part_mitigeur": 1.0,
+    "part_temporisateur": 0.0
+   },
+   "readings": {
+    "exactly-750": "by-floor"
+   }
+  },
+  {
+   "id": "office-751",
+   "origin": "independent-reading",
+   "why": "just above: one per level",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     151.0,
+     150.0,
+     150.0,
+     150.0,
+     150.0
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 5,
+    "V_tot": 15,
+    "position": "vertical",
+    "Statut_UA": "default",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "App_ecs": "showers",
+    "part_melangeur": 0.0,
+    "part_mitigeur": 1.0,
+    "part_temporisateur": 0.0
+   }
+  },
+  {
+   "id": "school-levels-at-tranche-limits",
+   "origin": "independent-reading",
+   "why": "levels of 750, 1500 and 750.5 m2",
+   "given": {
+    "Usage_number": "4",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     750.0,
+     1500.0,
+     750.5
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 5,
+    "V_tot": 15,
+    "position": "vertical",
+    "Statut_UA": "default",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "App_ecs": "showers",
+    "part_melangeur": 0.0,
+    "part_mitigeur": 1.0,
+    "part_temporisateur": 0.0
+   }
+  },
+  {
+   "id": "school-levels-at-tranche-limits-whole-slices",
+   "origin": "independent-reading",
+   "why": "levels of 750, 1500 and 750.5 m2",
+   "given": {
+    "Usage_number": "4",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     750.0,
+     1500.0,
+     750.5
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 4,
+    "V_tot": 15,
+    "position": "vertical",
+    "Statut_UA": "default",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "App_ecs": "showers",
+    "part_melangeur": 0.0,
+    "part_mitigeur": 1.0,
+    "part_temporisateur": 0.0
+   },
+   "readings": {
+    "last-slice": "whole-slices"
+   }
+  },
+  {
+   "id": "shop-uneven-levels",
+   "origin": "independent-reading",
+   "why": "levels of 1600, 900 and 300 m2",
+   "given": {
+    "Usage_number": "17",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     1600.0,
+     900.0,
+     300.0
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 6,
+    "V_tot": 15,
+    "position": "vertical",
+    "Statut_UA": "default",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "App_ecs": "showers",
+    "part_melangeur": 0.0,
+    "part_mitigeur": 1.0,
+    "part_temporisateur": 0.0
+   }
+  },
+  {
+   "id": "shop-uneven-levels-whole-slices",
+   "origin": "independent-reading",
+   "why": "levels of 1600, 900 and 300 m2",
+   "given": {
+    "Usage_number": "17",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     1600.0,
+     900.0,
+     300.0
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 4,
+    "V_tot": 15,
+    "position": "vertical",
+    "Statut_UA": "default",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "App_ecs": "showers",
+    "part_melangeur": 0.0,
+    "part_mitigeur": 1.0,
+    "part_temporisateur": 0.0
+   },
+   "readings": {
+    "last-slice": "whole-slices"
+   }
+  },
+  {
+   "id": "shop-one-level-just-above",
+   "origin": "independent-reading",
+   "why": "one level of 751 m2: two started tranches",
+   "given": {
+    "Usage_number": "17",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     751.0
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 2,
+    "V_tot": 15,
+    "position": "vertical",
+    "Statut_UA": "default",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "App_ecs": "showers",
+    "part_melangeur": 0.0,
+    "part_mitigeur": 1.0,
+    "part_temporisateur": 0.0
+   }
+  },
+  {
+   "id": "shop-one-level-just-above-whole-slices",
+   "origin": "independent-reading",
+   "why": "one level of 751 m2: two started tranches",
+   "given": {
+    "Usage_number": "17",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     751.0
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "position": "vertical",
+    "Statut_UA": "default",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "App_ecs": "showers",
+    "part_melangeur": 0.0,
+    "part_mitigeur": 1.0,
+    "part_temporisateur": 0.0
+   },
+   "readings": {
+    "last-slice": "whole-slices"
+   }
+  },
+  {
+   "id": "office-project-emitters",
+   "origin": "independent-reading",
+   "why": "emitters of the project: 40% ordinary, 25% economical, 35% timed",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     420.0,
+     380.0
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 2,
+    "V_tot": 15,
+    "position": "vertical",
+    "Statut_UA": "default",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "App_ecs": "showers"
+   }
+  },
+  {
+   "id": "industry-3x8",
+   "origin": "independent-reading",
+   "why": "other use: the shower gives no gain",
+   "given": {
+    "Usage_number": "23",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     2300.0
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 4,
+    "V_tot": 15,
+    "position": "vertical",
+    "Statut_UA": "default",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "App_ecs": "showers",
+    "part_melangeur": 0.0,
+    "part_mitigeur": 1.0,
+    "part_temporisateur": 0.0
+   }
+  },
+  {
+   "id": "industry-3x8-whole-slices",
+   "origin": "independent-reading",
+   "why": "other use: the shower gives no gain",
+   "given": {
+    "Usage_number": "23",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     2300.0
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 3,
+    "V_tot": 15,
+    "position": "vertical",
+    "Statut_UA": "default",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "App_ecs": "showers",
+    "part_melangeur": 0.0,
+    "part_mitigeur": 1.0,
+    "part_temporisateur": 0.0
+   },
+   "readings": {
+    "last-slice": "whole-slices"
+   }
+  },
+  {
+   "id": "levels-with-basement",
+   "origin": "independent-reading",
+   "why": "a parking level without reference area",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     0,
+     600,
+     500
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 2
+   }
+  },
+  {
+   "id": "extension",
+   "origin": "independent-reading",
+   "why": "not covered",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "yes",
+    "S_level": [
+     320
+    ],
+    "S_other": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "use-not-listed",
+   "origin": "independent-reading",
+   "why": "a nursery (12) without hot water",
+   "given": {
+    "Usage_number": "12",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     500
+    ],
+    "S_other": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "equipped",
+   "origin": "independent-reading",
+   "why": "the building has production",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "yes",
+    "is_extension": "no",
+    "S_level": [
+     500
+    ],
+    "S_other": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "mixed-building",
+   "origin": "independent-reading",
+   "why": "offices without hot water beside equipped housing: the limit over the whole building. The reader took both answers",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     400,
+     300
+    ],
+    "S_other": 1350
+   },
+   "expect": {
+    "Nb_assembl": 2
+   }
+  },
+  {
+   "id": "mixed-building-listed-part",
+   "origin": "independent-reading",
+   "why": "offices without hot water beside equipped housing: the limit over the whole building. The reader took both answers",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     400,
+     300
+    ],
+    "S_other": 1350
+   },
+   "expect": {
+    "Nb_assembl": 1
+   },
+   "readings": {
+    "area-for-the-limit": "listed-part"
+   }
+  },
+  {
+   "id": "office-751-one-more",
+   "origin": "independent-reading",
+   "why": "just above: one per level",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     151.0,
+     150.0,
+     150.0,
+     150.0,
+     150.0
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 5
+   },
+   "readings": {
+    "last-slice": "one-and-whole-slices"
+   }
+  },
+  {
+   "id": "school-levels-at-tranche-limits-one-more",
+   "origin": "independent-reading",
+   "why": "levels of 750, 1500 and 750.5 m2",
+   "given": {
+    "Usage_number": "4",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     750.0,
+     1500.0,
+     750.5
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 7
+   },
+   "readings": {
+    "last-slice": "one-and-whole-slices"
+   }
+  },
+  {
+   "id": "shop-uneven-levels-one-more",
+   "origin": "independent-reading",
+   "why": "levels of 1600, 900 and 300 m2",
+   "given": {
+    "Usage_number": "17",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     1600.0,
+     900.0,
+     300.0
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 6
+   },
+   "readings": {
+    "last-slice": "one-and-whole-slices"
+   }
+  },
+  {
+   "id": "shop-one-level-just-above-one-more",
+   "origin": "independent-reading",
+   "why": "one level of 751 m2: two started tranches",
+   "given": {
+    "Usage_number": "17",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     751.0
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 2
+   },
+   "readings": {
+    "last-slice": "one-and-whole-slices"
+   }
+  },
+  {
+   "id": "industry-3x8-one-more",
+   "origin": "independent-reading",
+   "why": "other use: the shower gives no gain",
+   "given": {
+    "Usage_number": "23",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     2300.0
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 4
+   },
+   "readings": {
+    "last-slice": "one-and-whole-slices"
+   }
+  },
+  {
+   "id": "use-4-is-covered",
+   "origin": "independent-reading",
+   "why": "use 4 is in the list on p. 1294",
+   "given": {
+    "Usage_number": "4",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     149.0,
+     150.0,
+     150.0,
+     150.0,
+     150.0
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "position": "vertical",
+    "Statut_UA": "default",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "App_ecs": "showers",
+    "part_melangeur": 0.0,
+    "part_mitigeur": 1.0,
+    "part_temporisateur": 0.0
+   }
+  },
+  {
+   "id": "use-5-is-covered",
+   "origin": "independent-reading",
+   "why": "use 5 is in the list on p. 1294",
+   "given": {
+    "Usage_number": "5",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     149.0,
+     150.0,
+     150.0,
+     150.0,
+     150.0
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "position": "vertical",
+    "Statut_UA": "default",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "App_ecs": "showers",
+    "part_melangeur": 0.0,
+    "part_mitigeur": 1.0,
+    "part_temporisateur": 0.0
+   }
+  },
+  {
+   "id": "use-6-is-covered",
+   "origin": "independent-reading",
+   "why": "use 6 is in the list on p. 1294",
+   "given": {
+    "Usage_number": "6",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     149.0,
+     150.0,
+     150.0,
+     150.0,
+     150.0
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "position": "vertical",
+    "Statut_UA": "default",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "App_ecs": "showers",
+    "part_melangeur": 0.0,
+    "part_mitigeur": 1.0,
+    "part_temporisateur": 0.0
+   }
+  },
+  {
+   "id": "use-7-is-covered",
+   "origin": "independent-reading",
+   "why": "use 7 is in the list on p. 1294",
+   "given": {
+    "Usage_number": "7",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     149.0,
+     150.0,
+     150.0,
+     150.0,
+     150.0
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "position": "vertical",
+    "Statut_UA": "default",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "App_ecs": "showers",
+    "part_melangeur": 0.0,
+    "part_mitigeur": 1.0,
+    "part_temporisateur": 0.0
+   }
+  },
+  {
+   "id": "use-17-is-covered",
+   "origin": "independent-reading",
+   "why": "use 17 is in the list on p. 1294",
+   "given": {
+    "Usage_number": "17",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     149.0,
+     150.0,
+     150.0,
+     150.0,
+     150.0
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "position": "vertical",
+    "Statut_UA": "default",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "App_ecs": "showers",
+    "part_melangeur": 0.0,
+    "part_mitigeur": 1.0,
+    "part_temporisateur": 0.0
+   }
+  },
+  {
+   "id": "use-22-is-covered",
+   "origin": "independent-reading",
+   "why": "use 22 is in the list on p. 1294",
+   "given": {
+    "Usage_number": "22",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     149.0,
+     150.0,
+     150.0,
+     150.0,
+     150.0
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "position": "vertical",
+    "Statut_UA": "default",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "App_ecs": "showers",
+    "part_melangeur": 0.0,
+    "part_mitigeur": 1.0,
+    "part_temporisateur": 0.0
+   }
+  },
+  {
+   "id": "use-23-is-covered",
+   "origin": "independent-reading",
+   "why": "use 23 is in the list on p. 1294",
+   "given": {
+    "Usage_number": "23",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     149.0,
+     150.0,
+     150.0,
+     150.0,
+     150.0
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "position": "vertical",
+    "Statut_UA": "default",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "App_ecs": "showers",
+    "part_melangeur": 0.0,
+    "part_mitigeur": 1.0,
+    "part_temporisateur": 0.0
+   }
+  },
+  {
+   "id": "use-24-is-covered",
+   "origin": "independent-reading",
+   "why": "use 24 is in the list on p. 1294",
+   "given": {
+    "Usage_number": "24",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     149.0,
+     150.0,
+     150.0,
+     150.0,
+     150.0
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "position": "vertical",
+    "Statut_UA": "default",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "App_ecs": "showers",
+    "part_melangeur": 0.0,
+    "part_mitigeur": 1.0,
+    "part_temporisateur": 0.0
+   }
+  },
+  {
+   "id": "small-office",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     300
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 300,
+    "heaters_on_level": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "small-office-on-three-floors",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     200,
+     200,
+     200
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 600,
+    "heaters_on_level": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "just-below-750",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     374.9,
+     375
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 749.9,
+    "heaters_on_level": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "exactly-750-on-one-floor",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     750
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 750,
+    "heaters_on_level": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "exactly-750-on-three-floors",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     250,
+     250,
+     250
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 750,
+    "heaters_on_level": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "just-above-750-on-two-floors",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     375,
+     375.1
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 2,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 750.1,
+    "heaters_on_level": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "one-floor-of-900",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     900
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 2,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 900,
+    "heaters_on_level": [
+     2
+    ]
+   }
+  },
+  {
+   "id": "one-floor-of-1500",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     1500
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 2,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 1500,
+    "heaters_on_level": [
+     2
+    ]
+   }
+  },
+  {
+   "id": "one-floor-of-1500.1",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     1500.1
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 3,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 1500.1,
+    "heaters_on_level": [
+     3
+    ]
+   }
+  },
+  {
+   "id": "large-ground-floor",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "17",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     2000,
+     800,
+     120
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 6,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 2920,
+    "heaters_on_level": [
+     3,
+     2,
+     1
+    ]
+   }
+  },
+  {
+   "id": "floor-without-reference-area",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     0,
+     900,
+     700
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 3,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 1600,
+    "heaters_on_level": [
+     0,
+     2,
+     1
+    ]
+   }
+  },
+  {
+   "id": "shop-under-flats",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "17",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     150,
+     150
+    ],
+    "S_other": 1700
+   },
+   "expect": {
+    "Nb_assembl": 2,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 2000,
+    "heaters_on_level": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "office-that-reaches-750-with-the-rest",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     200,
+     200
+    ],
+    "S_other": 350
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 750,
+    "heaters_on_level": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "office-just-above-750-with-the-rest",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     200,
+     200
+    ],
+    "S_other": 350.1
+   },
+   "expect": {
+    "Nb_assembl": 2,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 750.1,
+    "heaters_on_level": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "refused-negative-rest",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     300
+    ],
+    "S_other": -10
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-only-other-uses",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     0
+    ],
+    "S_other": 500
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "primary-school",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "4",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     640,
+     610
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 2,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 1250,
+    "heaters_on_level": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "secondary-school",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "5",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     1640,
+     1610
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 6,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 3250,
+    "heaters_on_level": [
+     3,
+     3
+    ]
+   }
+  },
+  {
+   "id": "library",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "6",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     500
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 500,
+    "heaters_on_level": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "university",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "7",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     1200,
+     1200,
+     1200
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 6,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 3600,
+    "heaters_on_level": [
+     2,
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "id": "airport",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "22",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     9000,
+     4200
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 18,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 13200,
+    "heaters_on_level": [
+     12,
+     6
+    ]
+   }
+  },
+  {
+   "id": "factory-day-and-night",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "23",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     5000
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 7,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 5000,
+    "heaters_on_level": [
+     7
+    ]
+   }
+  },
+  {
+   "id": "workshop",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "24",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     740
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 740,
+    "heaters_on_level": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "refused-house",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "1",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     120
+    ],
+    "S_other": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-flats",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "2",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     900
+    ],
+    "S_other": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-hotel",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "8",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     900
+    ],
+    "S_other": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-nursery",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "12",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     300
+    ],
+    "S_other": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-sports-hall",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "25",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     900
+    ],
+    "S_other": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-with-hot-water",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "yes",
+    "is_extension": "no",
+    "S_level": [
+     300
+    ],
+    "S_other": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-extension",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "yes",
+    "S_level": [
+     300
+    ],
+    "S_other": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-area",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     300,
+     -10
+    ],
+    "S_other": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-floor",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [],
+    "S_other": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-area",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     0,
+     0
+    ],
+    "S_other": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "7",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     81.1,
+     165.2,
+     2218.2
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 5,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 2464.5,
+    "heaters_on_level": [
+     1,
+     1,
+     3
+    ]
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "17",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     750
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 750,
+    "heaters_on_level": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "17",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     266
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 266,
+    "heaters_on_level": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "6",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     128.2,
+     375,
+     250
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 3,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 753.2,
+    "heaters_on_level": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "22",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     250
+    ],
+    "S_other": 438.5
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 688.5,
+    "heaters_on_level": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "5",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     574,
+     63.6
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 637.6,
+    "heaters_on_level": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "5",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     2598.5,
+     328.4
+    ],
+    "S_other": 1209
+   },
+   "expect": {
+    "Nb_assembl": 5,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 4135.9,
+    "heaters_on_level": [
+     4,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "6",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     92.2,
+     47.7
+    ],
+    "S_other": 896.4
+   },
+   "expect": {
+    "Nb_assembl": 2,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 1036.3,
+    "heaters_on_level": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "17",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     250
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 250,
+    "heaters_on_level": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "24",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     150,
+     109.2
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 259.2,
+    "heaters_on_level": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "5",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     2810.4
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 4,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 2810.4,
+    "heaters_on_level": [
+     4
+    ]
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "6",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     1784.4,
+     370.6,
+     10.2,
+     1535.5,
+     1045.9,
+     250
+    ],
+    "S_other": 500.2
+   },
+   "expect": {
+    "Nb_assembl": 11,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 5496.8,
+    "heaters_on_level": [
+     3,
+     1,
+     1,
+     3,
+     2,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "4",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     2576.8,
+     133.3
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 5,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 2710.1,
+    "heaters_on_level": [
+     4,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "17",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     354.6,
+     150
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 504.6,
+    "heaters_on_level": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "17",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     193.8,
+     1091.1,
+     2768.3,
+     368.9
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 8,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 4422.1,
+    "heaters_on_level": [
+     1,
+     2,
+     4,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "4",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     150,
+     750,
+     303.1,
+     863.2
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 5,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 2066.3,
+    "heaters_on_level": [
+     1,
+     1,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "5",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     1500
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 2,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 1500,
+    "heaters_on_level": [
+     2
+    ]
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "4",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     150,
+     317
+    ],
+    "S_other": 453.7
+   },
+   "expect": {
+    "Nb_assembl": 2,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 920.7,
+    "heaters_on_level": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "7",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     354,
+     34.2
+    ],
+    "S_other": 1216.9
+   },
+   "expect": {
+    "Nb_assembl": 2,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 1605.1,
+    "heaters_on_level": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "4",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     2937.7,
+     1913.7,
+     150,
+     25,
+     1203.9,
+     1992.4
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 14,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 8222.7,
+    "heaters_on_level": [
+     4,
+     3,
+     1,
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "22",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     250,
+     1500,
+     323.3,
+     303.6,
+     360.8,
+     529.1
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 7,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 3266.8,
+    "heaters_on_level": [
+     1,
+     2,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "24",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     60.2,
+     4.4,
+     107.4,
+     656.8,
+     396.3,
+     229.3
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 6,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 1454.4,
+    "heaters_on_level": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "24",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     2250
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 3,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 2250,
+    "heaters_on_level": [
+     3
+    ]
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "3",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     187.2,
+     374.6,
+     68.5,
+     1487.8,
+     396.4,
+     1631.6
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 9,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 4146.1,
+    "heaters_on_level": [
+     1,
+     1,
+     1,
+     2,
+     1,
+     3
+    ]
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "5",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     429.3,
+     2250,
+     375
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 5,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 3054.3,
+    "heaters_on_level": [
+     1,
+     3,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "23",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     250,
+     375
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 625,
+    "heaters_on_level": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "22",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     74.6
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 74.6,
+    "heaters_on_level": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "23",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     2844.1,
+     2013.3
+    ],
+    "S_other": 834.7
+   },
+   "expect": {
+    "Nb_assembl": 7,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 5692.1,
+    "heaters_on_level": [
+     4,
+     3
+    ]
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "5",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     2250,
+     84,
+     2094,
+     304.4
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 8,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 4732.4,
+    "heaters_on_level": [
+     3,
+     1,
+     3,
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "23",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     347.2
+    ],
+    "S_other": 0
+   },
+   "expect": {
+    "Nb_assembl": 1,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 347.2,
+    "heaters_on_level": [
+     1
+    ]
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "5",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     1847.9
+    ],
+    "S_other": 837.2
+   },
+   "expect": {
+    "Nb_assembl": 3,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 2685.1,
+    "heaters_on_level": [
+     3
+    ]
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Usage_number": "22",
+    "has_hot_water": "no",
+    "is_extension": "no",
+    "S_level": [
+     2250,
+     2250,
+     329.4
+    ],
+    "S_other": 1301.9
+   },
+   "expect": {
+    "Nb_assembl": 7,
+    "V_tot": 15,
+    "Statut_UA": "default",
+    "position": "vertical",
+    "Statut_dtheta": "entered",
+    "dtheta_base": 5,
+    "type_gest_base": "permanent",
+    "type_prod_stockage": "base-only",
+    "id_fou_sto": "hot-water",
+    "id_fougen": "hot-water",
+    "id_engen": "electricity",
+    "Id_pos_gen": 1,
+    "position_gen": "inside",
+    "App_ecs": "showers",
+    "part_melangeur": 0,
+    "part_mitigeur": 1,
+    "part_temporisateur": 0
+   },
+   "intermediate": {
+    "is_listed": 1,
+    "S_ref": 6131.3,
+    "heaters_on_level": [
+     3,
+     3,
+     1
+    ]
+   }
+  }
+ ]
+}

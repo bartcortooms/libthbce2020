@@ -1,0 +1,27 @@
+title: A classroom that gets its fresh air through windows opened by hand
+about: 'A small school building of one group, a classroom and a toilet. It has no ventilation system: people open the windows for fresh air, also in winter. No veranda stands before them, and no floor or ceiling is cooled by the ground. Heating and hot water are left out.'
+
+things:
+  building:
+    is: 'the school as a whole, with the weather and the calendar. It is one zone'
+    words: [one-group]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, zone-air-balance: all }
+  group:
+    is: 'the rooms and their windows'
+    part_of: building
+    words: [heats-rooms]
+    runs: { airing-flow-outside-homes: all, ventilation-by-opening-windows: all, window-airflow: all, air-entering-a-group: all, group-exchanges: all, group-heat-balance: all, water-balance-of-a-group: all }
+
+has_none:
+  - { components: [emitter-cooled-by-the-ground], page: '971, 984, 986', because: 'no floors or ceilings here are cooled by the ground' }
+
+left_out:
+  - { components: [group-windows], page: '307, 316', because: 'the windows with their blinds are not described, because the file is about the air. The sun and the cold sky through them would come on top (Eqs. 343, 346 and 348)' }
+  - { components: [opaque-walls, thermal-bridges], page: '307, 316', because: 'the walls and thermal bridges are not described. The sun and the cold sky on them would come on top (Eq. 345)' }
+  - { components: [group-gains], page: '316, 320', because: 'the heat of people, equipment and light, and where the heat of the emitters goes, are left out (Eqs. 346 to 348 and 372)' }
+  - { components: [heating-and-cooling-need], page: '320, 521', because: 'the need for heat, and so the power of the emitters, is left out' }
+  - { components: [long-heat-storage], page: '312, 318', because: 'the slow storage of heat in the building is not described. It is 0 in the calculation of consumption, and counts for the summer comfort only' }
+
+expected:
+  - { input: zone-air-balance@building.q_m_spec_repris, from: ventilation-by-opening-windows@group.q_m_spec_repris, page: '154, 156', because: 'Eq. 163 makes the air that leaves through the opened windows minus the air that enters, and Eq. 152 sums it; it is already negative. The flow against the heat stays out of the pressure balance (p. 255).' }
+  - { input: air-entering-a-group@group.q_m, from: [zone-air-balance@building.q_m_neuf_def, zone-air-balance@building.q_m_neuf_EA, window-airflow@group.Qma_j], zero: [zone-air-balance@building.q_m_hall], page: '156, 157, 159, 255, 271', because: 'the fresh air through the envelope is given in its two parts. Through the windows goes one flow, the larger of the airing and that against the heat (Eq. 256). q_m_spec_souffle would count the airing twice. With one group no air comes from a hall (Eqs. 167 and 168)' }
