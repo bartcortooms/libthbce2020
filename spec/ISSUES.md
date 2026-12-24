@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 132 |
-| Contradictions | Two places in the text disagree | 541 |
-| Gaps | The text does not say what to do, or leaves something undefined | 709 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 334 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 138 |
+| Contradictions | Two places in the text disagree | 546 |
+| Gaps | The text does not say what to do, or leaves something undefined | 720 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 342 |
 
 ## Errors
 
@@ -186,7 +186,7 @@ Status: Settled by Table 332 and Annexe II.
 [Cep and Cep,nr of a building](components/cep-of-a-building.yaml), `global-self-use-of-cogeneration` · Eq. 2455, p. 1375, against Table 332, pp. 1366 and 1367, and Eqs. 2539 to 2541, p. 1395
 
 - `as-printed`: The fuel of the building in Wh and the electricity of the zone in kWh/m². Not calculated here.
-- `same-unit-and-area` **(chosen)**: Both for the building, in kWh/m². Not calculated here.
+- `same-unit-and-area` **(chosen)**: Both for the building, in kWh/m². Not calculated here, but in own-electricity-by-month.
 
 Status: Shown from the units. The level and the area are settled by p. 1395.
 
@@ -195,7 +195,7 @@ Status: Shown from the units. The level and the area are settled by p. 1395.
 [Cep and Cep,nr of a building](components/cep-of-a-building.yaml), `wood-by-kind-of-stove` · Eq. 2444, p. 1374, and Eq. 2476, pp. 1376 and 1377
 
 - `as-printed`: The sum over the generators of their energy in one hour, in Wh. Not calculated here.
-- `as-the-other-energies` **(chosen)**: Add the hours of the year and divide by the area, as for every other energy. Give each kind of stove and fuel as an amount of its own, and O_Cef_imp holds the result.
+- `as-the-other-energies` **(chosen)**: Add the hours of the year and divide by the area, as for every other energy. Give each kind of stove and fuel as an amount of its own, and O_Cef_imp holds the result. wood-by-heater-and-fuel gives the twelve sums.
 
 Status: Shown from the equations. The share of each zone has no official answer known.
 
@@ -388,6 +388,17 @@ Status: Shown from the units. No official answer known.
 - `useful-area-of-the-rooms`: By the sum of the areas of its rooms. For homes that is the useful area, while the reference area is the living area. Not calculated here.
 
 Status: The missing area is shown from the unit. No official answer known on which one. It changes only this result, not the balance of the building.
+
+### In which unit are the energies that are added?
+
+[Energy in one month or in the year, by use and by kind of energy](components/energy-by-use-and-kind.yaml), `watt-hours-or-kilowatt-hours` · Eqs. 2416, 2417, 2421, 2422, 2430 to 2432 and 2462 to 2464, pp. 1371 to 1376, against Table 332, pp. 1366 to 1370
+
+- `as-printed`: As the equations stand, without a factor. The numbers are then watt-hours.
+- `kilowatt-hours` **(chosen)**: Divide by 1000.
+
+In 2012: Page 1155 says that energies are in Wh/m² inside the calculation and are shown in kWh/m².
+
+Status: Settled by Table 332.
 
 ### Is the electricity for heating, cooling and hot water added once or six times?
 
@@ -1046,6 +1057,28 @@ In 2012: Eq. 874, p. 522, also gives a negative need, and Eqs. 87 to 94, pp. 108
 
 Status: Shown from the equations. No official answer known.
 
+### In which unit are the energies that are added?
+
+[Needs for heating, cooling and hot water in one month or in the year, with the real equipment](components/monthly-needs-with-equipment.yaml), `watt-hours-or-kilowatt-hours` · Eqs. 2418 to 2420, p. 1372, against Table 332, pp. 1366 to 1370
+
+- `as-printed`: As the equations stand, without a factor. The numbers are then watt-hours.
+- `kilowatt-hours` **(chosen)**: Divide by 1000.
+
+In 2012: Page 1155 says that energies are in Wh/m² inside the calculation and are shown in kWh/m².
+
+Status: Settled by Table 332.
+
+### Is the need for cooling a positive result?
+
+[Needs for heating, cooling and hot water in one month or in the year, with the real equipment](components/monthly-needs-with-equipment.yaml), `sign-of-the-cooling-need` · Eq. 2419, p. 1372, against Eq. 810, p. 524
+
+- `as-printed`: No. It keeps the sign of Eq. 810, zero or negative.
+- `size` **(chosen)**: Yes, its size.
+
+In 2012: Eq. 874, p. 522, also gives a negative need.
+
+Status: Shown from the equations. No official answer known.
+
 ### Up to which speed in the duct does the test of the cowl count?
 
 [Air that rises through a ventilation duct without a fan](components/natural-draught-in-a-duct.yaml), `end-of-the-test` · Eq. 689, p. 421, against Eq. 688, p. 420
@@ -1067,6 +1100,29 @@ Status: Shown from the equations and the figure. No official correction known.
 In 2012: Eq. 453, p. 337, prints the same formula under the same words. So 2020 did not lose anything in copying, and 2012 does not support the swap.
 
 Status: No official answer known for 2020. The previous official text prints the same formula as 2020.
+
+### In which unit are the energies that are added?
+
+[Electricity made, used on site and sold in one month or in the year](components/own-electricity-by-month.yaml), `watt-hours-or-kilowatt-hours` · Eqs. 2433 to 2436 and 2465 to 2468, pp. 1373 and 1376, against Table 332, pp. 1366 to 1370
+
+- `as-printed`: As the equations stand, without a factor. The numbers are then watt-hours.
+- `kilowatt-hours` **(chosen)**: Divide by 1000.
+
+In 2012: Page 1155 says that energies are in Wh/m² inside the calculation and are shown in kWh/m².
+
+Status: Settled by Table 332.
+
+### What does the global rate of a cogeneration unit add up?
+
+[Electricity made, used on site and sold in one month or in the year](components/own-electricity-by-month.yaml), `fuel-in-watt-hours` · Eq. 2455, p. 1375, against Table 332, pp. 1366 and 1367, and Eqs. 2539 to 2541, p. 1395
+
+- `as-printed`: The fuel of the building in Wh and the electricity of the zone in kWh/m².
+- `same-unit-and-area` **(chosen)**: Both for the building, in kWh/m².
+- `heat`: The heat that the units give, in the place of the fuel, as the words on p. 1395 say.
+
+In 2012: Nothing comparable was looked for.
+
+Status: The unit and the level are settled by p. 1395 and Table 332. No official answer known on heat or fuel.
 
 ### How much heat do the pipes outside the heated volume lose?
 
@@ -1366,6 +1422,15 @@ Status: No official answer known.
 In 2012: Eq. 421, p. 318, prints the same bounds.
 
 Status: No official answer known. FAQ RE2020 086 of the ministry (last changed on 20 June 2024) is evidence for the choice, not an answer. Two editions agree on the bounds.
+
+### Is the result a yearly energy per square metre?
+
+[Wood burnt in a year, by kind of heater, fuel and use](components/wood-by-heater-and-fuel.yaml), `hours-and-area` · Eq. 2444, p. 1374, and Eq. 2476, pp. 1376 and 1377
+
+- `as-printed`: No. It is an energy in Wh, added up over the heaters. Without a sum over the hours it would be that of one hour. The hours are those that are given here.
+- `as-the-other-energies` **(chosen)**: Yes. Give the hours of the year, and divide by the area and by 1000.
+
+Status: Shown from the units. No official answer known.
 
 ### Is the nominal power in the loss formula multiplied by 1000?
 
@@ -2775,6 +2840,49 @@ Status: The text itself settles it.
 - `every-other-room`: All other rooms except bathrooms, however large the home. Above 100 m² with part A this is refused here.
 
 Status: No official answer known.
+
+### Is a monthly result the energy of that month, or a rate per year?
+
+[Energy in one month or in the year, by use and by kind of energy](components/energy-by-use-and-kind.yaml), `unit-of-a-month` · Table 332, p. 1370, which gives the monthly result of a group in kWh/(m².an), against pp. 1368 and 1369
+
+- `of-one-month` **(chosen)**: The energy of that month. Twelve of them add up to the year.
+- `yearly-rate`: A rate per year, twelve times as high.
+
+In 2012: Page 1156 gives the monthly results of a group in kWh/m² per month.
+
+Status: Settled by Eq. 2423.
+
+### Is coal one of the columns?
+
+[Energy in one month or in the year, by use and by kind of energy](components/energy-by-use-and-kind.yaml), `coal` · The list of kinds of energy on p. 1366, against Table 338, p. 1389
+
+- `a-column` **(chosen)**: Yes.
+- `not-in-the-list`: No. Its energy is in no result.
+
+In 2012: Table 33, p. 223, has a column for coal.
+
+Status: No official answer known for 2020.
+
+### Does the light of a zone contain that of shared halls and stairs?
+
+[Energy in one month or in the year, by use and by kind of energy](components/energy-by-use-and-kind.yaml), `light-and-fans-of-a-zone` · The note on p. 1373, against Eq. 2510, p. 1391
+
+- `with` **(chosen)**: Yes, beside the light of the groups and the car parks.
+- `without`: No. The light of a zone is that of its groups and car parks, as the note says. Leave the shared parts out of the amounts.
+
+In 2012: Nothing comparable was looked for.
+
+Status: Settled by Eq. 2510.
+
+### Does the electricity for heating come from the table of energies Qcef or from the list of electricity Welec?
+
+[Energy in one month or in the year, by use and by kind of energy](components/energy-by-use-and-kind.yaml), `electricity-from-which-list` · Eq. 2430 against Eqs. 2431 and 2432, p. 1373, and Eq. 2416, p. 1371
+
+- `the-list` **(chosen)**: From the list, Welec-imp or Welec-cons.
+- `the-table`: From the table Qcef. In a zone or a building this is what is used, not what is imported.
+- `both`: From both, added up.
+
+Status: Settled by p. 1373.
 
 ### Is the electricity of ceiling fans a part of the electricity for ventilation?
 
@@ -7011,6 +7119,15 @@ In 2012: Table 127, p. 709, and p. 711 are the same.
 
 Status: The text itself settles it.
 
+### Do the auxiliaries contain the fans and pumps at the source of a heat pump?
+
+[Heat given by a heater in a year, its efficiency and its auxiliaries](components/yearly-efficiency-of-a-heater.yaml), `source-in-the-auxiliaries` · Table 250, p. 943, which says so, against its description of Waux, p. 942, and Eq. 1527, which do not name them
+
+- `with` **(chosen)**: Yes. W_aux is the sum of both.
+- `without`: No. Only those of the machine itself.
+
+Status: Settled by Eq. 1054.
+
 ### Which of the two columns of Table 251 holds?
 
 [Final and primary energy of a boiler room by use and by kind of energy](components/yearly-energy-of-a-generation.yaml), `which-column` · Table 251, p. 948, whose columns have the same heading, with Eqs. 1494 to 1514 and 1535 to 1568
@@ -8516,6 +8633,17 @@ Status: Settled by p. 532. The formula for one line is algebra.
 - `cooling-too`: Yes, with the same numbers. To calculate it, pass the results as Rat_s_fr and Rat_t_fr. A part of the cold of part B then has no emitter.
 
 Status: No official answer known.
+
+### Are these the months of the calendar or the months of 4 or 5 weeks of the scenarios?
+
+[Energy in one month or in the year, by use and by kind of energy](components/energy-by-use-and-kind.yaml), `which-month` · Eqs. 2416 to 2420, 2430 to 2436 and 2462 to 2468, pp. 1371 to 1376, which only write that the hour is in the month
+
+- `calendar` **(chosen)**: Those of the calendar, IMOIS of legal-time.
+- `scenarios`: Those of the scenarios. Give the hours to which legal-time gives this month m, and add the last 25, which have none, to month 12.
+
+In 2012: Page 1155 lists monthly results and does not say it either.
+
+Status: No official answer known. It moves energy between months and changes nothing in the year.
 
 ### A shared hot water loop can have an electric heater of its own. Who bears its electricity if the generation has several loops?
 
@@ -11068,6 +11196,38 @@ In 2012: Table 204, p. 934, lists it too, and Eqs. 1405 to 1411, pp. 937–940, 
 
 Status: No official answer known.
 
+### What is the load for heating or cooling in an hour that hot water takes whole?
+
+[Hours that a heater or cooler spends at each load in a year](components/hours-at-each-load.yaml), `no-time-left` · The lines after Eq. 1522, p. 957, which then divide 0 by 0
+
+- `as-printed`: Undefined.
+- `zero` **(chosen)**: 0.0
+
+In 2012: The same formula, p. 903.
+
+Status: No official answer known.
+
+### On which days does an hour count as out of season?
+
+[Hours that a heater or cooler spends at each load in a year](components/hours-at-each-load.yaml), `when-the-service-is-on` · Eqs. 1522 to 1524, pp. 956 to 958. Autch(j), Autfr(j) and Idencl(j) are not in the tables of symbols, pp. 942 to 947
+
+- `of-the-generation` **(chosen)**: When the generation may not work for the service. For heating and cooling these are Autch and Autfr with gen above, for hot water Idencl with gen above. Without pipes between groups it is i_ecs of the zone.
+- `months-of-the-water-heater-too`: Also in the months in which a heater for hot water alone is switched off by idhivernal.
+- `season-of-a-group`: When the group may not be heated or cooled by its own season.
+
+In 2012: The same symbols, pp. 903 to 905.
+
+Status: No official answer known.
+
+### What are the loads of a machine that heats, cools and makes hot water?
+
+[Hours that a heater or cooler spends at each load in a year](components/hours-at-each-load.yaml), `machine-with-three-services` · The lines after Eqs. 1522 to 1524, pp. 957 and 958, with Table 110, p. 657
+
+- `none`: None. The table and the formulas do not know such a machine.
+- `both-rules` **(chosen)**: The rule for heating and hot water and the rule for heating and cooling together. In an hour the machine works for the rooms either for heating or for cooling, in the time that hot water left. Its load for hot water is the part R_fonc_ECS, as on p. 958 for a machine that heats too.
+
+Status: No official answer known.
+
 ### Is the temperature of the mixture the mean by mass?
 
 [Air of the imaginary hall between the groups of a zone](components/imaginary-hall.yaml), `mean-by-mass` · Eq. (1), p. 158
@@ -11628,6 +11788,15 @@ In 2012: Eq. 91, p. 109, also adds only the lighting of the groups.
 
 Status: No page says it in words. FAQ RE2020 004 of the ministry (last changed on 8 October 2026) is evidence for the choice. For the Cep it contradicts the printed sheets on car parks, and both stand.
 
+### Are these the months of the calendar or the months of 4 or 5 weeks of the scenarios?
+
+[Needs for heating, cooling and hot water in one month or in the year, with the real equipment](components/monthly-needs-with-equipment.yaml), `which-month` · Eqs. 2418 to 2420, p. 1372, which only write that the hour is in the month
+
+- `calendar` **(chosen)**: Those of the calendar, IMOIS of legal-time.
+- `scenarios`: Those of the scenarios. Give the hours to which legal-time gives this month m, and add the last 25, which have none, to month 12.
+
+Status: No official answer known.
+
 ### Do the flows that the fan must reach count for one duct or for all identical ones?
 
 [Air that natural or hybrid ventilation moves, and the fan that helps it](components/natural-and-hybrid-ventilation.yaml), `flow-of-identical-ducts` · Eq. 706, p. 426, which multiplies the leaks by Nid and not the flow of the vents
@@ -12118,6 +12287,24 @@ Status: No official answer known.
 - `scenarios`: Those of the scenarios, which have 4 or 5 whole weeks. To calculate it, pass the output m of legal-time as IMOIS. An hour for which m is 0 has to be left out.
 
 In 2012: Page 464 does not say either.
+
+Status: No official answer known.
+
+### What is a rate of self-use if nothing was produced?
+
+[Electricity made, used on site and sold in one month or in the year](components/own-electricity-by-month.yaml), `no-production` · Eqs. 2452 to 2455 and 2484 to 2486, pp. 1375 and 1377, which then divide 0 by 0
+
+- `as-printed`: Undefined.
+- `zero` **(chosen)**: 0, as the note on p. 1394 says for the rate of one hour.
+
+Status: No official answer known.
+
+### Are these the months of the calendar or the months of 4 or 5 weeks of the scenarios?
+
+[Electricity made, used on site and sold in one month or in the year](components/own-electricity-by-month.yaml), `which-month` · Eqs. 2433 to 2436 and 2465 to 2468, pp. 1373 and 1376, which only write that the hour is in the month
+
+- `calendar` **(chosen)**: Those of the calendar, IMOIS of legal-time.
+- `scenarios`: Those of the scenarios. Give the hours to which legal-time gives this month m, and add the last 25, which have none, to month 12.
 
 Status: No official answer known.
 
@@ -14362,6 +14549,24 @@ In 2012: Page 222 takes the same means and does not help.
 
 Status: No official answer known.
 
+### Which kinds of energy of the heater count?
+
+[Wood burnt in a year, by kind of heater, fuel and use](components/wood-by-heater-and-fuel.yaml), `only-the-wood` · Eq. 2444, p. 1374, which leaves the index énergie open
+
+- `wood` **(chosen)**: Its wood.
+- `all`: All its energy, with the electricity of its fan.
+
+Status: No official answer known.
+
+### How much of the wood of a shared boiler belongs to one zone?
+
+[Wood burnt in a year, by kind of heater, fuel and use](components/wood-by-heater-and-fuel.yaml), `heater-of-several-zones` · Eq. 2444, p. 1374, which adds up the whole energy of every heater connected to the zone
+
+- `whole`: All of it, in each zone that it serves.
+- `its-share` **(chosen)**: The share of the zone in what is asked of the generation, as for all other energy. It is the sum of Rat_bes of demand-shares-of-a-generation over its groups.
+
+Status: No official answer known.
+
 ### What is the efficiency in an hour in which the stove burns nothing?
 
 [Wood stove or insert that heats a house](components/wood-stove.yaml), `efficiency-without-demand` · Eq. 1236, p. 747
@@ -14483,6 +14688,28 @@ Status: No official answer known.
 In 2012: Table 127, p. 710, has the same description.
 
 Status: Sheet 8.17 settles it.
+
+### What is the efficiency for a service that used no energy?
+
+[Heat given by a heater in a year, its efficiency and its auxiliaries](components/yearly-efficiency-of-a-heater.yaml), `nothing-used` · Eq. 1526, p. 959, which then divides 0 by 0
+
+- `as-printed`: Undefined.
+- `zero` **(chosen)**: 0.0
+
+In 2012: The same formula, Eq. 1362, p. 906.
+
+Status: No official answer known.
+
+### Does the cold given enter with a plus sign?
+
+[Heat given by a heater in a year, its efficiency and its auxiliaries](components/yearly-efficiency-of-a-heater.yaml), `cold-is-positive` · Eqs. 1521 and 1525, pp. 956 and 959
+
+- `positive` **(chosen)**: Yes. Heat and cold are added as sizes.
+- `negative`: No. Cold is taken off the heat, and the efficiency for cooling is negative.
+
+In 2012: The same equations, pp. 902 and 906.
+
+Status: No official answer known.
 
 ### With which factor does coal count as primary energy?
 
@@ -15358,6 +15585,27 @@ Status: No official answer known. The text supports the choice.
 - `living-area`: The living area (surface habitable), as for a home with a wood stove. No formula changes.
 
 Status: The text itself settles the shares, not the limit.
+
+### Which results contain the lump sum for cooling of a building without cooling?
+
+[Energy in one month or in the year, by use and by kind of energy](components/energy-by-use-and-kind.yaml), `lump-sum-in-a-month` · Pages 1384 and 1385, Eqs. 2494 to 2496
+
+- `as-printed`: None. The equations of this sheet do not have it.
+- `year-only` **(chosen)**: The results of the year, for cooling, for electricity and for electricity for cooling, once in each. Those of the months do not. Give 0 for a month.
+- `spread-over-the-months`: Those of the months too, a part in each. The page gives no way to divide it.
+
+In 2012: Nothing comparable was found.
+
+Status: Settled by pp. 1384 and 1385.
+
+### Is the column of a kind of energy, O_Cef_[énergie]_annuel, the energy imported or the energy used?
+
+[Energy in one month or in the year, by use and by kind of energy](components/energy-by-use-and-kind.yaml), `imported-or-used` · Eqs. 2424, 2446 and 2478, pp. 1372, 1374 and 1377, which give three results one name
+
+- `by-level` **(chosen)**: For a group the energy used, for a zone and a building the energy imported. The two runs keep them apart.
+- `always-used`: The energy used at every level.
+
+Status: Settled by the equations.
 
 ### Does the energy of the generation contain that of its heat pumps on the water loop?
 
@@ -16279,6 +16527,26 @@ In 2012: The note under Table 208, p. 940, is the same.
 
 Status: For one dwelling, answered by FAQ RE2020 229 of the ministry (last changed on 20 October 2026). For several dwellings on one system no official answer is known, and the words of that FAQ are evidence against the choice.
 
+### Does an hour without load count in the band from 0 to 10 % too?
+
+[Hours that a heater or cooler spends at each load in a year](components/hours-at-each-load.yaml), `hours-without-load` · Eqs. 1522 to 1524, pp. 956 to 958
+
+- `in-both` **(chosen)**: Yes, in both. The band has the sign ≤ at 0 %.
+- `apart`: No. The band begins above 0.
+
+In 2012: The same signs in Eqs. 1358 to 1360, pp. 903 to 905.
+
+Status: Settled by the equations.
+
+### Is the load that is given that of the machine or that of one service?
+
+[Hours that a heater or cooler spends at each load in a year](components/hours-at-each-load.yaml), `load-of-one-service` · The nomenclature, p. 942, with pp. 675 to 677
+
+- `of-the-machine` **(chosen)**: That of the machine in the whole hour.
+- `of-the-service`: That of the service alone.
+
+Status: Settled by pp. 675 to 677.
+
 ### Is the humidity of a group that gives air that of this hour or of the previous one?
 
 [Air of the imaginary hall between the groups of a zone](components/imaginary-hall.yaml), `humidity-of-the-giving-group` · Eq. (1), p. 158, with Table 21, p. 137, Eq. 174, pp. 159–160, and §8.3.3.3, p. 548
@@ -16729,6 +16997,26 @@ Status: Settled by the equations.
 In 2012: Eqs. 87 to 92, pp. 108–109, divide by one area of the building, SHON RT, whatever the use.
 
 Status: Settled by p. 57 and the equations. FAQ RE2020 224 of the ministry (on a page last changed on 20 October 2026) is evidence for it, not an answer.
+
+### Where is the need for heating and cooling measured?
+
+[Needs for heating, cooling and hot water in one month or in the year, with the real equipment](components/monthly-needs-with-equipment.yaml), `which-need` · Table 332, pp. 1366 and 1368, and Table 337, p. 1386
+
+- `at-the-emitters` **(chosen)**: At the emitters. The losses at the back of an emitter are in it, those of the pipes are not.
+- `at-the-heater`: At the heater, with the losses of the pipes.
+
+Status: Settled by Table 332.
+
+### Which need for hot water is it, before or after the correction for economical taps?
+
+[Needs for heating, cooling and hot water in one month or in the year, with the real equipment](components/monthly-needs-with-equipment.yaml), `hot-water-before-the-correction` · Eq. 2420, p. 1372, with Table 332, p. 1366, and Eqs. 1693 and 1694, p. 1057
+
+- `before` **(chosen)**: Before it, Qw_bruts.
+- `after`: After it, Q_w_gr of hot-water-needs. This is the heat that the heater has to put in the water.
+
+In 2012: Page 1155 lists the raw needs for hot water too, by month and by year.
+
+Status: Settled by Eq. 2420.
 
 ### Must the wind be weak and the outdoor air warm, or is one of them enough?
 
@@ -18009,6 +18297,15 @@ In 2012: Eqs. 198, 201 and 202, pp. 163–164, have one mean under the condition
 
 Status: No official answer known.
 
+### What are the twelve parts?
+
+[Wood burnt in a year, by kind of heater, fuel and use](components/wood-by-heater-and-fuel.yaml), `other-heaters` · The sentence below Eq. 2444, p. 1374, with the names in Table 332, p. 1369
+
+- `twelve` **(chosen)**: Two kinds of heater, three fuels and two uses. A heater that is not a stove or an insert is a boiler.
+- `only-the-example`: Logs in stoves only, as in the formula.
+
+Status: Settled by Table 332.
+
 ### How can an energy be compared with a power, and a loss follow from a power?
 
 [Wood stove or insert that heats a house](components/wood-stove.yaml), `power-over-one-hour` · Eqs. 1226 to 1228 and 1234, pp. 746–747
@@ -18019,6 +18316,17 @@ Status: No official answer known.
 In 2012: Eqs. 1199 to 1201 (p. 711) and 1207 (p. 712) leave it out too.
 
 Status: The text itself settles it.
+
+### Does the energy below the line contain the electricity of fans and pumps?
+
+[Heat given by a heater in a year, its efficiency and its auxiliaries](components/yearly-efficiency-of-a-heater.yaml), `auxiliaries-in-the-efficiency` · Eq. 1526, p. 959, with Eq. 1494, p. 951
+
+- `with` **(chosen)**: Yes, all energy of the heater for the service, with its own auxiliaries and those at its source.
+- `without`: No, only the fuel, or the electricity of the compressor.
+
+In 2012: Nothing comparable was looked for.
+
+Status: Settled by Eqs. 1494 and 1055. In which row Eq. 1055 puts them for a machine that did not cool is another question. See heating-booked-as-cooling in source-electricity-by-use.
 
 ### Eqs. 1511 and 1513 print Qcef_ch(3;en) in the primary energy for hot water. Is it another quantity?
 

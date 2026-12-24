@@ -254,6 +254,9 @@ months-of-the-calendar-or-of-the-timetables:
   members:
     ground-temperature-of-the-month.which-month: { calendar: calendar, timetables: scenarios }
     monthly-needs-of-a-group.which-month: { calendar: calendar, timetables: scenarios }
+    energy-by-use-and-kind.which-month: { calendar: calendar, timetables: scenarios }
+    monthly-needs-with-equipment.which-month: { calendar: calendar, timetables: scenarios }
+    own-electricity-by-month.which-month: { calendar: calendar, timetables: scenarios }
     outdoor-temperatures-of-the-year.months-of-the-calendar: { calendar: calendar, timetables: scenarios }
     winter-and-occupation-means.months-of-the-calendar: { calendar: calendar, timetables: scenarios }
 
@@ -268,6 +271,9 @@ watt-hours-that-must-become-kilowatt-hours:
     electricity-of-appliances.watt-hours-or-kilowatt-hours: { divide: kilowatt-hours, as-printed: as-printed }
     light-of-common-parts.watt-hours-or-kilowatt-hours: { divide: kilowatt-hours, as-printed: as-printed }
     monthly-needs-of-a-group.watt-hours-or-kilowatt-hours: { divide: kilowatt-hours, as-printed: as-printed }
+    energy-by-use-and-kind.watt-hours-or-kilowatt-hours: { divide: kilowatt-hours, as-printed: as-printed }
+    monthly-needs-with-equipment.watt-hours-or-kilowatt-hours: { divide: kilowatt-hours, as-printed: as-printed }
+    own-electricity-by-month.watt-hours-or-kilowatt-hours: { divide: kilowatt-hours, as-printed: as-printed }
 
 area-that-divides-the-energy-of-the-year:
   question: 'The energy of a year is given per square metre. Is that the area of the whole building or of the part with this use, the zone?'
@@ -327,6 +333,7 @@ sign-of-the-need-for-cold:
   follows: size
   members:
     monthly-needs-of-a-group.sign-of-the-cooling-need: { size: size, as-printed: as-printed }
+    monthly-needs-with-equipment.sign-of-the-cooling-need: { size: size, as-printed: as-printed }
     season-day-totals.sign-of-the-cooling-need: { size: size, as-printed: as-printed }
     district-network-substation.sign-of-the-cold: { size: size, as-printed: negative }
 

@@ -1,0 +1,164 @@
+id: own-electricity-by-month
+title: Electricity made, used on site and sold in one month or in the year
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 13.2.3.4 and 13.2.3.5, Eqs. 2433 to 2437, 2447 to 2455, 2465 to 2469 and 2479 to 2486
+  sheet: 13.2, the outputs of the Th-C calculation
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A building can make electricity with solar panels, or with a generator that gives heat and electricity together. This component adds it up over a month or a year, per square metre of floor. It shows how much the building uses itself and how much it exports.
+  Four rates of self-use say it in percent.
+how_often: { is: year-end, because: Ours. It adds up the hours of a month or of the year. For a month it can run at its end }
+how_to_use: >
+  Run it once for each month, with the hours of that month, and once for the year, with all hours. The amounts of twelve months add up to the year. The rates do not: that of the year is a quotient of the yearly amounts and not a mean of the months. The pages ask for the rates for the year only.
+  Give the four hourly results of own-electricity-of-a-building and the reference area of the building. For a zone give the electricity attributed to the zone and its own area. The pages have no formula for the solar electricity of a zone: see production-of-a-zone in that component.
+  The global rate of a cogeneration unit is a result of the building. Leave it out for a zone.
+  Plug loads count among the uses here, although they are outside Cef: the hourly balance includes them (p. 1394). A zone has the rate of the whole building in each hour (Eqs. 2533 and 2534), so its part used on site can be more than what the zone uses.
+  All results but the rates are final energy in kWh per m². Nothing is converted to primary energy. What is exported is taken off neither Cef nor Cep: they count what is imported.
+
+indexes:
+  amount: { meaning: 'one hour, or a subtotal of several hours. An hour without production may be left out' }
+  fuel: { meaning: 'the fuel of one cogeneration unit for one service in one hour, or a subtotal. Empty without cogeneration' }
+
+constants:
+  Wh_per_kWh: { unit: Wh/kWh, value: '1000', basis: Definition of the kilowatt-hour, meaning: watt-hours in a kilowatt-hour }
+  no_factor: { unit: Wh/kWh, value: '1', eq: '2433 to 2436, 2465 to 2468', page: '1373, 1376', meaning: 'the factor that the equations leave out. See the reading watt-hours-or-kilowatt-hours' }
+  hundred: { unit: '1', value: '100', eq: '2452 to 2455, 2484 to 2486', page: '1375, 1377', meaning: 'turns a share into percent' }
+
+inputs:
+  SREF: { unit: m**2, from: reference-area, meaning: 'reference area of the building, or of the zone (Eqs. 2414 and 2415, p. 1371)' }
+  E_elec_prod_PV: { unit: Wh, per: amount, from: own-electricity-of-a-building, meaning: 'electricity made by solar panels' }
+  E_elec_prod_coge: { unit: Wh, per: amount, from: own-electricity-of-a-building, meaning: 'electricity made together with heat' }
+  E_elec_prod_PV_AC: { unit: Wh, per: amount, from: own-electricity-of-a-building, meaning: 'the part of the solar electricity that is used on site' }
+  E_elec_prod_coge_AC: { unit: Wh, per: amount, from: own-electricity-of-a-building, meaning: 'the same for electricity made together with heat' }
+  Cef_tot_comb: { unit: Wh, per: fuel, meaning: 'final energy of the fuel that the cogeneration units of the building burn for heating and hot water, printed with cogé,bat above. It is the fuel, not the heat (p. 1395)' }
+
+equations:
+  Wh_par_unite: { unit: Wh/kWh, eq: '2433 to 2436, 2465 to 2468', page: '1373, 1376', is: no_factor, meaning: 'watt-hours in the unit of the results. The name is ours' }
+  O_Eef_prod_PV: { unit: kWh/m**2, eq: '2433, 2447, 2465, 2479', page: '1373, 1374, 1376, 1377', is: 'sum_over(amount, E_elec_prod_PV) / SREF / Wh_par_unite', meaning: 'solar electricity. The names of the results leave out mois or annuel' }
+  O_Eef_prod_coge: { unit: kWh/m**2, eq: '2434, 2448, 2466, 2480', page: '1373, 1374, 1376, 1377', is: 'sum_over(amount, E_elec_prod_coge) / SREF / Wh_par_unite', meaning: 'electricity made together with heat' }
+  O_Eef_prod_PV_AC: { unit: kWh/m**2, eq: '2435, 2449, 2467, 2481', page: '1373, 1374, 1376, 1377', is: 'sum_over(amount, E_elec_prod_PV_AC) / SREF / Wh_par_unite', meaning: 'solar electricity used on site' }
+  O_Eef_prod_coge_AC: { unit: kWh/m**2, eq: '2436, 2450, 2468, 2482', page: '1373, 1375, 1376, 1377', is: 'sum_over(amount, E_elec_prod_coge_AC) / SREF / Wh_par_unite', meaning: 'the same for electricity made together with heat' }
+  O_Eef_Elec_Exportee: { unit: kWh/m**2, eq: '2437, 2451, 2469, 2483', page: '1373, 1375, 1376, 1377', is: O_Eef_prod_PV + O_Eef_prod_coge - O_Eef_prod_PV_AC - O_Eef_prod_coge_AC, meaning: 'electricity exported' }
+  O_TAC_elec: { unit: '1', eq: '2452, 2484', page: '1375, 1377', is: hundred * (O_Eef_prod_PV_AC + O_Eef_prod_coge_AC) / (O_Eef_prod_PV + O_Eef_prod_coge), meaning: 'share of all own electricity that is used on site, in percent. See the reading no-production' }
+  O_TAC_elec_PV: { unit: '1', eq: '2453, 2485', page: '1375, 1377', is: hundred * O_Eef_prod_PV_AC / O_Eef_prod_PV, meaning: 'the same for the solar electricity' }
+  O_TAC_elec_coge: { unit: '1', eq: '2454, 2486', page: '1375, 1377', is: hundred * O_Eef_prod_coge_AC / O_Eef_prod_coge, meaning: 'the same for electricity made together with heat' }
+  Cef_tot_comb_m2: { unit: kWh/m**2, eq: '2539, 2540', page: 1395, is: 'sum_over(fuel, Cef_tot_comb) / SREF / Wh_par_unite', meaning: 'the fuel per m². The name is ours. See the reading fuel-in-watt-hours' }
+  O_TAC_coge_global: { unit: '1', eq: '2455', page: 1375, is: hundred * (Cef_tot_comb_m2 + O_Eef_prod_coge_AC) / (Cef_tot_comb_m2 + O_Eef_prod_coge), meaning: 'share of the heat and the electricity of the cogeneration units that is used on site, in percent. The fuel stands for the heat, all of which counts as used (p. 1395)' }
+
+outputs: [O_Eef_prod_PV, O_Eef_prod_coge, O_Eef_prod_PV_AC, O_Eef_prod_coge_AC, O_Eef_Elec_Exportee, O_TAC_elec, O_TAC_elec_PV, O_TAC_elec_coge, O_TAC_coge_global]
+
+readings:
+  watt-hours-or-kilowatt-hours:
+    kind: error
+    question: In which unit are the energies that are added?
+    where: Eqs. 2433 to 2436 and 2465 to 2468, pp. 1373 and 1376, against Table 332, pp. 1366 to 1370
+    options:
+      as-printed:
+        says: As the equations stand, without a factor. The numbers are then watt-hours.
+        effect: as-printed
+      kilowatt-hours:
+        says: Divide by 1000.
+        sets:
+          Wh_par_unite: Wh_per_kWh
+    chosen: kilowatt-hours
+    because: >
+      Broken units: Table 332 gives the hourly energies in Wh and the results in kWh per m², and the equations have no factor between them.
+    in_2012: Page 1155 says that energies are in Wh/m² inside the calculation and are shown in kWh/m².
+    status: Settled by Table 332.
+  no-production:
+    kind: gap
+    question: What is a rate of self-use if nothing was produced?
+    where: Eqs. 2452 to 2455 and 2484 to 2486, pp. 1375 and 1377, which then divide 0 by 0
+    options:
+      as-printed:
+        says: Undefined.
+        effect: as-printed
+      zero:
+        says: 0, as the note on p. 1394 says for the rate of one hour.
+        sets:
+          O_TAC_elec: hundred * (O_Eef_prod_PV_AC + O_Eef_prod_coge_AC) / (O_Eef_prod_PV + O_Eef_prod_coge) if O_Eef_prod_PV + O_Eef_prod_coge > 0 else 0
+          O_TAC_elec_PV: hundred * O_Eef_prod_PV_AC / O_Eef_prod_PV if O_Eef_prod_PV > 0 else 0
+          O_TAC_elec_coge: hundred * O_Eef_prod_coge_AC / O_Eef_prod_coge if O_Eef_prod_coge > 0 else 0
+          O_TAC_coge_global: hundred * (Cef_tot_comb_m2 + O_Eef_prod_coge_AC) / (Cef_tot_comb_m2 + O_Eef_prod_coge) if Cef_tot_comb_m2 + O_Eef_prod_coge > 0 else 0
+    chosen: zero
+    because: >
+      The formula cannot be calculated, and most buildings make no electricity. The note below Eq. 2529 (p. 1394) gives 0 for the rate of one hour without production, so 0 for the year is by analogy. No energy depends on it.
+    status: No official answer known.
+  fuel-in-watt-hours:
+    kind: error
+    question: What does the global rate of a cogeneration unit add up?
+    where: Eq. 2455, p. 1375, against Table 332, pp. 1366 and 1367, and Eqs. 2539 to 2541, p. 1395
+    options:
+      as-printed:
+        says: The fuel of the building in Wh and the electricity of the zone in kWh/m².
+        effect: not-calculated
+      same-unit-and-area:
+        says: Both for the building, in kWh/m².
+      heat:
+        says: The heat that the units give, in the place of the fuel, as the words on p. 1395 say.
+        effect: not-calculated
+    chosen: same-unit-and-area
+    because: >
+      Broken units: the two terms cannot be added as they stand. The fuel in watt-hours is so much the larger number that the rate would always be close to 100 %. Eq. 2539 divides the fuel by the area of the building, and the last lines of p. 1395 give it per m².
+      The equation stands among those of a zone, but its fuel is that of the building, and Table 332 lists the rate for the building only. The words above Eq. 2539 speak of heat, while the formulas and Table 332 take the fuel. The formulas are followed.
+    in_2012: Nothing comparable was looked for.
+    status: The unit and the level are settled by p. 1395 and Table 332. No official answer known on heat or fuel.
+  which-month:
+    kind: gap
+    question: Are these the months of the calendar or the months of 4 or 5 weeks of the scenarios?
+    where: Eqs. 2433 to 2436 and 2465 to 2468, pp. 1373 and 1376, which only write that the hour is in the month
+    options:
+      calendar:
+        says: Those of the calendar, IMOIS of legal-time.
+      scenarios:
+        says: Those of the scenarios. Give the hours to which legal-time gives this month m, and add the last 25, which have none, to month 12.
+        effect: elsewhere
+        in: caller
+        with: { monthly-needs-of-a-group: { which-month: scenarios } }
+    chosen: calendar
+    because: The text does not say it. See the same reading in energy-by-use-and-kind. The results of the year do not depend on it.
+    status: No official answer known.
+
+domain:
+  - { require: SREF > 0, because: the results are per square metre }
+  - { require: E_elec_prod_PV_AC >= 0 and E_elec_prod_PV_AC <= E_elec_prod_PV, per: amount, because: 'the part used on site is a share of the production, from 0 to 1 (Eqs. 2528 and 2530, p. 1394)' }
+  - { require: E_elec_prod_coge_AC >= 0 and E_elec_prod_coge_AC <= E_elec_prod_coge, per: amount, because: 'the same (Eq. 2531, p. 1394)' }
+  - { require: Cef_tot_comb >= 0, per: fuel, because: a generator does not burn a negative amount }
+
+properties:
+  - name: what is made is used on site or exported
+    zero: 'sum_over(amount, E_elec_prod_PV + E_elec_prod_coge - E_elec_prod_PV_AC - E_elec_prod_coge_AC) / SREF / Wh_per_kWh - O_Eef_Elec_Exportee'
+  - name: every rate lies between 0 and 100
+    true: O_TAC_elec >= 0 and O_TAC_elec <= 100 and O_TAC_elec_PV >= 0 and O_TAC_elec_PV <= 100 and O_TAC_elec_coge >= 0 and O_TAC_elec_coge <= 100 and O_TAC_coge_global >= 0 and O_TAC_coge_global <= 100
+  - name: each rate times what is made is what is used on site
+    zero: >
+      abs(O_TAC_elec_PV * O_Eef_prod_PV - hundred * O_Eef_prod_PV_AC) + abs(O_TAC_elec_coge * O_Eef_prod_coge - hundred * O_Eef_prod_coge_AC)
+      + abs(O_TAC_coge_global * (Cef_tot_comb_m2 + O_Eef_prod_coge) - hundred * (Cef_tot_comb_m2 + O_Eef_prod_coge_AC))
+  - name: the common rate lies between those of the two sources
+    when: O_Eef_prod_PV > 0 and O_Eef_prod_coge > 0
+    true: O_TAC_elec >= min(O_TAC_elec_PV, O_TAC_elec_coge) and O_TAC_elec <= max(O_TAC_elec_PV, O_TAC_elec_coge)
+  - name: solar panels alone give the common rate
+    when: O_Eef_prod_PV > 0 and O_Eef_prod_coge == 0
+    zero: O_TAC_elec - O_TAC_elec_PV
+  - name: cogeneration alone gives the common rate
+    when: O_Eef_prod_coge > 0 and O_Eef_prod_PV == 0
+    zero: O_TAC_elec - O_TAC_elec_coge
+  - name: without cogeneration both of its rates are 0
+    when: O_Eef_prod_coge == 0 and Cef_tot_comb_m2 == 0
+    zero: O_TAC_elec_coge + O_TAC_coge_global
+  - name: heat used on site can only raise the global rate
+    when: O_Eef_prod_coge > 0
+    true: O_TAC_coge_global >= O_TAC_elec_coge
+  - name: twice the building with twice the energy has the same results
+    scale: { by: '2', of: [SREF, E_elec_prod_PV, E_elec_prod_coge, E_elec_prod_PV_AC, E_elec_prod_coge_AC, Cef_tot_comb] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: 'Rounding of sums over a year and a few quotients. The electricity exported is a difference: when almost nothing is exported, its error is about 1e-16 of the production.'

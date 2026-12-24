@@ -1,6 +1,6 @@
 id: yearly-energy-of-a-generation
 title: Final and primary energy of a boiler room by use and by kind of energy
-version: 0.1.0
+version: 0.1.1
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -19,7 +19,7 @@ how_to_use: >
   The text asks for less than this component gives: by kind of energy only for the year, and for a heat pump and one group only primary energy of the year.
   The primary energy here is not Cep. It is not divided by a floor area, it has no light, fans and pumps, and electricity that the building makes itself is not taken off. Cep comes from cep-of-a-building.
   The results are in Wh. Table 250 (pp. 946 and 947) writes Whep for some primary energies, which is the same unit.
-  Left out: the electricity of a cogeneration unit (Eqs. 1515 to 1519), solar loops (Eq. 1520), the heat delivered, the hours at each load and the yearly efficiency (Eqs. 1521 to 1526), and the auxiliaries of a heater (Eqs. 1527 and 1528).
+  Left out: the electricity of a cogeneration unit (Eqs. 1515 to 1519), and solar loops (Eq. 1520). The heat delivered, the yearly efficiency and the auxiliaries of a heater (Eqs. 1521 and 1525 to 1528) are in yearly-efficiency-of-a-heater, and the hours at each load (Eqs. 1522 to 1524) in hours-at-each-load.
 
 indexes:
   amount: { meaning: 'the energy of one hour, or a subtotal, for one use and of one kind. Several may have the same use and kind: they add up. Without any, all results are 0' }

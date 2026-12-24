@@ -1,6 +1,6 @@
 {
  "component": "source-electricity-by-use",
- "version": "0.1.4",
+ "version": "0.1.5",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -3032,6 +3032,32 @@
    },
    "intermediate": {
     "Rat_ecs": 0.14022746835621658,
+    "part_repos_fr": 0,
+    "part_repos_ch": 1
+   }
+  },
+  {
+   "id": "random-101",
+   "origin": "evaluator",
+   "given": {
+    "id_fougen": "heating-and-hot-water",
+    "Aut_ch": 1,
+    "Aut_fr": 1,
+    "i_a_refroidi": 0,
+    "tau_charge_fr": 0,
+    "tau_charge_ecs": 1,
+    "R_fonctecs": 1,
+    "tau_charge_ch": 0,
+    "R_pui_dispo": 0
+   },
+   "expect": {
+    "tau_charge_gnr": 1,
+    "part_aux_fr": 0,
+    "part_aux_ecs": 1,
+    "part_aux_ch": 0
+   },
+   "intermediate": {
+    "Rat_ecs": 1,
     "part_repos_fr": 0,
     "part_repos_ch": 1
    }

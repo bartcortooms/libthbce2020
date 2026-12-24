@@ -1,0 +1,5131 @@
+{
+ "component": "wood-by-heater-and-fuel",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-a15a-z1",
+   "origin": "independent-reading",
+   "why": "Five wood heaters, two of them for both zones. Zone z1 with its shares",
+   "given": {
+    "SREF": 200,
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes"
+    ],
+    "Q": [
+     1200,
+     800,
+     0,
+     300,
+     0,
+     150,
+     90,
+     0,
+     610,
+     0,
+     70,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1800,
+     1500,
+     240,
+     540,
+     420,
+     390,
+     360,
+     330,
+     1025,
+     975,
+     0,
+     25,
+     0,
+     0,
+     52.5,
+     47.5
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.0115,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.0012,
+    "O_Cef_imp_ch_boisgranpoel": 0.0034,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0.0204,
+    "O_Cef_imp_ecs_boisgranchaud": 0.0075,
+    "O_Cef_imp_ch_boisplaqchaud": 0.010125,
+    "O_Cef_imp_ecs_boisplaqchaud": 0.0005
+   }
+  },
+  {
+   "id": "reader-a15a-z2",
+   "origin": "independent-reading",
+   "why": "Five wood heaters, two of them for both zones. Zone z2 with its shares",
+   "given": {
+    "SREF": 150,
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes"
+    ],
+    "Q": [
+     500,
+     450,
+     20,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1200,
+     1000,
+     160,
+     360,
+     280,
+     260,
+     240,
+     220,
+     3075,
+     2925,
+     0,
+     75,
+     0,
+     0,
+     157.5,
+     142.5
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.00646666666666667,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0.0181333333333333,
+    "O_Cef_imp_ecs_boisgranchaud": 0.00666666666666667,
+    "O_Cef_imp_ch_boisplaqchaud": 0.0405,
+    "O_Cef_imp_ecs_boisplaqchaud": 0.002
+   }
+  },
+  {
+   "id": "reader-a15a-bat",
+   "origin": "independent-reading",
+   "why": "Five wood heaters, two of them for both zones. The building",
+   "given": {
+    "SREF": 350,
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes"
+    ],
+    "Q": [
+     1200,
+     800,
+     0,
+     300,
+     0,
+     150,
+     90,
+     0,
+     500,
+     450,
+     20,
+     0,
+     0,
+     0,
+     0,
+     0,
+     610,
+     0,
+     70,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3000,
+     2500,
+     400,
+     900,
+     700,
+     650,
+     600,
+     550,
+     4100,
+     3900,
+     0,
+     100,
+     0,
+     0,
+     210,
+     190
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.00934285714285714,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.000685714285714286,
+    "O_Cef_imp_ch_boisgranpoel": 0.00194285714285714,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0.0194285714285714,
+    "O_Cef_imp_ecs_boisgranchaud": 0.00714285714285714,
+    "O_Cef_imp_ch_boisplaqchaud": 0.0231428571428571,
+    "O_Cef_imp_ecs_boisplaqchaud": 0.00114285714285714
+   }
+  },
+  {
+   "id": "reader-a15c-bat",
+   "origin": "independent-reading",
+   "why": "The formula without area and factor, for the building, with the sum over the hours",
+   "given": {
+    "SREF": 350,
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "granules",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes"
+    ],
+    "Q": [
+     1200,
+     800,
+     0,
+     300,
+     0,
+     150,
+     90,
+     0,
+     500,
+     450,
+     20,
+     0,
+     0,
+     0,
+     0,
+     0,
+     610,
+     0,
+     70,
+     0,
+     0,
+     0,
+     0,
+     0,
+     3000,
+     2500,
+     400,
+     900,
+     700,
+     650,
+     600,
+     550,
+     4100,
+     3900,
+     0,
+     100,
+     0,
+     0,
+     210,
+     190
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 3270,
+    "O_Cef_imp_ecs_boisbuchpoel": 240,
+    "O_Cef_imp_ch_boisgranpoel": 680,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisgranchaud": 6800,
+    "O_Cef_imp_ecs_boisgranchaud": 2500,
+    "O_Cef_imp_ch_boisplaqchaud": 8100,
+    "O_Cef_imp_ecs_boisplaqchaud": 400
+   },
+   "readings": {
+    "hours-and-area": "as-printed"
+   }
+  },
+  {
+   "id": "stove-on-logs",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "buche"
+    ],
+    "Q": [
+     6000000
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 60,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 100,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "boiler-on-pellets",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 150,
+    "poste": [
+     "ch",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "granules",
+     "granules"
+    ],
+    "Q": [
+     9000000,
+     2500000
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 60,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 16.666666666666668,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 150,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "stove-on-pellets-beside-a-boiler-on-chips",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ch",
+     "ch",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "granules",
+     "plaquettes",
+     "plaquettes"
+    ],
+    "Q": [
+     1000000,
+     8000000,
+     2000000
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 10,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 80,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 20
+   },
+   "intermediate": {
+    "aire": 100,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "two-hours-of-one-stove",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ch",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "buche"
+    ],
+    "Q": [
+     4000,
+     2500
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.065,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 100,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "every-part",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "yes",
+     "yes",
+     "no",
+     "no",
+     "no",
+     "yes",
+     "yes",
+     "yes",
+     "no",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "plaquettes",
+     "granules",
+     "buche",
+     "plaquettes",
+     "granules",
+     "buche",
+     "plaquettes",
+     "granules",
+     "buche",
+     "plaquettes",
+     "granules"
+    ],
+    "Q": [
+     1000,
+     3000,
+     9000,
+     27000,
+     81000,
+     243000,
+     729000,
+     2187000,
+     6561000,
+     19683000,
+     59049000,
+     177147000
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.01,
+    "O_Cef_imp_ch_boisgranpoel": 0.09,
+    "O_Cef_imp_ch_boisplaqpoel": 0.03,
+    "O_Cef_imp_ch_boisbuchchaud": 0.27,
+    "O_Cef_imp_ch_boisgranchaud": 2.43,
+    "O_Cef_imp_ch_boisplaqchaud": 0.81,
+    "O_Cef_imp_ecs_boisbuchpoel": 7.29,
+    "O_Cef_imp_ecs_boisgranpoel": 65.61,
+    "O_Cef_imp_ecs_boisplaqpoel": 21.87,
+    "O_Cef_imp_ecs_boisbuchchaud": 196.83,
+    "O_Cef_imp_ecs_boisgranchaud": 1771.47,
+    "O_Cef_imp_ecs_boisplaqchaud": 590.49
+   },
+   "intermediate": {
+    "aire": 100,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "no-wood",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [],
+    "Is_Generateur_Poele": [],
+    "Type_Combustible_Bois": [],
+    "Q": []
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 100,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "refused-negative-wood",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "buche"
+    ],
+    "Q": [
+     -1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-area",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 0,
+    "poste": [
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "buche"
+    ],
+    "Q": [
+     1000
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-9",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ecs",
+     "ch",
+     "ecs",
+     "ch",
+     "ch",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "yes",
+     "no",
+     "yes",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "granules",
+     "buche",
+     "granules",
+     "granules",
+     "plaquettes"
+    ],
+    "Q": [
+     39783,
+     79460,
+     89200,
+     40885,
+     47220,
+     29634
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 2.4069,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0.9444,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 2.57966,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0.59268
+   },
+   "intermediate": {
+    "aire": 50,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-10",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "plaquettes"
+    ],
+    "Q": [
+     72339
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0.9042375
+   },
+   "intermediate": {
+    "aire": 80,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-11",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ecs",
+     "ch",
+     "ch",
+     "ecs",
+     "ch",
+     "ch",
+     "ecs",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "no",
+     "no",
+     "no",
+     "no",
+     "yes",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "buche",
+     "granules",
+     "buche",
+     "granules",
+     "buche",
+     "granules",
+     "plaquettes"
+    ],
+    "Q": [
+     28790,
+     44143,
+     8992,
+     86571,
+     37685,
+     77605,
+     10212,
+     34034
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.77605,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0.44143,
+    "O_Cef_imp_ch_boisgranchaud": 0.46677,
+    "O_Cef_imp_ch_boisplaqchaud": 0.34034,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.2879,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.86571,
+    "O_Cef_imp_ecs_boisgranchaud": 0.10212,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 100,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "yes",
+     "no",
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "plaquettes",
+     "granules",
+     "buche",
+     "buche",
+     "buche"
+    ],
+    "Q": [
+     37627,
+     1528,
+     38871,
+     18958,
+     73377,
+     31610
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.012644,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0.0006112,
+    "O_Cef_imp_ch_boisbuchchaud": 0.0150508,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.036934,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0.0155484,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 2500,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ch",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "granules",
+     "buche"
+    ],
+    "Q": [
+     2499,
+     70600
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0.018174545454545454,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0.5134545454545455,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 137.5,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "yes",
+     "no",
+     "yes",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "buche",
+     "granules",
+     "plaquettes",
+     "granules"
+    ],
+    "Q": [
+     87202,
+     61616,
+     24471,
+     69747,
+     9894
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0.8718375,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0.4295625,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 1.860225,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 80,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ecs",
+     "ch",
+     "ch",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "no",
+     "yes",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "buche",
+     "plaquettes",
+     "buche"
+    ],
+    "Q": [
+     29096,
+     21301,
+     49028,
+     61595
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0.35656727272727273,
+    "O_Cef_imp_ch_boisbuchchaud": 0.60288,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.21160727272727273,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 137.5,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ch",
+     "ecs",
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "no",
+     "no",
+     "yes",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "plaquettes",
+     "granules",
+     "plaquettes",
+     "granules",
+     "plaquettes"
+    ],
+    "Q": [
+     12780,
+     81105,
+     54953,
+     53742,
+     949
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0.1278,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0.54953,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0.53742,
+    "O_Cef_imp_ecs_boisplaqpoel": 0.00949,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0.81105,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 100,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ch",
+     "ecs",
+     "ch",
+     "ecs",
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "yes",
+     "no",
+     "yes",
+     "yes",
+     "no",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "granules",
+     "plaquettes",
+     "granules",
+     "granules",
+     "granules",
+     "granules"
+    ],
+    "Q": [
+     86614,
+     9082,
+     24680,
+     19962,
+     33129,
+     41653,
+     51949
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0.66258,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 1.73228,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0.4936,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 1.61986,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0.83306,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 50,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "yes",
+     "yes",
+     "yes",
+     "no",
+     "yes",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "buche",
+     "plaquettes"
+    ],
+    "Q": [
+     12524,
+     79574,
+     36406,
+     34402,
+     27950,
+     82609,
+     21005
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 1.83626,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 1.65218,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 1.59148,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.25048,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0.559
+   },
+   "intermediate": {
+    "aire": 50,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ecs",
+     "ch",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "yes",
+     "no",
+     "no",
+     "no",
+     "no",
+     "yes",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "plaquettes",
+     "plaquettes",
+     "buche",
+     "granules",
+     "buche",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes"
+    ],
+    "Q": [
+     71474,
+     24694,
+     2961,
+     75302,
+     62255,
+     69722,
+     21454,
+     58720
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0.21454,
+    "O_Cef_imp_ch_boisbuchchaud": 0.62255,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0.96168,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.02961,
+    "O_Cef_imp_ecs_boisgranchaud": 0.75302,
+    "O_Cef_imp_ecs_boisplaqchaud": 1.28442
+   },
+   "intermediate": {
+    "aire": 100,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ecs",
+     "ch",
+     "ch",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "yes",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "granules",
+     "buche",
+     "granules",
+     "buche"
+    ],
+    "Q": [
+     32335,
+     32537,
+     43922,
+     56185
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.23663272727272727,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0.4086181818181818,
+    "O_Cef_imp_ch_boisgranchaud": 0.31943272727272726,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0.23516363636363635,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 137.5,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "yes",
+     "yes",
+     "yes",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "granules",
+     "buche",
+     "granules",
+     "granules",
+     "buche"
+    ],
+    "Q": [
+     14011,
+     57830,
+     70156,
+     72651,
+     58774
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.42058181818181817,
+    "O_Cef_imp_ecs_boisgranpoel": 1.0385963636363635,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.42744727272727273,
+    "O_Cef_imp_ecs_boisgranchaud": 0.10189818181818182,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 137.5,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "yes",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "granules",
+     "buche",
+     "plaquettes"
+    ],
+    "Q": [
+     45340,
+     28017,
+     79464,
+     77871
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.9068,
+    "O_Cef_imp_ch_boisgranpoel": 0.56034,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 1.58928,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 1.55742
+   },
+   "intermediate": {
+    "aire": 50,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "granules"
+    ],
+    "Q": [
+     77228
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0.77228,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 100,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ch",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "no",
+     "no",
+     "yes",
+     "no",
+     "no",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "buche",
+     "plaquettes",
+     "granules",
+     "granules",
+     "plaquettes",
+     "granules"
+    ],
+    "Q": [
+     43218,
+     50268,
+     60241,
+     45846,
+     69894,
+     17543,
+     80733
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0.3334254545454545,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0.3143127272727273,
+    "O_Cef_imp_ch_boisgranchaud": 0.50832,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0.587149090909091,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.36558545454545455,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0.5657018181818182
+   },
+   "intermediate": {
+    "aire": 137.5,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "yes",
+     "yes",
+     "yes",
+     "no",
+     "yes",
+     "yes",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "granules",
+     "buche",
+     "plaquettes",
+     "buche",
+     "buche",
+     "granules",
+     "buche",
+     "buche"
+    ],
+    "Q": [
+     22567,
+     67634,
+     60258,
+     68085,
+     16404,
+     13634,
+     6217,
+     42497
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 1.6964875,
+    "O_Cef_imp_ch_boisgranpoel": 0.170425,
+    "O_Cef_imp_ch_boisplaqpoel": 0.753225,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.0777125,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.7362625,
+    "O_Cef_imp_ecs_boisgranchaud": 0.2820875,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 80,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "ecs",
+     "ecs",
+     "ch",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "yes",
+     "yes",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "buche",
+     "plaquettes",
+     "plaquettes"
+    ],
+    "Q": [
+     33797,
+     81522,
+     88601,
+     75067
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0.0354404,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0.0300268,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.0326088,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.0135188,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 2500,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "ecs",
+     "ecs",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "yes",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "granules",
+     "plaquettes"
+    ],
+    "Q": [
+     76563,
+     51717,
+     52904
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0.0211616,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0.0206868,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.0306252,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 2500,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ch",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "yes",
+     "yes",
+     "no",
+     "no",
+     "no",
+     "yes",
+     "no",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "plaquettes",
+     "buche",
+     "plaquettes",
+     "buche",
+     "plaquettes",
+     "buche",
+     "plaquettes",
+     "plaquettes",
+     "buche"
+    ],
+    "Q": [
+     75911,
+     41013,
+     24011,
+     40883,
+     3273,
+     38924,
+     17972,
+     1714,
+     45318
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.32958545454545457,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0.17462545454545456,
+    "O_Cef_imp_ch_boisbuchchaud": 0.5804145454545454,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0.03626909090909091,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.2982763636363636,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0.6827854545454546,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 137.5,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "ch",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "no",
+     "yes",
+     "no",
+     "no",
+     "yes",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "granules",
+     "plaquettes",
+     "plaquettes",
+     "granules",
+     "buche",
+     "buche"
+    ],
+    "Q": [
+     70457,
+     65087,
+     50108,
+     71276,
+     17467,
+     39829,
+     22213
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0.0200432,
+    "O_Cef_imp_ch_boisbuchchaud": 0.0281828,
+    "O_Cef_imp_ch_boisgranchaud": 0.0069868,
+    "O_Cef_imp_ch_boisplaqchaud": 0.0285104,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.0159316,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.0088852,
+    "O_Cef_imp_ecs_boisgranchaud": 0.0260348,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 2500,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ecs",
+     "ch",
+     "ch",
+     "ecs",
+     "ch",
+     "ch",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "no",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "granules",
+     "plaquettes",
+     "buche",
+     "plaquettes",
+     "buche",
+     "granules",
+     "plaquettes"
+    ],
+    "Q": [
+     295,
+     83519,
+     20144,
+     48618,
+     24903,
+     18695,
+     364
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.45047,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0.83883,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0.18695,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0.48618,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0.00295,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 100,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [],
+    "Is_Generateur_Poele": [],
+    "Type_Combustible_Bois": [],
+    "Q": []
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 2500,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "buche"
+    ],
+    "Q": [
+     76929
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 1.53858,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 50,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ch",
+     "ecs",
+     "ecs",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "no",
+     "yes",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "plaquettes",
+     "granules",
+     "plaquettes",
+     "granules"
+    ],
+    "Q": [
+     71252,
+     62987,
+     153,
+     56204
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0.70255,
+    "O_Cef_imp_ch_boisplaqpoel": 0.89065,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0.0019125,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0.7873375,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 80,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ch",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "yes",
+     "no",
+     "yes",
+     "yes",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "granules",
+     "granules",
+     "buche",
+     "buche",
+     "plaquettes",
+     "plaquettes"
+    ],
+    "Q": [
+     50104,
+     1333,
+     78650,
+     68374,
+     11394,
+     27896,
+     14541
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.5801309090909091,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0.36439272727272726,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0.3086327272727273,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0.009694545454545454,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0.572,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 137.5,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "buche",
+     "granules",
+     "buche",
+     "granules",
+     "granules"
+    ],
+    "Q": [
+     38002,
+     29859,
+     66892,
+     41120,
+     72989,
+     61038
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0.72989,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0.61038,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 1.08981,
+    "O_Cef_imp_ecs_boisgranchaud": 0.66892,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 100,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ch",
+     "ch",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "no",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "buche",
+     "plaquettes"
+    ],
+    "Q": [
+     46483,
+     16610,
+     65981
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.3380581818181818,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0.47986181818181817,
+    "O_Cef_imp_ch_boisbuchchaud": 0.1208,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 137.5,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "plaquettes"
+    ],
+    "Q": [
+     63218
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0.0252872,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 2500,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ecs",
+     "ch",
+     "ecs",
+     "ch",
+     "ecs",
+     "ch",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "yes",
+     "no",
+     "yes",
+     "yes",
+     "yes",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "granules",
+     "plaquettes",
+     "buche",
+     "buche",
+     "granules",
+     "granules",
+     "plaquettes"
+    ],
+    "Q": [
+     54864,
+     72310,
+     7112,
+     7072,
+     21159,
+     34673,
+     43240
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.14144,
+    "O_Cef_imp_ch_boisgranpoel": 0.69346,
+    "O_Cef_imp_ch_boisplaqpoel": 1.4462,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0.8648,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 1.52046,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.14224,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 50,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "no",
+     "no",
+     "yes",
+     "no",
+     "yes",
+     "no",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "granules",
+     "granules",
+     "buche",
+     "buche",
+     "plaquettes",
+     "granules",
+     "granules",
+     "plaquettes"
+    ],
+    "Q": [
+     82573,
+     81988,
+     18920,
+     57431,
+     50915,
+     71130,
+     20298,
+     48753
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.57431,
+    "O_Cef_imp_ch_boisgranpoel": 0.82573,
+    "O_Cef_imp_ch_boisplaqpoel": 0.48753,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0.81988,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0.7113,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.1892,
+    "O_Cef_imp_ecs_boisgranchaud": 0.20298,
+    "O_Cef_imp_ecs_boisplaqchaud": 0.50915
+   },
+   "intermediate": {
+    "aire": 100,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche"
+    ],
+    "Q": [
+     36939
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0.26864727272727273,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 137.5,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "no",
+     "yes",
+     "no",
+     "yes",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "plaquettes",
+     "buche",
+     "granules",
+     "plaquettes",
+     "granules",
+     "buche"
+    ],
+    "Q": [
+     63386,
+     85332,
+     38506,
+     32625,
+     51218,
+     41154,
+     85598
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0.6225309090909091,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.2800436363636364,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0.37249454545454547,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.4609890909090909,
+    "O_Cef_imp_ecs_boisgranchaud": 0.5365745454545454,
+    "O_Cef_imp_ecs_boisplaqchaud": 0.6205963636363636
+   },
+   "intermediate": {
+    "aire": 137.5,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ecs",
+     "ch",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "no",
+     "yes",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "plaquettes",
+     "granules",
+     "buche",
+     "plaquettes",
+     "buche",
+     "granules",
+     "buche"
+    ],
+    "Q": [
+     33973,
+     40097,
+     12614,
+     38278,
+     62524,
+     33575,
+     28463,
+     84607
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 1.0575875,
+    "O_Cef_imp_ch_boisgranchaud": 0.3557875,
+    "O_Cef_imp_ch_boisplaqchaud": 0.78155,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.4246625,
+    "O_Cef_imp_ecs_boisgranpoel": 0.157675,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.8981625,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0.5012125
+   },
+   "intermediate": {
+    "aire": 80,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ch",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "yes",
+     "yes",
+     "no",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "granules",
+     "plaquettes",
+     "buche",
+     "plaquettes",
+     "granules"
+    ],
+    "Q": [
+     72141,
+     23061,
+     17061,
+     88721,
+     79313
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.34122,
+    "O_Cef_imp_ch_boisgranpoel": 1.58626,
+    "O_Cef_imp_ch_boisplaqpoel": 0.46122,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 1.44282,
+    "O_Cef_imp_ch_boisplaqchaud": 1.77442,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 50,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "plaquettes"
+    ],
+    "Q": [
+     2670
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0.0267
+   },
+   "intermediate": {
+    "aire": 100,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche"
+    ],
+    "Q": [
+     39514
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0.79028,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 50,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ch",
+     "ch",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "plaquettes",
+     "buche",
+     "plaquettes"
+    ],
+    "Q": [
+     81092,
+     87671,
+     52428
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 1.01365,
+    "O_Cef_imp_ch_boisbuchchaud": 1.0958875,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0.65535,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 80,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ecs",
+     "ecs",
+     "ch",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "yes",
+     "no",
+     "no",
+     "yes",
+     "yes",
+     "no",
+     "no",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "granules",
+     "granules",
+     "buche",
+     "granules",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "granules",
+     "granules"
+    ],
+    "Q": [
+     15962,
+     81133,
+     3344,
+     85503,
+     9645,
+     68921,
+     21061,
+     77213,
+     77021
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 1.37842,
+    "O_Cef_imp_ch_boisbuchchaud": 0.06688,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0.42122,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 3.48232,
+    "O_Cef_imp_ecs_boisplaqpoel": 0.1929,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 3.25432,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 50,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "plaquettes"
+    ],
+    "Q": [
+     59256
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 1.18512,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 50,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ch",
+     "ecs",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "plaquettes",
+     "granules",
+     "plaquettes",
+     "plaquettes",
+     "granules",
+     "plaquettes"
+    ],
+    "Q": [
+     26422,
+     64846,
+     11562,
+     288,
+     53571,
+     35514
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0.27624727272727273,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0.8612145454545455,
+    "O_Cef_imp_ecs_boisplaqchaud": 0.26037818181818184
+   },
+   "intermediate": {
+    "aire": 137.5,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "no",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "plaquettes",
+     "buche",
+     "buche",
+     "buche"
+    ],
+    "Q": [
+     15990,
+     28470,
+     17545,
+     15118
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0.3198,
+    "O_Cef_imp_ch_boisbuchchaud": 0.5694,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.65326,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 50,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ecs",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "no",
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "granules",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes"
+    ],
+    "Q": [
+     71943,
+     5567,
+     65824,
+     33418,
+     76956
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0.8228,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0.0695875,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 1.379675,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0.8992875,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 80,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ecs",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "no",
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "plaquettes",
+     "granules",
+     "granules",
+     "buche",
+     "buche"
+    ],
+    "Q": [
+     78734,
+     85992,
+     78716,
+     79128,
+     639,
+     63817
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.0255268,
+    "O_Cef_imp_ch_boisgranpoel": 0.0316512,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.0002556,
+    "O_Cef_imp_ecs_boisgranpoel": 0.0314864,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.0314936,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0.0343968
+   },
+   "intermediate": {
+    "aire": 2500,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ecs",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "yes",
+     "no",
+     "yes",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "buche",
+     "buche"
+    ],
+    "Q": [
+     81454,
+     8938,
+     40965,
+     52942,
+     69200,
+     30499
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0.661775,
+    "O_Cef_imp_ch_boisbuchchaud": 0.3812375,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0.5120625,
+    "O_Cef_imp_ecs_boisbuchpoel": 1.018175,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0.111725,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.865,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 80,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ecs",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "no",
+     "yes",
+     "no",
+     "yes",
+     "yes",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "granules",
+     "buche",
+     "plaquettes",
+     "buche",
+     "buche",
+     "buche",
+     "plaquettes"
+    ],
+    "Q": [
+     66732,
+     51995,
+     53545,
+     86502,
+     77607,
+     2875,
+     35208,
+     21207
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.38941818181818183,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0.2560581818181818,
+    "O_Cef_imp_ch_boisgranchaud": 0.37814545454545456,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 1.0706472727272727,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0.7833381818181818
+   },
+   "intermediate": {
+    "aire": 137.5,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ch",
+     "ecs",
+     "ecs",
+     "ch",
+     "ecs",
+     "ch",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "no",
+     "no",
+     "yes",
+     "no",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "plaquettes",
+     "granules",
+     "buche",
+     "plaquettes",
+     "granules",
+     "granules",
+     "granules"
+    ],
+    "Q": [
+     75326,
+     10771,
+     85585,
+     45991,
+     53494,
+     44668,
+     34329
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0.5748875,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0.55835,
+    "O_Cef_imp_ch_boisplaqchaud": 0.941575,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 1.0698125,
+    "O_Cef_imp_ecs_boisgranchaud": 1.232425,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 80,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [],
+    "Is_Generateur_Poele": [],
+    "Type_Combustible_Bois": [],
+    "Q": []
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 100,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "granules"
+    ],
+    "Q": [
+     66455
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0.026582,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 2500,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ch",
+     "ecs",
+     "ch",
+     "ecs",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "yes",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "plaquettes",
+     "granules",
+     "granules",
+     "granules",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "buche",
+     "granules"
+    ],
+    "Q": [
+     9301,
+     40287,
+     4789,
+     45010,
+     27660,
+     69322,
+     30278,
+     38664,
+     21039
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0.09578,
+    "O_Cef_imp_ch_boisplaqchaud": 2.12566,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.77328,
+    "O_Cef_imp_ecs_boisgranpoel": 0.42078,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 1.70594,
+    "O_Cef_imp_ecs_boisplaqchaud": 0.60556
+   },
+   "intermediate": {
+    "aire": 50,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "ch",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "granules",
+     "buche"
+    ],
+    "Q": [
+     18761,
+     67033
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0.0075044,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.0268132,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 2500,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ch",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ch",
+     "ch",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "yes",
+     "yes",
+     "yes",
+     "no",
+     "no",
+     "yes",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "plaquettes",
+     "plaquettes",
+     "granules",
+     "plaquettes",
+     "plaquettes",
+     "plaquettes",
+     "granules",
+     "granules",
+     "buche"
+    ],
+    "Q": [
+     59224,
+     85314,
+     71447,
+     26149,
+     43421,
+     58454,
+     52778,
+     1495,
+     13849
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 1.24225,
+    "O_Cef_imp_ch_boisplaqpoel": 0.26149,
+    "O_Cef_imp_ch_boisbuchchaud": 0.13849,
+    "O_Cef_imp_ch_boisgranchaud": 0.01495,
+    "O_Cef_imp_ch_boisplaqchaud": 1.02645,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0.85314,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0.58454
+   },
+   "intermediate": {
+    "aire": 100,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "ecs",
+     "ch",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "buche",
+     "plaquettes"
+    ],
+    "Q": [
+     83779,
+     69674,
+     52313
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0.0278696,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0.0209252,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.0335116,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 2500,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ch",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "plaquettes",
+     "buche"
+    ],
+    "Q": [
+     31808,
+     29851
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0.29851,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0.31808,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 100,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ecs",
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "no",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "plaquettes",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "plaquettes"
+    ],
+    "Q": [
+     72875,
+     39025,
+     86808,
+     37758,
+     68541,
+     9798,
+     51042
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0.4878125,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 3.324775,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0.638025,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.122475,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 80,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ecs",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "no",
+     "yes",
+     "no",
+     "yes",
+     "no",
+     "yes",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "plaquettes",
+     "granules",
+     "granules",
+     "buche",
+     "buche",
+     "granules",
+     "plaquettes",
+     "plaquettes"
+    ],
+    "Q": [
+     31660,
+     77796,
+     62924,
+     43116,
+     71925,
+     17027,
+     60484,
+     32559
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 1.4385,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0.34054,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 1.25848,
+    "O_Cef_imp_ecs_boisplaqpoel": 1.84288,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.86232,
+    "O_Cef_imp_ecs_boisgranchaud": 1.55592,
+    "O_Cef_imp_ecs_boisplaqchaud": 0.65118
+   },
+   "intermediate": {
+    "aire": 50,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ecs",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "granules"
+    ],
+    "Q": [
+     10242,
+     55692
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0.55692,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.10242,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 100,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "ch",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "no",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "granules",
+     "buche",
+     "granules",
+     "granules"
+    ],
+    "Q": [
+     51920,
+     87881,
+     18397,
+     12425,
+     46758,
+     39500,
+     76289,
+     43470
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.46796363636363636,
+    "O_Cef_imp_ch_boisgranpoel": 0.8709745454545454,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0.6391345454545454,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.4210690909090909,
+    "O_Cef_imp_ecs_boisgranpoel": 0.3400581818181818,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 137.5,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ch",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "no",
+     "no",
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "granules",
+     "plaquettes",
+     "buche",
+     "plaquettes",
+     "plaquettes",
+     "granules"
+    ],
+    "Q": [
+     47278,
+     46989,
+     32564,
+     77250,
+     53448,
+     80433
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0.94556,
+    "O_Cef_imp_ch_boisplaqpoel": 1.06896,
+    "O_Cef_imp_ch_boisbuchchaud": 0.65128,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0.93978,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 1.60866,
+    "O_Cef_imp_ecs_boisplaqpoel": 1.545,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 50,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "ch",
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "yes",
+     "no",
+     "yes",
+     "yes",
+     "yes",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "granules",
+     "buche",
+     "buche",
+     "buche",
+     "buche",
+     "plaquettes",
+     "granules"
+    ],
+    "Q": [
+     33670,
+     26054,
+     766,
+     81840,
+     63180,
+     88556,
+     14456
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.025272,
+    "O_Cef_imp_ch_boisgranpoel": 0.013468,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.0431576,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0.0354224,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.0003064,
+    "O_Cef_imp_ecs_boisgranchaud": 0.0057824,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 2500,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "granules"
+    ],
+    "Q": [
+     73290
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 1.4658,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 50,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [],
+    "Is_Generateur_Poele": [],
+    "Type_Combustible_Bois": [],
+    "Q": []
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 100,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ecs",
+     "ecs",
+     "ecs",
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "yes",
+     "yes",
+     "no",
+     "yes",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "buche",
+     "granules",
+     "granules",
+     "granules",
+     "plaquettes"
+    ],
+    "Q": [
+     19119,
+     39627,
+     52257,
+     34377,
+     26409,
+     19757
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0.4297125,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.734325,
+    "O_Cef_imp_ecs_boisgranpoel": 0.983325,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0.2469625
+   },
+   "intermediate": {
+    "aire": 80,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ch",
+     "ecs",
+     "ch",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "granules",
+     "buche",
+     "buche",
+     "plaquettes"
+    ],
+    "Q": [
+     71483,
+     9328,
+     1516,
+     17590
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.01895,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0.219875,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0.8935375,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.1166,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 80,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [],
+    "Is_Generateur_Poele": [],
+    "Type_Combustible_Bois": [],
+    "Q": []
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 80,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "granules"
+    ],
+    "Q": [
+     18974
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0.0075896,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 2500,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ch",
+     "ecs",
+     "ch",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "no",
+     "yes",
+     "no",
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "granules",
+     "granules",
+     "plaquettes",
+     "granules",
+     "plaquettes",
+     "plaquettes",
+     "granules",
+     "buche"
+    ],
+    "Q": [
+     24560,
+     9371,
+     63371,
+     85752,
+     13083,
+     59595,
+     30182,
+     17816
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0.30182,
+    "O_Cef_imp_ch_boisplaqpoel": 0.76454,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0.33931,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.17816,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0.59595,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0.85752,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 100,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [],
+    "Is_Generateur_Poele": [],
+    "Type_Combustible_Bois": [],
+    "Q": []
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 2500,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ecs",
+     "ecs",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "granules",
+     "plaquettes"
+    ],
+    "Q": [
+     35860,
+     5977,
+     2234
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0.016247272727272728,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.2608,
+    "O_Cef_imp_ecs_boisgranchaud": 0.04346909090909091,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 137.5,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ecs",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "granules"
+    ],
+    "Q": [
+     14260,
+     73617
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.1037090909090909,
+    "O_Cef_imp_ecs_boisgranpoel": 0.5353963636363637,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 137.5,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "yes",
+     "no",
+     "no",
+     "yes",
+     "no",
+     "no",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "plaquettes",
+     "granules",
+     "plaquettes",
+     "buche",
+     "granules",
+     "plaquettes",
+     "buche",
+     "plaquettes"
+    ],
+    "Q": [
+     19204,
+     56943,
+     59180,
+     11863,
+     42412,
+     9441,
+     31947,
+     35591
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0.039742,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0.0047452,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0.011458,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0.0142364,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.0127788,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0.023672
+   },
+   "intermediate": {
+    "aire": 2500,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [],
+    "Is_Generateur_Poele": [],
+    "Type_Combustible_Bois": [],
+    "Q": []
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 137.5,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "granules"
+    ],
+    "Q": [
+     6776
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0.13552,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 50,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ch",
+     "ecs",
+     "ecs",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "yes",
+     "yes",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "granules",
+     "granules",
+     "granules"
+    ],
+    "Q": [
+     13613,
+     27409,
+     70368,
+     1047
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.09900363636363636,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0.007614545454545455,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0.7111054545454546,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 137.5,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "ch",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "granules"
+    ],
+    "Q": [
+     26192,
+     35503
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.0104768,
+    "O_Cef_imp_ch_boisgranpoel": 0.0142012,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 2500,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 100,
+    "poste": [
+     "ch",
+     "ecs",
+     "ch",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "no",
+     "yes",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "buche",
+     "buche",
+     "granules",
+     "buche"
+    ],
+    "Q": [
+     31517,
+     9254,
+     59846,
+     13337
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0.59846,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0.31517,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.22591,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 100,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 80,
+    "poste": [
+     "ch",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "plaquettes",
+     "granules"
+    ],
+    "Q": [
+     8256,
+     47633
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0.1032,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0.5954125,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 80,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ecs",
+     "ecs",
+     "ecs"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "yes",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "granules",
+     "granules",
+     "plaquettes"
+    ],
+    "Q": [
+     757,
+     89794,
+     70996
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0.6530472727272727,
+    "O_Cef_imp_ecs_boisplaqpoel": 0.5163345454545455,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0.005505454545454545,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 137.5,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 137.5,
+    "poste": [
+     "ch",
+     "ecs",
+     "ecs",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "plaquettes",
+     "buche",
+     "granules",
+     "buche"
+    ],
+    "Q": [
+     31758,
+     25606,
+     89971,
+     63677
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0.46310545454545454,
+    "O_Cef_imp_ch_boisgranpoel": 0,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0.23096727272727272,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.18622545454545456,
+    "O_Cef_imp_ecs_boisgranpoel": 0.6543345454545455,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 137.5,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ecs",
+     "ch",
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "yes",
+     "yes",
+     "no",
+     "yes",
+     "no",
+     "yes"
+    ],
+    "Type_Combustible_Bois": [
+     "plaquettes",
+     "plaquettes",
+     "granules",
+     "plaquettes",
+     "plaquettes",
+     "buche",
+     "granules"
+    ],
+    "Q": [
+     28862,
+     16549,
+     60822,
+     49022,
+     84801,
+     33391,
+     71186
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 2.64016,
+    "O_Cef_imp_ch_boisplaqpoel": 0.33098,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0.98044,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0,
+    "O_Cef_imp_ecs_boisplaqpoel": 1.69602,
+    "O_Cef_imp_ecs_boisbuchchaud": 0.66782,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0.57724
+   },
+   "intermediate": {
+    "aire": 50,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 2500,
+    "poste": [
+     "ch",
+     "ch",
+     "ecs",
+     "ecs",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "yes",
+     "yes",
+     "yes",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "plaquettes",
+     "granules",
+     "granules",
+     "granules",
+     "plaquettes"
+    ],
+    "Q": [
+     27449,
+     52724,
+     7938,
+     71178,
+     62732
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0.0210896,
+    "O_Cef_imp_ch_boisplaqpoel": 0.0109796,
+    "O_Cef_imp_ch_boisbuchchaud": 0,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 0.0250928,
+    "O_Cef_imp_ecs_boisbuchpoel": 0,
+    "O_Cef_imp_ecs_boisgranpoel": 0.0031752,
+    "O_Cef_imp_ecs_boisplaqpoel": 0,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0.0284712,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 2500,
+    "Wh_par_unite": 1000
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "SREF": 50,
+    "poste": [
+     "ch",
+     "ecs",
+     "ch",
+     "ecs",
+     "ecs",
+     "ch",
+     "ch"
+    ],
+    "Is_Generateur_Poele": [
+     "no",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "no",
+     "no"
+    ],
+    "Type_Combustible_Bois": [
+     "plaquettes",
+     "plaquettes",
+     "granules",
+     "buche",
+     "granules",
+     "buche",
+     "plaquettes"
+    ],
+    "Q": [
+     15942,
+     29948,
+     29795,
+     41825,
+     42500,
+     75385,
+     51294
+    ]
+   },
+   "expect": {
+    "O_Cef_imp_ch_boisbuchpoel": 0,
+    "O_Cef_imp_ch_boisgranpoel": 0.5959,
+    "O_Cef_imp_ch_boisplaqpoel": 0,
+    "O_Cef_imp_ch_boisbuchchaud": 1.5077,
+    "O_Cef_imp_ch_boisgranchaud": 0,
+    "O_Cef_imp_ch_boisplaqchaud": 1.34472,
+    "O_Cef_imp_ecs_boisbuchpoel": 0.8365,
+    "O_Cef_imp_ecs_boisgranpoel": 0.85,
+    "O_Cef_imp_ecs_boisplaqpoel": 0.59896,
+    "O_Cef_imp_ecs_boisbuchchaud": 0,
+    "O_Cef_imp_ecs_boisgranchaud": 0,
+    "O_Cef_imp_ecs_boisplaqchaud": 0
+   },
+   "intermediate": {
+    "aire": 50,
+    "Wh_par_unite": 1000
+   }
+  }
+ ]
+}

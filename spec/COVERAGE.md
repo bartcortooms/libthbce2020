@@ -1,6 +1,6 @@
 # What of Annexe III is covered
 
-**1,662 of 3,387 equation numbers are cited (about 49 %). 36 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**1,742 of 3,387 equation numbers are cited (about 51 %). 36 of the 124 sheets in the table have nothing: no component and no cited equation.**
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026. STATUS.md may not list the newest components yet.
 
@@ -78,7 +78,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 8.26 | Heat sources of heat pumps (*sources amont*) | 912–929 | 44 of 56 | [ground-temperature-of-the-month](components/ground-temperature-of-the-month.yaml), [heat-pump-air-source](components/heat-pump-air-source.yaml), [heat-pump-air-source-fans](components/heat-pump-air-source-fans.yaml), [heat-pump-extract-air-limit](components/heat-pump-extract-air-limit.yaml), [heat-pump-ground-water-exchanger](components/heat-pump-ground-water-exchanger.yaml), [heat-pump-source-pumps](components/heat-pump-source-pumps.yaml), [heat-pump-water-source](components/heat-pump-water-source.yaml) | 1428–1436, 1449–1451 | Cooling towers: the temperature of their water (1428–1436) and their pumps and fans (1449–1451). |
 | 8.27 | The ground as a heat source | 930–934 | 9 of 9 | [ground-temperature-of-the-month](components/ground-temperature-of-the-month.yaml), [heat-pump-soil-source](components/heat-pump-soil-source.yaml), [heat-pump-source-pumps](components/heat-pump-source-pumps.yaml) | – | Every numbered equation is cited. |
 | 8.28 | Heat and cold networks | 935–940 | 17 of 17 | [district-network-substation](components/district-network-substation.yaml) | – | Every numbered equation is cited. The demand for cooling comes from 8.17, where it is missing. |
-| 8.29 | Totals of a generation, shared among the groups | 941–962 | 69 of 85 | [energy-of-a-generation-by-group](components/energy-of-a-generation-by-group.yaml), [yearly-energy-of-a-generation](components/yearly-energy-of-a-generation.yaml) | 1492–1493, 1515–1528 | Cogeneration (1492, 1493, 1515–1519), solar loops by group (1520), and the hours, loads and efficiency of a heater over the year (1521–1528). |
+| 8.29 | Totals of a generation, shared among the groups | 941–962 | 77 of 85 | [energy-of-a-generation-by-group](components/energy-of-a-generation-by-group.yaml), [hours-at-each-load](components/hours-at-each-load.yaml), [yearly-efficiency-of-a-heater](components/yearly-efficiency-of-a-heater.yaml), [yearly-energy-of-a-generation](components/yearly-energy-of-a-generation.yaml) | 1492–1493, 1515–1520 | Cogeneration (1492, 1493, 1515–1519) and solar loops by group (1520). |
 | 8.30 | Exchanger for cooling with the ground (*geocooling*) | 963–970 | 0 of 27 | – | 1569–1595 | Nothing written yet. |
 | 8.31 | Cooling with the ground in rooms without air conditioning | 971–988 | 0 of 50 | – | 1596–1645 | Nothing written yet. |
 | 8.32 | Ceiling fans | 989–1002 | 20 of 21 | [ceiling-fans](components/ceiling-fans.yaml) | 1655 | Eq. 1655, the line that calls the procedure for each type of fan. |
@@ -116,9 +116,9 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 12.4 | Inverters | 1352–1355 | 1 of 1 | [solar-inverter](components/solar-inverter.yaml) | – | Every numbered equation is cited. |
 | | **13. Results** | | | | | |
 | 13.1 | Results for the Bbio (*Th-B*) | 1355–1364 | 38 of 38 | [bbio-of-a-group](components/bbio-of-a-group.yaml), [bbio-of-a-zone-or-building](components/bbio-of-a-zone-or-building.yaml), [envelope-of-a-zone](components/envelope-of-a-zone.yaml), [losses-of-a-zone](components/losses-of-a-zone.yaml), [monthly-needs-of-a-group](components/monthly-needs-of-a-group.yaml), [ratio-psi](components/ratio-psi.yaml), [reference-area](components/reference-area.yaml), [winter-and-occupation-means](components/winter-and-occupation-means.yaml) | – | Every numbered equation is cited. The limit Bbio max is not included. One formula on p. 1362 is numbered 440, a number of sheet 6.3. |
-| 13.2 | Results for energy use: Cep and Cep,nr (*Th-C*) | 1365–1378 | 9 of 81 | [cep-of-a-building](components/cep-of-a-building.yaml) | 2412–2413, 2416–2461, 2464–2476, 2479–2486, 2490–2492 | Reference areas (2412, 2413), the results per month, use, energy carrier and zone, local production with combined heat and power, and the yearly needs. |
-| 13.3 | Lump sum for cooling | 1379–1385 | 2 of 4 | [cooling-lump-sum](components/cooling-lump-sum.yaml) | 2494–2495 | Eqs. 2494 and 2495, which add it to the other results. |
-| 13.4 | Hourly energy balance | 1386–1395 | 38 of 45 | [demand-of-a-group-on-the-generators](components/demand-of-a-group-on-the-generators.yaml), [energy-use-of-a-zone-or-building](components/energy-use-of-a-zone-or-building.yaml), [own-electricity-of-a-building](components/own-electricity-of-a-building.yaml) | 2498, 2532–2534, 2539–2541 | Needs at the emitters (2498), own electricity used by a zone (2532–2534) and combined heat and power (2539–2541). |
+| 13.2 | Results for energy use: Cep and Cep,nr (*Th-C*) | 1365–1378 | 79 of 81 | [cep-of-a-building](components/cep-of-a-building.yaml), [energy-by-use-and-kind](components/energy-by-use-and-kind.yaml), [monthly-needs-with-equipment](components/monthly-needs-with-equipment.yaml), [own-electricity-by-month](components/own-electricity-by-month.yaml), [wood-by-heater-and-fuel](components/wood-by-heater-and-fuel.yaml) | 2412–2413 | Reference areas (2412, 2413), local production with combined heat and power, and the solar production of one zone. |
+| 13.3 | Lump sum for cooling | 1379–1385 | 2 of 4 | [cooling-lump-sum](components/cooling-lump-sum.yaml), [energy-by-use-and-kind](components/energy-by-use-and-kind.yaml) | 2494–2495 | Eqs. 2494 and 2495, which add it to the other results. |
+| 13.4 | Hourly energy balance | 1386–1395 | 40 of 45 | [demand-of-a-group-on-the-generators](components/demand-of-a-group-on-the-generators.yaml), [energy-use-of-a-zone-or-building](components/energy-use-of-a-zone-or-building.yaml), [monthly-needs-with-equipment](components/monthly-needs-with-equipment.yaml), [own-electricity-of-a-building](components/own-electricity-of-a-building.yaml) | 2498, 2532–2534, 2541 | Own electricity used by a zone (2532–2534) and combined heat and power (2539–2541). |
 | 13.5 | Summer comfort: degree hours (*DH*) | 1396–1403 | 8 of 10 | [summer-comfort-limit](components/summer-comfort-limit.yaml), [summer-degree-hours](components/summer-degree-hours.yaml) | 2542, 2545 | Uses other than homes (2545). Eq. 2542, which says in which modes the sheet runs. |
 | 13.6 | Indicators per occupant | 1404–1410 | 2 of 2 | [cep-per-occupant](components/cep-per-occupant.yaml) | – | Every numbered equation is cited. |
 | | **16. Named products and special systems (former “Titres V”)** | | | | | |
@@ -165,7 +165,7 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 Counted on 23 December 2026.
 
 - The equation numbers of the Annexe run from 1 to 3,387. 834 of them are in part 16.
-- 1,662 are cited by at least one of the 183 components, about 49 %.
+- 1,742 are cited by at least one of the 189 components, about 51 %.
 
 A script takes the numbers at the right margin of the PDF’s text, sheet by sheet, and compares them with the single numbers, lists and ranges under `eq` in each component.
 
@@ -184,8 +184,7 @@ The order is our estimate of how often houses and flats have it. It does not com
 1. **A year with several groups or with cooling.** [YEAR.md](YEAR.md) joins the components for the Bbio, the Cep and the degree-hours of one zone with one group, without cooling equipment.
 2. **A tank for heating with a second heater** (9.14).
 3. **Hot water made through technical water in blocks with a loop** (9.12), and the exchanger of 9.11.
-4. **Heaters that take turns** (8.17), and the results of one heater over the year (8.29).
-5. **Results broken down** by month, use and energy (13.2).
-6. **Heat modules in each home** that also heat the rooms (16.8).
-7. **Heat pumps from extracted air to fresh air** (8.23), and machines that cool on water or soil.
-8. **Other systems:** the water loop in the ground for fresh air (6.9), combined heat and power (8.21), gas heat pumps (8.24 and 8.25), cooling with the ground (8.30 and 8.31) and most of part 16.
+4. **Heaters that take turns** (8.17).
+5. **Heat modules in each home** that also heat the rooms (16.8).
+6. **Heat pumps from extracted air to fresh air** (8.23), and machines that cool on water or soil.
+7. **Other systems:** the water loop in the ground for fresh air (6.9), combined heat and power (8.21), gas heat pumps (8.24 and 8.25), cooling with the ground (8.30 and 8.31) and most of part 16.

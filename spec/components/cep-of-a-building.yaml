@@ -1,6 +1,6 @@
 id: cep-of-a-building
 title: Cep and Cep,nr of a building
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -19,8 +19,9 @@ how_to_use: >
   Give one amount for each use, each kind of energy and each hour, or subtotals of them: the result is the same, because every formula is a sum. Use the energy that is
   imported. Electricity that the building makes and uses itself is already taken off (Annexe II, §5.2.2, page numbered 95). For a zone, give its groups, its own energy and its own lump sum: Eqs. 2430, 2431, 2441, 2442, 2445, 2446 and 2456 to 2458 print the same.
   For a month, give the hours of that month and no lump sum. SREF and O_Cef_imp go on to greenhouse-gas-of-energy. Give wood apart for each fuel and kind of stove or boiler if greenhouse-gas-of-energy
-  follows. The limits of the regulation, Cep max and Cep,nr max, are not part of this component. Nor are the needs (Eqs. 2470 to 2472 and 2490 to 2492), and the energy that the building makes
-  and its share in self-use (Eqs. 2465 to 2469 and 2479 to 2486). The readings cep-per-occupant and global-self-use-of-cogeneration are about two results that are not calculated here either. The first is in the component cep-per-occupant.
+  follows. The limits of the regulation, Cep max and Cep,nr max, are not part of this component. Nor are the needs, which are in monthly-needs-with-equipment, and the energy that the building makes
+  and its share in self-use, which are in own-electricity-by-month. The table of uses and kinds of energy, for a month or the year and with the electricity used beside the electricity imported, is energy-by-use-and-kind.
+  The readings cep-per-occupant and global-self-use-of-cogeneration are about two results that are not calculated here either. The first is in the component cep-per-occupant, the second in own-electricity-by-month.
   The sheet does not say by which clock an hour belongs to a month. This has no effect on the year.
 
 indexes:
@@ -284,7 +285,7 @@ readings:
         says: The fuel of the building in Wh and the electricity of the zone in kWh/m². Not calculated here.
         effect: not-calculated
       same-unit-and-area:
-        says: Both for the building, in kWh/m². Not calculated here.
+        says: Both for the building, in kWh/m². Not calculated here, but in own-electricity-by-month.
     chosen: same-unit-and-area
     because: >
       The two terms have different units, so their sum means nothing. The fuel in watt-hours is so much the larger number that the rate would always be close to 100 %. The equation stands among those of a zone, while Table 332
@@ -300,7 +301,7 @@ readings:
         says: The sum over the generators of their energy in one hour, in Wh. Not calculated here.
         effect: not-calculated
       as-the-other-energies:
-        says: Add the hours of the year and divide by the area, as for every other energy. Give each kind of stove and fuel as an amount of its own, and O_Cef_imp holds the result.
+        says: Add the hours of the year and divide by the area, as for every other energy. Give each kind of stove and fuel as an amount of its own, and O_Cef_imp holds the result. wood-by-heater-and-fuel gives the twelve sums.
     chosen: as-the-other-energies
     because: >
       The result has the name of a yearly energy, but the equations have no sum over hours and no area. They also leave the kind of energy open, which can only be wood, and those of the building still speak of the zone. A generator that serves two zones would also enter each of them whole.

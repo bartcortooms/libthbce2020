@@ -1,0 +1,146 @@
+id: wood-by-heater-and-fuel
+title: Wood burnt in a year, by kind of heater, fuel and use
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 13.2.3.4 and 13.2.3.5, Eqs. 2444 and 2476
+  sheet: 13.2, the outputs of the Th-C calculation
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Logs, pellets and wood chips do not have the same impact on the climate, and a stove is not a boiler. So the wood of a building is given in twelve parts: for stoves and for boilers, for each of the three fuels, and for heating and hot water.
+how_often: { is: year-end, because: Ours. It adds up the hours of the year }
+how_to_use: >
+  Run it once for a zone or a building, with the wood of the whole year. Give an amount for each wood heater and use. An amount may be one hour or the sum of the year.
+  Give only wood. The electricity of a fan or a pellet feeder stays in the column of electricity of energy-by-use-and-kind.
+  A heater that serves several zones enters each zone with the part of that zone: see the reading heater-of-several-zones. In the building it enters once.
+  The twelve results add up to the wood of energy-by-use-and-kind, O_Cef_bois. Cef and Cep do not need them: greenhouse-gas-of-energy does.
+
+indexes:
+  amount: { meaning: 'the wood of one heater for one use, in one hour or in several. Empty without wood' }
+
+constants:
+  Wh_per_kWh: { unit: Wh/kWh, value: '1000', basis: Definition of the kilowatt-hour, meaning: watt-hours in a kilowatt-hour }
+  no_factor: { unit: Wh/kWh, value: '1', eq: '2444, 2476', page: '1374, 1376, 1377', meaning: 'the factor that the equations leave out. See the reading hours-and-area' }
+  no_area: { unit: m**2, value: '1', eq: '2444, 2476', page: '1374, 1376, 1377', meaning: 'the area that the equations leave out' }
+
+inputs:
+  SREF: { unit: m**2, from: reference-area, meaning: 'reference area of the zone or the building (Eqs. 2414 and 2415, p. 1371)' }
+  poste: { unit: choice, per: amount, one_of: [ch, ecs], meaning: 'heating or hot water. The pages name no cooling with wood' }
+  Is_Generateur_Poele: { unit: choice, per: amount, one_of: ['yes', 'no'], meaning: 'whether the heater is a wood stove or an insert (p. 1367). Every other wood heater is a boiler' }
+  Type_Combustible_Bois: { unit: choice, per: amount, one_of: [buche, plaquettes, granules], meaning: 'fuel of the heater: logs, wood chips or pellets (p. 1367)' }
+  Q: { unit: Wh, per: amount, from: [wood-stove.Q_cef_1_40, combustion-boiler.Q_cef_1_engen, combustion-boiler.Q_cef_3_engen], take: all, meaning: 'final energy of the wood, on the lower heating value, printed Qcef(poste;énergie) with gnr above. Only from boilers that burn wood. For a zone multiply that of a shared heater by the share of the zone first: the link gives the whole heater. The name is ours' }
+
+equations:
+  aire: { unit: m**2, eq: '2444, 2476', page: '1374, 1376, 1377', is: no_area, meaning: 'the area by which the energy is divided. The name is ours' }
+  Wh_par_unite: { unit: Wh/kWh, eq: '2444, 2476', page: '1374, 1376, 1377', is: no_factor, meaning: 'watt-hours in the unit of the results. The name is ours' }
+  O_Cef_imp_ch_boisbuchpoel: { unit: kWh/m**2, eq: '2444, 2476', page: '1374, 1376, 1377', is: "sum_over(amount, Q if poste == 'ch' and Is_Generateur_Poele == 'yes' and Type_Combustible_Bois == 'buche' else 0 * Q) / aire / Wh_par_unite", meaning: 'logs burnt in stoves and inserts for heating. See the reading hours-and-area' }
+  O_Cef_imp_ch_boisgranpoel: { unit: kWh/m**2, eq: '2444, 2476', page: '1374, 1376, 1377', is: "sum_over(amount, Q if poste == 'ch' and Is_Generateur_Poele == 'yes' and Type_Combustible_Bois == 'granules' else 0 * Q) / aire / Wh_par_unite", meaning: 'pellets burnt in stoves and inserts for heating' }
+  O_Cef_imp_ch_boisplaqpoel: { unit: kWh/m**2, eq: '2444, 2476', page: '1374, 1376, 1377', is: "sum_over(amount, Q if poste == 'ch' and Is_Generateur_Poele == 'yes' and Type_Combustible_Bois == 'plaquettes' else 0 * Q) / aire / Wh_par_unite", meaning: 'wood chips burnt in stoves and inserts for heating' }
+  O_Cef_imp_ch_boisbuchchaud: { unit: kWh/m**2, eq: '2444, 2476', page: '1374, 1376, 1377', is: "sum_over(amount, Q if poste == 'ch' and Is_Generateur_Poele == 'no' and Type_Combustible_Bois == 'buche' else 0 * Q) / aire / Wh_par_unite", meaning: 'logs burnt in boilers for heating' }
+  O_Cef_imp_ch_boisgranchaud: { unit: kWh/m**2, eq: '2444, 2476', page: '1374, 1376, 1377', is: "sum_over(amount, Q if poste == 'ch' and Is_Generateur_Poele == 'no' and Type_Combustible_Bois == 'granules' else 0 * Q) / aire / Wh_par_unite", meaning: 'pellets burnt in boilers for heating' }
+  O_Cef_imp_ch_boisplaqchaud: { unit: kWh/m**2, eq: '2444, 2476', page: '1374, 1376, 1377', is: "sum_over(amount, Q if poste == 'ch' and Is_Generateur_Poele == 'no' and Type_Combustible_Bois == 'plaquettes' else 0 * Q) / aire / Wh_par_unite", meaning: 'wood chips burnt in boilers for heating' }
+  O_Cef_imp_ecs_boisbuchpoel: { unit: kWh/m**2, eq: '2444, 2476', page: '1374, 1376, 1377', is: "sum_over(amount, Q if poste == 'ecs' and Is_Generateur_Poele == 'yes' and Type_Combustible_Bois == 'buche' else 0 * Q) / aire / Wh_par_unite", meaning: 'logs burnt in stoves and inserts for hot water' }
+  O_Cef_imp_ecs_boisgranpoel: { unit: kWh/m**2, eq: '2444, 2476', page: '1374, 1376, 1377', is: "sum_over(amount, Q if poste == 'ecs' and Is_Generateur_Poele == 'yes' and Type_Combustible_Bois == 'granules' else 0 * Q) / aire / Wh_par_unite", meaning: 'pellets burnt in stoves and inserts for hot water' }
+  O_Cef_imp_ecs_boisplaqpoel: { unit: kWh/m**2, eq: '2444, 2476', page: '1374, 1376, 1377', is: "sum_over(amount, Q if poste == 'ecs' and Is_Generateur_Poele == 'yes' and Type_Combustible_Bois == 'plaquettes' else 0 * Q) / aire / Wh_par_unite", meaning: 'wood chips burnt in stoves and inserts for hot water' }
+  O_Cef_imp_ecs_boisbuchchaud: { unit: kWh/m**2, eq: '2444, 2476', page: '1374, 1376, 1377', is: "sum_over(amount, Q if poste == 'ecs' and Is_Generateur_Poele == 'no' and Type_Combustible_Bois == 'buche' else 0 * Q) / aire / Wh_par_unite", meaning: 'logs burnt in boilers for hot water' }
+  O_Cef_imp_ecs_boisgranchaud: { unit: kWh/m**2, eq: '2444, 2476', page: '1374, 1376, 1377', is: "sum_over(amount, Q if poste == 'ecs' and Is_Generateur_Poele == 'no' and Type_Combustible_Bois == 'granules' else 0 * Q) / aire / Wh_par_unite", meaning: 'pellets burnt in boilers for hot water' }
+  O_Cef_imp_ecs_boisplaqchaud: { unit: kWh/m**2, eq: '2444, 2476', page: '1374, 1376, 1377', is: "sum_over(amount, Q if poste == 'ecs' and Is_Generateur_Poele == 'no' and Type_Combustible_Bois == 'plaquettes' else 0 * Q) / aire / Wh_par_unite", meaning: 'wood chips burnt in boilers for hot water' }
+
+outputs: [O_Cef_imp_ch_boisbuchpoel, O_Cef_imp_ch_boisgranpoel, O_Cef_imp_ch_boisplaqpoel, O_Cef_imp_ch_boisbuchchaud, O_Cef_imp_ch_boisgranchaud, O_Cef_imp_ch_boisplaqchaud, O_Cef_imp_ecs_boisbuchpoel, O_Cef_imp_ecs_boisgranpoel, O_Cef_imp_ecs_boisplaqpoel, O_Cef_imp_ecs_boisbuchchaud, O_Cef_imp_ecs_boisgranchaud, O_Cef_imp_ecs_boisplaqchaud]
+
+readings:
+  hours-and-area:
+    kind: error
+    question: Is the result a yearly energy per square metre?
+    where: Eq. 2444, p. 1374, and Eq. 2476, pp. 1376 and 1377
+    options:
+      as-printed:
+        says: No. It is an energy in Wh, added up over the heaters. Without a sum over the hours it would be that of one hour. The hours are those that are given here.
+        effect: as-printed
+      as-the-other-energies:
+        says: Yes. Give the hours of the year, and divide by the area and by 1000.
+        sets:
+          aire: SREF
+          Wh_par_unite: Wh_per_kWh
+    chosen: as-the-other-energies
+    because: >
+      Broken units: the result has the name of a yearly energy, and Table 332 gives it in kWh per m², but the equations have h on one side only, no sum over hours and no area. All other results with imp and annuel have both (Eqs. 2430 and 2441). The second line also prints cecs for ecs.
+    status: Shown from the units. No official answer known.
+  only-the-wood:
+    kind: gap
+    question: Which kinds of energy of the heater count?
+    where: Eq. 2444, p. 1374, which leaves the index énergie open
+    options:
+      wood:
+        says: Its wood.
+      all:
+        says: All its energy, with the electricity of its fan.
+        effect: elsewhere
+        in: caller
+    chosen: wood
+    because: The page speaks of a division by type of fuel, and electricity is not one of the three. It would also be counted twice, because it is in the column of electricity.
+    status: No official answer known.
+  heater-of-several-zones:
+    kind: gap
+    question: How much of the wood of a shared boiler belongs to one zone?
+    where: Eq. 2444, p. 1374, which adds up the whole energy of every heater connected to the zone
+    options:
+      whole:
+        says: All of it, in each zone that it serves.
+        effect: elsewhere
+        in: caller
+      its-share:
+        says: The share of the zone in what is asked of the generation, as for all other energy. It is the sum of Rat_bes of demand-shares-of-a-generation over its groups.
+    chosen: its-share
+    because: >
+      Broken conservation: with the whole energy in each zone, the zones together would burn more wood than the building. Eqs. 1484 to 1491 (pp. 948 to 950) divide the energy of a generation between groups by their share in the demand, and the wood of the zone in Eq. 2430 follows from that.
+      Against it, the page says that all heaters connected to the zone count and names no share. The results of a building are the same. Eq. 2476 for the building still adds up the heaters of a zone (gnr→zn), which would count a shared one twice.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: whole
+      against: 'Page 1374 adds up the energy of all wood heaters connected to the zone, and its formula has no share.'
+  other-heaters:
+    kind: wording
+    question: What are the twelve parts?
+    where: The sentence below Eq. 2444, p. 1374, with the names in Table 332, p. 1369
+    options:
+      twelve:
+        says: Two kinds of heater, three fuels and two uses. A heater that is not a stove or an insert is a boiler.
+      only-the-example:
+        says: Logs in stoves only, as in the formula.
+        effect: not-calculated
+    chosen: twelve
+    because: The page calls its formula an example and says that all configurations follow in the same way. Table 332 has the twelve names.
+    status: Settled by Table 332.
+
+domain:
+  - { require: SREF > 0, because: the results are per square metre }
+  - { require: Q >= 0, per: amount, because: a heater does not burn a negative amount }
+
+properties:
+  - name: every watt-hour of wood is in one of the parts
+    zero: >
+      (O_Cef_imp_ch_boisbuchpoel + O_Cef_imp_ch_boisgranpoel + O_Cef_imp_ch_boisplaqpoel + O_Cef_imp_ch_boisbuchchaud + O_Cef_imp_ch_boisgranchaud + O_Cef_imp_ch_boisplaqchaud + O_Cef_imp_ecs_boisbuchpoel + O_Cef_imp_ecs_boisgranpoel + O_Cef_imp_ecs_boisplaqpoel + O_Cef_imp_ecs_boisbuchchaud + O_Cef_imp_ecs_boisgranchaud + O_Cef_imp_ecs_boisplaqchaud) * SREF * Wh_per_kWh - sum_over(amount, Q)
+  - name: the parts for hot water hold the wood for hot water
+    zero: >
+      (O_Cef_imp_ecs_boisbuchpoel + O_Cef_imp_ecs_boisgranpoel + O_Cef_imp_ecs_boisplaqpoel + O_Cef_imp_ecs_boisbuchchaud + O_Cef_imp_ecs_boisgranchaud + O_Cef_imp_ecs_boisplaqchaud) * SREF * Wh_per_kWh - sum_over(amount, Q if poste == 'ecs' else 0 * Q)
+  - name: the parts for stoves hold the wood of stoves
+    zero: >
+      (O_Cef_imp_ch_boisbuchpoel + O_Cef_imp_ch_boisgranpoel + O_Cef_imp_ch_boisplaqpoel + O_Cef_imp_ecs_boisbuchpoel + O_Cef_imp_ecs_boisgranpoel + O_Cef_imp_ecs_boisplaqpoel) * SREF * Wh_per_kWh - sum_over(amount, Q if Is_Generateur_Poele == 'yes' else 0 * Q)
+  - name: the parts for logs hold the logs, and those for pellets the pellets
+    zero: >
+      abs((O_Cef_imp_ch_boisbuchpoel + O_Cef_imp_ch_boisbuchchaud + O_Cef_imp_ecs_boisbuchpoel + O_Cef_imp_ecs_boisbuchchaud) * SREF * Wh_per_kWh - sum_over(amount, Q if Type_Combustible_Bois == 'buche' else 0 * Q))
+      + abs((O_Cef_imp_ch_boisgranpoel + O_Cef_imp_ch_boisgranchaud + O_Cef_imp_ecs_boisgranpoel + O_Cef_imp_ecs_boisgranchaud) * SREF * Wh_per_kWh - sum_over(amount, Q if Type_Combustible_Bois == 'granules' else 0 * Q))
+  - name: twice the building with twice the wood has the same results
+    scale: { by: '2', of: [SREF, Q] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: 'Rounding of a sum. Nothing is subtracted.'

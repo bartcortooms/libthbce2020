@@ -1,6 +1,6 @@
 id: greenhouse-gas-of-energy
 title: Greenhouse gas of the energy that a building uses
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe II to the arrêté du 4 août 2021. Pages are given by the number printed on them, which is one higher than the page of the PDF
   edition: 19939118afb989eb69c912cdb8d6d3b1172f996f10bf1dd71f21e1043a17902a
@@ -13,7 +13,7 @@ how_often: { is: year-end, because: Ours. It takes results of the whole year }
 how_to_use: >
   Run it once per building, after cep-of-a-building, with the same amounts of energy in the same order. Give each amount its emission factor. No page of the Annexes that we have read prints one, so they are inputs.
   The factors and the weights in the test cases are invented: do not use them for a building.
-  They differ by use as well as by kind of energy, and for wood Annexe III splits the energy by fuel and by kind of stove or boiler for this purpose (p. 1376 there): give these amounts apart. The indicator Ic énergie is
+  They differ by use as well as by kind of energy, and for wood Annexe III splits the energy by fuel and by kind of stove or boiler for this purpose (p. 1376 there): give these amounts apart. wood-by-heater-and-fuel adds them up. The indicator Ic énergie is
   Ic_energie (page numbered 96). Its limit is not part of this component. Per occupant it is Ic_energie times SREF divided by the number of occupants, as Eq. 133 does for the construction
   (page numbered 96). Energy that the building exports is another calculation (section 4.7): see the reading export-of-energy.
   For a building with several uses, run it for each part with the energy of that part (page numbered 72). See the reading area-of-a-part-of-a-building.

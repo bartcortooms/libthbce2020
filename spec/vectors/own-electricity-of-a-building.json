@@ -1,6 +1,6 @@
 {
  "component": "own-electricity-of-a-building",
- "version": "0.1.4",
+ "version": "0.1.5",
  "absolute": 1e-09,
  "relative": true,
  "cases": [

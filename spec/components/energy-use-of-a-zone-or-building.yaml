@@ -1,6 +1,6 @@
 id: energy-use-of-a-zone-or-building
 title: Energy that a group, a zone or a building uses in one hour
-version: 0.1.6
+version: 0.1.7
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -22,7 +22,7 @@ how_to_use: >
   with energie charbon. Page 1366 does not list coal: see the reading coal in cep-of-a-building.
   Table 337 also lists Qw_bruts (p. 1386). No equation of the sheet uses it, so it is not an input here.
   The lump sum for cooling of sheet 13.3 is not part of it. Page 1384 adds it to the results of the year.
-  Eqs. 2498 and 2499 (p. 1389) of the same sheet add up the heat that a group asks for, not the energy it uses. They are not calculated here. The first gives the needs that sheet 13.2 shows. The second gives Q_req_gen_ch and Q_req_gen_fr
+  Eqs. 2498 and 2499 (p. 1389) of the same sheet add up the heat that a group asks for, not the energy it uses. They are not calculated here. The first gives the needs that sheet 13.2 shows: see monthly-needs-with-equipment. The results by month and by kind of energy are in energy-by-use-and-kind. The second gives Q_req_gen_ch and Q_req_gen_fr
   of season-day-totals, and demand-of-a-group-on-the-generators calculates them.
 
 indexes:

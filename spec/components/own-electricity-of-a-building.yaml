@@ -1,6 +1,6 @@
 id: own-electricity-of-a-building
 title: Electricity that a building makes, uses itself and imports in one hour
-version: 0.1.4
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -20,7 +20,8 @@ how_to_use: >
   for the W_elec_cons results of the same name, deplacement for W_elec_cons_depl, and mobilier for the plug loads.
   Each hour stands alone, and nothing is stored for the next. What one building does not use is not passed on to another.
   What is left of the production is exported (Eq. 2469, p. 1376). It changes nothing in Cep.
-  Eqs. 2539 to 2541 (p. 1395) are not calculated here. They give the share of a generator of heat and electricity that counts for the building in the environmental impact. They leave much open. They are printed for one hour, and Table 337 (p. 1388) calls the
+  The totals of a month and of the year are in own-electricity-by-month.
+  Eqs. 2539 to 2541 (p. 1395) are not calculated here. The rate of the year, Eq. 2455, is in own-electricity-by-month. They give the share of a generator of heat and electricity that counts for the building in the environmental impact. They leave much open. They are printed for one hour, and Table 337 (p. 1388) calls the
   result yearly. Eq. 2539 divides the fuel by the floor area, and Eq. 2541 adds it to electricity in Wh. The words speak of heat supplied, and the formula takes fuel. Eq. 2540 adds up generators, while Eq. 2539 seems to be for the whole building already. Nothing is said for
   a generator that is off, which gives 0 divided by 0.
 
