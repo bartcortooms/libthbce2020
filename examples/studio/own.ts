@@ -178,8 +178,8 @@ const glazed: Record<SideName, number> = { front: 8.5, right: 3.5, back: 2.5, le
  */
 export const compared = {
   buildings: 34,
-  bbio: { low: -28, high: 20 },
-  dh: { low: -12, high: 133 },
+  bbio: { low: -30, high: 18 },
+  dh: { low: -15, high: 127 },
   /** How many of them the form puts above their Bbio ceiling, by the setting of the shutters. */
   aboveBbio: [3, 6]
 } as const
