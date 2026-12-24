@@ -37,12 +37,6 @@
   777: { page: 469, kind: repeats, of: 432, compare: names }
   778: { page: 469, kind: setting, in: balanced-ventilation-of-a-dwelling.T_air_souffle, prints: 'Stronger ventilation: T_Air_souffle = T_souf,prefroid = T_souf,hum = T_souf,prechaud = T_souf2; P_HRvapeur = P_prefroid = P_prechaud = P_chaud,ag = 0' }
 
-'7.1':
-  782: { page: 481, kind: missing, prints: 'Th-B, uses other than homes: Pecl_tot = 2 x Eiref / 100 W/m2, Pecl_aux = 0, Gest_ecl = 2, Grad_ecl = 1, fr_Grad = 1', note: 'Light in every building other than homes. It changes Bbio. Homes have Eq. 781' }
-  783: { page: 483, kind: missing, prints: 'Room of large volume: Einat = Einat(1) + Einat(0)', note: 'Daylight in rooms of large volume, in buildings other than homes' }
-  787: { page: 486, kind: repeats, of: 789, compare: identical }
-  788: { page: 487, kind: repeats, of: 790, compare: identical }
-
 '8.1':
   803: { page: 522, kind: says, in: heating-and-cooling-need.phi_crois, prints: 'phi_crois = a0 + a1 x theta_sd, on the line of the group', note: 'Eq. 807 is this line at the set point, with a flow of at least 0 where nothing cools' }
 

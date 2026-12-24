@@ -92,6 +92,7 @@ untaken:
       air-warming-window-factors: [ETA_sp, ETA_ap, DSw2_sp_c, DSw2_sp_e, DSw2_ap, DSw3_sp, DSw3_ap]
       air-warming-window-flow: [Q_extrait, Q_def_etanch]
       artificial-lighting: [C2]
+      artificial-lighting-of-other-uses: [C2ae, C2pae, C_ECL_local]
       balance-of-a-water-loop: [Q_transfert_BE, Q_sys_BE_ch, Q_sys_BE_fr]
       balanced-ventilation-of-a-dwelling: [W_ech]
       stale-air-of-an-air-unit: [theta_extr1]
@@ -246,7 +247,7 @@ untaken:
       energy-by-use-and-kind: all
       envelope-of-a-zone: [SREF_zn, S_CE1_zn, S_CE2_zn, A_op_zn, A_opv_zn, A_opv_surf_zn, A_ophh_zn, A_ophh_surf_zn, A_ophb_zn, A_ophb_surf_zn, A_T_zn, A_T_surf_zn, A_T_perm_surf_zn, A_baies_zn, A_baies_surf_zn, Part_baies_sud_zn, Part_baies_nord_zn, Part_baies_ouest_zn, Part_baies_est_zn, Part_baies_horiz_zn, L_PT_zn, L_PT_surf_zn]
       greenhouse-gas-of-energy: all
-      group-windows: [part_baies_sud, part_baies_nord, part_baies_ouest, part_baies_est, Flt1_0, Flt1_1, Flt2_0, Flt2_1, Flt3_0, Flt3_1, part_baies_horiz]
+      group-windows: [part_baies_sud, part_baies_nord, part_baies_ouest, part_baies_est, part_baies_horiz]
       hours-at-each-load: all
       limits-of-a-water-heater-on-solar-panels: [E_ecs_an, E_PV_an]
       losses-of-a-zone: all
@@ -379,5 +380,6 @@ untaken:
   - reason: 'With the chosen readings nothing uses it'
     results:
       artificial-lighting: [F_ecl_ne]
+      artificial-lighting-of-other-uses: [F_ecl_ne]
       summer-comfort-limit: [theta_op_inc_max_C2, theta_op_inc_max_C3]
       zone-schedules: [p_ch_s, p_fr_s]

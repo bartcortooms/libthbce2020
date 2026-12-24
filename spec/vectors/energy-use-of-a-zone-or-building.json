@@ -1,6 +1,6 @@
 {
  "component": "energy-use-of-a-zone-or-building",
- "version": "0.1.8",
+ "version": "0.1.9",
  "absolute": 1e-09,
  "relative": true,
  "cases": [

@@ -57,7 +57,7 @@ left_out:
   - { components: [long-heat-storage], page: '312, 318', because: 'the slow storage of heat in the building is not described. It is 0 in the calculation of consumption, and counts for the summer comfort only' }
   - { components: [season-running-sums], page: '87, 92', because: 'the sums of needs that end a season belong to the heating and cooling, which the file leaves out' }
   - { components: [electricity-of-appliances], page: '1391', because: 'the appliances are not described. Their electricity would come on top' }
-  - { components: [artificial-lighting], page: '485', because: 'the light of the office is not described. Its electricity would come on top' }
+  - { components: [artificial-lighting, artificial-lighting-of-other-uses], page: '485', because: 'the light of the office is not described. Its electricity would come on top' }
 
 expected:
   - { input: zone-air-balance@building.q_m_spec_repris, from: [flows-of-a-balanced-ventilation-unit@unit/neutral.q_m_spec_repris], page: '155', because: "The one unit draws all the air out of both groups, and its flow for the air balance (Eq. 156) has a value for each group, already negative. The mass flows of the outlets themselves are the same air; adding them would count it twice." }

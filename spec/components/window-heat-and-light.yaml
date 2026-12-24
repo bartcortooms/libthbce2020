@@ -1,6 +1,6 @@
 id: window-heat-and-light
 title: Heat and light through one window
-version: 0.1.5
+version: 0.1.6
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -71,7 +71,7 @@ inputs:
       For a venetian blind this and the two closing ratios below come from the component venetian-blinds, under the same names
   Rprot1_partGPM: { unit: '1', from: [shutter-closing, venetian-blinds], take: one, meaning: 'closing ratio of the first protection in that share: 0 open, 1 closed (sheet 5.9). For a venetian blind from venetian-blinds' }
   Rprot1_1_partGPM: { unit: '1', from: [shutter-closing, venetian-blinds], take: one, meaning: 'closing ratio of the first protection in the other share, 1 − partGPM (sheet 5.9). For a venetian blind from venetian-blinds' }
-  second_protection: { unit: choice, one_of: [absent, present], meaning: 'whether the window has a second protection, against glare. Printed as PM2. See the reading second-protection-without-a-first' }
+  second_protection: { unit: choice, one_of: [absent, present], meaning: 'whether the window has a second protection, against glare. Printed as PM2. Only beside a first one: see the reading second-protection-without-a-first' }
   Rprot2: { unit: '1', from: glare-protection-of-a-window, meaning: 'closing ratio of the second protection, as a share of what the first one leaves bare within partGPM (Eq. 198, p. 214). No effect without a second protection: 0' }
   Drp_b: { unit: W/m**2, from: shading-by-masks.Drp_ev, meaning: direct solar irradiance on the window after shading (Drp* of the near-environment sheet) }
   Dfp_b: { unit: W/m**2, from: shading-by-masks.Dfp_ev, meaning: diffuse solar irradiance on the window after shading (Dfp*) }
@@ -265,16 +265,16 @@ readings:
     where: Eqs. 235 to 237, p. 244, against Eqs. 178 and 179, p. 188, and Eq. 198, pp. 214–215
     options:
       calculated:
-        says: Eqs. 235 to 237 apply with closing ratios of 0 for the first protection, as Eq. 209 prints them. The caller must decide on partGPM and Rprot2.
-      refused:
-        says: The text provides for no such window, so it cannot be calculated. This option has no formulas here.
+        says: Eqs. 235 to 237 apply with closing ratios of 0 for the first protection, as Eq. 209 prints them. The caller would have to invent partGPM and Rprot2, so this option is refused here.
         effect: not-calculated
-    chosen: calculated
+      refused:
+        says: The text gives no values for such a window, so it cannot be calculated.
+    chosen: refused
     because: >
-      The equations of this sheet need nothing more. The text gives the caller no values, however: Eqs. 178 and 179 define partGPM for a window
-      with a first protection, and the illuminance at which the second is fully closed (Eq. 198) depends on the type of the
-      first. Page 243 speaks of adding the second to the first. The share of the windows in occupied rooms, as with manual
-      management, would be the natural partGPM.
+      The light from which the second protection is fully closed (Eq. 198) is printed for each kind of first protection only, and Eqs. 178 and 179
+      define partGPM for a window with a first one. Page 214 says that the second supplements the first, and p. 243 speaks of adding it. The equations of
+      this sheet alone would allow such a window.
+      Two judges who saw only the pages chose this apart from each other, 72 and 77 % sure.
     status: No official answer known.
   glare-protection-with-or-without-the-glass:
     kind: contradiction
@@ -347,6 +347,7 @@ domain:
   - { require: 0 <= Rprot1_partGPM and Rprot1_partGPM <= 1, because: '0 is open and 1 is closed (p. 221)' }
   - { require: 0 <= Rprot1_1_partGPM and Rprot1_1_partGPM <= 1, because: '0 is open and 1 is closed (p. 221)' }
   - { require: 0 <= Rprot2 and Rprot2 <= 1, because: '0 is open and 1 is closed (p. 221)' }
+  - { require: protection != 'none' or second_protection == 'absent', because: 'without a first protection the pages give no light limit for the second. See the reading second-protection-without-a-first' }
   - { require: Drp_b >= 0 and Dfp_b >= 0 and Rrp_b >= 0, because: an irradiance is not negative }
   - { require: Erp_b >= 0 and Efp_b >= 0 and Errp_b >= 0, because: an illuminance is not negative }
   - { require: Sw1_sp >= 0 and Sw2_sp >= 0 and Sw3_sp >= 0, because: 'Table 35 (pp. 221 and 222) gives 0 as their minimum. Eq. 215 can go below it for dark glazing: window-factors stops at 0, see its reading dark-glazing' }

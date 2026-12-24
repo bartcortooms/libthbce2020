@@ -1,6 +1,6 @@
 id: zone-schedules
 title: What a zone does in one hour
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -20,7 +20,7 @@ how_to_use: >
   per use. legal-time gives the place in its tables: the month m, the week s of the month, the weekday jsem and the hour h_jour, in legal time. Each input
   named p_a_ is the value of week s of month m, and each input named p_s_ is that of hour h_jour of weekday jsem. The last 25 hours of the year have no month or week in legal-time: see the reading last-day-of-the-year.
   Pass i_occ_zone to occupants-and-internal-gains, shutter-closing, shutter-automation, window-opening and summer-degree-hours.
-  Pass I_ecl to artificial-lighting. The setpoint of summer-comfort-limit is not theta_iifr but theta_iifr_plus, an input
+  Pass I_ecl to artificial-lighting, or in a building that is no home to artificial-lighting-of-other-uses. The setpoint of summer-comfort-limit is not theta_iifr but theta_iifr_plus, an input
   here. The occupancy for shutters, which also has a value −1, needs the whole day and is in occupancy-for-shutters.
 
 tables:

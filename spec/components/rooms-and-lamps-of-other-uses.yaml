@@ -1,0 +1,351 @@
+id: rooms-and-lamps-of-other-uses
+title: Rooms and lamps of a group in a building that is no home
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 7.1.3.1 to 7.1.3.3, and of 7.1.3.6.1 the power without a control and the coefficient C1, for all uses but houses and collective housing
+  sheet: 7.1 C_ECL_éclairage
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  An office, a school or a shop has rooms of several kinds. Each kind needs its own amount of light, and people switch its lamps on for a larger or smaller part of the day.
+  This component gives, for each kind of room in a group, the power of its lamps, the light that it needs, the part of the time that its lamps are on without daylight, and the kind of control.
+  It also gives the floor area that daylight reaches, apart for halls of large volume and for ordinary rooms. In the Bbio the lamps are fixed by convention. In the energy use they are those of the project.
+how_often: { is: once, page: '481, 482' }
+how_to_use: >
+  Run it once per group and per calculation, before the first hour, for the uses 3 to 28 of Table 4 (p. 57). Houses and collective housing, the uses 1 and 2, have artificial-lighting. An element of `local` is one kind of room, with the area of all such rooms together, if they also have the same lamps, control and access to daylight. Otherwise make several elements.
+  The table on pp. 24 to 26 gives a default for the share of each kind of room in a use. A small shop, which p. 481 calls “petit magasin de vente”, is sales-area-up-to-300-m2: Table 78 has no other row for it.
+  The results go to artificial-lighting-of-other-uses, which calculates each hour.
+  Ratio_ecl_nat is entered by the rules of pp. 491 and 492: from the window, daylight reaches as deep as 2.5 times the height of the lintel above the work plane. In a deeper room only this part counts. See the reading deep-room-with-a-common-control. The share is 0 without windows, and 1 with roof windows spread evenly.
+  Roof windows that are not spread evenly reach the part of the room whose distance from below their centre is less than 2.5 times their height above the work plane (p. 492).
+  The table on pp. 24 to 26 calls the washrooms of the uses 18 and 25 “Sanitaires vestiaires”, and Table 78 “Sanitaires collectifs”: they are toilets here.
+  Pages 474 and 476 also list for shops an efficiency of 80 lm/W, a power of 20 W/m², 50 W/m² for light added in small shops, and the efficiency of the lamps. No formula of the sheet uses them.
+  In the PDF, green marks what the order of 19 March 2026 changed (legend, p. 1). In this sheet that is the minimum for shops (p. 481), two words on sports halls (p. 482) and the whole of Table 78.
+
+indexes:
+  local: 'one kind of room of the group, printed l'
+
+constants:
+  Eff_ecl_mob: { unit: W/m**2/lx, value: '0.01', section: 7.1.3.2.3, page: '477, 481', meaning: 'power of lamps that people add to an office, for each lux. Printed 1 W/m²/100 lux' }
+  Eff_ecl_Bbio: { unit: W/m**2/lx, value: '0.02', eq: '782', page: 481, meaning: 'power by convention in the Bbio, for each lux. Printed 2 * Eiref / 100. The name is ours' }
+  P_min_vente: { unit: W/m**2, value: '4.5', section: 7.1.3.2.2, page: 481, meaning: 'smallest power in the sales areas of shops. The name is ours' }
+  P_limite_bureau: { unit: W/m**2, value: '10', section: 7.1.3.2.3, page: 481, meaning: 'from this power on, no lamps are added in an office. The name is ours' }
+  P_aux_Bbio: { unit: W/m**2, value: '0', section: 7.1.3.1, page: 481, meaning: 'power of the control while the lamps are off, by convention in the Bbio. The name is ours' }
+
+tables:
+  T78_C1:
+    unit: '1'
+    by: [Usage_number, type_local, Gest_ecl]
+    table: '78'
+    page: '487 to 491'
+    meaning: 'C1, the part of the time that the lamps are on without daylight. The column 0 is no part of the table: p. 487 gives 1 for it. See the readings damaged-numbers and rest-room-of-a-primary-school'
+    values:
+      '3': { office: { '0': '1', '1': '0.9', '2': '0.85', '3': '0.8', '4': '0.7' }, meeting-room: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' }, circulation: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, toilets: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' } }
+      '4': { classroom: { '0': '1', '1': '0.95', '2': '0.9', '3': '0.85', '4': '0.75' }, office: { '0': '1', '1': '0.9', '2': '0.85', '3': '0.8', '4': '0.7' }, meeting-room: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, rest-room: { '0': '1', '1': '0.6', '2': '0.75', '3': '0.7', '4': '0.6' }, circulation: { '0': '1', '1': '0.6', '2': '0.55', '3': '0.5', '4': '0.4' }, toilets-and-changing-rooms: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' } }
+      '5': { classroom: { '0': '1', '1': '0.95', '2': '0.9', '3': '0.85', '4': '0.75' }, meeting-room: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, computer-classroom: { '0': '1', '1': '0.95', '2': '0.9', '3': '0.85', '4': '0.75' }, conference-room: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, office: { '0': '1', '1': '0.9', '2': '0.85', '3': '0.8', '4': '0.7' }, documentation-centre: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, staff-room: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, circulation: { '0': '1', '1': '0.6', '2': '0.55', '3': '0.5', '4': '0.4' }, toilets: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' } }
+      '6': { multi-purpose-room: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, documentation-centre: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, service-room: { '0': '1', '1': '0.06', '2': '0.05', '3': '0.04', '4': '0.02' }, office: { '0': '1', '1': '0.9', '2': '0.85', '3': '0.8', '4': '0.7' }, meeting-room: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, circulation: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, toilets: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' } }
+      '7': { classroom: { '0': '1', '1': '0.95', '2': '0.9', '3': '0.85', '4': '0.75' }, conference-room: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, computer-classroom: { '0': '1', '1': '0.95', '2': '0.9', '3': '0.85', '4': '0.75' }, documentation-centre: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, office: { '0': '1', '1': '0.9', '2': '0.85', '3': '0.8', '4': '0.7' }, meeting-room: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, circulation: { '0': '1', '1': '0.6', '2': '0.55', '3': '0.5', '4': '0.4' }, toilets: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' } }
+      '8': { bedroom: { '0': '1', '1': '0.6', '2': '0.55', '3': '0.5', '4': '0.4' }, toilets: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' }, service-room: { '0': '1', '1': '0.06', '2': '0.05', '3': '0.04', '4': '0.02' }, circulation: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' } }
+      '9': { bedroom: { '0': '1', '1': '0.6', '2': '0.55', '3': '0.5', '4': '0.4' }, toilets: { '0': '1', '1': '1', '2': '0.95', '3': '0.9', '4': '0.8' }, service-room: { '0': '1', '1': '0.06', '2': '0.05', '3': '0.04', '4': '0.02' }, circulation: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' } }
+      '10': { office: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, toilets: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' }, circulation: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, breakfast-room: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' } }
+      '11': { office: { '0': '1', '1': '0.9', '2': '0.85', '3': '0.8', '4': '0.7' }, toilets: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' }, circulation: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, bar: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, breakfast-room: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, meeting-room: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' } }
+      '12': { playroom: { '0': '1', '1': '0.95', '2': '0.9', '3': '0.85', '4': '0.75' }, rest-room: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, office: { '0': '1', '1': '0.9', '2': '0.85', '3': '0.8', '4': '0.7' }, meeting-room: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, circulation: { '0': '1', '1': '0.6', '2': '0.55', '3': '0.5', '4': '0.4' }, toilets-and-changing-rooms: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' } }
+      '13': { restaurant: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, kitchen: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, service-room: { '0': '1', '1': '0.06', '2': '0.05', '3': '0.04', '4': '0.02' } }
+      '14': { restaurant: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, kitchen: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, service-room: { '0': '1', '1': '0.06', '2': '0.05', '3': '0.04', '4': '0.02' } }
+      '15': { restaurant: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, kitchen: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, service-room: { '0': '1', '1': '0.06', '2': '0.05', '3': '0.04', '4': '0.02' } }
+      '16': { restaurant: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, kitchen: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, service-room: { '0': '1', '1': '0.06', '2': '0.05', '3': '0.04', '4': '0.02' } }
+      '17': { sales-area-up-to-300-m2: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, sales-area-above-300-m2: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, circulation: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, toilets: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' }, showers: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' }, service-room: { '0': '1', '1': '0.06', '2': '0.05', '3': '0.04', '4': '0.02' } }
+      '18': { circulation: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, toilets: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' }, showers: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' } }
+      '19': { bedroom: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, circulation: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, service-room: { '0': '1', '1': '0.06', '2': '0.05', '3': '0.04', '4': '0.02' }, toilets: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' }, common-room: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, office: { '0': '1', '1': '0.9', '2': '0.85', '3': '0.8', '4': '0.7' } }
+      '20': { bedroom: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, showers: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' }, toilets: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' }, circulation: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, care-room: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, office: { '0': '1', '1': '0.9', '2': '0.85', '3': '0.8', '4': '0.7' }, waiting-and-consulting-room: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, production-area: { '0': '1', '1': '1', '2': '0.95', '3': '0.9', '4': '0.8' } }
+      '21': { production-area: { '0': '1', '1': '1', '2': '0.95', '3': '0.9', '4': '0.8' }, toilets: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' }, circulation: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, showers: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' }, waiting-and-consulting-room: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, office: { '0': '1', '1': '0.9', '2': '0.85', '3': '0.8', '4': '0.7' }, meeting-room: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' } }
+      '22': { passenger-area: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, circulation: { '0': '1', '1': '1', '2': '0.75', '3': '0.7', '4': '0.6' }, shop: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, office: { '0': '1', '1': '0.9', '2': '0.85', '3': '0.8', '4': '0.7' }, security-check: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, toilets-and-changing-rooms: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' } }
+      '23': { office: { '0': '1', '1': '0.9', '2': '0.85', '3': '0.8', '4': '0.7' }, circulation: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, production-area: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, toilets-and-changing-rooms: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' }, showers: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' }, service-room: { '0': '1', '1': '0.06', '2': '0.05', '3': '0.04', '4': '0.02' } }
+      '24': { office: { '0': '1', '1': '0.9', '2': '0.85', '3': '0.8', '4': '0.7' }, circulation: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, production-area: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, toilets-and-changing-rooms: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' }, showers: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' }, service-room: { '0': '1', '1': '0.06', '2': '0.05', '3': '0.04', '4': '0.02' } }
+      '25': { sports-hall: { '0': '1', '1': '0.9', '2': '0.85', '3': '0.8', '4': '0.7' }, circulation: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, toilets: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' }, showers: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' }, service-room: { '0': '1', '1': '0.06', '2': '0.05', '3': '0.04', '4': '0.02' } }
+      '26': { restaurant: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, kitchen: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, service-room: { '0': '1', '1': '0.06', '2': '0.05', '3': '0.04', '4': '0.02' } }
+      '27': { restaurant: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, kitchen: { '0': '1', '1': '1', '2': '1', '3': '1', '4': '1' }, service-room: { '0': '1', '1': '0.06', '2': '0.05', '3': '0.04', '4': '0.02' } }
+      '28': { sports-hall: { '0': '1', '1': '0.9', '2': '0.85', '3': '0.8', '4': '0.7' }, circulation: { '0': '1', '1': '0.8', '2': '0.75', '3': '0.7', '4': '0.6' }, toilets-and-changing-rooms: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' }, showers: { '0': '1', '1': '0.7', '2': '0.65', '3': '0.6', '4': '0.5' }, service-room: { '0': '1', '1': '0.06', '2': '0.05', '3': '0.04', '4': '0.02' } }
+  T78_Eiref:
+    unit: lx
+    by: [Usage_number, type_local]
+    table: '78'
+    page: '488 to 491'
+    meaning: 'light that the room needs on the work plane'
+    values:
+      '3': { office: '500', meeting-room: '50', circulation: '100', toilets: '200' }
+      '4': { classroom: '300', office: '500', meeting-room: '300', rest-room: '300', circulation: '100', toilets-and-changing-rooms: '200' }
+      '5': { classroom: '300', meeting-room: '300', computer-classroom: '300', conference-room: '300', office: '500', documentation-centre: '500', staff-room: '300', circulation: '100', toilets: '200' }
+      '6': { multi-purpose-room: '300', documentation-centre: '500', service-room: '200', office: '500', meeting-room: '300', circulation: '100', toilets: '200' }
+      '7': { classroom: '300', conference-room: '300', computer-classroom: '300', documentation-centre: '500', office: '500', meeting-room: '300', circulation: '100', toilets: '200' }
+      '8': { bedroom: '70', toilets: '200', service-room: '200', circulation: '100' }
+      '9': { bedroom: '70', toilets: '150', service-room: '200', circulation: '100' }
+      '10': { office: '500', toilets: '200', circulation: '100', breakfast-room: '200' }
+      '11': { office: '500', toilets: '200', circulation: '100', bar: '200', breakfast-room: '200', meeting-room: '500' }
+      '12': { playroom: '300', rest-room: '300', office: '500', meeting-room: '500', circulation: '100', toilets-and-changing-rooms: '200' }
+      '13': { restaurant: '200', kitchen: '200', service-room: '200' }
+      '14': { restaurant: '200', kitchen: '200', service-room: '200' }
+      '15': { restaurant: '200', kitchen: '200', service-room: '200' }
+      '16': { restaurant: '200', kitchen: '200', service-room: '200' }
+      '17': { sales-area-up-to-300-m2: '300', sales-area-above-300-m2: '300', circulation: '300', toilets: '200', showers: '200', service-room: '200' }
+      '18': { circulation: '100', toilets: '200', showers: '200' }
+      '19': { bedroom: '70', circulation: '200', service-room: '200', toilets: '200', common-room: '500', office: '500' }
+      '20': { bedroom: '70', showers: '200', toilets: '200', circulation: '200', care-room: '500', office: '500', waiting-and-consulting-room: '500', production-area: '500' }
+      '21': { production-area: '500', toilets: '200', circulation: '200', showers: '200', waiting-and-consulting-room: '500', office: '500', meeting-room: '500' }
+      '22': { passenger-area: '200', circulation: '150', shop: '300', office: '500', security-check: '500', toilets-and-changing-rooms: '200' }
+      '23': { office: '500', circulation: '100', production-area: '300', toilets-and-changing-rooms: '200', showers: '200', service-room: '200' }
+      '24': { office: '500', circulation: '100', production-area: '300', toilets-and-changing-rooms: '200', showers: '200', service-room: '200' }
+      '25': { sports-hall: '300', circulation: '100', toilets: '200', showers: '200', service-room: '200' }
+      '26': { restaurant: '200', kitchen: '200', service-room: '200' }
+      '27': { restaurant: '200', kitchen: '200', service-room: '200' }
+      '28': { sports-hall: '300', circulation: '100', toilets-and-changing-rooms: '200', showers: '200', service-room: '200' }
+
+inputs:
+  calculation: { unit: choice, one_of: [Th-B, Th-C, Th-D], meaning: 'Bbio, energy use or summer comfort' }
+  Usage_number: { unit: choice, one_of: ['3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, by its number in Table 4 (p. 57), printed Type_bat' }
+  A_gr: { unit: m**2, meaning: 'useful floor area of the group' }
+  type_local: { unit: choice, one_of: [office, meeting-room, circulation, toilets, classroom, rest-room, toilets-and-changing-rooms, computer-classroom, conference-room, documentation-centre, staff-room, multi-purpose-room, service-room, bedroom, breakfast-room, bar, playroom, restaurant, kitchen, sales-area-up-to-300-m2, sales-area-above-300-m2, showers, common-room, care-room, waiting-and-consulting-room, production-area, passenger-area, shop, security-check, sports-hall], per: local, meaning: 'kind of room in Table 78. The names are ours, for: office: Bureau standard; meeting-room: Salle de réunion; circulation: Circulation Accueil; toilets: Sanitaires collectifs; classroom: Salle de classe; rest-room: Salle de repos; toilets-and-changing-rooms: Sanitaires vestiaires; computer-classroom: Salle d’enseignement informatique; conference-room: Salle de conférence Sallepolyvalente; documentation-centre: Centre de documentation; staff-room: Salle des professeurs; multi-purpose-room: Salle multi-fonctions; service-room: Local service; bedroom: Chambre sans cuisine avec salle de bains; breakfast-room: Salle petits déjeuners; bar: Bar; playroom: Salle de jeux; restaurant: Salle restaurant; kitchen: Cuisine; sales-area-up-to-300-m2: Aire de vente (inférieure à 300 m²); sales-area-above-300-m2: Aire de vente (supérieure à 300 m²); showers: Douches collectives; common-room: Salle commune; care-room: Locaux soins et offices; waiting-and-consulting-room: Salle d’attente et de consultation (urgences); production-area: Aire de production; passenger-area: Espace voyageurs; shop: Commerces; security-check: Inspection filtrage; sports-hall: Salle de sport. A use has only some of them: a kind that Table 78 does not give for the use is refused' }
+  Ratio_local: { unit: '1', per: local, meaning: 'share of these rooms in the area of the group' }
+  Ratio_ecl_nat: { unit: '1', per: local, meaning: 'share of their area that daylight reaches, by the rules of pp. 491 and 492. 1 for a hall with evenly spread roof windows' }
+  baies_type_1: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether the halls of large volume in this group have roof windows spread evenly, printed type_baie 1 or GVU. No with only other windows, or without such a hall. Page 485 does not allow one hall with them and another without in one group. The name is ours' }
+  P_ecl_tot_projet: { unit: W/m**2, per: local, meaning: 'power of all fixed lamps with their control, and of lamps at the desks, but not of safety lights (p. 486), printed Pecl_tot. No effect in the Bbio. For an office see P_ecl_mob' }
+  P_ecl_aux_projet: { unit: W/m**2, per: local, meaning: 'power of the control while the lamps are off, without ballasts, transformers and drivers (p. 486), printed Pecl_aux. No effect in the Bbio, or without a control that needs power' }
+  Gest_ecl_projet: { unit: choice, one_of: ['0', '1', '2', '3', '4'], per: local, meaning: 'control by presence (p. 487): 0 always on in occupied hours, 1 switch, 2 switch and clock, 3 on and off by a detector, 4 on by hand and off by a detector. No effect in the Bbio' }
+  Grad_ecl_projet: { unit: choice, one_of: ['0', '1', '2', '3', '4'], per: local, meaning: 'control by daylight (p. 477): 0 none and no switch, 1 switch, 2 dimmed to a constant light, 3 on and off at a threshold, 4 off at a threshold. No effect in the Bbio' }
+  Fr_Grad_ecl_projet: { unit: choice, one_of: ['0', '1', '2'], per: local, meaning: 'whether the part of the room that daylight reaches has a control of its own (p. 476): 0 and 1 no, 2 yes. The table gives 0 to homes. No effect in the Bbio' }
+  Ei_proj: { unit: lx, per: local, meaning: 'light that the project asks for in an office (p. 477). It is not Eiref of Table 78. No effect in other rooms: give 0' }
+  Eff_ecl_immo_projet: { unit: W/m**2/lx, per: local, meaning: 'power of the fixed lamps of an office for each lux. The project gives it in W/m² for 100 lux (p. 477): divide by 100. No effect in other rooms, or in an office without fixed lamps or with 10 W/m² or more: give 0' }
+
+equations:
+  ligne: { unit: choice, one_of: ['3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], per: local, basis: 'Table 78, pp. 488 to 491, and the rooms of use 7 on p. 24. The name is ours', is: "'6' if Usage_number == '7' and type_local == 'service-room' else Usage_number", meaning: 'use whose rows of Table 78 hold for the room. See the reading service-room-of-a-university' }
+  conventionnel: { unit: '1', basis: 'The heading of §7.1.3.1, p. 481, and the third paragraph of p. 473. The name is ours', is: "1 if calculation == 'Th-B' or (type_local == 'bedroom' and (Usage_number == '8' or Usage_number == '9' or Usage_number == '19')) else 0", per: local, meaning: '1 where the lamps are fixed by convention. See the reading conventional-bedrooms' }
+  E_iref: { unit: lx, per: local, basis: 'Table 78, pp. 488 to 491, column Eréf', is: 'T78_Eiref[ligne, type_local]', meaning: 'light that the room needs, printed Eiref. See the reading meeting-room-in-an-office-building' }
+  bureau: { unit: '1', per: local, basis: '“Si Type_bat = bureaux, si Type_local = bureaux”, p. 481. The name is ours', is: "1 if Usage_number == '3' and type_local == 'office' else 0", meaning: 1 for an office in an office building }
+  vente: { unit: '1', per: local, basis: '“Si Type_bat = commerces, si Type_local = petit magasin de vente ou aire de vente”, p. 481. The name is ours', is: "1 if Usage_number == '17' and (type_local == 'sales-area-up-to-300-m2' or type_local == 'sales-area-above-300-m2') else 0", meaning: 1 for a sales area of a shop }
+  complement: { unit: '1', per: local, basis: 'The conditions on pp. 481 and 482. The name is ours', is: '1 if bureau == 1 and P_ecl_tot_projet < P_limite_bureau and (P_ecl_tot_projet == 0 or P_ecl_tot_projet < Ei_proj * Eff_ecl_immo_projet) else 0', meaning: '1 if the fixed lamps of an office have less than 10 W/m² and give less light than the project asks for. Ecl_immo_projet < Eiproj, multiplied by the power for each lux. See the reading office-without-fixed-lamps' }
+  Ecl_immo_projet: { unit: lx, per: local, basis: 'Printed without a number in §7.1.3.2.3, p. 481', is: 'P_ecl_tot_projet / Eff_ecl_immo_projet if complement == 1 and P_ecl_tot_projet > 0 else 0 * E_iref', meaning: 'light of the fixed lamps of an office, only found where lamps are added' }
+  P_ecl_mob: { unit: W/m**2, per: local, basis: 'Printed without a number in §7.1.3.2.3, p. 482', is: '(Ei_proj - Ecl_immo_projet) * Eff_ecl_mob if complement == 1 else 0 * P_limite_bureau', meaning: 'power of the lamps that people will add in an office' }
+  P_ecl_tot: { unit: W/m**2, per: local, eq: '782', page: '481, 482', is: 'Eff_ecl_Bbio * E_iref if conventionnel == 1 else (max(P_min_vente, P_ecl_tot_projet) if vente == 1 else P_ecl_tot_projet + P_ecl_mob)', meaning: 'power of the lamps for each m². See the reading power-in-summer-comfort' }
+  Gest_ecl: { unit: choice, one_of: ['0', '1', '2', '3', '4'], per: local, basis: 'Printed under Eq. 782, p. 481', is: "'2' if conventionnel == 1 else Gest_ecl_projet", meaning: 'control by presence. In the Bbio a switch and a clock' }
+  Grad_ecl: { unit: choice, one_of: ['0', '1', '2', '3', '4'], per: local, basis: 'Printed under Eq. 782, p. 481', is: "'1' if conventionnel == 1 else Grad_ecl_projet", meaning: 'control by daylight. In the Bbio a switch' }
+  Fr_Grad_ecl: { unit: choice, one_of: ['0', '1', '2'], per: local, basis: 'Printed under Eq. 782, p. 481', is: "'1' if conventionnel == 1 else Fr_Grad_ecl_projet", meaning: 'whether the part with daylight has a control of its own. In the Bbio it has not' }
+  P_ecl_aux: { unit: W/m**2, per: local, basis: 'Printed under Eq. 782, p. 481, and before Eq. 787, p. 486', is: "P_aux_Bbio if conventionnel == 1 or ((Gest_ecl == '0' or Gest_ecl == '1' or Gest_ecl == '2') and (Grad_ecl == '0' or Grad_ecl == '1')) else P_ecl_aux_projet", meaning: 'power of the control while the lamps are off. See the reading clock-that-needs-power' }
+  C1: { unit: '1', per: local, basis: 'Table 78, pp. 488 to 491, and p. 487 for the control 0', is: 'T78_C1[ligne, type_local, Gest_ecl]', meaning: 'part of the time that the lamps are on without daylight' }
+  grand_volume: { unit: choice, one_of: ['yes', 'no'], per: local, basis: 'The list in §7.1.3.3, p. 482. The name is ours', is: "'yes' if type_local == 'sports-hall' or type_local == 'sales-area-above-300-m2' or (type_local == 'production-area' and (Usage_number == '23' or Usage_number == '24')) else 'no'", meaning: 'whether the room counts as a hall of large volume. The production areas of hospitals are not on the list, and neither is the shop of an airport' }
+  A_eclnat: { unit: m**2, per: local, basis: 'The terms of the three sums in §7.1.3.3, p. 482. The name is ours', is: A_gr * Ratio_local * Ratio_ecl_nat, meaning: area of these rooms that daylight reaches }
+  A_eclnat_gv: { unit: m**2, basis: 'Aeclnat01 and Aeclnat0, printed without a number in §7.1.3.3, p. 482', is: "sum_over(local, A_eclnat if grand_volume == 'yes' else 0 * A_gr)", meaning: 'the same for all halls of large volume: Aeclnat01 with evenly spread roof windows, otherwise Aeclnat0. See the reading area-of-a-hall' }
+  A_eclnat2: { unit: m**2, basis: 'Printed without a number in §7.1.3.3, p. 482', is: "sum_over(local, A_eclnat if grand_volume == 'no' else 0 * A_gr)", meaning: the same for all ordinary rooms }
+outputs: [P_ecl_tot, P_ecl_aux, C1, E_iref, Grad_ecl, Fr_Grad_ecl, grand_volume, A_eclnat_gv, A_eclnat2]
+readings:
+  conventional-bedrooms:
+    kind: gap
+    question: Which lamps does a bedroom of a hotel or a care home have outside the Bbio?
+    where: Pages 18 and 473, against §7.1.3.2, pp. 481 and 482
+    options:
+      as-in-the-Bbio:
+        says: Those that the sheet prints for the Bbio, for every use but homes. A bedroom needs 70 lux, so 1.4 W/m², with a switch and a clock.
+      as-declared:
+        says: Those of the project, as for all rooms that are not offices or shops (p. 482).
+        sets:
+          conventionnel: "1 if calculation == 'Th-B' else 0"
+    chosen: as-in-the-Bbio
+    because: >
+      Page 473 says that the lighting of these bedrooms is conventional for the Bbio and for C, and p. 18 that it is so entirely, with the windows as the only influence. So the lamps of the project cannot count.
+      No page prints values for C. Those under Eq. 782 are the only conventional ones for a building that is no home. In 2012 the Bbio and C had the same values. That they hold here too is our conclusion. For Th-D see power-in-summer-comfort.
+      The values of 2012 are no option: they belonged to a need of 300 lux, and Table 78 now has 70.
+      The two pages name secondary schools at night, care homes and hotels at night. Table 78 has bedrooms for the uses 8, 9, 19 and 20. Use 20, a hospital at night, is not named, so its bedrooms are as declared.
+      The share that daylight reaches stays as entered, because no page gives another.
+    in_2012: Pages 486 and 487 print values for these bedrooms, the same in the Bbio and in C. 4 W/m² in schools, homes for young workers, student housing and care homes, 4.65 W/m² in hotels, and a switch only. The text of 2020 dropped both lists and kept the sentence. Its numbering goes from §7.1.3.2 to §7.1.3.2.2, and the part with the missing number is §9.1.3.2.1 of 2012, on these bedrooms.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-declared
+      against: 'Page 482 says that the lighting of all other rooms is an input, and no page prints conventional values for C.'
+  power-in-summer-comfort:
+    kind: gap
+    question: Do the minimum for shops and the lamps added in offices also count in Th-D?
+    where: The heading of §7.1.3.2, p. 481, which names Th-C only
+    options:
+      as-in-the-energy-use:
+        says: Yes. Th-D takes the same lamps as Th-C.
+      as-declared:
+        says: No. Th-D takes the power as declared.
+        sets:
+          P_ecl_tot: "Eff_ecl_Bbio * E_iref if conventionnel == 1 else (P_ecl_tot_projet if calculation == 'Th-D' else (max(P_min_vente, P_ecl_tot_projet) if vente == 1 else P_ecl_tot_projet + P_ecl_mob))"
+    chosen: as-in-the-energy-use
+    because: The sheet is for the modes B, C and D (p. 470), and it prints a power for B and one for C. For D it prints none. The lamps of the same building give the same heat in summer, so D takes those of C.
+    in_2012: The heading on p. 486 names Th-C only, too.
+    status: No official answer known.
+  deep-room-with-a-common-control:
+    kind: contradiction
+    question: A room is deeper than daylight reaches, and all its lamps have one common control. Which share of it has access to daylight?
+    where: The rules for Ratio_ecl_nat, pp. 491 and 492, against the formulas for an undivided control, pp. 494 and 495
+    options:
+      none:
+        says: 0. The part near the window counts only if its lamps have a control of their own. The lamps then never follow the daylight.
+        effect: elsewhere
+        in: caller
+      part-near-the-window:
+        says: The part that lies near enough to the window, whatever the control. The formulas for an undivided control then lower the daylight for the whole room.
+    chosen: part-near-the-window
+    because: >
+      A share of 0 means that nothing in the room has access to daylight (p. 495), and p. 492 keeps that for rooms without windows. It gives the part near the window reduced access if the control is common.
+      Pages 494 and 495 say how much: without a divided control the part without access decides for the whole room, and any share below 1 lowers the daylight. With a share of 0 these formulas would never hold for a room with ordinary windows.
+      In the Bbio every room has a common control (p. 481), so each deep room would lose all its daylight there. The share is an input, so no formula changes. Enter the same one for the Bbio and the energy use.
+    in_2012: Page 497 has the same two rules, and p. 498 also has a formula for a common control and a share between 0 and 1.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: none
+      against: 'Page 491 says that Ratio_ecl_nat is the share with effective access. It gives that access to the part near the window on the condition that its lamps are controlled on their own, and p. 492 repeats the condition.'
+  office-without-fixed-lamps:
+    kind: gap
+    question: What does an office without fixed lamps get, if nobody gives their efficiency?
+    where: Ecl_immo_projet, §7.1.3.2.3, p. 481
+    options:
+      as-printed:
+        says: The formula divides 0 by 0, so there is no result.
+        effect: not-calculated
+      no-light-from-no-lamps:
+        says: No lamps give no light. People add lamps for all the light that the project asks for.
+      nothing-added:
+        says: Without an efficiency nothing is added, and the office has no light.
+        sets:
+          complement: '1 if bureau == 1 and P_ecl_tot_projet < P_limite_bureau and P_ecl_tot_projet < Ei_proj * Eff_ecl_immo_projet else 0'
+    chosen: no-light-from-no-lamps
+    because: Page 481 says that the added lamps supply what the fixed ones do not. With any efficiency above 0 the formula gives 0 lux for a power of 0, so the result does not depend on the missing number.
+    status: No official answer known.
+  service-room-of-a-university:
+    kind: gap
+    question: Which values has the service room of a university (use 7)?
+    where: Table 78, p. 488, against the rooms of use 7 on p. 24
+    options:
+      as-printed:
+        says: Table 78 has no row for it, so such a room cannot be calculated.
+        effect: not-calculated
+      as-in-other-uses:
+        says: Those of the service rooms in all other uses.
+    chosen: as-in-other-uses
+    because: Page 24 gives use 7 such a room, with 0.15 of the area, and the shares add up to 1 only with it. Table 78 has 15 service rooms in other uses, all with the same five numbers. Without them the default rooms of a university cannot be calculated.
+    status: No official answer known.
+  damaged-numbers:
+    kind: error
+    question: Which numbers stand for the halls (Circulation Accueil) of a building with changing rooms (use 18) in Table 78?
+    where: Table 78, p. 489
+    options:
+      as-printed:
+        says: 'The table prints 0?75 and 0?7 for the controls 2 and 3. These are no numbers.'
+        effect: not-calculated
+      with-a-comma:
+        says: 0.75 and 0.70. The question mark stands for a comma.
+    chosen: with-a-comma
+    because: As printed there is nothing to calculate with. The same row has 0.80 and 0.60 beside them, and the halls of offices, libraries, hotels, industry and sports have 0.80, 0.75, 0.70 and 0.60.
+    status: No official answer known.
+  meeting-room-in-an-office-building:
+    kind: error
+    question: How much light does a meeting room in an office building need?
+    where: Table 78, use 3, p. 488
+    options:
+      as-printed:
+        says: 50 lux.
+      like-other-meeting-rooms:
+        says: 500 lux, as in the table of 2012.
+        sets:
+          E_iref: "(10 * T78_Eiref[ligne, type_local] if Usage_number == '3' and type_local == 'meeting-room' else T78_Eiref[ligne, type_local])"
+    chosen: as-printed
+    because: >
+      The number is clear and possible, and no other page gives another one for this room. In the Bbio the meeting rooms of offices then have 1 W/m², where 500 lux would give 10.
+      The whole table is marked as changed by the order of 2026, so what stood there before cannot be seen in this edition.
+    in_2012: Table 75, p. 493, has 500 lux.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: like-other-meeting-rooms
+      against: 'The table of 2012 has 500 lux, and 50 looks like 500 without its last zero. Meeting rooms need 300 or 500 lux in all other uses of Table 78. By pp. 478 and 492 the values come from the standard NF EN 12464-1, which we have not read.'
+  rest-room-of-a-primary-school:
+    kind: error
+    question: For which part of the time are the lamps in the rest room of a primary school on, with a switch only?
+    where: Table 78, use 4, p. 488
+    options:
+      as-printed:
+        says: 0.60. With a switch and a clock it is 0.75.
+      like-other-rooms:
+        says: 0.80, as in the table of 2012.
+        sets:
+          C1: "(0.8 if Gest_ecl == '1' and Usage_number == '4' and type_local == 'rest-room' else T78_C1[ligne, type_local, Gest_ecl])"
+    chosen: as-printed
+    because: >
+      The number is clear and possible, and no other page gives another one. A clock that makes people use the lamps more is strange, but it is what the table says.
+      The halls of an airport are odd as well, with 1.00 for a switch and 0.75 with a clock (p. 490). The table of 2012 has the same two numbers, so nothing speaks against them.
+    in_2012: Table 75, p. 493, has 0.80.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: probable-misprint
+      would_choose: like-other-rooms
+      against: 'The table of 2012 has 0.80. In every other row the time falls from one control to the next or stays 1, and here it goes 0.60, 0.75, 0.70, 0.60.'
+  clock-that-needs-power:
+    kind: contradiction
+    question: Does a clock that switches the lamps (Gest_ecl = 2) use electricity while they are off?
+    where: The condition before Eq. 787, against the list of controls, both p. 486
+    options:
+      no:
+        says: Pecl_aux is 0 for the controls 0, 1 and 2, if the daylight has no control either.
+      as-declared:
+        says: Only without any control is it 0. A clock counts as declared.
+        sets:
+          P_ecl_aux: "P_aux_Bbio if conventionnel == 1 or ((Gest_ecl == '0' or Gest_ecl == '1') and (Grad_ecl == '0' or Grad_ecl == '1')) else P_ecl_aux_projet"
+    chosen: 'no'
+    because: The condition names Gest_ecl = 2 itself, and a condition for one case goes before a general definition. Against it, its introduction speaks of rooms without a control, and the list at the foot of the page names clocks among the devices whose power counts. Two readers who saw only the question and the pages also chose this, 88 and 90 % sure.
+    in_2012: Page 491 joins the two lines of the condition with “ou”, where 2020 has “et”. For a clock without a control by daylight both give 0, and p. 492 says for control 2 once more that Pecl_aux is 0. That remark is gone in 2020, and the list of devices with its clocks is new.
+    status: No official answer known for 2020.
+    doubt:
+      level: medium
+      sign: judged-again
+      would_choose: as-declared
+      against: 'Page 486 says that Pecl_aux covers all control systems, and names clocks first.'
+  area-of-a-hall:
+    kind: error
+    question: Which area divides the light of a hall without evenly spread roof windows?
+    where: Einat(0), pp. 483 and 484, against the two areas on p. 482 and the remark on p. 485
+    options:
+      as-printed:
+        says: Aeclnat01, also in such a hall. Page 482 fills it only for a hall with evenly spread roof windows, and p. 485 says that one of the two areas is 0 if the other is not. Without an area there is no daylight, and the lamps stay on all day.
+        sets:
+          A_eclnat_gv: "sum_over(local, A_eclnat if grand_volume == 'yes' else 0 * A_gr) if baies_type_1 == 'yes' else 0 * A_gr"
+      area-of-its-own:
+        says: Aeclnat0, which p. 482 defines for this hall. A group has only one of the two, so here they have one name.
+    chosen: area-of-its-own
+    because: As printed, the light of such a hall is divided by an area of 0, which cannot be calculated. Page 482 gives the area for exactly this case, and p. 485 uses it beside the other. The words “type 1 et/ou 0” in the first definition can also be read as both kinds of hall. The number is the same.
+    status: No official answer known.
+domain:
+  - { require: conventionnel == 1 or bureau == 0 or P_ecl_tot_projet == 0 or P_ecl_tot_projet >= P_limite_bureau or Eff_ecl_immo_projet > 0, per: local, because: 'below 10 W/m² the light of the fixed lamps of an office is their power divided by this (p. 481)' }
+  - { require: 'sum_over(local, Ratio_local) <= 1 + 1 / 10 ** 9', because: 'the rooms are parts of the group. The billionth leaves room for rounding' }
+  - { require: "baies_type_1 == 'no' or grand_volume == 'no' or Ratio_ecl_nat == 1 or Ratio_ecl_nat == 0", per: local, because: 'evenly spread roof windows light the whole hall: the share is 1 (pp. 476, 482 and 491). It is 0 for a hall without windows beside it' }
+  - { require: A_gr > 0, because: a group has a floor }
+  - { require: count(local) >= 1, because: a group has rooms }
+  - { require: Ratio_local >= 0 and Ratio_local <= 1, per: local, because: 'it is a share (p. 476)' }
+  - { require: Ratio_ecl_nat >= 0 and Ratio_ecl_nat <= 1, per: local, because: 'it is a share (p. 476)' }
+  - { require: P_ecl_tot_projet >= 0 and P_ecl_aux_projet >= 0 and Ei_proj >= 0 and Eff_ecl_immo_projet >= 0, per: local, because: 'Table 77 gives 0 as the least value (pp. 476 and 477)' }
+properties:
+  - { name: 'in the Bbio the light needed gives the power, 1 W/m² for 50 lux', when: "calculation == 'Th-B'", per: local, zero: P_ecl_tot - Eff_ecl_Bbio * E_iref }
+  - { name: a sales area never has less than the minimum, when: "calculation != 'Th-B' and vente == 1", per: local, true: P_ecl_tot >= P_min_vente and P_ecl_tot >= P_ecl_tot_projet }
+  - { name: lamps are only added, when: conventionnel == 0, per: local, true: P_ecl_tot >= P_ecl_tot_projet }
+  - { name: with the efficiency of the added lamps the power of an office follows from the light alone, when: complement == 1 and Eff_ecl_immo_projet == Eff_ecl_mob, per: local, zero: P_ecl_tot - (conventionnel * Eff_ecl_Bbio * E_iref + (1 - conventionnel) * Ei_proj * Eff_ecl_mob) }
+  - { name: the lamps are on for a part of the time, per: local, true: C1 > 0 and C1 <= 1 }
+  - { name: 'in the Bbio every room has a switch and a clock, undivided and without electricity', when: "calculation == 'Th-B'", per: local, true: "Gest_ecl == '2' and Grad_ecl == '1' and Fr_Grad_ecl == '1' and P_ecl_aux == 0" }
+  - { name: outside the Bbio the project decides on the control, when: conventionnel == 0, per: local, true: Gest_ecl == Gest_ecl_projet and Grad_ecl == Grad_ecl_projet and Fr_Grad_ecl == Fr_Grad_ecl_projet }
+  - { name: a detector or a control by daylight needs the power that the project declares, when: "calculation != 'Th-B' and type_local != 'bedroom' and (Gest_ecl_projet == '3' or Gest_ecl_projet == '4' or Grad_ecl_projet == '2' or Grad_ecl_projet == '3' or Grad_ecl_projet == '4')", per: local, zero: P_ecl_aux - P_ecl_aux_projet }
+  - { name: only an office gets more lamps, when: "type_local != 'office'", per: local, zero: P_ecl_mob }
+  - { name: 'switches need no power, with or without a clock', when: "(Gest_ecl == '0' or Gest_ecl == '1' or Gest_ecl == '2') and (Grad_ecl == '0' or Grad_ecl == '1')", per: local, zero: P_ecl_aux }
+  - { name: daylight reaches at most all rooms, zero: 'A_eclnat_gv + A_eclnat2 - A_gr * sum_over(local, Ratio_local * Ratio_ecl_nat)' }
+  - { name: the areas grow with the group, scale: { by: '2', of: [A_gr], grows: [A_eclnat_gv, A_eclnat2] } }
+accuracy:
+  relative: 'yes'
+  absolute: '1e-9'

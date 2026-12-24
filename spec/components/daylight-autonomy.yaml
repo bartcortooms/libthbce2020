@@ -16,7 +16,7 @@ summary: >
 how_often: { is: year-end, because: Ours. It takes results of the whole year }
 how_to_use: >
   Run it once per group at the end of the year, with one line per hour. The pages do not name a calculation: Einat and the hours with light are those of the one that you give. The results of parts of a year add up, but the share Taux_occ_einat_sup does not: calculate it from the sums.
-  The daylight is that of artificial-lighting in homes, which have ordinary rooms only: pass 0 for Einat_0 and Einat_1. The homes count as one room with a Ratio_local and a Ratio_ecl_nat of 1. That is ours: artificial-lighting has no rooms for homes. For other uses describe every room of the group.
+  The daylight is that of artificial-lighting in homes, which have ordinary rooms only: pass 0 for Einat_0 and Einat_1. The homes count as one room with a Ratio_local and a Ratio_ecl_nat of 1. That is ours: artificial-lighting has no rooms for homes. For other uses it is that of artificial-lighting-of-other-uses, and you describe every room of the group.
   In a group without daylight Einat is 0, so its hours of the day count as hours without enough.
   The lamps do not follow Seuil_auto_lumi. They have a curve of their own (pp. 491 to 501).
 
@@ -31,9 +31,9 @@ constants:
 inputs:
   I_ecl: { unit: '1', per: hour, from: zone-schedules, meaning: '1 in an hour in which light is allowed, otherwise 0 (Eq. 54, p. 63)' }
   Jour_astro: { unit: '1', per: hour, from: sun-and-sky-on-a-surface, meaning: '1 if the sun is above the horizon, otherwise 0 (Eq. 18, p. 41). It is the same for every surface' }
-  Einat_0: { unit: lx, per: hour, meaning: 'daylight in large rooms from windows that do not light them evenly, printed Einat(0) (p. 484). 0 without such rooms' }
-  Einat_1: { unit: lx, per: hour, meaning: 'daylight in large rooms from roof windows that light them evenly, printed Einat(1) (p. 483). 0 without such rooms' }
-  Einat_2: { unit: lx, per: hour, from: artificial-lighting, meaning: 'daylight in ordinary rooms, printed Einat(2) (p. 484). 0 without such rooms, or if daylight reaches none of them' }
+  Einat_0: { unit: lx, per: hour, from: artificial-lighting-of-other-uses, meaning: 'daylight in large rooms from windows that do not light them evenly, printed Einat(0) (p. 484). 0 without such rooms' }
+  Einat_1: { unit: lx, per: hour, from: artificial-lighting-of-other-uses, meaning: 'daylight in large rooms from roof windows that light them evenly, printed Einat(1) (p. 483). 0 without such rooms' }
+  Einat_2: { unit: lx, per: hour, from: [artificial-lighting, artificial-lighting-of-other-uses], take: one, meaning: 'daylight in ordinary rooms, printed Einat(2) (p. 484). 0 without such rooms, or if daylight reaches none of them' }
   Seuil_auto_lumi: { unit: lx, meaning: 'daylight that is enough, chosen for the group. By convention 300 lx (Table 77, p. 476)' }
   Ratio_local: { unit: '1', per: local, meaning: 'part of the floor area of the group in this room (Table 77, p. 476). Together they are 1' }
   Ratio_ecl_nat: { unit: '1', per: local, meaning: 'part of the floor of the room that daylight reaches (Table 77, p. 476). 1 for a large room that roof windows light evenly' }

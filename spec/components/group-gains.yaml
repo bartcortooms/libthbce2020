@@ -1,6 +1,6 @@
 id: group-gains
 title: Where the heat gains of a group go
-version: 0.1.4
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -44,10 +44,10 @@ inputs:
   F_s3: { unit: W, from: group-windows, meaning: solar heat brought in by the ventilated air gap between the glazing and an interior blind. Table 52 calls it φs3 among the inputs and φsvl elsewhere }
   phi_int_conv: { unit: W, from: occupants-and-internal-gains, meaning: 'convective heat from appliances and other uses, without the occupants' }
   phi_int_occ_conv: { unit: W, from: occupants-and-internal-gains, meaning: convective heat from the occupants }
-  F_ecl_c: { unit: W, from: artificial-lighting, meaning: convective heat from the artificial lighting. The list above Eq. 346 leaves it out and the equation has it. See the reading unit-of-the-lighting-heat. }
+  F_ecl_c: { unit: W, from: [artificial-lighting, artificial-lighting-of-other-uses], take: one, serves: {}, meaning: convective heat from the artificial lighting. The list above Eq. 346 leaves it out and the equation has it. See the reading unit-of-the-lighting-heat. }
   phi_int_rad: { unit: W, from: occupants-and-internal-gains, meaning: 'radiant heat from appliances and other uses, without the occupants' }
   phi_int_occ_rad: { unit: W, from: occupants-and-internal-gains, meaning: radiant heat from the occupants }
-  F_ecl_r: { unit: W, from: artificial-lighting, meaning: radiant heat from the artificial lighting. See the reading unit-of-the-lighting-heat. }
+  F_ecl_r: { unit: W, from: [artificial-lighting, artificial-lighting-of-other-uses], take: one, serves: {}, meaning: radiant heat from the artificial lighting. See the reading unit-of-the-lighting-heat. }
   phi_sys_rad: { unit: W, from: [heating-and-cooling-need, emitter-cooled-by-the-ground], take: all, serves: { heating-and-cooling-need: real-power, emitter-cooled-by-the-ground: real-power }, collect: { sum: em }, meaning: 'radiant power of the emitters, that of emitters cooled by the ground without a machine added. It is not part of the gains (p. 317). Negative when cooling, which the text does not say. The other runs say what they take' }
 
 state:

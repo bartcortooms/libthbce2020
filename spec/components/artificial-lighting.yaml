@@ -1,6 +1,6 @@
 id: artificial-lighting
 title: Artificial lighting of a group of dwelling rooms
-version: 0.1.4
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -18,7 +18,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per group and per hour, for a house (attached or not) or collective housing. All other uses follow
-  §7.1.3.6.1 (pp. 485–499), with rooms, kinds of control and a table of values, and are not covered here. The light comes from
+  §7.1.3.6.1 (pp. 485–499), with rooms, kinds of control and a table of values: see artificial-lighting-of-other-uses. The light comes from
   group-windows. F_ecl_c and F_ecl_r are inputs of group-gains under the same names. Page 501 adds them to the other
   internal gains, but group-gains keeps them apart (Eqs. 346 to 348), so do not also count them in phi_int_conv and
   phi_int_rad. The text does not state that light, lighting and heat belong to the same hour. It is assumed here.

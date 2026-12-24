@@ -18,7 +18,7 @@ how_often: { is: hour }
 how_to_use: >
   Run it once per hour and per window that has a first protection, after the masks and the buffer spaces, and before window-heat-and-light, which takes Rprot2.
   Rprot2 is a share of what the first protection leaves bare, and window-heat-and-light multiplies it by that. For a window without a first protection the
-  pages give no limit: see the reading second-protection-without-a-first there. The empty Figures 56 to 58 (p. 215) show only the layout of the limits. The
+  pages give no limit: window-heat-and-light refuses it, see the reading second-protection-without-a-first there. The empty Figures 56 to 58 (p. 215) show only the layout of the limits. The
   values stand in the columns Ecl2 of Figures 35 to 43-3 (pp. 197 to 204), in §5.9.3.3.1. Page 216 points to §5.9.3.3.2, which is about automatic control and has no such limits.
 
 constants:

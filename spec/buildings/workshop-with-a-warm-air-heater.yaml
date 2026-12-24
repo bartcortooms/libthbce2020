@@ -51,7 +51,7 @@ left_out:
   - { components: [cooling-lump-sum], page: '1379, 1383, 1384', because: 'the degree-hours of the summer are not calculated here. Above 350 a workshop without cooling gets the lump sum, which would come on top' }
   - { components: [hot-water-pipes-of-a-group, hot-water-pipes-between-groups, pipes-to-the-hot-water-substations, loop-heater-with-computers], page: '688, 1339, 1390', because: 'the hot water with its pipes is not described. It would come on top' }
   - { components: [tank-totals, tank-totals-with-a-backup, two-part-store-totals], page: '688, 1338', because: 'the only tank would be that of the hot water, which is left out' }
-  - { components: [artificial-lighting], page: '485', because: 'the light of the workshop is not described. The component covers homes only' }
+  - { components: [artificial-lighting, artificial-lighting-of-other-uses], page: '485', because: 'the light of the workshop is not described' }
   - { components: [extract-fan, balanced-ventilation-of-a-dwelling, supply-ducts-of-an-air-unit, balanced-ventilation-with-a-heat-pump, balanced-ventilation-with-recirculated-air, low-pressure-extract-fan, natural-and-hybrid-ventilation, supply-fan], page: '1391', because: 'the ventilation is not described. The electricity of its fans would come on top' }
   - { components: [electricity-of-appliances], page: '1391', because: 'the machines are not described. Their electricity would come on top' }
 

@@ -11,7 +11,7 @@ things:
     part_of: building
     with: [boiler-room, cooler-generation, radiator-pipes-lower, shared-pipes, warm-pipes-of-the-unit, cold-of-the-unit]
     words: []
-    runs: { restart-of-heating: all, group-heat-balance: all, equivalent-emitter-of-a-group: all, heating-and-cooling-need: all, recovered-losses: all, group-gains: all, artificial-lighting: all, occupants-and-internal-gains: all }
+    runs: { restart-of-heating: all, group-heat-balance: all, equivalent-emitter-of-a-group: all, heating-and-cooling-need: all, recovered-losses: all, group-gains: all, rooms-and-lamps-of-other-uses: all, artificial-lighting-of-other-uses: all, occupants-and-internal-gains: all }
   radiators-lower:
     is: 'the radiators of the lower floor, its only emitter'
     element: emitter
@@ -28,7 +28,7 @@ things:
     part_of: building
     with: [boiler-room, cooler-generation, radiator-pipes-upper, shared-pipes, warm-pipes-of-the-unit, cold-of-the-unit]
     words: []
-    runs: { restart-of-heating: all, group-heat-balance: all, equivalent-emitter-of-a-group: all, heating-and-cooling-need: all, recovered-losses: all, group-gains: all, artificial-lighting: all, occupants-and-internal-gains: all }
+    runs: { restart-of-heating: all, group-heat-balance: all, equivalent-emitter-of-a-group: all, heating-and-cooling-need: all, recovered-losses: all, group-gains: all, rooms-and-lamps-of-other-uses: all, artificial-lighting-of-other-uses: all, occupants-and-internal-gains: all }
   radiators-upper:
     is: 'the radiators of the upper floor, its only emitter'
     element: emitter
@@ -220,7 +220,7 @@ expected:
   - { input: heat-of-several-heaters@boiler-room/heating.Q_cef_engen, from: [combustion-boiler@boiler.Q_cef_1_engen], page: '677, 708' }
   - { input: combustion-boiler@boiler.Q_req_ch, from: generation-control@boiler-room/heating.Q_req, page: '677, 695' }
   - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ch, from: combustion-boiler@boiler.Q_fou_ch, page: '670, 959', because: 'one boiler, no cascade: what it gave is what counts (p. 670)' }
-  - { input: energy-use-of-a-zone-or-building@building.W_ecl, from: [artificial-lighting@lower.C_ECL_GR, artificial-lighting@upper.C_ECL_GR], page: '1391, 1392', because: 'sum over the groups; no car park and no shared parts of housing' }
+  - { input: energy-use-of-a-zone-or-building@building.W_ecl, from: [artificial-lighting-of-other-uses@lower.C_ECL_GR, artificial-lighting-of-other-uses@upper.C_ECL_GR], page: '1391, 1392', because: 'sum over the groups; no car park and no shared parts of housing' }
   - { input: group-heat-balance@lower/real-power.phi_i, from: group-gains@lower/real-power.phi_i, page: '316, 319' }
   - { input: group-heat-balance@upper/real-power.phi_i, from: group-gains@upper/real-power.phi_i, page: '316, 319' }
   - { input: group-heat-balance@lower/real-power.phi_l, from: group-gains@lower/real-power.phi_l, page: '316, 319' }
@@ -243,14 +243,14 @@ expected:
   - { input: group-gains@upper/without-power|convective-power|radiant-power|real-power.phi_int_conv, from: occupants-and-internal-gains@upper.phi_int_conv, page: '61, 316' }
   - { input: group-gains@lower/without-power|convective-power|radiant-power|real-power.phi_int_occ_conv, from: occupants-and-internal-gains@lower.phi_int_occ_conv, page: '61, 316' }
   - { input: group-gains@upper/without-power|convective-power|radiant-power|real-power.phi_int_occ_conv, from: occupants-and-internal-gains@upper.phi_int_occ_conv, page: '61, 316' }
-  - { input: group-gains@lower/without-power|convective-power|radiant-power|real-power.F_ecl_c, from: artificial-lighting@lower.F_ecl_c, page: '316, 501' }
-  - { input: group-gains@upper/without-power|convective-power|radiant-power|real-power.F_ecl_c, from: artificial-lighting@upper.F_ecl_c, page: '316, 501' }
+  - { input: group-gains@lower/without-power|convective-power|radiant-power|real-power.F_ecl_c, from: artificial-lighting-of-other-uses@lower.F_ecl_c, page: '316, 501' }
+  - { input: group-gains@upper/without-power|convective-power|radiant-power|real-power.F_ecl_c, from: artificial-lighting-of-other-uses@upper.F_ecl_c, page: '316, 501' }
   - { input: group-gains@lower/without-power|convective-power|radiant-power|real-power.phi_int_rad, from: occupants-and-internal-gains@lower.phi_int_rad, page: '61, 316' }
   - { input: group-gains@upper/without-power|convective-power|radiant-power|real-power.phi_int_rad, from: occupants-and-internal-gains@upper.phi_int_rad, page: '61, 316' }
   - { input: group-gains@lower/without-power|convective-power|radiant-power|real-power.phi_int_occ_rad, from: occupants-and-internal-gains@lower.phi_int_occ_rad, page: '61, 316' }
   - { input: group-gains@upper/without-power|convective-power|radiant-power|real-power.phi_int_occ_rad, from: occupants-and-internal-gains@upper.phi_int_occ_rad, page: '61, 316' }
-  - { input: group-gains@lower/without-power|convective-power|radiant-power|real-power.F_ecl_r, from: artificial-lighting@lower.F_ecl_r, page: '316, 501' }
-  - { input: group-gains@upper/without-power|convective-power|radiant-power|real-power.F_ecl_r, from: artificial-lighting@upper.F_ecl_r, page: '316, 501' }
+  - { input: group-gains@lower/without-power|convective-power|radiant-power|real-power.F_ecl_r, from: artificial-lighting-of-other-uses@lower.F_ecl_r, page: '316, 501' }
+  - { input: group-gains@upper/without-power|convective-power|radiant-power|real-power.F_ecl_r, from: artificial-lighting-of-other-uses@upper.F_ecl_r, page: '316, 501' }
   - { input: group-gains@lower/real-power.phi_sys_rad, from: heating-and-cooling-need@lower.phi_sys_rad, page: '320, 529', because: 'no emitter cooled by the ground' }
   - { input: group-gains@upper/real-power.phi_sys_rad, from: heating-and-cooling-need@upper.phi_sys_rad, page: '320, 529', because: 'no emitter cooled by the ground' }
   - { input: group-gains@lower/without-power|convective-power|radiant-power|real-power.phi_recup_conv, from: recovered-losses@lower.phi_recup_conv, page: '1339', because: 'value kept from the hour before' }

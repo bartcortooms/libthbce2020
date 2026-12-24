@@ -1,7 +1,7 @@
 # What of Annexe III is covered
 
 <!-- summary: written by tools/coverage.py -->
-**2,781 of 3,387 equation numbers are cited (about 82 %). 1 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**2,785 of 3,387 equation numbers are cited (about 82 %). 1 of the 124 sheets in the table have nothing: no component and no cited equation.**
 <!-- end -->
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026.
@@ -51,7 +51,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 6.11 | Assembly of the air duct in the ground | 454–460 | 5 of 5 | [ground-duct](components/ground-duct.yaml), [ground-duct-bypass-by-indoor-air](components/ground-duct-bypass-by-indoor-air.yaml) | – | – | – | – |
 | 6.12 | Stronger mechanical ventilation against heat (*surventilation*) | 461–470 | 21 of 23 | [air-handling-unit-flows](components/air-handling-unit-flows.yaml), [balanced-ventilation-flows](components/balanced-ventilation-flows.yaml), [balanced-ventilation-of-a-dwelling](components/balanced-ventilation-of-a-dwelling.yaml), [ducts-for-extra-ventilation](components/ducts-for-extra-ventilation.yaml), [exchanger-of-an-air-unit](components/exchanger-of-an-air-unit.yaml), [extra-ventilation](components/extra-ventilation.yaml), [extract-fan](components/extract-fan.yaml), [extract-ventilation-of-a-dwelling](components/extract-ventilation-of-a-dwelling.yaml), [flows-of-a-balanced-ventilation-unit](components/flows-of-a-balanced-ventilation-unit.yaml), [precooling-coil-of-an-air-unit](components/precooling-coil-of-an-air-unit.yaml), [supply-fan](components/supply-fan.yaml), [ventilation-flows-outside-homes](components/ventilation-flows-outside-homes.yaml), [winter-treatment-of-an-air-unit](components/winter-treatment-of-an-air-unit.yaml) | 2 | – | – | Units with recirculation, coils or humidifiers: full fresh air (777) and these switched off (778). |
 | | **7. Lighting** | | | | | | | |
-| 7.1 | Electric lighting | 470–501 | 6 of 10 | [artificial-lighting](components/artificial-lighting.yaml), [daylight-autonomy](components/daylight-autonomy.yaml) | 2 | 782–783 | – | Uses other than homes: installed power (782), high rooms (783), consumption of a room (787, 788), and rooms and kinds of control without numbers. |
+| 7.1 | Electric lighting | 470–501 | 10 of 10 | [artificial-lighting](components/artificial-lighting.yaml), [artificial-lighting-of-other-uses](components/artificial-lighting-of-other-uses.yaml), [daylight-autonomy](components/daylight-autonomy.yaml), [rooms-and-lamps-of-other-uses](components/rooms-and-lamps-of-other-uses.yaml) | – | – | – | – |
 | 7.2 | Lights in the common parts of flats | 502–504 | 4 of 4 | [light-of-common-parts](components/light-of-common-parts.yaml) | – | – | – | – |
 | | **8. Heating and cooling** | | | | | | | |
 | 8.1 | Emission of heat and cold | 504–529 | 33 of 34 | [cooling-coils-of-the-emitters](components/cooling-coils-of-the-emitters.yaml), [cooling-need-with-drying](components/cooling-need-with-drying.yaml), [equivalent-cooling-emitter-of-a-group](components/equivalent-cooling-emitter-of-a-group.yaml), [equivalent-emitter-of-a-group](components/equivalent-emitter-of-a-group.yaml), [fans-of-the-emitters](components/fans-of-the-emitters.yaml), [heating-and-cooling-need](components/heating-and-cooling-need.yaml) | 1 | – | – | The line that links the power of a group to the temperature at its sensor (803). |
@@ -166,8 +166,8 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 
 <!-- counts: written by tools/coverage.py -->
 - The equation numbers of the Annexe run from 1 to 3,387.
-- 2,781 are cited by at least one of the 332 components.
-- Of the others, 529 repeat another equation or need no calculation, 5 are missing, and nobody has sorted 95. A number on two sheets counts twice here.
+- 2,785 are cited by at least one of the 334 components.
+- Of the others, 527 repeat another equation or need no calculation, 3 are missing, and nobody has sorted 95. A number on two sheets counts twice here.
 <!-- end -->
 
 [tools/coverage.py](tools/coverage.py) writes the table and the counts from `eq` in the components that have a row in [STATUS.md](STATUS.md), and from [sheets.yaml](sheets.yaml), which has the numbers at the right margin of the PDF’s text, sheet by sheet.
