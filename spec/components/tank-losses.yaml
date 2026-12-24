@@ -22,7 +22,7 @@ how_to_use: >
   it 0 if the generation stands outside the heated volume (Eq. 1961, p. 1163). Its result phi_vc_sto then goes to generation-totals. See the reading losses-that-can-warm-the-room.
   This component covers a tank with one source of heat, or with a backup that warms half of it. Of two tanks in a row, each has its own losses. It leaves out the unequal zones of a tank
   whose backup heater warms another part than half (second item of the list, p. 1091).
-  The links to heat-pump-water-heater-data and solar-water-heater-data hold for a heat pump water heater or a solar water heater that was tested as a whole, and that to tanks-in-homes-on-a-mixed-network for the large tank that stands for one in each home. For any other machine or tank, enter these inputs.
+  The links to heat-pump-water-heater-data and solar-water-heater-data hold for a heat pump water heater or a solar water heater that was tested as a whole, and that to tanks-in-homes-on-a-mixed-network for the large tank that stands for one in each home. For any other machine or tank, enter these inputs, unless default-hot-water-of-a-building gives them.
 
 constants:
   N_zone: { unit: '1', value: '4', table: '281', page: '1087 and 1091', meaning: number of zones }

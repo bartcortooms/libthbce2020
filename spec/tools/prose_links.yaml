@@ -105,7 +105,7 @@ untaken:
       balance-of-a-water-loop: [Q_transfert_BE, Q_sys_BE_ch, Q_sys_BE_fr]
       balanced-ventilation-of-a-dwelling: [W_ech]
       stale-air-of-an-air-unit: [theta_extr1]
-      exchanger-of-an-air-unit: [delta_bypass, epsilon, theta_souf_ag]
+      exchanger-of-an-air-unit: [theta_souf_ag]
       supply-fan-of-an-air-unit: [omega_souf_mel]
       results-of-an-air-handling-unit: [W_vent]
       balanced-ventilation-with-recirculated-air: [T_air_souffle_recalcule, q_m_spec_souffle_recalcule, W_vent_recalcule]

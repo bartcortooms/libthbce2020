@@ -140,7 +140,7 @@ expected:
   - { input: generation-totals@boiler-room.Q_cef_2_50, from: nothing, page: '688', because: 'this generation does not cool' }
   - { input: generation-totals@boiler-room.Q_cef_3_50, from: nothing, page: '688, 708', because: 'no hot water' }
   - { input: generation-totals@boiler-room.Q_rep_ecs, from: nothing, page: '688', because: '0: hot water is left out' }
-  - { input: combustion-boiler@boiler.Q_req_ecs, from: nothing, page: '678', because: '0: hot water is left out' }
+  - { input: combustion-boiler@boiler.Q_req_ecs, from: nothing, page: '675', because: '0: hot water is left out' }
   - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_fr, from: nothing, page: '956', because: '0 in every hour: a boiler does not cool' }
   - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ecs, from: nothing, page: '956', because: 'no hot water' }
   - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [energy-of-a-generation-by-group@gas-of-the-boiler-room/heating.Q_cef_gen_gr, energy-of-a-generation-by-group@electricity-of-the-boiler-room/heating.Q_cef_gen_gr], page: '948, 1389, 1390, 1391', because: 'Eq. 1484 gives each floor its share of the gas and the electricity of the boiler room, and Eqs. 2497, 2506 and 2516 add the shares up to the building. The electricity of the cooler would come here too, but this file does not calculate it' }

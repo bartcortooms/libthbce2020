@@ -51,7 +51,7 @@ has_none:
   - { components: [ground-water-loop, coil-of-a-ground-water-loop], page: '364', because: 'the fresh air does not pass a water loop in the ground' }
 
 left_out:
-  - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes, losses-of-the-heating-pipes, losses-of-the-cooling-pipes, pumps-of-cooling-with-the-ground, fans-of-the-emitters], page: '585, 608', because: 'how the rooms are heated is not described. Pipes, pumps and fans of the emitters would come on top' }
+  - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes, losses-of-the-heating-pipes, losses-of-the-cooling-pipes, pumps-of-cooling-with-the-ground, fans-of-the-emitters], page: '524, 586, 587, 608, 609, 986', because: 'how the rooms are heated is not described. Pipes, pumps and fans of the emitters would come on top' }
   - { components: [tank-totals, tank-totals-with-a-backup, cold-store-totals, two-part-store-totals, generation-totals], page: '688, 1339, 1389', because: 'The file is about the air and does not calculate what the heaters give and use. The energy of the generation and its losses to the rooms are missing' }
   - { components: [hot-water-pipes-of-a-group, hot-water-pipes-between-groups, loop-heater-with-computers, pipes-to-the-hot-water-substations], page: '688, 1339, 1390', because: 'the hot water with its pipes is left out. It would come on top' }
   - { components: [group-gains], page: '316, 320', because: 'the heat of people, equipment and light, and where the heat of the emitters goes, are left out (Eqs. 346 to 348 and 372)' }

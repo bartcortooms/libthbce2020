@@ -133,7 +133,7 @@ has_none:
   - { components: [light-of-common-parts], page: '502', because: 'the sheet is for the halls and stairs that several homes share. This is an office' }
   - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
   - { components: [ground-water-loop, coil-of-a-ground-water-loop], page: '364', because: 'the fresh air does not pass a water loop in the ground' }
-  - { components: [evaporative-cooler-of-an-air-unit], page: '355, 376, 385', because: 'no water evaporates in either unit (Type_Humidification_Ete = 0)' }
+  - { components: [evaporative-cooler-of-an-air-unit], page: '355, 365, 376, 385', because: 'no water evaporates in either unit (Type_Humidification_Ete = 0)' }
   - { components: [winter-treatment-of-an-air-unit, precooling-coil-of-an-air-unit], page: '359, 380, 383', because: 'the coils of both units follow the need of the rooms. No coil gives the air a fixed temperature, and nothing moistens it in winter' }
   - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes, losses-of-the-heating-pipes, losses-of-the-cooling-pipes, fans-of-the-emitters], page: '525, 585, 607', because: 'the only emitter is the air of the two units. No pipes run to emitters in the rooms, and no emitter has a fan of its own. The pipes to the units and the fans of the units are described' }
   - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground, pumps-of-cooling-with-the-ground], page: '971', because: 'nothing here is cooled by the ground without a machine' }
@@ -295,7 +295,7 @@ expected:
   - { input: active-flows-of-an-air-handling-unit@meeting-unit/active.q_repCH_cond, from: air-handling-unit-flows@meeting-rooms/extract.q_cond_CH, page: '341, 387' }
   - { input: active-flows-of-an-air-handling-unit@meeting-unit/active.q_spec_souCH, from: air-handling-unit-flows@meeting-rooms/supply.q_spec_CH, page: '341, 387' }
   - { input: active-flows-of-an-air-handling-unit@meeting-unit/active.q_spec_repCH, from: air-handling-unit-flows@meeting-rooms/extract.q_spec_CH, page: '341, 387' }
-  - { input: active-flows-of-an-air-handling-unit@meeting-unit/active.q_souZN_cond, from: air-handling-unit-flows@meeting-rooms/supply.q_cond_ZN, page: '341, 387' }
+  - { input: active-flows-of-an-air-handling-unit@meeting-unit/active.q_souZN_cond, from: air-handling-unit-flows@meeting-rooms/supply.q_cond_ZN, page: '341, 368' }
   - { input: active-flows-of-an-air-handling-unit@meeting-unit/active.rho_air_souffle, from: supply-ducts-of-an-air-unit@meeting-unit/neutral.rho_air_souffle, page: '385, 387', because: 'Eq. 564 of the first calculation of this hour' }
   - { input: active-flows-of-an-air-handling-unit@meeting-unit/active.rho_air_souffle_1, from: supply-ducts-of-an-air-unit@meeting-unit/neutral.rho_air_souffle, page: '387', because: 'the hour before. Only Eq. 564 gives a density' }
   - { input: active-supply-air-of-an-air-handling-unit@meeting-unit/heating.q_m_sou_spec_ZN, from: flows-of-an-air-handling-unit@meeting-unit/neutral.q_m_sou_spec_g, page: '367, 387' }
@@ -337,8 +337,8 @@ expected:
   - { input: active-coils-of-an-air-handling-unit@meeting-unit/cooling.theta_souf2, from: supply-fan-of-an-air-unit@meeting-unit/active.theta_souf2, page: '389' }
   - { input: active-coils-of-an-air-handling-unit@meeting-unit/cooling.omega_souf2, from: supply-fan-of-an-air-unit@meeting-unit/active.omega_souf2, page: '389' }
   - { input: results-of-an-air-handling-unit@meeting-unit.q_m_sou_cond_g, from: active-flows-of-an-air-handling-unit@meeting-unit/active.q_m_sou_cond_g, page: '387, 388' }
-  - { input: results-of-an-air-handling-unit@meeting-unit.chauffe, from: active-flows-of-an-air-handling-unit@meeting-unit/active.chauffe, page: '358, 390, 391' }
-  - { input: results-of-an-air-handling-unit@meeting-unit.refroidit, from: active-flows-of-an-air-handling-unit@meeting-unit/active.refroidit, page: '358, 390, 391' }
+  - { input: results-of-an-air-handling-unit@meeting-unit.chauffe, from: active-flows-of-an-air-handling-unit@meeting-unit/active.chauffe, page: '358, 390' }
+  - { input: results-of-an-air-handling-unit@meeting-unit.refroidit, from: active-flows-of-an-air-handling-unit@meeting-unit/active.refroidit, page: '358, 390' }
   - { input: results-of-an-air-handling-unit@meeting-unit.Pvent_rep, from: active-flows-of-an-air-handling-unit@meeting-unit/active.Pvent_rep, page: '387, 388' }
   - { input: results-of-an-air-handling-unit@meeting-unit.Pvent_sou, from: active-flows-of-an-air-handling-unit@meeting-unit/active.Pvent_sou, page: '387, 388' }
   - { input: results-of-an-air-handling-unit@meeting-unit.q_m_air_extrait_ZN, from: fresh-air-of-an-air-handling-unit@meeting-unit/neutral.q_m_air_extrait, page: '358, 368 to 380' }

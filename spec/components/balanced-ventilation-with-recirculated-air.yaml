@@ -13,7 +13,7 @@ how_often: { is: hour }
 how_to_use: >
   Only for homes (pp. 1701 and 1703), and for a unit that recirculates air in at least one of its two modes (arrangements D and E, pp. 1706 and 1707). Arrangement F, which moves more fresh air as well, is not covered: see the reading more-fresh-air-as-well.
   Page 1716 also speaks of the humidity of the air after the second calculation, but no equation gives it, and nothing here does.
-  Order of the hour: balanced-ventilation-of-a-dwelling, the heat balance and the need of the groups, cooling-need-with-drying if the unit cools, balanced-ventilation-with-a-heat-pump, this component, then the heat pump.
+  Order of the hour: balanced-ventilation-of-a-dwelling, or for a unit that it does not cover, such as one behind a ground duct, the chain that begins with flows-of-a-balanced-ventilation-unit, the heat balance and the need of the groups, cooling-need-with-drying if the unit cools, balanced-ventilation-with-a-heat-pump, this component, then the heat pump.
   balanced-ventilation-with-a-heat-pump decides whether the unit heats or cools (Figure 229, p. 1722). Its results also hold for the hours of ventilation alone, and for a mode that does not recirculate. Its results with _recalcule and theta_i_aval_eq come in here with _sans at the end of their name, and leave unchanged in such an hour. For a mode that recirculates, give it the flows for ventilation alone, the largest of the year, as q_rep_modeCH_dep and q_sou_modeCH_dep (or FR), and 0 as efficiency. What it finds for such an hour is not used.
   Pass on the results of this component and not those of the other two. Q_sys_ch_recalcule replaces the need of the emitter in pipes-between-groups, and Q_sys_fr_recalcule in cooling-pipes-between-groups. W_aux_v_gr_recalcule goes to energy-use-of-a-zone-or-building. theta_i_aval_eq goes to temperature-of-a-generation, or to demand-and-temperature-for-cooling. T_air_extrait_recalcule goes to heat-pump-air-source, and, while it cools, q_m_air_extrait_recalcule to heat-pump-extract-air-limit. A machine entered with Sys_Thermo_Ch = 2 has no such limit for heating: see the reading kinds-of-machine there.
   For heating the heat pump is entered as a machine from outdoor air to room air (Sys_Thermo_Ch = 2), and for cooling as one from extracted air (Sys_Thermo_FR = 3, pp. 1706 and 1707). Its tests must be converted first, with heat-pump-of-a-ventilation-unit and cooling-machine-of-a-ventilation-unit. The fans are counted here, so give the machine no fan power of its own (Pvent_gaine = 0, p. 1708).
@@ -61,7 +61,7 @@ inputs:
   Pvent_sou_modeCH: { unit: W, meaning: the same for the supply fan }
   Pvent_rep_modeFR: { unit: W, meaning: 'power of the extract fan while it cools, or 0' }
   Pvent_sou_modeFR: { unit: W, meaning: 'the same for the supply fan, or 0' }
-  epsilon: { unit: '1', from: balanced-ventilation-of-a-dwelling, meaning: 'efficiency that the exchanger had in the first calculation of this hour. 0 without an exchanger, with an open bypass, and while it stands still for frost' }
+  epsilon: { unit: '1', from: [balanced-ventilation-of-a-dwelling, exchanger-of-an-air-unit], take: one, run: { exchanger-of-an-air-unit: neutral }, meaning: 'efficiency that the exchanger had in the first calculation of this hour. 0 without an exchanger, with an open bypass, and while it stands still for frost' }
   theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }
   b_et: { unit: '1', meaning: 'how cold the place with the ducts is: 0 as warm as the group, 1 as cold as outdoors. The same as in balanced-ventilation-of-a-dwelling' }
   theta_i_mean: { unit: degC, per: group, from: group-heat-balance, run: real-power, meaning: 'mean temperature of the air of the group in this hour, printed θi,moy' }
@@ -77,8 +77,8 @@ inputs:
   R_sou: { unit: m**2*K/W, per: group, meaning: the same for the supply ducts }
   Q_sys_ch: { unit: Wh, per: group, from: heating-and-cooling-need.Q_sys_ch_em, collect: { own: emitter }, meaning: 'heat that the emitter on this unit needs in the group, with its back losses, zero or positive (Eq. 810, p. 524)' }
   Q_sys_fr: { unit: Wh, per: group, from: cooling-need-with-drying.Q_sys_fr_tot_em, collect: { own: emitter }, meaning: 'cold that it asks of its pipes, zero or negative (p. 1710), so with the cold that dries the air (Eq. 828, p. 529)' }
-  T_air_souffle: { unit: degC, per: group, from: balanced-ventilation-of-a-dwelling, meaning: 'temperature of the air blown into the group in the first calculation, printed θair_souffle' }
-  q_m_spec_souffle: { unit: kg/s, per: group, from: balanced-ventilation-of-a-dwelling, meaning: 'mass flow blown into the group in the first calculation, printed qm,sou_spec' }
+  T_air_souffle: { unit: degC, per: group, from: [balanced-ventilation-of-a-dwelling, supply-ducts-of-an-air-unit], take: one, run: { supply-ducts-of-an-air-unit: neutral }, meaning: 'temperature of the air blown into the group in the first calculation, printed θair_souffle' }
+  q_m_spec_souffle: { unit: kg/s, per: group, from: [balanced-ventilation-of-a-dwelling, supply-ducts-of-an-air-unit], take: one, run: { supply-ducts-of-an-air-unit: neutral }, meaning: 'mass flow blown into the group in the first calculation, printed qm,sou_spec' }
   Q_sys_ch_sans: { unit: Wh, per: group, from: balanced-ventilation-with-a-heat-pump.Q_sys_ch_recalcule, meaning: heat asked of the unit in an hour without recirculation. The names that end in _sans are ours }
   Q_sys_fr_sans: { unit: Wh, per: group, from: balanced-ventilation-with-a-heat-pump.Q_sys_fr_recalcule, meaning: 'cold asked of it in such an hour, zero or negative' }
   T_air_souffle_sans: { unit: degC, per: group, from: balanced-ventilation-with-a-heat-pump.T_air_souffle_recalcule, meaning: temperature of the air for the group in such an hour }
@@ -90,7 +90,7 @@ inputs:
   theta_i_aval_eq_sans: { unit: degC, from: balanced-ventilation-with-a-heat-pump.theta_i_aval_eq, meaning: temperature of the air that the heat pump warms or cools in such an hour }
 
 state:
-  rho_air_souffle_1: { unit: kg/m**3, per: group, from: balanced-ventilation-of-a-dwelling.rho_air_souffle, meaning: 'density of the air blown into the group in the hour before, in the first calculation. It is the state rho_air_souffle_1 of balanced-ventilation-of-a-dwelling', initial: { is: rho_air_souffle_first, because: The same value as there } }
+  rho_air_souffle_1: { unit: kg/m**3, per: group, from: [balanced-ventilation-of-a-dwelling.rho_air_souffle, supply-ducts-of-an-air-unit.rho_air_souffle], take: one, run: { supply-ducts-of-an-air-unit: neutral }, meaning: 'density of the air blown into the group in the hour before, in the first calculation. It is the state rho_air_souffle_1 of balanced-ventilation-of-a-dwelling', initial: { is: rho_air_souffle_first, because: The same value as there } }
   rho_air_recycle_1: { unit: kg/m**3, from: balanced-ventilation-with-recirculated-air.rho_air_recycle, meaning: 'density of the recirculated air in the hour before, printed ρair_recycle(h−1)', initial: { is: 1.2, because: 'Not stated. The note at Eq. 3231 (p. 1724) gives the reference density for the air blown in. See the reading density-of-the-hour-before' } }
 
 functions:

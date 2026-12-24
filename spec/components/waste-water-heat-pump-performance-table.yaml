@@ -13,7 +13,7 @@ how_often: { is: once, page: 1640, because: 'The page corrects the values once a
 how_to_use: >
   Run it once per kind of machine, before the first hour of the year, for an electric machine of the systems ERS (Biofluides) and Facteur 7 (Solaronics). They are not for houses, and the pipes between the machine and the tanks must be insulated to class 2 at least (p. 1606). heat-pump-at-full-load takes both tables, N_amont and the temperatures of the columns, and finds the values of each hour (Eqs. 3085 to 3087, 3089 and 3091, pp. 1643 and 1644, are its Eqs. 1285 to 1287 and 1289). Outside the table the value at the edge holds (pp. 1641 and 1642). Give it the rows in the same order, with the temperatures of theta_aval. Its columns 4 to 6 have no effect.
   heat-pump-part-load-data takes Pabs_pivot: p. 1645 sends the part load to section 8.23. The names M_aval, M_amont, Performance and COR are those of that section.
-  A machine with a gas engine has tables of its own: gas-engine-heat-pump-gue-table and gas-engine-heat-pump-power-tables (pp. 1645 and 1646).
+  A machine with a gas engine has tables of its own: gas-engine-heat-pump-gue-table and gas-engine-heat-pump-power-tables (pp. 1645 and 1646). The links between the components of this sheet are for the electric machine. With a gas engine take Q_fou, tau_charge and phi_rejet from gas-engine-heat-pump-in-an-hour, and the values at full load from gas-engine-heat-pump-at-full-load, and give those what is asked of the machine here. Their run is called heating, but the gas counts for hot water. They do not see the limit of the waste water.
 
 indexes:
   row: 'rows of the printed table, one for each temperature of the hot water, printed ilign'

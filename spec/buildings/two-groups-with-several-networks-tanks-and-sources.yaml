@@ -316,8 +316,14 @@ things:
     with: [upper-taps]
     words: []
     runs: { tanks-in-homes-on-a-mixed-network: all }
+  unit-on-the-air-machine:
+    is: 'a unit in one home that warms and cools the air it blows in, with the heat pump on outdoor air'
+    part_of: building
+    with: [air-machine]
+    words: [cools-rooms, heats-rooms]
+    runs: { balanced-ventilation-with-a-heat-pump: all }
   unit-on-the-gas-machine:
-    is: 'a third ventilation unit, which cools and heats the rooms with the gas machine'
+    is: 'one more ventilation unit, which cools and heats the rooms with the gas machine'
     part_of: building
     with: [gas-machine]
     words: [cools-rooms, heats-rooms]
@@ -382,6 +388,7 @@ expected:
   - { input: pipes-to-the-hot-water-substations@lower-substations.A_gr_em, from: hot-water-needs@lower-taps.A_gr_em, page: 1079, because: 'The area is that of the flats with a substation on these pipes' }
   - { input: loop-heater-with-computers@upper-computer-loop.Q_w_2nd_e, from: hot-water-pipes-of-a-group@upper-taps.Q_w_2nd_e, page: '1073, 1678', because: 'The loop runs to the taps of the upper flats only' }
   - { input: tanks-in-homes-on-a-mixed-network@tanks-in-the-upper-flats.V_uw_hebdo, from: hot-water-needs@upper-taps.V_uw_hebdo, page: 1697, because: 'These tanks hold the hot water of the upper flats' }
+  - { input: balanced-ventilation-with-a-heat-pump@unit-on-the-air-machine.Q_fou_fr_1, from: heat-pump-in-an-hour@air-machine/cooling.Q_fou, page: '677, 1722', because: 'What was left over from the hour before is the demand less the cold of the machines of this generation (Eq. 1028). The other machines of the block cool other rooms' }
   - { input: active-flows-of-an-air-handling-unit@unit-on-the-gas-machine/active.Q_fou_fr_1, from: gas-engine-heat-pump-in-an-hour@gas-machine/cooling.Q_fou, page: '673, 677', because: 'What was left over from the hour before is the demand less the cold of the machines of this generation. The other machines of the block cool other rooms' }
   - { input: pipes-to-an-air-handling-unit@lower-hall-warm-pipes.Q_prechaud, from: [winter-treatment-of-an-air-unit@lower-hall-unit.Q_prechaud], page: '381, 612', because: 'Eq. 523: the heat of the coil of this unit, which these pipes serve' }
   - { input: pipes-to-an-air-handling-unit@lower-hall-warm-pipes.Q_chaudHR, from: [winter-treatment-of-an-air-unit@lower-hall-unit.Q_HR], page: '381, 612', because: 'Eq. 529: the heat for moistening the air of this unit' }
@@ -406,6 +413,10 @@ expected:
   - { input: cooling-pipes-between-groups@lower-ceiling-pipes.theta_dep_ds, from: temperatures-of-the-cooling-pipes@lower-ceiling-pipes.theta_dep, page: '589, 600, 601', because: 'the fan coils of this floor have a network of their own' }
   - { input: cooling-pipes-between-groups@lower-ceiling-pipes.theta_ret_ds, from: temperatures-of-the-cooling-pipes@lower-ceiling-pipes.theta_ret, page: '589, 600, 601', because: 'the fan coils of this floor have a network of their own' }
   - { input: cooling-pipes-between-groups@lower-ceiling-pipes.Rat_eff_fr_ds, from: equivalent-cooling-emitter-of-a-group@lower-radiators.Rat_eff_fr, page: '520, 593', because: 'Eqs. 890 and 892 add up the shares of the emitters on this network, here only the cold ceilings' }
+  - { input: losses-of-the-shared-heating-pipes@lower-floor-pipes.Q_sys_ch_ds, from: losses-of-the-heating-pipes@lower-floor-pipes.Q_sys_ch_ds, page: '586, 608', because: 'the only network on these shared pipes' }
+  - { input: losses-of-the-shared-heating-pipes@lower-floor-pipes.Mod_pertes_ds, from: temperatures-of-the-heating-pipes@lower-floor-pipes.Mod_pertes, page: '575, 598', because: 'the only network on these shared pipes' }
+  - { input: losses-of-the-shared-cooling-pipes@lower-ceiling-pipes.Q_sys_fr_ds, from: losses-of-the-cooling-pipes@lower-ceiling-pipes.Q_sys_fr_ds, page: '587, 609', because: 'the only network on these shared pipes' }
+  - { input: losses-of-the-shared-cooling-pipes@lower-ceiling-pipes.Mod_pertes_ds, from: temperatures-of-the-cooling-pipes@lower-ceiling-pipes.Mod_pertes, page: '578, 601', because: 'the only network on these shared pipes' }
   - { input: demand-of-a-group-on-the-generators@lower.Rat_surf_dess, from: [losses-of-the-shared-heating-pipes@lower-radiator-pipes.Rat_surf_dess_ch, losses-of-the-shared-heating-pipes@lower-floor-pipes.Rat_surf_dess_ch, losses-of-the-shared-cooling-pipes@lower-ceiling-pipes.Rat_surf_dess_fr], page: 593, because: 'the networks of this group, for heating (Eq. 891) and for cooling (Eq. 892)' }
   - { input: demand-shares-of-a-generation@upper/heating.Rat_bes_dp_gr, from: losses-of-the-shared-heating-pipes@upper-radiator-pipes.Rat_bes_prim_ch, page: 656 }
   - { input: recovered-losses@upper.Rat_surface_prim_e, from: hot-water-pipes-between-groups@upper-taps.Rat_surface_prim_e, page: '1078, 1339', because: 'Eq. 1737 gives this share of the floor area' }

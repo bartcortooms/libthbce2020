@@ -24,7 +24,7 @@ how_to_use: >
   All four zones have the volume V_z. With a backup inside the tank that holds only if it warms half of the tank (f_aux = 0.5, p. 1091), or for heating water that makes hot water (reading equal-zones-with-a-coil of tank-zones).
   With a backup heater, inside the tank or behind it, this is the thermostat of the main heater. With two tanks in a row (p. 1161) it is that of the first tank.
   Left out: the backup heater itself (p. 1109), which has tank-thermostat-of-a-backup, a solar loop, which works whenever it can warm the tank (p. 1109), and an element with its own night control (pp. 1110–1113), which has night-control-of-a-backup.
-  The links to heat-pump-water-heater-data hold for a heat pump water heater that was tested as a whole. For any other machine or tank, enter these inputs.
+  The links to heat-pump-water-heater-data hold for a heat pump water heater that was tested as a whole. For any other machine or tank, enter these inputs, unless default-hot-water-of-a-building gives them.
 
 constants:
   rho_w: { unit: kg/L, value: '1', table: '284', page: 1103, meaning: density of water }
