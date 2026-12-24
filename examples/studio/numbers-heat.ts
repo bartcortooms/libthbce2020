@@ -21,7 +21,7 @@ const toPicture = (text: string, view: Partial<View>) =>
       type: 'button',
       onclick: () => {
         go({ layer: '', ...view })
-        document.getElementById('stage')!.scrollIntoView()
+        document.getElementById('tabs')!.scrollIntoView({ block: 'nearest' })
       }
     },
     text
@@ -72,7 +72,9 @@ function hours(
         was,
         item?.degreeHours ?? 0,
         item?.worst === undefined ? '' : toPicture(stamp(item.worst), { fig: 'dh', near: 2, hour: item.worst })
-      )
+      ),
+      '',
+      (byMonth ? 'month-' : 'day-') + id
     )
   })
   return table(
@@ -331,27 +333,39 @@ export function hourOfHeat(run: HeatRun, before: HeatRun | undefined, hour: numb
         L('De la température ressentie au DH', 'From the felt temperature to DH'),
         null,
         [
-          row([
-            label(L('Température ressentie', 'Felt temperature'), {
-              op: plain ? sum : undefined,
-              note: plain
-                ? L('moyenne de l’air et des parois', 'mean of the air and the walls')
-                : L(
-                    'air et parois, avec les corrections de la méthode',
-                    'air and walls, with the corrections of the method'
-                  )
-            }),
-            [plain ? sum : '', '.op'],
-            degrees(felt)
-          ]),
-          row([L('Limite à cette heure', 'Limit at this hour'), '', [['− ' + fixed(limit), unit('°C')], '.res']]),
-          row([
-            gap > 0
-              ? L('Degrés de trop', 'Degrees in excess')
-              : L('Sous la limite : rien de trop', 'Below the limit: nothing in excess'),
+          row(
+            [
+              label(L('Température ressentie', 'Felt temperature'), {
+                op: plain ? sum : undefined,
+                note: plain
+                  ? L('moyenne de l’air et des parois', 'mean of the air and the walls')
+                  : L(
+                      'air et parois, avec les corrections de la méthode',
+                      'air and walls, with the corrections of the method'
+                    )
+              }),
+              [plain ? sum : '', '.op'],
+              degrees(felt)
+            ],
             '',
-            degrees(Math.max(0, gap))
-          ]),
+            'felt'
+          ),
+          row(
+            [L('Limite à cette heure', 'Limit at this hour'), '', [['− ' + fixed(limit), unit('°C')], '.res']],
+            '',
+            'limit'
+          ),
+          row(
+            [
+              gap > 0
+                ? L('Degrés de trop', 'Degrees in excess')
+                : L('Sous la limite : rien de trop', 'Below the limit: nothing in excess'),
+              '',
+              degrees(Math.max(0, gap))
+            ],
+            '',
+            'excess'
+          ),
           row([
             label(
               counted ? L('L’heure compte', 'The hour counts') : L('L’heure ne compte pas', 'The hour does not count'),
@@ -360,7 +374,7 @@ export function hourOfHeat(run: HeatRun, before: HeatRun | undefined, hour: numb
             '',
             [[counted ? '× 1' : '× 0', unit('h')], '.res']
           ]),
-          totalRow([L('Cette heure', 'This hour'), '', [[fixed(v('excess')), unit('°C·h')], '.res']]),
+          totalRow([L('Cette heure', 'This hour'), '', [[fixed(v('excess')), unit('°C·h')], '.res']], 'excess'),
           before ? quietRow([L('avant le changement', 'before the change'), '', fixed(was)]) : null,
           quietRow([L('sur l’année entière', 'over the whole year'), '', fixed(year, 1)])
         ],
@@ -394,7 +408,7 @@ export function hourOfHeat(run: HeatRun, before: HeatRun | undefined, hour: numb
                 [[fixed(fans, 2, true), unit('°C')], '.res']
               ])
             : null,
-          totalRow([L('Limite retenue', 'Limit used'), degrees(limit)])
+          totalRow([L('Limite retenue', 'Limit used'), degrees(limit)], 'limit')
         ],
         { source: L('Annexe III §13.5.3.3', 'Annexe III §13.5.3.3') }
       )

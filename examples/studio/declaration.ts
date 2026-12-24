@@ -2,7 +2,7 @@
 // sheet takes a text that was written elsewhere.
 import { h, download } from './dom.ts'
 import { L } from './i18n.ts'
-import { state, change, go, onScreen } from './store.ts'
+import { state, adopt, change, go, onScreen } from './store.ts'
 import { declare, defaults } from './model.ts'
 import { fileNameOf } from './houses.ts'
 import { plain } from './messages.ts'
@@ -31,7 +31,17 @@ export function jsonSheet(): Opened {
             : plain((error as Error).message)
         return
       }
-      change(next)
+      // The example stays what it is: a text written from it is a house of the visitor.
+      if (state.house) change(next)
+      else
+        adopt({
+          origin: 'declaration',
+          name: L('Ma déclaration', 'My declaration'),
+          content: area.value,
+          inputs: { ...state.inputs, ...next },
+          files: state.files,
+          from: { inputs: state.inputs, files: state.files }
+        })
     }
     go({ sheet: '' })
   }
@@ -97,8 +107,8 @@ export function pasteSheet(): Opened {
       h(
         'p',
         L(
-          'Collez une déclaration House, Drawing, Shell ou ShellDrawing, en JSON. La maison affichée reste ouverte à côté.',
-          'Paste a House, Drawing, Shell or ShellDrawing declaration, as JSON. The house on screen stays open beside it.'
+          'Collez une déclaration House, Drawing, Shell ou ShellDrawing, en JSON. Elle prend la place de votre maison.',
+          'Paste a House, Drawing, Shell or ShellDrawing declaration, as JSON. It takes the place of your house.'
         )
       ),
       area,

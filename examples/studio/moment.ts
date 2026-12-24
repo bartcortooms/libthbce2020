@@ -96,9 +96,13 @@ export function network(run: NeedRun, hour: number, narrow: boolean, W: number) 
       q = exchange[key],
       tone = temperature(t[key])
     svg.append(
-      arrow(at.box[0] + at.box[1] + 2, y, nx - at.r - 3, y, q, towardsHouse(q)),
-      text(at.label, y - 17, n(Math.abs(q), 0) + ' W', 'word', 'middle'),
-      text(at.label, y + 23, through[key], 'val', 'middle'),
+      s(
+        'g',
+        { 'data-part': 'n-outside' },
+        arrow(at.box[0] + at.box[1] + 2, y, nx - at.r - 3, y, q, towardsHouse(q)),
+        text(at.label, y - 17, n(Math.abs(q), 0) + ' W', 'word', 'middle'),
+        text(at.label, y + 23, through[key], 'val', 'middle')
+      ),
       arrow(at.from, y, nx + at.r + 3, y, enter[key], towardsHouse(enter[key]))
     )
     const parts = (
@@ -122,9 +126,19 @@ export function network(run: NeedRun, hour: number, narrow: boolean, W: number) 
     ).filter(([, watts]) => Math.abs(watts) >= 1)
     parts.forEach(([label, watts, colour], i) => {
       const yy = y - (parts.length - 1) * 9 + i * 18
+      const part = {
+        [palette.sun]: 'n-sun',
+        [palette.people]: 'n-people',
+        [system[1]]: 'n-system',
+        [envelope[1]]: 'n-corrections'
+      }[colour]
       svg.append(
-        s('rect', { x: at.list, y: yy - 6, width: 11, height: 11, rx: 2, fill: colour }),
-        text(at.list + (narrow ? 14 : 18), yy + 4, (narrow ? '' : label + ' ') + signed(watts, 0) + ' W', 'val')
+        s(
+          'g',
+          { 'data-part': part },
+          s('rect', { x: at.list, y: yy - 6, width: 11, height: 11, rx: 2, fill: colour }),
+          text(at.list + (narrow ? 14 : 18), yy + 4, (narrow ? '' : label + ' ') + signed(watts, 0) + ' W', 'val')
+        )
       )
     })
     svg.append(
@@ -150,18 +164,30 @@ export function network(run: NeedRun, hour: number, narrow: boolean, W: number) 
     lift = narrow ? -3 : 5,
     store = v('store')
   svg.append(
-    arrow(nx, ys.surface - 38, nx, ys.air + 38, up.air, palette.mark),
-    text(beside, (ys.air + ys.surface) / 2 + lift, n(Math.abs(up.air), 0) + ' W', 'val'),
-    arrow(nx, ys.mass - 38, nx, ys.surface + 38, up.surface, palette.mark),
-    text(beside, (ys.surface + ys.mass) / 2 + lift, n(Math.abs(up.surface), 0) + ' W', 'val'),
-    text(
-      nx,
-      388,
-      (store >= 0 ? L('La masse met de côté ', 'The mass stores ') : L('La masse rend ', 'The mass gives back ')) +
-        n(Math.abs(store), 0) +
-        ' W',
-      'word',
-      'middle'
+    s(
+      'g',
+      { 'data-part': 'n-upper' },
+      arrow(nx, ys.surface - 38, nx, ys.air + 38, up.air, palette.mark),
+      text(beside, (ys.air + ys.surface) / 2 + lift, n(Math.abs(up.air), 0) + ' W', 'val')
+    ),
+    s(
+      'g',
+      { 'data-part': 'n-lower' },
+      arrow(nx, ys.mass - 38, nx, ys.surface + 38, up.surface, palette.mark),
+      text(beside, (ys.surface + ys.mass) / 2 + lift, n(Math.abs(up.surface), 0) + ' W', 'val')
+    ),
+    s(
+      'g',
+      { 'data-part': 'n-store' },
+      text(
+        nx,
+        388,
+        (store >= 0 ? L('La masse met de côté ', 'The mass stores ') : L('La masse rend ', 'The mass gives back ')) +
+          n(Math.abs(store), 0) +
+          ' W',
+        'word',
+        'middle'
+      )
     )
   )
   const step = (W - 14) / 4
@@ -176,6 +202,11 @@ export function network(run: NeedRun, hour: number, narrow: boolean, W: number) 
   return svg
 }
 
+/** The same node, known by the row of the account that gives it. */
+const named = (node: SVGElement, part?: string) => {
+  if (part) node.dataset.part = part
+  return node
+}
 /** The hour of Th-D read as a thermometer set across a section of the house. */
 export function thermometer(run: HeatRun, hour: number, narrow: boolean, before: HeatRun | undefined, W: number) {
   const v = (key: keyof SummerCurves) => run.curves.summer[key][hour],
@@ -222,17 +253,20 @@ export function thermometer(run: HeatRun, hour: number, narrow: boolean, before:
         width: x1 - x0 - 2,
         height: Math.max(0, y(limit) - y(felt)),
         fill: palette.excess,
-        opacity: 0.28
+        opacity: 0.28,
+        'data-part': 'excess'
       })
     )
   // The labels of the lines keep clear of one another when the temperatures are close.
-  const marks: { value: number; words: string; cls: string; y?: number }[] = [
-    { value: limit, words: L('limite ', 'limit ') + n(limit, 1) + ' °C', cls: 'word' },
-    { value: felt, words: L('ressentie ', 'felt ') + n(felt, 1) + ' °C', cls: 'strong feltText' },
+  const marks: { value: number; words: string; cls: string; part?: string; y?: number }[] = [
+    { value: limit, words: L('limite ', 'limit ') + n(limit, 1) + ' °C', cls: 'word', part: 'limit' },
+    { value: felt, words: L('ressentie ', 'felt ') + n(felt, 1) + ' °C', cls: 'strong feltText', part: 'felt' },
     ...(was !== undefined && Math.abs(was - felt) > 0.05
       ? [{ value: was, words: L('avant ', 'before ') + n(was, 1) + ' °C', cls: 'val' }]
       : [])
   ].sort((a, b) => b.value - a.value)
+  // The gauge of the excess runs down the right: a name between its two ends stands before it.
+  const gauged = counts && y(limit) - y(felt) > 34
   marks.forEach((mark, i) => {
     mark.y = i ? Math.max(y(mark.value) + 17, marks[i - 1].y! + 17) : y(mark.value) - 8
   })
@@ -246,17 +280,50 @@ export function thermometer(run: HeatRun, hour: number, narrow: boolean, before:
       y2: y(limit),
       stroke: palette.ink,
       'stroke-width': 2,
-      'stroke-dasharray': '6 4'
+      'stroke-dasharray': '6 4',
+      'data-part': 'limit'
     }),
-    s('line', { x1: x0, x2: x1, y1: y(felt), y2: y(felt), stroke: palette.felt, 'stroke-width': 3 }),
-    ...marks.map(mark => text(x1 - 8, mark.y!, mark.words, mark.cls, 'end'))
-  )
-  if (counts && y(limit) - y(felt) > 74)
-    svg.append(
-      s('path.gauge', { d: `M${x1 - 16} ${y(felt)}V${y(limit)}` }),
-      text(x1 - 24, (y(felt) + y(limit)) / 2 + 5, '+' + n(v('excess'), 2) + ' °C', 'strong', 'end'),
-      text(x1 - 24, (y(felt) + y(limit)) / 2 + 22, L('pendant une heure', 'for one hour'), 'val bare', 'end')
+    s('line', {
+      x1: x0,
+      x2: x1,
+      y1: y(felt),
+      y2: y(felt),
+      stroke: palette.felt,
+      'stroke-width': 3,
+      'data-part': 'felt'
+    }),
+    ...marks.map(mark =>
+      named(
+        text(
+          x1 - (gauged && mark.y! > y(felt) && mark.y! - 12 < y(limit) && mark.part !== 'limit' ? 24 : 8),
+          mark.y!,
+          mark.words,
+          mark.cls,
+          'end'
+        ),
+        mark.part
+      )
     )
+  )
+  // The excess stands in the largest gap that the names of the lines leave: « avant 34,4 °C » can lie between the two.
+  if (gauged) {
+    const [top, foot] = [y(felt), y(limit)],
+      taken = marks.map(mark => [mark.y! - 15, mark.y! + 5]).sort((a, b) => a[0] - b[0]),
+      edges = [top + 2, ...taken.flat().filter(at => at > top && at < foot), foot - 2],
+      gaps = edges
+        .flatMap((from, i) => (i < edges.length - 1 ? [[from, edges[i + 1]]] : []))
+        .filter(([from, to]) => !taken.some(([a, b]) => a < (from + to) / 2 && (from + to) / 2 < b))
+        .sort((a, b) => b[1] - b[0] - (a[1] - a[0])),
+      [from, to] = gaps[0] ?? [0, 0],
+      middle = (from + to) / 2,
+      tall = to - from > 44
+    if (to - from > 24)
+      svg.append(
+        s('path.gauge', { d: `M${x1 - 16} ${top}V${foot}`, 'data-part': 'excess' }),
+        named(text(x1 - 24, middle + (tall ? -2 : 6), '+' + n(v('excess'), 2) + ' °C', 'strong', 'end'), 'excess'),
+        ...(tall ? [text(x1 - 24, middle + 15, L('pendant une heure', 'for one hour'), 'val bare', 'end')] : [])
+      )
+  }
   const xs = [0, 1, 2].map(i => x0 + (narrow ? 20 + i * 42 : (x1 - x0) * (0.12 + 0.18 * i)))
   const dot = (x: number, value: number, label: string, below: boolean) =>
     svg.append(

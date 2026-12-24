@@ -10,9 +10,12 @@ import { jumps } from './jumps.ts'
 import { threeDays } from './picture-days.ts'
 import { oneHour } from './picture-hour.ts'
 import { leave, yearOfEnergy, yearOfHeat, yearOfNeed } from './picture-year.ts'
+import { fitFirstScreen, forgetWords } from './first-screen.ts'
+import { ownForm } from './own-form.ts'
 import { whyNodes } from './reasons.ts'
 import { endReplay } from './replay.ts'
 import { breadth, isNarrow } from './screen.ts'
+import { studyLead, studyOnScreen, studyPicture, whosePicture } from './study.ts'
 import { adds } from './sum.ts'
 import { renderYear } from './year.ts'
 import type { Unavailable } from './reasons.ts'
@@ -52,10 +55,12 @@ let tallest = 0,
   tallestAt = 0
 function steady(root: HTMLElement) {
   const width = root.clientWidth,
-    narrow = isNarrow()
-  if (width !== tallestAt || narrow) {
+    narrow = isNarrow(),
+    // Its year lies right under the picture of the year: no room is kept there for the pictures of a day.
+    at = width + (state.near ? 0.5 : 0)
+  if (at !== tallestAt || narrow) {
     tallest = 0
-    tallestAt = width
+    tallestAt = at
   }
   root.style.minHeight = ''
   if (narrow) return
@@ -68,13 +73,31 @@ export function renderStage() {
     run = shown(),
     before = reference()
   endReplay()
+  forgetWords()
   tooltip()
   el('stage').setAttribute('aria-labelledby', 'tab-' + state.fig)
   root.dataset.narrow = isNarrow() as unknown as string
   root.dataset.near = String(state.near)
+  document.body.dataset.near = String(state.near)
+  document.body.dataset.describing = String(state.describing)
+  if (state.describing) {
+    leave()
+    const form = ownForm()
+    root.style.minHeight = ''
+    if (!form.isConnected) fill(root, form)
+    return renderYear()
+  }
+  const study = studyOnScreen()
+  if (study && state.fig !== 'bbio') {
+    leave()
+    fill(root, studyPicture(state.fig))
+    steady(root)
+    return renderYear()
+  }
   if (!run) {
     fill(
       root,
+      studyLead(),
       h(
         'div.absent.first',
         h(
@@ -107,19 +130,20 @@ export function renderStage() {
       : state.near === 1
         ? threeDays(run, other, narrow, W)
         : { bbio: yearOfNeed, dh: yearOfHeat, cep: yearOfEnergy }[state.fig](run as never, other as never, narrow, W)
-  if (narrow) {
-    // Let the reader see the whole picture before the explanation on a small screen.
+  if (narrow || study) {
+    // Let the reader see the whole picture before the explanation on a small screen, and under the words of a study.
     const lead = (parts[0] as Element).querySelector('.stageHead p')
     if (lead) {
       lead.className = 'flowLead'
       parts.splice(2, 0, lead)
     }
+    if (study) (parts[0] as Element).querySelector('h2')?.after(whosePicture())
   }
   // What a difference also includes is said under the picture it is read in.
   const notes = other ? caveats(other, run) : []
-  fill(root, parts, state.near ? adds(run) : null, notes.length ? h('p.caveat', notes.join(' ')) : null)
-  steady(root)
+  fill(root, studyLead(), parts, state.near ? adds(run) : null, notes.length ? h('p.caveat', notes.join(' ')) : null)
   renderYear(run, other)
+  if (state.near || !fitFirstScreen(root)) steady(root)
 }
 
 let leaving: ReturnType<typeof setTimeout> | undefined

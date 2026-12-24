@@ -4,8 +4,25 @@ import { setTimeout as pause } from 'node:timers/promises'
 import { URL } from 'node:url'
 import { deflateRawSync } from 'node:zlib'
 import { describe, expect, it, vi } from 'vitest'
-import { compile, loadClimate, measureShape, simulate, siteOf, teachingClimate, tryCompile } from '../dist/index.js'
-import { declare, defaults, describedInputs, massing, siteOfDeclaration } from '../examples/studio/model.ts'
+import {
+  compile,
+  importRsee,
+  loadClimate,
+  measureShape,
+  rseeResults,
+  simulate,
+  siteOf,
+  teachingClimate,
+  tryCompile
+} from '../dist/index.js'
+import {
+  declare,
+  defaults,
+  describedInputs,
+  exampleStudy,
+  massing,
+  siteOfDeclaration
+} from '../examples/studio/model.ts'
 import { packages } from '../examples/studio/packages.ts'
 import { allowed, equipmentKeys, offers, refusal, sizeOffer } from '../examples/studio/equipment.ts'
 import { prepare } from '../examples/studio/compile.ts'
@@ -20,12 +37,15 @@ import { partsFor } from '../examples/studio/fall.ts'
 import { choices, exacts, groups, settingsOf, signature, wordsFor } from '../examples/studio/options.ts'
 import { linkOf, readLink, readStudy, snapshot } from '../examples/studio/studies.ts'
 import {
+  adopt,
   attempt,
   change,
   giveBack,
   go,
   keepTrial,
+  onTwoPlaces,
   openHouses,
+  putBack,
   startOf as houseOf,
   state
 } from '../examples/studio/store.ts'
@@ -36,7 +56,11 @@ import { hottest } from '../examples/studio/lanes.ts'
 import { daysIn, legal, lengthOf, rowOf, rowsIn, startOf, sum } from '../examples/studio/tools.ts'
 import { curvesOf, tooHot } from '../examples/studio/curves.ts'
 import { ceilingOn, figuresOf, indicators, tightest } from '../examples/studio/figures.ts'
-import { statement, writeStudy } from '../examples/studio/rsee.ts'
+import { statement, withResults, writeStudy } from '../examples/studio/rsee.ts'
+import { headlineOf, meaningOf, placeOf, pointsOf, printed, titleOf } from '../examples/studio/study-figures.ts'
+import { readPart } from '../examples/studio/flow.ts'
+import { meetingPoints } from '../examples/studio/house-symbol.ts'
+import { directionOf, unfold } from '../examples/studio/unfolded.ts'
 import { recognise, refuseBinary } from '../examples/studio/recognise.ts'
 import { yearsOf } from '../examples/studio/workbook.ts'
 import { checkYear, modeOf, plainCsv } from '../examples/studio/weather-file.ts'
@@ -47,7 +71,7 @@ import { dismiss, figuresFor, remember, want } from '../examples/studio/results.
 import { annual, flowsOf } from '../examples/studio/energy.ts'
 import { balance } from '../examples/studio/flow.ts'
 import { bbioAccount, ceilingOf, cepAccount, dhAccount, nodeAccount } from '../examples/studio/accounts.ts'
-import { lineName, pathNames, tally } from '../examples/studio/budget.ts'
+import { lineName, monthsIn, pathNames, tally } from '../examples/studio/budget.ts'
 import { jumps } from '../examples/studio/jumps.ts'
 import { partsOf } from '../examples/studio/sum.ts'
 import {
@@ -668,6 +692,70 @@ describe('A change on trial', () => {
     } finally {
       Object.assign(state, saved)
       draw.unstubAllGlobals()
+    }
+  })
+})
+
+describe('Atelier: the example and one house of the visitor', () => {
+  const own = (width, id = 1) => ({
+    id,
+    origin: 'described',
+    name: '',
+    content: 'described',
+    inputs: describedInputs({ width }),
+    files: {}
+  })
+  const widthOfHouse = house => describedBy(house.inputs).answers.width
+  it('brings a list of any length to these two places and loses none of it', () => {
+    const example = { id: 0, origin: 'own', name: '', content: '', inputs: { ...defaults, wall: 0.15 }, files: {} },
+      linked = { ...example, id: 3, origin: 'link', name: 'La maison du lien', inputs: { ...defaults, roof: 0.1 } }
+    const { houses, house, left } = onTwoPlaces([example, own(9), own(10, 2), linked, own(11, 4)], 2)
+    expect(house).toBe(1)
+    expect(houses.map(({ id }) => id)).toEqual([0, 1])
+    // The one on screen keeps the screen. A house of the page is the example, under its own name.
+    expect(widthOfHouse(houses[1])).toBe(10)
+    expect(houses[0]).toMatchObject({ origin: 'own', name: '', inputs: { roof: 0.1 } })
+    expect(left.map(item => (item.id ? widthOfHouse(item) : item.inputs.wall))).toEqual([11, 9, 0.15])
+    // What was never touched is no loss, and two houses stay as they are.
+    expect(onTwoPlaces([{ ...example, inputs: { ...defaults } }, linked], 3).left).toEqual([])
+    expect(onTwoPlaces([example, own(9)], 0)).toMatchObject({
+      house: 0,
+      houses: [{ inputs: example.inputs }, { id: 1 }],
+      left: []
+    })
+    // A declaration written over the example, as the page once allowed, is a house of the visitor.
+    const written = onTwoPlaces([{ ...example, inputs: { ...defaults, example: 'custom', json: '{}' } }], 0)
+    expect(written).toMatchObject({ house: 1, houses: [{ inputs: defaults }, { origin: 'declaration' }] })
+  })
+  it('keeps every house that gave way within reach, and goes through all of them', async () => {
+    const saved = { ...state },
+      stub = vi.stubGlobal(
+        'Worker',
+        class {
+          postMessage() {}
+          terminate() {}
+        }
+      )
+    try {
+      state.houses = [{ id: 0, origin: 'own', name: '', content: '', inputs: { ...defaults }, files: {} }]
+      Object.assign(state, { house: 0, told: undefined })
+      for (const width of [8, 9, 10, 11]) {
+        adopt({ ...own(12), id: undefined })
+        Object.assign(state, { inputs: describedInputs({ width }), busy: false })
+      }
+      expect(state.told.houses.map(widthOfHouse)).toEqual([10, 9, 8])
+      const seen = []
+      for (let i = 0; i < 4; i++) {
+        putBack()
+        seen.push(widthOfHouse(state))
+        // The year of the house is not awaited here.
+        state.busy = false
+      }
+      expect(seen).toEqual([10, 9, 8, 11])
+      await pause(20)
+    } finally {
+      Object.assign(state, saved)
+      stub.unstubAllGlobals()
     }
   })
 })
@@ -1504,9 +1592,148 @@ describe('Atelier palette', () => {
     const css = readFileSync(new URL('../studio.css', folder), 'utf8'),
       named = [...css.matchAll(/var\(--([\w-]+)\)/g)]
         .map(match => match[1])
-        // Fonts, a colour set by the drawing, and how much of each calculation is done.
-        .filter(name => !['ui', 'text', 'element-colour', 'bbio', 'dh', 'cep'].includes(name))
+        // Fonts, a colour set by the drawing, how much of each calculation is done, and where the bar ended before.
+        .filter(name => !['ui', 'text', 'element-colour', 'bbio', 'dh', 'cep', 'was'].includes(name))
     expect(named.filter(name => !(name in palette))).toEqual([])
+  })
+})
+
+describe('What a study says, in words', () => {
+  const file = { bbio: 72, bbioMax: 75, dh: 600, dhMax: 1250, cep: 60, cepMax: 80, cepNr: 50, cepNrMax: 55 }
+  /** Every wording, in both languages. */
+  const inBoth = say =>
+    ['fr', 'en'].map(code => {
+      vi.stubGlobal('document', { documentElement: {} })
+      try {
+        setLanguage(code)
+        return say()
+      } finally {
+        setLanguage('fr')
+        vi.unstubAllGlobals()
+      }
+    })
+  it('has one sentence that is true for every set of figures', () => {
+    expect(inBoth(() => headlineOf(file))).toEqual([
+      'Dans l’étude, Bbio, DH, Cep et Cep,nr sont sous leurs plafonds',
+      'In the study, Bbio, DH, Cep and Cep,nr are under their ceilings'
+    ])
+    expect(headlineOf({ ...file, dh: 1300 })).toBe(
+      'Dans l’étude, DH dépasse son plafond\u00a0; Bbio, Cep et Cep,nr sont sous leurs plafonds'
+    )
+    expect(headlineOf({ bbio: 75, bbioMax: 75 })).toBe('Dans l’étude, Bbio atteint son plafond')
+    expect(headlineOf({ bbio: 80, bbioMax: 75, dh: 1300, dhMax: 1250 })).toBe(
+      'Dans l’étude, Bbio et DH dépassent leurs plafonds'
+    )
+    expect(headlineOf({ bbio: 72, dh: 600 })).toBe('L’étude donne Bbio et DH, sans plafond')
+    expect(headlineOf({})).toBe('Cette étude ne contient pas de résultats')
+    // A figure without its ceiling is not among those that are said to be under theirs.
+    expect(headlineOf({ bbio: 72, bbioMax: 75, cep: 60 })).toBe('Dans l’étude, Bbio est sous son plafond')
+  })
+  it('does not hide a small excess behind rounded figures', () => {
+    expect(placeOf(67.116, 67.1)).toBe('above')
+    expect(titleOf('bbio', { bbio: 75.02, bbioMax: 75 })).toBe('Bbio 75\u00a0: juste au-dessus du plafond')
+    expect(titleOf('bbio', file)).toMatch(/^Bbio 72\s: 4\s% sous le plafond$/)
+    expect(titleOf('dh', { bbio: 72 })).toBe('Pas de DH dans ce fichier')
+    expect(printed({ bbio: 72 })).toEqual({ values: { bbio: 72 }, limits: {}, over: {} })
+  })
+  it('explains the DH from its value', () => {
+    expect(meaningOf('dh', file)).toMatch(/300 heures à 2 °C[\s\S]*Au-dessus de 350/)
+    expect(meaningOf('dh', { ...file, dh: 300 })).not.toMatch(/Au-dessus de 350/)
+    expect(meaningOf('dh', { ...file, dh: 0 })).not.toMatch(/par exemple/)
+    expect(meaningOf('dh', {})).not.toMatch(/par exemple/)
+  })
+  it('never sounds like a certificate', () => {
+    for (const figures of [file, { ...file, bbio: 90, dh: 1300, cep: 90, cepNr: 70 }, {}])
+      for (const text of inBoth(() =>
+        [
+          headlineOf(figures),
+          ...['bbio', 'dh', 'cep'].flatMap(key => [titleOf(key, figures), meaningOf(key, figures)])
+        ].join()
+      ))
+        expect(text).not.toMatch(/admis|refus|conforme|valid|réussi|échou|complian|pass(es|ed)?\b|fail/i)
+  })
+  it('splits a Bbio only into needs that add up to it', () => {
+    const needs = { heatingKWhM2: 25, coolingKWhM2: 5, lightingKWhM2: 2.4 }
+    expect(pointsOf({ bbio: 72, ...needs })).toEqual([50, 10, 12])
+    expect(pointsOf({ bbio: 90, ...needs })).toBeUndefined()
+    expect(pointsOf({ bbio: 72, heatingKWhM2: 25 })).toBeUndefined()
+  })
+  it('reads the example study back as it was written', () => {
+    const needs = { heatingKWhM2: 25, coolingKWhM2: 5, lightingKWhM2: 2.4 },
+      { xml } = writeStudy(declare(exampleStudy))
+    expect(rseeResults(withResults(xml, { ...file, ...needs }))).toEqual({ ...file, ...needs })
+  })
+})
+
+describe('A house known by its surfaces', () => {
+  const { declaration } = importRsee(syntheticRsee()),
+    net = unfold(declaration),
+    { envelope } = declaration.building,
+    total = list => list.reduce((acc, { area }) => acc + area, 0)
+  it('is unfolded without losing a surface', () => {
+    const { sides, roof, skylight, floor, behind: apart } = net,
+      behind = envelope.walls.filter(({ id }) => id.includes('-bay-'))
+    expect(behind).toHaveLength(1)
+    expect(total(sides.map(side => side.wall))).toBeCloseTo(total(envelope.walls))
+    expect(total(sides.map(side => side.glass)) + skylight.area).toBeCloseTo(total(envelope.windows))
+    // A door or window to an unheated space is among the walls, and is still known apart.
+    expect(apart.area).toBeCloseTo(total(behind))
+    expect(roof.area).toBeCloseTo(total(envelope.roofs))
+    expect(floor.area).toBeCloseTo(total(envelope.floors))
+  })
+  it('puts every wall on its own side, also when the house is turned', () => {
+    // The method counts a direction in degrees from the south, and names the eight main ones.
+    const wall = (orientation, area) => ({ id: 'w' + area, area, uValue: 0.2, orientation }),
+      at = (...walls) => unfold({ building: { envelope: { walls } } }).sides
+    const plain = at(wall('N', 10), wall('E', 20), wall('S', 30), wall('W', 40))
+    expect(plain.map(side => side.wall.area)).toEqual([10, 20, 30, 40])
+    expect(plain.map(side => directionOf(side.bearing))).toEqual(['nord', 'est', 'sud', 'ouest'])
+    const turned = at(wall(20, 30), wall(110, 40), wall(200, 10), wall(290, 20))
+    expect(turned.map(side => side.wall.area)).toEqual([10, 20, 30, 40])
+    expect(turned.map(side => Math.round(side.bearing))).toEqual([20, 110, 200, 290])
+  })
+  it('is not made of a house that has a plan', () => {
+    expect(unfold(declare(defaults))).toBeUndefined()
+  })
+})
+
+describe('The symbol that stands for a study', () => {
+  it('gives each part the areas and the losses of the whole study', async () => {
+    const { declaration } = importRsee(syntheticRsee()),
+      { envelope } = declaration.building,
+      report = await simulate(prepare(declaration, teachingClimate(siteOf(declaration))), { heatBudget: true }),
+      run = { house: declaration, report },
+      flows = Object.fromEntries(tally(report.heatBudget, monthsIn('winter')).map(({ id, value }) => [id, value])),
+      own = { walls: envelope.walls, windows: envelope.windows, roof: envelope.roofs, floor: envelope.floors }
+    for (const [id, surfaces] of Object.entries(own)) {
+      const part = readPart(run, id, monthsIn('winter'))
+      expect(part.area, id).toBeCloseTo(surfaces.reduce((acc, { area }) => acc + area, 0))
+      expect(part.lost, id).toBeCloseTo(-flows[id])
+      expect(part.each * part.area, id).toBeCloseTo(-flows[id])
+    }
+    // The table beside the picture says the same.
+    const { sides, skylight, roof, floor } = unfold(declaration),
+      sum = kind => sides.reduce((acc, side) => acc + side[kind].area, 0),
+      table = { walls: sum('wall'), windows: sum('glass') + skylight.area, roof: roof.area, floor: floor.area }
+    for (const [id, area] of Object.entries(table))
+      expect(readPart(run, id, monthsIn('winter')).area, id).toBeCloseTo(area)
+    // Air and junctions have no area, and none is made up.
+    for (const id of ['air', 'bridges', 'sun', 'heating']) expect(readPart(run, id, monthsIn('winter'))).toBeUndefined()
+  })
+  it('keeps the flows apart, in the order of the parts, whatever their size', () => {
+    const room = { x: 0, y: 100, width: 200, height: 200 },
+      ids = ['roof', 'air', 'windows', 'walls', 'bridges', 'floor']
+    for (const sizes of [
+      [2, 2, 2, 2, 2, 2],
+      [5, 60, 10, 8, 4, 3],
+      [3, 4, 5, 6, 40, 50]
+    ]) {
+      const list = ids.map((id, i) => ({ id, size: sizes[i] })),
+        at = meetingPoints(list, room)
+      for (let i = 1; i < at.length; i++)
+        expect(at[i] - at[i - 1]).toBeGreaterThan((sizes[i] + sizes[i - 1]) / 2 - 1e-6)
+      expect(at.at(-1) + sizes.at(-1) / 2).toBeLessThanOrEqual(305)
+    }
   })
 })
 

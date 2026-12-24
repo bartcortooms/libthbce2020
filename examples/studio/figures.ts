@@ -13,8 +13,7 @@ export const names = () => {
   const primary = L('kWhep/m²·an', 'kWhep/m²·yr')
   return {
     bbio: {
-      name: L('Besoin du bâti', 'Need of the fabric'),
-      ask: L('Bâti économe ?', 'Efficient building?'),
+      name: L('Besoin du bâti', 'Building need'),
       topic: L('Bâti', 'Building'),
       on: L('le besoin du bâti', 'the need of the building'),
       short: 'Bbio',
@@ -23,7 +22,6 @@ export const names = () => {
     },
     dh: {
       name: L('Inconfort d’été', 'Summer discomfort'),
-      ask: L('Trop chaud l’été ?', 'Too hot in summer?'),
       topic: L('Été', 'Summer'),
       on: L('l’inconfort d’été', 'summer discomfort'),
       short: 'DH',
@@ -31,8 +29,7 @@ export const names = () => {
       term: 'dh'
     },
     cep: {
-      name: L('Énergie primaire', 'Primary energy'),
-      ask: L('Peu d’énergie ?', 'Low energy use?'),
+      name: L('Énergie consommée', 'Energy used'),
       topic: L('Énergie', 'Energy'),
       on: L('la consommation d’énergie', 'energy use'),
       short: 'Cep',
@@ -40,7 +37,7 @@ export const names = () => {
       term: 'cep'
     },
     cepNr: {
-      name: L('Énergie primaire non renouvelable', 'Non-renewable primary energy'),
+      name: L('Énergie consommée, part non renouvelable', 'Energy used, the non-renewable part'),
       short: 'Cep,nr',
       unit: primary,
       term: 'cepnr'

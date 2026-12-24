@@ -5,7 +5,10 @@ import { monthsIn } from './budget.ts'
 import { flowPicture, thickness } from './flow.ts'
 import type { NeedRun } from './types.ts'
 
-type Options = Pick<Parameters<typeof flowPicture>[0], 'narrow' | 'onPick' | 'canPick'> & { W: number; H: number }
+type Options = Pick<Parameters<typeof flowPicture>[0], 'narrow' | 'plain' | 'onPick' | 'canPick'> & {
+  W: number
+  H: number
+}
 
 /** The two seasons with their name, and the months that each covers. */
 export const seasons = () => [
@@ -20,16 +23,18 @@ export const monthsBetween = () =>
 
 const gap = 14
 /** Two columns across the page, two rows on a phone. What is pointed at, and how the house is turned, goes for both. */
-export function seasonsPicture({ W, H, narrow, onPick, canPick }: Options) {
+export function seasonsPicture({ W, H, narrow, plain, onPick, canPick }: Options) {
   const caption = 26,
-    [w, tall] = narrow ? [W, 186] : [(W - gap) / 2, H - caption]
+    // Up to eight names stand under one another beside the house.
+    [w, tall] = narrow ? [W, 226] : [(W - gap) / 2, H - caption]
   const halves = seasons().map(({ id, name, when }, i) => {
     const flow = flowPicture({
       W: w,
       H: tall,
       form: narrow ? 'row' : 'upright',
       narrow,
-      full: narrow ? tall * 0.48 : thickness(H),
+      plain,
+      full: narrow ? 84 : thickness(H),
       name: name + ', ' + when,
       onPick,
       canPick,

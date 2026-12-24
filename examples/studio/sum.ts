@@ -1,14 +1,14 @@
 // Under each picture, the figure as a sum: the parts of a year against the ceiling, or what the hours on screen add.
-import { el, h } from './dom.ts'
+import { h } from './dom.ts'
 import { L, monthNames, n, rich } from './i18n.ts'
-import { state } from './store.ts'
+import { go, state } from './store.ts'
 import { bbioAccount, cepAccount } from './accounts.ts'
 import { byMonth, reading } from './band.ts'
 import { palette } from './color.ts'
 import { byUse, uses } from './curves.ts'
 import { annual, useNames } from './energy.ts'
 import { allowanceFrom, asOne, digits, figuresOf, names } from './figures.ts'
-import { isNarrow } from './screen.ts'
+import { isNarrow, phone } from './screen.ts'
 import { daysDrawn, theseDays } from './time.ts'
 import { legal, lengthOf, monthOfDay, rowsIn, sum } from './tools.ts'
 import type { Colour } from './color.ts'
@@ -139,11 +139,13 @@ export function total(run: ShownRun, before: ShownRun | undefined) {
   const near = known.map(([x]) => x).find(x => x > value && x - value < top * (small ? 0.17 : 0.075)) ?? value
   return h(
     'section.sum',
+    { style: { '--was': was === undefined ? '' : `calc(${at(was)} - 12px)` } },
     h('p', whole ? h('strong', whole + '. ') : null, rich(sentence(run, fig)), ' ', toNumbers()),
     h(
       'div.sumBar',
       {
-        class: was !== undefined ? 'withBefore' : '',
+        // A mark far to the left stands where the names begin: they go under it.
+        class: was === undefined ? '' : was < 0.45 * top ? 'withBefore early' : 'withBefore',
         role: 'img',
         'aria-label':
           (whole ? whole + ', ' : '') +
@@ -190,27 +192,29 @@ export function total(run: ShownRun, before: ShownRun | undefined) {
         ? h('span.was', { style: { left: at(was) } }, h('em', L('avant ', 'before ') + n(was, d)))
         : null
     ),
-    // A part too thin for its name is named under the bar.
-    parts.every(fits)
-      ? null
-      : h(
-          'ul.keys.sumKeys',
-          parts
-            .filter(part => !fits(part))
-            .map(([, colour, name, calc]) =>
-              h('li', h('i', { style: { background: palette[colour] } }), name + ' ', h('b', calc))
-            )
-        )
+    // A part too thin for its name is named under the bar, in the row where the mark of the house before stands.
+    h(
+      'div.sumFoot',
+      parts.every(fits)
+        ? null
+        : h(
+            'ul.keys.sumKeys',
+            parts
+              .filter(part => !fits(part))
+              .map(([, colour, name, calc]) =>
+                h('li', h('i', { style: { background: palette[colour] } }), name + ' ', h('b', calc))
+              )
+          )
+    )
   )
 }
 
 /** What the days or the hour on screen add to the figure of the year, and the way to the account of it. */
+const toAccounts = () => go({ beside: 'calc', sheet: phone() ? 'house' : '' })
 const toNumbers = () =>
-  h(
-    'button.link.toNumbers',
-    { type: 'button', onclick: () => el('numbers').scrollIntoView({ block: 'start' }) },
-    L('Voir le calcul ↓', 'See the calculation ↓')
-  )
+  state.beside === 'calc' && (!phone() || state.sheet === 'house')
+    ? null
+    : h('button.link.toNumbers', { type: 'button', onclick: toAccounts }, L('Voir le calcul', 'See the calculation'))
 export function adds(run: ShownRun) {
   const { fig, near, hour } = state as { fig: Figure; near: Near; hour: number },
     days = near === 1 ? daysDrawn(state) : undefined,

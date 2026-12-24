@@ -2,6 +2,7 @@
 import { el, h } from './dom.ts'
 import { dayLabel, L, n } from './i18n.ts'
 import { draw, go, shown, state } from './store.ts'
+import { giveWordsBack } from './first-screen.ts'
 import { digits } from './figures.ts'
 import { grow } from './picture-year.ts'
 import { isNarrow, phone, still } from './screen.ts'
@@ -66,6 +67,8 @@ export function replay(strip: ReturnType<typeof yearStrip>) {
     for (let i = 0; i < 8760; i++) acc[i + 1] = acc[i] + step(i)
     return acc
   })
+  // It speaks and grows in the words and the bar under the picture.
+  giveWordsBack()
   const number = el('value-' + fig),
     bar = el('sum-parts'),
     sumText = el('sum-total'),

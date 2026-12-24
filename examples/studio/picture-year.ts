@@ -11,10 +11,11 @@ import { energyPicture, sizeOf } from './energy-flow.ts'
 import { annual, flowsOf } from './energy.ts'
 import { flowPicture, thickness } from './flow.ts'
 import { season } from './lanes.ts'
+import { massing } from './model.ts'
 import { choices } from './options.ts'
 import { monthsBetween, seasonsPicture } from './picture-seasons.ts'
 import { head, inTypical } from './picture-words.ts'
-import { phone, within } from './screen.ts'
+import { phone, roomFor, within } from './screen.ts'
 import { total } from './sum.ts'
 import { during, rangeOf } from './time.ts'
 import { daysIn, holds, isRange, legal, lengthOf, monthOfDay } from './tools.ts'
@@ -24,7 +25,7 @@ import type { Offered } from './options.ts'
 import type { Carrier, Computed, EnergyRun, HeatRun, NeedRun } from './types.ts'
 
 const kwh = (value: number) => n(value, 0) + ' kWh'
-const choose = (key: Offered) => go({ panel: key, sheet: phone() ? 'house' : '' })
+const choose = (key: Offered) => go({ beside: 'change', panel: key, sheet: phone() ? 'house' : '' })
 const canPick = (key: Offered | undefined) =>
   Boolean(key) &&
   shown()?.inputs.example !== 'custom' &&
@@ -87,13 +88,13 @@ function seasonsLead(run: NeedRun) {
     name = upper(monthNames()[months[0]])
   return (
     inTypical(run) +
-    L(', même maison et même échelle. ', ', the same house and the same scale. ') +
+    L(', à la même échelle. ', ', on the same scale. ') +
     (some(rest)
       ? L(`${name}, entre les deux, ajoute ${some(rest)}. `, `${name}, between the two, adds ${some(rest)}. `)
       : L(`${name}, entre les deux, n’ajoute rien. `, `${name}, between the two, adds nothing. `)) +
     L(
-      `Le Bbio compte tout ce [[need|besoin]] : **${some(all) || 'aucun'}** sur l’année`,
-      `Bbio counts all of this [[need|need]]: **${some(all) || 'none'}** over the year`
+      `Le Bbio compte tout ce [[need|besoin]] : **${some(all) || 'aucun'}**`,
+      `Bbio counts all of this [[need|need]]: **${some(all) || 'none'}**`
     ) +
     (all.tooWarm
       ? L(
@@ -126,18 +127,20 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
       state.before && state.before !== state.run ? [(run === state.run ? state.before : state.run) as NeedRun] : [],
     size = narrow ? Math.min(560, W) : W,
     // Whatever part of the year they show, the pictures of Bbio have one height: the year under them stays in its place.
-    H = Math.round(within(340, W * 0.335, 480)),
-    key = [whole, narrow, W, L('fr', 'en')].join()
+    H = Math.round(roomFor(311, within(340, W * 0.335, 480))),
+    plain = !massing(run.house),
+    key = [whole, narrow, plain, W, L('fr', 'en')].join()
   if (kept?.key !== key)
     kept = {
       key,
       drawing: whole
-        ? seasonsPicture({ W: size, H, narrow, onPick: choose, canPick })
+        ? seasonsPicture({ W: size, H, narrow, plain, onPick: choose, canPick })
         : flowPicture({
             W: size,
             H: narrow ? Math.round(362 + within(0, (size - 400) * 0.3, 50)) : H,
             form: narrow ? 'upright' : 'wide',
             narrow,
+            plain,
             full: narrow ? Math.min(210, size * 0.42) : thickness(H),
             name: span,
             onPick: choose,
@@ -196,7 +199,13 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
                           )
                       : L('Faites pivoter la maison.', 'Drag to rotate the house.'))
             )
-          : null
+          : h(
+              'span.diagram',
+              L(
+                'Schéma : le fichier ne donne pas la forme de la maison.',
+                'Diagram: the file does not give the shape of the house.'
+              )
+            )
       )
     ),
     total(run, before)
@@ -227,7 +236,7 @@ export function yearOfHeat(run: HeatRun, before: HeatRun | undefined, narrow: bo
     days = whole ? undefined : daysIn(range)
   const chart = season({
     W,
-    H: Math.round(narrow ? 300 : within(310, W * 0.31, 430)),
+    H: Math.round(narrow ? 300 : roomFor(310, within(310, W * 0.31, 430))),
     run,
     before,
     hour: state.hour,

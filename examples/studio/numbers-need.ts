@@ -588,7 +588,7 @@ function nodes(run: NeedRun, hour: number) {
     [
       (Object.entries(names) as [keyof typeof rows, Child][])
         .filter(([id]) => rows[id].some(value => Math.abs(value) >= 0.5))
-        .map(([id, name]) => row([name, ...rows[id].map(write)])),
+        .map(([id, name]) => row([name, ...rows[id].map(write)], '', 'n-' + id)),
       totalRow([L('Somme', 'Sum'), ...sums.map(value => [n(value, 0), '.res'])])
     ],
     {

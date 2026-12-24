@@ -6,13 +6,15 @@ import { h, s, tooltip } from './dom.ts'
 import { L, n, signed } from './i18n.ts'
 import { monthsIn, tally, over, pathNames } from './budget.ts'
 import { drawHouse } from './house3d.ts'
+import { drawSymbol, fromTop, meetingPoints, meets } from './house-symbol.ts'
 import { measure } from './house-scene.ts'
 import { massing } from './model.ts'
 import { heat, css, palette } from './color.ts'
 import { animate, ease, isRange, lengthOf, spread, text } from './tools.ts'
 import type { NeedRun, Run } from './types.ts'
-import type { Drawing, HeatBudgetLine } from '../../dist/index.js'
+import type { BioclimaticDeclaration, Drawing, HeatBudgetLine } from '../../dist/index.js'
 import type { Part, Path } from './budget.ts'
+import type { SymbolPart } from './house-symbol.ts'
 import type { Massing } from './model.ts'
 import type { Colour } from './color.ts'
 import type { Offered } from './options.ts'
@@ -31,9 +33,9 @@ interface Stream {
 }
 /** Signed kWh by path. */
 type Balance = Partial<Record<string, number>>
-/** What the drawing of a house needs: its shape, and the budget lines and area behind each part. */
+/** What the drawing of a house needs: its shape when it has one, and the budget lines and area behind each part. */
 interface Plan {
-  shape: Massing
+  shape?: Massing
   parts: Record<string, { list: HeatBudgetLine[]; area: number }>
 }
 
@@ -70,9 +72,32 @@ function planOf(run: NeedRun) {
   if (!plans.has(run)) plans.set(run, readPlan(run))
   return plans.get(run)
 }
+/** What the symbol of a house without a shape stands for. Their area is not that of a drawing. */
+const symbolParts = ['walls', 'windows', 'roof', 'floor'] as const
+/** A study has surfaces and no shape. Each part has all its surface, and the lines that its flow adds up. */
+export function readStudy(run: NeedRun): Plan | undefined {
+  const { walls, windows, roofs, floors } = (run.house as BioclimaticDeclaration).building?.envelope ?? {},
+    surfaces = { walls, windows, roof: roofs, floor: floors }
+  if (!walls) return
+  const parts: Plan['parts'] = {},
+    paths = tally(run.report.heatBudget, monthsIn('year'))
+  for (const id of symbolParts) {
+    const { lines: list } = paths.find(path => path.id === id)!,
+      area = (surfaces[id] ?? []).reduce((acc, item) => acc + item.area, 0)
+    if (list.length && area > 0) parts[id] = { list, area }
+  }
+  return { parts }
+}
+/** The study's own area of a part and what it loses for each m², as they are written beside its flow. */
+export function readPart(run: NeedRun, id: Path, part: Part) {
+  const own = planOf(run)?.parts[id]
+  if (!own) return
+  const lost = own.list.reduce((acc, line) => acc + over(line, part), 0)
+  return { area: own.area, lost, each: lost / own.area }
+}
 function readPlan(run: NeedRun): Plan | undefined {
   const shape = massing(run.house)
-  if (!shape) return
+  if (!shape) return readStudy(run)
   const lines = (...kinds: HeatBudgetLine['component'][]) =>
       run.report.heatBudget.lines.filter(line => kinds.includes(line.component)),
     parts: Plan['parts'] = {}
@@ -170,7 +195,7 @@ function columns(W: number, H: number, form: Form, narrow: boolean) {
     tight = !small && W < 960,
     // Under the longest list of an upright picture every other name steps up a line, unless each has room for its own.
     stepped = narrow || W < 440,
-    from = upright ? 50 : form === 'row' ? 76 : tight ? 190 : 218,
+    from = upright ? 50 : form === 'row' ? 86 : tight ? 190 : 218,
     to = upright ? H - (stepped ? 71 : 60) : W - (form === 'row' ? 88 : tight ? 204 : 234),
     mid = (from + to) / 2 + (upright ? 3 : form === 'row' ? 0 : 6)
   return { upright, small, tight, across: upright ? W : H, stepped, from, to, mid, tip: small ? 9 : 12 }
@@ -190,6 +215,13 @@ function houseBox(
   const row = form === 'row',
     height = row ? Math.min(H * 0.6, (to - from) * 0.46) : Math.min(H * 0.77, (to - from) * 0.66 * 0.659)
   return { width: height * 1.518, height, x: mid - height * 0.759, y: (H - height) / 2 + (row ? 4 : 11) }
+}
+/** The symbol of a study needs a band of its own on each side. */
+function symbolBox(H: number, { from, to }: { from: number; to: number }) {
+  const span = to - from,
+    height = Math.min(H * 0.8, span * 0.74),
+    width = Math.min(height, span * 0.62)
+  return { width, height, x: (from + to - width) / 2, y: (H - height) / 2 + 2 }
 }
 /** Behind the house the flows fade out, so a long thin house does not show where they meet. */
 function fading(id: string, W: number, H: number, upright: boolean, mid: number, reach: number) {
@@ -224,9 +256,10 @@ function fading(id: string, W: number, H: number, upright: boolean, mid: number,
 export function flowPicture({
   W,
   H,
-  form,
+  form: asked,
   narrow,
-  full,
+  full: thickest,
+  plain,
   name,
   onPick,
   canPick,
@@ -241,6 +274,8 @@ export function flowPicture({
   narrow: boolean
   /** The thickness of all the heat of the fullest season: two pictures with the same one share their scale. */
   full: number
+  /** The house has no shape: a symbol stands in its place, and the flows cross it from side to side. */
+  plain: boolean
   /** What the picture shows, for who cannot see it. */
   name: string
   onPick: (key: Offered) => void
@@ -249,8 +284,11 @@ export function flowPicture({
   onLight?: (part: Path | undefined) => void
   onTurn?: (azimuth: number) => void
 }) {
+  const form = plain && asked === 'upright' ? 'row' : asked
   const { upright, small, tight, across, stepped, from, to, mid, tip } = columns(W, H, form, narrow),
-    house = houseBox(W, H, form, narrow, { from, to, mid }),
+    house = plain ? symbolBox(H, { from, to }) : houseBox(W, H, form, narrow, { from, to, mid }),
+    centre = plain ? house.x + house.width / 2 : mid,
+    full = plain ? house.height * 0.5 : thickest,
     ends = `behind${++drawn}`
   const svg = s('svg.flow' + (small ? '.small' : ''), {
     viewBox: `0 0 ${W} ${H}`,
@@ -261,7 +299,7 @@ export function flowPicture({
   const bands = s('g'),
     labels = s('g'),
     top = s('g')
-  svg.append(fading(ends, W, H, upright, mid, house.height * (upright ? 0.28 : 0.35)))
+  svg.append(fading(ends, W, H, upright, centre, house.height * (plain ? 0.2 : upright ? 0.28 : 0.35)))
   bands.setAttribute('mask', `url(#${ends})`)
   svg.append(bands, top, labels)
   let run: NeedRun,
@@ -276,7 +314,7 @@ export function flowPicture({
     lit: Path | undefined,
     dens: Record<string, number>,
     densMax: number,
-    drawing: ReturnType<typeof drawHouse> | undefined,
+    drawing: Pick<ReturnType<typeof drawHouse>, 'repaint' | 'face'> | undefined,
     growing = false
   const open = () => String(part) !== String(monthsIn('winter'))
   const pick = (part: Path) => {
@@ -286,29 +324,8 @@ export function flowPicture({
 
   function mount() {
     drawing = undefined
-    if (!plan) {
-      // A study without a plan has areas, but nothing says where its walls stand.
-      const [w, tall] = small ? [Math.min(190, to - from), Math.min(108, H * 0.5)] : [300, 168],
-        x = (W - w) / 2,
-        y = (H - tall) / 2 + (small ? 0 : 6)
-      top.replaceChildren(
-        s('rect.noPlan', { x, y, width: w, height: tall, rx: 6 }),
-        ...(small
-          ? [
-              L('Cette étude donne des surfaces,', 'This study gives areas,'),
-              L('pas de plan : la maison', 'no plan: the house'),
-              L('ne peut pas être dessinée.', 'cannot be drawn.')
-            ]
-          : [
-              L('Cette étude donne des surfaces, pas de plan :', 'This study gives areas, not a plan:'),
-              L('la maison ne peut pas être dessinée.', 'the house cannot be drawn.'),
-              L('Les flux, eux, sont les siens.', 'The flows are its own.')
-            ]
-        ).map((line, i) => text(W / 2, y + tall / 2 - 14 + i * 19, line, 'val', 'middle'))
-      )
-      return
-    }
-    drawing = drawHouse(plan.shape, {
+    if (!plan?.shape) return mountSymbol()
+    const turning = drawHouse(plan.shape, {
       azimuth,
       size: [house.width, house.height],
       label: L(
@@ -361,8 +378,36 @@ export function flowPicture({
         onTurn?.(next)
       }
     })
-    for (const [key, value] of Object.entries(house)) drawing.svg.setAttribute(key, String(value))
-    top.replaceChildren(drawing.svg)
+    for (const [key, value] of Object.entries(house)) turning.svg.setAttribute(key, String(value))
+    top.replaceChildren(turning.svg)
+    drawing = turning
+  }
+  /** The study's own area and loss of a part, for the flow and the part alike. */
+  function amounts(id: Path) {
+    const own = plain && readPart(run, id, part)
+    return own ? [n(own.area, 1) + ' m²', n(own.each, 0) + L(' kWh perdus par m²', ' kWh lost per m²')] : []
+  }
+  function mountSymbol() {
+    const lost = (id: Path) => n(-(target[id] ?? 0), 0) + ' kWh',
+      name = (id: Path) => pathNames(false, open())[id]
+    const { node, repaint } = drawSymbol(house, {
+      colour(id: SymbolPart) {
+        const value = dens[id]
+        return value === undefined ? palette.paper : css(heat(0.06 + (0.8 * Math.max(0, value)) / densMax))
+      },
+      label: id => [name(id), lost(id), ...amounts(id)].join(', '),
+      onHover(id, event) {
+        light(id)
+        tooltip(
+          event,
+          id && h('div', h('b', name(id)), h('div', lost(id)), ...amounts(id).map(words => h('div', words)))
+        )
+      },
+      onFocus: light
+    })
+    top.replaceChildren(node)
+    // It lies flat: there is nothing to turn.
+    drawing = { repaint, face: () => {} }
   }
   function light(part?: Path) {
     if (part === lit) return
@@ -398,6 +443,7 @@ export function flowPicture({
   }
   /** Gives each stream of a side its place at the outer end and against the house. */
   function place(list: Stream[], left: boolean) {
+    if (plain) list.sort((a, b) => fromTop(a.id, b.id))
     const whole = list.reduce((acc, item) => acc + item.size, 0)
     if (upright) for (const item of list) item.room = Math.max((W - 4) / Math.max(list.length, 5), item.room + 4)
     else for (const item of list) item.room = Math.max(Math.min(38, (H - 6) / list.length), item.room + (small ? 2 : 6))
@@ -413,6 +459,7 @@ export function flowPicture({
       inner += item.size
     }
     spread(list, low, across - 2)
+    if (plain) meetingPoints(list, house).forEach((at, i) => (list[i].inner = at - list[i].size / 2))
   }
   const isNeed = ({ id }: Stream) => id === 'heating' || id === 'cooling'
   /** The band of a stream, from its name to the house or from the house to its name. */
@@ -420,10 +467,15 @@ export function flowPicture({
     const w = item.size,
       c0 = item.at - w / 2,
       c1 = item.inner,
-      [a, b] = left ? [from, mid] : [mid, to],
+      off = plain ? meets(item.id, c1 + w / 2, house) : 0,
+      // Within the symbol a band runs level, so that it crosses the wall at its own part.
+      edge = plain ? Math.max(off, house.width / 2) : 0,
+      [a, b] = left ? [from, centre - edge] : [centre + edge, to],
+      level = (left ? -1 : 1) * off + centre,
       [y0, y1] = left ? [c0, c1] : [c1, c0],
       m = a + (b - a) * (left ? 0.5 : 0.62),
       end = left ? '' : `L${pt(b + Math.min(tip, 4 + w / 2), y1 + w / 2)}`,
+      inside = edge > off ? `L${pt(level, c1 + (left ? 0 : w))}L${pt(level, c1 + (left ? w : 0))}` : '',
       part = settings[item.id],
       act = part && canPick(part)
     const node = s(
@@ -431,7 +483,7 @@ export function flowPicture({
       { 'data-part': item.id },
       s('path', {
         fill: palette[tones[item.id] ?? 'flow-loss'],
-        d: `M${pt(a, y0)}C${pt(m, y0)} ${pt(m, y1)} ${pt(b, y1)}${end}L${pt(b, y1 + w)}C${pt(m, y1 + w)} ${pt(m, y0 + w)} ${pt(a, y0 + w)}Z`
+        d: `M${pt(a, y0)}C${pt(m, y0)} ${pt(m, y1)} ${pt(b, y1)}${end || inside}L${pt(b, y1 + w)}C${pt(m, y1 + w)} ${pt(m, y0 + w)} ${pt(a, y0 + w)}${left ? '' : inside}Z`
       })
     )
     node.addEventListener('pointerenter', () => light(item.id))
@@ -447,7 +499,8 @@ export function flowPicture({
               ' kWh · ' +
               n((100 * item.value) / scale.sum, 0) +
               L(' % de la chaleur échangée', '% of the heat exchanged')
-          )
+          ),
+          ...amounts(item.id).map(words => h('div', words))
         )
       )
     )
@@ -545,7 +598,7 @@ export function flowPicture({
     light,
     /** Turns the house as the one beside it was turned. */
     face: (next: number) => drawing?.face(next),
-    hasPlan: () => Boolean(plan),
+    hasPlan: () => Boolean(plan?.shape),
     /**
      * Shows a house over a part of the year. `reference` is the starting house, `others` share its scale, and `partner`
      * is the part in the picture beside this one.

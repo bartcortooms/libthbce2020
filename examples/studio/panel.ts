@@ -1,13 +1,15 @@
 // One setting with its choices: what each gives, why some cannot be taken, and the exact value. A choice is tried at once.
 import { h } from './dom.ts'
 import { L, fixed, n, upper } from './i18n.ts'
-import { attempt, change, go, startOf, state } from './store.ts'
+import { attempt, change, describe, go, startOf, state } from './store.ts'
 import { sizeOffer, sizeRange } from './equipment.ts'
 import { choices, exacts, titles } from './options.ts'
 import { digits, mains, names, tightest } from './figures.ts'
 import { figuresFor } from './results.ts'
-import { describeButton } from './own-form.ts'
+import { ownEntry } from './houses.ts'
 import { isSection, largestBay } from './model.ts'
+import { decide, decisions, describedBy } from './own.ts'
+import type { Decision } from './own.ts'
 import type { Choice, Offered } from './options.ts'
 import type { Figure, Future, Inputs, Patch, Setting } from './types.ts'
 
@@ -153,6 +155,35 @@ function anySize(start: Inputs, now: Inputs) {
     )
   )
 }
+/** On the visitor's own house: whether this value is known or assumed, said and changed where it is chosen. */
+function knownHere(key: Offered) {
+  const { inputs, trial } = state
+  if (inputs.example !== 'mine' || !decisions.includes(key as Decision) || trial?.setting === key) return null
+  const known = describedBy(inputs).own.decided?.includes(key as Decision),
+    put = (yes: boolean) => () => describe(now => ({ ...now, own: decide(now.own, key as Decision, yes) }))
+  return h(
+    'p.knownHere',
+    known
+      ? [
+          L('C’est celui de votre maison. ', 'This is that of your house. '),
+          h(
+            'button.link',
+            { type: 'button', 'data-key': 'known', onclick: put(false) },
+            L('Je ne sais plus', 'I am not sure')
+          )
+        ]
+      : [
+          h('i', L('Supposé. ', 'Assumed. ')),
+          L('Choisissez celui de votre maison, ou ', 'Choose that of your house, or '),
+          h(
+            'button.link',
+            { type: 'button', 'data-key': 'known', onclick: put(true) },
+            L('gardez celui-ci', 'keep this one')
+          ),
+          '.'
+        ]
+  )
+}
 export function panel(key: Offered) {
   const { inputs, files } = startOf(key),
     { trial, fig } = state,
@@ -165,7 +196,7 @@ export function panel(key: Offered) {
     on = (i: number) =>
       tried
         ? (Object.keys(after[i]) as Setting[]).every(
-            field => field === 'protectedU' || after[i][field] === tried[field]
+            field => field === 'protectedU' || field === 'own' || after[i][field] === tried[field]
           )
         : list[i].now
   const ceilings = key === 'zone',
@@ -253,7 +284,8 @@ export function panel(key: Offered) {
     ),
     h('h2', name),
     intro ? h('p', intro) : null,
-    key === 'example' ? describeButton() : null,
+    knownHere(key),
+    key === 'example' ? ownEntry() : null,
     list.length
       ? [
           h(

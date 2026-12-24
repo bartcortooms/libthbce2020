@@ -1,11 +1,10 @@
 // « Ouvrir »: a file becomes one more open house. It is chosen in the sheet or dropped anywhere on the page. What it
 // holds is recognised, and when it cannot be opened the sheet says why and what to do.
-import { h, fill, named } from './dom.ts'
+import { h, el, fill, named } from './dom.ts'
 import { L, setLanguage } from './i18n.ts'
-import { openMine } from './own-form.ts'
-import { state, add, draw, show, go, emit, onScreen } from './store.ts'
-import { declare, defaults } from './model.ts'
-import { buildingName, contentOf, openStudy, readTitle, whyNot, writeStudy } from './rsee.ts'
+import { state, adopt, draw, go, emit, onScreen } from './store.ts'
+import { declare, defaults, exampleStudy } from './model.ts'
+import { buildingName, contentOf, openStudy, whyNot, withResults, writeStudy } from './rsee.ts'
 import { recognise, refuseBinary } from './recognise.ts'
 import { toHeadline } from './screen.ts'
 import { readLink } from './studies.ts'
@@ -14,8 +13,8 @@ import { askWeather, offerYears } from './weather-sheet.ts'
 import { isWorkbook } from './workbook.ts'
 import type { Opened } from './sheets.ts'
 import type { Study } from './studies.ts'
-import type { Origin, View, WeatherFiles } from './types.ts'
-import type { RseeBuilding } from '../../dist/index.js'
+import type { House, Origin, View, WeatherFiles } from './types.ts'
+import type { RseeBuilding, RseeFileResults } from '../../dist/index.js'
 
 // ---- One file, or several at once
 /** Each new choice of files makes the one before it void. */
@@ -35,52 +34,58 @@ const viewOf = (study: Study): Partial<View> => ({
   period: study.period ?? 'year',
   layer: ''
 })
-/** Adds a saved house to the list. Its weather files come beside it: they are never in the file. */
-const addSaved = (
+type Made = Omit<House, 'id'>
+interface Entered {
+  made: Made
+  view: Partial<View>
+}
+/** A saved house. Its weather files come beside it: they are never in the file. */
+const savedHouse = (
   name: string,
   origin: Origin,
   { current, reference }: Pick<Study, 'current' | 'reference'>,
   files: { current?: WeatherFiles; reference?: WeatherFiles } = {}
-) =>
-  add({
-    name,
-    origin,
-    content: JSON.stringify([current, reference]),
-    inputs: current,
-    files: files.current ?? {},
-    from: reference ? { inputs: reference, files: files.reference ?? {} } : undefined
-  })
+) => ({
+  name,
+  origin,
+  content: JSON.stringify([current, reference]),
+  inputs: current,
+  files: files.current ?? {},
+  from: reference ? { inputs: reference, files: files.reference ?? {} } : undefined
+})
 
 /** Text that was chosen, dropped or pasted, as an open house. Nothing when the visitor gives up on the way. */
 async function take(
   name: string,
   text: string,
-  years: File[] = []
-): Promise<{ id: number; view: Partial<View> } | 'weather' | undefined> {
+  years: File[] = [],
+  example?: boolean
+): Promise<Entered | 'weather' | undefined> {
   const found = recognise(name, text)
   if (found.kind === 'weather') return 'weather'
   if (found.kind === 'rsee') {
     const study = await openStudy(text, buildings => askBuilding(name, buildings))
     if (!study) return
-    const id = add({
+    study.example = example
+    const made: Made = {
       name,
       origin: 'study',
       content: contentOf(study),
       study,
       inputs: { ...defaults, example: 'custom', json: study.json },
       files: {}
-    })
-    return { id, view: { fig: 'bbio', near: 0, period: 'year', layer: '' } }
+    }
+    return { made, view: { fig: 'bbio', near: 0, period: 'year', layer: '' } }
   }
   const saved =
       found.kind === 'saved' ? found.study : { current: found.inputs, reference: null, figure: undefined, near: 0 },
     origin = found.kind,
     view = found.kind === 'saved' ? viewOf(found.study) : { near: 0 as const }
   if (saved.current.climate !== 'csv' && saved.reference?.climate !== 'csv')
-    return { id: addSaved(name, origin, saved), view }
+    return { made: savedHouse(name, origin, saved), view }
   quiet()
   const answer = await askWeather(name, saved.current, saved.reference, years.splice(0))
-  return answer && { id: addSaved(name, origin, answer.pair, answer.files), view }
+  return answer && { made: savedHouse(name, origin, answer.pair, answer.files), view }
 }
 
 /** The first bytes as letters, one for one. */
@@ -90,7 +95,7 @@ const painted = () => new Promise(done => setTimeout(done, 40))
 export async function openFiles(files: File[]) {
   const mine = ++turn,
     years: File[] = []
-  let last: { id: number; view: Partial<View> } | undefined
+  let last: Entered | undefined
   // What was said of the files before no longer stands.
   if (refused.length) draw()
   refused = []
@@ -140,9 +145,9 @@ export async function openFiles(files: File[]) {
   go({ sheet: 'open', panel: '' })
   setTimeout(() => document.getElementById('open-file')?.focus())
 }
-function enter({ id, view }: { id: number; view: Partial<View> }) {
+function enter({ made, view }: Entered) {
   go({ ...view, panel: '', sheet: '' })
-  show(id)
+  adopt(made)
   toHeadline()
 }
 
@@ -172,8 +177,8 @@ export function whichSheet(): Opened {
         'p',
         named(
           L(
-            `{} décrit ${buildings.length} bâtiments. Les autres resteront à portée, dans « ${readTitle()} ».`,
-            `{} describes ${buildings.length} buildings. The others stay within reach, under “${readTitle()}”.`
+            `{} décrit ${buildings.length} bâtiments. Les autres resteront à portée, à côté de l’image.`,
+            `{} describes ${buildings.length} buildings. The others stay within reach, beside the picture.`
           ),
           name
         )
@@ -252,14 +257,12 @@ export function openSheet(): Opened {
     body: [
       h(
         'p',
-        L('Vous avez l’étude RE2020 d’une maison ? Son ', 'Do you have the RE2020 study of a house? Its '),
+        L('Ouvrez le ', 'Open the '),
         h('b', L('fichier RSEE', 'RSEE file')),
         L(
-          ' (.xml) montre ici par où passe sa chaleur, et son Bbio.',
-          ' (.xml) shows here where its heat goes, and its Bbio.'
-        ),
-        ' ',
-        L('Demandez-le au constructeur ou au bureau d’études.', 'Ask the builder or the engineering office for it.')
+          ' de votre étude RE2020 (.xml) : ses trois chiffres, de quoi la maison est faite et par où passe sa chaleur.',
+          ' of your RE2020 study (.xml): its three figures, what the house is made of and where its heat goes.'
+        )
       ),
       h(
         'div.drop',
@@ -269,21 +272,26 @@ export function openSheet(): Opened {
           h('span.mouse', L('ou déposez-le n’importe où sur la page.', 'or drop it anywhere on the page.'))
         ),
         input,
+        h(
+          'p.private',
+          L(
+            'Il est lu ici, dans votre navigateur, et n’est envoyé nulle part.',
+            'It is read here, in your browser, and is sent nowhere.'
+          )
+        ),
         status
       ),
       h(
         'p',
-        h('button.link', { type: 'button', onclick: openExample }, L('Essayer avec un exemple', 'Try an example')),
+        h('b', L('Pas ce fichier ? ', 'Not that file? ')),
         L(
-          ' : l’enveloppe d’une maison inventée, sans résultats à comparer.',
-          ': the envelope of an invented house, without results to compare.'
-        )
-      ),
-      h(
-        'p.note',
-        L(
-          'Le fichier est lu sur votre appareil et n’est envoyé nulle part. La maison affichée reste ouverte à côté.',
-          'The file is read on your device and is sent nowhere. The house on screen stays open beside it.'
+          'Demandez au bureau d’études ou au constructeur « le fichier RSEE de l’étude, en .xml ». Le PDF ne suffit pas. ',
+          'Ask the engineering office or the builder for “the RSEE file of the study, in .xml”. The PDF is not enough. '
+        ),
+        h(
+          'button.link',
+          { type: 'button', 'data-key': 'example', onclick: openExample },
+          L('Voir une étude d’exemple', 'See an example study')
         )
       ),
       h('h3', L('S’ouvrent aussi', 'These open too')),
@@ -309,16 +317,6 @@ export function openSheet(): Opened {
             L('collez son texte', 'paste its text')
           )
         )
-      ),
-      h(
-        'p.noFile',
-        h('b', L('Pas de fichier ?', 'No file?')),
-        ' ',
-        L(
-          'Trois questions suffisent pour voir une première estimation, avant ou après les travaux. ',
-          'Three questions are enough for a first estimate, before or after it is built. '
-        ),
-        h('button.link', { type: 'button', onclick: openMine }, L('Décrire ma maison', 'Describe my house'))
       )
     ],
     update,
@@ -333,12 +331,14 @@ export function openSheet(): Opened {
     }
   }
 }
-/** The envelope of a house of the page, written as a study file and opened like one. */
+/**
+ * A house of the page, written as a study file with the results that the page has for it, and opened like one. They were
+ * calculated when the page was built.
+ */
 async function openExample() {
-  const made = await take(
-    L('Exemple d’étude', 'Example study') + '.xml',
-    writeStudy(declare({ ...defaults, example: 'pitched' })).xml
-  )
+  const results = JSON.parse(el('example-study')?.textContent ?? '{}') as RseeFileResults,
+    { xml } = writeStudy(declare(exampleStudy))
+  const made = await take(L('Exemple d’étude', 'Example study') + '.xml', withResults(xml, results), [], true)
   if (made && made !== 'weather') enter(made)
 }
 /** Reads what was pasted, as if it came from a file. */
@@ -363,7 +363,7 @@ export function catchDrops() {
     if (covered === on) return
     covered = on
     if (!on) return over.hidePopover?.()
-    const own = onScreen().origin === 'own'
+    const own = state.houses.length === 1
     fill(
       over,
       h(
@@ -372,8 +372,11 @@ export function catchDrops() {
         h(
           'span',
           own
-            ? L('Votre maison reste ouverte à côté.', 'Your house stays open beside it.')
-            : L('Les maisons ouvertes le restent.', 'The open houses stay open.')
+            ? L('L’exemple reste à côté.', 'The example stays beside it.')
+            : L(
+                'Elle prend la place de votre maison. Vous pourrez annuler.',
+                'It takes the place of your house. You can undo it.'
+              )
         )
       )
     )
@@ -402,7 +405,7 @@ export function restoreFromLink() {
     if (!study) return false
     // The sender chose the language of a link.
     setLanguage(study.language)
-    enter({ id: addSaved(L('La maison du lien', 'The house of the link'), 'link', study), view: viewOf(study) })
+    enter({ made: savedHouse(L('La maison du lien', 'The house of the link'), 'link', study), view: viewOf(study) })
     emit('language')
     return true
   } catch {

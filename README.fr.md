@@ -14,21 +14,21 @@ C’est un outil d’étude indépendant. Il n’est pas officiel, présente des
 
 | Vous voulez | Dans l’Atelier |
 | --- | --- |
-| Voir d’où vient la chaleur d’une maison et par où elle part | **Bbio · Bâti économe ?** la chaleur d’une année à travers la maison dessinée, avec ce que le chauffage et le froid doivent ajouter ou retirer |
-| Comprendre l’inconfort d’été | **DH · Trop chaud l’été ?** quelles heures comptent dans le DH, pour combien, et ce que cela ajoute au Cep |
-| Comparer des systèmes de chauffage | **Cep · Peu d’énergie ?** panneaux électriques, pompes à chaleur, gaz, bois et photovoltaïque sur la même maison, de ce qui est acheté à ce qui devient chaleur |
+| Voir d’où vient la chaleur d’une maison et par où elle part | **Bbio · Besoin du bâti.** La chaleur d’une année à travers la maison dessinée, avec ce que le chauffage et le froid doivent ajouter ou retirer |
+| Comprendre l’inconfort d’été | **DH · Inconfort d’été.** Quelles heures comptent dans le DH, pour combien, et ce que cela ajoute au Cep |
+| Comparer des systèmes de chauffage | **Cep · Énergie consommée.** Panneaux électriques, pompes à chaleur, gaz, bois et photovoltaïque sur la même maison, de ce qui est acheté à ce qui devient chaleur |
 | Regarder de plus près | Le même chiffre sur l’année, sur trois jours et pendant une heure, avec les 8 760 heures toujours sous les yeux |
 | Voir un chiffre se construire | **Voir l’année s’additionner** additionne les heures jusqu’au chiffre et à son plafond |
 | Tester une idée de conception | Changez un réglage. Les chiffres et les images suivent, avec l’écart par rapport à avant. Chaque changement s’annule |
 | Trouver ce qui compte le plus | **Ce qui compte le plus** change chaque réglage à son tour, calcule chaque année et les classe selon leur effet |
-| Voir comment un chiffre est calculé | Sous l’image : la formule, ses termes, chaque ligne du bilan, les équations de l’heure et la référence légale |
+| Voir comment un chiffre est calculé | À côté de l’image : la formule, ses termes, chaque ligne du bilan, les équations de l’heure et la référence légale |
 | Garder ou montrer un résultat | Enregistrez l’étude ou partagez-la par un lien |
 
 Vous ne savez pas par où commencer ? Ouvrez le premier réglage de la liste et essayez son meilleur choix : la réponse explique ce qu’il a changé.
 
 ## À qui il s’adresse
 
-À toute personne qui veut comprendre les trois chiffres d’une étude RE2020 : celle qui construit ou achète une maison, l’étudiant, l’architecte. La page part d’images et de phrases simples. Chaque choix affiche la valeur utilisée par le calcul, par exemple le U derrière « isolation renforcée ». Le thermicien trouve sous chaque image les équations, les conductances, les résidus et les enregistrements horaires bruts.
+À toute personne qui veut comprendre les trois chiffres d’une étude RE2020 : celle qui construit ou achète une maison, l’étudiant, l’architecte. La page part d’images et de phrases simples. Chaque choix affiche la valeur utilisée par le calcul, par exemple le U derrière « isolation renforcée ». Le thermicien trouve à côté de chaque image les équations, les conductances, les résidus et les enregistrements horaires bruts.
 
 Le [guide de l’Atelier](docs/studio.md) (en anglais) décrit les images, les réglages, l’étude de votre propre maison en JSON et l’emploi de vos fichiers météo.
 

@@ -3,7 +3,7 @@
 import { compare } from '../../dist/index.js'
 import { h, download, named } from './dom.ts'
 import { L } from './i18n.ts'
-import { state, go, onScreen, openHouses, shown } from './store.ts'
+import { state, go, markSaved, onScreen, openHouses, shown } from './store.ts'
 import { declare } from './model.ts'
 import { exportNotes, writeStudy } from './rsee.ts'
 import { fileNameOf, nameOf, natureOf } from './houses.ts'
@@ -153,6 +153,7 @@ export function saveSheet(): Opened {
           keep = () => {
             try {
               download(name, snapshot(false))
+              markSaved()
               say(handed(name))
             } catch (error) {
               say(failed(error))

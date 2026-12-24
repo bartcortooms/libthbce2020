@@ -411,3 +411,6 @@ export function siteText(site: Site) {
   const zone = site.climateZone ?? site.zone
   return zone + ' · ' + site.altitude + ' m · ' + site.latitude + '°, ' + site.longitude + '°'
 }
+
+/** The house of the example study. It is another one than the house of the opening, and stays under its ceilings. */
+export const exampleStudy: Inputs = { ...defaults, example: 'pitched', q4: 0.4 }

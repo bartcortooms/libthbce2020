@@ -2,31 +2,69 @@
 // open as a sheet from the bottom bar, under the picture.
 import { h, el, fill } from './dom.ts'
 import { L } from './i18n.ts'
-import { state, go, change, onScreen, startOf } from './store.ts'
+import { state, go, change, startOf } from './store.ts'
 import { settingsOf } from './options.ts'
 import { look } from './effects.ts'
 import { contextRow, inOrder, keepOrder, leaveList, leverList } from './levers.ts'
 import { panel } from './panel.ts'
-import { answerLine, attend, trialPanel } from './trial.ts'
-import { comparedBox } from './rsee.ts'
-import { describeButton, ownForm, ownSummary } from './own-form.ts'
+import { accounts, renderNumbers } from './numbers.ts'
+import { answerLine, attend, trialBrief, trialPanel } from './trial.ts'
+import { studyOnScreen, studySide } from './study.ts'
+import { ownEntry } from './houses.ts'
+import { ownSummary } from './own-form.ts'
 import { rangeProbes } from './own-range.ts'
 import { phone } from './screen.ts'
 import type { Offered } from './options.ts'
+import type { Inputs } from './types.ts'
 
+const toDeclaration = (kind: string, words: string) =>
+  h('button', { type: 'button', class: kind, onclick: () => go({ sheet: 'json' }) }, words)
+const studyName = () => L('La maison de l’étude', 'The house of the study')
+/** The visitor's own weather, and the way back to that of the page. */
+const weatherNote = (inputs: Inputs) =>
+  inputs.climate === 'csv'
+    ? h(
+        'p.fileNote',
+        L('Météo : ', 'Weather: '),
+        state.files.bc
+          ? [L('votre fichier ', 'your file '), h('span.fileName', state.files.bc.name), '. ']
+          : L('vos fichiers. ', 'your files. '),
+        h('button.link', { type: 'button', onclick: () => go({ sheet: 'weather' }) }, L('Changer…', 'Change…')),
+        ' · ',
+        h(
+          'button.link',
+          { type: 'button', onclick: () => change({ climate: 'open' }) },
+          L('Reprendre la météo fournie', 'Use the bundled weather again')
+        )
+      )
+    : null
 /** The house: what it stands in, then its settings. A house from a file has none, and says what can be asked of it. */
 function house(root: HTMLElement) {
   const { inputs } = state,
     custom = inputs.example === 'custom',
-    study = comparedBox(onScreen()),
-    list = leverList(root)
+    // Another type of house would take the place of the study: it is chosen on the visitor's own.
+    study = studySide(
+      [contextRow(inputs, ['example']), weatherNote(inputs)],
+      toDeclaration('link block', L('Voir et modifier sa déclaration', 'See and edit its declaration'))
+    )
+  if (study) return h('section.house.ofStudy', study, ownEntry())
+  const list = leverList(root)
   return h(
     'section.house',
-    h('h2', study ? L('La maison de l’étude', 'The house of the study') : L('Changer la maison', 'Change the house')),
-    study,
-    inputs.example === 'mine' ? ownSummary() : study ? null : describeButton(),
-    // Another type of house would take the place of the study: it is chosen on the visitor's own.
-    contextRow(inputs, study ? ['example'] : []),
+    state.describing
+      ? h(
+          'p',
+          L(
+            'Les mêmes réglages qu’à côté des images. Ce que vous choisissez est retenu, le reste demeure supposé.',
+            'The same settings as beside the pictures. What you choose here is decided, the rest stays assumed.'
+          )
+        )
+      : inputs.example === 'mine'
+        ? ownSummary()
+        : null,
+    // The place and the size of the visitor's house are asked beside its plan, and nowhere else.
+    state.houses.length > 1 ? null : ownEntry(),
+    contextRow(inputs, inputs.example === 'mine' ? ['zone', 'size'] : custom ? ['example'] : []),
     custom
       ? h(
           'p',
@@ -42,32 +80,10 @@ function house(root: HTMLElement) {
               )
         )
       : null,
-    inputs.climate === 'csv'
-      ? h(
-          'p.fileNote',
-          L('Météo : ', 'Weather: '),
-          state.files.bc
-            ? [L('votre fichier ', 'your file '), h('span.fileName', state.files.bc.name), '. ']
-            : L('vos fichiers. ', 'your files. '),
-          h('button.link', { type: 'button', onclick: () => go({ sheet: 'weather' }) }, L('Changer…', 'Change…')),
-          ' · ',
-          h(
-            'button.link',
-            { type: 'button', onclick: () => change({ climate: 'open' }) },
-            L('Reprendre la météo fournie', 'Use the bundled weather again')
-          )
-        )
-      : null,
-    custom
-      ? h(
-          'button',
-          { type: 'button', class: study ? 'link block' : 'second', onclick: () => go({ sheet: 'json' }) },
-          study
-            ? L('Voir et modifier sa déclaration', 'See and edit its declaration')
-            : L('Voir et modifier la déclaration', 'See and edit the declaration')
-        )
-      : null,
-    list
+    weatherNote(inputs),
+    custom ? toDeclaration('second', L('Voir et modifier la déclaration', 'See and edit the declaration')) : null,
+    list,
+    state.houses.length > 1 && !state.describing ? ownEntry() : null
   )
 }
 
@@ -113,50 +129,96 @@ function keepChoiceInSight(box: Element) {
 }
 
 /** What is seen is calculated first. The list of a computer is always there; that of a phone is likely to be asked for. */
-function ask(setting: Offered | 'own' | '') {
+function ask(setting: Offered | '') {
   if (!state.run) return
   const first = inOrder(state.fig)
-  if (setting && setting !== 'own') look(startOf(setting), state.trial ? state : undefined, setting, first)
+  if (setting) look(startOf(setting), state.trial ? state : undefined, setting, first)
   else look(state, undefined, undefined, first, state.inputs.example === 'mine' ? rangeProbes(state, state.fig) : [])
 }
 
-const contentOf = (setting: Offered | 'own' | '', root: HTMLElement) =>
-  setting === 'own' ? ownForm() : setting ? panel(setting) : house(root)
-/** The questions stay where they are while only the range moves: a field taken out and put back loses the keyboard. */
-function furnish(root: HTMLElement, body: HTMLElement, over: HTMLElement | null, answer: HTMLElement | null) {
-  if (body.isConnected && !over && !answer && !root.querySelector('.trial, .pending')) return
-  fill(
-    root,
-    h('button.close', { type: 'button', onclick: () => go({ sheet: '', panel: '' }) }, L('Fermer', 'Close')),
-    h('div.sideScroll', over, body),
-    answer
+/** One companion at a time, for the same house and the same moment: what can be changed, or the calculation. */
+export const companions = (kind = '') =>
+  (
+    [
+      [
+        'change',
+        studyOnScreen()
+          ? studyName()
+          : state.describing
+            ? L('Isolation et équipements', 'Insulation, equipment')
+            : L('Changer la maison', 'Change the house')
+      ],
+      ['calc', L('Le calcul', 'Calculation')]
+    ] as const
+  ).map(([key, words]) =>
+    h(
+      'button' + kind,
+      {
+        type: 'button',
+        'data-key': 'beside-' + key,
+        'aria-pressed': String(state.beside === key),
+        onclick: () =>
+          go({
+            beside: key,
+            panel: state.trial && key === 'change' ? state.trial.setting : '',
+            describing: state.describing && key === 'change',
+            sheet: phone() ? 'house' : ''
+          })
+      },
+      words
+    )
   )
+const shut = () => go(phone() ? { sheet: '', panel: '' } : { beside: '', panel: '' })
+/** Beside the picture, or as a sheet over the foot of a phone. */
+function place(small: boolean, open: boolean) {
+  const root = el('aside')
+  document.body.dataset.sheet = open ? 'house' : ''
+  document.body.dataset.beside = small ? '' : state.beside
+  root.hidden = small ? !open : !state.beside
+  root.setAttribute(
+    'aria-label',
+    state.beside === 'calc' ? L('Le calcul', 'The calculation') : L('Réglages', 'Settings')
+  )
+  return root
 }
+const choice = (small: boolean) =>
+  h(
+    'div.companion',
+    companions(),
+    h(
+      'button.close',
+      { type: 'button', 'aria-label': L('Fermer', 'Close'), title: L('Fermer', 'Close'), onclick: shut },
+      small ? L('Fermer', 'Close') : '✕'
+    )
+  )
 export function renderSide() {
   const small = phone(),
     open = small && state.sheet === 'house',
-    root = el('aside')
-  document.body.dataset.sheet = open ? 'house' : ''
-  const describing = state.panel === 'own' && state.inputs.example === 'mine'
-  if (state.panel && !describing && !settingsOf(state.inputs).includes(state.panel as Offered)) state.panel = ''
-  const setting = state.panel as Offered | 'own' | '',
+    calc = state.beside === 'calc',
+    root = place(small, open)
+  if (state.panel && !settingsOf(state.inputs).includes(state.panel as Offered)) state.panel = ''
+  const setting = (calc ? '' : state.panel) as Offered | '',
     // The sheet of a phone scrolls as a whole; beside the picture the settings scroll above the answer.
     scroller = () => (small ? root : (root.querySelector('.sideScroll') ?? root)),
     at = scroller().scrollTop
-  root.hidden = small && !open
-  root.setAttribute('aria-label', L('Réglages', 'Settings'))
-  if (setting && setting !== 'own') {
+  if (setting) {
     leaveList()
     keepOrder(startOf(setting))
   }
-  const answer = trialPanel(),
+  if (calc) renderNumbers()
+  const answer = calc ? trialBrief() : trialPanel(),
     // On a phone the answer comes first in the sheet, over the other choices of its setting.
-    over = open && answer ? (state.trial?.setting === setting ? answer : waiting()) : null
-  furnish(root, contentOf(setting, root), over, open ? null : answer)
+    over = open && answer ? (calc || state.trial?.setting === setting ? answer : waiting()) : null
+  fill(
+    root,
+    choice(small),
+    h('div.sideScroll', over, calc ? accounts : setting ? panel(setting) : house(root)),
+    open ? null : answer
+  )
   attend()
   const shown = over === answer && state.trial?.to
-  scroller().scrollTop = scrollFor(JSON.stringify([open, setting, shown]), setting, at)
-  if (!small) keepChoiceInSight(scroller())
+  scroller().scrollTop = scrollFor(JSON.stringify([open, state.beside, setting, shown]), setting, at)
+  if (!small && !calc) keepChoiceInSight(scroller())
   turnSheet(root, open, small)
   renderFoot()
   ask(setting)
@@ -173,20 +235,15 @@ const answerWords = () => {
       ]
     : L('Un changement est à l’essai', 'A change is on trial')
 }
-const toTrial = () => go({ sheet: 'house', panel: state.trial!.setting })
+const toTrial = () => go({ sheet: 'house', beside: 'change', panel: state.trial!.setting })
 /** On a phone the list has no room for the answer under it: the way back to it stands on top. */
 const waiting = () => h('button.pending', { type: 'button', 'data-key': 'pending', onclick: toTrial }, answerWords())
-/** The bar at the foot of a phone: the way to the settings, or to the answer of a trial that waits for one. */
-const renderFoot = () =>
+/** The bar at the foot of a phone: the two companions, or the answer of a trial that waits for one. */
+function renderFoot() {
   fill(
     el('foot'),
-    h(
-      'button',
-      {
-        type: 'button',
-        'data-key': 'settings',
-        onclick: state.trial ? toTrial : () => go({ sheet: 'house', panel: '' })
-      },
-      state.trial ? answerWords() : L('Changer la maison', 'Change the house')
-    )
+    state.trial
+      ? h('button', { type: 'button', 'data-key': 'settings', onclick: toTrial }, answerWords())
+      : companions()
   )
+}
