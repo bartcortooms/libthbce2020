@@ -18,7 +18,7 @@ how_to_use: >
   Run it once per generation and per hour. A generation is a set of heaters that work together for one or more services (p. 653). theta_amb goes to tank-losses: Table 281 (p. 1087) says that the temperature around a tank is found at the level of the
   generation. Page 670 itself speaks only of heaters that burn fuel. An electric heater without a tank does not need it.
   A tank and its heaters stand where their generation stands (p. 1156).
-  Solar collectors that warm the tanks of several homes have other formulas (sheet 9.16). Say yes at collecteurs_partages for the tanks, the pipes and the backup heaters of such an installation, with or without a central tank
+  Solar collectors that warm the tanks of several homes have other formulas (sheet 9.16). Say yes at collecteurs_partages for the tanks, the pipes of the solar loop and the backup heaters of such an installation, with or without a central tank
   (Eq. 2074, p. 1204, for one with it). With a central tank the tanks in the homes always stand in the heated volume (p. 1204), so give inside for them. The seasons then have no effect. See the reading shared-solar-loop.
 
 constants:

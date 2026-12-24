@@ -1,0 +1,176 @@
+id: limits-of-a-water-heater-on-solar-panels
+title: Whether the sheet for a water heater on solar panels may be used
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.22.2
+  sheet: 16.22 C_GEN_TWIDO production ECS photovoltaïque
+summary: >
+  The sheet for this water heater holds only for three sizes, each with limits on the hot water used and on the electricity of its panels.
+  This component adds both up over the year for the building and says whether they are within the limits.
+how_often: { is: year-end, because: 'Ours. The page gives amounts in kWh without a period' }
+how_to_use: >
+  Run it once at the end of the year for a building with water-heater-on-solar-panels, with the hours of the whole year. It cannot see whether hours are missing. The water heaters are of one size: the page has no rule for two sizes in one building.
+  It changes no number. If hors_domaine is 1, the sheet does not cover the building, and the calculation has no valid result: refuse it. See the reading outside-the-limits.
+  The page also limits the sheet to homes. That is not checked here: do not use it for another use.
+
+indexes:
+  amount: { meaning: 'one hour, or a subtotal of several hours. An hour without hot water and sun may be left out of both lists' }
+
+constants:
+  Wh_per_kWh: { unit: Wh/kWh, value: '1000', basis: Definition of the kilowatt-hour, meaning: watt-hours in a kilowatt-hour }
+  E_ecs_min: { unit: kWh, value: '300', section: 16.22.2, page: 1818, meaning: 'least hot water in a year, the same for the three sizes. The name is ours' }
+
+tables:
+  E_ecs_max:
+    unit: kWh
+    by: [version_ballon]
+    table: a list in 16.22.2
+    page: 1818
+    meaning: 'most hot water in a year. The name is ours'
+    values: { '51': '2100', '102': '2700', '136': '2700' }
+  E_PV_max:
+    unit: kWh
+    by: [version_ballon]
+    table: a list in 16.22.2
+    page: 1818
+    meaning: 'most electricity that the panels may make in a year. The name is ours'
+    values: { '51': '2100', '102': '3000', '136': '6000' }
+
+inputs:
+  version_ballon: { unit: choice, one_of: ['51', '102', '136'], meaning: 'size of the water heater: litres of all its tanks together. The page speaks of 3 or 4 tanks of 17 or 34 L, so 51 L is three of 17 L, 102 L three of 34 L and 136 L four of 34 L. Four of 17 L would be 68 L, for which the page has no limits, so it is not covered' }
+  Nb_ce: { unit: '1', meaning: 'number of these water heaters in the building, all with the same panels, the same as Nb_assembl of tank-totals. See the reading building-or-water-heater' }
+  Q_ecs: { unit: Wh, per: amount, from: hot-water-needs.Q_w_gr, meaning: 'heat of the hot water that the building draws, from all these water heaters together. Add up its groups. See the reading energy-of-the-hot-water' }
+  E_PV: { unit: Wh, per: amount, from: water-heater-on-solar-panels, meaning: 'electricity made by the panels of one water heater, also what its tank could not take. See the reading electricity-that-the-tank-refuses' }
+
+equations:
+  E_ecs_an: { unit: kWh, basis: 'The limits in §16.22.2, p. 1818', is: 'sum_over(amount, Q_ecs) / Wh_per_kWh', meaning: 'hot water of the building in a year. The name is ours' }
+  E_PV_an: { unit: kWh, basis: 'The limits in §16.22.2, p. 1818', is: 'Nb_ce * sum_over(amount, E_PV) / Wh_per_kWh', meaning: 'electricity of the panels of all these water heaters in a year. The name is ours' }
+  hors_domaine: { unit: '1', basis: 'The limits in §16.22.2, p. 1818', is: '0 if E_ecs_an >= E_ecs_min and E_ecs_an <= E_ecs_max[version_ballon] and E_PV_an <= E_PV_max[version_ballon] else 1', meaning: '1 if the sheet does not cover this building. A building exactly at a limit is covered. The three results are given in both cases. The name is ours' }
+
+outputs: [E_ecs_an, E_PV_an, hors_domaine]
+
+readings:
+  outside-the-limits:
+    kind: gap
+    question: What happens if a building is outside the limits?
+    where: 16.22.2, p. 1818
+    options:
+      no-result:
+        says: The method does not apply, so there is no valid result. This component gives 1 as hors_domaine, and the caller refuses.
+      message:
+        says: The results hold, and a message says that the building is outside the limits.
+        effect: elsewhere
+        in: caller
+    chosen: no-result
+    because: >
+      The page says that the method applies to buildings within these limits. For another one there is then no method. It prints neither a stop nor a message, and the amounts are known only at the end of the year. Against it, for a tank that stays too cool the text only prints an error message (p. 1162), and does not say whether the calculation stops.
+      Two judges who saw only the pages chose this apart from each other, 63 and 60 % sure.
+    in_2012: The 2012 text does not have this water heater.
+    status: No official answer known.
+  energy-of-the-hot-water:
+    kind: gap
+    question: Which energy are the kWh of hot water?
+    where: '« bâtiments consommant de 300 kWh à 2100 kWh d’ECS », p. 1818'
+    options:
+      at-the-taps:
+        says: The heat of the water that is drawn at the taps (Eq. 1693, p. 1057).
+      with-the-pipes:
+        says: The heat that the pipes ask of the water heater, with their losses.
+        effect: elsewhere
+        in: caller
+      electricity:
+        says: The electricity that the water heater takes from the grid.
+        effect: elsewhere
+        in: caller
+    chosen: at-the-taps
+    because: >
+      The page speaks of buildings that consume hot water, in kWh. That is the energy of the water itself. The electricity from the grid would depend on the panels, which have their own limit in the same sentence. Between the tap and the water heater lie only the losses of short pipes in a home.
+      Two judges who saw only the pages chose this apart from each other, 62 and 60 % sure.
+    in_2012: The 2012 text does not have this water heater.
+    status: No official answer known.
+  building-or-water-heater:
+    kind: gap
+    question: In a building with several water heaters, do the limits hold for the building or for each of them?
+    where: 16.22.2, p. 1818
+    options:
+      each-water-heater:
+        says: For each water heater, with an equal part of the hot water and its own panels.
+        sets:
+          E_ecs_an: sum_over(amount, Q_ecs) / Nb_ce / Wh_per_kWh
+          E_PV_an: sum_over(amount, E_PV) / Wh_per_kWh
+      whole-building:
+        says: For the building. The hot water and the panels of all of them count together.
+      water-of-the-building:
+        says: The hot water is that of the building, and the panels are those of one water heater.
+        sets:
+          E_PV_an: sum_over(amount, E_PV) / Wh_per_kWh
+    chosen: whole-building
+    because: >
+      The page writes « bâtiments consommant de 300 kWh à 2100 kWh d’ECS », so the hot water is that of the building. It ties the panels to « la version de 51 L », as if a building had one water heater. With several, we count both for the building, because hot water of many homes beside the panels of one water heater compares two different things. Against it, a limit for each size of the tank makes more sense for one water heater. The page speaks of all residential buildings, and a block of flats passes 2700 kWh with a few homes.
+      Two judges who saw only the pages chose this apart from each other, 57 and 56 % sure.
+      For a house with one water heater both are the same.
+    in_2012: The 2012 text does not have this water heater.
+    status: No official answer known.
+    doubt: { level: medium, sign: medium-confidence, would_choose: each-water-heater, against: 'The limits belong to the size of one tank, and a building with several homes would hardly ever be covered.' }
+  electricity-that-the-tank-refuses:
+    kind: gap
+    question: Is the electricity in the limits all that the panels make, or only what the tank takes?
+    where: '« une production PV ne dépassant pas 2100 kWh », p. 1818'
+    options:
+      all-that-they-make:
+        says: All that they make.
+      what-the-tank-takes:
+        says: Only what warms the water. A tank that is often at its highest temperature then allows more panels.
+        effect: elsewhere
+        in: caller
+    chosen: all-that-they-make
+    because: The page speaks of the production of the panels, and names the hot water apart. PPV is called the power that is produced (Table 418, p. 1820). Against it, the same page covers only a production that feeds the hot water directly, and what the full tank refuses does not.
+    in_2012: The 2012 text does not have this water heater.
+    status: No official answer known.
+  period-of-the-limits:
+    kind: gap
+    question: Over which time are the kWh counted?
+    where: 16.22.2, p. 1818
+    options:
+      year:
+        says: One year.
+      other:
+        says: Another time. The page names none.
+        effect: not-calculated
+    chosen: year
+    because: >
+      The page gives no period. The hot water of a home is some 2000 kWh in a year, so the limits suit a year. All yearly results of the method are for the same calculated year.
+      Two judges who saw only the pages chose this apart from each other, both 96 % sure.
+    in_2012: The 2012 text does not have this water heater.
+    status: No official answer known.
+
+domain:
+  - { require: Nb_ce >= 1 and Nb_ce == floor(Nb_ce), because: it is a number of water heaters }
+  - { require: Q_ecs >= 0, per: amount, because: water that is drawn takes heat away }
+  - { require: E_PV >= 0, per: amount, because: the panels do not take electricity }
+
+properties:
+  - name: too little hot water is always outside
+    when: E_ecs_an < E_ecs_min
+    true: hors_domaine == 1
+  - name: inside the limits the panels stay within that of their size
+    when: hors_domaine == 0
+    true: E_PV_an <= E_PV_max[version_ballon]
+  - name: and so does the hot water
+    when: hors_domaine == 0
+    true: E_ecs_an >= E_ecs_min and E_ecs_an <= E_ecs_max[version_ballon]
+  - name: the results are the sums of the year
+    zero: E_ecs_an * Wh_per_kWh - sum_over(amount, Q_ecs)
+  - name: and so for the panels
+    zero: E_PV_an * Wh_per_kWh / Nb_ce - sum_over(amount, E_PV)
+  - name: more water heaters bring more electricity and never bring a building inside the limits
+    rises: { by: '1', of: [Nb_ce], outputs: [E_PV_an, hors_domaine] }
+  - name: more sun never brings a building inside the limits
+    rises: { by: '100000', of: [E_PV], outputs: [E_PV_an, hors_domaine] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: hors_domaine jumps at the limits. A yearly amount within rounding of a limit may fall on either side.

@@ -156,6 +156,21 @@ readings:
     because: >
       Page 1146 gives this balance for the pass as a whole, after both cases, and p. 1145 takes only Eq. 1938 from the paragraph before (it names 9.12.3.3.4.2, but the equation is in 9.12.3.3.4.1). Eq. 1865 (p. 1123), for the same coil in the sheet before, keeps only the first part of the rest and would lose what no pass has treated. Against our choice, the equations stand under the case of lukewarm water. The two differ only if a zone would become colder than the cold water. With four equal zones that needs water that is delivered less than 8 °C above the cold water.
     status: The text supports it. No official answer known. It hardly ever matters.
+  temperature-at-the-start-of-the-coil:
+    kind: wording
+    question: Do the upper zones and the water that leaves the coil start from another temperature than the lowest zone?
+    where: Eqs. 1935 and 1937 against Eqs. 1933, 1934 and 1936, p. 1144, and 1938 and 1941, p. 1145
+    options:
+      one-temperature:
+        says: No. θentrant is θretour,aval, the temperature at which the water enters the coil.
+      mixture-of-the-loop:
+        says: Yes. θentrant is the mixture with water from a loop, as in Eq. 1951 (p. 1159). This is not calculated here.
+        effect: not-calculated
+    chosen: one-temperature
+    because: >
+      This sheet does not define θentrant. It says that the water enters the exchanger as cold water, and Eq. 1929 (p. 1143) sets θretour,aval to that. It warms a loop separately, after the draws (pp. 1139 and 1145).
+      Two different values cannot be right. Take a tank at 60 °C, cold water at 10 °C and NUT 1 in each of the four zones: by Eqs. 1934 and 1936 the water becomes 49 K warmer. From 10 °C it leaves at 59 °C. From a mixture at 35 °C it would leave at 84 °C, warmer than the tank.
+    status: The text settles it, with Eq. 1929.
 
 domain:
   - { require: Q_rechauf_boucle >= 0 and Q_req_ECS >= Q_rechauf_boucle and Q_report_before >= 0, because: a tank is asked for heat and not for cold. The heat for a loop is a part of what is asked }

@@ -108,6 +108,7 @@ Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA
 | [gas-engine-heat-pump-in-an-hour](components/gas-engine-heat-pump-in-an-hour.yaml) | 1371–1401 | One reader, 127 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [gas-engine-heat-pump-part-load-data](components/gas-engine-heat-pump-part-load-data.yaml) | 1369 | One reader, 10 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [gas-engine-heat-pump-power-tables](components/gas-engine-heat-pump-power-tables.yaml) | 1367, 1368, 1370 | Two readers of the tables, 141 cases | Yes, then corrected | 0 | Python, agrees | Has none |
+| [limits-of-a-water-heater-on-solar-panels](components/limits-of-a-water-heater-on-solar-panels.yaml) | None with a number | One reader, 24 cases | Yes, then corrected | 1 of 29, without effect | Python, agrees | Has none |
 | [solar-air-degree-hours](components/solar-air-degree-hours.yaml) | None with a number | One reader, 1 case | Yes, then corrected | 0 of 16 | Python, agrees | Has none |
 | [solar-air-ducts](components/solar-air-ducts.yaml) | 3296–3298, 3301, 3302 | One reader, 9 cases | Yes, then corrected | 6 of 220: the test for a length of 0 | Python, agrees | Has none |
 | [solar-air-flow-search](components/solar-air-flow-search.yaml) | 3291–3295, 3299, 3300, 3303–3306 | One reader, 46 cases, all for options that are not chosen | Yes, then corrected | 2 of 1,577 | Python, agrees | Has none |
@@ -255,6 +256,7 @@ Edition read: the official PDF of Annexe III, consolidated to 19 March 2026, SHA
 | [water-heater-on-heating-water-part-load-data](components/water-heater-on-heating-water-part-load-data.yaml) | 1277 | One reader, 8 cases | Yes, then corrected | 3 of 393, which only refuse valid data | Python, agrees | Has none |
 | [water-heater-on-heating-water-performance-table](components/water-heater-on-heating-water-performance-table.yaml) | 1238, 2948–2951 | One reader, 8 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [water-heater-on-heating-water-source](components/water-heater-on-heating-water-source.yaml) | 2942–2947 | One reader, 6 cases | Yes, then corrected | 0 | Python, agrees | Has none |
+| [water-heater-on-solar-panels](components/water-heater-on-solar-panels.yaml) | 3336 | One reader, 7 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [water-heater-test-draws](components/water-heater-test-draws.yaml) | 2227–2231, 2236, 2237, 2243 | One reader, 198 cases | Yes, then corrected | 1 of 426, an hour number that has no effect without draws | Python, agrees | Has none |
 | [water-heater-test-hour](components/water-heater-test-hour.yaml) | 2236, 2238–2244 | The reader of water-heater-test-draws, 121 cases | Yes, then corrected | 0 of 1,002 | Python, agrees (a second program, written from the final version) | Has none |
 | [water-heater-test-match](components/water-heater-test-match.yaml) | 2245–2249 | The reader of water-heater-test-draws, 16 cases | Yes, then corrected | 0 of 224 | Python, agrees | Has none |

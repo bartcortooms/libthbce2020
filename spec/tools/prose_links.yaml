@@ -215,6 +215,7 @@ untaken:
       greenhouse-gas-of-energy: all
       group-windows: [part_baies_sud, part_baies_nord, part_baies_ouest, part_baies_est, Flt1_0, Flt1_1, Flt2_0, Flt2_1, Flt3_0, Flt3_1, part_baies_horiz]
       hours-at-each-load: all
+      limits-of-a-water-heater-on-solar-panels: [E_ecs_an, E_PV_an]
       losses-of-a-zone: all
       monthly-needs-with-equipment: all
       own-electricity-by-month: all
@@ -252,7 +253,6 @@ untaken:
       ground-water-loop: [Q_PH]
       heat-pump-hot-water-before-heating: [eta_eff]
       heat-pump-in-an-hour: [eta_eff]
-      hot-water-needs: [Q_w_gr]
       joule-generator: [eta_gnr, W_aux_pro]
       lifts: [Etot]
       light-of-common-parts: [C_ef_circ_ecl_annuel]
@@ -278,6 +278,7 @@ untaken:
   - reason: 'A warning, or a sign that the calculation must stop. It goes to the user, not to another component'
     results:
       cold-store-totals: [alerte_report]
+      limits-of-a-water-heater-on-solar-panels: [hors_domaine]
       hot-water-pipes-of-a-group: [Alerte_temp_e]
       tank-that-keeps-a-loop-warm: [alerte_suite]
       tank-totals: [alerte_report, alerte_insuff]

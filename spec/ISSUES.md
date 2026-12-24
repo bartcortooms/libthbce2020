@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 217 |
-| Contradictions | Two places in the text disagree | 749 |
-| Gaps | The text does not say what to do, or leaves something undefined | 965 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 436 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 218 |
+| Contradictions | Two places in the text disagree | 755 |
+| Gaps | The text does not say what to do, or leaves something undefined | 983 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 439 |
 
 ## Errors
 
@@ -2162,6 +2162,17 @@ Status: Equation 1308 settles it.
 
 Status: Shown from the equation. No official correction known.
 
+### May the peak power of a panel be more than 0?
+
+[Water heater that solar panels feed without the grid](components/water-heater-on-solar-panels.yaml), `limit-of-the-peak-power` · Pc in Table 418, p. 1819
+
+- `no-limit` **(chosen)**: Yes. The table should print no highest value.
+- `as-printed`: The table prints 0 as the lowest and as the highest value. The panels then never give power.
+
+In 2012: The 2012 text does not have this water heater.
+
+Status: Settled by Table 327.
+
 ### Are heat and electricity still added after the first 24 hours of stage E?
 
 [Stages and results of the simulated test of a heat pump water heater](components/water-heater-test-hour.yaml), `sums-after-24-hours` · The lines under “Sinon” before Eq. 2245, p. 1285
@@ -4158,6 +4169,24 @@ Status: The sheets on these installations settle it.
 - `one-for-each-tank`: By the number of tanks alone. The second heater of a home then uses nothing.
 
 Status: No official answer known. No effect with one heater in each home.
+
+### While the heating restarts after an absence, does the heat of the backup heaters count?
+
+[What each home asks of a shared solar installation](components/demand-on-shared-solar-tanks.yaml), `heaters-in-a-restart` · Note 2 and steps 4 and 5, pp. 1188 and 1189, with Eq. 1991, p. 1181, against §8.17.3.5.6, p. 670
+
+- `counts` **(chosen)**: Yes, as in any other hour.
+- `does-not-count`: No. The heaters are a cascade, and the last heater of a cascade does not count in a restart. Run heat-of-several-heaters for each set, as a cascade with this one heater.
+
+Status: No official answer known. No effect if the backup heaters make hot water only.
+
+### Is there still a result if the backup heaters could not give all the heat for the rooms for more than 72 hours on end?
+
+[What each home asks of a shared solar installation](components/demand-on-shared-solar-tanks.yaml), `heat-missing-for-three-days` · The words under Eq. 2021, p. 1192, against Eq. 1061, p. 688, and Table 110, p. 659
+
+- `no-result` **(chosen)**: No. The calculation stops. id_sousdim_long_ch of generation-totals then means that there is no valid result.
+- `warning-only`: Yes. There is only a warning, as for any other generation. Do not stop.
+
+Status: No official answer known. It is only for sheet 9.16, with backup heaters that warm the rooms.
 
 ### Is the power in Eq. 1473 in kilowatts, and then divided by 1000 all the same?
 
@@ -6524,6 +6553,16 @@ In 2012: Eq. 1718, p. 1102, is the same.
 
 Status: No official answer known. The equation is clear.
 
+### At which temperature does the backup heater of the tank work when it is called a second time, for the rooms?
+
+[Heat that a solar tank gives to the heating of the rooms](components/heating-from-a-solar-tank.yaml), `temperature-of-the-second-call` · Step 9, p. 1237, and p. 1230, against Eqs. 1010 and 1012, pp. 671 and 672, and Table 110, p. 658
+
+- `of-the-hour` **(chosen)**: At theta_aval_ch of temperature-of-a-generation, the temperature calculated for this hour. The exchanger of the tank adds nothing.
+- `entered-constant`: Always at θwm_ch, the constant temperature that the user enters. If the generation follows the pipes there is no such value, and it cannot be calculated.
+- `with-the-exchanger`: At the temperature of this hour, raised by the exchanger of the tank as in the first call.
+
+Status: No official answer known. It counts only with connected.
+
 ### Between which two temperatures is ΔTs the difference?
 
 [Water that heat modules in the flats take from the shared pipes to heat the rooms](components/heating-through-heat-modules.yaml), `cold-end-of-the-exchanger` · Eq. 2736, p. 1512, against Eq. 2742, p. 1513
@@ -6626,6 +6665,15 @@ Status: No official answer known.
 - `not-below-0-outside`: Only inside the heated volume. Outside it the loss is at least 0, as the sheet on the hot water pipes of a group prints it.
 
 In 2012: The same equations (Eqs. 1442 and 1454, pp. 962 and 965), and the same limit only outside for the pipes of a group (Eqs. 1430 and 1431, p. 955).
+
+Status: No official answer known.
+
+### Which temperature surrounds the shared pipes between a central solar tank and the tanks in the flats?
+
+[Hot water pipes shared by several groups](components/hot-water-pipes-between-groups.yaml), `air-around-pipes-behind-a-central-tank` · Eq. 2074 and the sentence above it, p. 1204, against Eqs. 1744 and 1745, p. 1080, with p. 1079
+
+- `of-each-part` **(chosen)**: That of this component. 20 °C around the part in the heated volume, and around the other part a value between that and the outdoor air, by b_therm.
+- `as-the-installation`: One temperature for all pipes, 20 °C if the installation stands in the heated volume and the outdoor air if not. This is not calculated here.
 
 Status: No official answer known.
 
@@ -9460,6 +9508,28 @@ Status: The equations settle it. No official answer known.
 
 Status: The equation settles it. No official answer known.
 
+### Which part of the water do the panels warm first?
+
+[Water heater that solar panels feed without the grid](components/water-heater-on-solar-panels.yaml), `zone-that-the-panels-warm` · The third paragraph of p. 1818, against p. 1824 and Eq. 1947, p. 1156
+
+- `lowest-zone` **(chosen)**: The lowest zone, where the cold water enters, as every main heater of a tank. The heat rises only if it makes that zone warmer than the one above.
+- `outlet-first`: The last tank before the taps, then the ones before it. The backup, which keeps that same water at 55 °C, then has less to do in the same hour.
+
+In 2012: The 2012 text does not have this water heater.
+
+Status: No official answer known.
+
+### Does the sheet hold only for monocrystalline panels?
+
+[Water heater that solar panels feed without the grid](components/water-heater-on-solar-panels.yaml), `other-panels-than-monocrystalline` · Table 418, pp. 1819 and 1821, against Tables 419 and 420, pp. 1822 and 1823
+
+- `six-technologies` **(chosen)**: No. It holds for the six technologies, each with its own value for weak light.
+- `monocrystalline`: Yes, and the value for weak light is always 0.07.
+
+In 2012: The 2012 text does not have this water heater.
+
+Status: Settled by Tables 419 and 420.
+
 ### The sheet also speaks of cycles A and B and says that the draws belong to stage C. Which stage is which?
 
 [Hot water drawn in one hour of the simulated test of a water heater](components/water-heater-test-draws.yaml), `names-of-the-stages` · Eqs. 2228 and 2229, p. 1276, the line above Table 307, p. 1277, §9.22.3.3.1, p. 1282, Eq. 2240, p. 1283, and the first paragraph of §9.22.3.3.4, p. 1284, against Table 304, p. 1272
@@ -10817,6 +10887,15 @@ Status: No official answer known.
 In 2012: The same equations (Eqs. 1675, 1676 and 1678, pp. 1090 to 1092).
 
 Status: No official answer known.
+
+### Does the pump of the solar loop follow the sunlight here too, as with a tank in each flat and no central one?
+
+[Heat from a central solar tank for the tanks of the flats](components/central-solar-tank.yaml), `control-of-the-loop` · Type_regul_BS in Table 292, p. 1165, and p. 1169, with Eq. 1981, p. 1179
+
+- `entered` **(chosen)**: Only if the user enters that. The control is that of the product.
+- `sunlight`: Yes, always. Pass irradiance to solar-loop.
+
+Status: The text supports it. No official answer known.
 
 ### How is Cep per occupant calculated?
 
@@ -13198,6 +13277,63 @@ Status: No official answer known.
 - `True`: Yes, every value.
 
 Status: The text itself settles it. No official answer known.
+
+### What happens if a building is outside the limits?
+
+[Whether the sheet for a water heater on solar panels may be used](components/limits-of-a-water-heater-on-solar-panels.yaml), `outside-the-limits` · 16.22.2, p. 1818
+
+- `no-result` **(chosen)**: The method does not apply, so there is no valid result. This component gives 1 as hors_domaine, and the caller refuses.
+- `message`: The results hold, and a message says that the building is outside the limits.
+
+In 2012: The 2012 text does not have this water heater.
+
+Status: No official answer known.
+
+### Which energy are the kWh of hot water?
+
+[Whether the sheet for a water heater on solar panels may be used](components/limits-of-a-water-heater-on-solar-panels.yaml), `energy-of-the-hot-water` · « bâtiments consommant de 300 kWh à 2100 kWh d’ECS », p. 1818
+
+- `at-the-taps` **(chosen)**: The heat of the water that is drawn at the taps (Eq. 1693, p. 1057).
+- `with-the-pipes`: The heat that the pipes ask of the water heater, with their losses.
+- `electricity`: The electricity that the water heater takes from the grid.
+
+In 2012: The 2012 text does not have this water heater.
+
+Status: No official answer known.
+
+### In a building with several water heaters, do the limits hold for the building or for each of them?
+
+[Whether the sheet for a water heater on solar panels may be used](components/limits-of-a-water-heater-on-solar-panels.yaml), `building-or-water-heater` · 16.22.2, p. 1818
+
+- `each-water-heater`: For each water heater, with an equal part of the hot water and its own panels.
+- `whole-building` **(chosen)**: For the building. The hot water and the panels of all of them count together.
+- `water-of-the-building`: The hot water is that of the building, and the panels are those of one water heater.
+
+In 2012: The 2012 text does not have this water heater.
+
+Status: No official answer known.
+
+### Is the electricity in the limits all that the panels make, or only what the tank takes?
+
+[Whether the sheet for a water heater on solar panels may be used](components/limits-of-a-water-heater-on-solar-panels.yaml), `electricity-that-the-tank-refuses` · « une production PV ne dépassant pas 2100 kWh », p. 1818
+
+- `all-that-they-make` **(chosen)**: All that they make.
+- `what-the-tank-takes`: Only what warms the water. A tank that is often at its highest temperature then allows more panels.
+
+In 2012: The 2012 text does not have this water heater.
+
+Status: No official answer known.
+
+### Over which time are the kWh counted?
+
+[Whether the sheet for a water heater on solar panels may be used](components/limits-of-a-water-heater-on-solar-panels.yaml), `period-of-the-limits` · 16.22.2, p. 1818
+
+- `year` **(chosen)**: One year.
+- `other`: Another time. The page names none.
+
+In 2012: The 2012 text does not have this water heater.
+
+Status: No official answer known.
 
 ### Which hours of the year count in the degree-hours?
 
@@ -17970,6 +18106,16 @@ Status: No official answer known.
 
 Status: No official answer known. No effect with an entered loss.
 
+### Which default loss has a solar tank that an electric element or another backup heater warms too?
+
+[Heat lost by a storage tank](components/tank-losses.yaml), `solar-tank-with-another-heater` · Table 283, p. 1092, against Table 282, p. 1091
+
+- `solar-tank` **(chosen)**: That of a solar tank, Table 283.
+- `electric-hot-water-tank`: That of a tank for hot water with an electric element. Pass horizontal or vertical. For another kind of backup pass other-tank.
+- `other-tanks`: That of the last row of Table 282, for all other tanks. Pass other-tank.
+
+Status: No official answer known. No effect with an entered loss.
+
 ### Can the tank take heat from air that is warmer than its water?
 
 [Heat lost by a storage tank](components/tank-losses.yaml), `air-warmer-than-the-water` · Eq. 1770, p. 1092
@@ -19214,6 +19360,132 @@ Status: No official answer known.
 - `any-constant-return`: Constant return as soon as one network has it.
 
 Status: No official answer known. No effect in a home with one network.
+
+### What happens when the panels give more than the tank can take?
+
+[Water heater that solar panels feed without the grid](components/water-heater-on-solar-panels.yaml), `tank-at-its-highest-temperature` · The sentence above Eq. 3336 and Eq. 3336, p. 1824
+
+- `tank-limits` **(chosen)**: All the power goes to the tank, as Eq. 3336 prints. The tank does not pass its highest temperature, and the rest of the electricity is lost.
+- `panels-stop`: As for a solar loop, the panels give nothing in an hour in which the tank has reached its highest temperature before they start.
+- `up-to-the-setpoint`: The panels give no more than a thermostat at 55 °C asks, as other base generators (Eqs. 1810 to 1815, pp. 1109 and 1110). The rest is lost.
+- `used-in-the-house`: The house uses the rest, or it goes to the grid. Not calculated.
+
+In 2012: The 2012 text does not have this water heater.
+
+Status: No official answer known.
+
+### Is the heat of the panels taken off what is asked of the backup, or does the backup look at the tank after the panels have warmed it?
+
+[Water heater that solar panels feed without the grid](components/water-heater-on-solar-panels.yaml), `what-the-backup-must-give` · Eq. 3337, p. 1824, against step 4 on p. 1161
+
+- `from-the-tank` **(chosen)**: The backup looks at the tank after the panels have warmed it. This takes the place of Eq. 3337, which this component does not calculate.
+- `subtracted`: The demand of the backup is calculated as if there were no sun, and the heat of the panels is subtracted.
+- `both`: The panels warm the tank, and their heat is subtracted from the demand of the backup too.
+
+In 2012: The 2012 text does not have this water heater.
+
+Status: No official answer known.
+
+### Does the electricity of these panels count as electricity made and used by the building?
+
+[Water heater that solar panels feed without the grid](components/water-heater-on-solar-panels.yaml), `electricity-of-these-panels` · 16.22, against Eqs. 2518 and 2523 to 2527, pp. 1392 to 1394
+
+- `neither` **(chosen)**: No. It is only heat for the tank. The building buys less electricity for the backup.
+- `made-and-used`: Yes. It is added to the solar electricity and to the use for hot water. In an hour in which the panels make more than the building uses, a part would count as exported.
+
+In 2012: The 2012 text does not have this water heater.
+
+Status: No official answer known.
+
+### How are three or four tanks in a row calculated?
+
+[Water heater that solar panels feed without the grid](components/water-heater-on-solar-panels.yaml), `one-tank-for-the-row` · The second paragraph of p. 1818, against pp. 1091 and 1155
+
+- `one-tank` **(chosen)**: As one tank with their volume together and the four zones of the general sheet.
+- `tank-by-tank`: One after the other, each with its zones.
+
+In 2012: The 2012 text does not have this water heater.
+
+Status: No official answer known.
+
+### If the losses of the tanks are not known, for which volume does the default of the general sheet hold?
+
+[Water heater that solar panels feed without the grid](components/water-heater-on-solar-panels.yaml), `losses-of-the-row` · 16.22, which says nothing on losses, and Table 282, p. 1091
+
+- `whole-volume` **(chosen)**: For the volume of all tanks together.
+- `each-tank`: For each small tank, and the results are added. Three tanks of 17 L then lose about 1.6 times as much as one of 51 L, and four of 34 L about 1.8 times as much as one of 136 L.
+
+In 2012: The 2012 text does not have this water heater.
+
+Status: No official answer known.
+
+### Which row of the general sheet gives the default losses of these tanks?
+
+[Water heater that solar panels feed without the grid](components/water-heater-on-solar-panels.yaml), `kind-of-tank-for-the-losses` · 16.22, which says nothing on losses, and Tables 282 and 283, pp. 1091 and 1092
+
+- `electric-upright` **(chosen)**: That of an upright tank for hot water with an electric element. For 51 L it gives 1.05 W/K, and for 136 L 1.83 W/K.
+- `electric-lying`: That of a lying tank with an electric element, 1.36 and 2.18 W/K, if the tanks lie.
+- `solar-tank`: That of a solar tank, 1.14 and 1.87 W/K.
+- `other-tank`: That of every other tank, 1.52 and 2.61 W/K.
+
+In 2012: The 2012 text does not have this water heater.
+
+Status: No official answer known.
+
+### Which part of the water does the electricity of the grid warm?
+
+[Water heater that solar panels feed without the grid](components/water-heater-on-solar-panels.yaml), `part-that-the-backup-warms` · The second paragraph of p. 1818, against p. 1091
+
+- `general-default` **(chosen)**: What the project enters, and otherwise the upper half: f_aux is 0.5 by default (p. 1091).
+- `whole-tank`: All of it, if every small tank has the film. The general sheet cannot calculate that, because Eq. 1950 (p. 1157) divides by the smaller of f_aux and 1 − f_aux, which is then 0.
+
+In 2012: The 2012 text does not have this water heater.
+
+Status: No official answer known.
+
+### What is the highest temperature of the tank?
+
+[Water heater that solar panels feed without the grid](components/water-heater-on-solar-panels.yaml), `highest-temperature-of-this-tank` · p. 1824, which names it without a value, and Table 281, p. 1088
+
+- `entered` **(chosen)**: The value of the project, from 0 to 100 °C (Table 281). The lower bound of 55 °C, the setpoint, is ours.
+- `ninety`: 90 °C, as p. 1280 fixes it for the data of heat pump water heaters.
+
+In 2012: The 2012 text does not have this water heater.
+
+Status: No official answer known.
+
+### Does all the electricity of the panels reach the water?
+
+[Water heater that solar panels feed without the grid](components/water-heater-on-solar-panels.yaml), `limits-of-the-film` · Eq. 3336, p. 1824
+
+- `all-of-it` **(chosen)**: Yes. There is no inverter, no loss on the way and no highest power of the film.
+- `with-a-limit`: No. The film takes at most its own power, or a part is lost on the way. No page gives a number.
+
+In 2012: The 2012 text does not have this water heater.
+
+Status: No official answer known.
+
+### Where does the electricity of the grid warm the water?
+
+[Water heater that solar panels feed without the grid](components/water-heater-on-solar-panels.yaml), `place-of-the-backup` · The second paragraph of p. 1818, and p. 1824
+
+- `inside` **(chosen)**: Inside the tank. It is a tank with a base heater and a backup (Type_prod_stockage 1).
+- `behind`: Behind the tank, as the water flows (Type_prod_stockage 3).
+
+In 2012: The 2012 text does not have this water heater.
+
+Status: Settled by p. 1818.
+
+### What is the efficiency ηSTC in Eq. 3334?
+
+[Water heater that solar panels feed without the grid](components/water-heater-on-solar-panels.yaml), `efficiency-of-the-panels` · Eq. 3334, p. 1823, and Table 418, p. 1820
+
+- `general-sheet` **(chosen)**: That of Eq. 2366 (p. 1350), Pc divided by the area of a panel and 1000 W/m².
+- `to-be-entered`: A value of the project. Not calculated here.
+
+In 2012: Page 1137 prints the formula in the general sheet on panels.
+
+Status: Settled by Table 418 and Eq. 2366.
 
 ### Equation 2227 gives Wh/K. With which difference in temperature does it become heat?
 
@@ -23389,6 +23661,24 @@ Status: The text itself settles it.
 
 Status: The order of the cases settles it.
 
+### Do the upper zones and the water that leaves the coil start from another temperature than the lowest zone?
+
+[Heat that a coil for hot water takes from a tank of heating water](components/tank-draw-through-a-coil.yaml), `temperature-at-the-start-of-the-coil` · Eqs. 1935 and 1937 against Eqs. 1933, 1934 and 1936, p. 1144, and 1938 and 1941, p. 1145
+
+- `one-temperature` **(chosen)**: No. θentrant is θretour,aval, the temperature at which the water enters the coil.
+- `mixture-of-the-loop`: Yes. θentrant is the mixture with water from a loop, as in Eq. 1951 (p. 1159). This is not calculated here.
+
+Status: The text settles it, with Eq. 1929.
+
+### Do the upper zones and the water that leaves the coil start from another temperature than the lowest zone?
+
+[Hot water that a coil in a tank warms first and a separate heater completes](components/tank-draw-through-a-coil-with-a-separate-backup.yaml), `temperature-at-the-start-of-the-coil` · Eqs. 1935 and 1937 against Eqs. 1933, 1934 and 1936, p. 1144, and 1938 and 1941, p. 1145
+
+- `one-temperature` **(chosen)**: No. θentrant is θretour,aval, the temperature at which the water enters the coil.
+- `mixture-of-the-loop`: Yes. θentrant is the mixture with water from a loop, as in Eq. 1951 (p. 1159). This is not calculated here.
+
+Status: The text settles it, with Eq. 1929.
+
 ### Does the draw also stop after one pass of lukewarm water if the zone was too small for all of it?
 
 [Hot water that an exchanger beside a tank warms first and a separate heater completes](components/tank-draw-through-an-exchanger-with-a-separate-backup.yaml), `one-pass-of-lukewarm-water` · Eq. 1920, p. 1141
@@ -24023,6 +24313,17 @@ Status: The text itself settles it.
 - `of-the-project`: That of the project, if it enters another one.
 
 Status: The text itself settles it.
+
+### How can a heat be equal to a power in Eq. 3336?
+
+[Water heater that solar panels feed without the grid](components/water-heater-on-solar-panels.yaml), `power-over-one-hour` · Eq. 3336, p. 1824, and the unit of PPV in Table 418, p. 1820
+
+- `one-hour` **(chosen)**: The power holds during the time step of one hour.
+- `another-time`: The power holds for another time. No page gives one.
+
+In 2012: The 2012 text does not have this water heater.
+
+Status: Settled by p. 28.
 
 ### Stage E can last longer than 24 hours. Does the programme of draws start again?
 
