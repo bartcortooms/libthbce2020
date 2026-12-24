@@ -254,14 +254,14 @@ function frontRow() {
   // The neighbours that were given for a side would have to turn too.
   if ((['front', 'back', 'left', 'right'] as const).some(name => own[`${name}Beside`] !== undefined)) return null
   const sides: [SideName, string][] = [
-    ['front', L('en bas', 'at the bottom')],
-    ['right', L('à droite', 'on the right')],
-    ['back', L('en haut', 'at the top')],
-    ['left', L('à gauche', 'on the left')]
+    ['front', L('en bas', 'bottom')],
+    ['right', L('à droite', 'right')],
+    ['back', L('en haut', 'top')],
+    ['left', L('à gauche', 'left')]
   ]
   return row(
     'front',
-    h('label', { for: 'import-front' }, L('Dans votre fichier, le devant est', 'In your file, the front is')),
+    h('label', { for: 'import-front' }, L('Dans votre fichier, le devant est', 'In your file, the front is at the')),
     h(
       'select',
       {
