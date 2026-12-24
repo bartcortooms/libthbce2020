@@ -18,7 +18,7 @@ how_often: { is: hour }
 how_to_use: >
   Run it once per hour and per window that has a shutter or a roller blind as its first protection, before
   window-heat-and-light, which takes the three results with the same names. Venetian blinds follow other tables, and the second
-  protection has its own ratio (Eq. 198): neither is here. An automatic control has a table, a clock, light and temperature limits
+  protection has its own ratio (Eq. 198): see venetian-blinds and glare-protection-of-a-window. An automatic control has a table, a clock, light and temperature limits
   and a memory of its own. That is shutter-automation, which supplies Jour_auto and Rprot1_auto. Without an automatic
   control these two inputs and Vventlim_auto have no effect, but must still be given.
 

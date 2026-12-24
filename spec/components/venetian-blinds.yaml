@@ -18,7 +18,7 @@ how_often: { is: hour }
 how_to_use: >
   Run it once per hour and per window that has a venetian blind as its first protection, in the place of shutter-closing. window-heat-and-light takes the three
   results with the same names. The angle of the slats is not calculated here: window-factors finds it from its input slats, the calculation and the height of the sun
-  (p. 234). This sheet mentions angles without saying from which plane they are measured. Pages 234 to 236 do: 0° is horizontal and 90° vertical, which closes the slats. Such a blind is only allowed on a vertical window (p. 179). The second protection has its own ratio (Eq. 198), which is not here either. With automatic management, get Jour_auto from shutter-automation: give that component the clock
+  (p. 234). This sheet mentions angles without saying from which plane they are measured. Pages 234 to 236 do: 0° is horizontal and 90° vertical, which closes the slats. Such a blind is only allowed on a vertical window (p. 179). The second protection has its own ratio (Eq. 198), in glare-protection-of-a-window. With automatic management, get Jour_auto from shutter-automation: give that component the clock
   of this blind (type_horl_sv and M_horl_jour_sv, Figure 30, p. 192) and do not use its ratio, which is for shutters and roller blinds. Without an automatic control Jour_auto, Eclim_auto_sv and
   Vventlim_auto_sv have no effect, but must still be given, with values that the domain allows.
 

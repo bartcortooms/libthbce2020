@@ -1,7 +1,7 @@
 # What of Annexe III is covered
 
 <!-- summary: written by tools/coverage.py -->
-**2,779 of 3,387 equation numbers are cited (about 82 %). 1 of the 124 sheets in the table have nothing: no component and no cited equation.**
+**2,781 of 3,387 equation numbers are cited (about 82 %). 1 of the 124 sheets in the table have nothing: no component and no cited equation.**
 <!-- end -->
 
 This page sets the sheets (*fiches*) of Annexe III beside our components. The page numbers are those of the PDF named in [STATUS.md](STATUS.md), with the changes up to 19 March 2026.
@@ -25,7 +25,7 @@ This page sets the sheets (*fiches*) of Annexe III beside our components. The pa
 | 5.4 | Buffer spaces | 118–127 | 24 of 24 | [buffer-space-heated-side](components/buffer-space-heated-side.yaml), [glazed-buffer-space](components/glazed-buffer-space.yaml), [unglazed-buffer-space](components/unglazed-buffer-space.yaml) | – | – | – | – |
 | 5.5 | Assembly of a zone | 128–135 | 1 of 1 | [imaginary-hall](components/imaginary-hall.yaml) | – | – | – | The rest of the sheet is a scheme. |
 | 5.6 | Air flows for energy use (*débits d’air Cep*) | 136–160 | 45 of 48 | [air-entering-a-group](components/air-entering-a-group.yaml), [air-inlets](components/air-inlets.yaml), [balanced-ventilation-of-a-dwelling](components/balanced-ventilation-of-a-dwelling.yaml), [bbio-ventilation](components/bbio-ventilation.yaml), [extract-fan](components/extract-fan.yaml), [extract-ventilation-of-a-dwelling](components/extract-ventilation-of-a-dwelling.yaml), [flows-of-a-balanced-ventilation-unit](components/flows-of-a-balanced-ventilation-unit.yaml), [imaginary-hall](components/imaginary-hall.yaml), [low-pressure-extract-fan](components/low-pressure-extract-fan.yaml), [natural-and-hybrid-ventilation](components/natural-and-hybrid-ventilation.yaml), [natural-draught-in-a-duct](components/natural-draught-in-a-duct.yaml), [supply-ducts-of-an-air-unit](components/supply-ducts-of-an-air-unit.yaml), [supply-fan](components/supply-fan.yaml), [ventilation-by-opening-windows](components/ventilation-by-opening-windows.yaml), [ventilation-flows-outside-homes](components/ventilation-flows-outside-homes.yaml), [zone-air-balance](components/zone-air-balance.yaml), [zone-wind-leaks](components/zone-wind-leaks.yaml) | 2 | 159 | – | The inlets and leaks of a zone or group added up (17, 23), and the shares of the inlets (147–149): the components take each group as it is. Supply only (155), variable flow (158, 159) and low pressure (166), which low-pressure-extract-fan takes to equal Eq. 154. |
-| 5.9 | Control of shutters and blinds | 179–218 | 29 of 31 | [shutter-automation](components/shutter-automation.yaml), [shutter-closing](components/shutter-closing.yaml), [venetian-blinds](components/venetian-blinds.yaml), [yesterdays-highest-temperature](components/yesterdays-highest-temperature.yaml) | – | 198–199 | – | A second protection against glare, worked by hand, beside the first (198–200). |
+| 5.9 | Control of shutters and blinds | 179–218 | 31 of 31 | [glare-protection-of-a-window](components/glare-protection-of-a-window.yaml), [shutter-automation](components/shutter-automation.yaml), [shutter-closing](components/shutter-closing.yaml), [venetian-blinds](components/venetian-blinds.yaml), [yesterdays-highest-temperature](components/yesterdays-highest-temperature.yaml) | – | – | – | – |
 | 5.10 | Windows: heat, sun and light | 219–244 | 29 of 33 | [window-factors](components/window-factors.yaml), [window-heat-and-light](components/window-heat-and-light.yaml) | 4 | – | – | Relations for the part with the shutter or blind in place (216–218, 228). The components say them in words and take the results as inputs. |
 | 5.11 | Noise class of a window (*classement au bruit*) | 245–250 | none | [noise-class-of-a-window](components/noise-class-of-a-window.yaml) | – | – | – | No equation numbers. One case of a side wall cannot be described, see the component. |
 | 5.12 | Air through closed shutters | 251–254 | 1 of 1 | [window-airflow](components/window-airflow.yaml) | – | – | – | – |
@@ -166,8 +166,8 @@ Three components come from other texts: [unheated-space-factor](components/unhea
 
 <!-- counts: written by tools/coverage.py -->
 - The equation numbers of the Annexe run from 1 to 3,387.
-- 2,779 are cited by at least one of the 331 components.
-- Of the others, 529 repeat another equation or need no calculation, 7 are missing, and nobody has sorted 95. A number on two sheets counts twice here.
+- 2,781 are cited by at least one of the 332 components.
+- Of the others, 529 repeat another equation or need no calculation, 5 are missing, and nobody has sorted 95. A number on two sheets counts twice here.
 <!-- end -->
 
 [tools/coverage.py](tools/coverage.py) writes the table and the counts from `eq` in the components that have a row in [STATUS.md](STATUS.md), and from [sheets.yaml](sheets.yaml), which has the numbers at the right margin of the PDF’s text, sheet by sheet.

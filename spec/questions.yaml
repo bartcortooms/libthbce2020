@@ -1906,6 +1906,7 @@ window-behind-several-buffer-spaces:
   members:
     shutter-closing.several-buffer-spaces: { one-space: one-space, several: product }
     venetian-blinds.several-buffer-spaces: { one-space: one-space, several: product }
+    glare-protection-of-a-window.several-buffer-spaces: { one-space: one-space, several: product }
 
 table-of-automatic-blinds:
   question: 'A table says how far automatic blinds close. Is it fixed by the method, or may a project have its own?'
@@ -1967,6 +1968,26 @@ section-for-ordinary-days-in-summer-comfort:
     shutter-closing.same-values-as-which-section: { ordinary: ordinary }
     venetian-blinds.same-values-as-which-section: { ordinary: ordinary, automatic-table: automatic-table }
 
+glare-screen-after-a-hot-day:
+  question: 'After a hot day the summer comfort calculation switches the inside screen against glare off. Does the window then count as one without such a screen?'
+  answers:
+    'yes': 'Yes.'
+    'no': 'No. The equations ask only whether the window has one.'
+  follows: 'yes'
+  members:
+    shutter-closing.second-protection-switched-off: { 'yes': as-without, 'no': as-present }
+    glare-protection-of-a-window.switched-off-screen: { 'yes': open, 'no': as-printed }
+
+exactly-the-temperature-of-a-hot-day:
+  question: 'The summer rules for shutters, blinds and screens change after a day hotter than 26.5 °C. Does a day of exactly 26.5 °C count?'
+  answers:
+    'yes': 'Yes.'
+    'no': 'No.'
+  follows: 'yes'
+  members:
+    shutter-closing.exactly-at-the-temperature-limit: { 'yes': hot, 'no': not-hot }
+    glare-protection-of-a-window.exactly-at-the-temperature-limit: { 'yes': hot, 'no': not-hot }
+
 blinds-in-the-warm-period-outside-the-cooling-season:
   question: 'The special summer rules for blinds hold in the warm part of the year (the adaptive comfort period). Do they also hold on days there that are outside the cooling season?'
   answers:
@@ -1976,6 +1997,7 @@ blinds-in-the-warm-period-outside-the-cooling-season:
   members:
     shutter-closing.hot-days-outside-the-cooling-season: { 'yes': whenever-hot, cooling-season-only: cooling-season }
     venetian-blinds.outside-the-cooling-season: { 'yes': any-season, cooling-season-only: cooling-season }
+    glare-protection-of-a-window.hot-days-outside-the-cooling-season: { 'yes': any-season, cooling-season-only: cooling-season }
 
 number-of-an-ordinary-window:
   question: 'Windows get a number from 0 to 2 for the kind of room that they light, and the pages disagree. Which number has the window of an ordinary room?'

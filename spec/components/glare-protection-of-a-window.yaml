@@ -1,0 +1,259 @@
+id: glare-protection-of-a-window
+title: How far the inside screen against glare is closed
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 5.9.3.5 and 5.9.3.6, with the limits of 5.9.3.3.1
+  sheet: 5.9 C_BAT_Gestion_protections_mobiles
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  A window with a shutter or a blind can have a second protection, a screen inside that only takes away glare. People close it by hand.
+  This component says for one hour how far it is closed. In occupied rooms it closes evenly with the light on the window, up to a limit from which it is
+  fully closed. The limit depends on the use of the building, the season, the first protection and how that one is moved. In empty rooms the screen is open.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour and per window that has a first protection, after the masks and the buffer spaces, and before window-heat-and-light, which takes Rprot2.
+  Rprot2 is a share of what the first protection leaves bare, and window-heat-and-light multiplies it by that. For a window without a first protection the
+  pages give no limit: see the reading second-protection-without-a-first there. The empty Figures 56 to 58 (p. 215) show only the layout of the limits. The
+  values stand in the columns Ecl2 of Figures 35 to 43-3 (pp. 197 to 204), in §5.9.3.3.1. Page 216 points to §5.9.3.3.2, which is about automatic control and has no such limits.
+
+constants:
+  Rprot2_occ0: { unit: '1', value: '0', eq: '198', page: 214, meaning: 'how far the screen is closed in the dark. A conventional value' }
+  Topj_1lim_manu: { unit: degC, value: '26.5', table: '33', page: '181, 216', meaning: 'highest operative temperature of the day before from which it counts as hot. Table 33 prints it for shutters and for roller blinds. For a venetian blind only p. 216 gives it, where it names no protection' }
+
+tables:
+  F34_family:
+    unit: '1'
+    by: [Usage_number]
+    table: Figure 34
+    page: 195 and 196
+    meaning: 'family of uses: 1 homes, hotels and other lodging, 2 offices, 3 teaching, 4 restaurants, 5 hospitals (night part), 6 other'
+    values: { '1': '1', '2': '1', '3': '2', '4': '3', '5': '3', '6': '2', '7': '3', '8': '1', '9': '1', '10': '2', '11': '2', '12': '3', '13': '4', '14': '4', '15': '4', '16': '4', '17': '6', '18': '6', '19': '1', '20': '5', '21': '2', '22': '6', '23': '6', '24': '6', '25': '6', '26': '4', '27': '4', '28': '6' }
+  M_Ecl2_occ1:
+    unit: lx
+    by: [protection, family, operation, saison_GPM]
+    table: Figures 35 to 40-3
+    page: 197 to 202
+    meaning: 'Ecl2_occ1_v and Ecl2_occ1_se: light on the window from which the screen is fully closed, behind a shutter or a roller blind. The two summer rows of the figures share one cell. The rows with and without a presence detector have the same values, and so have the figures for shutters (35 to 37-3) and for roller blinds (38 to 40-3)'
+    values:
+      shutter:
+        1: { 1: { 1: '100000', 2: '60000', 3: '30000' }, 2: { 1: '100000', 2: '80000', 3: '30000' }, 3: { 1: '100000', 2: '60000', 3: '20000' } }
+        2: { 1: { 1: '80000', 2: '80000', 3: '20000' }, 2: { 1: '60000', 2: '80000', 3: '40000' }, 3: { 1: '60000', 2: '80000', 3: '30000' } }
+        3: { 1: { 1: '80000', 2: '80000', 3: '20000' }, 2: { 1: '60000', 2: '80000', 3: '40000' }, 3: { 1: '60000', 2: '80000', 3: '30000' } }
+        4: { 1: { 1: '80000', 2: '80000', 3: '20000' }, 2: { 1: '60000', 2: '80000', 3: '40000' }, 3: { 1: '60000', 2: '80000', 3: '30000' } }
+        5: { 1: { 1: '80000', 2: '80000', 3: '20000' }, 2: { 1: '60000', 2: '80000', 3: '40000' }, 3: { 1: '60000', 2: '80000', 3: '30000' } }
+        6: { 1: { 1: '200000', 2: '200000', 3: '200000' }, 2: { 1: '200000', 2: '200000', 3: '200000' }, 3: { 1: '200000', 2: '200000', 3: '200000' } }
+      roller-blind:
+        1: { 1: { 1: '100000', 2: '60000', 3: '30000' }, 2: { 1: '100000', 2: '80000', 3: '30000' }, 3: { 1: '100000', 2: '60000', 3: '20000' } }
+        2: { 1: { 1: '80000', 2: '80000', 3: '20000' }, 2: { 1: '60000', 2: '80000', 3: '40000' }, 3: { 1: '60000', 2: '80000', 3: '30000' } }
+        3: { 1: { 1: '80000', 2: '80000', 3: '20000' }, 2: { 1: '60000', 2: '80000', 3: '40000' }, 3: { 1: '60000', 2: '80000', 3: '30000' } }
+        4: { 1: { 1: '80000', 2: '80000', 3: '20000' }, 2: { 1: '60000', 2: '80000', 3: '40000' }, 3: { 1: '60000', 2: '80000', 3: '30000' } }
+        5: { 1: { 1: '80000', 2: '80000', 3: '20000' }, 2: { 1: '60000', 2: '80000', 3: '40000' }, 3: { 1: '60000', 2: '80000', 3: '30000' } }
+        6: { 1: { 1: '200000', 2: '200000', 3: '200000' }, 2: { 1: '200000', 2: '200000', 3: '200000' }, 3: { 1: '200000', 2: '200000', 3: '200000' } }
+  M_Ecl2_occ1_sv:
+    unit: lx
+    by: [family, saison_GPM]
+    table: Figures 41 to 43-3
+    page: 203 and 204
+    meaning: 'Ecl2_occ1_sv: the same behind a venetian blind. The figures print the values once, for operation by hand, and say that they are the same for the two kinds of automatic control'
+    values:
+      1: { 1: '100000', 2: '80000', 3: '30000' }
+      2: { 1: '60000', 2: '80000', 3: '40000' }
+      3: { 1: '60000', 2: '80000', 3: '40000' }
+      4: { 1: '60000', 2: '80000', 3: '40000' }
+      5: { 1: '60000', 2: '80000', 3: '40000' }
+      6: { 1: '200000', 2: '200000', 3: '200000' }
+
+inputs:
+  calculation: { unit: choice, one_of: [Th-B, Th-C, Th-D], meaning: 'which calculation is running: heating, cooling and lighting needs (Th-B), energy use (Th-C) or summer comfort (Th-D)' }
+  is_confort_adaptatif: { unit: '1', from: adaptive-comfort-period, collect: { own: day }, meaning: '1 in every hour of a day in the adaptive comfort period (Eq. 2, p. 33), otherwise 0. Printed Isconf_adapt. Read in Th-D only, but give 0 or 1 in every calculation. See the reading energy-calculations-after-a-hot-day' }
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, printed Usage_zone. This is the number in Figure 34 (pp. 195 and 196): 1 houses, 2 flats, 3 offices, and so on. The figure has no other numbers: see the reading uses-without-a-row in shutter-closing' }
+  protection: { unit: choice, one_of: [shutter, roller-blind, venetian-blind], meaning: 'the first movable protection. Printed as Type-PM, 1, 2 and 3' }
+  management: { unit: choice, one_of: [manual, automatic], meaning: 'who moves the first protection. The screen itself is always moved by hand. No effect with a venetian blind' }
+  drive: { unit: choice, one_of: [by-hand, motor], meaning: 'whether people move the first protection by hand (type-GPM 2) or with a motor (type-GPM 3). No effect with automatic management or a venetian blind' }
+  second_protection: { unit: choice, one_of: [absent, present], meaning: 'whether the window has the screen. Printed as PM2' }
+  Saison_gr: { unit: '1', from: season-of-the-day, step: run, initial: { is: 3, because: 'the season of day 1, for the hours before 9 h' }, meaning: 'season of the group on this day: 1 cooling, 2 between seasons, 3 heating without cooling, 4 heating with cooling allowed (Table 33, p. 180). It is the season of the group itself, not the effective season of Table 32 (p. 174)' }
+  i_occ_zone: { unit: '1', from: zone-schedules, meaning: '1 if the zone is occupied in this hour, otherwise 0 (Eq. 49, p. 62)' }
+  Etp_ev: { unit: lx, from: shading-by-masks, meaning: 'total light on the window from outside, after shading. Printed Etp*' }
+  b_ecl_b: { unit: '1', from: [unglazed-buffer-space, glazed-buffer-space], take: one, meaning: 'reduction of the light by a buffer space (Eq. 113, p. 124, or Eq. 129, p. 127). 1 without a buffer space. See the reading several-buffer-spaces' }
+  Topj_1_max: { unit: degC, from: yesterdays-highest-temperature, meaning: 'highest operative temperature of the group on the day before (Eq. 175, p. 187). 0 on the first day of the year. Table 33 calls it a maximum too (p. 183), but describes its limit as one for the mean (p. 181): see the reading highest-or-mean in shutter-closing' }
+
+equations:
+  family: { unit: '1', basis: 'Figure 34, pp. 195 and 196.', is: 'F34_family[Usage_number]', meaning: 'family of uses, 1 to 6, as in shutter-closing' }
+  saison_GPM: { unit: '1', eq: '181', page: 191, is: 1 if Saison_gr == 3 else (3 if Saison_gr == 1 else 2), meaning: '1 winter, 2 between seasons, 3 summer. The page prints season 2 and 4 where only 2 or 4 can be meant: see the reading season-two-and-four in shutter-closing' }
+  operation: { unit: '1', basis: 'The groups of rows of Figures 35 to 40-3, numbered here.', is: "1 if management == 'automatic' else (2 if drive == 'by-hand' else 3)", meaning: '1 automatic, 2 moved by hand, 3 moved with a motor. With automatic management these are the rows for windows where someone overrules the control, called dérogation in Figures 56 and 57' }
+  Etp_b: { unit: lx, eq: '176', page: 187, is: b_ecl_b * Etp_ev, meaning: 'light on the window itself. Printed Etp**' }
+  Ecl2_occ1: { unit: lx, eq: '198', page: '214, 215', is: "M_Ecl2_occ1_sv[family, saison_GPM] if protection == 'venetian-blind' else M_Ecl2_occ1[protection, family, operation, saison_GPM]", meaning: 'light on the window from which the screen is fully closed' }
+  hot_yesterday: { unit: '1', basis: 'The condition Topj-1max ≥ Topj-1lim_manu of Eq. 201, p. 216, named here.', is: 1 if Topj_1_max >= Topj_1lim_manu else 0, meaning: 1 if the day before was hot }
+  hot_D: { unit: '1', basis: 'The two conditions of Eq. 201, p. 216, named here.', is: "1 if calculation == 'Th-D' and is_confort_adaptatif == 1 and hot_yesterday == 1 else 0", meaning: '1 in the summer comfort calculation, in the adaptive comfort period, after a hot day' }
+  Is_PM2_active: { unit: '1', eq: '201', page: 216, is: "0 if second_protection == 'absent' or hot_D == 1 else 1", meaning: 1 if the screen is there and in use }
+  counts: { unit: '1', basis: 'See the reading switched-off-screen.', is: Is_PM2_active, meaning: 1 if Eqs. 198 and 199 apply and not Eq. 200 }
+  Rprot2:
+    unit: '1'
+    eq: '198, 199, 200'
+    page: '214, 215'
+    is: 0 if counts == 0 or i_occ_zone == 0 else (1 if Etp_b >= Ecl2_occ1 else Rprot2_occ0 + (1 - Rprot2_occ0) * Etp_b / Ecl2_occ1)
+    meaning: 'how far the screen is closed, as a share of what the first protection leaves bare in the share partGPM: 0 open, 1 closed. Table 33 (p. 183) calls it a share of the window'
+
+outputs: [Rprot2]
+
+readings:
+  switched-off-screen:
+    kind: gap
+    question: What does a screen do that Eq. 201 has switched off?
+    where: Eq. 201 and the paragraph above it, p. 216, against Eqs. 198 to 200, pp. 214 and 215
+    options:
+      open:
+        says: It counts as absent, so Rprot2 is 0. Is_PM2_active takes the place of PM2 in Eqs. 198 to 200.
+      as-printed:
+        says: It closes with the light as before. Eqs. 198 to 200 test PM2, and no equation uses Is_PM2_active.
+        sets:
+          counts: "0 if second_protection == 'absent' else 1"
+    chosen: open
+    because: >
+      The text calls the screen switched off (désactivée). Eqs. 203 and 204 print Rprot2,b = 0 after a hot day for a shutter and a roller blind.
+      shutter-closing has the matching reading second-protection-switched-off.
+    in_2012: No screen is switched off after a hot day. Eq. 382 (p. 287) sets Rprot2 to 0 in the whole summer comfort calculation (Th-E), because the first protection is then closed.
+    status: No official answer known.
+  venetian-blind-after-a-hot-day:
+    kind: contradiction
+    question: Is the screen behind a venetian blind also switched off in the summer comfort calculation, and when?
+    where: Eq. 201, p. 216, against Eqs. 203 to 205, pp. 216 and 217
+    options:
+      after-a-hot-day:
+        says: After a hot day, as with the other two protections. Eq. 201 names no kind of protection.
+      never:
+        says: Never. Eq. 205, for venetian blinds, does not print Rprot2,b = 0 as Eqs. 203 and 204 do.
+        sets:
+          Is_PM2_active: "0 if second_protection == 'absent' or (hot_D == 1 and protection != 'venetian-blind') else 1"
+      whole-period:
+        says: On every day of the adaptive comfort period. Eq. 205 prints no condition on the temperature.
+        sets:
+          Is_PM2_active: "0 if second_protection == 'absent' or hot_D == 1 or (protection == 'venetian-blind' and calculation == 'Th-D' and is_confort_adaptatif == 1) else 1"
+    chosen: after-a-hot-day
+    because: >
+      Eq. 201 is the only equation that says when the screen is in use. It tests the temperature and prints one name for the limit, without the ending for a shutter or a roller blind,
+      and the text above it gives that limit as 26.5 °C. Eq. 205 is silent about the screen. For the blind itself venetian-blinds takes every day of the period, because
+      Eq. 205 has no temperature. That equation is about the ratio of the blind.
+    in_2012: Eq. 382 (p. 287) sets Rprot2 to 0 for every kind of protection, in the whole summer comfort calculation.
+    status: No official answer known.
+  exactly-at-the-temperature-limit:
+    kind: contradiction
+    question: Was a day hot if its highest temperature was exactly 26.5 °C?
+    where: The first paragraph of p. 216 and Figure 32, p. 194, against Eq. 201, p. 216
+    options:
+      hot:
+        says: Yes. The equation prints ≥.
+      not-hot:
+        says: No. The text says above the limit.
+        sets:
+          hot_yesterday: 1 if Topj_1_max > Topj_1lim_manu else 0
+    chosen: hot
+    because: Eqs. 201, 203 and 204 and Figures 35 to 40-3 (pp. 197 to 202) all count the limit as hot. Figure 32 prints < in both summer rows and leaves the case open. shutter-closing has the same reading.
+    in_2012: The rule is new. In 2012 the screen has no effect in summer comfort (Eq. 382, p. 287).
+    status: No official answer known.
+  energy-calculations-after-a-hot-day:
+    kind: gap
+    question: Does Eq. 201 also switch the screen off in the calculations of needs and of energy use?
+    where: Eq. 201, p. 216, which does not name a calculation, against the heading of §5.9.3.6 and Table 33, p. 180
+    options:
+      summer-comfort-only:
+        says: No. Eq. 201 stands in the section for summer comfort (Th-D).
+      every-calculation:
+        says: Yes, in the adaptive comfort period after a hot day.
+        sets:
+          hot_D: 1 if is_confort_adaptatif == 1 and hot_yesterday == 1 else 0
+    chosen: summer-comfort-only
+    because: >
+      §5.9.3.5, the section for the needs and the energy use, has Eqs. 198 to 200 and no such rule. Page 216 gives as the reason that the screen has no part in
+      the comfort calculated in this mode, and Table 33 describes the period as one of Th-D.
+    in_2012: The rule of 2012 (Eq. 382, p. 287) also stands in the section for summer comfort only.
+    status: No official answer known.
+  hot-days-outside-the-cooling-season:
+    kind: gap
+    question: Does a hot day also switch the screen off when the group is not in its cooling season?
+    where: Eq. 201, p. 216, against the note under Eq. 175, p. 187
+    options:
+      any-season:
+        says: Yes. Eq. 201 tests the adaptive comfort period and the day before.
+      cooling-season:
+        says: No. Page 187 says that the temperature of the day before is used in summer only.
+        sets:
+          hot_D: "1 if calculation == 'Th-D' and is_confort_adaptatif == 1 and hot_yesterday == 1 and saison_GPM == 3 else 0"
+    chosen: any-season
+    because: >
+      Eq. 201 prints two conditions and no season of the group. Page 216 calls the period itself a season. shutter-closing and venetian-blinds take the same for Table 34.
+      With the seasons of season-of-the-day the options seldom differ: a group enters its cooling season on the first day of the period at the latest, at 9 h, if the period starts by day 245.
+    in_2012: Eq. 382 (p. 287) names no season either.
+    status: No official answer known.
+  screen-at-night:
+    kind: gap
+    question: Is the screen also closed by light that reaches the window at night?
+    where: Figures 56 to 58, p. 215, headed "jour", against Eq. 198, p. 214
+    options:
+      light-only:
+        says: Yes. Eq. 198 tests the light and not the hour. In the dark it gives 0 by itself.
+      open-at-night:
+        says: No. The caller sets Rprot2 to 0 when Jour is 0.
+        effect: elsewhere
+        in: caller
+    chosen: light-only
+    because: >
+      The equation is complete without the hour. For protections moved by people, night in occupied rooms is when no light reaches the window (Eq. 183, p. 192), so the two options agree.
+      They differ only where the clock of an automatic control calls an hour with light night.
+      Figures 33 and 41 to 43-3 (pp. 194, 203 and 204) put the limits of a venetian blind in a column of their own, outside day and night.
+    in_2012: The same equation and figures (pp. 285 and 286).
+    status: No official answer known. No effect without an automatic control with a clock.
+  several-buffer-spaces:
+    kind: gap
+    question: Which reduction of the light holds for a window that several buffer spaces touch?
+    where: Eq. 176, p. 187, with Table 33, p. 180, and Table 20, p. 129
+    options:
+      one-space:
+        says: The method treats a window as lying behind one space at most. Give the value of that space.
+      product:
+        says: The light passes through all of them. The caller gives the product of their values. The formulas stay the same.
+        effect: elsewhere
+        in: caller
+    chosen: one-space
+    because: Eq. 176 has one value for the window. shutter-closing has the same reading, with the pages for and against.
+    in_2012: The same. Eq. 354 (p. 257) has one value, and the table on p. 250 one for each space.
+    status: No official answer known. No effect with one buffer space or none.
+
+domain:
+  - { require: is_confort_adaptatif == 0 or is_confort_adaptatif == 1, because: it is a yes or no }
+  - { require: Saison_gr == 1 or Saison_gr == 2 or Saison_gr == 3 or Saison_gr == 4, because: 'Table 33 (p. 180) has four seasons' }
+  - { require: i_occ_zone == 0 or i_occ_zone == 1, because: it is a yes or no }
+  - { require: Etp_ev >= 0, because: light cannot be negative }
+  - { require: b_ecl_b >= 0, because: 'it multiplies light. Eq. 113 (p. 124) gives 0 behind a buffer space that is not a sunspace, and the window is then always in the dark' }
+
+properties:
+  - name: the result is a share between 0 and 1
+    true: 0 <= Rprot2 and Rprot2 <= 1
+  - name: without a screen, or without people, nothing is closed
+    when: "second_protection == 'absent' or i_occ_zone == 0"
+    true: Rprot2 == 0
+  - name: in the dark the screen is open
+    when: Etp_ev * b_ecl_b == 0
+    true: Rprot2 == 0
+  - name: in occupied rooms of the energy calculations the screen closes evenly up to the limit
+    when: "second_protection == 'present' and i_occ_zone == 1 and calculation != 'Th-D' and Etp_ev * b_ecl_b < Ecl2_occ1"
+    zero: Rprot2 * Ecl2_occ1 - Etp_ev * b_ecl_b
+  - name: light from the limit on closes every screen that is in use
+    when: "second_protection == 'present' and i_occ_zone == 1 and calculation != 'Th-D' and Etp_ev * b_ecl_b >= Ecl2_occ1"
+    true: Rprot2 == 1
+  - name: more light never opens it
+    rises: { by: '1000', of: [Etp_ev], outputs: [Rprot2] }
+  - name: outside the summer comfort calculation the day before changes nothing
+    when: "calculation != 'Th-D'"
+    shift: { by: '5', of: [Topj_1_max], outputs: [] }
+
+accuracy:
+  absolute: '1e-9'
+  basis: >
+    One division by a limit of at least 20000 lx. The result does not jump at the limit for the light, where Eq. 198 reaches 1. It can jump only
+    where the temperature of the day before is exactly at its limit.

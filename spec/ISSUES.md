@@ -7,8 +7,8 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 253 |
-| Contradictions | Two places in the text disagree | 885 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1224 |
+| Contradictions | Two places in the text disagree | 887 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1229 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 543 |
 
 ## Errors
@@ -9473,6 +9473,29 @@ Status: No official answer known.
 - `occupied-by-day-only`: No. The paragraph says that only the values Rprot0 change.
 
 In 2012: The method has no such table.
+
+Status: No official answer known.
+
+### Is the screen behind a venetian blind also switched off in the summer comfort calculation, and when?
+
+[How far the inside screen against glare is closed](components/glare-protection-of-a-window.yaml), `venetian-blind-after-a-hot-day` · Eq. 201, p. 216, against Eqs. 203 to 205, pp. 216 and 217
+
+- `after-a-hot-day` **(chosen)**: After a hot day, as with the other two protections. Eq. 201 names no kind of protection.
+- `never`: Never. Eq. 205, for venetian blinds, does not print Rprot2,b = 0 as Eqs. 203 and 204 do.
+- `whole-period`: On every day of the adaptive comfort period. Eq. 205 prints no condition on the temperature.
+
+In 2012: Eq. 382 (p. 287) sets Rprot2 to 0 for every kind of protection, in the whole summer comfort calculation.
+
+Status: No official answer known.
+
+### Was a day hot if its highest temperature was exactly 26.5 °C?
+
+[How far the inside screen against glare is closed](components/glare-protection-of-a-window.yaml), `exactly-at-the-temperature-limit` · The first paragraph of p. 216 and Figure 32, p. 194, against Eq. 201, p. 216
+
+- `hot` **(chosen)**: Yes. The equation prints ≥.
+- `not-hot`: No. The text says above the limit.
+
+In 2012: The rule is new. In 2012 the screen has no effect in summer comfort (Eq. 382, p. 287).
 
 Status: No official answer known.
 
@@ -20829,6 +20852,61 @@ Status: No official answer known.
 In 2012: Figure 29, p. 266, has another list, numbered up to 38 with gaps, and speaks of 34 uses.
 
 Status: No official answer known.
+
+### What does a screen do that Eq. 201 has switched off?
+
+[How far the inside screen against glare is closed](components/glare-protection-of-a-window.yaml), `switched-off-screen` · Eq. 201 and the paragraph above it, p. 216, against Eqs. 198 to 200, pp. 214 and 215
+
+- `open` **(chosen)**: It counts as absent, so Rprot2 is 0. Is_PM2_active takes the place of PM2 in Eqs. 198 to 200.
+- `as-printed`: It closes with the light as before. Eqs. 198 to 200 test PM2, and no equation uses Is_PM2_active.
+
+In 2012: No screen is switched off after a hot day. Eq. 382 (p. 287) sets Rprot2 to 0 in the whole summer comfort calculation (Th-E), because the first protection is then closed.
+
+Status: No official answer known.
+
+### Does Eq. 201 also switch the screen off in the calculations of needs and of energy use?
+
+[How far the inside screen against glare is closed](components/glare-protection-of-a-window.yaml), `energy-calculations-after-a-hot-day` · Eq. 201, p. 216, which does not name a calculation, against the heading of §5.9.3.6 and Table 33, p. 180
+
+- `summer-comfort-only` **(chosen)**: No. Eq. 201 stands in the section for summer comfort (Th-D).
+- `every-calculation`: Yes, in the adaptive comfort period after a hot day.
+
+In 2012: The rule of 2012 (Eq. 382, p. 287) also stands in the section for summer comfort only.
+
+Status: No official answer known.
+
+### Does a hot day also switch the screen off when the group is not in its cooling season?
+
+[How far the inside screen against glare is closed](components/glare-protection-of-a-window.yaml), `hot-days-outside-the-cooling-season` · Eq. 201, p. 216, against the note under Eq. 175, p. 187
+
+- `any-season` **(chosen)**: Yes. Eq. 201 tests the adaptive comfort period and the day before.
+- `cooling-season`: No. Page 187 says that the temperature of the day before is used in summer only.
+
+In 2012: Eq. 382 (p. 287) names no season either.
+
+Status: No official answer known.
+
+### Is the screen also closed by light that reaches the window at night?
+
+[How far the inside screen against glare is closed](components/glare-protection-of-a-window.yaml), `screen-at-night` · Figures 56 to 58, p. 215, headed "jour", against Eq. 198, p. 214
+
+- `light-only` **(chosen)**: Yes. Eq. 198 tests the light and not the hour. In the dark it gives 0 by itself.
+- `open-at-night`: No. The caller sets Rprot2 to 0 when Jour is 0.
+
+In 2012: The same equation and figures (pp. 285 and 286).
+
+Status: No official answer known. No effect without an automatic control with a clock.
+
+### Which reduction of the light holds for a window that several buffer spaces touch?
+
+[How far the inside screen against glare is closed](components/glare-protection-of-a-window.yaml), `several-buffer-spaces` · Eq. 176, p. 187, with Table 33, p. 180, and Table 20, p. 129
+
+- `one-space` **(chosen)**: The method treats a window as lying behind one space at most. Give the value of that space.
+- `product`: The light passes through all of them. The caller gives the product of their values. The formulas stay the same.
+
+In 2012: The same. Eq. 354 (p. 257) has one value, and the table on p. 250 one for each space.
+
+Status: No official answer known. No effect with one buffer space or none.
 
 ### Are the loads of a measured curve the power taken in or the power given, divided by the nominal power?
 

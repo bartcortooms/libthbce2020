@@ -23,7 +23,7 @@ The text gives this order nowhere as a whole. It follows from what each calculat
 3. **The people.** zone-schedules, occupancy-for-shutters and occupants-and-internal-gains.
 4. **The weather.** outdoor-climate. In the first hour of a day in UTC also running-mean-outdoor-temperature, from the 24 hours of the day before. Then yesterdays-highest-temperature.
 5. **Every wall, thermal bridge and window.** sun-and-sky-on-a-surface, shading-by-horizon, shading-by-masks. Then opaque-walls and thermal-bridges.
-6. **Every window.** shutter-closing, window-heat-and-light, window-opening. Then all windows together: window-airflow, group-windows and artificial-lighting.
+6. **Every window.** shutter-closing, glare-protection-of-a-window if it has a screen against glare, window-heat-and-light, window-opening. Then all windows together: window-airflow, group-windows and artificial-lighting.
 7. **The air.** bbio-ventilation-flows, bbio-ventilation, zone-air-balance, air-entering-a-group. In the first hour also zone-wind-leaks, before zone-air-balance.
 
    air-entering-a-group gets four flows in this house. `hall` and `group` are left out, because a zone with one group has no hall (reading `imaginary-hall` of zone-air-balance). Its `q_m_hall` is then 0 but for rounding.

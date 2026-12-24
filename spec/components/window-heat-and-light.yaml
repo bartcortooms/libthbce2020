@@ -72,7 +72,7 @@ inputs:
   Rprot1_partGPM: { unit: '1', from: [shutter-closing, venetian-blinds], take: one, meaning: 'closing ratio of the first protection in that share: 0 open, 1 closed (sheet 5.9). For a venetian blind from venetian-blinds' }
   Rprot1_1_partGPM: { unit: '1', from: [shutter-closing, venetian-blinds], take: one, meaning: 'closing ratio of the first protection in the other share, 1 − partGPM (sheet 5.9). For a venetian blind from venetian-blinds' }
   second_protection: { unit: choice, one_of: [absent, present], meaning: 'whether the window has a second protection, against glare. Printed as PM2. See the reading second-protection-without-a-first' }
-  Rprot2: { unit: '1', meaning: 'closing ratio of the second protection, as a share of what the first one leaves bare within partGPM (Eq. 198, p. 214). No effect without a second protection' }
+  Rprot2: { unit: '1', from: glare-protection-of-a-window, meaning: 'closing ratio of the second protection, as a share of what the first one leaves bare within partGPM (Eq. 198, p. 214). No effect without a second protection: 0' }
   Drp_b: { unit: W/m**2, from: shading-by-masks.Drp_ev, meaning: direct solar irradiance on the window after shading (Drp* of the near-environment sheet) }
   Dfp_b: { unit: W/m**2, from: shading-by-masks.Dfp_ev, meaning: diffuse solar irradiance on the window after shading (Dfp*) }
   Rrp_b: { unit: W/m**2, from: shading-by-masks.Rrp_ev, meaning: ground-reflected solar irradiance on the window after shading (Rrp*) }

@@ -15,10 +15,6 @@
   159: { page: 155, kind: missing, prints: 'Air handling unit with variable flow: q_m,spec_repris = - q_m,spec_souffle', note: 'Air handling units with a variable flow or recirculation, only in buildings other than homes' }
   166: { page: 156, kind: repeats, of: 154, compare: identical }
 
-'5.9':
-  198: { page: 214, kind: missing, prints: 'Room in use, second protection: if Etp** < Ecl2_occ1, Rprot2 = Rprot2_occ0 + (1 - Rprot2_occ0) x Etp** / Ecl2_occ1, else 1. Rprot2_occ0 = 0. Ecl2_occ1 comes from matrices by kind of first protection', note: 'A protection against glare inside the room, behind a shutter or blind. A home can have one. It changes the daylight and so the light used. Figures 56 to 58 (pp. 214 and 215) leave cells empty, so not all limits are on the page. window-heat-and-light takes Rprot2 as an input' }
-  199: { page: 215, kind: missing, prints: 'Room not in use: Rprot2 = 0', note: 'Belongs to Eq. 198. It changes nothing: an empty room does not use the second protection' }
-
 '5.10':
   216: { page: 238, kind: setting, in: window-factors.Sw1_ap_bc, prints: 'Default: Sw_ap-c = Sw_ap-e, each the sum of its three parts' }
   217: { page: 238, kind: repeats, of: 214, compare: names }
