@@ -57,6 +57,8 @@ Dotted terms open a short definition in place. **Glossaire · Glossary** in the 
 
 **One scale.** The bands and the colour of the house keep one scale for the winter, the summer and one season alone, so their thickness can be compared. A single month would be a thread on it. The twelve months share a wider scale, and the picture says how many times wider. Days you choose have the scale of the months when they are at most 31 and hold no more than the fullest month, and otherwise that of a season. When they hold more than a season the bands are drawn thinner, and the picture says by how much. Heating is the same red in Bbio and Cep. Orange is heat that is too much.
 
+**What a change moved.** After a change, a dashed outline shows how wide each band of the heat balance and of the energy picture was before, where the difference is at least 3 pixels. A smaller one is only written beside its name. The outline and the band have one scale and one middle, so the gap between them is the change.
+
 **Hours too hot in which nothing is counted.** Bbio counts a need for cooling only in the cooling season of the method, and keeps the windows shut outside it. In a warm autumn the example house can stand at 37 °C with no need. The page says so for the year, the three days and the hour, and draws these hours above the limit in orange. It reads them from the hour: the temperature is above the cooling setpoint and cooling is not authorised. This is an open point of [validation](validation.md).
 
 **A felt temperature below the air and the walls.** While the heating runs, the method takes up to about 2 °C off the felt temperature, because a heater does not warm a room evenly or steadily. The hour of DH says by how much. These winter hours do not count for DH.

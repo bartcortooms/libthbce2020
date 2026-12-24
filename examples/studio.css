@@ -221,6 +221,9 @@ svg .change { fill: var(--accent); font-weight: 600; }
 .flow.lit .name { opacity: .45; } .flow.lit .name.on { opacity: 1; }
 .symbolPart { outline: none; } .symbolPart .outline { fill: var(--element-colour); stroke: rgb(23 32 43 / .75); stroke-width: 1.1; stroke-linejoin: round; } .symbolPart .reach { fill: none; stroke: transparent; stroke-width: 14; pointer-events: all; } .symbolPart:is(.on, :focus-visible) .outline { stroke: var(--accent); stroke-width: 2.4; }
 .legend .diagram { color: var(--soft); }
+/* How wide a band was before a change: a thin line and no colour, so that the present one keeps the picture. */
+.former { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 2.5; opacity: .62; pointer-events: none; } .flow.lit .former { opacity: .2; } .flow.lit .former.on { opacity: .8; }
+.formerKey { display: flex; align-items: center; gap: 7px; color: var(--soft); white-space: nowrap; } .formerKey i { width: 20px; height: 8px; border: dashed var(--ink); border-width: 1px 0; opacity: .7; }
 .thread { stroke: var(--paper); stroke-width: 1; } .thread:hover { filter: brightness(.94); }
 .machine { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; }
 .machineName { font-weight: 600; }

@@ -3,6 +3,7 @@ import { h, s, tooltip } from './dom.ts'
 import { L, n } from './i18n.ts'
 import { palette } from './color.ts'
 import { carriers, useNames, maker } from './energy.ts'
+import { formerSize } from './flow.ts'
 import { spread, text } from './tools.ts'
 import { phone, roomFor, within } from './screen.ts'
 import type { Flows } from './energy.ts'
@@ -12,7 +13,7 @@ import type { Carrier, EnergyRun, Use } from './types.ts'
 /** Where the left column comes from: what is bought, the panels and the outside air. */
 type Source = Carrier | 'air'
 /** A band on its way to the machine that makes heat, straight to a use, or away to what Cep does not count. */
-type Part = [goal: 'machine' | 'away' | Use, value: number, colour: Colour, name: string]
+type Part = [goal: 'machine' | 'away' | Use, value: number, colour: Colour, name: string, was?: number | undefined]
 interface Origin {
   id: Source
   value: number
@@ -78,6 +79,12 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
   const upright = short ? { a: 52, m0: 146, m1: 190, b: 284 } : { a: 52, m0: 158, m1: 202, b: 308 },
     A = narrow ? upright : { a: start, m0: centre - half, m1: centre + half, b: end },
     t = 9
+  const shape = (a0: number, c0: number, a1: number, c1: number, w: number) => {
+    const m = (a0 + a1) / 2
+    return `M${pt(a0, c0)}C${pt(m, c0)} ${pt(m, c1)} ${pt(a1, c1)}L${pt(a1, c1 + w)}C${pt(m, c1 + w)} ${pt(m, c0 + w)} ${pt(a0, c0 + w)}Z`
+  }
+  /** How wide the bands were in the starting house, where that is clearly another width. They lie over all of them. */
+  const formers: SVGElement[] = []
   const stream = (
     a0: number,
     c0: number,
@@ -86,15 +93,21 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
     w: number,
     colour: Colour,
     name: string,
-    value: number
+    value: number,
+    was?: number
   ) => {
+    // One hour moves with the hours before it: its numbers say the change.
+    const former = formerSize(w, was === undefined || f.hourly ? undefined : was * k)
+    if (former) {
+      const by = (w - former) / 2
+      formers.push(s('path.former', { d: shape(a0, c0 + by, a1, c1 + by, former) }))
+    }
     if (w < 0.2) return
-    const m = (a0 + a1) / 2,
-      node = s('path.thread', {
-        'data-part': colour,
-        fill: palette[colour],
-        d: `M${pt(a0, c0)}C${pt(m, c0)} ${pt(m, c1)} ${pt(a1, c1)}L${pt(a1, c1 + w)}C${pt(m, c1 + w)} ${pt(m, c0 + w)} ${pt(a0, c0 + w)}Z`
-      })
+    const node = s('path.thread', {
+      'data-part': colour,
+      fill: palette[colour],
+      d: shape(a0, c0, a1, c1, w)
+    })
     node.addEventListener('pointermove', event => tooltip(event, h('div', h('b', name), h('div', show(value)))))
     node.addEventListener('pointerleave', event => tooltip(event))
     svg.append(node)
@@ -119,8 +132,9 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
     sources.push({
       id: 'air',
       value: f.air,
-      parts: [['machine', f.air, 'from-air-pale', L('Chaleur prise à l’air', 'Heat taken from the air')]]
-    } as Origin)
+      c: 0,
+      parts: [['machine', f.air, 'from-air-pale', L('Chaleur prise à l’air', 'Heat taken from the air'), before?.air]]
+    })
   for (const carrier of ['gas', 'wood', 'sun', 'grid'] as const) {
     const from = f.from[carrier],
       extra = carrier === 'sun' ? surplus(f) : 0,
@@ -134,9 +148,16 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
           'machine',
           from[use],
           inks[use],
-          names[carrier] + ' · ' + fed[use].toLowerCase()
+          names[carrier] + ' · ' + fed[use].toLowerCase(),
+          before?.from[carrier][use]
         ]),
-        ...direct.map((use): Part => [use, from[use], inks[use], names[carrier] + ' · ' + fed[use].toLowerCase()]),
+        ...direct.map((use): Part => [
+          use,
+          from[use],
+          inks[use],
+          names[carrier] + ' · ' + fed[use].toLowerCase(),
+          before?.from[carrier][use]
+        ]),
         [
           'away',
           extra,
@@ -244,13 +265,13 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
   const leave = Object.fromEntries(outs.map(item => [item.id, item.at - item.w / 2])) as Record<Part[0], number>
   for (const item of sources) {
     let from = item.c
-    for (const [goal, value, colour, name] of item.parts) {
+    for (const [goal, value, colour, name, was] of item.parts) {
       const w = value * k
       if (goal === 'machine') {
-        stream(A.a + t, from, A.m0, enter, w, colour, name, value)
+        stream(A.a + t, from, A.m0, enter, w, colour, name, value, was)
         enter += w
       } else if (leave[goal] !== undefined) {
-        stream(A.a + t, from, A.b, leave[goal], w, colour, name, value)
+        stream(A.a + t, from, A.b, leave[goal], w, colour, name, value, was)
         leave[goal] += w
       }
       from += w
@@ -262,13 +283,25 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
       ({ air: 'from-air', grid: 'from-grid', sun: 'from-sun', gas: 'from-gas', wood: 'from-wood' } as const)[item.id]
     )
   }
+  const wasOut = before && {
+    rooms: before.given - before.pipes,
+    pipes: before.pipes,
+    taps: before.water - before.tank,
+    tank: before.tank,
+    spent: before.spent,
+    cooling: before.used.cooling,
+    light: before.used.light,
+    fans: before.used.fans,
+    away: surplus(before)
+  }
   let exit = machineAt + mouth
   for (const item of outs)
     if (!(direct as readonly string[]).includes(item.id) && item.id !== 'away') {
-      stream(A.m1, exit, A.b, item.at - item.w / 2, item.w, item.colour, item.name, item.value)
+      stream(A.m1, exit, A.b, item.at - item.w / 2, item.w, item.colour, item.name, item.value, wasOut?.[item.id])
       exit += item.w
     }
   svg.append(
+    ...formers,
     s(
       'rect.machine',
       narrow
@@ -332,17 +365,6 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
       changed(item.value, wasOf(item.id)),
       narrow ? 'middle' : 'end'
     )
-  const wasOut = before && {
-    rooms: before.given - before.pipes,
-    pipes: before.pipes,
-    taps: before.water - before.tank,
-    tank: before.tank,
-    spent: before.spent,
-    cooling: before.used.cooling,
-    light: before.used.light,
-    fans: before.used.fans,
-    away: surplus(before)
-  }
   for (const item of outs) {
     if (narrow) {
       if (item.id !== 'pipes')

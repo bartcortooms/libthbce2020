@@ -131,6 +131,9 @@ function largestWords(run: NeedRun, part: Part, when: string) {
   ]
 }
 
+/** What the thin outlines are, for a picture that has some. */
+const formerKey = () => h('span.formerKey', h('i'), L('Contour : largeur avant', 'Outline: width before'))
+
 export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: boolean, W: number) {
   const { period } = state,
     whole = period === 'year',
@@ -206,6 +209,7 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
               h('i', { style: { background: gradient(heat) } }),
               h('span', n(darkest, 0) + ' kWh/m²')
             ),
+        drawing.moved() ? formerKey() : null,
         drawing.hasPlan()
           ? h(
               'span.turnHint',
@@ -383,6 +387,27 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narr
         ` Its panels produce ${k(f.pv.produced)} kWh: ${k(f.pv.counted!)} serve these uses, ${k(f.pv.others!)} other appliances, ${k(f.pv.exported)} go to the [[pv|grid]].`
       )
     : ''
+  const svg = energyPicture({
+      W: narrow ? Math.min(560, W) : W,
+      run,
+      flows: f,
+      // The year, its seasons and the two houses share one scale.
+      full: most / wider,
+      before: before && read(before),
+      narrow
+    }),
+    notes = [
+      svg.querySelector('.former') ? formerKey() : null,
+      wider > 1
+        ? h(
+            'span.turnHint',
+            L(
+              `Jusqu’à un mois, bandes ${wider} fois plus larges que pour l’année.`,
+              `Up to a month, bands ${wider} times wider than for the year.`
+            )
+          )
+        : null
+    ].filter(note => note !== null)
   return [
     head(
       L('Ce qui est acheté, ce qui devient chaleur', 'What is bought, what becomes heat'),
@@ -394,27 +419,7 @@ export function yearOfEnergy(run: EnergyRun, before: EnergyRun | undefined, narr
         second +
         third
     ),
-    h(
-      'div.frame',
-      energyPicture({
-        W: narrow ? Math.min(560, W) : W,
-        run,
-        flows: f,
-        // The year, its seasons and the two houses share one scale.
-        full: most / wider,
-        before: before && read(before),
-        narrow
-      }),
-      wider > 1
-        ? h(
-            'p.legend.ofMonth',
-            L(
-              `Jusqu’à un mois, bandes ${wider} fois plus larges que pour l’année.`,
-              `Up to a month, bands ${wider} times wider than for the year.`
-            )
-          )
-        : null
-    ),
+    h('div.frame', svg, notes.length ? h('div.legend' + (wider > 1 ? '.ofMonth' : ''), notes) : null),
     total(run, before)
   ]
 }
