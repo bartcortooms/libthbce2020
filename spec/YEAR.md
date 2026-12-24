@@ -16,7 +16,7 @@ The last line gives the same year with another option of a reading, and the diff
 
 ## One hour
 
-The text gives this order nowhere as a whole. It follows from what each calculation needs, and from the `from` of its inputs. Whatever would make a circle takes a value of the hour before.
+The text gives this order nowhere as a whole. It follows from what each calculation needs, and from the `from` of its inputs. Whatever would make a circle takes a value of the hour before. [`year/order.yaml`](year/order.yaml) holds the same order for a program, see [the order as data](#the-order-as-data).
 
 1. **The clock.** legal-time gives the day, the legal hour and the place in the timetables.
 2. **At 9 h legal time only,** before the hour that starts then: the seasons, see below.
@@ -73,6 +73,8 @@ Windows, fans, leaks and water all want the values from the end of the hour befo
 
 The air starts warmer than the mass. No component explains why, because the two numbers come from two sheets.
 
+The link of `theta_op_1` and `theta_op_2` goes to `theta` of heating-and-cooling-need, in every calculation. In the Bbio that is `theta_op_end` of the run `real-power`, because the conventional emitter has no variations. With equipment it is not: take `theta`, its element for `theta_op_end` and not the one for the mean.
+
 ## Once a day
 
 **In the first hour of a day in UTC** the running mean takes the 24 values `T_e` of the day before and the running mean of that day. On day 1 it is 0 (reading `first-hour-or-first-day` of running-mean-outdoor-temperature). It holds for 24 hours. The highest temperature of the day changes hands at the same moment, inside yesterdays-highest-temperature.
@@ -117,7 +119,7 @@ The parts of `house.json`:
 | `bbio` | What the Bbio fixes |
 | `without_effect` | Values that a component wants although nothing here uses them. Any other admissible value gives the same result in this house |
 
-[`given.json`](year/given.json) lists the inputs that neither a link nor these files give, for this year and those below, each with its value or the rule for it.
+[`given.json`](year/given.json) lists the inputs that neither a link nor these files give, for this year and those below, each with its value or the rule for it. **No year can be joined without it.** [Which value counts](#which-value-counts) says what to do when a value stands in several places.
 
 - **Overhang.** Only the south window has one, 0.5 m deep and level with the top of the window (`d_hp` = 0). It does not shade the south wall or a thermal bridge. That is a choice for this house and not a rule.
 - **Thermal bridges** are vertical (`beta` = 90), also those of the roof and the floor.
@@ -165,6 +167,8 @@ season-dates keeps only the last change of each kind, so days 112 and 126 are in
 These limits suit a program in double precision that finds the pressure of zone-air-balance to 1e-9 Pa. We added a random error of up to 1e-9 to every result of every component, three times: the Bbio moved by at most 3e-7 points and the needs of a day by 6e-5 W.
 
 **A program that uses the whole accuracy of each component is not close enough for a year.** With errors that large (1e-9 almost everywhere, but 1e-6 in zone-air-balance) single summer hours differed by up to 2 K, the Bbio by up to 0.008 points, and in two of four trials the season dates changed. The needs of a day from its given state moved by up to 0.03 W.
+
+**Before the totals, compare the counts.** [`checks.json`](year/checks.json) has about twenty numbers for each year: hours of heating, of cooling and of open windows, hours of a restart, heat asked, given and owed, starts of a tank, and what goes into a tank and comes out. A wrong source seldom stops a program. The total stays plausible and every balance closes, but one of these numbers moves. An outsider's first year of `cooled` was 0.60 too high, and only such counts showed it. Two programs written apart from each other give all of them.
 
 ### How far to trust it
 
@@ -215,7 +219,7 @@ This part and the next say only what differs from the Bbio above. The formulas, 
 | Step | Components, in this order |
 | --- | --- |
 | First hour of a day in UTC, after the clock | season-of-a-generation for each of the two generations, then running-season-of-a-group. They take the decision that holds then, so that of 9 h the day before |
-| 9 h legal time | The seasons, with `calculation` Th-C and `i_clim` 0. season-day-totals takes `Q_req_gen_ch` of demand-of-a-group-on-the-generators. In the list of days, `Aut_ch_eff` of the day that opened at 9 h on day j − 1 is the value set in the first hour in UTC of day j − 1. A decision of 9 h reaches the radiators in the first hour of the next day in UTC |
+| 9 h legal time | The seasons, with `calculation` Th-C and `i_clim` 0, or 1 in `cooled` below. season-day-totals takes `Q_req_gen_ch` of demand-of-a-group-on-the-generators. In the list of days, `Aut_ch_eff` of the day that opened at 9 h on day j − 1 is the value set in the first hour in UTC of day j − 1. A decision of 9 h reaches the radiators in the first hour of the next day in UTC |
 | 7. The air | extract-ventilation-of-a-dwelling in place of the two components of the Bbio. In air-entering-a-group `inlets` now carries air, and there is no `system` |
 | 8. The temperatures | group-exchanges, restart-of-heating, the three trial runs, comfort-gaps, heating-and-cooling-need, the run `real-power` |
 | 9. The water in the air | water-balance-of-a-group, then extract-fan |
@@ -286,15 +290,15 @@ Two things look wrong and are not faults of a program:
 
 Cep,nr is the Cep in the first four. In `stove` it is 51.188, because it leaves out the wood.
 
-**A link goes before a value in a house file.** `house-cep.json` gives 0 for what its house does not have, and in another home a component may calculate it. The value then counts only in the runs that no link serves. `given_by_a_link` in the four files lists the values that no longer count, and `run.sh` checks the list. With 0 for the heat of the fans in `phi_vent_loc_vc` the Cep of `cooled` would be 0.66 higher.
+**A link goes before a value in a house file,** as [everywhere](#which-value-counts). `house-cep.json` gives 0 for what its house does not have, and in another home a component may calculate it. The value then counts only in the runs that no link serves. `given_by_a_link` in the four files lists the values that no longer count, and `run.sh` checks the list. With 0 for the heat of the fans in `phi_vent_loc_vc` the Cep of `cooled` would be 0.66 higher.
 
-**Arrangements.** `arrangements` in the house files lists the words of `only_with` ([FORMAT.md](FORMAT.md#links)) that are true of the house, of each generation and of the heater of the tank. A link whose word is not there is not followed, and the value comes from `not_there`. So recovered-losses takes no `phi_dec_vc_sto` here, although tank-totals calculates it: that is for tanks in the homes, and these losses are in `phi_vc_tot` already. Counted twice, they would give `buffer` a DH of 522.97 and a Cep of 90.003, not 496.60 and 91.800. In `flats` the two heat pumps have a list each, `heating` and `second`, and `generation` is for what they give together. The first heat pump heats rooms and also warms the tank, but `heats-rooms` is not in the list `hot-water`: there it would say that the tank heats rooms. A forgotten word does not always stop a program. Without `run-of-the-main-heater` the 0 of `not_there` takes the place of the heat of the heater and of the losses of the tank, and the Cep of `flats` is 168.24, not 88.996.
+**Arrangements.** `arrangements` in the house files lists the words of `only_with` ([FORMAT.md](FORMAT.md#links)) that are true of the house, of each generation and of the heater of the tank. The words of `house` hold for everything in it, also for a tank or a generation. A link whose word is not there is not followed, and the value comes from `not_there`. So recovered-losses takes no `phi_dec_vc_sto` here, although tank-totals calculates it: that is for tanks in the homes, and these losses are in `phi_vc_tot` already. Counted twice, they would give `buffer` a DH of 522.97 and a Cep of 90.003, not 496.60 and 91.800. In `flats` the two heat pumps have a list each, `heating` and `second`, and `generation` is for what they give together. The first heat pump heats rooms and also warms the tank, but `heats-rooms` is not in the list `hot-water`: there it would say that the tank heats rooms. A forgotten word does not always stop a program. Without `run-of-the-main-heater` the 0 of `not_there` takes the place of the heat of the heater and of the losses of the tank, and the Cep of `flats` is 168.24, not 88.996.
 
 **The hour of `cooled`.** Before the year also equivalent-cooling-emitter-of-a-group, cooling-machine-performance-table and heat-pump-part-load-data for cooling. In the hour:
 
 1. After the run `real-power`: fans-of-the-emitters, cooling-coils-of-the-emitters, water-balance-with-drying in place of water-balance-of-a-group, cooling-need-with-drying.
 2. The heating pipes, then the same three components for the cooling pipes. demand-of-a-group-on-the-generators gets two networks.
-3. Cooling first: demand-and-temperature-for-cooling, demand-on-a-machine-that-cools, heat-pump-air-source, heat-pump-at-full-load, heat-pump-in-an-hour. Then generation-control and the run for heating.
+3. Cooling first: demand-and-temperature-for-cooling, demand-on-a-machine-that-cools, heat-pump-air-source, heat-pump-at-full-load, heat-pump-in-an-hour. Then generation-control and the run for heating. heat-pump-air-source runs once for the machine, and both runs take its result.
 
 The summer year has no cooling (`i_clim` 0), so it leaves all of this out.
 
@@ -331,7 +335,7 @@ After the year also wood-by-heater-and-fuel and own-electricity-by-month, and en
 
 | What | Where it comes from | The other choice gives |
 | --- | --- | --- |
-| `cooled`: the windows stay shut during the whole cooling season, though 47 % of the cold is made while it is cooler outdoors | Page 255 says it in words, and no equation has it. Our choice: `cooled-groups` of window-opening, doubt medium | Windows open as in the equations: Cep +0.604 |
+| `cooled`: the windows stay shut during the whole cooling season, though 47 % of the cold is made while it is cooler outdoors than in the rooms (`theta_i_mean` of the run `real-power`) | Page 255 says it in words, and no equation has it. Our choice: `cooled-groups` of window-opening, doubt medium | Windows open as in the equations: Cep +0.604 |
 | `cooled`: the fans run at 90 W in every hour of a restart, in 216 hours without any need | The page is clear: high speed is imposed in a restart (pp. 524 and 525). No doubt | Those hours count for 0.45 of the Cep |
 | `cooled`: 193 of these hours are restarts of the heating, some of them in warm weather | Our choice: `limit-for-the-fixed-hours` of restart-of-heating, doubt high | No restart above 15 °C outdoors: Cep −0.181 |
 | `cooled`: on day 183 the windows shut at 9 h, and the cooling starts on the next day in UTC | Page 88 changes the season of the group at 9 h, p. 554 that of the equipment in the first hour of a day. Our choice: `hour-of-the-change` of season-of-a-generation, doubt high. That the windows follow the group is part of `cooled-groups` | Equipment at 9 h: Cep +0.011. Windows with the equipment: −0.059 |
@@ -394,7 +398,53 @@ long-heat-storage takes `theta_mq_end` of the run `real-power` in the hours befo
 
 Days 207 to 217 give 471 of the 476, so DH hangs almost entirely on eleven days.
 
-A summer year of a house with pipes and a tank, as for the `DH` above, adds the steps for heating and hot water of the energy year. **Two files then have the same inputs:** the equipment and `not_there` are those of `house-cep.json` and of the file of the home, without its part `replaced`. From `house-dh.json` come only the weather, the part `replaced`, and the inputs of a component that `house-cep.json` does not have. Its generation for heating takes the season of the group, and with several groups it is on if one of them has a season (**ours**: season-of-a-generation is for Th-C only).
+A summer year of a house with pipes and a tank, as for the `DH` above, adds the steps for heating and hot water of the energy year. **Two files then have the same inputs:** the equipment and `not_there` are those of `house-cep.json` and of the file of the home. Its part `replaced` counts only if `in` names Th-D: that of `flats` does, because it describes the building, and that of `cooled` does not. From `house-dh.json` come only the weather, the part `replaced`, and the inputs of a component that `house-cep.json` does not have. Its generation for heating takes the season of the group, and with several groups it is on if one of them has a season (**ours**: season-of-a-generation is for Th-C only). That is its `Aut_ch`. Its `Aut_fr` is 0 in every hour, because nothing cools.
+
+## Which value counts
+
+A name can stand in several places: in a link, in the file of a home and in `house.json`. **Ours:** the first of these places that has a value counts, for every input and state, in every year. No file has a rule of its own.
+
+1. **[`given.json`](year/given.json),** if an entry names this component, this input, this run and this year.
+2. **A link that holds:** its source is calculated in this home, `serves` names the run and the words of `only_with` are true ([FORMAT.md](FORMAT.md#links)). **What belongs comes first:** sources, and elements of a list or sum, whose word is not true are taken away, and only then does `take` choose among the rest. In the first step a state has no earlier result, and the next places count.
+3. **A value under the name of this component,** in the files with equipment. The part for the thing (`heating`, `hot-water`, `second`, `cooling`) comes before that of the group in `flats`, and that before `house`. `second` and `cooling` fall back on `heating`. Within a part the file of the home comes before `house-cep.json`. `not_there` is no place of its own: `not_there: house` belongs to `house`.
+4. **A value of the wall, thermal bridge or window itself,** then of `every_wall`, `every_bridge` or `every_window`. Likewise the `plane` of collectors or panels, and in `flats` the `house` of the group.
+5. **The timetables and the weather** of the hour.
+6. **`initial`,** in the first step of a state.
+7. **A value of the whole house:** `house`, `bbio`, `not_there` or `without_effect` of `house.json`, or `values` of `scenarios.json`. A name stands in only one of them.
+
+**`replaced`** is not in this list, because it is done before anything is looked up. Each value under it takes the place of the value with the same name in `house.json`, and what stands under `every_window` there takes the place of a value under `every_window`. `in` says in which calculations. First comes `replaced` of `house-cep.json` or `house-dh.json`, then that of the home. `given_by_a_link` decides nothing. It lists where place 2 wins from place 3.
+
+An example: `cooled` of window-opening is `no` under `every_window` of `house.json`, and `yes` in the year `cooled`, because `house-cooled.json` replaces it there for Th-C. In the summer year `dh-cooled` it is `no` again.
+
+```sh
+python3 spec/tools/values.py --year cooled window-opening@w0    # every input of this calculation: the place that counts, its value, and the places that do not
+```
+
+Without an argument `values.py` looks for a name that stands twice where no rule decides, a replacement of something that is not there, and an input for which nothing brings a value. `run.sh` compares every value that the Rust program takes from the files with this rule.
+
+## The order as data
+
+[`order.yaml`](year/order.yaml) says for each of the fourteen years (eight, and six more summer years) what is calculated when: `ahead` over all hours before the year, `once` before the first hour, `hour`, and `end`. The sections above give the reasons.
+
+A step is a component. After an @ stands its run, or for a component without `runs` the thing that it is calculated for, as in `heat-pump-air-source@heating`. Steps are done from top to bottom. A group of steps has `do` and says when it counts:
+
+| Key | The steps count |
+| --- | --- |
+| `in` | In these calculations: Th-B, Th-C or Th-D |
+| `homes` | For these homes |
+| `at` | In these hours. `midnight` is the first hour of a day in UTC, `nine` the hour that starts at 9 h legal time |
+| `if` | If this is so, by the results of the hour so far |
+| `each` | Once for each group, wall, window, generation or month, all steps for the first and then all for the next |
+| `for` | For this thing, which stands after the @ in an address |
+
+**What the next hour receives** has no list there: it is the `state` of every component that runs, and all of it changes together at the end of the hour. Every link without `step` takes a result from higher up in the same hour, or the last result of a component that runs less often. Only what stands under `exceptions` does not.
+
+```sh
+python3 spec/tools/order.py                                      # against the links of the components
+python3 spec/tools/order.py --year buffer --hour 2 --sources     # one hour written out, and where each link goes. Hour 0 is before the year, 8761 its end
+```
+
+`run.sh` compares the order with every calculation of the Rust program in all fourteen years, and `order.py --with-year.py` with those of `year.py`. For another building the order must be made anew. The file is an example, and the check of the links shows what comes too late.
 
 ## Comparing the years of energy use and summer comfort
 
@@ -431,7 +481,7 @@ Not shown: one invented house in one invented year. No published Cep or DH has b
 
 No field of the components says this. For the invented house this page or the data do.
 
-- **The order** of the components within an hour, and that all states are replaced together at its end.
+- **The order** of the components within an hour, and that all states are replaced together at its end. For the known years [`order.yaml`](year/order.yaml) has it.
 - **Which components a project has,** which words of `arrangements.yaml` are true of it, and what is absent: 0, 1 or an empty list for equipment that it does not have, as in the part `not_there`.
 - **Inputs that no source serves in this run,** what each element of a list stands for, lists that count, and first values that have only a name. [`given.json`](year/given.json) has every one of them for this house. `tools/rust/run.sh` checks that the Rust program gives these and no others.
 - **The end of the year** for what looks ahead.

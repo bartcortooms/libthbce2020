@@ -91,7 +91,7 @@ expected:
   - { input: demand-on-one-of-several-heaters@boiler/heating.R_fonctecs, from: combustion-boiler@boiler.R_fonctecs, page: 704 }
   - { input: combustion-boiler@boiler.Q_req_ecs, from: tank-thermostat-of-a-backup@tank.Q_req_sto_ap, page: 1149, because: 'the exchanger passes the demand of the thermostat on unchanged (p. 1149)' }
   - { input: combustion-boiler@boiler.Q_req_ch, from: demand-on-one-of-several-heaters@boiler/heating.Q_req, page: 681 }
-  - { input: combustion-boiler@boiler.id_encl, from: hot-water-pipes-between-groups@building.id_encl, page: '670, 678' }
+  - { input: combustion-boiler@boiler.id_encl, from: [tank-thermostat@tank.en_service], page: '667, 674', because: 'the thermostat of the tank steers the heater, on every day: reading days-without-hot-water of tank-thermostat. Eq. 1007 gives the days with hot water for heaters without a tank; in a home they are the same' }
   - { input: combustion-boiler@boiler.theta_aval_ecs, from: exchanger-of-a-tank-heater@boiler/backup.theta_aval, page: 1149, because: 'it warms a tank, so the temperature comes from the exchanger' }
   - { input: combustion-boiler@boiler.theta_aval_ch, from: temperature-of-a-generation@generation.theta_aval_ch, page: '671, 681' }
   - { input: tank-temperature-at-the-exchanger@pump/base.theta_b1_drawn, from: tank-zones@tank/draw-4.theta_b1, page: 1097, because: 'the last draw of the hour, before any heat enters' }

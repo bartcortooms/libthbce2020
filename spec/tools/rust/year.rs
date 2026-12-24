@@ -572,18 +572,14 @@ fn buffer(w: &mut World) -> Go<()> {
         w.set(&k, small(w.get(&k)));
         w.run("tank-zones", d, vec![])?;
     }
-    // these links are those of a tank for hot water
-    let drawn = |w: &World| ["theta_b1_drawn", "theta_b2_drawn", "theta_b3_drawn", "theta_b4_drawn"].iter().zip(1..).map(|(k, z)| (*k, N(w.get(&format!("tank-zones@heating/rooms-4.theta_b{z}"))))).collect::<Vec<_>>();
-    let given = drawn(w);
-    w.run("tank-thermostat", S, given)?;
-    let given = drawn(w);
-    w.run("tank-temperature-at-the-exchanger", "heating/base", given)?;
+    w.run("tank-thermostat", S, vec![])?;
+    w.run("tank-temperature-at-the-exchanger", "heating/base", vec![])?;
     w.run("heat-pump-at-full-load", S, vec![("theta_aval", From(&["tank-temperature-at-the-exchanger.theta_b_moy_ech"]))])?;
     let missing = N(called * w.get("tank-thermostat@heating.Q_req_sto_base"));
     w.run("exchanger-of-a-tank-heater", "heating/base", vec![("Q_req_sto", missing)])?;
     w.run("heat-pump-at-full-load", S, vec![("theta_aval", From(&["exchanger-of-a-tank-heater.theta_aval"]))])?;
     w.run("heat-pump-in-an-hour", S, vec![("en_service", N(called))])?;
-    let mut given = drawn(w);
+    let mut given = vec![];
     given.push(("Q_fou_sto_base", N(w.get("heat-pump-in-an-hour@heating.Q_fou"))));
     w.run("tank-warmed-through-pipes", S, given)?;
     w.run("tank-zones", "heating", vec![])?;

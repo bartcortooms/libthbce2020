@@ -39,6 +39,8 @@ python3 spec/tools/chain.py                          # the components of a group
 python3 spec/tools/follow.py                         # which result each input takes, in buildings on paper
 python3 spec/tools/prose_links.py                    # results that nobody takes, and words that promise a link that is not there
 python3 spec/tools/year.py                           # the invented year, in about 12 seconds
+python3 spec/tools/order.py                          # the order of the known years, against the links. --year Y --hour H writes one hour out
+python3 spec/tools/values.py                         # which value counts where a name stands in several places
 python3 spec/tools/doubts.py                         # writes DOUBTS.md: where a choice could change
 python3 -m unittest discover -s spec/tools
 ```

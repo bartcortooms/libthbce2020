@@ -75,7 +75,7 @@ expected:
   - { input: heat-pump-in-an-hour@pump/heating.R_puis_dispo, from: demand-on-one-of-several-heaters@pump/heating.R_pui_dispo, page: '677, 749' }
   - { input: demand-on-one-of-several-heaters@pump/heating.R_fonctecs, from: nothing, page: '673, 1430', because: '0: the heat pump has no part in the hot water' }
   - { input: demand-on-one-of-several-heaters@boiler/heating.R_fonctecs, from: combustion-boiler@boiler.R_fonctecs, page: '673, 705' }
-  - { input: combustion-boiler@boiler.id_encl, from: hot-water-pipes-between-groups@building.id_encl, page: '670, 1078', because: 'Eq. 1007; always 1 in a home' }
+  - { input: combustion-boiler@boiler.id_encl, from: [tank-thermostat@tank.en_service], page: '667, 674', because: 'the thermostat of the tank steers the heater, on every day: reading days-without-hot-water of tank-thermostat. Eq. 1007 gives the days with hot water for heaters without a tank; in a home they are the same' }
   - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.theta_entrant, from: hot-water-pipes-between-groups@building.theta_entrant_prim_e, page: '1159' }
   - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.theta_depart_aval_ECS, from: hot-water-pipes-between-groups@building.theta_depart_prim_e, page: '1159' }
   - { input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.theta_entrant, from: hot-water-pipes-between-groups@building.theta_entrant_prim_e, page: '1159' }

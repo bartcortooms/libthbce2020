@@ -50,6 +50,7 @@ expected:
   - { input: combustion-boiler@boiler.Q_req_ch, from: tank-thermostat@tank.Q_req_sto_base, page: 1149, because: 'the exchanger passes the demand of the thermostat on unchanged (p. 1149)' }
   - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ch, from: [combustion-boiler@boiler.Q_fou_ch], page: 959 }
   - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ecs, from: [combustion-boiler@boiler.Q_fou_ecs], page: 959 }
+  - { input: combustion-boiler@boiler.Aut_ch, from: [tank-thermostat@tank.en_service], page: '667, 677', because: 'the thermostat of the tank also asks in summer: reading days-without-hot-water of tank-thermostat' }
   - { input: combustion-boiler@boiler.id_encl, from: hot-water-pipes-between-groups@building.id_encl, page: '670, 1078' }
   - { input: tank-totals@tank.theta_c_base, from: setpoint-of-a-tank@tank.theta_c_base, page: 1162 }
   - { input: combustion-boiler@boiler.theta_aval_ecs, from: temperature-of-a-generation@generation.theta_aval_ecs, page: 671 }

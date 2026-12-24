@@ -19,6 +19,7 @@
  },
  "replaced": {
   "about": "In place of the values of the Bbio in house.json. dtheta_corr_syst is new: no ceiling fans.",
+  "in": ["Th-D"],
   "calculation": "Th-D",
   "i_clim": 0,
   "dtheta_corr_syst": 0

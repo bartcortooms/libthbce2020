@@ -10,7 +10,8 @@
   "element": []
  },
  "replaced": {
-  "about": "In place of the values with these names in house.json, in every component.",
+  "about": "In place of the values with these names in house.json. They describe the building, so they count in the summer comfort too.",
+  "in": ["Th-C", "Th-D"],
   "Usage_number": "2",
   "A_z": 200,
   "SU_gr": [120, 80],
