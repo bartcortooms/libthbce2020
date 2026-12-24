@@ -70,7 +70,7 @@
   "emitter-cooled-by-the-ground": "0.1.1",
   "emitter-shares-of-linked-emitters": "0.1.1",
   "emitter-shares-with-a-stove": "0.1.2",
-  "emitter-shares-with-an-air-unit": "0.1.1",
+  "emitter-shares-with-an-air-unit": "0.2.0",
   "energy-by-use-and-kind": "0.1.2",
   "energy-of-a-generation-by-group": "0.1.2",
   "energy-use-of-a-zone-or-building": "0.1.8",

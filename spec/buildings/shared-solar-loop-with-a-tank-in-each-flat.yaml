@@ -4,7 +4,7 @@ about: 'A small block of flats, calculated as one group. Shared collectors warm 
 things:
   building:
     is: 'the block as a whole, with the weather and the calendar'
-    words: [one-group, tanks-or-heaters-in-the-homes]
+    words: [one-group, tanks-or-heaters-in-the-homes, not-for-solar-air]
     runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, energy-use-of-a-zone-or-building: all, own-electricity-of-a-building: all, cep-of-a-building: all, electricity-of-appliances: all, light-of-common-parts: all, cooling-lump-sum: all, season-day-totals: all, season-running-sums: all }
   group:
     is: 'the flats, with their taps'

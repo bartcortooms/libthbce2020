@@ -46,7 +46,7 @@ things:
   rooms-generation:
     is: 'the generation for the rooms'
     part_of: building
-    words: [heats-rooms, heater-without-a-tank, not-in-a-cascade]
+    words: [heats-rooms, heater-without-a-tank, not-in-a-cascade, not-for-solar-air]
     runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: [heating], temperature-of-a-generation: all, generation-totals: all, heat-of-several-heaters: [heating] }
   radiators:
     is: 'the electric radiators'
@@ -66,7 +66,7 @@ things:
   water-generation:
     is: 'the generation for hot water'
     part_of: building
-    words: [makes-hot-water, not-in-a-cascade]
+    words: [makes-hot-water, not-in-a-cascade, not-for-solar-air]
     runs: { air-around-the-generation: all, generation-control: [hot-water], temperature-of-a-generation: all, generation-totals: all }
   tank:
     is: 'the electric storage tank for hot water'
@@ -285,7 +285,7 @@ expected:
   - { input: air-around-the-generation@water-generation.Aut_fr, from: nothing, page: 554, because: 'the generation serves no heated or cooled group' }
   - { input: running-season-of-a-group@group.Aut_ch, from: [season-of-a-generation@rooms-generation.Aut_ch, season-of-a-generation@sun-generation.Aut_ch], page: 554 }
   - { input: running-season-of-a-group@group.Aut_fr, from: nothing, zero: [season-of-a-generation@rooms-generation.Aut_fr, season-of-a-generation@sun-generation.Aut_fr], page: 554, because: '0, the group is not cooled' }
-  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@rooms-generation.Q_cef_gen_1_50, generation-totals@water-generation.Q_cef_gen_3_50], zero: [generation-totals@sun-generation.Q_cef_gen_1_50, generation-totals@sun-generation.Q_cef_gen_2_50, generation-totals@sun-generation.Q_cef_gen_3_50, generation-totals@rooms-generation.Q_cef_gen_2_50, generation-totals@rooms-generation.Q_cef_gen_3_50, generation-totals@water-generation.Q_cef_gen_1_50, generation-totals@water-generation.Q_cef_gen_2_50, tank-totals@tank.Q_cef_3_engen], page: '1758, 1779, 1389', because: 'the heat of the solar air is free: see the reading energy-of-the-solar-heat of solar-air-share-of-heating' }
+  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@rooms-generation.Q_cef_gen_1_50, generation-totals@water-generation.Q_cef_gen_3_50], zero: [generation-totals@sun-generation.Q_cef_gen_2_50, generation-totals@sun-generation.Q_cef_gen_3_50, generation-totals@rooms-generation.Q_cef_gen_2_50, generation-totals@rooms-generation.Q_cef_gen_3_50, generation-totals@water-generation.Q_cef_gen_1_50, generation-totals@water-generation.Q_cef_gen_2_50, tank-totals@tank.Q_cef_3_engen], page: '1758, 1779, 1389', because: 'the heat of the solar air is free: see the reading energy-of-the-solar-heat of solar-air-share-of-heating' }
   - { input: generation-totals@rooms-generation.Q_cef_2_50, from: nothing, page: '688', because: 'this generation does not cool' }
   - { input: generation-totals@sun-generation.Q_cef_2_50, from: nothing, page: '688', because: 'this generation does not cool' }
   - { input: generation-totals@water-generation.Q_cef_2_50, from: nothing, page: '688', because: 'this generation does not cool' }

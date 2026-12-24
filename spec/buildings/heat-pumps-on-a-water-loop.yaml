@@ -4,7 +4,7 @@ about: Two groups of rooms, each with a reversible heat pump on one loop of wate
 things:
   building:
     is: the group with its weather, its people and the fictitious network of the air
-    words: [one-network, emitters-without-pipes, season-with-cooling]
+    words: [emitters-without-pipes, season-with-cooling]
     runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, heating-and-cooling-need: all, cooling-coils-of-the-emitters: all, water-balance-with-drying: all, cooling-need-with-drying: all, season-of-the-day: all, season-of-a-generation: all, running-season-of-a-group: all, pipes-between-groups: all, cooling-pipes-between-groups: all, reference-area: all, season-day-totals: all, season-running-sums: all, demand-of-a-group-on-the-generators: all }
   generation:
     is: "the loop with all that is on it, a generation of its own (p. 637)"

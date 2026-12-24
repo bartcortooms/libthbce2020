@@ -4,7 +4,7 @@ about: 'One home of one group, with air inlets in the facades. In the kitchen an
 things:
   building:
     is: 'the home as a whole, with the weather and the calendar. It is one zone'
-    words: [one-group, emitters-without-pipes]
+    words: [one-group, emitters-without-pipes, not-for-solar-air]
     runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, reference-area: all, zone-wind-leaks: all, zone-air-balance: all, energy-use-of-a-zone-or-building: all, electricity-of-appliances: all }
   group:
     is: 'the rooms, with their windows and the air inlets'

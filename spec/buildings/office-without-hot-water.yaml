@@ -4,7 +4,7 @@ about: 'An office building of 1,100 m² of one group on two floors. It has no ho
 things:
   building:
     is: 'the office as a whole, with the weather and the calendar'
-    words: [one-group, one-network, not-in-the-homes, whole-year, taps-by-default]
+    words: [one-group, not-in-the-homes, whole-year, taps-by-default]
     runs: { legal-time: all, outdoor-climate: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, zone-schedules: all, season-day-totals: all, season-running-sums: all }
   group:
     is: 'the rooms and the taps'

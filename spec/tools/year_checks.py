@@ -184,7 +184,7 @@ def places(value, path=()):
     """Every value in house.json with where it stands. A list of numbers or words is one value."""
     if isinstance(value, dict):
         for name, inner in value.items():
-            if name not in ('about', 'name'):
+            if name not in ('about', 'name', 'arrangements'):
                 yield from places(inner, (*path, name))
     elif isinstance(value, list) and value and isinstance(value[0], dict):
         for i, inner in enumerate(value):

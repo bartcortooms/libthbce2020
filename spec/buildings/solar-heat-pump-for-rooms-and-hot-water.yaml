@@ -4,7 +4,7 @@ about: 'A block of flats of one group. Collectors without glass on the roof warm
 things:
   building:
     is: 'the block of flats, with its weather, people and pipes'
-    words: [one-group, not-in-the-homes, one-network]
+    words: [one-group, not-in-the-homes, not-for-solar-air]
     runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-a-generation: all, air-around-the-generation: all, pipes-between-groups: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, reference-area: all, energy-use-of-a-zone-or-building: all, electricity-of-appliances: all, artificial-lighting: all, extract-fan: all, light-of-common-parts: all, heating-and-cooling-need: all, hot-water-needs: all, temperatures-of-the-heating-pipes: all, losses-of-the-heating-pipes: all }
   generation:
     is: 'the generation of heat, for the rooms and for hot water'
@@ -55,7 +55,7 @@ has_none:
 
 left_out:
   - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'whether the building has a lift or an escalator is not described. Its electricity would come on top' }
-  - { components: [fans-of-the-emitters], page: '524', because: 'whether the emitters have fans is not described. Their electricity would come on top' }
+  - { components: [fans-of-the-emitters, emitter-cooled-by-the-ground], page: '524', because: 'whether the emitters have fans is not described. Their electricity would come on top' }
   - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes], page: '595, 608, 609', because: 'the block counts as one group and the file gives all pipes to that group. Shared pipes would add losses and a pump' }
 
 expected:

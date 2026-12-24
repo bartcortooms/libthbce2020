@@ -43,6 +43,7 @@ state:
     from: [heat-pump-in-an-hour.phi_rejet, heat-moved-between-rooms.phi_rejet_ecart, gas-absorption-heat-pump-in-an-hour.phi_rejet, gas-engine-heat-pump-in-an-hour.phi_rejet, heat-pump-hot-water-before-heating.phi_rejet]
     take: all
     collect: { sum: run }
+    only_with: machine-on-this-source
     meaning: >
       heat that this generator gave to the air of the space in the previous hour. A water heater takes heat, so the number is negative. It is positive while the generator
       cools rooms. See the readings sign-of-the-heat and which-heat-counts. Eq. 1338 (p. 821) gives it in Wh for the hour, the same number

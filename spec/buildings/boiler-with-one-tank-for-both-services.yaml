@@ -4,13 +4,13 @@ about: One home. A gas boiler warms a storage tank through an exchanger. The tan
 things:
   building:
     is: the home, with its weather, people and pipes
-    words: [one-group, not-in-the-homes, one-network]
-    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-a-generation: all, air-around-the-generation: all, pipes-between-groups: all, hot-water-pipes-between-groups: all, losses-of-the-heating-pipes: all, reference-area: all, restart-of-heating: all, electricity-of-appliances: all, artificial-lighting: all, extract-fan: all, heating-and-cooling-need: all, hot-water-needs: all, hot-water-pipes-of-a-group: all }
+    words: [one-group, not-in-the-homes, not-for-solar-air]
+    runs: { energy-use-of-a-zone-or-building: all, legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-a-generation: all, air-around-the-generation: all, pipes-between-groups: all, hot-water-pipes-between-groups: all, losses-of-the-heating-pipes: all, reference-area: all, restart-of-heating: all, electricity-of-appliances: all, artificial-lighting: all, extract-fan: all, heating-and-cooling-need: all, hot-water-needs: all, hot-water-pipes-of-a-group: all }
   generation:
     is: "the heat generation of the home"
     part_of: building
     words: [heats-rooms, makes-hot-water, not-in-a-cascade]
-    runs: { generation-control: all, temperature-of-a-generation: all, generation-totals: all, energy-use-of-a-zone-or-building: all, recovered-losses: all, heat-of-several-heaters: [heating] }
+    runs: { generation-control: all, temperature-of-a-generation: all, generation-totals: all, recovered-losses: all, heat-of-several-heaters: [heating] }
   tank:
     is: "a storage tank for both services"
     part_of: generation
@@ -48,7 +48,7 @@ expected:
   - { input: generation-totals@generation.Q_cef_3_50, from: [tank-totals@tank.Q_cef_3_50], page: 1163, because: 'the report of the tank already holds what the boiler used' }
   - { input: generation-totals@generation.phi_vc, from: [tank-totals@tank.phi_vc_gnr], page: '688, 1163', because: 'the losses of the boiler are in phi_vc_gnr' }
   - { input: generation-totals@generation.id_relance_ch, from: temperature-of-a-generation@generation.id_relance_ch, page: '670, 688' }
-  - { input: energy-use-of-a-zone-or-building@generation.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_3_50, tank-totals@tank.Q_cef_1_engen, tank-totals@tank.Q_cef_3_engen], zero: [generation-totals@generation.Q_cef_gen_2_50], page: '688, 1389', because: 'one group, so the results are taken at once: the electricity of a generation as one sum, and beside it each fuel and the pump of a solar loop' }
+  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_3_50, tank-totals@tank.Q_cef_1_engen, tank-totals@tank.Q_cef_3_engen], zero: [generation-totals@generation.Q_cef_gen_2_50], page: '688, 1389', because: 'one group, so the results are taken at once: the electricity of a generation as one sum, and beside it each fuel and the pump of a solar loop' }
   - { input: recovered-losses@generation.phi_dec_vc_sto, from: nothing, page: 1338, because: 'no decentralised tanks or heaters behind a central production' }
   - { input: recovered-losses@generation.phi_dec_vc_gnr, from: nothing, page: 1338, because: 'no decentralised tanks or heaters behind a central production' }
   - { input: tank-totals@tank.Q_req_CH, from: generation-control@generation/heating.Q_req, page: '1160, 1163' }

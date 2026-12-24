@@ -1,0 +1,292 @@
+title: Two groups with several networks, tanks and heat sources
+about: 'A block of two groups of flats, below and above. In each group radiators and a floor heating hang on pipes of their own, and both groups are cooled by two networks. Each group has its own hot water. Two sets of solar tanks, a second solar heater with a loop of its own, and machines on five sources stand beside each other. Not a whole calculation: only what adds up results, or could take those of something that stands beside it.'
+
+links_only: 'a trial of sums and lists. Whatever feeds the things below is not described, so no year can be calculated from it'
+
+things:
+  building:
+    is: 'the block as a whole'
+    words: [not-in-the-homes]
+    runs: { legal-time: all }
+  lower:
+    is: 'the group of the lower flats'
+    part_of: building
+    words: []
+    runs: { heating-and-cooling-need: all, cooling-need-with-drying: all, equivalent-emitter-of-a-group: all, equivalent-cooling-emitter-of-a-group: all, demand-of-a-group-on-the-generators: all, demand-shares-of-a-generation: [heating], recovered-losses: all }
+  upper:
+    is: 'the group of the upper flats'
+    part_of: building
+    words: []
+    runs: { heating-and-cooling-need: all, cooling-need-with-drying: all, equivalent-emitter-of-a-group: all, equivalent-cooling-emitter-of-a-group: all, demand-of-a-group-on-the-generators: all, demand-shares-of-a-generation: [heating], recovered-losses: all }
+  lower-radiator-pipes:
+    is: 'the pipes of the radiators in the lower flats'
+    part_of: lower
+    words: []
+    runs: { losses-of-the-heating-pipes: all, temperatures-of-the-heating-pipes: all, losses-of-the-shared-heating-pipes: all }
+  lower-floor-pipes:
+    is: 'the pipes of the floor heating in the lower flats'
+    part_of: lower
+    words: []
+    runs: { losses-of-the-heating-pipes: all, temperatures-of-the-heating-pipes: all, losses-of-the-shared-heating-pipes: all }
+  upper-radiator-pipes:
+    is: 'the pipes of the radiators in the upper flats'
+    part_of: upper
+    words: []
+    runs: { losses-of-the-shared-heating-pipes: all }
+  shared-radiator-pipes:
+    is: 'the shared pipes that feed the radiators of the lower flats'
+    part_of: building
+    with: [lower-radiator-pipes]
+    words: []
+    runs: { pipes-between-groups: all }
+  pipes-of-the-first-tanks:
+    is: 'the connection between the first set of solar tanks and the floor heating of the lower flats, which counts as shared pipes without a length'
+    part_of: first-tanks
+    with: [lower-floor-pipes]
+    words: []
+    runs: { pipes-between-groups: all }
+  lower-ceiling-pipes:
+    is: 'the pipes with cold water for the ceilings of the lower flats'
+    part_of: lower
+    words: []
+    runs: { losses-of-the-cooling-pipes: all, temperatures-of-the-cooling-pipes: all, losses-of-the-shared-cooling-pipes: all, cooling-pipes-between-groups: all }
+  lower-fan-coil-pipes:
+    is: 'the pipes with cold water for the fan coils of the lower flats'
+    part_of: lower
+    words: []
+    runs: { losses-of-the-cooling-pipes: all, temperatures-of-the-cooling-pipes: all }
+  lower-radiators:
+    is: 'the radiators and the cold ceilings of the lower flats, the first emitter'
+    element: emitter
+    part_of: lower
+    with: [lower-radiator-pipes, lower-ceiling-pipes]
+    words: []
+  lower-floor:
+    is: 'the floor heating and the fan coils of the lower flats, the second emitter'
+    element: emitter
+    part_of: lower
+    with: [lower-floor-pipes, lower-fan-coil-pipes]
+    words: []
+  upper-units:
+    is: 'the first cooling units of the upper flats, which blow cold air without water'
+    element: emitter
+    part_of: upper
+    with: [upper-first-air]
+    words: []
+  upper-other-units:
+    is: 'other units there, on a machine of their own'
+    element: emitter
+    part_of: upper
+    with: [upper-second-air]
+    words: []
+  upper-first-air:
+    is: 'the fictitious network of the first units: air has no pipes'
+    part_of: upper
+    words: []
+    runs: { cooling-pipes-between-groups: all }
+  upper-second-air:
+    is: 'the fictitious network of the other units'
+    part_of: upper
+    words: []
+    runs: { cooling-pipes-between-groups: all }
+  lower-taps:
+    is: 'the taps of the lower flats, their pipes and what they need'
+    part_of: lower
+    with: [lower-tank, first-tanks, module-network]
+    words: []
+    runs: { hot-water-needs: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all }
+  upper-taps:
+    is: 'the taps of the upper flats, their pipes and what they need'
+    part_of: upper
+    with: [upper-tank, second-tanks]
+    words: []
+    runs: { hot-water-needs: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all }
+  vat:
+    is: 'a vat for the waste water of the lower flats only'
+    part_of: building
+    with: [lower-taps]
+    words: []
+    runs: { waste-water-of-dwellings: all }
+  module-network:
+    is: 'shared heating pipes with heat modules, for the lower flats only'
+    part_of: building
+    words: []
+    runs: { demand-of-the-heat-modules-by-service: all }
+  first-tanks:
+    is: 'the set of solar tanks of the lower flats'
+    part_of: building
+    with: [lower]
+    words: []
+    runs: { demand-on-shared-solar-tanks: [hot-water, heating] }
+  second-tanks:
+    is: 'the set of solar tanks of the upper flats'
+    part_of: building
+    with: [upper]
+    words: []
+    runs: { demand-on-shared-solar-tanks: [hot-water] }
+  lower-solar-energy:
+    is: 'the electricity of the solar installation, the part of the lower flats'
+    part_of: lower
+    with: [first-tanks]
+    words: [counts-electricity]
+    runs: { energy-of-a-generation-by-group: [hot-water] }
+  water-plant:
+    is: 'the plant for hot water, with the two tanks'
+    part_of: building
+    words: [makes-hot-water, not-in-a-cascade]
+    runs: { generation-totals: all }
+  lower-tank:
+    is: 'a solar tank for the lower flats with a backup inside'
+    part_of: water-plant
+    words: [makes-hot-water, hot-water-only, backup-in-the-tank, four-equal-zones, not-on-a-shared-solar-loop, not-behind-a-central-solar-tank]
+    runs: { flow-of-hot-water-draws: all, tank-zones: [draw-1, draw-2, draw-3, draw-4, base, heating], tank-temperature-at-the-exchanger: [base], tank-thermostat-of-a-backup: all, tank-losses: all, tank-totals: all }
+  upper-tank:
+    is: 'a solar tank for the upper flats with a backup inside'
+    part_of: water-plant
+    words: [makes-hot-water, hot-water-only, backup-in-the-tank, four-equal-zones, not-on-a-shared-solar-loop, not-behind-a-central-solar-tank]
+    runs: { flow-of-hot-water-draws: all, tank-zones: [draw-1, draw-2, draw-3, draw-4, base, heating], tank-temperature-at-the-exchanger: [base], tank-thermostat-of-a-backup: all, tank-losses: all, tank-totals: all }
+  tank-behind-another:
+    is: 'the second of two tanks in a row, with the backup, behind the tank of the lower flats'
+    part_of: water-plant
+    with: [lower-tank]
+    words: [makes-hot-water, hot-water-only, second-of-two-tanks, four-equal-zones, not-on-a-shared-solar-loop, not-behind-a-central-solar-tank]
+    runs: { tank-thermostat-of-a-backup: all, tank-totals: all }
+  lower-collectors:
+    is: 'the solar collectors with their pump that warm the lower tank'
+    part_of: water-plant
+    with: [lower-tank]
+    words: [makes-hot-water]
+    runs: { solar-loop: all }
+  upper-collectors:
+    is: 'the solar panels that warm the upper tank with their electricity'
+    part_of: water-plant
+    with: [upper-tank, upper-taps]
+    words: [makes-hot-water]
+    runs: { water-heater-on-solar-panels: all, limits-of-a-water-heater-on-solar-panels: all }
+  gas-of-the-machine:
+    is: 'the gas that the machine with a gas engine uses, to be shared between the groups'
+    part_of: building
+    with: [gas-machine]
+    words: [counts-the-fuel-of-this-heater, heater-without-a-tank, not-in-a-cascade]
+    runs: { energy-of-a-generation-by-group: [heating, cooling] }
+  electricity-of-the-machine:
+    is: 'the electricity that the same machine uses, to be shared between the groups'
+    part_of: building
+    with: [gas-machine, machine-plant]
+    words: [counts-electricity, heater-without-a-tank, not-in-a-cascade]
+    runs: { energy-of-a-generation-by-group: [heating, cooling] }
+  machine-plant:
+    is: 'the plant with the gas machine, for heat and cold'
+    part_of: building
+    words: [heats-rooms, cools-rooms, not-in-a-cascade]
+    runs: { generation-totals: all }
+  gas-machine:
+    is: 'a heat pump with a gas engine'
+    part_of: building
+    words: [heats-rooms, cools-rooms, heater-without-a-tank, not-in-a-cascade]
+    runs: { gas-engine-heat-pump-in-an-hour: [heating, cooling] }
+  outdoor-unit:
+    is: 'the fans in outdoor air of one heat pump'
+    part_of: building
+    words: []
+    runs: { heat-pump-air-source-fans: all }
+  air-machine:
+    is: 'the heat pump on outdoor air'
+    part_of: building
+    with: [outdoor-unit]
+    words: [heats-rooms, cools-rooms]
+    runs: { heat-pump-in-an-hour: [heating, cooling] }
+  soil:
+    is: 'pipes in the soil of the garden'
+    part_of: building
+    words: []
+    runs: { heat-pump-soil-source: all }
+  soil-machine:
+    is: 'the heat pump on the soil'
+    part_of: building
+    with: [soil]
+    words: [heats-rooms]
+    runs: { heat-pump-in-an-hour: [heating] }
+  ground-water:
+    is: 'ground water behind an exchanger'
+    part_of: building
+    words: []
+    runs: { heat-pump-ground-water-exchanger: all }
+  ground-water-machine:
+    is: 'the heat pump on the ground water'
+    part_of: building
+    with: [ground-water]
+    words: [heats-rooms, cools-rooms]
+    runs: { heat-pump-in-an-hour: [heating, cooling] }
+  tower:
+    is: 'a cooling tower on the roof'
+    part_of: building
+    words: []
+    runs: { cooling-tower-water: all, cooling-tower-electricity: all }
+  tower-machine:
+    is: 'the cooling machine on the tower'
+    part_of: building
+    with: [tower]
+    words: [cools-rooms]
+    runs: { heat-pump-in-an-hour: [cooling] }
+  water-loop:
+    is: 'a loop of water through the block for two small heat pumps'
+    part_of: building
+    words: []
+    runs: { balance-of-a-water-loop: all }
+  lower-loop-machine:
+    is: 'the heat pump of the lower flats on the water loop'
+    part_of: lower
+    with: [water-loop]
+    words: [heats-rooms, cools-rooms, on-a-water-loop]
+    runs: { heat-pump-in-an-hour: [heating, cooling] }
+  upper-loop-machine:
+    is: 'the heat pump of the upper flats on the water loop'
+    part_of: upper
+    with: [water-loop]
+    words: [heats-rooms, cools-rooms, on-a-water-loop]
+    runs: { heat-pump-in-an-hour: [heating, cooling] }
+
+expected:
+  - { input: temperatures-of-the-heating-pipes@lower-floor-pipes.Q_sys_ch_em, from: heating-and-cooling-need@lower-floor.Q_sys_ch_em, page: '574, 575', because: 'the emitters that this network supplies' }
+  - { input: losses-of-the-heating-pipes@lower-radiator-pipes.Q_sys_ch_em, from: heating-and-cooling-need@lower-radiators.Q_sys_ch_em, page: 585 }
+  - { input: losses-of-the-shared-heating-pipes@lower-floor-pipes.Rat_eff_ch_ds, from: equivalent-emitter-of-a-group@lower-floor.Rat_eff_ch, page: '520, 606' }
+  - { input: temperatures-of-the-cooling-pipes@lower-ceiling-pipes.Q_sys_fr_em, from: cooling-need-with-drying@lower-radiators.Q_sys_fr_tot_em, page: '529, 577' }
+  - { input: losses-of-the-cooling-pipes@lower-fan-coil-pipes.Q_sys_fr_em, from: cooling-need-with-drying@lower-floor.Q_sys_fr_tot_em, page: 587 }
+  - { input: losses-of-the-shared-cooling-pipes@lower-ceiling-pipes.Rat_eff_fr_ds, from: equivalent-cooling-emitter-of-a-group@lower-radiators.Rat_eff_fr, page: '520, 609' }
+  - { input: cooling-pipes-between-groups@lower-ceiling-pipes.Rat_eff_fr_ds, from: equivalent-cooling-emitter-of-a-group@lower-radiators.Rat_eff_fr, page: 520 }
+  - { input: demand-of-a-group-on-the-generators@lower.Rat_surf_dess, from: [losses-of-the-shared-heating-pipes@lower-radiator-pipes.Rat_surf_dess_ch, losses-of-the-shared-heating-pipes@lower-floor-pipes.Rat_surf_dess_ch], page: 593, because: 'the networks of this group' }
+  - { input: demand-shares-of-a-generation@upper/heating.Rat_bes_dp_gr, from: losses-of-the-shared-heating-pipes@upper-radiator-pipes.Rat_bes_prim_ch, page: 656 }
+  - { input: recovered-losses@upper.Rat_surface_prim_e, from: hot-water-pipes-between-groups@upper-taps.Rat_surface_prim_e, page: '1080, 1339' }
+  - { input: energy-of-a-generation-by-group@lower-solar-energy/hot-water.Rat_bes, from: demand-on-shared-solar-tanks@first-tanks/hot-water.Rat_bes, page: '1177, 1190', because: 'the sets of tanks of this group' }
+  - { input: demand-of-the-heat-modules-by-service@module-network.Q_w_gr, from: hot-water-pipes-of-a-group@lower-taps.Q_w_2nd_e, page: 1695, because: 'only the lower flats hang on it' }
+  - { input: demand-on-shared-solar-tanks@first-tanks/hot-water.Q_ds, from: hot-water-pipes-of-a-group@lower-taps.Q_w_2nd_e, page: 1172 }
+  - { input: demand-on-shared-solar-tanks@second-tanks/hot-water.A_ds, from: hot-water-needs@upper-taps.A_gr_em, page: 1172 }
+  - { input: flow-of-hot-water-draws@lower-tank.V_uw, from: hot-water-needs@lower-taps.V_uw_em, page: '1106, 1157', because: 'the taps that this tank serves' }
+  - { input: solar-loop@lower-collectors.theta_b_moy_ech, from: tank-temperature-at-the-exchanger@lower-tank/base.theta_b_moy_ech, page: 1097 }
+  - { input: tank-zones@lower-tank/base.Q_inj_1, from: solar-loop@lower-collectors.Q_sol, page: 1160 }
+  - { input: tank-zones@upper-tank/base.Q_inj_1, from: water-heater-on-solar-panels@upper-collectors.Q_fou_ecs, page: '1160, 1824', because: 'the heater of this tank' }
+  - { input: energy-of-a-generation-by-group@gas-of-the-machine/heating.Q_cef, from: gas-engine-heat-pump-in-an-hour@gas-machine/heating.Q_cef_1_engen, page: '910, 948' }
+  - { input: energy-of-a-generation-by-group@gas-of-the-machine/cooling.Q_cef, from: gas-engine-heat-pump-in-an-hour@gas-machine/cooling.Q_cef_2_engen, page: '910, 948' }
+  - { input: energy-of-a-generation-by-group@electricity-of-the-machine/heating.Q_cef, from: generation-totals@machine-plant.Q_cef_gen_1_50, page: 948, because: 'gas is another column of the table' }
+  - { input: energy-of-a-generation-by-group@electricity-of-the-machine/cooling.Q_cef, from: generation-totals@machine-plant.Q_cef_gen_2_50, page: 948 }
+  - { input: heat-pump-air-source-fans@outdoor-unit.phi_rejet_gnr_previous, from: [heat-pump-in-an-hour@air-machine/heating.phi_rejet, heat-pump-in-an-hour@air-machine/cooling.phi_rejet], page: 821 }
+  - { input: heat-pump-soil-source@soil.phi_rejet_gnr_previous, from: heat-pump-in-an-hour@soil-machine/heating.phi_rejet, page: '821, 934' }
+  - { input: heat-pump-ground-water-exchanger@ground-water.phi_rejet_gnr_previous, from: [heat-pump-in-an-hour@ground-water-machine/heating.phi_rejet, heat-pump-in-an-hour@ground-water-machine/cooling.phi_rejet], page: 821 }
+  - { input: cooling-tower-water@tower.phi_rejet_gnr_previous, from: heat-pump-in-an-hour@tower-machine/cooling.phi_rejet, page: '821, 917' }
+  - { input: cooling-tower-electricity@tower.phi_rejet_gnr_previous, from: heat-pump-in-an-hour@tower-machine/cooling.phi_rejet, page: '821, 927' }
+  - { input: balance-of-a-water-loop@water-loop.phi_rejet, from: [heat-pump-in-an-hour@lower-loop-machine/heating.phi_rejet, heat-pump-in-an-hour@lower-loop-machine/cooling.phi_rejet, heat-pump-in-an-hour@upper-loop-machine/heating.phi_rejet, heat-pump-in-an-hour@upper-loop-machine/cooling.phi_rejet], page: 820, because: 'the machines on the loop, and none on another source' }
+  - { input: balance-of-a-water-loop@water-loop.Q_rest_chaud_1, from: nothing, page: '637, 820', because: 'this loop has no heater, and the heat pumps on it are not meant' }
+  - { input: balance-of-a-water-loop@water-loop.Q_rest_froid_1, from: nothing, page: '637, 820', because: 'this loop has no cooler' }
+  - { input: cooling-pipes-between-groups@upper-first-air.Q_sys_fr_ds, from: cooling-need-with-drying@upper-units.Q_sys_fr_tot_em, page: '585, 588', because: 'the emitters on this network' }
+  - { input: cooling-pipes-between-groups@upper-second-air.Rat_eff_fr_ds, from: equivalent-cooling-emitter-of-a-group@upper-other-units.Rat_eff_fr, page: '520, 588' }
+  - { input: tank-thermostat-of-a-backup@tank-behind-another.theta_b1_base, from: nothing, page: 1161, because: 'the temperatures of this tank after its last draw, and not those of the tank before it' }
+  - { input: tank-thermostat-of-a-backup@tank-behind-another.theta_b2_base, from: nothing, page: 1161, because: 'the temperatures of this tank after its last draw, and not those of the tank before it' }
+  - { input: tank-thermostat-of-a-backup@tank-behind-another.theta_b3_base, from: nothing, page: 1161, because: 'the temperatures of this tank after its last draw, and not those of the tank before it' }
+  - { input: tank-thermostat-of-a-backup@tank-behind-another.theta_b4_base, from: nothing, page: 1161, because: 'the temperatures of this tank after its last draw, and not those of the tank before it' }
+  - { input: pipes-between-groups@shared-radiator-pipes.Q_sys_ch_ds, from: losses-of-the-heating-pipes@lower-radiator-pipes.Q_sys_ch_ds, page: '586, 606', because: 'the networks that these shared pipes feed' }
+  - { input: demand-on-shared-solar-tanks@first-tanks/heating.Q_ds, from: pipes-between-groups@pipes-of-the-first-tanks.Q_sys_ch, page: '1172, 1177' }
+  - { input: demand-on-shared-solar-tanks@first-tanks/heating.A_ds, from: pipes-between-groups@pipes-of-the-first-tanks.A_dess_ch, page: '1172, 1180' }
+  - { input: limits-of-a-water-heater-on-solar-panels@upper-collectors.Q_ecs, from: hot-water-needs@upper-taps.Q_w_gr, page: '1057, 1818', because: 'the hot water of these water heaters' }
+  - { input: waste-water-of-dwellings@vat.V_uw, from: hot-water-needs@lower-taps.V_uw_em, page: 1612, because: 'only the taps that drain to this vat' }
+  - { input: waste-water-of-dwellings@vat.Nadeq, from: hot-water-needs@lower-taps.N_adeq_em, page: '1611, 1612' }

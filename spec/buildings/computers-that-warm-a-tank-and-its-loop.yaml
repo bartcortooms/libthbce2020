@@ -4,7 +4,7 @@ about: 'A block of flats of one group. Computers that work for others warm the l
 things:
   building:
     is: 'the block of flats, with its weather, people and pipes'
-    words: [one-group, not-in-the-homes]
+    words: [one-group, not-in-the-homes, not-for-solar-air]
     runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, air-around-the-generation: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, energy-use-of-a-zone-or-building: all, hot-water-needs: all, artificial-lighting: all, extract-fan: all, electricity-of-appliances: all, light-of-common-parts: all }
   loop-boiler:
     is: 'the boiler with computers at the end of the loop'
@@ -44,7 +44,7 @@ has_none:
 
 left_out:
   - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'whether the building has a lift or an escalator is not described. Its electricity would come on top' }
-  - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes, losses-of-the-heating-pipes, losses-of-the-cooling-pipes, pumps-of-cooling-with-the-ground, fans-of-the-emitters], page: '585, 608', because: 'the rooms have another generation, which is not described' }
+  - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes, losses-of-the-heating-pipes, losses-of-the-cooling-pipes, pumps-of-cooling-with-the-ground, fans-of-the-emitters, emitter-cooled-by-the-ground], page: '585, 608', because: 'the rooms have another generation, which is not described' }
 
 expected:
   - { input: generation-totals@generation.Q_cef_2_50, from: nothing, page: '688', because: 'this generation does not cool' }

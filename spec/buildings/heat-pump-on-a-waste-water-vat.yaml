@@ -4,7 +4,7 @@ about: 'One block of flats of one group. Electric radiators heat the rooms. A he
 things:
   building:
     is: 'the building as a whole, with the weather and the calendar'
-    words: [one-group, not-in-the-homes, emitters-without-pipes]
+    words: [one-group, not-in-the-homes, emitters-without-pipes, not-for-solar-air]
     runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, energy-use-of-a-zone-or-building: all, own-electricity-of-a-building: all, cep-of-a-building: all, electricity-of-appliances: all, cooling-lump-sum: all, season-day-totals: all, season-running-sums: all }
   group:
     is: 'the rooms and the taps'

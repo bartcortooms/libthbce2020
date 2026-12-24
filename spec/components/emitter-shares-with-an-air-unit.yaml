@@ -1,6 +1,6 @@
 id: emitter-shares-with-an-air-unit
 title: Which part of a home an air unit without ducts heats
-version: 0.1.1
+version: 0.2.0
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -12,7 +12,7 @@ summary: >
 how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once per home, that is a house or a flat (p. 530). If a group has several homes, see the reading several-homes-in-one-group. Nothing here changes during the year. The results are the inputs Rat_s_ch and Rat_t_ch of equivalent-emitter-of-a-group. List there, each with its two shares, those that exist:
-  the unit (Rat_s_A + Rat_s_B, and Rat_ch_air divided by that sum: see the reading unit-in-two-lines), the other emitter in part B (Rat_s_B, Rat_t_autre_B), the emitter of the bathrooms (Rat_s_SDB, 1) and that of the remaining rooms (Rat_s_hors, 1).
+  the unit (Rat_s_air, Rat_t_air: see the reading unit-in-two-lines), the other emitter in part B (Rat_s_B, Rat_t_autre_B), the emitter of the bathrooms (Rat_s_SDB, 1) and that of the remaining rooms (Rat_s_hors, 1).
   If different emitters heat different rooms of one part, divide its Rat_s among them by floor area, as the definition of Rat_s on p. 531 asks. Every emitter keeps its own variation in space and in time. Where there are only connections for later heaters, take the default variation in time (p. 532), which is temporal_source default there.
 
   Part A is the rooms where the unit stands, up to the first door. Nothing else heats them, and nothing is prepared for another heater (p. 531). If there is another heater, this table does not apply. Part B is the other rooms that the unit helps to heat, without the bathrooms, and at most one storey above it (p. 531).
@@ -60,9 +60,11 @@ equations:
   Rat_t_air_B: { unit: '1', basis: 'Table on p. 532, and the last sentence on size on p. 531', is: 'T_air_B[zone_climatique] if couvre_B == 1 else 0', meaning: the same in part B }
   Rat_t_autre_B: { unit: '1', basis: 'As above', is: 'T_autre_B[zone_climatique] if couvre_B == 1 else Rat_t_seul', meaning: part of the heating of part B that the other emitter provides }
   Rat_ch_air: { unit: '1', basis: 'Rat = Rats × Ratt, p. 531, added up over the parts', is: Rat_s_A * Rat_t_air_A + Rat_s_B * Rat_t_air_B, meaning: part of the heating of the home that the unit provides }
+  Rat_s_air: { unit: '1', basis: 'Ours, for the option one-line of the reading unit-in-two-lines', is: Rat_s_A + Rat_s_B, meaning: 'Rat_s_ch of the unit as one emitter: the rooms of both parts. The name is ours' }
+  Rat_t_air: { unit: '1', basis: 'Ours, for the option one-line of the reading unit-in-two-lines', is: Rat_ch_air / Rat_s_air, meaning: 'Rat_t_ch of the unit as one emitter: its part of the heating of those rooms together. The name is ours' }
   Rat_ch_autres: { unit: '1', basis: 'Rat = Rats × Ratt, p. 531, added up over the parts', is: Rat_s_B * Rat_t_autre_B + (Rat_s_SDB + Rat_s_hors) * Rat_t_seul, meaning: the same for all other emitters }
 
-outputs: [couvre_B, Rat_s_A, Rat_s_B, Rat_s_SDB, Rat_s_hors, Rat_t_air_A, Rat_t_air_B, Rat_t_autre_B, Rat_ch_air, Rat_ch_autres]
+outputs: [couvre_B, Rat_s_A, Rat_s_B, Rat_s_SDB, Rat_s_hors, Rat_t_air_A, Rat_t_air_B, Rat_t_autre_B, Rat_ch_air, Rat_s_air, Rat_t_air, Rat_ch_autres]
 
 readings:
   rooms-out-of-reach:

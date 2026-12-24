@@ -4,7 +4,7 @@ about: 'Offices in two groups. The south rooms often need cold while the north r
 things:
   building:
     is: 'the offices as a whole, with the weather and the calendar'
-    words: [not-in-the-homes, one-network]
+    words: [not-in-the-homes]
     runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, pipes-between-groups: all, losses-of-the-shared-heating-pipes: all, cooling-pipes-between-groups: all, losses-of-the-shared-cooling-pipes: all, season-day-totals: all, season-running-sums: all }
   south:
     is: 'the group of rooms on the south side'

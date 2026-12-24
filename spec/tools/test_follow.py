@@ -249,10 +249,32 @@ class Names(unittest.TestCase):
 
 
 class Buildings(unittest.TestCase):
+    def test_a_building_notices_each_word_for_what_belongs(self):
+        # Two flows that change no result, and a list with an element for each network, which a building on paper cannot take apart. The program in rust does
+        unseen = {('extract-fan', 'q_spec_repris_systems'), ('supply-fan', 'q_spec_souffle_systems'), ('demand-of-a-group-on-the-generators', 'Q_sys_gr')}
+        everything, papers, missed, checked = (lambda building, thing: list(building.things)), buildings(), set(), 0
+        for path in sorted((follow.ROOT / 'components').glob('*.yaml')):
+            name, data = path.stem, follow.component_of(path.stem).data
+            for key, item in {**data['inputs'], **(data.get('state') or {})}.items():
+                given = item.get('only_with') or []
+                words = {w for v in (given.values() if isinstance(given, dict) else [given]) for w in follow.listed(v)} & follow.OF_A_PAIR
+                for word in sorted(words):
+                    left = {s: [w for w in follow.listed(v) if w != word] for s, v in given.items()} if isinstance(given, dict) else [w for w in follow.listed(given) if w != word]
+                    near = Building.near if word == 'emitter-on-this-network' else everything
+                    checked += 1
+                    with patch.dict(item, only_with=left), patch.object(Building, 'near', near):
+                        if not any(fault.startswith(f'{name}@') and fault.split(':')[0].endswith(f'.{key}') for b in papers if name in b.places for fault in b.compare(name)[0]):
+                            missed.add((name, key))
+        self.assertGreater(checked, 50)
+        self.assertEqual(missed, unseen)
+
     def test_every_link_takes_the_source_that_the_pages_give(self):
         for building in buildings():
             with self.subTest(building.name):
                 self.assertEqual(building.faults() or building.compare()[0], [])
+
+    def test_only_two_files_are_no_whole_building(self):
+        self.assertEqual([b.name for b in buildings() if b.data.get('links_only')], ['two-groups-with-several-networks-tanks-and-sources', 'two-zones-with-shared-equipment-beside-another-building'])
 
     def test_no_energy_comes_from_nowhere(self):
         for building in buildings():

@@ -4,7 +4,7 @@ about: 'A block of flats, calculated as one group with shared pipes from a boile
 things:
   building:
     is: 'the block as a whole, with the weather and the calendar'
-    words: [one-group, one-network, whole-year]
+    words: [one-group, whole-year]
     runs: { legal-time: all, outdoor-climate: all, season-of-the-day: all, season-of-a-network: all, light-of-common-parts: all, season-day-totals: all, season-running-sums: all }
   cellar:
     is: 'the cold cellar through which pipes run'

@@ -31,7 +31,7 @@ constants:
   marge: { unit: Wh, value: '0.000001', basis: Ours, meaning: 'limit of the domain. A remainder that is a little below 0 through rounding is accepted. If the sum of what is left over falls below 0, the sum counts as 0' }
 
 inputs:
-  phi_rejet: { unit: W, per: gnr, from: heat-pump-in-an-hour, collect: { sum: run }, meaning: 'heat that the machines give to the water in this hour (Eqs. 1332 to 1334, p. 820), with their number in it. Positive when they cool rooms, negative when they heat (p. 634)' }
+  phi_rejet: { unit: W, per: gnr, from: heat-pump-in-an-hour, collect: { sum: run }, only_with: machine-on-this-source, meaning: 'heat that the machines give to the water in this hour (Eqs. 1332 to 1334, p. 820), with their number in it. Positive when they cool rooms, negative when they heat (p. 634)' }
   Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 on a day on which the generation may heat, otherwise 0 (Table 108, p. 633)' }
   Aut_fr: { unit: '1', from: season-of-a-generation, meaning: the same for cooling }
   theta_be: { unit: degC, from: ground-temperature-of-the-month.theta_b, meaning: 'temperature of the water in the loop in this month (Eq. 1437, p. 925)' }
@@ -41,8 +41,8 @@ inputs:
   theta_min_fr_BE: { unit: degC, meaning: 'lowest temperature at which the cooler works for the loop, from the project (p. 634). No effect with a tower' }
 
 state:
-  Q_rest_chaud_1: { unit: Wh, from: [combustion-boiler.Q_rest_ch, heat-pump-in-an-hour.Q_rest, district-network-substation.Q_rest], take: one, run: { heat-pump-in-an-hour: heating }, meaning: 'heat that the heater of the loop could not give in the hour before. 0 if it was not called. The heat pumps on the loop itself are not meant', initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
-  Q_rest_froid_1: { unit: Wh, from: [cooling-tower-on-a-water-loop.Q_rest, heat-pump-in-an-hour.Q_rest, district-network-substation.Q_rest], take: one, run: { heat-pump-in-an-hour: cooling }, meaning: 'heat that the tower or the cooler could not take away in the hour before. 0 if it was not called. The heat pumps on the loop itself are not meant', initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
+  Q_rest_chaud_1: { unit: Wh, from: [combustion-boiler.Q_rest_ch, heat-pump-in-an-hour.Q_rest, district-network-substation.Q_rest], take: one, run: { heat-pump-in-an-hour: heating }, only_with: for-a-water-loop, meaning: 'heat that the heater of the loop could not give in the hour before. 0 if it was not called. The heat pumps on the loop itself are not meant', initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
+  Q_rest_froid_1: { unit: Wh, from: [cooling-tower-on-a-water-loop.Q_rest, heat-pump-in-an-hour.Q_rest, district-network-substation.Q_rest], take: one, run: { heat-pump-in-an-hour: cooling }, only_with: for-a-water-loop, meaning: 'heat that the tower or the cooler could not take away in the hour before. 0 if it was not called. The heat pumps on the loop itself are not meant', initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
   Q_attente_chaud_1: { unit: Wh, from: balance-of-a-water-loop.Q_attente_chaud, meaning: Q_attente_chaud of the hour before, initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
   Q_attente_froid_1: { unit: Wh, from: balance-of-a-water-loop.Q_attente_froid, meaning: Q_attente_froid of the hour before, initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
 

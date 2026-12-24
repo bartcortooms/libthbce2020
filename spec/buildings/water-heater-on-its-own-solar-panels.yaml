@@ -4,7 +4,7 @@ about: 'One home of one group with electric radiators. The water heater has four
 things:
   building:
     is: 'the home as a whole, with the weather and the calendar'
-    words: [one-group, not-in-the-homes, one-network, panels-on-the-building, whole-year]
+    words: [one-group, not-in-the-homes, panels-on-the-building, whole-year, not-for-solar-air]
     runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, energy-use-of-a-zone-or-building: all, own-electricity-of-a-building: all, own-electricity-by-month: all, cep-of-a-building: all, electricity-of-appliances: all, cooling-lump-sum: all, season-day-totals: all, season-running-sums: all }
   roof:
     is: 'the panels for the house with their inverter'
@@ -40,7 +40,7 @@ things:
   film-panels:
     is: 'the four solar panels that feed the heating film of the water heater directly'
     part_of: water-generation
-    with: [tank]
+    with: [tank, group]
     words: []
     runs: { sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all, solar-panels: all, water-heater-on-solar-panels: all, limits-of-a-water-heater-on-solar-panels: all }
   element:

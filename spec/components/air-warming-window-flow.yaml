@@ -57,7 +57,7 @@ inputs:
   composants: { unit: choice, per: network, one_of: [default, self-regulating, evaluation], meaning: 'line of Table 58: default, certified self-regulating, or certified humidity-controlled with an assessment' }
   Cd_eval: { unit: '1', per: network, meaning: 'Cd in that assessment. Used with evaluation only' }
   Cletres: { unit: choice, per: network, one_of: [A, B, C, DEF], meaning: 'airtightness class of the ducts, DEF if unknown' }
-  A_cond_rep: { unit: m**2, per: network, from: extract-ventilation-of-a-dwelling, meaning: 'outer area of the ducts of the network (Eqs. 421 to 424, pp. 339 and 340). If a network serves several groups, add up their results. In a building without homes, the area by Eq. 424 or that of the project' }
+  A_cond_rep: { unit: m**2, per: network, from: extract-ventilation-of-a-dwelling, collect: { sum: group }, meaning: 'outer area of the ducts of the network (Eqs. 421 to 424, pp. 339 and 340). If a network serves several groups, add up their results. In a building without homes, the area by Eq. 424 or that of the project' }
   Dugd: { unit: h, per: network, meaning: 'hours per week at the high flow, by the second Table 57 (p. 336). Only one option of the reading hours-at-the-high-flow uses it. Otherwise give 14' }
   Ratfuitevc: { unit: '1', per: network, meaning: 'share of the ducts inside the heated rooms (Table 60, p. 340). Only one option of the reading leaks-of-the-ducts uses it. Otherwise give 1' }
   A_Tbat: { unit: m**2, from: envelope-of-a-zone.A_T_perm_zn, meaning: 'area of the envelope of the building, without the lowest floors. Run that component with the groups of the whole building. See the reading area-of-the-envelope' }

@@ -4,7 +4,7 @@ about: 'One house of one group. One product joins a small electric heat pump fro
 things:
   building:
     is: 'the house as a whole, with the weather and the calendar'
-    words: [one-group, not-in-the-homes, one-network]
+    words: [one-group, not-in-the-homes, not-for-solar-air]
     runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, reference-area: all, energy-use-of-a-zone-or-building: all, restart-of-heating: all, recovered-losses: all, losses-of-the-heating-pipes: all, pipes-between-groups: all, hot-water-pipes-between-groups: all, electricity-of-appliances: all, artificial-lighting: all, extract-fan: all, heating-and-cooling-need: all, hot-water-needs: all, hot-water-pipes-of-a-group: all }
   generation:
     is: 'the generation of heat: the hybrid product with the tank of its boiler'

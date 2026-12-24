@@ -28,16 +28,16 @@ constants:
 
 inputs:
   COR_pivot: { unit: choice, one_of: [certified, justified, not-measured], meaning: 'proof of the COP at the pivot, printed {COR}: certified (1), justified (2), or not-measured for a declared or a default value, which the page gives the number 1 as well (p. 1433). It holds for the whole table. Take the word entered for the cell of the pivot in heat-pump-performance-table (COR_3), and not-measured if there is none' }
-  COP_util_1: { unit: '1', per: row, from: heat-pump-performance-table, meaning: 'COP at full load in this row at −7 °C outdoors, after the correction for its proof. Take the table calculated for hot water in all these inputs, never that for heating' }
-  COP_util_2: { unit: '1', per: row, from: heat-pump-performance-table, meaning: 'COP at full load in this row at 2 °C outdoors, after the correction for its proof' }
-  COP_util_3: { unit: '1', per: row, from: heat-pump-performance-table, meaning: 'COP at full load in this row at 7 °C outdoors, after the correction for its proof' }
-  COP_util_4: { unit: '1', per: row, from: heat-pump-performance-table, meaning: 'COP at full load in this row at 20 °C outdoors, after the correction for its proof' }
-  COP_util_5: { unit: '1', per: row, from: heat-pump-performance-table, meaning: 'COP at full load in this row at 35 °C outdoors, after the correction for its proof' }
-  Pabs_util_1: { unit: kW, per: row, from: heat-pump-performance-table, meaning: 'power that the machine absorbs in the same cell' }
-  Pabs_util_2: { unit: kW, per: row, from: heat-pump-performance-table, meaning: 'power that the machine absorbs in the same cell' }
-  Pabs_util_3: { unit: kW, per: row, from: heat-pump-performance-table, meaning: 'power that the machine absorbs in the same cell' }
-  Pabs_util_4: { unit: kW, per: row, from: heat-pump-performance-table, meaning: 'power that the machine absorbs in the same cell' }
-  Pabs_util_5: { unit: kW, per: row, from: heat-pump-performance-table, meaning: 'power that the machine absorbs in the same cell' }
+  COP_util_1: { unit: '1', per: row, from: heat-pump-performance-table, run: hot-water, meaning: 'COP at full load in this row at −7 °C outdoors, after the correction for its proof. Take the table calculated for hot water in all these inputs, never that for heating' }
+  COP_util_2: { unit: '1', per: row, from: heat-pump-performance-table, run: hot-water, meaning: 'COP at full load in this row at 2 °C outdoors, after the correction for its proof' }
+  COP_util_3: { unit: '1', per: row, from: heat-pump-performance-table, run: hot-water, meaning: 'COP at full load in this row at 7 °C outdoors, after the correction for its proof' }
+  COP_util_4: { unit: '1', per: row, from: heat-pump-performance-table, run: hot-water, meaning: 'COP at full load in this row at 20 °C outdoors, after the correction for its proof' }
+  COP_util_5: { unit: '1', per: row, from: heat-pump-performance-table, run: hot-water, meaning: 'COP at full load in this row at 35 °C outdoors, after the correction for its proof' }
+  Pabs_util_1: { unit: kW, per: row, from: heat-pump-performance-table, run: hot-water, meaning: 'power that the machine absorbs in the same cell' }
+  Pabs_util_2: { unit: kW, per: row, from: heat-pump-performance-table, run: hot-water, meaning: 'power that the machine absorbs in the same cell' }
+  Pabs_util_3: { unit: kW, per: row, from: heat-pump-performance-table, run: hot-water, meaning: 'power that the machine absorbs in the same cell' }
+  Pabs_util_4: { unit: kW, per: row, from: heat-pump-performance-table, run: hot-water, meaning: 'power that the machine absorbs in the same cell' }
+  Pabs_util_5: { unit: kW, per: row, from: heat-pump-performance-table, run: hot-water, meaning: 'power that the machine absorbs in the same cell' }
 
 equations:
   f_statut: { unit: '1', basis: 'Eq. 1238, p. 763, with p. 1433. The name is ours', is: "f_justifie if COR_pivot == 'justified' else 1", meaning: 'factor that is in the COP already' }

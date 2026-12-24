@@ -23,7 +23,7 @@ SERVICES = {'heating': 'heats-rooms', 'cooling': 'cools-rooms', 'hot-water': 'ma
 # How a name says its service: Q_sys_ch, Q_fou_ECS, Q_cef_3_50
 NAMES = {'heating': r'_ch(?![a-z])|_CH(?![A-Z])|_1_(40|50|60|engen)|^rooms-', 'cooling': r'_fr(?![a-z])|_2_(50|60)', 'hot-water': r'ecs|ECS|_3_(50|60|engen)|_e_|^draw-'}
 # Where a tank takes something from its heaters, these are asked of the heater
-OF_THE_HEATER = {'main-heater', 'backup-heater'}
+OF_THE_HEATER = {'main-heater', 'backup-heater', 'for-a-water-loop'}
 # and these are always asked of the tank, also where its heater takes something
 OF_THE_TANK = {'rooms-only', 'hot-water-only', 'backup-in-the-tank', 'four-equal-zones', 'heating-draws-from-the-tank', 'not-on-a-shared-solar-loop', 'not-behind-a-central-solar-tank'}
 # component@thing/run.name, and of an input also several runs: component@thing/run|run.name
@@ -31,7 +31,10 @@ ADDRESS = re.compile(r'(?P<component>[\w-]+)@(?P<thing>[\w-]+)(/(?P<run>[\w|-]+)
 # and these of the generation
 OF_THE_GENERATION = {'in-a-cascade', 'not-in-a-cascade'}
 # These hold for a pair, such as an emitter and its network, or a loop of collectors and its tank. `with` says which belong together. Of taps and of the networks of a group a building has no things
-OF_A_PAIR = {'emitter-on-this-network', 'loop-of-this-tank', 'taps-on-this-system', 'taps-draining-to-this-tank', 'networks-of-this-group'}
+# Asked of each element of a list or sum: what it belongs to. `part_of` and `with` say it
+BELONGS = {'taps-on-this-system', 'taps-draining-to-this-tank', 'networks-of-this-group', 'networks-on-this-shared-network', 'systems-of-this-group', 'in-this-generation', 'machine-on-this-source', 'borders-this-space',
+           'part-of-this-whole', 'for-the-same-whole'}
+OF_A_PAIR = {'emitter-on-this-network', 'loop-of-this-tank'} | BELONGS
 # In these units an input is energy, if a component calculates it during the year. What is found once, before the first hour, is data
 ENERGY = {'Wh', 'kWh', 'W', 'kW', 'Wh/m**2', 'kWh/m**2'}
 # In these the run is a step of the tank or a place for a heater, and no service
@@ -139,10 +142,27 @@ class Building:
         """Whether an emitter is on a network, or a loop of collectors warms a tank. Without emitters a building has one network for all."""
         if word == 'loop-of-this-tank':
             return bool(set(self.tanks_of(thing)) & set(self.tanks_of(other)))
-        if word != 'emitter-on-this-network':
+        if word in BELONGS:         # candidates() asks it of the calculation itself, and not of a heater in it
             return True
         networks = listed(self.things[other].get('with')) if other in self.emitters else []
         return not networks or thing in networks or not any(thing in listed(self.things[e].get('with')) for e in self.emitters)
+
+    def belongs(self, word, thing, other):
+        """Whether a result of `other` belongs to `thing`: it is the thing itself, a part of it, or named beside it. What stands beside something larger does not count."""
+        if other == thing or word == 'for-the-same-whole':
+            return other == thing
+        beside = other in listed(self.things[thing].get('with')) or thing in listed(self.things[other].get('with'))
+        # a result for something larger, such as the shared pipes, holds for a part of it, but is no part of a zone
+        return beside or thing in self.above(other) or word != 'part-of-this-whole' and other in self.above(thing)
+
+    def reach(self, thing, source, item, words):
+        """The things whose results an input could take. A sum, or a list of all sources, over other things takes every one that the building has, unless a word says what belongs."""
+        how = (item.get('collect') or {}).get('sum')
+        if BELONGS & set(words):
+            return list(self.things)
+        if (how or item.get('take') == 'all') and not {thing, *self.above(thing)} & {t for t, _ in self.places.get(source, [])}:
+            return list(self.things)
+        return self.near(thing)
 
     def above(self, thing):
         """The things that this one is part of, and those that they are part of. The nearest first."""
@@ -168,7 +188,7 @@ class Building:
 
     def tanks_of(self, thing):
         """The tank that a thing is, is part of, or stands beside, as solar collectors do."""
-        beside = [t for t in listed(self.things[thing].get('with')) if self.above(t) == self.above(thing)]
+        beside = [] if thing in self.running('tank-totals') else [t for t in listed(self.things[thing].get('with')) if self.above(t) == self.above(thing)]
         return [t for t in (thing, *self.above(thing), *beside) if t in self.running('tank-totals')]
 
     def only_service(self, thing):
@@ -222,7 +242,7 @@ class Building:
             if before is not None:
                 near = [t for one in before for t in (one, *self.above(one)) if t not in self.above(thing) or t in self.running('tank-totals')]
             else:
-                near = self.near(thing)
+                near = self.reach(thing, source, item, words)
             for other, runs in self.places.get(source, []):
                 if other not in near:
                     continue
@@ -242,7 +262,7 @@ class Building:
                     for one in self.each(other, source, output):
                         if one in self.emitters and one != thing and thing in self.emitters:
                             continue
-                        if self.true([*words, *more], asked, one, service, run, label):
+                        if all(self.belongs(w, thing, one) for w in words if w in BELONGS) and self.true([*words, *more], asked, one, service, run, label):
                             found.append((position, address(source, one, theirs, output), one, self.serving(one, service)))
         return found
 
@@ -271,9 +291,11 @@ class Building:
                 return own
         return [a for a, _ in first]
 
-    def links(self):
-        """(address of the input, its declaration, what it takes) for every input that names a source."""
+    def links(self, only=None):
+        """(address of the input, its declaration, what it takes) for every input that names a source, or for those of one component."""
         for name, places in self.places.items():
+            if only not in (None, name):
+                continue
             component = component_of(name)
             for thing, runs in places:
                 for run in runs:
@@ -288,11 +310,11 @@ class Building:
         places = {(link.partition('.')[0], link, thing) for link in listed(item['from']) for thing, _ in self.places.get(link.partition('.')[0], [])}
         return bool(places) and (len(places) > 1 or 'only_with' in item)
 
-    def compare(self):
+    def compare(self, only=None):
         """(faults, number of links with a written source, links with a choice and none)."""
-        rows = {label: (item, found) for label, item, found in self.links()}
+        rows = {label: (item, found) for label, item, found in self.links(only)}
         faults, right, idle = list(dict.fromkeys(self.unclear)), {}, set()
-        for item in [{**item, 'input': one} for item in self.expected for one in spread(item['input'])]:
+        for item in [{**item, 'input': one} for item in self.expected for one in spread(item['input']) if only is None or one.startswith(f'{only}@')]:
             if item['from'] == 'without-effect':
                 idle.add(item['input'])
                 continue
@@ -340,6 +362,8 @@ class Building:
 
     def energy_from_nowhere(self):
         """The energy among them, as faults."""
+        if self.data.get('links_only'):
+            return []
         return [f'{label}: energy from nowhere\n      ' + (f'these run here, but the link, a word or `with` keeps them out: {", ".join(here)}' if here else f'not run here: {", ".join(listed(item["from"]))}')
                 for label, (item, here) in self.without_source().items() if is_energy(item)]
 
