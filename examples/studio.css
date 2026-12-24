@@ -158,6 +158,7 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 .legend { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: 4px 22px; font-size: 12px; }
 .turnHint { color: var(--accent); }
 [data-narrow="true"] .legend { position: static; flex-direction: column-reverse; align-items: stretch; margin: 2px 0 6px; } [data-narrow="true"] .turnHint { text-align: center; }
+@media (min-width: 960px) { [data-narrow="true"] .legend { flex-direction: row; align-items: center; } }
 
 /* The stage */
 #stage { position: relative; background: var(--paper); border: 1px solid var(--edge); border-right: 0; padding: 12px 22px 10px 20px; }
@@ -282,6 +283,7 @@ svg .note { font-size: 12.5px; font-weight: 600; }
 .sum > p { font-size: 13px; color: var(--soft); } .sum > p > strong { color: var(--ink); }
 .sumBar { position: relative; height: 26px; margin: 22px 0 0; background: var(--ground); border-radius: 4px; }
 /* The mark of the house before hangs under the bar, in the row of the names. The row is always there: a change does not move the year. */
+@media (min-width: 960px) { [data-narrow="true"] .freeStart { position: relative; } [data-narrow="true"] .freeStart .sumFoot > strong { position: absolute; top: -18px; left: 0; font-size: 12px; } }
 .sumFoot { display: flex; align-items: baseline; gap: 4px 14px; min-height: 22px; padding-top: 4px; font-size: 13px; } .withBefore + .sumFoot { max-width: var(--was); } .withBefore.early + .sumFoot { padding-top: 21px; max-width: none; }
 @media (max-width: 959px) { .sumFoot { min-height: 0; padding-top: 8px; } .withBefore + .sumFoot { padding-top: 23px; max-width: none; } }
 .sumParts { position: absolute; inset: 0 auto 0 0; display: flex; gap: 2px; overflow: hidden; border-radius: 4px; transition: width .6s; }
@@ -311,7 +313,7 @@ svg .note { font-size: 12.5px; font-weight: 600; }
 .stepper { display: flex; align-items: center; gap: 6px; }
 /* The dates and the lengths keep their room: beside them a long name of a peak ends in dots. */
 .timeHead h2, .stepper, .peaks .play { flex: none; } .peaks { min-width: 0; } .peaks .chip { min-width: 34px; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 1400px) { .timeHead { column-gap: 10px; } .widths .long { display: none; } .widths .short { display: inline !important; } }
+@media (max-width: 1400px) { .timeHead { column-gap: 10px; } .timeHead h2 { font-size: 16px; } .peaks .chip { padding-inline: 6px; } .widths button { padding-inline: 7px !important; } .widths .long { display: none; } .widths .short { display: inline !important; } }
 .widths { font-size: 13px; } .widths button { padding: 3px 10px; } .widths .short { display: none; }
 .stripFoot { margin-top: 9px; }
 .bandHead { display: flex; align-items: center; gap: 4px 16px; min-height: 22px; flex-wrap: wrap; font-size: 12.5px; }
@@ -360,8 +362,8 @@ svg .note { font-size: 12.5px; font-weight: 600; }
 @media (min-width: 960px) {
   @container stage (max-width: 699px) {
     .timeHead { flex-wrap: wrap; } .timeHead h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .peaks .chip { flex: none; }
-    .stageHead { min-height: 0; margin-bottom: 8px; } .frame.two { display: block; }
-    #image .own { grid-template-columns: minmax(0, 1fr); } #image .ownPlan { position: static; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 0 24px; align-items: start; } #image .plan { margin: 0; max-height: 250px; }
+    .stageHead h2 { font-size: 18px; } .stageHead { min-height: 0; margin-bottom: 8px; } .frame.two { display: block; }
+    #image .own { grid-template-columns: minmax(0, 1fr); } #image .ownPlan { position: static; } .ownViews { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; align-items: center; } #image .plan { margin: 0; max-height: 250px; } .ownViews .house3d { height: 200px; }
   }
 }
 /* A low screen: the year is lower, so that it does not lie over the foot of the picture. */
