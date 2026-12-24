@@ -93,6 +93,18 @@ class Paper(unittest.TestCase):
             with self.subTest(more):
                 self.assertEqual(len(self.building([{**single, **more}]).compare()[0]), faults)
 
+    def test_an_input_that_takes_nothing_is_reported_until_the_file_says_why(self):
+        self.assertNotIn('tank-totals@tank.Q_cons', self.building().without_source())
+        planted = TWO.replace('runs: { boiler: all }', 'runs: {}')
+        found = self.building(text=planted).without_source()
+        self.assertEqual({label: here for label, (_, here) in found.items() if 'tank' in label}, {'tank-totals@tank.Q_cons': ['boiler.Q_gas']})
+        said = {'input': 'tank-totals@tank.Q_cons', 'from': 'nothing', 'because': 'the tank has no heater'}
+        self.assertNotIn('tank-totals@tank.Q_cons', self.building([said], planted).without_source())
+
+    def test_runs_that_take_nothing_are_one_address_and_name_what_is_missing(self):
+        found = self.building(text=TWO.replace('data: [heating, cooling], rests: [hot-water]', 'rests: [heating, hot-water]')).without_source()
+        self.assertEqual({label: here for label, (_, here) in found.items() if 'rests' in label}, {'rests@machine/heating|hot-water.W': []})
+
     def test_a_word_can_choose_the_run(self):
         boiler = MADE['boiler'].data['inputs']
         way = {**boiler['Q_req_ecs'], 'run': {'asks': {'heating': 'rooms-only', 'hot-water': 'makes-hot-water'}}}

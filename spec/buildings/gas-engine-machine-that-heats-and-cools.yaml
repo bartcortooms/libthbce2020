@@ -11,7 +11,7 @@ things:
     part_of: building
     with: [machine-generation, water-generation]
     words: [season-with-cooling]
-    runs: { running-season-of-a-group: all, equivalent-emitter-of-a-group: all, restart-of-heating: all, heating-and-cooling-need: all, hot-water-needs: all, recovered-losses: all, pipes-between-groups: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, equivalent-cooling-emitter-of-a-group: all, cooling-pipes-between-groups: all }
+    runs: { running-season-of-a-group: all, equivalent-emitter-of-a-group: all, restart-of-heating: all, heating-and-cooling-need: all, cooling-coils-of-the-emitters: all, water-balance-with-drying: all, cooling-need-with-drying: all, hot-water-needs: all, recovered-losses: all, pipes-between-groups: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, equivalent-cooling-emitter-of-a-group: all, cooling-pipes-between-groups: all }
   machine-generation:
     is: 'the generation of heat and cold, with the machine as its only heater'
     part_of: building
@@ -39,6 +39,7 @@ things:
     runs: { joule-generator: [hot-water] }
 
 expected:
+  - { input: cooling-pipes-between-groups@group.Q_sys_fr_ds, from: [cooling-need-with-drying@group.Q_sys_fr_tot_em], page: '890, 527, 529, 585', because: 'The refrigerant itself goes to the indoor units, so there is no water network, and their coils dry the air (9 °C). The cold with that share (Eq. 828) is passed on without losses (Eq. 872)' }
   - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@machine-generation.Q_cef_gen_1_50, generation-totals@machine-generation.Q_cef_gen_2_50, generation-totals@water-generation.Q_cef_gen_3_50, gas-engine-heat-pump-in-an-hour@machine/heating.Q_cons, gas-engine-heat-pump-in-an-hour@machine/cooling.Q_cons], zero: [generation-totals@machine-generation.Q_cef_gen_3_50, generation-totals@water-generation.Q_cef_gen_1_50, generation-totals@water-generation.Q_cef_gen_2_50, tank-totals@tank.Q_cef_3_engen], page: '1389, 948, 910', because: 'Eq. 2497 adds the cells of the tables of both generations. One group, so its share is 1. The electricity comes from the totals of each generation, the gas from the machine itself, where Q_cons is Q_cef_1_engen in the run for heating and Q_cef_2_engen in that for cooling. The tank burns no fuel' }
   - { input: own-electricity-of-a-building@building.W_elec_cons, from: [energy-use-of-a-zone-or-building@building.W_elec_cons_ch, energy-use-of-a-zone-or-building@building.W_elec_cons_fr, energy-use-of-a-zone-or-building@building.W_elec_cons_ecs, energy-use-of-a-zone-or-building@building.W_elec_cons_ecl, energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist, energy-use-of-a-zone-or-building@building.W_elec_cons_depl], page: '1392, 1394', because: 'Eqs. 2517-2519 and 2535 work use by use. The totals would count the same electricity twice, and gas is not electricity' }
   - { input: own-electricity-of-a-building@building.W_elec_tous_usages_autre, from: nothing, page: '1393', because: 'Empty: there is no other building in the project to share solar panels with (Eq. 2525)' }

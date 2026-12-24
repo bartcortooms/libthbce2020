@@ -3,6 +3,7 @@
     python3 spec/tools/follow.py                       every building in spec/buildings. Fails on a missing, wrong or double source
     python3 spec/tools/follow.py heat-pump             only the buildings with this in their name
     python3 spec/tools/follow.py heat-pump --open      also the links with a choice for which nobody has written the right source
+    python3 spec/tools/follow.py heat-pump --nothing   also the inputs that take nothing although the file gives no reason, energy first
     python3 spec/tools/follow.py heat-pump --all       every link and what it gives
     python3 spec/tools/follow.py heat-pump --questions the same inputs without their links, for someone who answers from the pages alone
 
@@ -298,6 +299,18 @@ class Building:
         faults += [f'{label}: double source: {" and ".join(rows[label][1])}' for label in several]
         return faults, len(right), [label for label, (item, _) in rows.items() if label not in {*right, *idle} and self.choice(item)]
 
+    def without_source(self):
+        """{address: (declaration, what could give it and runs here)} for each input that takes nothing, if the file does not say why. Runs that lack the same are one address."""
+        said, runs, inputs = {one for item in self.expected for one in spread(item['input'])}, {}, {}
+        for label, item, found in self.links():
+            if not found and 'initial' not in item and label not in said:
+                at = ADDRESS.fullmatch(label)
+                runs.setdefault((at['component'], at['thing'], at['name']), (item, []))[1].append(at['run'])
+        for (component, thing, name), (item, those) in runs.items():
+            here = [link for link in listed(item['from']) if link.partition('.')[0] in self.places]
+            inputs[address(component, thing, '|'.join(filter(None, those)) or None, name)] = item, here
+        return inputs
+
     def questions(self):
         """The inputs that leave a choice, and what the building calculates in the same unit. Nothing about the links."""
         lines = [f'# {self.data["title"]}', '', self.data.get('about', ''), '', '## Things', '']
@@ -341,7 +354,7 @@ def buildings(part=''):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('building', nargs='?', default='')
-    for flag in ('open', 'all', 'questions'):
+    for flag in ('open', 'nothing', 'all', 'questions'):
         parser.add_argument(f'--{flag}', action='store_true')
     asked = parser.parse_args()
     chosen, wrong = buildings(asked.building), 0
@@ -352,15 +365,19 @@ def main():
             print(building.questions())
             continue
         faults = building.faults()
-        checked, without = 0, []
+        checked, without, empty = 0, [], {}
         if not faults:
             if asked.all:
                 for label, _, found in building.links():
                     print(f'  {label}: {" and ".join(found) or "nothing"}')
             faults, checked, without = building.compare()
+            empty = building.without_source()
         wrong += len(faults)
-        print(f'{building.name}: {checked} links checked, {len(faults)} wrong, {len(without)} with a choice and no written source')
+        print(f'{building.name}: {checked} links checked, {len(faults)} wrong, {len(without)} with a choice and no written source. '
+              f'{len(empty)} inputs take nothing and no reason is written, {sum(item["unit"] == "Wh" for item, _ in empty.values())} of them energy')
         print(''.join(f'  {fault}\n' for fault in faults) + ''.join(f'  open: {label}\n' for label in without if asked.open), end='')
+        for label, (item, here) in sorted(empty.items(), key=lambda one: one[1][0]['unit'] != 'Wh') if asked.nothing else []:
+            print(f'  nothing: {label} ({item["unit"]}): {f"none of {len(here)} that run here fits: " + ", ".join(here) if here else "not run here: " + ", ".join(listed(item["from"]))}')
     sys.exit(bool(wrong))
 
 

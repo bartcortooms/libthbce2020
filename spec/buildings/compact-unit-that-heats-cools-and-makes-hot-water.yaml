@@ -11,7 +11,7 @@ things:
     part_of: building
     with: [generation]
     words: [season-with-cooling]
-    runs: { running-season-of-a-group: all, equivalent-emitter-of-a-group: all, equivalent-cooling-emitter-of-a-group: all, restart-of-heating: all, heating-and-cooling-need: all, hot-water-needs: all, recovered-losses: all, balanced-ventilation-flows: all, group-heat-balance: all, zone-air-balance: all, air-entering-a-group: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, pipes-between-groups: all, cooling-pipes-between-groups: all }
+    runs: { running-season-of-a-group: all, equivalent-emitter-of-a-group: all, equivalent-cooling-emitter-of-a-group: all, restart-of-heating: all, heating-and-cooling-need: all, cooling-coils-of-the-emitters: all, water-balance-with-drying: all, cooling-need-with-drying: all, hot-water-needs: all, recovered-losses: all, balanced-ventilation-flows: all, group-heat-balance: all, zone-air-balance: all, air-entering-a-group: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, pipes-between-groups: all, cooling-pipes-between-groups: all }
   unit:
     is: 'the ventilation part of the unit, with its exchanger and its fans'
     part_of: group
@@ -43,6 +43,7 @@ things:
     runs: { joule-generator: [hot-water] }
 
 expected:
+  - { input: balanced-ventilation-with-a-heat-pump@unit.Q_sys_fr, from: cooling-need-with-drying@group.Q_sys_fr_tot_em, page: '529, 1710', because: 'the cold of the rooms, with that which dries the air (Eq. 828), before the unit calculates it again' }
   - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_2_50, generation-totals@generation.Q_cef_gen_3_50], zero: [tank-totals-with-a-backup@tank.Q_cef_3_engen_ap, tank-totals@tank.Q_cef_3_engen], page: '1389, 1390', because: 'one generation, one group, electricity only' }
   - { input: energy-use-of-a-zone-or-building@building.W_ventmoy, from: balanced-ventilation-with-a-heat-pump@unit.W_aux_v_gr_recalcule, page: '1390, 1713, 1722, 1725', because: 'replaces the first pass, do not add both' }
   - { input: own-electricity-of-a-building@building.W_elec_cons, from: [energy-use-of-a-zone-or-building@building.W_elec_cons_ch, energy-use-of-a-zone-or-building@building.W_elec_cons_fr, energy-use-of-a-zone-or-building@building.W_elec_cons_ecs, energy-use-of-a-zone-or-building@building.W_elec_cons_ecl, energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist], zero: [energy-use-of-a-zone-or-building@building.W_elec_cons_depl], page: '1390, 1391, 1392, 1394', because: 'one item for each use, no totals; no lift in one home' }

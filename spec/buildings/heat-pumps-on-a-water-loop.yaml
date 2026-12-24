@@ -5,7 +5,7 @@ things:
   building:
     is: the group with its weather, its people and the fictitious network of the air
     words: [one-network, season-with-cooling]
-    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, heating-and-cooling-need: all, season-of-the-day: all, season-of-a-generation: all, running-season-of-a-group: all, pipes-between-groups: all, cooling-pipes-between-groups: all, reference-area: all }
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, heating-and-cooling-need: all, cooling-coils-of-the-emitters: all, water-balance-with-drying: all, cooling-need-with-drying: all, season-of-the-day: all, season-of-a-generation: all, running-season-of-a-group: all, pipes-between-groups: all, cooling-pipes-between-groups: all, reference-area: all }
   generation:
     is: "the loop with all that is on it, a generation of its own (p. 637)"
     part_of: building
@@ -29,6 +29,7 @@ things:
     runs: { cooling-tower-water: all, cooling-tower-on-a-water-loop: all }
 
 expected:
+  - { input: cooling-pipes-between-groups@building.Q_sys_fr_ds, from: cooling-need-with-drying@building.Q_sys_fr_tot_em, page: '759, 527, 529, 585', because: 'the machine cools the air of the rooms itself, so its coil dries it. The cold with that share (Eq. 828) passes a fictitious network (Eq. 872)' }
   - { input: demand-on-heat-pumps-of-a-water-loop@pump.Q_req_gr_ch, from: demand-shares-of-a-generation@generation/heating.Q_req_gr, page: '633, 639' }
   - { input: demand-on-heat-pumps-of-a-water-loop@pump.Q_req_gr_fr, from: demand-shares-of-a-generation@generation/cooling.Q_req_gr, page: '633, 638' }
   - { input: demand-on-heat-pumps-of-a-water-loop@pump.Aut_ch, from: running-season-of-a-group@building.Aut_ch_eff, page: 638 }

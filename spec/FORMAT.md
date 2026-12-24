@@ -168,7 +168,7 @@ What is calculated once for each kind of energy is a thing for each kind: the ga
 
 **Words about a tank are asked of the tank,** also where its heater takes something: `rooms-only`, `hot-water-only`, `heating-draws-from-the-tank`, `backup-in-the-tank`, `four-equal-zones` and the two on solar tanks. `in-a-cascade` and `not-in-a-cascade` are asked of the generation. `main-heater` and `backup-heater` are asked of the heater, also where its tank takes something. `run-of-the-main-heater` follows from the run and is not listed here. `emitter-on-this-network` and `loop-of-this-tank` follow from `with`.
 
-`tools/follow.py` follows the links of the components through these buildings and fails on a missing, wrong or double source. `--open` lists the inputs with a choice for which nobody has written the source. They are not checked.
+`tools/follow.py` follows the links of the components through these buildings and fails on a missing, wrong or double source. `--open` lists the inputs with a choice for which nobody has written the source. They are not checked. It also counts the inputs without an `initial` that take nothing and for which the file gives no reason, first those in Wh. `--nothing` lists them with the components that could give them. Such an input may be right, because the building has no lift, or the sign of a component that was forgotten, which leaves a year without that heat. A line with `from: nothing` and `because` closes one.
 
 ### Time
 
