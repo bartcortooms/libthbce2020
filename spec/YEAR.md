@@ -444,7 +444,7 @@ python3 spec/tools/order.py                                      # against the l
 python3 spec/tools/order.py --year buffer --hour 2 --sources     # one hour written out, and where each link goes. Hour 0 is before the year, 8761 its end
 ```
 
-`run.sh` compares the order with every calculation of the Rust program in all fourteen years, and `order.py --with-year.py` with those of `year.py`. For another building the order must be made anew: [A new building](#a-new-building) says how. Three buildings have one, with their data: see [FORMAT.md](FORMAT.md#buildings-with-data). The file is an example, and the check of the links shows what comes too late.
+`run.sh` compares the order with every calculation of the Rust program in all fourteen years, and `order.py --with-year.py` with those of `year.py`. For another building the order must be made anew: [A new building](#a-new-building) says how. Four buildings have one, with their data: see [FORMAT.md](FORMAT.md#buildings-with-data). The file is an example, and the check of the links shows what comes too late.
 
 ## Comparing the years of energy use and summer comfort
 

@@ -206,18 +206,22 @@ Use a line for a heater, because new kinds of heaters join the links, and a row 
 
 ### Buildings with data
 
-Three buildings also have every value and three hours of results, for generations that no known home has: [`year/buildings/`](year/buildings). `NAME.yaml` has the data, `NAME.json` the results. The things and links are those of `buildings/NAME.yaml`. Two programs, the second written from this folder without the results, agree on every value to 1e-6. That shows that the parts fit, not that a reading is right.
+Four buildings also have every value and hours of results: [`year/buildings/`](year/buildings). Three have generations that no known home has. The fourth is an office with rooms of its own. `NAME.yaml` has the data, `NAME.json` the results. The things and links are those of `buildings/NAME.yaml`. Two programs, the second written from this folder without the results, agree on every value to 1e-6. That shows that the parts fit, not that a reading is right.
 
 | Field | Meaning |
 | --- | --- |
 | `home`, `rooms` | The known home whose rooms, emitters, pipes, ventilation and taps this building has. `rooms` names the things here that stand for them, with their values and with the entries of `given.json` for that home. For every other thing nothing of the home counts, not its equipment, `not_there` or `given.json`. A result of the rooms stands at the thing whose `runs` name the component, otherwise at the last of `rooms` |
 | `runs`, `things` | Components and things beside those of `buildings/NAME.yaml`. A table of a machine is a thing of its own for each use, because a machine has several |
-| `order` | As in [`order.yaml`](year/order.yaml), for the equipment. The steps of the home come first: of `once` those without an @, and of `hour` all that stand before `extract-fan`. `midnight` stands where the home has season-of-a-generation and running-season-of-a-group. Everything else of the home is left out, `end` too. `ahead` stays, because restart-of-heating needs it. `without` takes away one more step |
+| `order` | As in [`order.yaml`](year/order.yaml), for the equipment. The steps of the home come first: of `once` those without an @ that the building does not list itself, and of `hour` all that stand before `extract-fan`. `midnight` stands where the home has season-of-a-generation and running-season-of-a-group. Everything else of the home is left out, `end` too. `ahead` stays, because restart-of-heating needs it. `without` takes away one more step |
 | `given` | Rules that come before the links, as in `given.json`. See below |
-| `data` | Values with their `source`: a page, or `invented`. The address `at` is a thing, or thing/run. A value here comes before every value of the home, for the rooms too |
+| `data` | Values with their `source`: a page, or `invented`. The address `at` is a thing, or thing/run. The names in `rooms` stand for each other in an address. One number for an input with `per` holds for every element, as in the house files. A value here comes before every value of the home, for the rooms too |
+| `house`, `timetables` | Files with the building itself, in the form of [`house.json`](year/house.json) and [`scenarios.json`](year/scenarios.json), in place of these two. Nothing of the known home counts then, except the order of its steps, the entries of `given.json` that name its year, and the weather. A table of the timetables with `rooms` has one timetable for each kind of room, in the order of `Rat_loc` |
+| `calculations` | One `home`, `order`, `given`, `hours` and `checks` for each of `Th-B`, `Th-D` and `Th-C`, in the order in which they run. The other fields hold for all. `NAME.json` then has the results under `calculations` too. In the Bbio the building has no equipment, and all steps of the home stay but its `end` |
+| `in` | In a row of `given` or `data`: the calculations for which it holds. Without it, all |
+| `instead` | In `order`: calculations that take the place of a step of the home, there where it stands |
 | `hours`, `checks` | Which three hours the results show, and what is counted over the year, with the rules of [`checks.json`](year/checks.json) |
 
-In a formula of `given`, `[component@thing/run.name]` is a result of this hour. `[tank-zones@tank.name]`, without the run, is what the last run left. A result with one number for each heater or group is a list, also if there is one: `[name][0]` is its first number. **A list is never equal to a number,** so `[name] == 1` is false without a warning in most languages. **Where the data give a word for each element of a list,** as `poste` does, a rule names the results in that order. The order of the links means nothing. `all_of` makes one list, `year('…')` is the sum over the year and `hours('…')` has its 8760 values.
+In a formula of `given`, `[component@thing/run.name]` is a result of this hour. `[tank-zones@tank.name]`, without the run, is what the last run left. A result with one number for each heater or group is a list, also if there is one: `[name][0]` is its first number. **A list is never equal to a number,** so `[name] == 1` is false without a warning in most languages. **Where the data give a word for each element of a list,** as `poste` does, a rule names the results in that order. The order of the links means nothing. `all_of` makes one list, `year('…')` is the sum over the year and `hours('…')` has its 8760 values. `of('Th-D', '…')` is a result at the end of the year of a calculation that ran before.
 
 | Key in `given` | Meaning |
 | --- | --- |
@@ -230,8 +234,21 @@ In the results `start` has every input that comes from an earlier hour, `standin
 
 **First compare the heat of each tank:** what the heaters give it in the year is what it gives plus its losses, here within 4 kWh. If the state of tank-zones is taken from the run `heating` alone, the Cep of the boiler is 26.7 instead of 82.9, while the heat asked and given still agree. **Then the heating:** given and asked are equal. With `[hors_compte] == 1`, without `[0]`, the tank gives 7145 kWh where 4505 are asked, and the Cep is 108.3.
 
+**In a building that stands empty at night also follow the air and the water vapour:** in every hour what the unit blows in, what it draws out and what passes the leaks add up to 0, and the humidity moves towards that of all air that enters.
+
+**What changes the results of the office without a warning.** The effects are those on its own Bbio of 94.5, DH of 451 and Cep of 65.5.
+
+| Mistake | Effect |
+| --- | --- |
+| 1000 W in the trial runs, which is 10 W/m² for the 100 m² of the known home. The office has 4800 W | Bbio +24.1, Cep +17.4 |
+| The losses of the tank as 0, because the words main-heater and run-of-the-main-heater were looked for at the tank and not at its heater | Cep −6.3 |
+| The draws 2 to 4 start from the tank of the hour before, not from the draw before | Cep −5.1 |
+| The last 25 hours as in week 4 of December. They take week 1 of January, so an office that is closed at the end of December opens again for one day | Bbio −1.3, Cep −1.4 |
+| `theta_op_1` of window-opening from the first element of `theta`, not from the one that its text names | Bbio +0.2, DH +10 |
+| The period of adaptive comfort left at 0 | DH 0 |
+
 ```sh
-python3 spec/tools/join.py boiler-with-one-tank-for-both-services --hours      # the three hours. Without --hours also the year, in about two minutes
+python3 spec/tools/join.py boiler-with-one-tank-for-both-services --hours      # its hours. Without --hours also the year, in two minutes or more
 python3 spec/tools/join.py boiler-with-one-tank-for-both-services --sources    # where every input comes from, and what has no value or is used by nothing
 ```
 

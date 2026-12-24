@@ -18,9 +18,9 @@ import fast
 from follow import ADDRESS, Building, component_of
 from order import ELEMENT, Order, Sources, address, component, listed
 from order import read as read_json
-from thspec import ROOT
-from values import Files
-from year import weather
+from thspec import ROOT, Component
+from values import ELEMENTS, OF_HOUSE, Files, own
+from year import weather as mild_weather
 
 FOLDER = ROOT / 'year' / 'buildings'
 TINY = 1e-9
@@ -36,8 +36,15 @@ LISTS = {
     'season-day-totals': lambda j: {key: [row[key] for row in j.since] for key in SINCE},
     'season-running-sums': lambda j: {'age': list(range(len(j.days))), **{key: [day[key] for day in j.days] for key in DAYS}},
     'running-mean-outdoor-temperature': lambda j: {'T_e': j.day_before},
-    'restart-of-heating': lambda j: {key: [j.ahead[(j.h - 1 + n) % 8760][key] for n in range(7)] for key in ('p_ch', 'p_fr')},
+    'restart-of-heating': lambda j: {'n_ahead': list(range(7))} | {key: [j.ahead[(j.h - 1 + n) % 8760][key] for n in range(7)] for key in ('p_ch', 'p_fr')},
+    'monthly-needs-of-a-group': lambda j: {key: [*past, j.now[j.of_month(key), ''][key]] for key, past in j.month.items()},
+    'bbio-of-a-group': lambda j: {key: [j.daily['monthly-needs-of-a-group', ''][day][key] for day in sorted(j.daily['monthly-needs-of-a-group', ''])] for key in ('B_Ch_mois', 'B_Fr_mois', 'B_Ecl_mois')},
+    'long-heat-storage': lambda j: {'theta_mq_past': j.mass, 'age': list(range(1, len(j.mass) + 1)), 'hour': j.h},
+    'adaptive-comfort-period': lambda j: {'j': list(range(1, 366)), 'theta_rm': j.means},
+    'summer-degree-hours': lambda j: {'is_confort_adaptatif': [j.now['adaptive-comfort-period', '']['is_confort_adaptatif'][day - 1] for day in j.day_of]},
 }
+MONTH = {'Q_sys_ch': 'heating-and-cooling-need', 'Q_sys_fr': 'heating-and-cooling-need', 'C_ECL_GR': 'artificial-lighting'}
+OTHER_USES = 'artificial-lighting-of-other-uses'
 FIRST = {'theta_i_first': lambda j: 19, 'theta_mq_first': lambda j: 18, 'theta_op_first': lambda j: 19, 'omega_i_first': lambda j: j.first_omega}
 # The rules that given.json has in words
 RULES = [
@@ -45,6 +52,21 @@ RULES = [
     ('air-entering-a-group', '', 'theta_o', 'all_of(0, [outdoor-climate.theta_ext], 0)'),
     ('air-entering-a-group', '', 'q_m', 'all_of([zone-air-balance.q_m_neuf_def], [zone-air-balance.q_m_neuf_EA], [window-airflow.Qma_j])'),
 ]
+IN_BBIO = {'omega_o': '[bbio-ventilation.omega_air_souffle]', 'theta_o': '[bbio-ventilation.T_air_souffle]', 'q_m': '[bbio-ventilation.q_m_spec_souffle]'}      # the fourth flow there
+
+
+def weather(kind):
+    """weather.json, and for the summer comfort with the hot spell of house-dh.json."""
+    if kind != 'Th-D':
+        return mild_weather()
+    data, more = read_json('weather.json'), read_json('house-dh.json')['weather']
+    equations = {}
+    for name, formula in data['equations'].items():
+        equations |= more['new_equation'] if name == 'c' else {}
+        equations[name] = more['changed_equations'].get(name, formula)
+    unit = {'unit': '1'}
+    run = fast.compiled(Component({'id': 'weather', 'inputs': {'h': unit}, 'outputs': data['outputs'], 'tables': data['tables'], 'equations': {name: {**unit, 'is': formula} for name, formula in equations.items()}}))
+    return lambda h: run({'h': h})
 
 
 def small(x):
@@ -96,18 +118,34 @@ class Rule:
         def result(label):
             found = get(label)
             return Several(found) if isinstance(found, list) else found
-        value = eval(self.code, {'_': result, 'small': small, 'max': max, 'min': min, 'all_of': lambda *v: flat(v), 'year': get.year, 'hours': get.hours_of})
+        value = eval(self.code, {'_': result, 'small': small, 'max': max, 'min': min, 'all_of': lambda *v: flat(v), 'year': get.year, 'hours': get.hours_of, 'of': get.of})
         return list(value) if isinstance(value, Several) else value
+
+
+class OwnFiles(Files):
+    """The house and the timetables of a building that is no known home. Nothing of a known home counts for it."""
+
+    def __init__(self, order, year, house, timetables):
+        self.year, self.home, self.kind, self.heater, self.special, self.equipment = year, None, order.years[year]['calculation'], None, {}, []
+        self.house, self.scenarios, self.label = read_json(f'buildings/{house}'), read_json(f'buildings/{timetables}'), house
+        self.hourly = {f'{table[0]}_{x}_{table[2:]}' for table in self.scenarios['tables'] for x in 'as'} | set(read_json('weather.json')['outputs'])
+        self.general = {part: own(self.house[part].get('values', self.house[part])) for part in OF_HOUSE}
+        self.general['scenarios'] = own(self.scenarios['values'])
+        self.every = {f'every_{one}': dict(self.house[f'every_{one}']) for one in ELEMENTS}
+        self.faults = []
+        for key, value in self.house.get('replaced', {}).get(self.kind, {}).items():
+            self.general[next((part for part, values in self.general.items() if key in values), 'house')][key] = value
 
 
 class Home:
     """What a known home says: its order, its links and its data."""
 
-    def __init__(self, name):
+    def __init__(self, name, house=None, timetables=None):
         self.name, self.order = name, Order()
-        self.files, self.sources = Files(self.order, name), Sources(self.order, name)
+        self.files, self.sources = OwnFiles(self.order, name, house, timetables) if house else Files(self.order, name), Sources(self.order, name)
         self.given = {(i.get('component', ''), i.get('use', ''), i['input']): i['value'] for i in read_json('given.json')['inputs'] if name in i.get('runs', [name]) and 'value' in i}
-        self.given |= {(c, use, key): Rule(text) for c, use, key, text in RULES}
+        self.kind = kind = self.order.years[name]['calculation']
+        self.given |= {(c, use, key): Rule(f'{text[:-1]}, {IN_BBIO[key]})' if kind == 'Th-B' else text) for c, use, key, text in RULES}
         self.kept, self.first, self.idle = {}, {}, {}
 
     def steps(self, part, flags=frozenset()):
@@ -120,7 +158,7 @@ class Home:
         return self.kept[flags]
 
     def every(self):
-        return [s for part in ('once', 'end') for s in self.steps(part)] + [s for h in (1, 2, 9, 25, 33) for s in self.of_hour(h)]
+        return [s for part in ('once', 'end') for s in self.steps(part)] + [s for h in (1, 2, 9, 25, 33, 8760) for s in self.of_hour(h)]
 
     def rule(self, name, tag, key):
         parts = tag.split('/')
@@ -137,9 +175,12 @@ class Joined(Home):
     """A building of year/buildings: a known home and, in place of its equipment, the things of spec/buildings with data and an order of their own."""
 
     def __init__(self, data):
-        super().__init__(data['home'])
+        super().__init__(data['home'], data.get('house'), data.get('timetables'))
         self.data = data
-        building = yaml.safe_load((ROOT / 'buildings' / f'{data["building"]}.yaml').read_text(encoding='utf8'))
+        if self.kind == 'Th-B':                 # nothing of the equipment counts in the Bbio
+            building = {'things': {thing: {**one, 'runs': {}} for thing, one in yaml.safe_load((ROOT / 'buildings' / f'{data["building"]}.yaml').read_text(encoding='utf8'))['things'].items()}}
+        else:
+            building = yaml.safe_load((ROOT / 'buildings' / f'{data["building"]}.yaml').read_text(encoding='utf8'))
         for thing, runs in (data.get('runs') or {}).items():
             building['things'][thing]['runs'] = {**building['things'][thing]['runs'], **runs}
         building['things'].update(data.get('things') or {})
@@ -173,7 +214,11 @@ class Joined(Home):
                     if at in self.values:
                         raise SystemExit(f'{data["building"]}: {at} has two values')
                     self.values[at] = value, row['source']
-        self.calculated = {step for step in [*self.steps('ahead'), *self.every()]}
+        self.calculated = {step for step in [*self.steps('ahead'), *self.steps('ahead_end'), *self.every()]}
+        if 'house' in data:                    # what this building calculates, in place of what the known home does
+            self.sources.all = {}
+            for name, tag in self.calculated:
+                self.sources.all.setdefault(name, set()).add(tag)
 
     def inside(self, match):
         head, _, output = match[1].rpartition('.')
@@ -204,10 +249,12 @@ class Joined(Home):
         for name, tag in super().steps(part, flags):
             if name == ENVELOPE and part == 'hour':
                 break
-            if name in ('season-of-a-generation', 'running-season-of-a-group') and part == 'hour':
+            if name in ('season-of-a-generation', 'running-season-of-a-group') and part == 'hour' and 'midnight' in order:
                 shared += [] if done else [self.step(s) for s in order['midnight']]
                 done = True
-            elif not (part == 'once' and tag) and name not in order.get('without', []):
+            elif part == 'hour' and name in order.get('instead', {}):       # other components for the same step
+                shared += [self.step(s) for s in order['instead'][name]]
+            elif not (part == 'once' and (tag or (name, tag) in own)) and name not in order.get('without', []):
                 shared.append((name, tag))
         return shared + own
 
@@ -261,10 +308,11 @@ class Join:
     def __init__(self, home):
         self.home, self.made, self.items, self.plans = home, {}, {}, {}
         self.now, self.stamp, self.prev, self.prev2, self.last, self.daily = {}, {}, {}, {}, {}, {}
-        self.weather, self.hours, self.ahead = weather(), {}, []
-        self.setpoint, self.series = {}, {}
+        self.weather, self.hours, self.ahead = weather(home.kind), {}, []
+        self.setpoint, self.series, self.before = {}, {}, {}
         self.start, self.taken_before, self.made_now, self.from_before = {}, {}, set(), False
         self.since, self.days, self.day_before, self.today = None, [], [], []
+        self.month, self.mass, self.means, self.day_of = {key: [] for key in MONTH}, [], [], []
         self.h, self.j, self.hourly, self.first_omega = 0, 0, {}, 0
         self.table = home.files.scenarios['tables']
         self.look_ahead()
@@ -280,6 +328,14 @@ class Join:
     def year(self, label):
         rows = self.series[label]
         return [sum(column) for column in zip(*rows)] if isinstance(rows[0], list) else sum(rows)
+
+    def of(self, calculation, label):
+        """A result at the end of the year of a calculation that came before this one."""
+        name, _, output = label.rpartition('.')
+        found = [one for key, one in self.before[calculation]['year'].items() if key == name or '@' not in name and key.startswith(f'{name}@')]
+        if len(found) != 1:
+            raise NoValue(f'{calculation}: {len(found)} results named {name}')
+        return found[0][output]
 
     def hours_of(self, label):
         return self.series[label]
@@ -349,7 +405,8 @@ class Join:
             return self.hourly[key]
         if 'initial' in item:
             first = item['initial']['is']
-            return FIRST[first](self) if first in FIRST else float(first)
+            own = self.home.value(name, tag, first, item)[1]
+            return FIRST[first](self) if first in FIRST else float(first) if own is None else own
         raise NoValue(f'{address(name, tag)}.{key}: nothing gives it a value ({links or item.get("from") or "no link"})')
 
     def shape(self, parts, item, links):
@@ -374,6 +431,8 @@ class Join:
     def inputs(self, name, tag):
         items = self.load(name)
         given = LISTS[name](self) if name in LISTS else {}
+        if given.get('theta_mq_past'):
+            self.taken_before[name, tag, 'theta_mq_past'] = list(given['theta_mq_past'])
         for key in items:
             if key not in given:
                 self.from_before = False
@@ -410,22 +469,35 @@ class Join:
         return found
 
     # --- the year
+    def of_month(self, key):
+        """The component that gives this result in this building."""
+        return OTHER_USES if key == 'C_ECL_GR' and (OTHER_USES, '') in self.now else MONTH[key]
+
     def look_ahead(self):
+        steps = [name for name, _ in self.home.steps('ahead')]
         for h in range(1, 8761):
             self.h, self.hourly = h, {}
             clock = self.run('legal-time', '')
             month, week = (int(clock['m']), int(clock['s'])) if clock['m'] else (1, 1)
             for name, rows in self.table.items():
                 kind, what = name.split('_')
-                self.hourly[f'{kind}_a_{what}'] = rows['year'][month - 1][week - 1]
-                self.hourly[f'{kind}_s_{what}'] = rows['week'][int(clock['jsem']) - 1][int(clock['h_jour']) - 1]
+                a, s = zip(*((one['year'][month - 1][week - 1], one['week'][int(clock['jsem']) - 1][int(clock['h_jour']) - 1]) for one in rows.get('rooms', [rows])))
+                self.hourly[f'{kind}_a_{what}'], self.hourly[f'{kind}_s_{what}'] = (list(a), list(s)) if 'rooms' in rows else (a[0], s[0])
             self.hourly |= self.weather(h)
             self.hours[h] = self.hourly
             self.ahead.append(self.run('zone-schedules', ''))
+            self.day_of.append(int(clock['j']))
             if h == 1:
                 self.first_omega = self.run('outdoor-climate', '')['we']
-        self.h, self.j = 0, 0
-        self.now, self.stamp, self.last, self.daily = {}, {}, {}, {}
+            if 'outdoor-climate' in steps:
+                self.j = int(clock['j'])
+                if clock['IHJ'] == 1:
+                    self.day_before, self.today = self.today, []
+                    self.means.append(self.run('running-mean-outdoor-temperature', '')['theta_rm'])
+                self.today.append(self.run('outdoor-climate', '')['T_e'])
+        known = {step: self.run(*step) for step in self.home.steps('ahead_end')}
+        self.h, self.j, self.day_before, self.today = 0, 0, [], []
+        self.now, self.stamp, self.last, self.daily = dict(known), dict.fromkeys(known, 0), dict(known), {}
         first = {'Aut_ch_pro': 1, 'Aut_fr_pro': 0, 'Saison_gr': 3}         # before 9 h on day 1 (given.json)
         self.now['season-of-the-day', ''] = self.last['season-of-the-day', ''] = first
         self.stamp['season-of-the-day', ''] = 0
@@ -451,11 +523,16 @@ class Join:
             if name == 'occupancy-for-shutters':
                 self.hourly['p_s_occ'] = self.hours[h]['p_s_occ']
             if name == 'season-day-totals':
-                self.days = [{**found, 'Aut_ch_pro': season['Aut_ch_pro'], 'Aut_ch_eff': self.daily['running-season-of-a-group', ''][self.j - 1]['Aut_ch_eff']}, *self.days[:28]]
+                self.days = [{**found, 'Aut_ch_pro': season['Aut_ch_pro'], 'Aut_ch_eff': self.daily['running-season-of-a-group', ''][self.j - 1]['Aut_ch_eff'] if ('running-season-of-a-group', '') in self.daily else season['Aut_ch_pro']}, *self.days[:28]]
                 self.since = []
         self.today.append(self.now['outdoor-climate', '']['T_e'])
         if self.since is not None:
-            self.since.append({key: self.now[source, ''][output] for key, (source, output) in SINCE.items()})
+            self.since.append({key: self.now[source, ''][output] if (source, '') in self.now else 0 for key, (source, output) in SINCE.items()})      # the Bbio has no generation
+        for key, past in self.month.items():
+            past.append(self.now[self.of_month(key), ''][key])
+            if self.stamp.get(('monthly-needs-of-a-group', '')) == h:
+                past.clear()
+        self.mass = [self.now['group-heat-balance', 'real-power']['theta_mq_end'], *self.mass[:336]]
         self.prev2, self.prev = self.prev, dict(self.now)
 
 
@@ -467,7 +544,7 @@ class Join:
         for name, tag in end:
             for key, item in self.load(name).items():
                 rule, links, *_ = self.plan(name, tag, key)
-                for label in re.findall(r"'([\w-]+(?:@[\w/-]+)?\.\w+)'", rule.text) if isinstance(rule, Rule) else [f'{address(s, t)}.{o}' for s, t, o in links if component(s)['how_often']['is'] == 'hour']:
+                for label in re.findall(r"'([\w-]+(?:@[\w/-]+)?\.\w+)'", re.sub(r'\bof\([^()]*\)', '', rule.text)) if isinstance(rule, Rule) else [f'{address(s, t)}.{o}' for s, t, o in links if component(s)['how_often']['is'] == 'hour']:
                     wanted[label] = self.series.setdefault(label, [])
         for h in range(1, 8761):
             standing = {k: v for k, v in self.now.items() if component(k[0])['how_often']['is'] not in ('hour', 'once') or k[0] in ONCE_IS_ENOUGH}
@@ -494,6 +571,15 @@ def read(name):
     return yaml.safe_load((FOLDER / f'{name}.yaml').read_text(encoding='utf8'))
 
 
+def calculations(data):
+    """{name: data} of each calculation of a building. Most have only the energy use, without a name. With `calculations` each has its own home, order, hours and checks, and what is written beside them holds for all, or for those that `in` names."""
+    if 'calculations' not in data:
+        return {'': data}
+    shared = {k: v for k, v in data.items() if k not in ('calculations', 'given', 'data')}
+    of = lambda key, name, one: [row for row in data.get(key) or [] if name in listed(row.get('in', name))] + (one.get(key) or [])
+    return {name: {**shared, **one, **{key: of(key, name, one) for key in ('given', 'data')}} for name, one in data['calculations'].items()}
+
+
 def full_address(home, name, tag):
     """The address with its thing, also for the house."""
     thing, run = home.full(name, tag) or (home.rooms[-1], tag)
@@ -502,7 +588,8 @@ def full_address(home, name, tag):
 
 def shown(home, watch):
     """The calculations of the equipment, with every input and result. Of the house itself only the results, and nothing of a single wall or window."""
-    own, rows = {home.step(s) for s in home.data['order']['hour']}, []
+    order = home.data['order']
+    own, rows = {home.step(s) for s in [*order.get('hour', []), *(one for steps in order.get('instead', {}).values() for one in steps)]}, []
     for name, tag, given, found in watch:
         if (name, tag) in own:
             rows.append({'step': full_address(home, name, tag), 'inputs': given, 'results': found})
@@ -519,6 +606,8 @@ def one_hour(home, h, start, standing):
     for label, value in start.items():
         head, _, key = label.rpartition('.')
         join.start[(*names[head], key)] = value
+        if key == 'theta_mq_past':
+            join.mass = list(value)
     for label, found in standing.items():
         join.now[names[label]] = join.last[names[label]] = found
         join.stamp[names[label]] = 0
@@ -527,11 +616,18 @@ def one_hour(home, h, start, standing):
 
 
 def calculate(name):
-    """The three hours, the end of the year and the counts."""
+    """The results of each calculation: its three hours, the end of its year and its counts."""
+    found = {}
+    for kind, data in calculations(read(name)).items():
+        found[kind] = one_year(name, data, found)
+    return found
+
+
+def one_year(name, data, before):
     import checks
-    data = read(name)
     home, hours = Joined(data), {}
     join = Join(home)
+    join.before = before
     first = {k: Rule(LABEL.sub(home.inside, v['first_with'])) for k, v in data['hours'].items()}
     of = {c['name']: [f'{address(*home.step(o.rpartition(".")[0]))}.{o.rpartition(".")[2]}' for o in c['of']] for c in data['checks']}
     rules = {c['name']: checks.RULES[c['rule']] for c in data['checks']}
@@ -564,41 +660,69 @@ def far(a, b, where, limit=1e-6):
 
 
 def written(found):
-    """One calculation or value on a line."""
+    """One calculation or value on a line. `found` has the results of each calculation, under '' if there is only one."""
     line = lambda x: json.dumps(x, ensure_ascii=False)
-    out = ['{', ' "about": "Results of spec/tools/join.py for the building of the .yaml file beside this one. FORMAT.md (Buildings with data) explains the parts.",', ' "hours": {']
-    hours = []
-    for kind, hour in found['hours'].items():
-        rows = [f'  {line(kind)}: {{', f'   "h": {hour["h"]},']
-        for part in ('start', 'standing'):
-            rows += [f'   {line(part)}: {{', ',\n'.join(f'    {line(k)}: {line(v)}' for k, v in hour[part].items()), '   },']
-        hours.append('\n'.join([*rows, '   "expected": [', ',\n'.join(f'    {line(row)}' for row in hour['expected']), '   ]', '  }']))
-    out += [',\n'.join(hours), ' },']
-    for part, mark in (('year', ','), ('checks', '')):
-        out += [f' {line(part)}: {{', ',\n'.join(f'  {line(k)}: {line(v)}' for k, v in found[part].items()), ' }' + mark]
-    return '\n'.join([*out, '}', ''])
+
+    def part(one, pad):
+        hours = []
+        for kind, hour in one['hours'].items():
+            rows = [f'{pad} {line(kind)}: {{', f'{pad}  "h": {hour["h"]},']
+            for state in ('start', 'standing'):
+                rows += [f'{pad}  {line(state)}: {{', ',\n'.join(f'{pad}   {line(k)}: {line(v)}' for k, v in hour[state].items()), f'{pad}  }},']
+            hours.append('\n'.join([*rows, f'{pad}  "expected": [', ',\n'.join(f'{pad}   {line(row)}' for row in hour['expected']), f'{pad}  ]', f'{pad} }}']))
+        out = [f'{pad}"hours": {{', ',\n'.join(hours), f'{pad}}},']
+        for name, mark in (('year', ','), ('checks', '')):
+            out += [f'{pad}{line(name)}: {{', ',\n'.join(f'{pad} {line(k)}: {line(v)}' for k, v in one[name].items()), f'{pad}}}{mark}']
+        return '\n'.join(out)
+    body = [part(found[''], ' ')] if '' in found else [' "calculations": {', ',\n'.join(f'  {line(k)}: {{\n{part(one, "   ")}\n  }}' for k, one in found.items()), ' }']
+    return '\n'.join(['{', ' "about": "Results of spec/tools/join.py for the building of the .yaml file beside this one. FORMAT.md (Buildings with data) explains the parts.",', *body, '}', ''])
+
+
+def results(name):
+    """What the .json file of the building says, for each calculation."""
+    data = json.loads((FOLDER / f'{name}.json').read_text(encoding='utf8'))
+    return data.get('calculations') or {'': data}
 
 
 def sources(name):
     """(a line for every input of the building, what is wrong): where each input comes from, without calculating."""
-    home, lines, faults, used = Joined(read(name)), [], [], set()
+    lines, faults = [], []
+    for kind, data in calculations(read(name)).items():
+        for all_of, new in zip((lines, faults), sources_of(data)):
+            all_of += [f'{kind} {one}'.strip() for one in new]
+    return lines, faults
+
+
+def sources_of(data):
+    home, lines, faults, used = Joined(data), [], [], set()
     for part, hour in (('once', 0), ('hour', 1), ('hour', 9), ('hour', 33), ('hour', 25), ('end', 0)):
         steps = home.of_hour(hour) if part == 'hour' else home.steps(part)
         for at, (step, tag) in enumerate(steps):
             c, where = component(step), full_address(home, step, tag)
             things = where.partition('@')[2]
             for key, item in {**c['inputs'], **(c.get('state') or {})}.items():
-                if key == 'h' and 'from' not in item or step in LISTS and item.get('per'):
+                if key == 'h' and 'from' not in item or step in LISTS and item.get('per') or (step, key) == ('long-heat-storage', 'hour'):
                     continue
                 state, rule = key in (c.get('state') or {}), home.rule(step, tag, key)
                 links = home.links(step, tag, key, item) if rule is None and item.get('from') else []
                 place, value = home.value(step, tag, key, item) if rule is None else (None, None)
+                if place and hasattr(home.files, 'label'):
+                    place = place.replace('house.json', home.files.label)
                 first_pass = (step, tag, key) in home.first and (step, tag) in steps[at + 1:]
                 if part == 'hour' and not state and not item.get('step') and not first_pass:
                     faults += [f'{where}.{key}: {full_address(home, source, t)}.{output} comes later in the hour, or not at all' for source, t, output in links
                                if component(source)['how_often']['is'] == 'hour' and source not in ONCE_IS_ENOUGH and (source, t) not in steps[:at]]
+                if part == 'once' and not first_pass:
+                    faults += [f'{where}.{key}: {full_address(home, source, t)}.{output} comes later' for source, t, output in links if (source, t) not in steps[:at]]
                 if rule is None and not links and value is None and ('initial' not in item or item.get('from')) and key not in home.files.hourly:
                     faults.append(f'{where}.{key}: no value')
+                if value is not None and rule is None and not links and 'one_of' in item and place != TIMETABLE and not all(one in item['one_of'] for one in flat([value])):
+                    faults.append(f'{where}.{key}: {value} is none of its words')
+                first = str((item.get('initial') or {}).get('is'))
+                if first.endswith('_first') and first not in FIRST:
+                    if home.value(step, tag, first, item)[1] is None:
+                        faults.append(f'{where}.{key}: no first value, {first}')
+                    used |= {at for at in home.values if at[1:] == (step, first)}
                 words = [k for k, i in c['inputs'].items() if len({(source, output) for source, _, output in links}) > 1 and i.get('per') == item.get('per') and 'one_of' in i and not i.get('from') and home.rule(step, tag, k) is None]
                 if item.get('per') and words:
                     faults.append(f'{where}.{key}: only the order of its {len(links)} links says which of them belongs to a word of {", ".join(words)}. Name them in given')
@@ -632,12 +756,12 @@ def main():
         sys.exit(bool(faults))
     if args.write:
         file.write_text(written(calculate(args.name)), encoding='utf8')
-    right, home = json.loads(file.read_text(encoding='utf8')), Joined(read(args.name))
-    wrong = [d for kind, hour in right['hours'].items() for d in far(one_hour(home, hour['h'], hour['start'], hour['standing']), hour['expected'], kind)]
+    right, parts = results(args.name), calculations(read(args.name))
+    wrong = [f'{part} {d}'.strip() for part, one in right.items() for home in [Joined(parts[part])] for kind, hour in one['hours'].items() for d in far(one_hour(home, hour['h'], hour['start'], hour['standing']), hour['expected'], kind)]
     if not (args.hours or args.write):
-        found = calculate(args.name)
-        wrong += far({k: found[k] for k in ('year', 'checks')}, {k: right[k] for k in ('year', 'checks')}, args.name)
-    print('\n'.join([*wrong[:40], f'{args.name}: {len(right["hours"])} hours{"" if args.hours or args.write else " and the year"}, {len(wrong)} differences']))
+        for part, one in calculate(args.name).items():
+            wrong += [f'{part} {d}'.strip() for d in far({k: one[k] for k in ('year', 'checks')}, {k: right[part][k] for k in ('year', 'checks')}, args.name)]
+    print('\n'.join([*wrong[:40], f'{args.name}: {sum(len(one["hours"]) for one in right.values())} hours{"" if args.hours or args.write else " and the year"}, {len(wrong)} differences']))
     sys.exit(bool(wrong))
 
 
