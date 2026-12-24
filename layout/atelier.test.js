@@ -2359,7 +2359,7 @@ describe('At the edges', () => {
         await choose(page, 'heat', 6)
         expect(await page.locator('h1').innerText()).toContain('quatre plafonds')
         const parts = await page.evaluate(() =>
-          [...document.querySelectorAll('.verdictLine h1, .verdictLine > details > summary')]
+          [...document.querySelectorAll('.verdictLine h1, .verdictLine > .exactly > summary')]
             .map(part => part.getBoundingClientRect())
             .map(({ left, right, top, bottom }) => ({ left, right, top, bottom }))
         )

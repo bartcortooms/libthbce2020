@@ -128,8 +128,8 @@ function largestWords(run: NeedRun, part: Part, when: string) {
         (densest === id
           ? L('Par m² aussi, c’est la plus forte.', 'It is also the strongest for each m².')
           : L(
-              `Par m², la plus forte passe par ${names[densest]} : la couleur le montre.`,
-              `For each m², the strongest goes through ${names[densest]}: the colour shows it.`
+              `Par m², la plus forte : ${names[densest]}. La couleur le montre.`,
+              `For each m², the strongest: ${names[densest]}. The colour shows it.`
             )),
       // The model stands alone in this picture: what takes the sun of a wall is not in sight.
       hasModel() && (screens?.length || beside?.length)
