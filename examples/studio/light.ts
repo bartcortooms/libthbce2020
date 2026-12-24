@@ -29,9 +29,12 @@ export function light(part: string | undefined) {
   const root = el('stage'),
     keys = part ? (same[part] ?? [part]) : [],
     streams = namesOf(part)
+  const has = (svg: Element) => streams.some(name => svg.querySelector(`[data-part="${CSS.escape(name)}"]`)),
+    // The streams and their names are drawn apart, and a season can lack the part: the flows are lit as one picture.
+    flows = [...root.querySelectorAll('#image svg.flow')].some(has)
   for (const svg of root.querySelectorAll('#image svg.flow, #image svg.thermo, #image svg.network, #image svg.lanes')) {
     const nodes = [...svg.querySelectorAll<SVGElement>('[data-part]')],
-      hit = nodes.some(node => streams.includes(node.dataset.part!))
+      hit = svg.classList.contains('flow') ? flows : has(svg)
     svg.classList.toggle('lit', hit)
     for (const node of nodes) node.classList.toggle('on', hit && streams.includes(node.dataset.part!))
   }

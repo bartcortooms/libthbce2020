@@ -2085,6 +2085,8 @@ describe('The figure as a picture or as its calculation', () => {
       for (const tone of ['heating', 'cooling']) {
         await point(tone)
         expect(await lit()).toEqual([tone])
+        // Both seasons step back as one, with their names, also the one that has nothing of it.
+        expect(await page.locator('#image svg.flow:not(.lit)').count()).toBe(0)
       }
       // Lighting is in the sum and not in the balance of the house.
       await point('sun')
