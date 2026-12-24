@@ -9,12 +9,12 @@ things:
   generation:
     is: "the loop with all that is on it, a generation of its own (p. 637)"
     part_of: building
-    words: [heats-rooms, cools-rooms]
+    words: [heats-rooms, cools-rooms, heats-or-cools]
     runs: { demand-shares-of-a-generation: [heating, cooling], temperature-of-a-generation: all, demand-and-temperature-for-cooling: all, ground-temperature-of-the-month: all, heat-pump-water-source: all, balance-of-a-water-loop: all, generation-totals: all }
   pump:
     is: "the heat pump of the group"
     part_of: generation
-    words: [heats-rooms, cools-rooms, on-a-water-loop]
+    words: [heats-rooms, cools-rooms, heats-or-cools, on-a-water-loop]
     words_for: { heating: [heater-without-a-tank] }
     runs: { demand-on-heat-pumps-of-a-water-loop: all, heat-pump-at-full-load: [heating, cooling], heat-pump-in-an-hour: [heating, cooling] }
   boiler:

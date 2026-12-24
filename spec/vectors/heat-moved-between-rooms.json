@@ -1,0 +1,4186 @@
+{
+ "component": "heat-moved-between-rooms",
+ "version": "0.1.3",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-c01",
+   "why": "heat demand above the usable rejected heat: heating call",
+   "origin": "independent-reading",
+   "given": {
+    "Q_fou_fr": 2000,
+    "Q_cons_fr": 550,
+    "W_aux_pro_fr": 50,
+    "tau_charge_froid": 0.25,
+    "phi_rejet_froid": 2500,
+    "appel_ch": 1,
+    "Q_req": 6000,
+    "Q_fou_appel": 6000,
+    "Q_cons_appel": 1560,
+    "W_aux_pro_appel": 60,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.666666666666667,
+    "eta_eff_appel": 3.84615384615385,
+    "phi_rejet_appel": -4500
+   },
+   "expect": {
+    "Q_cef_1_50": 1560,
+    "Q_cef_2_50": 0,
+    "Q_cons": 1560,
+    "Q_fou_ch": 6000,
+    "Q_rest": 0,
+    "W_aux_pro": 60,
+    "eta_eff_ch": 3.84615384615385,
+    "phi_rejet": -2500,
+    "tau_charge_ch": 0.666666666666667
+   }
+  },
+  {
+   "id": "reader-c02",
+   "why": "heat demand below the usable rejected heat: cooling results kept; no heating call stated, entered as 0",
+   "origin": "independent-reading",
+   "given": {
+    "Q_fou_fr": 5000,
+    "Q_cons_fr": 1300,
+    "W_aux_pro_fr": 50,
+    "tau_charge_froid": 0.625,
+    "phi_rejet_froid": 6250,
+    "appel_ch": 1,
+    "Q_req": 2500,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 0,
+    "W_aux_pro_appel": 0,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 1300,
+    "Q_cons": 1300,
+    "Q_fou_ch": 2500,
+    "Q_rest": 0,
+    "W_aux_pro": 50,
+    "eta_eff_ch": 0,
+    "phi_rejet": 3750,
+    "tau_charge_fr": 0.625
+   }
+  },
+  {
+   "id": "reader-c04",
+   "why": "1 Wh above the limit: the other branch, jump of electricity",
+   "origin": "independent-reading",
+   "given": {
+    "Q_fou_fr": 5000,
+    "Q_cons_fr": 1300,
+    "W_aux_pro_fr": 50,
+    "tau_charge_froid": 0.625,
+    "phi_rejet_froid": 6250,
+    "appel_ch": 1,
+    "Q_req": 5781,
+    "Q_fou_appel": 5781,
+    "Q_cons_appel": 1505.25,
+    "W_aux_pro_appel": 60,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.642333333333333,
+    "eta_eff_appel": 3.84055804683607,
+    "phi_rejet_appel": -4335.75
+   },
+   "expect": {
+    "Q_cef_1_50": 1505.25,
+    "Q_cef_2_50": 0,
+    "Q_cons": 1505.25,
+    "Q_fou_ch": 5781,
+    "Q_rest": 0,
+    "W_aux_pro": 60,
+    "eta_eff_ch": 3.84055804683607,
+    "phi_rejet": 664.25,
+    "tau_charge_ch": 0.642333333333333
+   }
+  },
+  {
+   "id": "reader-c06",
+   "why": "cold demand, no heat demand; no heating call stated, entered as 0",
+   "origin": "independent-reading",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 800,
+    "W_aux_pro_fr": 50,
+    "tau_charge_froid": 0.375,
+    "phi_rejet_froid": 3750,
+    "appel_ch": 1,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 0,
+    "W_aux_pro_appel": 0,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 800,
+    "Q_cons": 800,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "W_aux_pro": 50,
+    "eta_eff_ch": 0,
+    "phi_rejet": 3750,
+    "tau_charge_fr": 0.375
+   }
+  },
+  {
+   "id": "reader-c07",
+   "why": "no demand at all, mixed season: cooling not called, both sides zero, heating call at zero load",
+   "origin": "independent-reading",
+   "given": {
+    "Q_fou_fr": 0,
+    "Q_cons_fr": 0,
+    "W_aux_pro_fr": 0,
+    "tau_charge_froid": 0,
+    "phi_rejet_froid": 0,
+    "appel_ch": 1,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 60,
+    "W_aux_pro_appel": 60,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 60,
+    "Q_cef_2_50": 0,
+    "Q_cons": 60,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "W_aux_pro": 60,
+    "eta_eff_ch": 0,
+    "phi_rejet": 0,
+    "tau_charge_ch": 0,
+    "phi_rejet_expCH": 0
+   }
+  },
+  {
+   "id": "reader-c10",
+   "why": "same 20 Wh with id_fougen = 5",
+   "origin": "independent-reading",
+   "given": {
+    "Q_fou_fr": 0,
+    "Q_cons_fr": 0,
+    "W_aux_pro_fr": 0,
+    "tau_charge_froid": 0,
+    "phi_rejet_froid": 0,
+    "appel_ch": 1,
+    "Q_req": 20,
+    "Q_fou_appel": 20,
+    "Q_cons_appel": 65,
+    "W_aux_pro_appel": 60,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.00222222222222222,
+    "eta_eff_appel": 0.307692307692308,
+    "phi_rejet_appel": -15
+   },
+   "expect": {
+    "Q_cef_1_50": 65,
+    "Q_cef_2_50": 0,
+    "Q_cons": 65,
+    "Q_fou_ch": 20,
+    "Q_rest": 0,
+    "W_aux_pro": 60,
+    "eta_eff_ch": 0.307692307692308,
+    "phi_rejet": -15,
+    "tau_charge_ch": 0.00222222222222222,
+    "phi_rejet_expCH": 0
+   }
+  },
+  {
+   "id": "reader-c11",
+   "why": "heat only, no cold demand",
+   "origin": "independent-reading",
+   "given": {
+    "Q_fou_fr": 0,
+    "Q_cons_fr": 0,
+    "W_aux_pro_fr": 0,
+    "tau_charge_froid": 0,
+    "phi_rejet_froid": 0,
+    "appel_ch": 1,
+    "Q_req": 4000,
+    "Q_fou_appel": 4000,
+    "Q_cons_appel": 1060,
+    "W_aux_pro_appel": 60,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.444444444444444,
+    "eta_eff_appel": 3.77358490566038,
+    "phi_rejet_appel": -3000
+   },
+   "expect": {
+    "Q_cef_1_50": 1060,
+    "Q_cef_2_50": 0,
+    "Q_cons": 1060,
+    "Q_fou_ch": 4000,
+    "Q_rest": 0,
+    "W_aux_pro": 60,
+    "eta_eff_ch": 3.77358490566038,
+    "phi_rejet": -3000,
+    "tau_charge_ch": 0.444444444444444,
+    "phi_rejet_expCH": 0
+   }
+  },
+  {
+   "id": "reader-c12",
+   "why": "type 508, heating capacity too small: part left for the next machine or hour",
+   "origin": "independent-reading",
+   "given": {
+    "Q_fou_fr": 1000,
+    "Q_cons_fr": 300,
+    "W_aux_pro_fr": 50,
+    "tau_charge_froid": 0.125,
+    "phi_rejet_froid": 1250,
+    "appel_ch": 1,
+    "Q_req": 10500,
+    "Q_fou_appel": 9000,
+    "Q_cons_appel": 2310,
+    "W_aux_pro_appel": 60,
+    "Q_rest_appel": 1500,
+    "tau_charge_appel": 1,
+    "eta_eff_appel": 3.8961038961039,
+    "phi_rejet_appel": -6750
+   },
+   "expect": {
+    "Q_cef_1_50": 2310,
+    "Q_cef_2_50": 0,
+    "Q_cons": 2310,
+    "Q_fou_ch": 9000,
+    "Q_rest": 1500,
+    "W_aux_pro": 60,
+    "eta_eff_ch": 3.8961038961039,
+    "phi_rejet": -5750,
+    "tau_charge_ch": 1
+   }
+  },
+  {
+   "id": "reader-c13",
+   "why": "heating capacity below the cold already supplied: P2b gives a positive reject",
+   "origin": "independent-reading",
+   "given": {
+    "Q_fou_fr": 6000,
+    "Q_cons_fr": 1550,
+    "W_aux_pro_fr": 50,
+    "tau_charge_froid": 0.75,
+    "phi_rejet_froid": 7500,
+    "appel_ch": 1,
+    "Q_req": 7500,
+    "Q_fou_appel": 5000,
+    "Q_cons_appel": 1310,
+    "W_aux_pro_appel": 60,
+    "Q_rest_appel": 2500,
+    "tau_charge_appel": 1,
+    "eta_eff_appel": 3.81679389312977,
+    "phi_rejet_appel": -3750
+   },
+   "expect": {
+    "Q_cef_1_50": 1310,
+    "Q_cef_2_50": 0,
+    "Q_cons": 1310,
+    "Q_fou_ch": 5000,
+    "Q_rest": 2500,
+    "W_aux_pro": 60,
+    "eta_eff_ch": 3.81679389312977,
+    "phi_rejet": 2250,
+    "tau_charge_ch": 1
+   }
+  },
+  {
+   "id": "reader-c14",
+   "why": "cooling capacity too small: cold left over, heat covered; no heating call stated, entered as 0",
+   "origin": "independent-reading",
+   "given": {
+    "Q_fou_fr": 8000,
+    "Q_cons_fr": 2050,
+    "W_aux_pro_fr": 50,
+    "tau_charge_froid": 1,
+    "phi_rejet_froid": 10000,
+    "appel_ch": 1,
+    "Q_req": 4000,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 0,
+    "W_aux_pro_appel": 0,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 2050,
+    "Q_cons": 2050,
+    "Q_fou_ch": 4000,
+    "Q_rest": 0,
+    "W_aux_pro": 50,
+    "eta_eff_ch": 0,
+    "phi_rejet": 6000,
+    "tau_charge_fr": 1
+   }
+  },
+  {
+   "id": "reader-c15",
+   "why": "cooling capacity too small, heat above the limit; cold left over is not changed by the heating branch",
+   "origin": "independent-reading",
+   "given": {
+    "Q_fou_fr": 8000,
+    "Q_cons_fr": 2050,
+    "W_aux_pro_fr": 50,
+    "tau_charge_froid": 1,
+    "phi_rejet_froid": 10000,
+    "appel_ch": 1,
+    "Q_req": 9600,
+    "Q_fou_appel": 9600,
+    "Q_cons_appel": 2460,
+    "W_aux_pro_appel": 60,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.8,
+    "eta_eff_appel": 3.90243902439024,
+    "phi_rejet_appel": -7200
+   },
+   "expect": {
+    "Q_cef_1_50": 2460,
+    "Q_cef_2_50": 0,
+    "Q_cons": 2460,
+    "Q_fou_ch": 9600,
+    "Q_rest": 0,
+    "W_aux_pro": 60,
+    "eta_eff_ch": 3.90243902439024,
+    "phi_rejet": 800,
+    "tau_charge_ch": 0.8
+   }
+  },
+  {
+   "id": "reader-c17",
+   "why": "same hour, auxiliaries taken out of Q_cons as on p. 1747: other branch",
+   "origin": "independent-reading",
+   "given": {
+    "Q_fou_fr": 5000,
+    "Q_cons_fr": 1300,
+    "W_aux_pro_fr": 50,
+    "tau_charge_froid": 0.625,
+    "phi_rejet_froid": 6250,
+    "appel_ch": 1,
+    "Q_req": 5770,
+    "Q_fou_appel": 5770,
+    "Q_cons_appel": 1502.5,
+    "W_aux_pro_appel": 60,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.641111111111111,
+    "eta_eff_appel": 3.84026622296173,
+    "phi_rejet_appel": -4327.5
+   },
+   "expect": {
+    "Q_cef_1_50": 1502.5,
+    "Q_cef_2_50": 0,
+    "Q_cons": 1502.5,
+    "Q_fou_ch": 5770,
+    "Q_rest": 0,
+    "W_aux_pro": 60,
+    "eta_eff_ch": 3.84026622296173,
+    "phi_rejet": 672.5,
+    "tau_charge_ch": 0.641111111111111,
+    "phi_rejet_expCH": 5750
+   }
+  },
+  {
+   "id": "reader-c22",
+   "why": "heating season closed: no exchange, heat demand not served",
+   "origin": "independent-reading",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 800,
+    "W_aux_pro_fr": 50,
+    "tau_charge_froid": 0.375,
+    "phi_rejet_froid": 3750,
+    "appel_ch": 0,
+    "Q_req": 500,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 0,
+    "W_aux_pro_appel": 0,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 800,
+    "Q_cons": 800,
+    "Q_fou_ch": 0,
+    "W_aux_pro": 50,
+    "eta_eff_ch": 0,
+    "phi_rejet": 3750,
+    "tau_charge_fr": 0.375
+   }
+  },
+  {
+   "id": "reader-c23",
+   "why": "cooling season closed: usable reject is zero at each hour",
+   "origin": "independent-reading",
+   "given": {
+    "Q_fou_fr": 0,
+    "Q_cons_fr": 0,
+    "W_aux_pro_fr": 0,
+    "tau_charge_froid": 0,
+    "phi_rejet_froid": 0,
+    "appel_ch": 1,
+    "Q_req": 3000,
+    "Q_fou_appel": 3000,
+    "Q_cons_appel": 810,
+    "W_aux_pro_appel": 60,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.333333333333333,
+    "eta_eff_appel": 3.7037037037037,
+    "phi_rejet_appel": -2250
+   },
+   "expect": {
+    "Q_cef_1_50": 810,
+    "Q_cef_2_50": 0,
+    "Q_cons": 810,
+    "Q_fou_ch": 3000,
+    "Q_rest": 0,
+    "W_aux_pro": 60,
+    "eta_eff_ch": 3.7037037037037,
+    "phi_rejet": -2250,
+    "tau_charge_ch": 0.333333333333333,
+    "phi_rejet_expCH": 0
+   }
+  },
+  {
+   "id": "reader-c25",
+   "why": "several cooling machines: own locals; no heating call stated, entered as 0",
+   "origin": "independent-reading",
+   "given": {
+    "Q_fou_fr": 5000,
+    "Q_cons_fr": 1300,
+    "W_aux_pro_fr": 50,
+    "tau_charge_froid": 0.625,
+    "phi_rejet_froid": 6250,
+    "appel_ch": 1,
+    "Q_req": 4000,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 0,
+    "W_aux_pro_appel": 0,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 1300,
+    "Q_cons": 1300,
+    "Q_fou_ch": 4000,
+    "Q_rest": 0,
+    "W_aux_pro": 50,
+    "eta_eff_ch": 0,
+    "phi_rejet": 2250,
+    "tau_charge_fr": 0.625
+   }
+  },
+  {
+   "id": "reader-c28",
+   "why": "efficiency in cooling also cleared",
+   "origin": "independent-reading",
+   "given": {
+    "Q_fou_fr": 2000,
+    "Q_cons_fr": 550,
+    "W_aux_pro_fr": 50,
+    "tau_charge_froid": 0.25,
+    "phi_rejet_froid": 2500,
+    "appel_ch": 1,
+    "Q_req": 6000,
+    "Q_fou_appel": 6000,
+    "Q_cons_appel": 1560,
+    "W_aux_pro_appel": 60,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.666666666666667,
+    "eta_eff_appel": 3.84615384615385,
+    "phi_rejet_appel": -4500
+   },
+   "expect": {
+    "Q_cef_1_50": 1560,
+    "Q_cef_2_50": 0,
+    "Q_cons": 1560,
+    "Q_fou_ch": 6000,
+    "Q_rest": 0,
+    "W_aux_pro": 60,
+    "eta_eff_ch": 3.84615384615385,
+    "phi_rejet": -2500,
+    "tau_charge_ch": 0.666666666666667
+   }
+  },
+  {
+   "id": "reader-c30",
+   "why": "two heaters without priority, 508/509 share as if they had not cooled",
+   "origin": "independent-reading",
+   "given": {
+    "Q_fou_fr": 2500,
+    "Q_cons_fr": 675,
+    "W_aux_pro_fr": 50,
+    "tau_charge_froid": 0.3125,
+    "phi_rejet_froid": 3125,
+    "appel_ch": 1,
+    "Q_req": 4200,
+    "Q_fou_appel": 4200,
+    "Q_cons_appel": 1110,
+    "W_aux_pro_appel": 60,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.466666666666667,
+    "eta_eff_appel": 3.78378378378378,
+    "phi_rejet_appel": -3150
+   },
+   "expect": {
+    "Q_cef_1_50": 1110,
+    "Q_cef_2_50": 0,
+    "Q_cons": 1110,
+    "Q_fou_ch": 4200,
+    "Q_rest": 0,
+    "W_aux_pro": 60,
+    "eta_eff_ch": 3.78378378378378,
+    "phi_rejet": -650,
+    "tau_charge_ch": 0.466666666666667
+   }
+  },
+  {
+   "id": "reader-c32",
+   "why": "alone, without priority, heat covered",
+   "origin": "independent-reading",
+   "given": {
+    "Q_fou_fr": 2500,
+    "Q_cons_fr": 675,
+    "W_aux_pro_fr": 50,
+    "tau_charge_froid": 0.3125,
+    "phi_rejet_froid": 3125,
+    "appel_ch": 1,
+    "Q_req": 3000,
+    "Q_fou_appel": 3000,
+    "Q_cons_appel": 810,
+    "W_aux_pro_appel": 60,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.333333333333333,
+    "eta_eff_appel": 3.7037037037037,
+    "phi_rejet_appel": -2250
+   },
+   "expect": {
+    "Q_cef_1_50": 810,
+    "Q_cef_2_50": 0,
+    "Q_cons": 810,
+    "Q_fou_ch": 3000,
+    "Q_rest": 0,
+    "W_aux_pro": 60,
+    "eta_eff_ch": 3.7037037037037,
+    "phi_rejet": 250,
+    "tau_charge_ch": 0.333333333333333
+   }
+  },
+  {
+   "id": "reader-c33",
+   "why": "second in the cascade: demand is what the first machine left",
+   "origin": "independent-reading",
+   "given": {
+    "Q_fou_fr": 2500,
+    "Q_cons_fr": 675,
+    "W_aux_pro_fr": 50,
+    "tau_charge_froid": 0.3125,
+    "phi_rejet_froid": 3125,
+    "appel_ch": 1,
+    "Q_req": 3500,
+    "Q_fou_appel": 3500,
+    "Q_cons_appel": 935,
+    "W_aux_pro_appel": 60,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.388888888888889,
+    "eta_eff_appel": 3.74331550802139,
+    "phi_rejet_appel": -2625
+   },
+   "expect": {
+    "Q_cef_1_50": 935,
+    "Q_cef_2_50": 0,
+    "Q_cons": 935,
+    "Q_fou_ch": 3500,
+    "Q_rest": 0,
+    "W_aux_pro": 60,
+    "eta_eff_ch": 3.74331550802139,
+    "phi_rejet": -125,
+    "tau_charge_ch": 0.388888888888889
+   }
+  },
+  {
+   "id": "reader-c34",
+   "why": "cooling machine outside its limits: no cold, standby only; heat above the limit",
+   "origin": "independent-reading",
+   "given": {
+    "Q_fou_fr": 0,
+    "Q_cons_fr": 50,
+    "W_aux_pro_fr": 50,
+    "tau_charge_froid": 0,
+    "phi_rejet_froid": 0,
+    "appel_ch": 1,
+    "Q_req": 2000,
+    "Q_fou_appel": 2000,
+    "Q_cons_appel": 560,
+    "W_aux_pro_appel": 60,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.222222222222222,
+    "eta_eff_appel": 3.57142857142857,
+    "phi_rejet_appel": -1500
+   },
+   "expect": {
+    "Q_cef_1_50": 560,
+    "Q_cef_2_50": 0,
+    "Q_cons": 560,
+    "Q_fou_ch": 2000,
+    "Q_rest": 0,
+    "W_aux_pro": 60,
+    "eta_eff_ch": 3.57142857142857,
+    "phi_rejet": -1500,
+    "tau_charge_ch": 0.222222222222222
+   }
+  },
+  {
+   "id": "reader-c35",
+   "why": "upstream auxiliaries after the heating branch, indicator kept",
+   "origin": "independent-reading",
+   "given": {
+    "Q_fou_fr": 2000,
+    "Q_cons_fr": 550,
+    "W_aux_pro_fr": 50,
+    "tau_charge_froid": 0.25,
+    "phi_rejet_froid": 2500,
+    "appel_ch": 1,
+    "Q_req": 6000,
+    "Q_fou_appel": 6000,
+    "Q_cons_appel": 1560,
+    "W_aux_pro_appel": 60,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.666666666666667,
+    "eta_eff_appel": 3.84615384615385,
+    "phi_rejet_appel": -4500
+   },
+   "expect": {
+    "Q_cef_1_50": 1560,
+    "Q_cef_2_50": 0,
+    "Q_cons": 1560,
+    "Q_fou_ch": 6000,
+    "Q_rest": 0,
+    "W_aux_pro": 60,
+    "eta_eff_ch": 3.84615384615385,
+    "phi_rejet": -2500,
+    "tau_charge_ch": 0.666666666666667
+   }
+  },
+  {
+   "id": "reader-c36",
+   "why": "upstream auxiliaries after the heating branch, indicator cleared and (1055) read with cell (1;50)",
+   "origin": "independent-reading",
+   "given": {
+    "Q_fou_fr": 2000,
+    "Q_cons_fr": 550,
+    "W_aux_pro_fr": 50,
+    "tau_charge_froid": 0.25,
+    "phi_rejet_froid": 2500,
+    "appel_ch": 1,
+    "Q_req": 6000,
+    "Q_fou_appel": 6000,
+    "Q_cons_appel": 1560,
+    "W_aux_pro_appel": 60,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.666666666666667,
+    "eta_eff_appel": 3.84615384615385,
+    "phi_rejet_appel": -4500
+   },
+   "expect": {
+    "Q_cef_1_50": 1560,
+    "Q_cef_2_50": 0,
+    "Q_cons": 1560,
+    "Q_fou_ch": 6000,
+    "Q_rest": 0,
+    "W_aux_pro": 60,
+    "eta_eff_ch": 3.84615384615385,
+    "phi_rejet": -2500,
+    "tau_charge_ch": 0.666666666666667
+   }
+  },
+  {
+   "id": "reader-c37",
+   "why": "upstream auxiliaries, cooling results kept; no heating call stated, entered as 0",
+   "origin": "independent-reading",
+   "given": {
+    "Q_fou_fr": 5000,
+    "Q_cons_fr": 1300,
+    "W_aux_pro_fr": 50,
+    "tau_charge_froid": 0.625,
+    "phi_rejet_froid": 6250,
+    "appel_ch": 1,
+    "Q_req": 2500,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 0,
+    "W_aux_pro_appel": 0,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 1300,
+    "Q_cons": 1300,
+    "Q_fou_ch": 2500,
+    "Q_rest": 0,
+    "W_aux_pro": 50,
+    "eta_eff_ch": 0,
+    "phi_rejet": 3750,
+    "tau_charge_fr": 0.625
+   }
+  },
+  {
+   "id": "heat-of-the-cooling-is-enough",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 1,
+    "Q_req": 2500,
+    "Q_fou_appel": 2500,
+    "Q_cons_appel": 740,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.3,
+    "eta_eff_appel": 3.378,
+    "phi_rejet_appel": -1800
+   },
+   "expect": {
+    "phi_rejet_expCH": 3600,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 1040,
+    "Q_cons": 1040,
+    "Q_fou_ch": 2500,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.4,
+    "W_aux_pro": 40,
+    "eta_eff_ch": 0,
+    "phi_rejet": 1500,
+    "phi_rejet_ecart": -700
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1000,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 3000
+   }
+  },
+  {
+   "id": "heat-of-the-cooling-is-too-little",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 1,
+    "Q_req": 6000,
+    "Q_fou_appel": 6000,
+    "Q_cons_appel": 1540,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.75,
+    "eta_eff_appel": 3.896,
+    "phi_rejet_appel": -4500
+   },
+   "expect": {
+    "phi_rejet_expCH": 3600,
+    "Q_cef_1_50": 1540,
+    "Q_cef_2_50": 0,
+    "Q_cons": 1540,
+    "Q_fou_ch": 6000,
+    "Q_rest": 0,
+    "tau_charge_ch": 0.75,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 40,
+    "eta_eff_ch": 3.896,
+    "phi_rejet": -1500,
+    "phi_rejet_ecart": -1000
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1000,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 3000
+   }
+  },
+  {
+   "id": "just-enough",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 1,
+    "Q_req": 3600,
+    "Q_fou_appel": 3600,
+    "Q_cons_appel": 740,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.3,
+    "eta_eff_appel": 3.378,
+    "phi_rejet_appel": -2600
+   },
+   "expect": {
+    "phi_rejet_expCH": 3600,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 1040,
+    "Q_cons": 1040,
+    "Q_fou_ch": 3600,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.4,
+    "W_aux_pro": 40,
+    "eta_eff_ch": 0,
+    "phi_rejet": 400,
+    "phi_rejet_ecart": -1000
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1000,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 3000
+   }
+  },
+  {
+   "id": "a-little-too-little",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 1,
+    "Q_req": 3600.5,
+    "Q_fou_appel": 3600.5,
+    "Q_cons_appel": 740,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.3,
+    "eta_eff_appel": 3.378,
+    "phi_rejet_appel": -2600
+   },
+   "expect": {
+    "phi_rejet_expCH": 3600,
+    "Q_cef_1_50": 740,
+    "Q_cef_2_50": 0,
+    "Q_cons": 740,
+    "Q_fou_ch": 3600.5,
+    "Q_rest": 0,
+    "tau_charge_ch": 0.3,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 40,
+    "eta_eff_ch": 3.378,
+    "phi_rejet": 400,
+    "phi_rejet_ecart": -1000
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1000,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 3000
+   }
+  },
+  {
+   "id": "enough-only-with-the-power-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 1,
+    "Q_req": 3612,
+    "Q_fou_appel": 3612,
+    "Q_cons_appel": 740,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.3,
+    "eta_eff_appel": 3.378,
+    "phi_rejet_appel": -2600
+   },
+   "expect": {
+    "phi_rejet_expCH": 3600,
+    "Q_cef_1_50": 740,
+    "Q_cef_2_50": 0,
+    "Q_cons": 740,
+    "Q_fou_ch": 3612,
+    "Q_rest": 0,
+    "tau_charge_ch": 0.3,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 40,
+    "eta_eff_ch": 3.378,
+    "phi_rejet": 400,
+    "phi_rejet_ecart": -1000
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1000,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 3000
+   }
+  },
+  {
+   "id": "cooling-without-heating",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 1,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 40,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 3600,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 1040,
+    "Q_cons": 1040,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.4,
+    "W_aux_pro": 40,
+    "eta_eff_ch": 0,
+    "phi_rejet": 4000,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1000,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 3000
+   }
+  },
+  {
+   "id": "heating-without-cooling",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 0,
+    "Q_cons_fr": 0,
+    "W_aux_pro_fr": 0,
+    "tau_charge_froid": 0,
+    "phi_rejet_froid": 0,
+    "appel_ch": 1,
+    "Q_req": 6000,
+    "Q_fou_appel": 6000,
+    "Q_cons_appel": 1540,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.75,
+    "eta_eff_appel": 3.896,
+    "phi_rejet_appel": -4500
+   },
+   "expect": {
+    "phi_rejet_expCH": 0,
+    "Q_cef_1_50": 1540,
+    "Q_cef_2_50": 0,
+    "Q_cons": 1540,
+    "Q_fou_ch": 6000,
+    "Q_rest": 0,
+    "tau_charge_ch": 0.75,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 40,
+    "eta_eff_ch": 3.896,
+    "phi_rejet": -4500,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 0,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 0
+   }
+  },
+  {
+   "id": "nothing-asked",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 0,
+    "Q_cons_fr": 0,
+    "W_aux_pro_fr": 0,
+    "tau_charge_froid": 0,
+    "phi_rejet_froid": 0,
+    "appel_ch": 1,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 40,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 0,
+    "Q_cef_1_50": 40,
+    "Q_cef_2_50": 0,
+    "Q_cons": 40,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 40,
+    "eta_eff_ch": 0,
+    "phi_rejet": 0,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 0,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 0
+   }
+  },
+  {
+   "id": "outside-the-heating-season",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 0,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 0,
+    "W_aux_pro_appel": 0,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 3600,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 1040,
+    "Q_cons": 1040,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.4,
+    "W_aux_pro": 40,
+    "eta_eff_ch": 0,
+    "phi_rejet": 4000,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1000,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 3000
+   }
+  },
+  {
+   "id": "outside-both-seasons",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 0,
+    "Q_cons_fr": 0,
+    "W_aux_pro_fr": 0,
+    "tau_charge_froid": 0,
+    "phi_rejet_froid": 0,
+    "appel_ch": 0,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 0,
+    "W_aux_pro_appel": 0,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 0,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 0,
+    "Q_cons": 0,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 0,
+    "eta_eff_ch": 0,
+    "phi_rejet": 0,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 0,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 0
+   }
+  },
+  {
+   "id": "demand-of-a-machine-that-is-not-called",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 0,
+    "Q_req": 6000,
+    "Q_fou_appel": 6000,
+    "Q_cons_appel": 1540,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.75,
+    "eta_eff_appel": 3.896,
+    "phi_rejet_appel": -4500
+   },
+   "expect": {
+    "phi_rejet_expCH": 3600,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 1040,
+    "Q_cons": 1040,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.4,
+    "W_aux_pro": 40,
+    "eta_eff_ch": 0,
+    "phi_rejet": 4000,
+    "phi_rejet_ecart": 4500
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1000,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 3000
+   }
+  },
+  {
+   "id": "small-demand-of-a-machine-that-is-not-called",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 0,
+    "Q_req": 2500,
+    "Q_fou_appel": 2500,
+    "Q_cons_appel": 740,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.3,
+    "eta_eff_appel": 3.378,
+    "phi_rejet_appel": -1800
+   },
+   "expect": {
+    "phi_rejet_expCH": 3600,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 1040,
+    "Q_cons": 1040,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.4,
+    "W_aux_pro": 40,
+    "eta_eff_ch": 0,
+    "phi_rejet": 4000,
+    "phi_rejet_ecart": 1800
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1000,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 3000
+   }
+  },
+  {
+   "id": "more-asked-than-the-machine-can-give",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 1,
+    "Q_req": 9000,
+    "Q_fou_appel": 7000,
+    "Q_cons_appel": 1890,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 2000,
+    "tau_charge_appel": 1,
+    "eta_eff_appel": 3.704,
+    "phi_rejet_appel": -5150
+   },
+   "expect": {
+    "phi_rejet_expCH": 3600,
+    "Q_cef_1_50": 1890,
+    "Q_cef_2_50": 0,
+    "Q_cons": 1890,
+    "Q_fou_ch": 7000,
+    "Q_rest": 2000,
+    "tau_charge_ch": 1,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 40,
+    "eta_eff_ch": 3.704,
+    "phi_rejet": -2150,
+    "phi_rejet_ecart": -1000
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1000,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 3000
+   }
+  },
+  {
+   "id": "more-cold-than-the-evaporator-takes",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 10000,
+    "Q_cons_fr": 3040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 1,
+    "phi_rejet_froid": 13000,
+    "appel_ch": 1,
+    "Q_req": 12000,
+    "Q_fou_appel": 6000,
+    "Q_cons_appel": 1540,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 6000,
+    "tau_charge_appel": 1,
+    "eta_eff_appel": 3.896,
+    "phi_rejet_appel": -4500
+   },
+   "expect": {
+    "phi_rejet_expCH": 11800,
+    "Q_cef_1_50": 1540,
+    "Q_cef_2_50": 0,
+    "Q_cons": 1540,
+    "Q_fou_ch": 6000,
+    "Q_rest": 6000,
+    "tau_charge_ch": 1,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 40,
+    "eta_eff_ch": 3.896,
+    "phi_rejet": 5500,
+    "phi_rejet_ecart": -3000
+   },
+   "intermediate": {
+    "Q_cons_rejet": 3000,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 10000
+   }
+  },
+  {
+   "id": "enough-and-more-than-the-machine-could-give",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 10000,
+    "Q_cons_fr": 3040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.9,
+    "phi_rejet_froid": 13000,
+    "appel_ch": 1,
+    "Q_req": 9000,
+    "Q_fou_appel": 7000,
+    "Q_cons_appel": 1890,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 2000,
+    "tau_charge_appel": 1,
+    "eta_eff_appel": 3.704,
+    "phi_rejet_appel": -5150
+   },
+   "expect": {
+    "phi_rejet_expCH": 11800,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 3040,
+    "Q_cons": 3040,
+    "Q_fou_ch": 9000,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.9,
+    "W_aux_pro": 40,
+    "eta_eff_ch": 0,
+    "phi_rejet": 4000,
+    "phi_rejet_ecart": -3850
+   },
+   "intermediate": {
+    "Q_cons_rejet": 3000,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 10000
+   }
+  },
+  {
+   "id": "cold-asked-but-no-power",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 0,
+    "Q_cons_fr": 40,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0,
+    "phi_rejet_froid": 0,
+    "appel_ch": 1,
+    "Q_req": 6000,
+    "Q_fou_appel": 6000,
+    "Q_cons_appel": 1540,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.75,
+    "eta_eff_appel": 3.896,
+    "phi_rejet_appel": -4500
+   },
+   "expect": {
+    "phi_rejet_expCH": 0,
+    "Q_cef_1_50": 1540,
+    "Q_cef_2_50": 0,
+    "Q_cons": 1540,
+    "Q_fou_ch": 6000,
+    "Q_rest": 0,
+    "tau_charge_ch": 0.75,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 40,
+    "eta_eff_ch": 3.896,
+    "phi_rejet": -4500,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 0,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 0
+   }
+  },
+  {
+   "id": "no-power-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1000,
+    "W_aux_pro_fr": 0,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 1,
+    "Q_req": 2500,
+    "Q_fou_appel": 2500,
+    "Q_cons_appel": 700,
+    "W_aux_pro_appel": 0,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.3,
+    "eta_eff_appel": 3.378,
+    "phi_rejet_appel": -1800
+   },
+   "expect": {
+    "phi_rejet_expCH": 3600,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 1000,
+    "Q_cons": 1000,
+    "Q_fou_ch": 2500,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.4,
+    "W_aux_pro": 0,
+    "eta_eff_ch": 0,
+    "phi_rejet": 1500,
+    "phi_rejet_ecart": -700
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1000,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 3000
+   }
+  },
+  {
+   "id": "refused-call-that-is-no-mark",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 0.5,
+    "Q_req": 2500,
+    "Q_fou_appel": 2500,
+    "Q_cons_appel": 740,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.3,
+    "eta_eff_appel": 3.378,
+    "phi_rejet_appel": -1800
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-cold",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": -1,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 1,
+    "Q_req": 2500,
+    "Q_fou_appel": 2500,
+    "Q_cons_appel": 740,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.3,
+    "eta_eff_appel": 3.378,
+    "phi_rejet_appel": -1800
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-electricity-for-cooling",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": -1,
+    "W_aux_pro_fr": -1,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 1,
+    "Q_req": 2500,
+    "Q_fou_appel": 2500,
+    "Q_cons_appel": 740,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.3,
+    "eta_eff_appel": 3.378,
+    "phi_rejet_appel": -1800
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-power-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": -1,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 1,
+    "Q_req": 2500,
+    "Q_fou_appel": 2500,
+    "Q_cons_appel": 740,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.3,
+    "eta_eff_appel": 3.378,
+    "phi_rejet_appel": -1800
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-load-for-cooling",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": -0.1,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 1,
+    "Q_req": 2500,
+    "Q_fou_appel": 2500,
+    "Q_cons_appel": 740,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.3,
+    "eta_eff_appel": 3.378,
+    "phi_rejet_appel": -1800
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-at-rest-than-in-all",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 1041,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 1,
+    "Q_req": 2500,
+    "Q_fou_appel": 2500,
+    "Q_cons_appel": 740,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.3,
+    "eta_eff_appel": 3.378,
+    "phi_rejet_appel": -1800
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-at-rest-than-in-all-for-heating",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 1,
+    "Q_req": 2500,
+    "Q_fou_appel": 2500,
+    "Q_cons_appel": 740,
+    "W_aux_pro_appel": 741,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.3,
+    "eta_eff_appel": 3.378,
+    "phi_rejet_appel": -1800
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-machine-that-cools-and-takes-heat",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": -1,
+    "appel_ch": 1,
+    "Q_req": 2500,
+    "Q_fou_appel": 2500,
+    "Q_cons_appel": 740,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.3,
+    "eta_eff_appel": 3.378,
+    "phi_rejet_appel": -1800
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-demand",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 1,
+    "Q_req": -1,
+    "Q_fou_appel": -1,
+    "Q_cons_appel": 740,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.3,
+    "eta_eff_appel": 3.378,
+    "phi_rejet_appel": -1800
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-heat",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 1,
+    "Q_req": 2500,
+    "Q_fou_appel": -1,
+    "Q_cons_appel": 740,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.3,
+    "eta_eff_appel": 3.378,
+    "phi_rejet_appel": -1800
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-electricity-for-heating",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 1,
+    "Q_req": 2500,
+    "Q_fou_appel": 2500,
+    "Q_cons_appel": -1,
+    "W_aux_pro_appel": -1,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.3,
+    "eta_eff_appel": 3.378,
+    "phi_rejet_appel": -1800
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-power-at-rest-for-heating",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 1,
+    "Q_req": 2500,
+    "Q_fou_appel": 2500,
+    "Q_cons_appel": 740,
+    "W_aux_pro_appel": -1,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.3,
+    "eta_eff_appel": 3.378,
+    "phi_rejet_appel": -1800
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-remainder",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 1,
+    "Q_req": 2500,
+    "Q_fou_appel": 2500,
+    "Q_cons_appel": 740,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": -1,
+    "tau_charge_appel": 0.3,
+    "eta_eff_appel": 3.378,
+    "phi_rejet_appel": -1800
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-load-for-heating",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 1,
+    "Q_req": 2500,
+    "Q_fou_appel": 2500,
+    "Q_cons_appel": 740,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": -0.1,
+    "eta_eff_appel": 3.378,
+    "phi_rejet_appel": -1800
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-cop",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 1,
+    "Q_req": 2500,
+    "Q_fou_appel": 2500,
+    "Q_cons_appel": 740,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.3,
+    "eta_eff_appel": -0.1,
+    "phi_rejet_appel": -1800
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-heat-than-asked",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 1,
+    "Q_req": 2500,
+    "Q_fou_appel": 2501,
+    "Q_cons_appel": 740,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.3,
+    "eta_eff_appel": 3.378,
+    "phi_rejet_appel": -1800
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-machine-that-heats-and-gives-heat",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3000,
+    "Q_cons_fr": 1040,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 4000,
+    "appel_ch": 1,
+    "Q_req": 2500,
+    "Q_fou_appel": 2500,
+    "Q_cons_appel": 740,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.3,
+    "eta_eff_appel": 3.378,
+    "phi_rejet_appel": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 5772,
+    "Q_cons_fr": 2033,
+    "W_aux_pro_fr": 18,
+    "tau_charge_froid": 0.38,
+    "phi_rejet_froid": 7787,
+    "appel_ch": 1,
+    "Q_req": 6488,
+    "Q_fou_appel": 3315,
+    "Q_cons_appel": 923,
+    "W_aux_pro_appel": 18,
+    "Q_rest_appel": 3173,
+    "tau_charge_appel": 1,
+    "eta_eff_appel": 3.592,
+    "phi_rejet_appel": -2410
+   },
+   "expect": {
+    "phi_rejet_expCH": 6981,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 2033,
+    "Q_cons": 2033,
+    "Q_fou_ch": 6488,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.38,
+    "W_aux_pro": 18,
+    "eta_eff_ch": 0,
+    "phi_rejet": 1299,
+    "phi_rejet_ecart": -4078
+   },
+   "intermediate": {
+    "Q_cons_rejet": 2015,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 5772
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 7076,
+    "Q_cons_fr": 2660,
+    "W_aux_pro_fr": 23,
+    "tau_charge_froid": 0.73,
+    "phi_rejet_froid": 9713,
+    "appel_ch": 1,
+    "Q_req": 7695,
+    "Q_fou_appel": 7695,
+    "Q_cons_appel": 3326,
+    "W_aux_pro_appel": 23,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.96,
+    "eta_eff_appel": 2.314,
+    "phi_rejet_appel": -4392
+   },
+   "expect": {
+    "phi_rejet_expCH": 8658.2,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 2660,
+    "Q_cons": 2660,
+    "Q_fou_ch": 7695,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.73,
+    "W_aux_pro": 23,
+    "eta_eff_ch": 0,
+    "phi_rejet": 2018,
+    "phi_rejet_ecart": -3303
+   },
+   "intermediate": {
+    "Q_cons_rejet": 2637,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 7076
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 11599,
+    "Q_cons_fr": 2848,
+    "W_aux_pro_fr": 60,
+    "tau_charge_froid": 0.29,
+    "phi_rejet_froid": 14387,
+    "appel_ch": 1,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 60,
+    "W_aux_pro_appel": 60,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 13271.8,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 2848,
+    "Q_cons": 2848,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.29,
+    "W_aux_pro": 60,
+    "eta_eff_ch": 0,
+    "phi_rejet": 14387,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 2788,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 11599
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 0,
+    "Q_cons_fr": 0,
+    "W_aux_pro_fr": 0,
+    "tau_charge_froid": 0,
+    "phi_rejet_froid": 0,
+    "appel_ch": 1,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 48,
+    "W_aux_pro_appel": 48,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 0,
+    "Q_cef_1_50": 48,
+    "Q_cef_2_50": 0,
+    "Q_cons": 48,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 48,
+    "eta_eff_ch": 0,
+    "phi_rejet": 0,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 0,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 0
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 1135,
+    "Q_cons_fr": 508,
+    "W_aux_pro_fr": 47,
+    "tau_charge_froid": 0.47,
+    "phi_rejet_froid": 1596,
+    "appel_ch": 1,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 47,
+    "W_aux_pro_appel": 47,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 1411.6,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 508,
+    "Q_cons": 508,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.47,
+    "W_aux_pro": 47,
+    "eta_eff_ch": 0,
+    "phi_rejet": 1596,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 461,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 1135
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 464,
+    "Q_cons_fr": 241,
+    "W_aux_pro_fr": 45,
+    "tau_charge_froid": 0.34,
+    "phi_rejet_froid": 660,
+    "appel_ch": 1,
+    "Q_req": 11333,
+    "Q_fou_appel": 4848,
+    "Q_cons_appel": 2024,
+    "W_aux_pro_appel": 45,
+    "Q_rest_appel": 6485,
+    "tau_charge_appel": 1,
+    "eta_eff_appel": 2.395,
+    "phi_rejet_appel": -2869
+   },
+   "expect": {
+    "phi_rejet_expCH": 581.6,
+    "Q_cef_1_50": 2024,
+    "Q_cef_2_50": 0,
+    "Q_cons": 2024,
+    "Q_fou_ch": 4848,
+    "Q_rest": 6485,
+    "tau_charge_ch": 1,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 45,
+    "eta_eff_ch": 2.395,
+    "phi_rejet": -2405,
+    "phi_rejet_ecart": -196
+   },
+   "intermediate": {
+    "Q_cons_rejet": 196,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 464
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 0,
+    "Q_cons_fr": 0,
+    "W_aux_pro_fr": 0,
+    "tau_charge_froid": 0,
+    "phi_rejet_froid": 0,
+    "appel_ch": 0,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 0,
+    "W_aux_pro_appel": 0,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 0,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 0,
+    "Q_cons": 0,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 0,
+    "eta_eff_ch": 0,
+    "phi_rejet": 0,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 0,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 0
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 5921,
+    "Q_cons_fr": 1155,
+    "W_aux_pro_fr": 38,
+    "tau_charge_froid": 0.62,
+    "phi_rejet_froid": 7038,
+    "appel_ch": 1,
+    "Q_req": 9160,
+    "Q_fou_appel": 9160,
+    "Q_cons_appel": 2509,
+    "W_aux_pro_appel": 38,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.68,
+    "eta_eff_appel": 3.651,
+    "phi_rejet_appel": -6689
+   },
+   "expect": {
+    "phi_rejet_expCH": 6591.2,
+    "Q_cef_1_50": 2509,
+    "Q_cef_2_50": 0,
+    "Q_cons": 2509,
+    "Q_fou_ch": 9160,
+    "Q_rest": 0,
+    "tau_charge_ch": 0.68,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 38,
+    "eta_eff_ch": 3.651,
+    "phi_rejet": -768,
+    "phi_rejet_ecart": -1117
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1117,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 5921
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 4333,
+    "Q_cons_fr": 1461,
+    "W_aux_pro_fr": 51,
+    "tau_charge_froid": 0.95,
+    "phi_rejet_froid": 5743,
+    "appel_ch": 1,
+    "Q_req": 6363,
+    "Q_fou_appel": 3323,
+    "Q_cons_appel": 1045,
+    "W_aux_pro_appel": 51,
+    "Q_rest_appel": 3040,
+    "tau_charge_appel": 1,
+    "eta_eff_appel": 3.18,
+    "phi_rejet_appel": -2329
+   },
+   "expect": {
+    "phi_rejet_expCH": 5179,
+    "Q_cef_1_50": 1045,
+    "Q_cef_2_50": 0,
+    "Q_cons": 1045,
+    "Q_fou_ch": 3323,
+    "Q_rest": 3040,
+    "tau_charge_ch": 1,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 51,
+    "eta_eff_ch": 3.18,
+    "phi_rejet": 2004,
+    "phi_rejet_ecart": -1410
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1410,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 4333
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 0,
+    "Q_cons_fr": 0,
+    "W_aux_pro_fr": 0,
+    "tau_charge_froid": 0,
+    "phi_rejet_froid": 0,
+    "appel_ch": 1,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 15,
+    "W_aux_pro_appel": 15,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 0,
+    "Q_cef_1_50": 15,
+    "Q_cef_2_50": 0,
+    "Q_cons": 15,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 15,
+    "eta_eff_ch": 0,
+    "phi_rejet": 0,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 0,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 0
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 2506,
+    "Q_cons_fr": 947,
+    "W_aux_pro_fr": 54,
+    "tau_charge_froid": 0.25,
+    "phi_rejet_froid": 3399,
+    "appel_ch": 0,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 0,
+    "W_aux_pro_appel": 0,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 3041.8,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 947,
+    "Q_cons": 947,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.25,
+    "W_aux_pro": 54,
+    "eta_eff_ch": 0,
+    "phi_rejet": 3399,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 893,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 2506
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 0,
+    "Q_cons_fr": 0,
+    "W_aux_pro_fr": 0,
+    "tau_charge_froid": 0,
+    "phi_rejet_froid": 0,
+    "appel_ch": 1,
+    "Q_req": 6306,
+    "Q_fou_appel": 3707,
+    "Q_cons_appel": 1572,
+    "W_aux_pro_appel": 30,
+    "Q_rest_appel": 2599,
+    "tau_charge_appel": 1,
+    "eta_eff_appel": 2.358,
+    "phi_rejet_appel": -2165
+   },
+   "expect": {
+    "phi_rejet_expCH": 0,
+    "Q_cef_1_50": 1572,
+    "Q_cef_2_50": 0,
+    "Q_cons": 1572,
+    "Q_fou_ch": 3707,
+    "Q_rest": 2599,
+    "tau_charge_ch": 1,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 30,
+    "eta_eff_ch": 2.358,
+    "phi_rejet": -2165,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 0,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 0
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 8610,
+    "Q_cons_fr": 3711,
+    "W_aux_pro_fr": 44,
+    "tau_charge_froid": 0.73,
+    "phi_rejet_froid": 12277,
+    "appel_ch": 1,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 44,
+    "W_aux_pro_appel": 44,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 10810.2,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 3711,
+    "Q_cons": 3711,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.73,
+    "W_aux_pro": 44,
+    "eta_eff_ch": 0,
+    "phi_rejet": 12277,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 3667,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 8610
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 4469,
+    "Q_cons_fr": 1938,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.33,
+    "phi_rejet_froid": 6367,
+    "appel_ch": 1,
+    "Q_req": 6837,
+    "Q_fou_appel": 6837,
+    "Q_cons_appel": 1622,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.52,
+    "eta_eff_appel": 4.215,
+    "phi_rejet_appel": -5255
+   },
+   "expect": {
+    "phi_rejet_expCH": 5607.8,
+    "Q_cef_1_50": 1622,
+    "Q_cef_2_50": 0,
+    "Q_cons": 1622,
+    "Q_fou_ch": 6837,
+    "Q_rest": 0,
+    "tau_charge_ch": 0.52,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 40,
+    "eta_eff_ch": 4.215,
+    "phi_rejet": -786,
+    "phi_rejet_ecart": -1898
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1898,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 4469
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 9062,
+    "Q_cons_fr": 2191,
+    "W_aux_pro_fr": 34,
+    "tau_charge_froid": 0.4,
+    "phi_rejet_froid": 11219,
+    "appel_ch": 1,
+    "Q_req": 11821,
+    "Q_fou_appel": 10177,
+    "Q_cons_appel": 2379,
+    "W_aux_pro_appel": 34,
+    "Q_rest_appel": 1644,
+    "tau_charge_appel": 1,
+    "eta_eff_appel": 4.278,
+    "phi_rejet_appel": -7832
+   },
+   "expect": {
+    "phi_rejet_expCH": 10356.2,
+    "Q_cef_1_50": 2379,
+    "Q_cef_2_50": 0,
+    "Q_cons": 2379,
+    "Q_fou_ch": 10177,
+    "Q_rest": 1644,
+    "tau_charge_ch": 1,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 34,
+    "eta_eff_ch": 4.278,
+    "phi_rejet": 1230,
+    "phi_rejet_ecart": -2157
+   },
+   "intermediate": {
+    "Q_cons_rejet": 2157,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 9062
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 1385,
+    "Q_cons_fr": 359,
+    "W_aux_pro_fr": 44,
+    "tau_charge_froid": 0.41,
+    "phi_rejet_froid": 1700,
+    "appel_ch": 1,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 44,
+    "W_aux_pro_appel": 44,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 1574,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 359,
+    "Q_cons": 359,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.41,
+    "W_aux_pro": 44,
+    "eta_eff_ch": 0,
+    "phi_rejet": 1700,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 315,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 1385
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 9767,
+    "Q_cons_fr": 2297,
+    "W_aux_pro_fr": 49,
+    "tau_charge_froid": 0.19,
+    "phi_rejet_froid": 12015,
+    "appel_ch": 1,
+    "Q_req": 14291,
+    "Q_fou_appel": 10298,
+    "Q_cons_appel": 2423,
+    "W_aux_pro_appel": 49,
+    "Q_rest_appel": 3993,
+    "tau_charge_appel": 1,
+    "eta_eff_appel": 4.25,
+    "phi_rejet_appel": -7924
+   },
+   "expect": {
+    "phi_rejet_expCH": 11115.8,
+    "Q_cef_1_50": 2423,
+    "Q_cef_2_50": 0,
+    "Q_cons": 2423,
+    "Q_fou_ch": 10298,
+    "Q_rest": 3993,
+    "tau_charge_ch": 1,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 49,
+    "eta_eff_ch": 4.25,
+    "phi_rejet": 1843,
+    "phi_rejet_ecart": -2248
+   },
+   "intermediate": {
+    "Q_cons_rejet": 2248,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 9767
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 914,
+    "Q_cons_fr": 394,
+    "W_aux_pro_fr": 6,
+    "tau_charge_froid": 0.11,
+    "phi_rejet_froid": 1302,
+    "appel_ch": 1,
+    "Q_req": 487,
+    "Q_fou_appel": 487,
+    "Q_cons_appel": 160,
+    "W_aux_pro_appel": 6,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.56,
+    "eta_eff_appel": 3.044,
+    "phi_rejet_appel": -333
+   },
+   "expect": {
+    "phi_rejet_expCH": 1146.8,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 394,
+    "Q_cons": 394,
+    "Q_fou_ch": 487,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.11,
+    "W_aux_pro": 6,
+    "eta_eff_ch": 0,
+    "phi_rejet": 815,
+    "phi_rejet_ecart": -154
+   },
+   "intermediate": {
+    "Q_cons_rejet": 388,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 914
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 8754,
+    "Q_cons_fr": 3750,
+    "W_aux_pro_fr": 9,
+    "tau_charge_froid": 0.92,
+    "phi_rejet_froid": 12495,
+    "appel_ch": 1,
+    "Q_req": 15289,
+    "Q_fou_appel": 4011,
+    "Q_cons_appel": 1414,
+    "W_aux_pro_appel": 9,
+    "Q_rest_appel": 11278,
+    "tau_charge_appel": 1,
+    "eta_eff_appel": 2.837,
+    "phi_rejet_appel": -2606
+   },
+   "expect": {
+    "phi_rejet_expCH": 10998.6,
+    "Q_cef_1_50": 1414,
+    "Q_cef_2_50": 0,
+    "Q_cons": 1414,
+    "Q_fou_ch": 4011,
+    "Q_rest": 11278,
+    "tau_charge_ch": 1,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 9,
+    "eta_eff_ch": 2.837,
+    "phi_rejet": 6148,
+    "phi_rejet_ecart": -3741
+   },
+   "intermediate": {
+    "Q_cons_rejet": 3741,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 8754
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 6722,
+    "Q_cons_fr": 2094,
+    "W_aux_pro_fr": 44,
+    "tau_charge_froid": 0.55,
+    "phi_rejet_froid": 8772,
+    "appel_ch": 1,
+    "Q_req": 3487,
+    "Q_fou_appel": 3487,
+    "Q_cons_appel": 1349,
+    "W_aux_pro_appel": 44,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.8,
+    "eta_eff_appel": 2.585,
+    "phi_rejet_appel": -2182
+   },
+   "expect": {
+    "phi_rejet_expCH": 7952,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 2094,
+    "Q_cons": 2094,
+    "Q_fou_ch": 3487,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.55,
+    "W_aux_pro": 44,
+    "eta_eff_ch": 0,
+    "phi_rejet": 5285,
+    "phi_rejet_ecart": -1305
+   },
+   "intermediate": {
+    "Q_cons_rejet": 2050,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 6722
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 510,
+    "Q_cons_fr": 139,
+    "W_aux_pro_fr": 20,
+    "tau_charge_froid": 0.66,
+    "phi_rejet_froid": 629,
+    "appel_ch": 0,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 0,
+    "W_aux_pro_appel": 0,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 581.4,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 139,
+    "Q_cons": 139,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.66,
+    "W_aux_pro": 20,
+    "eta_eff_ch": 0,
+    "phi_rejet": 629,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 119,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 510
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 9344,
+    "Q_cons_fr": 3746,
+    "W_aux_pro_fr": 52,
+    "tau_charge_froid": 0.51,
+    "phi_rejet_froid": 13038,
+    "appel_ch": 1,
+    "Q_req": 4764,
+    "Q_fou_appel": 4764,
+    "Q_cons_appel": 2398,
+    "W_aux_pro_appel": 52,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.44,
+    "eta_eff_appel": 1.987,
+    "phi_rejet_appel": -2418
+   },
+   "expect": {
+    "phi_rejet_expCH": 11560.4,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 3746,
+    "Q_cons": 3746,
+    "Q_fou_ch": 4764,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.51,
+    "W_aux_pro": 52,
+    "eta_eff_ch": 0,
+    "phi_rejet": 8274,
+    "phi_rejet_ecart": -2346
+   },
+   "intermediate": {
+    "Q_cons_rejet": 3694,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 9344
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 0,
+    "Q_cons_fr": 0,
+    "W_aux_pro_fr": 0,
+    "tau_charge_froid": 0,
+    "phi_rejet_froid": 0,
+    "appel_ch": 1,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 8,
+    "W_aux_pro_appel": 8,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 0,
+    "Q_cef_1_50": 8,
+    "Q_cef_2_50": 0,
+    "Q_cons": 8,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 8,
+    "eta_eff_ch": 0,
+    "phi_rejet": 0,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 0,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 0
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 5838,
+    "Q_cons_fr": 2338,
+    "W_aux_pro_fr": 43,
+    "tau_charge_froid": 0.24,
+    "phi_rejet_froid": 8133,
+    "appel_ch": 1,
+    "Q_req": 10940,
+    "Q_fou_appel": 3434,
+    "Q_cons_appel": 1641,
+    "W_aux_pro_appel": 43,
+    "Q_rest_appel": 7506,
+    "tau_charge_appel": 1,
+    "eta_eff_appel": 2.093,
+    "phi_rejet_appel": -1836
+   },
+   "expect": {
+    "phi_rejet_expCH": 7215,
+    "Q_cef_1_50": 1641,
+    "Q_cef_2_50": 0,
+    "Q_cons": 1641,
+    "Q_fou_ch": 3434,
+    "Q_rest": 7506,
+    "tau_charge_ch": 1,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 43,
+    "eta_eff_ch": 2.093,
+    "phi_rejet": 4002,
+    "phi_rejet_ecart": -2295
+   },
+   "intermediate": {
+    "Q_cons_rejet": 2295,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 5838
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 4036,
+    "Q_cons_fr": 1241,
+    "W_aux_pro_fr": 51,
+    "tau_charge_froid": 0.99,
+    "phi_rejet_froid": 5226,
+    "appel_ch": 1,
+    "Q_req": 4338,
+    "Q_fou_appel": 4338,
+    "Q_cons_appel": 1050,
+    "W_aux_pro_appel": 51,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.56,
+    "eta_eff_appel": 4.131,
+    "phi_rejet_appel": -3339
+   },
+   "expect": {
+    "phi_rejet_expCH": 4750,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 1241,
+    "Q_cons": 1241,
+    "Q_fou_ch": 4338,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.99,
+    "W_aux_pro": 51,
+    "eta_eff_ch": 0,
+    "phi_rejet": 888,
+    "phi_rejet_ecart": -999
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1190,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 4036
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 9038,
+    "Q_cons_fr": 2672,
+    "W_aux_pro_fr": 14,
+    "tau_charge_froid": 0.91,
+    "phi_rejet_froid": 11696,
+    "appel_ch": 1,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 14,
+    "W_aux_pro_appel": 14,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 10632.8,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 2672,
+    "Q_cons": 2672,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.91,
+    "W_aux_pro": 14,
+    "eta_eff_ch": 0,
+    "phi_rejet": 11696,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 2658,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 9038
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 9511,
+    "Q_cons_fr": 1808,
+    "W_aux_pro_fr": 12,
+    "tau_charge_froid": 0.9,
+    "phi_rejet_froid": 11307,
+    "appel_ch": 1,
+    "Q_req": 8598,
+    "Q_fou_appel": 8598,
+    "Q_cons_appel": 1740,
+    "W_aux_pro_appel": 12,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.39,
+    "eta_eff_appel": 4.941,
+    "phi_rejet_appel": -6870
+   },
+   "expect": {
+    "phi_rejet_expCH": 10588.6,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 1808,
+    "Q_cons": 1808,
+    "Q_fou_ch": 8598,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.9,
+    "W_aux_pro": 12,
+    "eta_eff_ch": 0,
+    "phi_rejet": 2709,
+    "phi_rejet_ecart": -1728
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1796,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 9511
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3577,
+    "Q_cons_fr": 1772,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.35,
+    "phi_rejet_froid": 5309,
+    "appel_ch": 1,
+    "Q_req": 4996,
+    "Q_fou_appel": 4996,
+    "Q_cons_appel": 2182,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.16,
+    "eta_eff_appel": 2.29,
+    "phi_rejet_appel": -2854
+   },
+   "expect": {
+    "phi_rejet_expCH": 4616.2,
+    "Q_cef_1_50": 2182,
+    "Q_cef_2_50": 0,
+    "Q_cons": 2182,
+    "Q_fou_ch": 4996,
+    "Q_rest": 0,
+    "tau_charge_ch": 0.16,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 40,
+    "eta_eff_ch": 2.29,
+    "phi_rejet": 723,
+    "phi_rejet_ecart": -1732
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1732,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 3577
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 5174,
+    "Q_cons_fr": 940,
+    "W_aux_pro_fr": 55,
+    "tau_charge_froid": 0.84,
+    "phi_rejet_froid": 6059,
+    "appel_ch": 1,
+    "Q_req": 1756,
+    "Q_fou_appel": 1756,
+    "Q_cons_appel": 621,
+    "W_aux_pro_appel": 55,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.29,
+    "eta_eff_appel": 2.828,
+    "phi_rejet_appel": -1190
+   },
+   "expect": {
+    "phi_rejet_expCH": 5705,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 940,
+    "Q_cons": 940,
+    "Q_fou_ch": 1756,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.84,
+    "W_aux_pro": 55,
+    "eta_eff_ch": 0,
+    "phi_rejet": 4303,
+    "phi_rejet_ecart": -566
+   },
+   "intermediate": {
+    "Q_cons_rejet": 885,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 5174
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 570,
+    "Q_cons_fr": 111,
+    "W_aux_pro_fr": 14,
+    "tau_charge_froid": 0.22,
+    "phi_rejet_froid": 667,
+    "appel_ch": 1,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 14,
+    "W_aux_pro_appel": 14,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 628.2,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 111,
+    "Q_cons": 111,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.22,
+    "W_aux_pro": 14,
+    "eta_eff_ch": 0,
+    "phi_rejet": 667,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 97,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 570
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 9355,
+    "Q_cons_fr": 2775,
+    "W_aux_pro_fr": 5,
+    "tau_charge_froid": 0.77,
+    "phi_rejet_froid": 12125,
+    "appel_ch": 1,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 5,
+    "W_aux_pro_appel": 5,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 11017,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 2775,
+    "Q_cons": 2775,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.77,
+    "W_aux_pro": 5,
+    "eta_eff_ch": 0,
+    "phi_rejet": 12125,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 2770,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 9355
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 0,
+    "Q_cons_fr": 0,
+    "W_aux_pro_fr": 0,
+    "tau_charge_froid": 0,
+    "phi_rejet_froid": 0,
+    "appel_ch": 0,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 0,
+    "W_aux_pro_appel": 0,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 0,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 0,
+    "Q_cons": 0,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 0,
+    "eta_eff_ch": 0,
+    "phi_rejet": 0,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 0,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 0
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 10507,
+    "Q_cons_fr": 4199,
+    "W_aux_pro_fr": 6,
+    "tau_charge_froid": 0.64,
+    "phi_rejet_froid": 14700,
+    "appel_ch": 1,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 6,
+    "W_aux_pro_appel": 6,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 13022.8,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 4199,
+    "Q_cons": 4199,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.64,
+    "W_aux_pro": 6,
+    "eta_eff_ch": 0,
+    "phi_rejet": 14700,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 4193,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 10507
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 9435,
+    "Q_cons_fr": 3679,
+    "W_aux_pro_fr": 52,
+    "tau_charge_froid": 0.79,
+    "phi_rejet_froid": 13062,
+    "appel_ch": 1,
+    "Q_req": 17539,
+    "Q_fou_appel": 3954,
+    "Q_cons_appel": 1338,
+    "W_aux_pro_appel": 52,
+    "Q_rest_appel": 13585,
+    "tau_charge_appel": 1,
+    "eta_eff_appel": 2.955,
+    "phi_rejet_appel": -2668
+   },
+   "expect": {
+    "phi_rejet_expCH": 11611.2,
+    "Q_cef_1_50": 1338,
+    "Q_cef_2_50": 0,
+    "Q_cons": 1338,
+    "Q_fou_ch": 3954,
+    "Q_rest": 13585,
+    "tau_charge_ch": 1,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 52,
+    "eta_eff_ch": 2.955,
+    "phi_rejet": 6767,
+    "phi_rejet_ecart": -3627
+   },
+   "intermediate": {
+    "Q_cons_rejet": 3627,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 9435
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 11060,
+    "Q_cons_fr": 2720,
+    "W_aux_pro_fr": 26,
+    "tau_charge_froid": 0.47,
+    "phi_rejet_froid": 13754,
+    "appel_ch": 1,
+    "Q_req": 16272,
+    "Q_fou_appel": 7663,
+    "Q_cons_appel": 2297,
+    "W_aux_pro_appel": 26,
+    "Q_rest_appel": 8609,
+    "tau_charge_appel": 1,
+    "eta_eff_appel": 3.336,
+    "phi_rejet_appel": -5392
+   },
+   "expect": {
+    "phi_rejet_expCH": 12676.4,
+    "Q_cef_1_50": 2297,
+    "Q_cef_2_50": 0,
+    "Q_cons": 2297,
+    "Q_fou_ch": 7663,
+    "Q_rest": 8609,
+    "tau_charge_ch": 1,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 26,
+    "eta_eff_ch": 3.336,
+    "phi_rejet": 5668,
+    "phi_rejet_ecart": -2694
+   },
+   "intermediate": {
+    "Q_cons_rejet": 2694,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 11060
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 0,
+    "Q_cons_fr": 0,
+    "W_aux_pro_fr": 0,
+    "tau_charge_froid": 0,
+    "phi_rejet_froid": 0,
+    "appel_ch": 0,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 0,
+    "W_aux_pro_appel": 0,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 0,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 0,
+    "Q_cons": 0,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 0,
+    "eta_eff_ch": 0,
+    "phi_rejet": 0,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 0,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 0
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 5962,
+    "Q_cons_fr": 1251,
+    "W_aux_pro_fr": 39,
+    "tau_charge_froid": 0.39,
+    "phi_rejet_froid": 7174,
+    "appel_ch": 1,
+    "Q_req": 1371,
+    "Q_fou_appel": 1371,
+    "Q_cons_appel": 406,
+    "W_aux_pro_appel": 39,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.58,
+    "eta_eff_appel": 3.377,
+    "phi_rejet_appel": -1004
+   },
+   "expect": {
+    "phi_rejet_expCH": 6689.2,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 1251,
+    "Q_cons": 1251,
+    "Q_fou_ch": 1371,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.39,
+    "W_aux_pro": 39,
+    "eta_eff_ch": 0,
+    "phi_rejet": 5803,
+    "phi_rejet_ecart": -367
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1212,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 5962
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 57,
+    "Q_cons_fr": 51,
+    "W_aux_pro_fr": 40,
+    "tau_charge_froid": 0.11,
+    "phi_rejet_froid": 68,
+    "appel_ch": 1,
+    "Q_req": 78,
+    "Q_fou_appel": 78,
+    "Q_cons_appel": 57,
+    "W_aux_pro_appel": 40,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.8,
+    "eta_eff_appel": 1.368,
+    "phi_rejet_appel": -61
+   },
+   "expect": {
+    "phi_rejet_expCH": 63.6,
+    "Q_cef_1_50": 57,
+    "Q_cef_2_50": 0,
+    "Q_cons": 57,
+    "Q_fou_ch": 78,
+    "Q_rest": 0,
+    "tau_charge_ch": 0.8,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 40,
+    "eta_eff_ch": 1.368,
+    "phi_rejet": -4,
+    "phi_rejet_ecart": -11
+   },
+   "intermediate": {
+    "Q_cons_rejet": 11,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 57
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 11463,
+    "Q_cons_fr": 5075,
+    "W_aux_pro_fr": 56,
+    "tau_charge_froid": 0.11,
+    "phi_rejet_froid": 16482,
+    "appel_ch": 1,
+    "Q_req": 21319,
+    "Q_fou_appel": 8865,
+    "Q_cons_appel": 2686,
+    "W_aux_pro_appel": 56,
+    "Q_rest_appel": 12454,
+    "tau_charge_appel": 1,
+    "eta_eff_appel": 3.3,
+    "phi_rejet_appel": -6235
+   },
+   "expect": {
+    "phi_rejet_expCH": 14474.4,
+    "Q_cef_1_50": 2686,
+    "Q_cef_2_50": 0,
+    "Q_cons": 2686,
+    "Q_fou_ch": 8865,
+    "Q_rest": 12454,
+    "tau_charge_ch": 1,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 56,
+    "eta_eff_ch": 3.3,
+    "phi_rejet": 5228,
+    "phi_rejet_ecart": -5019
+   },
+   "intermediate": {
+    "Q_cons_rejet": 5019,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 11463
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 7086,
+    "Q_cons_fr": 3389,
+    "W_aux_pro_fr": 20,
+    "tau_charge_froid": 0.49,
+    "phi_rejet_froid": 10455,
+    "appel_ch": 1,
+    "Q_req": 2991,
+    "Q_fou_appel": 2991,
+    "Q_cons_appel": 681,
+    "W_aux_pro_appel": 20,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.46,
+    "eta_eff_appel": 4.392,
+    "phi_rejet_appel": -2330
+   },
+   "expect": {
+    "phi_rejet_expCH": 9107.4,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 3389,
+    "Q_cons": 3389,
+    "Q_fou_ch": 2991,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.49,
+    "W_aux_pro": 20,
+    "eta_eff_ch": 0,
+    "phi_rejet": 7464,
+    "phi_rejet_ecart": -661
+   },
+   "intermediate": {
+    "Q_cons_rejet": 3369,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 7086
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 10260,
+    "Q_cons_fr": 4338,
+    "W_aux_pro_fr": 46,
+    "tau_charge_froid": 0.57,
+    "phi_rejet_froid": 14552,
+    "appel_ch": 1,
+    "Q_req": 17914,
+    "Q_fou_appel": 11353,
+    "Q_cons_appel": 3552,
+    "W_aux_pro_appel": 46,
+    "Q_rest_appel": 6561,
+    "tau_charge_appel": 1,
+    "eta_eff_appel": 3.196,
+    "phi_rejet_appel": -7847
+   },
+   "expect": {
+    "phi_rejet_expCH": 12835.2,
+    "Q_cef_1_50": 3552,
+    "Q_cef_2_50": 0,
+    "Q_cons": 3552,
+    "Q_fou_ch": 11353,
+    "Q_rest": 6561,
+    "tau_charge_ch": 1,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 46,
+    "eta_eff_ch": 3.196,
+    "phi_rejet": 2413,
+    "phi_rejet_ecart": -4292
+   },
+   "intermediate": {
+    "Q_cons_rejet": 4292,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 10260
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 6982,
+    "Q_cons_fr": 1248,
+    "W_aux_pro_fr": 42,
+    "tau_charge_froid": 0.95,
+    "phi_rejet_froid": 8188,
+    "appel_ch": 1,
+    "Q_req": 7759,
+    "Q_fou_appel": 7759,
+    "Q_cons_appel": 2201,
+    "W_aux_pro_appel": 42,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.13,
+    "eta_eff_appel": 3.525,
+    "phi_rejet_appel": -5600
+   },
+   "expect": {
+    "phi_rejet_expCH": 7705.6,
+    "Q_cef_1_50": 2201,
+    "Q_cef_2_50": 0,
+    "Q_cons": 2201,
+    "Q_fou_ch": 7759,
+    "Q_rest": 0,
+    "tau_charge_ch": 0.13,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 42,
+    "eta_eff_ch": 3.525,
+    "phi_rejet": 1382,
+    "phi_rejet_ecart": -1206
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1206,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 6982
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 10332,
+    "Q_cons_fr": 2235,
+    "W_aux_pro_fr": 41,
+    "tau_charge_froid": 0.18,
+    "phi_rejet_froid": 12526,
+    "appel_ch": 1,
+    "Q_req": 10476,
+    "Q_fou_appel": 9723,
+    "Q_cons_appel": 2893,
+    "W_aux_pro_appel": 41,
+    "Q_rest_appel": 753,
+    "tau_charge_appel": 1,
+    "eta_eff_appel": 3.361,
+    "phi_rejet_appel": -6871
+   },
+   "expect": {
+    "phi_rejet_expCH": 11648.4,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 2235,
+    "Q_cons": 2235,
+    "Q_fou_ch": 10476,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.18,
+    "W_aux_pro": 41,
+    "eta_eff_ch": 0,
+    "phi_rejet": 2050,
+    "phi_rejet_ecart": -3605
+   },
+   "intermediate": {
+    "Q_cons_rejet": 2194,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 10332
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 0,
+    "Q_cons_fr": 0,
+    "W_aux_pro_fr": 0,
+    "tau_charge_froid": 0,
+    "phi_rejet_froid": 0,
+    "appel_ch": 1,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 20,
+    "W_aux_pro_appel": 20,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 0,
+    "Q_cef_1_50": 20,
+    "Q_cef_2_50": 0,
+    "Q_cons": 20,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 20,
+    "eta_eff_ch": 0,
+    "phi_rejet": 0,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 0,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 0
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 2592,
+    "Q_cons_fr": 1098,
+    "W_aux_pro_fr": 49,
+    "tau_charge_froid": 0.62,
+    "phi_rejet_froid": 3641,
+    "appel_ch": 0,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 0,
+    "W_aux_pro_appel": 0,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 3221.4,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 1098,
+    "Q_cons": 1098,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.62,
+    "W_aux_pro": 49,
+    "eta_eff_ch": 0,
+    "phi_rejet": 3641,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1049,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 2592
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 5950,
+    "Q_cons_fr": 1906,
+    "W_aux_pro_fr": 49,
+    "tau_charge_froid": 0.84,
+    "phi_rejet_froid": 7807,
+    "appel_ch": 1,
+    "Q_req": 2276,
+    "Q_fou_appel": 2276,
+    "Q_cons_appel": 573,
+    "W_aux_pro_appel": 49,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.39,
+    "eta_eff_appel": 3.972,
+    "phi_rejet_appel": -1752
+   },
+   "expect": {
+    "phi_rejet_expCH": 7064.2,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 1906,
+    "Q_cons": 1906,
+    "Q_fou_ch": 2276,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.84,
+    "W_aux_pro": 49,
+    "eta_eff_ch": 0,
+    "phi_rejet": 5531,
+    "phi_rejet_ecart": -524
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1857,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 5950
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 11312,
+    "Q_cons_fr": 3015,
+    "W_aux_pro_fr": 55,
+    "tau_charge_froid": 0.83,
+    "phi_rejet_froid": 14272,
+    "appel_ch": 1,
+    "Q_req": 10621,
+    "Q_fou_appel": 9635,
+    "Q_cons_appel": 4476,
+    "W_aux_pro_appel": 55,
+    "Q_rest_appel": 986,
+    "tau_charge_appel": 1,
+    "eta_eff_appel": 2.153,
+    "phi_rejet_appel": -5214
+   },
+   "expect": {
+    "phi_rejet_expCH": 13088,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 3015,
+    "Q_cons": 3015,
+    "Q_fou_ch": 10621,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.83,
+    "W_aux_pro": 55,
+    "eta_eff_ch": 0,
+    "phi_rejet": 3651,
+    "phi_rejet_ecart": -5407
+   },
+   "intermediate": {
+    "Q_cons_rejet": 2960,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 11312
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 0,
+    "Q_cons_fr": 0,
+    "W_aux_pro_fr": 0,
+    "tau_charge_froid": 0,
+    "phi_rejet_froid": 0,
+    "appel_ch": 0,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 0,
+    "W_aux_pro_appel": 0,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 0,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 0,
+    "Q_cons": 0,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 0,
+    "eta_eff_ch": 0,
+    "phi_rejet": 0,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 0,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 0
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 8291,
+    "Q_cons_fr": 1787,
+    "W_aux_pro_fr": 27,
+    "tau_charge_froid": 0.6,
+    "phi_rejet_froid": 10051,
+    "appel_ch": 1,
+    "Q_req": 10371,
+    "Q_fou_appel": 3767,
+    "Q_cons_appel": 904,
+    "W_aux_pro_appel": 27,
+    "Q_rest_appel": 6604,
+    "tau_charge_appel": 1,
+    "eta_eff_appel": 4.167,
+    "phi_rejet_appel": -2890
+   },
+   "expect": {
+    "phi_rejet_expCH": 9347,
+    "Q_cef_1_50": 904,
+    "Q_cef_2_50": 0,
+    "Q_cons": 904,
+    "Q_fou_ch": 3767,
+    "Q_rest": 6604,
+    "tau_charge_ch": 1,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 27,
+    "eta_eff_ch": 4.167,
+    "phi_rejet": 5401,
+    "phi_rejet_ecart": -1760
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1760,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 8291
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 0,
+    "Q_cons_fr": 0,
+    "W_aux_pro_fr": 0,
+    "tau_charge_froid": 0,
+    "phi_rejet_froid": 0,
+    "appel_ch": 1,
+    "Q_req": 10663,
+    "Q_fou_appel": 5627,
+    "Q_cons_appel": 2680,
+    "W_aux_pro_appel": 38,
+    "Q_rest_appel": 5036,
+    "tau_charge_appel": 1,
+    "eta_eff_appel": 2.1,
+    "phi_rejet_appel": -2985
+   },
+   "expect": {
+    "phi_rejet_expCH": 0,
+    "Q_cef_1_50": 2680,
+    "Q_cef_2_50": 0,
+    "Q_cons": 2680,
+    "Q_fou_ch": 5627,
+    "Q_rest": 5036,
+    "tau_charge_ch": 1,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 38,
+    "eta_eff_ch": 2.1,
+    "phi_rejet": -2985,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 0,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 0
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3353,
+    "Q_cons_fr": 772,
+    "W_aux_pro_fr": 46,
+    "tau_charge_froid": 0.18,
+    "phi_rejet_froid": 4079,
+    "appel_ch": 1,
+    "Q_req": 1685,
+    "Q_fou_appel": 1685,
+    "Q_cons_appel": 466,
+    "W_aux_pro_appel": 46,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.75,
+    "eta_eff_appel": 3.616,
+    "phi_rejet_appel": -1265
+   },
+   "expect": {
+    "phi_rejet_expCH": 3788.6,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 772,
+    "Q_cons": 772,
+    "Q_fou_ch": 1685,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.18,
+    "W_aux_pro": 46,
+    "eta_eff_ch": 0,
+    "phi_rejet": 2394,
+    "phi_rejet_ecart": -420
+   },
+   "intermediate": {
+    "Q_cons_rejet": 726,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 3353
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 11995,
+    "Q_cons_fr": 3334,
+    "W_aux_pro_fr": 35,
+    "tau_charge_froid": 1,
+    "phi_rejet_froid": 15294,
+    "appel_ch": 1,
+    "Q_req": 6606,
+    "Q_fou_appel": 6606,
+    "Q_cons_appel": 2244,
+    "W_aux_pro_appel": 35,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.21,
+    "eta_eff_appel": 2.944,
+    "phi_rejet_appel": -4397
+   },
+   "expect": {
+    "phi_rejet_expCH": 13974.4,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 3334,
+    "Q_cons": 3334,
+    "Q_fou_ch": 6606,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 1,
+    "W_aux_pro": 35,
+    "eta_eff_ch": 0,
+    "phi_rejet": 8688,
+    "phi_rejet_ecart": -2209
+   },
+   "intermediate": {
+    "Q_cons_rejet": 3299,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 11995
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 7558,
+    "Q_cons_fr": 1655,
+    "W_aux_pro_fr": 33,
+    "tau_charge_froid": 0.27,
+    "phi_rejet_froid": 9180,
+    "appel_ch": 1,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 33,
+    "W_aux_pro_appel": 33,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 8531.2,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 1655,
+    "Q_cons": 1655,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.27,
+    "W_aux_pro": 33,
+    "eta_eff_ch": 0,
+    "phi_rejet": 9180,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1622,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 7558
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 9475,
+    "Q_cons_fr": 1692,
+    "W_aux_pro_fr": 26,
+    "tau_charge_froid": 0.45,
+    "phi_rejet_froid": 11141,
+    "appel_ch": 1,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 26,
+    "W_aux_pro_appel": 26,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 10474.6,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 1692,
+    "Q_cons": 1692,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.45,
+    "W_aux_pro": 26,
+    "eta_eff_ch": 0,
+    "phi_rejet": 11141,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1666,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 9475
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 10278,
+    "Q_cons_fr": 2153,
+    "W_aux_pro_fr": 13,
+    "tau_charge_froid": 0.65,
+    "phi_rejet_froid": 12418,
+    "appel_ch": 1,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 13,
+    "W_aux_pro_appel": 13,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 11562,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 2153,
+    "Q_cons": 2153,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.65,
+    "W_aux_pro": 13,
+    "eta_eff_ch": 0,
+    "phi_rejet": 12418,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 2140,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 10278
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 617,
+    "Q_cons_fr": 213,
+    "W_aux_pro_fr": 29,
+    "tau_charge_froid": 0.76,
+    "phi_rejet_froid": 801,
+    "appel_ch": 1,
+    "Q_req": 2198,
+    "Q_fou_appel": 2198,
+    "Q_cons_appel": 704,
+    "W_aux_pro_appel": 29,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.94,
+    "eta_eff_appel": 3.122,
+    "phi_rejet_appel": -1523
+   },
+   "expect": {
+    "phi_rejet_expCH": 727.4,
+    "Q_cef_1_50": 704,
+    "Q_cef_2_50": 0,
+    "Q_cons": 704,
+    "Q_fou_ch": 2198,
+    "Q_rest": 0,
+    "tau_charge_ch": 0.94,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 29,
+    "eta_eff_ch": 3.122,
+    "phi_rejet": -906,
+    "phi_rejet_ecart": -184
+   },
+   "intermediate": {
+    "Q_cons_rejet": 184,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 617
+   }
+  },
+  {
+   "id": "random-91",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 0,
+    "Q_cons_fr": 0,
+    "W_aux_pro_fr": 0,
+    "tau_charge_froid": 0,
+    "phi_rejet_froid": 0,
+    "appel_ch": 1,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 54,
+    "W_aux_pro_appel": 54,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 0,
+    "Q_cef_1_50": 54,
+    "Q_cef_2_50": 0,
+    "Q_cons": 54,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 54,
+    "eta_eff_ch": 0,
+    "phi_rejet": 0,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 0,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 0
+   }
+  },
+  {
+   "id": "random-92",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 3761,
+    "Q_cons_fr": 1196,
+    "W_aux_pro_fr": 58,
+    "tau_charge_froid": 0.66,
+    "phi_rejet_froid": 4899,
+    "appel_ch": 1,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 58,
+    "W_aux_pro_appel": 58,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 4443.8,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 1196,
+    "Q_cons": 1196,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.66,
+    "W_aux_pro": 58,
+    "eta_eff_ch": 0,
+    "phi_rejet": 4899,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 1138,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 3761
+   }
+  },
+  {
+   "id": "random-93",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 8040,
+    "Q_cons_fr": 3387,
+    "W_aux_pro_fr": 45,
+    "tau_charge_froid": 0.95,
+    "phi_rejet_froid": 11382,
+    "appel_ch": 1,
+    "Q_req": 8679,
+    "Q_fou_appel": 8679,
+    "Q_cons_appel": 2645,
+    "W_aux_pro_appel": 45,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.52,
+    "eta_eff_appel": 3.281,
+    "phi_rejet_appel": -6079
+   },
+   "expect": {
+    "phi_rejet_expCH": 10045.2,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 3387,
+    "Q_cons": 3387,
+    "Q_fou_ch": 8679,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.95,
+    "W_aux_pro": 45,
+    "eta_eff_ch": 0,
+    "phi_rejet": 2703,
+    "phi_rejet_ecart": -2600
+   },
+   "intermediate": {
+    "Q_cons_rejet": 3342,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 8040
+   }
+  },
+  {
+   "id": "random-94",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 10779,
+    "Q_cons_fr": 2787,
+    "W_aux_pro_fr": 6,
+    "tau_charge_froid": 0.94,
+    "phi_rejet_froid": 13560,
+    "appel_ch": 1,
+    "Q_req": 17162,
+    "Q_fou_appel": 6586,
+    "Q_cons_appel": 1805,
+    "W_aux_pro_appel": 6,
+    "Q_rest_appel": 10576,
+    "tau_charge_appel": 1,
+    "eta_eff_appel": 3.649,
+    "phi_rejet_appel": -4787
+   },
+   "expect": {
+    "phi_rejet_expCH": 12447.6,
+    "Q_cef_1_50": 1805,
+    "Q_cef_2_50": 0,
+    "Q_cons": 1805,
+    "Q_fou_ch": 6586,
+    "Q_rest": 10576,
+    "tau_charge_ch": 1,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 6,
+    "eta_eff_ch": 3.649,
+    "phi_rejet": 5992,
+    "phi_rejet_ecart": -2781
+   },
+   "intermediate": {
+    "Q_cons_rejet": 2781,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 10779
+   }
+  },
+  {
+   "id": "random-95",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 0,
+    "Q_cons_fr": 0,
+    "W_aux_pro_fr": 0,
+    "tau_charge_froid": 0,
+    "phi_rejet_froid": 0,
+    "appel_ch": 1,
+    "Q_req": 0,
+    "Q_fou_appel": 0,
+    "Q_cons_appel": 17,
+    "W_aux_pro_appel": 17,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0,
+    "eta_eff_appel": 0,
+    "phi_rejet_appel": 0
+   },
+   "expect": {
+    "phi_rejet_expCH": 0,
+    "Q_cef_1_50": 17,
+    "Q_cef_2_50": 0,
+    "Q_cons": 17,
+    "Q_fou_ch": 0,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0,
+    "W_aux_pro": 17,
+    "eta_eff_ch": 0,
+    "phi_rejet": 0,
+    "phi_rejet_ecart": 0
+   },
+   "intermediate": {
+    "Q_cons_rejet": 0,
+    "travaille_en_chaud": 1,
+    "froid_a_la_source": 0
+   }
+  },
+  {
+   "id": "random-96",
+   "origin": "evaluator",
+   "given": {
+    "Q_fou_fr": 8144,
+    "Q_cons_fr": 2613,
+    "W_aux_pro_fr": 26,
+    "tau_charge_froid": 0.15,
+    "phi_rejet_froid": 10731,
+    "appel_ch": 1,
+    "Q_req": 133,
+    "Q_fou_appel": 133,
+    "Q_cons_appel": 64,
+    "W_aux_pro_appel": 26,
+    "Q_rest_appel": 0,
+    "tau_charge_appel": 0.74,
+    "eta_eff_appel": 2.078,
+    "phi_rejet_appel": -95
+   },
+   "expect": {
+    "phi_rejet_expCH": 9696.2,
+    "Q_cef_1_50": 0,
+    "Q_cef_2_50": 2613,
+    "Q_cons": 2613,
+    "Q_fou_ch": 133,
+    "Q_rest": 0,
+    "tau_charge_ch": 0,
+    "tau_charge_fr": 0.15,
+    "W_aux_pro": 26,
+    "eta_eff_ch": 0,
+    "phi_rejet": 10598,
+    "phi_rejet_ecart": -38
+   },
+   "intermediate": {
+    "Q_cons_rejet": 2587,
+    "travaille_en_chaud": 0,
+    "froid_a_la_source": 8144
+   }
+  }
+ ]
+}

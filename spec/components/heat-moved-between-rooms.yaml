@@ -1,0 +1,327 @@
+id: heat-moved-between-rooms
+title: What a machine that heats some rooms while it cools others uses in one hour
+version: 0.1.3
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 8.16.1 to 8.16.3
+  sheet: 8.16 C_GEN_Transferts entre locaux par les générateurs DRV ou thermofrigopompes
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  Some machines can cool one room and heat another in the same hour. They bring the heat of the warm room to the cold one, so the building needs less electricity.
+  This component compares the heat that the cooling sets free with the heat that the other rooms ask for. If there is enough, the heating costs nothing more. If there is not, the machine works for the heating, and the cold comes without extra electricity.
+how_often: { is: hour }
+how_to_use: >
+  For two kinds of machine only (pp. 647 and 666): a system with refrigerant pipes to every room whose indoor units heat and cool independently (DRV, or VRF, type 509), and a thermofrigopompe, a chiller whose heat is used as well (type 508). Run it once per hour for each of them, last of all.
+  An hour goes as follows. First demand-on-a-machine-that-cools and heat-pump-in-an-hour in its run cooling, as for any machine that cools. Then the demand for heating, from generation-control or demand-on-one-of-several-heaters. For these machines it is not set to 0 because they cooled: enter 0 there for i_a_refroidi, and also for that of another machine of this kind (i_a_refroidi_autre). See the reading machine-that-has-cooled. Then heat-pump-in-an-hour in its run heating, for all of that demand and with the whole hour (Rpui_dispo is 1, p. 651). This component keeps the one run or the other.
+  From here on its results take the place of those of both runs: the electricity, the heat, what is left for the next heater, the load and the heat at the source. The cold stays that of the run cooling.
+  The components for the source add up phi_rejet of all runs of the hour before. Give them phi_rejet_ecart besides: with it, that sum is phi_rejet from here.
+  In a cascade while the heating restarts, the heat and the electricity of the last heater do not count (heat-of-several-heaters). If this machine is that heater, enter 0 for appel_ch in that hour, so that its cold still has its electricity. That step is ours: p. 670 only leaves out the heat and the consumption for heating.
+  Outside the heating season, or outside the cooling season, one of the two runs is not called. All its results are then 0, and so is Q_req if it is the heating. The other run stays as it is.
+  All numbers are those of all equal machines together (R_dim), as heat-pump-in-an-hour gives them, and each run has its own temperatures. The cold that the machine could not give is still asked in the next hour, whichever run counts.
+  A thermofrigopompe or a VRF system makes no hot water here: p. 650 names two services. Machines that heat and cool never take turns (p. 681), so heater-that-takes-turns is not for them. A thermofrigopompe that keeps a water loop warm or cold (p. 641) follows sheet 8.15 and not this one. Left out: the losses into the rooms, which heat-pump-in-an-hour leaves out too, electricity that a machine makes, which these do not, and the EER of a cooling run whose electricity is cancelled.
+
+constants:
+  Ret_gnr: { unit: '1', value: '0.6', table: '109', page: 648, meaning: 'printed Retgnr: part of the electricity of the compressor that becomes useful heat, a value by convention' }
+  one_hour: { unit: h, value: '1', basis: 'The time step', meaning: 'turns W into Wh' }
+  rounding: { unit: '1', value: '1e-9', basis: Ours. No page has it., meaning: 'how far a part may exceed its whole, because sums are rounded' }
+
+inputs:
+  Q_fou_fr: { unit: Wh, from: heat-pump-in-an-hour.Q_fou, run: cooling, meaning: 'cold that the machine gave in this hour, zero or positive, printed Qfou after the call for cooling and Qfou_fr' }
+  Q_cons_fr: { unit: Wh, from: heat-pump-in-an-hour.Q_cons, run: cooling, meaning: 'electricity of that run, with the power at rest in it (Eq. 1336, p. 820)' }
+  W_aux_pro_fr: { unit: Wh, from: heat-pump-in-an-hour.W_aux_pro, run: cooling, meaning: 'power at rest of that run (Eq. 1337, p. 820)' }
+  tau_charge_froid: { unit: '1', from: heat-pump-in-an-hour.tau_charge, run: cooling, meaning: load of the machine in that run }
+  phi_rejet_froid: { unit: W, from: heat-pump-in-an-hour.phi_rejet, run: cooling, meaning: 'heat that the machine gave to the source in that run, positive (Eq. 1334, p. 820)' }
+  appel_ch: { unit: '1', from: [demand-on-one-of-several-heaters.appel, generation-control.appel], take: one, run: heating, meaning: '1 if the machine is called for heating in this hour. For these machines that is every hour of the heating season, except in a restart as how_to_use says' }
+  Q_req: { unit: Wh, from: [demand-on-one-of-several-heaters, generation-control], take: one, run: heating, meaning: heat that the machine is asked for }
+  Q_fou_appel: { unit: Wh, from: heat-pump-in-an-hour.Q_fou, run: heating, meaning: 'heat that the machine gives if it works for the heating, for all of Q_req. In this input and the next six the name with appel is ours: the call of the machine for heating' }
+  Q_cons_appel: { unit: Wh, from: heat-pump-in-an-hour.Q_cons, run: heating, meaning: electricity of that run }
+  W_aux_pro_appel: { unit: Wh, from: heat-pump-in-an-hour.W_aux_pro, run: heating, meaning: power at rest of that run }
+  Q_rest_appel: { unit: Wh, from: heat-pump-in-an-hour.Q_rest, run: heating, meaning: heat that is still missing after it }
+  tau_charge_appel: { unit: '1', from: heat-pump-in-an-hour.tau_charge, run: heating, meaning: load of the machine in that run }
+  eta_eff_appel: { unit: '1', from: heat-pump-in-an-hour.eta_eff, run: heating, meaning: its COP }
+  phi_rejet_appel: { unit: W, from: heat-pump-in-an-hour.phi_rejet, run: heating, meaning: 'heat that it would give to the source: negative, because it takes it (Eq. 1332, p. 820)' }
+
+equations:
+  Q_cons_rejet: { unit: Wh, eq: '978', page: 650, is: Q_cons_fr, meaning: 'the electricity in Eq. 978, printed Qcons. The name is ours. See the reading electricity-that-becomes-heat' }
+  phi_rejet_expCH: { unit: Wh, eq: '978', page: 650, is: Q_fou_fr + Ret_gnr * Q_cons_rejet, meaning: 'heat of the cooling that the heating can use. Table 109 (p. 649) prints W, for one hour the same number' }
+  travaille_en_chaud: { unit: '1', eq: '979', page: 651, is: "1 if appel_ch == 1 and (Q_req > phi_rejet_expCH or (Q_req == 0 and phi_rejet_expCH == 0)) else 0", meaning: '1 if the machine works for the heating in this hour and the cooling is a by-product. 0 if it works for the cooling. The name is ours. See the reading heat-that-is-just-enough' }
+  Q_cef_1_50: { unit: Wh, eq: '979', page: '651, 652', is: Q_cons_appel if travaille_en_chaud == 1 else 0 * Q_cons_appel, meaning: 'electricity for heating. 1 stands for heating and 50 for electricity' }
+  Q_cef_2_50: { unit: Wh, eq: '979', page: 651, is: 0 * Q_cons_fr if travaille_en_chaud == 1 else Q_cons_fr, meaning: 'electricity for cooling. The page sets it to 0 when the machine works for the heating' }
+  Q_cons: { unit: Wh, eq: '979', page: '651, 652', is: Q_cons_appel if travaille_en_chaud == 1 else Q_cons_fr, meaning: 'electricity of the machine in this hour, with its power at rest' }
+  Q_fou_ch: { unit: Wh, eq: '979', page: 652, is: "Q_fou_appel if travaille_en_chaud == 1 else (Q_req if appel_ch == 1 else 0 * Q_req)", meaning: heat that the machine gives to the rooms }
+  Q_rest: { unit: Wh, eq: '979', page: '651, 652', is: Q_rest_appel if travaille_en_chaud == 1 else 0 * Q_rest_appel, meaning: 'heat that is still missing. In a cascade the next heater is asked for it' }
+  tau_charge_ch: { unit: '1', eq: '979', page: 652, is: tau_charge_appel if travaille_en_chaud == 1 else 0 * tau_charge_appel, meaning: 'load of the machine for heating. The name is ours: the page has one load for both' }
+  tau_charge_fr: { unit: '1', eq: '979', page: 651, is: 0 * tau_charge_froid if travaille_en_chaud == 1 else tau_charge_froid, meaning: 'the same for cooling. Of the two one is always 0, and their sum is the printed τcharge' }
+  W_aux_pro: { unit: Wh, eq: '979', page: '651, 652', is: W_aux_pro_appel if travaille_en_chaud == 1 else W_aux_pro_fr, meaning: 'power at rest in this hour, already in Q_cons. The page also puts it in Waux, the sum of all auxiliaries' }
+  eta_eff_ch: { unit: '1', eq: '979', page: 652, is: eta_eff_appel if travaille_en_chaud == 1 else 0 * eta_eff_appel, meaning: 'COP for heating. See the reading efficiency-of-heat-that-costs-nothing' }
+  froid_a_la_source: { unit: Wh, eq: '979', page: 652, is: -Q_fou_fr, meaning: 'what the cold given to the rooms changes in the heat at the source, printed − Qfou_fr. The name is ours. See the reading cold-in-the-heat-at-the-source' }
+  phi_rejet: { unit: W, eq: '979', page: 652, is: "phi_rejet_appel + froid_a_la_source / one_hour if travaille_en_chaud == 1 else phi_rejet_froid - Q_fou_ch / one_hour", meaning: 'heat that the machine gives to the air, the water or the soil, for both services together. Negative if it takes heat there' }
+  phi_rejet_ecart: { unit: W, basis: 'Ours, for the components that add up phi_rejet of all runs', is: phi_rejet - phi_rejet_froid - phi_rejet_appel, meaning: 'what has to be added to phi_rejet of the two runs of heat-pump-in-an-hour to get phi_rejet from here' }
+
+outputs: [phi_rejet_expCH, Q_cef_1_50, Q_cef_2_50, Q_cons, Q_fou_ch, Q_rest, tau_charge_ch, tau_charge_fr, W_aux_pro, eta_eff_ch, phi_rejet, phi_rejet_ecart]
+
+readings:
+  cold-in-the-heat-at-the-source:
+    kind: error
+    question: If the machine works for the heating and also cools, does the cold lower or raise the heat that it takes outside?
+    where: The corrected rejection, Eq. 979, p. 652
+    options:
+      less-from-outside:
+        says: It lowers it. The heat of the cooled rooms takes the place of heat from outside.
+        sets:
+          froid_a_la_source: Q_fou_fr
+      as-printed:
+        says: It raises it. The machine takes the heat of the rooms outside once more.
+        effect: as-printed
+    chosen: less-from-outside
+    because: >
+      Reason C, conservation of energy. The rejection of a machine that heats is negative (Eq. 1332, p. 820), and positive for one that cools (Table 109, p. 649). The cold is a positive number: Eq. 978 adds it, and Eq. 994 (p. 668) makes the demand for cold positive. A machine that gives 6000 Wh of heat with 1500 Wh of electricity takes 4500 Wh. If 1000 of them come from the cooled rooms, 3500 come from outside, and not 5500.
+      The other branch subtracts the heat from a positive rejection, and there the minus is right. Nothing on the page explains another sign. It changes only what the next hour knows of the source: its temperature, and the pumps and fans there.
+    in_2012: Eq. 1033, p. 629, prints the same minus.
+    status: No official answer known.
+  machine-that-has-cooled:
+    kind: contradiction
+    question: Is a machine of these two kinds asked for heat in an hour in which it cooled?
+    where: Eq. 1026, p. 677, with p. 680, against pp. 650 to 652 and 668 and the note on p. 677
+    options:
+      yes-this-sheet-decides:
+        says: Yes. It gets its share of the demand for heating as if it had not cooled, and this sheet compares.
+      no-heat-after-cooling:
+        says: 'No. Equation 1026 multiplies its demand by 0, so it would never bring heat from one room to another.'
+        effect: elsewhere
+        in: [generation-control, demand-on-one-of-several-heaters]
+    chosen: yes-this-sheet-decides
+    because: >
+      Reason A. Page 668 makes an exception for these two kinds to the rule that a machine does not heat and cool in one hour, and says that the test comes when the heating is calculated. Page 647 names the transfer between rooms as the purpose of the sheet. The note on p. 677 sends these machines to this sheet from the line below Eqs. 1026 and 1027 on, so after the factor that sets the demand to 0. With that 0 the first branch with cooling, which p. 651 prints at length, could never be reached.
+      The same factor stands in the sum below the fraction, which shares the demand among the machines. It then counts 1 for them there too: without them in the sum the shares would add up to more than 1.
+    in_2012: The same factor and the same note (pp. 656 and 660), and the same sentence as on p. 668 (p. 647).
+    status: No official answer known. Page 668 supports the choice.
+  heating-power-beside-cooling:
+    kind: contradiction
+    question: Has the machine its full power for heating in an hour in which cold was asked?
+    where: Page 813 against Eq. 979, p. 651
+    options:
+      full-power:
+        says: Yes. The run for heating is that of an hour without cooling.
+      none:
+        says: 'No. Its power for heating is then 0, as for a reversible machine. It gives no heat, and the cold costs only the power at rest.'
+        effect: elsewhere
+        in: heat-pump-in-an-hour
+    chosen: full-power
+    because: >
+      Reason A. Page 813 speaks of machines that can work in only one of the two ways in an hour. Page 647 describes these two as machines that do both, and p. 668 has a rule of their own for them. Page 651 calls the machine for the heating with the whole hour, because the cooling alone does not leave enough heat. Without power that call would give no heat, and the cold would still cost nothing.
+      Against it, p. 650 calls these machines reversible too, and p. 813 names no exception.
+    status: No official answer known. Page 668 supports the choice.
+  machine-in-a-cascade:
+    kind: gap
+    question: Does this sheet also hold for a machine in a cascade?
+    where: Pages 680 and 681, against p. 651 and the note on p. 677
+    options:
+      yes:
+        says: Yes, whether the heaters share the demand or work one after the other.
+      only-without-priority:
+        says: No. In a cascade a machine that has cooled is passed over, and the next heater gives the heat.
+        effect: elsewhere
+        in: demand-on-one-of-several-heaters
+    chosen: 'yes'
+    because: >
+      Only the loop without priority has the note that sends these machines to this sheet (p. 677). But p. 651 takes the demand by the way in which the heaters work together, and hands on what is left “only in a cascade”. Page 668 speaks of these machines without a condition.
+      Against it, the loop of the cascade (p. 680) calls no machine that has cooled, without an exception.
+    in_2012: The loop of the cascade has the same note as the other one (p. 660).
+    status: No official answer known. The 2012 text agrees.
+  electricity-that-becomes-heat:
+    kind: contradiction
+    question: Is the power at rest part of the electricity of which 60 % becomes useful heat?
+    where: Eq. 978, p. 650, with Table 109, p. 648, against Eq. 1336, p. 820
+    options:
+      without-power-at-rest:
+        says: No. Qcons is the electricity without the auxiliaries of the machine itself.
+        sets:
+          Q_cons_rejet: Q_cons_fr - W_aux_pro_fr
+      with-power-at-rest:
+        says: 'Yes. Qcons is what the sheet of the machine gives, and that contains the power at rest.'
+        effect: as-printed
+    chosen: without-power-at-rest
+    because: >
+      Table 109 defines Qcons twice (p. 648): the energy used without auxiliaries (hors auxiliaires, hors auxiliaires propres). Sheet 8.23 gives another number under the same name: Eq. 1336 contains the power at rest, and Eq. 1337 gives it a second time as Waux,pro. For the cold that a compact unit can use while it makes hot water, p. 1747 also leaves the auxiliaries out before it multiplies by this ratio, 0.6 on p. 1741. Heat at the condenser comes from the compressor, and Eq. 1334 (p. 820) counts only that. With 400 Wh of cold, 100 Wh for the compressor and 100 Wh at rest, the other option would let the rooms use 520 Wh of 500.
+      Against it, sheet 8.17 describes Qcons in the same words for every heater (pp. 659 and 661), so the name may simply mean the result of the sheet of the machine.
+    in_2012: The same formula (Eq. 1032, p. 627) and the same words for Qcons (p. 625).
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: with-power-at-rest
+      against: 'A second reader takes the number as sheet 8.23 returns it. Eq. 1336 (p. 820) gives Qcons with the power at rest in it, and Eq. 978 shows no subtraction.'
+  what-the-ratio-applies-to:
+    kind: wording
+    question: Does the 0.6 apply to the electricity only, or to all heat of the cooling?
+    where: Eq. 978, p. 650, against the name of Ret in Table 109, p. 648
+    options:
+      electricity-only:
+        says: To the electricity only. The cold counts in full.
+      all-the-heat:
+        says: To the cold and the electricity together, because it is called the efficiency of recovering the rejected heat.
+        effect: not-calculated
+    chosen: electricity-only
+    because: The equation and Figure 106 both print the product with Qcons alone. A name does not change a formula.
+    in_2012: Eq. 1032, p. 627, is the same.
+    status: The text itself settles it.
+  heat-beyond-the-heating-power:
+    kind: gap
+    question: Can the heat of the cooling be more than the machine could give if it worked for the heating?
+    where: The second branch of Eq. 979, p. 652
+    options:
+      no-limit:
+        says: Yes. All that is asked is given, up to the heat that the cooling leaves.
+      up-to-the-power:
+        says: No. The full power for heating is a limit here too, and the rest is asked of the next heater.
+        effect: not-calculated
+    chosen: no-limit
+    because: The page sets the heat to the demand and what is missing to 0, without a condition. The machine works for the cooling then, and its power for heating plays no part.
+    in_2012: Eq. 1033, p. 629, is the same.
+    status: The text itself settles it.
+  heat-that-is-just-enough:
+    kind: wording
+    question: What if the demand for heating is just the heat that the cooling leaves, or both are 0?
+    where: Figure 106, p. 650, with Eq. 979, pp. 651 and 652
+    options:
+      as-in-the-algorithm:
+        says: 'If they are equal and not 0, the machine works for the cooling. If both are 0, the call for heating gives the electricity at rest, which counts under heating.'
+      as-in-the-figure:
+        says: The figure has only smaller and larger, and says nothing of equal numbers.
+        effect: not-calculated
+    chosen: as-in-the-algorithm
+    because: The algorithm prints ≤ in one branch and names both zeros in the other. The figure is a sketch of it.
+    in_2012: Eq. 1033, pp. 628 and 629, is the same.
+    status: The text itself settles it.
+  cold-without-its-own-electricity:
+    kind: gap
+    question: What if the rooms ask for more cold than the machine makes while it works for the heating?
+    where: The first branch of Eq. 979, p. 651, and the note in it
+    options:
+      cold-costs-nothing:
+        says: 'The cold keeps its value and costs nothing, whatever its size. Only the electricity for heating counts.'
+      electricity-for-the-rest:
+        says: The cold beyond what the evaporator takes up needs electricity as in the cooling run.
+        effect: not-calculated
+    chosen: cold-costs-nothing
+    because: >
+      The note on p. 651 keeps the cold as it was, because the cold side of the machine provides it, and the lines above it set the electricity for cooling to 0 without a condition. The energy still balances: the surplus of heat goes outside. It happens for example if the power of the machine limits the heating: with 10000 Wh of cold, 12000 Wh of heat asked and 6000 Wh given with 1500 Wh of electricity, the page counts 1500 Wh for both.
+      Against it, no machine moves the other 5500 Wh out without electricity.
+    in_2012: Eq. 1033, p. 628, has the same note.
+    status: No official answer known.
+  electricity-under-one-service:
+    kind: gap
+    question: Is the electricity of an hour with both services shared between heating and cooling?
+    where: Eq. 979, pp. 651 and 652
+    options:
+      all-to-one:
+        says: No. All of it counts under the service for which the machine works.
+      by-the-energy-given:
+        says: Yes, by the heat and the cold that it gives.
+        effect: not-calculated
+    chosen: all-to-one
+    because: Figure 106 and both branches say which consumption is cancelled and which is kept. The total is the same.
+    status: The text itself settles it.
+  electricity-at-the-source:
+    kind: gap
+    question: Under which service count the pumps or fans of the source if the machine cooled but works for the heating?
+    where: Eq. 1055, p. 687, with Eq. 979, p. 651
+    options:
+      under-cooling:
+        says: Under cooling, as in every hour in which cold was asked.
+      under-heating:
+        says: Under heating, where the load of the machine is.
+        effect: elsewhere
+        in: source-electricity-by-use
+    chosen: under-cooling
+    because: >
+      The first line of Eq. 1055 asks only whether the machine has cooled, and this sheet does not change that mark. The total is the same.
+      Against it, the sentence above Eq. 1054 shares this electricity by the load of each service, and Eq. 979 sets the load for cooling to 0.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: under-heating
+      against: 'Page 687 shares this electricity by the load of the services, and the only load of such an hour is for heating.'
+  efficiency-of-heat-that-costs-nothing:
+    kind: gap
+    question: What is the COP for heating if the heat comes from the cooling?
+    where: The second branch of Eq. 979, p. 652
+    options:
+      zero:
+        says: 0, as for a machine that was not called for heating.
+      not-defined:
+        says: There is none, because no electricity counts under heating.
+        effect: not-calculated
+    chosen: zero
+    because: The page sets no value there, and p. 668 sets all results of a heater to 0 at the start of each hour. The number is only shown.
+    status: The text itself settles it.
+  number-for-heating-and-cooling:
+    kind: error
+    question: Which number has a machine that heats and cools?
+    where: idfougen on pp. 650 and 681 against Table 110, p. 657
+    options:
+      five:
+        says: 5, as in Table 110. The 4 of p. 650 is there a machine for heating and hot water.
+      four:
+        says: 4, with the words “heating and cooling” behind it, as pp. 650 and 681 print it.
+        effect: elsewhere
+        in: hours-at-each-load
+    chosen: five
+    because: 'Table 110 has 5 for heating and cooling, and pp. 676 and 679 use it so. The words “heating and cooling” are the same in all places. Taken as a number, 4 would call the machine for cooling also in hours without a demand for cold (pp. 676 and 679). Eq. 978 then leaves 0, because the power at rest does not count there, so in the heating season the run for heating takes its place and the results of this sheet are the same. That holds with the chosen reading electricity-that-becomes-heat, and not in an hour of a restart in which this machine is the last of a cascade: with 4 the power at rest would then count under cooling. The hours at each load are not the same either (p. 957).'
+    in_2012: Page 627 prints the same 4.
+    status: The text itself settles it.
+
+domain:
+  - { require: appel_ch == 0 or appel_ch == 1, because: it is an indicator }
+  - { require: Q_fou_fr >= 0 and Q_cons_fr >= 0 and W_aux_pro_fr >= 0 and tau_charge_froid >= 0, because: 'the cooling gives cold and uses electricity, both as positive numbers (Eq. 994, p. 668)' }
+  - { require: W_aux_pro_fr <= Q_cons_fr * (1 + rounding), because: 'the power at rest is part of the electricity (Eqs. 1336 and 1337, p. 820)' }
+  - { require: phi_rejet_froid >= 0, because: 'a machine that cools gives heat away (Eq. 1334, p. 820)' }
+  - { require: Q_req >= 0 and Q_fou_appel >= 0 and Q_cons_appel >= 0 and W_aux_pro_appel >= 0 and Q_rest_appel >= 0 and tau_charge_appel >= 0 and eta_eff_appel >= 0, because: the same for heating }
+  - { require: W_aux_pro_appel <= Q_cons_appel * (1 + rounding), because: the same for heating }
+  - { require: Q_fou_appel <= Q_req * (1 + rounding), because: 'the machine gives no more than it is asked for (Eq. 1298, p. 816)' }
+  - { require: phi_rejet_appel <= 0, because: 'a machine that heats takes heat (Eq. 1332, p. 820)' }
+
+properties:
+  - name: electricity counts under one service, and nothing is lost
+    zero: Q_cef_1_50 + Q_cef_2_50 - Q_cons
+  - name: the heat at the source closes the balance of the machine that works for the heating
+    when: travaille_en_chaud == 1
+    zero: (phi_rejet - phi_rejet_appel) * one_hour + Q_fou_ch - Q_fou_appel - Q_fou_fr
+  - name: and that of the machine that works for the cooling
+    when: travaille_en_chaud == 0
+    zero: (phi_rejet_froid - phi_rejet) * one_hour - Q_fou_ch
+  - name: the sum over all runs with the correction is the heat at the source
+    zero: phi_rejet_froid + phi_rejet_appel + phi_rejet_ecart - phi_rejet
+  - name: heat from the cooling costs no electricity for heating and leaves nothing to ask
+    when: travaille_en_chaud == 0 and appel_ch == 1
+    true: Q_fou_ch == Q_req and Q_rest == 0 and Q_cef_1_50 == 0 and Q_req <= phi_rejet_expCH
+  - name: a machine that is not called for heating only cools
+    when: appel_ch == 0
+    true: Q_fou_ch == 0 and Q_cef_1_50 == 0 and Q_cef_2_50 == Q_cons_fr and phi_rejet == phi_rejet_froid and tau_charge_ch == 0
+  - name: a machine that did not cool heats like any heat pump
+    when: appel_ch == 1 and Q_fou_fr == 0 and Q_cons_fr == 0
+    true: Q_cons == Q_cons_appel and Q_fou_ch == Q_fou_appel and phi_rejet == phi_rejet_appel and Q_rest == Q_rest_appel
+  - name: heat that costs nothing has no efficiency
+    when: travaille_en_chaud == 0
+    zero: eta_eff_ch
+  - name: the power at rest is part of the electricity
+    true: W_aux_pro <= Q_cons * (1 + 1e-8)
+  - name: at most one service has a load
+    zero: tau_charge_ch * tau_charge_fr
+  - name: the heat that can be used is at least the cold and at most the cold and all electricity
+    true: 'phi_rejet_expCH >= Q_fou_fr * (1 - 1e-9) - rounding * Q_cons_fr and phi_rejet_expCH <= (Q_fou_fr + Q_cons_fr) * (1 + 1e-9)'
+  - name: twice the machines with twice the demand give twice of everything
+    scale: { by: '2', of: [Q_fou_fr, Q_cons_fr, W_aux_pro_fr, phi_rejet_froid, Q_req, Q_fou_appel, Q_cons_appel, W_aux_pro_appel, Q_rest_appel, phi_rejet_appel], grows: [phi_rejet_expCH, Q_cef_1_50, Q_cef_2_50, Q_cons, Q_fou_ch, Q_rest, W_aux_pro, phi_rejet, phi_rejet_ecart] }
+  - name: more cold leaves more heat for the rooms
+    rises: { by: '100', of: [Q_fou_fr], outputs: [phi_rejet_expCH] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. If the heat of the cooling is just what is asked, rounding decides which service the machine works for.

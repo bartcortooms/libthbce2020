@@ -1,0 +1,119 @@
+title: A machine on ground probes that brings the heat of the south rooms to the north rooms
+about: 'Offices in two groups. The south rooms often need cold while the north rooms need heat. One thermofrigopompe (type 508, sheet 8.16) does both in the same hour, through a network for heat and one for cold. What is left goes to or comes from ground probes. A gas boiler follows it in a cascade for the heating only. The hot water is left out.'
+
+things:
+  building:
+    is: 'the offices as a whole, with the weather and the calendar'
+    words: [not-in-the-homes, one-network]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, pipes-between-groups: all, losses-of-the-shared-heating-pipes: all, cooling-pipes-between-groups: all, losses-of-the-shared-cooling-pipes: all }
+  south:
+    is: 'the group of rooms on the south side'
+    part_of: building
+    with: [generation]
+    words: [season-with-cooling]
+    runs: { heating-and-cooling-need: all, demand-shares-of-a-generation: [heating, cooling] }
+  north:
+    is: 'the group of rooms on the north side'
+    part_of: building
+    with: [generation]
+    words: [season-with-cooling]
+    runs: { heating-and-cooling-need: all, demand-shares-of-a-generation: [heating, cooling] }
+  generation:
+    is: 'the plant room: the machine and the boiler, which work one after the other for the heating. For the cooling the machine is alone'
+    part_of: building
+    words: [heats-rooms, cools-rooms, heater-without-a-tank]
+    words_for: { heating: [in-a-cascade], cooling: [not-in-a-cascade] }
+    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: [heating], temperature-of-a-generation: all, demand-and-temperature-for-cooling: all, heat-of-several-heaters: [heating], generation-totals: all }
+  probes:
+    is: 'the ground probes with their pumps'
+    part_of: generation
+    words: []
+    runs: { ground-temperature-of-the-month: all, heat-pump-water-source: all, heat-pump-source-pumps: all }
+  machine:
+    is: 'the thermofrigopompe, first of the cascade'
+    part_of: generation
+    with: [probes]
+    words: [heats-rooms, cools-rooms, heater-without-a-tank, heat-pump-without-limits]
+    words_for: { heating: [in-a-cascade], cooling: [not-in-a-cascade] }
+    runs: { heat-pump-at-full-load: [heating, cooling], heat-pump-in-an-hour: [heating, cooling], demand-on-a-machine-that-cools: all, demand-on-one-of-several-heaters: [heating], heat-moved-between-rooms: all, source-electricity-by-use: all, yearly-efficiency-of-a-heater: all }
+  boiler:
+    is: 'the gas boiler, second of the cascade'
+    part_of: generation
+    after: machine
+    words: [heats-rooms, heater-without-a-tank, in-a-cascade, heater-before-this-one]
+    runs: { demand-on-one-of-several-heaters: [heating], combustion-boiler: all, boiler-performance: all, yearly-efficiency-of-a-heater: all }
+
+expected:
+  - { input: pipes-between-groups@building.Q_sys_ch_ds, from: [heating-and-cooling-need@south.Q_sys_ch_em, heating-and-cooling-need@north.Q_sys_ch_em], page: '585-586, 593', because: 'one element for each group network; no result has the losses of a group network, so this is right only for a network without losses (Eq. 872); with losses Eq. 880 adds them' }
+  - { input: demand-shares-of-a-generation@south/heating.Q_sys, from: [losses-of-the-shared-heating-pipes@building.Q_sys_ch], page: '608, 668', because: 'one shared network for heat; Eq. 928 includes its losses; pipes-between-groups.Q_sys_ch is without them (Eq. 919)' }
+  - { input: demand-shares-of-a-generation@south/cooling.Q_sys, from: [losses-of-the-shared-cooling-pipes@building.Q_sys_fr], page: '609, 668', because: 'one shared network for cold; Eq. 936 with its losses, zero or negative' }
+  - { input: demand-shares-of-a-generation@north/heating.Q_sys, from: [losses-of-the-shared-heating-pipes@building.Q_sys_ch], page: '608, 668', because: 'one shared network for heat; Eq. 928 includes its losses; pipes-between-groups.Q_sys_ch is without them (Eq. 919)' }
+  - { input: demand-shares-of-a-generation@north/cooling.Q_sys, from: [losses-of-the-shared-cooling-pipes@building.Q_sys_fr], page: '609, 668', because: 'one shared network for cold; Eq. 936 with its losses, zero or negative' }
+  - { input: generation-control@generation/heating.Q_sys, from: [losses-of-the-shared-heating-pipes@building.Q_sys_ch], page: '608, 668', because: 'Eqs. 928 and 993: demand with the losses of the shared pipes; one network' }
+  - { input: generation-control@generation/heating.Q_fou_1, from: [heat-of-several-heaters@generation/heating.Q_fou_tot], page: '670, 673, 677', because: 'value of the hour before; heat of machine and boiler together that counts, so that the rest is what the whole cascade missed; 0 in the first hour' }
+  - { input: temperature-of-a-generation@generation.Q_sys_ch, from: [losses-of-the-shared-heating-pipes@building.Q_sys_ch], page: '608, 671-672', because: 'one shared hydraulic network, Eq. 928' }
+  - { input: demand-and-temperature-for-cooling@generation.Q_sys_fr, from: [losses-of-the-shared-cooling-pipes@building.Q_sys_fr], page: '609, 668', because: 'one shared hydraulic network, Eq. 936' }
+  - { input: heat-of-several-heaters@generation/heating.Q_fou, from: [heat-moved-between-rooms@machine.Q_fou_ch, combustion-boiler@boiler.Q_fou_ch], page: '651-652, 677', because: 'machine then boiler; not Q_fou of heat-pump-in-an-hour, because recovered heat can meet the demand without a heating run' }
+  - { input: heat-of-several-heaters@generation/heating.Q_cef_50, from: [heat-moved-between-rooms@machine.Q_cef_1_50, combustion-boiler@boiler.Q_cef_1_50], page: '651-652, 708', because: 'machine then boiler; the machine uses nothing for heating when the heat of the cooling is enough; pumps of the probes come later' }
+  - { input: heat-of-several-heaters@generation/heating.Q_cef_engen, from: [combustion-boiler@boiler.Q_cef_1_engen], page: '708', because: 'the element of the machine is 0 (electric only), that of the boiler is its gas for heating' }
+  - { input: generation-totals@generation.Q_cef_1_50, from: [heat-of-several-heaters@generation/heating.Q_cef_50_compte], page: '670, 687, 688', because: 'what counts of the machine and of the boiler, whose electricity does not count in a restart. The pumps of the probes are another input' }
+  - { input: generation-totals@generation.Q_cef_2_50, from: [heat-moved-between-rooms@machine.Q_cef_2_50], page: '651, 688', because: 'after the balance: 0 when the machine works for the heating. Not that of the run cooling of the heat pump. The boiler does not cool' }
+  - { input: generation-totals@generation.Q_cef_3_50, from: nothing, page: '688, 708', because: 'no hot water' }
+  - { input: generation-totals@generation.phi_vc, from: [combustion-boiler@boiler.phi_vc], page: '688, 708, 752-753', because: 'the boiler; the machine is 0: the sheet of the heat pump has no losses to the room among its outputs' }
+  - { input: generation-totals@generation.Q_rep_ch, from: [heat-of-several-heaters@generation/heating.Q_rep], page: '677, 681', because: 'missing at the end of the hour after both heaters; not Q_rest of the machine, nor Q_rep_1, which is of the hour before' }
+  - { input: generation-totals@generation.Q_rep_ecs, from: nothing, page: '688', because: '0: hot water is left out' }
+  - { input: heat-pump-in-an-hour@machine/heating.Q_req, from: [demand-on-one-of-several-heaters@machine/heating.Q_req], page: '651, 680', because: 'the whole demand, not reduced by the recovered heat; all equal machines together' }
+  - { input: heat-pump-in-an-hour@machine/cooling.Q_req, from: [demand-on-a-machine-that-cools@machine.Q_req], page: '679', because: 'cold asked of all equal machines, zero or positive' }
+  - { input: demand-on-a-machine-that-cools@machine.Q_rest_prec, from: without-effect, page: '678-679', because: 'the machine is alone for cooling: it takes the whole demand with what was left over' }
+  - { input: demand-on-one-of-several-heaters@machine/heating.Q_rest_prec, from: without-effect, page: '678, 680', because: 'first of the cascade: it takes Q_req_tot_ar of the generation' }
+  - { input: demand-on-one-of-several-heaters@boiler/heating.Q_rest_prec, from: [heat-moved-between-rooms@machine.Q_rest], page: '651-652, 680', because: 'rest after the balance: 0 when the recovered heat is enough; Q_rest of heat-pump-in-an-hour is wrong in those hours' }
+  - { input: heat-moved-between-rooms@machine.Q_req, from: [demand-on-one-of-several-heaters@machine/heating.Q_req], page: '651', because: 'heating demand of the machine according to the cascade' }
+  - { input: yearly-efficiency-of-a-heater@machine.Q_fou_ch, from: [heat-moved-between-rooms@machine.Q_fou_ch], page: '651-652, 956', because: 'every hour of the year; includes the recovered heat; the restart rule only leaves out the boiler' }
+  - { input: yearly-efficiency-of-a-heater@machine.Q_fou_fr, from: [heat-pump-in-an-hour@machine/cooling.Q_fou], page: '651, 680, 956', because: 'every hour of the year; the cold keeps its value when the heating run wins (note on p. 651)' }
+  - { input: yearly-efficiency-of-a-heater@machine.Q_fou_ecs, from: nothing, page: '956', because: '0 in every hour: the machine makes no hot water' }
+  - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ch, from: [combustion-boiler@boiler.Q_fou_ch], page: '956', because: 'heat of this heater for the rooms' }
+  - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_fr, from: nothing, page: '956', because: '0 in every hour: a boiler does not cool' }
+  - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ecs, from: nothing, page: '956', because: 'no hot water' }
+  - { input: combustion-boiler@boiler.Q_req_ecs, from: nothing, page: '678', because: '0: hot water is left out' }
+  - { input: combustion-boiler@boiler.Q_req_ch, from: [demand-on-one-of-several-heaters@boiler/heating.Q_req], page: '680, 706', because: 'what the machine left, asked of all equal boilers' }
+  - { input: demand-shares-of-a-generation@south/heating.A_dess, from: [pipes-between-groups@building.A_dess_ch], page: '593, 666', because: 'Eq. 890: area that the network for heat serves; one network' }
+  - { input: demand-shares-of-a-generation@south/cooling.A_dess, from: [cooling-pipes-between-groups@building.A_dess_fr], page: '593, 666', because: 'Eq. 890: area that the network for cold serves; one network' }
+  - { input: demand-shares-of-a-generation@north/heating.A_dess, from: [pipes-between-groups@building.A_dess_ch], page: '593, 666', because: 'Eq. 890: area that the network for heat serves; one network' }
+  - { input: demand-shares-of-a-generation@north/cooling.A_dess, from: [cooling-pipes-between-groups@building.A_dess_fr], page: '593, 666', because: 'Eq. 890: area that the network for cold serves; one network' }
+  - { input: demand-shares-of-a-generation@south/heating.Rat_bes_dp_gr, from: [losses-of-the-shared-heating-pipes@building.Rat_bes_prim_ch], page: '594, 669', because: 'Eq. 893, the value of the south group; without demand its share of the area; not Rat_bes_gen_dp, the share of the network in the generation' }
+  - { input: demand-shares-of-a-generation@south/cooling.Rat_bes_dp_gr, from: [losses-of-the-shared-cooling-pipes@building.Rat_bes_prim_fr], page: '594, 669', because: 'Eq. 894, the value of the south group; without demand its share of the area' }
+  - { input: demand-shares-of-a-generation@north/heating.Rat_bes_dp_gr, from: [losses-of-the-shared-heating-pipes@building.Rat_bes_prim_ch], page: '594, 669', because: 'Eq. 893, the value of the north group; without demand its share of the area; not Rat_bes_gen_dp, the share of the network in the generation' }
+  - { input: demand-shares-of-a-generation@north/cooling.Rat_bes_dp_gr, from: [losses-of-the-shared-cooling-pipes@building.Rat_bes_prim_fr], page: '594, 669', because: 'Eq. 894, the value of the north group; without demand its share of the area' }
+  - { input: generation-control@generation/heating.i_a_refroidi, from: nothing, page: '651, 668, 677, 680', because: '0: our reading of the note on p. 677 is that sheet 8.16 replaces the test for type 508, the machine heats in an hour in which it cooled, and the boiler never cools' }
+  - { input: generation-totals@generation.id_relance_ch, from: [temperature-of-a-generation@generation.id_relance_ch], page: '670, 688', because: 'Eq. 1005, the same hour' }
+  - { input: heat-pump-in-an-hour@machine/heating.en_service, from: [demand-on-one-of-several-heaters@machine/heating.appel], page: '651, 680', because: 'called for heating in the heating season, also when it cooled; heat-moved-between-rooms then decides if this run counts' }
+  - { input: heat-pump-in-an-hour@machine/cooling.en_service, from: [demand-on-a-machine-that-cools@machine.appel], page: '679', because: 'cooling season and either a demand or no heating season' }
+  - { input: heat-pump-in-an-hour@machine/heating.R_puis_dispo, from: [demand-on-one-of-several-heaters@machine/heating.R_pui_dispo], page: '651, 680', because: '1 in this building; sheet 8.16 also sets it to 1' }
+  - { input: heat-pump-in-an-hour@machine/cooling.R_puis_dispo, from: [demand-on-a-machine-that-cools@machine.R_pui_dispo], page: '679', because: '1 less the time for hot water, so 1 here' }
+  - { input: demand-on-a-machine-that-cools@machine.R_fonctecs, from: nothing, page: '668, 679', because: '0: the machine makes no hot water' }
+  - { input: demand-on-one-of-several-heaters@machine/heating.R_fonctecs, from: nothing, page: '668, 680', because: '0: the machine makes no hot water' }
+  - { input: demand-on-one-of-several-heaters@machine/heating.i_a_refroidi, from: nothing, page: '651, 668, 677, 680', because: '0, not i_a_refroidi of demand-on-a-machine-that-cools: that would shut the machine out of the heating, and our reading of the note on p. 677 is that sheet 8.16 replaces this test for type 508' }
+  - { input: demand-on-one-of-several-heaters@machine/heating.i_a_refroidi_autre, from: without-effect, page: '677, 680', because: 'only used to share by power (Eq. 1026), not in a cascade; the value would be 0, a boiler does not cool' }
+  - { input: demand-on-one-of-several-heaters@boiler/heating.R_fonctecs, from: nothing, page: '678, 680, 704', because: '0: no hot water; R_fonctecs of combustion-boiler is 0 too but only known after this step' }
+  - { input: demand-on-one-of-several-heaters@boiler/heating.i_a_refroidi, from: nothing, page: '680', because: '0: a boiler does not cool' }
+  - { input: demand-on-one-of-several-heaters@boiler/heating.i_a_refroidi_autre, from: without-effect, page: '677, 680', because: 'only used to share by power (Eq. 1026), not in a cascade; the value would be 0, the machine can do both at once' }
+  - { input: heat-moved-between-rooms@machine.appel_ch, from: [demand-on-one-of-several-heaters@machine/heating.appel], page: '651, 680', because: 'the machine is called for heating by the cascade; not appel of generation-control, which knows one heater only' }
+  - { input: source-electricity-by-use@machine.Aut_fr, from: [season-of-a-generation@generation.Aut_fr], page: '657, 687', because: 'season of the generation, not of a group or a network' }
+  - { input: source-electricity-by-use@machine.i_a_refroidi, from: [demand-on-a-machine-that-cools@machine.i_a_refroidi], page: '679, 687', because: 'here the real value counts: Eq. 1055 gives the pumps to cooling in an hour with demand for cold, also if the heating run wins' }
+  - { input: source-electricity-by-use@machine.tau_charge_ecs, from: nothing, page: '678-679', because: '0: no hot water' }
+  - { input: source-electricity-by-use@machine.R_fonctecs, from: nothing, page: '678, 687', because: '0: no hot water' }
+  - { input: source-electricity-by-use@machine.tau_charge_ch, from: [heat-moved-between-rooms@machine.tau_charge_ch], page: '651-652', because: 'after the balance: 0 when the recovered heat is enough; not tau_charge of heat-pump-in-an-hour' }
+  - { input: source-electricity-by-use@machine.tau_charge_fr, from: [heat-moved-between-rooms@machine.tau_charge_fr], page: '651-652', because: 'after the balance: back to 0 when the heating run wins' }
+  - { input: source-electricity-by-use@machine.R_pui_dispo, from: [demand-on-one-of-several-heaters@machine/heating.R_pui_dispo], page: '651, 679-680', because: '1 here; R_pui_dispo of demand-on-a-machine-that-cools has the same value' }
+  - { input: heat-pump-water-source@probes.phi_rejet_gnr_previous, from: [heat-pump-in-an-hour@machine/heating.phi_rejet, heat-pump-in-an-hour@machine/cooling.phi_rejet, heat-moved-between-rooms@machine.phi_rejet_ecart], page: '651, 652, 821, 920', because: 'of the hour before. The sum of the three is phi_rejet of heat-moved-between-rooms, the heat at the source after the balance' }
+  - { input: heat-pump-source-pumps@probes.phi_rejet_gnr_previous, from: [heat-pump-in-an-hour@machine/heating.phi_rejet, heat-pump-in-an-hour@machine/cooling.phi_rejet, heat-moved-between-rooms@machine.phi_rejet_ecart], page: '651, 652, 821, 928', because: 'of the hour before. The sum of the three is phi_rejet of heat-moved-between-rooms, the heat at the source after the balance' }
+  - { input: heat-pump-at-full-load@machine/heating.theta_amont, from: [heat-pump-water-source@probes.theta_amont], page: '671, 923', because: 'Eq. 1427: mean of the water in and out, not theta_f; the same for both uses' }
+  - { input: heat-pump-at-full-load@machine/cooling.theta_amont, from: [heat-pump-water-source@probes.theta_amont], page: '671, 923', because: 'Eq. 1427: mean of the water in and out, not theta_f; the same for both uses' }
+  - { input: heat-pump-at-full-load@machine/heating.theta_aval, from: [temperature-of-a-generation@generation.theta_aval_ch], page: '671-672, 680', because: 'temperature of the generation for heating in this hour, not theta_moy of the pipes' }
+  - { input: heat-pump-at-full-load@machine/cooling.theta_aval, from: [demand-and-temperature-for-cooling@generation.theta_aval_fr], page: '672, 679', because: 'temperature of the generation for cooling in this hour, not theta_moy of the pipes' }
+  - { input: heat-pump-in-an-hour@machine/heating.theta_amont, from: [heat-pump-water-source@probes.theta_amont], page: '671, 923', because: 'Eq. 1427: mean of the water in and out, not theta_f; the same for both uses' }
+  - { input: heat-pump-in-an-hour@machine/cooling.theta_amont, from: [heat-pump-water-source@probes.theta_amont], page: '671, 923', because: 'Eq. 1427: mean of the water in and out, not theta_f; the same for both uses' }
+  - { input: heat-pump-in-an-hour@machine/heating.theta_aval, from: [temperature-of-a-generation@generation.theta_aval_ch], page: '671-672, 680', because: 'temperature of the generation for heating in this hour, not theta_moy of the pipes' }
+  - { input: heat-pump-in-an-hour@machine/cooling.theta_aval, from: [demand-and-temperature-for-cooling@generation.theta_aval_fr], page: '672, 679', because: 'temperature of the generation for cooling in this hour, not theta_moy of the pipes' }
+  - { input: combustion-boiler@boiler.theta_aval_ecs, from: without-effect, page: '704, 707', because: 'no hot water in any hour, so Eqs. 1083 to 1106 for hot water play no part; theta_aval_ecs of temperature-of-a-generation would be the source' }
+  - { input: combustion-boiler@boiler.theta_aval_ch, from: [temperature-of-a-generation@generation.theta_aval_ch], page: '671-672, 680', because: 'all heaters of a generation work at the same temperature' }

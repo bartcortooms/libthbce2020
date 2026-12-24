@@ -6,6 +6,7 @@
 heats-rooms: This heater, machine, tank or generation heats rooms.
 cools-rooms: This machine or generation cools rooms.
 makes-hot-water: This heater, machine, tank or generation makes hot water.
+heats-or-cools: 'This heater, or the only heater of this generation, heats rooms and cools them, but never both in one hour (pp. 667 and 813). Not true of the machines of sheet 8.16, which bring heat from one room to another: a VRF system that does so (type 509) and a thermofrigopompe (type 508).'
 rooms-only: This tank serves the heating and nothing else.
 hot-water-only: 'This tank makes hot water and serves nothing else. Of a loop of solar collectors: its heat pump does so.'
 heating-draws-from-the-tank: 'The water of the heating comes from this tank, alone or beside hot water, so the last draw of an hour is the run rooms-4. Not meant is a coil in the tank that warms the rooms.'

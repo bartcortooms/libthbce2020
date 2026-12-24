@@ -6,10 +6,10 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 
 | Kind | Meaning | Found |
 | --- | --- | --- |
-| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 223 |
-| Contradictions | Two places in the text disagree | 776 |
-| Gaps | The text does not say what to do, or leaves something undefined | 1034 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 459 |
+| Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 225 |
+| Contradictions | Two places in the text disagree | 779 |
+| Gaps | The text does not say what to do, or leaves something undefined | 1040 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 461 |
 
 ## Errors
 
@@ -936,6 +936,28 @@ Status: No official correction known.
 - `a-third-once`: 0.3 times that at 7 °C, the same as at −7 °C.
 
 Status: No official correction known.
+
+### If the machine works for the heating and also cools, does the cold lower or raise the heat that it takes outside?
+
+[What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `cold-in-the-heat-at-the-source` · The corrected rejection, Eq. 979, p. 652
+
+- `less-from-outside` **(chosen)**: It lowers it. The heat of the cooled rooms takes the place of heat from outside.
+- `as-printed`: It raises it. The machine takes the heat of the rooms outside once more.
+
+In 2012: Eq. 1033, p. 629, prints the same minus.
+
+Status: No official answer known.
+
+### Which number has a machine that heats and cools?
+
+[What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `number-for-heating-and-cooling` · idfougen on pp. 650 and 681 against Table 110, p. 657
+
+- `five` **(chosen)**: 5, as in Table 110. The 4 of p. 650 is there a machine for heating and hot water.
+- `four`: 4, with the words “heating and cooling” behind it, as pp. 650 and 681 print it.
+
+In 2012: Page 627 prints the same 4.
+
+Status: The text itself settles it.
 
 ### How do the resistance of the insulation and the 0.02 beside it get the same unit?
 
@@ -5137,6 +5159,37 @@ Status: The definition settles it. No official answer known.
 
 - `smallest` **(chosen)**: A smallest one. The calculation uses at least 3 percent of the gas.
 - `largest`: A largest one, as the verb says.
+
+Status: No official answer known.
+
+### Is a machine of these two kinds asked for heat in an hour in which it cooled?
+
+[What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `machine-that-has-cooled` · Eq. 1026, p. 677, with p. 680, against pp. 650 to 652 and 668 and the note on p. 677
+
+- `yes-this-sheet-decides` **(chosen)**: Yes. It gets its share of the demand for heating as if it had not cooled, and this sheet compares.
+- `no-heat-after-cooling`: No. Equation 1026 multiplies its demand by 0, so it would never bring heat from one room to another.
+
+In 2012: The same factor and the same note (pp. 656 and 660), and the same sentence as on p. 668 (p. 647).
+
+Status: No official answer known. Page 668 supports the choice.
+
+### Has the machine its full power for heating in an hour in which cold was asked?
+
+[What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `heating-power-beside-cooling` · Page 813 against Eq. 979, p. 651
+
+- `full-power` **(chosen)**: Yes. The run for heating is that of an hour without cooling.
+- `none`: No. Its power for heating is then 0, as for a reversible machine. It gives no heat, and the cold costs only the power at rest.
+
+Status: No official answer known. Page 668 supports the choice.
+
+### Is the power at rest part of the electricity of which 60 % becomes useful heat?
+
+[What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `electricity-that-becomes-heat` · Eq. 978, p. 650, with Table 109, p. 648, against Eq. 1336, p. 820
+
+- `without-power-at-rest` **(chosen)**: No. Qcons is the electricity without the auxiliaries of the machine itself.
+- `with-power-at-rest`: Yes. Qcons is what the sheet of the machine gives, and that contains the power at rest.
+
+In 2012: The same formula (Eq. 1032, p. 627) and the same words for Qcons (p. 625).
 
 Status: No official answer known.
 
@@ -13738,6 +13791,66 @@ Status: No official answer known.
 - `True`: Yes, every value.
 
 Status: The text itself settles it. No official answer known.
+
+### Does this sheet also hold for a machine in a cascade?
+
+[What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `machine-in-a-cascade` · Pages 680 and 681, against p. 651 and the note on p. 677
+
+- `True`: Yes, whether the heaters share the demand or work one after the other.
+- `only-without-priority`: No. In a cascade a machine that has cooled is passed over, and the next heater gives the heat.
+
+In 2012: The loop of the cascade has the same note as the other one (p. 660).
+
+Status: No official answer known. The 2012 text agrees.
+
+### Can the heat of the cooling be more than the machine could give if it worked for the heating?
+
+[What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `heat-beyond-the-heating-power` · The second branch of Eq. 979, p. 652
+
+- `no-limit` **(chosen)**: Yes. All that is asked is given, up to the heat that the cooling leaves.
+- `up-to-the-power`: No. The full power for heating is a limit here too, and the rest is asked of the next heater.
+
+In 2012: Eq. 1033, p. 629, is the same.
+
+Status: The text itself settles it.
+
+### What if the rooms ask for more cold than the machine makes while it works for the heating?
+
+[What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `cold-without-its-own-electricity` · The first branch of Eq. 979, p. 651, and the note in it
+
+- `cold-costs-nothing` **(chosen)**: The cold keeps its value and costs nothing, whatever its size. Only the electricity for heating counts.
+- `electricity-for-the-rest`: The cold beyond what the evaporator takes up needs electricity as in the cooling run.
+
+In 2012: Eq. 1033, p. 628, has the same note.
+
+Status: No official answer known.
+
+### Is the electricity of an hour with both services shared between heating and cooling?
+
+[What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `electricity-under-one-service` · Eq. 979, pp. 651 and 652
+
+- `all-to-one` **(chosen)**: No. All of it counts under the service for which the machine works.
+- `by-the-energy-given`: Yes, by the heat and the cold that it gives.
+
+Status: The text itself settles it.
+
+### Under which service count the pumps or fans of the source if the machine cooled but works for the heating?
+
+[What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `electricity-at-the-source` · Eq. 1055, p. 687, with Eq. 979, p. 651
+
+- `under-cooling` **(chosen)**: Under cooling, as in every hour in which cold was asked.
+- `under-heating`: Under heating, where the load of the machine is.
+
+Status: No official answer known.
+
+### What is the COP for heating if the heat comes from the cooling?
+
+[What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `efficiency-of-heat-that-costs-nothing` · The second branch of Eq. 979, p. 652
+
+- `zero` **(chosen)**: 0, as for a machine that was not called for heating.
+- `not-defined`: There is none, because no electricity counts under heating.
+
+Status: The text itself settles it.
 
 ### Does a second tested cell keep its value, or is the whole table calculated from the pivot?
 
@@ -22434,6 +22547,28 @@ Status: The definition settles it. No official answer known.
 - `of-all`: Of all. Divide it by the number of machines before you enter it.
 
 Status: The equation settles it. No official answer known.
+
+### Does the 0.6 apply to the electricity only, or to all heat of the cooling?
+
+[What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `what-the-ratio-applies-to` · Eq. 978, p. 650, against the name of Ret in Table 109, p. 648
+
+- `electricity-only` **(chosen)**: To the electricity only. The cold counts in full.
+- `all-the-heat`: To the cold and the electricity together, because it is called the efficiency of recovering the rejected heat.
+
+In 2012: Eq. 1032, p. 627, is the same.
+
+Status: The text itself settles it.
+
+### What if the demand for heating is just the heat that the cooling leaves, or both are 0?
+
+[What a machine that heats some rooms while it cools others uses in one hour](components/heat-moved-between-rooms.yaml), `heat-that-is-just-enough` · Figure 106, p. 650, with Eq. 979, pp. 651 and 652
+
+- `as-in-the-algorithm` **(chosen)**: If they are equal and not 0, the machine works for the cooling. If both are 0, the call for heating gives the electricity at rest, which counts under heating.
+- `as-in-the-figure`: The figure has only smaller and larger, and says nothing of equal numbers.
+
+In 2012: Eq. 1033, pp. 628 and 629, is the same.
+
+Status: The text itself settles it.
 
 ### Is the COP compared with 2.3 before or after a tested value without a certificate loses its tenth?
 

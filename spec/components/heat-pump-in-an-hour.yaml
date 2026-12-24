@@ -24,6 +24,7 @@ how_to_use: >
   Its hot water follows other formulas (Eqs. 1319 to 1323, p. 818): use heat-pump-hot-water-before-heating for it, all year.
   For cooling, heat means the heat that the machine takes out of the rooms, always a positive number, and the EER takes the place of the COP (pp. 816 and 817). The side of the heat is then the side that is cooled, downstream in the text.
   A reversible machine has a run for heating and one for cooling. In an hour with a demand for cooling it gives no heat (p. 813). demand-on-a-machine-that-cools says so, and generation-control or demand-on-one-of-several-heaters then give 0 for appel, which is en_service here, and for Q_req in its run for heating: see the readings machine-that-cools-in-this-hour and rest-of-a-reversible-machine.
+  A VRF system that brings heat from one room to another and a thermofrigopompe (types 509 and 508) can do both in one hour. The run heating then has all that is asked, and heat-moved-between-rooms comes after both runs and says which of them counts.
   demand-and-temperature-for-cooling adds up the demand for cooling and gives the temperature, and demand-on-a-machine-that-cools says what each machine is asked for and in which hours it is called. Backup heaters take Q_rest. If the machine is itself the backup of a tank, give Q_fou, Q_rest and Q_cons of its run hot-water to element-beside-a-backup-heat-pump first (sheet 16.16).
   The links to heat-pump-water-heater-data hold for a heat pump water heater that was tested as a whole. For any other machine or tank, enter these inputs.
 

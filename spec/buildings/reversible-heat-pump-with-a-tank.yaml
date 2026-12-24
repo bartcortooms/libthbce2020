@@ -15,7 +15,7 @@ things:
   generation:
     is: 'the generation of heat and cold'
     part_of: building
-    words: [heats-rooms, cools-rooms, makes-hot-water, not-in-a-cascade]
+    words: [heats-rooms, cools-rooms, heats-or-cools, makes-hot-water, not-in-a-cascade]
     words_for: { heating: [heater-without-a-tank], cooling: [heater-without-a-tank] }
     runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: all, temperature-of-a-generation: all, generation-totals: all, demand-and-temperature-for-cooling: all, heat-of-several-heaters: [heating] }
   tank:
@@ -26,7 +26,7 @@ things:
   pump:
     is: 'the heat pump: it serves the rooms at once and is the only heater of the tank'
     part_of: tank
-    words: [heats-rooms, cools-rooms, makes-hot-water, main-heater, heat-pump-without-limits, not-in-a-cascade]
+    words: [heats-rooms, cools-rooms, heats-or-cools, makes-hot-water, main-heater, heat-pump-without-limits, not-in-a-cascade]
     words_for: { heating: [heater-without-a-tank], cooling: [heater-without-a-tank] }
     runs: { heat-pump-air-source: all, heat-pump-at-full-load: [heating, cooling, hot-water], heat-pump-hot-water-before-heating: all, heat-pump-in-an-hour: [heating, cooling], demand-on-a-machine-that-cools: all, demand-on-one-of-several-heaters: [heating], exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], source-electricity-by-use: all, heat-pump-air-source-fans: all }
 
