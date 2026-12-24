@@ -2106,12 +2106,16 @@ describe('The year chooses the time', () => {
     await pull(page, 'end', 120, 17)
     await becomes(page, 'Du 15 novembre au 17 janvier')
     const need = await said(page, /^Du 15 novembre au 17 janvier/)
-    for (const figure of ['dh', 'cep']) {
+    // DH counts nothing in these days: it goes to its peak, over as many days. The other figures come back to them.
+    for (const [figure, words] of [
+      ['dh', 'Du 4 juillet au 5 septembre'],
+      ['cep', 'Du 15 novembre au 17 janvier'],
+      ['bbio', 'Du 15 novembre au 17 janvier']
+    ]) {
       await page.locator('#tab-' + figure).click()
-      expect(await shown(page)).toBe('Du 15 novembre au 17 janvier')
+      await becomes(page, words)
       await sound(page, figure)
     }
-    await page.locator('#tab-bbio').click()
     const link = await copiedLink(page)
     await close()
     const { page: again, close: end } = await visit(widths[2], 'fr', 'reduce', link)
