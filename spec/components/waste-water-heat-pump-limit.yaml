@@ -10,7 +10,7 @@ summary: >
   The waste water of a building holds only so much heat. When little of it is left, the heat pump cannot give what it could with a full tank. This component says how much heat one machine can give in this hour with the heat that the tank of its source still has.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per hour, after the last run of heat-pump-at-full-load and before heat-pump-in-an-hour, which takes the smaller of this limit and the heat at full load. Choose waste-water there for its input air. If the machine warms a tank through an exchanger, run it twice, each time after heat-pump-at-full-load: the first result, at the temperature of the tank, goes to exchanger-of-a-tank-heater, with limited there, and the second to heat-pump-in-an-hour.
+  Run it once per hour, after the last run of heat-pump-at-full-load and before heat-pump-in-an-hour, which takes the smaller of this limit and the heat at full load. Choose waste-water there for its input air. With a gas engine it stands in the same way between gas-engine-heat-pump-at-full-load and gas-engine-heat-pump-in-an-hour, with waste-water for source there. If the machine warms a tank through an exchanger, run it twice, each time after heat-pump-at-full-load: the first result, at the temperature of the tank, goes to exchanger-of-a-tank-heater, with limited there, and the second to heat-pump-in-an-hour.
   Give it P_max_source_amont of waste-water-vat-heat for the system ERS, and P_max_amont of waste-water-tank for the system Facteur 7.
   heat-pump-in-an-hour then lowers the heat, and with it the electricity of the compressor: see its reading electricity-when-the-waste-water-is-the-limit.
 
@@ -18,8 +18,8 @@ inputs:
   systeme: { unit: choice, one_of: [ers, facteur-7], meaning: 'which system it is (p. 1606). It says whether P_max_source is heat taken from the water or heat given. See the reading heat-taken-or-heat-given' }
   P_max_source: { unit: W, from: [waste-water-vat-heat.P_max_source_amont, waste-water-tank.P_max_amont], take: one, meaning: 'greatest power of the source in this hour for all machines together, printed PmaxSourceAmont(h)' }
   R_dim: { unit: '1', meaning: 'number of equal machines that share the source (p. 1634)' }
-  Pfou_pc_brut: { unit: W, from: heat-pump-at-full-load, meaning: 'heat that one machine gives at full load at the temperatures of this hour, before any limit (Eq. 3091, p. 1644)' }
-  Pabs_pc: { unit: W, from: heat-pump-at-full-load, meaning: 'electricity that one machine uses then (Eq. 3089, p. 1644), with its power at rest, as in Eq. 1455. Eq. 1333 (p. 820) takes the heat from the source without that part, so a machine at its limit takes a little more than the source has: at most its power at rest' }
+  Pfou_pc_brut: { unit: W, from: [heat-pump-at-full-load, gas-engine-heat-pump-at-full-load.Pfou_pc], take: one, meaning: 'heat that one machine gives at full load at the temperatures of this hour, before any limit (Eq. 3091, p. 1644). No effect with facteur-7, the only system for which p. 1645 names a machine with a gas engine' }
+  Pabs_pc: { unit: W, from: [heat-pump-at-full-load, gas-engine-heat-pump-at-full-load], take: one, meaning: 'electricity that one machine uses then (Eq. 3089, p. 1644), with its power at rest, as in Eq. 1455. With a gas engine it is the gas, and has no effect. Eq. 1333 (p. 820) takes the heat from the source without that part, so a machine at its limit takes a little more than the source has: at most its power at rest' }
 
 equations:
   P_max_source_act: { unit: W, basis: 'As Eq. 1453, p. 929, for extracted air. See the reading limit-of-all-machines. The name is ours', is: P_max_source / R_dim, meaning: the same for one machine }

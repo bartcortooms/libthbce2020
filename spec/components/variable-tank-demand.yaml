@@ -10,7 +10,7 @@ summary: >
   After the draws of an hour the tank of the system Facteur 7 is no longer full. The heat pump then heats cold water to the setpoint until the tank is full again. This component says how much heat that needs, and at which temperature the machine works.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per hour, after draw-4 of variable-tank-draw. heat-pump-in-an-hour, run hot-water, takes Q_req_sto_base as Q_req, and en_service. That machine and heat-pump-at-full-load take theta_aval: no exchanger stands in the tank (p. 1649). The machine gives what it can, and variable-tank-refill fills the tank with that.
+  Run it once per hour, after draw-4 of variable-tank-draw. heat-pump-in-an-hour, run hot-water, takes Q_req_sto_base as Q_req, and en_service. That machine and heat-pump-at-full-load take theta_aval: no exchanger stands in the tank (p. 1649). With a gas engine, gas-engine-heat-pump-in-an-hour takes the first two in its place, also in its run hot-water. gas-engine-heat-pump-at-full-load takes theta_aval. The machine gives what it can, and variable-tank-refill fills the tank with that.
   All results are for one tank.
 
 constants:

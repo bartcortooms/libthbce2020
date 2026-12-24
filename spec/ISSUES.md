@@ -11,8 +11,8 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 235 |
-| Contradictions | Two places in the text disagree | 1028 |
-| Gaps | The text does not say what to do, or leaves something undefined | 825 |
+| Contradictions | Two places in the text disagree | 1029 |
+| Gaps | The text does not say what to do, or leaves something undefined | 826 |
 | Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 934 |
 
 ## Errors
@@ -6035,6 +6035,16 @@ Status: No official answer known. The previous official text says on and off.
 In 2012: The same sentence and the same title (p. 859).
 
 Status: The equation settles it. No official answer known.
+
+### Which temperature is that of the source if the machine takes its heat from waste water (system Facteur 7, sheet 16.13)?
+
+[What a heat pump with a gas engine gives and uses at full load in one hour](components/gas-engine-heat-pump-at-full-load.yaml), `source-of-a-machine-on-waste-water` · Pages 1607, 1616, 1620 and 1634, against θamont, p. 890, and Figure 169, p. 899
+
+- `water-in-the-tank` **(chosen)**: That of the waste water in its tank in this hour, θamont of p. 1620. The columns of the table are still those of p. 899. Warmer than 20 °C, the column of 20 °C holds.
+- `outdoor-air`: That of the outdoor air, as for the other machines of sheet 8.25. Pass it as theta_amont.
+- `always-7-degrees`: 7 °C in every hour, the point that p. 1646 names. Pass it as theta_amont.
+
+Status: Pages 1616, 1620 and 1634 settle the temperature. No official answer known on the columns.
 
 ### Do the GUE and the gas change when the outdoor air is colder than −3 °C?
 
@@ -15437,6 +15447,16 @@ Status: No official answer known.
 
 - `default-for-the-electricity` **(chosen)**: A declared value or the default at the pivot, with the gas that was measured there.
 - `refused`: No result. Measured values are complete, or the machine counts as not measured.
+
+Status: No official answer known.
+
+### Can a machine on waste water give no more heat than its waste water allows, and is that then full load?
+
+[Heat or cold, gas, electricity and heat for hot water of a heat pump with a gas engine in one hour](components/gas-engine-heat-pump-in-an-hour.yaml), `limit-of-the-waste-water` · Pfousource_amont_maxi, p. 1634, with Eqs. 1376 to 1378, p. 909, and Eq. 3002, p. 1619
+
+- `less-heat-at-part-load` **(chosen)**: It gives no more. Its load stays what Eq. 1376 says, the heat that it gives against what it can give at these temperatures.
+- `full-load-of-a-smaller-machine`: It gives no more, and that counts as full load, as for an electric machine (Eq. 1291, p. 813, before Eq. 1299). This is not calculated here.
+- `no-limit`: It gives what it can at these temperatures. Sheet 8.25 has no input for a limit.
 
 Status: No official answer known.
 

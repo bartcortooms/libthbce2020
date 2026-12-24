@@ -169,7 +169,7 @@ The same house was also calculated with a machine that cools, with a buffer tank
 | [gas-absorption-heat-pump-power-tables](components/gas-absorption-heat-pump-power-tables.yaml) | None with a number | Two readers of the tables, 71 cases | Yes, then corrected | 73 of 8,072, before the last change: as for the other tables | Python, agrees, a new program after the last change | Has none |
 | [gas-engine-heat-pump-at-full-load](components/gas-engine-heat-pump-at-full-load.yaml) | None with a number | One reader, 66 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [gas-engine-heat-pump-gue-table](components/gas-engine-heat-pump-gue-table.yaml) | None with a number | Two readers of the tables, 79 cases | Yes, then corrected | 0 | Python, agrees | Has none |
-| [gas-engine-heat-pump-in-an-hour](components/gas-engine-heat-pump-in-an-hour.yaml) | 1371–1401 | One reader, 127 cases | Yes, then corrected | 0 | Python, agrees | Has none |
+| [gas-engine-heat-pump-in-an-hour](components/gas-engine-heat-pump-in-an-hour.yaml) | 1291, 1371–1401 | One reader, 134 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [gas-engine-heat-pump-part-load-data](components/gas-engine-heat-pump-part-load-data.yaml) | 1369 | One reader, 10 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [gas-engine-heat-pump-power-tables](components/gas-engine-heat-pump-power-tables.yaml) | 1367–1368, 1370 | Two readers of the tables, 141 cases | Yes, then corrected | 0 | Python, agrees | Has none |
 | [heat-from-cold-rooms](components/heat-from-cold-rooms.yaml) | 3338–3380 | One reader, 124 cases | Yes, then corrected | 0 | Python, agrees | Has none |

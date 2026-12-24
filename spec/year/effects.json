@@ -101,7 +101,7 @@
   "gas-absorption-heat-pump-power-tables": "0.1.2",
   "gas-engine-heat-pump-at-full-load": "0.1.1",
   "gas-engine-heat-pump-gue-table": "0.1.1",
-  "gas-engine-heat-pump-in-an-hour": "0.1.1",
+  "gas-engine-heat-pump-in-an-hour": "0.1.2",
   "gas-engine-heat-pump-part-load-data": "0.1.1",
   "gas-engine-heat-pump-power-tables": "0.1.2",
   "gas-radiator": "0.1.5",

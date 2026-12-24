@@ -11,7 +11,7 @@ The official text of Th-BCE 2020 leaves questions open. We chose an answer to ea
 
 This file is written by `tools/doubts.py`. Change the component, [questions.yaml](questions.yaml) or the measurement, not this file. [PROCESS.md](PROCESS.md#doubt) has the rule for the levels.
 
-Of 3,022 readings 650 have a doubt: 177 high and 473 medium. Readings that rest on the same question count as one here, which leaves 581.
+Of 3,024 readings 650 have a doubt: 177 high and 473 medium. Readings that rest on the same question count as one here, which leaves 581.
 
 ## Which of these change a result?
 
@@ -67,7 +67,7 @@ The others:
 
 Measured: three invented houses in invented weather. base is the house of YEAR.md, heavy the same with thick walls that store much heat, large-windows the same with windows of twice the size. The results with a stove are those of the home of house-stove.json: a pellet stove, electric radiators, sun for the hot water, and solar panels. And seven more invented buildings in invented weather, for the options with a doubt only: a home with cooling, one with a tank for the heating, a small block of flats (YEAR.md), and the four of year/buildings: an office with electric radiators, and homes with a boiler, a reversible heat pump and a solar tank. In the last three only the doubts that the first three houses do not reach were measured.
 
-**12 components have changed since:** cogeneration-unit 0.1.2, tank-totals 0.6.1, boiler-performance 0.1.2, combustion-boiler 0.1.4, exchanger-of-a-tank-heater 0.2.2, fresh-air-of-an-air-handling-unit 0.1.0, gas-absorption-heat-pump-in-an-hour 0.1.2, gas-radiator 0.1.4, solar-heat-pump-in-an-hour 0.1.1, stale-air-of-an-air-unit 0.2.0, supply-ducts-of-an-air-unit 0.2.0, zone-air-balance 0.1.7. Measure again with `tools/option_effects.py`.
+**13 components have changed since:** cogeneration-unit 0.1.2, tank-totals 0.6.1, boiler-performance 0.1.2, combustion-boiler 0.1.4, exchanger-of-a-tank-heater 0.2.2, fresh-air-of-an-air-handling-unit 0.1.0, gas-absorption-heat-pump-in-an-hour 0.1.2, gas-engine-heat-pump-in-an-hour 0.1.1, gas-radiator 0.1.4, solar-heat-pump-in-an-hour 0.1.1, stale-air-of-an-air-unit 0.2.0, supply-ducts-of-an-air-unit 0.2.0, zone-air-balance 0.1.7. Measure again with `tools/option_effects.py`.
 
 ## Strong evidence for another answer, and a clear effect
 

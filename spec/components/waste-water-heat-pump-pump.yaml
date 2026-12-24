@@ -10,7 +10,7 @@ summary: >
   A pump brings the waste water to the heat pump. It works when the machine works and stands still when it does not. This component gives its electricity in one hour.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per hour, after heat-pump-in-an-hour, for the systems ERS and Facteur 7. generation-totals adds W_aux_am_gnr to the electricity of the machine (Eqs. 1054 and 1055, p. 687). It takes the place of heat-pump-source-pumps, which is for water from the ground.
+  Run it once per hour, after heat-pump-in-an-hour, or after gas-engine-heat-pump-in-an-hour, for the systems ERS and Facteur 7. generation-totals adds W_aux_am_gnr to the electricity of the machine (Eqs. 1054 and 1055, p. 687). It takes the place of heat-pump-source-pumps, which is for water from the ground.
   Enter only power that the tests of the machine leave out: see the reading power-in-the-tests.
   The machine makes hot water only, so in generation-totals its part_aux_ecs is 1, and the other two parts are 0.
 
@@ -19,7 +19,7 @@ constants:
 
 inputs:
   P_pompe: { unit: W, meaning: 'electric power of the pumps that bring the waste water to the machine, printed Ppompe (p. 1636). See the reading pumps-of-all-machines' }
-  tau_charge: { unit: '1', from: heat-pump-in-an-hour, run: hot-water, meaning: 'load of the machine in this hour, above 0 if it works. See the reading when-the-machine-works' }
+  tau_charge: { unit: '1', from: [heat-pump-in-an-hour, gas-engine-heat-pump-in-an-hour], take: one, run: hot-water, meaning: 'load of the machine in this hour, above 0 if it works. See the reading when-the-machine-works' }
 
 equations:
   C_pompe: { unit: W, eq: '3088, 3098', page: '1644, 1645', is: P_pompe if tau_charge > 0 else 0 * P_pompe, meaning: 'power of the pump, averaged over the hour. See the reading whole-hour' }

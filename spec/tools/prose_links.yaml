@@ -154,7 +154,6 @@ untaken:
       fans-of-the-emitters: [W_vent_loc, Q_v_recirc]
       flue-heat-exchanger-of-a-stove: [Pmoy_Ech, Ratt_Ech, Pelec_aux_Ech]
       gas-absorption-heat-pump-power-tables: [Paux_pivot]
-      gas-engine-heat-pump-at-full-load: [Pabs_pc]
       gas-engine-heat-pump-gue-table: [GUE_pivot]
       gas-radiator: [R_pn, Waux_nom, f_maj, Q_cons]
       warm-air-heater: [R_pn, R_pint, Q_po_30, Waux_nom, Q_cons]

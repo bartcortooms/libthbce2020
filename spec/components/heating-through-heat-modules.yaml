@@ -29,10 +29,10 @@ constants:
 
 inputs:
   id_fonction: { unit: choice, one_of: [direct, indirect], meaning: 'kind of module (Eqs. 2614 and 2700, pp. 1489 and 1507): direct (2), the water of the shared pipes also runs through the heating of the flat, or indirect (3), an exchanger keeps the two apart' }
-  q_eff_ds: { unit: m**3/h, per: ds, from: temperatures-of-the-heating-pipes.q_eff, meaning: 'flow in the heating network of the group. For an intermittent network it is the flow while its pump runs, not the average of the hour' }
-  theta_dep_ds: { unit: degC, per: ds, from: temperatures-of-the-heating-pipes.theta_dep, meaning: temperature of the water that leaves for the emitters. No effect without a flow }
-  theta_ret_ds: { unit: degC, per: ds, from: temperatures-of-the-heating-pipes.theta_ret, meaning: temperature of the water that comes back from them. No effect without a flow }
-  Q_sys_ch_ds: { unit: Wh, per: ds, from: losses-of-the-heating-pipes, meaning: 'heat that this network asks for in this hour, with its own losses (Eq. 880, p. 586), printed Qsys_ch with ds above' }
+  q_eff_ds: { unit: m**3/h, per: ds, from: temperatures-of-the-heating-pipes.q_eff, only_with: networks-on-this-shared-network, meaning: 'flow in the heating network of the group. For an intermittent network it is the flow while its pump runs, not the average of the hour' }
+  theta_dep_ds: { unit: degC, per: ds, from: temperatures-of-the-heating-pipes.theta_dep, only_with: networks-on-this-shared-network, meaning: temperature of the water that leaves for the emitters. No effect without a flow }
+  theta_ret_ds: { unit: degC, per: ds, from: temperatures-of-the-heating-pipes.theta_ret, only_with: networks-on-this-shared-network, meaning: temperature of the water that comes back from them. No effect without a flow }
+  Q_sys_ch_ds: { unit: Wh, per: ds, from: losses-of-the-heating-pipes, only_with: networks-on-this-shared-network, meaning: 'heat that this network asks for in this hour, with its own losses (Eq. 880, p. 586), printed Qsys_ch with ds above' }
   theta_in_prim_nom: { unit: degC, meaning: 'temperature at which the water leaves for the modules, the same as in hot-water-substation-of-a-dwelling. It is constant (pp. 1493 and 1511)' }
   Nb_mod: { unit: '1', meaning: 'number of modules on the shared network. No effect with direct' }
   a_CH: { unit: 1/(W*K), meaning: 'coefficient of the second order of the heating exchanger. Default −9.5502E-07 (p. 1512). For data that are justified but not certified the page asks for a penalty of 10 % without saying on what: apply it to a, b and c before entering them, as in hot-water-substation-of-a-dwelling. No effect with direct, like the next two. See the reading exchanger-too-small' }
