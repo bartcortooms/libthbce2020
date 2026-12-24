@@ -5,7 +5,7 @@ A version identifies calculated results. The [changelog](../CHANGELOG.md) says w
 ## Use one version in an application
 
 ```sh
-npm install https://github.com/bartcortooms/libthbce2020/releases/download/v0.5.0/libthbce2020-0.5.0.tgz
+npm install https://github.com/bartcortooms/libthbce2020/releases/download/v0.4.0/libthbce2020-0.4.0.tgz
 ```
 
 The archive is compiled: nothing is built on installation and nothing else is installed. Your `package.json` keeps the address with the version, and `package-lock.json` keeps the hash of the archive, so `npm ci` refuses a different file.
@@ -47,7 +47,6 @@ When the version is already newer than the last tag, only the changelog and the 
 2. Set the same `version` in `src/simulate.ts`. It is a constant so that the library works in a browser without reading a file.
 3. Add the version at the top of the changelog, with its results and its interface. Compare results on the same declarations, and say what was compared.
 4. Run `npm run results`, and read the difference in `tests/results.json`.
-5. Set the new address in the README and above.
 
 The tests fail when these versions differ, except for the addresses.
 
@@ -57,17 +56,17 @@ When the version is merged and `main` has passed its checks:
 
 ```sh
 git switch main && git pull --ff-only
-git tag -a v0.5.0 -m "libthbce2020 0.5.0"
-git push origin v0.5.0
+git tag -a v0.4.0 -m "libthbce2020 0.4.0"
+git push origin v0.4.0
 ```
 
-The tag starts the [release workflow](../.github/workflows/release.yml). It checks that the tag matches the version, runs the full check, and attaches the archive to a GitHub release. Then install that address in an empty project and read the version back.
+The tag starts the [release workflow](../.github/workflows/release.yml). It checks that the tag matches the version, runs the full check, and attaches the archive to a GitHub release. Then install the archive in an empty project and read the version back. Last, a pull request sets the new address in the README and above: until then they keep that of the last release, which works.
 
 If the workflow cannot run, do the same from a fresh clone at the tag, so that no earlier build ends up in the archive:
 
 ```sh
 npm ci && npm run check && npm pack
-gh release create v0.5.0 libthbce2020-0.5.0.tgz --verify-tag --title v0.5.0
+gh release create v0.4.0 libthbce2020-0.4.0.tgz --verify-tag --title v0.4.0
 ```
 
 Never move a tag or replace an archive. Correct a release with a new version.
