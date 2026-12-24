@@ -145,7 +145,7 @@ The page says that the result is an estimate and not certified, and that an olde
 | Entrance door | Its area is averaged into the U of the walls, with the assumed Ud. Its place has no effect. With none on the plan the assumed door is counted |
 | Until one opening is changed | The openings are assumed again for each new outline |
 
-What the plan does not tell is asked in one place, in grey until it is answered: the garage when it is chosen, the lower roof on the upper floor. In the picture of the house a part drawn in dashes is assumed.
+What the plan does not tell is asked in one place, in grey until it is answered: the garage when it is chosen, the lower roof on the upper floor. In the picture of the house a part drawn in grey is assumed.
 
 Refused, with the reason: an upper floor over the open air, a garage as high as the upper floor or against a neighbour, and a window behind the garage. Roof windows are not offered. In `examples/studio`, `plan-house.ts` holds the outline, `plan-openings.ts`, `plan-upper.ts` and `plan-garage.ts` what stands on it, `plan-text.ts` the short text in which a plan is saved, `plan-own.ts` the way between questions and plan, and the other `plan-*.ts` what is on screen.
 

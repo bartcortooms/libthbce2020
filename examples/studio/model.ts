@@ -236,8 +236,14 @@ export interface Massing {
   lower?: { rise?: number }
   /** An unheated garage: its corners, counterclockwise from the house, and the slope of its roof. */
   garage?: { corners: Point[]; height: number; slope: number }
-  /** What nobody said of the house. It is drawn in dashes. */
-  guess?: { roof?: boolean; lower?: boolean; garage?: boolean; windows?: ReadonlySet<number> }
+  /** What nobody said of the house. It is drawn in grey. Walls go by the number of their edge. */
+  guess?: {
+    roof?: boolean
+    lower?: boolean
+    garage?: boolean
+    walls?: ReadonlySet<number>
+    windows?: ReadonlySet<number>
+  }
 }
 /** Every edge of a house by its number, those of a smaller upper floor after those of the ground floor. */
 export function edgeOf({ footprint, upper }: Massing, edge: number): [Point, Point] {

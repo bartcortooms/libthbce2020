@@ -10,7 +10,7 @@ import { panel } from './plan-panel.ts'
 import { listen } from './plan-pull.ts'
 import { drawSheet, fitFrame, openingsHere } from './plan-sheet.ts'
 import { canRedo, canUndo, desk, goTo, redo, seen, undo } from './plan-state.ts'
-import { gaveWay, dashes, viewOf } from './own-form.ts'
+import { gaveWay, greyWords, viewOf } from './own-form.ts'
 
 const svg = s('svg.planDrawing', { role: 'group' }),
   lengths = h('div.planLengths'),
@@ -137,7 +137,7 @@ function drawAll(pulling = false) {
   hint.classList.toggle('bad', Boolean(bad))
   hint.textContent = text
   node.classList.toggle('walking', Boolean(desk.walk))
-  if (sketch !== sketched) fill(view, viewOf(described, shutters), dashes(described))
+  if (sketch !== sketched) fill(view, viewOf(described, shutters), greyWords(described))
   sketched = sketch
   if (pulling) return
   drawTop()

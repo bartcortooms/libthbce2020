@@ -79,7 +79,7 @@ export function stacked(
       radius: Math.max(...corners.map(p => Math.hypot(p[0] - origin[0], p[1] - origin[1])), 0),
       top: peak + 0.3
     }),
-    dashed = (kind: string, yes: boolean | undefined) => kind + (yes ? '.guess' : '')
+    greyed = (kind: string, yes: boolean | undefined) => kind + (yes ? '.guess' : '')
   let { nodes, groups } = main
   // The compass lies over everything.
   const compass = nodes.at(-1)!
@@ -92,7 +92,7 @@ export function stacked(
         height,
         'u'
       ),
-      kind = dashed('g.el.roof', guess?.lower),
+      kind = greyed('g.el.roof', guess?.lower),
       flat = lower?.rise === undefined,
       lid = s(flat ? kind : 'g.neutral', flat ? { 'data-id': 'roof:low' } : {}) as Part,
       top = footprint.map(p => P(p, height))
@@ -137,7 +137,7 @@ export function stacked(
         0,
         'g'
       ),
-      node = s(dashed('g.garage', guess?.garage))
+      node = s(greyed('g.garage', guess?.garage))
     node.append(...body.nodes)
     for (const part of node.querySelectorAll('.el')) {
       part.removeAttribute('data-id')

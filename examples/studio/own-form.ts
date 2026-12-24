@@ -658,10 +658,10 @@ export function viewOf(described: Described, shutters: boolean) {
   )
   return svg
 }
-/** Under a drawn house: what its dashes mean. */
-export const dashes = (described: Described) =>
-  Object.values(describedMassing(described).guess ?? {}).includes(true)
-    ? h('p.dashes', L('En pointillé : supposé.', 'Dashed: assumed.'))
+/** Under a drawn house: what grey means. */
+export const greyWords = (described: Described) =>
+  Object.values(describedMassing(described).guess ?? {}).some(what => (typeof what === 'boolean' ? what : what.size))
+    ? h('p.greyWords', L('En gris : supposé.', 'In grey: assumed.'))
     : null
 let last: { name: string; node: HTMLElement } | undefined
 /**
@@ -711,8 +711,7 @@ export function ownForm() {
         'div.ownViews',
         planOf(described),
         small ? null : viewOf(described, Boolean(inputs.shutters)),
-        // A phone shows the plan alone, where only the garage can have dashes.
-        small && !described.plan?.garage?.assumed ? null : dashes(described)
+        greyWords(described)
       ),
       range
     ),

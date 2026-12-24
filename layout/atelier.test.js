@@ -1189,6 +1189,39 @@ describe('The plan of the visitor’s house', () => {
         await close()
       }
     )
+  it(
+    'stays clear while the figures are made again, and these go pale after half a second',
+    { timeout: 90000 },
+    async () => {
+      const { page, errors, close } = await visit(widths[2])
+      await drawIt(page, widths[2])
+      await calculated(page)
+      await page.evaluate(() => {
+        window.seen = { image: 1, tooSoon: false }
+        const from = performance.now(),
+          look = () => {
+            const { stale, pale } = document.body.dataset
+            if (stale === 'true') window.since ??= performance.now()
+            if (pale === 'true' && performance.now() - (window.since ?? from) < 400) window.seen.tooSoon = true
+            window.seen.image = Math.min(window.seen.image, getComputedStyle(document.getElementById('image')).opacity)
+            requestAnimationFrame(look)
+          }
+        look()
+      })
+      await page.locator('#plan-length-m0').fill('10,4')
+      await page.keyboard.press('Tab')
+      await page.waitForFunction(() => getComputedStyle(document.querySelector('.tabValue')).opacity < 0.6)
+      // The plan takes the next length meanwhile.
+      await page.locator('#plan-length-m1').fill('8,2')
+      await page.keyboard.press('Tab')
+      expect(await lengths(page)).toEqual(['10,40', '8,20', '10,40', '8,20'])
+      await calculated(page)
+      await page.waitForFunction(() => getComputedStyle(document.querySelector('.tabValue')).opacity === '1')
+      expect(await page.evaluate(() => window.seen)).toEqual({ image: 1, tooSoon: false })
+      expect(errors).toEqual([])
+      await close()
+    }
+  )
   it('refuses a window that cannot be, and a ceiling too low for one', { timeout: 90000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
     await drawIt(page, widths[2])

@@ -341,7 +341,7 @@ export function scene(
       )
       continue
     }
-    const wall = group('wall:' + (first + i), 'wall')
+    const wall = group('wall:' + (first + i), 'wall' + (guess?.walls?.has(first + i) ? ' guess' : ''))
     wall.dataset.edge = String(first + i)
     const peak: Corner | undefined = gableEnd(a, b) ? [lerp(a, b, 0.5), ridge!] : undefined
     const outline = [P(a, 0), P(b, 0), P(b, height), ...(peak && !massing.attic ? [P(...peak)] : []), P(a, height)]
