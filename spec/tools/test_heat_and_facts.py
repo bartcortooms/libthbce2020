@@ -1,8 +1,9 @@
 """Two checks of the buildings with data that need no second program: heat in a tank comes from somewhere and goes somewhere, and a fact that is written in several places is the same in each."""
+import re
 import unittest
 from collections import defaultdict
 
-from join import FOLDER, calculations, read, results
+from join import FOLDER, calculations, read, results, sources
 
 NAMES = sorted(p.stem for p in FOLDER.glob('*.yaml'))
 WATER = 1.163       # Wh for each litre and kelvin (p. 1091)
@@ -15,6 +16,10 @@ ENERGY = {'natural-gas': 'gaz', 'lpg': 'gaz', 'oil': 'fioul', **dict.fromkeys(WO
 
 def one(value):
     return value[0] if isinstance(value, list) and len(value) == 1 else value
+
+
+def listed(value):
+    return value if isinstance(value, list) else [value]
 
 
 def facts(data):
@@ -68,10 +73,47 @@ def disagreements(data):
             yield f'the boiler and its tank stand in different places: {places}'
         if fuel is not None and get('tank-totals', 'id_engen') != 'other':
             yield f'the heater burns {fuel}, and tank-totals counts {get("tank-totals", "id_engen")}'
+    hottest = {get('solar-loop', 'theta_max'), get('tank-zones', 'theta_max')} - {None}
+    if len(hottest) > 1:        # the meaning of theta_max of solar-loop: the same value as in tank-zones
+        yield f'the solar loop and its tank have different highest temperatures: {sorted(hottest)}'
+    steps = [step.partition('@')[0] for part in data['order'].values() for step in (part if isinstance(part, list) else [])]
+    stoves = get('wood-by-heater-and-fuel', 'Is_Generateur_Poele')
+    if stoves is not None and ('yes' in listed(stoves)) != ('wood-stove' in steps):
+        yield f'wood-by-heater-and-fuel says {stoves} to the question whether it is a stove, and wood-stove {"runs" if "wood-stove" in steps else "does not run"}'
     for row in data['data']:
         runs = row['at'].partition('/')[2].split('|')
         if row['component'] == 'tank-draw' and 'passage' in row['values'] and any((run == 'draw-1') != (row['values']['passage'] == 'first') for run in runs if run.startswith('draw-')):
             yield f'{row["at"]}: only draw-1 is the first'
+
+
+# The use of an amount, as the name of the result says it: Q_cef_ch_bois, W_elec_cons_ch, or the line of the table of the page in Q_cef_1_50
+USES = {'1': 'ch', '2': 'fr', '3': 'ecs', 'depl': 'deplacement', 'heating': 'ch', 'hot-water': 'ecs'}
+USE = re.compile(r'_(?:cef|cef_gen|elec_cons)_(ch|fr|ecs|ecl|auxvent|auxdist|depl|mobilier|[123])(?:_|$)')
+
+
+def uses(rule, lines):
+    """The use of each amount that a rule lists, or None where the name does not say it."""
+    found = []
+    for step, run, name in re.findall(r"([a-z-]+)(?:@[a-z-]+)?(?:/([a-z-]+))?\.([A-Za-z]\w*)[\]'|]", rule):
+        if name == 'W_elec_IMP':        # what the building buys, use by use, in the order of W_elec_cons
+            found += uses(next(rule for where, rule in lines.items() if where.startswith('own-electricity-of-a-building') and where.endswith('.W_elec_cons')), lines)
+        else:
+            use = USE.search(name)
+            found.append(USES.get(use[1], use[1]) if use else USES.get(run))
+    return found
+
+
+def exchanged_uses(lines):
+    """Lists of amounts whose words of `poste` stand in another order than the amounts. `lines` has the source of each input."""
+    for amounts in ('Q_imp', 'Q_cef_gen_gr', 'Q_cef', 'Q'):
+        for where, rule in lines.items():
+            place, _, name = where.rpartition('.')
+            if name == amounts and f'{place}.poste' in lines and rule.startswith('rule: '):
+                words, named = re.findall(r"'([a-z]+)'", lines[f'{place}.poste']), uses(rule, lines)
+                if named:       # a source may have an amount for each group, which then stand side by side
+                    named = [use for use in named for _ in range(max(1, len(words) // len(named)))]
+                if len(words) != len(named) or any(use not in (None, word) for use, word in zip(named, words)):
+                    yield f'{where} has amounts for {named}, and poste says {words}'
 
 
 def heat_faults(rows):
@@ -119,10 +161,28 @@ class HeatAndFacts(unittest.TestCase):
                 with self.subTest(name, calculation=part):
                     self.assertEqual(list(disagreements(data)), [])
 
+    def test_each_amount_of_energy_has_the_word_of_its_use(self):
+        for name in NAMES:
+            lines = [line.split(' <- ', 1) for line in sources(name)[0]]
+            for part in {where.partition(' ')[0] if ' ' in where else '' for where, _ in lines}:
+                here = {where.removeprefix(f'{part} '): rule for where, rule in lines if where.startswith(part)}
+                with self.subTest(name, calculation=part):
+                    self.assertEqual(list(exchanged_uses(here)), [])
+
+    def test_an_exchanged_use_is_noticed(self):
+        lines = dict(line.removeprefix('Th-C ').split(' <- ', 1) for line in sources('pellet-boiler-and-sun-with-one-tank')[0] if line.startswith('Th-C '))
+        for component in ('cep-of-a-building@building', 'wood-by-heater-and-fuel@building', 'energy-use-of-a-zone-or-building@building', 'yearly-energy-of-a-generation@boiler/heater'):
+            right = lines[f'{component}.poste']
+            wrong = right.replace("'ecs'", "'x'").replace("'ch'", "'ecs'").replace("'x'", "'ch'")
+            with self.subTest(component):
+                self.assertNotEqual(right, wrong)
+                self.assertNotEqual(list(exchanged_uses({**lines, f'{component}.poste': wrong})), [])
+
     def test_a_wrong_fact_is_noticed(self):
         for component, key, value in (('tank-losses', 'V_tot', 500), ('tank-draw', 'theta_c_base', 60), ('exchanger-of-a-tank-heater', 'P_max', 15), ('combustion-boiler', 'type_chaudiere', 'classic'),
                                       ('cep-of-a-building', 'energie', ['elec', 'gaz']), ('heating-from-a-solar-tank', 'z_ech_ch', 3), ('heat-of-several-heaters', 'id_priorite', [2, 1]),
-                                      ('tank-thermostat-of-a-backup', 'z_ap', 2), ('combustion-boiler', 'id_pos_gen', 0), ('tank-totals', 'id_engen', 'electricity'), ('tank-draw', 'passage', 'first')):
+                                      ('tank-thermostat-of-a-backup', 'z_ap', 2), ('combustion-boiler', 'id_pos_gen', 0), ('tank-totals', 'id_engen', 'electricity'), ('tank-draw', 'passage', 'first'), ('solar-loop', 'theta_max', 60), ('tank-zones', 'theta_max', 60),
+                                      ('wood-by-heater-and-fuel', 'Is_Generateur_Poele', ['yes', 'yes'])):
             data = calculations(read('pellet-boiler-and-sun-with-one-tank'))['Th-C']
             for row in data['data']:
                 if row['component'] == component and key in row['values']:

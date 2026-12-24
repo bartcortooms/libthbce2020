@@ -228,10 +228,19 @@ class Sources:
         uses = set(listed(value))
         return uses.pop() if len(uses) == 1 else None
 
+    def run_of(self, name, tag, now):
+        """The run that `run: same` means: this one, or for a component without runs that of its service, by its id_fonction or the only one that the words of this generation say. links.rs has the same rule."""
+        if component(name).get('runs') or now in SERVICES.values() or now == 'cooling':
+            return now
+        words = [SERVICES[w] for w in SERVICES if self.true(w, tag)] if now == tag.split('/')[0] else []
+        return self.use(name, tag) or (words[0] if len(words) == 1 else now)
+
     def belongs(self, other, tag, per):
         """Whether a result of another thing can be an element of a list here: the windows of this group, the generations of the house, the tank beside the collectors."""
         thing, group = tag.split('/')[0], other.split('/')[0]
         last = other.split('/')[-1]
+        if per == 'group' and thing in SERVICES.values():        # a service of the whole house, which takes that of each group
+            return bool(GROUP.fullmatch(group))
         if per in ELEMENTS or ELEMENT.fullmatch(last):
             return bool(ELEMENT.fullmatch(last)) and last[0] == ELEMENTS.get(per) and (group if GROUP.fullmatch(group) else '') == thing
         if GROUP.fullmatch(thing):
@@ -254,8 +263,8 @@ class Sources:
             for run, more in runs_of(item, source):
                 if words_count and not all(self.true(word, tag, item.get('per')) for word in more):
                     continue
-                run = run_there(item, run, now)
-                near = [join(thing, run), run] if run and component(source).get('runs') else [tag, thing, '']
+                run = run_there(item, run, now if run != 'same' else self.run_of(name, tag, now))
+                near = [join(thing, run), run] if run and component(source).get('runs') else [*([join(thing, run), run] if run in ('heating', 'cooling', 'hot-water') else []), tag, thing, '']
                 tags = [t for t in near if t in self.all[source]][:1]
                 tags = tags or [t for t in self.all[source] if (not run or t.split('/')[-1] == run) and self.belongs(t, tag, item.get('per'))]
                 if not tags and (item.get('collect') or {}).get('sum') == 'run':        # every run of this thing

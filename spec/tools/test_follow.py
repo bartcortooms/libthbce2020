@@ -354,6 +354,9 @@ class WordsLeftOut(unittest.TestCase):
         self.assertIn('tank: burns-wood is missing', left(lambda things: things['tank']['words'].remove('burns-wood')))
         self.assertIn('generation: heats-rooms is missing', left(lambda things: things['generation']['words'].remove('heats-rooms')))
         self.assertIn('for heating it has one of', left(lambda things: things['generation'].update(words_for={'hot-water': ['not-in-a-cascade']})))
+        for word in ('makes-hot-water', 'heats-rooms'):
+            self.assertIn(f'loop: {word} is missing', left(lambda things: things['loop']['words'].remove(word)))
+        self.assertIn('generation: not-for-solar-air is missing', left(lambda things: things['building']['words'].remove('not-for-solar-air')))
 
 
 @patch('follow.component_of', MADE_ELEMENTS.get)

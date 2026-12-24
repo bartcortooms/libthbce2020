@@ -108,6 +108,16 @@ class Building:
             if {'generation-control', 'tank-totals'} & set(above.get('runs') or {}):
                 wanted = words & ({'heats-rooms', 'makes-hot-water', 'burns-wood'} if 'generation-control' in above['runs'] else {'burns-wood'})
                 yield from (f'{item["part_of"]}: {word} is missing, and {thing} has it' for word in sorted(wanted - set(listed(above.get('words')))))
+            if 'solar-loop' in (item.get('runs') or {}):        # the sun warms one tank for both services, and nothing else says so of the loop
+                both = {'heats-rooms', 'makes-hot-water'}
+                for tank in listed(item.get('with')):
+                    if tank in self.running('tank-totals') and both <= set(listed(self.things[tank].get('words'))):
+                        yield from (f'{thing}: {word} is missing, and {tank} has it' for word in sorted(both - words))
+        # the meaning of the word in arrangements.yaml: without solar air it is true of every generation
+        if self.running('energy-use-of-a-zone-or-building') and not any(name.startswith('solar-air') for name in self.places):
+            for thing in self.running('generation-totals'):
+                if 'one-group' in self.says(thing, 'heating') and 'not-for-solar-air' not in self.says(thing, 'heating'):
+                    yield f'{thing}: not-for-solar-air is missing, and there is no solar air'
 
     def faults(self):
         """What is wrong with the file itself."""

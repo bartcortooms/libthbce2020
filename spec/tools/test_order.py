@@ -43,6 +43,14 @@ class TestOrder(unittest.TestCase):
         for key in ('Q_sys_gr', 'Q_sys_ds_req', 'Q_sys_dp'):
             self.assertTrue(any(fault.startswith(f'demand-of-a-group-on-the-generators.{key}: ') and '`serves` keeps it for another run' in fault for fault in faults), faults)
 
+    def test_a_run_that_nothing_calculates_is_seen(self):
+        """`run: same` of the radiators beside a stove: they have no run, only the word that they heat the rooms. On 24 December 2026 the check found no source for them and said nothing."""
+        demand = order.component('joule-generator')['inputs']['Q_req']
+        self.assertEqual(Sources(self.order, 'stove').means('joule-generator', 'radiators', 'Q_req', demand), [('generation-control', 'Q_req', ['radiators/heating'])])
+        with patch.object(Sources, 'run_of', lambda self, name, tag, now: now):
+            faults = values.without_value(self.order)
+        self.assertTrue(any(fault.startswith('joule-generator.Q_req: ') and 'not in the run' in fault and 'stove' in fault for fault in faults), faults)
+
     def test_the_order_and_the_files_fit(self):
         self.assertEqual(order.check(self.order), [])
         self.assertEqual(order.with_year_py(self.order, 10), [])

@@ -211,6 +211,9 @@ In the results `start` has every input that comes from an earlier hour, `standin
 | The boiler outside the heated volume, and its tank inside | DH −4, Cep +2.6 |
 | The efficiency of pellets, and the type of a gas boiler | Cep −3.3 |
 | Wood in the boiler, and gas in the list `energie` of cep-of-a-building | Cep the same, Cep,nr 65.7 instead of 14.7 |
+| The words of `poste` in cep-of-a-building for the wood in the wrong order | Cep the same, but 2.8 for heating and 49.9 for hot water instead of 49.8 and 2.9 |
+| 60 °C as the highest temperature at the solar loop, and 90 °C at its tank | DH −26, Cep +2.5 |
+| 60 °C as the highest temperature of the tank, and 90 °C at its solar loop | DH −22, Cep +3.6 |
 
 The same tests follow the heat through every tank, in each hour of the results: each run starts from what the run before it left, and what comes in less the losses is what the tank holds more. In this order hot water comes first, then the coil for the rooms, the sun and the boiler.
 

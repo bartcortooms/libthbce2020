@@ -147,6 +147,9 @@ impl World {
         let service = |n: usize| now == usage && self.members.get("gen").map_or(false, |l| l.contains(&now)) && !now.is_empty() && [("heats-rooms", "heating"), ("makes-hot-water", "hot-water")].iter().any(|(word, s)| i.serves[n].contains(s) && is(word));
         let uses = if of_call { None } else { self.use_of(c, tag) };
         let serves = |n: usize| (i.serves[n].is_empty() || i.serves[n].contains(&now) || uses.map_or(false, |s| i.serves[n].contains(&s)) || service(n)) && i.only[n].iter().all(|word| is(word));
+        // `run: same` of a component without runs is the run of its service: of the one that its id_fonction says, or of the only one that the words of this generation say
+        let words: Vec<&str> = [("heats-rooms", "heating"), ("makes-hot-water", "hot-water")].iter().filter(|(word, _)| now == usage && is(word)).map(|(_, s)| *s).collect();
+        let run_of = |n: usize| if i.runs[n] == "same" && c.runs.is_empty() && !["heating", "cooling", "hot-water"].contains(&now) { uses.or(if words.len() == 1 { Some(words[0]) } else { None }).unwrap_or("same") } else { i.runs[n] };
         // links that all hold for other runs or arrangements give nothing, also no first value: `meaning` says what to take, and the call must bring it
         let elsewhere = picked.is_none() && !i.from.is_empty() && (0..i.from.len()).all(|n| !serves(n));
         // the same input for each group, where this run is for all of them
@@ -176,7 +179,7 @@ impl World {
                 if !runs.is_empty() { found.push((of, runs)); }
                 continue;
             }
-            if let Some(id) = self.find(l, i.runs[n], tag, i.only[n], good) { found.push((if picked.is_some() { "" } else { of }, vec![id])); continue; }
+            if let Some(id) = self.find(l, run_of(n), tag, i.only[n], good) { found.push((if picked.is_some() { "" } else { of }, vec![id])); continue; }
             // tanks and heaters have a calculation of their own too: a component of the group or the house takes that of each
             let of_all = if tag.is_empty() && ["sto", "gnr"].contains(&i.per) { "gen" } else { i.per };
             let each: Vec<usize> = self.members.get(&*format!("{usage}:{of_all}")).or_else(|| self.members.get(of_all)).into_iter().flatten().filter_map(|t| self.ids.get(&address(of, t, out)).copied()).filter(|n| good(&self.slots[*n])).collect();

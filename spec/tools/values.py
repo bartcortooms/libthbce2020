@@ -160,6 +160,8 @@ def without_value(order):
                         found.setdefault(f'{name}.{key}: {", ".join(dict.fromkeys(source for source, _, _ in kept_out))} runs, but a word of only_with is not true here. Is it missing in `arrangements` of the house?', []).append(year)
                     elif kept_out := sources.means(name, tag, key, item, every=True, words_count=False, serves_count=False):
                         found.setdefault(f'{name}.{key}: {", ".join(dict.fromkeys(source for source, _, _ in kept_out))} runs, but `serves` keeps it for another run than {address(name, tag)}, and nothing else gives a value', []).append(year)
+                    else:
+                        found.setdefault(f'{name}.{key}: {", ".join(sorted(here))} runs, but not in the run that the link of {address(name, tag)} means, and nothing else gives a value', []).append(year)
     return [f'{name} ({", ".join(sorted(set(years)))})' for name, years in sorted(found.items())]
 
 

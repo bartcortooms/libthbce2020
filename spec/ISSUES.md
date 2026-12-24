@@ -13,7 +13,7 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 235 |
 | Contradictions | Two places in the text disagree | 1028 |
 | Gaps | The text does not say what to do, or leaves something undefined | 824 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 930 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 934 |
 
 ## Errors
 
@@ -3419,7 +3419,7 @@ Status: No official answer known.
 - `refused` **(chosen)**: Yes, as the message says.
 - `accepted`: No. Only more than 100 % is refused, as the sentence says. The domain excludes this.
 
-In 2012: Eqs. 1115 and 1116, p. 682, refuse only above one. For boilers the first tests the efficiency at the lowest water temperature. See the reading efficiency-above-100 of combustion-boiler.
+In 2012: Eqs. 1115 and 1116, p. 682, refuse only above one. For gas and oil boilers the first tests the efficiency at the lowest water temperature. For wood boilers the second takes the efficiency as measured. See the reading efficiency-above-100 of combustion-boiler.
 
 Status: No official answer known.
 
@@ -4135,10 +4135,10 @@ Status: No official answer known.
 
 [Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `lowest-temperature-of-a-classic-boiler` · §8.19.3.1.2, p. 699, against the default of θfonct_min in Table 114, p. 696
 
-- `by-kind` **(chosen)**: No. Its water is at least at 40 °C.
-- `thirty-for-all`: Yes, as the default in the table says.
+- `by-kind` **(chosen)**: No. Its water is at least at 40 °C, and that of a wood boiler at 70 °C.
+- `thirty-for-all`: Yes, as the default in the table says, for every boiler. That holds for a wood boiler too.
 
-In 2012: Page 682 has 30 °C for a condensing boiler, 40 °C for a low-temperature one and 50 °C for a standard one.
+In 2012: Page 682 has 30 °C for a condensing boiler, 40 °C for a low-temperature one and 50 °C for a standard one. A wood boiler has 70 °C there too.
 
 Status: The text itself settles it.
 
@@ -21973,9 +21973,31 @@ Status: Table 114 settles it.
 - `as-the-status-says` **(chosen)**: No. The status follows from what is known. A declared 88 % becomes 70.4 %, below the default of 85.9 % for a gas boiler of 22 kW.
 - `best-of-both`: Yes. Pass the status default then.
 
-In 2012: Page 684 lowers a declared value too, and never leaves more than 90 % and 93 % (on PCI). It has the declared values only for boilers above 400 kW. For smaller ones a value without a certificate is replaced by the default.
+In 2012: Page 684 lowers a declared value too, and never leaves more than 90 % and 93 % (on PCI). It has the declared values only for boilers above 400 kW. For smaller ones a value without a certificate is replaced by the default. For wood boilers of every power page 687 lowers a declared value by 20 % and keeps no more than 70 % at full load and 60 % at part load.
 
 Status: Page 700 settles it: the default is for a value about which there is « aucune information disponible ».
+
+### Is an entered efficiency on the higher or on the lower heating value?
+
+[Efficiencies, losses and electric power of a gas, oil or wood boiler](components/boiler-performance.yaml), `heating-value-of-an-entered-efficiency` · R_pn and R_pint in Table 114, pp. 695–696, with the message on p. 700
+
+- `higher` **(chosen)**: On the higher one (PCS). A pellet boiler with 92 % on the lower heating value has 85.2 %. The caller divides by PCSI first.
+- `as-on-the-label`: As the maker gives it, which for a boiler is often on the lower heating value (PCI).
+
+In 2012: Eqs. 1115 and 1116, p. 682, divide the efficiencies by PCSI before they compare them with 1, so there they are on PCI.
+
+Status: The text itself settles it.
+
+### Does a wood boiler that is loaded by hand and has no fan also take 20 W at rest by default?
+
+[Efficiencies, losses and electric power of a gas, oil or wood boiler](components/boiler-performance.yaml), `rest-of-a-boiler-without-a-fan` · Eq. 1075, p. 701, against the second column of Table 119, pp. 701–702
+
+- `twenty-watts` **(chosen)**: Yes. The equation has one value for all boilers.
+- `nothing`: No. Such a boiler takes nothing while it burns, so it takes nothing at rest either.
+
+In 2012: Eq. 1189, p. 700, gives the electric power of a boiler that works. It is not for the hours at rest.
+
+Status: No official answer known. The equation is clear.
 
 ### Which equation counts at exactly one of the two temperatures, where two conditions hold at once?
 
@@ -22577,6 +22599,28 @@ Status: The text itself settles it.
 - `as-printed`: The larger of 0 and the power of a negative number. That number does not exist, so there is no result.
 
 In 2012: Eq. 1119, p. 683, takes the larger inside the power. So does Eq. 1127, p. 718, of the other 2020 sheet.
+
+Status: The text itself settles it.
+
+### Does the loss at rest of a wood boiler with a default value depend on the temperature of its water?
+
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `default-loss-of-a-wood-boiler` · Eq. 1080, p. 704, with the sentence before it on p. 703, and Eq. 1074 with Table 118, p. 701
+
+- `as-printed` **(chosen)**: Yes. The value is for water 30 K warmer than the air, as for every boiler. A pellet boiler of 20 kW with a default of 1210 W loses 2292 W with water of 70 °C in air of 20 °C.
+- `already-at-70-degrees`: No. The default is already the loss with water of 70 °C, the temperature of every wood boiler. This boiler then loses 1210 W. Meant for a default only. A measured value is for 30 K.
+
+In 2012: Page 683 says that the default loss of a wood boiler is for an average of 70 °C in the boiler, and Eq. 1120 does not bring it to another difference. Eq. 1119 does so for gas and oil.
+
+Status: No official answer known. The text itself is clear.
+
+### Which part of the losses goes to the house in an hour in which the boiler works for a part of the time?
+
+[Gas, oil or wood boiler for heating and hot water](components/combustion-boiler.yaml), `rest-within-a-working-hour` · Eq. 1118 with Tables 121 and 122, p. 708
+
+- `that-of-a-working-boiler` **(chosen)**: The part of Table 122 for all losses of the hour, 25 % for wood.
+- `by-state`: The part of Table 122 for the time in which it burns, and that of Table 121 for the time at rest. A wood boiler without a fan then gives half of its losses at rest to the house.
+
+In 2012: Eq. 1177, p. 697, chooses in the same way.
 
 Status: The text itself settles it.
 
