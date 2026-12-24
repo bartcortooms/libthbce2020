@@ -582,20 +582,22 @@ select, .rsee input { border: 1px solid var(--edge); border-radius: 5px; padding
 .house .honest { font-size: 12.5px; color: var(--faint); border-top: 1px solid var(--hair); margin-top: 0; padding-top: 10px; } .own > .follows { background: var(--tint); padding: 7px 9px; border-radius: 5px; color: var(--ink); } .ownHouse .second small { display: block; font-weight: 400; color: var(--faint); }
 /* The list of settings: the value now, and a bar from this house to its best and its worst. */
 .context { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0 14px; } 
-.leverHead { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 14px; font-size: 12.5px; color: var(--soft); align-items: end; }
+.leverHead { display: grid; grid-template-columns: minmax(0, 1fr) 124px; gap: 10px; padding-right: 18px; font-size: 12.5px; color: var(--soft); align-items: end; }
 .leverHead > div { display: flex; justify-content: space-between; } .leverHead em { font-style: normal; font-size: 12px; } .toLess { color: var(--less); } .toLess::before { content: "‹ "; } .toMore { color: var(--more); } .toMore::after { content: " ›"; }
 /* It keeps its height, so the list does not move when the last value arrives. */
 .house p.drawnEnd, #numbers .drawnEnd, .trial .drawnEnd { font-size: 12px; color: var(--soft); margin: 0 0 6px; }
 .leverState { min-height: 19px; font-size: 12px !important; line-height: 19px; margin: 0 0 3px !important; color: var(--faint) !important; }
-.lever { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 0 14px; width: calc(100% + 32px); margin: 0 -16px; padding: 0 16px; min-height: 47px; border-top: 1px solid var(--hair); align-content: center; font-size: 13.5px; text-align: left; }
+/* The whole row opens the setting, and says so at its end. Its value is what is set, and no link. */
+.lever::after { content: "›"; grid-column: 3; grid-row: 1 / span 2; align-self: center; font-size: 17px; line-height: 1; color: var(--accent); } .lever:hover::after { transform: translateX(2px); }
+.lever { display: grid; grid-template-columns: minmax(0, 1fr) 124px 8px; gap: 0 10px; width: calc(100% + 32px); margin: 0 -16px; padding: 0 16px; min-height: 47px; border-top: 1px solid var(--hair); align-content: center; font-size: 13.5px; text-align: left; }
 .lever:hover { background: var(--tint); } .lever.changed { box-shadow: inset 3px 0 var(--accent); }
-.lever > b { font-weight: 600; } .leverNow { grid-row: 2; grid-column: 1; color: var(--accent); font-size: 13px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .leverNow small { color: var(--faint); }
+.lever > b { font-weight: 600; } .leverNow { grid-row: 2; grid-column: 1; color: var(--soft); font-size: 13px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .leverNow small { color: var(--faint); }
 .leverTrack { position: relative; grid-column: 2; grid-row: 1; height: 24px; } .lever > small { grid-column: 2; grid-row: 2; font-size: 12px; line-height: 17px; color: var(--faint); } .lever > small b { font-weight: 650; } b.less, span.less { color: var(--less); } b.more, span.more { color: var(--more); }
 .leverTrack i { position: absolute; } .leverTrack .less, .leverTrack .more { top: 9px; height: 9px; min-width: 2px; } .leverTrack .less { background: var(--less); border-radius: 2px 0 0 2px; } .leverTrack .more { background: var(--more); opacity: .45; border-radius: 0 2px 2px 0; }
 .leverTrack .less.torn { clip-path: polygon(5px 0, 100% 0, 100% 100%, 5px 100%, 0 75%, 5px 50%, 0 25%); } .leverTrack .more.torn { clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 25%, calc(100% - 5px) 50%, 100% 75%, calc(100% - 5px) 100%, 0 100%); }
 .leverHome { top: 3px; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); } .leverLimit { top: 0; bottom: -4px; border-left: 1.5px dashed var(--over); opacity: .6; }
 .lever.waits .leverTrack { opacity: .4; }
-.lever.plain { min-height: 40px; grid-template-columns: auto minmax(0, 1fr); } .lever.plain > b { font-weight: 500; } .lever.plain .leverNow { grid-row: 1; grid-column: 2; text-align: right; }
+.lever.plain { min-height: 40px; grid-template-columns: auto minmax(0, 1fr) 8px; } .lever.plain::after { grid-row: 1; } .lever.plain > b { font-weight: 500; } .lever.plain .leverNow { grid-row: 1; grid-column: 2; text-align: right; }
 .unmoved { border-top: 1px solid var(--hair); font-size: 13px; margin-top: 10px; } .unmoved summary { padding: 11px 0; color: var(--soft); cursor: pointer; }
 /* One setting. A choice that cannot be calculated stays in its place, with its reason. */
 .option.blocked { color: var(--faint); cursor: default; } .option.blocked:hover { background: none; } .option.blocked::before { border-style: dashed; background: var(--raised); } .option.blocked .optionWords b { font-weight: 500; }
