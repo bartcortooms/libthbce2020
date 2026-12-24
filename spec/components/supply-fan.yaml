@@ -1,6 +1,6 @@
 id: supply-fan
 title: Fan that blows fresh air into dwellings, and the air it brings
-version: 0.1.4
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -108,7 +108,7 @@ equations:
     is: sum_over(group, theta_i_fin * rho_air_souffle * q_souffle_cond) / sum_over(group, rho_air_souffle * q_souffle_cond)
     meaning: 'mean temperature of the groups at the end of the previous hour, for the control of a ground duct. See the reading temperature-for-the-ground-duct'
   q_m_air_neuf: { unit: kg/s, basis: 'The sum in Eq. 672, p. 410, in kg/s. See the reading air-for-the-ground-duct', is: 'abs(sum_over(group, rho_air_souffle * q_souffle_cond)) / s_per_h', meaning: 'mass of fresh air that passes the fan, leaks included. ground-duct takes it in the next hour' }
-  H_vent: { unit: W/K, basis: 'Eq. 672, p. 410, divided by 3600. See the reading seconds-in-H_vent', is: 'C_pa * abs(sum_over(group, rho_air_souffle * q_souffle_cond)) / s_per_h', meaning: 'heat that the air through the fan carries per kelvin, the leaks outside the heated volume included' }
+  H_vent: { unit: W/K, eq: '672', page: 410, basis: 'Divided by 3600. See the reading seconds-in-H_vent', is: 'C_pa * abs(sum_over(group, rho_air_souffle * q_souffle_cond)) / s_per_h', meaning: 'heat that the air through the fan carries per kelvin, the leaks outside the heated volume included' }
   rho_air_souff_56:
     unit: kg/m**3
     per: group

@@ -1,6 +1,6 @@
 id: summer-comfort-limit
 title: Summer comfort limit of one hour
-version: 0.1.5
+version: 0.1.6
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -81,6 +81,8 @@ equations:
   habitation: { unit: '1', basis: 'The sentence in bold on p. 1401, with the numbers of Table 4, p. 57', is: 'is_habitation[Usage_number]', meaning: 1 if the limit does not adapt at night. See the reading uses-with-a-night }
   theta_op_conf_ch:
     unit: degC
+    eq: '2544, 2545'
+    page: 1401
     basis: The cases around Eqs. 2544 and 2545, p. 1401, put into one formula
     is: theta_iifr_plus if habitation == 1 and jour == 0 else theta_op_conf_jour
     meaning: temperature above which it is too warm, before the correction

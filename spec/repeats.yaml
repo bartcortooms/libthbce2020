@@ -1,6 +1,87 @@
 # What the equation numbers are that no component cites, one line each. tools/repeats.py explains the fields and checks them.
 # The sheets that are not here have not been sorted. A number that a component comes to cite leaves this file.
 
+'4.1':
+  28: { page: 58, kind: used, in: occupants-and-internal-gains.A_z, prints: 'A_z = sum of A_gr over the groups of the zone', note: 'The component takes the area as an input. The caller adds up' }
+
+'4.5':
+  57: { page: 76, kind: repeats, of: 1, compare: differs, reading: running-mean-outdoor-temperature.first-hour-or-first-day }
+  62: { page: 78, kind: missing, prints: 'Yearly number of hours of cold discomfort: count of the hours in which Delta_theta_op_inc for cold is above 0', note: 'Reporting only: no other sheet uses it. Every building has it, homes too. comfort-gaps gives the hourly value' }
+  63: { page: 78, kind: missing, prints: 'Yearly number of hours of hot discomfort, four counts: against the set point, and for the categories C1, C2 and C3', note: 'As Eq. 62' }
+  64: { page: 79, kind: missing, prints: 'Yearly degree-hours of cold discomfort: sum of Delta_theta_op_inc for cold', note: 'As Eq. 62' }
+  65: { page: 79, kind: missing, prints: 'Yearly degree-hours of hot discomfort, four sums: against the set point, and for C1, C2 and C3', note: 'As Eq. 62' }
+
+'5.3':
+  101: { page: 114, kind: setting, in: glazed-buffer-space-control.Aut_ouv_et, prints: 'id_surv = 1' }
+
+'5.6':
+  158: { page: 155, kind: repeats, of: 157, compare: names }
+  159: { page: 155, kind: missing, prints: 'Air handling unit with variable flow: q_m,spec_repris = - q_m,spec_souffle', note: 'Air handling units with a variable flow or recirculation, only in buildings other than homes' }
+  166: { page: 156, kind: repeats, of: 154, compare: identical }
+
+'5.9':
+  198: { page: 214, kind: missing, prints: 'Room in use, second protection: if Etp** < Ecl2_occ1, Rprot2 = Rprot2_occ0 + (1 - Rprot2_occ0) x Etp** / Ecl2_occ1, else 1. Rprot2_occ0 = 0. Ecl2_occ1 comes from matrices by kind of first protection', note: 'A protection against glare inside the room, behind a shutter or blind. A home can have one. It changes the daylight and so the light used. Figures 56 to 58 (pp. 214 and 215) leave cells empty, so not all limits are on the page. window-heat-and-light takes Rprot2 as an input' }
+  199: { page: 215, kind: missing, prints: 'Room not in use: Rprot2 = 0', note: 'Belongs to Eq. 198. It changes nothing: an empty room does not use the second protection' }
+
+'5.10':
+  216: { page: 238, kind: setting, in: window-factors.Sw1_ap_bc, prints: 'Default: Sw_ap-c = Sw_ap-e, each the sum of its three parts' }
+  217: { page: 238, kind: repeats, of: 214, compare: names }
+  218: { page: 239, kind: setting, in: window-factors.Tlid_ap, prints: 'Default: Tlid_sp = 0, Tlid_ap_dir = Tlid_ap_ref = 0' }
+  228: { page: 242, kind: says, in: window-heat-and-light.Tld_ap_dif, prints: 'Only the name Tld_ap_dif is printed, without a formula' }
+
+'5.21':
+  373: { page: 320, kind: says, in: heating-and-cooling-need.theta_0_0, prints: 'Matrix of theta_i, theta_s, theta_m, theta_rm and theta_op, mean and final, for the heat flows (0,0), (10,0) and (0,10)' }
+
+'6.1':
+  376: { page: 324, kind: repeats, of: 375, compare: identical, reading: bbio-ventilation.temperature-of-the-extracted-air, note: 'The sentence above it needs the temperature of the air behind the duct. The equation of the duct stands there twice' }
+
+'6.5':
+  636: { page: 407, kind: setting, in: extract-fan.Pvent, prints: 'Extraction, not homes: if Ivent is true, Pvent = Pventocc' }
+  637: { page: 407, kind: setting, in: extract-fan.Pvent, prints: 'Extraction, not homes: if Ivent is false, Pvent = Pventinocc' }
+  638: { page: 407, kind: setting, in: supply-fan.Pvent, prints: 'Supply, not homes: if Ivent is true, Pvent = Pventocc' }
+  639: { page: 407, kind: setting, in: supply-fan.Pvent, prints: 'Supply, not homes: if Ivent is false, Pvent = Pventinocc' }
+
+'6.12':
+  777: { page: 469, kind: repeats, of: 432, compare: names }
+  778: { page: 469, kind: setting, in: balanced-ventilation-of-a-dwelling.T_air_souffle, prints: 'Stronger ventilation: T_Air_souffle = T_souf,prefroid = T_souf,hum = T_souf,prechaud = T_souf2; P_HRvapeur = P_prefroid = P_prechaud = P_chaud,ag = 0' }
+
+'7.1':
+  782: { page: 481, kind: missing, prints: 'Th-B, uses other than homes: Pecl_tot = 2 x Eiref / 100 W/m2, Pecl_aux = 0, Gest_ecl = 2, Grad_ecl = 1, fr_Grad = 1', note: 'Light in every building other than homes. It changes Bbio. Homes have Eq. 781' }
+  783: { page: 483, kind: missing, prints: 'Room of large volume: Einat = Einat(1) + Einat(0)', note: 'Daylight in rooms of large volume, in buildings other than homes' }
+  785: { page: 485, kind: missing, prints: 'Daylight autonomy: Nbh_occ_Einat_sup(h) = Nbh_occ_Einat_sup(h-1) + 1 if IEcl = 1, Jour_astro > 0 and the daylight reaches Seuil_auto_lumi; other counts and the shares follow', note: 'Counts over the year. Reporting only: no other sheet uses them. Every building has them, homes too' }
+  787: { page: 486, kind: repeats, of: 789, compare: identical }
+  788: { page: 487, kind: repeats, of: 790, compare: identical }
+
+'8.1':
+  803: { page: 522, kind: says, in: heating-and-cooling-need.phi_crois, prints: 'phi_crois = a0 + a1 x theta_sd, on the line of the group', note: 'Eq. 807 is this line at the set point, with a flow of at least 0 where nothing cools' }
+
+'8.3':
+  829: { page: 546, kind: says, in: water-balance-of-a-group.omega_i_end, prints: 'd(omega_i)/dt = [ sum Qmaj (omega_maj - omega_i) + A_omega_int + sum over the emitters of Qm_recirc_eff x MIN(0 ; omega_sat - omega_i) ] / (V x rho_i)' }
+
+'8.5':
+  849: { page: 561, kind: missing, prints: 'i_relance of the air handling unit = MAX over its groups of i_relance', note: 'The same maximum as Eq. 938 (p. 615), here for the flows of units that warm or cool the air of several groups. Not in homes' }
+
+'8.7':
+  850: { page: 573, kind: says, prints: 'id_fonction_ch or id_fonction_fr of the group must be that of its shared network' }
+  852: { page: 573, kind: renames, in: restart-of-heating.i_relance, prints: 'id_relance = id_relance of the group' }
+
+'8.8':
+  873: { page: 585, kind: setting, in: recovered-losses, prints: 'Fictitious network: Waux = 0, phi_pertes_vc = 0, phi_pertes_hvc = 0' }
+
+'8.9':
+  901: { page: 597, kind: setting, in: cooling-pipes-between-groups.theta_min_fictif, prints: 'Heating network: theta_min_fr = 100 degC' }
+  904: { page: 597, kind: repeats, of: 906, compare: identical }
+  905: { page: 597, kind: repeats, of: 907, compare: differs, reading: pipes-between-groups.highest-or-lowest-departure }
+  909: { page: 600, kind: setting, in: pipes-between-groups.theta_fictif, prints: 'Cooling network: theta_max_ch = 0 degC' }
+  913: { page: 600, kind: repeats, of: 915, compare: identical }
+  914: { page: 600, kind: repeats, of: 916, compare: differs, reading: cooling-pipes-between-groups.lowest-or-highest-departure }
+
+'8.15':
+  959: { page: 638, kind: setting, in: demand-on-heat-pumps-of-a-water-loop.Q_req_fr, prints: 'id_fonction = 2 (cooling)' }
+  962: { page: 639, kind: setting, in: demand-on-heat-pumps-of-a-water-loop.Q_req_ch, prints: 'id_fonction = 1 (heating)' }
+  970: { page: 642, kind: setting, in: balance-of-a-water-loop.Q_req_chaud, prints: 'id_fonction = 1 (heating)' }
+  976: { page: 645, kind: setting, in: balance-of-a-water-loop.Q_req_froid, prints: 'id_fonction = 2 (cooling)' }
+
 '8.17':
   982: { page: 665, kind: missing, prints: 'theta_dist_ecs_max(gen) = max over the shared hot water networks (dp-e -> gen, id_fonction = 3) of theta_max_ecs(dp-e)', note: 'The highest temperature of the hot water networks. It only feeds the check of Eq. 985, and no equation or table gives its input θmax,ecs of a network.' }
   983: { page: 665, kind: says, in: temperature-of-a-generation, prints: 'Heaters (id_fougen 1, 4 or 5), check: if id_gestion_ch = 1 and not on air: theta_max(gnr) >= theta_wm_ch(gen) and theta_dist_ch_max(gen) <= theta_wm_ch(gen). If id_gestion_ch = 2 and not on air: theta_max(gnr) >= theta_dist_ch_max(gen)' }
@@ -33,6 +114,13 @@
   1053: { page: 687, kind: says, in: heat-pump-source-pumps.W_aux_am_gnr, prints: 'For all generators 1 to N on source SA: [Waux,am(gnr)(h)] = CalculAuxAmont(SA)([tau_charge(gnr)(h)])' }
   1054: { page: 687, kind: used, in: yearly-efficiency-of-a-heater.W_aux, prints: 'Waux(gnr,gr)(h) += Waux,am(gnr)(h)' }
 
+'8.20':
+  1122: { page: 716, kind: missing, prints: 'Default of warm-air heaters: Rpint = C + D x Log Pn, in % (Table 126: C = 77 standard, 83 condensing, D empty)', note: 'Warm-air heaters (types 106 and 107), mostly in halls and workshops. Rare in a home' }
+  1129: { page: 719, kind: repeats, of: 1132, compare: identical, note: 'For warm-air heaters, which have no component. The limit of 86 % is the same' }
+  1130: { page: 719, kind: missing, prints: 'Warm-air heater, declared: Rpint = Min(0.8 x Rpint declared ; Rpint utile max = 81 %)', note: 'As Eq. 1122' }
+  1150: { page: 723, kind: missing, prints: 'Heating, permanently connected, at rest: if id_a_fonctionne(h-1) > 0 or Rpuis_dispo < 1, QPX = Rpuis_dispo x MAX(QP0 ; QP0prev), else QPX = Rpuis_dispo x QP0', note: 'As Eq. 1122. Not the same as Eq. 1157, for hot water' }
+  1153: { page: 723, kind: missing, prints: 'Heating, can be shut off, at rest: if id_a_fonctionne(h-1) = 1 or Rpuis_dispo < 1, QPX = Rpuis_dispo x QP0prev; if it is 3, Rfonctecs(h-1) x QP0prev; else 0', note: 'As Eq. 1122. Not the same as Eq. 1160, for hot water' }
+
 '8.29':
   1515: { page: 954, kind: missing, of: 1517, compare: differs, note: 'Buildings with combined heat and power, which homes and blocks of flats can have but seldom do. A total to show: neither the Bbio, the Cep nor the DH uses it. The second line makes the primary energy of a month from the final energy of the year (no _m), so about 12 times too much. Eq. 1517 has it right.' }
   1516: { page: 955, kind: missing, prints: 'Eef_prelec(gnr) = sum over 12 months of Eef_prelec_m(gnr) ; Eep_prelec(gnr) = Eef_prelec(gnr) . Coef_ep(50)', note: 'Buildings with combined heat and power, which homes and blocks of flats can have but seldom do. A total to show: neither the Bbio, the Cep nor the DH uses it.' }
@@ -50,6 +138,15 @@
   1585: { page: 969, kind: renames, in: exchanger-for-cooling-with-the-ground.P_direct, prints: 'theta_d,aval(h) = theta_r,amont(h) (without an exchanger)' }
   1586: { page: 969, kind: says, prints: 'theta_r,aval(h) = theta_d,amont(h) (without an exchanger)', note: 'The water that goes back into the ground. No equation uses it.' }
 
+'8.31':
+  1596: { page: 977, kind: setting, in: permission-to-cool-with-the-ground.Is_Echangeur_Intermediaire, prints: 'With an exchanger between ground and building: Is_Echangeur_Intermediaire = 1' }
+  1597: { page: 977, kind: setting, in: permission-to-cool-with-the-ground.Is_Echangeur_Intermediaire, prints: 'Otherwise Is_Echangeur_Intermediaire = 0' }
+  1613: { page: 982, kind: renames, in: emitter-cooled-by-the-ground.theta_e_nom, prints: 'theta_e,eff = theta_e,nom' }
+  1643: { page: 988, kind: renames, in: return-from-emitters-cooled-by-the-ground.theta_r_aval, prints: 'Without an exchanger: theta_r,aval = theta_r,Geo = theta_d,amont' }
+
+'8.32':
+  1655: { page: 1000, kind: says, in: ceiling-fans.dtheta_op_BA_p, prints: 'Delta_theta_op of the ceiling fan at level p = Calcul_Delta_theta_op(p, Qv)' }
+
 '8.33':
   1667: { page: 1015, kind: repeats, of: 1065, compare: identical }
   1668: { page: 1015, kind: repeats, of: 1066, compare: identical }
@@ -57,6 +154,11 @@
   1670: { page: 1015, kind: repeats, of: 1068, compare: identical }
   1671: { page: 1015, kind: repeats, of: 1069, compare: identical }
   1672: { page: 1015, kind: repeats, of: 1070, compare: identical }
+
+'9.5':
+  1673: { page: 1046, kind: says, in: hot-water-needs.Rat_eme, prints: 'The shares Rat_em of a group add up to 1' }
+  1674: { page: 1046, kind: repeats, of: 1682, compare: names }
+  1675: { page: 1046, kind: says, in: hot-water-taps.corr_em, prints: 'M_part = [melangeur ; mitigeur ; temporisateur], shares that add up to 1' }
 
 '9.6':
   1695: { page: 1059, kind: repeats, of: 2156, compare: identical, in: grey-water-recovery.V_uw_gr }
@@ -93,6 +195,14 @@
   1726: { page: 1065, kind: repeats, of: 2187, compare: identical }
   1727: { page: 1065, kind: repeats, of: 2188, compare: identical }
   1728: { page: 1065, kind: repeats, of: 2189, compare: identical }
+
+'9.8':
+  1735: { page: 1078, kind: setting, prints: 'Fonction_prim = 3 (hot water)', note: 'Names the network of hot water' }
+
+'9.9':
+  1774: { page: 1094, kind: repeats, of: 2191, compare: names }
+  1775: { page: 1094, kind: repeats, of: 2192, compare: names }
+  1790: { page: 1099, kind: renames, in: tank-zones.theta_b1, prints: 'theta_bz(h) = theta_bz(i_fin)' }
 
 '9.10':
   1809: { page: 1108, kind: repeats, of: [1869, 1870], compare: differs, reading: flow-of-hot-water-draws.which-flow }
@@ -133,6 +243,12 @@
   1900: { page: 1137, kind: repeats, of: 1837, compare: identical }
   1901: { page: 1137, kind: repeats, of: 1838, compare: identical }
   1905: { page: 1137, kind: says, in: tank-draw-through-an-exchanger, reading: tank-draw-through-an-exchanger.number-of-passes, prints: 'If ArretPuisage(i) = true or Qw,sto,unit,report_e(i) = 0 Wh or Vp(i) = 0 m³: the loop of draws ends' }
+
+'9.13':
+  1946: { page: 1151, kind: renames, in: tank-warmed-through-pipes.Q_fou_sto_base, prints: 'Main heater: Qfou_sto = Qfou_sto_base; backup: Qfou_sto = Qfou_sto_ap' }
+
+'9.14':
+  1947: { page: 1156, kind: setting, in: tank-temperature-at-the-exchanger.z_ech, prints: 'z_base = 1' }
 
 '9.16':
   1974: { page: 1177, kind: setting, in: demand-on-shared-solar-tanks, prints: 'Type_PCAD = 0 (backup inside the tank) or 2 (separate backup)' }
@@ -309,6 +425,35 @@
   2246: { page: 1285, kind: says, in: water-heater-test-setup, prints: 'F: (UA_S_util, ValCOP_pivot, ValPabs_pivot) -> (t_h, P_ES, COP_DHW)' }
   2247: { page: 1285, kind: says, in: water-heater-test-match, prints: 'F(UA_S_util, ValCOP_pivot, ValPabs_pivot) = (t_h, P_ES, COP_DHW) as measured' }
 
+'10.1':
+  2280: { page: 1305, kind: used, in: lifts.NB, prints: 'NBz = largest value in the year of the sum over the groups of Nocc', note: 'An input that the caller works out' }
+
+'10.2':
+  2315: { page: 1315, kind: repeats, of: 2280, compare: identical }
+
+'10.3':
+  2346: { page: 1326, kind: missing, prints: 'Event = sum over the 8760 hours of Pvent(h)', note: 'Reporting only. car-park-fans says to add up the hours. The energy reaches the total hour by hour' }
+
+'10.4':
+  2354: { page: 1333, kind: missing, prints: 'Eec = sum over the hours of Pecapp(h)', note: 'Reporting only. car-park-light says to add up the hours. The energy reaches the total hour by hour' }
+
+'13.2':
+  2412: { page: 1371, kind: repeats, of: 2375, compare: identical }
+  2413: { page: 1371, kind: repeats, of: 2376, compare: identical }
+
+'13.4':
+  2498: { page: 1389, kind: repeats, of: 824, compare: names, note: 'Eq. 824 has the name Qsys' }
+  2532: { page: 1394, kind: missing, prints: 'Zone: own electricity used = TAC of the building x E_prod-tot of the zone', note: 'For one zone of a building with solar panels or cogeneration. Reporting only: the totals of the building do not use it. See the reading production-of-a-zone of own-electricity-of-a-building' }
+  2533: { page: 1394, kind: missing, prints: 'Zone: own solar electricity used = TAC of the building x E_prod-PV of the zone', note: 'As Eq. 2532' }
+  2534: { page: 1394, kind: missing, prints: 'Zone: own cogenerated electricity used = TAC of the building x E_prod-coge of the zone', note: 'As Eq. 2532' }
+  2541: { page: 1395, kind: repeats, of: 2455, compare: differs, note: 'Eq. 2455 is the rate over the year, in percent. This is the rate of one hour, as a fraction. Reporting only' }
+
+'13.5':
+  2542: { page: 1400, kind: says, prints: 'Mode = 4 or 5' }
+
+'16.3':
+  2570: { page: 1429, kind: setting, in: heat-pump-performance-table, prints: 'Sys_thermo_ts = 5' }
+
 '16.5':
   2571: { page: 1443, kind: setting, in: [heat-pump-at-full-load.theta_aval, co2-heat-pump-performance-table], prints: 'θaval(h) = Teau(h), the temperature of the cold water that enters the exchanger of the machine' }
   2574: { page: 1446, kind: repeats, of: 1277, compare: identical }
@@ -441,6 +586,11 @@
   2840: { page: 1533, kind: used, of: 2632, compare: identical, in: hot-water-substation-of-a-dwelling.dT_s }
   2886: { page: 1541, kind: says, of: [2818, 925], compare: differs, in: pipes-to-the-hot-water-substations.phi_pertes_hvc_prim_e, reading: pipes-to-the-hot-water-substations.loss-outside-the-heated-volume }
 
+'16.10':
+  2893: { page: 1552, kind: start, in: loop-of-unglazed-collectors.theta_sortie_PAC_1, prints: 'Tsortie_pac(0) = Te(0)' }
+  2919: { page: 1567, kind: start, in: two-part-store-zones.theta_stock_1_before, prints: 'Stock tank, zones 1 to 4: T(h-2) = T(h-1) = T(h) = Tcons_ball (55 degC)' }
+  2920: { page: 1567, kind: start, in: two-part-store-zones.theta_strat_1_before, prints: 'Strategic tank, zones 1 to 4: T(h-2) = T(h-1) = T(h) = Tcons_ball (55 degC)' }
+
 '16.12':
   2941: { page: 1598, kind: renames, in: [heat-pump-at-full-load.theta_amont, ground-temperature-of-the-month.theta_b], prints: 'θamont_considere(h) = θb(j)' }
   2952: { page: 1601, kind: says, in: heat-pump-in-an-hour.regime, prints: 'Pfou_LR ≥ Pfou_LRcontmin: the compressor runs without stops (Fonc_compr = 1)' }
@@ -500,3 +650,9 @@
   3325: { page: 1799, kind: repeats, of: 1277, compare: names }
   3326: { page: 1801, kind: used, in: heat-pump-performance-table.Cnnav_COP, prints: 'Cnnav_COP(X; 15) = 1 + 0,02 × (15 − X)' }
   3327: { page: 1802, kind: used, in: heat-pump-performance-table.Cnnav_Pabs, prints: 'Cnnav_Pabs(X; 15) = 1 + 0,01 × (15 − X)' }
+
+'16.22':
+  3337: { page: 1824, kind: missing, prints: 'Qrest = Qreq - Qfou,ecs', note: 'Left out on purpose. The reading what-the-backup-must-give of water-heater-on-solar-panels tells why' }
+
+'16.24':
+  3385: { page: 1842, kind: start, in: refrigeration-tank-zones.theta_b1_before, prints: 'First hour, zones 1 to 4: Tz(h-1) = Tz(h) = Tcons_sto' }

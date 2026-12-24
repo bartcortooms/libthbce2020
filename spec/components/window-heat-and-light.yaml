@@ -1,6 +1,6 @@
 id: window-heat-and-light
 title: Heat and light through one window
-version: 0.1.4
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -168,7 +168,7 @@ equations:
   Tl_behind_2_diffused: { unit: '1', basis: 'The Tlid2 of Eq. 236, p. 244, named here. See the same reading.', is: Tlid2, meaning: the part of it that turns direct light into diffuse light }
   Tlii2: { unit: '1', eq: '230', page: 242, is: Tl_behind_2 - Tl_behind_2_diffused, meaning: 'the same for the second protection. It is 0: that protection diffuses all light (p. 244)' }
   share_2:
-    { unit: '1', eq: '235, 236, 237', page: 244, is: partGPM * (1 - R_part) * Rprot2 if second_protection == 'present' else 0,
+    { unit: '1', eq: '200, 235, 236, 237', page: '215, 244', is: partGPM * (1 - R_part) * Rprot2 if second_protection == 'present' else 0,
       meaning: 'share of the window behind the second protection, named here once' }
   share_bare:
     { unit: '1', eq: '231, 232, 233, 235, 236, 237', page: '243, 244',

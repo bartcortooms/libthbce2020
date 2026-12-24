@@ -1,6 +1,6 @@
 id: bbio-ventilation
 title: Ventilation of one group in the Bbio calculation
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -69,7 +69,7 @@ equations:
   q_m_spec_repris: { unit: kg/s, eq: '156', page: 155, is: rho_int * q_spec_repris / s_per_h, meaning: 'mass flow drawn out of the group, negative. See the reading dry-or-moist-air of zone-air-balance' }
   q_m_spec_souffle: { unit: kg/s, eq: '157', page: 155, is: rho_air_souffle * q_spec_souffle / s_per_h, meaning: mass flow blown into the group. See the same reading }
   q_m_souff_cond: { unit: kg/s, basis: 'Listed in Table 55, p. 323, without a formula. This is Eq. 157 with the flow of Eq. 431', is: rho_air_souffle * q_souffle_cond / s_per_h, meaning: 'mass flow blown in, as the fan sees it. The table describes it as extracted air' }
-  H_vent: { unit: W/K, basis: 'Eq. 382, p. 325, with a mass flow in the place of the printed volume flow. See the reading flow-in-H_vent', is: q_m_souff_cond * C_pa * (1 - epsilon), meaning: heat that this ventilation takes from the group for each kelvin between inside and outside }
+  H_vent: { unit: W/K, eq: '382', page: 325, basis: 'With a mass flow in the place of the printed volume flow. See the reading flow-in-H_vent', is: q_m_souff_cond * C_pa * (1 - epsilon), meaning: heat that this ventilation takes from the group for each kelvin between inside and outside }
 
 outputs: [T_air_souffle, omega_air_souffle, q_m_spec_souffle, q_m_spec_repris, H_vent]
 

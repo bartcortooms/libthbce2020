@@ -1,6 +1,6 @@
 id: heat-pump-air-source-fans
 title: Fans that bring air to a heat pump through ducts
-version: 0.1.2
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -34,6 +34,8 @@ inputs:
 state:
   phi_rejet_gnr_previous:
     unit: W
+    eq: '1338'
+    page: 821
     per: generator
     from: [heat-pump-in-an-hour.phi_rejet, heat-moved-between-rooms.phi_rejet_ecart, gas-absorption-heat-pump-in-an-hour.phi_rejet, gas-engine-heat-pump-in-an-hour.phi_rejet, heat-pump-hot-water-before-heating.phi_rejet]
     take: all

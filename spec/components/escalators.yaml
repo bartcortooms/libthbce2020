@@ -1,6 +1,6 @@
 id: escalators
 title: Electricity of the escalators of a building in one hour, and the share of each zone
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -81,7 +81,7 @@ equations:
   Pesc_m: { unit: W, eq: '2311, 2312', page: 1314, is: P_vide_m + P_charge_m, meaning: power of the machines that go up }
   Pesc_d: { unit: W, eq: '2313, 2314', page: 1314, is: 'max(0, P_vide_d - P_charge_d)', meaning: 'power of the machines that go down. Electricity that would come back is lost. The limit of 0 holds for all these machines together' }
   ouvert: { unit: '1', basis: 'Page 1315: at rest means that nothing is carried for an hour. The name is ours', is: 1 if T_h > 0 else 0, meaning: '1 if somebody rides in this hour. Only zones with C = 1 count. See the reading when-closed' }
-  Pesc: { unit: W, eq: '2321, 2322, 2323', page: '1316, 1317', is: "Pesc_m + Pesc_d if ouvert == 1 else (Pstandby if ScVeille == 'yes' else Pstandby_defaut)", meaning: mean power of all escalators in this hour }
+  Pesc: { unit: W, eq: '2321, 2322, 2323, 2325', page: '1316, 1317', is: "Pesc_m + Pesc_d if ouvert == 1 else (Pstandby if ScVeille == 'yes' else Pstandby_defaut)", meaning: mean power of all escalators in this hour }
   Pesc_z: { unit: W, per: zone, eq: '2324', page: 1317, is: 'Pesc * C * NBV / BVNB', meaning: 'the part of the zone. The page shares the power of the closed hours in the same way' }
   W_cef_escalators: { unit: Wh, per: zone, basis: 'Table 318, p. 1312, lists the electricity of a zone in Wh, printed Cef_escalators. No equation gives it', is: Pesc_z * one_hour, meaning: electricity of the escalators in this hour for the zone }
 

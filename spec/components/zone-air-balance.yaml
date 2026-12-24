@@ -1,6 +1,6 @@
 id: zone-air-balance
 title: The pressure inside a zone and the air it drives through leaks and inlets
-version: 0.1.6
+version: 0.1.7
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -250,10 +250,10 @@ equations:
   q_v_def_sb: { unit: m**3/h, per: group, eq: '151', page: 153, is: 'leak(dP_sb, C_def_quarter)', meaning: 'volume that passes the leeward low leak' }
   q_v_def_sh: { unit: m**3/h, per: group, eq: '151', page: 153, is: 'leak(dP_sh, C_def_quarter)', meaning: 'volume that passes the leeward high leak' }
   q_v_def_t: { unit: m**3/h, per: group, eq: '151', page: 153, is: 'leak(dP_t, C_def_toit)', meaning: 'volume that passes the roof leak' }
-  q_v_EA_vb: { unit: m**3/s, per: group, basis: 'Table 26, with the function inlet', page: '147, 148, 150', is: '1 / 4 * inlet(dP_EA_vb, regulation, M, M_prime, dP_1, dP_2, r)', meaning: volume that passes the windward low inlets }
-  q_v_EA_vh: { unit: m**3/s, per: group, basis: 'Table 26, with the function inlet', page: '147, 148, 150', is: '1 / 4 * inlet(dP_EA_vh, regulation, M, M_prime, dP_1, dP_2, r)', meaning: volume that passes the windward high inlets }
-  q_v_EA_sb: { unit: m**3/s, per: group, basis: 'Table 26, with the function inlet', page: '147, 148, 150', is: '1 / 4 * inlet(dP_EA_sb, regulation, M, M_prime, dP_1, dP_2, r)', meaning: volume that passes the leeward low inlets }
-  q_v_EA_sh: { unit: m**3/s, per: group, basis: 'Table 26, with the function inlet', page: '147, 148, 150', is: '1 / 4 * inlet(dP_EA_sh, regulation, M, M_prime, dP_1, dP_2, r)', meaning: volume that passes the leeward high inlets }
+  q_v_EA_vb: { unit: m**3/s, per: group, eq: '17, 147 to 149', basis: 'Table 26, with the function inlet', page: '147, 148, 150', is: '1 / 4 * inlet(dP_EA_vb, regulation, M, M_prime, dP_1, dP_2, r)', meaning: volume that passes the windward low inlets }
+  q_v_EA_vh: { unit: m**3/s, per: group, eq: '17, 147 to 149', basis: 'Table 26, with the function inlet', page: '147, 148, 150', is: '1 / 4 * inlet(dP_EA_vh, regulation, M, M_prime, dP_1, dP_2, r)', meaning: volume that passes the windward high inlets }
+  q_v_EA_sb: { unit: m**3/s, per: group, eq: '17, 147 to 149', basis: 'Table 26, with the function inlet', page: '147, 148, 150', is: '1 / 4 * inlet(dP_EA_sb, regulation, M, M_prime, dP_1, dP_2, r)', meaning: volume that passes the leeward low inlets }
+  q_v_EA_sh: { unit: m**3/s, per: group, eq: '17, 147 to 149', basis: 'Table 26, with the function inlet', page: '147, 148, 150', is: '1 / 4 * inlet(dP_EA_sh, regulation, M, M_prime, dP_1, dP_2, r)', meaning: volume that passes the leeward high inlets }
   q_m_def_vb: { unit: kg/s, per: group, eq: '161', page: 156, is: 'rho_of(dP_vb, rho_ext_m, rho_int_m) * (q_v_def_vb / s_per_h)', meaning: mass that passes the windward low leak }
   q_m_def_vh: { unit: kg/s, per: group, eq: '161', page: 156, is: 'rho_of(dP_vh, rho_ext_m, rho_int_m) * (q_v_def_vh / s_per_h)', meaning: mass that passes the windward high leak }
   q_m_def_sb: { unit: kg/s, per: group, eq: '161', page: 156, is: 'rho_of(dP_sb, rho_ext_m, rho_int_m) * (q_v_def_sb / s_per_h)', meaning: mass that passes the leeward low leak }
@@ -295,10 +295,10 @@ equations:
     { unit: W/K, eq: '34', page: 156, is: 'sum_over(group, C_pa * q_m_def)',
       meaning: 'heat carried by the air through the leaks of the zone, per kelvin. See the reading flow-in-H_v_def. Eq. 2407 (p. 1362) reports its mean over January and February as the loss through the leaks' }
   Q_v_def_entr:
-    { unit: m**3/h, per: group, basis: '§5.6.3.10.1, no number', page: 160, is: 'max(q_v_def_vb, 0) + max(q_v_def_sb, 0) + max(q_v_def_vh, 0) + max(q_v_def_sh, 0) + max(q_v_def_t, 0)',
+    { unit: m**3/h, per: group, eq: '23', basis: '§5.6.3.10.1, no number', page: '153, 160', is: 'max(q_v_def_vb, 0) + max(q_v_def_sb, 0) + max(q_v_def_vh, 0) + max(q_v_def_sh, 0) + max(q_v_def_t, 0)',
       meaning: 'volume that enters through the leaks' }
   Q_v_def_sort:
-    { unit: m**3/h, per: group, basis: '§5.6.3.10.1, no number', page: 160, is: 'min(q_v_def_vb, 0) + min(q_v_def_sb, 0) + min(q_v_def_vh, 0) + min(q_v_def_sh, 0) + min(q_v_def_t, 0)',
+    { unit: m**3/h, per: group, eq: '23', basis: '§5.6.3.10.1, no number', page: '153, 160', is: 'min(q_v_def_vb, 0) + min(q_v_def_sb, 0) + min(q_v_def_vh, 0) + min(q_v_def_sh, 0) + min(q_v_def_t, 0)',
       meaning: 'volume that leaves through the leaks, negative' }
   Q_v_EA_entr:
     { unit: m**3/h, per: group, basis: '§5.6.3.10.2, no number', page: 160, is: 's_per_h * (max(q_v_EA_vb, 0) + max(q_v_EA_sb, 0) + max(q_v_EA_vh, 0) + max(q_v_EA_sh, 0))',

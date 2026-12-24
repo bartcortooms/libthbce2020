@@ -1,6 +1,6 @@
 id: occupancy-for-shutters
 title: Whether an empty zone counts as empty by day or by night
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -42,6 +42,8 @@ equations:
   p_a_occ_gpm: { unit: '1', eq: '50', page: 62, is: 1 if p_a_occ == 1 else -1, meaning: '1 in a week in which the zone is used, −1 in holidays' }
   p_s_occ_gpm:
     unit: '1'
+    eq: '51, 52'
+    page: 62
     basis: >
       Eqs. 51 and 52, p. 62. Eq. 51 gives 1 to an occupied hour and −1 to an empty one. Eq. 52 is a program of three nested loops that puts 0 in the place of −1
       from h_deb to h_fin. For an empty hour the loops do that exactly when the absence to which it belongs starts in hour 7 or later and ends in hour 22 or earlier, which is written here for one hour. No page
