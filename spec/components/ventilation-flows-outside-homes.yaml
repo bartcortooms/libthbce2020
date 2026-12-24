@@ -78,7 +78,7 @@ inputs:
   A_cond_projet: { unit: m**2, from: ducts-for-extra-ventilation.A_cond, run: same, meaning: 'outer area of all ducts on this side. Used with 0 only. The project gives it, except in a building with stronger ventilation against heat: there it is the area from the component named here, in every hour. The name is ours' }
   Ratfuitevc_projet: { unit: '1', meaning: 'share of these ducts inside the heated volume, 0 to 1. Used with 0 only. The name is ours' }
   I_vent: { unit: '1', from: zone-schedules, meaning: '1 in an hour in which the zone counts as occupied for ventilation, otherwise 0 (p. 331). It can lie between. See the reading partly-occupied' }
-  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. 0 in a building without this function' }
+  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. If the project ties it to a ground water loop (Type_Surventilation_PH = 1, p. 347), also 1 while the pump of that loop runs outside the heating season, see stronger-ventilation-with-the-pump of ground-water-loop. 0 in a building without this function' }
   q_rafnoc: { unit: m**3/h, from: ducts-for-extra-ventilation, run: same, meaning: 'flow of all terminals of this side while that function runs, without leaks: negative for the outlets, positive for the inlets (Eqs. 758 and 759, p. 465). 0 without the function' }
 
 state:

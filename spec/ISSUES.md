@@ -13971,7 +13971,7 @@ Status: No official answer known. The electricity is the same as long as the pow
 
 [Electric heating assumed for a home that is delivered without heating](components/default-heating-of-a-home.yaml), `enough-power` · The remark in bold on p. 1003, with Eqs. 1669 and 1670, p. 1015
 
-- `calculate-with-it` **(chosen)**: Calculate with it. Heat that is missing is asked again in the next hour, and generation-totals counts those hours.
+- `calculate-with-it` **(chosen)**: Calculate with it. Heat that is missing is asked again in the next hour, and generation-totals counts those hours, except while the heating restarts after an absence.
 - `refuse-it`: Refuse a power that does not meet article R. 171-11 of the code de la construction et de l'habitation. That needs a calculation of the heat losses, which neither the chapter nor this specification has.
 
 Status: No official answer known. Whoever enters the power answers for it.
@@ -28697,7 +28697,7 @@ Status: Pages 1163 and 1190 settle it.
 
 [What a storage tank gave, used and lost](components/tank-totals.yaml), `pumps-and-fans-at-the-source` · Eq. 1960, p. 1163, and its first note, against §8.17.3.8, p. 687
 
-- `in-the-generation` **(chosen)**: Yes, but not here. generation-totals adds it.
+- `in-the-generation` **(chosen)**: Yes, but not here. generation-totals adds it. Only the pump to the collectors of a solar heat pump is here, in Q_elec.
 - `nowhere`: No. Eq. 1960 replaces what the machine hands over and does not name it. Pass 0 for W_aux_am_gnr to generation-totals.
 
 In 2012: Page 670 has the same step for every machine with a source, and Eq. 1516 (p. 1008) does not name this electricity either.

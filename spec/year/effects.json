@@ -104,7 +104,7 @@
   "gas-engine-heat-pump-in-an-hour": "0.1.1",
   "gas-engine-heat-pump-part-load-data": "0.1.1",
   "gas-engine-heat-pump-power-tables": "0.1.2",
-  "gas-radiator": "0.1.4",
+  "gas-radiator": "0.1.5",
   "gas-water-heater": "0.1.4",
   "generation-control": "0.2.11",
   "generation-totals": "0.1.12",

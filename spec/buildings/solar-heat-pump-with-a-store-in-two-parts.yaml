@@ -50,7 +50,7 @@ has_none:
   - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
   - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
   - { components: [exchanger-for-cooling-with-the-ground], page: '963', because: 'no exchanger here takes cold from the ground or from ground water beside a machine' }
-  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity, waste-water-heat-pump-pump], page: '1558, 1559, 1575, 1576', because: 'The source is a loop of solar collectors, not outdoor air, ground water, waste water or a tower. Its pumps count with the solar heat pump: see the readings electricity-of-the-pumps of solar-heat-pump-in-an-hour and pump-of-the-collectors' }
+  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity, waste-water-heat-pump-pump], page: '1558, 1559, 1575, 1576', because: 'The source is a loop of solar collectors, not outdoor air, ground water, waste water or a tower. Its pumps count with the store, in W_aux_pro of two-part-store-totals: see the reading pump-of-the-collectors there' }
 left_out:
   - { components: [pumps-of-cooling-with-the-ground], page: '971, 986', because: 'Only the hot water is described. How the rooms are heated or cooled is left out. If the ground cooled them without a machine, its pumps would use electricity on top' }
   - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'whether the building has a lift or an escalator is not described. Its electricity would come on top' }

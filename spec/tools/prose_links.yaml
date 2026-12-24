@@ -66,10 +66,12 @@ comes-from:
   unheated-space-factor.H_iu: 'Calculated once, with open shutters. The other result changes from hour to hour'
 
 untaken:
+  - reason: 'They say what the works on an existing building are, and which list of p. 70 has them. is_extension is made from genre'
+    results:
+      extension-of-a-building: [genre, liste]
   - reason: 'They say which homes are one building and what kind it is, before the calculation starts. A person puts them together, and how_to_use says how'
     results:
       contact-between-dwellings: [A_verticale, A_horizontale, accoles, superposes, meme_batiment]
-      extension-of-a-building: [genre, liste]
       kind-of-residential-building: [genre]
   - reason: 'Another result of the same component is made from it, and that one is taken or is final. It is an output so that a reader can follow the figure'
     inside: yes   # checked: another equation of the same component uses it

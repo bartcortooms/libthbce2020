@@ -173,7 +173,7 @@ expected:
 - input: tank-totals@tank.W_aux_pro
   from: without-effect
   page: '1163, 1472'
-  because: 'Eq. 2602 gives the power at rest a second time. By the reading power-at-rest-of-a-heat-pump of tank-totals it is not added to Q_cons, which contains it'
+  because: 'Eq. 2602 gives the power at rest a second time. By the reading power-at-rest-of-a-heat-pump of tank-totals it is not added to Q_cons. In the season the run for heating counts it, otherwise Q_cons contains it'
 - input: heat-pump-hot-water-before-heating@pump/hot-water.Q_req
   from: exchanger-of-a-tank-heater@pump/base.Q_req
   page: 1149

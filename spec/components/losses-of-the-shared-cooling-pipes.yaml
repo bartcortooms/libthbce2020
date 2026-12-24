@@ -15,7 +15,7 @@ summary: >
   This component gives both for one hour. The cooler must supply what the groups ask for plus these losses. It also says which part of the pump's electricity counts for each group.
 how_often: { is: hour, page: 609 }
 how_to_use: >
-  Run it once per hour for each shared network with water that cools, after cooling-pipes-between-groups, which gives its temperature and flow. Its Q_sys_fr then takes the place of Q_sys_fr of cooling-pipes-between-groups, which has no losses in it.
+  Run it once per hour for each shared network with water that cools, after cooling-pipes-between-groups, which gives its temperature and flow. Its Q_sys_fr then takes the place of Q_sys_fr of cooling-pipes-between-groups, which has the losses of the pipes in the groups and not those of the shared pipes.
   Without shared pipes it can be left out. With lengths of 0 and the pump none it changes nothing. Do not run it for coolers that cool the air directly. Such a network has no losses and no pump (Eqs. 919 and 920, p. 607).
   Demand and losses of cold are negative. Electricity, flows and factors are positive.
   phi_pertes_vc_dp and phi_aux_vc_dp go to recovered-losses. W_aux_dp goes to energy-use-of-a-zone-or-building: for a group its own elements, for the building all of them.
