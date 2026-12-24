@@ -15,6 +15,7 @@ import {
   nearest,
   pullWall,
   setLength,
+  setThick,
   sound,
   walked
 } from '../examples/studio/plan-house.ts'
@@ -36,7 +37,7 @@ const copy = plan => ({
 })
 const behind = own => planBehind(describedBy({ own: write(own) }))
 const lengths = plan => plan.pts.map((_, i) => lengthOf(plan, i))
-const room = { ceiling: 2.5, pitch: 45, knee: 1 }
+const room = { ceiling: 2.5, pitch: 45, knee: 1, thick: 0.35 }
 const glassOf = own => describedBy({ own: write(own) }).surfaces.windowsM2
 const legs = (...list) => list.map(([way, length]) => ({ way, length }))
 /** An L of 12 × 9.50 m without a corner of 3.60 × 3.20 m: 114 − 11.52 m² outside. */
@@ -397,6 +398,66 @@ describe('An upper floor smaller than the ground floor', () => {
       between(8.6 / (2 * (11.3 + 4.3)))
     )
     expect(of('e1200.n900.w1200.s900_c1-200-600-350', { storeys: 'one' }).garageEdge).toBe(0.05)
+  })
+})
+
+describe('The thickness of the outer walls', () => {
+  const thick = (plan, cm) => ({ plan: plan.replace(/^[^_]+/, '$&_w' + cm) }),
+    house = 'e1200k.n900k.w1200k.s900k_gw0-300-120-140-90.w1-300-120-125-90',
+    of = own => describedBy({ own: write(own) })
+  it('is 35 cm until somebody says so, and then goes into the text of the plan', () => {
+    expect(of({ plan: house }).shape.wallThicknessM).toBe(0.35)
+    expect(planText(readPlan(house))).toBe(house)
+    const { plan } = thick(house, 28)
+    expect(readPlan(plan).thick).toBe(0.28)
+    expect(planText(readPlan(plan))).toBe(plan)
+    for (const wrong of ['w14', 'w61', 'w2', 'w028', 'w28_w28'])
+      expect(() => readPlan(house.replace('_', '_' + wrong + '_'))).toThrow()
+  })
+  it('stays with a plain rectangle, which the questions alone would lose', () => {
+    const plan = behind({ width: 12, depth: 9 })
+    setThick(plan, 0.28)
+    const own = withPlan({ width: 12, depth: 9 }, plan)
+    expect(own.plan).toMatch('_w28')
+    expect(of(own).shape.wallThicknessM).toBe(0.28)
+    expect(planBehind(of(withoutPlan(own))).thick).toBeUndefined()
+  })
+  it('has limits, and says them', () => {
+    const plan = behind({})
+    for (const wrong of [0.14, 0.61, 28]) expect(() => setThick(plan, wrong)).toThrow(/15 à 60 cm/)
+  })
+  it('takes its room from the inside, and leaves the insulation as assumed', () => {
+    const [usual, thin] = [of({ plan: house }), of(thick(house, 20))]
+    expect(usual.surfaces.footprintM2).toBeCloseTo(11.3 * 8.3, 6)
+    expect(thin.surfaces.footprintM2).toBeCloseTo(11.6 * 8.6, 6)
+    const of20 = declare(describedInputs(thick(house, 20))).envelope,
+      of35 = declare(describedInputs({ plan: house })).envelope
+    // The door and the boxes are shared out over a little more wall. Without them the wall is the same.
+    expect(of20.wall.source.split(' averaged')[0]).toBe(of35.wall.source.split(' averaged')[0])
+    expect(of20.wall.uValue).toBeCloseTo(of35.wall.uValue, 2)
+    expect(of20.slab.effectiveFloorResistance).toBe(of35.slab.effectiveFloorResistance)
+    expect([of20.slab.wallThickness, of35.slab.wallThickness]).toEqual([0.2, 0.35])
+  })
+  it('shades the windows more in a thicker wall', () => {
+    const solar = cm => {
+      const { windowTypes } = declare(describedInputs(thick(house, cm))).envelope
+      return Object.values(windowTypes)[0].assembledSolarFactors.c.sw1
+    }
+    expect(solar(20)).toBeGreaterThan(solar(35))
+    expect(solar(15)).toBeGreaterThan(solar(20))
+    // The glazing stays 20 cm in, at the insulation.
+    expect(solar(60)).toBe(solar(35))
+  })
+  it('is that of the upper floor too, which steps back by more', () => {
+    const plan = readPlan('e1200k.n900k.w1200k.s900k_w55_u0-0.e700k.n900.w700.s900')
+    expect(plan.upper.thick).toBe(0.55)
+    expect(upperTrouble(plan)).toBeUndefined()
+    const near = readPlan('e1200.n900.w1200.s900_w55_u0-0.e1150.n900.w1150.s900')
+    expect(upperTrouble(near)).toMatch('0,60 m')
+  })
+  it('is where a slope begins, for a window in it', () => {
+    const roof = { kind: 'roof', w: 0.78, h: 0.98, sill: 1.3 }
+    expect(inRoof(roof, { ...room, thick: 0.2 }).from).toBeCloseTo(inRoof(roof, room).from - 0.15, 9)
   })
 })
 

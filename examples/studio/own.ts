@@ -15,7 +15,7 @@ import {
   measuresOf,
   Refused,
   sideOf,
-  wallM
+  thickOf
 } from './plan-house.ts'
 import { coveredBy, garageFacts, garageTrouble } from './plan-garage.ts'
 import { inRoof, trouble } from './plan-openings.ts'
@@ -362,7 +362,7 @@ function storeysOf(answers: Plan & Pick<Answers, 'storeys'>, drawn: DrawnPlan | 
 }
 
 /** Habitable area of each level, in proportion of its floor under 1.80 m or more. */
-function floorsOf(plan: Plan & Pick<Answers, 'storeys' | 'pitch'>, upper?: Floor) {
+function floorsOf(plan: Plan & Pick<Answers, 'storeys' | 'pitch'>, wallM: number, upper?: Floor) {
   const { width, depth, corner, cutWidth, cutDepth, storeys, pitch } = plan,
     [w, d] = [width - 2 * wallM, depth - 2 * wallM],
     floor = w * d - (corner === 'none' ? 0 : cutWidth * cutDepth)
@@ -403,7 +403,7 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
     { storeys } = lengths,
     pitch = own.pitch ?? (storeys === 'slopes' ? 45 : 35),
     plan = { ...lengths, pitch },
-    inside = floorsOf(plan, upperOf(lengths, drawn)),
+    inside = floorsOf(plan, thickOf(drawn), upperOf(lengths, drawn)),
     most = total(inside),
     area = Math.min(own.area ?? Math.round(most * kept), Math.floor(most)),
     { rooms = Math.min(7, Math.max(2, Math.round(area / 25) + 1)) } = own
@@ -454,7 +454,10 @@ function assume(own: Own, drawn: DrawnPlan | undefined): Answers {
 /** What the plan holds for each storey of a house. */
 export const levelsOf = ({ storeys }: Pick<Answers, 'storeys'>): Level[] =>
   storeys === 'one' ? ['ground'] : ['ground', storeys]
-export const roomFor = ({ ceiling, pitch }: Pick<Answers, 'ceiling' | 'pitch'>) => ({ ceiling, pitch, knee: kneeM })
+export const roomFor = (
+  { ceiling, pitch }: Pick<Answers, 'ceiling' | 'pitch'>,
+  plan: Pick<Floor, 'thick'> | undefined
+) => ({ ceiling, pitch, knee: kneeM, thick: thickOf(plan) })
 /** What each side runs along: the depth of the house beside it, and its width in front and behind. */
 const alongDepth = (name: SideName) => name === 'left' || name === 'right'
 /**
@@ -467,7 +470,7 @@ export function joinedSpan(answers: Answers, name: SideName, corners: readonly X
   return alongDepth(name) ? [y0 - shift, y1 - shift] : [x0 - shift, x1 - shift]
 }
 /** How much of an outer wall, from one place to another along its side, has rooms with that house behind them. */
-function touching(answers: Answers, name: SideName, corners: readonly XY[], ends: readonly number[]) {
+function touching(answers: Answers, name: SideName, corners: readonly XY[], ends: readonly number[], wallM: number) {
   const [from, to] = joinedSpan(answers, name, corners)
   return Math.min(to, Math.max(...ends) - wallM) - Math.max(from, Math.min(...ends) + wallM)
 }
@@ -478,7 +481,7 @@ export function isJoined(answers: Answers, plan: DrawnPlan, i: number, floor: Fl
   return (
     answers[`${name}Beside`] === 'joined' &&
     Math.abs(backOf(plan, floor, i)) < 0.005 &&
-    touching(answers, name, plan.pts, at) > 0.005
+    touching(answers, name, plan.pts, at, thickOf(plan)) > 0.005
   )
 }
 /** The openings of the plan that this house has. The others wait for a storey, or for a wall that is joined for a while. */
@@ -497,7 +500,7 @@ function checkPlan(plan: DrawnPlan, answers: Answers) {
   if (upperOf(answers, plan)) refuse(upperTrouble(plan))
   refuse(garageTrouble(plan, i => isJoined(answers, plan, i), answers.ceiling, answers.storeys !== 'one'))
   for (const { floor, opening } of standing(plan, answers)) {
-    const why = trouble(floor, opening, roomFor(answers))
+    const why = trouble(floor, opening, roomFor(answers, plan))
     if (why)
       refuse(
         `${kindName(opening.kind)}, ${spotName(floor, indexOf(floor, opening.wall), opening.kind).toLowerCase()}. ${why}`
@@ -519,7 +522,8 @@ const asWindow = (floor: Floor, up: boolean, { id, wall, kind, at, w, h, sill }:
 /** A window in a slope of the roof, along the slope from the inside of the wall below it. */
 const asRoofWindow = (floor: Floor, opening: Opening, answers: Answers): ShapeRoofWindow => {
   const { id, wall, at, w, h } = opening,
-    angle = (answers.pitch * Math.PI) / 180
+    angle = (answers.pitch * Math.PI) / 180,
+    room = roomFor(answers, floor)
   return {
     ...{
       id: 'roof-' + id,
@@ -529,7 +533,7 @@ const asRoofWindow = (floor: Floor, opening: Opening, answers: Answers): ShapeRo
       widthM: w,
       heightM: h
     },
-    upM: Math.max(0, (inRoof(opening, roomFor(answers)).from - wallM) / Math.cos(angle))
+    upM: Math.max(0, (inRoof(opening, room).from - room.thick) / Math.cos(angle))
   }
 }
 interface Settled {
@@ -654,6 +658,7 @@ function besideGarage(from: number, to: number, covered: [number, number] | unde
 }
 function wallsOf(answers: Answers, [ground, upper = ground]: [Storey, Storey?], drawn: DrawnPlan | undefined): Wall[] {
   const { storeys, width, depth, pitch } = answers,
+    wallM = thickOf(drawn),
     list: Wall[] = []
   for (const level of storeys === 'one' ? [0] : [0, 1]) {
     const { sides } = level ? upper : ground
@@ -735,7 +740,7 @@ function windowsOf(answers: Answers, storeys = storeysOf(answers, undefined), dr
 }
 
 /** What stands beside the walls of a storey. */
-const besidesOf = (answers: Answers, { sides, outline }: Storey, corners: readonly XY[]): ShapeSide[] =>
+const besidesOf = (answers: Answers, { sides, outline }: Storey, corners: readonly XY[], wallM: number): ShapeSide[] =>
   sides.map(({ id, name, back, length }, i) => {
     const beside = answers[`${name}Beside`],
       away = beside === 'joined' ? 0 : answers[`${name}Away`]
@@ -745,7 +750,8 @@ const besidesOf = (answers: Answers, { sides, outline }: Storey, corners: readon
       const [from, to] = joinedSpan(answers, name, corners),
         way = directions[name][0] + directions[name][1],
         start = alongDepth(name) ? outline[i].yM : outline[i].xM
-      if (touching(answers, name, corners, [start, start + way * length]) <= 0.005) return { id, beyond: 'OUTSIDE' }
+      if (touching(answers, name, corners, [start, start + way * length], wallM) <= 0.005)
+        return { id, beyond: 'OUTSIDE' }
       return {
         id,
         beyond: 'HEATED_NEIGHBOUR',
@@ -787,8 +793,9 @@ export function shapeOf(
   { plan, lower, roofWindows = [] }: Partial<Pick<Settled, 'plan' | 'lower' | 'roofWindows'>> = {}
 ): HouseShape {
   const [ground, upper] = storeysOf(answers, plan),
+    wallM = thickOf(plan),
     { storeys, ceiling, area, rooms } = answers,
-    floors = floorsOf(answers, upperOf(answers, plan)),
+    floors = floorsOf(answers, wallM, upperOf(answers, plan)),
     byFloor = roomsBy(rooms, floors.length),
     garage = plan?.garage && garageOf(answers, plan),
     corners = ground.outline.map(({ xM, yM }): XY => [xM, yM])
@@ -797,13 +804,13 @@ export function shapeOf(
     habitableM2: (area * floor) / total(floors),
     mainRooms: byFloor[i],
     openings: openings[i],
-    ...(i && upper ? { outline: upper.outline, sides: besidesOf(answers, upper, corners) } : {})
+    ...(i && upper ? { outline: upper.outline, sides: besidesOf(answers, upper, corners, wallM) } : {})
   }))
   return {
     outline: ground.outline,
     rotationClockwiseDegrees: answers.front,
     wallThicknessM: wallM,
-    sides: besidesOf(answers, ground, corners),
+    sides: besidesOf(answers, ground, corners, wallM),
     levels: levels as HouseShape['levels'],
     ...(levels.length > 1 ? { intermediateFloorM: floorM } : {}),
     roof: roofOf(answers, roofWindows),

@@ -5,10 +5,11 @@
 // slopes, and an opening is its kind (`r` lies in the slope over its wall), its wall, its place, width, height and sill.
 // `~` marks one that is assumed.
 // Between the walls and the openings stand, where the plan has them:
+//   w28                          how thick the outer walls are, where somebody said so. They are assumed otherwise
 //   u0-300.e700.n600.w700.s600   a smaller upper floor, from its first corner. The openings of `t` are then on its walls
 //   ra.h110.u110                 the roof beside it: f(lat) or a(ttic), its rise, and its U in thousandths
 //   c1-50-600-350.h250.f.n~      the garage: its wall, place, width, depth, height, f(lat) or s(loped), i(nsulated) or n(ot)
-import { along, areaOf, boxOf, cm, floorOf, lengthOf, levels, openingsOf, sound } from './plan-house.ts'
+import { along, areaOf, boxOf, cm, floorOf, lengthOf, levels, openingsOf, sound, thickFits } from './plan-house.ts'
 import { garageFits } from './plan-garage.ts'
 import { leastUpperM2 } from './plan-upper.ts'
 import type { Floor, Garage, Level, LowerRoof, Opening, OpeningKind, Plan, XY } from './plan-house.ts'
@@ -64,6 +65,7 @@ export function planText(plan: Plan): string {
         .join('.')
   return [
     ground.text,
+    ...(plan.thick === undefined ? [] : ['w' + whole(plan.thick)]),
     ...(above ? [`u${whole(above.first[0] - x0)}-${whole(above.first[1] - y0)}.${above.text}`] : []),
     ...(above && lower && (lower.kind ?? lower.rise ?? lower.u) ? [lowerText(lower)] : []),
     ...(garage ? [garageText(garage, ground.spots.get(garage.wall)!)] : []),
@@ -103,6 +105,11 @@ function readRound(text: string, [x0, y0]: XY): Floor {
   return floor
 }
 const metric = (digits: string) => Number(digits) / 100
+function readThick(text: string) {
+  const [, digits] = /^w(\d\d)$/.exec(text) ?? []
+  check(digits && thickFits(metric(digits)))
+  return metric(digits)
+}
 function readUpper(text: string): Floor {
   const [, x, y, legs] = /^u(\d{1,4})-(\d{1,4})\.(.+)$/.exec(text) ?? []
   check(legs)
@@ -145,7 +152,11 @@ export function readPlan(text: string): Plan {
     if (!level) {
       // Each once, and before the openings.
       check(!plan.placed.length)
-      if (section[0] === 'u' && !plan.upper) plan.upper = readUpper(section)
+      if (section[0] === 'w' && plan.thick === undefined) {
+        plan.thick = readThick(section)
+        sound(plan)
+      } else if (section[0] === 'u' && !plan.upper)
+        plan.upper = { ...readUpper(section), ...(plan.thick === undefined ? {} : { thick: plan.thick }) }
       else if (section[0] === 'r' && plan.upper && !plan.lower) plan.lower = readLower(section)
       else {
         check(section[0] === 'c' && !plan.garage)

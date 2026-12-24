@@ -1,0 +1,491 @@
+// Reading a house drawn in Sweet Home 3D. Every home here is written by hand after the DTD of the program: none is a real one.
+import { Buffer } from 'node:buffer'
+import { deflateRawSync } from 'node:zlib'
+import { afterAll, describe, expect, it, vi } from 'vitest'
+import { setLanguage } from '../examples/studio/i18n.ts'
+import { areaOf, indexOf, sideOf } from '../examples/studio/plan-house.ts'
+import { importSweetHome3D, planOfHome } from '../examples/studio/plan-import.ts'
+import { readHome } from '../examples/studio/plan-import-home.ts'
+import { homeXmlOf, most } from '../examples/studio/plan-import-zip.ts'
+import { planText, readPlan } from '../examples/studio/plan-text.ts'
+
+// ---- A home in centimetres, y down, as the program writes it
+const attributes = values =>
+  Object.entries(values)
+    .map(([name, value]) => ` ${name}='${value}'`)
+    .join('')
+const tag = (name, values, inside = '') => `<${name}${attributes(values)}>${inside}</${name}>`
+const wall = (xStart, yStart, xEnd, yEnd, more = {}) =>
+  tag('wall', { id: 'w', xStart, yStart, xEnd, yEnd, height: 250, thickness: 20, ...more })
+/** Walls from point to point, back to the first. */
+const ring = (points, more) => points.map(([x, y], i) => wall(x, y, ...points[(i + 1) % points.length], more)).join('')
+const room = (name, points, more = {}) =>
+  tag('room', { name, ...more }, points.map(([x, y]) => `<point x='${x}' y='${y}'/>`).join(''))
+const opening = (name, x, y, width, height, elevation, more = {}) =>
+  tag('doorOrWindow', { name, x, y, width, depth: 20, height, elevation, ...more })
+const home = (inside, more = {}) =>
+  `<?xml version='1.0'?>\n${tag('home', { version: 7400, name: 'a.sh3d', wallHeight: 250, ...more }, inside)}`
+const compass = degrees => tag('compass', { x: 0, y: 0, diameter: 100, northDirection: (degrees * Math.PI) / 180 })
+/** 10 by 8 m outside: centre lines of walls of 20 cm. */
+const box = [
+  [10, 10],
+  [990, 10],
+  [990, 790],
+  [10, 790]
+]
+/** French puts spaces that do not break a line before its signs. */
+const plain = text => text.replace(/[\u00a0\u202f]/g, ' ')
+const said = result => plain([...result.read, ...result.simplified, ...result.unused, ...result.ask].join('\n'))
+const refusal = xml => {
+  try {
+    planOfHome(xml)
+  } catch (error) {
+    expect(error.constructor.name).toBe('Refused')
+    return plain(error.message)
+  }
+  throw new Error('It was not refused.')
+}
+
+// ---- A zip
+function zip(entries, { count } = {}) {
+  const parts = [],
+    directory = []
+  let at = 0
+  for (const [name, text, { packed = true, method = packed ? 8 : 0, stated } = {}] of entries) {
+    const raw = Buffer.from(text),
+      data = packed ? deflateRawSync(raw) : raw,
+      title = Buffer.from(name),
+      local = Buffer.alloc(30),
+      central = Buffer.alloc(46)
+    local.writeUInt32LE(0x04034b50, 0)
+    local.writeUInt16LE(method, 8)
+    local.writeUInt16LE(title.length, 26)
+    central.writeUInt32LE(0x02014b50, 0)
+    central.writeUInt16LE(method, 10)
+    central.writeUInt32LE(data.length, 20)
+    central.writeUInt32LE(stated ?? raw.length, 24)
+    central.writeUInt16LE(title.length, 28)
+    central.writeUInt32LE(at, 42)
+    parts.push(local, title, data)
+    directory.push(central, title)
+    at += 30 + title.length + data.length
+  }
+  const end = Buffer.alloc(22),
+    size = directory.reduce((sum, part) => sum + part.length, 0)
+  end.writeUInt32LE(0x06054b50, 0)
+  end.writeUInt16LE(count ?? entries.length, 10)
+  end.writeUInt32LE(size, 12)
+  end.writeUInt32LE(at, 16)
+  return new Uint8Array(Buffer.concat([...parts, ...directory, end]))
+}
+
+describe('the file', () => {
+  const xml = home(ring(box))
+  it('opens Home.xml, packed or not', async () => {
+    for (const packed of [true, false])
+      expect(await homeXmlOf(zip([['Home', 'java'], ['0', 'x'], ['Home.xml', xml, { packed }]]))).toBe(xml) // prettier-ignore
+    expect(areaOf((await importSweetHome3D(zip([['Home.xml', xml]]))).plan.pts)).toBe(80)
+  })
+  it('refuses a file with only the serialised entry, and says what to do', async () => {
+    await expect(homeXmlOf(zip([['Home', 'java']]))).rejects.toThrow(/5\.3.*enregistrez/)
+  })
+  it('refuses what is no such file', async () => {
+    const good = zip([['Home.xml', xml]])
+    for (const bytes of [
+      new Uint8Array(0),
+      new Uint8Array(500),
+      zip([['other', 'x']]),
+      zip([['Home.xml', xml], ['Home.xml', '<home/>']]), // prettier-ignore
+      zip([['Home.xml', xml, { method: 12 }]]),
+      zip([['Home.xml', xml, { packed: false, method: 8 }]]),
+      zip([['Home.xml', xml]], { count: 9 }),
+      good.slice(40),
+      Uint8Array.from(good, (byte, i) => (i > 40 && i < 90 ? 255 - byte : byte))
+    ])
+      await expect(homeXmlOf(bytes)).rejects.toThrow('ne se lit pas')
+  })
+  it('counts what it unpacks, whatever the file states', async () => {
+    const bomb = zip([['Home.xml', ' '.repeat(2e6), { stated: 10 }]])
+    await expect(homeXmlOf(bomb, { ...most, xml: 1e6 })).rejects.toThrow('trop grand')
+    await expect(homeXmlOf(zip([['Home.xml', xml]]), { ...most, file: 50 })).rejects.toThrow('trop grand')
+    await expect(homeXmlOf(zip([['Home.xml', xml]], { count: 20_000 }))).rejects.toThrow('trop grand')
+  })
+  it('takes no document type, no entities and no nonsense', () => {
+    for (const text of [
+      '',
+      'hello',
+      '<home',
+      '<house/>',
+      `<!DOCTYPE home [<!ENTITY a SYSTEM 'file:///etc/passwd'>]>${tag('home', {}, ring(box))}`
+    ])
+      expect(refusal(text)).toMatch('ne se lit pas')
+    expect(refusal(home(''))).toMatch('pas de murs')
+    expect(refusal(home(ring(box).repeat(400)))).toMatch('trop de murs')
+  })
+  it('counts elements without usable measures, and reads the rest', () => {
+    const odd = [
+        wall('NaN', 0, 1, 1),
+        wall(0, 0, 1e30, 0),
+        wall(0, 0, 100, 0, { thickness: -5 }),
+        wall(5, 5, 5, 5),
+        wall(0, 0, 100, 0, { level: 'nowhere' }),
+        opening('Door', 0, 0, 0, 200, 0),
+        `<room><point x='1' y='z'/></room>`
+      ].join(''),
+      result = planOfHome(home(ring(box) + odd))
+    expect(areaOf(result.plan.pts)).toBe(80)
+    expect(said(result)).toMatch('7 éléments illisibles')
+  })
+  it('survives groups in groups without end', () => {
+    const deep = '<furnitureGroup>'.repeat(50_000) + '</furnitureGroup>'.repeat(50_000)
+    expect(areaOf(planOfHome(home(deep + ring(box))).plan.pts)).toBe(80)
+  })
+})
+
+describe('the outline', () => {
+  it('goes round the outside, and leaves inner walls out', () => {
+    const result = planOfHome(home(ring(box) + wall(500, 10, 500, 790, { thickness: 10 }) + wall(10, 400, 500, 400)))
+    expect(result.plan.pts).toEqual([
+      [0, 0],
+      [10, 0],
+      [10, 8],
+      [0, 8]
+    ])
+    expect(result.facts.floors).toMatchObject([{ drawnM2: expect.closeTo(80, 6), planM2: expect.closeTo(80, 6) }])
+    expect(result.plan.thick).toBe(0.2)
+    expect(result.facts.insideM2).toBeCloseTo(9.6 * 7.6, 6)
+    expect(said(result)).toMatch('Murs extérieurs : 20 cm.')
+  })
+  it('takes the thickness that most outer walls have, and says when they differ', () => {
+    const [front, ...others] = box.map(([x, y], i) => [x, y, ...box[(i + 1) % 4]]),
+      { plan, ...mixed } = planOfHome(home(wall(...front, { thickness: 36 }) + others.map(at => wall(...at)).join('')))
+    expect(plan.thick).toBe(0.2)
+    expect(said(mixed)).toMatch('Murs extérieurs de 20 cm à 36 cm : 20 cm pour tous')
+    expect(readPlan(planText(plan)).thick).toBe(0.2)
+  })
+  it('does not take the thin wall of a new file for one of a house', () => {
+    const result = planOfHome(home(ring(box, { thickness: 7.5 })))
+    expect(result.plan.thick).toBeUndefined()
+    expect(said(result)).toMatch('35 cm supposés, pris sur l’intérieur')
+    expect(said(result)).not.toMatch('Murs extérieurs : ')
+  })
+  it('keeps an L, whichever corner is missing', () => {
+    const corners = [
+      [10, 10],
+      [610, 10],
+      [610, 410],
+      [990, 410],
+      [990, 790],
+      [10, 790]
+    ]
+    for (const [sx, sy] of [
+      [1, 1],
+      [-1, 1],
+      [1, -1],
+      [-1, -1]
+    ]) {
+      // prettier-ignore
+      const { plan, facts } = planOfHome(home(ring(corners.map(([x, y]) => [x * sx, y * sy]))))
+      expect(plan.pts).toHaveLength(6)
+      expect(areaOf(plan.pts)).toBeCloseTo(80 - 3.8 * 4, 6)
+      expect(facts.floors[0].drawnM2).toBeCloseTo(64.8, 6)
+      expect(readPlan(planText(plan)).pts).toHaveLength(6)
+    }
+  })
+  it('joins walls that nearly meet, and says so', () => {
+    const near = wall(10, 10, 990, 10) + wall(990, 35, 990, 790) + wall(970, 790, 10, 790) + wall(10, 790, 10, 40),
+      result = planOfHome(home(near))
+    expect(areaOf(result.plan.pts)).toBeCloseTo(80, 6)
+    expect(said(result)).toMatch(/prolongé/)
+  })
+  it('refuses a house that stays open, and says why', () => {
+    const open = wall(10, 10, 990, 10) + wall(990, 10, 990, 790) + wall(990, 790, 10, 790) + wall(10, 790, 10, 110)
+    expect(refusal(home(open))).toMatch('passage de plus de 0,30 m')
+    expect(refusal(home(wall(0, 0, 900, 0)))).toMatch('pas de murs qui ferment')
+  })
+  it('simplifies a small bay, with the area before and after', () => {
+    // A bay of 2 by 1 m, outside, on a house of 80 m².
+    const bay = [[10, 10], [990, 10], [990, 790], [600, 790], [600, 890], [420, 890], [420, 790], [10, 790]], // prettier-ignore
+      result = planOfHome(home(ring(bay)))
+    expect(result.plan.pts).toHaveLength(4)
+    expect(said(result)).toMatch('Surface dessinée 82,0 m², reprise 80,0 m²')
+  })
+  it('refuses a T, a U and a round house with the size of the difference', () => {
+    const t = [[10, 10], [1200, 10], [1200, 400], [800, 400], [800, 1000], [400, 1000], [400, 400], [10, 400]], // prettier-ignore
+      circle = Array.from({ length: 2 }, (_, i) =>
+        wall(i ? 900 : 100, 500, i ? 100 : 900, 500, { arcExtent: Math.PI * 0.999 })
+      ).join('')
+    expect(refusal(home(ring(t)))).toMatch(/trop loin \(.* m² ajoutés et .* m² retirés, soit \d+ %/)
+    expect(refusal(home(circle))).toMatch('trop loin')
+  })
+  it('takes a curved wall on the side that it bulges to', () => {
+    // An arc over a chord of 7.80 m with a sagitta of 0.60 m or so: 3 m² more, or less.
+    const extent = 0.6,
+      round = way =>
+        planOfHome(
+          home(
+            wall(10, 10, 990, 10) +
+              wall(990, 10, 990, 790, { arcExtent: way * extent }) +
+              wall(990, 790, 10, 790) +
+              wall(10, 790, 10, 10)
+          )
+        ).facts.floors[0].drawnM2,
+      radius = 3.9 / Math.sin(extent / 2),
+      segment = (radius ** 2 * (extent - Math.sin(extent))) / 2,
+      [one, other] = [round(1), round(-1)].sort((a, b) => a - b)
+    expect(one).toBeGreaterThan(80 - segment - 0.6)
+    expect(one).toBeLessThan(80 - segment + 0.6)
+    expect(other).toBeGreaterThan(80 + segment - 0.6)
+    expect(other).toBeLessThan(80 + segment + 0.6)
+  })
+  it('turns a house that was drawn askew, with its windows', () => {
+    const lean = (25 * Math.PI) / 180,
+      spin = ([x, y]) => [x * Math.cos(lean) - y * Math.sin(lean), x * Math.sin(lean) + y * Math.cos(lean)],
+      [x, y] = spin([300, 790]),
+      result = planOfHome(
+        home(compass(10) + opening('Window', x, y, 120, 120, 90, { angle: lean }) + ring(box.map(spin)))
+      )
+    expect(areaOf(result.plan.pts)).toBeCloseTo(80, 1)
+    expect(result.plan.openings).toMatchObject([{ kind: 'window', at: expect.closeTo(2.4, 1), w: 1.2, sill: 0.9 }])
+    expect(sideOf(result.plan, indexOf(result.plan, result.plan.openings[0].wall))).toBe('front')
+    // The sheet has its bottom to the south but for the 10° of the compass. The house was turned clockwise by 25° on it.
+    expect(result.facts.front).toBe(15)
+  })
+  it('leaves out garden walls, sheds and terraces', () => {
+    const garden = wall(990, 10, 2000, 10, { height: 120 }) + wall(2000, 10, 2000, 790, { height: 120 }) + wall(990, 790, 2000, 790, { height: 120 }), // prettier-ignore
+      shed = ring([[1500, 200], [1800, 200], [1800, 500], [1500, 500]]), // prettier-ignore
+      terrace = room('Terrasse', [[0, 800], [900, 800], [900, 1100], [0, 1100]]), // prettier-ignore
+      result = planOfHome(home(ring(box) + garden + shed + terrace))
+    expect(areaOf(result.plan.pts)).toBeCloseTo(80, 6)
+    expect(said(result)).toMatch('3 murs bas')
+    expect(said(result)).toMatch('1 partie fermée séparée')
+    expect(said(result)).toMatch('« Terrasse »')
+  })
+})
+
+describe('openings, storeys and orientation', () => {
+  const quarter = Math.PI / 2
+  it('puts each on its wall, from the left seen from outside', () => {
+    const result = planOfHome(
+        home(
+          [
+            opening('Front door', 200, 790, 90, 210, 0),
+            opening('Fenêtre', 700, 790, 120, 115, 95, { catalogId: 'eTeks#window85x123' }),
+            opening('Double French window', 990, 200, 180, 215, 0, { angle: quarter }),
+            opening('Window', 300, 10, 100, 100, 100, { angle: Math.PI }),
+            opening('Door', 500, 300, 80, 200, 0, { angle: quarter }),
+            opening('Window', 500, 500, 80, 100, 90),
+            opening('Window', 700, 1500, 80, 100, 90),
+            opening('Window', 100, 790, 80, 100, 90, { visible: 'false' })
+          ].join('') +
+            ring(box) +
+            wall(500, 10, 500, 400)
+        )
+      ),
+      seen = result.plan.openings.map(({ wall, kind, at, w, h, sill }) => [sideOf(result.plan, indexOf(result.plan, wall)), kind, at, w, h, sill]) // prettier-ignore
+    expect(seen).toEqual([
+      ['front', 'door', 1.55, 0.9, 2.1, 0],
+      ['front', 'window', 6.4, 1.2, 1.15, 0.95],
+      ['right', 'bay', 5.1, 1.8, 2.15, 0],
+      ['back', 'window', 6.5, 1, 1, 1]
+    ])
+    expect(result.plan.placed).toEqual(['ground'])
+    expect(said(result)).toMatch('1 porte ou fenêtre intérieure')
+    expect(said(result)).toMatch('2 ouvertures qui ne sont dans aucun mur')
+    expect(said(result)).toMatch('1 élément masqué')
+    expect(planText(readPlan(planText(result.plan)))).toBe(planText(result.plan))
+  })
+  it('uses only the part of a piece that is in the wall, also in a group and mirrored', () => {
+    // Of a piece of 200 by 200 cm: half the width, from a quarter less of the left, and the height without 10 % above and 40 below.
+    const part = { wallWidth: 0.5, wallLeft: 0.1, wallHeight: 0.5, wallTop: 0.1 },
+      at = more =>
+        planOfHome(
+          home(tag('furnitureGroup', { name: 'g' }, opening('Window', 500, 790, 200, 200, 20, { ...part, ...more })) + ring(box)) // prettier-ignore
+        ).plan.openings[0]
+    expect(at({})).toMatchObject({ at: 4.2, w: 1, h: 1, sill: 1 })
+    expect(at({ modelMirrored: 'true' })).toMatchObject({ at: 4.8 })
+  })
+  it('leaves the windows assumed when the plan shows none', () => {
+    const result = planOfHome(home(ring(box)))
+    expect(result.plan.placed).toEqual([])
+    expect(result.ask.join()).toMatch('aucune fenêtre lue')
+  })
+  it('reads the compass, and does not take the one of a new file for an answer', () => {
+    expect(planOfHome(home(compass(0) + ring(box))).facts.front).toBeUndefined()
+    // North to the right of the sheet: its bottom looks east, which is 270° clockwise from the south.
+    expect(planOfHome(home(compass(90) + ring(box))).facts.front).toBe(270)
+  })
+  const level = (id, name, elevation, height = 250) => tag('level', { id, name, elevation, floorThickness: 12, height })
+  const on = id => ({ level: id })
+  it('takes the ground floor and one upper floor', () => {
+    const small = [[10, 10], [590, 10], [590, 785], [10, 785]], // prettier-ignore
+      result = planOfHome(
+        home(
+          level('b', 'Sous-sol', -262) +
+            level('g', 'Rez', 0) +
+            level('u', 'Étage', 262) +
+            level('a', 'Grenier', 524) +
+            opening('Window', 590, 300, 100, 100, 100, { angle: quarter, ...on('u') }) +
+            ['b', 'g', 'a'].map(id => ring(box, on(id))).join('') +
+            ring(small, on('u'))
+        )
+      )
+    expect(result.facts.storeys).toBe('two')
+    expect(result.plan.upper.pts).toEqual([
+      [0, 0],
+      [6, 0],
+      [6, 8],
+      [0, 8]
+    ])
+    expect(result.plan.upper.openings).toMatchObject([{ level: 'two', at: 4.5 }])
+    expect(result.plan.placed).toEqual(['two'])
+    expect(said(result)).toMatch('« Sous-sol », « Grenier »')
+    expect(said(result)).toMatch('à l’aplomb')
+    expect(planText(readPlan(planText(result.plan)))).toBe(planText(result.plan))
+  })
+  it('gives an upper floor over the whole house no outline of its own', () => {
+    const { plan } = planOfHome(
+      home(level('g', 'Rez', 0) + level('u', 'Étage', 262) + opening('Window', 500, 790, 100, 100, 100, on('u')) + ring(box, on('g')) + ring(box, on('u'))) // prettier-ignore
+    )
+    expect(plan.upper).toBeUndefined()
+    expect(plan.openings).toMatchObject([{ level: 'two' }])
+  })
+  it('takes no crawl space for a floor, no roof for a storey, and refuses a third one', () => {
+    const under = level('c', 'Vide', 0, 100) + level('g', 'Rez', 100),
+      crawl = ring(box, { ...on('c'), height: 90 }),
+      roof = level('r', 'Toit', 362) + ring(box, { ...on('r'), height: 80 }),
+      one = planOfHome(home(under + roof + crawl + ring(box, on('g'))))
+    expect(one.facts.storeys).toBe('one')
+    expect(said(one)).toMatch('Niveaux laissés : « Vide », « Toit »')
+    const three = ['a', 'b', 'c'].map((id, i) => level(id, 'N' + i, i * 262) + ring(box, on(id))).join('')
+    expect(refusal(home(three))).toMatch('des pièces plus haut (« N2 »)')
+  })
+  it('goes by the height of the walls, and refuses one that the page does not calculate', () => {
+    expect(planOfHome(home(ring(box, { height: 280 }))).facts.ceiling).toBe(2.8)
+    expect(refusal(home(ring(box, { height: 400 })))).toMatch('ce plan en a de 4,00 m')
+  })
+  it('carries a window over two storeys on upstairs', () => {
+    const { plan } = planOfHome(
+      home(level('g', 'Rez', 0) + level('u', 'Étage', 262) + opening('Window', 500, 790, 200, 380, 90, on('g')) + ring(box, on('g')) + ring(box, on('u'))) // prettier-ignore
+    )
+    expect(plan.openings).toMatchObject([
+      { level: 'ground', sill: 0.9, h: 1.6 },
+      { level: 'two', sill: 0, h: 2.08 }
+    ])
+  })
+  it('puts frames that overlap a little side by side', () => {
+    const { plan } = planOfHome(
+      home(opening('Window', 500, 790, 100, 100, 100) + opening('Window', 590, 790, 100, 100, 100) + ring(box))
+    )
+    expect(plan.openings).toMatchObject([
+      { at: 4.5, w: 1 },
+      { at: 5.5, w: 0.9 }
+    ])
+  })
+  it('refuses an upper floor above the open air', () => {
+    const wide = [[10, 10], [1290, 10], [1290, 790], [10, 790]] // prettier-ignore
+    expect(
+      refusal(home(level('g', 'Rez', 0) + level('u', 'Étage', 262) + ring(box, on('g')) + ring(wide, on('u'))))
+    ).toMatch('au-dessus du vide')
+  })
+})
+
+describe('what is house and what is garden', () => {
+  // A house of 10 by 8 m, and a wall of full height from its right side round a garden of 10 by 8 m more.
+  const garden = more =>
+      wall(990, 10, 1990, 10, more) + wall(1990, 10, 1990, 790, more) + wall(1990, 790, 990, 790, more),
+    lounge = room('Salon', [[20, 20], [980, 20], [980, 780], [20, 780]]), // prettier-ignore
+    lawn = name => room(name, [[1000, 20], [1980, 20], [1980, 780], [1000, 780]]), // prettier-ignore
+    view = opening('Double French window', 990, 400, 180, 215, 0, { angle: Math.PI / 2 }),
+    floorOf = xml => {
+      const result = planOfHome(home(xml))
+      return [Math.round(areaOf(result.plan.pts)), result.facts.doubts.map(({ counted }) => counted), said(result)]
+    }
+  it('drops walls of 1.80 m, and keeps those of 2 m', () => {
+    expect(floorOf(ring(box) + garden({ height: 180 }))[0]).toBe(80)
+    expect(floorOf(ring(box) + garden({ height: 200 }))[0]).toBe(160)
+  })
+  it('goes by the name of the room', () => {
+    const [area, doubts, words] = floorOf(ring(box) + garden() + lounge + lawn('Jardin'))
+    expect([area, doubts]).toEqual([80, []])
+    expect(words).toMatch('d’après le nom de la pièce')
+  })
+  it('leaves out what the windows look onto, and asks', () => {
+    const [area, doubts, words] = floorOf(view + ring(box) + garden() + lounge)
+    expect([area, doubts]).toEqual([80, [false]])
+    expect(words).toMatch('sans doute un jardin clos. Ils ne sont pas comptés. Est-ce juste ?')
+    expect(words).toMatch('1 porte ou baie')
+  })
+  it('counts a space without a room or a window onto it, and asks', () => {
+    const [area, doubts, words] = floorOf(ring(box) + garden() + lounge)
+    expect([area, doubts]).toEqual([160, [true]])
+    expect(words).toMatch(/n’ont pas de pièce\. Ils sont comptés dans la maison\. Est-ce juste/)
+  })
+  it('asks of the whole when no room is drawn', () => {
+    const [area, doubts, words] = floorOf(view + ring(box) + garden())
+    expect([area, doubts]).toEqual([160, [true]])
+    expect(words).toMatch('aucune pièce n’est dessinée')
+    expect(words).toMatch('d’un espace fermé sur un autre')
+  })
+  it('takes the drawn rooms for the area only when they fill the house', () => {
+    const { facts } = planOfHome(home(ring(box) + lounge))
+    expect(facts.roomsM2).toBeCloseTo(9.6 * 7.6, 6)
+    expect(facts.insideM2).toBeCloseTo(9.6 * 7.6, 6)
+    const half = planOfHome(home(ring(box) + room('Salon', [[20, 20], [500, 20], [500, 780], [20, 780]]))) // prettier-ignore
+    expect(half.facts.roomsM2).toBeUndefined()
+    expect(said(half)).toMatch('Quelle est la surface habitable ?')
+  })
+})
+
+describe('the garage', () => {
+  // 4 m more on the right, behind an inner wall.
+  const long = [[10, 10], [1390, 10], [1390, 790], [10, 790]], // prettier-ignore
+    walls = ring(long) + wall(990, 10, 990, 790),
+    space = [[1000, 20], [1380, 20], [1380, 780], [1000, 780]] // prettier-ignore
+  it('stands beside the house when a room is named so', () => {
+    const result = planOfHome(home(opening('Garage door', 1200, 790, 240, 200, 0) + walls + room('Garage', space)))
+    expect(areaOf(result.plan.pts)).toBeCloseTo(80, 6)
+    expect(result.plan.garage).toMatchObject({ at: 0, w: 8, d: 4 })
+    expect(sideOf(result.plan, indexOf(result.plan, result.plan.garage.wall))).toBe('right')
+    expect(result.plan.garage).not.toHaveProperty('insulated')
+    expect(said(result)).toMatch('1 porte de garage')
+    expect(planText(readPlan(planText(result.plan)))).toBe(planText(result.plan))
+  })
+  it('is heated, and asked about, when no room is', () => {
+    const result = planOfHome(home(walls + room('Atelier', space)))
+    expect(areaOf(result.plan.pts)).toBeCloseTo(112, 6)
+    expect(result.plan.garage).toBeUndefined()
+    expect(said(result)).toMatch('Aucune pièce ne s’appelle « garage »')
+  })
+  it('stays in the house when no wall separates it', () => {
+    const result = planOfHome(home(ring(long) + room('Garage', space)))
+    expect(areaOf(result.plan.pts)).toBeCloseTo(112, 6)
+    expect(result.unused.join()).toMatch('n’est pas séparé')
+  })
+})
+
+describe('the words', () => {
+  vi.stubGlobal('document', { documentElement: {} })
+  afterAll(() => vi.unstubAllGlobals())
+  it('never call read what the file does not hold, in both languages', () => {
+    for (const [language, words] of [
+      ['fr', /isolation|toit|avant/i],
+      ['en', /insulation|roof|front/i]
+    ]) {
+      // prettier-ignore
+      setLanguage(language)
+      const result = planOfHome(home(ring(box)))
+      expect(result.read.join()).not.toMatch(words)
+      expect(result.ask.join()).toMatch(words)
+    }
+    setLanguage('fr')
+  })
+  it('reads units and axes as the program writes them', () => {
+    const { levels, north } = readHome(home(compass(-90) + wall(100, 200, 300, 200)))
+    expect(levels[0].walls[0].line).toEqual([
+      [1, -2],
+      [3, -2]
+    ])
+    expect(north).toBeCloseTo(270, 6)
+  })
+})

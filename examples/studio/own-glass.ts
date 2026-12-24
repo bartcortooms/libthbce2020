@@ -3,8 +3,11 @@
 // size. The tables of the sun are for vertical windows with no projection beside or above them. A window in a slope lies in the
 // plane of the roof, so that nothing shades its sun, but its light still comes through the thickness of the roof.
 
-/** From the outer face of the wall to the glazing: behind 20 cm of masonry, at the insulation inside. An assumption of the form. */
-export const setBackM = 0.2
+/**
+ * From the outer face of the wall to the glazing: behind 20 cm of masonry, at the insulation inside. A thinner wall than the
+ * usual 35 cm has it as far in for its own thickness. Both are assumptions of the form.
+ */
+export const setBackOf = (wallM: number) => Math.min(20, Math.round((wallM * 2000) / 35)) / 100
 
 type Row = readonly number[]
 /** Between two entries a straight line, and beyond the ends the last value (Annexe IV §3.3.2.3.2). */
@@ -82,7 +85,7 @@ const offSouth = (towards: number) => Math.abs(((((towards + 180) % 360) + 360) 
 export function inWall({ widthM, heightM, towards, wallM, cooled, corner }: Placed) {
   const angle = offSouth(towards),
     size = (widthM * heightM) / (widthM + heightM),
-    deep = size / setBackM,
+    deep = size / setBackOf(wallM),
     thick = size / wallM,
     south = angle < 30,
     // Slanting rays pass the glass less well, except behind a deep and narrow frame.
@@ -123,7 +126,7 @@ export const typicalRoofWindow = {
   light: 0.43,
   /** Table 44 of Annexe III §5.13.3.2.4 has no pivoting window. This is its value for one that tilts by 15°: an assumption. */
   opens: 0.4,
-  /** From the ceiling to the tiles. The form takes the thickness of its walls: an assumption. */
+  /** From the ceiling to the tiles. The form takes the thickness of a wall that nobody measured: an assumption. */
   roofM: 0.35
 } as const
 /**

@@ -1,7 +1,6 @@
 // The described house as a declaration: its shape, with the constructions and the equipment of the example house.
 import { describedBy, garageOf, inSlopesOf, siteOf, typicalBox, typicalDoor, typicalGlazing } from './own.ts'
-import { inSlope, inWall, setBackM, typicalRoofWindow } from './own-glass.ts'
-import { wallM } from './plan-house.ts'
+import { inSlope, inWall, setBackOf, typicalRoofWindow } from './own-glass.ts'
 import { junctionsOf, usual } from './own-junctions.ts'
 import { waterFor } from './own-water.ts'
 import { fit } from './fitted.ts'
@@ -19,7 +18,9 @@ type WindowType = ShapedHouse['envelope']['windowTypes'][string]
  */
 function placed(clear: WindowType, { sideId, typeId, widthM, heightM }: ShapeOpening, inputs: Inputs): WindowType {
   const { solar, light } = typicalGlazing,
-    { front } = describedBy(inputs).answers,
+    { answers, shape } = describedBy(inputs),
+    { front } = answers,
+    wallM = shape.wallThicknessM,
     corner = typeId.endsWith('-corner'),
     towards = front + turns[sideId.split('-')[0] as SideName],
     kept = inWall({ widthM, heightM, towards, wallM, cooled: inputs.cooling, corner }),
@@ -32,13 +33,15 @@ function placed(clear: WindowType, { sideId, typeId, widthM, heightM }: ShapeOpe
     ...(typeId.startsWith('casement') ? { aouvMaxFraction: inputs.side / 100, openingType: 'française' } : {}),
     assembledSolarFactors: { c: parts(kept.winter), e: parts(kept.summer) },
     bareLight: { ...bareLight, tliSp, tlidSp: (bareLight.tlidSp * tliSp) / bareLight.tliSp },
-    ...(corner ? { besideCorner: { tlw: light, glazingPosition: 'OTHER', glazingToExteriorPlaneM: setBackM } } : {}),
+    ...(corner
+      ? { besideCorner: { tlw: light, glazingPosition: 'OTHER', glazingToExteriorPlaneM: setBackOf(wallM) } }
+      : {}),
     source:
       clear.source +
       ' · ' +
       note(
         `Sw = ${solar} and TLw = ${light}, the median of nine product lines, in a wall of ${wallM} m with the glazing ` +
-          `${setBackM} m behind its face (Annexe IV, Formulas 173 to 176 and 210)`
+          `${setBackOf(wallM)} m behind its face (Annexe IV, Formulas 173 to 176 and 210)`
       ) +
       (typeId.startsWith('casement')
         ? ' · Studio assumption for casement windows: maximum opening fraction = ' + inputs.side / 100
@@ -190,7 +193,7 @@ export function intoShape(house: House, inputs: Inputs): ShapedHouse {
     envelope: {
       wall: withDoorBoxesAndSills(wall, inputs),
       // The same insulation as the example houses: R = 4.49 m²·K/W.
-      slab: { ...slab, effectiveFloorResistance: 4.49 },
+      slab: { ...slab, effectiveFloorResistance: 4.49, wallThickness: shape.wallThicknessM },
       ...(shape.roof.kind === 'UNHEATED_ATTIC'
         ? {
             ceiling: { uValue: roof.uValue, source: roof.source },
