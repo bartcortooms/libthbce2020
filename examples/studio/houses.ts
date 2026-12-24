@@ -180,7 +180,7 @@ export function houseMenu() {
         key: 'own-file',
         icon: 'file',
         name: L('Ouvrir une étude RE2020', 'Open an RE2020 study'),
-        words: L('Le fichier RSEE, en .xml', 'The RSEE file, in .xml'),
+        words: L('Le fichier RSEE, ou un plan Sweet Home 3D', 'The RSEE file, or a Sweet Home 3D plan'),
         act: () => go({ sheet: 'open' })
       },
       ...tookPlace()
