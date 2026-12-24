@@ -4,13 +4,13 @@ import { fill, h, s } from './dom.ts'
 import { L, language } from './i18n.ts'
 import { go, state } from './store.ts'
 import { write } from './own.ts'
-import { known } from './plan-house.ts'
 import { putLengths } from './plan-lengths.ts'
 import { panel } from './plan-panel.ts'
 import { listen } from './plan-pull.ts'
-import { drawSheet, fitFrame, openingsHere } from './plan-sheet.ts'
+import { drawSheet, fitFrame } from './plan-sheet.ts'
 import { canRedo, canUndo, desk, goTo, redo, seen, undo } from './plan-state.ts'
 import { gaveWay, greyWords, viewOf } from './own-form.ts'
+import { phone } from './screen.ts'
 
 const svg = s('svg.planDrawing', { role: 'group' }),
   lengths = h('div.planLengths'),
@@ -88,9 +88,9 @@ function drawTop() {
     )
   )
 }
-/** One line under the plan: why a change was not made, or what grey means. */
+/** One line under the plan: why a change was not made, or what can be done. */
 function words(): { text: string; bad?: boolean } {
-  const { plan, floor } = seen()
+  const { plan } = seen()
   // Of what was typed in a field, the field says it.
   if (desk.refused && !desk.field) return { text: desk.refused, bad: true }
   if (desk.walk)
@@ -102,8 +102,7 @@ function words(): { text: string; bad?: boolean } {
     }
   const way = gaveWay()
   if (way) return { text: way }
-  const doorless = !desk.upstairs && !plan.openings.some(({ kind, level }) => kind === 'door' && level === 'ground'),
-    guess = known(floor).includes(false) || openingsHere(floor).some(({ assumed }) => assumed)
+  const doorless = !desk.upstairs && !plan.openings.some(({ kind, level }) => kind === 'door' && level === 'ground')
   if (doorless)
     return {
       text: L(
@@ -111,11 +110,7 @@ function words(): { text: string; bad?: boolean } {
         'No door on the plan: a common entrance door is counted.'
       )
     }
-  return {
-    text:
-      L('Tapez une longueur ou tirez un mur.', 'Type a length or pull a wall.') +
-      (guess ? L(' En gris : supposé.', ' In grey: assumed.') : '')
-  }
+  return { text: L('Tapez une longueur ou tirez un mur.', 'Type a length or pull a wall.') }
 }
 let sketched = '',
   shownNow = ''
@@ -123,7 +118,7 @@ function drawAll(pulling = false) {
   const { clientWidth: W, clientHeight: H } = sheet,
     { described } = seen(),
     shutters = Boolean(state.inputs.shutters),
-    sketch = JSON.stringify([write(described.own), shutters, language()]),
+    sketch = JSON.stringify([write(described.own), shutters, language(), phone()]),
     now = JSON.stringify([sketch, desk, canUndo(), canRedo(), gaveWay(), W, H])
   // New figures draw the page again: what is under the pointer or being filled in stays when the plan did not change.
   if (!pulling && now === shownNow) return
@@ -136,7 +131,9 @@ function drawAll(pulling = false) {
   hint.classList.toggle('bad', Boolean(bad))
   hint.textContent = text
   node.classList.toggle('walking', Boolean(desk.walk))
-  if (sketch !== sketched) fill(view, viewOf(described, shutters), greyWords(described))
+  if (sketch !== sketched)
+    // The line under the title says what grey is. On a phone the small house stands a screen or more below it.
+    fill(view, viewOf(described, shutters), phone() ? greyWords(described) : null)
   sketched = sketch
   if (pulling) return
   drawTop()

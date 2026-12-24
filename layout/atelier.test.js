@@ -1173,6 +1173,10 @@ describe('The plan of the visitor’s house', () => {
         await part('garage-add').click()
         await calculated(page)
         await sound(page, 'the garage')
+        // What grey means is said once, and again only where a phone has the small house far below.
+        expect((await page.locator('.planEditor').innerText()).match(/en gris|in grey/gi)).toHaveLength(
+          isPhone(size[0]) ? 2 : 1
+        )
         expect(await page.locator('.planGarage.guess').count()).toBe(1)
         expect(await value(page)).not.toBe(figure)
         await page.locator('#plan-garage-height').fill('3,2')

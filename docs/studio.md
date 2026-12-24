@@ -174,7 +174,7 @@ The page says that the result is an estimate and not certified, and that an olde
 | Entrance door | Its area is averaged into the U of the walls, with the assumed Ud. Its place has no effect. With none on the plan the assumed door is counted |
 | Until one opening is changed | The openings are assumed again for each new outline |
 
-What the plan does not tell is asked in one place, in grey until it is answered: the garage when it is chosen, the lower roof on the upper floor. In the picture of the house a part drawn in grey is assumed.
+What the plan does not tell is asked in one place, in grey until it is answered: the garage when it is chosen, the lower roof on the upper floor. In the picture of the house a part drawn in grey is assumed too. The line under the title of the plan says so once, and on a phone the small house, far below it, says it again.
 
 A drawn house is an estimate like one that the questions describe: the headline and the tabs conclude by the same margins, which were measured on houses described by the short questions. The plan says more, but how much closer that comes is not measured. While a year is calculated the plan stays as it is. After half a second the old figures go pale, with **Calcul en cours… · Calculating…** in the place of what was said of their ceiling.
 

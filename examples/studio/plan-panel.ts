@@ -370,7 +370,7 @@ function wholePanel(plan: Plan) {
     guesses
       ? h(
           'div.planLine',
-          h('span', h('b', count), L(` supposée${guesses > 1 ? 's' : ''}, en gris`, ' assumed, in grey')),
+          h('span', h('b', count), L(` supposée${guesses > 1 ? 's' : ''}`, ' assumed')),
           button(L('Les enlever', 'Remove them'), 'guesses', () =>
             changeOpenings(next => {
               next.openings = next.openings.filter(({ assumed, level }) => !assumed || level !== levelNow())
