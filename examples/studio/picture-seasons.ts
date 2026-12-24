@@ -2,12 +2,14 @@
 import { h } from './dom.ts'
 import { L } from './i18n.ts'
 import { monthsIn } from './budget.ts'
+import { solstice } from './daylight.ts'
 import { flowPicture, thickness } from './flow.ts'
 import type { NeedRun } from './types.ts'
 
-type Options = Pick<Parameters<typeof flowPicture>[0], 'narrow' | 'plain' | 'onPick' | 'canPick'> & {
+type Options = Pick<Parameters<typeof flowPicture>[0], 'plain' | 'onPick' | 'canPick'> & {
   W: number
   H: number
+  narrow: boolean
 }
 
 /** The two seasons with their name, and the months that each covers. */
@@ -21,21 +23,24 @@ export const monthsBetween = () =>
     month => !seasons().some(({ id }) => monthsIn(id).includes(month))
   )
 
-const gap = 14
+/** What the shadows on the model are those of. */
+export const lightOf = (when: string) => L('Ombres : ', 'Shadows: ') + when
+
+const gap = 28
 /** Two columns across the page, two rows on a phone. What is pointed at, and how the house is turned, goes for both. */
 export function seasonsPicture({ W, H, narrow, plain, onPick, canPick }: Options) {
-  const caption = 26,
-    // Up to eight names stand under one another beside the house.
-    [w, tall] = narrow ? [W, 226] : [(W - gap) / 2, H - caption]
+  const caption = 30,
+    // Up to seven names stand under one another beside the house.
+    [w, tall] = narrow ? [W, 268] : [(W - gap) / 2, H - caption]
   const halves = seasons().map(({ id, name, when }, i) => {
+    const lightWords = h('span.lightWords')
     const flow = flowPicture({
       W: w,
       H: tall,
-      form: narrow ? 'row' : 'upright',
-      narrow,
       plain,
-      full: narrow ? 84 : thickness(H),
+      full: thickness(w, tall),
       name: name + ', ' + when,
+      sun: run => solstice(run, id).sun,
       onPick,
       canPick,
       onLight: part => halves[1 - i]?.flow.light(part),
@@ -44,14 +49,24 @@ export function seasonsPicture({ W, H, narrow, plain, onPick, canPick }: Options
     return {
       id,
       flow,
-      figure: h('figure.half', { class: id }, h('figcaption', h('b', name), h('span', when)), flow.svg)
+      lightWords,
+      figure: h(
+        'figure.half',
+        { class: id },
+        h('figcaption', h('b', name), h('span', when), lightWords, flow.dial),
+        flow.svg
+      )
     }
   })
   const [{ flow: first }] = halves
   return {
     svg: h('div.halves', { class: narrow ? 'rows' : '' }, ...halves.map(({ figure }) => figure)),
     show(run: NeedRun, before: NeedRun | undefined, others: NeedRun[]) {
-      halves.forEach(({ id, flow }, i) => flow.show(run, monthsIn(id), before, others, monthsIn(halves[1 - i].id)))
+      halves.forEach(({ id, flow, lightWords }, i) => {
+        lightWords.textContent = lightOf(solstice(run, id).words)
+        flow.show(run, monthsIn(id), before, others, monthsIn(halves[1 - i].id))
+        lightWords.hidden = !flow.hasPlan()
+      })
     },
     grow(month: number, share: number) {
       for (const { flow } of halves) flow.grow(month, share)

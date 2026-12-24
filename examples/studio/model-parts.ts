@@ -1,6 +1,17 @@
 // The scale model as flat pieces of card in metres: x runs east, y north and z up, before the house is turned on its plot.
 // Every piece says which part of the heat balance it belongs to, and looks outwards. model-view.ts lights and draws them.
-import { EAVES, normal, offset, overWings, PLINTH, PLINTH_DEPTH, polygonArea, REVEAL, SLAB, VERGE } from './house-scene.ts'
+import {
+  EAVES,
+  normal,
+  offset,
+  overWings,
+  PLINTH,
+  PLINTH_DEPTH,
+  polygonArea,
+  REVEAL,
+  SLAB,
+  VERGE
+} from './house-scene.ts'
 import { wingsOf } from './model.ts'
 import { along, inside, lengthOf, next, outward, prev } from './plan-house.ts'
 import { stepsOf, turns } from './plan-upper.ts'
@@ -45,11 +56,7 @@ export interface Model {
 const lerp = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
 const at = ([x, y]: Point, z: number): Vec => [x, y, z]
 const minus = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-const cross = (a: Vec, b: Vec): Vec => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0]
-]
+const cross = (a: Vec, b: Vec): Vec => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 /** The normal of a flat outline, by Newell's sum: it holds for a concave one as well. */
 export function facing(points: readonly Vec[]): Vec {
@@ -135,8 +142,7 @@ function putWall(bench: Bench, massing: Massing, a: Point, b: Point, edge: numbe
   const holes = own.map(bay => openingOf(bay, a, b, length, base))
   bench.add(id, 'face', corners, way, { ...more, ...(holes.length ? { holes } : {}) })
   if (peak && attic) bench.add(undefined, 'neutral', [corners[3], corners[2], peak], way)
-  for (const z of massing.floors ?? [])
-    bench.courses.push({ id, points: [at(a, base + z), at(b, base + z)] })
+  for (const z of massing.floors ?? []) bench.courses.push({ id, points: [at(a, base + z), at(b, base + z)] })
   own.forEach((bay, i) => putWindow(bench, bay, holes[i], out, Boolean(shutters), guess?.windows?.has(bay.index)))
 }
 /** The four corners of an opening in the plane of its wall: low left, low right, high right, high left. */
@@ -164,7 +170,11 @@ function putWindow(bench: Bench, bay: Bay, hole: Vec[], out: Point, shutters: bo
     bar = 0.055,
     share = bar / bay.width,
     tall = bar / bay.height,
-    spot = (u: number, v: number): Vec => [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, p[2] + (r[2] - p[2]) * v],
+    spot = (u: number, v: number): Vec => [
+      p[0] + (q[0] - p[0]) * u,
+      p[1] + (q[1] - p[1]) * u,
+      p[2] + (r[2] - p[2]) * v
+    ],
     put = (u0: number, u1: number, v0: number, v1: number) =>
       bench.add(id, 'frame', [spot(u0, v0), spot(u1, v0), spot(u1, v1), spot(u0, v1)], way, { ...more, plain: true })
   put(0, 1, 0, tall)

@@ -7,7 +7,7 @@ import { figuresOf, judges, mains, names, digits, visible, tightest, asOne, verd
 import { figuresFor } from './results.ts'
 import { between, bothEnds, drawnEnd, endsFor } from './ends.ts'
 import { distancesToMaxima, type Report } from '../../dist/index.js'
-import { balance } from './flow.ts'
+import { balance } from './losses.ts'
 import { periods } from './budget.ts'
 import { climateShort } from './climates.ts'
 import { cityOf } from './weather.ts'
@@ -363,7 +363,7 @@ export function renderVerdict() {
     h(
       'div.verdictLine',
       h('h1#headline', { tabindex: -1 }, title(current())),
-      h('p', { class: subject().example === 'custom' ? '' : 'place' }, about()),
+      h('p', { class: ['custom', 'mine'].includes(subject().example) ? '' : 'place' }, about()),
       otherHouse(),
       details(state.busy ? undefined : reference(), shown()),
       // Nothing stands beside the picture: the way to the two companions.

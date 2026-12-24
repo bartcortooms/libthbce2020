@@ -1,51 +1,46 @@
-// The heat balance drawn on the house itself: what comes in on one side, what leaves on the other, every band
-// on one scale. The needs that Bbio counts are strong, everything the house does by itself is pale. The same drawing
-// stands across the page, upright in half of it or lying in a row: see `Form`.
-import { inspectDrawing, isShaped, measureShape } from '../../dist/index.js'
+// The heat balance around the model of the house: what comes in on the left, what leaves on the right, and through the
+// roof and the floor where these are. Every band is on one scale. The needs that Bbio counts are strong, everything the
+// house does by itself is pale. The bands lie under the model and the words over it.
 import { h, s, tooltip } from './dom.ts'
 import { L, n, signed } from './i18n.ts'
-import { monthsIn, tally, over, pathNames } from './budget.ts'
-import { drawHouse } from './house3d.ts'
-import { drawSymbol, fromTop, meetingPoints, meets } from './house-symbol.ts'
-import { measure } from './house-scene.ts'
-import { massing } from './model.ts'
+import { monthsIn, pathNames } from './budget.ts'
+import { drawSymbol } from './house-symbol.ts'
 import { describedBy } from './own.ts'
-import { describedMassing } from './own-massing.ts'
 import { heat, css, palette } from './color.ts'
-import { animate, ease, isRange, lengthOf, spread, text } from './tools.ts'
-import type { NeedRun, Run } from './types.ts'
-import type { BioclimaticDeclaration, Drawing, HeatBudgetLine } from '../../dist/index.js'
+import { balance, density, losses, mostOf, opensIn, partOf, planOf, readPart, sourceOf } from './losses.ts'
+import { standHouse } from './standing.ts'
+import { animate, ease, isRange, lengthOf, text } from './tools.ts'
+import type { NeedRun } from './types.ts'
 import type { Part, Path } from './budget.ts'
 import type { SymbolPart } from './house-symbol.ts'
-import type { Massing } from './model.ts'
+import type { Balance, Plan } from './losses.ts'
 import type { Colour } from './color.ts'
+import type { Sun } from './model-view.ts'
 import type { Offered } from './options.ts'
 
-type Side = 'left' | 'right'
-/** Across the whole width, upright in a column with the heat falling through it, or lying low with short words. */
-export type Form = 'wide' | 'upright' | 'row'
-/** What crosses a side of the house in kWh, and its place across the picture: beside the house and against it. */
+/** Where a band meets the picture. The roof and the floor have a side of their own, whichever way their heat goes. */
+type Side = 'left' | 'right' | 'up' | 'down'
+/** What crosses a side of the house in kWh, and its place: `at` the edge of the picture, `inner` against the house. */
 interface Stream {
   id: Path
   value: number
   size: number
+  /** It brings heat in. */
+  enters: boolean
   /** The thickness it had in the starting house, where that is clearly another one. */
   former?: number | undefined
+  /** Its thickness here or in the picture beside this one, whichever is the larger. */
   room: number
   at: number
   inner: number
 }
-/** Signed kWh by path. */
-type Balance = Partial<Record<string, number>>
-/** What the drawing of a house needs: its shape when it has one, and the budget lines and area behind each part. */
-interface Plan {
-  shape?: Massing
-  parts: Record<string, { list: HeatBudgetLine[]; area: number }>
-}
 
+/** From top to bottom. The sun stands high; what is added or removed by a system lies at the foot. */
 const order: Record<Side, Path[]> = {
-  left: ['sun', 'opaque', 'internal', 'storage', 'air', 'walls', 'roof', 'floor', 'windows', 'bridges', 'heating'],
-  right: ['roof', 'air', 'windows', 'walls', 'bridges', 'floor', 'opaque', 'sun', 'internal', 'storage', 'cooling']
+  left: ['sun', 'opaque', 'internal', 'storage', 'air', 'windows', 'walls', 'bridges', 'heating'],
+  right: ['air', 'windows', 'walls', 'bridges', 'opaque', 'sun', 'internal', 'storage', 'cooling'],
+  up: ['roof'],
+  down: ['floor']
 }
 const tones: Partial<Record<Path, Colour>> = {
   sun: 'flow-sun',
@@ -66,175 +61,10 @@ const settings: Partial<Record<Path, Offered>> = {
   storage: 'inertia'
 }
 
-/** The ways heat leaves through the building or with its air. */
-const losses: readonly Path[] = ['air', 'walls', 'roof', 'floor', 'windows', 'bridges']
-/** The loss that takes the most heat, among signed kWh by path. */
-const mostOf = (values: Balance) =>
-  losses.reduce<Path | undefined>(
-    (most, id) => (-(values[id] ?? 0) > Math.max(0, most ? -(values[most] ?? 0) : 0) ? id : most),
-    undefined
-  )
-/** Where most heat leaves, its share of all that leaves, and the part that loses the most for each m². */
-export function largestLoss(run: NeedRun, part: Part) {
-  const values = balance(run, part),
-    id = mostOf(values)
-  if (!id) return
-  const out = Object.values(values).reduce<number>((acc, value) => acc + Math.max(0, -value!), 0),
-    [densest] = losses
-      .map(path => ({ path, each: lossOf(run, path, part).each ?? 0 }))
-      .filter(({ each }) => each > 0)
-      .toSorted((a, b) => b.each - a.each)
-  return { id, value: -values[id]!, share: -values[id]! / out, densest: densest?.path }
-}
-/** What one part of the house loses, its share of all that leaves, and its loss for each m² of all its surface. */
-export function lossOf(run: NeedRun, id: Path, part: Part) {
-  const values = balance(run, part),
-    value = -(values[id] ?? 0),
-    out = Object.values(values).reduce<number>((acc, item) => acc + Math.max(0, -item!), 0),
-    own = Object.entries(planOf(run)?.parts ?? {}).filter(([key]) => partOf(key) === id),
-    area = own.reduce((acc, [, item]) => acc + item.area, 0)
-  return { value, share: value / out, most: mostOf(values) === id, each: area ? value / area : undefined }
-}
-
-/** Signed kWh by path over a part of the year. */
-export const balance = (run: NeedRun, part: Part): Balance =>
-  Object.fromEntries(tally(run.report.heatBudget, part).map(({ id, value }) => [id, value]))
-
-const plans = new WeakMap<Run, Plan | undefined>()
-/** Areas and budget lines behind each part of the drawing. Undefined when the declaration has no plan to draw. */
-function planOf(run: NeedRun) {
-  if (!plans.has(run)) plans.set(run, readPlan(run))
-  return plans.get(run)
-}
-/** What the symbol of a house without a shape stands for. Their area is not that of a drawing. */
-const symbolParts = ['walls', 'windows', 'roof', 'floor'] as const
-/** A study has surfaces and no shape. Each part has all its surface, and the lines that its flow adds up. */
-export function readStudy(run: NeedRun): Plan | undefined {
-  const { walls, windows, roofs, floors } = (run.house as BioclimaticDeclaration).building?.envelope ?? {},
-    surfaces = { walls, windows, roof: roofs, floor: floors }
-  if (!walls) return
-  const parts: Plan['parts'] = {},
-    paths = tally(run.report.heatBudget, monthsIn('year'))
-  for (const id of symbolParts) {
-    const { lines: list } = paths.find(path => path.id === id)!,
-      area = (surfaces[id] ?? []).reduce((acc, item) => acc + item.area, 0)
-    if (list.length && area > 0) parts[id] = { list, area }
-  }
-  return { parts }
-}
-/** The study's own area of a part and what it loses for each m², as they are written beside its flow. */
-export function readPart(run: NeedRun, id: Path, part: Part) {
-  const own = planOf(run)?.parts[id]
-  if (!own) return
-  const lost = own.list.reduce((acc, line) => acc + over(line, part), 0)
-  return { area: own.area, lost, each: lost / own.area }
-}
-function readPlan(run: NeedRun): Plan | undefined {
-  const own = run.inputs?.example === 'mine' ? describedBy(run.inputs) : undefined,
-    shape = own ? describedMassing(own) : massing(run.house)
-  if (!shape) return readStudy(run)
-  // The controls say so of every house but a declaration of the visitor.
-  if (run.inputs.example !== 'custom' && run.inputs.shutters) shape.shutters = true
-  const lines = (...kinds: HeatBudgetLine['component'][]) =>
-      run.report.heatBudget.lines.filter(line => kinds.includes(line.component)),
-    parts: Plan['parts'] = {}
-  const put = (id: string, list: HeatBudgetLine[], area: number) => {
-    if (list.length && area > 0) parts[id] = { list, area }
-  }
-  function windowsOf() {
-    const panes = lines('window', 'vr-box'),
-      glass = shape!.windows.reduce((acc, bay) => acc + bay.areaM2, 0)
-    // Where the budget counts every window together, each shows their mean, and says so.
-    if (panes.every(line => line.bayIndex !== undefined))
-      for (const bay of shape!.windows)
-        put(
-          'window:' + bay.index,
-          panes.filter(line => line.bayIndex === bay.index),
-          bay.areaM2
-        )
-    else put('window', panes, glass)
-  }
-  if (isShaped(run.house)) {
-    const { footprintM2, roofM2, walls, step } = measureShape(run.house.shape),
-      covered = ['-lower-roof', '-lower-ceiling'],
-      isLower = ({ componentId }: HeatBudgetLine) => covered.some(tail => componentId?.endsWith(tail))
-    shape.faces.forEach((side, edge) => {
-      // One wall for the storeys on a side.
-      const own = walls.filter(({ sideId }) => sideId === side),
-        // Behind a garage or a lower attic it is a part of its own.
-        names = own.flatMap(({ level }) =>
-          ['', '-unheated-garage', '-unheated-lower-attic'].map(
-            space => [run.house.id, 'part', side, level].join('-') + space
-          )
-        )
-      put(
-        'wall:' + edge,
-        lines('wall').filter(line => names.includes(line.componentId!)),
-        own.reduce((acc, { netM2 }) => acc + netM2, 0)
-      )
-    })
-    windowsOf()
-    put(
-      'roof',
-      lines('roof').filter(line => !isLower(line)),
-      roofM2
-    )
-    if (step) put('roof:low', lines('roof').filter(isLower), step.lowerRoofM2)
-    put('floor', lines('floor'), footprintM2)
-    return { shape, parts }
-  }
-  const plan = shape.schematic ? undefined : inspectDrawing(run.house as Drawing)
-  if (plan && plan.status !== 'ready') return { shape, parts }
-  const areas: { roof: number; floor: number; walls?: number[] } = plan
-    ? { roof: plan.surfaces.roofOrCeilingM2, floor: plan.surfaces.groundFloorM2 }
-    : measure(shape)
-  const partial = plan?.geometry.kind === 'PARTIAL_UPPER_STOREY'
-  if (!partial)
-    shape.faces.forEach((face, edge) => {
-      // Stacked storeys share one footprint: the wall of a side is the walls of every storey on it.
-      const faces = plan?.geometry.faces.filter((_, i) => i % shape.faces.length === edge),
-        keys = faces ? faces.map(item => item.id) : ['wall-' + face]
-      put(
-        'wall:' + edge,
-        lines('wall').filter(line => keys.some(key => line.componentId === run.house.id + '-part-' + key)),
-        faces ? faces.reduce((acc, item) => acc + item.netLossAreaM2, 0) : areas.walls![edge]
-      )
-    })
-  windowsOf()
-  put('roof', lines('roof'), areas.roof)
-  put('floor', lines('floor'), areas.floor)
-  return { shape, parts }
-}
-const density = (plan: Plan | undefined, part: Part): Record<string, number> =>
-  Object.fromEntries(
-    Object.entries(plan?.parts ?? {}).map(([id, { list, area }]) => [
-      id,
-      list.reduce((acc, line) => acc + over(line, part), 0) / area
-    ])
-  )
-const partOf = (id: string): Path =>
-  id.startsWith('wall') ? 'walls' : id.startsWith('window') ? 'windows' : id.startsWith('roof') ? 'roof' : 'floor'
-const sourceOf = (values: Record<string, number>, id: string) =>
-  id in values
-    ? id
-    : id.startsWith('window')
-      ? 'window'
-      : id.startsWith('roof:low')
-        ? 'roof:low'
-        : id.startsWith('roof')
-          ? 'roof'
-          : id
-
-/** The longest names, where their column is narrow. */
-const briefNames = (open: boolean): Partial<Record<Path, string>> => ({
-  bridges: L('Jonctions', 'Junctions'),
-  ...(open ? { air: L('Air et ouvertures', 'Air and openings') } : {})
-})
-
 /** Said of a loss that brings heat in, and of a gain that takes it out. */
-const wayOf = (id: Path, left: boolean) =>
-  left
-    ? ['air', 'walls', 'roof', 'floor', 'windows', 'bridges'].includes(id)
+const wayOf = (id: Path, enters: boolean) =>
+  enters
+    ? losses.includes(id)
       ? L(' (entre)', ' (coming in)')
       : ''
     : ['sun', 'internal'].includes(id)
@@ -247,65 +77,56 @@ const clear = 3
 export const formerSize = (size: number, was: number | undefined) =>
   was !== undefined && Math.abs(was - size) >= clear ? was : undefined
 
+/** The north, as it lies on the table: the needle turns with the house. */
+function compass() {
+  const needle = s('g', s('path.needle', { d: 'M0-7L3 5L0 3L-3 5Z' }))
+  return {
+    node: s('svg.compass', { viewBox: '-12 -12 24 24', 'aria-hidden': 'true' }, s('circle', { r: 11 }), needle),
+    turn: (azimuth: number) => needle.setAttribute('transform', `rotate(${azimuth.toFixed(1)})`)
+  }
+}
+
 let azimuth = -34,
   drawn = 0
-/** How thick the heat of the fullest season is drawn, in pixels. */
-export const thickness = (height: number) => height * 0.494
-/** Where the columns of words end and the bands begin. */
-function columns(W: number, H: number, form: Form, narrow: boolean) {
-  const upright = form === 'upright',
-    small = form !== 'wide',
-    tight = !small && W < 960,
-    // Under the longest list of an upright picture every other name steps up a line, unless each has room for its own.
-    stepped = narrow || W < 440,
-    from = upright ? 50 : form === 'row' ? 86 : tight ? 190 : 218,
-    to = upright ? H - (stepped ? 71 : 60) : W - (form === 'row' ? 88 : tight ? 204 : 234),
-    mid = (from + to) / 2 + (upright ? 3 : form === 'row' ? 0 : 6)
-  return { upright, small, tight, across: upright ? W : H, stepped, from, to, mid, tip: small ? 9 : 12 }
-}
-/** The room of the house between them. */
-function houseBox(
-  W: number,
-  H: number,
-  form: Form,
-  narrow: boolean,
-  { from, to, mid }: { from: number; to: number; mid: number }
-) {
-  if (form === 'upright') {
-    const height = narrow ? H - 199 : Math.min((to - from) * 0.88, W * 0.5)
-    return { width: height * 1.518, height, x: (W - height * 1.518) / 2, y: mid - height / 2 }
+/** How the pictures of the house are turned, all of them alike. */
+export const facing = () => azimuth
+export const turnAll = (next: number) => (azimuth = next)
+
+/** The places of a picture: its words at the edges, and the house in the middle. */
+function placesOf(W: number, H: number) {
+  const small = W < 860,
+    // The words keep their size: what is left is for the house, and for the bands on their way to it.
+    words = small ? Math.max(92, Math.min(110, W * 0.24)) : Math.min(300, W * 0.24),
+    head = small ? 30 : 40,
+    foot = small ? 26 : 34,
+    room = small ? Math.min(W - 2 * words - 4, 460) : Math.min(W - 1.8 * words, W * 0.52),
+    height = H - head - foot,
+    width = Math.min(room, height * 1.5),
+    level = head + height * 0.5
+  return {
+    small,
+    words,
+    from: 2,
+    to: W - 2,
+    mid: W / 2,
+    level,
+    /** Where the heat of the roof and of the floor ends: beside the house, and not at the far edge of a high picture. */
+    top: Math.max(3, level - Math.max(width * 0.36 + (small ? 46 : 58), height * 0.42)),
+    bottom: Math.min(H - 3, level + Math.max(width * 0.36 + (small ? 42 : 54), height * 0.42)),
+    house: { x: (W - width) / 2, y: head, width, height }
   }
-  const row = form === 'row',
-    height = row ? Math.min(H * 0.6, (to - from) * 0.46) : Math.min(H * 0.77, (to - from) * 0.66 * 0.659)
-  return { width: height * 1.518, height, x: mid - height * 0.759, y: (H - height) / 2 + (row ? 4 : 11) }
 }
-/** The symbol of a study needs a band of its own on each side. */
-function symbolBox(H: number, { from, to }: { from: number; to: number }) {
-  const span = to - from,
-    height = Math.min(H * 0.8, span * 0.74),
-    width = Math.min(height, span * 0.62)
-  return { width, height, x: (from + to - width) / 2, y: (H - height) / 2 + 2 }
-}
-/** Behind the house the flows fade out, so a long thin house does not show where they meet. */
-function fading(id: string, W: number, H: number, upright: boolean, mid: number, reach: number) {
-  const stop = (offset: number, light?: boolean) => s('stop', { offset, 'stop-color': light ? 'white' : 'black' }),
-    near = mid - reach,
-    far = mid + reach
+/** Under the house the bands fade out, so that nothing shows where they meet. */
+function fading(id: string, W: number, H: number, mid: number, reach: number) {
+  const stop = (offset: number, light?: boolean) => s('stop', { offset, 'stop-color': light ? 'white' : 'black' })
   return s(
     'defs',
     s(
       'linearGradient',
-      {
-        id: id + 'fade',
-        gradientUnits: 'userSpaceOnUse',
-        x1: upright ? 0 : near,
-        x2: upright ? 0 : far,
-        y1: upright ? near : 0,
-        y2: upright ? far : 0
-      },
+      { id: id + 'fade', gradientUnits: 'userSpaceOnUse', x1: mid - reach, x2: mid + reach, y1: 0, y2: 0 },
       stop(0, true),
-      stop(0.45),
-      stop(0.55),
+      stop(0.4),
+      stop(0.6),
       stop(1, true)
     ),
     s(
@@ -319,52 +140,47 @@ function fading(id: string, W: number, H: number, upright: boolean, mid: number,
 export function flowPicture({
   W,
   H,
-  form: asked,
-  narrow,
-  full: thickest,
+  full,
   plain,
   name,
+  sun,
   onPick,
   canPick,
   onLight,
   onTurn
 }: {
-  /** The room there is. Words and columns of words keep their size, the house and the bands take the rest. */
+  /** The room there is. Words keep their size, the house and the bands take the rest. */
   W: number
   H: number
-  form: Form
-  /** The picture stands on a phone: its words are a little smaller. */
-  narrow: boolean
   /** The thickness of all the heat of the fullest season: two pictures with the same one share their scale. */
   full: number
-  /** The house has no shape: a symbol stands in its place, and the flows cross it from side to side. */
+  /** The house has no shape: a symbol stands in its place. */
   plain: boolean
   /** What the picture shows, for who cannot see it. */
   name: string
+  /** Where the light on the model comes from. */
+  sun: (run: NeedRun) => Sun
   onPick: (key: Offered) => void
   canPick: (key: Offered | undefined) => boolean
   /** Tells the picture beside this one which part is pointed at, and how the house was turned. */
   onLight?: (part: Path | undefined) => void
   onTurn?: (azimuth: number) => void
 }) {
-  const form = plain && asked === 'upright' ? 'row' : asked
-  const { upright, small, tight, across, stepped, from, to, mid, tip } = columns(W, H, form, narrow),
-    house = plain ? symbolBox(H, { from, to }) : houseBox(W, H, form, narrow, { from, to, mid }),
-    centre = plain ? house.x + house.width / 2 : mid,
-    full = plain ? house.height * 0.5 : thickest,
-    ends = `behind${++drawn}`
-  const svg = s('svg.flow' + (small ? '.small' : ''), {
-    viewBox: `0 0 ${W} ${H}`,
-    role: 'group',
-    style: { 'max-width': W + 'px' }
-  })
-  const pt = (a: number, c: number) => (upright ? c.toFixed(1) + ' ' + a.toFixed(1) : a.toFixed(1) + ' ' + c.toFixed(1))
-  const bands = s('g'),
+  const places = placesOf(W, H),
+    { small, from, to, mid, level, house, top: high, bottom: low } = places,
+    ends = `under${++drawn}`,
+    layer = (kind: string) => s('svg.flow' + kind + (small ? '.small' : ''), { viewBox: `0 0 ${W} ${H}` }),
+    under = layer('.bands'),
+    over = layer('.names'),
+    bands = s('g', { mask: `url(#${ends})` }),
+    poles = s('g'),
+    symbol = s('g'),
     labels = s('g'),
-    top = s('g')
-  svg.append(fading(ends, W, H, upright, centre, house.height * (plain ? 0.2 : upright ? 0.28 : 0.35)))
-  bands.setAttribute('mask', `url(#${ends})`)
-  svg.append(bands, top, labels)
+    dial = compass(),
+    root = h('div.flowBox', { role: 'group', style: { 'max-width': W + 'px', 'aspect-ratio': `${W} / ${H}` } })
+  under.append(fading(ends, W, H, mid, house.width * 0.12), poles, bands)
+  over.append(symbol, labels)
+  root.append(under, over)
   let run: NeedRun,
     plan: Plan | undefined,
     part: Part = [],
@@ -377,22 +193,93 @@ export function flowPicture({
     lit: Path | undefined,
     dens: Record<string, number>,
     densMax: number,
-    drawing: Pick<ReturnType<typeof drawHouse>, 'repaint' | 'face'> | undefined,
-    growing = false
-  const open = () => String(part) !== String(monthsIn('winter'))
-  const pick = (part: Path) => {
-    const key = settings[part]
-    if (key && canPick(key)) onPick(key)
+    model: ReturnType<typeof standHouse> | undefined,
+    drawing: { repaint: () => void } | undefined,
+    growing = false,
+    streams = new Map<Path, Stream>()
+  const open = () => opensIn(part)
+  const acts = (id: Path) => canPick(settings[id])
+  const pick = (id: Path) => {
+    if (acts(id)) onPick(settings[id]!)
   }
+  const colourOf = (value: number) => css(heat(0.06 + (0.8 * Math.max(0, value)) / densMax))
+  const lost = (value: number) => n(value, 0) + L(' kWh perdus par m²', ' kWh lost per m²')
+
+  /** What is known of a part of the house, beside the pointer. */
+  function partWords(id: string) {
+    const key = partOf(id),
+      source = sourceOf(dens, id),
+      value = dens[source],
+      area = plan!.parts[source]?.area,
+      setting = settings[key],
+      lowU = source === 'roof:low' ? describedBy(run.inputs).plan?.lower?.u : undefined,
+      u =
+        ['wall', 'glass', 'roof'].includes(setting!) && canPick(setting)
+          ? (lowU ?? (run.inputs[setting!] as number))
+          : undefined
+    return h(
+      'div',
+      h('b', pathNames(false, false)[key]),
+      area
+        ? h(
+            'div',
+            n(area, 2) + ' m²',
+            u === undefined ? '' : (setting === 'glass' ? ' · Uw ' : ' · U ') + n(u, 2) + ' W/(m²·K)'
+          )
+        : null,
+      value === undefined ? null : h('div', lost(value)),
+      source === 'window' ? h('div.muted', L('moyenne de toutes les fenêtres', 'mean of all the windows')) : null,
+      acts(key) ? h('div.muted', L('Cliquez pour changer', 'Click to change')) : null
+    )
+  }
+  function streamWords({ id, value }: Stream) {
+    return h(
+      'div',
+      h('b', pathNames(false, open())[id]),
+      h(
+        'div',
+        n(value, 0) +
+          ' kWh · ' +
+          n((100 * value) / scale.sum, 0) +
+          L(' % de la chaleur échangée', '% of the heat exchanged')
+      ),
+      ...amounts(id).map(words => h('div', words)),
+      acts(id) ? h('div.muted', L('Cliquez pour changer', 'Click to change')) : null
+    )
+  }
+  /** The band or the name under the pointer, where the house is not. */
+  const streamAt = (event: Event) =>
+    (event.target as Element).closest?.<SVGElement>(':is(.stream, .name)[data-part]')?.dataset.part as Path | undefined
+  function point(id: string | undefined, event: PointerEvent) {
+    const stream = id ? undefined : event.type === 'pointerleave' ? undefined : streamAt(event),
+      known = stream && streams.get(stream)
+    light(id ? partOf(id) : stream)
+    root.classList.toggle('acts', Boolean((id && acts(partOf(id))) || (stream && acts(stream))))
+    if (id) tooltip(event, partWords(id))
+    else if (known) tooltip(event, streamWords(known))
+    else if (!(event.target as Element).closest?.('.symbolPart')) tooltip(event)
+  }
+  root.addEventListener('click', event => {
+    const id = streamAt(event)
+    if (id) pick(id)
+  })
+  if (plain)
+    for (const type of ['pointermove', 'pointerleave'] as const)
+      root.addEventListener(type, event => {
+        if (!(event.target as Element).closest?.('.symbolPart')) point(undefined, event)
+      })
 
   function mount() {
-    drawing = undefined
+    model?.node.remove()
+    model = undefined
+    symbol.replaceChildren()
+    dial.node.toggleAttribute('hidden', !plan?.shape)
+    dial.turn(azimuth)
     if (!plan?.shape) return mountSymbol()
-    const turning = drawHouse(plan.shape, {
+    model = standHouse(plan.shape, {
       azimuth,
-      size: [house.width, house.height],
-      // Where no band passes: beside the house, or between the bands that lie flat and the legend at the foot.
-      dial: upright ? [-house.x - 2, -house.height * 0.42] : [-24, H - house.y - house.height - 15],
+      sun: sun(run),
+      surface: root,
       label: L(
         'La maison. Flèches gauche et droite pour la tourner, Entrée sur une paroi pour la changer.',
         'The house. Left and right arrows turn it, Enter on a part changes it.'
@@ -400,273 +287,223 @@ export function flowPicture({
       paint(id) {
         const value = dens[sourceOf(dens, id)]
         return {
-          label:
-            pathNames(false, false)[partOf(id)] +
-            (value === undefined ? '' : ', ' + n(value, 0) + L(' kWh perdus par m²', ' kWh lost per m²')),
-          colour: value === undefined ? palette.raised : css(heat(0.06 + (0.8 * Math.max(0, value)) / densMax)),
-          selected: false
+          label: pathNames(false, false)[partOf(id)] + (value === undefined ? '' : ', ' + lost(value)),
+          colour: value === undefined ? palette.card : colourOf(value)
         }
       },
-      onHover(id, event) {
-        if (!id) {
-          light()
-          return tooltip(event)
-        }
-        const part = partOf(id),
-          source = sourceOf(dens, id),
-          value = dens[source]
-        light(part)
-        const area = plan!.parts[source]?.area,
-          key = settings[part]
-        const lowU = source === 'roof:low' ? describedBy(run.inputs).plan?.lower?.u : undefined,
-          u =
-            ['wall', 'glass', 'roof'].includes(key!) && canPick(key)
-              ? (lowU ?? (run.inputs[key!] as number))
-              : undefined
-        tooltip(
-          event,
-          h(
-            'div',
-            h('b', pathNames(false, false)[part]),
-            area
-              ? h(
-                  'div',
-                  n(area, 2) + ' m²',
-                  u === undefined ? '' : (key === 'glass' ? ' · Uw ' : ' · U ') + n(u, 2) + ' W/(m²·K)'
-                )
-              : null,
-            value === undefined ? null : h('div', n(value, 0) + L(' kWh perdus par m²', ' kWh lost per m²')),
-            source === 'window' ? h('div.muted', L('moyenne de toutes les fenêtres', 'mean of all the windows')) : null,
-            canPick(settings[part]) ? h('div.muted', L('Cliquez pour changer', 'Click to change')) : null
-          )
-        )
-      },
+      onHover: point,
       onSelect: id => pick(partOf(id)),
       onTurn: next => {
         azimuth = next
+        dial.turn(next)
         onTurn?.(next)
       }
     })
-    for (const [key, value] of Object.entries(house)) turning.svg.setAttribute(key, String(value))
-    top.replaceChildren(turning.svg)
-    drawing = turning
+    under.after(model.node)
+    model.size(W, H, house)
+    drawing = model
   }
   /** The study's own area and loss of a part, for the flow and the part alike. */
   function amounts(id: Path) {
     const own = plain && readPart(run, id, part)
-    return own ? [n(own.area, 1) + ' m²', n(own.each, 0) + L(' kWh perdus par m²', ' kWh lost per m²')] : []
+    return own ? [n(own.area, 1) + ' m²', lost(own.each)] : []
   }
   function mountSymbol() {
-    const lost = (id: Path) => n(-(target[id] ?? 0), 0) + ' kWh',
-      name = (id: Path) => pathNames(false, open())[id]
-    const { node, repaint } = drawSymbol(house, {
-      colour(id: SymbolPart) {
-        const value = dens[id]
-        return value === undefined ? palette.paper : css(heat(0.06 + (0.8 * Math.max(0, value)) / densMax))
-      },
-      label: id => [name(id), lost(id), ...amounts(id)].join(', '),
-      onHover(id, event) {
-        light(id)
-        tooltip(
-          event,
-          id && h('div', h('b', name(id)), h('div', lost(id)), ...amounts(id).map(words => h('div', words)))
-        )
-      },
-      onFocus: light
-    })
-    top.replaceChildren(node)
+    const all = (id: Path) => n(-(target[id] ?? 0), 0) + ' kWh',
+      name = (id: Path) => pathNames(false, open())[id],
+      height = house.height * 0.86,
+      width = Math.min(house.width * 0.86, height),
+      { node, repaint } = drawSymbol(
+        { width, height, x: mid - width / 2, y: house.y + house.height * 0.07 },
+        {
+          colour(id: SymbolPart) {
+            const value = dens[id]
+            return value === undefined ? palette.paper : colourOf(value)
+          },
+          label: id => [name(id), all(id), ...amounts(id)].join(', '),
+          onHover(id, event) {
+            light(id)
+            tooltip(
+              event,
+              id && h('div', h('b', name(id)), h('div', all(id)), ...amounts(id).map(words => h('div', words)))
+            )
+          },
+          onFocus: light
+        }
+      )
+    symbol.replaceChildren(node)
     // It lies flat: there is nothing to turn.
-    drawing = { repaint, face: () => {} }
+    drawing = { repaint }
   }
   function light(part?: Path) {
     if (part === lit) return
     lit = part
     onLight?.(part)
-    svg.classList.toggle('lit', Boolean(part))
-    svg
-      .querySelectorAll<SVGElement>('[data-part]')
-      .forEach(node => node.classList.toggle('on', node.dataset.part === part))
+    model?.mark(part && (id => partOf(id) === part))
+    for (const svg of [under, over]) {
+      svg.classList.toggle('lit', Boolean(part))
+      svg
+        .querySelectorAll<SVGElement>('[data-part]')
+        .forEach(node => node.classList.toggle('on', node.dataset.part === part))
+    }
   }
-  /** What comes in and what goes out, with the thickness of each. */
-  function streams(values: Balance) {
-    const sides: Record<Side, Stream[]> = { left: [], right: [] }
-    for (const side of ['left', 'right'] as const)
-      for (const id of order[side]) {
-        const sign = side === 'left' ? 1 : -1,
-          value = Math.max(0, sign * (values[id] ?? 0)),
-          size = value > scale.least ? value * scale.k : 0,
-          there = sign * (beside?.[id] ?? 0),
-          // The change is that of the two houses, also while the bands move from one to the other.
-          was = before && !growing ? Math.max(0, sign * (before[id] ?? 0)) * scale.k : undefined,
-          former = formerSize(Math.max(0, sign * (target[id] ?? 0)) * scale.k, was)
-        // What only the picture beside this one shows keeps its place here, so that the two compare part by part.
-        if (size || former || there > scale.least)
-          sides[side].push({
-            id,
-            value,
-            size,
-            former,
-            room: Math.max(size, former ?? 0, there * scale.k)
-          } as Stream)
-      }
+  /** What crosses each side, with the thickness of each. */
+  function sidesOf(values: Balance) {
+    const sides: Record<Side, Stream[]> = { left: [], right: [], up: [], down: [] }
+    const add = (side: Side, id: Path, sign: number) => {
+      const value = Math.max(0, sign * (values[id] ?? 0)),
+        size = value > scale.least ? value * scale.k : 0,
+        there = sign * (beside?.[id] ?? 0),
+        // The change is that of the two houses, also while the bands move from one to the other.
+        was = before && !growing ? Math.max(0, sign * (before[id] ?? 0)) * scale.k : undefined,
+        former = formerSize(Math.max(0, sign * (target[id] ?? 0)) * scale.k, was)
+      // What only the picture beside this one shows keeps its place here, so that the two compare part by part.
+      if (!size && !former && there <= scale.least && !isNeed(id)) return
+      const room = Math.max(size, former ?? 0, there * scale.k)
+      sides[side].push({ id, value, size, enters: sign > 0, former, room, at: 0, inner: 0 })
+    }
+    for (const id of order.left) if (id !== 'cooling') add('left', id, 1)
+    for (const id of order.right) add('right', id, -1)
+    for (const side of ['up', 'down'] as const)
+      for (const id of order[side]) add(side, id, (values[id] ?? 0) > 0 ? 1 : -1)
     return sides
   }
-  /** Names closer together when they do not all fit. Two lines of words and the band itself always keep their room. */
-  function fit(list: Stream[], space: number) {
-    const over = list.reduce((acc, item) => acc + item.room, 0) - space,
-      least = list.map(item => Math.min(item.room, Math.max(27, item.size + 1))),
-      free = list.reduce((acc, item, i) => acc + item.room - least[i], 0)
-    if (over > 0 && free > 0)
-      list.forEach((item, i) => (item.room -= (item.room - least[i]) * Math.min(1, over / free)))
-  }
-  /** Gives each stream of a side its place at the outer end and against the house. */
-  function place(list: Stream[], left: boolean) {
-    if (plain) list.sort((a, b) => fromTop(a.id, b.id))
-    const whole = list.reduce((acc, item) => acc + item.size, 0)
-    if (upright)
-      for (const item of list) item.room = Math.max((W - 4) / Math.max(list.length, W < 380 ? 4 : 5), item.room + 4)
-    else for (const item of list) item.room = Math.max(Math.min(38, (H - 6) / list.length), item.room + (small ? 2 : 6))
-    // In a row the name of the season stands over the left column.
-    const low = form === 'row' && left ? 38 : 2
-    if (!upright) fit(list, across - 2 - low)
-    let inner = (upright ? W / 2 : H / 2 + (form === 'row' ? 4 : 8)) - whole / 2,
-      outer = Math.max(low, (across - list.reduce((acc, item) => acc + item.room, 0)) / 2)
+  const isNeed = (id: Path) => id === 'heating' || id === 'cooling'
+  /** The height of a name over its band. */
+  const line = small ? 17 : 21
+  /** Gives each band of a side its place at the edge and against the house. */
+  function place(list: Stream[]) {
+    const top = small ? 4 : 12,
+      foot = H - (small ? 5 : 10),
+      whole = list.reduce((acc, item) => acc + item.size, 0),
+      taken = list.reduce((acc, item) => acc + Math.max(1.5, item.room) + line, 0),
+      free = Math.max(0, foot - top - taken),
+      gap = Math.min(free / Math.max(1, list.length), small ? 34 : 40),
+      squeeze = Math.min(1, (foot - top - list.length * line) / Math.max(1, taken - list.length * line))
+    let inner = level - whole / 2,
+      outer = Math.max(
+        top,
+        Math.min(level - (taken + gap * (list.length - 1)) / 2, foot - taken - gap * (list.length - 1))
+      )
     for (const item of list) {
-      item.at = Math.max(item.room / 2, outer + item.room / 2)
-      outer += item.room
-      item.inner = inner
+      const room = Math.max(1.5, item.room) * squeeze
+      item.at = outer + line + room / 2
+      outer += line + room + gap
+      item.inner = inner + item.size / 2
       inner += item.size
     }
-    spread(list, low, across - 2)
-    if (plain) meetingPoints(list, house).forEach((at, i) => (list[i].inner = at - list[i].size / 2))
   }
-  const isNeed = ({ id }: Stream) => id === 'heating' || id === 'cooling'
-  /** The outline of a band of some thickness, along the middle of its stream. */
+  /** The outline of a band of some thickness along its middle, from the edge of the picture to the house. */
   function outline(item: Stream, left: boolean, w: number) {
-    const c0 = item.at - w / 2,
-      c1 = item.inner + (item.size - w) / 2,
-      off = plain ? meets(item.id, c1 + w / 2, house) : 0,
-      // Within the symbol a band runs level, so that it crosses the wall at its own part.
-      edge = plain ? Math.max(off, house.width / 2) : 0,
-      [a, b] = left ? [from, centre - edge] : [centre + edge, to],
-      level = (left ? -1 : 1) * off + centre,
-      [y0, y1] = left ? [c0, c1] : [c1, c0],
-      m = a + (b - a) * (left ? 0.5 : 0.62),
-      end = left ? '' : `L${pt(b + Math.min(tip, 4 + w / 2), y1 + w / 2)}`,
-      inside = edge > off ? `L${pt(level, c1 + (left ? 0 : w))}L${pt(level, c1 + (left ? w : 0))}` : ''
-    return `M${pt(a, y0)}C${pt(m, y0)} ${pt(m, y1)} ${pt(b, y1)}${end || inside}L${pt(b, y1 + w)}C${pt(m, y1 + w)} ${pt(m, y0 + w)} ${pt(a, y0 + w)}${left ? '' : inside}Z`
+    const way = left ? 1 : -1,
+      edge = left ? from : to,
+      flat = edge + way * places.words * 0.86,
+      m = (flat + mid) / 2,
+      tip = Math.min(w / 2 + 3, small ? 7 : 10),
+      half = w / 2,
+      [y0, y1] = [item.at, item.inner],
+      // What leaves ends in a point; what comes in has the same point cut out of its tail.
+      start = edge + (item.enters === left ? 0 : way * tip),
+      notch = item.enters === left ? edge + way * tip * 0.7 : edge,
+      p = (x: number, y: number) => x.toFixed(1) + ' ' + y.toFixed(1)
+    return `M${p(notch, y0)}L${p(start, y0 - half)}L${p(flat, y0 - half)}C${p(m, y0 - half)} ${p(m, y1 - half)} ${p(mid, y1 - half)}L${p(mid, y1 + half)}C${p(m, y1 + half)} ${p(m, y0 + half)} ${p(flat, y0 + half)}L${p(start, y0 + half)}Z`
   }
-  /** The band of a stream, from its name to the house or from the house to its name. */
-  function ribbon(item: Stream, left: boolean, most: boolean) {
-    const part = settings[item.id],
-      act = part && canPick(part)
-    const node = s(
-      'g.stream' + (isNeed(item) ? '.strong' : '') + (act ? '.act' : ''),
-      { 'data-part': item.id },
-      s('path', {
-        fill: palette[tones[item.id] ?? (most ? 'flow-loss-most' : 'flow-loss')],
-        d: outline(item, left, item.size)
-      })
-    )
-    node.addEventListener('pointerenter', () => light(item.id))
-    node.addEventListener('pointermove', event =>
-      tooltip(
-        event,
-        h(
-          'div',
-          h('b', pathNames(false, open())[item.id]),
-          h(
-            'div',
-            n(item.value, 0) +
-              ' kWh · ' +
-              n((100 * item.value) / scale.sum, 0) +
-              L(' % de la chaleur échangée', '% of the heat exchanged')
-          ),
-          ...amounts(item.id).map(words => h('div', words))
-        )
-      )
-    )
-    node.addEventListener('pointerleave', event => {
-      light()
-      tooltip(event)
-    })
-    if (act) node.addEventListener('click', () => pick(item.id))
-    return node
+  /** Through the roof and the floor the heat goes straight up or down. */
+  function upright(item: Stream, up: boolean, w: number) {
+    const edge = up ? high : low,
+      way = up ? 1 : -1,
+      tip = Math.min(w / 2 + 3, small ? 7 : 10),
+      start = edge + (item.enters ? 0 : way * tip),
+      notch = item.enters ? edge + way * tip * 0.7 : edge,
+      p = (x: number, y: number) => x.toFixed(1) + ' ' + y.toFixed(1)
+    return `M${p(mid, notch)}L${p(mid - w / 2, start)}V${level}H${(mid + w / 2).toFixed(1)}V${start.toFixed(1)}Z`
   }
+  const shapeOf = (item: Stream, side: Side, w: number) =>
+    side === 'up' || side === 'down' ? upright(item, side === 'up', w) : outline(item, side === 'left', w)
   /** What a stream has more than in the starting house, when that is worth saying. */
-  function changeOf(item: Stream, left: boolean) {
+  function changeOf(item: Stream) {
     if (!before || growing) return
-    const change = item.value - Math.max(0, (left ? 1 : -1) * (before[item.id] ?? 0))
+    const change = item.value - Math.max(0, (item.enters ? 1 : -1) * (before[item.id] ?? 0))
     return Math.abs(change) >= 1 ? signed(change, 0) : undefined
   }
-  /** The name above or under a band. When many share a narrow width, every other one steps up a line. */
-  function nameAcross(item: Stream, left: boolean, name: string, stepsUp: boolean) {
-    if (stepsUp && item.size < 3) return []
-    const x = Math.min(W - 26, Math.max(26, item.at)),
-      y = (left ? 14 : to + 26) + (stepsUp && !left ? 13 : 0),
-      change = changeOf(item, left)
-    return [
-      text(x, y, name, 'word', 'middle'),
-      text(x, y + 14, n(item.value, 0), 'val', 'middle'),
-      change ? text(x, y + 28, change, 'change', 'middle') : ''
-    ]
-  }
-  /** The name beside a band. What goes the other way than one expects says so, where there is room. */
-  function nameBeside(item: Stream, left: boolean, name: string) {
-    const x = left ? from - (small ? 7 : 12) : to + (small ? 14 : 22),
-      anchor = left ? 'end' : 'start',
-      change = changeOf(item, left)
-    return [
-      text(x, item.at - 2, name + (small ? '' : wayOf(item.id, left)), 'word', anchor),
-      s(
-        'text.val',
-        { x, y: item.at + (small ? 11 : 14), 'text-anchor': anchor },
-        n(item.value, 0) + (small ? '' : ' kWh'),
-        change ? s('tspan.change', { dx: small ? 4 : 7 }, change) : ''
-      )
-    ]
+  /** The name and the amount over the end of a band, or beside the head of an upright one. */
+  function label(item: Stream, side: Side, words: string) {
+    const change = changeOf(item),
+      room = Math.max(1.5, Math.max(item.size, item.former ?? 0)),
+      gap = small ? 5 : 7,
+      [x, y, anchor] = {
+        left: [from, item.at - room / 2 - gap, 'start'],
+        right: [to, item.at - room / 2 - gap, 'end'],
+        up: [mid + room / 2 + gap + 2, high + (small ? 11 : 13), 'start'],
+        down: [mid + room / 2 + gap + 2, low - 3, 'start']
+      }[side] as [number, number, 'start' | 'end'],
+      node = text(x, y, words + (small ? '' : wayOf(item.id, item.enters)) + ' ', 'word', anchor)
+    node.append(s('tspan.val', n(item.value, 0) + (small ? '' : ' kWh')))
+    if (!change) return node
+    // Beside the house there may be no room for a longer line: the change then stands on its band, or under a thin one.
+    const long = (words + ' ' + n(item.value, 0) + change).length * 7.3 + 8,
+      crowded =
+        small && (side === 'left' || side === 'right') && long > house.x && Math.abs(y - level) < house.width * 0.36,
+      below = room > 17 ? item.at + 4.5 : item.at + room / 2 + 13
+    node.append(
+      s('tspan.change', crowded ? { x: x + (side === 'left' ? 10 : -10), y: below } : { dx: small ? 4 : 6 }, change)
+    )
+    return node
   }
   function paint(values: Balance) {
     const full = pathNames(false, open()),
-      words = tight ? { ...full, ...briefNames(open()) } : pathNames(small, open()),
-      sides = streams(values),
+      words = small ? pathNames(true, open()) : full,
+      sides = sidesOf(values),
       largest = mostOf(values),
       formers: SVGElement[] = []
+    streams = new Map()
     bands.replaceChildren()
+    poles.replaceChildren()
     labels.replaceChildren()
-    for (const [side, list] of Object.entries(sides)) {
-      const left = side === 'left',
-        close = upright && stepped && list.length > 6
-      place(list, left)
-      list.forEach((item, rank) => {
+    for (const [side, list] of Object.entries(sides) as [Side, Stream[]][]) {
+      if (side === 'left' || side === 'right') place(list)
+      for (const item of list) {
         // A need that is not there is worth its zero. Nothing else is said of what does not cross the house.
-        if (!item.size && !item.former && !isNeed(item)) return
-        if (item.former) formers.push(s('path.former', { d: outline(item, left, item.former), 'data-part': item.id }))
-        if (item.size) bands.append(ribbon(item, left, !left && item.id === largest))
-        const name = words[item.id]
+        if (!item.size && !item.former && !isNeed(item.id)) continue
+        streams.set(item.id, item)
+        const act = acts(item.id) ? '.act' : '',
+          most = !item.enters && item.id === largest
+        if (item.former) formers.push(s('path.former', { d: shapeOf(item, side, item.former), 'data-part': item.id }))
+        if (item.size)
+          (side === 'up' || side === 'down' ? poles : bands).append(
+            s(
+              'g.stream' + (isNeed(item.id) ? '.strong' : '') + act,
+              { 'data-part': item.id },
+              s('path', {
+                fill: palette[tones[item.id] ?? (most ? 'flow-loss-most' : 'flow-loss')],
+                d: shapeOf(item, side, item.size)
+              })
+            )
+          )
         labels.append(
           s(
-            'g.name' + ((isNeed(item) && item.size) || (!left && item.id === largest) ? '.strong' : ''),
+            'g.name' + ((isNeed(item.id) && item.size) || most ? '.strong' : '') + act,
             { 'data-part': item.id },
-            ...(upright ? nameAcross(item, left, name, close && rank % 2 === 1) : nameBeside(item, left, name))
+            label(item, side, words[item.id])
           )
         )
-      })
+      }
     }
     // Over every band, so that none hides how wide its neighbour was.
     bands.append(...formers)
-    const say = (list: Stream[]) =>
-      list
-        .filter(item => item.size)
+    const say = (enters: boolean) =>
+      Object.values(sides)
+        .flat()
+        .filter(item => item.size && item.enters === enters)
         .map(item => full[item.id] + ' ' + n(item.value, 0) + ' kWh')
         .join(', ')
-    svg.setAttribute(
+    root.setAttribute(
       'aria-label',
       name +
         L('. Bilan de chaleur. Entre : ', '. Heat balance. Comes in: ') +
-        say(sides.left) +
+        say(true) +
         L('. Sort : ', '. Goes out: ') +
-        say(sides.right) +
+        say(false) +
         '.'
     )
   }
@@ -681,10 +518,15 @@ export function flowPicture({
     Object.values(values).reduce<number>((acc, value) => acc + Math.max(0, value!), 0)
 
   return {
-    svg,
+    svg: root,
     light,
     /** Turns the house as the one beside it was turned. */
-    face: (next: number) => drawing?.face(next),
+    face(next: number) {
+      dial.turn(next)
+      model?.face(next)
+    },
+    /** Which way is north. A symbol has none. */
+    dial: dial.node,
     hasPlan: () => Boolean(plan?.shape),
     /**
      * Shows a house over a part of the year. `reference` is the starting house, `others` share its scale, and `partner`
@@ -730,7 +572,10 @@ export function flowPicture({
       beside = partner && balance(next, partner)
       target = all[0]
       if (!known || oldPlan !== (plan && JSON.stringify(plan.shape))) mount()
-      else drawing?.repaint()
+      else {
+        model?.light(sun(run))
+        drawing?.repaint()
+      }
       stop?.()
       if (!Object.keys(current).length || !samePart) {
         current = target
@@ -773,4 +618,9 @@ export function flowPicture({
     /** How many times wider than those of a season the bands are drawn, below 1 when they are thinner. */
     wider: () => scale.wider
   }
+}
+/** How thick the heat of the fullest season is drawn, in pixels, so that it stays within the house. */
+export const thickness = (W: number, H: number) => {
+  const { house } = placesOf(W, H)
+  return Math.min(house.height, house.width * 0.72) * 0.7
 }

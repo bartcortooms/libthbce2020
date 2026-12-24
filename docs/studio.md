@@ -328,4 +328,4 @@ The method counts zero-based UTC rows of the weather year, starting at midnight 
 
 ## Fonts
 
-The page embeds IBM Plex Sans and Source Serif 4, both under the SIL Open Font License 1.1. The licence texts are in `examples/studio/fonts`.
+The page embeds Radio Canada and Source Serif 4, both under the SIL Open Font License 1.1. The licence texts are in `examples/studio/fonts`.

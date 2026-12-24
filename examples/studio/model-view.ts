@@ -45,8 +45,6 @@ export interface Sight {
   /** How high one stands above it. */
   tilt?: number
   sun: Sun
-  /** The way of the sun over the day, hour by hour. */
-  path?: readonly Sun[] | undefined
   /** The part of the windows behind a closed shutter, from 0 to 1. */
   shut?: number
   colour: (id: string) => string
@@ -83,7 +81,10 @@ export const hasModel = () => !globalThis.location?.search.includes('traits') &&
 const numbers = (colour: string): Rgb =>
   colour.startsWith('#')
     ? [1, 3, 5].map(i => parseInt(colour.slice(i, i + 2), 16) / 255)
-    : colour.match(/[\d.]+/g)!.slice(0, 3).map(value => Number(value) / 255)
+    : colour
+        .match(/[\d.]+/g)!
+        .slice(0, 3)
+        .map(value => Number(value) / 255)
 const triple = (colour: string) => new Vector3(...(numbers(colour) as [number, number, number]))
 
 const vertex = /* glsl */ `
@@ -178,7 +179,10 @@ function fillOf({ points, holes = [] }: Piece) {
     turned = ShapeUtils.isClockWise(outline),
     order = <Item>(ring: Item[], clockwise: boolean, wanted: boolean) =>
       clockwise === wanted ? ring : ring.toReversed(),
-    all = [order(points, turned, false), ...holes.map((hole, i) => order(hole, ShapeUtils.isClockWise(rings[i]), true))],
+    all = [
+      order(points, turned, false),
+      ...holes.map((hole, i) => order(hole, ShapeUtils.isClockWise(rings[i]), true))
+    ],
     faces = ShapeUtils.triangulateShape(
       order(outline, turned, false),
       rings.map(ring => order(ring, ShapeUtils.isClockWise(ring), true))
@@ -315,8 +319,8 @@ export function modelView(massing: Massing) {
   let width = 0,
     height = 0,
     box: Box = { x: 0, y: 0, width: 0, height: 0 },
-    /** What the camera has to keep in: the house, and what stands around it. */
-    ring = 1
+    /** What the camera has to keep in: the house, and a dome of so many times its radius where the sun goes round it. */
+    dome = 0
   /** Stands where the whole house fits its box however it is turned, and puts it in the middle of it. */
   function aim(azimuth: number, tilt: number) {
     const look = new Vector3(0, 0, model.top / 2),
@@ -333,13 +337,15 @@ export function modelView(massing: Massing) {
         right = new Vector3().crossVectors(way.clone().negate(), camera.up).normalize(),
         over = new Vector3().crossVectors(right, way.clone().negate()),
         out = { side: 0, low: 0, high: 0 }
+      const wide = model.radius * dome,
+        rings = [
+          [Math.max(model.radius, wide), -PLINTH_DEPTH],
+          [model.radius, model.top],
+          ...(dome ? [[wide * 0.42, wide * 0.91]] : [])
+        ]
       for (let i = 0; i < 24; i++)
-        for (const z of [-PLINTH_DEPTH, model.top]) {
-          const p = new Vector3(
-              Math.cos(i * 15 * rad) * model.radius * ring,
-              Math.sin(i * 15 * rad) * model.radius * ring,
-              z
-            ).sub(eye),
+        for (const [round, z] of rings) {
+          const p = new Vector3(Math.cos(i * 15 * rad) * round, Math.sin(i * 15 * rad) * round, z).sub(eye),
             deep = -p.dot(way)
           out.side = Math.max(out.side, p.dot(right) / deep)
           out.high = Math.max(out.high, p.dot(over) / deep)
@@ -411,6 +417,7 @@ export function modelView(massing: Massing) {
   }
   /** Whether the house stands between the eye and a place. */
   function hidden(at: Vector3) {
+    made.scene.updateMatrixWorld()
     const way = at.clone().sub(camera.position)
     ray.set(camera.position, way.clone().normalize())
     return ray.intersectObjects(made.parts.map(({ mesh }) => mesh)).some(({ distance }) => distance < way.length())
@@ -421,15 +428,16 @@ export function modelView(massing: Massing) {
     spot,
     inHouse,
     hidden,
-    /** The room of the picture and of the house in it. `around` is what stands around the house, in times its radius. */
-    size(wide: number, tall: number, place: Box, around = 1) {
+    width: () => width,
+    /** The room of the picture and of the house in it, with the dome of the sun around it when there is one. */
+    size(wide: number, tall: number, place: Box, around = 0) {
       const dpr = Math.min(2, globalThis.devicePixelRatio || 1)
       if (width !== wide || height !== tall) {
         Object.assign(canvas, { width: Math.round(wide * dpr), height: Math.round(tall * dpr) })
         canvas.style.width = wide + 'px'
         canvas.style.height = tall + 'px'
       }
-      ;[width, height, box, ring] = [wide, tall, place, around]
+      ;[width, height, box, dome] = [wide, tall, place, around]
     },
     draw({ azimuth, tilt = 27, sun, shut: closed = 0, colour, on }: Sight) {
       const gl = context()

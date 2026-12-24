@@ -27,11 +27,11 @@ async function bundle(name) {
 // The studio embeds its two open-licence typefaces so the page still works from disk, offline.
 const faces = [
   [
-    'IBM Plex Sans',
-    'plex-latin',
+    'Radio Canada',
+    'radio-canada-latin',
     'normal',
-    '100 700',
-    '',
+    '300 700',
+    'font-stretch:75% 100%;',
     'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215'
   ],
   [
@@ -64,7 +64,7 @@ async function fonts() {
     })
   )
   return (
-    '/* IBM Plex Sans and Source Serif 4, SIL Open Font License 1.1. See examples/studio/fonts. */\n' + rules.join('\n')
+    '/* Radio Canada and Source Serif 4, SIL Open Font License 1.1. See examples/studio/fonts. */\n' + rules.join('\n')
   )
 }
 
@@ -86,7 +86,7 @@ await page('lab', 'index')
 const worker = JSON.stringify(await bundle('studio-worker')).replaceAll('<', '\\u003c')
 const embedded = await fonts()
 const licences = await Promise.all(
-  ['IBMPlexSans', 'SourceSerif4'].map(face => readFile('examples/studio/fonts/OFL-' + face + '.txt', 'utf8'))
+  ['RadioCanada', 'SourceSerif4'].map(face => readFile('examples/studio/fonts/OFL-' + face + '.txt', 'utf8'))
 )
 // The open typical years stay gzipped in the page and are unpacked in the browser, one zone at a time.
 const zones = Object.keys(JSON.parse(await readFile('examples/weather/provenance.json', 'utf8')))

@@ -15,11 +15,8 @@ import type { Near, Run, ShownRun, State, View } from './types.ts'
 const toPicture = () =>
   requestAnimationFrame(() => {
     if (phone()) return el('tabs').scrollIntoView({ block: 'start' })
-    const band = document.querySelector('.strip')!.getBoundingClientRect().height,
-      { top } = el('tabs').getBoundingClientRect(),
-      hidden = el('image').getBoundingClientRect().bottom + band + 8 - innerHeight
-    // Down as far as the picture needs, and never past the figures. Up when the figures were left behind.
-    scrollBy(0, top < 0 ? top - 6 : Math.max(0, Math.min(hidden, top - 6)))
+    // On a computer the picture starts at the top, and the year holds to the foot of the screen.
+    scrollTo(0, 0)
   })
 const move = (patch: Partial<View>) => {
   const closer = Boolean(patch.near) && !state.near

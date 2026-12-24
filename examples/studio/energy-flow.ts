@@ -63,7 +63,7 @@ export function energyPicture({ W, run, flows: f, full, before, narrow }: Energy
   const tight = !narrow && W < 960,
     // Beside the accounts on a computer the year stands under it on the first screen: its bands are a little shorter.
     short = narrow && !phone(),
-    H = Math.round(narrow ? (short ? 328 : 352) : roomFor(326, within(326, W * 0.31, 440))),
+    H = Math.round(narrow ? (short ? 328 : 352) : roomFor(320, within(326, W * 0.5, 560))),
     unit = f.hourly ? 'Wh' : 'kWh',
     u = f.hourly ? 1 : 1000,
     show = (value: number) => n(value / u, 0) + ' ' + unit

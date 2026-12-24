@@ -4,6 +4,7 @@ import { L, n, upper } from './i18n.ts'
 import { go, state } from './store.ts'
 import { tooHot } from './curves.ts'
 import { annual } from './energy.ts'
+import { heliodon } from './heliodon.ts'
 import { energyLanes, heatLanes, needLanes } from './lanes-by-figure.ts'
 import { lanesChart } from './lanes.ts'
 import { head, outOfSeason, typicalYear } from './picture-words.ts'
@@ -22,17 +23,34 @@ export function threeDays(run: ShownRun, before: ShownRun | undefined, narrow: b
     s = run.curves as Required<Curves>,
     b = before?.curves as Required<Curves> | undefined,
     range = daysWords(days)
-  const chart = (lanes: Lane[]) =>
-    lanesChart({
-      W,
+  // The house under the sun of the hour stands beside the days, or over them on a phone.
+  const beside = W >= 740,
+    side = beside ? Math.round(Math.min(400, W * 0.33)) : Math.min(W, 420)
+  function chart(lanes: Lane[]) {
+    let point: ((row: number | undefined) => void) | undefined
+    const drawn = lanesChart({
+      W: beside ? W - side - 26 : W,
       from,
       count,
       hour,
       narrow,
       lanes,
       off: s.summer && state.fig === 'dh' ? (r: number) => !s.summer.counted[r] : undefined,
-      onPick: at => go({ near: 2, hour: at })
+      onPick: at => go({ near: 2, hour: at }),
+      onPoint: row => point?.(row)
     })
+    const model = heliodon({
+      run,
+      W: side,
+      H: Math.round(side * (beside ? 0.94 : 0.6)),
+      hour,
+      warm: state.fig === 'dh',
+      rows: { from, to },
+      onHour: drawn.point
+    })
+    point = model?.point
+    return model ? h('div.withModel', { class: beside ? 'beside' : '' }, drawn, model.node) : drawn
+  }
   const span = (series: Series, size = 1000) => sum(series, from, to) / size
   if (state.fig === 'bbio') {
     const { need } = s,
