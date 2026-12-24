@@ -209,12 +209,24 @@ export interface Bay {
   height: number
   areaM2: number
 }
+/** A window in a slope: along the edge below it, and from the outer face of that wall into the house, in plan. */
+export interface Skylight {
+  index: number
+  edge: number
+  start: number
+  width: number
+  from: number
+  to: number
+  areaM2: number
+}
 /** What a house looks like. With a `ridge` it has a gable; `attic` says that the space under it is not heated. */
 export interface Massing {
   footprint: Point[]
   faces: string[]
   height: number
   windows: Bay[]
+  /** The windows in the slopes, counted on from those in the walls. */
+  skylights?: Skylight[]
   rotation: number
   /** The declaration does not say where the windows stand. */
   schematic: boolean
@@ -342,11 +354,21 @@ function garageBox({ garage, outline, sides }: HouseShape) {
     slope: 0
   }
 }
+type HeatedGable = Extract<HouseShape['roof'], { kind: 'HEATED_GABLE' }>
+const lying = ({ windows = [], pitchDegrees }: HeatedGable, sides: HouseShape['sides'], wallM: number, first: number) =>
+  windows.map(({ sideId, startM, upM, widthM, heightM }, i): Skylight => {
+    const flat = Math.cos((pitchDegrees * Math.PI) / 180)
+    return {
+      ...{ index: first + i, edge: sides.findIndex(({ id }) => id === sideId), start: startM, width: widthM },
+      ...{ from: wallM + upM * flat, to: wallM + (upM + heightM) * flat, areaM2: widthM * heightM }
+    }
+  })
 function volume({
   outline,
   sides,
   levels,
   roof,
+  wallThicknessM,
   intermediateFloorM = 0,
   rotationClockwiseDegrees
 }: HouseShape): Massing {
@@ -379,6 +401,9 @@ function volume({
     faces: sides.map(({ id }) => id),
     height,
     windows,
+    ...(roof.kind === 'HEATED_GABLE' && roof.windows
+      ? { skylights: lying(roof, sides, wallThicknessM, windows.length) }
+      : {}),
     rotation: rotationClockwiseDegrees,
     schematic: false,
     floors,

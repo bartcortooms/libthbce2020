@@ -1,6 +1,6 @@
 // The drawn plan of a described house: its geometry, and the one description that it shares with the short questions.
 import { describe, expect, it } from 'vitest'
-import { compileShape, measureShape, simulate, siteOf, teachingClimate } from '../dist/index.js'
+import { compileShape, declareShape, measureShape, simulate, siteOf, teachingClimate } from '../dist/index.js'
 import { declare, describedInputs } from '../examples/studio/model.ts'
 import { describedBy, facts, objection, read, settle, write } from '../examples/studio/own.ts'
 import {
@@ -18,8 +18,9 @@ import {
   sound,
   walked
 } from '../examples/studio/plan-house.ts'
+import { inSlope } from '../examples/studio/own-glass.ts'
 import { coveredBy, garageFacts, garageTrouble } from '../examples/studio/plan-garage.ts'
-import { insist, place, settleOpenings, trouble } from '../examples/studio/plan-openings.ts'
+import { insist, inRoof, place, settleOpenings, trouble } from '../examples/studio/plan-openings.ts'
 import { follow, lowerFacts, merge, raise, stepsOf, upperTrouble } from '../examples/studio/plan-upper.ts'
 import { typed } from '../examples/studio/plan-lengths.ts'
 import { brought, planBehind, withoutPlan, withPlan } from '../examples/studio/plan-own.ts'
@@ -485,5 +486,103 @@ describe('The windows of the plan and those of the form', () => {
       [asked, placed] = [await figures(form), await figures(drawn)]
     // The plan rounds places and sizes to whole centimetres: that moves no figure by one part in two thousand.
     placed.forEach((value, i) => expect(value / asked[i]).toBeCloseTo(1, 3))
+  })
+})
+
+describe('The windows of a drawn roof', () => {
+  const slopes = { storeys: 'slopes', width: 12, depth: 9, front: 180, pitch: 45 },
+    withRoof = (...walls) => {
+      const plan = behind(slopes)
+      plan.placed = ['slopes']
+      walls.forEach((wall, i) => place(plan, wall, 'slopes', 'roof', 'r' + i, room))
+      return withPlan(slopes, plan)
+    }
+  it('stand in the slope over a low wall, grey until they are confirmed', () => {
+    const plan = behind(slopes)
+    plan.placed = ['slopes']
+    place(plan, 0, 'slopes', 'roof', 'a', room)
+    place(plan, 0, 'slopes', 'roof', 'b', room)
+    const [one, two] = plan.openings.filter(({ kind }) => kind === 'roof')
+    expect(one).toMatchObject({ level: 'slopes', w: 0.78, h: 0.98, assumed: true })
+    expect(two.at + two.w <= one.at || one.at + one.w <= two.at).toBe(true)
+    // At 45° the lower edge is 0.30 m above the foot of the slope, so 0.30 m inside it.
+    expect(inRoof(one, room).from).toBeCloseTo(0.35 + 0.3, 9)
+    expect(inRoof(one, room).top).toBeCloseTo(1.3 + 0.98 * Math.SQRT1_2, 9)
+    // The text of the plan keeps them.
+    expect(readPlan(planText(plan)).openings).toEqual(
+      plan.openings.filter(({ level }) => level === 'slopes').map(opening => ({ ...opening, id: expect.any(String) }))
+    )
+    // They stay when the rest is assumed again.
+    settleOpenings(plan, room)
+    expect(plan.openings.filter(({ kind }) => kind === 'roof')).toHaveLength(2)
+  })
+  it('are refused on a gable, under the knee wall, past the ridge and on each other', () => {
+    const plan = behind(slopes)
+    place(plan, 0, 'slopes', 'roof', 'a', room)
+    const own = plan.openings.at(-1),
+      others = { ...plan, openings: [] },
+      why = (patch, floor = others) => trouble(floor, { ...own, ...patch }, room)
+    expect(why({})).toBeUndefined()
+    expect(why({ wall: plan.walls[1].id })).toMatch(/pignon/)
+    expect(why({ sill: 0.9 })).toMatch(/1,00 m du sol/)
+    // The ridge is at 1 + 4.15 m.
+    expect(why({ sill: 4.45 })).toBeUndefined()
+    expect(why({ sill: 4.47 })).toMatch(/faîtage/)
+    expect(why({ at: 11.5 })).toMatch(/pente/)
+    expect(why({ at: own.at + 0.5 }, plan)).toMatch(/chevauchent/)
+    // One above the other is possible.
+    expect(why({ sill: 2.1 }, plan)).toBeUndefined()
+  })
+  it('become windows of the shape, in the slope of their side', () => {
+    const own = withRoof(0),
+      { shape, surfaces } = describedBy({ own: write(own) })
+    expect(shape.roof.windows).toHaveLength(1)
+    expect(shape.roof.windows[0]).toMatchObject({ sideId: 'front', widthM: 0.78, heightM: 0.98 })
+    expect(shape.roof.windows[0].upM).toBeCloseTo(0.3 * Math.SQRT2, 9)
+    expect(surfaces.roofWindowsM2).toBeCloseTo(0.7644, 9)
+    expect(glassOf(own) - glassOf(withRoof())).toBeCloseTo(0.7644, 6)
+  })
+  it('take the values of the source by the slope and by their shutters', () => {
+    const windowOf = shutters => {
+        const house = declare({ ...describedInputs(withRoof(0)), shutters }),
+          { envelope } = declareShape(house, teachingClimate(siteOf(house))).building
+        return envelope.windows.find(({ inclination }) => inclination < 90)
+      },
+      open = windowOf(false),
+      shut = windowOf('manual')
+    // Halfway between 1.3 upright and 1.8 flat, and between 1.1 and 1.4.
+    expect(open).toMatchObject({ inclination: 45, area: 0.7644 })
+    expect(open.uValue).toBeCloseTo(1.55, 9)
+    expect(shut.uValueWithPM).toBeCloseTo(1.25, 9)
+  })
+  it('are calculated beside a joined house', async () => {
+    const own = { ...withRoof(0), rightBeside: 'joined' },
+      house = declare(describedInputs(own)),
+      { bbio, dh, cep } = await simulate(compileShape(house, teachingClimate(siteOf(house))))
+    expect(describedBy({ own: write(own) }).surfaces).toMatchObject({ roofWindowsM2: expect.closeTo(0.7644, 9) })
+    expect(measureShape(house.shape).partyBridgesM.wallRoof).toBeGreaterThan(0)
+    for (const { value } of [bbio, dh, cep]) expect(value).toBeGreaterThan(0)
+  })
+  it('are calculated beside a joined house that is not in line', { timeout: 60000 }, async () => {
+    const own = { ...withRoof(0), rightBeside: 'joined', rightShift: 2 },
+      house = declare(describedInputs(own)),
+      m = measureShape(house.shape)
+    // The gable is 8.30 m wide inside. Of it 2 − 0.35 m look outdoors, up to 3.50 m at the back and 1.65 m more under the slope.
+    expect(
+      m.walls.filter(({ sideId }) => sideId === 'right').reduce((sum, { grossM2 }) => sum + grossM2, 0)
+    ).toBeCloseTo(1.65 * 3.5 + 1.65 ** 2 / 2, 9)
+    // Where the other house ends, the wall is 3.50 + 1.65 m high.
+    expect(m.partyBridgesM.steps).toBeCloseTo(5.15, 9)
+    expect(m.partyBridgesM.recesses).toBeCloseTo(3.5, 9)
+    expect(m.partyBridgesM.wallRoof).toBeCloseTo((8.3 - 1.65) * Math.SQRT2, 9)
+    expect(m.roofWindowsM2).toBeCloseTo(0.7644, 9)
+    const { bbio, dh, cep } = await simulate(compileShape(house, teachingClimate(siteOf(house))))
+    for (const { value } of [bbio, dh, cep]) expect(value).toBeGreaterThan(0)
+  })
+  it('lose light in the thickness of the roof as Annexe IV has it', () => {
+    // South at 45°: K = 0.98 × 0.78 / (0.35 × 1.76) = 1.2409. Direct 0.6 × 0.68614, sky 0.4 × 0.56023, then 0.95.
+    const { sun, light } = inSlope({ widthM: 0.78, heightM: 0.98, towards: 0, pitch: 45 })
+    expect(sun).toBe(0.95)
+    expect(light).toBeCloseTo(0.95 * (0.6 * 0.68614 + 0.4 * 0.56023), 4)
   })
 })

@@ -1,6 +1,6 @@
 {
  "component": "balance-of-a-water-loop",
- "version": "0.1.1",
+ "version": "0.1.2",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -3273,6 +3273,8 @@
     "Q_sys_BE_fr": 1200,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 1200,
     "Q_req_chaud": 5200,
     "Q_req_froid": 1200,
     "theta_aval_chaud": 23.25,
@@ -3287,7 +3289,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 5200,
-    "Q_tot_froid": 1200,
     "charge_chaud": 0.13,
     "charge_froid": 0.04
    }
@@ -3319,6 +3320,8 @@
     "Q_sys_BE_fr": 7200,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 7200,
     "Q_req_chaud": 1200,
     "Q_req_froid": 7200,
     "theta_aval_chaud": 20.75,
@@ -3333,7 +3336,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 1200,
-    "Q_tot_froid": 7200,
     "charge_chaud": 0.03,
     "charge_froid": 0.24
    }
@@ -3364,6 +3366,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 0,
     "Q_req_chaud": 12000,
     "Q_req_froid": 0,
     "theta_aval_chaud": 27.5,
@@ -3378,7 +3382,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 12000,
-    "Q_tot_froid": 0,
     "charge_chaud": 0.3,
     "charge_froid": 0
    }
@@ -3409,6 +3412,8 @@
     "Q_sys_BE_fr": 12000,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 12000,
     "Q_req_chaud": 0,
     "Q_req_froid": 12000,
     "theta_aval_chaud": 20,
@@ -3423,7 +3428,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 0,
-    "Q_tot_froid": 12000,
     "charge_chaud": 0,
     "charge_froid": 0.4
    }
@@ -3454,6 +3458,8 @@
     "Q_sys_BE_fr": 1200,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 1200,
     "Q_req_chaud": 1200,
     "Q_req_froid": 1200,
     "theta_aval_chaud": 20.75,
@@ -3468,7 +3474,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 1200,
-    "Q_tot_froid": 1200,
     "charge_chaud": 0.03,
     "charge_froid": 0.04
    }
@@ -3499,6 +3504,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 0,
     "Q_req_chaud": 0,
     "Q_req_froid": 0,
     "theta_aval_chaud": 20,
@@ -3513,7 +3520,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 0,
-    "Q_tot_froid": 0,
     "charge_chaud": 0,
     "charge_froid": 0
    }
@@ -3544,6 +3550,8 @@
     "Q_sys_BE_fr": 1200,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 1900,
     "Q_req_chaud": 8200,
     "Q_req_froid": 1900,
     "theta_aval_chaud": 25.125,
@@ -3558,7 +3566,6 @@
     "Q_rep_ch": 3000,
     "Q_rep_fr": 700,
     "Q_tot_chaud": 8200,
-    "Q_tot_froid": 1900,
     "charge_chaud": 0.205,
     "charge_froid": 0.06333333333333334
    }
@@ -3589,6 +3596,8 @@
     "Q_sys_BE_fr": 1200,
     "appel_chaud": 0,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 1200,
     "Q_req_chaud": 0,
     "Q_req_froid": 1200,
     "theta_aval_chaud": 25.25,
@@ -3603,7 +3612,6 @@
     "Q_rep_ch": 3200,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 8400,
-    "Q_tot_froid": 1200,
     "charge_chaud": 0.21,
     "charge_froid": 0.04
    }
@@ -3634,6 +3642,8 @@
     "Q_sys_BE_fr": 5200,
     "appel_chaud": 1,
     "appel_froid": 0,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 6100,
     "Q_req_chaud": 1200,
     "Q_req_froid": 0,
     "theta_aval_chaud": 20.75,
@@ -3648,7 +3658,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 900,
     "Q_tot_chaud": 1200,
-    "Q_tot_froid": 6100,
     "charge_chaud": 0.03,
     "charge_froid": 0.20333333333333334
    }
@@ -3678,6 +3687,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 0,
     "Q_req_chaud": 60000,
     "Q_req_froid": 0,
     "theta_aval_chaud": 45,
@@ -3692,7 +3703,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 60000,
-    "Q_tot_froid": 0,
     "charge_chaud": 1.5,
     "charge_froid": 0
    }
@@ -3722,6 +3732,8 @@
     "Q_sys_BE_fr": 60000,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 60000,
     "Q_req_chaud": 0,
     "Q_req_froid": 60000,
     "theta_aval_chaud": 20,
@@ -3736,7 +3748,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 0,
-    "Q_tot_froid": 60000,
     "charge_chaud": 0,
     "charge_froid": 2
    }
@@ -3766,6 +3777,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 0,
     "Q_req_chaud": 40000,
     "Q_req_froid": 0,
     "theta_aval_chaud": 45,
@@ -3780,7 +3793,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 40000,
-    "Q_tot_froid": 0,
     "charge_chaud": 1,
     "charge_froid": 0
    }
@@ -3811,6 +3823,8 @@
     "Q_sys_BE_fr": 1200,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 1200,
     "Q_req_chaud": 5200,
     "Q_req_froid": 1200,
     "theta_aval_chaud": 20,
@@ -3825,7 +3839,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 5200,
-    "Q_tot_froid": 1200,
     "charge_chaud": 0,
     "charge_froid": 0.04
    }
@@ -3856,6 +3869,8 @@
     "Q_sys_BE_fr": 5200,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 5200,
     "Q_req_chaud": 1200,
     "Q_req_froid": 5200,
     "theta_aval_chaud": 20.75,
@@ -3870,7 +3885,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 1200,
-    "Q_tot_froid": 5200,
     "charge_chaud": 0.03,
     "charge_froid": 0
    }
@@ -3901,6 +3915,8 @@
     "Q_sys_BE_fr": 1200,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 1200,
     "Q_req_chaud": 5200,
     "Q_req_froid": 1200,
     "theta_aval_chaud": 20,
@@ -3915,7 +3931,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 5200,
-    "Q_tot_froid": 1200,
     "charge_chaud": 0.13,
     "charge_froid": 0.04
    }
@@ -3945,6 +3960,8 @@
     "Q_sys_BE_fr": 6000,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 6000,
     "Q_req_chaud": 0,
     "Q_req_froid": 6000,
     "theta_aval_chaud": 20,
@@ -3959,7 +3976,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 0,
-    "Q_tot_froid": 6000,
     "charge_chaud": 0,
     "charge_froid": 0.2
    }
@@ -4134,6 +4150,8 @@
     "Q_sys_BE_fr": 10000,
     "appel_chaud": 0,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 10000,
     "Q_req_chaud": 0,
     "Q_req_froid": 10000,
     "theta_aval_chaud": 24,
@@ -4148,7 +4166,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 0,
-    "Q_tot_froid": 10000,
     "charge_chaud": 0,
     "charge_froid": 0.3333333333333333
    }
@@ -4178,6 +4195,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 0,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 0,
     "Q_req_chaud": 10000,
     "Q_req_froid": 0,
     "theta_aval_chaud": 22.5,
@@ -4192,7 +4211,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 10000,
-    "Q_tot_froid": 0,
     "charge_chaud": 0.25,
     "charge_froid": 0
    }
@@ -4222,6 +4240,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 0,
     "Q_req_chaud": 10000,
     "Q_req_froid": 0,
     "theta_aval_chaud": 20,
@@ -4236,7 +4256,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 10000,
-    "Q_tot_froid": 0,
     "charge_chaud": 0,
     "charge_froid": 0
    }
@@ -4266,6 +4285,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 0,
     "Q_req_chaud": 10000,
     "Q_req_froid": 0,
     "theta_aval_chaud": 16.25,
@@ -4280,7 +4301,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 10000,
-    "Q_tot_froid": 0,
     "charge_chaud": 0.25,
     "charge_froid": 0
    }
@@ -4310,6 +4330,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 0,
     "Q_req_chaud": 10000,
     "Q_req_froid": 0,
     "theta_aval_chaud": 40,
@@ -4324,7 +4346,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 10000,
-    "Q_tot_froid": 0,
     "charge_chaud": 0.25,
     "charge_froid": 0
    }
@@ -4482,6 +4503,8 @@
     "Q_sys_BE_fr": 3220,
     "appel_chaud": 0,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 3220,
     "Q_req_chaud": 0,
     "Q_req_froid": 3220,
     "theta_aval_chaud": 32.2883125,
@@ -4496,7 +4519,6 @@
     "Q_rep_ch": 1581,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 10201,
-    "Q_tot_froid": 3220,
     "charge_chaud": 0.6375625,
     "charge_froid": 0.14
    }
@@ -4527,6 +4549,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 0,
     "Q_req_chaud": 22866,
     "Q_req_froid": 0,
     "theta_aval_chaud": 18.1,
@@ -4541,7 +4565,6 @@
     "Q_rep_ch": 266,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 22866,
-    "Q_tot_froid": 0,
     "charge_chaud": 0,
     "charge_froid": 0
    }
@@ -4573,6 +4596,8 @@
     "Q_sys_BE_fr": 2700,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 7608,
     "Q_req_chaud": 21491,
     "Q_req_froid": 7608,
     "theta_aval_chaud": 23.8,
@@ -4587,7 +4612,6 @@
     "Q_rep_ch": 3191,
     "Q_rep_fr": 4908,
     "Q_tot_chaud": 21491,
-    "Q_tot_froid": 7608,
     "charge_chaud": 0,
     "charge_froid": 0.5434285714285715
    }
@@ -4618,6 +4642,8 @@
     "Q_sys_BE_fr": 8300,
     "appel_chaud": 0,
     "appel_froid": 0,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 8300,
     "Q_req_chaud": 0,
     "Q_req_froid": 0,
     "theta_aval_chaud": 18.5,
@@ -4632,7 +4658,6 @@
     "Q_rep_ch": 884,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 884,
-    "Q_tot_froid": 8300,
     "charge_chaud": 0,
     "charge_froid": 0.7545454545454545
    }
@@ -4664,6 +4689,8 @@
     "Q_sys_BE_fr": 14780,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 14780,
     "Q_req_chaud": 280,
     "Q_req_froid": 14780,
     "theta_aval_chaud": 19,
@@ -4678,7 +4705,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 280,
-    "Q_tot_froid": 14780,
     "charge_chaud": 0,
     "charge_froid": 0
    }
@@ -4708,6 +4734,8 @@
     "Q_sys_BE_fr": 1400,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 1400,
     "Q_req_chaud": 0,
     "Q_req_froid": 1400,
     "theta_aval_chaud": 17.9,
@@ -4722,7 +4750,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 0,
-    "Q_tot_froid": 1400,
     "charge_chaud": 0,
     "charge_froid": 0.2
    }
@@ -4752,6 +4779,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 0,
     "Q_req_chaud": 230,
     "Q_req_froid": 0,
     "theta_aval_chaud": 17.8,
@@ -4766,7 +4795,6 @@
     "Q_rep_ch": 230,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 230,
-    "Q_tot_froid": 0,
     "charge_chaud": 0,
     "charge_froid": 0
    }
@@ -4797,6 +4825,8 @@
     "Q_sys_BE_fr": 7300,
     "appel_chaud": 1,
     "appel_froid": 0,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 10570,
     "Q_req_chaud": 0,
     "Q_req_froid": 0,
     "theta_aval_chaud": 21.2,
@@ -4811,7 +4841,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 3270,
     "Q_tot_chaud": 0,
-    "Q_tot_froid": 10570,
     "charge_chaud": 0,
     "charge_froid": 0.17616666666666667
    }
@@ -4842,6 +4871,8 @@
     "Q_sys_BE_fr": 12900,
     "appel_chaud": 0,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 12900,
     "Q_req_chaud": 0,
     "Q_req_froid": 12900,
     "theta_aval_chaud": 20.035444444444444,
@@ -4856,7 +4887,6 @@
     "Q_rep_ch": 4821,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 4821,
-    "Q_tot_froid": 12900,
     "charge_chaud": 0.08927777777777778,
     "charge_froid": 0.30714285714285716
    }
@@ -4886,6 +4916,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 0,
     "Q_req_chaud": 24457,
     "Q_req_froid": 0,
     "theta_aval_chaud": 22.7,
@@ -4900,7 +4932,6 @@
     "Q_rep_ch": 5457,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 24457,
-    "Q_tot_froid": 0,
     "charge_chaud": 0,
     "charge_froid": 0
    }
@@ -4931,6 +4962,8 @@
     "Q_sys_BE_fr": 26200,
     "appel_chaud": 0,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 26200,
     "Q_req_chaud": 0,
     "Q_req_froid": 26200,
     "theta_aval_chaud": 38.435028571428575,
@@ -4945,7 +4978,6 @@
     "Q_rep_ch": 2773,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 2773,
-    "Q_tot_froid": 26200,
     "charge_chaud": 0.39614285714285713,
     "charge_froid": 0.6717948717948717
    }
@@ -4976,6 +5008,8 @@
     "Q_sys_BE_fr": 16500,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 23660,
     "Q_req_chaud": 1540,
     "Q_req_froid": 23660,
     "theta_aval_chaud": 14.9,
@@ -4990,7 +5024,6 @@
     "Q_rep_ch": 1540,
     "Q_rep_fr": 7160,
     "Q_tot_chaud": 1540,
-    "Q_tot_froid": 23660,
     "charge_chaud": 0,
     "charge_froid": 0.4464150943396226
    }
@@ -5023,6 +5056,8 @@
     "Q_sys_BE_fr": 17900,
     "appel_chaud": 0,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 17900,
     "Q_req_chaud": 0,
     "Q_req_froid": 17900,
     "theta_aval_chaud": 23,
@@ -5037,7 +5072,6 @@
     "Q_rep_ch": 1280,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 3580,
-    "Q_tot_froid": 17900,
     "charge_chaud": 0,
     "charge_froid": 0.7458333333333333
    }
@@ -5070,6 +5104,8 @@
     "Q_sys_BE_fr": 24560,
     "appel_chaud": 1,
     "appel_froid": 0,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 28845,
     "Q_req_chaud": 7307,
     "Q_req_froid": 0,
     "theta_aval_chaud": 35.33067142857143,
@@ -5084,7 +5120,6 @@
     "Q_rep_ch": 4147,
     "Q_rep_fr": 4285,
     "Q_tot_chaud": 7307,
-    "Q_tot_froid": 28845,
     "charge_chaud": 0.34795238095238096,
     "charge_froid": 0
    }
@@ -5117,6 +5152,8 @@
     "Q_sys_BE_fr": 13340,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 19070,
     "Q_req_chaud": 1740,
     "Q_req_froid": 19070,
     "theta_aval_chaud": 27.47342857142857,
@@ -5131,7 +5168,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 5730,
     "Q_tot_chaud": 1740,
-    "Q_tot_froid": 19070,
     "charge_chaud": 0.031071428571428573,
     "charge_froid": 0
    }
@@ -5163,6 +5199,8 @@
     "Q_sys_BE_fr": 9400,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 9400,
     "Q_req_chaud": 0,
     "Q_req_froid": 9400,
     "theta_aval_chaud": 19.7,
@@ -5177,7 +5215,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 0,
-    "Q_tot_froid": 9400,
     "charge_chaud": 0,
     "charge_froid": 1.3428571428571427
    }
@@ -5207,6 +5244,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 0,
     "Q_req_chaud": 11225,
     "Q_req_froid": 0,
     "theta_aval_chaud": 24.3,
@@ -5221,7 +5260,6 @@
     "Q_rep_ch": 3525,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 11225,
-    "Q_tot_froid": 0,
     "charge_chaud": 0,
     "charge_froid": 0
    }
@@ -5252,6 +5290,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 0,
     "Q_req_chaud": 12994,
     "Q_req_froid": 0,
     "theta_aval_chaud": 27.6,
@@ -5266,7 +5306,6 @@
     "Q_rep_ch": 4194,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 12994,
-    "Q_tot_froid": 0,
     "charge_chaud": 0,
     "charge_froid": 0
    }
@@ -5298,6 +5337,8 @@
     "Q_sys_BE_fr": 7280,
     "appel_chaud": 0,
     "appel_froid": 0,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 7280,
     "Q_req_chaud": 0,
     "Q_req_froid": 0,
     "theta_aval_chaud": 14.996127659574467,
@@ -5312,7 +5353,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 180,
-    "Q_tot_froid": 7280,
     "charge_chaud": 0.003829787234042553,
     "charge_froid": 0.48533333333333334
    }
@@ -5342,6 +5382,8 @@
     "Q_sys_BE_fr": 18700,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 20873,
     "Q_req_chaud": 4093,
     "Q_req_froid": 20873,
     "theta_aval_chaud": 19.43808108108108,
@@ -5356,7 +5398,6 @@
     "Q_rep_ch": 4093,
     "Q_rep_fr": 2173,
     "Q_tot_chaud": 4093,
-    "Q_tot_froid": 20873,
     "charge_chaud": 0.11062162162162162,
     "charge_froid": 0.9075217391304348
    }
@@ -5388,6 +5429,8 @@
     "Q_sys_BE_fr": 80,
     "appel_chaud": 1,
     "appel_froid": 0,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 2062,
     "Q_req_chaud": 14580,
     "Q_req_froid": 0,
     "theta_aval_chaud": 33.7456,
@@ -5402,7 +5445,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 1982,
     "Q_tot_chaud": 14580,
-    "Q_tot_froid": 2062,
     "charge_chaud": 0.324,
     "charge_froid": 0
    }
@@ -5435,6 +5477,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 0,
     "Q_req_chaud": 25400,
     "Q_req_froid": 0,
     "theta_aval_chaud": 34,
@@ -5449,7 +5493,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 25400,
-    "Q_tot_froid": 0,
     "charge_chaud": 1.2095238095238094,
     "charge_froid": 0
    }
@@ -5480,6 +5523,8 @@
     "Q_sys_BE_fr": 1640,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 7259,
     "Q_req_chaud": 12066,
     "Q_req_froid": 7259,
     "theta_aval_chaud": 29.703694915254236,
@@ -5494,7 +5539,6 @@
     "Q_rep_ch": 1626,
     "Q_rep_fr": 5619,
     "Q_tot_chaud": 12066,
-    "Q_tot_froid": 7259,
     "charge_chaud": 0.2045084745762712,
     "charge_froid": 0.19102631578947368
    }
@@ -5525,6 +5569,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 0,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 4870,
     "Q_req_chaud": 0,
     "Q_req_froid": 4870,
     "theta_aval_chaud": 24.263752173913044,
@@ -5539,7 +5585,6 @@
     "Q_rep_ch": 3033,
     "Q_rep_fr": 4870,
     "Q_tot_chaud": 3033,
-    "Q_tot_froid": 4870,
     "charge_chaud": 0.06593478260869565,
     "charge_froid": 0
    }
@@ -5572,6 +5617,8 @@
     "Q_sys_BE_fr": 3260,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 3260,
     "Q_req_chaud": 20394,
     "Q_req_froid": 3260,
     "theta_aval_chaud": 53,
@@ -5586,7 +5633,6 @@
     "Q_rep_ch": 1434,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 20394,
-    "Q_tot_froid": 3260,
     "charge_chaud": 4.0788,
     "charge_froid": 0.0815
    }
@@ -5616,6 +5662,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 0,
     "appel_froid": 0,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 4029,
     "Q_req_chaud": 0,
     "Q_req_froid": 0,
     "theta_aval_chaud": 16.96923076923077,
@@ -5630,7 +5678,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 4029,
     "Q_tot_chaud": 1000,
-    "Q_tot_froid": 4029,
     "charge_chaud": 0.02564102564102564,
     "charge_froid": 0.08758695652173913
    }
@@ -5660,6 +5707,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 0,
     "Q_req_chaud": 20237,
     "Q_req_froid": 0,
     "theta_aval_chaud": 16.2,
@@ -5674,7 +5723,6 @@
     "Q_rep_ch": 3037,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 20237,
-    "Q_tot_froid": 0,
     "charge_chaud": 0,
     "charge_froid": 0
    }
@@ -5706,6 +5754,8 @@
     "Q_sys_BE_fr": 14880,
     "appel_chaud": 0,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 19523,
     "Q_req_chaud": 0,
     "Q_req_froid": 19523,
     "theta_aval_chaud": 18.2,
@@ -5720,7 +5770,6 @@
     "Q_rep_ch": 2716,
     "Q_rep_fr": 4643,
     "Q_tot_chaud": 3696,
-    "Q_tot_froid": 19523,
     "charge_chaud": 0,
     "charge_froid": 0
    }
@@ -5753,6 +5802,8 @@
     "Q_sys_BE_fr": 35000,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 35000,
     "Q_req_chaud": 4106,
     "Q_req_froid": 35000,
     "theta_aval_chaud": 21.994131818181817,
@@ -5767,7 +5818,6 @@
     "Q_rep_ch": 4106,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 4106,
-    "Q_tot_froid": 35000,
     "charge_chaud": 0.09331818181818181,
     "charge_froid": 0
    }
@@ -5800,6 +5850,8 @@
     "Q_sys_BE_fr": 2100,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 2100,
     "Q_req_chaud": 16200,
     "Q_req_froid": 2100,
     "theta_aval_chaud": 33.729491525423725,
@@ -5814,7 +5866,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 16200,
-    "Q_tot_froid": 2100,
     "charge_chaud": 0.2745762711864407,
     "charge_froid": 0
    }
@@ -5845,6 +5896,8 @@
     "Q_sys_BE_fr": 12060,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 15867,
     "Q_req_chaud": 460,
     "Q_req_froid": 15867,
     "theta_aval_chaud": 24.13154716981132,
@@ -5859,7 +5912,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 3807,
     "Q_tot_chaud": 460,
-    "Q_tot_froid": 15867,
     "charge_chaud": 0.008679245283018867,
     "charge_froid": 0.7555714285714286
    }
@@ -5891,6 +5943,8 @@
     "Q_sys_BE_fr": 17900,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 20780,
     "Q_req_chaud": 0,
     "Q_req_froid": 20780,
     "theta_aval_chaud": 20.5,
@@ -5905,7 +5959,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 2880,
     "Q_tot_chaud": 0,
-    "Q_tot_froid": 20780,
     "charge_chaud": 0,
     "charge_froid": 0
    }
@@ -5936,6 +5989,8 @@
     "Q_sys_BE_fr": 11000,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 11000,
     "Q_req_chaud": 0,
     "Q_req_froid": 11000,
     "theta_aval_chaud": 17.5,
@@ -5950,7 +6005,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 0,
-    "Q_tot_froid": 11000,
     "charge_chaud": 0,
     "charge_froid": 1.1
    }
@@ -5981,6 +6035,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 949,
     "Q_req_chaud": 3192,
     "Q_req_froid": 949,
     "theta_aval_chaud": 29.655936,
@@ -5995,7 +6051,6 @@
     "Q_rep_ch": 3192,
     "Q_rep_fr": 949,
     "Q_tot_chaud": 3192,
-    "Q_tot_froid": 949,
     "charge_chaud": 0.12768,
     "charge_froid": 0
    }
@@ -6028,6 +6083,8 @@
     "Q_sys_BE_fr": 3500,
     "appel_chaud": 0,
     "appel_froid": 0,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 8888,
     "Q_req_chaud": 0,
     "Q_req_froid": 0,
     "theta_aval_chaud": 22.8,
@@ -6042,7 +6099,6 @@
     "Q_rep_ch": 3105,
     "Q_rep_fr": 5388,
     "Q_tot_chaud": 8705,
-    "Q_tot_froid": 8888,
     "charge_chaud": 0,
     "charge_froid": 0.21161904761904762
    }
@@ -6074,6 +6130,8 @@
     "Q_sys_BE_fr": 7420,
     "appel_chaud": 0,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 7550,
     "Q_req_chaud": 0,
     "Q_req_froid": 7550,
     "theta_aval_chaud": 22.420324324324323,
@@ -6088,7 +6146,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 130,
     "Q_tot_chaud": 2920,
-    "Q_tot_froid": 7550,
     "charge_chaud": 0.07891891891891892,
     "charge_froid": 1.2583333333333333
    }
@@ -6118,6 +6175,8 @@
     "Q_sys_BE_fr": 19600,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 22540,
     "Q_req_chaud": 5106,
     "Q_req_froid": 22540,
     "theta_aval_chaud": 31.225275,
@@ -6132,7 +6191,6 @@
     "Q_rep_ch": 5106,
     "Q_rep_fr": 2940,
     "Q_tot_chaud": 5106,
-    "Q_tot_froid": 22540,
     "charge_chaud": 0.106375,
     "charge_froid": 0.5008888888888889
    }
@@ -6165,6 +6223,8 @@
     "Q_sys_BE_fr": 280,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 280,
     "Q_req_chaud": 5179,
     "Q_req_froid": 280,
     "theta_aval_chaud": 27.4,
@@ -6179,7 +6239,6 @@
     "Q_rep_ch": 3599,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 5179,
-    "Q_tot_froid": 280,
     "charge_chaud": 0,
     "charge_froid": 0.018666666666666668
    }
@@ -6210,6 +6269,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 0,
     "appel_froid": 1,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 0,
     "Q_req_chaud": 0,
     "Q_req_froid": 0,
     "theta_aval_chaud": 37.11923076923077,
@@ -6224,7 +6285,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 18300,
-    "Q_tot_froid": 0,
     "charge_chaud": 0.46923076923076923,
     "charge_froid": 0
    }
@@ -6254,6 +6314,8 @@
     "Q_sys_BE_fr": 4200,
     "appel_chaud": 0,
     "appel_froid": 0,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 7525,
     "Q_req_chaud": 0,
     "Q_req_froid": 0,
     "theta_aval_chaud": 23.1,
@@ -6268,7 +6330,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 3325,
     "Q_tot_chaud": 0,
-    "Q_tot_froid": 7525,
     "charge_chaud": 0,
     "charge_froid": 0.27870370370370373
    }
@@ -6300,6 +6361,8 @@
     "Q_sys_BE_fr": 840,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 840,
     "Q_req_chaud": 16440,
     "Q_req_froid": 840,
     "theta_aval_chaud": 35.33990697674419,
@@ -6314,7 +6377,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 16440,
-    "Q_tot_froid": 840,
     "charge_chaud": 0.38232558139534883,
     "charge_froid": 0
    }
@@ -6346,6 +6408,8 @@
     "Q_sys_BE_fr": 22500,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 25132,
     "Q_req_chaud": 442,
     "Q_req_froid": 25132,
     "theta_aval_chaud": 27.395608510638297,
@@ -6360,7 +6424,6 @@
     "Q_rep_ch": 442,
     "Q_rep_fr": 2632,
     "Q_tot_chaud": 442,
-    "Q_tot_froid": 25132,
     "charge_chaud": 0.009404255319148937,
     "charge_froid": 0
    }
@@ -6390,6 +6453,8 @@
     "Q_sys_BE_fr": 2400,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 4560,
     "Q_req_chaud": 1887,
     "Q_req_froid": 4560,
     "theta_aval_chaud": 28.99503214285714,
@@ -6404,7 +6469,6 @@
     "Q_rep_ch": 1887,
     "Q_rep_fr": 2160,
     "Q_tot_chaud": 1887,
-    "Q_tot_froid": 4560,
     "charge_chaud": 0.03369642857142857,
     "charge_froid": 0
    }
@@ -6435,6 +6499,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 1122,
     "Q_req_chaud": 16205,
     "Q_req_froid": 1122,
     "theta_aval_chaud": 26.5,
@@ -6449,7 +6515,6 @@
     "Q_rep_ch": 4505,
     "Q_rep_fr": 1122,
     "Q_tot_chaud": 16205,
-    "Q_tot_froid": 1122,
     "charge_chaud": 0,
     "charge_froid": 0.04878260869565217
    }
@@ -6479,6 +6544,8 @@
     "Q_sys_BE_fr": 11600,
     "appel_chaud": 0,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 12833,
     "Q_req_chaud": 0,
     "Q_req_froid": 12833,
     "theta_aval_chaud": 18.9,
@@ -6493,7 +6560,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 1233,
     "Q_tot_chaud": 0,
-    "Q_tot_froid": 12833,
     "charge_chaud": 0,
     "charge_froid": 0.2984418604651163
    }
@@ -6525,6 +6591,8 @@
     "Q_sys_BE_fr": 20800,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 20800,
     "Q_req_chaud": 1350,
     "Q_req_froid": 20800,
     "theta_aval_chaud": 17.645357142857144,
@@ -6539,7 +6607,6 @@
     "Q_rep_ch": 1350,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 1350,
-    "Q_tot_froid": 20800,
     "charge_chaud": 0.09642857142857143,
     "charge_froid": 0.42448979591836733
    }
@@ -6572,6 +6639,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 6887,
     "Q_req_chaud": 12800,
     "Q_req_froid": 6887,
     "theta_aval_chaud": 16.8,
@@ -6586,7 +6655,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 6887,
     "Q_tot_chaud": 12800,
-    "Q_tot_froid": 6887,
     "charge_chaud": 0,
     "charge_froid": 0.19677142857142857
    }
@@ -6616,6 +6684,8 @@
     "Q_sys_BE_fr": 16900,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 21041,
     "Q_req_chaud": 3657,
     "Q_req_froid": 21041,
     "theta_aval_chaud": 28.148734615384615,
@@ -6630,7 +6700,6 @@
     "Q_rep_ch": 3657,
     "Q_rep_fr": 4141,
     "Q_tot_chaud": 3657,
-    "Q_tot_froid": 21041,
     "charge_chaud": 0.14065384615384616,
     "charge_froid": 2.630125
    }
@@ -6661,6 +6730,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 0,
     "appel_froid": 1,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 0,
     "Q_req_chaud": 0,
     "Q_req_froid": 0,
     "theta_aval_chaud": 19.7,
@@ -6675,7 +6746,6 @@
     "Q_rep_ch": 6711,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 15311,
-    "Q_tot_froid": 0,
     "charge_chaud": 0,
     "charge_froid": 0
    }
@@ -6708,6 +6778,8 @@
     "Q_sys_BE_fr": 7940,
     "appel_chaud": 0,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 7940,
     "Q_req_chaud": 0,
     "Q_req_froid": 7940,
     "theta_aval_chaud": 20.84356756756757,
@@ -6722,7 +6794,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 2340,
-    "Q_tot_froid": 7940,
     "charge_chaud": 0.06324324324324325,
     "charge_froid": 0.14436363636363636
    }
@@ -6754,6 +6825,8 @@
     "Q_sys_BE_fr": 6960,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 6960,
     "Q_req_chaud": 660,
     "Q_req_froid": 6960,
     "theta_aval_chaud": 23.161684210526317,
@@ -6768,7 +6841,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 660,
-    "Q_tot_froid": 6960,
     "charge_chaud": 0.034736842105263156,
     "charge_froid": 0.1657142857142857
    }
@@ -6800,6 +6872,8 @@
     "Q_sys_BE_fr": 23420,
     "appel_chaud": 0,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 29915,
     "Q_req_chaud": 0,
     "Q_req_froid": 29915,
     "theta_aval_chaud": 21.11018064516129,
@@ -6814,7 +6888,6 @@
     "Q_rep_ch": 452,
     "Q_rep_fr": 6495,
     "Q_tot_chaud": 1172,
-    "Q_tot_froid": 29915,
     "charge_chaud": 0.037806451612903226,
     "charge_froid": 0.8547142857142858
    }
@@ -6844,6 +6917,8 @@
     "Q_sys_BE_fr": 18800,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 20395,
     "Q_req_chaud": 2540,
     "Q_req_froid": 20395,
     "theta_aval_chaud": 24.803695652173914,
@@ -6858,7 +6933,6 @@
     "Q_rep_ch": 2540,
     "Q_rep_fr": 1595,
     "Q_tot_chaud": 2540,
-    "Q_tot_froid": 20395,
     "charge_chaud": 0.05521739130434783,
     "charge_froid": 1.4567857142857144
    }
@@ -6890,6 +6964,8 @@
     "Q_sys_BE_fr": 280,
     "appel_chaud": 1,
     "appel_froid": 0,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 2982,
     "Q_req_chaud": 11491,
     "Q_req_froid": 0,
     "theta_aval_chaud": 29.7455,
@@ -6904,7 +6980,6 @@
     "Q_rep_ch": 2411,
     "Q_rep_fr": 2702,
     "Q_tot_chaud": 11491,
-    "Q_tot_froid": 2982,
     "charge_chaud": 0.44196153846153846,
     "charge_froid": 0.2982
    }
@@ -6934,6 +7009,8 @@
     "Q_sys_BE_fr": 6700,
     "appel_chaud": 1,
     "appel_froid": 0,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 6700,
     "Q_req_chaud": 2368,
     "Q_req_froid": 0,
     "theta_aval_chaud": 18.032325925925925,
@@ -6948,7 +7025,6 @@
     "Q_rep_ch": 2368,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 2368,
-    "Q_tot_froid": 6700,
     "charge_chaud": 0.04385185185185185,
     "charge_froid": 0.1763157894736842
    }
@@ -6978,6 +7054,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 0,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 0,
     "Q_req_chaud": 4500,
     "Q_req_froid": 0,
     "theta_aval_chaud": 16.476530612244897,
@@ -6992,7 +7070,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 4500,
-    "Q_tot_froid": 0,
     "charge_chaud": 0.09183673469387756,
     "charge_froid": 0
    }
@@ -7023,6 +7100,8 @@
     "Q_sys_BE_fr": 1640,
     "appel_chaud": 0,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 2592,
     "Q_req_chaud": 0,
     "Q_req_froid": 2592,
     "theta_aval_chaud": 22.418,
@@ -7037,7 +7116,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 952,
     "Q_tot_chaud": 1440,
-    "Q_tot_froid": 2592,
     "charge_chaud": 0.036,
     "charge_froid": 0
    }
@@ -7068,6 +7146,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 0,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 575,
     "Q_req_chaud": 15400,
     "Q_req_froid": 0,
     "theta_aval_chaud": 20.8,
@@ -7082,7 +7162,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 575,
     "Q_tot_chaud": 15400,
-    "Q_tot_froid": 575,
     "charge_chaud": 0,
     "charge_froid": 0.010454545454545454
    }
@@ -7114,6 +7193,8 @@
     "Q_sys_BE_fr": 3640,
     "appel_chaud": 0,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 7151,
     "Q_req_chaud": 0,
     "Q_req_froid": 7151,
     "theta_aval_chaud": 19.826886666666667,
@@ -7128,7 +7209,6 @@
     "Q_rep_ch": 3622,
     "Q_rep_fr": 3511,
     "Q_tot_chaud": 4462,
-    "Q_tot_froid": 7151,
     "charge_chaud": 0.14873333333333333,
     "charge_froid": 0
    }
@@ -7161,6 +7241,8 @@
     "Q_sys_BE_fr": 42100,
     "appel_chaud": 1,
     "appel_froid": 0,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 47559,
     "Q_req_chaud": 2390,
     "Q_req_froid": 0,
     "theta_aval_chaud": 22.937254901960785,
@@ -7175,7 +7257,6 @@
     "Q_rep_ch": 2390,
     "Q_rep_fr": 5459,
     "Q_tot_chaud": 2390,
-    "Q_tot_froid": 47559,
     "charge_chaud": 0.04686274509803921,
     "charge_froid": 0
    }
@@ -7206,6 +7287,8 @@
     "Q_sys_BE_fr": 6800,
     "appel_chaud": 1,
     "appel_froid": 0,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 6800,
     "Q_req_chaud": 4879,
     "Q_req_froid": 0,
     "theta_aval_chaud": 24.6,
@@ -7220,7 +7303,6 @@
     "Q_rep_ch": 4879,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 4879,
-    "Q_tot_froid": 6800,
     "charge_chaud": 0,
     "charge_froid": 0.12830188679245283
    }
@@ -7250,6 +7332,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 0,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 512,
     "Q_req_chaud": 19235,
     "Q_req_froid": 0,
     "theta_aval_chaud": 54,
@@ -7264,7 +7348,6 @@
     "Q_rep_ch": 4035,
     "Q_rep_fr": 512,
     "Q_tot_chaud": 19235,
-    "Q_tot_froid": 512,
     "charge_chaud": 1.2021875,
     "charge_froid": 0.039384615384615386
    }
@@ -7295,6 +7378,8 @@
     "Q_sys_BE_fr": 23800,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 23800,
     "Q_req_chaud": 746,
     "Q_req_froid": 23800,
     "theta_aval_chaud": 19.64688,
@@ -7309,7 +7394,6 @@
     "Q_rep_ch": 746,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 746,
-    "Q_tot_froid": 23800,
     "charge_chaud": 0.0746,
     "charge_froid": 0
    }
@@ -7341,6 +7425,8 @@
     "Q_sys_BE_fr": 7320,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 12309,
     "Q_req_chaud": 2420,
     "Q_req_froid": 12309,
     "theta_aval_chaud": 26.3,
@@ -7355,7 +7441,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 4989,
     "Q_tot_chaud": 2420,
-    "Q_tot_froid": 12309,
     "charge_chaud": 0,
     "charge_froid": 0
    }
@@ -7388,6 +7473,8 @@
     "Q_sys_BE_fr": 7140,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 7140,
     "Q_req_chaud": 5865,
     "Q_req_froid": 7140,
     "theta_aval_chaud": 17.5,
@@ -7402,7 +7489,6 @@
     "Q_rep_ch": 4325,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 5865,
-    "Q_tot_froid": 7140,
     "charge_chaud": 0,
     "charge_froid": 0
    }
@@ -7434,6 +7520,8 @@
     "Q_sys_BE_fr": 14120,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 14120,
     "Q_req_chaud": 4031,
     "Q_req_froid": 14120,
     "theta_aval_chaud": 20.219485365853657,
@@ -7448,7 +7536,6 @@
     "Q_rep_ch": 1211,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 4031,
-    "Q_tot_froid": 14120,
     "charge_chaud": 0.09831707317073171,
     "charge_froid": 0.45548387096774196
    }
@@ -7480,6 +7567,8 @@
     "Q_sys_BE_fr": 25800,
     "appel_chaud": 1,
     "appel_froid": 0,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 26846,
     "Q_req_chaud": 3923,
     "Q_req_froid": 0,
     "theta_aval_chaud": 29.50162272727273,
@@ -7494,7 +7583,6 @@
     "Q_rep_ch": 3923,
     "Q_rep_fr": 1046,
     "Q_tot_chaud": 3923,
-    "Q_tot_froid": 26846,
     "charge_chaud": 0.17831818181818182,
     "charge_froid": 1.1185833333333333
    }
@@ -7525,6 +7613,8 @@
     "Q_sys_BE_fr": 640,
     "appel_chaud": 1,
     "appel_froid": 0,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 7635,
     "Q_req_chaud": 2706,
     "Q_req_froid": 0,
     "theta_aval_chaud": 27.9,
@@ -7539,7 +7629,6 @@
     "Q_rep_ch": 1566,
     "Q_rep_fr": 6995,
     "Q_tot_chaud": 2706,
-    "Q_tot_froid": 7635,
     "charge_chaud": 0,
     "charge_froid": 0.3054
    }
@@ -7571,6 +7660,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 3374,
     "Q_req_chaud": 21000,
     "Q_req_froid": 3374,
     "theta_aval_chaud": 46.1075,
@@ -7585,7 +7676,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 3374,
     "Q_tot_chaud": 21000,
-    "Q_tot_froid": 3374,
     "charge_chaud": 0.525,
     "charge_froid": 0
    }
@@ -7615,6 +7705,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 0,
+    "Q_tot_froid": 0,
     "Q_req_chaud": 18422,
     "Q_req_froid": 0,
     "theta_aval_chaud": 31.20167894736842,
@@ -7629,7 +7721,6 @@
     "Q_rep_ch": 3222,
     "Q_rep_fr": 0,
     "Q_tot_chaud": 18422,
-    "Q_tot_froid": 0,
     "charge_chaud": 0.48478947368421055,
     "charge_froid": 0
    }
@@ -7659,6 +7750,8 @@
     "Q_sys_BE_fr": 0,
     "appel_chaud": 1,
     "appel_froid": 1,
+    "i_a_refroidi": 1,
+    "Q_tot_froid": 3422,
     "Q_req_chaud": 0,
     "Q_req_froid": 3422,
     "theta_aval_chaud": 23.8,
@@ -7673,7 +7766,6 @@
     "Q_rep_ch": 0,
     "Q_rep_fr": 3422,
     "Q_tot_chaud": 0,
-    "Q_tot_froid": 3422,
     "charge_chaud": 0,
     "charge_froid": 0.213875
    }

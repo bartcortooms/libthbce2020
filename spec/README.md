@@ -35,7 +35,7 @@ It has 346 components. They cite 2,856 of the 3,387 numbered equations of the An
 | --- | --- |
 | Is every formula that of the text? | One AI agent wrote each component. For nearly all, a second one worked out cases from the official pages without seeing it, and a third compared it with the pages. That finds many mistakes, not all: [STATUS.md](STATUS.md) says what each component had |
 | Can it be implemented from the text alone? | Yes, for nearly all components. Another agent wrote a program from each and got the same results |
-| Do the parts fit together? | For a few invented homes. Programs written apart from each other get the same yearly results. They share the components, so this shows nothing about a wrong reading |
+| Do the parts fit together? | For the buildings that have a year: invented homes, a block of flats and two offices. For most of them, programs written apart from each other get the same yearly results. They share the components, so this shows nothing about a wrong reading. Most of the other equipment has no year yet |
 | Are our choices right? | **Not known.** Where the text is unclear we chose, mostly without an official answer. [DOUBTS.md](DOUBTS.md) has the choices with evidence for another answer |
 | Did an engineer check it? | **No review by a person is recorded.** All agents are language models of one family, so they can share a mistake |
 | Does it give the results of the official engine? | **Not compared.** No result here has been set beside one of the engine |

@@ -70,6 +70,9 @@ calculations:      # in this order: the Cep needs the DH
         - recovered-losses@group
       end: [summer-degree-hours@group]
     given:
+      # the generations have no say in the summer comfort: p. 554 applies its rule to the energy use only
+      - { input: running-season-of-a-group@group.Aut_ch, not_from: season-of-a-generation.Aut_ch, because: 'p. 554, and the reading summer-comfort of running-season-of-a-group: the group keeps its own season' }
+      - { input: running-season-of-a-group@group.Aut_fr, not_from: season-of-a-generation.Aut_fr, because: 'p. 554, and the reading summer-comfort of running-season-of-a-group: the group keeps its own season' }
       - { input: source-electricity-by-use@outdoor-unit.Aut_ch, is: '[running-season-of-a-group@group.Aut_ch_eff]' }
       - { input: [generation-control@air-generation/heating.Aut_ch, generation-control@radiator-generation/heating.Aut_ch, air-around-the-generation@air-generation.Aut_ch, air-around-the-generation@radiator-generation.Aut_ch], is: '[running-season-of-a-group@group.Aut_ch_eff]' }      # the generations take the season of the group
       - { input: [air-around-the-generation@air-generation.Aut_fr, air-around-the-generation@radiator-generation.Aut_fr], is: 0 }

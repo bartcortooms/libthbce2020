@@ -143,10 +143,11 @@ function readPlan(run: NeedRun): Plan | undefined {
   }
   function windowsOf() {
     const panes = lines('window', 'vr-box'),
-      glass = shape!.windows.reduce((acc, bay) => acc + bay.areaM2, 0)
+      all = [...shape!.windows, ...(shape!.skylights ?? [])],
+      glass = all.reduce((acc, bay) => acc + bay.areaM2, 0)
     // Where the budget counts every window together, each shows their mean, and says so.
     if (panes.every(line => line.bayIndex !== undefined))
-      for (const bay of shape!.windows)
+      for (const bay of all)
         put(
           'window:' + bay.index,
           panes.filter(line => line.bayIndex === bay.index),
@@ -155,7 +156,7 @@ function readPlan(run: NeedRun): Plan | undefined {
     else put('window', panes, glass)
   }
   if (isShaped(run.house)) {
-    const { footprintM2, roofM2, walls, step } = measureShape(run.house.shape),
+    const { footprintM2, roofM2, roofWindowsM2 = 0, walls, step } = measureShape(run.house.shape),
       covered = ['-lower-roof', '-lower-ceiling'],
       isLower = ({ componentId }: HeatBudgetLine) => covered.some(tail => componentId?.endsWith(tail))
     shape.faces.forEach((side, edge) => {
@@ -177,7 +178,7 @@ function readPlan(run: NeedRun): Plan | undefined {
     put(
       'roof',
       lines('roof').filter(line => !isLower(line)),
-      roofM2
+      roofM2 - roofWindowsM2
     )
     if (step) put('roof:low', lines('roof').filter(isLower), step.lowerRoofM2)
     put('floor', lines('floor'), footprintM2)

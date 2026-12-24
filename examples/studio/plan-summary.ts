@@ -3,7 +3,7 @@
 import { h } from './dom.ts'
 import { L, n } from './i18n.ts'
 import { known, metres } from './plan-house.ts'
-import { standing } from './own.ts'
+import { inSlopesOf, standing } from './own.ts'
 import type { Answers, Described, SideName } from './own.ts'
 import type { Garage, Plan } from './plan-house.ts'
 
@@ -28,8 +28,15 @@ export function windowsLine(name: SideName, { shape, answers }: Described) {
       .flatMap(({ openings }) => openings)
       .filter(({ sideId }) => sideId.split('-')[0] === name).length,
     area = answers[`${name}Glass` as keyof Answers] as number
+  const lying = inSlopesOf(shape).filter(({ sideId }) => sideId === name),
+    above = lying.reduce((sum, { widthM, heightM }) => sum + widthM * heightM, 0),
+    roof = lying.length ? L(`${lying.length} de toit, `, `${lying.length} in the roof, `) + n(above, 1) + ' m²' : ''
+  if (roof && !count) return roof
   return count
-    ? L(`${count} fenêtre${count > 1 ? 's' : ''}, `, `${count} window${count > 1 ? 's' : ''}, `) + n(area, 1) + ' m²'
+    ? L(`${count} fenêtre${count > 1 ? 's' : ''}, `, `${count} window${count > 1 ? 's' : ''}, `) +
+        n(area, 1) +
+        ' m²' +
+        (roof && L(' ; ', '; ') + roof)
     : L('aucune', 'none')
 }
 /** The garage of the plan, in words. */
@@ -40,9 +47,12 @@ export const garageLine = ({ w, d, assumed }: Garage) =>
     `${metres(w)} × ${metres(d)} m` + (assumed ? L(', supposés', ', assumed') : L(', selon le plan', ', from the plan'))
   )
 /** What goes with the plan, for somebody who thinks of leaving it. */
-export const lostWords = ({ upper, garage }: Plan) =>
+export const lostWords = ({ upper, garage, openings, placed }: Plan) =>
   L(' : les fenêtres redeviennent une surface par côté', ': the windows become an area for each side again') +
   (upper ? L(', l’étage couvre toute la maison', ', the upper floor covers the whole house') : '') +
+  (placed.includes('slopes') && openings.some(({ kind }) => kind === 'roof')
+    ? L(', celles du toit disparaissent', ', those in the roof go')
+    : '') +
   (garage ? L(', le garage disparaît', ', the garage goes') : '') +
   '.'
 /** How many lengths, openings and other values of the plan nobody gave. */

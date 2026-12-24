@@ -1,6 +1,7 @@
 // What a wall takes from the sun and the light of a window. A catalogue gives a window by itself. In a house it stands back
 // in the thickness of the wall, and its frame of wall shades it. Annexe IV has yearly factors for that, by orientation and
-// size. The tables are for vertical windows with no projection beside or above them.
+// size. The tables of the sun are for vertical windows with no projection beside or above them. A window in a slope lies in the
+// plane of the roof, so that nothing shades its sun, but its light still comes through the thickness of the roof.
 
 /** From the outer face of the wall to the glazing: behind 20 cm of masonry, at the insulation inside. An assumption of the form. */
 export const setBackM = 0.2
@@ -43,6 +44,29 @@ const light = {
   sky: [0.5, 0.7, 0.85]
 }
 
+/** The same three for light in a slope of 45° and for a window laid flat, which has no side (Tables 43 to 45). */
+const inclined = [
+  {
+    straight: [0.5, 0.5, 0.5],
+    direct: [
+      [0.5, 0.7, 0.9],
+      [0.5, 0.7, 0.9],
+      [0.5, 0.7, 0.9]
+    ],
+    sky: [0.5, 0.7, 0.85]
+  },
+  {
+    straight: [0.6, 0.5, 0.25],
+    direct: [
+      [0.65, 0.8, 0.95],
+      [0.6, 0.75, 0.9],
+      [0.15, 0.4, 0.7]
+    ],
+    sky: [0.5, 0.75, 0.9]
+  },
+  light
+]
+
 export interface Placed {
   widthM: number
   heightM: number
@@ -53,9 +77,10 @@ export interface Placed {
   /** Beside an inside corner the library puts the frame of wall in the hourly shade, so that it is not in these factors. */
   corner: boolean
 }
+const offSouth = (towards: number) => Math.abs(((((towards + 180) % 360) + 360) % 360) - 180)
 /** What is left of Sw in winter and in summer, and of TLw (Formulas 173 to 176, 201, 210, 211 and 216, Tables 39 and 52). */
 export function inWall({ widthM, heightM, towards, wallM, cooled, corner }: Placed) {
-  const angle = Math.abs(((((towards + 180) % 360) + 360) % 360) - 180),
+  const angle = offSouth(towards),
     size = (widthM * heightM) / (widthM + heightM),
     deep = size / setBackM,
     thick = size / wallM,
@@ -82,4 +107,45 @@ export function inWall({ widthM, heightM, towards, wallM, cooled, corner }: Plac
     summer: sun(straight.e, direct.summer, south ? 0.9 : 0.95),
     light: 0.95 * (corner ? 1 : day * lit + (1 - day) * between(thick, light.k, light.sky))
   }
+}
+
+/**
+ * An ordinary roof window, from the Document Technique d'Application 6/13-2118 of the VELUX GGU: glazing 76 in the standard
+ * installation (Tables 5 to 8, calculated by the Th-Bat rules for 1.14 × 1.40 m). The price list of July 2026 still gives
+ * such Uw (1.1 to 1.3) and Sw (0.20 to 0.23) for that glazing. The document has U upright and laid flat, bare and shut.
+ */
+export const typicalRoofWindow = {
+  uValue: { upright: 1.3, flat: 1.8 },
+  shut: { upright: 1.1, flat: 1.4 },
+  /** Sw1 and Sw2 in winter and in summer, as printed. Rounded there, they add up to 0.01 less than the Sw of 0.22 and 0.23. */
+  solar: { winter: [0.14, 0.07], summer: [0.14, 0.08] },
+  shutSolar: { winter: [0.01, 0.01], summer: [0.01, 0.03] },
+  light: 0.43,
+  /** Table 44 of Annexe III §5.13.3.2.4 has no pivoting window. This is its value for one that tilts by 15°: an assumption. */
+  opens: 0.4,
+  /** From the ceiling to the tiles. The form takes the thickness of its walls: an assumption. */
+  roofM: 0.35
+} as const
+/**
+ * What is left of Sw and of TLw in a slope below 60°. The frame of roof takes nothing from the sun (§3.3.2.3.2), and slanting
+ * rays pass the glass less well, except behind a closed shutter (Tables 39 and 52).
+ */
+export function inSlope({
+  widthM,
+  heightM,
+  towards,
+  pitch
+}: Pick<Placed, 'widthM' | 'heightM' | 'towards'> & { pitch: number }) {
+  const angle = offSouth(towards),
+    thick = (widthM * heightM) / (widthM + heightM) / typicalRoofWindow.roofM,
+    at = (value: (table: (typeof inclined)[number]) => number) => between(pitch, [0, 45, 90], inclined.map(value)),
+    day = at(({ straight: share }) => facing(angle, share)),
+    lit = at(({ direct: rows }) =>
+      facing(
+        angle,
+        rows.map(row => between(thick, light.k, row))
+      )
+    ),
+    grey = at(({ sky: row }) => between(thick, light.k, row))
+  return { sun: 0.95, light: 0.95 * (day * lit + (1 - day) * grey) }
 }

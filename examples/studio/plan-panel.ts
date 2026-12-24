@@ -5,11 +5,11 @@ import { state } from './store.ts'
 import { backOf } from './own.ts'
 import { shifted, shiftKey, shiftQuestion, wayChoice } from './own-neighbour.ts'
 import { addGarage, garagePanel } from './plan-garage-panel.ts'
-import { indexOf, inner, inside, lengthOf, known, metres, Refused, sideOf } from './plan-house.ts'
+import { indexOf, inner, inside, lengthOf, known, metres, refuse, Refused, sideOf } from './plan-house.ts'
 import { giveLength, typed } from './plan-lengths.ts'
 import { insist, place } from './plan-openings.ts'
 import { cut, remove } from './plan-pull.ts'
-import { bearingOf, facing, openingsHere, takesOpenings } from './plan-sheet.ts'
+import { bearingOf, facing, openingsHere, takesOpenings, underRoof } from './plan-sheet.ts'
 import {
   answerHere,
   attemptOwn,
@@ -154,7 +154,14 @@ function openingRow(opening: Opening) {
       ? h(
           'div',
           field('w-' + id, L('Largeur', 'Width'), w, 'm', set('w'), { guess }),
-          field('h-' + id, L('Hauteur', 'Height'), high, 'm', set('h'), { guess }),
+          field(
+            'h-' + id,
+            kind === 'roof' ? L('Hauteur, dans la pente', 'Height, along the slope') : L('Hauteur', 'Height'),
+            high,
+            'm',
+            set('h'),
+            { guess }
+          ),
           kind === 'door'
             ? null
             : field('s-' + id, L('Bas, depuis le sol', 'Bottom, from the floor'), sill, 'm', set('sill'), {
@@ -183,6 +190,35 @@ function add(wall: string, kind: OpeningKind) {
     done = changeOpenings(plan => place(plan, indexOf(plan, wall), level, kind, 'new', roomNow()))
   if (done) goTo({ chosen: { kind: 'opening', id: level[0] + count } })
 }
+/** A window in the slope over this wall, or why this roof has none. */
+function addToRoof(wall: string) {
+  const { storeys, roof } = seen().described.answers
+  if (storeys === 'slopes') return add(wall, 'roof')
+  attemptOwn(
+    () =>
+      refuse(
+        !desk.upstairs && storeys === 'two'
+          ? L(
+              'Sous le toit bas, la page ne calcule pas de pièces dans la pente.',
+              'Under the lower roof the page calculates no rooms in the slope.'
+            )
+          : roof === 'flat'
+            ? L('Le toit est plat : il n’a pas de pente.', 'The roof is flat: it has no slope.')
+            : L(
+                'Sous ce toit les combles ne sont pas chauffés. Il faut des chambres sous les pentes.',
+                'The attic under this roof is not heated. It takes rooms under the slopes.'
+              )
+      ),
+    'add-roof'
+  )
+}
+/** Whether a roof lies on this wall: over the upper floor, or beside it. */
+const underAnyRoof = () => {
+  const { described, plan } = seen(),
+    { storeys } = described.answers
+  return desk.upstairs || storeys === 'one' || (storeys === 'two' && Boolean(plan.upper))
+}
+const roofButton = (wall: string) => [button(kindName('roof'), 'add-roof', () => addToRoof(wall))]
 function openingList(plan: Floor, i: number): Child {
   const { id, joined } = plan.walls[i],
     level = levelNow(),
@@ -190,14 +226,7 @@ function openingList(plan: Floor, i: number): Child {
       .filter(({ wall }) => wall === id)
       .sort((a, b) => a.at - b.at)
   if (joined || !level) return null
-  if (!takesOpenings(plan, i))
-    return h(
-      'p.planNote',
-      L(
-        'Sous la pente, ce mur n’a qu’un mètre de haut : pas de fenêtre.',
-        'Under the slope this wall is only one metre high: no window.'
-      )
-    )
+  const under = underRoof(plan, i)
   return [
     here.length
       ? h(
@@ -208,10 +237,12 @@ function openingList(plan: Floor, i: number): Child {
     h(
       'div.planActs',
       h('span', L('Ajouter', 'Add')),
-      button(L('Fenêtre', 'Window'), 'add-window', () => add(id, 'window')),
+      takesOpenings(plan, i) ? button(L('Fenêtre', 'Window'), 'add-window', () => add(id, 'window')) : null,
       level === 'slopes' ? null : button(L('Baie', 'Sliding door'), 'add-bay', () => add(id, 'bay')),
-      level === 'ground' ? button(L('Porte', 'Door'), 'add-door', () => add(id, 'door')) : null
-    )
+      level === 'ground' ? button(L('Porte', 'Door'), 'add-door', () => add(id, 'door')) : null,
+      under || (level !== 'slopes' && underAnyRoof()) ? roofButton(id) : null
+    ),
+    refusedAt('add-roof')
   ]
 }
 /** How far this house stands from the one against this wall. */

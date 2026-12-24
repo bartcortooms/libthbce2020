@@ -9,6 +9,7 @@ import { compile, compileDeclaration, declaration, type Study } from './study.js
 import { deriveResidentialHouseGeometry, HouseGeometryError, type DerivedHouseBay, type DerivedHouseFace, type ResidentialHouseGeometry }
   from './method/authoring/residential-house-geometry.js'
 import { selectAtticBFactor } from './method/core/building/attic-b-factor.js'
+import { inclinedBayU } from './method/core/building/inclined-bay-u.js'
 import { expressCalculatedOpaqueUValue } from './method/core/building/opaque-surface-resistance.js'
 import { annexAzimuthToOrientation, orientationToRepositoryAzimuth, repositoryToAnnexAzimuth } from './method/core/solar/orientation-conventions.js'
 import { cornerKind, gableArea, partySpan, shared, type PartySpan, type ShapeNeighbour } from './shape-neighbour.js'
@@ -48,6 +49,21 @@ export interface ShapeOpening {
   heightM: number
 }
 
+/** AMB-097. A window in a slope of a heated gable, in the plane of the roof and seen from outside. */
+export interface ShapeRoofWindow {
+  id: string
+  /** The side below its slope, at the eaves. */
+  sideId: string
+  typeId: string
+  /** Along that side from its first vertex, as for an opening. */
+  startM: number
+  /** Along the slope, from the interior face of the wall below to the lower edge of the window. */
+  upM: number
+  widthM: number
+  /** Along the slope. */
+  heightM: number
+}
+
 export interface ShapeLevel {
   /** Interior height, slab face to slab face. Under a heated gable, the height of the wall at the eaves. */
   heightM: number
@@ -68,7 +84,7 @@ export type ShapeRoof =
   /** A pitched roof above an insulated ceiling. Every slope has the same pitch. */
   | { kind: 'UNHEATED_ATTIC', pitchDegrees: number }
   /** Rooms up to a centred ridge, along x or y of the plan, between two gables. */
-  | { kind: 'HEATED_GABLE', pitchDegrees: number, ridgeAlong: 'x' | 'y' }
+  | { kind: 'HEATED_GABLE', pitchDegrees: number, ridgeAlong: 'x' | 'y', windows?: ShapeRoofWindow[] }
 
 /** What covers the part of the ground floor that is not under the upper floor. */
 export type ShapeLowerRoof =
@@ -127,6 +143,11 @@ export type ShapeWindowType = Envelope['windowTypes'][string] & {
    * take in (AMB-095). `tlw` describes a product that does not scatter light.
    */
   besideCorner?: { tlw: number, glazingPosition: 'NEAR_INTERIOR' | 'OTHER', glazingToExteriorPlaneM: number }
+  /**
+   * For a window in a slope. `uValue` and `uValueWithPM` are those of the upright window, and these are those of the window laid
+   * flat: Uw,0° = 1.6 × Uw,90° without a better value (Annexe IV §3.2.2, Formula 3). The pitch mixes them (Annexe III Eqs. 207 and 208).
+   */
+  inSlope?: { uHorizontal: number, uHorizontalWithPM?: number }
 }
 export interface ShapeEnvelope {
   wall: Envelope['wall']
@@ -194,8 +215,11 @@ export interface ShapeSurfaces {
   /** The same walls together, windows included. Party walls are not among them. */
   grossWallsM2: number
   partyWallsM2: number
+  /** Roof windows included. */
   windowsM2: number
-  /** Flat roof, ceiling under the attic, or both slopes, above the top level. */
+  /** Only with windows in the slopes. */
+  roofWindowsM2?: number
+  /** Flat roof, ceiling under the attic, or both slopes with their windows, above the top level. */
   roofM2: number
   /** The interior height at the ridge above the upper floor. */
   ridgeHeightM?: number
@@ -232,7 +256,11 @@ export const isShaped = (input: unknown): input is ShapedHouse =>
 
 /** The part of a wall that is `open`, towards the outside or an unheated space, or the part that is not. */
 interface Face extends Pick<DerivedHouseFace, 'orientation' | 'nearMasks'> { side: ShapeSide, level: number, grossM2: number, centreM: number, open: boolean }
-interface Bay extends Pick<DerivedHouseBay, 'orientation' | 'nearMasks' | 'areaM2'> { side: ShapeSide, opening: ShapeOpening, centreM: number, horizon: object[] }
+interface Bay extends Pick<DerivedHouseBay, 'orientation' | 'nearMasks' | 'areaM2'> {
+  side: ShapeSide, opening: ShapeOpening | ShapeRoofWindow, centreM: number, horizon: object[]
+  /** Only in a slope: its angle from the horizontal. */
+  pitchDegrees?: number
+}
 /** Wall of a level that has an unheated space behind it, and not the outside. */
 interface Hidden { level: number, sideId: string, areaM2: number }
 interface Dimensions {
@@ -358,7 +386,7 @@ function checkRoof(shape: HouseShape) {
   const { roof } = shape
   if (roof?.kind === 'FLAT') return requireKeys(roof, ['kind'], 'shape.roof')
   if (roof?.kind !== 'UNHEATED_ATTIC' && roof?.kind !== 'HEATED_GABLE') invalid('shape.roof.kind', 'Choose FLAT, UNHEATED_ATTIC or HEATED_GABLE.')
-  requireKeys(roof, roof.kind === 'HEATED_GABLE' ? ['kind', 'pitchDegrees', 'ridgeAlong'] : ['kind', 'pitchDegrees'], 'shape.roof')
+  requireKeys(roof, roof.kind === 'HEATED_GABLE' ? ['kind', 'pitchDegrees', 'ridgeAlong', 'windows'] : ['kind', 'pitchDegrees'], 'shape.roof')
   if (!positive(roof.pitchDegrees) || roof.pitchDegrees >= 60) invalid('shape.roof.pitchDegrees', 'Declare a pitch between 0° and 60°.')
   if (roof.kind !== 'HEATED_GABLE') return
   if (roof.ridgeAlong !== 'x' && roof.ridgeAlong !== 'y') invalid('shape.roof.ridgeAlong', 'Choose x or y.')
@@ -388,7 +416,7 @@ function checkUnderSlopes(opening: ShapeOpening, start: number, end: number, eav
 }
 
 const netOf = ({ side, level, grossM2 }: Face, bays: readonly Bay[], shape: HouseShape) =>
-  grossM2 - sum(bays.filter(bay => bay.side === side && shape.levels[level]!.openings.includes(bay.opening)).map(bay => bay.areaM2))
+  grossM2 - sum(bays.filter(bay => bay.side === side && (shape.levels[level]!.openings as object[]).includes(bay.opening)).map(bay => bay.areaM2))
 
 const isAlong = (outline: readonly ShapePoint[], i: number, axis: 'x' | 'y') => {
   const from = outline[i]!, to = outline[(i + 1) % outline.length]!
@@ -426,7 +454,7 @@ function besideHorizon(boxes: ReturnType<typeof besideHouse>, own: readonly Shap
 }
 
 /** Every wall and opening of every level, with its height above the ground floor. A gable goes up to the ridge. */
-function lift(shape: HouseShape, gable: Extract<ShapeRoof, { kind: 'HEATED_GABLE' }> | undefined, span: number, rise: number) {
+function lift(shape: HouseShape, gable: Gable | undefined, span: number, rise: number) {
   const faces: Face[] = [], bays: Bay[] = [], boxes = besideHouse(shape)
   let elevation = 0
   for (const [index, level] of shape.levels.entries()) {
@@ -450,9 +478,54 @@ function lift(shape: HouseShape, gable: Extract<ShapeRoof, { kind: 'HEATED_GABLE
       bays.push({ side: sides.find(({ id }) => id === bay.faceId)!, opening, orientation: bay.orientation, nearMasks: bay.nearMasks,
         areaM2: bay.areaM2, centreM: elevation + bay.sillM + bay.heightM / 2, horizon: besideHorizon(boxes, outline, sides, opening, elevation) })
     }
+    if (under) bays.push(...inSlopes(shape, under, plain.faces, elevation + level.heightM, Math.hypot(span / 2, rise)))
     elevation += level.heightM + (shape.intermediateFloorM ?? 0)
   }
   return { faces, bays }
+}
+
+type Gable = Extract<ShapeRoof, { kind: 'HEATED_GABLE' }>
+const overlap = (a: ShapeRoofWindow, b: ShapeRoofWindow) => a.sideId === b.sideId &&
+  a.startM < b.startM + b.widthM - 1e-9 && b.startM < a.startM + a.widthM - 1e-9 && a.upM < b.upM + b.heightM - 1e-9 && b.upM < a.upM + a.heightM - 1e-9
+
+/** What a window in a slope says of itself, without the measures of the roof. */
+function checkRoofWindows({ windows }: Gable, { outline, sides, levels }: HouseShape, along: 'x' | 'y') {
+  const path = 'shape.roof.windows'
+  if (!Array.isArray(windows)) return invalid(path, 'List the windows in the slopes, or leave this out.')
+  const taken = new Set(levels.flatMap(({ openings }) => openings.map(({ id }) => id)))
+  for (const [i, window] of windows.entries()) {
+    const at = path + '[' + i + ']', { id, sideId } = window
+    requireKeys(window, ['id', 'sideId', 'typeId', 'startM', 'upM', 'widthM', 'heightM'], at)
+    if (typeof id !== 'string' || !id || taken.has(id)) invalid(at + '.id', 'Give each window its own id.')
+    taken.add(id)
+    const side = sides.findIndex(item => item.id === sideId)
+    if (side < 0 || !isAlong(outline, side, along)) invalid(at + '.sideId', 'Name the side at the eaves below the slope.')
+    if (!positive(window.widthM) || !positive(window.heightM)) invalid(at, 'Declare a positive width and height in metres.')
+    if (windows.slice(0, i).some(other => overlap(other, window))) invalid(at, 'Window ' + id + ' lies over another one.')
+  }
+}
+
+/**
+ * AMB-097. The windows in the slopes, measured in the plane of the roof between interior faces. The obstacle of the side below shades
+ * them as it shades the wall, from their own middle: higher than the eaves and further back.
+ */
+function inSlopes(shape: HouseShape, gable: Gable, faces: readonly Pick<DerivedHouseFace, 'orientation' | 'opposingStartM' | 'opposingEndM'>[],
+  eavesM: number, slopeM: number): Bay[] {
+  if (gable.windows === undefined) return []
+  checkRoofWindows(gable, shape, gable.ridgeAlong)
+  const pitch = gable.pitchDegrees * radians
+  return gable.windows.map((opening, i) => {
+    const at = shape.sides.findIndex(({ id }) => id === opening.sideId), side = shape.sides[at]!, face = faces[at]!
+    const { startM, upM, widthM, heightM } = opening
+    if (!(startM >= face.opposingStartM - 1e-9 && startM + widthM <= face.opposingEndM + 1e-9 && upM >= -1e-9 && upM + heightM <= slopeM + 1e-9)) {
+      invalid('shape.roof.windows[' + i + ']', 'Window ' + opening.id + ' reaches outside the slope above the rooms.')
+    }
+    const middleM = upM + heightM / 2, centreM = eavesM + middleM * Math.sin(pitch), { obstacle } = side
+    const backM = shape.wallThicknessM + middleM * Math.cos(pitch)
+    const seen = obstacle ? { ...side, obstacle: { ...obstacle, distanceM: obstacle.distanceM + backM } } : side
+    return { side, opening, orientation: face.orientation, nearMasks: [], areaM2: widthM * heightM, centreM,
+      horizon: horizonOf(seen, centreM), pitchDegrees: gable.pitchDegrees }
+  })
 }
 
 type Level = ReturnType<typeof dimension>
@@ -595,6 +668,13 @@ function hostSides(outline: readonly ShapePoint[], { floorAreaM2, groundPerimete
   return { alongX, alongY, widthM, depthM }
 }
 
+/** Where a joined building ends against a gable, that junction goes on above the eaves, up to the slope. */
+const underSlopes = (plan: Plan, level: Level, { pitchDegrees, ridgeAlong }: Gable) => sum(level.faces.map(({ opposingStartM, opposingEndM }, i) => {
+  const party = isAlong(plan.outline, i, ridgeAlong) ? undefined : partyOf(plan, level, i)
+  const ends = party ? [...(party.atStart === 'SHORT' ? [party.start] : []), ...(party.atEnd === 'SHORT' ? [party.end] : [])] : []
+  return sum(ends.map(at => Math.min(at - opposingStartM, opposingEndM - at))) * Math.tan(pitchDegrees * radians)
+}))
+
 /** The junctions of a house with one outline on every level. `rakeM` is the slope of a heated gable, from the eaves to the ridge, or 0. */
 function edgesOf(shape: HouseShape, ground: Level, ridgeM: number, rakeM: number): Pick<ShapeSurfaces, 'bridgesM' | 'partyBridgesM'> {
   const { outline, roof, levels } = shape, corners = cornersOf(shape, ground), heightM = sum(levels.map(level => level.heightM))
@@ -607,7 +687,7 @@ function edgesOf(shape: HouseShape, ground: Level, ridgeM: number, rakeM: number
       outsideCorners: corners.outside * heightM, insideCorners: corners.inside * heightM
     },
     ...partyEdges({ wallFloor: alongParty(shape, ground), wallRoof: alongParty(shape, ground, roofEdges), lowerWallRoof: 0,
-      corners: corners.party * heightM, recesses: corners.recess * heightM, steps: corners.steps * heightM })
+      corners: corners.party * heightM, recesses: corners.recess * heightM, steps: corners.steps * heightM + (gable ? underSlopes(shape, ground, gable) : 0) })
   }
 }
 
@@ -635,7 +715,8 @@ function measure(shape: HouseShape): Dimensions {
     walls: outsideOnly.map(face => ({ sideId: face.side.id, level: face.level, grossM2: face.grossM2, netM2: netOf(face, bays, shape) })),
     grossWallsM2: sum(outsideOnly.map(face => face.grossM2)), partyWallsM2: sum(faces.filter(({ open }) => !open).map(face => face.grossM2)),
     windowsM2: sum(bays.map(bay => bay.areaM2)), roofM2: gable ? 2 * ridgeLength * Math.hypot(span / 2, rise) : topM2,
-    ...(gable ? { ridgeHeightM: top.heightM + rise } : {}), lowFloorM2: 2 * lowWidth * ridgeLength,
+    ...(gable ? { ridgeHeightM: top.heightM + rise } : {}),
+    ...glassInSlopes(roof, bays), lowFloorM2: 2 * lowWidth * ridgeLength,
     meanHeightM: sum(shape.levels.map((level, i) => level.habitableM2 * heights[i]!)) / habitableM2,
     ...edgesOf(shape, ground, ridgeLength, gable ? Math.hypot(span / 2, rise) : 0),
     ...(roof.kind === 'UNHEATED_ATTIC' ? { atticOuterM2: atticOuter(planOf(shape, shape.levels.length - 1), topPlan, roof.pitchDegrees * radians) } : {})
@@ -647,6 +728,9 @@ function measure(shape: HouseShape): Dimensions {
   checkHabitable(shape, footprintM2, topM2 - surfaces.lowFloorM2)
   return { surfaces, widthM, depthM, faces, bays, behindAttic, behindGarage, hosted: gable ? { eavesM: top.heightM, ridgeM: top.heightM + rise } : undefined }
 }
+
+const glassInSlopes = (roof: ShapeRoof, bays: readonly Bay[]) => roof.kind === 'HEATED_GABLE' && roof.windows
+  ? { roofWindowsM2: sum(bays.filter(bay => bay.pitchDegrees !== undefined).map(bay => bay.areaM2)) } : {}
 
 function checkHabitable({ levels }: HouseShape, footprintM2: number, topM2: number) {
   if (levels.at(-1)!.habitableM2 > topM2 + 1e-9 || levels.some(level => level.habitableM2 > footprintM2 + 1e-9)) {
@@ -756,7 +840,7 @@ function hostOf(house: ShapedHouse, { surfaces, widthM, depthM, bays, hosted }: 
         : 'SREF_WEIGHTED_HABITABLE_MEAN', meters: surfaces.meanHeightM, source } } } } : {}),
     envelope: {
       externalShading: { kind: 'NO_EXTERNAL_MASKS', source }, wall, slab, ...covering,
-      windowTypes: Object.fromEntries(Object.entries(windowTypes).map(([id, type]) => [id, without(type, 'besideCorner')])),
+      windowTypes: Object.fromEntries(Object.entries(windowTypes).map(([id, type]) => [id, without(type, 'besideCorner', 'inSlope')])),
       // Only their products and their order count here. Their areas and orientations follow with the walls.
       windows: bays.map(({ opening }, i) => ({ facade: facades[i % 4], typeId: opening.typeId, areaM2: 0.001 })),
       bridges: [
@@ -814,14 +898,28 @@ function placeWalls(target: StudyDeclaration, house: ShapedHouse, { faces, bays,
   target.assumptions = [...target.assumptions.filter(({ inputPath }) => !inputPath.startsWith('building.envelope.walls[')), ...claims]
 }
 
+/** AMB-097. A window in a slope: its tilt, its U at that tilt, and the horizon seen from its own middle. */
+function tilted<T extends StudyDeclaration['building']['envelope']['windows'][number]>(window: T, { opening, horizon }: Bay, pitch: number, type: ShapeWindowType): T {
+  const path = 'envelope.windowTypes.' + opening.typeId, { inSlope } = type
+  if (window.pmType === 'store_venitien') refuse(path + '.pmType', 'Venetian blinds are calculated on vertical windows only.')
+  if (!inSlope) return invalid(path + '.inSlope', 'Declare the U of the window laid flat for a window in a slope.')
+  requireKeys(inSlope, ['uHorizontal', 'uHorizontalWithPM'], path + '.inSlope')
+  const mixed = (upright: number, flat: number | undefined, key: string) =>
+    positive(flat) ? inclinedBayU(upright, flat, pitch) : invalid(path + '.inSlope.' + key, 'Declare a positive U in W/(m²·K).')
+  return { ...window, inclination: pitch, uValue: mixed(window.uValue, inSlope.uHorizontal, 'uHorizontal'),
+    ...(window.uValueWithPM === undefined ? {} : { uValueWithPM: mixed(window.uValueWithPM, inSlope.uHorizontalWithPM, 'uHorizontalWithPM') }),
+    baySolar: { ...window.baySolar, azimuthalMasks: horizon } } as T
+}
+
 /** Each opening gets its area, bearing and shade. Beside an inside corner the other wing is its lateral mask, as on a drawn plan. */
 function placeWindows(target: StudyDeclaration, house: ShapedHouse, { bays }: Dimensions, route: Route | undefined) {
   const masked: object[] = []
   target.building.envelope.windows = target.building.envelope.windows.map((window, i) => {
-    const { side, opening, areaM2, orientation, nearMasks, centreM, horizon } = bays[i]!
+    const bay = bays[i]!, { side, opening, areaM2, orientation, nearMasks, centreM, horizon, pitchDegrees } = bay
     const path = 'building.envelope.windows[' + i + ']'
     const placed = { ...window, name: opening.id, area: areaM2, orientation,
       baySolar: { ...window.baySolar, azimuthalMasks: [...horizonOf(side, centreM), ...horizon] } }
+    if (pitchDegrees !== undefined) return tilted(placed as typeof window, bay, pitchDegrees, house.envelope.windowTypes[opening.typeId]!)
     if (!nearMasks.length) return placed as typeof window
     const { besideCorner, source } = house.envelope.windowTypes[opening.typeId]!
     if (!besideCorner) return invalid('envelope.windowTypes.' + opening.typeId + '.besideCorner', 'Declare the light and the mounting of the product for a window beside an inside corner.')
@@ -960,6 +1058,22 @@ function placeFloorEdge(target: StudyDeclaration, { shape }: ShapedHouse, { surf
 
 const bearings = { S: 0, W: 90, N: 180, E: 270 }
 
+/** The slopes turn with the house. Each is net of its windows, like a wall. */
+function placeSlopes({ building }: StudyDeclaration, { rotationClockwiseDegrees }: HouseShape, { bays }: Dimensions) {
+  const pitch = bays.find(({ pitchDegrees }) => pitchDegrees !== undefined)?.pitchDegrees
+  for (const [i, roof] of building.envelope.roofs.entries()) {
+    const bearing = bearings[roof.orientation as keyof typeof bearings] + rotationClockwiseDegrees
+    roof.orientation = annexAzimuthToOrientation(bearing % 360) as typeof roof.orientation
+    // The compact route finds the pitch back from the height of the ridge, to the last bit or nearly. A window has the declared one.
+    if (pitch !== undefined) roof.inclination = pitch as typeof roof.inclination
+    const windowsM2 = sum(bays.filter(bay => bay.pitchDegrees !== undefined && bay.orientation === roof.orientation).map(bay => bay.areaM2))
+    if (!windowsM2) continue
+    const area = roof.area - windowsM2
+    if (!(area > 1e-9)) invalid('shape.roof.windows', 'The windows leave nothing of slope ' + (i + 1) + '.')
+    roof.area = area as typeof roof.area
+  }
+}
+
 /** Expand a described house into the declaration that `compileDeclaration` takes, with its equipment and ceilings. */
 export function declareShape(input: ShapedHouse, climate: Climate): StudyDeclaration {
   weatherFor(climate)
@@ -976,10 +1090,7 @@ export function declareShape(input: ShapedHouse, climate: Climate): StudyDeclara
   placeFloorEdge(target, house, dimensions)
   placeStep(target, house, dimensions, route)
   placeGarage(target, house, dimensions, route)
-  if (house.shape.roof.kind === 'HEATED_GABLE') for (const roof of target.building.envelope.roofs) {
-    const bearing = bearings[roof.orientation as keyof typeof bearings] + house.shape.rotationClockwiseDegrees
-    roof.orientation = annexAzimuthToOrientation(bearing % 360) as typeof roof.orientation
-  }
+  if (house.shape.roof.kind === 'HEATED_GABLE') placeSlopes(target, house.shape, dimensions)
   return target
 }
 

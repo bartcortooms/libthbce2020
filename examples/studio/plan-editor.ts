@@ -116,7 +116,9 @@ let sketched = '',
   shownNow = ''
 function drawAll(pulling = false) {
   const { clientWidth: W, clientHeight: H } = sheet,
-    { described } = seen(),
+    { described, plan } = seen(),
+    // The plan is there before anything on it is changed: what it has in grey is grey in the small house too.
+    drawn = { ...described, plan },
     shutters = Boolean(state.inputs.shutters),
     sketch = JSON.stringify([write(described.own), shutters, language(), phone()]),
     now = JSON.stringify([sketch, desk, canUndo(), canRedo(), gaveWay(), W, H])
@@ -133,7 +135,7 @@ function drawAll(pulling = false) {
   node.classList.toggle('walking', Boolean(desk.walk))
   if (sketch !== sketched)
     // The line under the title says what grey is. On a phone the small house stands a screen or more below it.
-    fill(view, viewOf(described, shutters), phone() ? greyWords(described) : null)
+    fill(view, viewOf(drawn, shutters), phone() ? greyWords(drawn) : null)
   sketched = sketch
   if (pulling) return
   drawTop()

@@ -1,6 +1,6 @@
 // What the described house looks like: the shape that is calculated, with what the drawing says of the lower roof and the
 // garage, and with what nobody said marked as such.
-import { garageOf, levelsOf } from './own.ts'
+import { garageOf, inSlopesOf, levelsOf } from './own.ts'
 import { known, openingsOf } from './plan-house.ts'
 import { shapeMassing, type Massing } from './model.ts'
 import type { Described } from './own.ts'
@@ -10,8 +10,15 @@ function guessesIn({ own, answers, shape, plan, lower }: Described, stepped: boo
   // The short questions say beside each answer what is assumed: only a drawn house has it in its picture.
   if (!plan) return
   const { garage, lower: said } = plan,
-    sure = new Set(openingsOf(plan).flatMap(({ opening }) => (opening.assumed ? [] : [opening.level + opening.id]))),
-    names = shape.levels.flatMap(({ openings }, k) => openings.map(({ id }) => levelsOf(answers)[k] + id)),
+    sure = new Set(
+      openingsOf(plan).flatMap(({ opening }) =>
+        opening.assumed ? [] : [(opening.kind === 'roof' ? 'roof-' : opening.level) + opening.id]
+      )
+    ),
+    names = [
+      ...shape.levels.flatMap(({ openings }, k) => openings.map(({ id }) => levelsOf(answers)[k] + id)),
+      ...inSlopesOf(shape).map(({ id }) => id)
+    ],
     pitched = answers.roof === 'attic' || answers.storeys === 'slopes',
     walls = [...known(plan), ...(stepped && plan.upper ? known(plan.upper) : [])]
   return {

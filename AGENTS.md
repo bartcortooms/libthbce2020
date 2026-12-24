@@ -16,6 +16,8 @@ Mainly people building or buying a house in France who are curious and not engin
 
 ## What to hold on to
 
+For the Atelier, [Why the Atelier is the way it is](docs/studio-principles.md) gives the reasons in full, with what was tried and dropped. Read it before proposing a design.
+
 - **Trust comes before convenience.** A wrong or unexplained figure costs more than a missing feature. Never tune a calculation to match an expected result. Never hide a known difference.
 - **Everything can be verified.** Any figure can be followed to its formula, operands, legal reference and hourly values. A plain word such as “high insulation” shows the value the calculation uses. An RSEE study can be [opened](docs/rsee.md) and set beside the results of the tool that wrote it. The envelope of a house can be written as an RSEE too, without equipment.
 - **In layers, so it does not overwhelm.** The picture and a plain sentence come first, for someone who has never heard of a U-value. Formulas and raw numbers are one step away, under the picture or behind a click. When both cannot fit, move the detail, do not delete it.

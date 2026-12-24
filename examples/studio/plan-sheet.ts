@@ -19,9 +19,9 @@ import {
   wallM
 } from './plan-house.ts'
 import { cornersOf } from './plan-garage.ts'
-import { gable } from './plan-openings.ts'
-import { kindName, wallName } from './plan-words.ts'
-import { desk, levelNow, seen } from './plan-state.ts'
+import { gable, inRoof } from './plan-openings.ts'
+import { kindName, spotName, wallName } from './plan-words.ts'
+import { desk, levelNow, roomNow, seen } from './plan-state.ts'
 import { joinedSpan } from './own.ts'
 import type { Floor, Opening, Plan, XY } from './plan-house.ts'
 
@@ -100,23 +100,45 @@ export function beside(plan: Floor, i: number) {
     o = outward(plan, i)
   return (u: number, v: number): XY => spotOf([a[0] + t[0] * u - o[0] * v, a[1] + t[1] * u - o[1] * v])
 }
-function openingShape(plan: Floor, opening: Opening) {
-  const { id, wall, at, w, h, kind, assumed } = opening,
-    i = indexOf(plan, wall),
-    spot = beside(plan, i),
+/** A window in the slope, seen from above, with the line it turns on. */
+function lyingShape(plan: Floor, opening: Opening) {
+  const { at, w } = opening,
+    { from, to } = inRoof(opening, roomNow()),
+    spot = beside(plan, indexOf(plan, opening.wall)),
+    box = line([spot(at, from), spot(at + w, from), spot(at + w, to), spot(at, to)]) + 'Z',
+    middle = (from + to) / 2
+  return [
+    s('path.gap', { d: box }),
+    s('path.jamb', { d: box }),
+    s('path.pane', { d: line([spot(at, middle), spot(at + w, middle)]) }),
+    s('path.hit', { d: box })
+  ]
+}
+/** The gap of an opening in its wall, with its leaves. */
+function wallShape(plan: Floor, { wall, at, w, kind }: Opening) {
+  const spot = beside(plan, indexOf(plan, wall)),
     end = at + w,
     path = (from: number, to: number, v: number) => line([spot(from, v), spot(to, v)]),
     box = (u0: number, u1: number, v0: number, v1: number) =>
       line([spot(u0, v0), spot(u1, v0), spot(u1, v1), spot(u0, v1)]) + 'Z',
-    on = desk.chosen?.kind === 'opening' && desk.chosen.id === id,
     radius = w * frame.k,
-    pane = {
-      // The leaf stands open into the house.
-      door: () =>
-        line([spot(at, wallM), spot(at, wallM + w)]) + `A${radius} ${radius} 0 0 1 ${spot(end, wallM).join(' ')}`,
-      bay: () => path(at, at + w * 0.54, 0.13) + path(at + w * 0.46, end, 0.22),
-      window: () => path(at, end, wallM / 2)
-    }[kind]()
+    pane =
+      kind === 'door'
+        ? // The leaf stands open into the house.
+          line([spot(at, wallM), spot(at, wallM + w)]) + `A${radius} ${radius} 0 0 1 ${spot(end, wallM).join(' ')}`
+        : kind === 'bay'
+          ? path(at, at + w * 0.54, 0.13) + path(at + w * 0.46, end, 0.22)
+          : path(at, end, wallM / 2)
+  return [
+    s('path.gap', { d: box(at, end, -0.02, wallM + 0.02) }),
+    s('path.jamb', { d: line([spot(at, 0), spot(at, wallM)]) + line([spot(end, 0), spot(end, wallM)]) }),
+    s('path.pane', { d: pane }),
+    s('path.hit', { d: box(at, end, -0.1, 0.45) })
+  ]
+}
+function openingShape(plan: Floor, opening: Opening) {
+  const { id, wall, w, h, kind, assumed } = opening,
+    on = desk.chosen?.kind === 'opening' && desk.chosen.id === id
   return s(
     'g.planOpening',
     {
@@ -125,18 +147,17 @@ function openingShape(plan: Floor, opening: Opening) {
         'opening',
         id,
         on,
-        `${kindName(kind)}${assumed ? L(', supposée', ', assumed') : ''}, ${metres(w)} × ${metres(h)} m, ${wallName(plan, i).toLowerCase()}. ` +
+        `${kindName(kind)}${assumed ? L(', supposée', ', assumed') : ''}, ${metres(w)} × ${metres(h)} m, ${spotName(plan, indexOf(plan, wall), kind).toLowerCase()}. ` +
           L('Flèches pour la déplacer.', 'Arrows move it.')
       )
     },
-    s('path.gap', { d: box(at, end, -0.02, wallM + 0.02) }),
-    s('path.jamb', { d: line([spot(at, 0), spot(at, wallM)]) + line([spot(end, 0), spot(end, wallM)]) }),
-    s('path.pane', { d: pane }),
-    s('path.hit', { d: box(at, end, -0.1, 0.45) })
+    (kind === 'roof' ? lyingShape : wallShape)(plan, opening)
   )
 }
 /** How far inside the wall the place of a chosen opening is written. */
-export const placeDepth = (plan: Floor, { wall }: Opening) => {
+export const placeDepth = (plan: Floor, opening: Opening) => {
+  const { wall, kind } = opening
+  if (kind === 'roof') return inRoof(opening, roomNow()).to + 15 / frame.k
   const doors = openingsHere(plan).filter(item => item.kind === 'door' && item.wall === wall)
   // Clear of the doors that stand open on this wall.
   return wallM + Math.max(0, ...doors.map(({ w }) => w + 0.1)) + 15 / frame.k
@@ -357,6 +378,21 @@ export const openingsHere = (plan: Floor) =>
 /** Under the slopes only the two gables take a window. */
 export const takesOpenings = (plan: Floor, i: number) =>
   !plan.walls[i].joined && (levelNow() !== 'slopes' || gable(plan, i))
+/** The two walls under a slope over heated rooms. */
+export const underRoof = (plan: Floor, i: number) => !plan.walls[i].joined && levelNow() === 'slopes' && !gable(plan, i)
+/** The ridge, for the windows that stand in the slopes on each side of it. */
+function ridgeLine({ pts }: Floor) {
+  const { x0, x1, y0, y1 } = boxOf(pts),
+    level = x1 - x0 >= y1 - y0,
+    [from, to] = level ? [x0, x1] : [y0, y1],
+    middle = (from + to) / 2,
+    // The words of the area stand in the middle.
+    gap = (level ? 52 : 26) / frame.k,
+    at = (u: number) => spotOf(level ? [u, (y0 + y1) / 2] : [(x0 + x1) / 2, u])
+  return s('path.planOther', {
+    d: line([at(from + wallM), at(middle - gap)]) + line([at(middle + gap), at(to - wallM)])
+  })
+}
 
 export function drawSheet(svg: SVGElement) {
   const { W, H } = frame,
@@ -371,6 +407,7 @@ export function drawSheet(svg: SVGElement) {
       outlines(plan, floor),
       garageShape(plan),
       wallShapes(floor),
+      levelNow() === 'slopes' ? ridgeLine(floor) : null,
       areaWords(floor),
       cornerShapes(floor),
       here.map(opening => openingShape(floor, opening)),
