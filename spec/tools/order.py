@@ -170,7 +170,7 @@ class Sources:
 
     def __init__(self, order, year):
         home, kind = order.years[year]['home'], order.years[year]['calculation']
-        files = [] if kind == 'Th-B' else ['house-dh.json'] if home == 'house' else ['house-cep.json'] + ([f'house-{home}.json'] if home not in ('element', 'heat-pump') else [])
+        files = ['house.json'] if kind == 'Th-B' else ['house-dh.json'] if home == 'house' else ['house-cep.json'] + ([f'house-{home}.json'] if home not in ('element', 'heat-pump') else [])
         self.order, self.year, self.words, last = order, year, {}, {}
         for file in files:
             last = read(file)
@@ -182,6 +182,7 @@ class Sources:
                     self.words[one] = [*self.words.get(one, []), 'loop-of-this-tank']
         emitters = last.get('emitters', {})
         self.of_emitters = {word for words in emitters.get('arrangements', []) for word in words}
+        self.on_networks = bool(emitters.get('generation'))       # then a list with a value for each network asks each of them
         for one in emitters.get('generation', []):
             self.words[one] = [*self.words.get(one, []), 'emitter-on-this-network']
         self.words['hot-water'] = self.words.get('hot-water', []) + self.words.get(home if home == 'heat-pump' else 'element', [])
@@ -193,7 +194,7 @@ class Sources:
                 self.all.setdefault(name, set()).add(tag)
 
     def true(self, word, tag, per=None):
-        if per == 'emitter' and word in self.of_emitters:
+        if per == 'emitter' and word in self.of_emitters or per == 'dp' and word == 'emitter-on-this-network' and self.on_networks:
             return True
         thing = tag.split('/')[0]
         return any(word in self.words.get(part, []) for part in ('house', thing or 'generation', tag))
@@ -213,8 +214,8 @@ class Sources:
             return group == thing
         return thing == '' or {thing, group} == {'collectors', 'hot-water'}
 
-    def means(self, name, tag, key, item, every=False):
-        """The addresses that the links of this input mean here: [(source, output, tags)]. With `take: one` those of the first source that holds, or of every one."""
+    def means(self, name, tag, key, item, every=False, words_count=True):
+        """The addresses that the links of this input mean here: [(source, output, tags)]. With `take: one` those of the first source that holds, or of every one. Without `words_count` as if every word were true."""
         now, thing, found = tag.split('/')[-1], tag.split('/')[0], []
         for link in listed(item.get('from')):
             source, _, output = link.partition('.')
@@ -224,10 +225,10 @@ class Sources:
                 continue
             only = item.get('only_with') or {}
             words = listed(only.get(f'{source}.{output}', only.get(source, []))) if isinstance(only, dict) else listed(only)
-            if not all(self.true(word, tag, item.get('per')) for word in words):
+            if words_count and not all(self.true(word, tag, item.get('per')) for word in words):
                 continue
             for run, more in runs_of(item, source):
-                if not all(self.true(word, tag, item.get('per')) for word in more):
+                if words_count and not all(self.true(word, tag, item.get('per')) for word in more):
                     continue
                 run = run_there(item, run, now)
                 near = [join(thing, run), run] if run and component(source).get('runs') else [tag, thing, '']

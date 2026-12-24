@@ -420,7 +420,7 @@ An example: `cooled` of window-opening is `no` under `every_window` of `house.js
 python3 spec/tools/values.py --year cooled window-opening@w0    # every input of this calculation: the place that counts, its value, and the places that do not
 ```
 
-Without an argument `values.py` looks for a name that stands twice where no rule decides, a replacement of something that is not there, and an input for which nothing brings a value. `run.sh` compares every value that the Rust program takes from the files with this rule.
+Without an argument `values.py` looks for a name that stands twice where no rule decides, a replacement of something that is not there, and an input for which nothing brings a value, also because a word is missing in `arrangements`. `run.sh` compares every value that the Rust program takes from the files with this rule.
 
 ## The order as data
 

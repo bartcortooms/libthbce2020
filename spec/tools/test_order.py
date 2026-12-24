@@ -13,6 +13,17 @@ class TestOrder(unittest.TestCase):
     def setUp(self):
         self.order = Order()
 
+    def test_a_word_that_is_missing_in_a_house_is_seen(self):
+        for file, word, name in (('house-dh.json', 'emitters-without-pipes', 'demand-of-a-group-on-the-generators.Q_sys_gr'), ('house.json', 'systems-of-this-group', 'zone-air-balance.q_m_spec_repris')):
+            def read(one, real=order.read):
+                data = real(one)
+                if one == file:
+                    data['arrangements']['house'].remove(word)
+                return data
+            with self.subTest(word), patch('order.read', read), patch('values.read', read):
+                faults = values.without_value(Order())
+                self.assertTrue(any(fault.startswith(name) and 'a word of only_with is not true' in fault for fault in faults), faults)
+
     def test_the_order_and_the_files_fit(self):
         self.assertEqual(order.check(self.order), [])
         self.assertEqual(order.with_year_py(self.order, 10), [])
