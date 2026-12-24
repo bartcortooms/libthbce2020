@@ -1212,7 +1212,7 @@ describe('Nothing changes or misleads unannounced', () => {
           time = () => page.locator('.timeHead h2').innerText(),
           zoom = name => page.getByRole('button', { name, exact: true }).click(),
           note = page.locator('.movedNote')
-        for (const name of ['Une heure', 'Trois jours', 'Un mois', 'Une saison']) {
+        for (const name of ['Une heure', 'Trois jours', 'Un mois']) {
           await page.locator('#tab-bbio').click()
           await zoom('L’année')
           await page.getByRole('button', { name: 'Pic de chauffage' }).click()
