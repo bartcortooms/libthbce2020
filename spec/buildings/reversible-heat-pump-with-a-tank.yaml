@@ -26,7 +26,7 @@ things:
   pump:
     is: 'the heat pump: it serves the rooms at once and is the only heater of the tank'
     part_of: tank
-    words: [heats-rooms, cools-rooms, heats-or-cools, makes-hot-water, main-heater]
+    words: [heats-rooms, cools-rooms, heats-or-cools, makes-hot-water, main-heater, not-for-a-water-loop]
     words_for: { heating: [heater-without-a-tank, in-a-cascade], cooling: [heater-without-a-tank, not-in-a-cascade], hot-water: [not-in-a-cascade] }
     runs: { heat-pump-air-source: all, heat-pump-at-full-load: [heating, cooling, hot-water], heat-pump-hot-water-before-heating: all, heat-pump-in-an-hour: [heating, cooling], demand-on-a-machine-that-cools: all, demand-on-one-of-several-heaters: [heating], exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], source-electricity-by-use: all, electricity-of-one-machine: all, heat-pump-air-source-fans: all }
 

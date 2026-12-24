@@ -130,7 +130,7 @@ untaken:
       cooling-machine-performance-table: [EER_pivot]
       cooling-pipes-between-groups: [theta_dep, theta_ret]
       cooling-tower-electricity: [W_pompes_tour, W_vent_tour, W_aux_am]
-      cooling-tower-on-a-water-loop: [Q_fou, tau_charge, W_pompes_tour, W_vent_tour]
+      cooling-tower-on-a-water-loop: [tau_charge, W_pompes_tour, W_vent_tour]
       cooling-tower-water: [theta_as]
       demand-and-temperature-for-cooling: [theta_dist_fr, Rat_bes_fr]
       demand-of-the-heat-modules-by-service: [Rat_surf_gr]

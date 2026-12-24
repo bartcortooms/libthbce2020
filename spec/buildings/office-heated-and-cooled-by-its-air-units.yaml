@@ -46,7 +46,7 @@ things:
     is: 'the ventilation unit of the east and the west side: type 4 of p. 353, whose flow follows the need of the rooms'
     part_of: building
     with: [east, west, warm-pipes-sides, cold-pipes-sides, boiler-room, cooler-generation, cooler]
-    words: [air-flow-follows-the-need, season-with-cooling]
+    words: [air-flow-follows-the-need, season-with-cooling, not-for-a-water-loop]
     runs: { hours-of-an-air-handling-unit: all, flows-of-an-air-handling-unit: all, fresh-air-of-an-air-handling-unit: all, fans-of-an-air-handling-unit: all, stale-air-of-an-air-unit: all, exchanger-of-an-air-unit: all, supply-fan-of-an-air-unit: all, supply-ducts-of-an-air-unit: all, extra-ventilation: all, season-of-a-network: all, cooling-season-of-an-air-unit: all, active-flows-of-an-air-handling-unit: all, active-supply-air-of-an-air-handling-unit: all, active-coils-of-an-air-handling-unit: all, results-of-an-air-handling-unit: all }
   warm-pipes-sides:
     is: 'the pipes that bring warm water from the boiler room to the warm coil of the unit for the two sides'
@@ -64,7 +64,7 @@ things:
     is: 'the ventilation unit of the meeting rooms: type 3 of p. 353, whose flow does not follow the need'
     part_of: building
     with: [meeting-rooms, warm-pipes-meeting, cold-pipes-meeting, boiler-room, cooler-generation, cooler]
-    words: [air-flow-does-not-follow-the-need, season-with-cooling]
+    words: [air-flow-does-not-follow-the-need, season-with-cooling, not-for-a-water-loop]
     runs: { hours-of-an-air-handling-unit: all, flows-of-an-air-handling-unit: all, fresh-air-of-an-air-handling-unit: all, fans-of-an-air-handling-unit: all, stale-air-of-an-air-unit: all, exchanger-of-an-air-unit: all, supply-fan-of-an-air-unit: all, supply-ducts-of-an-air-unit: all, extra-ventilation: all, season-of-a-network: all, cooling-season-of-an-air-unit: all, active-flows-of-an-air-handling-unit: all, active-supply-air-of-an-air-handling-unit: all, active-coils-of-an-air-handling-unit: all, results-of-an-air-handling-unit: all }
   warm-pipes-meeting:
     is: 'the pipes that bring warm water from the boiler room to the warm coil of the unit for the meeting rooms'
@@ -128,7 +128,7 @@ things:
   cooler:
     is: 'the electric machine that cools the water, with outdoor air on its other side. It does not heat'
     part_of: cooler-generation
-    words: [cools-rooms, heater-without-a-tank, not-in-a-cascade]
+    words: [cools-rooms, heater-without-a-tank, not-in-a-cascade, not-for-a-water-loop]
     runs: { cooling-machine-performance-table: all, heat-pump-part-load-data: [cooling], heat-pump-air-source: all, demand-on-a-machine-that-cools: all, heat-pump-at-full-load: [cooling], heat-pump-in-an-hour: [cooling], source-electricity-by-use: all, heat-pump-air-source-fans: all }
   electricity-of-the-cooler:
     is: 'the electricity that the machine uses, to be shared between the groups'

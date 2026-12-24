@@ -161,17 +161,61 @@ class Buildings(unittest.TestCase):
                             self.assertAlmostEqual(lost['Q_sys'], asked + lost['phi_pertes_vc'] + lost['phi_pertes_hvc'], places=6)
                             self.assertEqual(rows[f'temperatures-of-the-{run}-pipes@{pipes}-pipes-{unit}']['inputs'][need + '_em'], [asked])
 
+    def faults_of(self, data, change):
+        """What --sources says of a building after a change in its data."""
+        other = copy.deepcopy(data)
+        change(other)
+        kept, join.read = join.read, lambda name: other
+        try:
+            return ' '.join(sources('x')[1])
+        finally:
+            join.read = kept
+
+    def test_a_rule_of_the_known_home_does_not_hide_a_source(self):
+        """An office whose unit blows air in, with the rule of a home that only draws air out: that air never reaches the rooms, and every balance of heat still closes."""
+        data = read('office-with-electric-radiators')
+
+        def trap(d, *keys):
+            d['given'] = [row for row in d['given'] if str(row.get('input')) not in [f'air-entering-a-group@group.{key}' for key in keys]]
+        air = {'q_m': 'q_m_spec_souffle', 'theta_o': 'T_air_souffle', 'omega_o': 'omega_air_souffle'}
+        found = self.faults_of(data, lambda d: trap(d, 'origin', *air))
+        for key, output in air.items():
+            for part in ('Th-D', 'Th-C'):
+                self.assertIn(f'{part} air-entering-a-group@group.{key}: a rule of given.json keeps away supply-ducts-of-an-air-unit.{output}', found)
+            self.assertIn(f'air-entering-a-group@group.{key}: a rule of given.json', self.faults_of(data, lambda d: trap(d, key)))
+        self.assertNotIn('q_m_hall', found)         # one group has no hall, and join.py adds that flow itself
+
+        def without_the_word(d):         # then no link holds either, and the source is lost all the same
+            trap(d, 'origin', *air)
+            kept = join.Building
+            self.addCleanup(setattr, join, 'Building', kept)
+            join.Building = lambda name, building: kept(name, {**building, 'things': {thing: {**one, 'words': [w for w in listed(one.get('words')) if w != 'systems-of-this-group']} for thing, one in building['things'].items()}})
+        self.assertIn('keeps away supply-ducts-of-an-air-unit.q_m_spec_souffle', self.faults_of(data, without_the_word))
+
+    def test_a_reason_is_asked_and_must_be_needed(self):
+        name = 'reversible-heat-pump-with-a-tank'
+        data, at = read(name), 'recovered-losses@group.phi_dec_vc_sto'
+        trap = lambda d: d['data'].remove(next(r for r in d['data'] if 'phi_dec_vc_sto' in r['values']))
+        row = lambda **more: {'input': at, 'not_from': 'tank-totals.phi_vc_sto', **more}
+        fault = f'{at}: house-cep.json: not_there, house, recovered-losses keeps away tank-totals.phi_vc_sto'
+        self.assertIn(fault, self.faults_of(data, trap))
+        self.assertIn(fault, self.faults_of(data, lambda d: (trap(d), d['given'].append(row()))))
+        self.assertNotIn(fault, self.faults_of(data, lambda d: (trap(d), d['given'].append(row(because='x')))))
+        self.assertIn('nothing keeps it away', self.faults_of(data, lambda d: d['given'].append(row(because='x'))))
+
+    def test_a_step_of_the_known_home_does_not_hide_a_source(self):
+        """The home draws air out with a component of its own. A machine of the building that gives the same input must not be lost beside it."""
+        home = Joined(read('reversible-heat-pump-with-a-tank'))
+        item = {'from': ['tank-totals.phi_vc_sto', 'extract-ventilation-of-a-dwelling.q_m_spec_repris']}
+        home.links = lambda *of: [('extract-ventilation-of-a-dwelling', '', 'q_m_spec_repris')]
+        home.building.places.pop('extract-ventilation-of-a-dwelling', None)
+        self.assertEqual(home.kept_away('zone-air-balance', '', 'q_m_spec_repris', item), ('a step of order.yaml', ['tank-totals.phi_vc_sto']))
+
     def test_what_is_wrong_is_noticed(self):
         data = read('boiler-with-one-tank-for-both-services')
 
         def faults(change):
-            other = copy.deepcopy(data)
-            change(other)
-            kept, join.read = join.read, lambda name: other
-            try:
-                return ' '.join(sources('x')[1])
-            finally:
-                join.read = kept
+            return self.faults_of(data, change)
         self.assertIn('is used by nothing', faults(lambda d: d['data'].append({'at': 'building', 'component': 'tank-losses', 'source': 'x', 'values': {'V_tot': 1}})))
         self.assertIn('no such input', faults(lambda d: d['given'].append({'input': 'tank-losses@tank.V_tott', 'is': 1})))
         self.assertIn('no source', faults(lambda d: d['data'][0].update(source='')))

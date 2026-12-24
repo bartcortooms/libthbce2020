@@ -406,5 +406,32 @@ class SameElement(unittest.TestCase):
         self.assertEqual(len(self.takes(PIPES, both, order=['early.Q'])[0]), 2)
 
 
+class Words(unittest.TestCase):
+    """A word that a building does not say is not true, so a link that asks for it falls away without a sound. For a new pair of opposite words that hides a source."""
+
+    def test_every_machine_that_cools_says_whether_it_is_for_a_water_loop(self):
+        folder, pair = follow.ROOT, {'for-a-water-loop', 'not-for-a-water-loop'}
+        read = lambda path: yaml.load(path.read_text(encoding='utf8'), Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))
+        asked = set()
+        for path in (folder / 'components').glob('*.yaml'):
+            text = path.read_text(encoding='utf8')
+            if 'not-for-a-water-loop' in text:
+                data = read(path)
+                for item in [*(data.get('inputs') or {}).values(), *(data.get('state') or {}).values()]:
+                    if isinstance(only := item.get('only_with'), dict):
+                        asked |= {link.split('.')[0] for link, words in only.items() if 'not-for-a-water-loop' in words}
+        self.assertIn('heat-pump-in-an-hour', asked)
+        silent = []
+        for path in (folder / 'buildings').glob('*.yaml'):
+            for name, thing in (read(path).get('things') or {}).items():
+                if asked & set(thing.get('runs') or {}) and 'cools-rooms' in thing['words'] and not pair & set(thing['words']):
+                    silent.append(f'{path.stem}: {name}')
+        for path in (folder / 'year').glob('house*.json'):       # the machine of a known house stands in the list of its generation
+            for name, words in (read(path).get('arrangements') or {}).items():
+                if name != 'about' and 'cools-rooms' in words and not pair & set(words):
+                    silent.append(f'{path.stem}: {name}')
+        self.assertEqual(silent, [])
+
+
 if __name__ == '__main__':
     unittest.main()

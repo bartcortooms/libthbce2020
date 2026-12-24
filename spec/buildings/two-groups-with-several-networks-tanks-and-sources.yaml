@@ -210,8 +210,8 @@ things:
   gas-machine:
     is: 'a heat pump with a gas engine'
     part_of: building
-    words: [heats-rooms, cools-rooms, heater-without-a-tank, not-in-a-cascade]
-    runs: { gas-engine-heat-pump-in-an-hour: [heating, cooling] }
+    words: [heats-rooms, cools-rooms, heater-without-a-tank, not-in-a-cascade, not-for-a-water-loop]
+    runs: { gas-engine-heat-pump-in-an-hour: [heating, cooling], demand-and-temperature-for-cooling: all, warnings-for-weak-coolers: all }
   outdoor-unit:
     is: 'the fans in outdoor air of one heat pump'
     part_of: building
@@ -221,7 +221,7 @@ things:
     is: 'the heat pump on outdoor air'
     part_of: building
     with: [outdoor-unit]
-    words: [heats-rooms, cools-rooms]
+    words: [heats-rooms, cools-rooms, not-for-a-water-loop]
     runs: { heat-pump-in-an-hour: [heating, cooling] }
   soil:
     is: 'pipes in the soil of the garden'
@@ -243,7 +243,7 @@ things:
     is: 'the heat pump on the ground water'
     part_of: building
     with: [ground-water]
-    words: [heats-rooms, cools-rooms]
+    words: [heats-rooms, cools-rooms, not-for-a-water-loop]
     runs: { heat-pump-in-an-hour: [heating, cooling] }
   tower:
     is: 'a cooling tower on the roof'
@@ -254,12 +254,12 @@ things:
     is: 'the cooling machine on the tower'
     part_of: building
     with: [tower]
-    words: [cools-rooms]
+    words: [cools-rooms, not-for-a-water-loop]
     runs: { heat-pump-in-an-hour: [cooling] }
   loop-plant:
     is: 'a second water loop, for another block, a generation of its own'
     part_of: building
-    words: [heats-rooms, cools-rooms, not-in-a-cascade]
+    words: [heats-rooms, cools-rooms, not-in-a-cascade, on-a-water-loop]
     runs: { generation-totals: all, balance-of-a-water-loop: all }
   loop-gas-heater:
     is: 'the heat pump with a gas engine that heats it'
@@ -271,22 +271,37 @@ things:
     part_of: loop-plant
     words: [for-a-water-loop, cools-rooms, not-in-a-cascade]
     runs: { gas-engine-heat-pump-at-full-load: [cooling], gas-engine-heat-pump-in-an-hour: [cooling] }
+  cooled-loop-plant:
+    is: 'a third water loop, with an electric machine that cools it, a generation of its own'
+    part_of: building
+    words: [cools-rooms, not-in-a-cascade, on-a-water-loop]
+    runs: { balance-of-a-water-loop: all, warnings-for-weak-coolers: all }
+  loop-electric-cooler:
+    is: 'the electric machine that cools it'
+    part_of: cooled-loop-plant
+    words: [for-a-water-loop, not-on-a-water-loop, cools-rooms, not-in-a-cascade]
+    runs: { heat-pump-in-an-hour: [cooling], source-electricity-by-use: all, hours-at-each-load: all }
+  cooled-loop-machine:
+    is: 'a heat pump on that loop'
+    part_of: cooled-loop-plant
+    words: [cools-rooms, on-a-water-loop, not-for-a-water-loop]
+    runs: { demand-on-heat-pumps-of-a-water-loop: all, heat-pump-in-an-hour: [cooling], source-electricity-by-use: all }
   water-loop:
     is: 'a loop of water through the block for two small heat pumps'
     part_of: building
-    words: []
+    words: [on-a-water-loop]
     runs: { balance-of-a-water-loop: all }
   lower-loop-machine:
     is: 'the heat pump of the lower flats on the water loop'
     part_of: lower
     with: [water-loop]
-    words: [heats-rooms, cools-rooms, on-a-water-loop]
+    words: [heats-rooms, cools-rooms, on-a-water-loop, not-for-a-water-loop]
     runs: { heat-pump-in-an-hour: [heating, cooling] }
   upper-loop-machine:
     is: 'the heat pump of the upper flats on the water loop'
     part_of: upper
     with: [water-loop]
-    words: [heats-rooms, cools-rooms, on-a-water-loop]
+    words: [heats-rooms, cools-rooms, on-a-water-loop, not-for-a-water-loop]
     runs: { heat-pump-in-an-hour: [heating, cooling] }
   heating-collectors:
     is: 'other solar collectors, which help the plant with the gas machine and not the hot water'
@@ -362,13 +377,13 @@ things:
     is: 'a unit in one home that warms and cools the air it blows in, with the heat pump on outdoor air'
     part_of: building
     with: [air-machine]
-    words: [cools-rooms, heats-rooms]
+    words: [cools-rooms, heats-rooms, not-for-a-water-loop]
     runs: { balanced-ventilation-with-a-heat-pump: all }
   unit-on-the-gas-machine:
     is: 'one more ventilation unit, which cools and heats the rooms with the gas machine'
     part_of: building
     with: [gas-machine]
-    words: [cools-rooms, heats-rooms]
+    words: [cools-rooms, heats-rooms, not-for-a-water-loop]
     runs: { active-flows-of-an-air-handling-unit: all }
   network-plant:
     is: 'the plant of a house beside the block, with a heat network'
@@ -410,6 +425,15 @@ things:
     runs: { district-network-substation: [hot-water] }
 
 expected:
+  - { input: warnings-for-weak-coolers@cooled-loop-plant.Q_req_tot_ar_fr, from: balance-of-a-water-loop@cooled-loop-plant.Q_tot_froid, page: '645, 673, 688', because: 'the heat to take out of the loop, also what waits while the cooler is off. Page 673 has the steps after the calculation done for a loop too' }
+  - { input: warnings-for-weak-coolers@cooled-loop-plant.Q_fou_fr, from: heat-pump-in-an-hour@loop-electric-cooler/cooling.Q_fou, page: '645, 646', because: 'what the cooler of the loop did. The heat pump on the loop cools the rooms, and is another matter' }
+  - { input: balance-of-a-water-loop@cooled-loop-plant.phi_rejet, from: heat-pump-in-an-hour@cooled-loop-machine/cooling.phi_rejet, page: '640', because: 'the sums of Eqs. 965 and 966 are over the heat pumps on the loop. The cooler gives its heat to another source' }
+  - { input: source-electricity-by-use@loop-electric-cooler.i_a_refroidi, from: balance-of-a-water-loop@cooled-loop-plant.i_a_refroidi, page: '645, 687', because: 'the loop asks this machine for cold, and not the rooms' }
+  - { input: hours-at-each-load@loop-electric-cooler/cooling.i_a_refroidi, from: balance-of-a-water-loop@cooled-loop-plant.i_a_refroidi, page: '645, 957', because: 'the same' }
+  - { input: source-electricity-by-use@cooled-loop-machine.i_a_refroidi, from: demand-on-heat-pumps-of-a-water-loop@cooled-loop-machine.i_a_refroidi, page: '638, 687', because: 'this machine is asked by its group' }
+  - { input: demand-and-temperature-for-cooling@gas-machine.Q_fou_fr_1, from: gas-engine-heat-pump-in-an-hour@gas-machine/cooling.Q_fou, page: '673, 677', because: 'what was left over is the demand less the cold of the machines of this generation, here one. The others of the block stand in other generations' }
+  - { input: warnings-for-weak-coolers@gas-machine.Q_fou_fr, from: gas-engine-heat-pump-in-an-hour@gas-machine/cooling.Q_fou, page: '677, 688', because: 'the same in this hour' }
+  - { input: warnings-for-weak-coolers@gas-machine.Q_req_tot_ar_fr, from: demand-and-temperature-for-cooling@gas-machine.Q_req_tot_ar_fr, page: '673, 688', because: 'the demand of this generation. The water loops of the block have warnings of their own' }
   - { input: gas-engine-heat-pump-at-full-load@loop-gas-heater/heating.theta_aval, from: balance-of-a-water-loop@loop-plant.theta_aval_chaud, page: '642', because: 'the temperature on the side of the loop, and not that of the rooms' }
   - { input: gas-engine-heat-pump-in-an-hour@loop-gas-heater/heating.Q_req, from: balance-of-a-water-loop@loop-plant.Q_req_chaud, page: '642', because: 'what the loop asks of this machine, with what was left' }
   - { input: gas-engine-heat-pump-in-an-hour@loop-gas-heater/heating.en_service, from: balance-of-a-water-loop@loop-plant.appel_chaud, page: '642', because: 'the machine is called in the season of the generation' }

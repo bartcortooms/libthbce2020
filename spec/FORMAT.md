@@ -179,7 +179,10 @@ In a formula of `given`, `[component@thing/run.name]` is a result of this hour. 
 | `is` | The value |
 | `first_pass` | The value for the first of two calculations of a step in one hour. In the second one the links count: if two hold, the one that stands first in `from`. The second result is the one that others take |
 | `all_0`, `if` | This calculation is left out in an hour in which `if` is true, and all its results are 0 |
+| `not_from`, `because` | A source that this building has, and that a rule or a number of the known home rightly keeps away, with the reason. It changes nothing. Without it `tools/join.py` refuses |
 | `for`, `takes` | For every link of this calculation the source is the thing or run named here, whatever the words of `only_with` say |
+
+**A rule of the known home can hide what the building has.** In `given.json` the air that enters the rooms comes through leaks, inlets and windows, because the known homes only draw air out. In a home with a unit that also blows air in, that rule leaves this air out. Every heat balance still closes, and in one home the Cep was 11 too low. So `tools/join.py` refuses if an entry of `given.json` for a known home, a number in its files or a step of its order wins over a source that the building has. The building then gives the input itself, with `is` or in `data`, or says with `not_from` why the source does not count. This holds too if a word of `only_with` is missing in the building. For a number or a step it is asked only if the source is a machine and not the rooms.
 
 **In a building with several groups three kinds of list look alike.** A list with one number for each group may ask for the number of this group (`collect: { own: group }`), for all of them, or for one sum for each group (`{ sum: system }` in a calculation for the zone). A result that shares something out, such as `Rat_surf_dess_ch` of losses-of-the-shared-heating-pipes, has the shares of all groups. Their sum is 1. Where the text adds up “the networks of this group”, a rule with `own` names its share.
 

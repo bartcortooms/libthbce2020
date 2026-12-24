@@ -5,6 +5,7 @@ import { Buffer } from 'node:buffer'
 import { URL } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { chromium } from 'playwright'
+import { compared } from '../examples/studio/own.ts'
 import { syntheticRsee } from '../tests/rsee-fixture.js'
 
 const address = new URL('../dist/studio.html', import.meta.url).href
@@ -913,9 +914,10 @@ describe('The visitor’s own house', () => {
     await page.locator('#own-place').selectOption('67')
     await calculated(page)
     // How far it was from real studies is said where the figures are read.
-    expect(await page.locator('.honest').innerText()).toMatch(
-      /Près d’un plafond.*30\s% trop bas.*le DH de 17\s% trop bas/
-    )
+    const honest = (await page.locator('.honest').innerText()).replaceAll('\u00a0', ' ')
+    expect(honest).toContain('Près d’un plafond')
+    expect(honest).toContain(`${-compared.bbio.low} % trop bas`)
+    expect(honest).toContain(`le DH de ${-compared.dh.low} % trop bas`)
     // What is chosen beside the questions is an answer, and no change to measure.
     await choose(page, 'roof', 3)
     await page.locator('[data-key="keep"]').click()
