@@ -128,7 +128,7 @@ export function readPart(run: NeedRun, id: Path, part: Part) {
   return { area: own.area, lost, each: lost / own.area }
 }
 function readPlan(run: NeedRun): Plan | undefined {
-  const own = run.inputs.example === 'mine' ? describedBy(run.inputs) : undefined,
+  const own = run.inputs?.example === 'mine' ? describedBy(run.inputs) : undefined,
     shape = own ? describedMassing(own) : massing(run.house)
   if (!shape) return readStudy(run)
   // The controls say so of every house but a declaration of the visitor.
