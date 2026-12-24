@@ -394,7 +394,6 @@ describe('The example and the house of the visitor', () => {
     await swap(page)
     expect(await value(page)).toBe(mine)
     expect(await page.locator('.trial').count()).toBe(1)
-    expect(await page.locator('#verdict .changes li').count()).toBe(1)
     expect(await focused(page)).toBe('headline')
     expect(await other(page)).toBe('Revenir à une.xml')
     // The same study is not opened twice.
@@ -908,11 +907,13 @@ describe('The visitor’s own house', () => {
     await page.locator('#own-place').selectOption('67')
     await calculated(page)
     // How far it was from real studies is said where the figures are read.
-    expect(await page.locator('.honest').innerText()).toMatch(/Près d’un plafond.*37\s% trop bas.*DH de 10\s% trop bas/)
+    expect(await page.locator('.honest').innerText()).toMatch(
+      /Près d’un plafond.*37\s% trop bas.*le DH de 10\s% trop bas/
+    )
     // What is chosen beside the questions is an answer, and no change to measure.
     await choose(page, 'roof', 3)
     await page.locator('[data-key="keep"]').click()
-    expect(await page.locator('.verdictLine .changes').count()).toBe(0)
+    expect(await page.locator('.changes').count()).toBe(0)
     await page.locator('[data-key="described"]').click()
     expect(await other(page)).toBe('Revenir à l’exemple')
     // One answer of its own: the place. The rest is counted as assumed.
@@ -988,14 +989,14 @@ describe('A reload', () => {
     // It is still on trial: kept, it joins the change before it.
     await page.locator('[data-key="keep"]').click()
     await calculated(page)
-    await expect.poll(() => page.locator('#verdict .changes li').count()).toBe(2)
+    await expect.poll(() => page.locator('.changes li').count()).toBe(2)
     expect(errors).toEqual([])
     await close()
   })
 
   it('brings a change on trial back as a question, with what was kept before it', { timeout: 120000 }, async () => {
     const { page, errors, close } = await visit(widths[2])
-    const changes = page.locator('#verdict .changes li'),
+    const changes = page.locator('.changes li'),
       again = async () => {
         await page.waitForTimeout(600)
         await page.reload()
@@ -1025,11 +1026,12 @@ describe('A reload', () => {
       await again()
       expect(await value(page)).toBe(both)
       // One change is on trial, measured from the house it was tried on.
-      expect(await changes.count()).toBe(1)
+      expect(await page.locator('.trialOf').count()).toBe(1)
+      expect(await changes.count()).toBe(0)
       await page.locator(`[data-key="${key}"]`).click()
       await calculated(page)
       expect(await value(page), key).toBe(figure)
-      await expect.poll(() => page.locator('#verdict .changes li').count(), key).toBe(left)
+      await expect.poll(() => page.locator('.changes li').count(), key).toBe(left)
       if (key === 'giveback') {
         await page.getByRole('radio').first().click()
         await calculated(page)
@@ -1053,7 +1055,7 @@ describe('A reload', () => {
     expect(await page.locator('.twoBars').innerText()).toMatch(/72,0/)
     await swap(page)
     expect(await value(page)).toBe(mine)
-    expect(await page.locator('#verdict .changes li').count()).toBe(1)
+    expect(await page.locator('.trialOf').count()).toBe(1)
     const tab = await page.context().newPage()
     await tab.goto(address)
     await calculated(tab)
@@ -1147,7 +1149,7 @@ describe('A reload', () => {
     await page.goto(address + first)
     await calculated(page)
     // The house of a link that starts from the example is the example, changed.
-    const changed = page.locator('#verdict .changes li')
+    const changed = page.locator('.changes li')
     expect(await changed.allInnerTexts()).toEqual([expect.stringMatching(/^Murs/)])
     await page.evaluate(hash => (location.hash = hash), second)
     // A change on trial is measured from the house just before it, which had the walls already.
@@ -1755,23 +1757,27 @@ describe('At the edges', () => {
       await close()
     }
   )
-  it('four exceeded ceilings leave room for the changes beside the headline', { timeout: 60000 }, async () => {
-    for (const size of [widths[2], widths[3]]) {
-      const { page, close } = await visit(size)
-      await choose(page, 'shutters', 1)
-      await page.locator('button.back').click()
-      await choose(page, 'heat', 6)
-      expect(await page.locator('h1').innerText()).toContain('quatre plafonds')
-      const parts = await page.evaluate(() =>
-        [...document.querySelectorAll('.verdictLine h1, .verdictLine .changes > *, .verdictLine > details > summary')]
-          .map(part => part.getBoundingClientRect())
-          .map(({ left, right }) => [left, right])
-      )
-      for (let i = 1; i < parts.length; i++)
-        expect(parts[i][0], size[0] + ' part ' + i).toBeGreaterThanOrEqual(parts[i - 1][1])
-      await close()
+  it(
+    'four exceeded ceilings leave room for the changes and margins beside the headline',
+    { timeout: 60000 },
+    async () => {
+      for (const size of [widths[2], widths[3]]) {
+        const { page, close } = await visit(size)
+        await choose(page, 'shutters', 1)
+        await page.locator('button.back').click()
+        await choose(page, 'heat', 6)
+        expect(await page.locator('h1').innerText()).toContain('quatre plafonds')
+        const parts = await page.evaluate(() =>
+          [...document.querySelectorAll('.verdictLine h1, .verdictLine > details > summary')]
+            .map(part => part.getBoundingClientRect())
+            .map(({ left, right }) => [left, right])
+        )
+        for (let i = 1; i < parts.length; i++)
+          expect(parts[i][0], size[0] + ' part ' + i).toBeGreaterThanOrEqual(parts[i - 1][1])
+        await close()
+      }
     }
-  })
+  )
 })
 
 describe('A change on trial', () => {
@@ -1878,22 +1884,98 @@ describe('A changed figure', () => {
     }
     await close()
   })
-  it('leaves what was changed whole beside a long headline', { timeout: 60000 }, async () => {
+  it('stands whole with the settings, and over the picture where they are closed', { timeout: 120000 }, async () => {
+    /** What stands outside its own line or block. */
+    const cut = page =>
+      page.evaluate(
+        () =>
+          [...document.querySelectorAll('.verdictLine h1, .changes li, .changes button')].filter(node => {
+            const own = node.getBoundingClientRect(),
+              around = node.closest('.changes, .verdictLine').getBoundingClientRect()
+            return (
+              own.left < around.left - 1 ||
+              own.right > around.right + 1 ||
+              own.top < around.top - 4 ||
+              own.bottom > around.bottom + 4
+            )
+          }).length
+      )
     for (const size of [[1181, 800], ...desktop]) {
       const { page, close } = await visit(size)
       await choose(page, 'future', 1)
-      await page.locator('.back').click()
-      const cut = await page.evaluate(() => {
-        const line = document.querySelector('.verdictLine').getBoundingClientRect()
-        return [...document.querySelectorAll('.verdictLine h1, .changes li, .changes li button')].filter(node => {
-          const { left, right, top, bottom } = node.getBoundingClientRect(),
-            list = node.closest('.changes ul')?.getBoundingClientRect() ?? line
-          return left < list.left - 1 || right > list.right + 1 || top < line.top - 4 || bottom > line.bottom + 4
-        }).length
-      })
-      expect(cut, size[0] + ' px').toBe(0)
+      await page.locator('[data-key="keep"]').click()
+      await calculated(page)
+      expect(await page.locator('#aside .changes li').count()).toBe(1)
+      expect(await page.locator('#verdict .changes, .stageHead .changes').count()).toBe(0)
+      expect(await cut(page), size[0] + ' px').toBe(0)
+      await page.locator('#aside .close').click()
+      expect(await page.locator('.stageHead .changes li').count()).toBe(1)
+      expect(await cut(page), size[0] + ' px, closed').toBe(0)
       await close()
     }
+  })
+  for (const size of [widths[0], widths[2]])
+    it(`${size[0]} px: shows the house before and after, and says which`, { timeout: 60000 }, async () => {
+      const { page, errors, close } = await visit(size)
+      await pickSetting(page, isPhone(size[0]), 'wall', 3)
+      await page.locator('[data-key="keep"]:visible').click()
+      await calculated(page)
+      if (isPhone(size[0])) await page.locator('#aside .close').click()
+      else await page.locator('#aside .close').click()
+      const values = () => page.locator('.tabValue b').allInnerTexts(),
+        after = await values()
+      await page.locator('[data-key="side-before"]:visible').click()
+      expect(await values()).not.toEqual(after)
+      expect(await headline(page)).toMatch(/^La maison d’exemple /)
+      expect(await page.locator('.movedNote').innerText()).toMatch(/avant votre changement/)
+      await page.locator('[data-key="side-after"]:visible').click()
+      expect(await values()).toEqual(after)
+      expect(await page.locator('.movedNote').count()).toBe(0)
+      expect(errors).toEqual([])
+      await close()
+    })
+  it('has the former width of a band that moved clearly, and of no other', { timeout: 120000 }, async () => {
+    const { page, close } = await visit(widths[2])
+    expect(await page.locator('.former, .formerKey').count()).toBe(0)
+    await choose(page, 'wall', 3)
+    // The walls, the heating and the air in winter, the walls in summer.
+    expect(await page.locator('#image path.former').count()).toBeGreaterThanOrEqual(3)
+    expect(await page.locator('#image path.former').count()).toBeLessThan(8)
+    expect(await page.locator('.formerKey').count()).toBe(1)
+    await page.locator('#tab-cep').click()
+    expect(await page.locator('#image path.former').count()).toBeGreaterThan(0)
+    // The house before the change has nothing to be compared with.
+    await page.locator('[data-key="side-before"]:visible').click()
+    expect(await page.locator('.former, .formerKey').count()).toBe(0)
+    await close()
+  })
+})
+
+describe('What a figure judges', () => {
+  for (const size of widths)
+    for (const language of ['fr', 'en'])
+      it(`is said whole at ${size[0]} px, ${language}`, { timeout: 60000 }, async () => {
+        const { page, close } = await visit(size, language)
+        for (const fig of ['bbio', 'dh', 'cep']) {
+          await page.locator('#tab-' + fig).click()
+          const told = page.locator(isPhone(size[0]) ? '.judgesHere' : `#tab-${fig} .judges`)
+          expect(await told.innerText()).toMatch(language === 'fr' ? / juge / : / judges /)
+          expect(await told.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1)
+        }
+        await close()
+      })
+})
+
+describe('An estimate', () => {
+  it('concludes nothing from what is assumed, in the headline or in the tabs', { timeout: 60000 }, async () => {
+    const { page, close } = await visit(widths[2])
+    await page.locator('[data-key="entry"]').click()
+    await calculated(page)
+    expect(await headline(page)).toBe('Estimation : trop de valeurs supposées pour conclure')
+    for (const words of await page.locator('.tab .standing').allInnerTexts())
+      expect(words).toMatch(/^Sous ou au-dessus du plafond de /)
+    expect(await page.locator('.tab .gauge i:not(.plain, .limit)').count()).toBe(0)
+    await close()
   })
 })
 
