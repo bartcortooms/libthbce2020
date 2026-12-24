@@ -39,7 +39,7 @@ state:
     from: [heat-pump-in-an-hour.phi_rejet, gas-absorption-heat-pump-in-an-hour.phi_rejet, heat-pump-hot-water-before-heating.phi_rejet]
     take: all
     collect: { sum: run }
-    meaning: 'heat that the machine gave to the source in the hour before, in W. For an exchanger that cools with the ground and no machine it is phi_rejet of exchanger-for-cooling-with-the-ground or of return-from-emitters-cooled-by-the-ground. Page 821 (Eq. 1338) prints Wh for the hour, the same number. Negative when it heats rooms or water, positive when it cools rooms'
+    meaning: 'heat that the machine gave to the source in the hour before, in W. An exchanger that cools with the ground counts as a generator, alone or beside a machine on the same source: give phi_rejet of exchanger-for-cooling-with-the-ground or of return-from-emitters-cooled-by-the-ground. Page 821 (Eq. 1338) prints Wh for the hour, the same number. Negative when it heats rooms or water, positive when it cools rooms'
     initial: { is: 0, because: 'The text gives none for probes and loops. For ground water behind an exchanger it is 0 at the first hour of a season (note on p. 922), also if the machine ran just before. Give 0 there for the other sources too' }
 
 equations:

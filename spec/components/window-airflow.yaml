@@ -19,7 +19,7 @@ how_to_use: >
   Run it once per hour for each group, after window-opening, window-factors and the shutters. Give one entry for each window on the outdoors that can open. Page 255
   leaves out "portes d'accès ou de communication avec d'autres locaux" and does not say whether a glazed door to a garden is one of them.
   In a cooled group window-opening shuts the windows in the cooling season (its reading cooled-groups). The flow for fresh air stays.
-  Qma_j enters the group at the outdoor temperature (p. 257), and does not take part in the pressure balance (p. 255). Aouvmax_b comes from the
+  Qma_j enters the group at the outdoor temperature (p. 257), except for fresh air from a buffer space: see airing-through-a-buffer-space in air-entering-a-group. It does not take part in the pressure balance (p. 255). Aouvmax_b comes from the
   share Rouvmax_b of window-factors. Table 44 (p. 267) has default values for that share: 0.8 for a side-hung window that opens to 90°, 0.4 for one hinged at the top or the bottom that opens
   to 15° and for a sliding window, 0.2 for a tilt-and-turn window that tilts by 7°. Where a part of the window is fixed, the share must allow for it.
 

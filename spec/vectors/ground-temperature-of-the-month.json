@@ -1,9 +1,191 @@
 {
  "component": "ground-temperature-of-the-month",
- "version": "0.1.1",
+ "version": "0.1.2",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
+  {
+   "id": "reader-edel-eau-E02-month-1",
+   "why": "all twelve months, control 2 (constant return temperature)",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 1,
+    "id_mois_mini": 7,
+    "theta_min_source": 20,
+    "theta_max_source": 32.4
+   },
+   "expect": {
+    "theta_b": 32.4
+   }
+  },
+  {
+   "id": "reader-edel-eau-E02-month-2",
+   "why": "all twelve months, control 2 (constant return temperature)",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 2,
+    "id_mois_mini": 7,
+    "theta_min_source": 20,
+    "theta_max_source": 32.4
+   },
+   "expect": {
+    "theta_b": 31.5693575034635
+   }
+  },
+  {
+   "id": "reader-edel-eau-E02-month-3",
+   "why": "all twelve months, control 2 (constant return temperature)",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 3,
+    "id_mois_mini": 7,
+    "theta_min_source": 20,
+    "theta_max_source": 32.4
+   },
+   "expect": {
+    "theta_b": 29.3
+   }
+  },
+  {
+   "id": "reader-edel-eau-E02-month-4",
+   "why": "all twelve months, control 2 (constant return temperature)",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 4,
+    "id_mois_mini": 7,
+    "theta_min_source": 20,
+    "theta_max_source": 32.4
+   },
+   "expect": {
+    "theta_b": 26.2
+   }
+  },
+  {
+   "id": "reader-edel-eau-E02-month-5",
+   "why": "all twelve months, control 2 (constant return temperature)",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 5,
+    "id_mois_mini": 7,
+    "theta_min_source": 20,
+    "theta_max_source": 32.4
+   },
+   "expect": {
+    "theta_b": 23.1
+   }
+  },
+  {
+   "id": "reader-edel-eau-E02-month-6",
+   "why": "all twelve months, control 2 (constant return temperature)",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 6,
+    "id_mois_mini": 7,
+    "theta_min_source": 20,
+    "theta_max_source": 32.4
+   },
+   "expect": {
+    "theta_b": 20.8306424965365
+   }
+  },
+  {
+   "id": "reader-edel-eau-E02-month-7",
+   "why": "all twelve months, control 2 (constant return temperature)",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 7,
+    "id_mois_mini": 7,
+    "theta_min_source": 20,
+    "theta_max_source": 32.4
+   },
+   "expect": {
+    "theta_b": 20.0
+   }
+  },
+  {
+   "id": "reader-edel-eau-E02-month-8",
+   "why": "all twelve months, control 2 (constant return temperature)",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 8,
+    "id_mois_mini": 7,
+    "theta_min_source": 20,
+    "theta_max_source": 32.4
+   },
+   "expect": {
+    "theta_b": 20.8306424965365
+   }
+  },
+  {
+   "id": "reader-edel-eau-E02-month-9",
+   "why": "all twelve months, control 2 (constant return temperature)",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 9,
+    "id_mois_mini": 7,
+    "theta_min_source": 20,
+    "theta_max_source": 32.4
+   },
+   "expect": {
+    "theta_b": 23.1
+   }
+  },
+  {
+   "id": "reader-edel-eau-E02-month-10",
+   "why": "all twelve months, control 2 (constant return temperature)",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 10,
+    "id_mois_mini": 7,
+    "theta_min_source": 20,
+    "theta_max_source": 32.4
+   },
+   "expect": {
+    "theta_b": 26.2
+   }
+  },
+  {
+   "id": "reader-edel-eau-E02-month-11",
+   "why": "all twelve months, control 2 (constant return temperature)",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 11,
+    "id_mois_mini": 7,
+    "theta_min_source": 20,
+    "theta_max_source": 32.4
+   },
+   "expect": {
+    "theta_b": 29.3
+   }
+  },
+  {
+   "id": "reader-edel-eau-E02-month-12",
+   "why": "all twelve months, control 2 (constant return temperature)",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 12,
+    "id_mois_mini": 7,
+    "theta_min_source": 20,
+    "theta_max_source": 32.4
+   },
+   "expect": {
+    "theta_b": 31.5693575034635
+   }
+  },
+  {
+   "id": "reader-edel-eau-E06-month-3",
+   "why": "control 1 with a typed maximum other than 25, month 3",
+   "origin": "independent-reading",
+   "given": {
+    "IMOIS": 3,
+    "id_mois_mini": 7,
+    "theta_min_source": 20,
+    "theta_max_source": 31.0
+   },
+   "expect": {
+    "theta_b": 28.25
+   }
+  },
   {
    "id": "reader-probe-heating-variable",
    "why": "Two machines heating on a probe, variable-speed pump, load above 0.3",

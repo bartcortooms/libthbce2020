@@ -106,7 +106,7 @@ readings:
     chosen: season-as-if-cooled
     because: >
       Equation 762 (p. 466) lets codes 1 and 3 work only while Aut_fr_pro is 1 in every group. Page 90 makes it 0 all year in a group without a cooling system. But p. 461 says that the function can also serve rooms without air conditioning, to make them cooler. Page 363 even gives a unit whose groups are all uncooled an equivalent season for passive cooling, from the same Aut_fr_pro. Two passages contradict each other, and these are about this function and this case, so p. 90 gives way here.
-      No page says how to find the season. We leave out only the sentence on p. 90 and keep the other rules: in Th-C, run season-of-the-day with i_clim = 1 for this purpose. In Th-D that component already gives every group a season. The days of the adaptive comfort period alone would be another way, but Eq. 762 names the season.
+      No page says how to find the season. We leave out only the sentence on p. 90 and keep the other rules: in Th-C, run season-of-the-day with i_clim = 1 for this purpose. From day 246 on the end of this season depends on a cooling need, and this group has none: see need-of-a-group-without-cooling in season-day-totals. In Th-D that component already gives every group a season. The days of the adaptive comfort period alone would be another way, but Eq. 762 names the season.
       It is the same choice as in ceiling-fans (energy-use-without-a-cooling-season) and season-of-a-network (unit-without-a-cooled-group). The smallest value over the groups counts. Two judges who saw only the pages chose it apart from each other, 80 and 78 % sure.
     status: No official answer known on how the season is found.
     doubt:

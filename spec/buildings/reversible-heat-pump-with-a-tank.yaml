@@ -122,3 +122,5 @@ expected:
   - { input: generation-totals@generation.Q_rep_ecs, from: nothing, page: '675, 688', because: 'no hot water, or it comes from a tank, whose rest does not count: see the reading rest-of-a-tank of generation-totals' }
   - { input: heat-of-several-heaters@generation/heating.Q_cef_engen, from: nothing, page: '670, 688', because: 'the fuel of the same heater' }
   - { input: tank-totals@tank.W_aux_pro, from: heat-pump-hot-water-before-heating@pump/hot-water.W_aux_pro, page: 1163, because: 'as Eq. 1960 names it. Whether it is added is the reading power-at-rest-of-a-heat-pump of tank-totals' }
+  - { input: heat-pump-at-full-load@pump/heating|cooling|hot-water.theta_amont, from: heat-pump-air-source@pump.theta_amont, page: 919, because: 'Eqs. 1405 to 1407, the air before the machine' }
+  - { input: heat-pump-in-an-hour@pump/heating|cooling.theta_amont, from: heat-pump-air-source@pump.theta_amont, page: 919, because: 'Eqs. 1405 to 1407, the air before the machine' }

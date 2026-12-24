@@ -20,7 +20,7 @@ how_to_use: >
   A heat pump on water or a boiler has id_type water. An air to air heat pump has id_type air, and only the inputs of the networks count then.
 
   Hot water and heating in the same hour: each service has its own temperature, and neither changes the other. The heater is called once with theta_aval_ecs for hot water and then with theta_aval_ch for heating (pp. 675 and 677), in the time that is left (p. 667).
-  A heater takes the temperature for a tank from the tank, whether the tank is for heating or for hot water (p. 671): do not use the results for that. For what it gives at once they hold. So theta_aval_ecs is only for hot water that is heated while it is used. A generation for hot water alone does not need this component.
+  A heater takes the temperature for a tank from the tank, whether the tank is for heating or for hot water (p. 671): do not use the results for that. For what it gives at once they hold. So theta_aval_ecs is only for hot water that is heated while it is used. A generation for hot water alone does not need this component: its theta_aval_ecs is theta_wm_ecs in every hour (Eq. 1009, p. 671).
 
   An hour without demand: if nothing is left over either, the water of the pipes is at rest and pipes-between-groups gives 20 °C. In the air case the areas replace the demands as weights. The heater then gives no heat, so the result counts only if its own sheet uses it without demand.
   Heat left over from the hour before, but no new demand: the pipes are at rest too, and without the rule for this case the heater would work at 20 °C. It keeps the temperature of the hour before instead, for as many hours as the rest lasts. With air see the reading rest-with-air.

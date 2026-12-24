@@ -17,7 +17,7 @@ how_often: { is: hour }
 how_to_use: >
   It covers a generation, the text's word for the heaters that work together (p. 653), with one heater for each service and one group: for example electric radiators, or an electric water heater without a tank.
   Equal heaters, such as the radiators of a house, count as one here. Give their power together to joule-generator. See the reading equal-heaters. In a house with radiators and an electric tank, we take each as a generation of its own. See the reading one-generation-or-two.
-  Run it once per service and per hour, in the energy calculation (Th-C), after the demand of the hour is known. Then give Q_req to the heater, for example to joule-generator, and keep its Q_fou for the next hour.
+  Run it once per service and per hour, in the energy calculation (Th-C), after the demand of the hour is known. Run it in Th-D as well for the losses that recovered-losses takes there: see its reading in-which-calculations. Then give Q_req to the heater, for example to joule-generator, and keep its Q_fou for the next hour.
   Such a heater does nothing else, so its whole power is available (R_pui_dispo = 1, pp. 675 and 677).
   For heating with one group and one generation, Q_req_tot_sr is also Q_req_gen_ch of season-day-totals (Eq. 1002, p. 669, and Eq. 2499, p. 1389). demand-of-a-group-on-the-generators has the general case. Do not pass Q_req_tot_ar there.
 
@@ -167,7 +167,7 @@ readings:
       cascade:
         says: >
           Mode 2, a cascade of one. The load and the heat left over are the same, except while heating restarts after an absence. To calculate that, run heat-of-several-heaters with this
-          one heater, and take the heat and the energies that count from there: Q_fou_tot goes back here as Q_fou_1, and Q_cef_50_compte and Q_cef_engen_compte go to generation-totals.
+          one heater, and take the heat and the energies that count from there: Q_fou_tot goes back here as Q_fou_1, Q_cef_50_compte goes to generation-totals, and Q_cef_engen_compte to energy-use-of-a-zone-or-building.
         effect: elsewhere
         in: heat-of-several-heaters
     chosen: without-priority

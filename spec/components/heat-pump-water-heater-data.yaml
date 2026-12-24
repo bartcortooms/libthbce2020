@@ -16,7 +16,7 @@ how_to_use: >
   heat-pump-part-load-data takes Statut_taux, Taux and Fonc_compr, with hot-water as usage, no as several_uses, declared as Statut_fonct_part, and Pabs_pivot of heat-pump-performance-table as Pabs_pivot_usage. Its other inputs have no effect: enter default for Statut_fonct_continu, and 1 for LRcontmin and Ccp.
   tank-losses takes V_tot, UA_S and Statut_UA. tank-thermostat takes Statut_dtheta and dtheta_base. heat-pump-air-source takes air, and so does heat-pump-in-an-hour. exchanger-of-a-tank-heater takes V_tot, with unknown as origine_UA_hx.
   Not given here, because the pages do not: the hours of heating and the zone of the sensor, for tank-thermostat, and the limits of the heat pump, for heat-pump-in-an-hour. Enter those of the product. For the highest temperature of the tank and the height of the exchanger see the reading highest-temperature-and-height, and for the setpoint setpoint-of-the-test.
-  The search for the three numbers is in water-heater-test-setup, -draws, -hour and -match. Left out: a machine on water (Eq. 2259, p. 1288, is in water-heater-test-setup).
+  The search for the three numbers is in water-heater-test-setup, -draws, -hour and -match. Left out: a machine on water (Eq. 2259, p. 1288, is in water-heater-test-setup). One on the return of the heating (sheet 16.12) has water-heater-on-heating-water-performance-table and water-heater-on-heating-water-part-load-data in the place of this component.
 
 indexes:
   row: 'rows of the table of performances, one for each downstream temperature'

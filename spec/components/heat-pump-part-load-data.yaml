@@ -67,7 +67,7 @@ equations:
     meaning: 'share that the calculation uses. With several uses, the default is the one of heating for all of them. The page sets no limit after the correction: a justified share above 0.909 becomes more than 1. The check below lets that pass only if Ccp_util is below 0.3'
   W_aux_0:
     unit: W
-    eq: '1277'
+    eq: '1277, 3164, 3165'
     page: 808
     is: Taux_util * (Pabs_pivot_ch if several_uses == 'yes' else Pabs_pivot_usage) * W_per_kW
     meaning: 'power that one machine uses at rest. It is the same all year, and for all uses of the machine'
@@ -111,7 +111,7 @@ readings:
   numbers-of-the-status:
     kind: contradiction
     question: Which number of Statut_taux stands for a certified value?
-    where: Page 808 against Figure 225, p. 1690, and Table 143, p. 752
+    where: Page 808 against Figure 225, p. 1690, and Tables 143, p. 752, and 399, p. 1684
     options:
       as-page-808:
         says: 0 is certified, 1 justified and 2 default.
@@ -124,7 +124,7 @@ readings:
         effect: not-calculated
     chosen: as-page-808
     because: >
-      Page 808 stands beside the equations and corrects the value for each number. Statut_fonct_continu counts in the same way (pp. 751, 809 and 810). The two others put the default at 0. This specification uses words, so no formula changes. Sheet 16.5 prints the same two lists for its CO2 heat pump: p. 1446 as p. 808, and p. 1440 as Table 143.
+      Page 808 stands beside the equations and corrects the value for each number. Statut_fonct_continu counts in the same way (pp. 751, 809 and 810). The two others put the default at 0. This specification uses words, so no formula changes. Sheet 16.5 prints the same two lists for its CO2 heat pump: p. 1446 as p. 808, and p. 1440 as Table 143. Table 399 has the numbers of Table 143 too.
       A program that reads numbers
       must know which list they follow: an exchange of 0 and 2 replaces a certified value by the default.
       Page 808 gives the default to all other cases, so also to a value that is declared without a test.

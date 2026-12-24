@@ -50,7 +50,7 @@ NAMED = {
     'refused-backup-that-makes-energy': {**ROOMS, 'Q_cons_ap': '-1'},
     'refused-auxiliaries-that-make-electricity': {**ROOMS, 'W_aux_pro_ap': '-1'},
     'refused-backup-that-takes-heat-from-the-rooms': {**ROOMS, 'phi_vc_ap': '-1'},
-    'refused-main-heater-that-takes-heat-from-the-rooms': {**ROOMS, 'phi_vc_gnr_base': '-1'},
+    'main-heater-that-takes-heat-from-the-rooms': {**ROOMS, 'phi_vc_gnr_base': '-1500'},
     'refused-main-heater-that-makes-electricity-for-the-rooms': {**ROOMS, 'Q_cef_1_50_base': '-1'},
     'refused-main-heater-that-makes-electricity-for-hot-water': {**WATER, 'Q_cef_3_50_base': '-1'},
     'refused-heating-by-the-main-heater-of-a-tank-for-hot-water': {**WATER, 'Q_cef_1_50_base': '10'},

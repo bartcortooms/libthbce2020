@@ -1,0 +1,1394 @@
+{
+ "component": "water-heater-on-heating-water-effect-on-the-rooms",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-edel-eau-E35",
+   "why": "continuous running",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -614.532895730505
+   },
+   "expect": {
+    "phi_vc": -1024.22149288418
+   }
+  },
+  {
+   "id": "reader-edel-eau-E36",
+   "why": "cycling of a modulating machine",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -215.214231304209
+   },
+   "expect": {
+    "phi_vc": -358.690385507015
+   }
+  },
+  {
+   "id": "reader-edel-eau-E37",
+   "why": "demand exactly at LR_contmin",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -311.294052262957
+   },
+   "expect": {
+    "phi_vc": -518.823420438261
+   }
+  },
+  {
+   "id": "reader-edel-eau-E38",
+   "why": "demand a hair under LR_contmin: no jump",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -311.294051949323
+   },
+   "expect": {
+    "phi_vc": -518.823419915539
+   }
+  },
+  {
+   "id": "reader-edel-eau-E39",
+   "why": "demand exactly at full power",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -804.36750336
+   },
+   "expect": {
+    "phi_vc": -1340.6125056
+   }
+  },
+  {
+   "id": "reader-edel-eau-E40",
+   "why": "more demand than power, modulating machine",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -804.36750336
+   },
+   "expect": {
+    "phi_vc": -1340.6125056
+   }
+  },
+  {
+   "id": "reader-edel-eau-E41",
+   "why": "more demand than power, on-off machine",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -804.36750336
+   },
+   "expect": {
+    "phi_vc": -1340.6125056
+   }
+  },
+  {
+   "id": "reader-edel-eau-E42",
+   "why": "on-off machine, sheet",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -453.156907153877
+   },
+   "expect": {
+    "phi_vc": -755.261511923128
+   }
+  },
+  {
+   "id": "reader-edel-eau-E43",
+   "why": "on-off machine, chapter",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -453.156907153877
+   },
+   "expect": {
+    "phi_vc": -755.261511923128
+   }
+  },
+  {
+   "id": "reader-edel-eau-E44",
+   "why": "on-off machine with a CCP other than 1 typed",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -486.425634077154
+   },
+   "expect": {
+    "phi_vc": -810.70939012859
+   }
+  },
+  {
+   "id": "reader-edel-eau-E45",
+   "why": "on-off machine with a CCP other than 1 typed",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -453.156907153877
+   },
+   "expect": {
+    "phi_vc": -755.261511923128
+   }
+  },
+  {
+   "id": "reader-edel-eau-E46",
+   "why": "on-off machine, continuous status default",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -464.167884709949
+   },
+   "expect": {
+    "phi_vc": -773.613141183249
+   }
+  },
+  {
+   "id": "reader-edel-eau-E47",
+   "why": "on-off machine, continuous status justified: CCP 1 becomes 0.9",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -423.905611125132
+   },
+   "expect": {
+    "phi_vc": -706.50935187522
+   }
+  },
+  {
+   "id": "reader-edel-eau-E48",
+   "why": "no demand, modulating",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   }
+  },
+  {
+   "id": "reader-edel-eau-E49",
+   "why": "no demand, on-off",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   }
+  },
+  {
+   "id": "reader-edel-eau-E50",
+   "why": "no demand and Taux = 0 (IdCET, (2251))",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   }
+  },
+  {
+   "id": "reader-edel-eau-E51",
+   "why": "Taux = 0 with demand (IdCET, (2251))",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -594.014989819831
+   },
+   "expect": {
+    "phi_vc": -990.024983033052
+   }
+  },
+  {
+   "id": "reader-edel-eau-E52",
+   "why": "P_aux as a share of the hourly full-load power",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -613.090805936575
+   },
+   "expect": {
+    "phi_vc": -1021.81800989429
+   }
+  },
+  {
+   "id": "reader-edel-eau-E53",
+   "why": "the same in cycling",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -214.52365584413
+   },
+   "expect": {
+    "phi_vc": -357.539426406883
+   }
+  },
+  {
+   "id": "reader-edel-eau-E54",
+   "why": "R_puis_dispo = 0.6 used",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -516.589996368878
+   },
+   "expect": {
+    "phi_vc": -860.983327281464
+   }
+  },
+  {
+   "id": "reader-edel-eau-E55",
+   "why": "(2965) read with the remaining energy",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   }
+  },
+  {
+   "id": "reader-edel-eau-E58",
+   "why": "part-load data certified, demand 900 Wh",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -614.532895730505
+   },
+   "expect": {
+    "phi_vc": -1024.22149288418
+   }
+  },
+  {
+   "id": "reader-edel-eau-E59",
+   "why": "part-load data certified, demand 300 Wh",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -215.214231304209
+   },
+   "expect": {
+    "phi_vc": -358.690385507015
+   }
+  },
+  {
+   "id": "reader-edel-eau-E60",
+   "why": "part-load data justified, demand 900 Wh",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -599.812079431342
+   },
+   "expect": {
+    "phi_vc": -999.686799052236
+   }
+  },
+  {
+   "id": "reader-edel-eau-E61",
+   "why": "part-load data justified, demand 300 Wh",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -203.855350352888
+   },
+   "expect": {
+    "phi_vc": -339.758917254813
+   }
+  },
+  {
+   "id": "reader-edel-eau-E62",
+   "why": "part-load data default, demand 900 Wh",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -586.609088027886
+   },
+   "expect": {
+    "phi_vc": -977.68181337981
+   }
+  },
+  {
+   "id": "reader-edel-eau-E63",
+   "why": "part-load data default, demand 300 Wh",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -196.637604405618
+   },
+   "expect": {
+    "phi_vc": -327.729340676031
+   }
+  },
+  {
+   "id": "reader-edel-eau-E64",
+   "why": "part-load data justified, demand 300 Wh, D_eq of the chapter",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -204.143442710234
+   },
+   "expect": {
+    "phi_vc": -340.239071183723
+   }
+  },
+  {
+   "id": "reader-edel-eau-E65",
+   "why": "justified LR_contmin of 0.97 + 0.05, full load",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -765.322115136536
+   },
+   "expect": {
+    "phi_vc": -1275.53685856089
+   }
+  },
+  {
+   "id": "reader-edel-eau-E66",
+   "why": "justified LR_contmin of 0.97 + 0.05, full load",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -765.881542575686
+   },
+   "expect": {
+    "phi_vc": -1276.46923762614
+   }
+  },
+  {
+   "id": "reader-edel-eau-E76",
+   "why": "machine worse than a resistance: the 0 of (2976) binds",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   }
+  },
+  {
+   "id": "reader-edel-eau-E77",
+   "why": "full hour from demand to heat in the rooms, February, two groups, continuous",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -898.029130630512
+   },
+   "expect": {
+    "phi_vc": -1496.71521771752
+   }
+  },
+  {
+   "id": "reader-edel-eau-E78",
+   "why": "full hour, July, cycling",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -342.648219742598
+   },
+   "expect": {
+    "phi_vc": -571.080366237663
+   }
+  },
+  {
+   "id": "reader-edel-eau-E79",
+   "why": "full hour, February, demand above power",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": -1441.25370920511
+   },
+   "expect": {
+    "phi_vc": -2402.08951534185
+   }
+  },
+  {
+   "id": "reader-edel-eau-E80",
+   "why": "full hour, February, no demand: nothing taken from the rooms",
+   "origin": "independent-reading",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   }
+  },
+  {
+   "id": "reader-edel-eau-E81",
+   "why": "the same hour, without the division",
+   "origin": "independent-reading",
+   "readings": {
+    "why-divided-by-0.6": "heat-as-it-is"
+   },
+   "given": {
+    "phi_rejet": -898.029130630512
+   },
+   "expect": {
+    "phi_vc": -898.029130630512
+   }
+  },
+  {
+   "id": "takes-heat",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -900
+   },
+   "expect": {
+    "phi_vc": -1500
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "at-rest",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "takes-little",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -0.3
+   },
+   "expect": {
+    "phi_vc": -0.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-gives-heat",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": 1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-5",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1254.9
+   },
+   "expect": {
+    "phi_vc": -2091.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-6",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -693.8
+   },
+   "expect": {
+    "phi_vc": -1156.3333333333333
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-7",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1814.2
+   },
+   "expect": {
+    "phi_vc": -3023.6666666666665
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-8",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -3645.8
+   },
+   "expect": {
+    "phi_vc": -6076.333333333333
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-9",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-10",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -2093
+   },
+   "expect": {
+    "phi_vc": -3488.3333333333335
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-11",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -3079.9
+   },
+   "expect": {
+    "phi_vc": -5133.166666666667
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-12",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -3701.1
+   },
+   "expect": {
+    "phi_vc": -6168.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -150.5
+   },
+   "expect": {
+    "phi_vc": -250.83333333333334
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1062.1
+   },
+   "expect": {
+    "phi_vc": -1770.1666666666667
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -2035.1
+   },
+   "expect": {
+    "phi_vc": -3391.8333333333335
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -3437.4
+   },
+   "expect": {
+    "phi_vc": -5729
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -2189.6
+   },
+   "expect": {
+    "phi_vc": -3649.3333333333335
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1907.6
+   },
+   "expect": {
+    "phi_vc": -3179.3333333333335
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -3391.3
+   },
+   "expect": {
+    "phi_vc": -5652.166666666667
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1345.4
+   },
+   "expect": {
+    "phi_vc": -2242.3333333333335
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -2635.2
+   },
+   "expect": {
+    "phi_vc": -4392
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -3576.6
+   },
+   "expect": {
+    "phi_vc": -5961
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -448
+   },
+   "expect": {
+    "phi_vc": -746.6666666666666
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -2262.4
+   },
+   "expect": {
+    "phi_vc": -3770.6666666666665
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -2867.3
+   },
+   "expect": {
+    "phi_vc": -4778.833333333333
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1616.6
+   },
+   "expect": {
+    "phi_vc": -2694.3333333333335
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -2643.7
+   },
+   "expect": {
+    "phi_vc": -4406.166666666667
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -3306.1
+   },
+   "expect": {
+    "phi_vc": -5510.166666666667
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1502.7
+   },
+   "expect": {
+    "phi_vc": -2504.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -15.1
+   },
+   "expect": {
+    "phi_vc": -25.166666666666668
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -2030.9
+   },
+   "expect": {
+    "phi_vc": -3384.8333333333335
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1876.9
+   },
+   "expect": {
+    "phi_vc": -3128.1666666666665
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1282.3
+   },
+   "expect": {
+    "phi_vc": -2137.1666666666665
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -507.3
+   },
+   "expect": {
+    "phi_vc": -845.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1598.2
+   },
+   "expect": {
+    "phi_vc": -2663.6666666666665
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -3087.4
+   },
+   "expect": {
+    "phi_vc": -5145.666666666667
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -2349.5
+   },
+   "expect": {
+    "phi_vc": -3915.8333333333335
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1629.2
+   },
+   "expect": {
+    "phi_vc": -2715.3333333333335
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1906.3
+   },
+   "expect": {
+    "phi_vc": -3177.1666666666665
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -3371.3
+   },
+   "expect": {
+    "phi_vc": -5618.833333333333
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1469
+   },
+   "expect": {
+    "phi_vc": -2448.3333333333335
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -3690.9
+   },
+   "expect": {
+    "phi_vc": -6151.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1535.4
+   },
+   "expect": {
+    "phi_vc": -2559
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -3716.8
+   },
+   "expect": {
+    "phi_vc": -6194.666666666667
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1905
+   },
+   "expect": {
+    "phi_vc": -3175
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -750
+   },
+   "expect": {
+    "phi_vc": -1250
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -3771.2
+   },
+   "expect": {
+    "phi_vc": -6285.333333333333
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1985.4
+   },
+   "expect": {
+    "phi_vc": -3309
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -826.3
+   },
+   "expect": {
+    "phi_vc": -1377.1666666666667
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -3824.1
+   },
+   "expect": {
+    "phi_vc": -6373.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -684.5
+   },
+   "expect": {
+    "phi_vc": -1140.8333333333333
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1342.8
+   },
+   "expect": {
+    "phi_vc": -2238
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1507.5
+   },
+   "expect": {
+    "phi_vc": -2512.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1865.2
+   },
+   "expect": {
+    "phi_vc": -3108.6666666666665
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -2990.5
+   },
+   "expect": {
+    "phi_vc": -4984.166666666667
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -3842.2
+   },
+   "expect": {
+    "phi_vc": -6403.666666666667
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1252.1
+   },
+   "expect": {
+    "phi_vc": -2086.8333333333335
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -3760.2
+   },
+   "expect": {
+    "phi_vc": -6267
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1941
+   },
+   "expect": {
+    "phi_vc": -3235
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1014.7
+   },
+   "expect": {
+    "phi_vc": -1691.1666666666667
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -3012.7
+   },
+   "expect": {
+    "phi_vc": -5021.166666666667
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1704.1
+   },
+   "expect": {
+    "phi_vc": -2840.1666666666665
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1181.5
+   },
+   "expect": {
+    "phi_vc": -1969.1666666666667
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1239.8
+   },
+   "expect": {
+    "phi_vc": -2066.3333333333335
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -140
+   },
+   "expect": {
+    "phi_vc": -233.33333333333334
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1409.9
+   },
+   "expect": {
+    "phi_vc": -2349.8333333333335
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -3358.7
+   },
+   "expect": {
+    "phi_vc": -5597.833333333333
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -3884.8
+   },
+   "expect": {
+    "phi_vc": -6474.666666666667
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": 0
+   },
+   "expect": {
+    "phi_vc": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -2513.1
+   },
+   "expect": {
+    "phi_vc": -4188.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -1229.4
+   },
+   "expect": {
+    "phi_vc": -2049
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "phi_rejet": -3784.1
+   },
+   "expect": {
+    "phi_vc": -6306.833333333333
+   },
+   "intermediate": {}
+  }
+ ]
+}

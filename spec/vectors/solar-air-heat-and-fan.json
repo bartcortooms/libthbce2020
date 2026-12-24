@@ -1,0 +1,2396 @@
+{
+ "component": "solar-air-heat-and-fan",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-balance-below",
+   "why": "3307, 3308, 3311, 3312 and the two unnumbered rules for D_ventil",
+   "origin": "independent-reading",
+   "given": {
+    "B_chauffage": 900,
+    "mode": "heats-the-house",
+    "Q_soufflage": 100,
+    "T_soufflage": 24,
+    "T_ext": 4,
+    "T_consigne": 19,
+    "q_pertes": 0
+   },
+   "expect": {
+    "P_systeme_pot": 680,
+    "P_systeme": 680,
+    "D_ventil": 1,
+    "C_ventil": 21
+   }
+  },
+  {
+   "id": "reader-balance-equal",
+   "why": "3307, 3308, 3311, 3312 and the two unnumbered rules for D_ventil",
+   "origin": "independent-reading",
+   "given": {
+    "B_chauffage": 680,
+    "mode": "heats-the-house",
+    "Q_soufflage": 100,
+    "T_soufflage": 24,
+    "T_ext": 4,
+    "T_consigne": 19,
+    "q_pertes": 0
+   },
+   "expect": {
+    "P_systeme_pot": 680,
+    "P_systeme": 680,
+    "D_ventil": 1,
+    "C_ventil": 21
+   }
+  },
+  {
+   "id": "reader-balance-above",
+   "why": "3307, 3308, 3311, 3312 and the two unnumbered rules for D_ventil",
+   "origin": "independent-reading",
+   "given": {
+    "B_chauffage": 425,
+    "mode": "heats-the-house",
+    "Q_soufflage": 100,
+    "T_soufflage": 24,
+    "T_ext": 4,
+    "T_consigne": 19,
+    "q_pertes": 0
+   },
+   "expect": {
+    "P_systeme_pot": 680,
+    "P_systeme": 425,
+    "D_ventil": 0.625,
+    "C_ventil": 13.125
+   }
+  },
+  {
+   "id": "reader-balance-no-flow",
+   "why": "3307, 3308, 3311, 3312 and the two unnumbered rules for D_ventil",
+   "origin": "independent-reading",
+   "given": {
+    "B_chauffage": 500,
+    "mode": "heats-the-house",
+    "Q_soufflage": 0,
+    "T_soufflage": 24,
+    "T_ext": 4,
+    "T_consigne": 19,
+    "q_pertes": 0
+   },
+   "expect": {
+    "P_systeme_pot": 0,
+    "P_systeme": 0,
+    "D_ventil": 1,
+    "C_ventil": 0
+   }
+  },
+  {
+   "id": "reader-hour-base",
+   "why": "the hour from which the next cases differ by one reading",
+   "origin": "independent-reading",
+   "given": {
+    "B_chauffage": 1640,
+    "mode": "heats-the-house",
+    "Q_soufflage": 154.569206547878,
+    "T_soufflage": 29.1854276091815,
+    "T_ext": 4,
+    "T_consigne": 19,
+    "q_pertes": 39.9862397510203
+   },
+   "expect": {
+    "P_systeme_pot": 1323.58313112087,
+    "P_systeme": 1323.58313112087,
+    "D_ventil": 1,
+    "C_ventil": 32.4595333750544,
+    "insufflation": 1
+   }
+  },
+  {
+   "id": "reader-hour-area-S",
+   "why": "one reading changed from hour-base",
+   "origin": "independent-reading",
+   "given": {
+    "B_chauffage": 1640,
+    "mode": "heats-the-house",
+    "Q_soufflage": 264.00736040042,
+    "T_soufflage": 36.0182701269912,
+    "T_ext": 4,
+    "T_consigne": 19,
+    "q_pertes": 39.9862397510203
+   },
+   "expect": {
+    "P_systeme_pot": 2874.04005347695,
+    "P_systeme": 1640,
+    "D_ventil": 0.570625311229036,
+    "C_ventil": 31.6363492610017,
+    "insufflation": 1
+   }
+  },
+  {
+   "id": "reader-hour-leakP-less",
+   "why": "one reading changed from hour-base",
+   "origin": "independent-reading",
+   "given": {
+    "B_chauffage": 1640,
+    "mode": "heats-the-house",
+    "Q_soufflage": 154.569206547878,
+    "T_soufflage": 29.1854276091815,
+    "T_ext": 4,
+    "T_consigne": 19,
+    "q_pertes": 39.9862397510203
+   },
+   "expect": {
+    "P_systeme_pot": 981.179145272551,
+    "P_systeme": 981.179145272551,
+    "D_ventil": 1,
+    "C_ventil": 32.4595333750544,
+    "insufflation": 1
+   },
+   "readings": {
+    "leaks": "taken-off"
+   }
+  },
+  {
+   "id": "reader-hour-D-pot",
+   "why": "one reading changed from hour-base",
+   "origin": "independent-reading",
+   "given": {
+    "B_chauffage": 656,
+    "mode": "heats-the-house",
+    "Q_soufflage": 227.06992097121,
+    "T_soufflage": 33.6810456333414,
+    "T_ext": 10,
+    "T_consigne": 19,
+    "q_pertes": 39.9862397510203
+   },
+   "expect": {
+    "P_systeme_pot": 1828.26607456268,
+    "P_systeme": 656,
+    "D_ventil": 0.358809917838089,
+    "C_ventil": 17.1097373343081,
+    "insufflation": 1
+   }
+  },
+  {
+   "id": "reader-hour-D-sys",
+   "why": "one reading changed from hour-base",
+   "origin": "independent-reading",
+   "given": {
+    "B_chauffage": 656,
+    "mode": "heats-the-house",
+    "Q_soufflage": 227.06992097121,
+    "T_soufflage": 33.6810456333414,
+    "T_ext": 10,
+    "T_consigne": 19,
+    "q_pertes": 39.9862397510203
+   },
+   "expect": {
+    "P_systeme_pot": 1828.26607456268,
+    "P_systeme": 656,
+    "insufflation": 1
+   },
+   "readings": {
+    "power-that-is-compared": "what-counts"
+   }
+  },
+  {
+   "id": "reader-hour-literal-ducts-0-05",
+   "why": "ducts as printed, Ratsurfcond of Tableau 60",
+   "origin": "independent-reading",
+   "given": {
+    "B_chauffage": 1640,
+    "mode": "heats-the-house",
+    "Q_soufflage": 0.78125,
+    "T_soufflage": 11.5383667112816,
+    "T_ext": 4,
+    "T_consigne": 19,
+    "q_pertes": 19.9931198755101
+   },
+   "expect": {
+    "P_systeme_pot": 2.00237865768417,
+    "P_systeme": 2.00237865768417,
+    "D_ventil": 1,
+    "C_ventil": 0.1640625,
+    "insufflation": 1
+   }
+  },
+  {
+   "id": "reader-very-hot-400",
+   "why": "deltaT above 25,5",
+   "origin": "independent-reading",
+   "given": {
+    "B_chauffage": 492,
+    "mode": "heats-the-house",
+    "Q_soufflage": 399.8046875,
+    "T_soufflage": 79.6110420260044,
+    "T_ext": 11,
+    "T_consigne": 19,
+    "q_pertes": 39.9862397510203
+   },
+   "expect": {
+    "P_systeme_pot": 9326.54551352706,
+    "P_systeme": 492,
+    "D_ventil": 0.0527526509452414,
+    "C_ventil": 4.42905899645135,
+    "insufflation": 1
+   }
+  },
+  {
+   "id": "reader-very-hot-noblow",
+   "why": "deltaT above 25,5",
+   "origin": "independent-reading",
+   "given": {
+    "B_chauffage": 492,
+    "mode": "heats-the-house",
+    "Q_soufflage": 399.8046875,
+    "T_soufflage": 79.6110420260044,
+    "T_ext": 11,
+    "T_consigne": 19,
+    "q_pertes": 39.9862397510203
+   },
+   "expect": {
+    "P_systeme_pot": 0,
+    "P_systeme": 0,
+    "D_ventil": 1,
+    "C_ventil": 83.958984375,
+    "insufflation": 0
+   },
+   "readings": {
+    "very-warm-air": "not-into-the-rooms"
+   }
+  },
+  {
+   "id": "reader-ventilation-fan-hour",
+   "why": "fan electricity in ventilation mode counted for the whole hour",
+   "origin": "independent-reading",
+   "given": {
+    "B_chauffage": 0,
+    "mode": "cools-the-panels",
+    "Q_soufflage": 238.757842081104,
+    "T_soufflage": 45.4818037527352,
+    "T_ext": 14,
+    "T_consigne": 19,
+    "q_pertes": 39.9862397510203
+   },
+   "expect": {
+    "P_systeme": 0,
+    "D_ventil": 1,
+    "C_ventil": 50.1391468370319,
+    "insufflation": 0
+   },
+   "readings": {
+    "fan-that-cools-the-panels": "counted-without-a-need"
+   }
+  },
+  {
+   "id": "reader-ventilation-columns-all-mean",
+   "why": "ventilation: flow over all columns or only PV; mean or highest PV exit",
+   "origin": "independent-reading",
+   "given": {
+    "B_chauffage": 0,
+    "mode": "cools-the-panels",
+    "Q_soufflage": 238.757842081104,
+    "T_soufflage": 45.4818037527352,
+    "T_ext": 14,
+    "T_consigne": 19,
+    "q_pertes": 39.9862397510203
+   },
+   "expect": {
+    "P_systeme": 0,
+    "D_ventil": 0,
+    "C_ventil": 0,
+    "insufflation": 0
+   }
+  },
+  {
+   "id": "less-heat-than-the-house-needs",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 3000,
+    "mode": "heats-the-house",
+    "Q_soufflage": 150,
+    "T_soufflage": 29,
+    "T_ext": 5,
+    "T_consigne": 19,
+    "q_pertes": 45
+   },
+   "expect": {
+    "P_systeme_pot": 1224,
+    "P_systeme": 1224,
+    "D_ventil": 1,
+    "C_ventil": 31.5,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 150,
+    "P_ventil": 31.5
+   }
+  },
+  {
+   "id": "more-heat-than-the-house-needs",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 500,
+    "mode": "heats-the-house",
+    "Q_soufflage": 150,
+    "T_soufflage": 29,
+    "T_ext": 5,
+    "T_consigne": 19,
+    "q_pertes": 45
+   },
+   "expect": {
+    "P_systeme_pot": 1224,
+    "P_systeme": 500,
+    "D_ventil": 0.4084967320261438,
+    "C_ventil": 12.867647058823529,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 150,
+    "P_ventil": 31.5
+   }
+  },
+  {
+   "id": "exactly-the-heat-that-the-house-needs",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 1224,
+    "mode": "heats-the-house",
+    "Q_soufflage": 150,
+    "T_soufflage": 29,
+    "T_ext": 5,
+    "T_consigne": 19,
+    "q_pertes": 45
+   },
+   "expect": {
+    "P_systeme_pot": 1224,
+    "P_systeme": 1224,
+    "D_ventil": 1,
+    "C_ventil": 31.5,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 150,
+    "P_ventil": 31.5
+   }
+  },
+  {
+   "id": "fan-off",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 3000,
+    "mode": "heats-the-house",
+    "Q_soufflage": 0,
+    "T_soufflage": 4,
+    "T_ext": 5,
+    "T_consigne": 19,
+    "q_pertes": 45
+   },
+   "expect": {
+    "P_systeme_pot": 0,
+    "P_systeme": 0,
+    "D_ventil": 1,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 0,
+    "P_ventil": 0
+   }
+  },
+  {
+   "id": "air-exactly-twenty-five-and-a-half-above-the-setpoint",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 3000,
+    "mode": "heats-the-house",
+    "Q_soufflage": 400,
+    "T_soufflage": 44.5,
+    "T_ext": 5,
+    "T_consigne": 19,
+    "q_pertes": 45
+   },
+   "expect": {
+    "P_systeme_pot": 5372,
+    "P_systeme": 3000,
+    "D_ventil": 0.5584512285927029,
+    "C_ventil": 46.909903201787046,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 400,
+    "P_ventil": 84
+   }
+  },
+  {
+   "id": "air-too-warm-for-the-rooms",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 3000,
+    "mode": "heats-the-house",
+    "Q_soufflage": 400,
+    "T_soufflage": 44.6,
+    "T_ext": 5,
+    "T_consigne": 19,
+    "q_pertes": 45
+   },
+   "expect": {
+    "P_systeme_pot": 5385.6,
+    "P_systeme": 3000,
+    "D_ventil": 0.5570409982174688,
+    "C_ventil": 46.79144385026738,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 400,
+    "P_ventil": 84
+   }
+  },
+  {
+   "id": "air-as-cold-as-outside",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 3000,
+    "mode": "heats-the-house",
+    "Q_soufflage": 150,
+    "T_soufflage": 5,
+    "T_ext": 5,
+    "T_consigne": 19,
+    "q_pertes": 45
+   },
+   "expect": {
+    "P_systeme_pot": 0,
+    "P_systeme": 0,
+    "D_ventil": 1,
+    "C_ventil": 31.5,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 150,
+    "P_ventil": 31.5
+   }
+  },
+  {
+   "id": "only-cools-the-panels",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 0,
+    "mode": "cools-the-panels",
+    "Q_soufflage": 300,
+    "T_soufflage": 49,
+    "T_ext": 28,
+    "T_consigne": 19,
+    "q_pertes": 45
+   },
+   "expect": {
+    "P_systeme_pot": 2142,
+    "P_systeme": 0,
+    "D_ventil": 0,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 300,
+    "P_ventil": 63
+   }
+  },
+  {
+   "id": "very-hot-panels",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 0,
+    "mode": "cools-the-panels",
+    "Q_soufflage": 400,
+    "T_soufflage": 60,
+    "T_ext": 28,
+    "T_consigne": 19,
+    "q_pertes": 45
+   },
+   "expect": {
+    "P_systeme_pot": 4352,
+    "P_systeme": 0,
+    "D_ventil": 0,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 400,
+    "P_ventil": 84
+   }
+  },
+  {
+   "id": "summer-with-the-fan-off",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 0,
+    "mode": "cools-the-panels",
+    "Q_soufflage": 0,
+    "T_soufflage": 49,
+    "T_ext": 28,
+    "T_consigne": 19,
+    "q_pertes": 45
+   },
+   "expect": {
+    "P_systeme_pot": 0,
+    "P_systeme": 0,
+    "D_ventil": 1,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 0,
+    "P_ventil": 0
+   }
+  },
+  {
+   "id": "leaks-larger-than-the-flow",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 3000,
+    "mode": "heats-the-house",
+    "Q_soufflage": 100,
+    "T_soufflage": 29,
+    "T_ext": 5,
+    "T_consigne": 19,
+    "q_pertes": 120
+   },
+   "expect": {
+    "P_systeme_pot": 816,
+    "P_systeme": 816,
+    "D_ventil": 1,
+    "C_ventil": 21,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 100,
+    "P_ventil": 21
+   }
+  },
+  {
+   "id": "refused-negative-need",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": -1,
+    "mode": "heats-the-house",
+    "Q_soufflage": 150,
+    "T_soufflage": 29,
+    "T_ext": 5,
+    "T_consigne": 19,
+    "q_pertes": 45
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-need-in-the-other-mode",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 3000,
+    "mode": "cools-the-panels",
+    "Q_soufflage": 150,
+    "T_soufflage": 29,
+    "T_ext": 5,
+    "T_consigne": 19,
+    "q_pertes": 45
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-heating-without-a-need",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 0,
+    "mode": "heats-the-house",
+    "Q_soufflage": 150,
+    "T_soufflage": 29,
+    "T_ext": 5,
+    "T_consigne": 19,
+    "q_pertes": 45
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-flow",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 3000,
+    "mode": "heats-the-house",
+    "Q_soufflage": -1,
+    "T_soufflage": 29,
+    "T_ext": 5,
+    "T_consigne": 19,
+    "q_pertes": 45
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-leaks",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 3000,
+    "mode": "heats-the-house",
+    "Q_soufflage": 150,
+    "T_soufflage": 29,
+    "T_ext": 5,
+    "T_consigne": 19,
+    "q_pertes": -1
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-air-colder-than-outside",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 3000,
+    "mode": "heats-the-house",
+    "Q_soufflage": 150,
+    "T_soufflage": 4.9,
+    "T_ext": 5,
+    "T_consigne": 19,
+    "q_pertes": 45
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-absolute-zero",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 3000,
+    "mode": "heats-the-house",
+    "Q_soufflage": 150,
+    "T_soufflage": 29,
+    "T_ext": -273,
+    "T_consigne": 19,
+    "q_pertes": 45
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 981,
+    "mode": "heats-the-house",
+    "Q_soufflage": 0,
+    "T_soufflage": 39.8,
+    "T_ext": 3.2,
+    "T_consigne": 16,
+    "q_pertes": 55.2
+   },
+   "expect": {
+    "P_systeme_pot": 0,
+    "P_systeme": 0,
+    "D_ventil": 1,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 0,
+    "P_ventil": 0
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 3327,
+    "mode": "heats-the-house",
+    "Q_soufflage": 0,
+    "T_soufflage": 16.5,
+    "T_ext": -6.6,
+    "T_consigne": 19,
+    "q_pertes": 30.2
+   },
+   "expect": {
+    "P_systeme_pot": 0,
+    "P_systeme": 0,
+    "D_ventil": 1,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 0,
+    "P_ventil": 0
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 180,
+    "mode": "heats-the-house",
+    "Q_soufflage": 201.4,
+    "T_soufflage": 9,
+    "T_ext": -6.4,
+    "T_consigne": 19,
+    "q_pertes": 42.5
+   },
+   "expect": {
+    "P_systeme_pot": 1054.5304,
+    "P_systeme": 180,
+    "D_ventil": 0.17069209194917473,
+    "C_ventil": 7.219251336898396,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 201.4,
+    "P_ventil": 42.294
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 4406,
+    "mode": "heats-the-house",
+    "Q_soufflage": 205.9,
+    "T_soufflage": 42.6,
+    "T_ext": 3.1,
+    "T_consigne": 19,
+    "q_pertes": 55.8
+   },
+   "expect": {
+    "P_systeme_pot": 2765.237,
+    "P_systeme": 2765.237,
+    "D_ventil": 1,
+    "C_ventil": 43.239,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 205.9,
+    "P_ventil": 43.239
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 3806,
+    "mode": "heats-the-house",
+    "Q_soufflage": 100,
+    "T_soufflage": 35.7,
+    "T_ext": -9.3,
+    "T_consigne": 7,
+    "q_pertes": 43
+   },
+   "expect": {
+    "P_systeme_pot": 1530,
+    "P_systeme": 1530,
+    "D_ventil": 1,
+    "C_ventil": 21,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 100,
+    "P_ventil": 21
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 4219,
+    "mode": "heats-the-house",
+    "Q_soufflage": 100,
+    "T_soufflage": 34.9,
+    "T_ext": 9.7,
+    "T_consigne": 16,
+    "q_pertes": 12.7
+   },
+   "expect": {
+    "P_systeme_pot": 856.8,
+    "P_systeme": 856.8,
+    "D_ventil": 1,
+    "C_ventil": 21,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 100,
+    "P_ventil": 21
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 145,
+    "mode": "heats-the-house",
+    "Q_soufflage": 100,
+    "T_soufflage": 8,
+    "T_ext": 2.1,
+    "T_consigne": 16,
+    "q_pertes": 52.7
+   },
+   "expect": {
+    "P_systeme_pot": 200.6,
+    "P_systeme": 145,
+    "D_ventil": 0.7228315054835494,
+    "C_ventil": 15.179461615154537,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 100,
+    "P_ventil": 21
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 1585,
+    "mode": "heats-the-house",
+    "Q_soufflage": 100,
+    "T_soufflage": 49.8,
+    "T_ext": 11.2,
+    "T_consigne": 7,
+    "q_pertes": 2.5
+   },
+   "expect": {
+    "P_systeme_pot": 1312.4,
+    "P_systeme": 1312.4,
+    "D_ventil": 1,
+    "C_ventil": 21,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 100,
+    "P_ventil": 21
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 406,
+    "mode": "heats-the-house",
+    "Q_soufflage": 333,
+    "T_soufflage": 17.7,
+    "T_ext": 3.1,
+    "T_consigne": 16,
+    "q_pertes": 2.4
+   },
+   "expect": {
+    "P_systeme_pot": 1653.012,
+    "P_systeme": 406,
+    "D_ventil": 0.24561225205866624,
+    "C_ventil": 17.17566478646253,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 333,
+    "P_ventil": 69.93
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 3252,
+    "mode": "heats-the-house",
+    "Q_soufflage": 400,
+    "T_soufflage": 10.5,
+    "T_ext": 4.9,
+    "T_consigne": 7,
+    "q_pertes": 27.5
+   },
+   "expect": {
+    "P_systeme_pot": 761.6,
+    "P_systeme": 761.6,
+    "D_ventil": 1,
+    "C_ventil": 84,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 400,
+    "P_ventil": 84
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 4024,
+    "mode": "heats-the-house",
+    "Q_soufflage": 400,
+    "T_soufflage": 53.8,
+    "T_ext": 8.8,
+    "T_consigne": 7,
+    "q_pertes": 44.6
+   },
+   "expect": {
+    "P_systeme_pot": 6120,
+    "P_systeme": 4024,
+    "D_ventil": 0.657516339869281,
+    "C_ventil": 55.23137254901961,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 400,
+    "P_ventil": 84
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 1054,
+    "mode": "heats-the-house",
+    "Q_soufflage": 0,
+    "T_soufflage": 47.5,
+    "T_ext": 5.9,
+    "T_consigne": 7,
+    "q_pertes": 28.7
+   },
+   "expect": {
+    "P_systeme_pot": 0,
+    "P_systeme": 0,
+    "D_ventil": 1,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 0,
+    "P_ventil": 0
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 3881,
+    "mode": "heats-the-house",
+    "Q_soufflage": 100,
+    "T_soufflage": 47.3,
+    "T_ext": 8.5,
+    "T_consigne": 19,
+    "q_pertes": 53.5
+   },
+   "expect": {
+    "P_systeme_pot": 1319.2,
+    "P_systeme": 1319.2,
+    "D_ventil": 1,
+    "C_ventil": 21,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 100,
+    "P_ventil": 21
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 488,
+    "mode": "heats-the-house",
+    "Q_soufflage": 400,
+    "T_soufflage": -1.8,
+    "T_ext": -8.9,
+    "T_consigne": 19,
+    "q_pertes": 39.6
+   },
+   "expect": {
+    "P_systeme_pot": 965.6,
+    "P_systeme": 488,
+    "D_ventil": 0.5053852526926264,
+    "C_ventil": 42.452361226180614,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 400,
+    "P_ventil": 84
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 1339,
+    "mode": "heats-the-house",
+    "Q_soufflage": 400,
+    "T_soufflage": 34.2,
+    "T_ext": -2.8,
+    "T_consigne": 7,
+    "q_pertes": 41.5
+   },
+   "expect": {
+    "P_systeme_pot": 5032,
+    "P_systeme": 1339,
+    "D_ventil": 0.26609697933227344,
+    "C_ventil": 22.35214626391097,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 400,
+    "P_ventil": 84
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 2463,
+    "mode": "heats-the-house",
+    "Q_soufflage": 100,
+    "T_soufflage": 9.8,
+    "T_ext": -3.2,
+    "T_consigne": 7,
+    "q_pertes": 57.6
+   },
+   "expect": {
+    "P_systeme_pot": 442,
+    "P_systeme": 442,
+    "D_ventil": 1,
+    "C_ventil": 21,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 100,
+    "P_ventil": 21
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 0,
+    "mode": "cools-the-panels",
+    "Q_soufflage": 373.3,
+    "T_soufflage": 59.8,
+    "T_ext": 21.7,
+    "T_consigne": 16,
+    "q_pertes": 47.1
+   },
+   "expect": {
+    "P_systeme_pot": 4835.7282,
+    "P_systeme": 0,
+    "D_ventil": 0,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 373.3,
+    "P_ventil": 78.393
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 1789,
+    "mode": "heats-the-house",
+    "Q_soufflage": 380.1,
+    "T_soufflage": 27.2,
+    "T_ext": 10.2,
+    "T_consigne": 16,
+    "q_pertes": 39.2
+   },
+   "expect": {
+    "P_systeme_pot": 2196.978,
+    "P_systeme": 1789,
+    "D_ventil": 0.814300370782047,
+    "C_ventil": 64.99826989619378,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 380.1,
+    "P_ventil": 79.821
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 0,
+    "mode": "cools-the-panels",
+    "Q_soufflage": 385.4,
+    "T_soufflage": 44.6,
+    "T_ext": 34.8,
+    "T_consigne": 16,
+    "q_pertes": 10.1
+   },
+   "expect": {
+    "P_systeme_pot": 1284.1528,
+    "P_systeme": 0,
+    "D_ventil": 0,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 385.4,
+    "P_ventil": 80.934
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 2771,
+    "mode": "heats-the-house",
+    "Q_soufflage": 0,
+    "T_soufflage": 24,
+    "T_ext": 3,
+    "T_consigne": 16,
+    "q_pertes": 42.7
+   },
+   "expect": {
+    "P_systeme_pot": 0,
+    "P_systeme": 0,
+    "D_ventil": 1,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 0,
+    "P_ventil": 0
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 256,
+    "mode": "heats-the-house",
+    "Q_soufflage": 154.4,
+    "T_soufflage": 29.8,
+    "T_ext": -7.6,
+    "T_consigne": 7,
+    "q_pertes": 7.3
+   },
+   "expect": {
+    "P_systeme_pot": 1963.3504,
+    "P_systeme": 256,
+    "D_ventil": 0.1303893589244182,
+    "C_ventil": 4.227744573765335,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 154.4,
+    "P_ventil": 32.424
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 601,
+    "mode": "heats-the-house",
+    "Q_soufflage": 100,
+    "T_soufflage": 49,
+    "T_ext": 9.8,
+    "T_consigne": 16,
+    "q_pertes": 44.6
+   },
+   "expect": {
+    "P_systeme_pot": 1332.8,
+    "P_systeme": 601,
+    "D_ventil": 0.45093037214885956,
+    "C_ventil": 9.469537815126051,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 100,
+    "P_ventil": 21
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 5730,
+    "mode": "heats-the-house",
+    "Q_soufflage": 400,
+    "T_soufflage": 26.3,
+    "T_ext": -4.6,
+    "T_consigne": 16,
+    "q_pertes": 7.4
+   },
+   "expect": {
+    "P_systeme_pot": 4202.4,
+    "P_systeme": 4202.4,
+    "D_ventil": 1,
+    "C_ventil": 84,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 400,
+    "P_ventil": 84
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 0,
+    "mode": "cools-the-panels",
+    "Q_soufflage": 100,
+    "T_soufflage": 38.4,
+    "T_ext": 25.3,
+    "T_consigne": 19,
+    "q_pertes": 24.7
+   },
+   "expect": {
+    "P_systeme_pot": 445.4,
+    "P_systeme": 0,
+    "D_ventil": 0,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 100,
+    "P_ventil": 21
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 480,
+    "mode": "heats-the-house",
+    "Q_soufflage": 400,
+    "T_soufflage": 19.6,
+    "T_ext": 4,
+    "T_consigne": 19,
+    "q_pertes": 15.9
+   },
+   "expect": {
+    "P_systeme_pot": 2121.6,
+    "P_systeme": 480,
+    "D_ventil": 0.22624434389140272,
+    "C_ventil": 19.004524886877828,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 400,
+    "P_ventil": 84
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 5122,
+    "mode": "heats-the-house",
+    "Q_soufflage": 400,
+    "T_soufflage": 13.3,
+    "T_ext": 6.3,
+    "T_consigne": 16,
+    "q_pertes": 28.1
+   },
+   "expect": {
+    "P_systeme_pot": 952,
+    "P_systeme": 952,
+    "D_ventil": 1,
+    "C_ventil": 84,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 400,
+    "P_ventil": 84
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 0,
+    "mode": "cools-the-panels",
+    "Q_soufflage": 400,
+    "T_soufflage": 58.6,
+    "T_ext": 27,
+    "T_consigne": 19,
+    "q_pertes": 58.7
+   },
+   "expect": {
+    "P_systeme_pot": 4297.6,
+    "P_systeme": 0,
+    "D_ventil": 0,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 400,
+    "P_ventil": 84
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 1981,
+    "mode": "heats-the-house",
+    "Q_soufflage": 374.1,
+    "T_soufflage": 32.7,
+    "T_ext": 11.5,
+    "T_consigne": 7,
+    "q_pertes": 13.5
+   },
+   "expect": {
+    "P_systeme_pot": 2696.5128,
+    "P_systeme": 1981,
+    "D_ventil": 0.7346525482838427,
+    "C_ventil": 57.71503884572697,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 374.1,
+    "P_ventil": 78.561
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 4185,
+    "mode": "heats-the-house",
+    "Q_soufflage": 0,
+    "T_soufflage": 17.7,
+    "T_ext": 4,
+    "T_consigne": 19,
+    "q_pertes": 38.3
+   },
+   "expect": {
+    "P_systeme_pot": 0,
+    "P_systeme": 0,
+    "D_ventil": 1,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 0,
+    "P_ventil": 0
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 5666,
+    "mode": "heats-the-house",
+    "Q_soufflage": 400,
+    "T_soufflage": 25.2,
+    "T_ext": 3.6,
+    "T_consigne": 16,
+    "q_pertes": 15.5
+   },
+   "expect": {
+    "P_systeme_pot": 2937.6,
+    "P_systeme": 2937.6,
+    "D_ventil": 1,
+    "C_ventil": 84,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 400,
+    "P_ventil": 84
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 2735,
+    "mode": "heats-the-house",
+    "Q_soufflage": 100,
+    "T_soufflage": 37.7,
+    "T_ext": 3.8,
+    "T_consigne": 16,
+    "q_pertes": 53.6
+   },
+   "expect": {
+    "P_systeme_pot": 1152.6,
+    "P_systeme": 1152.6,
+    "D_ventil": 1,
+    "C_ventil": 21,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 100,
+    "P_ventil": 21
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 1969,
+    "mode": "heats-the-house",
+    "Q_soufflage": 400,
+    "T_soufflage": 40.1,
+    "T_ext": 12.7,
+    "T_consigne": 16,
+    "q_pertes": 32.8
+   },
+   "expect": {
+    "P_systeme_pot": 3726.4,
+    "P_systeme": 1969,
+    "D_ventil": 0.5283920137398025,
+    "C_ventil": 44.38492915414341,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 400,
+    "P_ventil": 84
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 1346,
+    "mode": "heats-the-house",
+    "Q_soufflage": 275.6,
+    "T_soufflage": 34.2,
+    "T_ext": -2.6,
+    "T_consigne": 7,
+    "q_pertes": 52
+   },
+   "expect": {
+    "P_systeme_pot": 3448.3072,
+    "P_systeme": 1346,
+    "D_ventil": 0.3903364526223186,
+    "C_ventil": 22.59111253196931,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 275.6,
+    "P_ventil": 57.876
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 0,
+    "mode": "cools-the-panels",
+    "Q_soufflage": 0,
+    "T_soufflage": 43.7,
+    "T_ext": 26.6,
+    "T_consigne": 16,
+    "q_pertes": 21.3
+   },
+   "expect": {
+    "P_systeme_pot": 0,
+    "P_systeme": 0,
+    "D_ventil": 1,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 0,
+    "P_ventil": 0
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 1922,
+    "mode": "heats-the-house",
+    "Q_soufflage": 400,
+    "T_soufflage": -1.5,
+    "T_ext": -7.9,
+    "T_consigne": 7,
+    "q_pertes": 38.7
+   },
+   "expect": {
+    "P_systeme_pot": 870.4,
+    "P_systeme": 870.4,
+    "D_ventil": 1,
+    "C_ventil": 84,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 400,
+    "P_ventil": 84
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 1429,
+    "mode": "heats-the-house",
+    "Q_soufflage": 100,
+    "T_soufflage": 22.6,
+    "T_ext": -1.4,
+    "T_consigne": 16,
+    "q_pertes": 39.9
+   },
+   "expect": {
+    "P_systeme_pot": 816,
+    "P_systeme": 816,
+    "D_ventil": 1,
+    "C_ventil": 21,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 100,
+    "P_ventil": 21
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 0,
+    "mode": "cools-the-panels",
+    "Q_soufflage": 100,
+    "T_soufflage": 52.8,
+    "T_ext": 25.1,
+    "T_consigne": 19,
+    "q_pertes": 36.2
+   },
+   "expect": {
+    "P_systeme_pot": 941.8,
+    "P_systeme": 0,
+    "D_ventil": 0,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 100,
+    "P_ventil": 21
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 2774,
+    "mode": "heats-the-house",
+    "Q_soufflage": 100,
+    "T_soufflage": 43.7,
+    "T_ext": 3.7,
+    "T_consigne": 7,
+    "q_pertes": 48.1
+   },
+   "expect": {
+    "P_systeme_pot": 1360,
+    "P_systeme": 1360,
+    "D_ventil": 1,
+    "C_ventil": 21,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 100,
+    "P_ventil": 21
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 5609,
+    "mode": "heats-the-house",
+    "Q_soufflage": 400,
+    "T_soufflage": 11.7,
+    "T_ext": 4.1,
+    "T_consigne": 7,
+    "q_pertes": 38.6
+   },
+   "expect": {
+    "P_systeme_pot": 1033.6,
+    "P_systeme": 1033.6,
+    "D_ventil": 1,
+    "C_ventil": 84,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 400,
+    "P_ventil": 84
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 2678,
+    "mode": "heats-the-house",
+    "Q_soufflage": 400,
+    "T_soufflage": 36.4,
+    "T_ext": 10.9,
+    "T_consigne": 7,
+    "q_pertes": 38.6
+   },
+   "expect": {
+    "P_systeme_pot": 3468,
+    "P_systeme": 2678,
+    "D_ventil": 0.7722029988465975,
+    "C_ventil": 64.86505190311419,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 400,
+    "P_ventil": 84
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 3880,
+    "mode": "heats-the-house",
+    "Q_soufflage": 0,
+    "T_soufflage": 48.1,
+    "T_ext": 8.7,
+    "T_consigne": 19,
+    "q_pertes": 44.6
+   },
+   "expect": {
+    "P_systeme_pot": 0,
+    "P_systeme": 0,
+    "D_ventil": 1,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 0,
+    "P_ventil": 0
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 5462,
+    "mode": "heats-the-house",
+    "Q_soufflage": 100,
+    "T_soufflage": 19.9,
+    "T_ext": 5.7,
+    "T_consigne": 16,
+    "q_pertes": 53.4
+   },
+   "expect": {
+    "P_systeme_pot": 482.8,
+    "P_systeme": 482.8,
+    "D_ventil": 1,
+    "C_ventil": 21,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 100,
+    "P_ventil": 21
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 1780,
+    "mode": "heats-the-house",
+    "Q_soufflage": 400,
+    "T_soufflage": 50.4,
+    "T_ext": 6.7,
+    "T_consigne": 19,
+    "q_pertes": 26.8
+   },
+   "expect": {
+    "P_systeme_pot": 5943.2,
+    "P_systeme": 1780,
+    "D_ventil": 0.29950195181047246,
+    "C_ventil": 25.158163952079686,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 400,
+    "P_ventil": 84
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 246,
+    "mode": "heats-the-house",
+    "Q_soufflage": 210.1,
+    "T_soufflage": 24.9,
+    "T_ext": -6.3,
+    "T_consigne": 7,
+    "q_pertes": 35
+   },
+   "expect": {
+    "P_systeme_pot": 2228.7408,
+    "P_systeme": 246,
+    "D_ventil": 0.11037622679137923,
+    "C_ventil": 4.869909502262443,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 210.1,
+    "P_ventil": 44.121
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 0,
+    "mode": "cools-the-panels",
+    "Q_soufflage": 135.2,
+    "T_soufflage": 27.3,
+    "T_ext": 19.1,
+    "T_consigne": 7,
+    "q_pertes": 21
+   },
+   "expect": {
+    "P_systeme_pot": 376.9376,
+    "P_systeme": 0,
+    "D_ventil": 0,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 135.2,
+    "P_ventil": 28.392
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 3659,
+    "mode": "heats-the-house",
+    "Q_soufflage": 100,
+    "T_soufflage": 22.8,
+    "T_ext": -0.2,
+    "T_consigne": 19,
+    "q_pertes": 29.5
+   },
+   "expect": {
+    "P_systeme_pot": 782,
+    "P_systeme": 782,
+    "D_ventil": 1,
+    "C_ventil": 21,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 100,
+    "P_ventil": 21
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 0,
+    "mode": "cools-the-panels",
+    "Q_soufflage": 0,
+    "T_soufflage": 54.8,
+    "T_ext": 15.9,
+    "T_consigne": 7,
+    "q_pertes": 21.5
+   },
+   "expect": {
+    "P_systeme_pot": 0,
+    "P_systeme": 0,
+    "D_ventil": 1,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 0,
+    "P_ventil": 0
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 4144,
+    "mode": "heats-the-house",
+    "Q_soufflage": 0,
+    "T_soufflage": 26.7,
+    "T_ext": 7.6,
+    "T_consigne": 16,
+    "q_pertes": 32.2
+   },
+   "expect": {
+    "P_systeme_pot": 0,
+    "P_systeme": 0,
+    "D_ventil": 1,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 0,
+    "P_ventil": 0
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 0,
+    "mode": "cools-the-panels",
+    "Q_soufflage": 400,
+    "T_soufflage": 41.4,
+    "T_ext": 29.6,
+    "T_consigne": 7,
+    "q_pertes": 8.8
+   },
+   "expect": {
+    "P_systeme_pot": 1604.8,
+    "P_systeme": 0,
+    "D_ventil": 0,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 400,
+    "P_ventil": 84
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 408,
+    "mode": "heats-the-house",
+    "Q_soufflage": 400,
+    "T_soufflage": 42.5,
+    "T_ext": -0.7,
+    "T_consigne": 19,
+    "q_pertes": 29.4
+   },
+   "expect": {
+    "P_systeme_pot": 5875.2,
+    "P_systeme": 408,
+    "D_ventil": 0.06944444444444445,
+    "C_ventil": 5.833333333333333,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 400,
+    "P_ventil": 84
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 3524,
+    "mode": "heats-the-house",
+    "Q_soufflage": 137.3,
+    "T_soufflage": 19.6,
+    "T_ext": -0.8,
+    "T_consigne": 16,
+    "q_pertes": 35
+   },
+   "expect": {
+    "P_systeme_pot": 952.3128,
+    "P_systeme": 952.3128,
+    "D_ventil": 1,
+    "C_ventil": 28.833,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 137.3,
+    "P_ventil": 28.833
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 1654,
+    "mode": "heats-the-house",
+    "Q_soufflage": 0,
+    "T_soufflage": 22.9,
+    "T_ext": -1.8,
+    "T_consigne": 7,
+    "q_pertes": 42.6
+   },
+   "expect": {
+    "P_systeme_pot": 0,
+    "P_systeme": 0,
+    "D_ventil": 1,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 0,
+    "P_ventil": 0
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 0,
+    "mode": "cools-the-panels",
+    "Q_soufflage": 0,
+    "T_soufflage": 55,
+    "T_ext": 27.8,
+    "T_consigne": 7,
+    "q_pertes": 48.3
+   },
+   "expect": {
+    "P_systeme_pot": 0,
+    "P_systeme": 0,
+    "D_ventil": 1,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 0,
+    "P_ventil": 0
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 2108,
+    "mode": "heats-the-house",
+    "Q_soufflage": 100,
+    "T_soufflage": 35.8,
+    "T_ext": -1.3,
+    "T_consigne": 16,
+    "q_pertes": 58
+   },
+   "expect": {
+    "P_systeme_pot": 1261.4,
+    "P_systeme": 1261.4,
+    "D_ventil": 1,
+    "C_ventil": 21,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 100,
+    "P_ventil": 21
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 615,
+    "mode": "heats-the-house",
+    "Q_soufflage": 0,
+    "T_soufflage": 18.7,
+    "T_ext": 1.8,
+    "T_consigne": 19,
+    "q_pertes": 20.2
+   },
+   "expect": {
+    "P_systeme_pot": 0,
+    "P_systeme": 0,
+    "D_ventil": 1,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 0,
+    "P_ventil": 0
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 0,
+    "mode": "cools-the-panels",
+    "Q_soufflage": 0,
+    "T_soufflage": 38.7,
+    "T_ext": 25.7,
+    "T_consigne": 19,
+    "q_pertes": 33.2
+   },
+   "expect": {
+    "P_systeme_pot": 0,
+    "P_systeme": 0,
+    "D_ventil": 1,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 0,
+    "P_ventil": 0
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 1143,
+    "mode": "heats-the-house",
+    "Q_soufflage": 0,
+    "T_soufflage": 34.1,
+    "T_ext": 9.4,
+    "T_consigne": 19,
+    "q_pertes": 39.9
+   },
+   "expect": {
+    "P_systeme_pot": 0,
+    "P_systeme": 0,
+    "D_ventil": 1,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 0,
+    "P_ventil": 0
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 2007,
+    "mode": "heats-the-house",
+    "Q_soufflage": 100,
+    "T_soufflage": 44.6,
+    "T_ext": 8.2,
+    "T_consigne": 7,
+    "q_pertes": 16
+   },
+   "expect": {
+    "P_systeme_pot": 1237.6,
+    "P_systeme": 1237.6,
+    "D_ventil": 1,
+    "C_ventil": 21,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 100,
+    "P_ventil": 21
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 888,
+    "mode": "heats-the-house",
+    "Q_soufflage": 100,
+    "T_soufflage": 1.8,
+    "T_ext": -5.7,
+    "T_consigne": 7,
+    "q_pertes": 34
+   },
+   "expect": {
+    "P_systeme_pot": 255,
+    "P_systeme": 255,
+    "D_ventil": 1,
+    "C_ventil": 21,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 100,
+    "P_ventil": 21
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 495,
+    "mode": "heats-the-house",
+    "Q_soufflage": 0,
+    "T_soufflage": 23.9,
+    "T_ext": -4.9,
+    "T_consigne": 7,
+    "q_pertes": 21.8
+   },
+   "expect": {
+    "P_systeme_pot": 0,
+    "P_systeme": 0,
+    "D_ventil": 1,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 0,
+    "P_ventil": 0
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 2669,
+    "mode": "heats-the-house",
+    "Q_soufflage": 100,
+    "T_soufflage": 45.3,
+    "T_ext": 3.4,
+    "T_consigne": 19,
+    "q_pertes": 55.7
+   },
+   "expect": {
+    "P_systeme_pot": 1424.6,
+    "P_systeme": 1424.6,
+    "D_ventil": 1,
+    "C_ventil": 21,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 100,
+    "P_ventil": 21
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 5718,
+    "mode": "heats-the-house",
+    "Q_soufflage": 125.2,
+    "T_soufflage": 49.1,
+    "T_ext": 12.3,
+    "T_consigne": 7,
+    "q_pertes": 2.2
+   },
+   "expect": {
+    "P_systeme_pot": 1566.5024,
+    "P_systeme": 1566.5024,
+    "D_ventil": 1,
+    "C_ventil": 26.292,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 125.2,
+    "P_ventil": 26.292
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 0,
+    "mode": "cools-the-panels",
+    "Q_soufflage": 400,
+    "T_soufflage": 23.4,
+    "T_ext": 16.3,
+    "T_consigne": 7,
+    "q_pertes": 48
+   },
+   "expect": {
+    "P_systeme_pot": 965.6,
+    "P_systeme": 0,
+    "D_ventil": 0,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 400,
+    "P_ventil": 84
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 3029,
+    "mode": "heats-the-house",
+    "Q_soufflage": 0,
+    "T_soufflage": 20.1,
+    "T_ext": 10.2,
+    "T_consigne": 19,
+    "q_pertes": 59.3
+   },
+   "expect": {
+    "P_systeme_pot": 0,
+    "P_systeme": 0,
+    "D_ventil": 1,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 0,
+    "P_ventil": 0
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 3121,
+    "mode": "heats-the-house",
+    "Q_soufflage": 100,
+    "T_soufflage": 23.5,
+    "T_ext": 1,
+    "T_consigne": 16,
+    "q_pertes": 53.5
+   },
+   "expect": {
+    "P_systeme_pot": 765,
+    "P_systeme": 765,
+    "D_ventil": 1,
+    "C_ventil": 21,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 100,
+    "P_ventil": 21
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 2526,
+    "mode": "heats-the-house",
+    "Q_soufflage": 400,
+    "T_soufflage": 15.1,
+    "T_ext": -1.2,
+    "T_consigne": 7,
+    "q_pertes": 39.7
+   },
+   "expect": {
+    "P_systeme_pot": 2216.8,
+    "P_systeme": 2216.8,
+    "D_ventil": 1,
+    "C_ventil": 84,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 400,
+    "P_ventil": 84
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 3567,
+    "mode": "heats-the-house",
+    "Q_soufflage": 0,
+    "T_soufflage": 5.2,
+    "T_ext": -9.4,
+    "T_consigne": 19,
+    "q_pertes": 14.9
+   },
+   "expect": {
+    "P_systeme_pot": 0,
+    "P_systeme": 0,
+    "D_ventil": 1,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 0,
+    "P_ventil": 0
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 5745,
+    "mode": "heats-the-house",
+    "Q_soufflage": 100,
+    "T_soufflage": 44.2,
+    "T_ext": 3.8,
+    "T_consigne": 7,
+    "q_pertes": 16.7
+   },
+   "expect": {
+    "P_systeme_pot": 1373.6,
+    "P_systeme": 1373.6,
+    "D_ventil": 1,
+    "C_ventil": 21,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 100,
+    "P_ventil": 21
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 1440,
+    "mode": "heats-the-house",
+    "Q_soufflage": 188.7,
+    "T_soufflage": 15.9,
+    "T_ext": 9.3,
+    "T_consigne": 19,
+    "q_pertes": 3.7
+   },
+   "expect": {
+    "P_systeme_pot": 423.4428,
+    "P_systeme": 423.4428,
+    "D_ventil": 1,
+    "C_ventil": 39.627,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 188.7,
+    "P_ventil": 39.627
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 3883,
+    "mode": "heats-the-house",
+    "Q_soufflage": 400,
+    "T_soufflage": 21,
+    "T_ext": -0.3,
+    "T_consigne": 19,
+    "q_pertes": 47.2
+   },
+   "expect": {
+    "P_systeme_pot": 2896.8,
+    "P_systeme": 2896.8,
+    "D_ventil": 1,
+    "C_ventil": 84,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 400,
+    "P_ventil": 84
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 0,
+    "mode": "cools-the-panels",
+    "Q_soufflage": 100,
+    "T_soufflage": 54,
+    "T_ext": 25,
+    "T_consigne": 7,
+    "q_pertes": 35.7
+   },
+   "expect": {
+    "P_systeme_pot": 986,
+    "P_systeme": 0,
+    "D_ventil": 0,
+    "C_ventil": 0,
+    "insufflation": 0
+   },
+   "intermediate": {
+    "Q_utile": 100,
+    "P_ventil": 21
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "B_chauffage": 5673,
+    "mode": "heats-the-house",
+    "Q_soufflage": 215.3,
+    "T_soufflage": 28.2,
+    "T_ext": -0.4,
+    "T_consigne": 16,
+    "q_pertes": 17.6
+   },
+   "expect": {
+    "P_systeme_pot": 2093.5772,
+    "P_systeme": 2093.5772,
+    "D_ventil": 1,
+    "C_ventil": 45.213,
+    "insufflation": 1
+   },
+   "intermediate": {
+    "Q_utile": 215.3,
+    "P_ventil": 45.213
+   }
+  }
+ ]
+}

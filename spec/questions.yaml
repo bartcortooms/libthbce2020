@@ -63,6 +63,7 @@ temperature-of-air-through-a-buffer-space:
   follows: buffer-space
   members:
     air-entering-a-group.air-from-a-buffer-space: { buffer-space: buffer-temperature, outdoors: outdoor-temperature }
+    air-entering-a-group.airing-through-a-buffer-space: { buffer-space: of-the-larger-flow, outdoors: outdoors }
     group-exchanges.air-from-a-buffer-space: { buffer-space: buffer-temperature, outdoors: outdoor-temperature }
     supply-fan.air-from-a-buffer-space: { buffer-space: air-of-the-buffer-space, outdoors: outdoor-air }
 
@@ -2033,3 +2034,13 @@ hot-water-pipes-in-the-hour-after-use:
   follows: nothing-is-lost
   members:
     hot-water-pipes-of-a-group.hour-after-a-draw: { nothing-is-lost: no-loss, heat-is-lost: one-plug-fewer }
+
+power-of-a-heat-pump-with-warmer-water:
+  question: 'A heat pump heats water with the heat of other water. If that other water is 10 °C warmer than in the test, does the machine use more or less electric power at full load?'
+  answers:
+    more: '10 % more, by the general rule of 1 % for each degree.'
+    less: '10 % less, the number printed in two tables.'
+  follows: more
+  members:
+    heat-pump-performance-table.power-with-a-warmer-source: { more: rule-for-ground-water, less: as-in-the-tables }
+    water-heater-on-heating-water-performance-table.power-with-water-at-35-degrees: { more: rule-of-one-percent, less: as-in-the-table }

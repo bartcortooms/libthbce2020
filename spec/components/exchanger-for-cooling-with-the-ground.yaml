@@ -192,6 +192,7 @@ readings:
     chosen: as-when-it-cools
     because: >
       Equation 1572 always takes half of the difference off. If the mean has no such half in it, the water would come out of the ground colder than the ground itself. With 12 °C and 5 K it would be 9.5 °C in the first hour and 12 °C in the next. Sheet 8.26 says nothing for an hour after rest. The input decides, so no formula changes. Two judges who saw only the pages chose this apart from each other, both 80 % sure.
+      Pages 963 and 964 allow a heat pump on the same source. Then heat-pump-water-source adds the heat of the exchanger to that of the heat pump, and as-in-cooling holds only on days on which the ground may cool. On other days take its chosen option none, or the heat pump would get water that is too warm in the first hour after each rest.
     status: No official answer known. It counts for the first hour after each rest.
   difference-on-the-side-of-the-ground:
     kind: gap

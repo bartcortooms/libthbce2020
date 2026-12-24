@@ -1,0 +1,179 @@
+id: solar-air-heating-need
+title: How much heat a house with solar air needs in an hour
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.20.4.1, 16.20.4.2 and 16.20.4.3.1, Eq. 3290
+  sheet: 16.20 C_GEN_Préchauffage de l'air insufflé dans le bâtiment par systèmes SYSTOVI R-Sun, R-VOLT
+summary: >
+  A house can blow in air that was warmed behind solar panels on its roof. The method first calculates the house without that system, with an imaginary electric heating. This component spreads the heating of that year over the hours: the colder it is outside, the more heat the house needs. It also says whether the system may warm the house in this hour, or only cool the panels.
+how_often: { is: hour }
+how_to_use: >
+  The sheet is for one new house, attached or not, below 900 m (p. 1758), that has another heating too. It works in three steps (p. 1765): a first calculation of a whole year, a calculation for the solar air alone, hour by hour, and a second calculation of a whole year.
+
+  First calculation (pp. 1766 to 1769). Calculate the house as it is, except for this. Heating: one direct electric heater for heating only (joule-generator), of 50 kW, or more if that is not enough. One emitter that blows warm air, for all rooms and all of the need, of class B2, with a control that can stop the heat completely, without presence detection, with nothing lost behind it, without a fan, in rooms lower than 4 m. No losses in the pipes.
+  Ventilation: balanced, with the regulatory flows of the project drawn out and the same flows blown in, whatever the project really has. Its exchanger has an efficiency of 0, no electricity of its own and no protection against frost. The fan for the supply has a power of 0, the fan for the extraction that of the project. No ground duct and no buffer space. Hot water, panels with their inverters, and all the rest are those of the project.
+
+  The sheet refers step two to an Excel tool of the maker (pp. 1765, 1769 and 1778) and prints its formulas. The components calculate them, so the tool is not needed. A house without any energy for heating has no share.
+  Step two is solar-air-degree-hours and solar-air-ducts once, then in every hour this component, solar-air-flow-search until it ends, and solar-air-heat-and-fan, then solar-air-share-of-heating after the last hour. That component describes the second calculation.
+  Everything here is for the house as a whole.
+
+constants:
+  theta_base: { unit: degC, value: '14', eq: '3290', page: 1769, meaning: 'the printed 14, in °C. The name is ours' }
+  Wh_per_kWh: { unit: Wh/kWh, value: '1000', eq: '3290', page: 1769, meaning: the printed 1000 }
+  CoefEP_elec: { unit: '1', value: '2.3', table: '333', page: 1371, meaning: 'primary energy for 1 kWh of electricity' }
+
+inputs:
+  Cef_ch: { unit: kWh/m**2, meaning: 'final energy for heating in the first calculation, which is all electricity: W_elec_cons_ch of energy-use-of-a-zone-or-building, added over the hours of that year, in kWh per m² of SREF. The name is ours. See the readings primary-energy and electricity-of-the-panels' }
+  SREF: { unit: m**2, from: reference-area, meaning: reference area of the house }
+  DHU: { unit: K*h, from: solar-air-degree-hours, meaning: 'degree-hours of the year, printed NbDegrés.Heure.Chaud.(base14)' }
+  T_ext: { unit: degC, from: outdoor-climate.T_e, meaning: 'temperature of the outdoor air in this hour, printed Te, as in solar-air-degree-hours' }
+  en_saison: { unit: '1', from: running-season-of-a-group.Aut_ch_eff, meaning: '1 if the heating of the house can run on this day, in the first calculation, otherwise 0, as in solar-air-degree-hours. The name is ours' }
+
+equations:
+  Cep_ch_simulation_n1: { unit: kWh/m**2, basis: 'Defined in words on pp. 1769 and 1770', is: CoefEP_elec * Cef_ch, meaning: 'primary energy for heating in the first calculation, per m² and year. Figure 232 (p. 1769) shows an example of 132.2 kWh of primary energy per m²' }
+  ecart: { unit: K, basis: 'The term 14 − Te of Eq. 3290, p. 1769. The name is ours', is: 'theta_base - T_ext if theta_base > T_ext else 0 * T_ext', meaning: 'how far this hour is below 14 °C. See the reading need-above-14' }
+  compte: { unit: '1', basis: 'See the reading need-outside-the-season. The name is ours', is: en_saison, meaning: 1 if the house can need heat on this day }
+  B_chauffage: { unit: W, eq: '3290', page: 1769, is: compte * (Wh_per_kWh * Cep_ch_simulation_n1 * SREF / DHU * ecart), meaning: 'heat that the house needs in this hour' }
+  mode: { unit: choice, one_of: [heats-the-house, cools-the-panels], basis: 'The conditions Bchauffage > 0 on p. 1776 and Bchauffage = 0 on p. 1777. The words are ours', is: "'heats-the-house' if B_chauffage > 0 else 'cools-the-panels'", meaning: what the system may do in this hour }
+
+outputs: [Cep_ch_simulation_n1, B_chauffage, mode]
+
+readings:
+  primary-energy:
+    kind: error
+    question: Is the need of an hour spread from the primary energy of the electric heating, or from its heat?
+    where: Eq. 3290, p. 1769, and the definition of Cep_ch_simulation_n°1, p. 1770
+    options:
+      as-printed:
+        says: 'From the primary energy. The need is then 2.3 times the heat that the imaginary heater gives.'
+      heat:
+        says: From the heat, which is the final energy of an electric heater.
+        sets:
+          Cep_ch_simulation_n1: Cef_ch
+    chosen: as-printed
+    because: >
+      The formula has Cep, p. 1770 says that it is in primary energy, and Figure 232 shows primary energy, marked in red. That is clear, and no other passage has another value. Against it, a need 2.3 times too large is compared with the real heat of the air in Eq. 3308.
+      The share α of the sun is then smaller than the part of the heat that the sun gives: by a factor of 2.3 if the sun never gives more than the real need. The result is possible and all shares still add up to 1.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: heat
+      against: 'Pages 1765 and 1770 call the result the heating need of the house, and Eq. 3308 (p. 1778) compares it with the heat of the warm air. A heat pump or heater of this method never gives more heat than the need, which is not primary energy.'
+  fans-in-the-first-calculation:
+    kind: contradiction
+    question: Does the first calculation have fans in its emitters?
+    where: Émission pour le chauffage, p. 1766
+    options:
+      none:
+        says: No.
+      with-fans:
+        says: 'Yes, those of the solar air system. The page gives no power for them here. No formula changes.'
+        effect: elsewhere
+        in: fans-of-the-emitters
+    chosen: none
+    because: >
+      The page has two lines of the same name, "Oui" and "Pas de ventilateurs". The second has a note that they come later, and their power is only known after the second step. Against it, the sentence above the list says that their electricity is counted here.
+    status: No official answer known.
+  one-imaginary-heater:
+    kind: contradiction
+    question: Does the first calculation have one imaginary heating system or two?
+    where: Étape 1 on p. 1765, against the list on pp. 1766 and 1767
+    options:
+      one:
+        says: 'One, which blows warm air and meets the whole need.'
+      two:
+        says: 'Two: the warm air, and one like the main heating of the house. The sheet does not say how to join their results.'
+        effect: not-calculated
+    chosen: one
+    because: >
+      Page 1765 names two in one sentence. The list describes one, for 100 % of the area and 100 % of the need, and leaves nothing for another.
+    status: No official answer known.
+  variation-of-the-imaginary-emitter:
+    kind: gap
+    question: Which variation in time has the emitter of the first calculation?
+    where: Variation temporelle, p. 1767
+    options:
+      default:
+        says: 'The default value of an emitter that can stop, 1.8 K.'
+      of-the-real-emitters:
+        says: 'That of the emitters of the project, as in the second calculation (p. 1782). No formula changes.'
+        effect: elsewhere
+        in: equivalent-emitter-of-a-group
+    chosen: default
+    because: >
+      The page asks for a pair of controller and emitter that can stop, and gives no value. The method has a default for exactly that (pp. 517 and 518). A certified value belongs to a real product, and this emitter is imaginary.
+    status: No official answer known.
+  electricity-of-the-panels:
+    kind: gap
+    question: Is the electricity that the house makes and uses itself taken off the heating of the first calculation?
+    where: 'The panels in the first calculation, p. 1768, and Cep chauffage, p. 1769'
+    options:
+      not-taken-off:
+        says: No. All electricity that the heating uses counts, whoever made it.
+      taken-off:
+        says: 'Yes, as in any Cep. The caller gives O_Cef_imp_ch_annuel of cep-of-a-building as Cef_ch. No formula changes.'
+        effect: elsewhere
+        in: caller
+    chosen: not-taken-off
+    because: >
+      The first calculation has one aim, the heating need of the house (p. 1765), and that need does not depend on who makes the electricity. Against it, p. 1769 calls the number the Cep of heating, and Cep counts the energy that is imported (Eq. 2463, p. 1375). Page 1768 tells us to describe the photovoltaic panels in the first calculation. Only houses with such panels are concerned.
+    status: No official answer known.
+  need-above-14:
+    kind: gap
+    question: What is the need of an hour above 14 °C?
+    where: Eq. 3290, p. 1769, and the two modes on pp. 1776 and 1777
+    options:
+      zero:
+        says: '0.'
+      as-printed:
+        says: Below 0.
+        sets:
+          ecart: theta_base - T_ext
+    chosen: zero
+    because: >
+      Eq. 3290 gives a negative need above 14 °C. Page 1776 has rules for a need above 0 and p. 1777 for a need of exactly 0, and no page has any for less. The mode that cools the panels, which is for warm weather, would never run. A need of heat below 0 has no meaning.
+    status: No official answer known. Settled by the condition on p. 1777.
+  need-outside-the-season:
+    kind: gap
+    question: Does the house need heat in a cold hour outside the heating season?
+    where: Eq. 3290, p. 1769, and Nb.Degré.Heure.Chaud, p. 1770
+    options:
+      no-need:
+        says: No. The need is 0.
+      also-outside:
+        says: Yes, in every hour below 14 °C.
+        sets:
+          compte: 0 * en_saison + 1
+    chosen: no-need
+    because: >
+      The equation spreads the heating of the year over the degree-hours, and p. 1770 limits those to the heating period. If other hours had a need too, the needs would add up to more than the heating that was spread. Against it, p. 1770 says that the needs are now known for the whole year, and the equation has no condition. A need of 0 is a known need too.
+    status: No official answer known.
+
+domain:
+  - { require: DHU > 0, because: 'without degree-hours there is nothing over which the heating can be spread' }
+  - { require: Cef_ch >= 0, because: 'it is energy that is used' }
+  - { require: SREF > 0, because: a house has a floor area }
+  - { require: en_saison == 0 or en_saison == 1, because: it is a yes or a no }
+
+properties:
+  - name: the need is never negative
+    true: B_chauffage >= 0
+  - name: no need at 14 °C or above
+    when: T_ext >= theta_base
+    true: B_chauffage == 0 * B_chauffage and mode == 'cools-the-panels'
+  - name: no need outside the season
+    when: en_saison == 0
+    zero: B_chauffage
+  - name: a colder hour needs more
+    rises: { by: '-3', of: [T_ext], outputs: [B_chauffage] }
+  - name: the need of the hour has the same part of the year as its degree-hours
+    when: en_saison == 1 and T_ext < theta_base
+    zero: B_chauffage * DHU - 2.3 * Wh_per_kWh * Cef_ch * SREF * (theta_base - T_ext)
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

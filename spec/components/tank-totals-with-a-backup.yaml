@@ -1,6 +1,6 @@
 id: tank-totals-with-a-backup
 title: What storage tanks with a backup heater used and lost
-version: 0.1.1
+version: 0.1.2
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -31,15 +31,15 @@ inputs:
   Q_req_CH: { unit: Wh, from: generation-control.Q_req, run: heating, only_with: heats-rooms, meaning: 'heat asked of all the tanks for the rooms in this hour, the same as in tank-totals. 0 for tanks for hot water only' }
   Q_req_ECS: { unit: Wh, from: generation-control.Q_req, run: hot-water, only_with: makes-hot-water, meaning: 'the same for hot water. 0 for tanks for the heating only, also if a heater of theirs makes hot water without the tank (p. 1156): that is not asked of the tanks' }
   Nb_assembl: { unit: '1', meaning: 'number of identical tanks, or pairs of tanks, each with its two heaters, as in tank-totals' }
-  Q_cons_ap: { unit: Wh, from: [joule-generator.Q_cons, combustion-boiler.Q_cef_3_engen, cogeneration-unit.Q_cef_3_engen, combustion-boiler.Q_cef_1_engen, cogeneration-unit.Q_cef_1_engen], take: one, only_with: { joule-generator.Q_cons: backup-heater, combustion-boiler.Q_cef_3_engen: [makes-hot-water, backup-heater], cogeneration-unit.Q_cef_3_engen: [makes-hot-water, backup-heater], combustion-boiler.Q_cef_1_engen: [rooms-only, backup-heater], cogeneration-unit.Q_cef_1_engen: [rooms-only, backup-heater] }, meaning: 'energy used by the backup heater of one tank, printed Qcons^gnr_ap: electricity, or the fuel if id_engen_ap is other. The run or the calculation is that of the backup, never of the main heater. A boiler gives Q_cef_3_engen for tanks that make hot water, and Q_cef_1_engen for tanks for the heating only. For a heat pump it contains the power at rest' }
-  W_aux_pro_ap: { unit: Wh, from: [combustion-boiler.Q_cef_3_50, cogeneration-unit.Q_cef_3_50, combustion-boiler.Q_cef_1_50, cogeneration-unit.Q_cef_1_50], take: one, only_with: { combustion-boiler.Q_cef_3_50: [makes-hot-water, backup-heater], cogeneration-unit.Q_cef_3_50: [makes-hot-water, backup-heater], combustion-boiler.Q_cef_1_50: [rooms-only, backup-heater], cogeneration-unit.Q_cef_1_50: [rooms-only, backup-heater] }, meaning: 'electricity of the auxiliaries of the backup, printed Waux_pro^gnr_ap. 0 for an electric element. No effect with the chosen reading if id_engen_ap is electricity' }
+  Q_cons_ap: { unit: Wh, from: [element-beside-a-backup-heat-pump.Q_cons, joule-generator.Q_cons, combustion-boiler.Q_cef_3_engen, cogeneration-unit.Q_cef_3_engen, combustion-boiler.Q_cef_1_engen, cogeneration-unit.Q_cef_1_engen], take: one, only_with: { element-beside-a-backup-heat-pump.Q_cons: backup-heater, joule-generator.Q_cons: backup-heater, combustion-boiler.Q_cef_3_engen: [makes-hot-water, backup-heater], cogeneration-unit.Q_cef_3_engen: [makes-hot-water, backup-heater], combustion-boiler.Q_cef_1_engen: [rooms-only, backup-heater], cogeneration-unit.Q_cef_1_engen: [rooms-only, backup-heater] }, meaning: 'energy used by the backup heater of one tank, printed Qcons^gnr_ap: electricity, or the fuel if id_engen_ap is other. The run or the calculation is that of the backup, never of the main heater. A boiler gives Q_cef_3_engen for tanks that make hot water, and Q_cef_1_engen for tanks for the heating only. For a heat pump it contains the power at rest' }
+  W_aux_pro_ap: { unit: Wh, from: [heat-pump-hot-water-before-heating.W_aux_pro, heat-pump-in-an-hour.W_aux_pro, combustion-boiler.Q_cef_3_50, cogeneration-unit.Q_cef_3_50, combustion-boiler.Q_cef_1_50, cogeneration-unit.Q_cef_1_50], take: one, run: { heat-pump-hot-water-before-heating: hot-water, heat-pump-in-an-hour: hot-water }, only_with: { heat-pump-hot-water-before-heating.W_aux_pro: backup-heater, heat-pump-in-an-hour.W_aux_pro: [makes-hot-water, backup-heater], combustion-boiler.Q_cef_3_50: [makes-hot-water, backup-heater], cogeneration-unit.Q_cef_3_50: [makes-hot-water, backup-heater], combustion-boiler.Q_cef_1_50: [rooms-only, backup-heater], cogeneration-unit.Q_cef_1_50: [rooms-only, backup-heater] }, meaning: 'electricity of the auxiliaries of the backup, printed Waux_pro^gnr_ap. 0 for an electric element. No effect with the chosen reading if id_engen_ap is electricity' }
   phi_vc_ap: { unit: Wh, from: [combustion-boiler.phi_vc, cogeneration-unit.phi_vc], take: one, only_with: backup-heater, meaning: 'heat that the backup heater of one tank loses inside the heated volume, printed Φvcgnr_ap. 0 for an electric element (p. 692), and for a heater outside: Eq. 1962 does not ask where it stands, so this number must know it' }
   phi_pertes_secondaire: { unit: W, from: tank-losses.phi_pertes, meaning: 'heat lost in this hour by the second tank of one pair, from the tank-losses of that tank. Below 0 if it is colder than the room. No effect with backup-inside, for example 0' }
   Id_pos_gen: { unit: '1', meaning: '1 if the generation, and so both tanks, are in the heated volume, 0 if not (p. 1156)' }
   Q_cef_1_50_base: { unit: Wh, from: tank-totals.Q_cef_1_50, meaning: 'electricity that the main heaters of all the tanks used for the heating' }
   Q_cef_3_50_base: { unit: Wh, from: tank-totals.Q_cef_3_50, meaning: 'the same for hot water, with the pump of an exchanger' }
   phi_vc_sto_base: { unit: Wh, from: tank-totals.phi_vc_sto, meaning: 'heat that the first tanks lost inside the heated volume' }
-  phi_vc_gnr_base: { unit: Wh, from: tank-totals.phi_vc_gnr, meaning: 'heat that the main heaters lost there' }
+  phi_vc_gnr_base: { unit: Wh, from: tank-totals.phi_vc_gnr, meaning: 'heat that the main heaters lost there. Negative if they take heat from the rooms: see phi_vc_base of tank-totals' }
 
 equations:
   part_sans_demande: { unit: '1', basis: 'Note 2 under Eq. 1960, p. 1163. The name is ours', is: "1 if id_fou_sto == 'heating' else 0", meaning: 'share of the heating in an hour in which nothing is asked. See the reading tank-for-both-without-a-demand' }
@@ -123,7 +123,7 @@ domain:
   - { require: "id_fou_sto != 'heating' or Q_req_ECS == 0", because: 'a tank for heating only makes no hot water' }
   - { require: "id_fou_sto != 'hot-water' or Q_req_CH == 0", because: 'a tank for hot water only does not heat the rooms' }
   - { require: Q_cons_ap >= 0 and W_aux_pro_ap >= 0, because: a heater uses energy and makes none }
-  - { require: phi_vc_ap >= 0 and phi_vc_gnr_base >= 0, because: a heater loses heat to the rooms and takes none from them }
+  - { require: phi_vc_ap >= 0, because: a backup heater loses heat to the rooms and takes none from them }
   - { require: Q_cef_1_50_base >= 0 and Q_cef_3_50_base >= 0, because: heaters use electricity and make none }
   - { require: "id_fou_sto != 'hot-water' or Q_cef_1_50_base == 0", because: 'tank-totals gives nothing to the heating there' }
   - { require: "id_fou_sto != 'heating' or Q_cef_3_50_base == 0", because: 'tank-totals gives nothing to the hot water there' }

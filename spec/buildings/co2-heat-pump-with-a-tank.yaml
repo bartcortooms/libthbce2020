@@ -130,3 +130,5 @@ expected:
   - { input: joule-generator@radiators/heating.Q_req, from: [generation-control@radiator-generation/heating.Q_req], page: 690, because: 'Demand handed to the heater by the control of the generation (p. 690; Eq. 1043, p. 684)' }
   - { input: generation-totals@radiator-generation.W_rechauffe, from: nothing, page: 688, because: 'Eq. 1057 sums only the hot water networks of this generation, and it has none: a hot water network hangs on one generation, which must make hot water (p. 1078)' }
   - { input: generation-totals@water-generation.W_rechauffe, from: [hot-water-pipes-between-groups@group.W_rechauffe], page: 688, because: 'Eq. 1057; this generation makes the hot water, so the network hangs on it (p. 1078); Eq. 1746 (p. 1080) gives the value, exactly 0 without a loop heater' }
+  - { input: heat-pump-at-full-load@pump/hot-water.theta_amont, from: heat-pump-air-source@pump.theta_amont, page: 919, because: 'Eqs. 1405 to 1407, the air before the machine' }
+  - { input: heat-pump-in-an-hour@pump/hot-water.theta_amont, from: heat-pump-air-source@pump.theta_amont, page: 919, because: 'Eqs. 1405 to 1407, the air before the machine' }

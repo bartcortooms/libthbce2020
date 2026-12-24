@@ -56,9 +56,9 @@ inputs:
       control of the fans. Table 81 (p. 507) numbers them 0 to 3. none: there is no fan. manual: people set the speed. automatic-always-on: the speed follows the need, but the fan never stops, for example because the thermostat sits in its air stream.
       automatic-with-stop: the fan also stops when the setpoint is reached
   i_spv: { unit: '1', per: emitter, meaning: '1 if the fan has a super low speed that it takes by itself, otherwise 0. No effect unless Gest_VCV is automatic-always-on' }
-  P_VCV_GV: { unit: W, per: emitter, meaning: 'electric power of the fans of the emitter at high speed. See the reading one-unit-or-all' }
-  P_VCV_MV: { unit: W, per: emitter, meaning: the same at middle speed }
-  P_VCV_PV: { unit: W, per: emitter, meaning: the same at low speed }
+  P_VCV_GV: { unit: W, per: emitter, from: solar-air-share-of-heating.P_moy_ventil, meaning: 'electric power of the fans of the emitter at high speed. The link is for the emitter that stands for solar air (sheet 16.20), here and at the next two speeds. See the reading one-unit-or-all' }
+  P_VCV_MV: { unit: W, per: emitter, from: solar-air-share-of-heating.P_moy_ventil, meaning: the same at middle speed }
+  P_VCV_PV: { unit: W, per: emitter, from: solar-air-share-of-heating.P_moy_ventil, meaning: the same at low speed }
   P_VCV_SPV: { unit: W, per: emitter, meaning: the same at super low speed }
   Q_v_recirc_GV: { unit: m**3/h, per: emitter, meaning: air of the room that passes the emitter at high speed }
   Q_v_recirc_MV: { unit: m**3/h, per: emitter, meaning: the same at middle speed }

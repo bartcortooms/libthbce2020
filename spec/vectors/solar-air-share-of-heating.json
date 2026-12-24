@@ -1,0 +1,5774 @@
+{
+ "component": "solar-air-share-of-heating",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-year-all",
+   "why": "ten hours in a row with the memory passed on; sums and means",
+   "origin": "independent-reading",
+   "given": {
+    "P_systeme": [
+     2.2347815889552,
+     594.826116769775,
+     1276.47058823529,
+     1094.11764705882,
+     509.859026142651,
+     182.352941176471,
+     0,
+     0,
+     364.705882352941,
+     1.70919043388388
+    ],
+    "C_ventil": [
+     0.1640625,
+     20.8359375,
+     30.6991177644019,
+     29.3623823550961,
+     21.08203125,
+     5.58778268257021,
+     0,
+     0,
+     15.2552313902679,
+     0.1640625
+    ],
+    "Cep_ch_simulation_n1": 0.075,
+    "SREF": 124,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [
+     100
+    ],
+    "L_hvc_projet": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_systeme": 4026.27617375879,
+    "alpha": 0.432932921909548,
+    "P_moy_ventil": 12.3150607942336,
+    "Rat_t_principal": [
+     0.567067078090452
+    ],
+    "Rat_t_solaire": 0.432932921909548,
+    "L_vc_principal": [
+     56.7067078090452
+    ],
+    "L_vc_solaire": [
+     43.2932921909548
+    ]
+   }
+  },
+  {
+   "id": "reader-year-season",
+   "why": "ten hours in a row with the memory passed on; sums and means",
+   "origin": "independent-reading",
+   "given": {
+    "P_systeme": [
+     2.2347815889552,
+     594.826116769775,
+     1669.23076923077,
+     1430.20235291121,
+     509.859026142651,
+     238.461538461538,
+     0,
+     0,
+     476.923076923077,
+     1.70919043388388
+    ],
+    "C_ventil": [
+     0.1640625,
+     20.8359375,
+     40.1450001534486,
+     38.3817484748779,
+     21.08203125,
+     7.30710043105335,
+     0,
+     0,
+     19.9491487411196,
+     0.1640625
+    ],
+    "Cep_ch_simulation_n1": 0.075,
+    "SREF": 124,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [
+     100
+    ],
+    "L_hvc_projet": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_systeme": 4923.44685246186,
+    "alpha": 0.52940288736149,
+    "P_moy_ventil": 14.80290915505,
+    "Rat_t_principal": [
+     0.47059711263851
+    ],
+    "Rat_t_solaire": 0.52940288736149,
+    "L_vc_principal": [
+     47.059711263851
+    ],
+    "L_vc_solaire": [
+     52.940288736149
+    ]
+   }
+  },
+  {
+   "id": "share-of-a-tenth-with-a-boiler",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     400,
+     900,
+     1200,
+     0,
+     0
+    ],
+    "C_ventil": [
+     0,
+     21,
+     30.5,
+     12,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 0.25,
+    "SREF": 100,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [
+     100
+    ],
+    "L_hvc_projet": [
+     10
+    ]
+   },
+   "expect": {
+    "Q_systeme": 2500,
+    "alpha": 0.1,
+    "P_moy_ventil": 10.583333333333334,
+    "Rat_t_principal": [
+     0.9
+    ],
+    "Rat_t_solaire": 0.1,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [
+     90
+    ],
+    "L_hvc_principal": [
+     9
+    ],
+    "L_vc_solaire": [
+     10
+    ],
+    "L_hvc_solaire": [
+     1
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "electric-main-heating",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     400,
+     900,
+     1200,
+     0,
+     0
+    ],
+    "C_ventil": [
+     0,
+     21,
+     30.5,
+     12,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 0.25,
+    "SREF": 100,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 2500,
+    "alpha": 0.1,
+    "P_moy_ventil": 10.583333333333334,
+    "Rat_t_principal": [
+     0.9
+    ],
+    "Rat_t_solaire": 0.1,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "electric-main-heating-with-pipes",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     400,
+     900,
+     1200,
+     0,
+     0
+    ],
+    "C_ventil": [
+     0,
+     21,
+     30.5,
+     12,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 0.25,
+    "SREF": 100,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [
+     100
+    ],
+    "L_hvc_projet": [
+     10
+    ]
+   },
+   "expect": {
+    "Q_systeme": 2500,
+    "alpha": 0.1,
+    "P_moy_ventil": 10.583333333333334,
+    "Rat_t_principal": [
+     0.9
+    ],
+    "Rat_t_solaire": 0.1,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     90
+    ],
+    "L_hvc_principal": [
+     9
+    ],
+    "L_vc_solaire": [
+     0
+    ],
+    "L_hvc_solaire": [
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "sun-that-gives-nothing",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "C_ventil": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 0.25,
+    "SREF": 100,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [
+     100
+    ],
+    "L_hvc_projet": [
+     10
+    ]
+   },
+   "expect": {
+    "Q_systeme": 0,
+    "alpha": 0,
+    "P_moy_ventil": 0,
+    "Rat_t_principal": [
+     1
+    ],
+    "Rat_t_solaire": 0,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [
+     100
+    ],
+    "L_hvc_principal": [
+     10
+    ],
+    "L_vc_solaire": [
+     0
+    ],
+    "L_hvc_solaire": [
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "sun-that-gives-everything",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     5000,
+     5000,
+     5000,
+     5000,
+     5000,
+     0
+    ],
+    "C_ventil": [
+     0,
+     21,
+     30.5,
+     12,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 0.25,
+    "SREF": 100,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [
+     100
+    ],
+    "L_hvc_projet": [
+     10
+    ]
+   },
+   "expect": {
+    "Q_systeme": 25000,
+    "alpha": 1,
+    "P_moy_ventil": 10.583333333333334,
+    "Rat_t_principal": [
+     0
+    ],
+    "Rat_t_solaire": 1,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [
+     0
+    ],
+    "L_hvc_principal": [
+     0
+    ],
+    "L_vc_solaire": [
+     100
+    ],
+    "L_hvc_solaire": [
+     10
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "several-emitters-and-networks",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     400,
+     900,
+     1200,
+     0,
+     0
+    ],
+    "C_ventil": [
+     0,
+     21,
+     30.5,
+     12,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 0.25,
+    "SREF": 100,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1,
+     0.6,
+     0.4,
+     0
+    ],
+    "L_vc_projet": [
+     80,
+     0
+    ],
+    "L_hvc_projet": [
+     0,
+     15
+    ]
+   },
+   "expect": {
+    "Q_systeme": 2500,
+    "alpha": 0.1,
+    "P_moy_ventil": 10.583333333333334,
+    "Rat_t_principal": [
+     0.9,
+     0.54,
+     0.36,
+     0
+    ],
+    "Rat_t_solaire": 0.1,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [
+     72,
+     0
+    ],
+    "L_hvc_principal": [
+     0,
+     13.5
+    ],
+    "L_vc_solaire": [
+     8,
+     0
+    ],
+    "L_hvc_solaire": [
+     0,
+     1.5
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "one-hour",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     1000
+    ],
+    "C_ventil": [
+     42
+    ],
+    "Cep_ch_simulation_n1": 0.25,
+    "SREF": 100,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [
+     100
+    ],
+    "L_hvc_projet": [
+     10
+    ]
+   },
+   "expect": {
+    "Q_systeme": 1000,
+    "alpha": 0.04,
+    "P_moy_ventil": 42,
+    "Rat_t_principal": [
+     0.96
+    ],
+    "Rat_t_solaire": 0.04,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [
+     96
+    ],
+    "L_hvc_principal": [
+     9.6
+    ],
+    "L_vc_solaire": [
+     4
+    ],
+    "L_hvc_solaire": [
+     0.4
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-more-than-everything",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     5001,
+     5001,
+     5001,
+     5001,
+     5001,
+     0
+    ],
+    "C_ventil": [
+     0,
+     21,
+     30.5,
+     12,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 0.25,
+    "SREF": 100,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [
+     100
+    ],
+    "L_hvc_projet": [
+     10
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-hours",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [],
+    "C_ventil": [],
+    "Cep_ch_simulation_n1": 0.25,
+    "SREF": 100,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [
+     100
+    ],
+    "L_hvc_projet": [
+     10
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-heat",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     -1,
+     400,
+     900,
+     1200,
+     0,
+     0
+    ],
+    "C_ventil": [
+     0,
+     21,
+     30.5,
+     12,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 0.25,
+    "SREF": 100,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [
+     100
+    ],
+    "L_hvc_projet": [
+     10
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-electricity",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     400,
+     900,
+     1200,
+     0,
+     0
+    ],
+    "C_ventil": [
+     -1,
+     21,
+     30.5,
+     12,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 0.25,
+    "SREF": 100,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [
+     100
+    ],
+    "L_hvc_projet": [
+     10
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-heating",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     400,
+     900,
+     1200,
+     0,
+     0
+    ],
+    "C_ventil": [
+     0,
+     21,
+     30.5,
+     12,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 0,
+    "SREF": 100,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [
+     100
+    ],
+    "L_hvc_projet": [
+     10
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-floor-area",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     400,
+     900,
+     1200,
+     0,
+     0
+    ],
+    "C_ventil": [
+     0,
+     21,
+     30.5,
+     12,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 0.25,
+    "SREF": 0,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [
+     100
+    ],
+    "L_hvc_projet": [
+     10
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-share-above-one",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     400,
+     900,
+     1200,
+     0,
+     0
+    ],
+    "C_ventil": [
+     0,
+     21,
+     30.5,
+     12,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 0.25,
+    "SREF": 100,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1.1
+    ],
+    "L_vc_projet": [
+     100
+    ],
+    "L_hvc_projet": [
+     10
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-share-below-zero",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     400,
+     900,
+     1200,
+     0,
+     0
+    ],
+    "C_ventil": [
+     0,
+     21,
+     30.5,
+     12,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 0.25,
+    "SREF": 100,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     -0.1
+    ],
+    "L_vc_projet": [
+     100
+    ],
+    "L_hvc_projet": [
+     10
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-length",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     400,
+     900,
+     1200,
+     0,
+     0
+    ],
+    "C_ventil": [
+     0,
+     21,
+     30.5,
+     12,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 0.25,
+    "SREF": 100,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [
+     -1
+    ],
+    "L_hvc_projet": [
+     10
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-length-outside",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     400,
+     900,
+     1200,
+     0,
+     0
+    ],
+    "C_ventil": [
+     0,
+     21,
+     30.5,
+     12,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 0.25,
+    "SREF": 100,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [
+     100
+    ],
+    "L_hvc_projet": [
+     -1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     0,
+     0,
+     92761,
+     1091644,
+     0
+    ],
+    "C_ventil": [
+     39.2,
+     0,
+     0,
+     49.1,
+     0,
+     37.3
+    ],
+    "Cep_ch_simulation_n1": 40.3,
+    "SREF": 186,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [],
+    "L_vc_projet": [
+     4
+    ],
+    "L_hvc_projet": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_systeme": 1184405,
+    "alpha": 0.15800915179167,
+    "P_moy_ventil": 20.933333333333334,
+    "Rat_t_principal": [],
+    "Rat_t_solaire": 0.15800915179167,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [
+     3.36796339283332
+    ],
+    "L_hvc_principal": [
+     0
+    ],
+    "L_vc_solaire": [
+     0.63203660716668
+    ],
+    "L_hvc_solaire": [
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     346677,
+     0,
+     173204,
+     15547,
+     0,
+     0,
+     51726,
+     0,
+     446503,
+     0,
+     0,
+     310279
+    ],
+    "C_ventil": [
+     23.8,
+     0,
+     0,
+     60.9,
+     36.1,
+     74.6,
+     2.7,
+     80.3,
+     0,
+     0,
+     0,
+     70,
+     19.9
+    ],
+    "Cep_ch_simulation_n1": 74.8,
+    "SREF": 90,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [],
+    "L_vc_projet": [
+     3,
+     32
+    ],
+    "L_hvc_projet": [
+     31,
+     26
+    ]
+   },
+   "expect": {
+    "Q_systeme": 1343936,
+    "alpha": 0.19963398692810458,
+    "P_moy_ventil": 28.33076923076923,
+    "Rat_t_principal": [],
+    "Rat_t_solaire": 0.19963398692810458,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     2.4010980392156864,
+     25.611712418300655
+    ],
+    "L_hvc_principal": [
+     24.811346405228758,
+     20.80951633986928
+    ],
+    "L_vc_solaire": [
+     0,
+     0
+    ],
+    "L_hvc_solaire": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     87330,
+     91995,
+     4664,
+     155375,
+     168083,
+     45597,
+     0
+    ],
+    "C_ventil": [
+     35.4,
+     0,
+     0,
+     3.8,
+     7.2,
+     0,
+     11.3,
+     76.4
+    ],
+    "Cep_ch_simulation_n1": 23.4,
+    "SREF": 73,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [],
+    "L_vc_projet": [
+     113,
+     64
+    ],
+    "L_hvc_projet": [
+     0,
+     21
+    ]
+   },
+   "expect": {
+    "Q_systeme": 553044,
+    "alpha": 0.3237583421145065,
+    "P_moy_ventil": 16.7625,
+    "Rat_t_principal": [],
+    "Rat_t_solaire": 0.3237583421145065,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [
+     76.41530734106077,
+     43.279466104671585
+    ],
+    "L_hvc_principal": [
+     0,
+     14.201074815595364
+    ],
+    "L_vc_solaire": [
+     36.58469265893923,
+     20.720533895328415
+    ],
+    "L_hvc_solaire": [
+     0,
+     6.798925184404636
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     251591,
+     0,
+     226364,
+     157561,
+     0,
+     0,
+     0,
+     468583,
+     0,
+     389310,
+     276062,
+     0,
+     452455,
+     349262,
+     683329,
+     20529,
+     0
+    ],
+    "C_ventil": [
+     0,
+     12.8,
+     54.2,
+     0,
+     0,
+     43,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     30.7,
+     0,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 104.4,
+    "SREF": 127,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     0.21
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 3275046,
+    "alpha": 0.24700923160467012,
+    "P_moy_ventil": 8.276470588235295,
+    "Rat_t_principal": [
+     0.15812806136301927
+    ],
+    "Rat_t_solaire": 0.24700923160467012,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     279577,
+     0,
+     98757,
+     289423,
+     289098,
+     0,
+     273055,
+     140261,
+     171804,
+     0,
+     0,
+     305398,
+     128697,
+     0,
+     240666,
+     318701,
+     69103,
+     0,
+     231460,
+     0,
+     173513
+    ],
+    "C_ventil": [
+     0,
+     70.4,
+     1.9,
+     0,
+     0,
+     0,
+     22.9,
+     32.8,
+     0,
+     0,
+     29.9,
+     47.6,
+     11.6,
+     0,
+     0,
+     71.4,
+     0,
+     20.4,
+     0,
+     50.7,
+     36.2
+    ],
+    "Cep_ch_simulation_n1": 45.9,
+    "SREF": 192,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 3009513,
+    "alpha": 0.3414933959694989,
+    "P_moy_ventil": 18.847619047619048,
+    "Rat_t_principal": [
+     0.6585066040305011
+    ],
+    "Rat_t_solaire": 0.3414933959694989,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     0,
+     0,
+     994605,
+     1066432,
+     0,
+     964302,
+     852565,
+     0,
+     822761,
+     0
+    ],
+    "C_ventil": [
+     47.8,
+     0,
+     47.9,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     55.9,
+     0
+    ],
+    "Cep_ch_simulation_n1": 79.6,
+    "SREF": 153,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1,
+     0.83
+    ],
+    "L_vc_projet": [
+     55
+    ],
+    "L_hvc_projet": [
+     19
+    ]
+   },
+   "expect": {
+    "Q_systeme": 4700665,
+    "alpha": 0.3859711137386278,
+    "P_moy_ventil": 13.781818181818181,
+    "Rat_t_principal": [
+     0.6140288862613722,
+     0.509643975596939
+    ],
+    "Rat_t_solaire": 0.3859711137386278,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [
+     33.77158874437547
+    ],
+    "L_hvc_principal": [
+     11.666548838966072
+    ],
+    "L_vc_solaire": [
+     21.22841125562453
+    ],
+    "L_hvc_solaire": [
+     7.333451161033928
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     48138,
+     0,
+     0,
+     54678,
+     38820,
+     61027,
+     0,
+     23426,
+     0,
+     69930,
+     0,
+     55767,
+     0,
+     9101,
+     0,
+     0
+    ],
+    "C_ventil": [
+     0,
+     40.3,
+     0,
+     0,
+     41.5,
+     0,
+     44.1,
+     0,
+     3.6,
+     0,
+     22,
+     54.8,
+     69.4,
+     80.9,
+     76.7,
+     0,
+     76.9
+    ],
+    "Cep_ch_simulation_n1": 23,
+    "SREF": 84,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 360887,
+    "alpha": 0.18679451345755693,
+    "P_moy_ventil": 30.011764705882353,
+    "Rat_t_principal": [],
+    "Rat_t_solaire": 0.18679451345755693,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     576896,
+     237548,
+     51303,
+     111231,
+     430617,
+     71513,
+     0,
+     404083,
+     0,
+     0,
+     425871,
+     0,
+     247321,
+     419860,
+     0
+    ],
+    "C_ventil": [
+     60.5,
+     31.5,
+     0,
+     31.7,
+     13.2,
+     39.9,
+     0,
+     46.6,
+     68,
+     55.6,
+     0,
+     1.3,
+     0,
+     44.9,
+     68.4,
+     0
+    ],
+    "Cep_ch_simulation_n1": 71.5,
+    "SREF": 158,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     0.16
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 2976243,
+    "alpha": 0.26345427989731784,
+    "P_moy_ventil": 28.85,
+    "Rat_t_principal": [
+     0.11784731521642915
+    ],
+    "Rat_t_solaire": 0.26345427989731784,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     115619,
+     338274,
+     0,
+     8772,
+     84358,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     208065,
+     0,
+     0,
+     0,
+     0
+    ],
+    "C_ventil": [
+     0,
+     0,
+     0,
+     58.9,
+     0,
+     27.1,
+     64.1,
+     40.8,
+     0,
+     81,
+     80.4,
+     39.5,
+     18.5,
+     0,
+     0,
+     20.3,
+     16.9,
+     50.7,
+     37,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 97.5,
+    "SREF": 117,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     0.18,
+     0.44,
+     0.83
+    ],
+    "L_vc_projet": [
+     33,
+     108
+    ],
+    "L_hvc_projet": [
+     24,
+     3
+    ]
+   },
+   "expect": {
+    "Q_systeme": 755088,
+    "alpha": 0.0661922419460881,
+    "P_moy_ventil": 25.485714285714284,
+    "Rat_t_principal": [
+     0.16808539644970413,
+     0.41087541354372126,
+     0.7750604391847469
+    ],
+    "Rat_t_solaire": 0.0661922419460881,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [
+     30.815656015779094,
+     100.85123786982248
+    ],
+    "L_hvc_principal": [
+     22.411386193293886,
+     2.8014232741617358
+    ],
+    "L_vc_solaire": [
+     2.184343984220907,
+     7.148762130177515
+    ],
+    "L_hvc_solaire": [
+     1.5886138067061144,
+     0.1985767258382643
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     191391,
+     135563,
+     106990,
+     100128,
+     70414,
+     0,
+     77987,
+     0,
+     98085,
+     0,
+     139608,
+     0,
+     119547,
+     0
+    ],
+    "C_ventil": [
+     69.6,
+     19.3,
+     0,
+     0,
+     0,
+     16.2,
+     0,
+     0,
+     74.2,
+     0,
+     0,
+     41.4,
+     0,
+     13.5
+    ],
+    "Cep_ch_simulation_n1": 69,
+    "SREF": 71,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     0.35,
+     0.26,
+     0.87
+    ],
+    "L_vc_projet": [
+     89,
+     82
+    ],
+    "L_hvc_projet": [
+     0,
+     24
+    ]
+   },
+   "expect": {
+    "Q_systeme": 1039713,
+    "alpha": 0.21222963870177589,
+    "P_moy_ventil": 16.728571428571428,
+    "Rat_t_principal": [
+     0.2757196264543784,
+     0.20482029393753828,
+     0.685360214329455
+    ],
+    "Rat_t_solaire": 0.21222963870177589,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [
+     70.11156215554195,
+     64.59716962645437
+    ],
+    "L_hvc_principal": [
+     0,
+     18.90648867115738
+    ],
+    "L_vc_solaire": [
+     18.888437844458053,
+     17.402830373545623
+    ],
+    "L_hvc_solaire": [
+     0,
+     5.093511328842621
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     134533,
+     0,
+     262995,
+     0,
+     172269,
+     0,
+     487094,
+     358913,
+     259258,
+     370971,
+     334622,
+     0,
+     0,
+     218838,
+     0,
+     488602,
+     0,
+     0,
+     0,
+     0
+    ],
+    "C_ventil": [
+     35.3,
+     0,
+     54.3,
+     36.6,
+     54.2,
+     0,
+     0,
+     0,
+     64.7,
+     0,
+     73.6,
+     0,
+     0,
+     66.6,
+     62.3,
+     0,
+     11,
+     0,
+     0,
+     62.7,
+     0
+    ],
+    "Cep_ch_simulation_n1": 145,
+    "SREF": 78,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     0.83
+    ],
+    "L_vc_projet": [
+     51,
+     106
+    ],
+    "L_hvc_projet": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_systeme": 3088095,
+    "alpha": 0.27304111405835546,
+    "P_moy_ventil": 24.823809523809523,
+    "Rat_t_principal": [
+     0.603375875331565
+    ],
+    "Rat_t_solaire": 0.27304111405835546,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [
+     37.07490318302387,
+     77.05764190981432
+    ],
+    "L_hvc_principal": [
+     0,
+     0
+    ],
+    "L_vc_solaire": [
+     13.925096816976128,
+     28.942358090185678
+    ],
+    "L_hvc_solaire": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     48535,
+     109012,
+     0,
+     39209,
+     0,
+     0,
+     133499,
+     102692,
+     112803,
+     134600,
+     42980,
+     117444,
+     59079,
+     14888,
+     84724,
+     0,
+     0,
+     0
+    ],
+    "C_ventil": [
+     31.1,
+     57.3,
+     53.7,
+     0,
+     16.9,
+     0,
+     0,
+     63.8,
+     0,
+     45.5,
+     0,
+     0,
+     65.5,
+     51.7,
+     0,
+     76.2,
+     0,
+     0,
+     31.3,
+     83.9,
+     69.8,
+     51.5,
+     52
+    ],
+    "Cep_ch_simulation_n1": 29.3,
+    "SREF": 106,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     0.59,
+     1,
+     0.58
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 999465,
+    "alpha": 0.32180597591602805,
+    "P_moy_ventil": 32.61739130434783,
+    "Rat_t_principal": [
+     0.40013447420954346,
+     0.6781940240839719,
+     0.39335253396870373
+    ],
+    "Rat_t_solaire": 0.32180597591602805,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     0,
+     635888,
+     0,
+     1161856,
+     753350,
+     0,
+     22143,
+     568339,
+     643807,
+     0,
+     0,
+     272944
+    ],
+    "C_ventil": [
+     0,
+     26.5,
+     0,
+     0,
+     56.5,
+     57,
+     40.7,
+     55.9,
+     20,
+     37.4,
+     32.1,
+     54.3,
+     28.7
+    ],
+    "Cep_ch_simulation_n1": 92.4,
+    "SREF": 188,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [],
+    "L_vc_projet": [
+     54
+    ],
+    "L_hvc_projet": [
+     20
+    ]
+   },
+   "expect": {
+    "Q_systeme": 4058327,
+    "alpha": 0.23362387169568022,
+    "P_moy_ventil": 31.46923076923077,
+    "Rat_t_principal": [],
+    "Rat_t_solaire": 0.23362387169568022,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     41.384310928433266
+    ],
+    "L_hvc_principal": [
+     15.327522566086396
+    ],
+    "L_vc_solaire": [
+     0
+    ],
+    "L_hvc_solaire": [
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     0,
+     3220816,
+     0,
+     0,
+     2763259
+    ],
+    "C_ventil": [
+     10.4,
+     0,
+     0,
+     35,
+     54.8,
+     0
+    ],
+    "Cep_ch_simulation_n1": 132.3,
+    "SREF": 147,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [],
+    "L_vc_projet": [
+     20
+    ],
+    "L_hvc_projet": [
+     37
+    ]
+   },
+   "expect": {
+    "Q_systeme": 5984075,
+    "alpha": 0.3076945819900144,
+    "P_moy_ventil": 16.7,
+    "Rat_t_principal": [],
+    "Rat_t_solaire": 0.3076945819900144,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     13.846108360199711
+    ],
+    "L_hvc_principal": [
+     25.615300466369465
+    ],
+    "L_vc_solaire": [
+     0
+    ],
+    "L_hvc_solaire": [
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     1396181,
+     5999762,
+     0
+    ],
+    "C_ventil": [
+     0,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 94.7,
+    "SREF": 192,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     0.26,
+     0.89,
+     0.86
+    ],
+    "L_vc_projet": [
+     112
+    ],
+    "L_hvc_projet": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_systeme": 7395943,
+    "alpha": 0.40676384855684616,
+    "P_moy_ventil": 0,
+    "Rat_t_principal": [
+     0.15424139937522,
+     0.527980174784407,
+     0.5101830902411123
+    ],
+    "Rat_t_solaire": 0.40676384855684616,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [
+     66.44244896163323
+    ],
+    "L_hvc_principal": [
+     0
+    ],
+    "L_vc_solaire": [
+     45.557551038366775
+    ],
+    "L_hvc_solaire": [
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     320567,
+     180713,
+     0,
+     299520,
+     0,
+     0,
+     443064,
+     381733,
+     0
+    ],
+    "C_ventil": [
+     68.1,
+     5.4,
+     0,
+     0,
+     0,
+     23.9,
+     0,
+     46.8,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 49.6,
+    "SREF": 92,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     0.96,
+     0.75
+    ],
+    "L_vc_projet": [
+     38
+    ],
+    "L_hvc_projet": [
+     37
+    ]
+   },
+   "expect": {
+    "Q_systeme": 1625597,
+    "alpha": 0.3562405767882188,
+    "P_moy_ventil": 14.42,
+    "Rat_t_principal": [
+     0.61800904628331,
+     0.4828195674088359
+    ],
+    "Rat_t_solaire": 0.3562405767882188,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [
+     24.462858082047685
+    ],
+    "L_hvc_principal": [
+     23.819098658835905
+    ],
+    "L_vc_solaire": [
+     13.537141917952313
+    ],
+    "L_hvc_solaire": [
+     13.180901341164095
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     3204265
+    ],
+    "C_ventil": [
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 118.5,
+    "SREF": 70,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     1,
+     0.25,
+     0.3
+    ],
+    "L_vc_projet": [
+     73
+    ],
+    "L_hvc_projet": [
+     2
+    ]
+   },
+   "expect": {
+    "Q_systeme": 3204265,
+    "alpha": 0.38628872814948767,
+    "P_moy_ventil": 0,
+    "Rat_t_principal": [
+     0.6137112718505123,
+     0.15342781796262808,
+     0.1841133815551537
+    ],
+    "Rat_t_solaire": 0.38628872814948767,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     44.8009228450874
+    ],
+    "L_hvc_principal": [
+     1.2274225437010247
+    ],
+    "L_vc_solaire": [
+     0
+    ],
+    "L_hvc_solaire": [
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0
+    ],
+    "C_ventil": [
+     67.4
+    ],
+    "Cep_ch_simulation_n1": 118.1,
+    "SREF": 97,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     0.46,
+     0.9
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 0,
+    "alpha": 0,
+    "P_moy_ventil": 67.4,
+    "Rat_t_principal": [
+     0.46,
+     0.9
+    ],
+    "Rat_t_solaire": 0,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     639930,
+     0,
+     803842,
+     366884,
+     0,
+     355224,
+     563110,
+     0,
+     0,
+     484453,
+     0,
+     0,
+     308090,
+     0
+    ],
+    "C_ventil": [
+     46.6,
+     0,
+     29.4,
+     18.2,
+     69.6,
+     55,
+     0,
+     0,
+     80.3,
+     0,
+     11.2,
+     0,
+     29.4,
+     33.7
+    ],
+    "Cep_ch_simulation_n1": 92.1,
+    "SREF": 134,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 3521533,
+    "alpha": 0.2853430729090703,
+    "P_moy_ventil": 26.67142857142857,
+    "Rat_t_principal": [],
+    "Rat_t_solaire": 0.2853430729090703,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     130948,
+     315459,
+     28154,
+     519375,
+     1003985,
+     436604,
+     42312,
+     1067596
+    ],
+    "C_ventil": [
+     60.1,
+     0,
+     57.4,
+     11.3,
+     42.6,
+     58.9,
+     70.4,
+     64.5,
+     0
+    ],
+    "Cep_ch_simulation_n1": 141.8,
+    "SREF": 83,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     0.43,
+     0.52,
+     0.28
+    ],
+    "L_vc_projet": [
+     7
+    ],
+    "L_hvc_projet": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_systeme": 3544433,
+    "alpha": 0.3011566434992438,
+    "P_moy_ventil": 40.577777777777776,
+    "Rat_t_principal": [
+     0.30050264329532517,
+     0.36339854538039323,
+     0.19567613982021173
+    ],
+    "Rat_t_solaire": 0.3011566434992438,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     4.891903495505294
+    ],
+    "L_hvc_principal": [
+     0
+    ],
+    "L_vc_solaire": [
+     0
+    ],
+    "L_hvc_solaire": [
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     454230
+    ],
+    "C_ventil": [
+     0
+    ],
+    "Cep_ch_simulation_n1": 106.1,
+    "SREF": 99,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     0.17,
+     1
+    ],
+    "L_vc_projet": [
+     63,
+     81
+    ],
+    "L_hvc_projet": [
+     18,
+     34
+    ]
+   },
+   "expect": {
+    "Q_systeme": 454230,
+    "alpha": 0.04324393796589838,
+    "P_moy_ventil": 0,
+    "Rat_t_principal": [
+     0.16264853054579728,
+     0.9567560620341016
+    ],
+    "Rat_t_solaire": 0.04324393796589838,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     60.275631908148405,
+     77.49724102476223
+    ],
+    "L_hvc_principal": [
+     17.22160911661383,
+     32.529706109159456
+    ],
+    "L_vc_solaire": [
+     0,
+     0
+    ],
+    "L_hvc_solaire": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     176667,
+     122158,
+     0,
+     0,
+     69906,
+     251380,
+     229118,
+     47799,
+     143102,
+     406316
+    ],
+    "C_ventil": [
+     2.3,
+     64,
+     37.7,
+     0,
+     0,
+     0,
+     11.7,
+     7.5,
+     70.9,
+     22
+    ],
+    "Cep_ch_simulation_n1": 32.8,
+    "SREF": 125,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     0.09,
+     1
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 1446446,
+    "alpha": 0.35279170731707316,
+    "P_moy_ventil": 21.61,
+    "Rat_t_principal": [
+     0.05824874634146342,
+     0.6472082926829268
+    ],
+    "Rat_t_solaire": 0.35279170731707316,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     0,
+     155246,
+     0,
+     0,
+     0,
+     175239,
+     0,
+     229401,
+     0,
+     0,
+     0,
+     397444
+    ],
+    "C_ventil": [
+     0,
+     0,
+     42.1,
+     0,
+     0,
+     48.3,
+     44.8,
+     0,
+     27.5,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 30.1,
+    "SREF": 181,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     1,
+     0.63,
+     0.12
+    ],
+    "L_vc_projet": [
+     36,
+     54
+    ],
+    "L_hvc_projet": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_systeme": 957330,
+    "alpha": 0.17571814026908464,
+    "P_moy_ventil": 12.515384615384615,
+    "Rat_t_principal": [
+     0.8242818597309154,
+     0.5192975716304766,
+     0.09891382316770984
+    ],
+    "Rat_t_solaire": 0.17571814026908464,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     29.674146950312952,
+     44.51122042546943
+    ],
+    "L_hvc_principal": [
+     0,
+     0
+    ],
+    "L_vc_solaire": [
+     0,
+     0
+    ],
+    "L_hvc_solaire": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     81827,
+     1071907,
+     1081200,
+     0,
+     0
+    ],
+    "C_ventil": [
+     0,
+     0,
+     0,
+     66,
+     66.6,
+     47.6
+    ],
+    "Cep_ch_simulation_n1": 137.2,
+    "SREF": 117,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1,
+     1,
+     0.6
+    ],
+    "L_vc_projet": [
+     71
+    ],
+    "L_hvc_projet": [
+     12
+    ]
+   },
+   "expect": {
+    "Q_systeme": 2234934,
+    "alpha": 0.1392274052478134,
+    "P_moy_ventil": 30.033333333333335,
+    "Rat_t_principal": [
+     0.8607725947521866,
+     0.8607725947521866,
+     0.516463556851312
+    ],
+    "Rat_t_solaire": 0.1392274052478134,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [
+     61.114854227405246
+    ],
+    "L_hvc_principal": [
+     10.32927113702624
+    ],
+    "L_vc_solaire": [
+     9.885145772594752
+    ],
+    "L_hvc_solaire": [
+     1.6707288629737609
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     83443,
+     1240789,
+     295795,
+     495821,
+     0
+    ],
+    "C_ventil": [
+     80.5,
+     75.2,
+     0,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 80.2,
+    "SREF": 78,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     0.15,
+     1,
+     1
+    ],
+    "L_vc_projet": [
+     62,
+     112
+    ],
+    "L_hvc_projet": [
+     3,
+     0
+    ]
+   },
+   "expect": {
+    "Q_systeme": 2115848,
+    "alpha": 0.3382326235692819,
+    "P_moy_ventil": 31.14,
+    "Rat_t_principal": [
+     0.0992651064646077,
+     0.661767376430718,
+     0.661767376430718
+    ],
+    "Rat_t_solaire": 0.3382326235692819,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     41.02957733870452,
+     74.11794616024042
+    ],
+    "L_hvc_principal": [
+     1.9853021292921542,
+     0
+    ],
+    "L_vc_solaire": [
+     0,
+     0
+    ],
+    "L_hvc_solaire": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     0,
+     215681,
+     453779,
+     22421
+    ],
+    "C_ventil": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 59.2,
+    "SREF": 64,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [
+     36,
+     109
+    ],
+    "L_hvc_projet": [
+     24,
+     13
+    ]
+   },
+   "expect": {
+    "Q_systeme": 691881,
+    "alpha": 0.1826121727195946,
+    "P_moy_ventil": 0,
+    "Rat_t_principal": [
+     0.8173878272804054
+    ],
+    "Rat_t_solaire": 0.1826121727195946,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     29.425961782094596,
+     89.0952731735642
+    ],
+    "L_hvc_principal": [
+     19.61730785472973,
+     10.62604175464527
+    ],
+    "L_vc_solaire": [
+     0,
+     0
+    ],
+    "L_hvc_solaire": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     565607
+    ],
+    "C_ventil": [
+     30.9,
+     49
+    ],
+    "Cep_ch_simulation_n1": 54.7,
+    "SREF": 87,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [],
+    "L_vc_projet": [
+     81
+    ],
+    "L_hvc_projet": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_systeme": 565607,
+    "alpha": 0.11885246590598668,
+    "P_moy_ventil": 39.95,
+    "Rat_t_principal": [],
+    "Rat_t_solaire": 0.11885246590598668,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     71.37295026161507
+    ],
+    "L_hvc_principal": [
+     0
+    ],
+    "L_vc_solaire": [
+     0
+    ],
+    "L_hvc_solaire": [
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     81254,
+     0,
+     42820,
+     65733,
+     30993,
+     0,
+     92819,
+     0,
+     85486,
+     0,
+     0,
+     94227,
+     90010,
+     0,
+     83500,
+     51444,
+     54879,
+     57506,
+     0,
+     45848,
+     0,
+     64935
+    ],
+    "C_ventil": [
+     34.2,
+     62.6,
+     0,
+     0,
+     0,
+     43.4,
+     0,
+     45,
+     29.3,
+     44.1,
+     65,
+     45.8,
+     64,
+     0,
+     64,
+     17,
+     0,
+     0,
+     81.3,
+     73.8,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 33.3,
+    "SREF": 71,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1,
+     1
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 941454,
+    "alpha": 0.3981956604491816,
+    "P_moy_ventil": 30.431818181818183,
+    "Rat_t_principal": [
+     0.6018043395508185,
+     0.6018043395508185
+    ],
+    "Rat_t_solaire": 0.3981956604491816,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     109056,
+     0,
+     0,
+     90165,
+     0,
+     0,
+     128277,
+     0,
+     185342,
+     0,
+     0,
+     100079,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "C_ventil": [
+     0,
+     47.3,
+     0,
+     79.6,
+     0,
+     14.7,
+     0,
+     0,
+     0,
+     20.5,
+     80.8,
+     81.9,
+     0,
+     0,
+     56.6,
+     6.5,
+     14,
+     0
+    ],
+    "Cep_ch_simulation_n1": 39.2,
+    "SREF": 90,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     0.04,
+     1,
+     1
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 612919,
+    "alpha": 0.17372987528344672,
+    "P_moy_ventil": 22.32777777777778,
+    "Rat_t_principal": [
+     0.033050804988662134,
+     0.8262701247165533,
+     0.8262701247165533
+    ],
+    "Rat_t_solaire": 0.17372987528344672,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     1022637,
+     0,
+     0,
+     0
+    ],
+    "C_ventil": [
+     58.6,
+     56.1,
+     43.9,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 37.6,
+    "SREF": 139,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1,
+     1,
+     0.52
+    ],
+    "L_vc_projet": [
+     17
+    ],
+    "L_hvc_projet": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_systeme": 1022637,
+    "alpha": 0.19566757232511864,
+    "P_moy_ventil": 31.72,
+    "Rat_t_principal": [
+     0.8043324276748813,
+     0.8043324276748813,
+     0.41825286239093834
+    ],
+    "Rat_t_solaire": 0.19566757232511864,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [
+     13.673651270472984
+    ],
+    "L_hvc_principal": [
+     0
+    ],
+    "L_vc_solaire": [
+     3.326348729527017
+    ],
+    "L_hvc_solaire": [
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     0,
+     35488,
+     0,
+     92494,
+     0,
+     109545,
+     2608,
+     2216,
+     34565,
+     0,
+     136088,
+     0,
+     57313,
+     0,
+     0,
+     0,
+     0,
+     117017
+    ],
+    "C_ventil": [
+     0,
+     73.4,
+     0,
+     53.3,
+     11.4,
+     47.2,
+     0,
+     17.1,
+     0,
+     68.6,
+     0,
+     0,
+     46.7,
+     0,
+     35.2,
+     49.6,
+     0,
+     63.1,
+     68.2
+    ],
+    "Cep_ch_simulation_n1": 35,
+    "SREF": 76,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [
+     115
+    ],
+    "L_hvc_projet": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_systeme": 587334,
+    "alpha": 0.22080225563909775,
+    "P_moy_ventil": 28.094736842105263,
+    "Rat_t_principal": [
+     0.7791977443609023
+    ],
+    "Rat_t_solaire": 0.22080225563909775,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [
+     89.60774060150376
+    ],
+    "L_hvc_principal": [
+     0
+    ],
+    "L_vc_solaire": [
+     25.39225939849624
+    ],
+    "L_hvc_solaire": [
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0
+    ],
+    "C_ventil": [
+     21.4
+    ],
+    "Cep_ch_simulation_n1": 82.3,
+    "SREF": 102,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     0.43,
+     1,
+     0.9
+    ],
+    "L_vc_projet": [
+     107
+    ],
+    "L_hvc_projet": [
+     0
+    ]
+   },
+   "expect": {
+    "Q_systeme": 0,
+    "alpha": 0,
+    "P_moy_ventil": 21.4,
+    "Rat_t_principal": [
+     0.43,
+     1,
+     0.9
+    ],
+    "Rat_t_solaire": 0,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     107
+    ],
+    "L_hvc_principal": [
+     0
+    ],
+    "L_vc_solaire": [
+     0
+    ],
+    "L_hvc_solaire": [
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     0,
+     0,
+     0,
+     67612,
+     105165,
+     485079,
+     275498,
+     0,
+     377775,
+     0
+    ],
+    "C_ventil": [
+     0,
+     0,
+     31.9,
+     64.8,
+     0,
+     0,
+     0,
+     0,
+     0,
+     34.3,
+     0
+    ],
+    "Cep_ch_simulation_n1": 88.9,
+    "SREF": 104,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [
+     101,
+     38
+    ],
+    "L_hvc_projet": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_systeme": 1311129,
+    "alpha": 0.14181113178160423,
+    "P_moy_ventil": 11.909090909090908,
+    "Rat_t_principal": [
+     0.8581888682183958
+    ],
+    "Rat_t_solaire": 0.14181113178160423,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     86.67707569005798,
+     32.611176992299036
+    ],
+    "L_hvc_principal": [
+     0,
+     0
+    ],
+    "L_vc_solaire": [
+     0,
+     0
+    ],
+    "L_hvc_solaire": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     632857,
+     0,
+     691660,
+     745724,
+     449552,
+     691602,
+     132925,
+     348806,
+     0,
+     0
+    ],
+    "C_ventil": [
+     33.9,
+     0,
+     0,
+     14.7,
+     6.6,
+     33.5,
+     32.4,
+     62,
+     0,
+     13.3
+    ],
+    "Cep_ch_simulation_n1": 80.3,
+    "SREF": 96,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1,
+     1
+    ],
+    "L_vc_projet": [
+     39,
+     45
+    ],
+    "L_hvc_projet": [
+     0,
+     33
+    ]
+   },
+   "expect": {
+    "Q_systeme": 3693126,
+    "alpha": 0.47907923412204234,
+    "P_moy_ventil": 19.64,
+    "Rat_t_principal": [
+     0.5209207658779577,
+     0.5209207658779577
+    ],
+    "Rat_t_solaire": 0.47907923412204234,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [
+     20.31590986924035,
+     23.441434464508095
+    ],
+    "L_hvc_principal": [
+     0,
+     17.190385273972602
+    ],
+    "L_vc_solaire": [
+     18.68409013075965,
+     21.558565535491905
+    ],
+    "L_hvc_solaire": [
+     0,
+     15.809614726027398
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     251088,
+     0,
+     900933,
+     927623,
+     0,
+     0,
+     0,
+     77648,
+     392737,
+     173635,
+     0,
+     1012801,
+     0,
+     0,
+     0,
+     974147,
+     467797,
+     0,
+     404433,
+     176700,
+     0
+    ],
+    "C_ventil": [
+     27.6,
+     0,
+     62.2,
+     49.1,
+     59.2,
+     0,
+     18.4,
+     0,
+     0,
+     69.3,
+     71.4,
+     1.1,
+     0,
+     72.4,
+     27.8,
+     0,
+     50.4,
+     80.6,
+     70.6,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 147.8,
+    "SREF": 190,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [],
+    "L_vc_projet": [
+     79
+    ],
+    "L_hvc_projet": [
+     6
+    ]
+   },
+   "expect": {
+    "Q_systeme": 5759542,
+    "alpha": 0.20509728651805426,
+    "P_moy_ventil": 31.433333333333334,
+    "Rat_t_principal": [],
+    "Rat_t_solaire": 0.20509728651805426,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     62.79731436507371
+    ],
+    "L_hvc_principal": [
+     4.769416280891674
+    ],
+    "L_vc_solaire": [
+     0
+    ],
+    "L_hvc_solaire": [
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     337139,
+     428987,
+     312603,
+     186587,
+     209,
+     229780,
+     0,
+     152526,
+     393156,
+     175444,
+     64334,
+     82796
+    ],
+    "C_ventil": [
+     0,
+     0,
+     82.6,
+     0,
+     0,
+     0,
+     48.7,
+     0,
+     26.5,
+     0,
+     0,
+     4.6,
+     13.6
+    ],
+    "Cep_ch_simulation_n1": 31.8,
+    "SREF": 177,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1,
+     0.94,
+     0.75
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 2363561,
+    "alpha": 0.41991987350318016,
+    "P_moy_ventil": 13.538461538461538,
+    "Rat_t_principal": [
+     0.5800801264968198,
+     0.5452753189070106,
+     0.4350600948726149
+    ],
+    "Rat_t_solaire": 0.41991987350318016,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     2648572
+    ],
+    "C_ventil": [
+     0,
+     82.4
+    ],
+    "Cep_ch_simulation_n1": 63.4,
+    "SREF": 111,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 2648572,
+    "alpha": 0.3763566089749055,
+    "P_moy_ventil": 41.2,
+    "Rat_t_principal": [
+     0.6236433910250945
+    ],
+    "Rat_t_solaire": 0.3763566089749055,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     0,
+     0,
+     0,
+     93353,
+     966690
+    ],
+    "C_ventil": [
+     0,
+     75.2,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 123.3,
+    "SREF": 114,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     0.91,
+     0.22
+    ],
+    "L_vc_projet": [
+     29
+    ],
+    "L_hvc_projet": [
+     24
+    ]
+   },
+   "expect": {
+    "Q_systeme": 1060043,
+    "alpha": 0.0754146213059006,
+    "P_moy_ventil": 12.533333333333333,
+    "Rat_t_principal": [
+     0.8413726946116304,
+     0.20340878331270187
+    ],
+    "Rat_t_solaire": 0.0754146213059006,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     26.812975982128883
+    ],
+    "L_hvc_principal": [
+     22.190049088658384
+    ],
+    "L_vc_solaire": [
+     0
+    ],
+    "L_hvc_solaire": [
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     0,
+     2725471
+    ],
+    "C_ventil": [
+     22.9,
+     68.5,
+     0
+    ],
+    "Cep_ch_simulation_n1": 111.6,
+    "SREF": 149,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     0.7,
+     1,
+     1
+    ],
+    "L_vc_projet": [
+     64,
+     78
+    ],
+    "L_hvc_projet": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_systeme": 2725471,
+    "alpha": 0.16390458492699236,
+    "P_moy_ventil": 30.466666666666665,
+    "Rat_t_principal": [
+     0.5852667905511053,
+     0.8360954150730077,
+     0.8360954150730077
+    ],
+    "Rat_t_solaire": 0.16390458492699236,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     53.51010656467249,
+     65.2154423756946
+    ],
+    "L_hvc_principal": [
+     0,
+     0
+    ],
+    "L_vc_solaire": [
+     0,
+     0
+    ],
+    "L_hvc_solaire": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     87759,
+     421689,
+     0,
+     548618,
+     507381,
+     0,
+     230842,
+     94522,
+     0,
+     242224,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     337735,
+     0
+    ],
+    "C_ventil": [
+     0,
+     0,
+     0,
+     63.9,
+     0,
+     56.5,
+     79,
+     0,
+     47.6,
+     0,
+     0,
+     37.4,
+     52.2,
+     0,
+     11.7,
+     36.7,
+     0,
+     76.8
+    ],
+    "Cep_ch_simulation_n1": 98.7,
+    "SREF": 102,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     1,
+     0.72
+    ],
+    "L_vc_projet": [
+     18,
+     14
+    ],
+    "L_hvc_projet": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_systeme": 2470770,
+    "alpha": 0.24542284999106026,
+    "P_moy_ventil": 25.655555555555555,
+    "Rat_t_principal": [
+     0.7545771500089398,
+     0.5432955480064366
+    ],
+    "Rat_t_solaire": 0.24542284999106026,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     13.582388700160916,
+     10.564080100125157
+    ],
+    "L_hvc_principal": [
+     0,
+     0
+    ],
+    "L_vc_solaire": [
+     0,
+     0
+    ],
+    "L_hvc_solaire": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     78962,
+     0,
+     0,
+     0,
+     98891,
+     72105,
+     121382,
+     143427,
+     0,
+     70489,
+     26293,
+     0,
+     140249,
+     29123,
+     0,
+     0,
+     0
+    ],
+    "C_ventil": [
+     34.9,
+     0,
+     41.3,
+     0,
+     60.1,
+     0,
+     0,
+     41.2,
+     80.5,
+     53.3,
+     0,
+     81.2,
+     62.8,
+     0,
+     29.5,
+     35.3,
+     0
+    ],
+    "Cep_ch_simulation_n1": 24,
+    "SREF": 112,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     0.09
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 780921,
+    "alpha": 0.2905212053571429,
+    "P_moy_ventil": 30.594117647058823,
+    "Rat_t_principal": [
+     0.06385309151785715
+    ],
+    "Rat_t_solaire": 0.2905212053571429,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     298067,
+     974162,
+     794388,
+     0,
+     0,
+     0,
+     0,
+     1233014,
+     789704,
+     863340,
+     0,
+     0,
+     1249715,
+     150140,
+     760162,
+     0,
+     0,
+     1259665
+    ],
+    "C_ventil": [
+     9.7,
+     78.8,
+     0,
+     0,
+     0,
+     0,
+     0,
+     29.9,
+     0,
+     0,
+     45.6,
+     0,
+     32.8,
+     80.3,
+     19.8,
+     51.9,
+     0,
+     0,
+     70.8
+    ],
+    "Cep_ch_simulation_n1": 134.8,
+    "SREF": 194,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [],
+    "L_vc_projet": [
+     28,
+     94
+    ],
+    "L_hvc_projet": [
+     30,
+     3
+    ]
+   },
+   "expect": {
+    "Q_systeme": 8372357,
+    "alpha": 0.32015192419468325,
+    "P_moy_ventil": 22.08421052631579,
+    "Rat_t_principal": [],
+    "Rat_t_solaire": 0.32015192419468325,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     19.03574612254887,
+     63.905719125699775
+    ],
+    "L_hvc_principal": [
+     20.395442274159503,
+     2.0395442274159503
+    ],
+    "L_vc_solaire": [
+     0,
+     0
+    ],
+    "L_hvc_solaire": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     1242097,
+     0,
+     1515020,
+     882904,
+     963732
+    ],
+    "C_ventil": [
+     0,
+     0,
+     26.5,
+     19.6,
+     49.6
+    ],
+    "Cep_ch_simulation_n1": 149.4,
+    "SREF": 62,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     1,
+     1,
+     0.78
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 4603753,
+    "alpha": 0.4970152653625254,
+    "P_moy_ventil": 19.14,
+    "Rat_t_principal": [
+     0.5029847346374746,
+     0.5029847346374746,
+     0.3923280930172302
+    ],
+    "Rat_t_solaire": 0.4970152653625254,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     76784,
+     0,
+     115720,
+     80712,
+     0,
+     89142,
+     43890,
+     15417,
+     9947,
+     11509,
+     0,
+     0,
+     0,
+     0,
+     0,
+     89860,
+     0,
+     0,
+     0,
+     0
+    ],
+    "C_ventil": [
+     0,
+     69.4,
+     0,
+     0,
+     29.2,
+     0,
+     19,
+     31.1,
+     0,
+     0,
+     12.2,
+     52.1,
+     32.3,
+     82.6,
+     0,
+     4.7,
+     74,
+     82.6,
+     0,
+     10.8,
+     55.3
+    ],
+    "Cep_ch_simulation_n1": 32.4,
+    "SREF": 84,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     0.61,
+     0.89
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 532981,
+    "alpha": 0.19583370076425632,
+    "P_moy_ventil": 26.442857142857143,
+    "Rat_t_principal": [
+     0.49054144253380366,
+     0.7157080063198119
+    ],
+    "Rat_t_solaire": 0.19583370076425632,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     1082706,
+     0,
+     1140883,
+     0,
+     347807,
+     42347,
+     138954,
+     0
+    ],
+    "C_ventil": [
+     15.5,
+     24.4,
+     0,
+     69.1,
+     0,
+     31.8,
+     0,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 97.8,
+    "SREF": 112,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 2752697,
+    "alpha": 0.25130523298276364,
+    "P_moy_ventil": 15.644444444444444,
+    "Rat_t_principal": [],
+    "Rat_t_solaire": 0.25130523298276364,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     633932,
+     198354,
+     0
+    ],
+    "C_ventil": [
+     78.7,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 24.8,
+    "SREF": 180,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     0.12,
+     0.44
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 832286,
+    "alpha": 0.1864439964157706,
+    "P_moy_ventil": 26.233333333333334,
+    "Rat_t_principal": [
+     0.09762672043010753,
+     0.3579646415770609
+    ],
+    "Rat_t_solaire": 0.1864439964157706,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     1037234,
+     1013025,
+     1152437,
+     0,
+     0,
+     0,
+     0,
+     0,
+     620125,
+     0
+    ],
+    "C_ventil": [
+     0,
+     0,
+     0,
+     0,
+     59.8,
+     51.9,
+     57.2,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 147,
+    "SREF": 102,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     0.53
+    ],
+    "L_vc_projet": [
+     12
+    ],
+    "L_hvc_projet": [
+     25
+    ]
+   },
+   "expect": {
+    "Q_systeme": 3822821,
+    "alpha": 0.25495671601974124,
+    "P_moy_ventil": 15.354545454545455,
+    "Rat_t_principal": [
+     0.39487294050953714
+    ],
+    "Rat_t_solaire": 0.25495671601974124,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [
+     8.940519407763105
+    ],
+    "L_hvc_principal": [
+     18.62608209950647
+    ],
+    "L_vc_solaire": [
+     3.059480592236895
+    ],
+    "L_hvc_solaire": [
+     6.373917900493531
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     4887304
+    ],
+    "C_ventil": [
+     74.4
+    ],
+    "Cep_ch_simulation_n1": 60,
+    "SREF": 194,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     0.12,
+     0.58,
+     0.1
+    ],
+    "L_vc_projet": [
+     86,
+     108
+    ],
+    "L_hvc_projet": [
+     32,
+     0
+    ]
+   },
+   "expect": {
+    "Q_systeme": 4887304,
+    "alpha": 0.41987147766323024,
+    "P_moy_ventil": 74.4,
+    "Rat_t_principal": [
+     0.06961542268041238,
+     0.33647454295532647,
+     0.05801285223367698
+    ],
+    "Rat_t_solaire": 0.41987147766323024,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     49.8910529209622,
+     62.65388041237114
+    ],
+    "L_hvc_principal": [
+     18.564112714776634,
+     0
+    ],
+    "L_vc_solaire": [
+     0,
+     0
+    ],
+    "L_hvc_solaire": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     1896983,
+     0,
+     0,
+     589273,
+     804667,
+     706554
+    ],
+    "C_ventil": [
+     8.5,
+     0,
+     0,
+     40.7,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 76.9,
+    "SREF": 172,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     1,
+     1,
+     0.34
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 3997477,
+    "alpha": 0.30222555720204436,
+    "P_moy_ventil": 8.2,
+    "Rat_t_principal": [
+     0.6977744427979556,
+     0.6977744427979556,
+     0.23724331055130493
+    ],
+    "Rat_t_solaire": 0.30222555720204436,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     1464780,
+     0,
+     687365,
+     845074,
+     808605
+    ],
+    "C_ventil": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 121.6,
+    "SREF": 98,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1,
+     1,
+     0.33
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 3805824,
+    "alpha": 0.3193662728249194,
+    "P_moy_ventil": 0,
+    "Rat_t_principal": [
+     0.6806337271750805,
+     0.6806337271750805,
+     0.22460912996777657
+    ],
+    "Rat_t_solaire": 0.3193662728249194,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     1558110,
+     0,
+     0,
+     0
+    ],
+    "C_ventil": [
+     0,
+     3.6,
+     35.7,
+     0,
+     6.7
+    ],
+    "Cep_ch_simulation_n1": 131.6,
+    "SREF": 151,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 1558110,
+    "alpha": 0.07840888504196944,
+    "P_moy_ventil": 9.2,
+    "Rat_t_principal": [],
+    "Rat_t_solaire": 0.07840888504196944,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     175807,
+     735010,
+     0,
+     609047,
+     159007,
+     0,
+     548014,
+     34919,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     214079,
+     743651,
+     0,
+     669811
+    ],
+    "C_ventil": [
+     0,
+     42,
+     0,
+     0,
+     0,
+     0,
+     73,
+     0,
+     70.1,
+     0,
+     7.9,
+     0,
+     5,
+     0,
+     0,
+     17,
+     55.8,
+     70,
+     18.6,
+     0
+    ],
+    "Cep_ch_simulation_n1": 115.6,
+    "SREF": 144,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     0,
+     1
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 3889345,
+    "alpha": 0.23364481209150326,
+    "P_moy_ventil": 17.97,
+    "Rat_t_principal": [
+     0,
+     0.7663551879084968
+    ],
+    "Rat_t_solaire": 0.23364481209150326,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     513299,
+     0,
+     1274602,
+     0,
+     3022732
+    ],
+    "C_ventil": [
+     0,
+     48.3,
+     0,
+     6.6,
+     0
+    ],
+    "Cep_ch_simulation_n1": 135.3,
+    "SREF": 133,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     0.85,
+     1
+    ],
+    "L_vc_projet": [
+     61,
+     108
+    ],
+    "L_hvc_projet": [
+     25,
+     0
+    ]
+   },
+   "expect": {
+    "Q_systeme": 4810633,
+    "alpha": 0.2673331332766506,
+    "P_moy_ventil": 10.98,
+    "Rat_t_principal": [
+     0.622766836714847,
+     0.7326668667233494
+    ],
+    "Rat_t_solaire": 0.2673331332766506,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     44.69267887012431,
+     79.12802160612173
+    ],
+    "L_hvc_principal": [
+     18.316671668083735,
+     0
+    ],
+    "L_vc_solaire": [
+     0,
+     0
+    ],
+    "L_hvc_solaire": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     855629,
+     0,
+     228938,
+     332244,
+     504488,
+     274643,
+     0,
+     854448,
+     0,
+     0,
+     0,
+     0,
+     506614,
+     685792,
+     0,
+     853403,
+     0,
+     920942,
+     147608
+    ],
+    "C_ventil": [
+     58.2,
+     65.9,
+     46,
+     48.7,
+     0,
+     0,
+     54.9,
+     13.6,
+     0,
+     81,
+     0,
+     79.1,
+     23.2,
+     29.3,
+     54.1,
+     0,
+     63.6,
+     15.4,
+     27.5,
+     0
+    ],
+    "Cep_ch_simulation_n1": 130.4,
+    "SREF": 144,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [
+     48
+    ],
+    "L_hvc_projet": [
+     21
+    ]
+   },
+   "expect": {
+    "Q_systeme": 6164749,
+    "alpha": 0.32830335080095435,
+    "P_moy_ventil": 33.025,
+    "Rat_t_principal": [
+     0.6716966491990457
+    ],
+    "Rat_t_solaire": 0.32830335080095435,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     32.24143916155419
+    ],
+    "L_hvc_principal": [
+     14.105629633179959
+    ],
+    "L_vc_solaire": [
+     0
+    ],
+    "L_hvc_solaire": [
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     698695,
+     0,
+     468857,
+     0,
+     0,
+     196552,
+     0,
+     629534,
+     55978,
+     198288,
+     0,
+     269387,
+     316992,
+     647607,
+     39752,
+     0,
+     218479
+    ],
+    "C_ventil": [
+     0,
+     11.8,
+     0,
+     5.9,
+     64.3,
+     0,
+     0,
+     0,
+     0,
+     76.5,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     27.3
+    ],
+    "Cep_ch_simulation_n1": 114.2,
+    "SREF": 121,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1,
+     1,
+     0.45
+    ],
+    "L_vc_projet": [
+     75
+    ],
+    "L_hvc_projet": [
+     10
+    ]
+   },
+   "expect": {
+    "Q_systeme": 3740121,
+    "alpha": 0.2706662951759274,
+    "P_moy_ventil": 10.929411764705883,
+    "Rat_t_principal": [
+     0.7293337048240726,
+     0.7293337048240726,
+     0.32820016717083267
+    ],
+    "Rat_t_solaire": 0.2706662951759274,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [
+     54.700027861805445
+    ],
+    "L_hvc_principal": [
+     7.293337048240726
+    ],
+    "L_vc_solaire": [
+     20.299972138194555
+    ],
+    "L_hvc_solaire": [
+     2.706662951759274
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     97124,
+     0,
+     0,
+     65599,
+     315744,
+     15224,
+     362526,
+     417024,
+     0,
+     397924,
+     0,
+     0,
+     0,
+     298296,
+     0,
+     0,
+     0,
+     384334,
+     0,
+     104448,
+     293166
+    ],
+    "C_ventil": [
+     0,
+     0,
+     19.9,
+     3.6,
+     9.3,
+     83.2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     20.4,
+     0,
+     23.8,
+     0,
+     0,
+     70.5,
+     16.6,
+     71.1,
+     0
+    ],
+    "Cep_ch_simulation_n1": 84.5,
+    "SREF": 110,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     0.77,
+     1,
+     1
+    ],
+    "L_vc_projet": [
+     100,
+     95
+    ],
+    "L_hvc_projet": [
+     0,
+     19
+    ]
+   },
+   "expect": {
+    "Q_systeme": 2751409,
+    "alpha": 0.29600957504034425,
+    "P_moy_ventil": 14.472727272727273,
+    "Rat_t_principal": [
+     0.5420726272189349,
+     0.7039904249596557,
+     0.7039904249596557
+    ],
+    "Rat_t_solaire": 0.29600957504034425,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     70.39904249596557,
+     66.8790903711673
+    ],
+    "L_hvc_principal": [
+     0,
+     13.37581807423346
+    ],
+    "L_vc_solaire": [
+     0,
+     0
+    ],
+    "L_hvc_solaire": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     50211,
+     212153,
+     0,
+     0,
+     185887,
+     234379,
+     0,
+     32439,
+     0,
+     322883,
+     0,
+     285193,
+     313706,
+     104270,
+     0,
+     0,
+     341838,
+     0,
+     446590,
+     0
+    ],
+    "C_ventil": [
+     0,
+     70.3,
+     0,
+     56.4,
+     29,
+     34.4,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     57.8,
+     0,
+     77.4,
+     63.9,
+     0,
+     3.6,
+     41.3,
+     13.8
+    ],
+    "Cep_ch_simulation_n1": 104.1,
+    "SREF": 86,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     1,
+     0.1
+    ],
+    "L_vc_projet": [
+     10,
+     4
+    ],
+    "L_hvc_projet": [
+     19,
+     0
+    ]
+   },
+   "expect": {
+    "Q_systeme": 2529549,
+    "alpha": 0.28254909188392197,
+    "P_moy_ventil": 22.395,
+    "Rat_t_principal": [
+     0.717450908116078,
+     0.0717450908116078
+    ],
+    "Rat_t_solaire": 0.28254909188392197,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     7.17450908116078,
+     2.869803632464312
+    ],
+    "L_hvc_principal": [
+     13.631567254205482,
+     0
+    ],
+    "L_vc_solaire": [
+     0,
+     0
+    ],
+    "L_hvc_solaire": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     68946,
+     0,
+     0,
+     0,
+     0,
+     677144,
+     161092,
+     0,
+     0,
+     864290,
+     426166
+    ],
+    "C_ventil": [
+     0,
+     0,
+     0,
+     46,
+     11.4,
+     0,
+     0,
+     0,
+     0,
+     0,
+     13.3
+    ],
+    "Cep_ch_simulation_n1": 93.5,
+    "SREF": 119,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [],
+    "L_vc_projet": [
+     119
+    ],
+    "L_hvc_projet": [
+     19
+    ]
+   },
+   "expect": {
+    "Q_systeme": 2197638,
+    "alpha": 0.19751386329933043,
+    "P_moy_ventil": 6.427272727272728,
+    "Rat_t_principal": [],
+    "Rat_t_solaire": 0.19751386329933043,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     95.49585026737968
+    ],
+    "L_hvc_principal": [
+     15.247236597312721
+    ],
+    "L_vc_solaire": [
+     0
+    ],
+    "L_hvc_solaire": [
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     483054,
+     46402,
+     25594,
+     231827,
+     0,
+     0,
+     390257,
+     151590,
+     19370,
+     0,
+     0,
+     0
+    ],
+    "C_ventil": [
+     0,
+     67.3,
+     0,
+     0.5,
+     41.4,
+     0,
+     36.9,
+     0,
+     30.2,
+     0,
+     26.6,
+     57.9
+    ],
+    "Cep_ch_simulation_n1": 41.8,
+    "SREF": 185,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     0.3,
+     0.42,
+     1
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 1348094,
+    "alpha": 0.17433001422475106,
+    "P_moy_ventil": 21.733333333333334,
+    "Rat_t_principal": [
+     0.24770099573257467,
+     0.34678139402560454,
+     0.825669985775249
+    ],
+    "Rat_t_solaire": 0.17433001422475106,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     141838,
+     322241,
+     206131,
+     0,
+     0,
+     0,
+     353815,
+     0,
+     0,
+     0,
+     0,
+     267908,
+     0,
+     560997,
+     0,
+     508560,
+     33517,
+     0
+    ],
+    "C_ventil": [
+     0,
+     0,
+     26.1,
+     52.2,
+     54.4,
+     19,
+     58.2,
+     0,
+     41.3,
+     0,
+     0,
+     0,
+     0,
+     18.5,
+     52.4,
+     0,
+     82.8,
+     0,
+     27.9
+    ],
+    "Cep_ch_simulation_n1": 148.3,
+    "SREF": 81,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     1,
+     1
+    ],
+    "L_vc_projet": [
+     38,
+     19
+    ],
+    "L_hvc_projet": [
+     0,
+     6
+    ]
+   },
+   "expect": {
+    "Q_systeme": 2395007,
+    "alpha": 0.1993795526252258,
+    "P_moy_ventil": 22.778947368421054,
+    "Rat_t_principal": [
+     0.8006204473747742,
+     0.8006204473747742
+    ],
+    "Rat_t_solaire": 0.1993795526252258,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     30.42357700024142,
+     15.21178850012071
+    ],
+    "L_hvc_principal": [
+     0,
+     4.803722684248645
+    ],
+    "L_vc_solaire": [
+     0,
+     0
+    ],
+    "L_hvc_solaire": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     0,
+     69806,
+     118916,
+     152969,
+     50920,
+     0,
+     0,
+     174713,
+     0,
+     0,
+     403456,
+     0,
+     0,
+     139794,
+     0,
+     342897,
+     0
+    ],
+    "C_ventil": [
+     75.7,
+     0,
+     0,
+     5.6,
+     0,
+     20.6,
+     0,
+     19.8,
+     0,
+     63.3,
+     25.5,
+     0,
+     75.1,
+     67.4,
+     34.8,
+     0,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 84.2,
+    "SREF": 94,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     1,
+     0.59,
+     0.86
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 1453471,
+    "alpha": 0.183639637135493,
+    "P_moy_ventil": 21.544444444444444,
+    "Rat_t_principal": [
+     0.816360362864507,
+     0.4816526140900591,
+     0.702069912063476
+    ],
+    "Rat_t_solaire": 0.183639637135493,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     0,
+     48016,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     273203,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     138214,
+     49890
+    ],
+    "C_ventil": [
+     75.2,
+     83.8,
+     68.8,
+     0,
+     46.9,
+     0,
+     58.8,
+     0,
+     0,
+     0,
+     0,
+     0,
+     28.6,
+     43.2,
+     34.2,
+     56,
+     0,
+     78.4,
+     0,
+     0,
+     16.2,
+     0
+    ],
+    "Cep_ch_simulation_n1": 74,
+    "SREF": 86,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1,
+     1,
+     0.28
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 509323,
+    "alpha": 0.08003189817724701,
+    "P_moy_ventil": 26.822727272727274,
+    "Rat_t_principal": [
+     0.919968101822753,
+     0.919968101822753,
+     0.25759106851037084
+    ],
+    "Rat_t_solaire": 0.08003189817724701,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     0,
+     0,
+     0,
+     817643,
+     0,
+     0,
+     0,
+     581490,
+     213423,
+     0,
+     0,
+     553072,
+     0,
+     0,
+     0,
+     230332,
+     467505,
+     0,
+     449020,
+     0
+    ],
+    "C_ventil": [
+     66.9,
+     74.9,
+     42.3,
+     0,
+     39.9,
+     0.4,
+     33.3,
+     0,
+     63,
+     0,
+     0,
+     50.6,
+     0,
+     38.1,
+     73.2,
+     22.8,
+     0,
+     57.5,
+     0,
+     82.5,
+     44.3
+    ],
+    "Cep_ch_simulation_n1": 123,
+    "SREF": 153,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     0.55
+    ],
+    "L_vc_projet": [
+     76,
+     41
+    ],
+    "L_hvc_projet": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_systeme": 3312485,
+    "alpha": 0.17601811998512143,
+    "P_moy_ventil": 32.84285714285714,
+    "Rat_t_principal": [
+     0.4531900340081832
+    ],
+    "Rat_t_solaire": 0.17601811998512143,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [
+     62.62262288113077,
+     33.78325708061002
+    ],
+    "L_hvc_principal": [
+     0,
+     0
+    ],
+    "L_vc_solaire": [
+     13.377377118869228,
+     7.216742919389978
+    ],
+    "L_hvc_solaire": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     588928,
+     598195,
+     1048585,
+     1189248,
+     372819,
+     0,
+     1072705,
+     0,
+     0,
+     1091083,
+     805422,
+     0,
+     0,
+     535270,
+     537995,
+     0,
+     350995,
+     0,
+     0,
+     390747
+    ],
+    "C_ventil": [
+     31.1,
+     72,
+     72,
+     0,
+     79.4,
+     0,
+     16.8,
+     0,
+     0,
+     17.5,
+     0,
+     0,
+     0,
+     0,
+     39.2,
+     80.2,
+     0,
+     25,
+     0,
+     21.6,
+     2.6
+    ],
+    "Cep_ch_simulation_n1": 143,
+    "SREF": 176,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 8581992,
+    "alpha": 0.3409882390336936,
+    "P_moy_ventil": 21.78095238095238,
+    "Rat_t_principal": [],
+    "Rat_t_solaire": 0.3409882390336936,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     793043,
+     143962,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "C_ventil": [
+     0,
+     15.9,
+     30.5,
+     7.3,
+     0,
+     4.1,
+     71.8,
+     31.9
+    ],
+    "Cep_ch_simulation_n1": 101.3,
+    "SREF": 98,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1,
+     1
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 937005,
+    "alpha": 0.0943857404758547,
+    "P_moy_ventil": 20.1875,
+    "Rat_t_principal": [
+     0.9056142595241453,
+     0.9056142595241453
+    ],
+    "Rat_t_solaire": 0.0943857404758547,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     5102,
+     0,
+     554133,
+     514481,
+     264281,
+     414449,
+     460184,
+     426938,
+     0,
+     408013,
+     382545,
+     75821,
+     0,
+     145673,
+     0,
+     41465,
+     0,
+     0
+    ],
+    "C_ventil": [
+     0,
+     8.2,
+     0,
+     25.8,
+     22,
+     0,
+     45.2,
+     10.5,
+     0,
+     16.9,
+     40.3,
+     0,
+     35.7,
+     0,
+     0,
+     0,
+     0,
+     23,
+     78.1
+    ],
+    "Cep_ch_simulation_n1": 85.8,
+    "SREF": 137,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 3693085,
+    "alpha": 0.31418210743028263,
+    "P_moy_ventil": 16.089473684210525,
+    "Rat_t_principal": [
+     0.6858178925697174
+    ],
+    "Rat_t_solaire": 0.31418210743028263,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     11838,
+     270026,
+     277153,
+     228329,
+     0,
+     121116,
+     72709,
+     13711,
+     0,
+     298898,
+     232328,
+     0,
+     1430,
+     0,
+     0,
+     0,
+     94004,
+     201928,
+     0,
+     0,
+     230889,
+     0
+    ],
+    "C_ventil": [
+     0,
+     3.7,
+     0,
+     82.3,
+     0,
+     0,
+     40.5,
+     0,
+     78.3,
+     55.2,
+     35.2,
+     22.1,
+     0,
+     45.7,
+     11.8,
+     15,
+     0,
+     0,
+     0,
+     78,
+     0,
+     26.4
+    ],
+    "Cep_ch_simulation_n1": 34.7,
+    "SREF": 197,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     0.5,
+     1,
+     0.02
+    ],
+    "L_vc_projet": [
+     18
+    ],
+    "L_hvc_projet": [
+     1
+    ]
+   },
+   "expect": {
+    "Q_systeme": 2054359,
+    "alpha": 0.3005250223086938,
+    "P_moy_ventil": 22.463636363636365,
+    "Rat_t_principal": [
+     0.3497374888456531,
+     0.6994749776913062,
+     0.013989499553826125
+    ],
+    "Rat_t_solaire": 0.3005250223086938,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     12.590549598443511
+    ],
+    "L_hvc_principal": [
+     0.6994749776913062
+    ],
+    "L_vc_solaire": [
+     0
+    ],
+    "L_hvc_solaire": [
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     295906,
+     0,
+     43436,
+     0,
+     298883,
+     0,
+     0,
+     305469,
+     0,
+     0,
+     148917,
+     331932,
+     0,
+     0,
+     0,
+     315932
+    ],
+    "C_ventil": [
+     46,
+     0,
+     0,
+     20.9,
+     0,
+     37.9,
+     21.3,
+     81.2,
+     0,
+     0,
+     83,
+     61.6,
+     74.3,
+     5.8,
+     0,
+     0,
+     45.6
+    ],
+    "Cep_ch_simulation_n1": 121.8,
+    "SREF": 90,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     0.9,
+     1,
+     0.19
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 1740475,
+    "alpha": 0.15877349023900747,
+    "P_moy_ventil": 28.094117647058823,
+    "Rat_t_principal": [
+     0.7571038587848933,
+     0.8412265097609926,
+     0.15983303685458858
+    ],
+    "Rat_t_solaire": 0.15877349023900747,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     0,
+     695254,
+     114527,
+     0,
+     0,
+     0,
+     87998,
+     0,
+     1077516,
+     0,
+     469248,
+     1015789
+    ],
+    "C_ventil": [
+     0.4,
+     0,
+     0,
+     0,
+     0,
+     78.8,
+     0,
+     0,
+     0,
+     0,
+     47.2,
+     8.2,
+     0
+    ],
+    "Cep_ch_simulation_n1": 93.3,
+    "SREF": 155,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 3460332,
+    "alpha": 0.23927891297583237,
+    "P_moy_ventil": 10.353846153846154,
+    "Rat_t_principal": [],
+    "Rat_t_solaire": 0.23927891297583237,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     1220528,
+     0,
+     0,
+     0,
+     45668,
+     1240711,
+     491172,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "C_ventil": [
+     7,
+     0,
+     12.3,
+     0,
+     28.9,
+     25.6,
+     0,
+     0,
+     80.8,
+     0.2,
+     57.9,
+     0,
+     19.7,
+     17,
+     75
+    ],
+    "Cep_ch_simulation_n1": 140.7,
+    "SREF": 135,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1,
+     0.57
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 2998079,
+    "alpha": 0.15783932190897365,
+    "P_moy_ventil": 21.626666666666665,
+    "Rat_t_principal": [
+     0.8421606780910263,
+     0.48003158651188504
+    ],
+    "Rat_t_solaire": 0.15783932190897365,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     0,
+     1639809,
+     1356435,
+     1506482,
+     0,
+     1134940,
+     1257488,
+     199647,
+     245801,
+     0,
+     0,
+     0,
+     0,
+     782359
+    ],
+    "C_ventil": [
+     11.9,
+     29.8,
+     34.2,
+     0,
+     32.4,
+     0,
+     0,
+     0,
+     16.4,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "Cep_ch_simulation_n1": 143.2,
+    "SREF": 192,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1
+    ],
+    "L_vc_projet": [
+     57,
+     61
+    ],
+    "L_hvc_projet": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "Q_systeme": 8122961,
+    "alpha": 0.29544056244180633,
+    "P_moy_ventil": 8.313333333333333,
+    "Rat_t_principal": [
+     0.7045594375581936
+    ],
+    "Rat_t_solaire": 0.29544056244180633,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [
+     40.159887940817036,
+     42.97812569104981
+    ],
+    "L_hvc_principal": [
+     0,
+     0
+    ],
+    "L_vc_solaire": [
+     16.84011205918296,
+     18.021874308950185
+    ],
+    "L_hvc_solaire": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     0,
+     0,
+     0,
+     218670,
+     0,
+     585495,
+     0,
+     0,
+     449412,
+     145686,
+     26626,
+     0
+    ],
+    "C_ventil": [
+     0,
+     67.8,
+     74,
+     0,
+     0,
+     68.9,
+     0,
+     81.2,
+     62.2,
+     40.5,
+     67.4,
+     0
+    ],
+    "Cep_ch_simulation_n1": 47.7,
+    "SREF": 153,
+    "chauffage_principal": "other",
+    "Rat_t_projet": [
+     1,
+     0.76,
+     0.83
+    ],
+    "L_vc_projet": [],
+    "L_hvc_projet": []
+   },
+   "expect": {
+    "Q_systeme": 1425889,
+    "alpha": 0.19537811211137146,
+    "P_moy_ventil": 38.5,
+    "Rat_t_principal": [
+     0.8046218878886285,
+     0.6115126347953577,
+     0.6678361669475616
+    ],
+    "Rat_t_solaire": 0.19537811211137146,
+    "generateur_solaire": "gas-boiler",
+    "L_vc_principal": [],
+    "L_hvc_principal": [],
+    "L_vc_solaire": [],
+    "L_hvc_solaire": []
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "P_systeme": [
+     319306,
+     535169,
+     0,
+     0,
+     0,
+     0,
+     176523,
+     540056,
+     120594,
+     397820,
+     0,
+     0,
+     0
+    ],
+    "C_ventil": [
+     61.7,
+     9.3,
+     0,
+     0,
+     65.4,
+     6.1,
+     16.5,
+     28.6,
+     0,
+     0,
+     0,
+     60,
+     0
+    ],
+    "Cep_ch_simulation_n1": 48.5,
+    "SREF": 168,
+    "chauffage_principal": "joule",
+    "Rat_t_projet": [
+     0.86
+    ],
+    "L_vc_projet": [
+     109,
+     60
+    ],
+    "L_hvc_projet": [
+     33,
+     0
+    ]
+   },
+   "expect": {
+    "Q_systeme": 2089468,
+    "alpha": 0.25643937162493863,
+    "P_moy_ventil": 19.046153846153846,
+    "Rat_t_principal": [
+     0.6394621404025528
+    ],
+    "Rat_t_solaire": 0.25643937162493863,
+    "generateur_solaire": "joule",
+    "L_vc_principal": [
+     81.0481084928817,
+     44.61363770250368
+    ],
+    "L_hvc_principal": [
+     24.537500736377027,
+     0
+    ],
+    "L_vc_solaire": [
+     0,
+     0
+    ],
+    "L_hvc_solaire": [
+     0,
+     0
+    ]
+   },
+   "intermediate": {}
+  }
+ ]
+}

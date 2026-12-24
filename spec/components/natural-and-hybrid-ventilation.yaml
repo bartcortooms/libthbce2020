@@ -17,7 +17,7 @@ how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each kind of duct of a group, after natural-draught-in-a-duct, which gives the flows without a fan. For purely natural ventilation choose natural: the inputs of the fan then have no effect, but must be given.
   The lists of thresholds may be empty: one power is then enough. Pass q_m_spec_repris and q_m_spec_souffle to zone-air-balance, and the second one also to air-entering-a-group with T_air_souffle and omega_air_souffle. Add up the flows of all kinds of ducts.
-  Cvent is electricity for ventilation in the consumption (Th-C). The Bbio takes nothing from here: see the reading calculations-that-use-it of natural-draught-in-a-duct.
+  Cvent is electricity for ventilation in the consumption (Th-C): it goes to energy-use-of-a-zone-or-building as W_ventmoy. The Bbio takes nothing from here: see the reading calculations-that-use-it of natural-draught-in-a-duct.
 
 constants:
   h_day: { unit: h, value: '24', basis: Hours in a day. Only the domain uses it., meaning: hours in a day }

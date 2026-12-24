@@ -17,7 +17,7 @@ how_to_use: >
   (5) cold-store-demand-on-the-co2-heat-pump, run hot-water, heat-pump-at-full-load for that machine and cold-store-co2-heat-pump, run hot-water. (6) cold-store-zones, run co2-hot-water.
   Then the rooms, with the same tank: (7) cold-store-heat-for-the-rooms and cold-store-zones, run rooms. (8) The water heat pump as in step 3, with the runs heating, and cold-store-zones, run heating. (9) The CO2 heat pump as in step 5, with the runs heating, and cold-store-zones, run co2-rooms.
   (10) cold-store-totals. Outside the heating season steps 7 to 9 change nothing (Aut_ch is 0). They may be left out if the results of the run co2-hot-water then count as those of co2-rooms.
-  Once a year heat-pump-performance-table and heat-pump-part-load-data make the fixed data of each machine: with store-co2 for the CO2 heat pump and store-water for the other. The table is run once per machine, and the part-load data with hot-water as usage, and once more with heating for the time D_fou0 of the water heat pump.
+  Once a year heat-pump-performance-table and heat-pump-part-load-data make the fixed data of each machine: with store-co2 for the CO2 heat pump and store-water for the other. The table is run once per machine, and the part-load data with hot-water as usage, and once more with heating for the time D_fou0 of the water heat pump. Give no for several_uses in all these runs, although the machines serve both uses: each has one table, and with yes the run for hot water is refused.
   The system stands in one generation and is its only heater for hot water, without a backup (p. 1784). An electric element that only helps after a breakdown is not calculated.
 
 constants:

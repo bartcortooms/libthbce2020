@@ -94,10 +94,10 @@ readings:
           A_hab: A_z
     chosen: dwelling-rooms
     because: >
-      Equation 33 multiplies by the share of the dwelling rooms, and the sentence above it calls the result the habitable area, to which p. 19 also ties the number of people. The sheet on hot water calls its own calculation identical, but the same sentence says that the area and the number of dwellings are those of its emitter, and it takes the useful area with the halls. It says nothing about the area of this sheet.
-      The two sheets then count different numbers in the same building: with 10 % circulation and flats of 60 m², 3.8 % more for hot water. They need not agree, since each prints its own area: hot-water-needs follows its sheet and this component follows this one. In a house both agree if one emitter serves the whole zone.
+      Equation 33 multiplies by the share of the dwelling rooms, and the sentence above it calls the result the habitable area, to which p. 19 also ties the number of people. Against it, the sheet on hot water calls its own calculation identical and prints the useful area with the halls.
+      Page 19 speaks of hot water too, so hot-water-needs takes the area without halls as well, see its reading area-of-collective-housing. Both then count the same adults in flats, if one emitter serves the whole zone. In a house they agree if all its useful area is living area: see useful-or-habitable-area-of-a-house.
     in_2012: Eqs. 25 and 26, p. 66, are the same.
-    status: The equations of this sheet. No official answer known on why the two differ.
+    status: The equations of this sheet. No official answer known on the area that the other sheet prints.
   formula-of-houses-and-of-flats:
     kind: contradiction
     question: Which of the two formulas is for houses and which for collective housing?

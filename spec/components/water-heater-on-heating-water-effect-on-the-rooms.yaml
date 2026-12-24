@@ -1,0 +1,123 @@
+id: water-heater-on-heating-water-effect-on-the-rooms
+title: Heat that a water heater takes from the rooms through the floor heating
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.12.5.4
+  sheet: 16.12, heat pump water heaters Edel Eau of AUER
+summary: >
+  This water heater cools the water that comes back from the floor heating, so the floor gives less heat to the rooms. The method does not follow that through the pipes. It counts the heat as a loss of the water heater with the opposite sign: heat that the rooms lose to it.
+  The heating must then make up for it in winter. In summer the rooms get a little cooler.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per water heater and per hour, after heat-pump-in-an-hour with its run hot-water. It holds all year, also outside the heating season. Give phi_vc to tank-totals as phi_vc_base, in the place of a loss of the heater. It is 0 or negative.
+  From there it goes on like the loss of any heater: tank-totals multiplies it by the number of tanks (Eq. 1962, p. 1163), generation-totals adds it up (Eq. 1058, p. 688), and recovered-losses gives 0.6 of it to the rooms in the next hour (Eq. 2362, p. 1339). That 0.6 and the one here cancel out, so the rooms lose exactly the heat that the water heater took. With several groups each gets the share of its floor area.
+  Do not also take this heat from the water of the heating or add it to what the heating must give: it would count twice.
+
+constants:
+  part_recup: { unit: '1', value: '0.6', eq: '2977', page: 1605, meaning: 'printed as a number only. It is the share of the losses of a generation that the rooms get (Part_recup_gen, Table 324, p. 1336). The name is ours' }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step }
+
+inputs:
+  phi_rejet: { unit: W, from: heat-pump-in-an-hour, run: hot-water, meaning: 'heat that the machine gives to the water of the heating in this hour, printed φrejet,ecs (Eq. 2976, p. 1605). It takes heat, so this is negative. 0 if it does not run. Page 1597 prints Wh, for one hour the same number' }
+
+equations:
+  phi_vc: { unit: Wh, eq: '2977', page: 1605, is: phi_rejet * one_hour / part_recup, meaning: 'heat of the water heater that counts as a loss inside the heated volume, printed Øvc. Negative: the rooms lose it' }
+
+outputs: [phi_vc]
+
+readings:
+  why-divided-by-0.6:
+    kind: wording
+    question: The rooms seem to lose more heat than the water heater takes. Is the division by 0.6 right?
+    where: Eq. 2977, p. 1605, with Eq. 2362, p. 1339
+    options:
+      divided:
+        says: Yes. A later step multiplies by 0.6 again, so the rooms lose what the water heater takes.
+      heat-as-it-is:
+        says: No. The heat counts as it is, and the rooms then lose only 0.6 of it.
+        sets:
+          phi_vc: phi_rejet * one_hour
+    chosen: divided
+    because: >
+      The page prints the number without a reason. The sheet on recovered losses counts only 0.6 of what a generation loses inside the heated volume (Part_recup_gen, Table 324, p. 1336). If the water heater takes 900 Wh, phi_vc is −1500 Wh and the rooms lose 900 Wh. Without the division 360 Wh of the heat would come from nowhere.
+    status: Equation 2362 explains it. No official answer known.
+  summer-too:
+    kind: gap
+    question: Do the rooms also lose this heat outside the heating season?
+    where: Eq. 2977, p. 1605, with p. 1590
+    options:
+      all-year:
+        says: Yes, in every hour in which the water heater works.
+      heating-season-only:
+        says: No. Pass 0 to tank-totals outside the heating season.
+        effect: elsewhere
+        in: caller
+    chosen: all-year
+    because: >
+      The equation has no condition, and p. 1590 says that in summer the pump lets the source recover from the rooms. The heat must come from somewhere. Against it, the heading speaks of the effect on the heating needs only. recovered-losses has no condition on the season either.
+      It also cools the rooms a little in the calculation of summer comfort, if the losses of the systems count there: see in-which-calculations in recovered-losses.
+    status: Page 1590 leads to the choice. No official answer known.
+  machine-outside-the-rooms:
+    kind: gap
+    question: What if the water heater stands outside the heated volume, for example in a garage?
+    where: Pages 1590 and 1605
+    options:
+      entered-as-inside:
+        says: The generation is entered as inside all the same, as the page asks. The loss of the tank then counts for the rooms too.
+      only-this-heat:
+        says: This heat counts for the rooms, and the loss of the tank does not. Enter the real place of the generation.
+        effect: elsewhere
+        in: caller
+    chosen: entered-as-inside
+    because: >
+      Page 1590 says that the generation must be entered as inside the heated volume, so that the effect on the heating counts, and makes no exception. The floor heating is inside wherever the machine stands. Pass 1 as Id_pos_gen to tank-totals. The other option follows the physics better. Equation 1962 (p. 1163) would even allow it, because it adds this heat without asking where the generation stands, while Eq. 1961 above it asks that for the loss of the tank. But no page describes such a case. The input decides, so no formula changes.
+    status: The page settles it. No official answer known.
+  heat-of-the-electronics:
+    kind: wording
+    question: Does the heat of the power at rest also go to the rooms?
+    where: Eq. 2977 and the sentence above it, p. 1605, with Øvc on p. 1596
+    options:
+      not-counted:
+        says: No. Only the heat that the machine takes from the water counts.
+      counted:
+        says: Yes. The power at rest is taken off the heat that the rooms lose.
+        effect: not-calculated
+    chosen: not-counted
+    because: The list on p. 1596 describes Øvc as losses and auxiliaries that go to the rooms, as in every sheet. But the equation has one term only, the heat taken. In the general sheet a heat pump gives no loss to the rooms either.
+    status: The equation settles it.
+  through-the-pipes-instead:
+    kind: gap
+    question: Must the heating also make up for this heat in the water of its pipes?
+    where: Section 16.12.5.4, p. 1605, with p. 1590
+    options:
+      only-through-the-rooms:
+        says: No. The rooms lose it, and the heating follows from their need.
+      also-in-the-pipes:
+        says: Yes. Add it to what is asked of the heating.
+        effect: elsewhere
+        in: caller
+    chosen: only-through-the-rooms
+    because: >
+      The section says that the effect goes through the losses to the rooms and gives no other equation. With both the heat would be paid twice.
+    status: The section settles it.
+
+domain:
+  - { require: phi_rejet <= 0, because: 'Eq. 2976 (p. 1605) gives nothing above 0: the machine takes heat from the water' }
+
+properties:
+  - name: 0.6 of the result is the heat that the machine takes, so nothing is lost
+    zero: 6 * phi_vc - 10 * phi_rejet * one_hour
+  - name: a water heater at rest takes nothing from the rooms
+    when: phi_rejet == 0
+    zero: phi_vc
+  - name: the rooms never gain
+    true: phi_vc <= phi_rejet * one_hour
+  - name: twice the heat costs the rooms twice as much
+    scale: { by: '2', of: [phi_rejet], grows: [phi_vc] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

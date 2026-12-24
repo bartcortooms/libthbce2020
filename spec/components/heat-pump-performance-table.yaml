@@ -37,7 +37,8 @@ tables:
     unit: '1'
     by: [Sys_Thermo]
     table: text above Figures 117 to 131
-    page: '762, 766, 768, 770, 772, 774, 776, 778, 780, 782, 784, 786, 788, 790, 792, 1797, 1800'
+    eq: 3158 to 3163
+    page: '1688, 1689, 762, 766, 768, 770, 772, 774, 776, 778, 780, 782, 784, 786, 788, 790, 792, 1797, 1800'
     meaning: 'largest useful COP at the pivot when nothing was measured'
     values: { heating-water: '3.5', heating-air: '3.5', dhw-outdoor: '2.7', dhw-extract: '3.2', dhw-ambient: '3.1', heating-ground-water-to-water: '4.7', heating-brine-to-water: '3.7', heating-ground-water-to-air: '3.5', heating-loop-to-air: '4', heating-soil-to-water: '3.8', heating-soil-to-soil: '3.8', dhw-ground-water: '3.7', dhw-soil: '3.0', dhw-brine: '3.7', heating-extract-to-air: '2.5', store-co2: '2.2', store-water: '3.7' }
   j_pivot:

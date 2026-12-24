@@ -1,0 +1,3013 @@
+{
+ "component": "element-beside-a-backup-heat-pump",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-e01-absent-night",
+   "why": "Is_RE = 0 in a night hour, demand above the power",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "none",
+    "hleg": 2,
+    "Pnom_RE": 1450.0,
+    "f_aux_RE": 0.31,
+    "f_aux": 0.87,
+    "R_dim": 1,
+    "Q_fou_pac": 2081.119,
+    "Q_rest_pac": 1093.481,
+    "Q_cons_pac": 791.3
+   },
+   "expect": {
+    "Q_fou": 2081.119,
+    "Q_cons": 791.3,
+    "Q_rest": 1093.481,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 791.3
+   },
+   "intermediate": {
+    "Rat_faux": 0.35632183908046,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-e02-absent-day",
+   "why": "Is_RE = 0 by day",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "none",
+    "hleg": 15,
+    "Pnom_RE": 1830.0,
+    "f_aux_RE": 0.42,
+    "f_aux": 0.91,
+    "R_dim": 1,
+    "Q_fou_pac": 1937.399,
+    "Q_rest_pac": 954.301,
+    "Q_cons_pac": 803.9
+   },
+   "expect": {
+    "Q_fou": 1937.399,
+    "Q_cons": 803.9,
+    "Q_rest": 954.301,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 803.9
+   },
+   "intermediate": {
+    "Rat_faux": 0.461538461538462,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-e03-day-and-night-free",
+   "why": "Is_RE = 1, element not limited",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 14,
+    "Pnom_RE": 1525.0,
+    "f_aux_RE": 0.37,
+    "f_aux": 0.93,
+    "R_dim": 1,
+    "Q_fou_pac": 2204.734,
+    "Q_rest_pac": 1657.666,
+    "Q_cons_pac": 768.2
+   },
+   "expect": {
+    "Q_fou": 2864.23552688172,
+    "Q_cons": 1427.70152688172,
+    "Q_rest": 998.16447311828,
+    "Q_fou_RE": 659.50152688172,
+    "Q_cons_RE": 659.50152688172,
+    "Q_cef_3_50": 1427.70152688172
+   },
+   "intermediate": {
+    "Rat_faux": 0.397849462365591,
+    "Q_req_RE": 659.50152688172
+   }
+  },
+  {
+   "id": "reader-e04-day-and-night-limited",
+   "why": "Is_RE = 1, element limited by its power",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 5,
+    "Pnom_RE": 1275.0,
+    "f_aux_RE": 0.53,
+    "f_aux": 0.79,
+    "R_dim": 1,
+    "Q_fou_pac": 1929.554,
+    "Q_rest_pac": 5284.246,
+    "Q_cons_pac": 842.6
+   },
+   "expect": {
+    "Q_fou": 3204.554,
+    "Q_cons": 2117.6,
+    "Q_rest": 4009.246,
+    "Q_fou_RE": 1275.0,
+    "Q_cons_RE": 1275.0,
+    "Q_cef_3_50": 2117.6
+   },
+   "intermediate": {
+    "Rat_faux": 0.670886075949367,
+    "Q_req_RE": 3545.12706329114
+   }
+  },
+  {
+   "id": "reader-e05-day-and-night-at-23",
+   "why": "Is_RE = 1 at a limit hour, that must not count",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 23,
+    "Pnom_RE": 910.0,
+    "f_aux_RE": 0.28,
+    "f_aux": 0.66,
+    "R_dim": 1,
+    "Q_fou_pac": 2038.294,
+    "Q_rest_pac": 938.806,
+    "Q_cons_pac": 655.4
+   },
+   "expect": {
+    "Q_fou": 2436.57533333333,
+    "Q_cons": 1053.68133333333,
+    "Q_rest": 540.524666666667,
+    "Q_fou_RE": 398.281333333333,
+    "Q_cons_RE": 398.281333333333,
+    "Q_cef_3_50": 1053.68133333333
+   },
+   "intermediate": {
+    "Rat_faux": 0.424242424242424,
+    "Q_req_RE": 398.281333333333
+   }
+  },
+  {
+   "id": "reader-e06-nothing-left",
+   "why": "pump covers the need, part load; element allowed but nothing left",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 11,
+    "Pnom_RE": 1100.0,
+    "f_aux_RE": 0.35,
+    "f_aux": 0.85,
+    "R_dim": 1,
+    "Q_fou_pac": 1243.9,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 465.498552674683
+   },
+   "expect": {
+    "Q_fou": 1243.9,
+    "Q_cons": 465.498552674683,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 465.498552674683
+   },
+   "intermediate": {
+    "Rat_faux": 0.411764705882353,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-e07-no-demand",
+   "why": "Qreq = 0: power at zero load only (1324)",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 9,
+    "Pnom_RE": 1100.0,
+    "f_aux_RE": 0.35,
+    "f_aux": 0.85,
+    "R_dim": 1,
+    "Q_fou_pac": 0.0,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 16.6
+   },
+   "expect": {
+    "Q_fou": 0.0,
+    "Q_cons": 16.6,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 16.6
+   },
+   "intermediate": {
+    "Rat_faux": 0.411764705882353,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-n01-night-hleg-0-ou",
+   "why": "Is_RE = 2 at hleg = 0",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 0,
+    "Pnom_RE": 1385.0,
+    "f_aux_RE": 0.39,
+    "f_aux": 0.88,
+    "R_dim": 1,
+    "Q_fou_pac": 1995.264,
+    "Q_rest_pac": 1395.936,
+    "Q_cons_pac": 779.4
+   },
+   "expect": {
+    "Q_fou": 2613.91745454545,
+    "Q_cons": 1398.05345454545,
+    "Q_rest": 777.282545454545,
+    "Q_fou_RE": 618.653454545455,
+    "Q_cons_RE": 618.653454545455,
+    "Q_cef_3_50": 1398.05345454545
+   },
+   "intermediate": {
+    "Rat_faux": 0.443181818181818,
+    "Q_req_RE": 618.653454545455
+   }
+  },
+  {
+   "id": "reader-n01-night-hleg-0-et",
+   "why": "Is_RE = 2 at hleg = 0",
+   "origin": "independent-reading",
+   "readings": {
+    "limits-of-the-night": "and"
+   },
+   "given": {
+    "Is_RE": "night",
+    "hleg": 0,
+    "Pnom_RE": 1385.0,
+    "f_aux_RE": 0.39,
+    "f_aux": 0.88,
+    "R_dim": 1,
+    "Q_fou_pac": 1995.264,
+    "Q_rest_pac": 1395.936,
+    "Q_cons_pac": 779.4
+   },
+   "expect": {
+    "Q_fou": 1995.264,
+    "Q_cons": 779.4,
+    "Q_rest": 1395.936,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 779.4
+   },
+   "intermediate": {
+    "Rat_faux": 0.443181818181818,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-n01-night-hleg-0-closed",
+   "why": "Is_RE = 2 at hleg = 0",
+   "origin": "independent-reading",
+   "readings": {
+    "hour-from-23-to-24": "yes"
+   },
+   "given": {
+    "Is_RE": "night",
+    "hleg": 0,
+    "Pnom_RE": 1385.0,
+    "f_aux_RE": 0.39,
+    "f_aux": 0.88,
+    "R_dim": 1,
+    "Q_fou_pac": 1995.264,
+    "Q_rest_pac": 1395.936,
+    "Q_cons_pac": 779.4
+   },
+   "expect": {
+    "Q_fou": 2613.91745454545,
+    "Q_cons": 1398.05345454545,
+    "Q_rest": 777.282545454545,
+    "Q_fou_RE": 618.653454545455,
+    "Q_cons_RE": 618.653454545455,
+    "Q_cef_3_50": 1398.05345454545
+   },
+   "intermediate": {
+    "Rat_faux": 0.443181818181818,
+    "Q_req_RE": 618.653454545455
+   }
+  },
+  {
+   "id": "reader-n02-night-hleg-1-ou",
+   "why": "Is_RE = 2 at hleg = 1",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 1,
+    "Pnom_RE": 1385.0,
+    "f_aux_RE": 0.39,
+    "f_aux": 0.88,
+    "R_dim": 1,
+    "Q_fou_pac": 1995.264,
+    "Q_rest_pac": 2132.236,
+    "Q_cons_pac": 779.4
+   },
+   "expect": {
+    "Q_fou": 2940.23222727273,
+    "Q_cons": 1724.36822727273,
+    "Q_rest": 1187.26777272727,
+    "Q_fou_RE": 944.968227272727,
+    "Q_cons_RE": 944.968227272727,
+    "Q_cef_3_50": 1724.36822727273
+   },
+   "intermediate": {
+    "Rat_faux": 0.443181818181818,
+    "Q_req_RE": 944.968227272727
+   }
+  },
+  {
+   "id": "reader-n02-night-hleg-1-et",
+   "why": "Is_RE = 2 at hleg = 1",
+   "origin": "independent-reading",
+   "readings": {
+    "limits-of-the-night": "and"
+   },
+   "given": {
+    "Is_RE": "night",
+    "hleg": 1,
+    "Pnom_RE": 1385.0,
+    "f_aux_RE": 0.39,
+    "f_aux": 0.88,
+    "R_dim": 1,
+    "Q_fou_pac": 1995.264,
+    "Q_rest_pac": 2132.236,
+    "Q_cons_pac": 779.4
+   },
+   "expect": {
+    "Q_fou": 1995.264,
+    "Q_cons": 779.4,
+    "Q_rest": 2132.236,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 779.4
+   },
+   "intermediate": {
+    "Rat_faux": 0.443181818181818,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-n02-night-hleg-1-closed",
+   "why": "Is_RE = 2 at hleg = 1",
+   "origin": "independent-reading",
+   "readings": {
+    "hour-from-23-to-24": "yes"
+   },
+   "given": {
+    "Is_RE": "night",
+    "hleg": 1,
+    "Pnom_RE": 1385.0,
+    "f_aux_RE": 0.39,
+    "f_aux": 0.88,
+    "R_dim": 1,
+    "Q_fou_pac": 1995.264,
+    "Q_rest_pac": 2132.236,
+    "Q_cons_pac": 779.4
+   },
+   "expect": {
+    "Q_fou": 2940.23222727273,
+    "Q_cons": 1724.36822727273,
+    "Q_rest": 1187.26777272727,
+    "Q_fou_RE": 944.968227272727,
+    "Q_cons_RE": 944.968227272727,
+    "Q_cef_3_50": 1724.36822727273
+   },
+   "intermediate": {
+    "Rat_faux": 0.443181818181818,
+    "Q_req_RE": 944.968227272727
+   }
+  },
+  {
+   "id": "reader-n03-night-hleg-4-ou",
+   "why": "Is_RE = 2 at hleg = 4",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 4,
+    "Pnom_RE": 1385.0,
+    "f_aux_RE": 0.39,
+    "f_aux": 0.88,
+    "R_dim": 1,
+    "Q_fou_pac": 1995.264,
+    "Q_rest_pac": 1313.436,
+    "Q_cons_pac": 779.4
+   },
+   "expect": {
+    "Q_fou": 2577.35495454545,
+    "Q_cons": 1361.49095454545,
+    "Q_rest": 731.345045454545,
+    "Q_fou_RE": 582.090954545455,
+    "Q_cons_RE": 582.090954545455,
+    "Q_cef_3_50": 1361.49095454545
+   },
+   "intermediate": {
+    "Rat_faux": 0.443181818181818,
+    "Q_req_RE": 582.090954545455
+   }
+  },
+  {
+   "id": "reader-n03-night-hleg-4-et",
+   "why": "Is_RE = 2 at hleg = 4",
+   "origin": "independent-reading",
+   "readings": {
+    "limits-of-the-night": "and"
+   },
+   "given": {
+    "Is_RE": "night",
+    "hleg": 4,
+    "Pnom_RE": 1385.0,
+    "f_aux_RE": 0.39,
+    "f_aux": 0.88,
+    "R_dim": 1,
+    "Q_fou_pac": 1995.264,
+    "Q_rest_pac": 1313.436,
+    "Q_cons_pac": 779.4
+   },
+   "expect": {
+    "Q_fou": 1995.264,
+    "Q_cons": 779.4,
+    "Q_rest": 1313.436,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 779.4
+   },
+   "intermediate": {
+    "Rat_faux": 0.443181818181818,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-n03-night-hleg-4-closed",
+   "why": "Is_RE = 2 at hleg = 4",
+   "origin": "independent-reading",
+   "readings": {
+    "hour-from-23-to-24": "yes"
+   },
+   "given": {
+    "Is_RE": "night",
+    "hleg": 4,
+    "Pnom_RE": 1385.0,
+    "f_aux_RE": 0.39,
+    "f_aux": 0.88,
+    "R_dim": 1,
+    "Q_fou_pac": 1995.264,
+    "Q_rest_pac": 1313.436,
+    "Q_cons_pac": 779.4
+   },
+   "expect": {
+    "Q_fou": 2577.35495454545,
+    "Q_cons": 1361.49095454545,
+    "Q_rest": 731.345045454545,
+    "Q_fou_RE": 582.090954545455,
+    "Q_cons_RE": 582.090954545455,
+    "Q_cef_3_50": 1361.49095454545
+   },
+   "intermediate": {
+    "Rat_faux": 0.443181818181818,
+    "Q_req_RE": 582.090954545455
+   }
+  },
+  {
+   "id": "reader-n04-night-hleg-5-ou",
+   "why": "Is_RE = 2 at hleg = 5",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 5,
+    "Pnom_RE": 1385.0,
+    "f_aux_RE": 0.39,
+    "f_aux": 0.88,
+    "R_dim": 1,
+    "Q_fou_pac": 1995.264,
+    "Q_rest_pac": 1517.336,
+    "Q_cons_pac": 779.4
+   },
+   "expect": {
+    "Q_fou": 1995.264,
+    "Q_cons": 779.4,
+    "Q_rest": 1517.336,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 779.4
+   },
+   "intermediate": {
+    "Rat_faux": 0.443181818181818,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-n04-night-hleg-5-et",
+   "why": "Is_RE = 2 at hleg = 5",
+   "origin": "independent-reading",
+   "readings": {
+    "limits-of-the-night": "and"
+   },
+   "given": {
+    "Is_RE": "night",
+    "hleg": 5,
+    "Pnom_RE": 1385.0,
+    "f_aux_RE": 0.39,
+    "f_aux": 0.88,
+    "R_dim": 1,
+    "Q_fou_pac": 1995.264,
+    "Q_rest_pac": 1517.336,
+    "Q_cons_pac": 779.4
+   },
+   "expect": {
+    "Q_fou": 1995.264,
+    "Q_cons": 779.4,
+    "Q_rest": 1517.336,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 779.4
+   },
+   "intermediate": {
+    "Rat_faux": 0.443181818181818,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-n05-night-hleg-12-ou",
+   "why": "Is_RE = 2 at hleg = 12",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 12,
+    "Pnom_RE": 1385.0,
+    "f_aux_RE": 0.39,
+    "f_aux": 0.88,
+    "R_dim": 1,
+    "Q_fou_pac": 1995.264,
+    "Q_rest_pac": 1711.036,
+    "Q_cons_pac": 779.4
+   },
+   "expect": {
+    "Q_fou": 1995.264,
+    "Q_cons": 779.4,
+    "Q_rest": 1711.036,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 779.4
+   },
+   "intermediate": {
+    "Rat_faux": 0.443181818181818,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-n05-night-hleg-12-et",
+   "why": "Is_RE = 2 at hleg = 12",
+   "origin": "independent-reading",
+   "readings": {
+    "limits-of-the-night": "and"
+   },
+   "given": {
+    "Is_RE": "night",
+    "hleg": 12,
+    "Pnom_RE": 1385.0,
+    "f_aux_RE": 0.39,
+    "f_aux": 0.88,
+    "R_dim": 1,
+    "Q_fou_pac": 1995.264,
+    "Q_rest_pac": 1711.036,
+    "Q_cons_pac": 779.4
+   },
+   "expect": {
+    "Q_fou": 1995.264,
+    "Q_cons": 779.4,
+    "Q_rest": 1711.036,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 779.4
+   },
+   "intermediate": {
+    "Rat_faux": 0.443181818181818,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-n05-night-hleg-12-closed",
+   "why": "Is_RE = 2 at hleg = 12",
+   "origin": "independent-reading",
+   "readings": {
+    "hour-from-23-to-24": "yes"
+   },
+   "given": {
+    "Is_RE": "night",
+    "hleg": 12,
+    "Pnom_RE": 1385.0,
+    "f_aux_RE": 0.39,
+    "f_aux": 0.88,
+    "R_dim": 1,
+    "Q_fou_pac": 1995.264,
+    "Q_rest_pac": 1711.036,
+    "Q_cons_pac": 779.4
+   },
+   "expect": {
+    "Q_fou": 1995.264,
+    "Q_cons": 779.4,
+    "Q_rest": 1711.036,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 779.4
+   },
+   "intermediate": {
+    "Rat_faux": 0.443181818181818,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-n06-night-hleg-22-ou",
+   "why": "Is_RE = 2 at hleg = 22",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 22,
+    "Pnom_RE": 1385.0,
+    "f_aux_RE": 0.39,
+    "f_aux": 0.88,
+    "R_dim": 1,
+    "Q_fou_pac": 1995.264,
+    "Q_rest_pac": 1224.536,
+    "Q_cons_pac": 779.4
+   },
+   "expect": {
+    "Q_fou": 1995.264,
+    "Q_cons": 779.4,
+    "Q_rest": 1224.536,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 779.4
+   },
+   "intermediate": {
+    "Rat_faux": 0.443181818181818,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-n06-night-hleg-22-et",
+   "why": "Is_RE = 2 at hleg = 22",
+   "origin": "independent-reading",
+   "readings": {
+    "limits-of-the-night": "and"
+   },
+   "given": {
+    "Is_RE": "night",
+    "hleg": 22,
+    "Pnom_RE": 1385.0,
+    "f_aux_RE": 0.39,
+    "f_aux": 0.88,
+    "R_dim": 1,
+    "Q_fou_pac": 1995.264,
+    "Q_rest_pac": 1224.536,
+    "Q_cons_pac": 779.4
+   },
+   "expect": {
+    "Q_fou": 1995.264,
+    "Q_cons": 779.4,
+    "Q_rest": 1224.536,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 779.4
+   },
+   "intermediate": {
+    "Rat_faux": 0.443181818181818,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-n06-night-hleg-22-closed",
+   "why": "Is_RE = 2 at hleg = 22",
+   "origin": "independent-reading",
+   "readings": {
+    "hour-from-23-to-24": "yes"
+   },
+   "given": {
+    "Is_RE": "night",
+    "hleg": 22,
+    "Pnom_RE": 1385.0,
+    "f_aux_RE": 0.39,
+    "f_aux": 0.88,
+    "R_dim": 1,
+    "Q_fou_pac": 1995.264,
+    "Q_rest_pac": 1224.536,
+    "Q_cons_pac": 779.4
+   },
+   "expect": {
+    "Q_fou": 1995.264,
+    "Q_cons": 779.4,
+    "Q_rest": 1224.536,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 779.4
+   },
+   "intermediate": {
+    "Rat_faux": 0.443181818181818,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-n07-night-hleg-23-ou",
+   "why": "Is_RE = 2 at hleg = 23",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 23,
+    "Pnom_RE": 1385.0,
+    "f_aux_RE": 0.39,
+    "f_aux": 0.88,
+    "R_dim": 1,
+    "Q_fou_pac": 1995.264,
+    "Q_rest_pac": 1446.636,
+    "Q_cons_pac": 779.4
+   },
+   "expect": {
+    "Q_fou": 1995.264,
+    "Q_cons": 779.4,
+    "Q_rest": 1446.636,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 779.4
+   },
+   "intermediate": {
+    "Rat_faux": 0.443181818181818,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-n07-night-hleg-23-et",
+   "why": "Is_RE = 2 at hleg = 23",
+   "origin": "independent-reading",
+   "readings": {
+    "limits-of-the-night": "and"
+   },
+   "given": {
+    "Is_RE": "night",
+    "hleg": 23,
+    "Pnom_RE": 1385.0,
+    "f_aux_RE": 0.39,
+    "f_aux": 0.88,
+    "R_dim": 1,
+    "Q_fou_pac": 1995.264,
+    "Q_rest_pac": 1446.636,
+    "Q_cons_pac": 779.4
+   },
+   "expect": {
+    "Q_fou": 1995.264,
+    "Q_cons": 779.4,
+    "Q_rest": 1446.636,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 779.4
+   },
+   "intermediate": {
+    "Rat_faux": 0.443181818181818,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-n07-night-hleg-23-closed",
+   "why": "Is_RE = 2 at hleg = 23",
+   "origin": "independent-reading",
+   "readings": {
+    "hour-from-23-to-24": "yes"
+   },
+   "given": {
+    "Is_RE": "night",
+    "hleg": 23,
+    "Pnom_RE": 1385.0,
+    "f_aux_RE": 0.39,
+    "f_aux": 0.88,
+    "R_dim": 1,
+    "Q_fou_pac": 1995.264,
+    "Q_rest_pac": 1446.636,
+    "Q_cons_pac": 779.4
+   },
+   "expect": {
+    "Q_fou": 2636.38677272727,
+    "Q_cons": 1420.52277272727,
+    "Q_rest": 805.513227272727,
+    "Q_fou_RE": 641.122772727273,
+    "Q_cons_RE": 641.122772727273,
+    "Q_cef_3_50": 1420.52277272727
+   },
+   "intermediate": {
+    "Rat_faux": 0.443181818181818,
+    "Q_req_RE": 641.122772727273
+   }
+  },
+  {
+   "id": "reader-n08-night-hleg-24-ou",
+   "why": "Is_RE = 2 at hleg = 24 (only exists if hours are labelled 1 to 24; p. 31 asks < 24)",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 24,
+    "Pnom_RE": 1385.0,
+    "f_aux_RE": 0.39,
+    "f_aux": 0.88,
+    "R_dim": 1,
+    "Q_fou_pac": 1995.264,
+    "Q_rest_pac": 1660.136,
+    "Q_cons_pac": 779.4
+   },
+   "expect": {
+    "Q_fou": 2731.00609090909,
+    "Q_cons": 1515.14209090909,
+    "Q_rest": 924.393909090909,
+    "Q_fou_RE": 735.742090909091,
+    "Q_cons_RE": 735.742090909091,
+    "Q_cef_3_50": 1515.14209090909
+   },
+   "intermediate": {
+    "Rat_faux": 0.443181818181818,
+    "Q_req_RE": 735.742090909091
+   }
+  },
+  {
+   "id": "reader-n08-night-hleg-24-et",
+   "why": "Is_RE = 2 at hleg = 24 (only exists if hours are labelled 1 to 24; p. 31 asks < 24)",
+   "origin": "independent-reading",
+   "readings": {
+    "limits-of-the-night": "and"
+   },
+   "given": {
+    "Is_RE": "night",
+    "hleg": 24,
+    "Pnom_RE": 1385.0,
+    "f_aux_RE": 0.39,
+    "f_aux": 0.88,
+    "R_dim": 1,
+    "Q_fou_pac": 1995.264,
+    "Q_rest_pac": 1660.136,
+    "Q_cons_pac": 779.4
+   },
+   "expect": {
+    "Q_fou": 1995.264,
+    "Q_cons": 779.4,
+    "Q_rest": 1660.136,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 779.4
+   },
+   "intermediate": {
+    "Rat_faux": 0.443181818181818,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-n08-night-hleg-24-closed",
+   "why": "Is_RE = 2 at hleg = 24 (only exists if hours are labelled 1 to 24; p. 31 asks < 24)",
+   "origin": "independent-reading",
+   "readings": {
+    "hour-from-23-to-24": "yes"
+   },
+   "given": {
+    "Is_RE": "night",
+    "hleg": 24,
+    "Pnom_RE": 1385.0,
+    "f_aux_RE": 0.39,
+    "f_aux": 0.88,
+    "R_dim": 1,
+    "Q_fou_pac": 1995.264,
+    "Q_rest_pac": 1660.136,
+    "Q_cons_pac": 779.4
+   },
+   "expect": {
+    "Q_fou": 2731.00609090909,
+    "Q_cons": 1515.14209090909,
+    "Q_rest": 924.393909090909,
+    "Q_fou_RE": 735.742090909091,
+    "Q_cons_RE": 735.742090909091,
+    "Q_cef_3_50": 1515.14209090909
+   },
+   "intermediate": {
+    "Rat_faux": 0.443181818181818,
+    "Q_req_RE": 735.742090909091
+   }
+  },
+  {
+   "id": "reader-n09-night-limited-ou",
+   "why": "Is_RE = 2 at night, limited by its power",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3,
+    "Pnom_RE": 1175.0,
+    "f_aux_RE": 0.61,
+    "f_aux": 0.94,
+    "R_dim": 1,
+    "Q_fou_pac": 1733.446,
+    "Q_rest_pac": 6392.854,
+    "Q_cons_pac": 701.8
+   },
+   "expect": {
+    "Q_fou": 2908.446,
+    "Q_cons": 1876.8,
+    "Q_rest": 5217.854,
+    "Q_fou_RE": 1175.0,
+    "Q_cons_RE": 1175.0,
+    "Q_cef_3_50": 1876.8
+   },
+   "intermediate": {
+    "Rat_faux": 0.648936170212766,
+    "Q_req_RE": 4148.55419148936
+   }
+  },
+  {
+   "id": "reader-n09-night-limited-et",
+   "why": "Is_RE = 2 at night, limited by its power",
+   "origin": "independent-reading",
+   "readings": {
+    "limits-of-the-night": "and"
+   },
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3,
+    "Pnom_RE": 1175.0,
+    "f_aux_RE": 0.61,
+    "f_aux": 0.94,
+    "R_dim": 1,
+    "Q_fou_pac": 1733.446,
+    "Q_rest_pac": 6392.854,
+    "Q_cons_pac": 701.8
+   },
+   "expect": {
+    "Q_fou": 1733.446,
+    "Q_cons": 701.8,
+    "Q_rest": 6392.854,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 701.8
+   },
+   "intermediate": {
+    "Rat_faux": 0.648936170212766,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-r01-three-machines-limited-once",
+   "why": "Rdim = 3: does the element count once or three times",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 17,
+    "Pnom_RE": 1340.0,
+    "f_aux_RE": 0.47,
+    "f_aux": 0.83,
+    "R_dim": 3,
+    "Q_fou_pac": 6144.012,
+    "Q_rest_pac": 5729.588,
+    "Q_cons_pac": 2438.1
+   },
+   "expect": {
+    "Q_fou": 7484.012,
+    "Q_cons": 3778.1,
+    "Q_rest": 4389.588,
+    "Q_fou_RE": 1340.0,
+    "Q_cons_RE": 1340.0,
+    "Q_cef_3_50": 3778.1
+   },
+   "intermediate": {
+    "Rat_faux": 0.566265060240964,
+    "Q_req_RE": 3244.4654939759
+   }
+  },
+  {
+   "id": "reader-r01-three-machines-limited-per-machine",
+   "why": "Rdim = 3: does the element count once or three times",
+   "origin": "independent-reading",
+   "readings": {
+    "element-beside-several-machines": "one-for-each-machine"
+   },
+   "given": {
+    "Is_RE": "always",
+    "hleg": 17,
+    "Pnom_RE": 1340.0,
+    "f_aux_RE": 0.47,
+    "f_aux": 0.83,
+    "R_dim": 3,
+    "Q_fou_pac": 6144.012,
+    "Q_rest_pac": 5729.588,
+    "Q_cons_pac": 2438.1
+   },
+   "expect": {
+    "Q_fou": 9388.4774939759,
+    "Q_cons": 5682.5654939759,
+    "Q_rest": 2485.1225060241,
+    "Q_fou_RE": 3244.4654939759,
+    "Q_cons_RE": 3244.4654939759,
+    "Q_cef_3_50": 5682.5654939759
+   },
+   "intermediate": {
+    "Rat_faux": 0.566265060240964,
+    "Q_req_RE": 3244.4654939759
+   }
+  },
+  {
+   "id": "reader-r02-two-machines-free-once",
+   "why": "Rdim = 2, not limited: both readings agree",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 19,
+    "Pnom_RE": 1615.0,
+    "f_aux_RE": 0.33,
+    "f_aux": 0.77,
+    "R_dim": 2,
+    "Q_fou_pac": 4638.508,
+    "Q_rest_pac": 748.692,
+    "Q_cons_pac": 1743.8
+   },
+   "expect": {
+    "Q_fou": 4959.376,
+    "Q_cons": 2064.668,
+    "Q_rest": 427.824,
+    "Q_fou_RE": 320.868,
+    "Q_cons_RE": 320.868,
+    "Q_cef_3_50": 2064.668
+   },
+   "intermediate": {
+    "Rat_faux": 0.428571428571429,
+    "Q_req_RE": 320.868
+   }
+  },
+  {
+   "id": "reader-r02-two-machines-free-per-machine",
+   "why": "Rdim = 2, not limited: both readings agree",
+   "origin": "independent-reading",
+   "readings": {
+    "element-beside-several-machines": "one-for-each-machine"
+   },
+   "given": {
+    "Is_RE": "always",
+    "hleg": 19,
+    "Pnom_RE": 1615.0,
+    "f_aux_RE": 0.33,
+    "f_aux": 0.77,
+    "R_dim": 2,
+    "Q_fou_pac": 4638.508,
+    "Q_rest_pac": 748.692,
+    "Q_cons_pac": 1743.8
+   },
+   "expect": {
+    "Q_fou": 4959.376,
+    "Q_cons": 2064.668,
+    "Q_rest": 427.824,
+    "Q_fou_RE": 320.868,
+    "Q_cons_RE": 320.868,
+    "Q_cef_3_50": 2064.668
+   },
+   "intermediate": {
+    "Rat_faux": 0.428571428571429,
+    "Q_req_RE": 320.868
+   }
+  },
+  {
+   "id": "reader-r03-two-machines-part-load",
+   "why": "Rdim = 2, all covered by the pumps, on/off part load",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 1,
+    "Pnom_RE": 1290.0,
+    "f_aux_RE": 0.45,
+    "f_aux": 0.95,
+    "R_dim": 2,
+    "Q_fou_pac": 3127.4,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 1331.17215659725
+   },
+   "expect": {
+    "Q_fou": 3127.4,
+    "Q_cons": 1331.17215659725,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 1331.17215659725
+   },
+   "intermediate": {
+    "Rat_faux": 0.473684210526316,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-l01-stopped-by-source",
+   "why": "Lim = 1, source too cold",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 7,
+    "Pnom_RE": 1505.0,
+    "f_aux_RE": 0.41,
+    "f_aux": 0.89,
+    "R_dim": 1,
+    "Q_fou_pac": 0.0,
+    "Q_rest_pac": 2286.4,
+    "Q_cons_pac": 16.6
+   },
+   "expect": {
+    "Q_fou": 1053.28539325843,
+    "Q_cons": 1069.88539325843,
+    "Q_rest": 1233.11460674157,
+    "Q_fou_RE": 1053.28539325843,
+    "Q_cons_RE": 1053.28539325843,
+    "Q_cef_3_50": 1069.88539325843
+   },
+   "intermediate": {
+    "Rat_faux": 0.460674157303371,
+    "Q_req_RE": 1053.28539325843
+   }
+  },
+  {
+   "id": "reader-l02-stopped-by-water",
+   "why": "Lim = 1, tank too hot for the pump",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 13,
+    "Pnom_RE": 1505.0,
+    "f_aux_RE": 0.41,
+    "f_aux": 0.89,
+    "R_dim": 1,
+    "Q_fou_pac": 0.0,
+    "Q_rest_pac": 2286.4,
+    "Q_cons_pac": 16.6
+   },
+   "expect": {
+    "Q_fou": 1053.28539325843,
+    "Q_cons": 1069.88539325843,
+    "Q_rest": 1233.11460674157,
+    "Q_fou_RE": 1053.28539325843,
+    "Q_cons_RE": 1053.28539325843,
+    "Q_cef_3_50": 1069.88539325843
+   },
+   "intermediate": {
+    "Rat_faux": 0.460674157303371,
+    "Q_req_RE": 1053.28539325843
+   }
+  },
+  {
+   "id": "reader-l03-both-asked-one-met",
+   "why": "Lim = 2 with one limit passed only: runs. 1296 gives no equation here; Pfou_pc = Pfou_pc_brut assumed as for Lim = 0",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 6,
+    "Pnom_RE": 1505.0,
+    "f_aux_RE": 0.41,
+    "f_aux": 0.89,
+    "R_dim": 1,
+    "Q_fou_pac": 1335.302,
+    "Q_rest_pac": 951.098,
+    "Q_cons_pac": 688.3
+   },
+   "expect": {
+    "Q_fou": 1773.44826966292,
+    "Q_cons": 1126.44626966292,
+    "Q_rest": 512.951730337079,
+    "Q_fou_RE": 438.146269662921,
+    "Q_cons_RE": 438.146269662921,
+    "Q_cef_3_50": 1126.44626966292
+   },
+   "intermediate": {
+    "Rat_faux": 0.460674157303371,
+    "Q_req_RE": 438.146269662921
+   }
+  },
+  {
+   "id": "reader-l04-both-asked-both-met",
+   "why": "Lim = 2 with both passed: stopped",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 8,
+    "Pnom_RE": 1505.0,
+    "f_aux_RE": 0.41,
+    "f_aux": 0.89,
+    "R_dim": 1,
+    "Q_fou_pac": 0.0,
+    "Q_rest_pac": 2286.4,
+    "Q_cons_pac": 16.6
+   },
+   "expect": {
+    "Q_fou": 1053.28539325843,
+    "Q_cons": 1069.88539325843,
+    "Q_rest": 1233.11460674157,
+    "Q_fou_RE": 1053.28539325843,
+    "Q_cons_RE": 1053.28539325843,
+    "Q_cef_3_50": 1069.88539325843
+   },
+   "intermediate": {
+    "Rat_faux": 0.460674157303371,
+    "Q_req_RE": 1053.28539325843
+   }
+  },
+  {
+   "id": "reader-l05-exactly-at-limits",
+   "why": "Lim = 1 with both temperatures equal to their limits: strict tests, runs",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 10,
+    "Pnom_RE": 1505.0,
+    "f_aux_RE": 0.41,
+    "f_aux": 0.89,
+    "R_dim": 1,
+    "Q_fou_pac": 1335.302,
+    "Q_rest_pac": 951.098,
+    "Q_cons_pac": 688.3
+   },
+   "expect": {
+    "Q_fou": 1773.44826966292,
+    "Q_cons": 1126.44626966292,
+    "Q_rest": 512.951730337079,
+    "Q_fou_RE": 438.146269662921,
+    "Q_cons_RE": 438.146269662921,
+    "Q_cef_3_50": 1126.44626966292
+   },
+   "intermediate": {
+    "Rat_faux": 0.460674157303371,
+    "Q_req_RE": 438.146269662921
+   }
+  },
+  {
+   "id": "reader-l06-stopped-by-day-night-element-ou",
+   "why": "stopped, Is_RE = 2 by day: nothing is supplied",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 16,
+    "Pnom_RE": 1505.0,
+    "f_aux_RE": 0.41,
+    "f_aux": 0.89,
+    "R_dim": 1,
+    "Q_fou_pac": 0.0,
+    "Q_rest_pac": 2286.4,
+    "Q_cons_pac": 16.6
+   },
+   "expect": {
+    "Q_fou": 0.0,
+    "Q_cons": 16.6,
+    "Q_rest": 2286.4,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 16.6
+   },
+   "intermediate": {
+    "Rat_faux": 0.460674157303371,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-l06-stopped-by-day-night-element-et",
+   "why": "stopped, Is_RE = 2 by day: nothing is supplied",
+   "origin": "independent-reading",
+   "readings": {
+    "limits-of-the-night": "and"
+   },
+   "given": {
+    "Is_RE": "night",
+    "hleg": 16,
+    "Pnom_RE": 1505.0,
+    "f_aux_RE": 0.41,
+    "f_aux": 0.89,
+    "R_dim": 1,
+    "Q_fou_pac": 0.0,
+    "Q_rest_pac": 2286.4,
+    "Q_cons_pac": 16.6
+   },
+   "expect": {
+    "Q_fou": 0.0,
+    "Q_cons": 16.6,
+    "Q_rest": 2286.4,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 16.6
+   },
+   "intermediate": {
+    "Rat_faux": 0.460674157303371,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-l07-three-stopped-limited-once",
+   "why": "three stopped machines, element limited",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 21,
+    "Pnom_RE": 1505.0,
+    "f_aux_RE": 0.41,
+    "f_aux": 0.89,
+    "R_dim": 3,
+    "Q_fou_pac": 0.0,
+    "Q_rest_pac": 9644.9,
+    "Q_cons_pac": 49.8
+   },
+   "expect": {
+    "Q_fou": 1505.0,
+    "Q_cons": 1554.8,
+    "Q_rest": 8139.9,
+    "Q_fou_RE": 1505.0,
+    "Q_cons_RE": 1505.0,
+    "Q_cef_3_50": 1554.8
+   },
+   "intermediate": {
+    "Rat_faux": 0.460674157303371,
+    "Q_req_RE": 4443.15617977528
+   }
+  },
+  {
+   "id": "reader-l07-three-stopped-limited-per-machine",
+   "why": "three stopped machines, element limited",
+   "origin": "independent-reading",
+   "readings": {
+    "element-beside-several-machines": "one-for-each-machine"
+   },
+   "given": {
+    "Is_RE": "always",
+    "hleg": 21,
+    "Pnom_RE": 1505.0,
+    "f_aux_RE": 0.41,
+    "f_aux": 0.89,
+    "R_dim": 3,
+    "Q_fou_pac": 0.0,
+    "Q_rest_pac": 9644.9,
+    "Q_cons_pac": 49.8
+   },
+   "expect": {
+    "Q_fou": 4443.15617977528,
+    "Q_cons": 4492.95617977528,
+    "Q_rest": 5201.74382022472,
+    "Q_fou_RE": 4443.15617977528,
+    "Q_cons_RE": 4443.15617977528,
+    "Q_cef_3_50": 4492.95617977528
+   },
+   "intermediate": {
+    "Rat_faux": 0.460674157303371,
+    "Q_req_RE": 4443.15617977528
+   }
+  },
+  {
+   "id": "reader-t01-status-0-fig225",
+   "why": "Statut_Taux = 0 with a value typed",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 18,
+    "Pnom_RE": 1420.0,
+    "f_aux_RE": 0.36,
+    "f_aux": 0.82,
+    "R_dim": 1,
+    "Q_fou_pac": 1104.7,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 421.088976635819
+   },
+   "expect": {
+    "Q_fou": 1104.7,
+    "Q_cons": 421.088976635819,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 421.088976635819
+   },
+   "intermediate": {
+    "Rat_faux": 0.439024390243902,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-t01-status-0-p808",
+   "why": "Statut_Taux = 0 with a value typed",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 18,
+    "Pnom_RE": 1420.0,
+    "f_aux_RE": 0.36,
+    "f_aux": 0.82,
+    "R_dim": 1,
+    "Q_fou_pac": 1104.7,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 418.183468896145
+   },
+   "expect": {
+    "Q_fou": 1104.7,
+    "Q_cons": 418.183468896145,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 418.183468896145
+   },
+   "intermediate": {
+    "Rat_faux": 0.439024390243902,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-t02-status-1-justified",
+   "why": "Statut_Taux = 1",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 18,
+    "Pnom_RE": 1420.0,
+    "f_aux_RE": 0.36,
+    "f_aux": 0.82,
+    "R_dim": 1,
+    "Q_fou_pac": 1104.7,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 418.815301531598
+   },
+   "expect": {
+    "Q_fou": 1104.7,
+    "Q_cons": 418.815301531598,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 418.815301531598
+   },
+   "intermediate": {
+    "Rat_faux": 0.439024390243902,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-t02-status-1-table399",
+   "why": "Statut_Taux = 1",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 18,
+    "Pnom_RE": 1420.0,
+    "f_aux_RE": 0.36,
+    "f_aux": 0.82,
+    "R_dim": 1,
+    "Q_fou_pac": 1104.7,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 418.183468896145
+   },
+   "expect": {
+    "Q_fou": 1104.7,
+    "Q_cons": 418.183468896145,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 418.183468896145
+   },
+   "intermediate": {
+    "Rat_faux": 0.439024390243902,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-t03-status-2-fig225",
+   "why": "Statut_Taux = 2 (outside the range 0..1 of table 399)",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 18,
+    "Pnom_RE": 1420.0,
+    "f_aux_RE": 0.36,
+    "f_aux": 0.82,
+    "R_dim": 1,
+    "Q_fou_pac": 1104.7,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 418.183468896145
+   },
+   "expect": {
+    "Q_fou": 1104.7,
+    "Q_cons": 418.183468896145,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 418.183468896145
+   },
+   "intermediate": {
+    "Rat_faux": 0.439024390243902,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-t03-status-2-p808",
+   "why": "Statut_Taux = 2 (outside the range 0..1 of table 399)",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 18,
+    "Pnom_RE": 1420.0,
+    "f_aux_RE": 0.36,
+    "f_aux": 0.82,
+    "R_dim": 1,
+    "Q_fou_pac": 1104.7,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 421.088976635819
+   },
+   "expect": {
+    "Q_fou": 1104.7,
+    "Q_cons": 421.088976635819,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 421.088976635819
+   },
+   "intermediate": {
+    "Rat_faux": 0.439024390243902,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-t04-kw-converted",
+   "why": "3164: Pabs_pivot_ecs is in kW (p. 1684), result printed in W",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 18,
+    "Pnom_RE": 1420.0,
+    "f_aux_RE": 0.36,
+    "f_aux": 0.82,
+    "R_dim": 1,
+    "Q_fou_pac": 0.0,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 13.00541
+   },
+   "expect": {
+    "Q_fou": 0.0,
+    "Q_cons": 13.00541,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 13.00541
+   },
+   "intermediate": {
+    "Rat_faux": 0.439024390243902,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-t04-kw-literal",
+   "why": "3164: Pabs_pivot_ecs is in kW (p. 1684), result printed in W",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 18,
+    "Pnom_RE": 1420.0,
+    "f_aux_RE": 0.36,
+    "f_aux": 0.82,
+    "R_dim": 1,
+    "Q_fou_pac": 0.0,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 0.01300541
+   },
+   "expect": {
+    "Q_fou": 0.0,
+    "Q_cons": 0.01300541,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 0.01300541
+   },
+   "intermediate": {
+    "Rat_faux": 0.439024390243902,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-p01-default",
+   "why": "Statut_fonct_part = 0: LRcontmin = Ccp = 1 whatever is typed",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 20,
+    "Pnom_RE": 1560.0,
+    "f_aux_RE": 0.34,
+    "f_aux": 0.86,
+    "R_dim": 1,
+    "Q_fou_pac": 1987.3,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 717.942473681243
+   },
+   "expect": {
+    "Q_fou": 1987.3,
+    "Q_cons": 717.942473681243,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 717.942473681243
+   },
+   "intermediate": {
+    "Rat_faux": 0.395348837209302,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-p02-on-off",
+   "why": "declared, Fonc_compr = 2",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 20,
+    "Pnom_RE": 1560.0,
+    "f_aux_RE": 0.34,
+    "f_aux": 0.86,
+    "R_dim": 1,
+    "Q_fou_pac": 1406.8,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 517.267826784853
+   },
+   "expect": {
+    "Q_fou": 1406.8,
+    "Q_cons": 517.267826784853,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 517.267826784853
+   },
+   "intermediate": {
+    "Rat_faux": 0.395348837209302,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-p03-certified-continuous",
+   "why": "continuous, certified, LR above LRcontmin",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 20,
+    "Pnom_RE": 1560.0,
+    "f_aux_RE": 0.34,
+    "f_aux": 0.86,
+    "R_dim": 1,
+    "Q_fou_pac": 1987.3,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 642.693642930387
+   },
+   "expect": {
+    "Q_fou": 1987.3,
+    "Q_cons": 642.693642930387,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 642.693642930387
+   },
+   "intermediate": {
+    "Rat_faux": 0.395348837209302,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-p04-certified-cycling",
+   "why": "continuous, certified, LR below LRcontmin",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 20,
+    "Pnom_RE": 1560.0,
+    "f_aux_RE": 0.34,
+    "f_aux": 0.86,
+    "R_dim": 1,
+    "Q_fou_pac": 563.7,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 188.596870037615
+   },
+   "expect": {
+    "Q_fou": 563.7,
+    "Q_cons": 188.596870037615,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 188.596870037615
+   },
+   "intermediate": {
+    "Rat_faux": 0.395348837209302,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-p05-justified-continuous",
+   "why": "continuous, justified: +0.05 and x 0.9",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 20,
+    "Pnom_RE": 1560.0,
+    "f_aux_RE": 0.34,
+    "f_aux": 0.86,
+    "R_dim": 1,
+    "Q_fou_pac": 1987.3,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 689.56604780989
+   },
+   "expect": {
+    "Q_fou": 1987.3,
+    "Q_cons": 689.56604780989,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 689.56604780989
+   },
+   "intermediate": {
+    "Rat_faux": 0.395348837209302,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-p06-justified-cycling",
+   "why": "LR between the typed and the corrected LRcontmin",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 20,
+    "Pnom_RE": 1560.0,
+    "f_aux_RE": 0.34,
+    "f_aux": 0.86,
+    "R_dim": 1,
+    "Q_fou_pac": 989.2,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 349.219838362362
+   },
+   "expect": {
+    "Q_fou": 989.2,
+    "Q_cons": 349.219838362362,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 349.219838362362
+   },
+   "intermediate": {
+    "Rat_faux": 0.395348837209302,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-p07-continuous-default-cycling",
+   "why": "continuous, default 0.4 and 1",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 20,
+    "Pnom_RE": 1560.0,
+    "f_aux_RE": 0.34,
+    "f_aux": 0.86,
+    "R_dim": 1,
+    "Q_fou_pac": 1127.6,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 403.631284199422
+   },
+   "expect": {
+    "Q_fou": 1127.6,
+    "Q_cons": 403.631284199422,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 403.631284199422
+   },
+   "intermediate": {
+    "Rat_faux": 0.395348837209302,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-p08-continuous-overload",
+   "why": "continuous, LR = 1 and element",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 20,
+    "Pnom_RE": 1560.0,
+    "f_aux_RE": 0.34,
+    "f_aux": 0.86,
+    "R_dim": 1,
+    "Q_fou_pac": 3351.286,
+    "Q_rest_pac": 1067.014,
+    "Q_cons_pac": 1184.2
+   },
+   "expect": {
+    "Q_fou": 3773.12874418605,
+    "Q_cons": 1606.04274418605,
+    "Q_rest": 645.171255813954,
+    "Q_fou_RE": 421.842744186047,
+    "Q_cons_RE": 421.842744186047,
+    "Q_cef_3_50": 1606.04274418605
+   },
+   "intermediate": {
+    "Rat_faux": 0.395348837209302,
+    "Q_req_RE": 421.842744186047
+   }
+  },
+  {
+   "id": "reader-p09-justified-above-1-literal",
+   "why": "justified LRcontmin 0.97 becomes 1.02",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 20,
+    "Pnom_RE": 1560.0,
+    "f_aux_RE": 0.34,
+    "f_aux": 0.86,
+    "R_dim": 1,
+    "Q_fou_pac": 2874.9,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 1092.61716511648
+   },
+   "expect": {
+    "Q_fou": 2874.9,
+    "Q_cons": 1092.61716511648,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 1092.61716511648
+   },
+   "intermediate": {
+    "Rat_faux": 0.395348837209302,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-p09-justified-above-1-capped",
+   "why": "justified LRcontmin 0.97 becomes 1.02",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 20,
+    "Pnom_RE": 1560.0,
+    "f_aux_RE": 0.34,
+    "f_aux": 0.86,
+    "R_dim": 1,
+    "Q_fou_pac": 2874.9,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 1091.84459080054
+   },
+   "expect": {
+    "Q_fou": 2874.9,
+    "Q_cons": 1091.84459080054,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 1091.84459080054
+   },
+   "intermediate": {
+    "Rat_faux": 0.395348837209302,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-p10-error-message",
+   "why": "1282: error message (the results are given all the same)",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 20,
+    "Pnom_RE": 1560.0,
+    "f_aux_RE": 0.34,
+    "f_aux": 0.86,
+    "R_dim": 1,
+    "Q_fou_pac": 1376.2,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 362.210258527462
+   },
+   "expect": {
+    "Q_fou": 1376.2,
+    "Q_cons": 362.210258527462,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 362.210258527462
+   },
+   "intermediate": {
+    "Rat_faux": 0.395348837209302,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-d01-both-services-a",
+   "why": "heating season, water then heating, on/off, 3165",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 6,
+    "Pnom_RE": 1675.0,
+    "f_aux_RE": 0.38,
+    "f_aux": 0.81,
+    "R_dim": 1,
+    "Q_fou_pac": 1218.7,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 1493.6
+   },
+   "expect": {
+    "Q_fou": 1218.7,
+    "Q_cons": 1493.6,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 1493.6
+   },
+   "intermediate": {
+    "Rat_faux": 0.469135802469136,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-d01-both-services-b",
+   "why": "heating season, water then heating, on/off, 3165",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 6,
+    "Pnom_RE": 1675.0,
+    "f_aux_RE": 0.38,
+    "f_aux": 0.81,
+    "R_dim": 1,
+    "Q_fou_pac": 1218.7,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 499.467213114754
+   },
+   "expect": {
+    "Q_fou": 1218.7,
+    "Q_cons": 499.467213114754,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 499.467213114754
+   },
+   "intermediate": {
+    "Rat_faux": 0.469135802469136,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-d02-both-continuous-a",
+   "why": "the same with a certified continuous machine, light emitters, two machines",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 6,
+    "Pnom_RE": 1675.0,
+    "f_aux_RE": 0.38,
+    "f_aux": 0.81,
+    "R_dim": 2,
+    "Q_fou_pac": 1874.2,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 2987.2
+   },
+   "expect": {
+    "Q_fou": 1874.2,
+    "Q_cons": 2987.2,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 2987.2
+   },
+   "intermediate": {
+    "Rat_faux": 0.469135802469136,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-d02-both-continuous-b",
+   "why": "the same with a certified continuous machine, light emitters, two machines",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 6,
+    "Pnom_RE": 1675.0,
+    "f_aux_RE": 0.38,
+    "f_aux": 0.81,
+    "R_dim": 2,
+    "Q_fou_pac": 1874.2,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 768.114754098361
+   },
+   "expect": {
+    "Q_fou": 1874.2,
+    "Q_cons": 768.114754098361,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 768.114754098361
+   },
+   "intermediate": {
+    "Rat_faux": 0.469135802469136,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-d03-summer-literal",
+   "why": "iECS_seule true, part of the hour (1322); heating not called",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 13,
+    "Pnom_RE": 1675.0,
+    "f_aux_RE": 0.38,
+    "f_aux": 0.81,
+    "R_dim": 1,
+    "Q_fou_pac": 1532.6,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 1509.36138101803
+   },
+   "expect": {
+    "Q_fou": 1532.6,
+    "Q_cons": 1509.36138101803,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 1509.36138101803
+   },
+   "intermediate": {
+    "Rat_faux": 0.469135802469136,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-d03-summer-lr",
+   "why": "iECS_seule true, part of the hour (1322); heating not called",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 13,
+    "Pnom_RE": 1675.0,
+    "f_aux_RE": 0.38,
+    "f_aux": 0.81,
+    "R_dim": 1,
+    "Q_fou_pac": 1532.6,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 643.876135116387
+   },
+   "expect": {
+    "Q_fou": 1532.6,
+    "Q_cons": 643.876135116387,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 643.876135116387
+   },
+   "intermediate": {
+    "Rat_faux": 0.469135802469136,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-d04-full-hour",
+   "why": "water takes the whole hour: element works, Rpuis_dispo = 0, no heating",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 4,
+    "Pnom_RE": 1675.0,
+    "f_aux_RE": 0.38,
+    "f_aux": 0.81,
+    "R_dim": 1,
+    "Q_fou_pac": 3644.384,
+    "Q_rest_pac": 1591.716,
+    "Q_cons_pac": 1493.6
+   },
+   "expect": {
+    "Q_fou": 4391.11496296296,
+    "Q_cons": 2240.33096296296,
+    "Q_rest": 844.985037037037,
+    "Q_fou_RE": 746.730962962963,
+    "Q_cons_RE": 746.730962962963,
+    "Q_cef_3_50": 2240.33096296296
+   },
+   "intermediate": {
+    "Rat_faux": 0.469135802469136,
+    "Q_req_RE": 746.730962962963
+   }
+  },
+  {
+   "id": "reader-d05-stopped-for-water-runs",
+   "why": "the limit stops hot water only: Rfonctecs = 0, so 1293 leaves the whole hour to heating although hot water is not covered",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 22,
+    "Pnom_RE": 1675.0,
+    "f_aux_RE": 0.38,
+    "f_aux": 0.81,
+    "R_dim": 1,
+    "Q_fou_pac": 0.0,
+    "Q_rest_pac": 2107.8,
+    "Q_cons_pac": 0.0
+   },
+   "expect": {
+    "Q_fou": 988.844444444444,
+    "Q_cons": 988.844444444444,
+    "Q_rest": 1118.95555555556,
+    "Q_fou_RE": 988.844444444444,
+    "Q_cons_RE": 988.844444444444,
+    "Q_cef_3_50": 988.844444444444
+   },
+   "intermediate": {
+    "Rat_faux": 0.469135802469136,
+    "Q_req_RE": 988.844444444444
+   }
+  },
+  {
+   "id": "reader-d05-stopped-for-water-priority",
+   "why": "the limit stops hot water only: Rfonctecs = 0, so 1293 leaves the whole hour to heating although hot water is not covered. Consumption at zero load for heating is not stated in this reading: 0 taken",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 22,
+    "Pnom_RE": 1675.0,
+    "f_aux_RE": 0.38,
+    "f_aux": 0.81,
+    "R_dim": 1,
+    "Q_fou_pac": 0.0,
+    "Q_rest_pac": 2107.8,
+    "Q_cons_pac": 0.0
+   },
+   "expect": {
+    "Q_fou": 988.844444444444,
+    "Q_cons": 988.844444444444,
+    "Q_rest": 1118.95555555556,
+    "Q_fou_RE": 988.844444444444,
+    "Q_cons_RE": 988.844444444444,
+    "Q_cef_3_50": 988.844444444444
+   },
+   "intermediate": {
+    "Rat_faux": 0.469135802469136,
+    "Q_req_RE": 988.844444444444
+   }
+  },
+  {
+   "id": "reader-d06-water-no-heating-literal",
+   "why": "heating season without heating need: 1325",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 6,
+    "Pnom_RE": 1675.0,
+    "f_aux_RE": 0.38,
+    "f_aux": 0.81,
+    "R_dim": 1,
+    "Q_fou_pac": 1741.3,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 1493.6
+   },
+   "expect": {
+    "Q_fou": 1741.3,
+    "Q_cons": 1493.6,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 1493.6
+   },
+   "intermediate": {
+    "Rat_faux": 0.469135802469136,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "reader-d06-water-no-heating-lr",
+   "why": "heating season without heating need: 1325",
+   "origin": "independent-reading",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 6,
+    "Pnom_RE": 1675.0,
+    "f_aux_RE": 0.38,
+    "f_aux": 0.81,
+    "R_dim": 1,
+    "Q_fou_pac": 1741.3,
+    "Q_rest_pac": 0.0,
+    "Q_cons_pac": 713.647540983607
+   },
+   "expect": {
+    "Q_fou": 1741.3,
+    "Q_cons": 713.647540983607,
+    "Q_rest": 0.0,
+    "Q_fou_RE": 0.0,
+    "Q_cons_RE": 0.0,
+    "Q_cef_3_50": 713.647540983607
+   },
+   "intermediate": {
+    "Rat_faux": 0.469135802469136,
+    "Q_req_RE": 0.0
+   }
+  },
+  {
+   "id": "cold-night",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": {
+    "Q_fou": 2118,
+    "Q_cons": 1180.5,
+    "Q_rest": 312,
+    "Q_fou_RE": 468,
+    "Q_cons_RE": 468,
+    "Q_cef_3_50": 1180.5
+   },
+   "intermediate": {
+    "f_RE": 1,
+    "Rat_faux": 0.6,
+    "Q_req_RE": 468,
+    "P_RE": 1500
+   }
+  },
+  {
+   "id": "element-too-weak",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3,
+    "Pnom_RE": 300,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": {
+    "Q_fou": 1950,
+    "Q_cons": 1012.5,
+    "Q_rest": 480,
+    "Q_fou_RE": 300,
+    "Q_cons_RE": 300,
+    "Q_cef_3_50": 1012.5
+   },
+   "intermediate": {
+    "f_RE": 1,
+    "Rat_faux": 0.6,
+    "Q_req_RE": 468,
+    "P_RE": 300
+   }
+  },
+  {
+   "id": "element-exactly-strong-enough",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3,
+    "Pnom_RE": 468,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": {
+    "Q_fou": 2118,
+    "Q_cons": 1180.5,
+    "Q_rest": 312,
+    "Q_fou_RE": 468,
+    "Q_cons_RE": 468,
+    "Q_cef_3_50": 1180.5
+   },
+   "intermediate": {
+    "f_RE": 1,
+    "Rat_faux": 0.6,
+    "Q_req_RE": 468,
+    "P_RE": 468
+   }
+  },
+  {
+   "id": "heat-pump-stopped-by-the-cold",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 0,
+    "Q_rest_pac": 2430,
+    "Q_cons_pac": 28
+   },
+   "expect": {
+    "Q_fou": 1458,
+    "Q_cons": 1486,
+    "Q_rest": 972,
+    "Q_fou_RE": 1458,
+    "Q_cons_RE": 1458,
+    "Q_cef_3_50": 1486
+   },
+   "intermediate": {
+    "f_RE": 1,
+    "Rat_faux": 0.6,
+    "Q_req_RE": 1458,
+    "P_RE": 1500
+   }
+  },
+  {
+   "id": "nothing-missing",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 2430,
+    "Q_rest_pac": 0,
+    "Q_cons_pac": 712.5
+   },
+   "expect": {
+    "Q_fou": 2430,
+    "Q_cons": 712.5,
+    "Q_rest": 0,
+    "Q_fou_RE": 0,
+    "Q_cons_RE": 0,
+    "Q_cef_3_50": 712.5
+   },
+   "intermediate": {
+    "f_RE": 1,
+    "Rat_faux": 0.6,
+    "Q_req_RE": 0,
+    "P_RE": 1500
+   }
+  },
+  {
+   "id": "no-element",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "none",
+    "hleg": 3,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": {
+    "Q_fou": 1650,
+    "Q_cons": 712.5,
+    "Q_rest": 780,
+    "Q_fou_RE": 0,
+    "Q_cons_RE": 0,
+    "Q_cef_3_50": 712.5
+   },
+   "intermediate": {
+    "f_RE": 0,
+    "Rat_faux": 0.6,
+    "Q_req_RE": 0,
+    "P_RE": 1500
+   }
+  },
+  {
+   "id": "no-element-and-no-data-of-one",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "none",
+    "hleg": 3,
+    "Pnom_RE": 0,
+    "f_aux_RE": 0,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": {
+    "Q_fou": 1650,
+    "Q_cons": 712.5,
+    "Q_rest": 780,
+    "Q_fou_RE": 0,
+    "Q_cons_RE": 0,
+    "Q_cef_3_50": 712.5
+   },
+   "intermediate": {
+    "f_RE": 0,
+    "Rat_faux": 0,
+    "Q_req_RE": 0,
+    "P_RE": 0
+   }
+  },
+  {
+   "id": "by-day-with-an-element-for-the-night",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 14,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": {
+    "Q_fou": 1650,
+    "Q_cons": 712.5,
+    "Q_rest": 780,
+    "Q_fou_RE": 0,
+    "Q_cons_RE": 0,
+    "Q_cef_3_50": 712.5
+   },
+   "intermediate": {
+    "f_RE": 0,
+    "Rat_faux": 0.6,
+    "Q_req_RE": 0,
+    "P_RE": 1500
+   }
+  },
+  {
+   "id": "by-day-with-an-element-for-all-hours",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "always",
+    "hleg": 14,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": {
+    "Q_fou": 2118,
+    "Q_cons": 1180.5,
+    "Q_rest": 312,
+    "Q_fou_RE": 468,
+    "Q_cons_RE": 468,
+    "Q_cef_3_50": 1180.5
+   },
+   "intermediate": {
+    "f_RE": 1,
+    "Rat_faux": 0.6,
+    "Q_req_RE": 468,
+    "P_RE": 1500
+   }
+  },
+  {
+   "id": "night-only-at-0-h",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 0,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": {
+    "Q_fou": 2118,
+    "Q_cons": 1180.5,
+    "Q_rest": 312,
+    "Q_fou_RE": 468,
+    "Q_cons_RE": 468,
+    "Q_cef_3_50": 1180.5
+   },
+   "intermediate": {
+    "f_RE": 1,
+    "Rat_faux": 0.6,
+    "Q_req_RE": 468,
+    "P_RE": 1500
+   }
+  },
+  {
+   "id": "night-only-at-4-h",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 4,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": {
+    "Q_fou": 2118,
+    "Q_cons": 1180.5,
+    "Q_rest": 312,
+    "Q_fou_RE": 468,
+    "Q_cons_RE": 468,
+    "Q_cef_3_50": 1180.5
+   },
+   "intermediate": {
+    "f_RE": 1,
+    "Rat_faux": 0.6,
+    "Q_req_RE": 468,
+    "P_RE": 1500
+   }
+  },
+  {
+   "id": "night-only-at-5-h",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 5,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": {
+    "Q_fou": 1650,
+    "Q_cons": 712.5,
+    "Q_rest": 780,
+    "Q_fou_RE": 0,
+    "Q_cons_RE": 0,
+    "Q_cef_3_50": 712.5
+   },
+   "intermediate": {
+    "f_RE": 0,
+    "Rat_faux": 0.6,
+    "Q_req_RE": 0,
+    "P_RE": 1500
+   }
+  },
+  {
+   "id": "night-only-at-22-h",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 22,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": {
+    "Q_fou": 1650,
+    "Q_cons": 712.5,
+    "Q_rest": 780,
+    "Q_fou_RE": 0,
+    "Q_cons_RE": 0,
+    "Q_cef_3_50": 712.5
+   },
+   "intermediate": {
+    "f_RE": 0,
+    "Rat_faux": 0.6,
+    "Q_req_RE": 0,
+    "P_RE": 1500
+   }
+  },
+  {
+   "id": "night-only-at-23-h",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 23,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": {
+    "Q_fou": 1650,
+    "Q_cons": 712.5,
+    "Q_rest": 780,
+    "Q_fou_RE": 0,
+    "Q_cons_RE": 0,
+    "Q_cef_3_50": 712.5
+   },
+   "intermediate": {
+    "f_RE": 0,
+    "Rat_faux": 0.6,
+    "Q_req_RE": 0,
+    "P_RE": 1500
+   }
+  },
+  {
+   "id": "night-only-at-24-h",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 24,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": {
+    "Q_fou": 2118,
+    "Q_cons": 1180.5,
+    "Q_rest": 312,
+    "Q_fou_RE": 468,
+    "Q_cons_RE": 468,
+    "Q_cef_3_50": 1180.5
+   },
+   "intermediate": {
+    "f_RE": 1,
+    "Rat_faux": 0.6,
+    "Q_req_RE": 468,
+    "P_RE": 1500
+   }
+  },
+  {
+   "id": "both-warm-the-same-water",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.5,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": {
+    "Q_fou": 2430,
+    "Q_cons": 1492.5,
+    "Q_rest": 0,
+    "Q_fou_RE": 780,
+    "Q_cons_RE": 780,
+    "Q_cef_3_50": 1492.5
+   },
+   "intermediate": {
+    "f_RE": 1,
+    "Rat_faux": 1,
+    "Q_req_RE": 780,
+    "P_RE": 1500
+   }
+  },
+  {
+   "id": "whole-tank-for-the-heat-pump",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.35,
+    "f_aux": 1,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": {
+    "Q_fou": 1923,
+    "Q_cons": 985.5,
+    "Q_rest": 507,
+    "Q_fou_RE": 273,
+    "Q_cons_RE": 273,
+    "Q_cef_3_50": 985.5
+   },
+   "intermediate": {
+    "f_RE": 1,
+    "Rat_faux": 0.35,
+    "Q_req_RE": 273,
+    "P_RE": 1500
+   }
+  },
+  {
+   "id": "element-that-warms-nothing",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": {
+    "Q_fou": 1650,
+    "Q_cons": 712.5,
+    "Q_rest": 780,
+    "Q_fou_RE": 0,
+    "Q_cons_RE": 0,
+    "Q_cef_3_50": 712.5
+   },
+   "intermediate": {
+    "f_RE": 1,
+    "Rat_faux": 0,
+    "Q_req_RE": 0,
+    "P_RE": 1500
+   }
+  },
+  {
+   "id": "element-without-power",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3,
+    "Pnom_RE": 0,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": {
+    "Q_fou": 1650,
+    "Q_cons": 712.5,
+    "Q_rest": 780,
+    "Q_fou_RE": 0,
+    "Q_cons_RE": 0,
+    "Q_cef_3_50": 712.5
+   },
+   "intermediate": {
+    "f_RE": 1,
+    "Rat_faux": 0.6,
+    "Q_req_RE": 468,
+    "P_RE": 0
+   }
+  },
+  {
+   "id": "two-heat-pumps-and-a-weak-element",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3,
+    "Pnom_RE": 300,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 2,
+    "Q_fou_pac": 3300,
+    "Q_rest_pac": 1900,
+    "Q_cons_pac": 1425
+   },
+   "expect": {
+    "Q_fou": 3600,
+    "Q_cons": 1725,
+    "Q_rest": 1600,
+    "Q_fou_RE": 300,
+    "Q_cons_RE": 300,
+    "Q_cef_3_50": 1725
+   },
+   "intermediate": {
+    "f_RE": 1,
+    "Rat_faux": 0.6,
+    "Q_req_RE": 1140,
+    "P_RE": 300
+   }
+  },
+  {
+   "id": "heat-pump-without-any-power-at-rest",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 0,
+    "Q_rest_pac": 2430,
+    "Q_cons_pac": 0
+   },
+   "expect": {
+    "Q_fou": 1458,
+    "Q_cons": 1458,
+    "Q_rest": 972,
+    "Q_fou_RE": 1458,
+    "Q_cons_RE": 1458,
+    "Q_cef_3_50": 1458
+   },
+   "intermediate": {
+    "f_RE": 1,
+    "Rat_faux": 0.6,
+    "Q_req_RE": 1458,
+    "P_RE": 1500
+   }
+  },
+  {
+   "id": "refused-element-larger-than-the-heat-pump",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.6,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-heat-pump-that-warms-nothing",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0,
+    "f_aux": 0,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-more-than-the-whole-tank",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.3,
+    "f_aux": 1.1,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-share",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3,
+    "Pnom_RE": 1500,
+    "f_aux_RE": -0.1,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-power",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3,
+    "Pnom_RE": -1,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-an-hour",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3.5,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-hour-25",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 25,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-hour-before-midnight",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": -1,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-machine",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 0,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-machine",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1.5,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-heat",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": -1,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": 712.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-rest",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": -1,
+    "Q_cons_pac": 712.5
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-electricity",
+   "origin": "evaluator",
+   "given": {
+    "Is_RE": "night",
+    "hleg": 3,
+    "Pnom_RE": 1500,
+    "f_aux_RE": 0.3,
+    "f_aux": 0.5,
+    "R_dim": 1,
+    "Q_fou_pac": 1650,
+    "Q_rest_pac": 780,
+    "Q_cons_pac": -1
+   },
+   "expect": "refused"
+  }
+ ]
+}

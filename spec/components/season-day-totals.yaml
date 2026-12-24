@@ -206,6 +206,28 @@ readings:
     because: Every equation says 9 h, and so do the sentences on pp. 86, 88, 91 and 92. The table and the introduction have the same words as in 2012, when the day started at midnight.
     in_2012: Pages 79, 80 and 84 to 91 use whole days and a test at the first step of the day.
     status: The equations.
+  need-of-a-group-without-cooling:
+    kind: gap
+    question: Which cooling need ends the cooling season that a group without cooling is given for its fans and its ventilation?
+    where: Eqs. 85, 86 and 90, pp. 92 and 93, with pp. 90, 363, 466 and 993 and Eq. 807, p. 523
+    options:
+      its-own:
+        says: Its own need, which is 0. The season then always ends on day 246, 3 September.
+      as-if-cooled:
+        says: The need that it would have with cooling. Run the group once more beside the real calculation, with i_clim = 1, and pass that need.
+        effect: elsewhere
+        in: caller
+    chosen: its-own
+    because: >
+      The components ceiling-fans, extra-ventilation and season-of-a-network find this season with the rules for a cooled group. Page 92 names the need of the hour in Th-C, that at the generators, and it is 0 for a group without cooling. Eq. 90 can be calculated with it, and gives a season that starts by the weather and ends on a fixed day.
+      No page describes a second calculation of an imagined cooling system. Against it, the start of the season is found as if the group were cooled, so its end could be too. With 0 the last test says nothing about the weather, and the fans of a house in the south stand still in a hot September.
+      It touches only homes without cooling that have ceiling fans, extra ventilation tied to the season or passive cooling of the fresh air. Two judges who saw only the pages chose this apart from each other, 66 and 65 % sure. The input decides, so no formula changes.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: as-if-cooled
+      against: 'The season of a home without cooling starts as if the home had cooling (pp. 90 and 363). It would be consistent to end it with the need of that same imagined home. With a need of 0 a hot September never counts.'
 
 domain:
   - { require: count(hour) >= 23 and count(hour) <= 25, because: 'a day in legal time has 24 hours, 23 or 25 when the clock changes (p. 31)' }

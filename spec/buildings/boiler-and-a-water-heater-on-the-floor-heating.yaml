@@ -1,0 +1,139 @@
+title: A gas boiler with a floor heating, and a heat pump water heater on its return
+about: 'One home of one group. A gas boiler heats the rooms through a floor heating, without a tank. A small heat pump takes heat from the water that comes back from the floor and warms a storage tank for hot water (sheet 16.12). It makes nothing else, and the tank has no other heater. Nothing cools the home.'
+
+things:
+  building:
+    is: 'the home as a whole, with the weather and the calendar'
+    words: [one-group, not-in-the-homes, one-network]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, energy-use-of-a-zone-or-building: all, own-electricity-of-a-building: all, cep-of-a-building: all }
+  group:
+    is: 'the rooms with their floor heating, and the taps'
+    part_of: building
+    with: [boiler-generation, water-generation]
+    words: []
+    runs: { running-season-of-a-group: all, equivalent-emitter-of-a-group: all, restart-of-heating: all, heating-and-cooling-need: all, hot-water-needs: all, recovered-losses: all, temperatures-of-the-heating-pipes: all, losses-of-the-heating-pipes: all, pipes-between-groups: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all }
+  boiler-generation:
+    is: 'the generation for the rooms'
+    part_of: building
+    words: [heats-rooms, heater-without-a-tank, not-in-a-cascade]
+    runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: [heating], temperature-of-a-generation: all, generation-totals: all }
+  boiler:
+    is: 'the gas boiler, for the rooms only'
+    part_of: boiler-generation
+    words: [heats-rooms, heater-without-a-tank, not-in-a-cascade]
+    runs: { combustion-boiler: all, boiler-performance: all }
+  water-generation:
+    is: 'the generation for hot water, entered as inside the heated volume'
+    part_of: building
+    words: [makes-hot-water, not-in-a-cascade]
+    runs: { air-around-the-generation: all, generation-control: [hot-water], temperature-of-a-generation: all, generation-totals: all }
+  tank:
+    is: 'the storage tank for hot water'
+    part_of: water-generation
+    words: [makes-hot-water, hot-water-only, four-equal-zones, not-on-a-shared-solar-loop, not-behind-a-central-solar-tank, not-in-a-cascade]
+    runs: { setpoint-of-a-tank: all, tank-losses: all, passes-of-a-tank: all, tank-draw: [draw-1, draw-2, draw-3, draw-4], tank-zones: [draw-1, draw-2, draw-3, draw-4, heating], tank-thermostat: all, tank-totals: all }
+  pump:
+    is: 'the heat pump of sheet 16.12, the only heater of the tank'
+    part_of: tank
+    words: [makes-hot-water, main-heater, heat-pump-without-limits, not-in-a-cascade, on-the-return-of-the-heating]
+    runs: { water-heater-on-heating-water-source: all, ground-temperature-of-the-month: all, water-heater-on-heating-water-performance-table: all, water-heater-on-heating-water-part-load-data: all, heat-pump-at-full-load: [hot-water], heat-pump-in-an-hour: [hot-water], water-heater-on-heating-water-effect-on-the-rooms: all, exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], yearly-efficiency-of-a-heater: all }
+
+expected:
+  - {input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [combustion-boiler@boiler.Q_cef_1_engen, generation-totals@boiler-generation.Q_cef_gen_1_50, generation-totals@water-generation.Q_cef_gen_3_50], zero: [tank-totals@tank.Q_cef_3_engen, combustion-boiler@boiler.Q_cef_3_engen, tank-totals@tank.Q_cef_1_engen, generation-totals@boiler-generation.Q_cef_gen_2_50, generation-totals@boiler-generation.Q_cef_gen_3_50, generation-totals@water-generation.Q_cef_gen_1_50, generation-totals@water-generation.Q_cef_gen_2_50], page: 1390, because: 'Eq. 2500 sums the matrices of all generations of the group, for every use and energy (matrix: Eq. 1056-1057, p. 688); the only fuel is the gas of the boiler, and the electricity of the heat pump is already in the total of its generation'}
+  - {input: own-electricity-of-a-building@building.W_elec_cons, from: [energy-use-of-a-zone-or-building@building.W_elec_cons_ch, energy-use-of-a-zone-or-building@building.W_elec_cons_ecs, energy-use-of-a-zone-or-building@building.W_elec_cons_ecl, energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist], zero: [energy-use-of-a-zone-or-building@building.W_elec_cons_fr, energy-use-of-a-zone-or-building@building.W_elec_cons_depl], page: 1394, because: 'Eq. 2535 takes the electricity of each use, the uses of Eq. 2518 (p. 1392); W_elec_hors_mobilier is their sum and would count them twice; one home has no cooling and no lift'}
+  - {input: own-electricity-of-a-building@building.W_elec_tous_usages_autre, from: nothing, page: 1393, because: 'Eq. 2525 shares the panels of the plot among the buildings of the project, and here there is only one building'}
+  - {input: cep-of-a-building@building.Q_imp, from: [energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz, own-electricity-of-a-building@building.W_elec_IMP], zero: [energy-use-of-a-zone-or-building@building.Q_cef_ch_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ch_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ch_bois, energy-use-of-a-zone-or-building@building.Q_cef_ch_reseau, energy-use-of-a-zone-or-building@building.Q_cef_fr_gaz, energy-use-of-a-zone-or-building@building.Q_cef_fr_fioul, energy-use-of-a-zone-or-building@building.Q_cef_fr_charbon, energy-use-of-a-zone-or-building@building.Q_cef_fr_bois, energy-use-of-a-zone-or-building@building.Q_cef_fr_reseau, energy-use-of-a-zone-or-building@building.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ecs_bois, energy-use-of-a-zone-or-building@building.Q_cef_ecs_reseau], page: 1373, because: 'Eq. 2430 takes heating, cooling and hot water without their electricity, Eq. 2431 takes the imported electricity of every use; the only fuel here is gas for heating'}
+  - {input: recovered-losses@group.phi_dec_vc_sto, from: nothing, page: 1338, because: 'only tanks of a shared production with decentralised backups (CESCI, PCAD) are decentralised; this tank belongs to a generation and its losses go through phi_vc_tot'}
+  - {input: recovered-losses@group.phi_dec_vc_gnr, from: nothing, page: 1338, because: 'only backup heaters in decentralised tanks (CESCI, PCAD) count here; the heat pump goes through the tank and its generation'}
+  - {input: recovered-losses@group.phi_vc_tot, from: [generation-totals@boiler-generation.phi_vc_tot, generation-totals@water-generation.phi_vc_tot], page: 1339, because: 'Eq. 2362 sums the total of every generation that serves the group; that of the hot water holds the negative heat of the water heater (Eq. 2977, p. 1605)'}
+  - {input: pipes-between-groups@group.Q_sys_ch_ds, from: [losses-of-the-heating-pipes@group.Q_sys_ch_ds], page: 593, because: the network between groups sums the demands with losses of the pipes of the groups it serves; sheet 16.12 adds no demand to the heating network}
+  - {input: heating-and-cooling-need@group.Aut_ch_pro, from: [running-season-of-a-group@group.Aut_ch_eff], page: 524, because: 'Eq. 809: when energy use is calculated, the seasons are the effective ones of the group, Aut_ch,eff(j)'}
+  - {input: heating-and-cooling-need@group.Aut_fr_pro, from: nothing, zero: [running-season-of-a-group@group.Aut_fr_eff], page: 554, because: 'its source would be Aut_fr,eff (p. 506), which stays 0 because no generation cools the group (Eq. 839-840)'}
+  - {input: generation-control@boiler-generation/heating.Q_sys, from: [pipes-between-groups@group.Q_sys_ch], page: 668, because: 'Eq. 993 sums Qsys_ch of the networks between groups; the heat taken by the water heater is not added, it acts only through the heat to the rooms (p. 1605)'}
+  - {input: generation-control@boiler-generation/heating.Q_fou_1, from: [combustion-boiler@boiler.Q_fou_ch], page: 677, because: 'Eq. 1028: what is carried over is the demand less the heating heat given by the heaters, of the hour before'}
+  - {input: generation-control@boiler-generation/heating.id_encl, from: without-effect, page: 677, because: 'the call for heating depends on the heating season Aut_ch only, not on the days with hot water'}
+  - {input: temperature-of-a-generation@boiler-generation.Q_req_tot_ar_ch, from: [generation-control@boiler-generation/heating.Q_req_tot_ar], page: 673, because: 'Eq. 1014 gives the demand with what was carried over, for the heating run'}
+  - {input: generation-totals@boiler-generation.Q_cef_1_50, from: [combustion-boiler@boiler.Q_cef_1_50], page: 688, because: 'Eq. 1056 sums the matrices of the heaters of this generation, here the boiler alone'}
+  - {input: generation-totals@boiler-generation.Q_cef_2_50, from: nothing, page: 688, because: 'Eq. 1056: no machine of this generation cools'}
+  - {input: generation-totals@boiler-generation.Q_cef_3_50, from: nothing, zero: [combustion-boiler@boiler.Q_cef_3_50], page: 688, because: 'Eq. 1056: the boiler serves the rooms only and is never called for hot water, so its hot water electricity (Eq. 1117) is 0'}
+  - {input: generation-totals@boiler-generation.W_rechauffe, from: nothing, page: 688, because: 'Eq. 1057 sums over the hot water networks of this generation, and it has none'}
+  - {input: generation-totals@boiler-generation.phi_vc, from: [combustion-boiler@boiler.phi_vc], page: 688, because: Eq. 1058 sums the losses of the heaters of this generation; the water heater belongs to the other one}
+  - {input: generation-totals@boiler-generation.phi_vc_sto, from: nothing, page: 688, because: 'Eq. 1058 sums over the tanks of this generation, and it has none'}
+  - {input: generation-totals@boiler-generation.id_relance_ch, from: [temperature-of-a-generation@boiler-generation.id_relance_ch], page: 670, because: 'Eq. 1005: the restart of at least one heating network, used in Eq. 1059 (p. 688)'}
+  - {input: combustion-boiler@boiler.Q_req_ecs, from: nothing, page: 674, because: 'the boiler makes heating only, so it is not among the hot water heaters that receive a demand'}
+  - {input: combustion-boiler@boiler.Q_req_ch, from: [generation-control@boiler-generation/heating.Q_req], page: 677, because: 'Eq. 1026: the only heater receives the whole demand with what was carried over'}
+  - { input: combustion-boiler@boiler.id_encl, from: without-effect, page: 670, because: 'the boiler heats the rooms only, and this indicator is for hot water (Eq. 1007)' }
+  - {input: combustion-boiler@boiler.theta_aval_ecs, from: without-effect, page: 704, because: 'it enters only the hot water part of the boiler (Eq. 1080-1098), which gives nothing here, so Rfonct,ecs is 0'}
+  - {input: combustion-boiler@boiler.theta_aval_ch, from: [temperature-of-a-generation@boiler-generation.theta_aval_ch], page: 672, because: 'Eq. 1010 gives the working temperature for heating, common to the heaters of the generation'}
+  - {input: combustion-boiler@boiler.theta_amb, from: [air-around-the-generation@boiler-generation.theta_amb], page: 670, because: the temperature around the generation serves the losses of the combustion heaters}
+  - {input: generation-control@water-generation/hot-water.Q_sys, from: [hot-water-pipes-between-groups@group.Q_w_prim_e], page: 668, because: 'Eq. 995 sums the hot water demand of the networks between groups; the share for the loop is already inside it (Eq. 1752, p. 1081)'}
+  - {input: generation-control@water-generation/hot-water.Q_fou_1, from: [tank-totals@tank.Q_fou_ECS], page: 1159, because: 'the tank answers the demand of the generation, and what it gave is Eq. 1954, not the heat that the pump put in; the rest is carried over (Eq. 1016, p. 673)'}
+  - {input: generation-control@water-generation/hot-water.id_encl, from: [hot-water-pipes-between-groups@group.id_encl], page: 670, because: 'Eq. 1007: the maximum over the hot water networks of the generation'}
+  - {input: temperature-of-a-generation@water-generation.Q_req_tot_ar_ch, from: nothing, page: 673, because: 'Eq. 1014: this generation has no heating network, so no heating demand'}
+  - {input: generation-totals@water-generation.Q_cef_1_50, from: nothing, zero: [tank-totals@tank.Q_cef_1_50], page: 1163, because: 'the tank serves hot water only (Id_fousto = 3), so Eq. 1960 and its note 2 put everything on hot water'}
+  - {input: generation-totals@water-generation.Q_cef_2_50, from: nothing, page: 688, because: 'Eq. 1056: no machine of this generation cools'}
+  - {input: generation-totals@water-generation.Q_cef_3_50, from: [tank-totals@tank.Q_cef_3_50], page: 1163, because: 'the matrix of the tank (Eq. 1960) replaces that of its heater, so the hot water electricity of the pump is not added again'}
+  - {input: generation-totals@water-generation.W_rechauffe, from: [hot-water-pipes-between-groups@group.W_rechauffe], page: 688, because: 'Eq. 1057 adds the loop heater of the hot water networks (Eq. 1746, p. 1080; 0 if there is no such heater)'}
+  - {input: generation-totals@water-generation.phi_vc, from: [tank-totals@tank.phi_vc_gnr], page: 1163, because: 'Eq. 1962 gives the losses of the heaters of the tanks, which hold the heat of the water heater already; taking the pump too would count it twice'}
+  - {input: generation-totals@water-generation.phi_vc_sto, from: [tank-totals@tank.phi_vc_sto], page: 1163, because: 'Eq. 1961 gives the losses of the tanks inside the heated volume, the second sum of Eq. 1058'}
+  - {input: generation-totals@water-generation.id_relance_ch, from: nothing, zero: [temperature-of-a-generation@water-generation.id_relance_ch], page: 670, because: 'Eq. 1005 is a maximum over the heating networks of this generation, and it has none'}
+  - {input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.Q_req_ECS, from: [generation-control@water-generation/hot-water.Q_req], page: 1159, because: 'Qreq,ECS is given by the control of the generation (Eq. 1952; p. 1155)'}
+  - {input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.Q_req_CH, from: nothing, page: 1160, because: 'the second step (Eq. 1956) is for heating from the tank, and this tank makes hot water only'}
+  - {input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.theta_entrant, from: [hot-water-pipes-between-groups@group.theta_entrant_prim_e], page: 1159, because: 'Eq. 1951: the mean of cold water and return water by their flows, or cold water without a loop'}
+  - {input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.theta_depart_aval_ECS, from: [hot-water-pipes-between-groups@group.theta_depart_prim_e], page: 1105, because: 'Eq. 1791 takes the departure temperature of the hot water distribution, Eq. 1740 or 1762 (pp. 1079, 1085)'}
+  - {input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.V_z, from: [passes-of-a-tank@tank.V_z_min], page: 1159, because: 'the volume drawn in a pass cannot exceed the smallest zone volume Vz,min'}
+  - {input: tank-losses@tank.theta_amb, from: [air-around-the-generation@water-generation.theta_amb], page: 1087, because: the air around the tank is determined at the level of the generation that holds it (Eq. 1770; p. 670)}
+  - {input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.Q_inj_1, from: nothing, page: 1104, because: neither losses nor injected heat count before the last pass of the loop}
+  - {input: tank-zones@tank/heating.Q_inj_1, from: [heat-pump-in-an-hour@pump/hot-water.Q_fou], page: 1160, because: 'third step: the heat really given by the base heater goes into zone z_base, which is zone 1 (Eq. 1947, p. 1156; Eq. 1786 and 1946)'}
+  - {input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4|heating.Q_inj_ap, from: nothing, page: 1161, because: 'the fourth step exists only with a backup heater, and the tank has none'}
+  - {input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.theta_entrant, from: [hot-water-pipes-between-groups@group.theta_entrant_prim_e], page: 1093, because: Eq. 1773 mixes the entering water into zone 1; for hot water it is that of Eq. 1951 (p. 1159)}
+  - {input: tank-zones@tank/heating.theta_entrant, from: without-effect, page: 1097, because: 'Eq. 1786 for the injected heat has no entering water, since nothing is drawn in this run'}
+  - {input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_1, from: nothing, page: 1104, because: losses do not count before the last pass of the loop}
+  - {input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_2, from: nothing, page: 1104, because: losses do not count before the last pass of the loop}
+  - {input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_3, from: nothing, page: 1104, because: losses do not count before the last pass of the loop}
+  - {input: tank-zones@tank/draw-1|draw-2|draw-3|draw-4.phi_pertes_4, from: nothing, page: 1104, because: losses do not count before the last pass of the loop}
+  - {input: tank-zones@tank/heating.phi_pertes_1, from: [tank-losses@tank.phi_pertes_1], page: 1097, because: Eq. 1786 subtracts the loss of the zone (Eq. 1770) once in the hour}
+  - {input: tank-zones@tank/heating.phi_pertes_2, from: [tank-losses@tank.phi_pertes_2], page: 1097, because: Eq. 1786 subtracts the loss of the zone (Eq. 1770) once in the hour}
+  - {input: tank-zones@tank/heating.phi_pertes_3, from: [tank-losses@tank.phi_pertes_3], page: 1097, because: Eq. 1786 subtracts the loss of the zone (Eq. 1770) once in the hour}
+  - {input: tank-zones@tank/heating.phi_pertes_4, from: [tank-losses@tank.phi_pertes_4], page: 1097, because: Eq. 1786 subtracts the loss of the zone (Eq. 1770) once in the hour}
+  - {input: tank-thermostat@tank.theta_c_base, from: [setpoint-of-a-tank@tank.theta_c_base], page: 1156, because: 'Eq. 1948: 55 degC by convention for a hot water tank, used in Eq. 1813-1815'}
+  - {input: tank-totals@tank.theta_c_base, from: [setpoint-of-a-tank@tank.theta_c_base], page: 1162, because: 'Eq. 1959: with a base heater only, the setpoint of the check is that of the base'}
+  - {input: tank-totals@tank.Q_req_CH, from: nothing, page: 1163, because: the tank receives no heating demand (Id_fousto = 3)}
+  - {input: tank-totals@tank.Q_req_ECS, from: [generation-control@water-generation/hot-water.Q_req], page: 1159, because: 'Eq. 1954 uses the same Qreq,ECS as Eq. 1952'}
+  - {input: tank-totals@tank.phi_vc_base, from: [water-heater-on-heating-water-effect-on-the-rooms@pump.phi_vc], page: 1605, because: 'Eq. 2977 gives phi_vc = phi_rejet / 0.6 (negative) as the loss of this heater, which Eq. 1962 (p. 1163) takes as that of the base; phi_rejet itself is not the input'}
+  - {input: tank-totals@tank.Q_cons, from: [heat-pump-in-an-hour@pump/hot-water.Q_cons], page: 1163, because: 'Eq. 1960 takes Qcons of the base heater (Eq. 1336, p. 820; Eq. 2971)'}
+  - {input: tank-totals@tank.W_aux_pro, from: [heat-pump-in-an-hour@pump/hot-water.W_aux_pro], page: 1163, because: 'NOT SETTLED Eq. 1960 adds Waux_pro to Qcons, and Eq. 1337 (p. 820) sets it to Waux-0, which Pabs_LR already holds (Eq. 2961, 2969); read literally it counts twice, and sheet 16.12 lists Waux,pro (p. 1597) without an equation'}
+  - {input: ground-temperature-of-the-month@pump.theta_min_source, from: [water-heater-on-heating-water-source@pump.theta_min_source], page: 1598, because: Eq. 2943 fixes it at 20 degC}
+  - {input: ground-temperature-of-the-month@pump.theta_max_source, from: [water-heater-on-heating-water-source@pump.theta_max_source], page: 1599, because: 'Eq. 2946-2947: the value of the user with a constant return temperature, otherwise 25 degC'}
+  - {input: ground-temperature-of-the-month@pump.id_mois_mini, from: [water-heater-on-heating-water-source@pump.id_mois_mini], page: 1598, because: 'Eq. 2942 fixes it at 7, July'}
+  - {input: heat-pump-at-full-load@pump/hot-water.theta_amont, from: [ground-temperature-of-the-month@pump.theta_b], page: 1598, because: 'Eq. 2941: the source is the monthly temperature, not the calculated return of the floor heating'}
+  - {input: heat-pump-in-an-hour@pump/hot-water.theta_amont, from: [ground-temperature-of-the-month@pump.theta_b], page: 1598, because: 'Eq. 2941: the source is the monthly temperature, not the calculated return of the floor heating'}
+  - {input: heat-pump-at-full-load@pump/hot-water.theta_aval, from: [exchanger-of-a-tank-heater@pump/base.theta_aval], page: 1149, because: 'the exchanger raises the temperature downstream, and the heater works with this new temperature (figure 197, p. 1150)'}
+  - {input: heat-pump-in-an-hour@pump/hot-water.theta_aval, from: [exchanger-of-a-tank-heater@pump/base.theta_aval], page: 1149, because: 'the heater works with the temperature downstream that the exchanger gives (figure 197, p. 1150)'}
+  - {input: heat-pump-in-an-hour@pump/hot-water.Q_req, from: [exchanger-of-a-tank-heater@pump/base.Q_req], page: 1149, because: the heat asked by the control of the tank passes through the exchanger unchanged; Rdim = 1 (p. 1598)}
+  - {input: heat-pump-in-an-hour@pump/hot-water.en_service, from: [tank-thermostat@tank.en_service], page: 667, because: 'NOT SETTLED the heaters of a tank are driven by the tank and not by the season of the generation, but p. 1160 says that the heater is called only if it is allowed to work, and no page says whether its power at rest counts in the other hours'}
+  - {input: exchanger-of-a-tank-heater@pump/base.P_max, from: [heat-pump-at-full-load@pump/hot-water.Pfou_pc_brut], page: 813, because: 'NOT SETTLED Eq. 1289 is the greatest heat at the temperatures of the hour, but sheet 9.13 (p. 1149) gives no equation for the exchanger and no use of Pmax, and Pfou_pc_brut itself needs the theta_aval that the exchanger gives'}
+  - { input: exchanger-of-a-tank-heater@pump/base.theta_injecte_base, from: without-effect, page: 1098, because: 'only for a heater joined to the tank by pipes; this one works through an exchanger in zone 1' }
+  - {input: tank-temperature-at-the-exchanger@pump/base.theta_b1_drawn, from: [tank-zones@tank/draw-4.theta_b1], page: 1097, because: Eq. 1785 takes the temperature after the draws and before the heat goes in; the last of the 4 passes is draw-4}
+  - {input: tank-temperature-at-the-exchanger@pump/base.theta_b2_drawn, from: [tank-zones@tank/draw-4.theta_b2], page: 1097, because: 'Eq. 1785: after the last draw, before the heat goes in'}
+  - {input: tank-temperature-at-the-exchanger@pump/base.theta_b3_drawn, from: [tank-zones@tank/draw-4.theta_b3], page: 1097, because: 'Eq. 1785: after the last draw, before the heat goes in'}
+  - {input: tank-temperature-at-the-exchanger@pump/base.theta_b4_drawn, from: [tank-zones@tank/draw-4.theta_b4], page: 1097, because: 'Eq. 1785: after the last draw, before the heat goes in'}
+  - { input: tank-temperature-at-the-exchanger@pump/base.V_1, from: tank-losses@tank.V_z, page: 1091, because: 'Vtot / 4 for each zone, with one heater' }
+  - { input: tank-temperature-at-the-exchanger@pump/base.V_2, from: tank-losses@tank.V_z, page: 1091, because: 'Vtot / 4 for each zone, with one heater' }
+  - { input: tank-temperature-at-the-exchanger@pump/base.V_3, from: tank-losses@tank.V_z, page: 1091, because: 'Vtot / 4 for each zone, with one heater' }
+  - { input: tank-temperature-at-the-exchanger@pump/base.V_4, from: tank-losses@tank.V_z, page: 1091, because: 'Vtot / 4 for each zone, with one heater' }
+  - {input: yearly-efficiency-of-a-heater@pump.Q_fou_ch, from: nothing, page: 959, because: 'Eq. 1525: the water heater makes hot water only (Idfougen = 3, p. 1598)'}
+  - {input: yearly-efficiency-of-a-heater@pump.Q_fou_fr, from: nothing, page: 959, because: 'Eq. 1525: the water heater does not cool'}
+  - {input: yearly-efficiency-of-a-heater@pump.Q_fou_ecs, from: [heat-pump-in-an-hour@pump/hot-water.Q_fou], page: 959, because: 'Eq. 1525 sums the heat given by the heater itself, not that given by the tank'}
+  - { input: generation-control@boiler-generation/heating.Q_req_tot_ar_1, from: [generation-control@boiler-generation/heating.Q_req_tot_ar], page: 677, because: 'Own result one hour earlier; what was left is Qreq_tot_ar minus the heat given (Eq. 1028)' }
+  - { input: generation-control@boiler-generation/heating.Q_req_1, from: [generation-control@boiler-generation/heating.Q_req_tot_sr], page: 673, because: 'Own result one hour earlier: Eq. 1014 prints Qreq_ch(h-1), and Eq. 1002 builds Qreq,ch from Qreq_tot_sr' }
+  - { input: generation-control@water-generation/hot-water.Q_req_tot_ar_1, from: [generation-control@water-generation/hot-water.Q_req_tot_ar], page: 673, because: 'Own result one hour earlier; minus Qfou_ECS of the tanks it gives the QrestECS that is carried over (Eq. 1953-1954, p. 1159)' }
+  - { input: generation-control@water-generation/hot-water.Q_req_1, from: [generation-control@water-generation/hot-water.Q_req_tot_sr], page: 673, because: 'Own result one hour earlier: Eq. 1016 prints Qreq_ecs(h-1), and Eq. 1004 builds it from Qreq_tot_sr' }
+  - { input: temperature-of-a-generation@boiler-generation.theta_aval_ch_1, from: [temperature-of-a-generation@boiler-generation.theta_aval_ch], page: 671, because: 'Own result one hour earlier' }
+  - { input: temperature-of-a-generation@water-generation.theta_aval_ch_1, from: without-effect, page: 671, because: 'This generation has no heating network or heating demand, and heaters of storage tanks do not take the temperature of the generation. If filled in, it is its own theta_aval_ch' }
+  - { input: generation-totals@boiler-generation.Nb_sousdim_ch_1, from: [generation-totals@boiler-generation.Nb_sousdim_ch], page: 688, because: 'Own count one hour earlier (Eq. 1059)' }
+  - { input: generation-totals@boiler-generation.id_sousdim_court_ch_1, from: [generation-totals@boiler-generation.id_sousdim_court_ch], page: 688, because: 'Own warning one hour earlier; one value for the simulation, 0 at the start (p. 659), set by Eq. 1060' }
+  - { input: generation-totals@boiler-generation.id_sousdim_long_ch_1, from: [generation-totals@boiler-generation.id_sousdim_long_ch], page: 688, because: 'Own warning one hour earlier; one value for the simulation, 0 at the start (p. 659), set by Eq. 1061' }
+  - { input: generation-totals@water-generation.Nb_sousdim_ch_1, from: [generation-totals@water-generation.Nb_sousdim_ch], page: 688, because: 'Own count one hour earlier (Eq. 1059); the tank is judged separately (p. 688), so the count may stay at 0 here' }
+  - { input: generation-totals@water-generation.id_sousdim_court_ch_1, from: [generation-totals@water-generation.id_sousdim_court_ch], page: 688, because: 'Own warning one hour earlier; one value for the simulation, 0 at the start (p. 659), set by Eq. 1060' }
+  - { input: generation-totals@water-generation.id_sousdim_long_ch_1, from: [generation-totals@water-generation.id_sousdim_long_ch], page: 688, because: 'Own warning one hour earlier; one value for the simulation, 0 at the start (p. 659), set by Eq. 1061' }

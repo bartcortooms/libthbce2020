@@ -19,7 +19,7 @@ how_to_use: >
   The demand comes from generation-control, as for joule-generator. Give it the stove as a generation of its own (reading own-generation): Q_sys there is Q_sys_ch_em of heating-and-cooling-need for the stove, or the sum of the two if the stove is entered as two emitters. Keep Q_fou for its next hour.
   emitter-shares-with-a-stove finds which part of the heating falls to the stove.
   Do not add up the power of several stoves, as generation-control says for electric heaters. P_ngen is that of one, and R_dim counts them. Q_req, Q_fou, Q_rest and the energies are for all of them.
-  Q_cef_1_40 and Q_cef_1_50 go to energy-use-of-a-zone-or-building, as wood and electricity for heating. For greenhouse gas the text keeps the wood of stoves apart from that of boilers, and logs, chips and pellets apart (p. 1374).
+  Q_cef_1_40 goes to energy-use-of-a-zone-or-building, as wood for heating. Q_cef_1_50 goes to generation-totals, which passes the electricity on. Do not give it to energy-use-of-a-zone-or-building as well, or it counts twice. For greenhouse gas the text keeps the wood of stoves apart from that of boilers, and logs, chips and pellets apart (p. 1374).
   A stove without demand uses nothing: it has no losses at zero load (Eq. 1229) and no electricity while it does not burn (p. 747).
   With several stoves, rounding can leave a Q_rest of about 1e-12 Wh, which generation-totals would count as missing heat.
   Table 141 writes phi_threcact for the phi_threact of Eq. 1230, Q_H,sys,is for the Q_H,sys,ls of Eqs. 1228 and 1229, and id_fonction where p. 746 has id_fougen. It does not list Q_consact.

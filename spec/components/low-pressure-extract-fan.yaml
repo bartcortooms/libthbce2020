@@ -15,7 +15,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Run it once per hour for each group and system. The flows come from extract-ventilation-of-a-dwelling. Run it with low for pression: the leaks of the shaft then have the 20 Pa of Table 60 (p. 340). See its reading low-pressure-fan.
-  The air that leaves the group is the q_m_spec_repris of that component: Eq. 166 (p. 156), for this system, is the same as its Eq. 154. Cvent counts in the consumption (Th-C). The Bbio has another, imaginary system.
+  The air that leaves the group is the q_m_spec_repris of that component: Eq. 166 (p. 156), for this system, is the same as its Eq. 154. Cvent goes to energy-use-of-a-zone-or-building as W_ventmoy (Th-C), once for the whole fan. The Bbio has another, imaginary system.
   The sheet has equations for extraction only (Isouf = 0). They hold whether people are in or not, so Ivent has no effect. Neither has ITypologie.
   For a system with one group, extract-fan has the same equations and also gives the mass and humidity of the air. If the fan serves several groups, see the reading fan-for-several-groups.
 

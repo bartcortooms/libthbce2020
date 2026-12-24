@@ -1,0 +1,194 @@
+id: solar-air-share-of-heating
+title: Share of a year's heating that solar air takes over
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 16.20.4.3.4, 16.20.4.3.5 and 16.20.4.4, Eqs. 3309, 3310 and 3313
+  sheet: 16.20 C_GEN_Préchauffage de l'air insufflé dans le bâtiment par systèmes SYSTOVI R-Sun, R-VOLT
+summary: >
+  This component adds up the heat that a solar air system gave a house in a year. It gives the share of the heating that this is, and the mean power of its fan. With these the method calculates the house a second time. There the solar air is described as an emitter of its own, which takes that share from the other heaters.
+how_often: { is: called, by: caller, page: 1765, because: 'Once, between the two calculations of the year' }
+how_to_use: >
+  Run it once, after the last hour of solar-air-heat-and-fan. Its results are the data of the second calculation of the year (pp. 1779 to 1783), whose results are those of the house. That calculation describes the house as it really is, with its own ventilation, hot water and panels, and with two generations for the heating.
+
+  The main heating is that of the project. Its emitters get Rat_t_principal as Rat_t_ch in equivalent-emitter-of-a-group, and its pipes the lengths L_vc_principal and L_hvc_principal.
+
+  The solar air is a generation, an emitter and a network of pipes of its own. Generation: with generateur_solaire joule one direct electric heater of 50 kW, for heating only, or more power if that is not enough. With gas-boiler a condensing gas boiler of the same power for heating only, with the default efficiencies and losses at rest, and a power of its auxiliaries that is entered as a measured one, not 0. See the reading energy-of-the-solar-heat for what these use.
+  Emitter: warm air for all rooms (Rat_s_ch = 1) with Rat_t_solaire as Rat_t_ch, class B2, the same variation in time as the real emitters, no presence detection, nothing lost behind it, in rooms lower than 4 m. Its fans stop when the setpoint is reached (Gest_VCV automatic-with-stop in fans-of-the-emitters), have no super low speed, and take P_moy_ventil at every speed.
+  Pipes: none of its own with joule, so no losses. With gas-boiler the lengths L_vc_solaire and L_hvc_solaire, no pump, and the other data of the pipes of the project. No pipes shared between groups.
+
+indexes:
+  hour: { meaning: one hour of the year, window: year }
+  emitter: { meaning: 'an emitter of the main heating' }
+  network: { meaning: 'a network of heating pipes of the main heating. An empty list if it has none' }
+
+constants:
+  one_hour: { unit: h, value: '1', eq: '3309', page: 1778, meaning: 'the printed 1, length of a time step' }
+  Wh_per_kWh: { unit: Wh/kWh, value: '1000', eq: '3290', page: 1769, meaning: 'the 1000 of Eq. 3290. Eq. 3310 leaves it out: see the reading units-of-the-share' }
+
+inputs:
+  P_systeme: { unit: W, per: hour, from: solar-air-heat-and-fan, meaning: heat that the system gave }
+  C_ventil: { unit: Wh, per: hour, from: solar-air-heat-and-fan, meaning: electricity that its fan used }
+  Cep_ch_simulation_n1: { unit: kWh/m**2, from: solar-air-heating-need, meaning: primary energy for heating in the first calculation }
+  SREF: { unit: m**2, from: reference-area, meaning: reference area of the house }
+  chauffage_principal: { unit: choice, one_of: [joule, other], meaning: 'whether the main heating of the house is direct electric heating (à effet joule). The words are ours' }
+  Rat_t_projet: { unit: '1', per: emitter, meaning: 'share of the heating of its rooms that this emitter would give without the solar air: 1 if it is alone there. The name is ours' }
+  L_vc_projet: { unit: m, per: network, meaning: 'length of the pipes in the heated rooms in the project. The name is ours' }
+  L_hvc_projet: { unit: m, per: network, meaning: the same outside the heated rooms }
+
+equations:
+  Q_systeme: { unit: Wh, eq: '3309', page: 1778, is: 'sum_over(hour, P_systeme * one_hour)', meaning: heat that the system gave in the year }
+  alpha: { unit: '1', eq: '3310', page: 1778, is: Q_systeme / (Wh_per_kWh * Cep_ch_simulation_n1 * SREF), meaning: 'share of the heating that the system takes over, printed α. The page divides by Cep alone: see the reading units-of-the-share' }
+  P_moy_ventil: { unit: W, eq: '3313', page: 1779, is: 'sum_over(hour, C_ventil) / (count(hour) * one_hour)', meaning: 'power of the fans in the second calculation. See the reading hours-of-the-mean' }
+  Rat_t_principal: { unit: '1', per: emitter, basis: 'Part des besoins, p. 1780, printed (100 − α) %', is: (1 - alpha) * Rat_t_projet, meaning: 'Rat_t_ch of this emitter in the second calculation. The page has one main emitter. With several, each gives up the same part of its own share' }
+  Rat_t_solaire: { unit: '1', basis: 'Part des besoins, p. 1782, printed α %', is: alpha, meaning: Rat_t_ch of the solar air }
+  generateur_solaire: { unit: choice, one_of: [joule, gas-boiler], basis: 'The two cases on pp. 1780 and 1781. The words are ours', is: "'joule' if chauffage_principal == 'joule' else 'gas-boiler'", meaning: 'heater that stands for the solar air: type 500 or type 102' }
+  L_vc_principal: { unit: m, per: network, basis: 'Longueur de distribution, p. 1780', is: (1 - alpha) * L_vc_projet, meaning: length of the pipes of the main heating in the heated rooms }
+  L_hvc_principal: { unit: m, per: network, basis: The same, is: (1 - alpha) * L_hvc_projet, meaning: the same outside the heated rooms }
+  L_vc_solaire: { unit: m, per: network, basis: 'Distribution pour le système SYSTOVI, p. 1782', is: "0 * L_vc_projet if chauffage_principal == 'joule' else alpha * L_vc_projet", meaning: length of the pipes that go with the solar air }
+  L_hvc_solaire: { unit: m, per: network, basis: The same, is: "0 * L_hvc_projet if chauffage_principal == 'joule' else alpha * L_hvc_projet", meaning: the same outside the heated rooms }
+
+outputs: [Q_systeme, alpha, P_moy_ventil, Rat_t_principal, Rat_t_solaire, generateur_solaire, L_vc_principal, L_hvc_principal, L_vc_solaire, L_hvc_solaire]
+
+readings:
+  units-of-the-share:
+    kind: error
+    question: What is the heat of the system divided by, to give a share?
+    where: Eq. 3310, p. 1778
+    options:
+      whole-house:
+        says: By the heating of the whole house in watt-hours, 1000 × Cep × SREF, as in Eq. 3290.
+      as-printed:
+        says: 'By Cep alone, in kWh/m². For a house of 100 m² the share is then 100,000 times too large.'
+        effect: not-calculated
+    chosen: whole-house
+    because: >
+      Eq. 3310 divides watt-hours by kWh per square metre, which is no share. Eq. 3290 turns the same Cep into the heating of the whole house with 1000 and SREF. The page prints a small black block behind the denominator, as if something were lost there. Figure 233 shows a share of 10.42 %.
+    status: No official answer known. Settled by the units.
+  hours-of-the-mean:
+    kind: gap
+    question: Over which hours is the mean power of the fan taken?
+    where: Eq. 3313, p. 1779
+    options:
+      whole-year:
+        says: All hours of the year.
+      hours-in-which-it-runs:
+        says: The hours in which the fan uses electricity.
+        sets:
+          P_moy_ventil: 'sum_over(hour, C_ventil) / (max(1, sum_over(hour, 1 if C_ventil > 0 * one_hour * P_systeme else 0)) * one_hour)'
+    chosen: whole-year
+    because: >
+      The page writes the mean of Cventil(h) without a condition. The first part of the calculation gives the consumption of a year (p. 1778). The 5.48 W of Figure 234 is far below the 21 W that the fan takes at its lowest flow, so its hours of rest count. Against it, the second calculation runs the fans only while the setpoint is not reached (p. 1781). Multiplied by those hours only, the mean of the year gives less electricity than was found.
+    status: No official answer known.
+  energy-of-the-solar-heat:
+    kind: gap
+    question: Does the heater that stands for the solar air use electricity or gas in the second calculation?
+    where: 16.20.4.4.2, pp. 1780 and 1781
+    options:
+      free:
+        says: 'No. It only stands for heat from the sun. Leave its energy out of energy-use-of-a-zone-or-building, and keep that of its fan.'
+      like-any-other:
+        says: 'Yes, like any heater of its type. A house with electric heating then uses more with the solar air than without it.'
+        effect: elsewhere
+        in: energy-use-of-a-zone-or-building
+    chosen: free
+    because: >
+      The heat comes from the sun (p. 1758), and the method takes the share α of the need as given by the system (pp. 1765 and 1779). If the electric heater that stands for it used as much electricity as heat, the calculation would give no gain at all, and more electricity for the fan. It would count heat from the sun as heat from the mains.
+      The page has special names for the two heaters, T5-SYSTOVI-Effet-joule and T5-SYSTOVI-Generateur Gaz, so they are not the usual ones. Against it, the sheet never says that they use nothing, gives them the types 500 and 102, and asks for the efficiencies and auxiliaries of the boiler.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: like-any-other
+      against: 'The pages describe an ordinary heater of type 500 or 102 and never say that it uses nothing. Other sheets say so where heat is free. Someone who read only the pages counted its electricity.'
+  main-heating-of-two-kinds:
+    kind: gap
+    question: Which heater stands for the solar air if the main heating is only partly electric, or is a heat pump?
+    where: 16.20.4.4.2, pp. 1780 and 1781
+    options:
+      gas-boiler:
+        says: 'The gas boiler, unless all of the main heating is direct electric heating.'
+      electric:
+        says: 'The electric heater, if any part of it is. No formula changes. The caller gives joule.'
+        effect: elsewhere
+        in: caller
+    chosen: gas-boiler
+    because: >
+      The page has two cases, a main system with direct electric heating and one without it (n'est pas à effet joule). A heat pump is not such a heater. The page does not name a mixed one. As long as the energy of that heater does not count, only the pipes differ.
+    status: No official answer known.
+  rounded-share:
+    kind: gap
+    question: Is the share rounded before the second calculation?
+    where: Figure 233, p. 1778, and the shares on pp. 1780 and 1782
+    options:
+      not-rounded:
+        says: No.
+      two-decimals:
+        says: To a hundredth of a percent, as in the figure.
+        sets:
+          alpha: 'floor(10000 * (Q_systeme / (Wh_per_kWh * Cep_ch_simulation_n1 * SREF)) + 1/2) / 10000'
+    chosen: not-rounded
+    because: >
+      No page asks for it. The figure shows 10.42 %, and the examples on p. 1780 a whole number, 10 %.
+    status: No official answer known.
+  air-balance-of-the-house:
+    kind: gap
+    question: Does the air that the system blows in change the ventilation of the house?
+    where: 'Les autres éléments du projet, p. 1782, with p. 1775'
+    options:
+      unchanged:
+        says: No. The house keeps the air flows of its own ventilation.
+      extra-air:
+        says: 'Yes. The 100 to 400 m³/h come in on top of them and leave through the valve for excess pressure.'
+        effect: not-calculated
+    chosen: unchanged
+    because: >
+      Page 1782 says that the ventilation is that of the project. The solar air is described as an emitter, which has no fresh air. Against it, p. 1775 blows in 100 to 400 m³/h of outdoor air, and p. 1759 asks for a valve that lets excess air out.
+    status: No official answer known.
+  cooler-panels:
+    kind: gap
+    question: Do the photovoltaic panels make more electricity because the air cools them?
+    where: p. 1758 and the panels in the second calculation, pp. 1782 and 1783
+    options:
+      as-usual:
+        says: No. They are calculated like any others, with solar-panels.
+      more:
+        says: 'Yes. The sheet gives no formula for it.'
+        effect: not-calculated
+    chosen: as-usual
+    because: >
+      Page 1758 says that the air improves their yield. Pages 1782 and 1783 list the usual data of the panels, among them the NOCT and how closed in their back is, and nothing about the air.
+    status: No official answer known.
+
+domain:
+  - { require: count(hour) >= 1 and count(hour) <= 8760, because: 'a year of simulation has 8760 hours (p. 28)' }
+  - { require: P_systeme >= 0 and C_ventil >= 0, per: hour, because: they are a heat that is given and electricity that is used }
+  - { require: Cep_ch_simulation_n1 > 0 and SREF > 0, because: without heating there is no share of it }
+  - { require: Rat_t_projet >= 0 and Rat_t_projet <= 1, per: emitter, because: it is a share }
+  - { require: L_vc_projet >= 0 and L_hvc_projet >= 0, per: network, because: they are lengths }
+  - { require: alpha <= 1.000000001, because: 'no hour gives more than its need, and the needs of the hours add up to the heating of the year. More than 1 means that the two come from different years or seasons' }
+
+properties:
+  - name: the shares of an emitter that was alone and of the solar air add up to 1
+    per: emitter
+    when: Rat_t_projet == 1
+    zero: Rat_t_principal + Rat_t_solaire - 1
+  - name: every emitter gives up the same part of its own share
+    per: emitter
+    zero: Rat_t_projet - Rat_t_principal - Rat_t_projet * Rat_t_solaire
+  - name: the pipes are divided and none is lost
+    per: network
+    when: chauffage_principal == 'other'
+    zero: L_vc_principal + L_vc_solaire + L_hvc_principal + L_hvc_solaire - L_vc_projet - L_hvc_projet
+  - name: with electric heating the solar air has no pipes
+    per: network
+    when: chauffage_principal == 'joule'
+    zero: L_vc_solaire + L_hvc_solaire
+  - name: the fan uses the same in the year with its mean power
+    zero: P_moy_ventil * count(hour) * one_hour - sum_over(hour, C_ventil)
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

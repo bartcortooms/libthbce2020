@@ -117,7 +117,7 @@ readings:
     where: The sentence above Eq. 1053, p. 687, with Eq. 1055
     options:
       in-its-season:
-        says: In every hour in which one of its services is in season, also without load. Outside the heating season nothing counts for a machine for heating alone, so all parts are 0. A machine that cools counts under cooling when only cooling is in season. For a machine for hot water alone, and outside the heating season for one that also heats, the caller leaves out the days without hot water.
+        says: In every hour in which one of its services is in season, also without load. Outside the heating season nothing counts for a machine for heating alone, so all parts are 0. A machine that cools counts under cooling when only cooling is in season. For a machine for hot water alone, and outside the heating season for one that also heats, the caller leaves out the days without hot water, but not if the machine warms a tank, which asks for heat on those days too (days-without-hot-water in tank-thermostat).
         sets:
           part_repos_ch: "0 if id_fougen == 'hot-water' or id_fougen == 'cooling' or Aut_ch == 0 else 1"
           part_repos_fr: "1 if tau_charge_gnr == 0 and Aut_fr == 1 and (id_fougen == 'cooling' or (id_fougen == 'heating-and-cooling' and Aut_ch == 0)) else 0"
@@ -142,6 +142,27 @@ readings:
       sign: inferred-both-ways
       would_choose: with-load
       against: 'Page 687 says that this electricity is calculated only in the periods in which the machine works. In the usual sense of the words, a machine without any demand is not working.'
+  tank-for-both-services:
+    kind: gap
+    question: If a heat pump warms one tank for the rooms and for hot water, how is the electricity of the fans or pumps at its source divided?
+    where: Eq. 1055, p. 687, against Eq. 1960, p. 1163
+    options:
+      by-the-call:
+        says: All of it is for hot water, because the tank calls its heater for that service. See service-that-the-heater-is-called-for in tank-thermostat.
+      by-the-demands:
+        says: By what was drawn for each service, as the rest of what the machine uses. Take part_ch of tank-totals for heating and 1 less that for hot water, in the place of the parts found here.
+        effect: elsewhere
+        in: caller
+    chosen: by-the-call
+    because: >
+      Eq. 1055 divides by the load of the machine for each service, and a tank gives it a load for hot water only. It is calculated after the tank, and Eq. 1960 names the fuel and Waux_pro of the machine but not this electricity. Against it, p. 687 wants the parts to follow the loads of the services, and Eq. 1960 takes the place of what the machine itself reports.
+      Then the compressor is divided by the demands and its pump is not. The total and Cep are the same with both options. Only the results by use differ: with 3 kWh drawn for the rooms and 1 for hot water, 100 Wh of a pump go to hot water, or 75 to heating and 25 to hot water. Two judges who saw only the pages disagreed, 62 % for this and 73 % for the other. We keep the equation as printed.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: by-the-demands
+      against: 'Eq. 1960 (p. 1163) divides everything else that the same machine uses by the demands of the hour, and p. 687 says that the fans and pumps follow the loads of the services. For a tank these are the demands.'
 
 domain:
   - { require: Aut_ch == 0 or Aut_ch == 1, because: it is an indicator }
