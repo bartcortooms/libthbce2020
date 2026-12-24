@@ -7,7 +7,7 @@ These are the reasons behind the [Atelier](studio.md), for whoever changes it ne
 1. **Judge a design by what a person can explain afterwards**, not by what the page can do. The page is no tool for making studies, no report and no comparison sheet. Where one of those would be served at the cost of understanding, understanding wins.
 2. **The pictures are the explanation.** They lead, on arrival and after every change. Text and controls serve them. A figure without its picture is a verdict nobody can check.
 3. **Cause and effect are seen together.** People learn by changing one thing and watching what follows. What was changed, what moved and by how much belong in one view, and the state before stays visible enough to compare.
-4. **One house at a time, for now.** The visitor looks at the example or at their own house. This is no lasting choice. Showing several houses needs a good use case first: who compares what, and what they understand from it that changing one house does not show.
+4. **One house at a time, for now.** The visitor looks at the example or at their own house. The example is where one starts, not a second house to manage: nothing in the settings speaks of the other one. This is no lasting choice. Showing several houses needs a good use case first: who compares what, and what they understand from it that changing one house does not show. The best one so far is the estimate of a house beside its study, once that is there.
 
 ## It never claims more than it knows
 
@@ -26,7 +26,7 @@ These are the reasons behind the [Atelier](studio.md), for whoever changes it ne
 
 12. **In layers.** First the picture and a plain sentence, then the reasoning, then formulas and hourly values. Nothing is removed to make it simple: it moves one step away.
 13. **Say it once, briefly, where it is needed.** A long explanation usually means that the thing itself is unclear. Improve the thing.
-14. **Keep things still.** One quantity keeps its colour, its scale and its place, so that a difference on the screen is a difference in the house. When a scale has to change, the page says so.
+14. **Keep things still.** One quantity keeps its colour, its scale and its place, so that a difference on the screen is a difference in the house. When a scale has to change, the page says so. The same goes for controls: an arrow down opens over the page, an arrow to the right goes to a panel of its own, + unfolds in place, and a cross at the top right closes. They are made once, in `examples/studio/controls.ts`.
 15. **Keep choices in sight** when seeing them tells the visitor what there is to discover. A tidier screen is not worth a hidden possibility.
 16. **Do not overload.** Everything on the screen asks for attention. Show what helps someone understand at that moment, and leave out what explains nothing, decoration included. This is about how much there is to take in, and prescribes no style.
 
@@ -42,6 +42,7 @@ Do not bring these back without a new reason.
 | Guessing a figure before seeing it | The owner saw no need for it |
 | An illustrated animation while calculating | It did not suit the page. The wait is shown where the figures appear |
 | The other graphs of the year in one closed list | The row of buttons came back, with all of them in sight |
+| The calculation as a tab beside the settings | It needed a wider column, so the picture jumped, and it says something of the figure, not of the house. It takes the place of the picture |
 | The regulation's fallback values for a described house | They made a usual house look worse than it is |
 
 ## When they pull in different directions

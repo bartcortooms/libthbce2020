@@ -2,7 +2,6 @@
 // between them give way, one after the other, and stand over the accounts, in « Le calcul ». The picture never does.
 import { h } from './dom.ts'
 import { phone } from './screen.ts'
-import { state } from './store.ts'
 
 /** Up to this height the year stands at the foot of the first screen. On a higher one it follows the picture. */
 const low = 950
@@ -30,10 +29,8 @@ export function fitFirstScreen(root: HTMLElement) {
   const study = root.querySelector('.studyLead'),
     // In a small column the names under the bar can take a second row with a change on trial: its room is kept, so that
     // the change moves nothing.
-    spare = root.clientWidth < 700 ? 24 : 0
-  // With the accounts open the largest loss stands right beside the picture, and leaves it first.
-  const order = state.beside === 'calc' ? ['.largest', ...words] : words
-  for (const name of study ? [...order, ...last] : order) {
+    spare = root.clientWidth < 700 ? 64 : 0
+  for (const name of study ? [...words, ...last] : words) {
     if (over() <= -spare) break
     const node = root.querySelector<HTMLElement>(name)
     if (!node) continue
@@ -45,7 +42,7 @@ export function fitFirstScreen(root: HTMLElement) {
   }
   // What gave way after the largest loss can have left room enough for it.
   const at = moved.findIndex(({ node }) => node.matches('.largest')),
-    back = state.beside !== 'calc' && at < moved.length - 1 ? moved[at] : undefined
+    back = at < moved.length - 1 ? moved[at] : undefined
   if (back) {
     back.place.replaceWith(back.node)
     if (over() > -spare) back.node.replaceWith(back.place)
@@ -56,6 +53,7 @@ export function fitFirstScreen(root: HTMLElement) {
     return false
   }
   if (innerHeight > low) return false
-  root.style.minHeight = Math.floor(root.getBoundingClientRect().height - over()) + 'px'
+  // To the smallest step of a browser, so that the year stands as in the calculation, which holds it to the foot.
+  root.style.minHeight = Math.floor((root.getBoundingClientRect().height - over()) * 64) / 64 + 'px'
   return true
 }

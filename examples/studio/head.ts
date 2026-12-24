@@ -1,5 +1,6 @@
 // The top of the page: what the house achieves, and the three figures that open the pictures.
 import { h, el, fill } from './dom.ts'
+import { cross, popover } from './controls.ts'
 import { L, n, signed, fixed, language, setLanguage } from './i18n.ts'
 import { state, ahead, go, shown, reference, draw, emit, onScreen, stale } from './store.ts'
 import { phone } from './screen.ts'
@@ -15,12 +16,12 @@ import { houses } from './model.ts'
 import { ofStudy } from './rsee.ts'
 import { studyTitle } from './study.ts'
 import { hasFigures, printed } from './study-figures.ts'
-import { describedAs, nameOf, otherHouse } from './houses.ts'
-import { howFar, standsOf, type Stand } from './estimate.ts'
-import { describedBy } from './own.ts'
+import { houseMenu, nameOf } from './houses.ts'
+import { marginsOfEstimate, standsOf, type Stand } from './estimate.ts'
+import { compared } from './own.ts'
+import { assumedWords, openMargins, openMine } from './own-form.ts'
 import { undecided, yearsOf } from './own-range.ts'
 import { hoursOpen } from './own-water.ts'
-import { companions } from './side.ts'
 import type { Figure, Figures, Judged, Nearest, NeedRun, Run } from './types.ts'
 import type { Path } from './budget.ts'
 import type { Child } from './dom.ts'
@@ -208,12 +209,21 @@ function title(item: Figures | undefined) {
 function about() {
   const inputs = subject(),
     house = houses().find(([id]) => id === inputs.example)![1]
-  if (inputs.example === 'mine') return describedAs(inputs)
+  // What is assumed leads to where it is answered.
+  if (inputs.example === 'mine')
+    return state.describing
+      ? assumedWords(inputs)
+      : h('button.link', { type: 'button', 'data-key': 'assumed', onclick: openMine }, assumedWords(inputs))
   if (inputs.example === 'custom' && onScreen().name) return onScreen().name
   return inputs.example === 'custom'
     ? L('Votre déclaration', 'Your declaration')
     : // Beside a long headline a part that does not fit is left out whole, the last one first.
-      [h('i'), h('span', cityOf(inputs.zone)), h('span', ', ' + house[0].toLowerCase() + house.slice(1))]
+      // A phone has room for the place only: its type of house is in the menu before it.
+      [
+        h('i'),
+        h('span', cityOf(inputs.zone)),
+        phone() ? null : h('span', ', ' + house[0].toLowerCase() + house.slice(1))
+      ]
 }
 // Compare shares of the ceilings because the four quantities have different units.
 type Distance = NonNullable<ReturnType<typeof distancesToMaxima>[Judged]>
@@ -306,6 +316,31 @@ function differences(before: NeedRun, after: NeedRun) {
   ]
 }
 
+/** How far an estimate can be from a study, in one line for each figure. How that was found stands with the description. */
+const marginLines = (hours: boolean) => [
+  h(
+    'span',
+    L(
+      `Écart avec l’étude, mesuré sur ${compared.buildings} bâtiments neufs réels :`,
+      `Difference from the study, measured on ${compared.buildings} real new buildings:`
+    )
+  ),
+  ...marginsOfEstimate().map(([name, words]) => h('span', h('b', name), ' ', words)),
+  hours
+    ? h(
+        'span',
+        L(
+          'Heures du ballon non données : la nuit et l’après-midi sont calculées aussi.',
+          'Tank hours not given: the night and the afternoon are calculated too.'
+        )
+      )
+    : null,
+  h(
+    'button.link',
+    { type: 'button', 'data-key': 'margins-more', onclick: openMargins },
+    L('D’où viennent ces écarts', 'Where these margins come from')
+  )
+]
 /** The exact figures behind the headline: the headroom under each ceiling and, after a change, what moved. */
 function details(before: Run | undefined, run: Run | undefined) {
   // The headroom of an estimate would say more than is known: how far it can be stands in its place.
@@ -313,15 +348,15 @@ function details(before: Run | undefined, run: Run | undefined) {
     room = guess
       ? {
           label: L('Précision de l’estimation', 'How close the estimate is'),
-          lines: [h('span', howFar(Boolean(describedBy(run.inputs).plan), hoursOpen(run.inputs)))]
+          lines: marginLines(hoursOpen(run.inputs))
         }
       : margins(run),
     moved = before && differences(before as NeedRun, run as NeedRun)
   if (!room && !moved) return
-  return h(
-    'details.pop.exactly',
-    { open: el('verdict').querySelector<HTMLDetailsElement>('.exactly')?.open },
-    h('summary', moved ? L('Écarts et marges', 'Changes and headroom') : room!.label),
+  return popover(
+    'exactly',
+    'exactly',
+    moved ? L('Écarts et marges', 'Changes and headroom') : room!.label,
     h(
       'div.readings',
       moved && run && drawnEnd(run.inputs) ? h('span', drawnEnd(run.inputs)) : null,
@@ -346,9 +381,8 @@ export function renderVerdict() {
     state.warning
       ? h(
           'p.warning',
-          state.warning,
-          ' ',
-          link(L('Fermer', 'Close'), () => {
+          h('span', state.warning),
+          cross(() => {
             state.warning = ''
             draw()
           })
@@ -357,12 +391,12 @@ export function renderVerdict() {
     // One height, before and after a change, with room for two lines: whatever it says, the picture under it does not move.
     h(
       'div.verdictLine',
+      // A phone begins with what the page has to say.
+      phone() ? null : houseMenu(),
       h('h1#headline', { tabindex: -1 }, title(current())),
+      phone() ? houseMenu() : null,
       h('p', { class: ['custom', 'mine'].includes(subject().example) ? '' : 'place' }, about()),
-      otherHouse(),
-      details(state.busy ? undefined : reference(), shown()),
-      // Nothing stands beside the picture: the way to the two companions.
-      phone() || state.beside ? null : h('div.openers', companions('.second'))
+      details(state.busy ? undefined : reference(), shown())
     )
   )
 }

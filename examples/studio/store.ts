@@ -21,8 +21,7 @@ export const opening: Readonly<View> = Object.freeze({
   delta: false,
   layer: '',
   panel: '',
-  // `?fermes` in the address arrives without a companion, to compare the two arrivals.
-  beside: globalThis.location?.search.includes('fermes') ? '' : 'change',
+  view: 'image',
   describing: false,
   drawing: false,
   sheet: ''

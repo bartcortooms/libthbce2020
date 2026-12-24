@@ -90,6 +90,8 @@ export interface StripView {
   onMove: (move: Partial<Moment>) => void
   /** What stands beside the widths, then under the year. */
   peaks: Child
+  /** The other series over the same year: with the year on a computer, under it on a phone. */
+  others: Child
   foot: Child
 }
 type Strip = ReturnType<typeof build>
@@ -129,8 +131,9 @@ function build() {
     track = h('div.canvas', canvas, ...shades, veil, sweep, ...frames, dot, ...grips),
     list = h('div.months'),
     head = h('div.timeHead'),
+    others = h('div.others'),
     foot = h('div.stripFoot'),
-    node = h('section.strip', head, h('div.bandBody', clock, track), list)
+    node = h('section.strip', head, h('div.bandBody', clock, track), list, others)
 
   let unwrite: (() => void) | undefined
   function upTo(day: number | undefined) {
@@ -441,19 +444,22 @@ function build() {
           [null, L('jusqu’à ', 'up to ') + n(gap, item.digits) + ' ' + item.unit]
         ]
       : item.key(max)
+    fill(others, small ? null : view.others)
     fill(
       foot,
       h(
         'div.bandHead',
         h('b', item.name ?? L('Les 8 760 heures de l’année', 'The 8,760 hours of the year')),
         legend(key),
+        // On a computer a change adds no row under the year.
+        small ? null : view.foot,
         h(
           'span.how',
           L('Tirez les bords du cadre jusqu’aux jours voulus.', 'Drag the edges of the frame to the days you want.')
         )
       ),
       small ? h('div.peaks', peaks) : null,
-      view.foot,
+      small ? [view.foot, view.others] : null,
       h('p.bandNote', item.note ?? '')
     )
   }

@@ -126,37 +126,6 @@ const without = () =>
       'One of the two houses does not have this figure: without equipment only Bbio is calculated.'
     )
   )
-/** The trial in two lines, under the accounts or beside the headline: what it is, what it did, keep or cancel. */
-export function trialBrief() {
-  const { trial } = state,
-    line = answerLine()
-  if (!trial) return null
-  return h(
-    'section.trial.brief',
-    changeOf(trial),
-    h(
-      'p.briefLine',
-      h(
-        'span.briefAnswer',
-        line
-          ? [
-              line.words + L(' : ', ': '),
-              line.from ? line.from + ' → ' : null,
-              h('b', { class: ['less', '', 'more'][line.way + 1] }, line.to)
-            ]
-          : L('Calcul de l’année…', 'Calculating the year…')
-      ),
-      ' ',
-      h(
-        'button.link',
-        { type: 'button', 'data-key': 'why', onclick: () => go({ beside: 'change', panel: trial.setting }) },
-        L('Pourquoi ?', 'Why?')
-      )
-    ),
-    beforeAfter(),
-    replies(null)
-  )
-}
 /** Keep it, cancel it, or go and see. */
 const replies = (look: Child) =>
   h(

@@ -1,5 +1,5 @@
 {
-  "version": "0.6.0",
+  "version": "0.7.0",
   "results": {
     "electric": {
       "bbio": 109.29124,
@@ -116,9 +116,9 @@
     "combi": {
       "bbio": 109.29124,
       "dh": 1723.79677,
-      "finalEnergy": 6118.28771,
-      "cep": 99.63928,
-      "cepNr": 99.63928
+      "finalEnergy": 5905.74484,
+      "cep": 96.51147,
+      "cepNr": 96.51147
     },
     "gas-water": {
       "bbio": 109.29124,

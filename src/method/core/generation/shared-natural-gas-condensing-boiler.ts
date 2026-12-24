@@ -1,6 +1,6 @@
 /** REQ-102: one coordinated shared natural-gas boiler, with independent adjacent service histories. */
 import { type WattHours, watts, wattHours } from '../../utils/units.js';
-import { captureNaturalGasCondensingBoilerDeclaration, prepareNaturalGasCondensingBoiler, type NaturalGasCondensingBoilerDeclaration,
+import { captureNaturalGasCondensingBoilerDeclaration, correctedEfficiencyPercentPCS, prepareNaturalGasCondensingBoiler, type NaturalGasCondensingBoilerDeclaration,
   type PreparedNaturalGasCondensingBoiler } from './natural-gas-condensing-boiler.js';
 
 interface Owner { readonly generatorId: string; readonly generationId: string; readonly groupId: string }
@@ -105,7 +105,7 @@ function serviceState(system: PreparedSharedNaturalGasCondensingBoiler, value: u
   if ((suppliedEnergy > 0) !== (runtimeRatio > 0)) fail(path, 'Actual supplied heat and runtime must agree on activity.');
   if (suppliedEnergy > 0 && waterTemperatureC < 30) fail(`${path}.waterTemperatureC`, 'Prior active water must retain its corrected operating temperature.');
   if (suppliedEnergy > 0) {
-    const correctedEfficiency = positive(system.nominalEfficiencyPercentPCS + .2 * (70 - waterTemperatureC), `${path}.correctedEfficiency`);
+    const correctedEfficiency = positive(correctedEfficiencyPercentPCS(system.nominalEfficiencyPercentPCS, 70, waterTemperatureC), `${path}.correctedEfficiency`);
     const correctedCapacity = positive(system.declaration.nominalPower * correctedEfficiency / system.nominalEfficiencyPercentPCS, `${path}.correctedCapacity`);
     const expectedRuntime = positive(suppliedEnergy / correctedCapacity, `${path}.expectedRuntime`);
     const difference = runtimeRatio - expectedRuntime;
@@ -122,8 +122,9 @@ function serviceRequest(value: unknown, path: string) {
 }
 /**
  * ✅ Arrêté du 4 août 2021, Annexe III §§8.17.3.4 and 8.19.3.3–6, Eqs. 1082–1118.
- * Hot water takes priority. Each service accounts for full-hour losses and
- * auxiliaries (AMB-069) with the active/idle fuel convention of AMB-070.
+ * Hot water takes priority. In an hour in which the boiler may also heat, hot water accounts for its
+ * running time at full load and heating for the time that is left (AMB-098). Auxiliaries follow AMB-069
+ * and fuel at rest AMB-070.
  * Total activity determines ambient heat. The caller applies §11.1 recovery
  * and injects it at the next hour.
  */
@@ -150,35 +151,48 @@ export function calculateSharedNaturalGasCondensingBoilerHour(system: PreparedSh
   function standby(water: number): number {
     return nonnegative(system.standbyLoss * (Math.max(0, water - ambient) / 30) ** 1.25, 'boiler.hour.standbyLoss');
   }
+  /** Losses and electricity of a service in its part of the hour, by the load in that part (Eqs. 1086–1097). */
+  function partLoad(suppliedEnergy: number, time: number, power: { maximum: number; intermediate: number },
+    loss: { nominal: number; intermediate: number; standby: number }) {
+    const intermediateEnergy = power.intermediate * time;
+    const low = suppliedEnergy <= intermediateEnergy;
+    const fraction = low ? suppliedEnergy / intermediateEnergy
+      : (suppliedEnergy - intermediateEnergy) / (power.maximum * time - intermediateEnergy);
+    return { loss: time * (low ? fraction * loss.intermediate + (1 - fraction) * loss.standby
+      : fraction * loss.nominal + (1 - fraction) * loss.intermediate),
+    auxiliary: time * (low ? fraction * system.intermediateAuxiliary + (1 - fraction) * system.standbyAuxiliary
+      : fraction * system.nominalAuxiliary + (1 - fraction) * system.intermediateAuxiliary) };
+  }
   function operate(service: 'ECS' | 'HEATING', request: ReturnType<typeof serviceRequest>, enabled: boolean, availableFraction: number,
-    idleLoss: () => number, idleAuthorized: boolean) {
+    idleLoss: () => number, idleAuthorized: boolean, hourShared: boolean) {
     const operatingWater = enabled && request.requestedEnergy > 0 ? Math.max(30, request.waterTemperatureC) : request.waterTemperatureC;
     let maximumPower = watts(0), intermediatePower = watts(0), availableEnergy = wattHours(0), suppliedEnergy = wattHours(0);
     let thermalLossEnergy = wattHours(0), gasEnergy = wattHours(0), auxiliaryEnergy = wattHours(0);
     let nominalPercentPCS: number | undefined, intermediatePercentPCS: number | undefined;
     if (enabled) {
-      // Eq1100 gives Qfou,ch=0 when Rpuisdispo=0, so ECS saturation enters the zero-delivery branch below:
-      // Eq. 1105 scales losses by zero remaining time. Eq. 1110 counts a full hour of standby electricity (AMB-069).
+      // Eq1099 gives Qfou,ch=0 when Rpuisdispo=0, so ECS saturation enters the zero-delivery branch below:
+      // no time is left, so heating counts neither losses nor electricity at rest (AMB-098).
       if (request.requestedEnergy > 0 && availableFraction > 0) {
-        nominalPercentPCS = positive(system.nominalEfficiencyPercentPCS + .2 * (70 - operatingWater), 'boiler.hour.nominalEfficiency');
-        intermediatePercentPCS = positive(system.intermediateEfficiencyPercentPCS + .2 * (33 - operatingWater), 'boiler.hour.intermediateEfficiency');
+        nominalPercentPCS = positive(correctedEfficiencyPercentPCS(system.nominalEfficiencyPercentPCS, 70, operatingWater), 'boiler.hour.nominalEfficiency');
+        intermediatePercentPCS = positive(correctedEfficiencyPercentPCS(system.intermediateEfficiencyPercentPCS, 33, operatingWater), 'boiler.hour.intermediateEfficiency');
         maximumPower = watts(positive(system.declaration.nominalPower * nominalPercentPCS / system.nominalEfficiencyPercentPCS, 'boiler.hour.maximumPower'));
         intermediatePower = watts(positive(system.declaration.intermediatePower * intermediatePercentPCS / system.intermediateEfficiencyPercentPCS, 'boiler.hour.intermediatePower'));
         if (intermediatePower >= maximumPower) fail('boiler.hour.intermediatePower', 'Corrected intermediate capacity must stay below nominal capacity.');
         availableEnergy = wattHours(maximumPower * availableFraction);
         suppliedEnergy = wattHours(Math.min(request.requestedEnergy, availableEnergy));
-        const low = suppliedEnergy <= intermediatePower;
-        const fraction = low ? suppliedEnergy / intermediatePower : (suppliedEnergy - intermediatePower) / (maximumPower - intermediatePower);
         const nominalLoss = maximumPower * (100 / nominalPercentPCS - 1), intermediateLoss = intermediatePower * (100 / intermediatePercentPCS - 1);
-        thermalLossEnergy = wattHours(number(low ? fraction * intermediateLoss + (1 - fraction) * standby(operatingWater)
-          : fraction * nominalLoss + (1 - fraction) * intermediateLoss, 'boiler.hour.thermalLossEnergy'));
-        auxiliaryEnergy = wattHours(nonnegative(low ? fraction * system.intermediateAuxiliary + (1 - fraction) * system.standbyAuxiliary
-          : fraction * system.nominalAuxiliary + (1 - fraction) * system.intermediateAuxiliary, 'boiler.hour.auxiliaryEnergy'));
+        const runningTime = suppliedEnergy / maximumPower;
+        const part = service === 'ECS' && hourShared
+          ? { loss: runningTime * nominalLoss, auxiliary: runningTime * system.nominalAuxiliary }
+          : partLoad(suppliedEnergy, availableFraction, { maximum: maximumPower, intermediate: intermediatePower },
+            { nominal: nominalLoss, intermediate: intermediateLoss, standby: standby(operatingWater) });
+        thermalLossEnergy = wattHours(number(part.loss, 'boiler.hour.thermalLossEnergy'));
+        auxiliaryEnergy = wattHours(nonnegative(part.auxiliary, 'boiler.hour.auxiliaryEnergy'));
         gasEnergy = wattHours(nonnegative((suppliedEnergy + thermalLossEnergy) / 1.11, 'boiler.hour.gasEnergy'));
       } else if (idleAuthorized) {
         thermalLossEnergy = wattHours(nonnegative(idleLoss(), 'boiler.hour.idleLoss'));
         gasEnergy = thermalLossEnergy;
-        auxiliaryEnergy = wattHours(system.standbyAuxiliary);
+        auxiliaryEnergy = wattHours(availableFraction * system.standbyAuxiliary);
       }
     }
     const runtimeRatio = maximumPower > 0 ? suppliedEnergy / maximumPower : 0;
@@ -192,14 +206,14 @@ export function calculateSharedNaturalGasCondensingBoilerHour(system: PreparedSh
       electricity: Object.freeze({ endUse: service, carrier: 'ELECTRICITY' as const, energy: auxiliaryEnergy }) });
   }
   const ecs = operate('ECS', ecsInput, input.ecsEnabled, 1,
-    () => priorEcs.runtimeRatio * standby(priorEcs.waterTemperatureC), !input.heatingEnabled);
+    () => priorEcs.runtimeRatio * standby(priorEcs.waterTemperatureC), !input.heatingEnabled, input.heatingEnabled);
   const availableHeatingFraction = 1 - ecs.runtimeRatio;
   const heating = operate('HEATING', heatingInput, input.heatingEnabled, availableHeatingFraction, () => {
     if (ecs.runtimeRatio > 0) return availableHeatingFraction * standby(ecs.state.waterTemperatureC);
     if (priorHeating.suppliedEnergy > 0) return availableHeatingFraction * standby(priorHeating.waterTemperatureC);
     if (priorEcs.suppliedEnergy > 0) return priorEcs.runtimeRatio * standby(priorEcs.waterTemperatureC);
     return 0;
-  }, true);
+  }, true, input.heatingEnabled);
   const suppliedEnergy = wattHours(nonnegative(ecs.suppliedEnergy + heating.suppliedEnergy, 'boiler.hour.suppliedEnergy'));
   const thermalLossEnergy = wattHours(number(ecs.thermalLossEnergy + heating.thermalLossEnergy, 'boiler.hour.thermalLossEnergy'));
   const gasEnergy = wattHours(nonnegative(ecs.gasEnergy + heating.gasEnergy, 'boiler.hour.gasEnergy'));

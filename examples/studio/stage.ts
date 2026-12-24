@@ -16,15 +16,18 @@ import { leave, yearOfEnergy, yearOfHeat, yearOfNeed } from './picture-year.ts'
 import { fitFirstScreen, forgetWords } from './first-screen.ts'
 import { ownForm } from './own-form.ts'
 import { drawPlan } from './plan-editor.ts'
+import { markRows } from './light.ts'
+import { accounts, renderNumbers } from './numbers.ts'
 import { whyNodes } from './reasons.ts'
 import { endReplay } from './replay.ts'
-import { breadth, isNarrow, phone } from './screen.ts'
+import { breadth, footOfScreen, isNarrow, phone, touch, within } from './screen.ts'
 import { studyLead, studyOnScreen, studyPicture, whosePicture } from './study.ts'
 import { adds } from './sum.ts'
 import { movedNote } from './uncounted.ts'
+import { viewSwitch } from './view.ts'
 import { renderYear } from './year.ts'
 import type { Unavailable } from './reasons.ts'
-import type { Run } from './types.ts'
+import type { Run, ShownRun } from './types.ts'
 
 /** What stands in the place of a picture that cannot be drawn. */
 function absent(run: Run) {
@@ -59,6 +62,11 @@ const waitingWords = () =>
 // The year under the picture stays where it is when the picture gives way to a shorter one.
 let tallest = 0,
   tallestAt = 0
+/** What is free under the foot of the first screen. */
+function spare() {
+  const foot = footOfScreen()?.getBoundingClientRect()
+  return foot ? innerHeight - scrollY - foot.bottom : 0
+}
 function steady(root: HTMLElement) {
   const width = root.clientWidth,
     narrow = isNarrow(),
@@ -71,9 +79,7 @@ function steady(root: HTMLElement) {
   root.style.minHeight = ''
   if (narrow) return
   // The year stands at the foot of the screen under every picture, also under one that leaves room.
-  const strip = document.querySelector('.strip')?.getBoundingClientRect(),
-    spare = strip ? innerHeight - scrollY - strip.bottom : 0
-  tallest = Math.max(tallest, root.offsetHeight + Math.max(0, Math.floor(spare)))
+  tallest = Math.max(tallest, root.offsetHeight + Math.max(0, Math.floor(spare())))
   root.style.minHeight = tallest + 'px'
 }
 
@@ -82,6 +88,50 @@ function judgesHere() {
   const figures = shown() && figuresOf(shown()!.report),
     key = state.fig === 'cep' && figures && asOne(figures) ? tightest(figures, 'cep').key : state.fig
   return h('p.judgesHere', L('Le ', ''), h('b', names()[key].short), ' ', judges()[key].join(''), '.')
+}
+/** The figure seen as close as was asked: the picture and what is said of it, in the order of the page. */
+function pictureOf(run: Run, other: Run | undefined, narrow: boolean, W: number, more = 0): Node[] {
+  if (state.near === 2) return oneHour(run as never, other as never, narrow, W)
+  if (state.near === 1) return threeDays(run as never, other as never, narrow, W, more)
+  return { bbio: yearOfNeed, dh: yearOfHeat, cep: yearOfEnergy }[state.fig](run as never, other as never, narrow, W)
+}
+/** What the charts of some days have more or less than their own height. It is kept, so that another hour is drawn once. */
+let grown = 0
+/** The same for the screen as it is now: on a computer they take the room above the year, and give way where it is short. */
+function growth(root: HTMLElement) {
+  const charts = root.querySelector('.withModel.beside')?.getBoundingClientRect(),
+    lanes = root.querySelector('.withModel.beside > svg.lanes')?.getBoundingClientRect(),
+    foot = footOfScreen()?.getBoundingClientRect(),
+    top = document.querySelector('.strip')?.getBoundingClientRect().top,
+    end = root.lastElementChild?.getBoundingClientRect().bottom
+  // Over their model they have the whole width, and the page scrolls.
+  if (!charts || !lanes || !foot || !top || !end || phone() || lanes.width > charts.width * 0.8) return 0
+  const own = lanes.height - grown,
+    // The year is as high wherever it stands; 14 px part it from the picture.
+    free = innerHeight - (foot.bottom - top) - 14 - (end + scrollY),
+    // The model beside them can be the taller of the two.
+    wanted = Math.round(charts.height + free - own)
+  return within(-Math.round(own * 0.3), wanted, Math.round(own * 1.2))
+}
+/** The calculation takes the place of the picture. That stays behind it: its rows lead there, and its sum stands over them. */
+function showCalculation(root: HTMLElement) {
+  const { fig } = state,
+    [head] = root.getElementsByClassName('stageHead'),
+    notes = [...(head?.querySelectorAll('.ours') ?? [])],
+    sum = root.querySelector('.sum') ?? root.querySelector('.adds')
+  renderNumbers()
+  for (const node of root.children) (node as HTMLElement).hidden = !node.matches('.stageTop, .changeOver, .studyLead')
+  const title = h('h2', L('Le calcul du ', 'How ') + names()[fig].short + L('', ' is calculated')),
+    how = h('p')
+  root.append(...([h('header.stageHead.ofCalc', h('div', title, how, notes)), sum, accounts].filter(Boolean) as Node[]))
+  if (sum) (sum as HTMLElement).hidden = false
+  if (markRows())
+    how.textContent = touch()
+      ? L(
+          'Touchez une ligne colorée pour voir sa part dans l’image.',
+          'Tap a coloured row to see its part in the picture.'
+        )
+      : L('Cliquez une ligne pour voir sa part dans l’image.', 'Click a row to see its part in the picture.')
 }
 export function renderStage() {
   const root = el('image'),
@@ -93,6 +143,7 @@ export function renderStage() {
   el('stage').setAttribute('aria-labelledby', 'tab-' + state.fig)
   root.dataset.near = String(state.near)
   document.body.dataset.near = String(state.near)
+  document.body.dataset.view = state.view
   root.dataset.narrow = isNarrow() as unknown as string
   document.body.dataset.describing = String(state.describing)
   document.body.dataset.drawing = String(state.describing && state.drawing)
@@ -146,42 +197,47 @@ export function renderStage() {
     W = breadth(narrow),
     other = before && available(before, state.fig) ? before : undefined
   if (state.fig !== 'bbio' || state.near) leave()
-  const parts: Node[] =
-    state.near === 2
-      ? oneHour(run, other, narrow, W)
-      : state.near === 1
-        ? threeDays(run, other, narrow, W)
-        : { bbio: yearOfNeed, dh: yearOfHeat, cep: yearOfEnergy }[state.fig](run as never, other as never, narrow, W)
-  if (narrow || study) {
+  const draw = (more = 0) => fill(root, ...stand(run, other, study, pictureOf(run, other, narrow, W, more)))
+  draw(state.near === 1 ? grown : 0)
+  renderYear(run, other)
+  const more = state.near === 1 ? growth(root) : grown
+  if (Math.abs(more - grown) > 3) {
+    grown = more
+    draw(grown)
+  }
+  // The calculation pins the year to the foot of the screen. The picture behind it is fitted as it stands on its own, so
+  // that the words that give way are the same in both.
+  document.body.dataset.view = 'image'
+  if (state.near || !fitFirstScreen(root)) steady(root)
+  document.body.dataset.view = state.view
+  if (state.view === 'calc') showCalculation(root)
+}
+/** All that the page says and shows of a figure, from the switch down to what stands under the picture. */
+function stand(run: Run, other: Run | undefined, study: unknown, parts: Node[]) {
+  const [first] = parts as Element[]
+  if (isNarrow() || study) {
     // Let the reader see the whole picture before the explanation on a small screen, and under the words of a study.
-    const lead = (parts[0] as Element).querySelector('.stageHead p')
+    const lead = first.querySelector('.stageHead p')
     if (lead) {
       lead.className = 'flowLead'
       parts.splice(2, 0, lead)
     }
-    if (study) (parts[0] as Element).querySelector('h2')?.after(whosePicture())
+    if (study) first.querySelector('h2')?.after(whosePicture())
   }
-  const notes = [movedNote(), beforeNote()].filter(note => note !== null)
-  ;(parts[0] as Element).querySelector('div')?.append(...notes)
+  first.querySelector('div')?.append(...[movedNote(), beforeNote()].filter(note => note !== null))
   // What a difference also includes is said under the picture it is read in.
   const under = [
     ...(other ? caveats(other, run) : []),
     drawnEnd(run.inputs) || (other ? drawnEnd(other.inputs) : '')
   ].filter(Boolean)
-  // On a computer it stands beside the title: a change leaves the picture where it is.
-  const over = changeOver()
-  if (over && !phone()) (parts[0] as Element).append(over)
-  fill(
-    root,
-    judgesHere(),
-    phone() ? over : null,
+  return [
+    h('div.stageTop', judgesHere(), viewSwitch()),
+    changeOver(),
     studyLead(),
     parts,
-    state.near ? adds(run) : null,
+    state.near ? adds(run as ShownRun) : null,
     under.length ? h('p.caveat', under.join(' ')) : null
-  )
-  renderYear(run, other)
-  if (state.near || !fitFirstScreen(root)) steady(root)
+  ]
 }
 
 let leaving: ReturnType<typeof setTimeout> | undefined, coming: ReturnType<typeof setTimeout> | undefined

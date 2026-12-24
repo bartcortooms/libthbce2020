@@ -1,5 +1,6 @@
 // What opens over the page: the glossary, the origin and limits of the results, files, a declaration, an import report.
 import { h, el, fill } from './dom.ts'
+import { cross } from './controls.ts'
 import { L, n, longDate, language } from './i18n.ts'
 import { state, go } from './store.ts'
 import { stationOf, figuresOf } from './weather.ts'
@@ -210,7 +211,7 @@ export function renderSheet() {
     h(
       'div.sheetHead',
       h('h2#sheet-title', { tabindex: -1 }, entry[0]()),
-      h('button.close', { type: 'button', onclick: () => go({ sheet: '' }) }, L('Fermer', 'Close'))
+      cross(() => go({ sheet: '' }))
     ),
     ...made.body
   )
@@ -245,9 +246,9 @@ function showTerm(button: HTMLElement) {
   bubble = h(
     'div.bubble',
     { role: 'dialog', 'aria-label': entry.title, tabindex: -1 },
+    cross(() => closeTerm(true)),
     h('b', entry.title),
-    h('p', entry.body),
-    h('button.link', { type: 'button', onclick: () => closeTerm(true) }, L('Fermer', 'Close'))
+    h('p', entry.body)
   )
   // Inside a sheet the bubble belongs to the sheet: anything outside it is out of reach.
   const host = button.closest('dialog') ?? document.body,

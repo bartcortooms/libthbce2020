@@ -18,7 +18,7 @@ import { massing } from './model.ts'
 import { choices } from './options.ts'
 import { lightOf, monthsBetween, seasonsPicture, seasonThickness } from './picture-seasons.ts'
 import { head, inTypical } from './picture-words.ts'
-import { phone, roomFor, within } from './screen.ts'
+import { ofWidth, phone, roomFor, within } from './screen.ts'
 import { total } from './sum.ts'
 import { during, rangeOf } from './time.ts'
 import { daysIn, holds, isRange, legal, lengthOf, monthOfDay } from './tools.ts'
@@ -28,7 +28,7 @@ import type { Offered } from './options.ts'
 import type { Carrier, Computed, EnergyRun, HeatRun, NeedRun } from './types.ts'
 
 const kwh = (value: number) => n(value, 0) + ' kWh'
-const choose = (key: Offered) => go({ beside: 'change', panel: key, sheet: phone() ? 'house' : '' })
+const choose = (key: Offered) => go({ panel: key, sheet: phone() ? 'house' : '' })
 const canPick = (key: Offered | undefined) =>
   Boolean(key) &&
   shown()?.inputs.example !== 'custom' &&
@@ -128,8 +128,8 @@ function largestWords(run: NeedRun, part: Part, when: string) {
         (densest === id
           ? L('Par m² aussi, c’est la plus forte.', 'It is also the strongest for each m².')
           : L(
-              `Par m², la plus forte passe par ${names[densest]} : la couleur le montre.`,
-              `For each m², the strongest goes through ${names[densest]}: the colour shows it.`
+              `Par m², la plus forte : ${names[densest]}. La couleur le montre.`,
+              `For each m², the strongest: ${names[densest]}. The colour shows it.`
             )),
       // The model stands alone in this picture: what takes the sun of a wall is not in sight.
       hasModel() && (screens?.length || beside?.length)
@@ -163,7 +163,7 @@ export function yearOfNeed(run: NeedRun, before: NeedRun | undefined, narrow: bo
       state.before && state.before !== state.run ? [(run === state.run ? state.before : state.run) as NeedRun] : [],
     size = narrow ? Math.min(620, W) : W,
     // Whatever part of the year they show, the pictures of Bbio have one height: the year under them stays in its place.
-    H = Math.round(roomFor(290, within(340, W * 0.54, 660))),
+    H = Math.round(roomFor(290, within(340, ofWidth(W, 0.54), 880))),
     plain = !massing(run.house),
     // One season has the room of both, under a line with its name.
     tall = phone() ? Math.round(within(300, size * 0.78, 420)) : H - 30,
@@ -293,7 +293,7 @@ export function yearOfHeat(run: HeatRun, before: HeatRun | undefined, narrow: bo
     days = whole ? undefined : daysIn(range)
   const chart = season({
     W,
-    H: Math.round(narrow ? 300 : roomFor(300, within(310, W * 0.56, 600))),
+    H: Math.round(narrow ? 300 : roomFor(300, within(310, ofWidth(W, 0.56), 800))),
     run,
     before,
     hour: state.hour,

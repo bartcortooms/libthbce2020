@@ -9,8 +9,8 @@
  *   (id_type^gnr = 500) is admitted on a hydraulic heating network.
  * - A:23337 storage forces the cascade and « le sous-assemblage avec ballon(s) se placent en premier générateur
  *   invoqué »; A:22672 id_priorite_ch is an integer index, minimum 1.
- * - §8.17.3.5.6 (A:23132–23133; original JORF:27087–27088) excludes the highest heating-priority
- *   generator's Q_fou and Q_Cef_Ch during relaunch. This is a separate Th-C account, not a dispatch change.
+ * - §8.17.3.5.6 (A:23132–23133; original JORF:27087–27088) leaves the heat and the consumption of the highest
+ *   heating-priority generator out of the account during relaunch. AMB-081: not followed, since that heat warms the house.
  * - ETAPE 4 (A:23810–23874): off-season « Les générateurs sont désactivés »; in season each generator of G_ch in
  *   ascending index order (« premier indicateur supérieur ») is called with R_pui_dispo = 1 − R_fonct_ecs and the
  *   remainder moves on (« Report de puissance »). ETAPE 5 Eq1035 (A:23877–23881): only « l'énergie restant à
@@ -256,29 +256,3 @@ export function calculateSharedHpJouleHeatingBackupHour(prepared: PreparedShared
     electricity: Object.freeze({ ...hour.electricity, endUse: 'HEATING' as const, sourceUse: 1 as const }) });
 }
 export type SharedHpJouleHeatingBackupHour = ReturnType<typeof calculateSharedHpJouleHeatingBackupHour>;
-
-/** REQ-093: source-counted Th-C Q_fou/Q_Cef_Ch, separate from the physical backup hour and final carry. */
-export interface SharedHpJouleHeatingBackupAccounting {
-  readonly suppliedEnergy: WattHours;
-  readonly consumedEnergy: WattHours;
-  readonly relaunchExcluded: boolean;
-}
-
-/**
- * @source ✅ Annexe III §8.17.3.5.6 (A23132–23133; J27087–27088): in a cascade during relaunch,
- * the highest id_priorite_ch generator's Q_fou and Q_Cef_Ch « n'est pas pris en compte ».
- * Apply this Th-C accounting rule after the physical dispatch of Eqs. 1066–1071.
- * Eq1035 still carries the physical last remainder; no request, loading ratio or successor is rewritten.
- */
-export function accountSharedHpJouleHeatingBackupHour(prepared: PreparedSharedHpJouleHeatingBackup,
-  physical: SharedHpJouleHeatingBackupHour, relaunchActive: boolean): SharedHpJouleHeatingBackupAccounting {
-  if (typeof relaunchActive !== 'boolean' || prepared?.heatingCascade?.length !== 2 ||
-      physical?.generatorId !== prepared.generator?.generatorId) {
-    throw new Error(`${LABEL} accounting requires its owned physical hour, two-member cascade and explicit relaunch flag.`);
-  }
-  const highest = prepared.heatingCascade.reduce((selected, member) =>
-    member.heatingPriority > selected.heatingPriority ? member : selected);
-  const relaunchExcluded = relaunchActive && physical.generatorId === highest.generatorId;
-  return Object.freeze({ suppliedEnergy: relaunchExcluded ? wattHours(0) : physical.suppliedEnergy,
-    consumedEnergy: relaunchExcluded ? wattHours(0) : physical.consumedEnergy, relaunchExcluded });
-}
