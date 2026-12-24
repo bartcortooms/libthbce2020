@@ -107,6 +107,11 @@ main { min-width: 0; padding: 0 0 40px 22px; }
 .beforeAfter button { display: flex; align-items: baseline; gap: 7px; padding: 4px 11px; font-size: 13px; } .beforeAfter b { font-size: 14.5px; font-weight: 640; } .beforeAfter button:not([aria-pressed="true"]) b { color: var(--ink); }
 .trial > .beforeAfter { margin: 4px 0 6px; } .brief > .beforeAfter { grid-area: 1 / 2; margin: 0; justify-self: end; }
 .stageHead > .changeOver { flex: none; max-width: 480px; } .stageHead > .changeOver .brief { gap: 3px 14px; padding: 2px 3px 2px 9px; } .stageHead > .changeOver .brief :is(.replies, .beforeAfter) button { min-height: 28px; padding-block: 2px; } .stageHead > .changeOver .changes { justify-content: flex-end; }
+/* With the settings closed the change has the line of the title, so that the year stays on the first screen. */
+@media (min-width: 1180px) {
+  .stageHead > .changeOver { max-width: 62%; margin-block: -3px -4px; } .stageHead > .changeOver .changes { row-gap: 3px; } .stageHead > .changeOver .changes button { min-height: 0; } .stageHead > .changeOver .changes .seg button { padding-block: 1px; }
+  .stageHead > .changeOver .brief { display: flex; align-items: center; gap: 0 12px; padding: 0; border: 0; background: none; } .stageHead .brief > :not(.trialOf) { flex: none; } .stageHead .brief .trialOf { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .stageHead :is(.briefAnswer, .brief .beforeAfter b) { display: none; } .stageHead > .changeOver .brief :is(.replies, .beforeAfter) button { min-height: 0; padding-block: 1px; }
+}
 
 /* The way to the other house, and, with nothing beside the picture, the way to what can stand there. */
 .verdictLine > .other { font-size: 13px; white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis; } .verdictLine > .other::before { content: "‹ "; }

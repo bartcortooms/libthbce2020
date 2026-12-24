@@ -136,13 +136,16 @@ export function trialBrief() {
     changeOf(trial),
     h(
       'p.briefLine',
-      line
-        ? [
-            line.words + L(' : ', ': '),
-            line.from ? line.from + ' → ' : null,
-            h('b', { class: ['less', '', 'more'][line.way + 1] }, line.to)
-          ]
-        : L('Calcul de l’année…', 'Calculating the year…'),
+      h(
+        'span.briefAnswer',
+        line
+          ? [
+              line.words + L(' : ', ': '),
+              line.from ? line.from + ' → ' : null,
+              h('b', { class: ['less', '', 'more'][line.way + 1] }, line.to)
+            ]
+          : L('Calcul de l’année…', 'Calculating the year…')
+      ),
       ' ',
       h(
         'button.link',
