@@ -197,7 +197,7 @@ readings:
     in_2012: Page 41 prints the same two formulas, and p. 40 lists Pvs and P, also without a formula on those pages.
     status: No official answer known.
   sky-temperature-at-altitude:
-    kind: gap
+    kind: wording
     question: Does the sky temperature follow the altitude correction of the air temperature?
     where: §3.1.3, p. 31, and Table 1, pp. 28–29
     options:
@@ -213,9 +213,9 @@ readings:
     chosen: as-given
     because: >
       It is what p. 31 prints, and its list of corrections has no sky temperature. Against it, Table 1 declares dTeciel
-      and no formula of sheets 3.1 and 3.2 uses it, which hints at the other option. As printed, a sky less than 4.5 K colder than the air in the file can be warmer than the air at the site. sun-and-sky-on-a-surface has the same reading.
+      and no formula of sheets 3.1 and 3.2 uses it, which hints at the other option. As printed, a sky less than 4.5 K colder than the air in the file can be warmer than the air at the site. sun-and-sky-on-a-surface takes the temperature from here.
     in_2012: Table 1, pp. 39–40, has dTeciel too, and p. 41 the same list of corrections, without a sky temperature.
-    status: No official answer known.
+    status: 'Page 31 settles it as printed. No official answer known on whether it was meant.'
   limits-of-table-1:
     kind: gap
     question: Must a value outside the minimum and maximum of Table 1 be refused?

@@ -21,9 +21,14 @@ things:
     part_of: group
     words: []
     runs: { sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all, window-factors: all, window-heat-and-light: all }
+  screen:
+    is: 'a screen against glare inside the ordinary window, which people close by hand'
+    part_of: plain-window
+    words: []
+    runs: { glare-protection-of-a-window: all }
 
 expected:
-  - { input: air-entering-a-group@group.q_m, from: [zone-air-balance@group.q_m_neuf_def, zone-air-balance@group.q_m_neuf_EA], zero: [zone-air-balance@group.q_m_hall], page: '142, 157, 159', because: 'all air enters at the outdoor temperature, also through the warm window: its heat is in the U-value (p. 1410)' }
+  - { input: air-entering-a-group@group.q_m, from: [zone-air-balance@group.q_m_neuf_def, zone-air-balance@group.q_m_neuf_EA], zero: [zone-air-balance@group.q_m_hall], page: '157, 159', because: 'Fresh air enters through the inlets, those in the warm window included, and through the leaks (Eq. 171). The ventilation only draws air out, and with one group no air comes from a hall (Eqs. 167 and 168)' }
   - { input: group-windows@group.H_ges_b, from: [window-heat-and-light@warm-window.H_ges_b, window-heat-and-light@plain-window.H_ges_b], page: 276 }
   - { input: group-windows@group.F_s1_b, from: [window-heat-and-light@warm-window.F_s1_b, window-heat-and-light@plain-window.F_s1_b], page: 276 }
   - { input: group-windows@group.F_s2_b, from: [window-heat-and-light@warm-window.F_s2_b, window-heat-and-light@plain-window.F_s2_b], page: 276 }
@@ -68,14 +73,14 @@ expected:
   - { input: window-heat-and-light@warm-window.Sw1_ap_dir, from: window-factors@warm-window.Sw1_ap_dir, page: '1416, 238, 241' }
   - { input: window-heat-and-light@warm-window.Sw1_ap_dif, from: window-factors@warm-window.Sw1_ap_dif, page: '1416, 238, 241' }
   - { input: window-heat-and-light@warm-window.Sw1_ap_ref, from: window-factors@warm-window.Sw1_ap_ref, page: '1416, 238, 241' }
-  - { input: window-heat-and-light@warm-window.Sw2_sp, from: window-factors@warm-window.Sw2_sp, page: '1416, 241', because: 'which passes on the value with the supplement' }
-  - { input: window-heat-and-light@warm-window.Sw2_ap_dir, from: window-factors@warm-window.Sw2_ap_dir, page: '1416, 238, 241', because: 'which passes on the value with the supplement' }
-  - { input: window-heat-and-light@warm-window.Sw2_ap_dif, from: window-factors@warm-window.Sw2_ap_dif, page: '1416, 238, 241', because: 'which passes on the value with the supplement' }
-  - { input: window-heat-and-light@warm-window.Sw2_ap_ref, from: window-factors@warm-window.Sw2_ap_ref, page: '1416, 238, 241', because: 'which passes on the value with the supplement' }
-  - { input: window-heat-and-light@warm-window.Sw3_sp, from: window-factors@warm-window.Sw3_sp, page: '1416, 241', because: 'which passes on the value with the supplement' }
-  - { input: window-heat-and-light@warm-window.Sw3_ap_dir, from: window-factors@warm-window.Sw3_ap_dir, page: '1416, 238, 241', because: 'which passes on the value with the supplement' }
-  - { input: window-heat-and-light@warm-window.Sw3_ap_dif, from: window-factors@warm-window.Sw3_ap_dif, page: '1416, 238, 241', because: 'which passes on the value with the supplement' }
-  - { input: window-heat-and-light@warm-window.Sw3_ap_ref, from: window-factors@warm-window.Sw3_ap_ref, page: '1416, 238, 241', because: 'which passes on the value with the supplement' }
+  - { input: window-heat-and-light@warm-window.Sw2_sp, from: window-factors@warm-window.Sw2_sp, page: '241, 1416', because: 'window-factors takes the value with the supplement of p. 1416 and gives on the one for Th-C (Eq. 223)' }
+  - { input: window-heat-and-light@warm-window.Sw2_ap_dir, from: window-factors@warm-window.Sw2_ap_dir, page: '238, 241, 1416', because: 'window-factors takes the value with the supplement of p. 1416 and gives it on for direct, diffuse and reflected sunlight alike (Eqs. 214 and 223)' }
+  - { input: window-heat-and-light@warm-window.Sw2_ap_dif, from: window-factors@warm-window.Sw2_ap_dif, page: '238, 241, 1416', because: 'window-factors takes the value with the supplement of p. 1416 and gives it on for direct, diffuse and reflected sunlight alike (Eqs. 214 and 223)' }
+  - { input: window-heat-and-light@warm-window.Sw2_ap_ref, from: window-factors@warm-window.Sw2_ap_ref, page: '238, 241, 1416', because: 'window-factors takes the value with the supplement of p. 1416 and gives it on for direct, diffuse and reflected sunlight alike (Eqs. 214 and 223)' }
+  - { input: window-heat-and-light@warm-window.Sw3_sp, from: window-factors@warm-window.Sw3_sp, page: '241, 1416', because: 'window-factors takes the value with the supplement of p. 1416 and gives on the one for Th-C (Eq. 223)' }
+  - { input: window-heat-and-light@warm-window.Sw3_ap_dir, from: window-factors@warm-window.Sw3_ap_dir, page: '238, 241, 1416', because: 'window-factors takes the value with the supplement of p. 1416 and gives it on for direct, diffuse and reflected sunlight alike (Eqs. 214 and 223)' }
+  - { input: window-heat-and-light@warm-window.Sw3_ap_dif, from: window-factors@warm-window.Sw3_ap_dif, page: '238, 241, 1416', because: 'window-factors takes the value with the supplement of p. 1416 and gives it on for direct, diffuse and reflected sunlight alike (Eqs. 214 and 223)' }
+  - { input: window-heat-and-light@warm-window.Sw3_ap_ref, from: window-factors@warm-window.Sw3_ap_ref, page: '238, 241, 1416', because: 'window-factors takes the value with the supplement of p. 1416 and gives it on for direct, diffuse and reflected sunlight alike (Eqs. 214 and 223)' }
   - { input: window-heat-and-light@warm-window.Tli_ap_dir, from: window-factors@warm-window.Tli_ap_dir, page: '1416, 238' }
   - { input: window-heat-and-light@warm-window.Tlid_ap_dir, from: window-factors@warm-window.Tlid_ap_dir, page: '1416, 238' }
   - { input: window-heat-and-light@warm-window.Tld_ap_dif, from: window-factors@warm-window.Tld_ap_dif, page: '1416, 238' }
@@ -112,15 +117,19 @@ expected:
   - { input: window-factors@plain-window.Sw2_ap_c, from: nothing, page: 1416, because: 'no air passes this window' }
   - { input: window-factors@warm-window.Sw3_ap_c, from: air-warming-window-factors@warm-window.Sw3_ap_c, page: 1416 }
   - { input: window-factors@plain-window.Sw3_ap_c, from: nothing, page: 1416, because: 'no air passes this window' }
-  - { input: window-factors@warm-window.Sw2_ap_e, from: air-warming-window-factors@warm-window.Sw2_ap_e, page: '1415, 1416' }
+  - { input: window-factors@warm-window.Sw2_ap_e, from: air-warming-window-factors@warm-window.Sw2_ap_e, page: '1415, 1416', because: 'Tables 346 and 347 have summer rows with a protection, but p. 1416 has no line that uses them. We use them in Th-D: see the reading protection-in-summer of air-warming-window-factors' }
   - { input: window-factors@plain-window.Sw2_ap_e, from: nothing, page: 1416, because: 'no air passes this window' }
-  - { input: window-factors@warm-window.Sw3_ap_e, from: air-warming-window-factors@warm-window.Sw3_ap_e, page: '1415, 1416' }
+  - { input: window-factors@warm-window.Sw3_ap_e, from: air-warming-window-factors@warm-window.Sw3_ap_e, page: '1415, 1416', because: 'Tables 346 and 347 have summer rows with a protection, but p. 1416 has no line that uses them. We use them in Th-D: see the reading protection-in-summer of air-warming-window-factors' }
   - { input: window-factors@plain-window.Sw3_ap_e, from: nothing, page: 1416, because: 'no air passes this window' }
   - { input: window-heat-and-light@warm-window.U_sp_vert, from: air-warming-window-factors@warm-window.U_sp_vert, page: 1416 }
   - { input: window-heat-and-light@plain-window.U_sp_vert, from: nothing, page: 1416, because: 'no air passes this window' }
   - { input: window-heat-and-light@warm-window.U_ap_vert, from: air-warming-window-factors@warm-window.U_ap_vert, page: 1416 }
   - { input: window-heat-and-light@plain-window.U_ap_vert, from: nothing, page: 1416, because: 'no air passes this window' }
   - { input: air-warming-window-factors@warm-window.Q_ouvrant, from: air-warming-window-flow@building.Q_ouvrant, page: '1412, 1416' }
-  - { input: air-warming-window-flow@building.A_Tbat, from: envelope-of-a-zone@building.A_T_perm_zn, page: '1361, 1412' }
-  - { input: air-warming-window-flow@building.Q_4Pa_surf, from: envelope-of-a-zone@building.Q4Pa_surf_zn, page: '1361, 1412' }
+  - { input: air-warming-window-flow@building.A_Tbat, from: envelope-of-a-zone@building.A_T_perm_zn, page: '1361, 1412', because: 'Page 1412 does not define the area. By our reading area-of-the-envelope it is the one without the lowest floors (Eq. 2393). The house is one zone, so the values of the zone are those of the building (Eq. 2401)' }
+  - { input: air-warming-window-flow@building.Q_4Pa_surf, from: envelope-of-a-zone@building.Q4Pa_surf_zn, page: '1361, 1412', because: 'Page 1412 does not define the area. By our reading area-of-the-envelope it is the one without the lowest floors (Eq. 2393). The house is one zone, so the values of the zone are those of the building (Eq. 2401)' }
   - { input: air-warming-window-flow@building.A_cond_rep, from: extract-ventilation-of-a-dwelling@group.A_cond_rep, page: '339, 1412' }
+  - { input: glare-protection-of-a-window@screen.Etp_ev, from: shading-by-masks@plain-window.Etp_ev, page: '187, 214', because: 'the light on its own window' }
+  - { input: glare-protection-of-a-window@screen.i_occ_zone, from: zone-schedules@building.i_occ_zone, page: '62, 214' }
+  - { input: window-heat-and-light@plain-window.Rprot2, from: glare-protection-of-a-window@screen.Rprot2, page: '214, 244', because: 'the screen of this window' }
+  - { input: window-heat-and-light@warm-window.Rprot2, from: nothing, page: 215, because: 'this window has no screen (Eq. 200)' }

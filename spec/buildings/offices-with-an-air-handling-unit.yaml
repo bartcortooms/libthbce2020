@@ -1,0 +1,352 @@
+title: Two office floors with radiators and one air handling unit
+about: 'An office building, calculated as two groups, one for each floor. A boiler heats the radiators of both floors through shared pipes, and through pipes of their own the two coils of one air handling unit: against frost, and to warm the fresh air. The unit has constant flow and temperature and blows air into both floors. A separate cooler cools its fresh air directly, without water. The rooms have no other cooling.'
+
+things:
+  building:
+    is: 'the building as a whole, with the weather and the calendar'
+    words: [whole-year, not-in-the-homes, several-groups]
+    runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, reference-area: all, electricity-of-appliances: all, energy-use-of-a-zone-or-building: all }
+  lower:
+    is: 'the lower floor'
+    part_of: building
+    with: [boiler-room, cooler-generation, radiator-pipes-lower, shared-pipes, warm-pipes-of-the-unit, cold-of-the-unit]
+    words: []
+    runs: { restart-of-heating: all, group-heat-balance: all, equivalent-emitter-of-a-group: all, heating-and-cooling-need: all, recovered-losses: all, group-gains: all, rooms-and-lamps-of-other-uses: all, artificial-lighting-of-other-uses: all, occupants-and-internal-gains: all }
+  radiators-lower:
+    is: 'the radiators of the lower floor, its only emitter'
+    element: emitter
+    part_of: lower
+    with: [radiator-pipes-lower]
+    words: []
+  radiator-pipes-lower:
+    is: 'the pipes to the radiators of the lower floor'
+    part_of: lower
+    words: []
+    runs: { temperatures-of-the-heating-pipes: all, losses-of-the-heating-pipes: all, pipes-inside-or-outside: [heating-of-the-group] }
+  upper:
+    is: 'the upper floor'
+    part_of: building
+    with: [boiler-room, cooler-generation, radiator-pipes-upper, shared-pipes, warm-pipes-of-the-unit, cold-of-the-unit]
+    words: []
+    runs: { restart-of-heating: all, group-heat-balance: all, equivalent-emitter-of-a-group: all, heating-and-cooling-need: all, recovered-losses: all, group-gains: all, rooms-and-lamps-of-other-uses: all, artificial-lighting-of-other-uses: all, occupants-and-internal-gains: all }
+  radiators-upper:
+    is: 'the radiators of the upper floor, its only emitter'
+    element: emitter
+    part_of: upper
+    with: [radiator-pipes-upper]
+    words: []
+  radiator-pipes-upper:
+    is: 'the pipes to the radiators of the upper floor'
+    part_of: upper
+    words: []
+    runs: { temperatures-of-the-heating-pipes: all, losses-of-the-heating-pipes: all, pipes-inside-or-outside: [heating-of-the-group] }
+  shared-pipes:
+    is: 'the pipes that bring warm water from the boiler room to the radiators of both floors'
+    part_of: boiler-room
+    with: [radiator-pipes-lower, radiator-pipes-upper, lower, upper]
+    words: []
+    runs: { pipes-between-groups: all, losses-of-the-shared-heating-pipes: all, pipes-inside-or-outside: [shared-heating] }
+  warm-pipes-of-the-unit:
+    is: 'the pipes that bring warm water from the boiler room to the two coils of the air handling unit'
+    part_of: boiler-room
+    with: [lower, upper]
+    words: [air-unit-pipes-that-heat]
+    runs: { pipes-to-an-air-handling-unit: all, temperatures-of-the-heating-pipes: all, losses-of-the-pipes-to-an-air-handling-unit: all, pipes-inside-or-outside: [shared-heating] }
+  cold-of-the-unit:
+    is: 'the coil of the unit in which the cooler cools the air directly: a network without pipes'
+    part_of: cooler-generation
+    with: [lower, upper]
+    words: []
+    runs: { pipes-to-an-air-handling-unit: all, losses-of-the-pipes-to-an-air-handling-unit: all }
+  boiler-room:
+    is: 'the generation with the boiler, for the radiators and the coils'
+    part_of: building
+    with: [shared-pipes, warm-pipes-of-the-unit]
+    words: [heats-rooms, heater-without-a-tank, not-in-a-cascade]
+    runs: { season-of-a-generation: all, temperature-of-a-generation: all, generation-control: [heating], generation-totals: all, heat-of-several-heaters: [heating] }
+  boiler:
+    is: 'the gas boiler, the only heater of the boiler room'
+    part_of: boiler-room
+    words: [heats-rooms, heater-without-a-tank, not-in-a-cascade]
+    runs: { combustion-boiler: all, boiler-performance: all, yearly-efficiency-of-a-heater: all, yearly-energy-of-a-generation: [heater] }
+  gas-of-the-boiler-room:
+    is: 'the gas that the boiler room uses, to be shared between the floors'
+    part_of: boiler-room
+    with: [boiler]
+    words: [counts-the-fuel-of-this-heater]
+    words_for: { heating: [heater-without-a-tank] }
+    runs: { energy-of-a-generation-by-group: [heating] }
+  electricity-of-the-boiler-room:
+    is: 'the electricity that the boiler room uses, to be shared between the floors'
+    part_of: boiler-room
+    words: [counts-electricity]
+    runs: { energy-of-a-generation-by-group: [heating] }
+  boiler-room-for-the-lower-floor:
+    is: 'the share of the lower floor in the boiler room'
+    part_of: boiler-room
+    with: [lower, radiator-pipes-lower, shared-pipes, warm-pipes-of-the-unit]
+    words: []
+    runs: { demand-shares-of-a-generation: [heating] }
+  boiler-room-for-the-upper-floor:
+    is: 'the share of the upper floor in the boiler room. With that of the lower floor it is 1'
+    part_of: boiler-room
+    with: [upper, radiator-pipes-upper, shared-pipes, warm-pipes-of-the-unit]
+    words: []
+    runs: { demand-shares-of-a-generation: [heating] }
+  cooler-generation:
+    is: 'the generation with the cooler, for the coil of the unit only'
+    part_of: building
+    with: [cold-of-the-unit]
+    words: [not-in-a-cascade]
+    runs: { season-of-a-generation: all, demand-and-temperature-for-cooling: all }
+  cooler-for-the-lower-floor:
+    is: 'the share of the lower floor in the cooler'
+    part_of: cooler-generation
+    with: [lower, cold-of-the-unit]
+    words: []
+    runs: { demand-shares-of-a-generation: [cooling] }
+  cooler-for-the-upper-floor:
+    is: 'the share of the upper floor in the cooler'
+    part_of: cooler-generation
+    with: [upper, cold-of-the-unit]
+    words: []
+    runs: { demand-shares-of-a-generation: [cooling] }
+
+has_none:
+  - { components: [compact-unit-in-an-hour, district-network-substation, exchanger-for-cooling-with-the-ground], page: '664, 937, 965', because: 'A gas boiler is the only heater. The only cooler is a separate machine that cools the air of the unit directly, so it is no compact ventilation unit and no cold from a district network. The exchanger with the ground serves only networks with water (p. 965), and this building has no cold water' }
+  - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
+  - { components: [fans-of-the-emitters], page: '524', because: 'the emitters are radiators, without fans. The page speaks of fan coils and other emitters in ducts or cases' }
+  - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
+  - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground], page: 971, because: 'No emitter in the rooms gets cold from the ground without a cooling machine. The sheet is only for groups without cooling, so it is not for rooms that another system cools' }
+  - { components: [waste-water-heat-pump-pump], page: '687', because: 'no heat pump on waste water: a boiler heats, and the cooler works for the air handling unit' }
+  - { components: [light-of-common-parts], page: '503', because: 'the sheet is for blocks of flats and gives 0 for any other use (Eq. 793)' }
+  - { components: [cold-store-totals], page: 1784, because: 'This is the result of the system of sheet 16.21, two heat pumps around one tank for heating and hot water. Here a gas boiler without a tank heats, so the building has no such system' }
+left_out:
+  - { components: [hot-water-pipes-of-a-group, hot-water-pipes-between-groups, pipes-to-the-hot-water-substations, loop-heater-with-computers], page: '688, 1339, 1390', because: 'the hot water with its pipes is not described. It would come on top' }
+  - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'whether the building has a lift or an escalator is not described. Its electricity would come on top' }
+  - { components: [group-windows], page: '307', because: 'the windows with their blinds are not described. The sun through them would come on top' }
+  - { components: [tank-totals, tank-totals-with-a-backup, two-part-store-totals], page: 688, because: 'The heating has no tank. The hot water is not described, and may have one. Its energy use (Eq. 1056) and the heat that the tank loses to the rooms (Eq. 1058) would then be missing' }
+  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity], page: '687', because: 'the machine that cools is not described. The electricity at its source would come on top (Eq. 1055 and the lines beside it). The boiler has none' }
+  - { components: [heat-pump-in-an-hour, gas-absorption-heat-pump-in-an-hour, gas-engine-heat-pump-in-an-hour, electricity-of-one-machine], page: '664, 666, 676, 687', because: 'The file does not say what kind of machine the cooler is, only what the coil of the air handling unit asks of its generation. The energy that the cooler uses, with its fans outside, is missing in the results' }
+  - { components: [balanced-ventilation-with-recirculated-air, balanced-ventilation-with-a-heat-pump, extract-fan, supply-fan, balanced-ventilation-of-a-dwelling, supply-ducts-of-an-air-unit, low-pressure-extract-fan, natural-and-hybrid-ventilation], page: '385, 386', because: 'The file does not describe the supply ducts of the air handling unit, whose losses change the air blown in (Eq. 562), or the electricity of its fans (Eqs. 565 and 570). Both are missing in the results. The other listed components are for homes or for other kinds of ventilation, and this building has only the air handling unit' }
+  - { components: [exchanger-of-an-air-unit], page: '379', because: 'the heat exchanger of the unit, which says how much heat the coil against frost needs, is not described' }
+  - { components: [winter-treatment-of-an-air-unit, precooling-coil-of-an-air-unit], page: '380, 381, 383', because: 'The file does not describe the air that reaches the coils (Eqs. 519 and 520). So the heat of the coil that warms the air (Eq. 523) and the cold of the cooler (Eq. 545) are data here' }
+expected:
+  - { input: recovered-losses@lower.phi_dec_vc_gnr, from: nothing, page: '1338', because: 'the boiler stands in the boiler room and not in a group' }
+  - { input: recovered-losses@upper.phi_dec_vc_gnr, from: nothing, page: '1338', because: 'the boiler stands in the boiler room and not in a group' }
+  - { input: group-gains@lower/without-power|convective-power|radiant-power.phi_sys_rad, from: nothing, page: '319', because: 'these three runs take 0 or a trial power of 10 W per m², which the page gives, and nothing from the emitters' }
+  - { input: group-gains@upper/without-power|convective-power|radiant-power.phi_sys_rad, from: nothing, page: '319', because: 'these three runs take 0 or a trial power of 10 W per m², which the page gives, and nothing from the emitters' }
+  - { input: generation-totals@boiler-room.Q_cef_2_50, from: nothing, page: '688', because: 'this generation does not cool' }
+  - { input: generation-totals@boiler-room.Q_cef_3_50, from: nothing, page: '688, 708', because: 'no hot water' }
+  - { input: generation-totals@boiler-room.Q_rep_ecs, from: nothing, page: '688', because: '0: hot water is left out' }
+  - { input: combustion-boiler@boiler.Q_req_ecs, from: nothing, page: '678', because: '0: hot water is left out' }
+  - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_fr, from: nothing, page: '956', because: '0 in every hour: a boiler does not cool' }
+  - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ecs, from: nothing, page: '956', because: 'no hot water' }
+  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [energy-of-a-generation-by-group@gas-of-the-boiler-room/heating.Q_cef_gen_gr, energy-of-a-generation-by-group@electricity-of-the-boiler-room/heating.Q_cef_gen_gr], page: '948, 1389, 1390, 1391', because: 'Eq. 1484 gives each floor its share of the gas and the electricity of the boiler room, and Eqs. 2497, 2506 and 2516 add the shares up to the building. The electricity of the cooler would come here too, but this file does not calculate it' }
+  - { input: energy-of-a-generation-by-group@gas-of-the-boiler-room/heating.Q_cef, from: combustion-boiler@boiler.Q_cef_1_engen, page: '688, 708' }
+  - { input: energy-of-a-generation-by-group@electricity-of-the-boiler-room/heating.Q_cef, from: generation-totals@boiler-room.Q_cef_gen_1_50, page: '677, 688' }
+  - { input: recovered-losses@lower.phi_pertes_vc_ds, from: losses-of-the-heating-pipes@radiator-pipes-lower.phi_pertes_vc_ds, page: '1338', because: 'Eq. 2356: networks of the group itself, only the radiator pipes' }
+  - { input: recovered-losses@lower.phi_aux_vc_ds, from: losses-of-the-heating-pipes@radiator-pipes-lower.phi_aux_vc_ds, page: '1338', because: 'Eq. 2358: pump of the network of the group' }
+  - { input: recovered-losses@lower.Rat_surf_dp, from: [pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.Rat_surf, pipes-to-an-air-handling-unit@cold-of-the-unit.Rat_surf], page: '616, 1338', because: 'By our reading networks-of-air-handling-units each network of the air unit counts as one more shared network in Eq. 2360. Eq. 944 gives the share of the lower floor in it. The share in the pipes to the radiators comes from the floor areas of the project' }
+  - { input: recovered-losses@lower.phi_pertes_vc_dp, from: [losses-of-the-shared-heating-pipes@shared-pipes.phi_pertes_vc_dp, losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.phi_pertes_vc, losses-of-the-pipes-to-an-air-handling-unit@cold-of-the-unit.phi_pertes_vc], page: '1338', because: 'Eq. 2360 and figure 96 (p. 568): losses of networks of air units are recovered too; the cold coil gives 0 (Eq. 873); networks in the order shared pipes, warm pipes, cold coil' }
+  - { input: recovered-losses@lower.phi_aux_vc_dp, from: [losses-of-the-shared-heating-pipes@shared-pipes.phi_aux_vc_dp, losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.phi_aux_vc, losses-of-the-pipes-to-an-air-handling-unit@cold-of-the-unit.phi_aux_vc], page: '1338', because: 'Eq. 2360 and figure 96 (p. 568); the cold coil has no pump and gives 0; networks in the order shared pipes, warm pipes, cold coil' }
+  - { input: temperatures-of-the-heating-pipes@radiator-pipes-lower.Q_sys_ch_em, from: heating-and-cooling-need@radiators-lower.Q_sys_ch_em, page: '575', because: 'Eq. 854: demand of the radiators of the group' }
+  - { input: temperatures-of-the-heating-pipes@radiator-pipes-lower.theta_i_mean, from: group-heat-balance@lower/real-power.theta_i_mean, page: '570', because: 'mean air temperature of the group in this hour, after the power is given' }
+  - { input: temperatures-of-the-heating-pipes@warm-pipes-of-the-unit.Q_sys_ch_em, from: pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.Q_sys_ch, page: '617', because: 'the sheet of the group is used with the heat asked by the coils (Eq. 939)' }
+  - { input: temperatures-of-the-heating-pipes@warm-pipes-of-the-unit.theta_i_mean, from: pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.theta_room, page: '622', because: 'the network serves several groups: conventional 20 degC takes the place of the room; the note stands in the sheet on losses' }
+  - { input: pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.i_relance_gr, from: [restart-of-heating@lower.i_relance, restart-of-heating@upper.i_relance], page: '615', because: 'Eq. 938: one value for each group that the unit serves' }
+  - { input: pipes-to-an-air-handling-unit@cold-of-the-unit.i_relance_gr, from: [restart-of-heating@lower.i_relance, restart-of-heating@upper.i_relance], page: '615', because: 'Eq. 938: one value for each group that the unit serves' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.id_fonction_ch, from: pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.id_fonction_ch, page: '615', because: 'Eq. 937' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.Q_sys_ch_CTA, from: pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.Q_sys_ch, page: '619', because: 'Table 105; Eq. 939' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.Q_sys_fr_CTA, from: pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.Q_sys_fr, page: '619', because: 'Table 105; Eq. 939, 0 because this network heats' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.theta_room, from: pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.theta_room, page: '622', because: 'conventional temperature 20 or 26 degC' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.theta_dep, from: temperatures-of-the-heating-pipes@warm-pipes-of-the-unit.theta_dep, page: '617', because: 'calculated for this network with the sheet of the group (Table 104)' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.theta_ret, from: temperatures-of-the-heating-pipes@warm-pipes-of-the-unit.theta_ret, page: '617', because: 'calculated for this network with the sheet of the group (Table 104)' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.Mod_pertes, from: temperatures-of-the-heating-pipes@warm-pipes-of-the-unit.Mod_pertes, page: '617', because: 'calculated for this network with the sheet of the group (Table 104)' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.Mod_circ, from: temperatures-of-the-heating-pipes@warm-pipes-of-the-unit.Mod_circ, page: '617', because: 'calculated for this network with the sheet of the group (Table 104)' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.L_vc, from: pipes-inside-or-outside@warm-pipes-of-the-unit/shared-heating.L_vc, page: '623', because: 'sorting of pipes inside or outside the heated volume' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.L_hvc, from: pipes-inside-or-outside@warm-pipes-of-the-unit/shared-heating.L_hvc, page: '623', because: 'sorting of pipes inside or outside the heated volume' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@cold-of-the-unit.id_fonction_ch, from: pipes-to-an-air-handling-unit@cold-of-the-unit.id_fonction_ch, page: '615', because: 'Eq. 937' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@cold-of-the-unit.Q_sys_ch_CTA, from: pipes-to-an-air-handling-unit@cold-of-the-unit.Q_sys_ch, page: '619', because: 'Table 105; Eq. 939, 0 because this network cools' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@cold-of-the-unit.Q_sys_fr_CTA, from: pipes-to-an-air-handling-unit@cold-of-the-unit.Q_sys_fr, page: '619', because: 'Table 105; Eq. 939' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@cold-of-the-unit.theta_room, from: pipes-to-an-air-handling-unit@cold-of-the-unit.theta_room, page: '622', because: 'conventional temperature 20 or 26 degC; changes nothing without pipes' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@cold-of-the-unit.theta_dep, from: without-effect, page: '585', because: 'network without pipes (id_type 0): demand passes on unchanged, losses and pump are 0 (Eqs. 872 and 873)' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@cold-of-the-unit.theta_ret, from: without-effect, page: '585', because: 'network without pipes (id_type 0): demand passes on unchanged, losses and pump are 0 (Eqs. 872 and 873)' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@cold-of-the-unit.Mod_pertes, from: without-effect, page: '585', because: 'network without pipes (id_type 0): demand passes on unchanged, losses and pump are 0 (Eqs. 872 and 873)' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@cold-of-the-unit.Mod_circ, from: without-effect, page: '585', because: 'network without pipes (id_type 0): demand passes on unchanged, losses and pump are 0 (Eqs. 872 and 873)' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@cold-of-the-unit.L_vc, from: without-effect, page: '585', because: 'network without pipes (id_type 0): demand passes on unchanged, losses and pump are 0 (Eqs. 872 and 873)' }
+  - { input: losses-of-the-pipes-to-an-air-handling-unit@cold-of-the-unit.L_hvc, from: without-effect, page: '585', because: 'network without pipes (id_type 0): demand passes on unchanged, losses and pump are 0 (Eqs. 872 and 873)' }
+  - { input: temperature-of-a-generation@boiler-room.i_relance, from: [pipes-between-groups@shared-pipes.i_relance, pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.i_relance], page: '670', because: 'Eq. 1005: both warm networks of the boiler room' }
+  - { input: temperature-of-a-generation@boiler-room.Q_sys_ch, from: [losses-of-the-shared-heating-pipes@shared-pipes.Q_sys_ch, losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.Q_sys_ch], page: '668', because: 'Eq. 993: demand of both networks with their losses' }
+  - { input: temperature-of-a-generation@boiler-room.A_dess_ch, from: [pipes-between-groups@shared-pipes.A_dess_ch, pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.A_dess_ch], page: '666', because: 'Eq. 990 with Eqs. 890 and 943' }
+  - { input: temperature-of-a-generation@boiler-room.theta_max_ch, from: [pipes-between-groups@shared-pipes.theta_max_ch, pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.theta_max_ch], page: '664', because: 'Eq. 980 with Eqs. 900 and 953' }
+  - { input: temperature-of-a-generation@boiler-room.theta_moy, from: [pipes-between-groups@shared-pipes.theta_moy, losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.theta_moy], page: '672', because: 'Eq. 1010: highest average water temperature of the networks' }
+  - { input: temperature-of-a-generation@boiler-room.theta_i_aval_eq, from: [pipes-between-groups@shared-pipes.theta_i_aval_eq, pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.theta_i_aval_eq], page: '672', because: 'Eq. 1012; used only for generation on air, so no effect with these water networks' }
+  - { input: generation-control@boiler-room/heating.Q_sys, from: [losses-of-the-shared-heating-pipes@shared-pipes.Q_sys_ch, losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.Q_sys_ch], page: '668', because: 'Eq. 993: demand of both networks with their losses' }
+  - { input: demand-shares-of-a-generation@boiler-room-for-the-lower-floor/heating.Q_sys, from: [losses-of-the-shared-heating-pipes@shared-pipes.Q_sys_ch, losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.Q_sys_ch], page: '668', because: 'Eqs. 993 and 996' }
+  - { input: demand-shares-of-a-generation@boiler-room-for-the-lower-floor/heating.A_dess, from: [pipes-between-groups@shared-pipes.A_dess_ch, pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.A_dess_ch], page: '666', because: 'Eq. 990' }
+  - { input: demand-shares-of-a-generation@boiler-room-for-the-lower-floor/heating.Rat_bes_dp_gr, from: [losses-of-the-shared-heating-pipes@shared-pipes.Rat_bes_prim_ch, pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.Rat_bes_ch], page: '669', because: 'Eq. 999 with Eqs. 893 and 946: the values of the lower floor' }
+  - { input: demand-shares-of-a-generation@cooler-for-the-lower-floor/cooling.Q_sys, from: losses-of-the-pipes-to-an-air-handling-unit@cold-of-the-unit.Q_sys_fr, page: '668', because: 'Eqs. 994 and 997: the coil is the only network' }
+  - { input: demand-shares-of-a-generation@cooler-for-the-lower-floor/cooling.A_dess, from: pipes-to-an-air-handling-unit@cold-of-the-unit.A_dess_fr, page: '666', because: 'Eq. 991 with Eq. 943' }
+  - { input: demand-shares-of-a-generation@cooler-for-the-lower-floor/cooling.Rat_bes_dp_gr, from: pipes-to-an-air-handling-unit@cold-of-the-unit.Rat_bes_fr, page: '669', because: 'Eq. 1000 with Eq. 948: the value of the lower floor' }
+  - { input: demand-shares-of-a-generation@boiler-room-for-the-upper-floor/heating.Q_sys, from: [losses-of-the-shared-heating-pipes@shared-pipes.Q_sys_ch, losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.Q_sys_ch], page: '668', because: 'Eqs. 993 and 996' }
+  - { input: demand-shares-of-a-generation@boiler-room-for-the-upper-floor/heating.A_dess, from: [pipes-between-groups@shared-pipes.A_dess_ch, pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.A_dess_ch], page: '666', because: 'Eq. 990' }
+  - { input: demand-shares-of-a-generation@boiler-room-for-the-upper-floor/heating.Rat_bes_dp_gr, from: [losses-of-the-shared-heating-pipes@shared-pipes.Rat_bes_prim_ch, pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.Rat_bes_ch], page: '669', because: 'Eq. 999 with Eqs. 893 and 946: the values of the upper floor' }
+  - { input: demand-shares-of-a-generation@cooler-for-the-upper-floor/cooling.Q_sys, from: losses-of-the-pipes-to-an-air-handling-unit@cold-of-the-unit.Q_sys_fr, page: '668', because: 'Eqs. 994 and 997: the coil is the only network' }
+  - { input: demand-shares-of-a-generation@cooler-for-the-upper-floor/cooling.A_dess, from: pipes-to-an-air-handling-unit@cold-of-the-unit.A_dess_fr, page: '666', because: 'Eq. 991 with Eq. 943' }
+  - { input: demand-shares-of-a-generation@cooler-for-the-upper-floor/cooling.Rat_bes_dp_gr, from: pipes-to-an-air-handling-unit@cold-of-the-unit.Rat_bes_fr, page: '669', because: 'Eq. 1000 with Eq. 948: the value of the upper floor' }
+  - { input: demand-and-temperature-for-cooling@cooler-generation.i_relance, from: pipes-to-an-air-handling-unit@cold-of-the-unit.i_relance, page: '670', because: 'Eq. 1006' }
+  - { input: demand-and-temperature-for-cooling@cooler-generation.Q_sys_fr, from: losses-of-the-pipes-to-an-air-handling-unit@cold-of-the-unit.Q_sys_fr, page: '668', because: 'Eq. 994' }
+  - { input: demand-and-temperature-for-cooling@cooler-generation.A_dess_fr, from: pipes-to-an-air-handling-unit@cold-of-the-unit.A_dess_fr, page: '666', because: 'Eq. 991 with Eq. 943' }
+  - { input: demand-and-temperature-for-cooling@cooler-generation.theta_min_fr, from: pipes-to-an-air-handling-unit@cold-of-the-unit.theta_min_fr, page: '665', because: 'Eq. 981 with Eq. 950: 100 degC for a network without pipes' }
+  - { input: demand-and-temperature-for-cooling@cooler-generation.theta_moy, from: losses-of-the-pipes-to-an-air-handling-unit@cold-of-the-unit.theta_moy, page: '607', because: 'Eq. 920 gives 0 for a network without pipes; no effect because the cooler works on air (Eq. 1013)' }
+  - { input: demand-and-temperature-for-cooling@cooler-generation.theta_i_aval_eq, from: pipes-to-an-air-handling-unit@cold-of-the-unit.theta_i_aval_eq, page: '672', because: 'Eq. 1013 with Eq. 951: air after the mixing box' }
+  - { input: energy-use-of-a-zone-or-building@building.W_aux_ds, from: [losses-of-the-heating-pipes@radiator-pipes-lower.W_aux_ds, losses-of-the-heating-pipes@radiator-pipes-upper.W_aux_ds], page: '1390', because: 'Eq. 2505 and Eq. 2512: pumps of the networks of both groups' }
+  - { input: energy-use-of-a-zone-or-building@building.W_aux_dCTA, from: [losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.W_aux_dCTA, losses-of-the-pipes-to-an-air-handling-unit@cold-of-the-unit.W_aux_dCTA], page: '1390', because: 'Eq. 2505 and Eq. 2512: networks of the air unit, all groups; the cold coil gives 0' }
+  - { input: energy-use-of-a-zone-or-building@building.W_aux_dp, from: losses-of-the-shared-heating-pipes@shared-pipes.W_aux_dp, page: '1390', because: 'Eq. 2505 and Eq. 2512: pump of the shared pipes, parts of all groups' }
+  - { input: losses-of-the-heating-pipes@radiator-pipes-lower.Q_sys_ch_em, from: [heating-and-cooling-need@radiators-lower.Q_sys_ch_em], page: '524, 582' }
+  - { input: losses-of-the-heating-pipes@radiator-pipes-upper.Q_sys_ch_em, from: [heating-and-cooling-need@radiators-upper.Q_sys_ch_em], page: '524, 582' }
+  - { input: temperatures-of-the-heating-pipes@radiator-pipes-upper.Q_sys_ch_em, from: [heating-and-cooling-need@radiators-upper.Q_sys_ch_em], page: '524, 570' }
+  - { input: pipes-between-groups@shared-pipes.Q_sys_ch_ds, from: [losses-of-the-heating-pipes@radiator-pipes-lower.Q_sys_ch_ds, losses-of-the-heating-pipes@radiator-pipes-upper.Q_sys_ch_ds], page: '586, 593', because: 'the coils of the air unit have pipes of their own and are not in this network' }
+  - { input: losses-of-the-shared-heating-pipes@shared-pipes.Q_sys_ch_ds, from: [losses-of-the-heating-pipes@radiator-pipes-lower.Q_sys_ch_ds, losses-of-the-heating-pipes@radiator-pipes-upper.Q_sys_ch_ds], page: '593, 608', because: 'Eq. 928 takes the sum of Eq. 889 over the same two networks; do not add that sum as well' }
+  - { input: generation-control@boiler-room/heating.Q_fou_1, from: heat-of-several-heaters@boiler-room/heating.Q_fou_tot, page: '670, 673, 677', because: 'value kept from the hour before, needed for the heat still missing (Eq. 1028): heat of the heaters that counts. With this one boiler it is the same as combustion-boiler@boiler.Q_fou_ch unless the exception for a cascade in a restart (p. 670) applies' }
+  - { input: generation-totals@boiler-room.Q_cef_1_50, from: [heat-of-several-heaters@boiler-room/heating.Q_cef_50_compte], page: '670, 688', because: 'the consumption that counts after the exception of p. 670; it already holds combustion-boiler@boiler.Q_cef_1_50, which must not be listed as well' }
+  - { input: generation-totals@boiler-room.phi_vc, from: [combustion-boiler@boiler.phi_vc], page: '688, 708', because: 'the only heater; no tank' }
+  - { input: generation-totals@boiler-room.Q_rep_ch, from: heat-of-several-heaters@boiler-room/heating.Q_rep, page: '677, 688' }
+  - { input: heat-of-several-heaters@boiler-room/heating.Q_fou, from: [combustion-boiler@boiler.Q_fou_ch], page: '677, 706' }
+  - { input: heat-of-several-heaters@boiler-room/heating.Q_cef_50, from: [combustion-boiler@boiler.Q_cef_1_50], page: '677, 708' }
+  - { input: heat-of-several-heaters@boiler-room/heating.Q_cef_engen, from: [combustion-boiler@boiler.Q_cef_1_engen], page: '677, 708' }
+  - { input: combustion-boiler@boiler.Q_req_ch, from: generation-control@boiler-room/heating.Q_req, page: '677, 695' }
+  - { input: yearly-efficiency-of-a-heater@boiler.Q_fou_ch, from: combustion-boiler@boiler.Q_fou_ch, page: '670, 959', because: 'one boiler, no cascade: what it gave is what counts (p. 670)' }
+  - { input: energy-use-of-a-zone-or-building@building.W_ecl, from: [artificial-lighting-of-other-uses@lower.C_ECL_GR, artificial-lighting-of-other-uses@upper.C_ECL_GR], page: '1391, 1392', because: 'sum over the groups; no car park and no shared parts of housing' }
+  - { input: group-heat-balance@lower/real-power.phi_i, from: group-gains@lower/real-power.phi_i, page: '316, 319' }
+  - { input: group-heat-balance@upper/real-power.phi_i, from: group-gains@upper/real-power.phi_i, page: '316, 319' }
+  - { input: group-heat-balance@lower/real-power.phi_l, from: group-gains@lower/real-power.phi_l, page: '316, 319' }
+  - { input: group-heat-balance@upper/real-power.phi_l, from: group-gains@upper/real-power.phi_l, page: '316, 319' }
+  - { input: group-heat-balance@lower/real-power.phi_la, from: group-gains@lower/real-power.phi_la, page: '316, 319' }
+  - { input: group-heat-balance@upper/real-power.phi_la, from: group-gains@upper/real-power.phi_la, page: '316, 319' }
+  - { input: group-heat-balance@lower/real-power.phi_mq, from: group-gains@lower/real-power.phi_mq, page: '316, 319' }
+  - { input: group-heat-balance@upper/real-power.phi_mq, from: group-gains@upper/real-power.phi_mq, page: '316, 319' }
+  - { input: group-heat-balance@lower/real-power.phi_sys_conv, from: heating-and-cooling-need@lower.phi_sys_conv, page: '319, 529', because: 'no emitter cooled by the ground' }
+  - { input: group-heat-balance@upper/real-power.phi_sys_conv, from: heating-and-cooling-need@upper.phi_sys_conv, page: '319, 529', because: 'no emitter cooled by the ground' }
+  - { input: group-heat-balance@lower/real-power.phi_sys_rad_s, from: group-gains@lower/real-power.phi_sys_rad_s, page: '320' }
+  - { input: group-heat-balance@upper/real-power.phi_sys_rad_s, from: group-gains@upper/real-power.phi_sys_rad_s, page: '320' }
+  - { input: group-heat-balance@lower/real-power.phi_sys_rad_mq, from: group-gains@lower/real-power.phi_sys_rad_mq, page: '320' }
+  - { input: group-heat-balance@upper/real-power.phi_sys_rad_mq, from: group-gains@upper/real-power.phi_sys_rad_mq, page: '320' }
+  - { input: group-heat-balance@lower/without-power|convective-power|radiant-power|real-power.phi_mq_seq, from: nothing, page: '312', because: 'the calculation of the energy use (Th-C) leaves the two-week and yearly storage out' }
+  - { input: group-heat-balance@upper/without-power|convective-power|radiant-power|real-power.phi_mq_seq, from: nothing, page: '312', because: 'the calculation of the energy use (Th-C) leaves the two-week and yearly storage out' }
+  - { input: group-heat-balance@lower/without-power|convective-power|radiant-power|real-power.phi_mq_ann, from: nothing, page: '312', because: 'the calculation of the energy use (Th-C) leaves the two-week and yearly storage out' }
+  - { input: group-heat-balance@upper/without-power|convective-power|radiant-power|real-power.phi_mq_ann, from: nothing, page: '312', because: 'the calculation of the energy use (Th-C) leaves the two-week and yearly storage out' }
+  - { input: group-gains@lower/without-power|convective-power|radiant-power|real-power.phi_int_conv, from: occupants-and-internal-gains@lower.phi_int_conv, page: '61, 316' }
+  - { input: group-gains@upper/without-power|convective-power|radiant-power|real-power.phi_int_conv, from: occupants-and-internal-gains@upper.phi_int_conv, page: '61, 316' }
+  - { input: group-gains@lower/without-power|convective-power|radiant-power|real-power.phi_int_occ_conv, from: occupants-and-internal-gains@lower.phi_int_occ_conv, page: '61, 316' }
+  - { input: group-gains@upper/without-power|convective-power|radiant-power|real-power.phi_int_occ_conv, from: occupants-and-internal-gains@upper.phi_int_occ_conv, page: '61, 316' }
+  - { input: group-gains@lower/without-power|convective-power|radiant-power|real-power.F_ecl_c, from: artificial-lighting-of-other-uses@lower.F_ecl_c, page: '316, 501' }
+  - { input: group-gains@upper/without-power|convective-power|radiant-power|real-power.F_ecl_c, from: artificial-lighting-of-other-uses@upper.F_ecl_c, page: '316, 501' }
+  - { input: group-gains@lower/without-power|convective-power|radiant-power|real-power.phi_int_rad, from: occupants-and-internal-gains@lower.phi_int_rad, page: '61, 316' }
+  - { input: group-gains@upper/without-power|convective-power|radiant-power|real-power.phi_int_rad, from: occupants-and-internal-gains@upper.phi_int_rad, page: '61, 316' }
+  - { input: group-gains@lower/without-power|convective-power|radiant-power|real-power.phi_int_occ_rad, from: occupants-and-internal-gains@lower.phi_int_occ_rad, page: '61, 316' }
+  - { input: group-gains@upper/without-power|convective-power|radiant-power|real-power.phi_int_occ_rad, from: occupants-and-internal-gains@upper.phi_int_occ_rad, page: '61, 316' }
+  - { input: group-gains@lower/without-power|convective-power|radiant-power|real-power.F_ecl_r, from: artificial-lighting-of-other-uses@lower.F_ecl_r, page: '316, 501' }
+  - { input: group-gains@upper/without-power|convective-power|radiant-power|real-power.F_ecl_r, from: artificial-lighting-of-other-uses@upper.F_ecl_r, page: '316, 501' }
+  - { input: group-gains@lower/real-power.phi_sys_rad, from: heating-and-cooling-need@lower.phi_sys_rad, page: '320, 529', because: 'no emitter cooled by the ground' }
+  - { input: group-gains@upper/real-power.phi_sys_rad, from: heating-and-cooling-need@upper.phi_sys_rad, page: '320, 529', because: 'no emitter cooled by the ground' }
+  - { input: group-gains@lower/without-power|convective-power|radiant-power|real-power.phi_recup_conv, from: recovered-losses@lower.phi_recup_conv, page: '1339', because: 'value kept from the hour before' }
+  - { input: group-gains@upper/without-power|convective-power|radiant-power|real-power.phi_recup_conv, from: recovered-losses@upper.phi_recup_conv, page: '1339', because: 'value kept from the hour before' }
+  - { input: group-gains@lower/without-power|convective-power|radiant-power|real-power.phi_recup_rad, from: recovered-losses@lower.phi_recup_rad, page: '1339', because: 'value kept from the hour before' }
+  - { input: group-gains@upper/without-power|convective-power|radiant-power|real-power.phi_recup_rad, from: recovered-losses@upper.phi_recup_rad, page: '1339', because: 'value kept from the hour before' }
+  - { input: heating-and-cooling-need@lower.theta_iich_relance, from: restart-of-heating@lower.theta_iich_relance, page: '506, 521' }
+  - { input: heating-and-cooling-need@upper.theta_iich_relance, from: restart-of-heating@upper.theta_iich_relance, page: '506, 521' }
+  - { input: heating-and-cooling-need@lower.theta_iifr_relance, from: restart-of-heating@lower.theta_iifr_relance, page: '506, 521' }
+  - { input: heating-and-cooling-need@upper.theta_iifr_relance, from: restart-of-heating@upper.theta_iifr_relance, page: '506, 521' }
+  - { input: heating-and-cooling-need@lower.theta_i_moy_0_0, from: group-heat-balance@lower/without-power.theta_i_mean, page: '319, 320, 522', because: 'the page finds the real power from this earlier run of the same hour' }
+  - { input: heating-and-cooling-need@upper.theta_i_moy_0_0, from: group-heat-balance@upper/without-power.theta_i_mean, page: '319, 320, 522', because: 'the page finds the real power from this earlier run of the same hour' }
+  - { input: heating-and-cooling-need@lower.theta_rm_moy_0_0, from: group-heat-balance@lower/without-power.theta_rm_mean, page: '319, 320, 522', because: 'the page finds the real power from this earlier run of the same hour' }
+  - { input: heating-and-cooling-need@upper.theta_rm_moy_0_0, from: group-heat-balance@upper/without-power.theta_rm_mean, page: '319, 320, 522', because: 'the page finds the real power from this earlier run of the same hour' }
+  - { input: heating-and-cooling-need@lower.theta_i_moy_10_0, from: group-heat-balance@lower/convective-power.theta_i_mean, page: '319, 320, 522', because: 'the page finds the real power from this earlier run of the same hour' }
+  - { input: heating-and-cooling-need@upper.theta_i_moy_10_0, from: group-heat-balance@upper/convective-power.theta_i_mean, page: '319, 320, 522', because: 'the page finds the real power from this earlier run of the same hour' }
+  - { input: heating-and-cooling-need@lower.theta_rm_moy_10_0, from: group-heat-balance@lower/convective-power.theta_rm_mean, page: '319, 320, 522', because: 'the page finds the real power from this earlier run of the same hour' }
+  - { input: heating-and-cooling-need@upper.theta_rm_moy_10_0, from: group-heat-balance@upper/convective-power.theta_rm_mean, page: '319, 320, 522', because: 'the page finds the real power from this earlier run of the same hour' }
+  - { input: heating-and-cooling-need@lower.theta_i_moy_0_10, from: group-heat-balance@lower/radiant-power.theta_i_mean, page: '319, 320, 522', because: 'the page finds the real power from this earlier run of the same hour' }
+  - { input: heating-and-cooling-need@upper.theta_i_moy_0_10, from: group-heat-balance@upper/radiant-power.theta_i_mean, page: '319, 320, 522', because: 'the page finds the real power from this earlier run of the same hour' }
+  - { input: heating-and-cooling-need@lower.theta_rm_moy_0_10, from: group-heat-balance@lower/radiant-power.theta_rm_mean, page: '319, 320, 522', because: 'the page finds the real power from this earlier run of the same hour' }
+  - { input: heating-and-cooling-need@upper.theta_rm_moy_0_10, from: group-heat-balance@upper/radiant-power.theta_rm_mean, page: '319, 320, 522', because: 'the page finds the real power from this earlier run of the same hour' }
+  - { input: heating-and-cooling-need@lower.theta_0_0, from: [group-heat-balance@lower/without-power.theta_i_end, group-heat-balance@lower/without-power.theta_s_end, group-heat-balance@lower/without-power.theta_mq_end, group-heat-balance@lower/without-power.theta_rm_end, group-heat-balance@lower/without-power.theta_op_end, group-heat-balance@lower/without-power.theta_i_mean, group-heat-balance@lower/without-power.theta_s_mean, group-heat-balance@lower/without-power.theta_mq_mean, group-heat-balance@lower/without-power.theta_rm_mean, group-heat-balance@lower/without-power.theta_op_mean], page: '319, 320, 528', because: 'The final and mean temperatures of the group are interpolated between the three runs of the same hour with 0 and with the trial powers (Eqs. 825 and 826)' }
+  - { input: heating-and-cooling-need@upper.theta_0_0, from: [group-heat-balance@upper/without-power.theta_i_end, group-heat-balance@upper/without-power.theta_s_end, group-heat-balance@upper/without-power.theta_mq_end, group-heat-balance@upper/without-power.theta_rm_end, group-heat-balance@upper/without-power.theta_op_end, group-heat-balance@upper/without-power.theta_i_mean, group-heat-balance@upper/without-power.theta_s_mean, group-heat-balance@upper/without-power.theta_mq_mean, group-heat-balance@upper/without-power.theta_rm_mean, group-heat-balance@upper/without-power.theta_op_mean], page: '319, 320, 528', because: 'The final and mean temperatures of the group are interpolated between the three runs of the same hour with 0 and with the trial powers (Eqs. 825 and 826)' }
+  - { input: heating-and-cooling-need@lower.theta_10_0, from: [group-heat-balance@lower/convective-power.theta_i_end, group-heat-balance@lower/convective-power.theta_s_end, group-heat-balance@lower/convective-power.theta_mq_end, group-heat-balance@lower/convective-power.theta_rm_end, group-heat-balance@lower/convective-power.theta_op_end, group-heat-balance@lower/convective-power.theta_i_mean, group-heat-balance@lower/convective-power.theta_s_mean, group-heat-balance@lower/convective-power.theta_mq_mean, group-heat-balance@lower/convective-power.theta_rm_mean, group-heat-balance@lower/convective-power.theta_op_mean], page: '319, 320, 528', because: 'The final and mean temperatures of the group are interpolated between the three runs of the same hour with 0 and with the trial powers (Eqs. 825 and 826)' }
+  - { input: heating-and-cooling-need@upper.theta_10_0, from: [group-heat-balance@upper/convective-power.theta_i_end, group-heat-balance@upper/convective-power.theta_s_end, group-heat-balance@upper/convective-power.theta_mq_end, group-heat-balance@upper/convective-power.theta_rm_end, group-heat-balance@upper/convective-power.theta_op_end, group-heat-balance@upper/convective-power.theta_i_mean, group-heat-balance@upper/convective-power.theta_s_mean, group-heat-balance@upper/convective-power.theta_mq_mean, group-heat-balance@upper/convective-power.theta_rm_mean, group-heat-balance@upper/convective-power.theta_op_mean], page: '319, 320, 528', because: 'The final and mean temperatures of the group are interpolated between the three runs of the same hour with 0 and with the trial powers (Eqs. 825 and 826)' }
+  - { input: heating-and-cooling-need@lower.theta_0_10, from: [group-heat-balance@lower/radiant-power.theta_i_end, group-heat-balance@lower/radiant-power.theta_s_end, group-heat-balance@lower/radiant-power.theta_mq_end, group-heat-balance@lower/radiant-power.theta_rm_end, group-heat-balance@lower/radiant-power.theta_op_end, group-heat-balance@lower/radiant-power.theta_i_mean, group-heat-balance@lower/radiant-power.theta_s_mean, group-heat-balance@lower/radiant-power.theta_mq_mean, group-heat-balance@lower/radiant-power.theta_rm_mean, group-heat-balance@lower/radiant-power.theta_op_mean], page: '319, 320, 528', because: 'The final and mean temperatures of the group are interpolated between the three runs of the same hour with 0 and with the trial powers (Eqs. 825 and 826)' }
+  - { input: heating-and-cooling-need@upper.theta_0_10, from: [group-heat-balance@upper/radiant-power.theta_i_end, group-heat-balance@upper/radiant-power.theta_s_end, group-heat-balance@upper/radiant-power.theta_mq_end, group-heat-balance@upper/radiant-power.theta_rm_end, group-heat-balance@upper/radiant-power.theta_op_end, group-heat-balance@upper/radiant-power.theta_i_mean, group-heat-balance@upper/radiant-power.theta_s_mean, group-heat-balance@upper/radiant-power.theta_mq_mean, group-heat-balance@upper/radiant-power.theta_rm_mean, group-heat-balance@upper/radiant-power.theta_op_mean], page: '319, 320, 528', because: 'The final and mean temperatures of the group are interpolated between the three runs of the same hour with 0 and with the trial powers (Eqs. 825 and 826)' }
+  - { input: heating-and-cooling-need@lower.theta_i_fin, from: group-heat-balance@lower/real-power.theta_i_end, page: '170, 510, 511', because: 'value kept from the hour before; balance with the real power' }
+  - { input: heating-and-cooling-need@upper.theta_i_fin, from: group-heat-balance@upper/real-power.theta_i_end, page: '170, 510, 511', because: 'value kept from the hour before; balance with the real power' }
+  - { input: heating-and-cooling-need@lower.theta_rm_fin, from: group-heat-balance@lower/real-power.theta_rm_end, page: '511, 528', because: 'value kept from the hour before; balance with the real power' }
+  - { input: heating-and-cooling-need@upper.theta_rm_fin, from: group-heat-balance@upper/real-power.theta_rm_end, page: '511, 528', because: 'value kept from the hour before; balance with the real power' }
+  - { input: temperatures-of-the-heating-pipes@radiator-pipes-upper.theta_i_mean, from: group-heat-balance@upper/real-power.theta_i_mean, page: '570', because: 'after the crossing, so with the real power' }
+  - { input: losses-of-the-heating-pipes@radiator-pipes-lower.theta_dep, from: temperatures-of-the-heating-pipes@radiator-pipes-lower.theta_dep, page: '582' }
+  - { input: losses-of-the-heating-pipes@radiator-pipes-upper.theta_dep, from: temperatures-of-the-heating-pipes@radiator-pipes-upper.theta_dep, page: '582' }
+  - { input: losses-of-the-heating-pipes@radiator-pipes-lower.theta_ret, from: temperatures-of-the-heating-pipes@radiator-pipes-lower.theta_ret, page: '582' }
+  - { input: losses-of-the-heating-pipes@radiator-pipes-upper.theta_ret, from: temperatures-of-the-heating-pipes@radiator-pipes-upper.theta_ret, page: '582' }
+  - { input: losses-of-the-heating-pipes@radiator-pipes-lower.theta_i_mean, from: group-heat-balance@lower/real-power.theta_i_mean, page: '582', because: 'after the crossing, so with the real power' }
+  - { input: losses-of-the-heating-pipes@radiator-pipes-upper.theta_i_mean, from: group-heat-balance@upper/real-power.theta_i_mean, page: '582', because: 'after the crossing, so with the real power' }
+  - { input: pipes-between-groups@shared-pipes.theta_i_mean, from: [group-heat-balance@lower/real-power.theta_i_mean, group-heat-balance@upper/real-power.theta_i_mean], page: '589' }
+  - { input: pipes-between-groups@shared-pipes.theta_dep_ds, from: [temperatures-of-the-heating-pipes@radiator-pipes-lower.theta_dep, temperatures-of-the-heating-pipes@radiator-pipes-upper.theta_dep], page: '589, 598' }
+  - { input: pipes-between-groups@shared-pipes.theta_ret_ds, from: [temperatures-of-the-heating-pipes@radiator-pipes-lower.theta_ret, temperatures-of-the-heating-pipes@radiator-pipes-upper.theta_ret], page: '589' }
+  - { input: combustion-boiler@boiler.theta_aval_ecs, from: without-effect, page: '704, 707', because: 'the boiler makes no hot water: with a demand of 0 this temperature has no effect' }
+  - { input: combustion-boiler@boiler.theta_aval_ch, from: temperature-of-a-generation@boiler-room.theta_aval_ch, page: '671, 672, 695' }
+  - { input: heating-and-cooling-need@lower.delta_vs_eq_ch, from: equivalent-emitter-of-a-group@lower.delta_vs_eq_ch, page: '520, 521' }
+  - { input: heating-and-cooling-need@upper.delta_vs_eq_ch, from: equivalent-emitter-of-a-group@upper.delta_vs_eq_ch, page: '520, 521' }
+  - { input: heating-and-cooling-need@lower.delta_vt_eq_ch, from: equivalent-emitter-of-a-group@lower.delta_vt_eq_ch, page: '520, 521' }
+  - { input: heating-and-cooling-need@upper.delta_vt_eq_ch, from: equivalent-emitter-of-a-group@upper.delta_vt_eq_ch, page: '520, 521' }
+  - { input: heating-and-cooling-need@lower.delta_presence_eq_ch, from: equivalent-emitter-of-a-group@lower.delta_presence_eq_ch, page: '520, 521' }
+  - { input: heating-and-cooling-need@upper.delta_presence_eq_ch, from: equivalent-emitter-of-a-group@upper.delta_presence_eq_ch, page: '520, 521' }
+  - { input: pipes-between-groups@shared-pipes.q_eff_ds, from: [temperatures-of-the-heating-pipes@radiator-pipes-lower.q_eff, temperatures-of-the-heating-pipes@radiator-pipes-upper.q_eff], page: '589, 598' }
+  - { input: group-heat-balance@lower/without-power|convective-power|radiant-power.phi_sys_conv, from: nothing, page: '319', because: 'these three runs take 0 or a trial power of 10 W per m², which the page gives' }
+  - { input: group-heat-balance@upper/without-power|convective-power|radiant-power.phi_sys_conv, from: nothing, page: '319', because: 'these three runs take 0 or a trial power of 10 W per m², which the page gives' }
+  - { input: pipes-between-groups@shared-pipes.delta_fonct_ds, from: [temperatures-of-the-heating-pipes@radiator-pipes-lower.delta_fonct, temperatures-of-the-heating-pipes@radiator-pipes-upper.delta_fonct], page: '589, 598', because: 'the coils of the unit have pipes of their own' }
+  - { input: group-heat-balance@lower/without-power.phi_i, from: group-gains@lower/without-power.phi_i, page: '316, 319' }
+  - { input: group-heat-balance@lower/convective-power.phi_i, from: group-gains@lower/convective-power.phi_i, page: '316, 319' }
+  - { input: group-heat-balance@lower/radiant-power.phi_i, from: group-gains@lower/radiant-power.phi_i, page: '316, 319' }
+  - { input: group-heat-balance@lower/without-power.phi_l, from: group-gains@lower/without-power.phi_l, page: '316, 319' }
+  - { input: group-heat-balance@lower/convective-power.phi_l, from: group-gains@lower/convective-power.phi_l, page: '316, 319' }
+  - { input: group-heat-balance@lower/radiant-power.phi_l, from: group-gains@lower/radiant-power.phi_l, page: '316, 319' }
+  - { input: group-heat-balance@lower/without-power.phi_la, from: group-gains@lower/without-power.phi_la, page: '316, 319' }
+  - { input: group-heat-balance@lower/convective-power.phi_la, from: group-gains@lower/convective-power.phi_la, page: '316, 319' }
+  - { input: group-heat-balance@lower/radiant-power.phi_la, from: group-gains@lower/radiant-power.phi_la, page: '316, 319' }
+  - { input: group-heat-balance@lower/without-power.phi_mq, from: group-gains@lower/without-power.phi_mq, page: '316, 319' }
+  - { input: group-heat-balance@lower/convective-power.phi_mq, from: group-gains@lower/convective-power.phi_mq, page: '316, 319' }
+  - { input: group-heat-balance@lower/radiant-power.phi_mq, from: group-gains@lower/radiant-power.phi_mq, page: '316, 319' }
+  - { input: group-heat-balance@lower/without-power.phi_sys_rad_s, from: group-gains@lower/without-power.phi_sys_rad_s, page: '319, 320' }
+  - { input: group-heat-balance@lower/convective-power.phi_sys_rad_s, from: group-gains@lower/convective-power.phi_sys_rad_s, page: '319, 320' }
+  - { input: group-heat-balance@lower/radiant-power.phi_sys_rad_s, from: group-gains@lower/radiant-power.phi_sys_rad_s, page: '319, 320' }
+  - { input: group-heat-balance@lower/without-power.phi_sys_rad_mq, from: group-gains@lower/without-power.phi_sys_rad_mq, page: '319, 320' }
+  - { input: group-heat-balance@lower/convective-power.phi_sys_rad_mq, from: group-gains@lower/convective-power.phi_sys_rad_mq, page: '319, 320' }
+  - { input: group-heat-balance@lower/radiant-power.phi_sys_rad_mq, from: group-gains@lower/radiant-power.phi_sys_rad_mq, page: '319, 320' }
+  - { input: group-heat-balance@lower/without-power|convective-power|radiant-power|real-power.theta_mq_previous, from: group-heat-balance@lower/real-power.theta_mq_end, page: '170, 319, 528', because: 'kept from the hour before. Only the run with the real power passes it on, which we infer from the diagram on p. 170 and Eq. 825' }
+  - { input: restart-of-heating@lower.theta_iich_relance_1, from: restart-of-heating@lower.theta_iich_relance, page: '560, 561', because: 'its own result of the hour before' }
+  - { input: restart-of-heating@lower.theta_iifr_relance_1, from: restart-of-heating@lower.theta_iifr_relance, page: '560, 561', because: 'its own result of the hour before' }
+  - { input: group-heat-balance@upper/without-power.phi_i, from: group-gains@upper/without-power.phi_i, page: '316, 319' }
+  - { input: group-heat-balance@upper/convective-power.phi_i, from: group-gains@upper/convective-power.phi_i, page: '316, 319' }
+  - { input: group-heat-balance@upper/radiant-power.phi_i, from: group-gains@upper/radiant-power.phi_i, page: '316, 319' }
+  - { input: group-heat-balance@upper/without-power.phi_l, from: group-gains@upper/without-power.phi_l, page: '316, 319' }
+  - { input: group-heat-balance@upper/convective-power.phi_l, from: group-gains@upper/convective-power.phi_l, page: '316, 319' }
+  - { input: group-heat-balance@upper/radiant-power.phi_l, from: group-gains@upper/radiant-power.phi_l, page: '316, 319' }
+  - { input: group-heat-balance@upper/without-power.phi_la, from: group-gains@upper/without-power.phi_la, page: '316, 319' }
+  - { input: group-heat-balance@upper/convective-power.phi_la, from: group-gains@upper/convective-power.phi_la, page: '316, 319' }
+  - { input: group-heat-balance@upper/radiant-power.phi_la, from: group-gains@upper/radiant-power.phi_la, page: '316, 319' }
+  - { input: group-heat-balance@upper/without-power.phi_mq, from: group-gains@upper/without-power.phi_mq, page: '316, 319' }
+  - { input: group-heat-balance@upper/convective-power.phi_mq, from: group-gains@upper/convective-power.phi_mq, page: '316, 319' }
+  - { input: group-heat-balance@upper/radiant-power.phi_mq, from: group-gains@upper/radiant-power.phi_mq, page: '316, 319' }
+  - { input: group-heat-balance@upper/without-power.phi_sys_rad_s, from: group-gains@upper/without-power.phi_sys_rad_s, page: '319, 320' }
+  - { input: group-heat-balance@upper/convective-power.phi_sys_rad_s, from: group-gains@upper/convective-power.phi_sys_rad_s, page: '319, 320' }
+  - { input: group-heat-balance@upper/radiant-power.phi_sys_rad_s, from: group-gains@upper/radiant-power.phi_sys_rad_s, page: '319, 320' }
+  - { input: group-heat-balance@upper/without-power.phi_sys_rad_mq, from: group-gains@upper/without-power.phi_sys_rad_mq, page: '319, 320' }
+  - { input: group-heat-balance@upper/convective-power.phi_sys_rad_mq, from: group-gains@upper/convective-power.phi_sys_rad_mq, page: '319, 320' }
+  - { input: group-heat-balance@upper/radiant-power.phi_sys_rad_mq, from: group-gains@upper/radiant-power.phi_sys_rad_mq, page: '319, 320' }
+  - { input: group-heat-balance@upper/without-power|convective-power|radiant-power|real-power.theta_mq_previous, from: group-heat-balance@upper/real-power.theta_mq_end, page: '170, 319, 528', because: 'kept from the hour before. Only the run with the real power passes it on, which we infer from the diagram on p. 170 and Eq. 825' }
+  - { input: restart-of-heating@upper.theta_iich_relance_1, from: restart-of-heating@upper.theta_iich_relance, page: '560, 561', because: 'its own result of the hour before' }
+  - { input: restart-of-heating@upper.theta_iifr_relance_1, from: restart-of-heating@upper.theta_iifr_relance, page: '560, 561', because: 'its own result of the hour before' }
+  - { input: energy-use-of-a-zone-or-building@building.W_cef_mobilier, from: electricity-of-appliances@building.W_cef_mobilier, page: '96, 1391' }
+  - { input: recovered-losses@upper.phi_pertes_vc_ds, from: losses-of-the-heating-pipes@radiator-pipes-upper.phi_pertes_vc_ds, page: '1338' }
+  - { input: recovered-losses@upper.phi_pertes_vc_dp, from: [losses-of-the-shared-heating-pipes@shared-pipes.phi_pertes_vc_dp, losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.phi_pertes_vc, losses-of-the-pipes-to-an-air-handling-unit@cold-of-the-unit.phi_pertes_vc], page: '1338' }
+  - { input: recovered-losses@upper.phi_aux_vc_ds, from: losses-of-the-heating-pipes@radiator-pipes-upper.phi_aux_vc_ds, page: '1338' }
+  - { input: recovered-losses@upper.phi_aux_vc_dp, from: [losses-of-the-shared-heating-pipes@shared-pipes.phi_aux_vc_dp, losses-of-the-pipes-to-an-air-handling-unit@warm-pipes-of-the-unit.phi_aux_vc, losses-of-the-pipes-to-an-air-handling-unit@cold-of-the-unit.phi_aux_vc], page: '1338' }

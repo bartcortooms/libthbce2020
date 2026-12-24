@@ -1,0 +1,327 @@
+building: solar-tank-with-a-backup-inside
+home: element
+rooms: [building, group]
+runs:
+  loop: {sun-and-sky-on-a-surface: all, shading-by-horizon: all, shading-by-masks: all}
+order:
+  once: [setpoint-of-a-backup@tank, passes-of-a-tank@tank]
+  midnight: [season-of-a-generation@rooms-generation, running-season-of-a-group@group]
+  hour:
+    - extract-fan@group
+    - pipes-between-groups@group
+    - demand-of-a-group-on-the-generators@group
+    - hot-water-needs@group
+    - hot-water-pipes-of-a-group@group
+    - hot-water-pipes-between-groups@group
+    # the rooms
+    - generation-control@rooms-generation/heating
+    - temperature-of-a-generation@rooms-generation
+    - air-around-the-generation@rooms-generation
+    - joule-generator@radiators/heating
+    - heat-of-several-heaters@rooms-generation/heating
+    - generation-totals@rooms-generation
+    # hot water: the draws, the sun, the element
+    - sun-and-sky-on-a-surface@loop
+    - shading-by-horizon@loop
+    - shading-by-masks@loop
+    - generation-control@water-generation/hot-water
+    - air-around-the-generation@water-generation
+    - tank-losses@tank
+    - tank-draw@tank/draw-1
+    - tank-zones@tank/draw-1
+    - tank-draw@tank/draw-2
+    - tank-zones@tank/draw-2
+    - tank-draw@tank/draw-3
+    - tank-zones@tank/draw-3
+    - tank-draw@tank/draw-4
+    - tank-zones@tank/draw-4
+    - tank-temperature-at-the-exchanger@loop/base
+    - solar-loop@loop
+    - tank-zones@tank/base
+    - tank-thermostat-of-a-backup@tank
+    - joule-generator@element/hot-water
+    - tank-zones@tank/heating
+    - tank-totals@tank
+    - generation-totals@water-generation
+    - recovered-losses@group
+    - electricity-of-appliances@building
+    - energy-use-of-a-zone-or-building@building
+    - own-electricity-of-a-building@building
+  end: [cooling-lump-sum@building, cep-of-a-building@building]
+given:
+  # each draw starts from what the draw before it left. The links hold for the first draw
+  - { input: tank-draw@tank/draw-2|draw-3|draw-4.theta_b1_before, is: '[tank-zones@tank.theta_b1]' }
+  - { input: tank-draw@tank/draw-2|draw-3|draw-4.theta_b2_before, is: '[tank-zones@tank.theta_b2]' }
+  - { input: tank-draw@tank/draw-2|draw-3|draw-4.theta_b3_before, is: '[tank-zones@tank.theta_b3]' }
+  - { input: tank-draw@tank/draw-2|draw-3|draw-4.theta_b4_before, is: '[tank-zones@tank.theta_b4]' }
+  - { input: [tank-draw@tank/draw-1.Q_report_before, tank-draw@tank/draw-1.V_p_before], is: 0 }      # nothing was drawn in this hour
+  # lists in which the place counts
+  - { input: generation-totals@water-generation.Q_cef_3_50, is: 'all_of([tank-totals@tank.Q_cef_3_50], 0)' }      # the tank, then the collectors, whose pump is an amount of its own below
+  - input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr
+    is: 'all_of([generation-totals@rooms-generation.Q_cef_gen_1_50], [generation-totals@water-generation.Q_cef_gen_3_50], [solar-loop@loop.Q_cef_3_50])'
+  - input: own-electricity-of-a-building@building.W_elec_cons
+    is: 'all_of([energy-use-of-a-zone-or-building@building.W_elec_cons_ch], [energy-use-of-a-zone-or-building@building.W_elec_cons_fr], [energy-use-of-a-zone-or-building@building.W_elec_cons_ecs], [energy-use-of-a-zone-or-building@building.W_elec_cons_ecl], [energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent], [energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist], [energy-use-of-a-zone-or-building@building.W_elec_cons_depl], [electricity-of-appliances@building.W_cef_mobilier])'
+  # sums over the year, one amount for each word of poste and energie
+  - { input: cep-of-a-building@building.Q_imp, is: "year('own-electricity-of-a-building@building.W_elec_IMP')" }
+hours:      # the three hours of the .json file: the first after hour `after` in which `first_with` holds, neither at 9 h nor at the start of a day
+  heating: { after: 200, first_with: '[tank-draw@tank/draw-1.V_p] > 0 and [joule-generator@element/hot-water.Q_fou] > 0 and [joule-generator@radiators/heating.Q_fou] > 0' }
+  restart: { after: 200, first_with: '[temperature-of-a-generation@rooms-generation.id_relance_ch] == 1 and [joule-generator@radiators/heating.Q_fou] > 0 and [joule-generator@element/hot-water.Q_fou] > 0' }
+  summer: { after: 4400, first_with: '[solar-loop@loop.Q_sol] > 0 and [season-of-the-day@building.Aut_ch_pro] == 0' }
+checks:
+  - { name: 'heating season', rule: hours at 1, of: [season-of-the-day@building.Aut_ch_pro] }
+  - { name: 'heating asked of the radiators, kWh', rule: kWh, of: [generation-control@rooms-generation/heating.Q_req_tot_sr] }
+  - { name: 'heating given by the radiators, kWh', rule: kWh, of: [joule-generator@radiators/heating.Q_fou] }
+  - { name: 'hot water asked of the tank, kWh', rule: kWh, of: [generation-control@water-generation/hot-water.Q_req_tot_sr] }
+  - { name: 'hot water given by the tank, kWh', rule: kWh, of: [tank-totals@tank.Q_fou_ECS] }
+  - { name: 'hours with hot water missing', rule: hours above 0, of: [tank-totals@tank.Q_rest_ECS] }
+  - { name: 'losses of the tank, kWh', rule: kWh, of: [tank-losses@tank.phi_pertes] }
+  - { name: 'hours with heat from the sun', rule: hours above 0, of: [solar-loop@loop.Q_sol] }
+  - { name: 'heat from the sun, kWh', rule: kWh, of: [solar-loop@loop.Q_sol] }
+  - { name: 'hours in which the element works', rule: hours above 0, of: [joule-generator@element/hot-water.Q_fou] }
+  - { name: 'heat of the element, kWh', rule: kWh, of: [joule-generator@element/hot-water.Q_fou] }
+  - { name: 'electricity of the pump of the collectors, kWh', rule: kWh, of: [solar-loop@loop.Q_cef_3_50] }
+data:
+  - at: rooms-generation
+    component: season-of-a-generation
+    source: "it serves the one group, for heating only and without cooling (Table 90, p. 552)"
+    values: { id_desservi_ch: [1], id_desservi_fr: [0] }
+  - at: group
+    component: running-season-of-a-group
+    source: "the radiators are the only generation for the rooms, and nothing cools (Table 90, p. 552)"
+    values: { id_desservi_ch: [1], id_desservi_fr: [0], id_raccord_reseau: [0], Aut_fr: [0] }
+  - at: group
+    component: equivalent-emitter-of-a-group
+    source: "electric radiators. The rest as in the known home"
+    values: { appliance: [joule] }
+  - at: group
+    component: pipes-between-groups
+    source: "electric radiators have no pipes: a fictitious network with air (p. 664). What concerns water then has no effect"
+    values: { id_type: air, delta_fonct_ds: [0], q_eff_ds: [0], theta_dep_ds: [0], theta_ret_ds: [0] }
+  - at: group
+    component: recovered-losses
+    source: "no pipes for heating"
+    values: { phi_pertes_vc_ds: [], phi_aux_vc_ds: [] }
+  - at: group
+    component: hot-water-pipes-between-groups
+    source: "a single home has no shared pipes (Table 280, p. 1075). The rest then has no effect"
+    values: { Type_reseau: none, b_therm: 1, U_prim_e: 0, L_vc_prim_bcl_e: 0, L_hvc_prim_bcl_e: 0, L_vc_prim_trac_e: 0, L_hvc_prim_trac_e: 0, Is_rechauf_bcl_e: 0, Type_gest_circ_e: 0, P_circ_e: 0, depart_ballon: 0 }
+  - at: group
+    component: hot-water-pipes-between-groups
+    source: "as in hot-water-pipes-of-a-group of the known home"
+    values: { theta_2nd_e: 53 }
+  - at: building
+    component: energy-use-of-a-zone-or-building
+    source: "the three amounts of Q_cef_gen_gr: the radiators, the element in the tank and the pump of the collectors"
+    values: { poste: [ch, ecs, ecs], energie: [elec, elec, elec] }
+  - at: building
+    component: energy-use-of-a-zone-or-building
+    source: "no pipes for heating, so no pumps"
+    values: { W_aux_ds: [] }
+  - at: rooms-generation
+    component: air-around-the-generation
+    source: "inside the home (Table 110, p. 658). b_therm then has no effect"
+    values: { collecteurs_partages: 'no', position: inside, b_therm: 1 }
+  - at: water-generation
+    component: air-around-the-generation
+    source: "inside the home (Table 110, p. 658). b_therm then has no effect"
+    values: { collecteurs_partages: 'no', position: inside, b_therm: 1 }
+  - at: water-generation
+    component: air-around-the-generation
+    source: "it heats and cools no rooms (Eq. 839, p. 554)"
+    values: { Aut_ch: 0, Aut_fr: 0 }
+  - at: rooms-generation
+    component: generation-control
+    source: "the word of the run (Eq. 1025, p. 676). Nothing cools"
+    values: { id_fonction: heating, i_a_refroidi: 0 }
+  - at: water-generation
+    component: generation-control
+    source: "the word of the run (Eq. 1019, p. 674). Nothing cools, and Aut_ch has no effect on hot water"
+    values: { id_fonction: hot-water, i_a_refroidi: 0, Aut_ch: 0 }
+  - at: rooms-generation
+    component: temperature-of-a-generation
+    source: "electric radiators warm the air (p. 664). The rest then has no effect"
+    values: { id_type: air, id_gestion_ch: as-the-networks, theta_wm_ch: 0, theta_wm_ecs: 0 }
+  - at: rooms-generation
+    component: heat-of-several-heaters
+    source: "one heater without a tank and without an order (p. 657), and without fuel"
+    values: { id_fonction: heating, id_type_priorite: without-priority, id_priorite: [1], Q_cef_engen: [0] }
+  - at: rooms-generation
+    component: generation-totals
+    source: "electric radiators only: no cooling, no hot water, no tank, and no fans or pumps at a source (p. 687)"
+    values: { Q_cef_2_50: [0], Q_cef_3_50: [0], W_aux_am_gnr: [0], part_aux_ch: [0], part_aux_ecs: [0], part_aux_fr: [0], Q_rep_ecs: 0, phi_vc_sto: [] }
+  - at: water-generation
+    component: generation-totals
+    source: "two heaters, the tank with its element and the collectors: no heating, no cooling, and no fans or pumps at a source (p. 687)"
+    values: { Q_cef_1_50: [0, 0], Q_cef_2_50: [0, 0], W_aux_am_gnr: [0, 0], part_aux_ch: [0, 0], part_aux_ecs: [0, 0], part_aux_fr: [0, 0], Q_rep_ch: 0, id_relance_ch: 0 }
+  - at: water-generation
+    component: generation-totals
+    source: "hot water comes from a tank, whose rest does not count: the reading rest-of-a-tank"
+    values: { Q_rep_ecs: 0 }
+  - at: radiators
+    component: joule-generator
+    source: "electric radiators for the rooms (p. 692)"
+    values: { id_fougen: heating }
+  - at: radiators
+    component: joule-generator
+    source: "invented: 5 kW, enough for this house of 100 m²"
+    values: { P_ngen: 5000 }
+  - at: element
+    component: joule-generator
+    source: "an element for hot water (p. 692)"
+    values: { id_fougen: hot-water }
+  - at: element
+    component: joule-generator
+    source: "invented: 1.8 kW, usual for the element of such a tank"
+    values: { P_ngen: 1800 }
+  - at: tank
+    component: setpoint-of-a-backup
+    source: "a tank for hot water only (Table 290, p. 1153). theta_c_ap_saisi and theta_max_ch then have no effect"
+    values: { id_fou_sto: hot-water, theta_c_ap_saisi: 55, theta_max_ch: 0 }
+  - at: tank
+    component: setpoint-of-a-backup
+    source: "without shared pipes, 53 (its meaning)"
+    values: { theta_max_ecs: 53 }
+  - at: tank
+    component: setpoint-of-a-backup
+    source: "the sun is the main heater (Eq. 1982, p. 1179)"
+    values: { theta_c_base: 55 }
+  - at: tank
+    component: passes-of-a-tank
+    source: "a backup inside the tank that warms half of it (Table 291, p. 1155, and p. 1091). There is no second tank"
+    values: { type_prod_stockage: backup-inside, f_aux: 0.5, V_tot_secondaire: 0 }
+  - at: tank
+    component: passes-of-a-tank
+    source: "the tank of tank-losses"
+    values: { V_tot: 250 }
+  - at: tank
+    component: tank-losses
+    source: "invented: 250 L, usual for two or three people with collectors, with good insulation"
+    values: { V_tot: 250, Statut_UA: certified, UA_S: 1.7 }
+  - at: tank
+    component: tank-losses
+    source: "the sun warms it (Table 283, p. 1092). No effect with a certified coefficient"
+    values: { position: solar-tank }
+  - at: tank/draw-1
+    component: tank-draw
+    source: "the first draw. Nothing was drawn before it in this hour (p. 1159)"
+    values: { passage: first }
+  - at: tank/draw-2|draw-3|draw-4
+    component: tank-draw
+    source: "the draws after the first (p. 1159)"
+    values: { passage: later }
+  - at: tank
+    component: tank-draw
+    source: "a draw for hot water from one tank (p. 1159). What concerns the rooms has no effect"
+    values: { service: hot-water, Nb_assembl: 1, Q_req_CH: 0, theta_depart_aval_ch: 0, z_p_ch: 4 }
+  - at: tank
+    component: tank-draw
+    source: "theta_c_ap of setpoint-of-a-backup"
+    values: { theta_c_base: 55 }
+  - at: tank/draw-1|draw-2|draw-3|draw-4
+    component: tank-zones
+    source: "no heat is added and no losses count while water is drawn (pp. 1104 and 1159)"
+    values: { Q_inj_1: 0, Q_inj_ap: 0, phi_pertes_1: 0, phi_pertes_2: 0, phi_pertes_3: 0, phi_pertes_4: 0 }
+  - at: tank/base|heating
+    component: tank-zones
+    source: "no water is drawn in these runs (Eq. 1786, p. 1097). theta_entrant then has no effect"
+    values: { V_p: 0, theta_entrant: 10 }
+  - at: tank/base
+    component: tank-zones
+    source: "only the sun warms the tank in this run"
+    values: { Q_inj_ap: 0 }
+  - at: tank/heating
+    component: tank-zones
+    source: "only the element warms the tank in this run, and the losses counted in the run base: the reading losses-with-a-backup"
+    values: { Q_inj_1: 0, phi_pertes_1: 0, phi_pertes_2: 0, phi_pertes_3: 0, phi_pertes_4: 0 }
+  - at: tank
+    component: tank-zones
+    source: "no heater is connected by pipes, and the tank gives no water to the rooms: service has the word for hot water, and the two zones for heating have no effect"
+    values: { Q_inj_2: 0, Q_inj_3: 0, Q_inj_4: 0, service: hot-water, z_p_ch: 4, z_inj_ch: 1 }
+  - at: tank
+    component: tank-zones
+    source: "the element warms the upper half, so from zone 3: the reading zone-of-the-backup of tank-thermostat-of-a-backup"
+    values: { z_ap: 3 }
+  - at: tank
+    component: tank-zones
+    source: "invented: 90 °C, as in the known homes"
+    values: { theta_max: 90 }
+  - at: tank
+    component: tank-thermostat-of-a-backup
+    source: "a backup inside the tank, from zone 3, with the default hysteresis (Tables 284 and 291, pp. 1102 and 1155). dtheta_ap then has no effect"
+    values: { type_prod_stockage: backup-inside, z_ap: 3, Statut_dtheta: default, dtheta_ap: 0 }
+  - at: tank
+    component: tank-thermostat-of-a-backup
+    source: "invented: the element works at night only (Table 284, p. 1101), and its sensor is in zone 3"
+    values: { type_gest_ap: night, z_reg_ap: 3 }
+  - at: tank
+    component: tank-totals
+    source: "hot water only, with electricity (Table 290, p. 1153). One tank inside the home"
+    values: { id_fou_sto: hot-water, id_engen: electricity, Nb_assembl: 1, Id_pos_gen: 1 }
+  - at: tank
+    component: tank-totals
+    source: "no heating from this tank, no exchanger beside it (p. 1138), and an element has no losses and no auxiliaries (p. 692)"
+    values: { Q_req_CH: 0, Q_w_sto_unit_report_ch: 0, W_circ_prim: 0, W_circ_prim_ch: 0, phi_vc_base: 0, W_aux_pro: 0 }
+  - at: loop/base
+    component: tank-temperature-at-the-exchanger
+    source: "the sun warms from zone 1 (Eq. 1980, p. 1179)"
+    values: { z_ech: 1 }
+  - at: loop/base
+    component: tank-temperature-at-the-exchanger
+    source: "invented: a coil over the lower third of the tank"
+    values: { hrel_ech: 0.3 }
+  - at: loop
+    component: sun-and-sky-on-a-surface
+    source: "invented: the plane of the collectors, facing south at 40 degrees, without shade"
+    values: { alpha: 0, beta: 40 }
+  - at: loop
+    component: shading-by-horizon
+    source: "invented: the plane of the collectors, facing south at 40 degrees, without shade"
+    values: { alpha: 0 }
+  - at: loop
+    component: shading-by-masks
+    source: "invented: the plane of the collectors, facing south at 40 degrees, without shade"
+    values: { alpha: 0, beta: 40, l_p: 2.1, h_p: 2, d_hm: 0, d_hp: 0 }
+  - at: loop
+    component: solar-loop
+    source: "invented: 4.2 m² of flat glazed collectors with a certificate, and usual pipes and pump"
+    values: { A: 4.2, type_capteur: glazed, voie_capteur: certified, eta_0_saisi: 0.76, a_1_saisi: 3.7, a_2_saisi: 0.015, K_theta: 0.93, UA_te: 1.4, UA_ti: 1.1, echangeur: with, UA_hx: 350, P_np: 40 }
+  - at: loop
+    component: solar-loop
+    source: "invented: 90 °C, as in the known homes"
+    values: { theta_max: 90 }
+  - at: loop
+    component: solar-loop
+    source: "a pump in a home that runs by the temperatures, with the conventional alpha_p and I_sr_min (Table 292, p. 1165). The second then has no effect"
+    values: { type_regul_BS: temperature, installation: homes, alpha_p: 0.5, I_sr_min: 200 }
+  - at: loop
+    component: solar-loop
+    source: "the tank serves hot water only (p. 1160)"
+    values: { Q_req_ch: 0 }
+  - at: building
+    component: cooling-lump-sum
+    source: "invented: the DH of the summer year of the known home, and not one calculated for this tank"
+    values: { DH: [485.0] }
+  - at: rooms-generation
+    component: generation-totals
+    source: "no shared loop of hot water, so nothing keeps it warm"
+    values: { W_rechauffe: [] }
+  - at: rooms-generation
+    component: season-of-a-generation
+    source: "the home is not cooled"
+    values: { i_clim: [0] }
+  - at: group
+    component: hot-water-pipes-between-groups
+    source: "no shared pipes leave the tank, so no effect (its meaning)"
+    values: { theta_b4_centr_1: 50 }
+  - at: loop
+    component: sun-and-sky-on-a-surface
+    source: "the conventional value (Table 2, p. 35)"
+    values: { alb: 0.2, alb_ecl: 0.2 }
+  - at: loop
+    component: shading-by-horizon
+    source: "no horizon and no trees by sectors (p. 50). The heights then have no effect"
+    values: { horizon: none, trees: none, i: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36], gamma_i: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], gamma_i_cad: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }
+  - at: loop
+    component: shading-by-masks
+    source: "no fins and no distant building (their meaning). The distances then have no effect"
+    values: { d_vg: 0, d_pg: 0, d_vd: 0, d_pd: 0, d_E: 1, hp_E: 0 }

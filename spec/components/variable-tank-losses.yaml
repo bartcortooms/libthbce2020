@@ -1,0 +1,253 @@
+id: variable-tank-losses
+title: Heat that a hot water tank with a changing level loses
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.13.9.3.1 and 16.13.9.3.2 (pp. 1659 and 1660), with Eqs. 3123 and 3124 (pp. 1660 and 1661)'
+  sheet: 16.13 C_GEN_PAC_sur_eaux_grises
+summary: >
+  The heat pump on waste water of the system Facteur 7 fills a tank whose level goes up and down. What is not hot water is compressed air. Only the hot water loses heat to the room. This component gives that loss in one hour, and the temperatures of the two halves of the water after it.
+how_often: { is: hour }
+how_to_use: >
+  The order of one hour, for each tank of this kind (pp. 1652 to 1662):
+  (1) variable-tank-draw, four times, takes the hot water out. It starts from the level and the temperatures at the end of the hour before.
+  (2) This component gives the loss and takes it off the water that is left.
+  (3) variable-tank-demand gives the heat that fills the tank again, for heat-pump-at-full-load and heat-pump-in-an-hour, run hot-water.
+  (4) variable-tank-refill puts the water in that the machine heated, and gives the level and the temperatures at the end of the hour.
+  (5) tank-totals adds up, with Pe as phi_pertes and the rest of draw-4. The heater behind the tank, which warms the water as it flows, takes that rest: see tank-draw-with-a-separate-backup. The count of hours in which the tank is too cool is not for a tank with a separate heater (p. 1162).
+  All results of the steps (1) to (4) and of the machine are for one tank. tank-totals multiplies its electricity by the number of tanks. For the waste water tank that all of them share, and for the pump at the source, do that before you pass the heat or the electricity on: see waste-water-tank.
+  Id_pos_gen of tank-totals is 1 in the heated volume, and p. 1648 numbers it the other way: see the reading number-for-the-place. Its Nb_assembl is the number of these tanks, each with its machines.
+  The system can also have an ordinary tank (p. 1658). It then has tank-losses and tank-draw-with-a-separate-backup.
+
+constants:
+  rho_w: { unit: kg/L, value: '1', page: 1658, meaning: density of water }
+  c_w: { unit: Wh/(kg*K), value: '1.163', page: 1658, meaning: specific heat of water }
+  q_defaut: { unit: kWh, value: '0.189', eq: '3116', page: 1659, meaning: 'factor of the default loss of a tank in one day' }
+  e_defaut: { unit: '1', value: '0.55', eq: '3116', page: 1659, meaning: exponent of the volume in it }
+  dT_essai: { unit: K, value: '45', eq: '3117', page: 1659, meaning: 'difference between the tank and what is around it for which the default holds' }
+  f_declare: { unit: '1', value: '1.2', eq: '3118', page: 1659, meaning: factor on a declared loss coefficient }
+  f_justifie: { unit: '1', value: '1.1', eq: '1767', page: 1091, meaning: 'the same for a justified one, from the sheet on tanks' }
+  Wh_per_kWh: { unit: Wh/kWh, value: '1000', eq: '3117', page: 1659, meaning: Wh in one kWh }
+  un_jour: { unit: h, value: '24', eq: '3117', page: 1659, meaning: hours in a day }
+  un_litre: { unit: L, value: '1', eq: '3116', page: 1659, meaning: 'makes the volume in the power a number of litres' }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. Eqs. 3123 and 3124 leave it out' }
+
+inputs:
+  V_tot: { unit: L, meaning: 'volume of the whole tank, printed Vtot (p. 1657)' }
+  Statut_UA: { unit: choice, one_of: [certified, justified, declared, default], meaning: 'where the loss coefficient comes from: 3 certified, 2 justified by a test in an accredited laboratory, 1 default (p. 1657), and declared without either. See the reading factor-for-each-status' }
+  UA_S: { unit: W/K, meaning: 'loss coefficient of the full tank, as entered. No effect if Statut_UA is default, for example 0' }
+  theta_amb: { unit: degC, from: air-around-the-generation, meaning: 'temperature of the air around the tank (p. 1657)' }
+  V_z: { unit: L, from: variable-tank-draw, run: draw-4, meaning: 'hot water in the tank after the last draw' }
+  theta_zB_av: { unit: degC, from: variable-tank-draw.theta_zB, run: draw-4, meaning: temperature of its lower half then }
+  theta_zH_av: { unit: degC, from: variable-tank-draw.theta_zH, run: draw-4, meaning: the same for the upper half }
+
+state:
+  V_z_1: { unit: L, from: variable-tank-refill.V_z_fin, meaning: 'hot water in the tank at the end of the hour before. Only another option of the reading volume-of-the-losses uses it', initial: { is: V_tot, because: 'See the reading level-at-the-start of variable-tank-draw' } }
+  theta_zB_1: { unit: degC, from: variable-tank-refill.theta_zB, meaning: 'temperature of the lower half of that water, printed θz_B(h−1)', initial: { is: 55, because: 'pp. 1651 and 1660' } }
+  theta_zH_1: { unit: degC, from: variable-tank-refill.theta_zH, meaning: 'the same for the upper half', initial: { is: 55, because: 'pp. 1651 and 1660' } }
+
+equations:
+  Q_pr: { unit: kWh, eq: '3116', page: 1659, is: q_defaut * (V_tot / un_litre) ** e_defaut, meaning: 'heat that such a tank loses by default in one day. It is the row for other tanks of Table 282 (p. 1091)' }
+  UA_S_util:
+    unit: W/K
+    eq: '3117, 3118'
+    page: 1659
+    is: >
+      Q_pr * Wh_per_kWh / (un_jour * dT_essai) if Statut_UA == 'default'
+      else UA_S * (1 if Statut_UA == 'certified' else (f_justifie if Statut_UA == 'justified' else f_declare))
+    meaning: 'loss coefficient of the full tank in the calculation. See the reading factor-for-each-status'
+  U_z: { unit: W/K, eq: '3119', page: 1660, is: UA_S_util * (V_z / 2) / V_tot, meaning: 'loss coefficient of each half of the water. See the readings part-with-air and volume-of-the-losses' }
+  Pe_zB: { unit: W, eq: '3120', page: 1660, is: U_z * (theta_zB_1 - theta_amb), meaning: 'heat that the lower half loses. See the reading temperature-of-the-losses' }
+  Pe_zH: { unit: W, eq: '3121', page: 1660, is: U_z * (theta_zH_1 - theta_amb), meaning: 'the same for the upper half. The page prints ez_H for its name' }
+  Pe: { unit: W, eq: '3122', page: 1660, is: Pe_zB + Pe_zH, meaning: 'heat that the tank loses in this hour, on average. Page 1658 has Wh, over one hour' }
+  theta_zB_pertes: { unit: degC, eq: '3123', page: 1660, is: theta_zB_av - Pe_zB * one_hour / (V_z / 2 * rho_w * c_w) if V_z > 0 else theta_zB_av, meaning: 'temperature of the lower half after the loss. An empty tank keeps its last number. See the reading loss-before-the-draw' }
+  theta_zH_pertes: { unit: degC, eq: '3124', page: 1661, is: theta_zH_av - Pe_zH * one_hour / (V_z / 2 * rho_w * c_w) if V_z > 0 else theta_zH_av, meaning: the same for the upper half }
+
+outputs: [Pe_zB, Pe_zH, Pe, theta_zB_pertes, theta_zH_pertes]
+
+readings:
+  factor-for-each-status:
+    kind: gap
+    question: By what is the loss coefficient multiplied for each status?
+    where: 'Eq. 3118, p. 1659, with pp. 1657 and 1658, and Eqs. 1766 to 1768, pp. 1091 and 1092'
+    options:
+      as-the-sheet-on-tanks:
+        says: 'Certified by 1, justified by 1.1, declared by 1.2. The default of Eq. 3116 stays as it is.'
+      declared-only:
+        says: 'Only a declared one, by 1.2. A justified one stays as it is.'
+        sets:
+          UA_S_util: >
+            Q_pr * Wh_per_kWh / (un_jour * dT_essai) if Statut_UA == 'default'
+            else UA_S * (f_declare if Statut_UA == 'declared' else 1)
+      default-too:
+        says: 'All that is not certified or justified by 1.2, also the default.'
+        sets:
+          UA_S_util: >
+            f_declare * Q_pr * Wh_per_kWh / (un_jour * dT_essai) if Statut_UA == 'default'
+            else UA_S * (1 if Statut_UA == 'certified' else (f_justifie if Statut_UA == 'justified' else f_declare))
+    chosen: as-the-sheet-on-tanks
+    because: 'Page 1659 has the factor 1.2 for a declared value only, and says that the default is that of the method for other tanks. That method multiplies a justified value by 1.1 (Eq. 1767) and leaves its default as it is (Eq. 1768). Page 1658 says that the coefficient is changed by its status, certified, declared or justified. Against it, p. 1657 lists three numbers, and the declared value can only be the one called default. Eq. 3117 gives the default the name UAs, which Eq. 3118 multiplies, where Eq. 1768 (p. 1092) gives the final UAs_util at once. Of two judges who saw only the pages, one chose this, 58 % sure, and one default-too, 50 %.'
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: default-too
+      against: 'Eq. 3117 (p. 1659) gives the default the name UAs, and Eq. 3118 multiplies UAs. The three statuses of p. 1657 have no declared one, so the third, called default, can be meant.'
+  part-with-air:
+    kind: wording
+    question: Does the part of the tank that is filled with compressed air lose heat too?
+    where: 'The sentence above Eq. 3119, p. 1659'
+    options:
+      only-the-water:
+        says: 'No. Only the water loses heat, in proportion to its volume.'
+      the-whole-tank:
+        says: 'Yes. The coefficient counts for the whole tank, with the temperature of the water.'
+        sets:
+          U_z: UA_S_util / 2
+    chosen: only-the-water
+    because: 'The sentence applies the coefficient to the water and to the air, but then gives a formula for the zones with hot water alone, and Eq. 3122 adds up two zones. No page gives the air a temperature.'
+    status: The equations settle it.
+  temperature-of-the-losses:
+    kind: contradiction
+    question: Do the losses follow the temperatures at the start of the hour or at its end?
+    where: 'Eqs. 3120 and 3121 against the list, both p. 1660'
+    options:
+      start-of-the-hour:
+        says: 'At its start, so at the end of the hour before, as the list says.'
+      end-of-the-hour:
+        says: 'At its end, as the index (h) of the equations. They would depend on themselves.'
+        effect: not-calculated
+    chosen: start-of-the-hour
+    because: 'The list on the same page says it in words, the note under the equations gives a start value for θ(h−1), and Eqs. 3123 and 3124 take the loss off θ(h−1). The sheet on tanks has the same (Eq. 1770, p. 1092).'
+    status: The page settles it.
+  one-tank-or-all:
+    kind: wording
+    question: Is the volume of the tank that of one tank, or of all the tanks of the system together?
+    where: 'Vtot, p. 1657, with pp. 1606 and 1648'
+    options:
+      one:
+        says: 'Of one. nbassembl counts the equal tanks, each with its machines.'
+      all:
+        says: 'Of all together, as one tank. Pass the sums of the volume and of UA_S, 1 for Nb_assembl, and the heat of all the machines.'
+        effect: elsewhere
+        in: caller
+    chosen: one
+    because: 'Page 1648 has the number of identical assemblies of a tank and its heaters, and p. 1657 speaks of the tank. Page 1606 says that the system has at least two. The default loss is not in proportion: two tanks of 1000 L lose 16.9 kWh a day, and one of 2000 L 12.4.'
+    status: No official answer known.
+  loss-before-the-draw:
+    kind: contradiction
+    question: Does the water cool before hot water is drawn from it, or after the last draw?
+    where: 'Pages 1653 and 1660, against the place of Eqs. 3123 and 3124, pp. 1660 and 1661'
+    options:
+      after:
+        says: 'After the last draw, and before the machine fills the tank.'
+      before:
+        says: 'Before the first draw, which then starts from the cooled water.'
+        effect: not-calculated
+    chosen: after
+    because: 'Page 1653 says that no loss counts before the last pass, and its drawing shows the same. The list on p. 1660 applies the losses after the draw too. So has the sheet on tanks (Eq. 1786, p. 1097). Against it, the two equations stand first, under the temperatures during the draw, and give a new value to θ(h−1), from which the first pass draws. Two judges who saw only the pages chose this, 65 and 62 % sure. A tank of 1000 L cools by about 0.2 °C in an hour.'
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: before
+      against: 'Eqs. 3123 and 3124 stand before the draw and overwrite the temperature from which the first pass draws. Two other readers followed them.'
+  volume-of-the-losses:
+    kind: contradiction
+    question: Do the losses follow the water that was there at the start of the hour, or what is left after the draws?
+    where: 'Page 1653, against the place of Eqs. 3119, 3123 and 3124 before Eq. 3125, pp. 1660 and 1661'
+    options:
+      after-the-draws:
+        says: 'What is left.'
+      start-of-the-hour:
+        says: 'What was there at the start. The water that is left then gives up all of this heat.'
+        sets:
+          U_z: UA_S_util * (V_z_1 / 2) / V_tot
+    chosen: after-the-draws
+    because: >
+      Page 1653 says that no loss counts before the last pass, and its drawing puts the losses after the draws. What then cools is the water that is left.
+      The page also prints one name for the volume in the loss and in the temperature after it, so it is the same water, and it cools by the same amount at
+      every level. Against it, the list on p. 1660 calculates the losses first, and Eqs. 3119, 3123 and 3124 stand before Eq. 3125, which takes the draw off
+      the volume. This follows the answer to loss-before-the-draw. Two judges who saw only the pages were divided.
+    status: 'No official answer known.'
+    doubt:
+      level: medium
+      sign: inferred-both-ways
+      would_choose: start-of-the-hour
+      against: 'Eqs. 3119, 3123 and 3124 (pp. 1660 and 1661) stand before Eq. 3125, which takes the hot water drawn off the volume. Read in that order, the losses follow the water at the start of the hour.'
+
+  air-warmer-than-the-water:
+    kind: gap
+    question: Can the water take heat from air that is warmer?
+    where: 'Eqs. 3120 and 3121, p. 1660, with the range of Pez, p. 1658'
+    options:
+      as-printed:
+        says: 'Yes. The loss is then negative and warms the water.'
+      not-below-0:
+        says: 'No. A loss is never below 0.'
+        sets:
+          Pe_zB: max(0, U_z * (theta_zB_1 - theta_amb))
+          Pe_zH: max(0, U_z * (theta_zH_1 - theta_amb))
+    chosen: as-printed
+    because: 'The equations have no limit. Page 1658 prints a range from 0 for the loss, but such ranges only state what is allowed as input or expected. The same choice as in tank-losses.'
+    status: No official answer known. It hardly ever happens. The machine never warms the water again that is in the tank, so in a full tank without a draw it slowly goes towards the temperature of the air.
+  number-for-the-place:
+    kind: contradiction
+    question: Which number says that the tank stands in the heated volume?
+    where: 'Idpos_gen, p. 1648, against pp. 1153 and 1163'
+    options:
+      one:
+        says: 'The 1, as in the sheet on tanks.'
+      zero:
+        says: 'The 0, as this sheet prints. In Eq. 1961 it would then make the losses of a tank inside vanish. Pass 0 for a tank inside and 1 for one outside.'
+        effect: elsewhere
+        in: tank-totals
+    chosen: one
+    because: 'Eq. 1961 multiplies the losses by this number, as do Eqs. 2137 and 2153 (pp. 1228 and 1239), where 1 is inside too (pp. 1221 and 1231). This sheet prints no equation for it. What counts is that a tank inside warms the rooms.'
+    status: The equation settles it. The words of both pages mean the same.
+
+domain:
+  - { require: V_tot > 0, because: 'the formula divides by it' }
+  - { require: UA_S >= 0, because: 'p. 1657' }
+  - { require: V_z >= 0 and V_z <= V_z_1 * 1.000000001, because: 'a draw leaves water in the tank and adds none. The rest is for rounding' }
+  - { require: V_z_1 <= V_tot * 1.000000001, because: 'the water is a part of the tank' }
+  - { require: UA_S_util * one_hour <= V_tot * rho_w * c_w, because: 'water that lost more would become colder than the air in one hour. Real tanks lose hundreds of times less' }
+
+properties:
+  - name: the water loses the heat that the room gets
+    zero: rho_w * c_w * (V_z / 2) * ((theta_zB_av - theta_zB_pertes) + (theta_zH_av - theta_zH_pertes)) - Pe * one_hour
+  - name: an empty tank loses nothing
+    when: V_z == 0
+    true: Pe == 0 and theta_zB_pertes == theta_zB_av and theta_zH_pertes == theta_zH_av
+  - name: a tank as warm as the air loses nothing
+    when: theta_zB_1 == theta_amb and theta_zH_1 == theta_amb
+    true: Pe == 0 and theta_zB_pertes == theta_zB_av
+  - name: water that nobody draws never cools below the air
+    when: theta_zB_1 >= theta_amb and theta_zB_av == theta_zB_1
+    true: theta_zB_pertes >= theta_amb and theta_zB_pertes <= theta_zB_1
+  - name: the level does not change how much the water cools
+    when: V_z > 0
+    zero: V_tot * rho_w * c_w * (theta_zB_av - theta_zB_pertes) - UA_S_util * (theta_zB_1 - theta_amb) * one_hour
+  - name: the upper half cools in the same way
+    when: V_z > 0
+    zero: V_tot * rho_w * c_w * (theta_zH_av - theta_zH_pertes) - UA_S_util * (theta_zH_1 - theta_amb) * one_hour
+  - name: the default depends on the size of the tank, not on the water in it
+    when: V_z > 0 and Statut_UA == 'default'
+    zero: V_tot * rho_w * c_w * (theta_zB_av - theta_zB_pertes) * un_jour * dT_essai - q_defaut * (V_tot / un_litre) ** e_defaut * Wh_per_kWh * (theta_zB_1 - theta_amb) * one_hour
+  - name: a full tank of even temperature loses its coefficient times the difference
+    when: V_z == V_tot and theta_zB_1 == theta_zH_1 and Statut_UA == 'certified'
+    zero: Pe - UA_S * (theta_zB_1 - theta_amb)
+  - name: a declared coefficient counts a fifth more
+    when: V_z == V_tot and theta_zB_1 == theta_zH_1 and Statut_UA == 'declared'
+    zero: 5 * Pe - 6 * UA_S * (theta_zB_1 - theta_amb)
+  - name: a justified coefficient counts a tenth more
+    when: V_z == V_tot and theta_zB_1 == theta_zH_1 and Statut_UA == 'justified'
+    zero: 10 * Pe - 11 * UA_S * (theta_zB_1 - theta_amb)
+  - name: only differences of temperature matter
+    shift: { by: '3', of: [theta_amb, theta_zB_1, theta_zH_1, theta_zB_av, theta_zH_av], outputs: [theta_zB_pertes, theta_zH_pertes] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed

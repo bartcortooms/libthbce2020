@@ -12,7 +12,7 @@ summary: >
   One cell of the table, the pivot, is always filled. This component corrects the values that were entered, according to their proof, and completes all other cells with printed coefficients.
 how_often: { is: once, page: 896 }
 how_to_use: >
-  Run it once per machine and per use, before the first hour of the year. A machine that heats and cools has a table for each.
+  Run it once per machine and per use, before the first hour of the year. A machine that heats and cools has a table for each. The sheet is for engines that burn natural gas (p. 890).
   The gas, the electricity and the heat for hot water are in gas-engine-heat-pump-power-tables. The tables go to gas-engine-heat-pump-at-full-load. Absorption machines are on another sheet (8.24), in gas-absorption-heat-pump-gue-table.
   Give all rows of the printed table, also the empty ones. Lists have one value for each row, in the same order everywhere.
 indexes: { row: downstream temperatures of the table }
@@ -330,7 +330,7 @@ readings:
     because: The figure, the text and the first equation on p. 900 say so, and p. 1646 names the pivot of this kind of machine again, at 7 and 32.5 °C. For the gas see the reading gas-at-the-pivot of gas-engine-heat-pump-power-tables.
     status: The text itself settles it. No official answer known.
   cooling-in-cool-air:
-    kind: error
+    kind: contradiction
     question: Does a machine that cools water work worse when the outdoor air is cooler than 25 °C?
     where: Table 239, p. 905, lines (15, 25) and (5, 15)
     options:
@@ -342,7 +342,7 @@ readings:
     chosen: as-printed
     because: >
       The numbers are clear, and a fall is possible, so there is no reason to leave them. But they are odd. The EER is 1.18 times that of the pivot at 25 °C, 0.97 times at 15 °C and 0.75 times at 5 °C, although it is easier to give heat to cooler air. The machine that cools air has 1.1, 1.2 and 1.3 (p. 907).
-    status: No official correction known.
+    status: 'The tables of similar machines go the other way (pp. 871 and 907). No official correction known.'
     doubt:
       level: high
       sign: probable-misprint

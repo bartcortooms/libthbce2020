@@ -17,7 +17,7 @@ how_to_use: >
   The opening hours follow from the kind of use and are not asked for. Detection has up to three ranges of hours from Monday to Friday and three at weekends. Give each range that exists with yes. The page writes {0; 0} for no detection. That works too: with yes it has no hour.
   The second number is the hour at which detection stops: {9; 12} is from 9 to 12 h. It is 23 at most, so the hour from 23 h to midnight is in no range. See the reading end-of-detection. The opening hours count differently: see end-of-opening.
   A range that passes midnight is given as two of the three: 22 h to 1 h is {22; 23} and {0; 1}, and loses that hour. Ranges may overlap: an hour counts once. The hours of a range are whole. The page says nothing about public holidays, so they are days like any other.
-  Table 322 lists the total of the year too, Eec. It is not an output, because one run is one hour. Eq. 2354 adds Pecapp over all hours. The sum of W_cef_ecl_park over all hours and all zones is the same number. The table also lists the end of the hour in UTC and the number of floors, which no equation of the sheet uses.
+  Table 322 lists the total of the year too, Eec. It is not an output, because one run is one hour. Eq. 2354 adds Pecapp over all hours, in yearly-energy-of-a-car-park. The sum of W_cef_ecl_park over all hours and all zones is the same number. The table also lists the end of the hour in UTC and the number of floors, which no equation of the sheet uses.
   Th-BCE 2012 has no sheet on this, and leaves the light of car parks out of its calculation (pp. 19 and 480 of its PDF). So no reading here has an in_2012.
 
 indexes:
@@ -50,7 +50,7 @@ inputs:
   Typeusage: { unit: '1', from: car-park-fans, meaning: 'kind of car park: 0 offices, 1 shops, 2 homes. Page 1327 looks for the table of uses in Table 322, but it is on pp. 1319 and 1320' }
   Npl: { unit: '1', meaning: 'number of parking spaces, as in car-park-fans' }
   par_defaut: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether the power of the light is not known and takes its default. Figure 211 (p. 1332) asks this. The name is ours' }
-  Pecins_saisi: { unit: W, meaning: 'power of all light in the car park, with ramps and paths. Not used with the default. The name is ours: the page has Pecins' }
+  Pecins_saisi: { unit: W, meaning: 'power of all light in the car park, with ramps and paths. It is the full power: dimming does not count (p. 1327). Not used with the default. The name is ours: the page has Pecins' }
   Ex: { unit: '1', meaning: '0 if the light goes off when the car park is closed, 1 if it stays on. The page calls it extinction, but 1 is no' }
   NbjO: { unit: '1', meaning: '1 on a day on which the car park is open, otherwise 0. See the reading days-that-are-closed' }
   jsem: { unit: '1', from: legal-time, meaning: 'day of the week in legal time, 1 for Monday to 7 for Sunday' }
@@ -147,7 +147,7 @@ readings:
       would_choose: included
       against: 'As printed on page 1332, detection can never work from 23 h to midnight, which the reading calls strange. The opening hours are written in the same way and include their last hour (page 1331).'
   first-hour-of-the-day:
-    kind: gap
+    kind: wording
     question: Can {0; 0} be a range of one hour?
     where: Page 1331, which has {0; 0} for no detection
     options:
@@ -198,7 +198,7 @@ readings:
       would_choose: given
       against: 'Page 1327 counts the weeks of closing and the opening hours among the things that describe a car park, and page 1330 speaks of opening hours by default.'
   which-zones:
-    kind: gap
+    kind: contradiction
     question: Which zones pay for the car park?
     where: §10.4.3.9, p. 1333, with pp. 1323, 1326 and 1327
     options:
@@ -212,7 +212,7 @@ readings:
     because: >
       Page 1327 describes a car park for the whole project and shares its light over each zone of the buildings. Page 1326 shares the fans over the different zones of the building. Against it, a car park is made for each kind of use (p. 1323), and p. 1327 also speaks of the zone that belongs to the car park.
       The total over all zones is the same either way. Do the same for the light and the fans.
-    status: No official answer known.
+    status: 'Page 1327 names all zones, and p. 1323 makes a car park for each kind of use. No official answer known.'
 
 domain:
   - { require: Typeusage == 0 or Typeusage == 1 or Typeusage == 2, because: 'it is a kind of car park (Table 322, p. 1328)' }

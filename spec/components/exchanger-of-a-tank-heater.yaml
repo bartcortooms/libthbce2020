@@ -130,19 +130,22 @@ readings:
         in: caller
     chosen: from-the-volume
     because: >
-      Sheet 9.22 lists the data of the tank and of the heat pump one by one, and says that all that is not stated follows the general rules (p. 1275). It has no UA of an exchanger, although it speaks of an exchanger between the two (p. 1269). So a value that nobody enters must exist, as in 2012. Against it, Figure 197 shows UAhx on the side of what the user enters. The figure of 2012 did so too, and there it followed from the volume.
-      A tank of 200 litres that receives 1500 W makes the fluid 1.25 K warmer. With 800 W/K it is 1.9 K.
+      Sheet 9.22 lists the data of the tank and of the heat pump one by one, and says that all that is not stated follows the general rules (p. 1275). It
+      has no UA of an exchanger, although it speaks of an exchanger between the two (p. 1269). So a value that nobody enters must exist, as in 2012. Against
+      it, Figure 197 shows UAhx on the side of what the user enters. The figure of 2012 did so too, and there it followed from the volume. A tank of 200
+      litres that receives 1500 W makes the fluid 1.25 K warmer. With 800 W/K it is 1.9 K. The text of 2020 does print the same line with the same two
+      points, in Table 296 and Eq. 2118 (pp. 1216 and 1217). There it is for the exchanger through which a solar tank warms the rooms.
     in_2012: The formula and its four numbers (Eq. 1497, p. 990). Table 219 (p. 989) also has a constant UAhx of 800 W/K, which no formula there uses.
-    status: No official answer known for 2020. The previous official text prints the formula.
+    status: 'No official answer known for this exchanger. The previous official text prints the formula for it.'
     doubt:
       level: medium
       sign: inferred-both-ways
       would_choose: must-be-entered
-      against: 'Figure 197 (p. 1150) shows the coefficient of the exchanger on the side of what the user enters, and the text of 2020 prints no default value.'
+      against: 'Figure 197 (p. 1150) shows the coefficient of the exchanger on the side of what the user enters. The text of 2020 prints the default only for another exchanger (p. 1217).'
   volume-outside-the-two-tanks:
     kind: gap
     question: Does the straight line also hold for a tank below 200 or above 2000 litres?
-    where: Eq. 1497 of 2012, p. 990
+    where: 'Eq. 1497 of 2012, p. 990, and the same line in Eq. 2118, p. 1217, for another exchanger'
     options:
       line-goes-on:
         says: Yes.
@@ -156,7 +159,7 @@ readings:
     in_2012: No limit is printed (pp. 989 and 990).
     status: No official answer known.
   volume-that-counts:
-    kind: gap
+    kind: wording
     question: Which volume gives the coefficient if there is a backup heater too, in the same tank or in a second one?
     where: Vtot in Table 219 of 2012, p. 989, with the kinds of assembly on p. 1155 of 2020
     options:
@@ -174,7 +177,7 @@ readings:
     because: >
       The table calls it the total volume of the tank. Page 1155 describes a second tank as a tank of its own, with its own heater. The exchanger of a backup is often smaller, but no page gives another rule for it. The input decides, so no formula changes. The question does not arise for a tank with one heater.
     in_2012: The sheet names the main heater and the backup together, with one formula (pp. 989 and 990).
-    status: No official answer known.
+    status: 'Page 1115 settles it, as the table of 2012 does: « volume total du ballon dans lequel se situe l’échangeur interne ».'
   temperature-of-the-greatest-power:
     kind: gap
     question: The power of a heat pump depends on the temperature that is sought here. At which temperature is P_max taken?
@@ -202,7 +205,7 @@ readings:
     where: Pmax in Table 219 of 2012, p. 989, with Eqs. 1291 and 1296, pp. 813 and 814
     options:
       with-the-limits:
-        says: Yes. P_max is 0 if the machine may not work at these temperatures, and with extracted air it is the smaller of Pfou_pc_brut and Pfou_source_amont_maxi, both at theta_b_moy_ech.
+        says: Yes. P_max is 0 if the machine may not work at these temperatures, and with extracted air it is the smaller of Pfou_pc_brut and Pfou_source_amont_maxi, both at theta_b_moy_ech. The machine of extract-air-heat-pump-at-full-load has no limit of the air.
       without-the-limits:
         says: No. P_max is always Pfou_pc_brut.
         effect: elsewhere
@@ -213,7 +216,7 @@ readings:
       It matters mostly for a water heater on the extracted air of a home, where the air can hold less heat than the machine could give.
     status: No official answer known.
   mean-or-hottest-fluid:
-    kind: gap
+    kind: wording
     question: Is theta_aval the mean temperature of the fluid of the heater, or that of the fluid when it leaves the heater?
     where: The words “température de fluide primaire”, p. 1149
     options:
@@ -224,11 +227,13 @@ readings:
         effect: not-calculated
     chosen: mean
     because: >
-      The result goes to the tables of a heat pump, whose downstream temperature is the mean of the two for water (p. 758). A single difference with the tank, divided through UA, also needs one temperature for the whole exchanger. Page 1149 itself does not say which one.
+      The result goes to the tables of a heat pump, whose downstream temperature is the mean of the two for water (p. 758). A single difference with the
+      tank, divided through UA, also needs one temperature for the whole exchanger. Page 1149 itself does not say which one. The sheets that take this
+      temperature define it as the mean for water, also for boilers (p. 695) and for the generation (p. 671).
     in_2012: Table 219 calls it only the downstream temperature of the heater (p. 989).
-    status: No official answer known.
+    status: 'Pages 671, 695 and 758 settle it, in the sheets that take the temperature.'
   condenser-of-a-water-heater:
-    kind: gap
+    kind: wording
     question: Does a heat pump water heater, whose refrigerant pipe is wound around the tank, have this exchanger too?
     where: p. 1147, with pp. 1155 and 1269
     options:
@@ -240,8 +245,10 @@ readings:
         in: caller
     chosen: 'yes'
     because: >
-      Page 1147 speaks of heaters with water, but also of an exchanger in or around the tank. Page 1269 describes the machine tested as a tank on one side, and the heat pump and an exchanger on the other. The input decides, so no formula changes.
-    status: No official answer known.
+      Page 1147 speaks of heaters with water, but also of an exchanger in or around the tank. Page 1269 describes the machine tested as a tank on one side,
+      and the heat pump and an exchanger on the other. The input decides, so no formula changes. Page 1096 calls the condenser the exchanger of such a water
+      heater.
+    status: 'Pages 1096, 1147 and 1269 settle it together.'
 
 domain:
   - { require: Q_req_sto >= 0, because: 'a thermostat never asks to cool the tank (Eq. 1815, p. 1110)' }

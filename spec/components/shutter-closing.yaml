@@ -18,7 +18,7 @@ how_often: { is: hour }
 how_to_use: >
   Run it once per hour and per window that has a shutter or a roller blind as its first protection, before
   window-heat-and-light, which takes the three results with the same names. Venetian blinds follow other tables, and the second
-  protection has its own ratio (Eq. 198): neither is here. An automatic control has a table, a clock, light and temperature limits
+  protection has its own ratio (Eq. 198): see venetian-blinds and glare-protection-of-a-window. An automatic control has a table, a clock, light and temperature limits
   and a memory of its own. That is shutter-automation, which supplies Jour_auto and Rprot1_auto. Without an automatic
   control these two inputs and Vventlim_auto have no effect, but must still be given.
 
@@ -216,7 +216,7 @@ tables:
 inputs:
   calculation: { unit: choice, one_of: [Th-B, Th-C, Th-D], meaning: 'which calculation is running: heating, cooling and lighting needs (Th-B), energy use (Th-C) or summer comfort (Th-D)' }
   is_confort_adaptatif: { unit: '1', from: adaptive-comfort-period, collect: { own: day }, meaning: '1 in every hour of a day in the adaptive comfort period (Eq. 2, p. 33), otherwise 0. Read in Th-D only, but give 0 or 1 in every calculation' }
-  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, printed Usage_zone. The component hot-water-needs names two of these uses in words. This is the number in Figure 34 (pp. 195 and 196): 1 houses, 2 flats, 3 offices, and so on. See the reading uses-without-a-row' }
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], from: kind-of-residential-building.Usage_number, meaning: 'use of the zone, printed Usage_zone. The component hot-water-needs names two of these uses in words. This is the number in Figure 34 (pp. 195 and 196): 1 houses, 2 flats, 3 offices, and so on. See the reading uses-without-a-row' }
   protection: { unit: choice, one_of: [shutter, roller-blind], meaning: 'the first movable protection. Printed as Type-PM, 1 and 2' }
   side: { unit: choice, one_of: [outside, inside], meaning: 'where it hangs. Printed as Protext. No effect for a shutter' }
   management: { unit: choice, one_of: [manual, automatic], meaning: 'automatic is type-GPM 1, manual type-GPM 2 or 3' }
@@ -507,7 +507,7 @@ readings:
     in_2012: Pages 262, 278 and 282 use the two in the same places.
     status: No official answer known. No effect if the scenarios agree.
   day-of-an-overruled-window:
-    kind: gap
+    kind: contradiction
     question: Who decides between day and night where someone overrules the automatic control?
     where: Eqs. 186 and 190, pp. 206 and 209, with §5.9.3.2.7.1, pp. 191 and 192
     options:
@@ -523,7 +523,7 @@ readings:
       (type_horl 0), Jour is always 1, and the night values of the tables for these windows would never serve.
       Jour has no other effect here in automatic hours, because Rprot1_auto already contains the day or night of the clock.
     in_2012: Pages 262 and 276 are the same.
-    status: No official answer known.
+    status: 'Pages 182 and 191 say the chosen option, p. 206 speaks for the other. No official answer known.'
   empty-rooms-of-an-occupied-zone:
     kind: contradiction
     question: Without automatic control, do the protections of the empty rooms go to their night position when it gets dark while the zone is occupied?
@@ -577,7 +577,7 @@ readings:
     in_2012: 'Page 287 has a simpler rule for summer comfort (Th-E): the first protection is closed for 90 or 100 %, and the second counts for nothing.'
     status: No official answer known.
   hot-days-outside-the-cooling-season:
-    kind: gap
+    kind: contradiction
     question: Does Table 34 also apply when the group is not in its cooling season?
     where: §5.9.3.6, pp. 216 and 217
     options:
@@ -596,7 +596,7 @@ readings:
       Eqs. 203 and 204 print two conditions and no season. The paragraph speaks of a new row in the tables after a hot day, and there such rows stand under summer only.
       But it also calls the period itself a season. It keeps the light limits without saying of which row, and no equation changes saison_GPM. Page 180 lists an input Isperiode_chaude(h), but no equation or table uses it.
     in_2012: Page 287 has another rule for summer comfort, without seasons or hot days.
-    status: No official answer known.
+    status: 'Eqs. 203 and 204 say the chosen option. The words on p. 216 speak for the other. No official answer known.'
     doubt:
       level: medium
       sign: inferred-both-ways
@@ -674,7 +674,7 @@ readings:
     in_2012: The method has no such table.
     status: No official answer known.
   a-ratio-or-a-maximum:
-    kind: gap
+    kind: wording
     question: Is the 50 % for roller blinds at night a value or a maximum?
     where: Table 34, p. 218
     options:
@@ -694,7 +694,7 @@ readings:
       The table writes =min where it means a maximum, also for the blinds of restaurants and hospitals. Against it, one stated aim is more night ventilation (p. 216), and
       a value of 50 % closes these blinds further. With the option maximum, the 70 % for the family other counts as a maximum too.
     in_2012: The method has no such table.
-    status: No official answer known.
+    status: 'Table 34 settles it as printed. No official answer known on whether it was meant.'
   same-values-as-which-section:
     kind: wording
     question: Which values hold in the summer comfort calculation when Table 34 does not apply?

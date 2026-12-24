@@ -1,6 +1,6 @@
 id: cogeneration-unit
 title: Heat, electricity and fuel of a machine that makes heat and electricity
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -59,7 +59,7 @@ inputs:
   theta_aval_ch: { unit: degC, from: [temperature-of-a-generation.theta_aval_ch, exchanger-of-a-tank-heater.theta_aval], take: one, run: { exchanger-of-a-tank-heater: { base: main-heater, backup: backup-heater } }, only_with: { temperature-of-a-generation.theta_aval_ch: heater-without-a-tank }, meaning: 'the same when it heats the rooms' }
   theta_amb: { unit: degC, from: air-around-the-generation, meaning: temperature of the air around the machine }
   Aut_ch: { unit: '1', from: [tank-thermostat.en_service, season-of-a-generation], take: one, only_with: { tank-thermostat.en_service: rooms-only }, meaning: '1 in the heating season of the generation. For the machine of a tank that only holds water for the heating it is 1 in every hour, because that tank also asks in summer: see the reading days-without-hot-water of tank-thermostat' }
-  id_encl: { unit: '1', from: [tank-thermostat.en_service, hot-water-pipes-between-groups, zone-schedules.i_ecs], take: one, only_with: { tank-thermostat.en_service: hot-water-only }, meaning: '1 on a day on which water is heated (Eq. 1007, p. 670), as in generation-control. A machine for hot water alone can be meant for a part of the year (id_hivernal, p. 657). In an hour without a demand outside its months p. 675 does not call it: give 0 then. heater-that-takes-turns finds those months (i_ecs_fonction). For the machine of a tank for hot water it is 1 on every day, for the same reason as at Aut_ch. The link does not say so for a tank that serves both: pass 1 there too, which matters only in a building with days without hot water' }
+  id_encl: { unit: '1', from: [tank-thermostat.en_service, hot-water-pipes-between-groups, zone-schedules.i_ecs], take: one, only_with: { tank-thermostat.en_service: hot-water-only }, meaning: '1 on a day on which water is heated (Eq. 1007, p. 670), as in generation-control. A machine for hot water alone can be meant for a part of the year (id_hivernal, p. 657). In an hour without a demand outside its months p. 675 does not call it: give 0 then. heater-that-takes-turns finds those months (i_ecs_fonction). For the machine of a tank for hot water it is 1 on every day, for the same reason as at Aut_ch. The link does not say so for a tank that serves both: pass 1 there too, which matters only in a building with days without hot water. The same holds in an hour in which heater-that-takes-turns asks for hot water on such a day' }
 
 tables:
   T137_alpha_th:
@@ -329,7 +329,7 @@ readings:
       Reason A. Page 667 gives what a heater uses without a load to heating. Page 687 prints just the chosen rule for the auxiliaries at the source of a heater without a load (Eq. 1055), and p. 724 says the same of the losses at rest in the heating season. The steps on pp. 675 and 677 then call the machine for heating only. As printed a machine without hot water would use energy for it. An hour with hot water and no heating stays as printed.
     status: No official answer known.
   who-bears-the-fuel:
-    kind: error
+    kind: contradiction
     question: How are fuel and electricity shared in an hour with both hot water and heating?
     where: Eq. 1224, p. 743, with Eq. 1055, p. 687
     options:
@@ -345,9 +345,12 @@ readings:
           part_double: R_fonctecs / tau_charge
     chosen: by-the-time-of-hot-water
     because: >
-      As printed. The equation is clear and is written for just this hour, and its two parts add up to the whole. It divides what was used and takes nothing from the balance, so Cep does not change, only the results by use.
-      Against it, a machine of 10 kW that gives 1 kWh to each service uses about 2.2 kWh of fuel, and hot water then bears 0.2 kWh of it for 1 kWh of heat. The rule fits a machine that works at full load all hour. Then all options agree. Eq. 1055 (p. 687) divides this same part by the load of the hour.
-    status: No official answer known. Low confidence.
+      As printed. The equation is clear and is written for just this hour, and its two parts add up to the whole. It divides what was used and takes nothing
+      from the balance, so Cep does not change, only the results by use. Against it, a machine of 10 kW that gives 1 kWh to each service uses about 2.2 kWh
+      of fuel, and hot water then bears 0.2 kWh of it for 1 kWh of heat. The rule fits a machine that works at full load all hour. Then all options agree.
+      Eq. 1055 (p. 687) divides this same part by the load of the hour. Page 737 announces this use of the part for hot water, « utilisée dans le cas double
+      service », so the print is meant.
+    status: 'Eq. 1224 is clear, and Eq. 1055 shares by another rule. No official answer known. Low confidence.'
     doubt:
       level: high
       sign: probable-misprint
@@ -454,7 +457,7 @@ readings:
     because: Reason B. The equation takes the larger of 0 and the loss, so it means a loss of 0. The same loss of a gas water heater has the larger of the two inside the power (Eq. 1127, p. 718).
     status: The text itself settles it.
   hour-taken-by-hot-water:
-    kind: gap
+    kind: wording
     question: What is the load of heating in an hour that hot water takes completely?
     where: Eq. 1193, p. 738, with p. 677
     options:
@@ -480,7 +483,9 @@ readings:
         effect: not-calculated
     chosen: nothing
     because: >
-      Reason B. No table of the sheet has the name, no status gives a default, and Eq. 1220 for an hour at rest leaves it out. In Figure 116 the line of the losses starts at the loss at rest alone. Against it, p. 739 speaks of a use by a pilot flame at rest that is not zero.
+      Reason B. No table of the sheet has the name, no status gives a default, and Eq. 1220 for an hour at rest leaves it out. In Figure 116 the line of the
+      losses starts at the loss at rest alone. Against it, p. 739 speaks of a use by a pilot flame at rest that is not zero. For other burners p. 717 adds a
+      pilot flame to the consumption at rest, as a value of the machine.
     status: No official answer known.
   rest-of-several-machines:
     kind: error
@@ -569,7 +574,7 @@ readings:
     because: Page 740 leaves the limits out of every range, so it gives no answer there, and p. 741 puts them in the range below. An engine without a burner that cannot run below its full power never makes electricity then.
     status: The text itself settles it.
   hour-without-a-call:
-    kind: gap
+    kind: wording
     question: What does a machine use outside the periods of its services?
     where: §8.21.3.2.7, p. 742, with pp. 668, 674, 675 and 677
     options:
@@ -584,7 +589,7 @@ readings:
     status: The text itself settles it.
 
 domain:
-  - { require: R_dim >= 1, because: 'the least number in Table 135 (p. 727)' }
+  - { require: R_dim >= 1 and R_dim == floor(R_dim), because: 'it counts machines. Table 135 (p. 727) asks for a whole number of at least 1' }
   - { require: P_th_sup0 > 0, because: the load is divided by it }
   - { require: "id_app_inte == 'without-burner' or P_th_sup100 > P_th_sup0", because: the burner adds heat }
   - { require: P_th_chp_min >= 0 and P_th_chp_min <= P_th_sup0, because: it is the least power of the same engine }

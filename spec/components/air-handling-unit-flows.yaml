@@ -17,8 +17,8 @@ how_often: { is: hour }
 how_to_use: >
   Run it for each group that the unit serves, extract for its outlets and supply for its inlets. It is for the units of types 2, 3 and 4 of sheet 6.3 (p. 353), which stand only in buildings other than homes (pp. 333 and 354). A balanced unit without recirculated air, type 1, has ventilation-flows-outside-homes: see the reading section-for-balanced-units there.
   It is for the installed system, so for consumption and the summer indicator Th-D, not for the Bbio.
-  The choice between the two flows needs the restart after a pause and the needs of the hour before, and for types 3 and 4 also those of this hour. Table 56 (p. 327) still lists them (irelance, Idbesoin), but no equation of sheet 6.2 uses them: the choice stands on pp. 365 to 371, and for types 3 and 4 also on pp. 387 and 388. One case there may need the neutral flow in use in an empty hour: a unit with a variable flow (type 4) and adiabatic cooling at work, in an hour of restart or need. The sentence and Figure 73 on p. 366 say qv_sou_ZN,occ, but Eq. 427 (p. 367) prints the neutral flow of this hour. Pages 370 and 371 do the same for the air drawn out. If the first is followed, run this component once more with I_vent = 1 and take only q_spec_ZN and q_cond_ZN from it.
-  Do not use Taux_AN_min when all air is fresh: at the neutral flow (Eq. 433, p. 368), while stronger ventilation runs (Eqs. 432 and 777, pp. 368 and 469), and while indirect adiabatic cooling works (Eq. 440, p. 369).
+  The choice between the two flows needs the restart after a pause and the needs of the hour before, and for types 3 and 4 also those of this hour. Table 56 (p. 327) still lists them (irelance, Idbesoin), but no equation of sheet 6.2 uses them: the choice stands on pp. 365 to 371, and for types 3 and 4 also on pp. 387 and 388. hours-of-an-air-handling-unit and flows-of-an-air-handling-unit make it. Which neutral flow a unit with a variable flow takes in an empty hour with a restart is asked in neutral-flow-under-the-control there.
+  fresh-air-of-an-air-handling-unit takes Taux_AN_min. It does not count when all air is fresh: at the neutral flow (Eq. 433, p. 368), while stronger ventilation runs (Eqs. 432 and 777, pp. 368 and 469), and while indirect adiabatic cooling works (Eq. 440, p. 369).
   Numbers used twice: 408 also stands on p. 334, and all from 386 to 439 return in sheet 6.3 (pp. 359 to 369) for other equations.
   The unit takes q_cond_CH or q_cond_ZN by its type, the hours of use and the need for heat and cold (pp. 355, 356, 365 to 371, 387 and 388), and q_cond_rafnoc while stronger ventilation against heat runs. Leaks outside the heated volume are q_cond less q_spec of the same flow.
   With stronger ventilation against heat, first run ducts-for-extra-ventilation once, with the active flow as the highest ordinary flow. With default ducts then give Is_surf_cond_def = 0, A_cond from there as A_cond_projet, and 0.75 (Table 60, p. 340) as Ratfuitevc_projet.
@@ -134,7 +134,7 @@ readings:
     in_2012: Eqs. 532, 533, 536 and 537 (pp. 374 and 375) are the same for units with a variable air flow. Other units had flows of their own on each side (Eqs. 522 to 525, p. 373).
     status: The equations are followed as printed.
   rate-for-several-terminals:
-    kind: gap
+    kind: contradiction
     question: What is the smallest share of fresh air of a group with several inlets?
     where: Eqs. 393 and 397, p. 333, and Eq. 433, p. 368
     options:
@@ -146,8 +146,11 @@ readings:
         in: caller
     chosen: of-the-sums
     because: >
-      Page 331 defines the flows for the group, and Eq. 433 multiplies the share by the flow of the group from this system. The inlets of a group get the same mixture. Against it, p. 333 calls it the share « de la bouche », of the inlet. Both options give the same fresh air if all inlets have the same Cdep, the same Crdbnr and ducts in proportion to their active flow, and no share is above 1.
-    status: Read in the equations.
+      Page 331 defines the flows for the group, and Eq. 433 multiplies the share by the flow of the group from this system. The inlets of a group get the
+      same mixture. Against it, p. 333 calls it the share « de la bouche », of the inlet. Both options give the same fresh air if all inlets have the same
+      Cdep, the same Crdbnr and ducts in proportion to their active flow, and no share is above 1. Page 331 says « Les débits volumiques sont définis au
+      niveau du groupe », and in the next line « pour chaque bouche, on définit un débit minimal et un débit maximal ».
+    status: 'Eq. 433 and p. 333 differ. No official answer known. No effect if all inlets are alike.'
   reduction-by-a-control:
     kind: wording
     question: In which of these units does a control of the flow, such as a CO2 sensor, count for nothing?
@@ -227,7 +230,10 @@ readings:
           dP_ZN: 0 if q_CH_dep == 0 and q_ZN_dep == 0 else dP_haute
     chosen: each-flow-its-own
     because: >
-      The condition names a flow without CH or ZN, and these units have none. It says that ducts without a flow are without pressure. A unit that the clock has stopped, with a neutral flow of 0, would otherwise still move the air of its leaks. Against it, the page prints one name for the leaks in the equations for both flows, and there is one calculation of them.
+      The condition names a flow without CH or ZN, and these units have none. It says that ducts without a flow are without pressure. A unit that the clock
+      has stopped, with a neutral flow of 0, would otherwise still move the air of its leaks. Against it, the page prints one name for the leaks in the
+      equations for both flows, and there is one calculation of them. The sheet on another system prints the same leaks among the values « indépendantes du
+      pas de temps de simulation » (p. 1717), which speaks for one value too.
     in_2012: Pages 380 and 382 have the same condition and the same name in both.
     status: No official answer known.
   leaks-with-the-extra-flow:
@@ -243,8 +249,12 @@ readings:
           q_fuites_rafnoc: q_fuites_ZN
     chosen: at-the-usual-pressure
     because: >
-      Page 468 takes the leaks from sheet 6.2. That prints one name for them, and by the reading leaks-at-a-flow-of-zero we calculate two values, which differ only if one of the flows is 0. The value at the active flow fits here, because the ducts are under pressure while the function runs.
-      Against it, the functions for the night (1 and 2) often run when the unit would otherwise be at its neutral flow. For a system with one flow, ventilation-flows-outside-homes gives no leaks in that case, because there the condition on p. 339 names the flow that is 0. Here it names a flow that the unit does not have.
+      Page 468 takes the leaks from sheet 6.2. That prints one name for them, and by the reading leaks-at-a-flow-of-zero we calculate two values, which
+      differ only if one of the flows is 0. The value at the active flow fits here, because the ducts are under pressure while the function runs. Against
+      it, the functions for the night (1 and 2) often run when the unit would otherwise be at its neutral flow. For a system with one flow,
+      ventilation-flows-outside-homes gives no leaks in that case, because there the condition on p. 339 names the flow that is 0. Here it names a flow that
+      the unit does not have. Page 465 calculates the area of the ducts once, at the start, from the larger of the usual and the extra flow. That fits leaks
+      which do not follow the flow of the hour.
     status: No official answer known.
     doubt:
       level: medium

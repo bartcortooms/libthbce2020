@@ -1,6 +1,6 @@
 id: waste-water-tank
 title: Waste water tank with a changing level, the source of a heat pump
-version: 0.1.1
+version: 0.1.3
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -14,7 +14,8 @@ how_to_use: >
   Run it once per hour for each such tank, after waste-water-of-dwellings and before the heat pump. It works out where the hour before left the tank (p. 1619), so nearly all it needs comes from that hour. The water that arrives in this hour counts in the next.
   Order in the hour: the temperature and the volume of the water at the start of the hour, from the state (the page has the volume first, which gives the same); then the water that is on its way in this hour, theta_c_GW, which the next hour needs.
   theta_amont is the temperature of the source for the machine, and P_max_amont the heat that it can give with the water in this hour.
-  The other system of the sheet, ERS, has a vat with heat exchangers: see waste-water-vat-start. What this tank loses stands in the reading losses-for-the-rooms. The pump that brings the water to the machine is not here.
+  Where several equal hot water tanks, each with its machines, take their heat from this one tank, Q_fou_PAC_1 is the heat of all of them: Q_fou of heat-pump-in-an-hour times the number of tanks. Give the machines of each tank their equal share of P_max_amont.
+  The other system of the sheet, ERS, has a vat with heat exchangers: see waste-water-vat-start. Whether the loss of this tank warms the building: see the reading losses-for-the-rooms. The pump that brings the water to the machine is not here.
 
 constants:
   rho_w: { unit: kg/L, value: '1', page: 1618, meaning: density of water }
@@ -130,7 +131,7 @@ readings:
         effect: elsewhere
         in: caller
     chosen: heat-given
-    because: 'Page 1616 defines QfouPAC as the power that the machine gives to the hot water tank, and the formula uses it. It counts more water than the machine needs, so it is a careful rule and breaks no balance: the water simply leaves a little warmer than 5 °C.'
+    because: 'Page 1616 defines QfouPAC as the power that the machine gives to the hot water tank, and the formula uses it. It counts more water than the machine needs, so it is a careful rule and breaks no balance: the water simply leaves some degrees warmer than 5 °C. Against it, for the other system (ERS) the sheet takes the heat that the machine draws from the source (Eqs. 3046 and 3047, p. 1629).'
     status: The page settles it. No official answer known.
   temperature-of-the-water-used:
     kind: contradiction
@@ -172,12 +173,15 @@ readings:
         effect: elsewhere
         in: caller
     chosen: nowhere
-    because: 'The sheet gives the loss as a result, and no other passage names it. Page 1092 speaks of the tanks in which a generation stores heat, and this tank is the source. The air around it is set to 20 °C wherever it stands. Two judges who saw only the pages chose this apart from each other, 72 and 75 % sure.'
+    because: >
+      The sheet gives the loss as a result, and no other passage names it. Page 1092 speaks of the tanks in which a generation stores heat, and this tank is
+      the source. The air around it is set to 20 °C wherever it stands. Two judges who saw only the pages chose this apart from each other, 72 and 75 %
+      sure. Against it, p. 673 adds the losses of a storage tank to those of a generation in the heated volume.
     status: No official answer known.
   more-water-than-there-is:
     kind: gap
     question: What happens if the machine uses more water than the tank holds?
-    where: Eq. 3002, p. 1619, with p. 1634
+    where: Eq. 3002, p. 1619, with pp. 1618 and 1634
     options:
       limit-of-the-machine:
         says: 'It cannot: P_max_amont limits its heat. The volume stops at 0, also against a rest of rounding.'
@@ -187,7 +191,12 @@ readings:
         says: The volume can fall below 0.
         effect: as-printed
     chosen: limit-of-the-machine
-    because: 'A volume below 0 is impossible, and the losses would then warm the tank. Page 1634 lists the greatest power of the source among the inputs of the machine for both systems, and the sheet calculates it for the ERS only (Eq. 3069). The water of this hour arrives during the hour, so only what is there at its start is counted. Eq. 3002 lets a machine use that water too: nothing goes wrong if a program allows it, as long as the volume stays above 0.'
+    because: >
+      A volume below 0 is impossible, and the loss of a warm tank (Eq. 3005) would then be below 0. Page 1618 says that the volume drawn does not exceed
+      that of the smallest zone, and this tank has one zone. Eq. 3002 does not show that limit. Page 1634 lists the greatest power of the source among the
+      inputs of the machine for both systems, and the sheet calculates it for the ERS only (Eq. 3069). The water of this hour arrives during the hour, so
+      only what is there at its start is counted. Eq. 3002 lets a machine use that water too: nothing goes wrong if a program allows it, as long as the
+      volume stays above 0. Page 1618 also says of the volume drawn that it « n’excède pas le volume de la zone la plus petite ».
     status: No official answer known.
   empty-tank:
     kind: gap
@@ -203,7 +212,9 @@ readings:
         says: 'None. Both formulas divide by 0.'
         effect: as-printed
     chosen: nothing-to-cool
-    because: 'The print cannot be calculated, and the sheet itself starts with an empty tank (p. 1619). With a volume of 0 the loss is 0 by Eqs. 3004 and 3005.'
+    because: >
+      The print cannot be calculated, and the sheet itself starts with an empty tank (p. 1619). With a volume of 0 the loss is 0 by Eqs. 3004 and 3005. For
+      the hot water tank of the same system p. 1661 says it in words: without water in it the temperatures « restent inchangés ».
     status: No official answer known, and none is needed.
 
 domain:
@@ -213,7 +224,7 @@ domain:
   - { require: UA_s_GW >= 0 and UA_collecteur_GW >= 0 and L_vc_coll_e >= 0, because: 'pp. 1616 and 1617' }
   - { require: Q_fou_PAC_1 >= 0, because: the machine gives heat }
   - { require: theta_z_GW_1 > theta_evac, because: 'the machine cools the water to 5 °C, and the formula of Vp_GW divides by the difference. Water of 33 °C or more that cools in pipe and tank towards air of 20 °C stays far above it in any ordinary tank' }
-  - { require: UA_s_util_GW * one_hour <= V_tot_GW * rho_w * c_w, because: 'a tank that lost more than this would become colder than the air in one hour. For 1000 L that is 1163 W/K, or 969 as entered without proof. Because the loss counts an hour late (Eq. 3007), a tank above a quarter of it can still pass the temperature of the air for an hour or two. Real tanks lose a hundred times less' }
+  - { require: UA_s_util_GW * one_hour <= V_tot_GW * rho_w * c_w, because: 'a tank that lost more than this would become colder than the air in one hour. For 1000 L that is 1163 W/K, or 969 as entered without proof. Because the loss counts an hour late (Eq. 3007), a tank above a quarter of it can still pass the temperature of the air for some hours, and close to the limit it swings around it. Real tanks lose a hundred times less' }
 
 properties:
   - name: water that came in is there, was used or ran over

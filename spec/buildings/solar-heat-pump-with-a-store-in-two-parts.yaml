@@ -4,7 +4,7 @@ about: 'A block of flats of one group. Collectors without glass on the roof warm
 things:
   building:
     is: 'the block of flats, with its weather, people and pipes'
-    words: [one-group, not-in-the-homes]
+    words: [one-group, not-in-the-homes, not-for-solar-air]
     runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, air-around-the-generation: all, hot-water-pipes-of-a-group: all, hot-water-pipes-between-groups: all, energy-use-of-a-zone-or-building: all, electricity-of-appliances: all, artificial-lighting: all, extract-fan: all, light-of-common-parts: all, hot-water-needs: all }
   generation:
     is: 'the generation of hot water'
@@ -46,18 +46,17 @@ things:
     runs: { boiler-performance: all, exchanger-of-a-tank-heater: [backup], combustion-boiler: all }
 
 has_none:
+  - { components: [losses-of-the-pipes-to-an-air-handling-unit, pipes-to-an-air-handling-unit], page: '568, 610', because: 'no air handling unit here has coils that a generation supplies, so there are no pipes to one' }
   - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
   - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
-  - { components: [pumps-of-cooling-with-the-ground], page: '984, 986', because: 'no floors or ceilings here are cooled by the ground without a machine. The sheet is for groups without cooling' }
   - { components: [exchanger-for-cooling-with-the-ground], page: '963', because: 'no exchanger here takes cold from the ground or from ground water beside a machine' }
-  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity], page: '1558, 1559', because: 'the pumps of the collectors and of the machine are in the electricity of the solar heat pump' }
-
+  - { components: [heat-pump-air-source-fans, heat-pump-source-pumps, cooling-tower-electricity, waste-water-heat-pump-pump], page: '1558, 1559, 1575, 1576', because: 'The source is a loop of solar collectors, not outdoor air, ground water, waste water or a tower. Its pumps count with the solar heat pump: see the readings electricity-of-the-pumps of solar-heat-pump-in-an-hour and pump-of-the-collectors' }
 left_out:
+  - { components: [pumps-of-cooling-with-the-ground], page: '971, 986', because: 'Only the hot water is described. How the rooms are heated or cooled is left out. If the ground cooled them without a machine, its pumps would use electricity on top' }
   - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'whether the building has a lift or an escalator is not described. Its electricity would come on top' }
-  - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes, losses-of-the-heating-pipes, losses-of-the-cooling-pipes, fans-of-the-emitters], page: '585, 608', because: 'the rooms have another generation, which is not described' }
-
+  - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes, losses-of-the-heating-pipes, losses-of-the-cooling-pipes, fans-of-the-emitters, emitter-cooled-by-the-ground], page: '524, 586, 587, 608, 609, 971', because: 'The rooms have another generation, which the file does not describe. The losses of its pipes, the electricity of its pumps and fans, and any cooling of the rooms are missing here' }
 expected:
-  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [two-part-store-totals@store.Q_cef_3_engen_ap, generation-totals@generation.Q_cef_gen_3_50], page: '1389, 688, 1163', because: 'one group, so the results are taken at once. The other parts are 0' }
+  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [two-part-store-totals@store.Q_cef_3_engen_ap, generation-totals@generation.Q_cef_gen_3_50], page: '688, 1163, 1389', because: 'The electricity of the generation of hot water and the gas of its backup. By our reading sums-that-are-not-printed of two-part-store-totals the store is added up like an ordinary tank (Eq. 1960). The energy of the generation for the rooms is missing, because it is not described' }
   - { input: generation-control@generation/hot-water.Q_sys, from: [hot-water-pipes-between-groups@building.Q_w_prim_e], page: '668, 1081-1085' }
   - { input: generation-control@generation/hot-water.id_encl, from: [hot-water-pipes-between-groups@building.id_encl], page: '670, 1078' }
   - { input: generation-control@generation/hot-water.Q_fou_1, from: [two-part-store-totals@store.Q_fou_ECS], page: '673, 681, 1159, 1571' }
@@ -66,9 +65,9 @@ expected:
   - { input: generation-totals@generation.W_rechauffe, from: [hot-water-pipes-between-groups@building.W_rechauffe], page: '687-688, 1080' }
   - { input: generation-totals@generation.phi_vc, from: [combustion-boiler@boiler.phi_vc], page: '688, 708, 1163' }
   - { input: generation-totals@generation.phi_vc_sto, from: [two-part-store-totals@store.phi_vc_sto], page: '688, 1163, 1551' }
-  - { input: two-part-store-zones@store/draw-1.Q_fou_strat, from: nothing, page: '1571, 1574' }
+  - { input: two-part-store-zones@store/draw-1.Q_fou_strat, from: nothing, page: '1571, 1573', because: 'step 1 only draws water. The heat of the heat pump comes in step 7' }
   - { input: two-part-store-zones@store/draw-1.Q_fou_stock, from: nothing, page: '1571, 1574' }
-  - { input: two-part-store-zones@store/draw-1.Q_fou_app, from: nothing, page: '1571, 1573' }
+  - { input: two-part-store-zones@store/draw-1.Q_fou_app, from: nothing, page: '1571, 1574', because: 'step 1 only draws water. The heat of the backup comes in step 10' }
   - { input: two-part-store-zones@store/draw-next.Q_fou_strat, from: nothing, page: '1571, 1574' }
   - { input: two-part-store-zones@store/draw-next.Q_fou_stock, from: nothing, page: '1571, 1574' }
   - { input: two-part-store-zones@store/draw-next.Q_fou_app, from: nothing, page: '1571, 1573' }
@@ -84,8 +83,8 @@ expected:
   - { input: two-part-store-totals@store.W_aux_pro_stock, from: [two-part-store-heat-pump@stock-part/stock-tank.W_aux_pro], page: '1576' }
   - { input: two-part-store-totals@store.tau_charge_strat, from: [two-part-store-heat-pump@strategic-part/strategic-tank.tau_charge], page: '1575' }
   - { input: two-part-store-totals@store.tau_charge_stock, from: [two-part-store-heat-pump@stock-part/stock-tank.tau_charge], page: '1576' }
-  - { input: two-part-store-totals@store.Q_cons_ap, from: [combustion-boiler@boiler.Q_cef_3_engen], page: '706-707, 1163, 1551', because: 'the gas of the boiler, all for hot water' }
-  - { input: two-part-store-totals@store.W_aux_pro_ap, from: [combustion-boiler@boiler.Q_cef_3_50], page: '707, 1163, 1551', because: 'electricity of the auxiliaries of the boiler, all for hot water' }
+  - { input: two-part-store-totals@store.Q_cons_ap, from: [combustion-boiler@boiler.Q_cef_3_engen], page: '706, 708, 1163, 1551', because: 'The boiler is the backup and only makes hot water, so all its gas is its Qcef for hot water' }
+  - { input: two-part-store-totals@store.W_aux_pro_ap, from: [combustion-boiler@boiler.Q_cef_3_50], page: '708, 1163, 1551', because: 'The boiler is the backup and only makes hot water, so all electricity of its auxiliaries is its Qcef(ecs;élec.)' }
   - { input: loop-of-unglazed-collectors@loop.theta_sortie_PAC_1, from: [two-part-store-heat-pump@stock-part/stock-tank.theta_sortie_PAC], page: '1552, 1576' }
   - { input: heat-pump-part-load-data@machine/hot-water.Pabs_pivot_ch, from: nothing, page: '808' }
   - { input: two-part-store-demand@strategic-part/strategic-tank.V_bas, from: [two-part-store-losses@store.V_strat_1], page: '1565' }
@@ -111,8 +110,8 @@ expected:
   - { input: two-part-store-demand@stock-part/stock-tank.Pe_2, from: [two-part-store-losses@store.Pe_stock_2], page: '1572-1573' }
   - { input: two-part-store-demand@stock-part/stock-tank.Pe_3, from: [two-part-store-losses@store.Pe_stock_3], page: '1572-1573' }
   - { input: two-part-store-demand@stock-part/stock-tank.Pe_4, from: [two-part-store-losses@store.Pe_stock_4], page: '1572-1573' }
-  - { input: two-part-store-demand@stock-part/stock-tank.theta_1_prev, from: [two-part-store-zones@store/backup.theta_stock_1], page: '1573', because: 'the backup leaves the stock as it is, so this is also the result of step 7' }
-  - { input: two-part-store-demand@stock-part/stock-tank.theta_1_prev_2, from: [two-part-store-zones@store/backup.theta_stock_1], page: '1573', because: 'the backup leaves the stock as it is, so this is also the result of step 7' }
+  - { input: two-part-store-demand@stock-part/stock-tank.theta_1_prev, from: [two-part-store-zones@store/backup.theta_stock_1], page: '1573, 1574', because: 'The stock at the end of the hour is the result of step 7, Tz_stock(h) = Tz_stock(i). Step 10, the backup, changes the strategic tank only' }
+  - { input: two-part-store-demand@stock-part/stock-tank.theta_1_prev_2, from: [two-part-store-zones@store/backup.theta_stock_1], page: '1573, 1574', because: 'The stock at the end of the hour is the result of step 7, Tz_stock(h) = Tz_stock(i). Step 10, the backup, changes the strategic tank only' }
   - { input: two-part-store-demand@stock-part/stock-tank.Pe_1_prev, from: [two-part-store-losses@store.Pe_stock_1], page: '1572-1573, 1566' }
   - { input: heat-pump-at-full-load@strategic-part/hot-water.theta_amont, from: [loop-of-unglazed-collectors@loop.theta_boucle], page: '1575, 1553' }
   - { input: heat-pump-at-full-load@strategic-part/hot-water.theta_aval, from: [two-part-store-demand@strategic-part/strategic-tank.theta_aval], page: '1575' }
@@ -121,21 +120,21 @@ expected:
   - { input: two-part-store-heat-pump@strategic-part/strategic-tank.Q_req_sto, from: [two-part-store-demand@strategic-part/strategic-tank.Q_req_sto], page: '1572, 1575' }
   - { input: two-part-store-heat-pump@strategic-part/strategic-tank.Pabs_pc, from: [heat-pump-at-full-load@strategic-part/hot-water.Pabs_pc], page: '1575, 812-813' }
   - { input: two-part-store-heat-pump@strategic-part/strategic-tank.Pfou_pc_brut, from: [heat-pump-at-full-load@strategic-part/hot-water.Pfou_pc_brut], page: '1575, 812-813' }
-  - { input: two-part-store-heat-pump@strategic-part/strategic-tank.R_puis_dispo, from: nothing, page: '1558, 1559, 1575 and 1576' }
+  - { input: two-part-store-heat-pump@strategic-part/strategic-tank.R_puis_dispo, from: without-effect, page: '1575, 1576', because: 'the strategic tank comes first and has the whole hour. What it leaves is a result of this run' }
   - { input: two-part-store-heat-pump@strategic-part/strategic-tank.phi_sout_strat, from: nothing, page: '1575 and 1576' }
   - { input: two-part-store-heat-pump@stock-part/stock-tank.Q_req_sto, from: [two-part-store-demand@stock-part/stock-tank.Q_req_sto], page: '1573, 1576' }
   - { input: two-part-store-heat-pump@stock-part/stock-tank.Pabs_pc, from: [heat-pump-at-full-load@stock-part/hot-water.Pabs_pc], page: '1576, 812-813' }
   - { input: two-part-store-heat-pump@stock-part/stock-tank.Pfou_pc_brut, from: [heat-pump-at-full-load@stock-part/hot-water.Pfou_pc_brut], page: '1576, 812-813' }
-  - { input: two-part-store-heat-pump@stock-part/stock-tank.R_puis_dispo, from: [two-part-store-heat-pump@strategic-part/strategic-tank.R_puis_reste], page: '1558, 1559, 1575 and 1576' }
+  - { input: two-part-store-heat-pump@stock-part/stock-tank.R_puis_dispo, from: [two-part-store-heat-pump@strategic-part/strategic-tank.R_puis_reste], page: '1575, 1576', because: 'The stock tank gets the part of the hour that the strategic tank leaves, 1 - LR' }
   - { input: two-part-store-heat-pump@stock-part/stock-tank.phi_sout_strat, from: [two-part-store-heat-pump@strategic-part/strategic-tank.phi_sout], page: '1575 and 1576' }
-  - { input: exchanger-of-a-tank-heater@boiler/backup.P_max, from: nothing, page: '707, 1551', because: 'the greatest power of the boiler, from the project' }
+  - { input: exchanger-of-a-tank-heater@boiler/backup.P_max, from: nothing, page: '704, 1551', because: 'The greatest power of the boiler (Eq. 1082) depends on the temperature behind the exchanger, which is only sought here, and the sheet of the store has no formula for its exchanger. The power only limits the heat (reading rise-through-the-exchanger of exchanger-of-a-tank-heater), so we choose to enter the nominal power of the boiler' }
   - { input: combustion-boiler@boiler.Q_req_ecs, from: [two-part-store-demand-of-the-backup@store.Q_req_app], page: '1574, 1149-1150', because: 'the exchanger passes the demand on unchanged' }
   - { input: combustion-boiler@boiler.Q_req_ch, from: nothing, page: '1543' }
   - { input: combustion-boiler@boiler.theta_aval_ecs, from: [exchanger-of-a-tank-heater@boiler/backup.theta_aval], page: '671, 1149, 1549' }
   - { input: combustion-boiler@boiler.theta_aval_ch, from: without-effect, page: '671-672, 707, 1543', because: 'the boiler heats no rooms' }
   - { input: combustion-boiler@boiler.id_encl, from: [hot-water-pipes-between-groups@building.id_encl], page: '670, 678, 1078' }
   - { input: generation-totals@generation.Q_rep_ch, from: nothing, page: '677', because: 'this generation does not heat the rooms' }
-  - { input: generation-totals@generation.Q_rep_ecs, from: nothing, page: '675, 688', because: 'no hot water, or it comes from a tank, whose rest does not count: see the reading rest-of-a-tank of generation-totals' }
+  - { input: generation-totals@generation.Q_rep_ecs, from: nothing, page: 688, because: 'The hot water of this generation comes from a tank, whose rest does not count here: see the reading rest-of-a-tank' }
   - { input: generation-totals@generation.Q_cef_2_50, from: nothing, page: '688', because: 'this generation does not cool' }
   - { input: two-part-store-zones@store/draw-1|draw-next|backup.Pe_strat_1, from: nothing, page: '1573, 1574', because: 'the losses of the hour count once, in the run heat-pump' }
   - { input: two-part-store-zones@store/draw-1|draw-next|backup.Pe_strat_2, from: nothing, page: '1573, 1574', because: 'the losses of the hour count once, in the run heat-pump' }

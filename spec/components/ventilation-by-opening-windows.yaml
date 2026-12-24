@@ -46,7 +46,7 @@ outputs: [T_air_souffle, omega_air_souffle, q_m_spec_souffle, q_m_spec_repris, q
 
 readings:
   where-the-flow-comes-from:
-    kind: gap
+    kind: wording
     question: Which flow enters through the windows?
     where: §6.7.1, p. 429, which announces the flows, and Table 68, p. 430, which lists the same flow as an input and as an output
     options:
@@ -59,7 +59,7 @@ readings:
     because: >
       Page 431 has equations for the temperature and the humidity only. Sheet 6.2 says that it treats this kind of ventilation too (pp. 331, 336 and 338). There the flow is the one demanded for hygiene, in occupied and in empty hours, times the factor Cfenb, which is 1.7 (pp. 328 and 338), without leaks of ducts (Table 59, p. 339).
       Whether people are in (Ivent, in Table 68 without a use on p. 431) acts through that flow too. For the Bbio, p. 338 has a factor CdepBbio of 1. That concerns the imaginary system of the Bbio, not this one.
-    status: Read in both sheets.
+    status: 'Sheet 6.2 settles it.'
   humidity-after-a-buffer-space:
     kind: gap
     question: Does the air keep the humidity of outdoors when it has passed a buffer space?

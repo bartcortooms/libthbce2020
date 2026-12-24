@@ -41,7 +41,16 @@ DRAWING = {**COOLING, 'V_p_h': '30', **tank(DRAWN, 28, 54, 54, 54)}
 # 58.15 W cool a zone of 50 L by 1 K in an hour.
 ABOVE = {**DRAWING, **tank(BEFORE, 55.5, 55.5, 55.5, 55.5), 'phi_pertes_reg_1': '58.15'}
 
+NIGHT = {**COOLING, 'type_prod_stockage': 'backup-inside-night-control', 'hleg': '0'}
+
 NAMED = {
+    'night-control-starts-the-heat-pump': NIGHT,
+    'night-control-with-midnight-counted-as-24': {**NIGHT, 'hleg': '24'},
+    'night-control-of-a-heat-pump-that-works-at-night': {**NIGHT, 'type_gest_base': 'night'},
+    'night-control-over-a-tank-that-is-warm': {**NIGHT, **tank(BEFORE, 58, 58, 58, 58), **tank(DRAWN, 58, 58, 58, 58)},
+    'night-control-an-hour-later': {**NIGHT, 'hleg': '1'},
+    'night-control-after-a-draw-with-the-sensor-far-above-55': {**ABOVE, 'type_prod_stockage': 'backup-inside-night-control', **tank(BEFORE, 60, 60, 60, 60)},
+    'refused-night-control-of-a-heat-pump-that-works-by-day': {**NIGHT, 'type_gest_base': 'day'},
     'cool-tank': COOL,
     'tank-that-cools-within-the-hysteresis': COOLING,
     'heating-goes-on-to-55': RISING,

@@ -1,0 +1,289 @@
+id: stale-air-of-an-air-unit
+title: Stale air on its way from the rooms to the exchanger of an air unit
+version: 0.2.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.3.3.3.2, 6.3.3.4.5.1 and 6.3.3.4.5.2, Eqs. 395 and 469 to 475, with the mean temperature of 6.3.3.4.6.2, p. 377
+  sheet: 6.3 C_VEN_CTA et Double_flux
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  An air unit draws stale air out of the rooms through ducts. Outside the heated volume the ducts lose heat and draw in air from around them. In the unit the air of all groups mixes, and the extract fan warms it. This component gives its temperature and humidity behind that fan.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per unit and per hour, for every kind of unit of sheet 6.3, after flows-of-a-balanced-ventilation-unit for type 1 and after fans-of-an-air-handling-unit for the others. Its results go on to exchanger-of-an-air-unit.
+  theta_lnc goes to supply-ducts-of-an-air-unit: the ducts of both sides run through the same place. theta_extr2 also goes to supply-fan-of-an-air-unit, for a unit that mixes stale air into the fresh air.
+
+indexes:
+  group: { meaning: 'a group of rooms that the unit serves, once for each set of its ducts. See the reading several-ducts-in-a-group' }
+
+constants:
+  R_surface: { unit: m**2*K/W, value: '0.02', eq: '395', page: 360, meaning: 'the printed 0.02, added to the resistance of the duct. The name is ours' }
+  T_0: { unit: K, value: '273', eq: '412', page: 364, meaning: 'the printed 273 that turns °C into kelvins' }
+  C_pa: { unit: J/(kg*K), value: '1006', table: '61', page: 352, meaning: specific heat of air }
+  q_m_nul: { unit: kg/s, value: '0.000001', section: 6.3.3.4.8, page: 380, meaning: 'the printed 1.10-6. Below this flow a fan does not warm the air. The name is ours. See the reading lowest-flow-of-the-extract-fan' }
+  eta_el_vent: { unit: '1', value: '0.8', table: '61', page: 352, meaning: 'share of the power of the fan that warms the air. See the reading heat-or-efficiency' }
+
+inputs:
+  q_m_rep_spec_g: { unit: kg/s, per: group, from: [flows-of-a-balanced-ventilation-unit, flows-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: 'mass drawn out of the group, negative (Eq. 451, p. 371). 0 for a group without outlets' }
+  q_m_rep_cond_g: { unit: kg/s, per: group, from: [flows-of-a-balanced-ventilation-unit, flows-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: 'the same with the leaks of the ducts outside the heated volume, as it passes the fan, negative (Eqs. 442 to 450, pp. 369 to 371)' }
+  Pvent_rep: { unit: W, from: [flows-of-a-balanced-ventilation-unit, fans-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: electric power of the extract fan in this hour }
+  q_m_rep_cond: { unit: kg/s, from: [flows-of-a-balanced-ventilation-unit, fresh-air-of-an-air-handling-unit], take: one, serves: {}, run: same, meaning: 'mass that passes the extract fan, negative. It is the sum of the groups, unless a unit that recirculates air needs more stale air than that (Eq. 454, p. 372). See the reading flow-of-the-fan-or-of-the-groups' }
+  A_cond_rep: { unit: m**2, per: group, from: [balanced-ventilation-flows.A_cond, ventilation-flows-outside-homes.A_cond, air-handling-unit-flows.A_cond], take: one, serves: {}, run: extract, meaning: 'area of the extract ducts of the group, inside and outside the heated volume (Table 61, p. 344). With stronger ventilation against heat it is the larger area of Eq. 760 (p. 465)' }
+  Ratfuitevc_rep: { unit: '1', per: group, from: [balanced-ventilation-flows.Ratfuitevc, ventilation-flows-outside-homes.Ratfuitevc, air-handling-unit-flows.Ratfuitevc], take: one, serves: {}, run: extract, meaning: 'share of these ducts in the heated volume, 0 to 1 (Table 56, p. 328). See the reading ducts-outside. The name is ours' }
+  R_rep: { unit: m**2*K/W, per: group, meaning: 'thermal resistance of the extract ducts outside the heated volume (Table 61, p. 344). We saw no default value' }
+  b_et: { unit: '1', from: [unglazed-buffer-space.b_therm, glazed-buffer-space.b_therm], take: one, serves: {}, meaning: 'how cold the place with the ducts is in this hour: 0 as warm as the group, 1 as cold as outdoors (bet(h), Table 61, p. 343). In a buffer space it is b_therm of that space, 1 outdoors, and the factor of unheated-space-factor in another unheated space. It can lie above 1 while a water heater cools the space (Eqs. 110 and 111, p. 124), and below 0 while the sun warms it, so it has no limits here' }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: outdoor air temperature in this hour }
+
+state:
+  theta_i_fin: { unit: degC, per: group, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour (Table 61, p. 343)', initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance } }
+  omega_i_fin: { unit: '1', per: group, from: [water-balance-with-drying.omega_i_end, water-balance-of-a-group.omega_i_end], take: one, serves: {}, meaning: 'kg of water vapour per kg of dry air in the group at the end of the previous hour (Table 61, p. 343)', initial: { is: omega_i_first, because: Not stated in this sheet. The reading first-hour of water-balance-of-a-group chooses the outdoor air of the first hour } }
+
+runs:
+  neutral: { page: 358, meaning: 'the first calculation of the hour, before the needs of the rooms are known: "Modélisation en hypothèse zone neutre". A unit of type 1 has no other. The name is ours' }
+
+equations:
+  A_cond_rep_ext: { unit: m**2, per: group, basis: 'Described without a formula in Table 61, p. 348, and on p. 360. See the reading ducts-outside', is: (1 - Ratfuitevc_rep) * A_cond_rep, meaning: area of the extract ducts outside the heated volume }
+  H_cond_rep_ext: { unit: W/K, per: group, eq: '395', page: 360, is: A_cond_rep_ext / (R_rep + R_surface), meaning: heat that these ducts lose per kelvin }
+  theta_lnc: { unit: degC, per: group, eq: '471', page: 374, is: (1 - b_et) * theta_i_fin + b_et * theta_ext, meaning: 'temperature around the ducts outside the heated volume. Page 374 speaks of the space where the unit stands, but gives each group its own value' }
+  theta_i_cond:
+    unit: degC
+    per: group
+    eq: '470'
+    page: 374
+    is: (q_m_rep_spec_g * theta_i_fin + (q_m_rep_cond_g - q_m_rep_spec_g) * theta_lnc) / q_m_rep_cond_g
+    meaning: 'temperature in the extract ducts after the leaks, which bring air at θlnc'
+  theta_extr1_g:
+    unit: degC
+    per: group
+    eq: '469'
+    page: 374
+    is: theta_i_cond - (theta_i_cond - theta_lnc) * (1 - exp(-(H_cond_rep_ext / (C_pa * abs(q_m_rep_cond_g)))))
+    meaning: temperature at the end of the extract ducts of one group
+  q_m_rep_groupes: { unit: kg/s, eq: '452', page: 371, is: 'sum_over(group, q_m_rep_cond_g)', meaning: 'mass that comes from the ducts of all groups, negative. Printed qm,rep,cond. The name is ours' }
+  theta_extr1: { unit: degC, eq: '472', page: 374, is: 'sum_over(group, q_m_rep_cond_g * theta_extr1_g) / q_m_rep_groupes', meaning: 'temperature of the stale air where it enters the unit. The left side prints θext1' }
+  omega_extr1: { unit: '1', eq: '473', page: 374, is: 'sum_over(group, q_m_rep_cond_g * omega_i_fin) / q_m_rep_groupes', meaning: 'its humidity. The divisor is printed qm,rep,rep. See the reading divisor-of-the-humidity' }
+  theta_extr2: { unit: degC, eq: '474', page: 375, is: theta_extr1 + eta_el_vent * Pvent_rep / (C_pa * abs(q_m_rep_cond)), meaning: 'temperature behind the extract fan, which stands before the exchanger. If a heat pump takes heat from the stale air, see the reading air-of-a-balanced-system of heat-pump-air-source' }
+  omega_extr2: { unit: '1', eq: '475', page: 375, is: omega_extr1, meaning: 'its humidity, which the fan does not change' }
+  theta_i_bypass: { unit: degC, basis: 'The mean of p. 377, weighted as Eq. 472 weights the ducts. See the reading temperature-for-the-bypass', is: 'sum_over(group, q_m_rep_cond_g * theta_i_fin) / q_m_rep_groupes', meaning: 'indoor temperature that steers the bypass of the exchanger, printed θi,fin. The name is ours' }
+
+outputs: [theta_lnc, theta_extr1, theta_extr2, omega_extr2, theta_i_bypass]
+
+readings:
+  hour-without-air:
+    kind: gap
+    question: What do the equations give in an hour in which the unit draws out no air at all?
+    where: Eqs. 472 and 473, p. 374, which divide by the flow
+    options:
+      as-printed:
+        says: They have no value, so such an hour cannot be calculated.
+        effect: as-printed
+      goes-on:
+        says: The air that stands in the unit has the plain mean of the entries in the list of groups. Heat depends on it only if the unit still recirculates air.
+        with: { stale-air-of-an-air-unit: { lowest-flow-of-the-extract-fan: as-the-supply-fan }, flows-of-a-balanced-ventilation-unit: { hour-without-air: goes-on }, supply-ducts-of-an-air-unit: { hour-without-air: goes-on } }
+        sets:
+          theta_extr1: sum_over(group, theta_extr1_g) / count(group) if q_m_rep_groupes == 0 else sum_over(group, q_m_rep_cond_g * theta_extr1_g) / q_m_rep_groupes
+          omega_extr1: sum_over(group, omega_i_fin) / count(group) if q_m_rep_groupes == 0 else sum_over(group, q_m_rep_cond_g * omega_i_fin) / q_m_rep_groupes
+    chosen: goes-on
+    because: >
+      Reason B: a division by zero in ordinary use. Outside homes a unit can stand still while nobody is there. With a flow of 0 in the fan too, no heat or water depends on the mean. If the groups give no air but the unit still recirculates (Eq. 454, p. 372), that air has the plain mean of the rooms. The temperature for the bypass is the plain mean then too, and that decides whether a rotary exchanger uses electricity in such an hour. The power that the project gives for the fans in empty hours still counts, in supply-ducts-of-an-air-unit.
+    status: No official answer known.
+  lowest-flow-of-the-extract-fan:
+    kind: gap
+    question: From which flow on does the extract fan warm the air?
+    where: Eq. 474, p. 375, which divides by the flow, against the line below Eq. 519, p. 380, and §6.3.3.5.4.2, p. 388
+    options:
+      as-printed:
+        says: From any flow above 0. A flow of 0 has no value, and a minute one gives an absurd temperature.
+        effect: as-printed
+      only-above-zero:
+        says: From any flow above 0. Without flow it warms nothing.
+        sets:
+          theta_extr2: theta_extr1 if q_m_rep_cond == 0 else theta_extr1 + eta_el_vent * Pvent_rep / (C_pa * abs(q_m_rep_cond))
+      as-the-supply-fan:
+        says: From 0.000001 kg/s on, as p. 380 prints it for the supply fan. Below that it warms nothing.
+        sets:
+          theta_extr2: theta_extr1 if abs(q_m_rep_cond) < q_m_nul else theta_extr1 + eta_el_vent * Pvent_rep / (C_pa * abs(q_m_rep_cond))
+    chosen: as-the-supply-fan
+    because: >
+      Reason B for a flow of 0: a division by zero in ordinary use. Page 380 has the rule for the supply fan. For the second calculation of the hour, p. 388 calls the paragraph on the extract fan identical to that on the supply fan (6.3.3.4.8), and that includes the rule. Against it, p. 375 describes the extract fan for this calculation without a lowest flow. The number 6.3.3.4.8 on p. 388 may also be a slip for the paragraph on the extract fan itself (6.3.3.4.5.2): the paragraphs beside it refer to 6.3.3.4.5.1 and 6.3.3.4.5.3, and p. 389 refers to 6.3.3.4.8 again for the supply fan. The choice then rests on reason B and on the likeness of the two fans.
+      Such a flow is less than 3 litres an hour, so the two options differ in no real building.
+    status: Taken from the rule for the supply fan. No official answer known.
+  group-without-air:
+    kind: gap
+    question: What do the equations give for a group from which the unit draws no air?
+    where: Eqs. 469 and 470, p. 374, which divide by the flow of the group
+    options:
+      as-printed:
+        says: They have no value.
+        effect: as-printed
+      does-not-count:
+        says: The group adds nothing to the stale air. Its own temperature stands in the place of the others and has no effect.
+        with: { supply-ducts-of-an-air-unit: { group-without-air: does-not-count } }
+        sets:
+          theta_i_cond: theta_i_fin if q_m_rep_cond_g == 0 else (q_m_rep_spec_g * theta_i_fin + (q_m_rep_cond_g - q_m_rep_spec_g) * theta_lnc) / q_m_rep_cond_g
+          theta_extr1_g: theta_i_cond if q_m_rep_cond_g == 0 else theta_i_cond - (theta_i_cond - theta_lnc) * (1 - exp(-(H_cond_rep_ext / (C_pa * abs(q_m_rep_cond_g)))))
+    chosen: does-not-count
+    because: Reason B. A group of bedrooms often has supply only. The temperature of a flow of 0 has no weight in the mixture of Eq. 472.
+    in_2012: Eqs. 648 and 649, p. 411, divide by the flow too.
+    status: Algebra.
+  temperature-for-the-bypass:
+    kind: gap
+    question: Which indoor temperature opens the bypass of a unit that serves several groups?
+    where: §6.3.3.4.6.2, p. 377, "température intérieure moyenne", with the symbol θi,fin of a group in Eq. 494, p. 378
+    options:
+      mean-by-flow:
+        says: The mean of the groups, weighted by the mass that each sends to the extract fan. In an hour without any flow, the plain mean of the entries in the list.
+        sets:
+          theta_i_bypass: sum_over(group, theta_i_fin) / count(group) if q_m_rep_groupes == 0 else sum_over(group, q_m_rep_cond_g * theta_i_fin) / q_m_rep_groupes
+      coolest-group:
+        says: The bypass opens only if every group meets the conditions.
+        sets:
+          theta_i_bypass: min_over(group, theta_i_fin)
+      plain-mean:
+        says: The plain mean of the entries in the list. A group with several sets of ducts counts once for each.
+        sets:
+          theta_i_bypass: sum_over(group, theta_i_fin) / count(group)
+    chosen: mean-by-flow
+    because: >
+      The unit has one bypass, and the text speaks of a mean. For another control of the same sheet, p. 369 describes the mean of the temperatures weighted by the extracted flows, and Table 61 (p. 348) has a mean "barycentrique" of the groups, without its weights. Against it, the symbol has the index of a group, and a group without outlets has no say in this mean.
+    in_2012: Eq. 659, p. 413, gives this mean for the same rule.
+    status: Read in the sheet and in the previous official text. No official answer known for 2020.
+  ducts-outside:
+    kind: wording
+    question: How much of the ducts is outside the heated volume?
+    where: Acond,rep,ext in Table 61, p. 348, and Eq. 395, p. 360
+    options:
+      the-rest:
+        says: The share that is not in the heated volume, 1 − Ratfuitevc.
+      all:
+        says: All ducts, if nothing else is known.
+        with: { supply-ducts-of-an-air-unit: { ducts-outside: all } }
+        sets:
+          A_cond_rep_ext: A_cond_rep
+    chosen: the-rest
+    because: >
+      The table and p. 360 describe the area in words, and we found no formula in this sheet. Two other sheets calculate the same area as 1 − Ratfuitevc: Eq. 651 (p. 408), and Eq. 3186 (p. 1717) for a balanced unit with a heat pump. Against it, Table 61 does not list Ratfuitevc. Sheet 6.2 has it, and its Table 60 calls it a share of ducts.
+    in_2012: Eq. 652, p. 411, has this formula in the same sheet.
+    status: 'Eq. 3186 (p. 1717) settles it: it prints this formula « pour rappel » for a unit that is calculated by sheet 6.3.'
+  several-ducts-in-a-group:
+    kind: wording
+    question: What if a group has several ducts on one side, with different lengths or insulation?
+    where: The indices g and s in Eqs. 395, 469 and 470, pp. 360 and 374, with the note on p. 340
+    options:
+      each-on-its-own:
+        says: Each has its own loss. The group then stands in the list once for each set of ducts, with the flow, the area and the resistance of that set, and the same rooms. No formula changes.
+      taken-together:
+        says: They count as one duct, with their total flow and area. No formula changes.
+        with: { supply-ducts-of-an-air-unit: { several-ducts-in-a-group: taken-together } }
+        effect: elsewhere
+        in: caller
+    chosen: each-on-its-own
+    because: >
+      Page 360 says "Pour chaque composant bouches-conduits". Ducts with the same insulation, the same share in the heated volume and areas in proportion to their flow all lose the same share of their heat, and may be taken together without any difference. The note on p. 340 divides a default area in this way. Otherwise one duct for all loses more:
+      take two ducts of 50 m³/h, one with 10 W/K outside the heated volume and one with none. They lose 22.5 % of the difference in temperature, and 25.8 % as one duct.
+    status: Settled by the text.
+  divisor-of-the-humidity:
+    kind: error
+    question: By which flow is the humidity of the mixed stale air divided?
+    where: qm,rep,rep in Eq. 473, p. 374
+    options:
+      through-the-fan:
+        says: By the flow through the fan, the sum of the weights above it, as in Eq. 472.
+      out-of-the-groups:
+        says: By the flow drawn out of the groups, qm,rep,spec.
+        sets:
+          omega_extr1: sum_over(group, q_m_rep_cond_g * omega_i_fin) / sum_over(group, q_m_rep_spec_g)
+    chosen: through-the-fan
+    because: >
+      Reason B: no table or equation defines qm,rep,rep. The equation is a mean weighted by qm,rep,cond of the groups, and only their sum makes it a mean. With the other flow, leaks would raise the humidity above that of every room. The leaks then count as air of the group, although Eq. 470 gives them another temperature.
+    status: Algebra. No official correction known.
+  flow-of-the-fan-or-of-the-groups:
+    kind: contradiction
+    question: Which flow counts in a unit that recirculates more air than its groups give, that of the fan or that of the groups?
+    where: Eqs. 472 to 474, pp. 374 and 375, after Eq. 454, p. 372
+    options:
+      as-printed:
+        says: That of the fan, which Eq. 454 has raised, in all three equations and in the mean for the bypass.
+        sets:
+          q_m_rep_groupes: q_m_rep_cond
+      groups-for-the-mean:
+        says: The sum of the groups in the two means of Eqs. 472 and 473, and the flow of the fan in Eq. 474.
+    chosen: groups-for-the-mean
+    because: >
+      Reason C. Equation 472 adds up the flows of the groups times their temperatures. Divided by a larger flow it gives stale air that is colder than every group. With 0.5 kg/s from rooms at 20 °C and 0.7 kg/s through the fan it is 14.3 °C. Equation 474 can stand as printed: the heat of the fan spreads over the air that passes it. In a unit that recirculates nothing the two flows are the same.
+      Two judges who saw only the pages chose this apart from each other, 88 and 90 % sure for the mean and 80 and 85 % for the fan.
+    status: Shown from the equations. No official answer known.
+  heat-or-efficiency:
+    kind: wording
+    question: Is the 0.8 of a fan the share of its electricity that becomes heat in the air, or its efficiency?
+    where: ηel,vent and Pel in Table 61, p. 352, "Rendement des ventilateurs", with Eq. 474, p. 375
+    options:
+      heat:
+        says: The share that warms the air. The other 20 % does not reach it.
+      efficiency:
+        says: The efficiency of the fan. The printed equation still multiplies by it, so no formula changes.
+        effect: none
+    chosen: heat
+    because: Equation 474 uses it as such. Table 64 (p. 403) of sheet 6.5 describes the same number as a rate of recovery.
+    status: Settled by the equation. No effect on the results.
+
+domain:
+  - { require: count(group) > 0, because: a unit serves at least one group }
+  - { require: q_m_rep_spec_g <= 0, per: group, because: 'what leaves is negative (p. 136)' }
+  - { require: q_m_rep_cond_g <= q_m_rep_spec_g, per: group, because: the leaks outside the heated volume add to the flow }
+  - { require: 'q_m_rep_cond <= 0.999999999 * sum_over(group, q_m_rep_cond_g)', because: 'the fan moves at least what comes from the ducts (Eq. 454, p. 372). The margin is for rounding' }
+  - { require: Pvent_rep >= 0, because: 'Table 61 (pp. 344 and 345) has the lower bound 0' }
+  - { require: A_cond_rep >= 0 and R_rep >= 0, per: group, because: 'Table 61 (p. 344) has the lower bound 0' }
+  - { require: Ratfuitevc_rep >= 0 and Ratfuitevc_rep <= 1, per: group, because: it is a share }
+  - { require: theta_ext > -T_0, because: temperatures are above absolute zero }
+  - { require: theta_i_fin > -T_0, per: group, because: temperatures are above absolute zero }
+  - { require: theta_lnc > -T_0, per: group, because: 'temperatures are above absolute zero. The coefficient of a buffer space has no limits' }
+  - { require: omega_i_fin > -1, per: group, because: 'it is a mass of water for each kg of dry air. A value slightly below 0 is accepted, because outdoor-climate can give one' }
+
+properties:
+  - name: the ducts bring the air closer to their surroundings, and never past them
+    per: group
+    true: min(theta_i_fin, theta_lnc) <= theta_extr1_g and theta_extr1_g <= max(theta_i_fin, theta_lnc)
+  - name: along the ducts the difference with the surroundings falls by the same fraction on every metre
+    per: group
+    when: q_m_rep_spec_g < 0 and (theta_i_cond - theta_lnc) * (theta_extr1_g - theta_lnc) > 0 and H_cond_rep_ext < 20 * C_pa * abs(q_m_rep_cond_g)
+    zero: C_pa * abs(q_m_rep_cond_g) * log((theta_i_cond - theta_lnc) / (theta_extr1_g - theta_lnc)) * (R_rep + R_surface) - A_cond_rep * (1 - Ratfuitevc_rep)
+  - name: the leaks and the air of the group keep their heat when they mix
+    per: group
+    zero: q_m_rep_cond_g * (theta_i_cond - theta_lnc) - q_m_rep_spec_g * (theta_i_fin - theta_lnc)
+  - name: ducts in surroundings as warm as the group lose nothing
+    per: group
+    when: b_et == 0
+    zero: theta_extr1_g - theta_i_fin
+  - name: ducts outdoors have the outdoor air around them
+    per: group
+    when: b_et == 1
+    zero: theta_lnc - theta_ext
+  - name: the groups keep their heat when their air mixes
+    zero: q_m_rep_groupes * theta_extr1 - sum_over(group, q_m_rep_cond_g * theta_extr1_g)
+  - name: the mixture keeps the water of the groups
+    zero: q_m_rep_groupes * omega_extr2 - sum_over(group, q_m_rep_cond_g * omega_i_fin)
+  - name: the fan warms the air with 80 % of its electricity
+    when: q_m_rep_cond <= -q_m_nul
+    zero: q_m_rep_cond * C_pa * (theta_extr1 - theta_extr2) - 0.8 * Pvent_rep
+  - name: a fan that moves no air warms none
+    when: q_m_rep_cond > -q_m_nul
+    true: theta_extr2 == theta_extr1
+  - name: the temperature for the bypass and the humidity lie between those of the groups
+    true: >
+      (T_0 + theta_i_bypass) >= (T_0 + min_over(group, theta_i_fin)) * (1 - 0.000000000001) and (T_0 + theta_i_bypass) <= (T_0 + max_over(group, theta_i_fin)) * (1 + 0.000000000001)
+      and 1 + omega_extr2 >= (1 + min_over(group, omega_i_fin)) * (1 - 0.000000000001) and 1 + omega_extr2 <= (1 + max_over(group, omega_i_fin)) * (1 + 0.000000000001)
+  - name: all temperatures move together
+    shift: { by: '3', of: [theta_i_fin, theta_ext], outputs: [theta_lnc, theta_extr1, theta_extr2, theta_i_bypass] }
+  - name: twice the air, the ducts and the power give the same air
+    when: q_m_rep_cond <= -q_m_nul or q_m_rep_cond == 0
+    scale: { by: '2', of: [q_m_rep_spec_g, q_m_rep_cond_g, q_m_rep_cond, A_cond_rep, Pvent_rep] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Sums, products, quotients and exponentials. Nothing is rounded.

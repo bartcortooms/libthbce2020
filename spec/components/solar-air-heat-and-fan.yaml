@@ -128,7 +128,7 @@ readings:
       Eq. 3312 prints the number. The name in the table occurs in no formula. The product is one system with one fan.
     status: Settled by Eq. 3312.
   heat-of-the-fan:
-    kind: gap
+    kind: wording
     question: Does the heat of the fan warm the air that it blows?
     where: Eq. 3307, p. 1777
     options:
@@ -140,7 +140,7 @@ readings:
     chosen: not-here
     because: >
       The sheet says nothing about it. The fan of an emitter warms the rooms in the method (Eq. 813, p. 526), and the second calculation has this fan as that of an emitter. To add it here too would count it twice.
-    status: No official answer known.
+    status: 'Eq. 3307 has no such heat, and pp. 526 and 1781 count it elsewhere.'
   fan-that-cools-the-panels:
     kind: gap
     question: Does the electricity of the fan count while it only cools the panels?

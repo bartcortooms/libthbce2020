@@ -11,7 +11,7 @@ import sys
 from fractions import Fraction
 
 from doubts import all_faults, doubt_faults
-from thspec import ROOT, SERVICES, Component, SpecError, SpecFault, run_of, runs_of, serves, elements, evaluate, jobs_in, parse_unit, read_yaml, real, side_by_side, words_in
+from thspec import ENERGY, ROOT, SERVICES, Component, SpecError, SpecFault, run_of, run_there, runs_of, serves, elements, evaluate, jobs_in, parse_unit, read_yaml, real, side_by_side, words_in
 import samples
 
 
@@ -112,6 +112,41 @@ def cut_texts(component):
                 walk(value, (*path, str(i)))
     walk(component.data, ())
     return faults
+
+
+# The inputs with a value in the column “Conv.” of the official tables, read in all of them. See FORMAT.md, Links.
+CONVENTIONAL = {
+    'daylight-autonomy.Seuil_auto_lumi': '300 lx',
+    'gas-engine-heat-pump-in-an-hour.theta_ECS_max': '75',
+    'gas-engine-heat-pump-in-an-hour.theta_aval_ecs_nom': '55',
+    'gas-water-heater.id_raccord_gnr': 'isolated',
+    'heat-modules-for-heating-and-hot-water.dT_reseau_mixte': '5',
+    'permission-to-cool-with-the-ground.dtheta_hyst': '1 K',
+    'permission-to-cool-with-the-ground.dtheta_source': '3 K',
+    'solar-loop.I_sr_min': '200 W/m²',
+    'solar-loop.UA_hx': '100 W/K for each m² of collector',
+    'solar-loop.alpha_p': '0.5',
+    'sun-and-sky-on-a-surface.alb': '0.2',
+    'sun-and-sky-on-a-surface.alb_ecl': '0.2',
+    'temperatures-of-the-heating-pipes.theta_dep_ch_min': '20 °C',
+    'temperatures-of-the-heating-pipes.theta_ext_lim_ch': '15 °C',
+}
+
+
+def conventional(component):
+    """Which inputs with a conventional value do not say so."""
+    faults = []
+    for place, value in CONVENTIONAL.items():
+        owner, name = place.split('.')
+        if owner == component.id and f'{value} by convention' not in component.data['inputs'].get(name, {}).get('meaning', ''):
+            faults.append(f'{place}: its meaning must say: {value} by convention')
+    return faults
+
+
+def settled_gaps(component):
+    """A gap whose status says that something settles it is none: FORMAT.md, Gaps."""
+    return [f'{component.id}: the gap {name} calls itself settled: {reading["status"]}' for name, reading in (component.data.get('readings') or {}).items()
+            if reading.get('kind') == 'gap' and re.search(r'(?i)\b(?<!not )settle[sd]?\b(?! in part)', str(reading.get('status')))]
 
 
 EFFECTS = ('as-printed', 'none', 'elsewhere', 'not-calculated')
@@ -244,8 +279,33 @@ def serving(component):
         if run_of(item, source) == 'same' and 'serves' in item and isinstance(item['serves'], dict) and path.exists():
             theirs = Component.beside(path.stem).data.get('runs') or {}
             faults += [f'{component.id}: {name}: {source} has no run {run}, so serves must leave it out of that run' for run in runs or SERVICES
-                       if run not in theirs and serves(item, name, source, output, run)]
-    return faults, missing
+                       if run not in theirs and run not in (item.get('names') or {}) and serves(item, name, source, output, run)]
+    return faults + names_of_runs(component), missing
+
+
+def names_of_runs(component):
+    """What is wrong with `names`: the run of a source for a run here that has another name."""
+    faults, runs = [], list(component.data.get('runs') or SERVICES)
+    for name, item in {**component.data['inputs'], **(component.data.get('state') or {})}.items():
+        if 'names' not in item:
+            continue
+        label, names = f'{component.id}: {name}: names', item['names']
+        if not isinstance(names, dict) or not names:
+            faults.append(f'{label} gives the run of the source for a run here')
+            continue
+        sources = [(source, output) for other, _, source, output in component.links() if other == name and run_of(item, source) == 'same' and (ROOT / 'components' / f'{source}.yaml').exists()]
+        if not sources:
+            faults.append(f'{label} belongs to run: same')
+        for here, there in names.items():
+            if here not in runs:
+                faults.append(f'{label}: the runs here are {", ".join(runs)}, and not {here}')
+            elif here == there:
+                faults.append(f'{label}: {here} has the same name: leave it out')
+            elif sources and not any(serves(item, name, source, output, here) for source, output in sources):
+                faults.append(f'{label}: no source with run: same serves {here}')
+            faults += [f'{label}: {source} has no run {there}' for source, output in sources
+                       if serves(item, name, source, output, here) and there not in (Component.beside(source).data.get('runs') or SERVICES)]
+    return faults
 
 
 # These run only in the arrangement that a `meaning` names, so without it there is no result to follow
@@ -315,6 +375,30 @@ def circles(component):
             if often in HOW_OFTEN and often != 'year-end' and path.exists() and (Component.beside(path.stem).data.get('how_often') or {}).get('is') == 'year-end'], []
 
 
+# The result of a whole year that was calculated before this one. A link means a result of the same calculation
+EARLIER_CALCULATION = {'solar-air-heating-need.Cef_ch'}
+NAME_OF_A_COMPONENT = re.compile(r'(?<![\w.-])[a-z]+(?:-[a-z]+)+(?![\w-])')
+
+
+def in_words(component):
+    """Energy whose `meaning` names the component that calculates it, and that has no `from`. A program that follows the links would never bring it.
+
+    The name of a component beside an entered value that it has too is no source."""
+    faults = []
+    for name, item in {**component.data['inputs'], **(component.data.get('state') or {})}.items():
+        if item.get('from') or item['unit'] not in ENERGY or f'{component.id}.{name}' in EARLIER_CALCULATION:
+            continue
+        words = {name, *re.findall(r'\w+', item.get('meaning', ''))}
+        for source in dict.fromkeys(NAME_OF_A_COMPONENT.findall(item.get('meaning', ''))):
+            if source == component.id or not (ROOT / 'components' / f'{source}.yaml').exists():
+                continue
+            data = Component.beside(source).data
+            entered = {key for key, given in data['inputs'].items() if not given.get('from')}
+            if words & set(data['outputs']) or (data.get('how_often') or {}).get('is') != 'once' and not words & entered:
+                faults.append(f'{component.id}: {name}: the meaning names {source} as the source of this energy, and there is no `from`')
+    return faults, []
+
+
 def joins(component):
     """The same for `collect`: how a link takes values from a list of another kind."""
     faults, missing = [], []
@@ -333,9 +417,10 @@ def joins(component):
             faults.append(f'{label}: collect holds {", ".join(COLLECT)}')
         elif path.exists():
             there = Component.beside(path.stem).scope.per.get(output)
-            if there and there != item.get('per') and there not in collect.values():
+            named = {word: index if isinstance(index, list) else [index] for word, index in collect.items()}
+            if there and there != item.get('per') and not any(there in indexes for indexes in named.values()):
                 missing.append(f'{label}: {source} gives {output} per {there}: no collect')
-            wrong = [index for word, index in collect.items() if word != 'sum' and index != there]
+            wrong = [index for word, indexes in named.items() for index in indexes if word != 'sum' and index != there]
             if collect.get('sum') == 'run' and isinstance(item['from'], str) and not Component.beside(path.stem).data.get('runs'):
                 faults.append(f'{label}: {source} has no runs to add up')
             if wrong and isinstance(item['from'], str):
@@ -350,7 +435,7 @@ def doubts(component):
 
 def notation(component):
     """What is wrong, and what is missing."""
-    found = [part(component) for part in (options, times, joins, how_often, serving, arranged, circles, doubts)]
+    found = [part(component) for part in (options, times, joins, in_words, how_often, serving, arranged, circles, doubts)]
     return [text for faults, _ in found for text in faults], [text for _, missing in found for text in missing]
 
 
@@ -364,7 +449,7 @@ def connections(component):
 def check(component, tries=None, seed=1):
     # A component that solves a balance is slow to calculate. mutate.py tries it further.
     tries = tries or (60 if any('zero' in item for item in component.data['equations'].values()) else 200)
-    faults = cut_texts(component) + component.check()
+    faults = cut_texts(component) + settled_gaps(component) + component.check() + conventional(component)
     if not faults:
         wrong, missing = notation(component)
         faults = [*connections(component), *wrong, *(f'missing: {text}' for text in missing)]

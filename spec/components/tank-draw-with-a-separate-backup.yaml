@@ -37,7 +37,7 @@ inputs:
   Q_req_ECS: { unit: Wh, from: generation-control.Q_req, run: hot-water, only_with: not-on-a-shared-solar-loop, meaning: 'heat for hot water asked of all the identical tanks together in this hour. The link holds for one-tank (Eq. 1952, p. 1159). For shared-loop it is the sum in Eq. 1985 (p. 1180): Q_w_2nd_e of hot-water-pipes-of-a-group, over the pipes that these tanks feed, without anything left over from earlier hours. See the reading rest-of-the-heater. No effect in a later pass' }
   Nb_assembl: { unit: '1', meaning: 'number of identical tanks, each with its heater, printed Nb_assemblage in Eq. 1952, nb_sto^B in Eq. 1985 and nb_assembl in Eq. 2010. 1 in a house with one tank. See the reading two-names-for-the-number' }
   theta_entrant: { unit: degC, from: [heating-water-at-a-tank.theta_entrant_ch, hot-water-pipes-between-groups.theta_entrant_prim_e, outdoor-climate.theta_cw], take: one, only_with: { hot-water-pipes-between-groups.theta_entrant_prim_e: not-on-a-shared-solar-loop }, serves: { heating-water-at-a-tank.theta_entrant_ch: [rooms-1, rooms-2, rooms-3, rooms-4], hot-water-pipes-between-groups.theta_entrant_prim_e: [draw-1, draw-2, draw-3, draw-4], outdoor-climate.theta_cw: [draw-1, draw-2, draw-3, draw-4] }, meaning: 'temperature of the water that enters the tank. For heating it is the water that comes back from the networks (Eq. 1792, p. 1105). For hot water with a loop it is the mixture of Eq. 1951 (p. 1159), which holds for every arrangement of sheet 9.14. Without a loop it is the cold water, also behind a heat exchanger for waste water: only tank-zones takes the preheated water then (see need-from-the-cold-water in grey-water-recovery). In sheet 9.16 it is always the cold water (Eq. 1986, p. 1180), printed θcw in Eqs. 2000 to 2006' }
-  theta_depart_aval_ECS: { unit: degC, from: hot-water-pipes-between-groups.theta_depart_prim_e, only_with: not-on-a-shared-solar-loop, meaning: 'temperature that the hot water must have for the pipes, printed θmax^gen in Eqs. 2000 to 2005. It is θecs_max^gen of Eq. 1976 (p. 1178), the temperature of the pipes in the home, and not the one for heating in Eq. 1977. Sheet 9.10 calls it θcons,sortie. Without shared pipes pass the value of the project, or 53 if it gives none. No effect for heating. See the reading temperature-to-deliver' }
+  theta_depart_aval_ECS: { unit: degC, from: hot-water-pipes-between-groups.theta_depart_prim_e, only_with: not-on-a-shared-solar-loop, meaning: 'temperature that the hot water must have for the pipes, printed θmax^gen in Eqs. 2000 to 2005. For one tank with several shared networks, the highest of them (Eq. 982, p. 665). For tanks in the homes it is θecs_max^gen of Eq. 1976 (p. 1178), the temperature of the pipes in the home, and not the one for heating in Eq. 1977. Sheet 9.10 calls it θcons,sortie. Without shared pipes pass the value of the project, or 53 if it gives none. No effect for heating. See the reading temperature-to-deliver' }
   theta_depart_aval_ch: { unit: degC, from: heating-water-at-a-tank, meaning: 'temperature that the water must have when it leaves for the heating networks, printed θdépart,aval,ch (Eq. 1792, p. 1105). No effect for hot water' }
   z_p_ch: { unit: '1', meaning: 'zone from which the heating takes its water, from 1 at the bottom to 4 at the top, printed zp,ch, as in tank-draw. No effect for hot water, for example 4' }
   V_z: { unit: L, from: tank-losses, meaning: 'volume of the smallest zone. See the reading zones-of-a-tank-for-preheating' }
@@ -241,7 +241,7 @@ readings:
     in_2012: Eq. 1605, p. 1064, has the same name, in the sheet for a single assembly.
     status: No official answer known.
   zones-of-a-tank-for-preheating:
-    kind: gap
+    kind: contradiction
     question: Are the four zones equal if the backup heater stands outside the tank?
     where: The list on p. 1091, with Eq. 1950, p. 1157
     options:
@@ -252,8 +252,11 @@ readings:
         effect: not-calculated
     chosen: equal
     because: >
-      The first item of the list is for a tank into which only one power goes, and the heater behind the tank puts nothing into it. Eq. 1950 agrees: for this tank it gives four passes, as for a tank with one heater. Against it, the second item says only “a backup heating system”. With the default f_aux of 0.5 both are the same. The input decides, so no formula changes.
-    status: No official answer known.
+      The first item of the list is for a tank into which only one power goes, and the heater behind the tank puts nothing into it. Eq. 1950 agrees: for
+      this tank it gives four passes, as for a tank with one heater. Against it, the second item says only “a backup heating system”. With the default f_aux
+      of 0.5 both are the same. The input decides, so no formula changes. Page 1098 also takes zones of one size for every tank whose backup is not inside
+      it.
+    status: 'The first item on p. 1091 and Eq. 1950 say the chosen option, the words of the second item speak for the other. No official answer known.'
     doubt:
       level: medium
       sign: outvoted

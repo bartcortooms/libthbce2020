@@ -256,7 +256,7 @@ readings:
       unheated-space-factor it changes H_iu itself. The caller gives the result. No formula changes.
     status: Settled by the note.
   unit-of-table-6:
-    kind: error
+    kind: wording
     question: Are the values of Table 6 in W/(m.K) or in W/(m²K)?
     where: Heading of Table 6, p. 26, against Formula 7, p. 21
     options:
@@ -266,8 +266,8 @@ readings:
         says: W/(m.K). Then Formula 7 gives no loss in W/K. Not calculated here.
         effect: not-calculated
     chosen: per-area
-    because: Formula 7 multiplies the value by an area to get W/K, and Tables 2 to 5 head their columns with W/(m²K).
-    status: No official correction known.
+    because: 'Formula 7 multiplies the value by an area to get W/K, and Tables 2 to 5 head their columns with W/(m²K). Page 21 gives U_v,ue itself in W/(m²K).'
+    status: 'Pages 21 to 25 of the Th-Bat rules settle it.'
   space-not-in-table-6:
     kind: gap
     question: What is the air loss of a space that Table 6 does not name, such as a workshop of a house or the attic of an office?

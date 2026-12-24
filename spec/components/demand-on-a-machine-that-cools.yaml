@@ -1,6 +1,6 @@
 id: demand-on-a-machine-that-cools
 title: What one machine is asked to cool in one hour, and whether it still may heat
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -33,7 +33,7 @@ constants:
 inputs:
   id_type_priorite: { unit: choice, one_of: [without-priority, cascade], meaning: 'how the machines work together (Table 110, p. 658): 1, they share the demand by their power, or 2, one after the other. No effect on a machine alone' }
   id_fougen: { unit: choice, one_of: [cooling, heating-and-cooling], meaning: 'what this machine can do (Table 110, p. 657): 2 or 5' }
-  id_priorite_fr: { unit: '1', meaning: 'place of this machine in the order for cooling, a whole number from 1 (p. 657). No effect without priority' }
+  id_priorite_fr: { unit: '1', meaning: 'place of this machine in the order for cooling, a whole number from 1 (p. 657). The order follows their performance (p. 654). No effect without priority' }
   id_priorite_fr_autre: { unit: '1', per: autre, meaning: the same for each other machine }
   R_dim: { unit: '1', from: cold-from-making-hot-water-data, meaning: 'number of equal machines that count as this one (Table 110, p. 658). In a cascade it counts for Rat_pngen_fr alone' }
   P_ngen_fr: { unit: W, from: exchanger-for-cooling-with-the-ground, meaning: 'nominal power of one of them for cooling (Table 110, p. 658). For an exchanger with the ground it is P_ngen_fr of exchanger-for-cooling-with-the-ground. In a cascade it counts for Rat_pngen_fr alone' }
@@ -87,7 +87,7 @@ readings:
     in_2012: Cooling comes first and has the whole hour (pp. 654, 655 and 658). The order of the steps has changed since.
     status: No official answer known.
   machine-for-three-services:
-    kind: gap
+    kind: contradiction
     question: How does a machine count that heats, cools and makes hot water?
     where: Table 110, p. 657, with the condition on pp. 676 and 679, and pp. 813 and 819
     options:
@@ -103,7 +103,7 @@ readings:
       In summer the page names two services for it, hot water and cooling, and the calls on pp. 675 and 676 make both. This component calls the machine for cooling then. So that the power counts once, heat-pump-hot-water-before-heating counts none beside its hot water in the cooling season, as p. 819 writes for cooling.
       Against it, the condition names the number 5 alone. With 6 as printed the machine is called for cooling in every hour of the cooling season, also on days when the heating is in season too.
     in_2012: The same numbers (p. 635) and the same condition (p. 654).
-    status: No official answer known.
+    status: 'Page 819 says the chosen option, and the number in the condition speaks against it. No official answer known.'
   reversible-machine-at-rest:
     kind: contradiction
     question: Without any demand, does the electricity of a machine for heating and cooling count under cooling or under heating?
@@ -184,11 +184,11 @@ readings:
         effect: not-calculated
     chosen: whole-demand
     because: >
-      This departs from the print, because the printed name has no value: Table 110 has no Qrep_tot_ar. It has Qreq_tot_ar (p. 660), the total demand with what was carried over, and Figure 108 begins with Qreq_tot. The page prints the step once for all services. We take the demand of cooling for cooling, as heat-of-several-heaters does for the others.
+      This departs from the print, because the printed name has no value: Table 110 has no Qrep_tot_ar. It has Qreq_tot_ar (p. 660), the total demand with what was carried over, and Figure 108 begins with Qreq_tot. For heaters in turn that make heat and hot water, Eqs. 1047 to 1050 (p. 685) print Qreq_tot_ar in the same step, and so does Eq. 2012 (p. 1188). Against it, Eqs. 1035, 1036, 1039, 1040, 1043 and 1044 (pp. 681, 682 and 684), for heaters in turn with one service, print Qrep_tot_ar too. The page prints the step once for all services. We take the demand of cooling for cooling, as heat-of-several-heaters does for the others.
     in_2012: Eq. 1072, p. 658, prints Qreq_tot_ar.
     status: No official answer known. The 2012 text agrees.
   one-start-for-all-services:
-    kind: gap
+    kind: wording
     question: Does the cascade for cooling begin with its own demand, or with what the hot water left?
     where: Eqs. 1029 and 1030, p. 678, which stand once before the loops for the three services
     options:
@@ -215,7 +215,7 @@ readings:
     in_2012: Eq. 1066 (p. 654) divides the demand too.
     status: The text itself settles it.
   part-of-a-machine-that-is-too-weak:
-    kind: gap
+    kind: wording
     question: Without priority, who gives the part of a machine that is too weak in this hour or has no time left?
     where: Eq. 1023, p. 676, with Eq. 1028, p. 677
     options:
@@ -225,9 +225,11 @@ readings:
         says: The other machines, by their power. This is not calculated here.
         effect: not-calculated
     chosen: nobody
-    because: The parts depend only on the nominal powers, and nothing passes on what one machine leaves. The same choice as for heating.
+    because: >
+      The parts depend only on the nominal powers, and nothing passes on what one machine leaves. The same choice as for heating. Page 651 says that passing
+      on what is left « n’est utilisé qu’en mode de gestion en cascade ».
     in_2012: The same equations (Eqs. 1066 and 1071, pp. 654 and 657).
-    status: No official answer known.
+    status: 'Page 651 settles it.'
   order-that-does-not-begin-with-1:
     kind: gap
     question: What is the order if no machine has number 1?

@@ -23,15 +23,15 @@ The text gives this order nowhere as a whole. It follows from what each calculat
 3. **The people.** zone-schedules, occupancy-for-shutters and occupants-and-internal-gains.
 4. **The weather.** outdoor-climate. In the first hour of a day in UTC also running-mean-outdoor-temperature, from the 24 hours of the day before. Then yesterdays-highest-temperature.
 5. **Every wall, thermal bridge and window.** sun-and-sky-on-a-surface, shading-by-horizon, shading-by-masks. Then opaque-walls and thermal-bridges.
-6. **Every window.** shutter-closing, window-heat-and-light, window-opening. Then all windows together: window-airflow, group-windows and artificial-lighting.
+6. **Every window.** shutter-closing, glare-protection-of-a-window if it has a screen against glare, window-heat-and-light, window-opening. Then all windows together: window-airflow, group-windows and artificial-lighting.
 7. **The air.** bbio-ventilation-flows, bbio-ventilation, zone-air-balance, air-entering-a-group. In the first hour also zone-wind-leaks, before zone-air-balance.
 
-   air-entering-a-group gets four flows in this house. `hall` and `group` are left out, because a zone with one group has no hall (reading `imaginary-hall` of zone-air-balance). Its `q_m_hall` is then 0 but for rounding.
+   air-entering-a-group gets four flows in this house. `hall` and `group` are left out, because a zone with one group has no hall (component imaginary-hall). Its `q_m_hall` is then 0 but for rounding.
 
    | `origin` | `q_m` | `theta_o` and `omega_o` |
    | --- | --- | --- |
    | `leaks` | `q_m_neuf_def` of zone-air-balance | Not used |
-   | `inlets` | `q_m_neuf_EA` of zone-air-balance, 0 in the Bbio | `theta_ext` and not used |
+   | `inlets` | `q_m_neuf_EA` of zone-air-balance. It is 0 here because this house has no inlets. Inlets do count in the Bbio (`inlets-of-the-project` of bbio-ventilation): 120 m³/h would give 76.2 points | `theta_ext` and not used |
    | `windows` | `Qma_j` of window-airflow | Not used |
    | `system` | `q_m_spec_souffle` of bbio-ventilation | `T_air_souffle` and `omega_air_souffle` |
 8. **The temperatures.** group-exchanges, then group-gains and group-heat-balance four times:
@@ -229,7 +229,7 @@ This part and the next say only what differs from the Bbio above. The formulas, 
 
 Heating and hot water take nothing from each other within an hour, so their order has no effect. All their components run in every hour, also out of season. The generation for heating then has `en_service` 0 and is asked for nothing.
 
-- **Operative temperatures.** Those that windows and seasons use later are those in `theta` of heating-and-cooling-need, with the variations of the emitter taken off. The run `real-power` gives them without that. In the list `temperature_kind` only `theta_op_mean` and `theta_op_end` are `operative`.
+- **Operative temperatures.** Those that windows use later are those in `theta` of heating-and-cooling-need, with the variations of the emitter taken off. The seasons use the mean of the run `without-power`, through comfort-gaps. The run `real-power` gives them without that. In the list `temperature_kind` only `theta_op_mean` and `theta_op_end` are `operative`.
 - **The four draws.** The first takes what is asked in this hour, each later one what the draw before it could not give, from the zones as that draw left them. In this house the first always suffices, so its results do not show an error here. `run.sh` therefore also calculates a tank of 100 L, whose heat must balance. What is missing after the fourth waits for the next hour. The losses count once, in the run `heating`.
 - **The heater of the tank** is joule-generator in run `element`. In run `heat-pump` it is, in this order:
   1. heat-pump-air-source and tank-temperature-at-the-exchanger;
@@ -337,7 +337,7 @@ After the year also wood-by-heater-and-fuel and own-electricity-by-month, and en
 | --- | --- | --- |
 | `cooled`: the windows stay shut during the whole cooling season, though 47 % of the cold is made while it is cooler outdoors than in the rooms (`theta_i_mean` of the run `real-power`) | Page 255 says it in words, and no equation has it. Our choice: `cooled-groups` of window-opening, doubt medium | Windows open as in the equations: Cep +0.604 |
 | `cooled`: the fans run at 90 W in every hour of a restart, in 216 hours without any need | The page is clear: high speed is imposed in a restart (pp. 524 and 525). No doubt | Those hours count for 0.45 of the Cep |
-| `cooled`: 193 of these hours are restarts of the heating, some of them in warm weather | Our choice: `limit-for-the-fixed-hours` of restart-of-heating, doubt high | No restart above 15 °C outdoors: Cep −0.181 |
+| `cooled`: 193 of these hours are restarts of the heating, some of them in warm weather | Our choice: `limit-for-the-fixed-hours` of restart-of-heating, doubt medium | No restart above 15 °C outdoors: Cep −0.181 |
 | `cooled`: on day 183 the windows shut at 9 h, and the cooling starts on the next day in UTC | Page 88 changes the season of the group at 9 h, p. 554 that of the equipment in the first hour of a day. Our choice: `hour-of-the-change` of season-of-a-generation, doubt high. That the windows follow the group is part of `cooled-groups` | Equipment at 9 h: Cep +0.011. Windows with the equipment: −0.059 |
 | `buffer`: the tank gives nothing in the 904 hours of a restart | A tank needs a cascade (p. 673), whose last heater does not count in a restart (p. 670). Our choice for a single heater: `only-heater-in-a-restart` of heat-of-several-heaters, doubt high | It counts: Cep +1.531 |
 | `buffer`: heat is owed for hours while the tank is warm | All draws of an hour come before the heat pump warms the tank, so an hour gives at most its content: about 7 kWh, and often less because its lowest zone is still cool. After an absence the rooms ask for more | |
@@ -384,7 +384,7 @@ The same house in the calculation Th-D: the ventilation of the energy year, elec
 | 8. The temperatures | After group-exchanges: long-heat-storage, once. All four runs take its `phi_mq_seq` and `phi_mq_ann`. There is no restart |
 | Last | hot-water-needs, hot-water-pipes-of-a-group and recovered-losses, for the next hour, and demand-of-a-group-on-the-generators |
 
-long-heat-storage takes `theta_mq_end` of the run `real-power` in the hours before, the newest first, with `age` 1, 2, 3 and so on. 337 are enough. **Once a year** summer-degree-hours takes the lists of all hours, with `theta_op_end` of the run `real-power`. Windows and seasons take `theta` of heating-and-cooling-need, as in the energy year. The two are equal while the heating is off.
+long-heat-storage takes `theta_mq_end` of the run `real-power` in the hours before, the newest first, with `age` 1, 2, 3 and so on. 337 are enough. **Once a year** summer-degree-hours takes the lists of all hours, with `theta_op_end` of the run `real-power`. Windows take `theta` of heating-and-cooling-need and the seasons comfort-gaps, as in the energy year. The two are equal while the heating is off.
 
 [`house-dh.json`](year/house-dh.json) holds the data, in the same parts as `house-cep.json`. Its part `weather` changes two equations of `weather.json` and adds one: the daily mean outdoors rises by up to 9 K between days 204 and 220. [`expected-dh.json`](year/expected-dh.json) has the results in full, with DH of each day and five days hour by hour.
 
@@ -420,7 +420,7 @@ An example: `cooled` of window-opening is `no` under `every_window` of `house.js
 python3 spec/tools/values.py --year cooled window-opening@w0    # every input of this calculation: the place that counts, its value, and the places that do not
 ```
 
-Without an argument `values.py` looks for a name that stands twice where no rule decides, a replacement of something that is not there, and an input for which nothing brings a value. `run.sh` compares every value that the Rust program takes from the files with this rule.
+Without an argument `values.py` looks for a name that stands twice where no rule decides, a replacement of something that is not there, and an input for which nothing brings a value, also because a word is missing in `arrangements`. `run.sh` compares every value that the Rust program takes from the files with this rule.
 
 ## The order as data
 
@@ -444,7 +444,7 @@ python3 spec/tools/order.py                                      # against the l
 python3 spec/tools/order.py --year buffer --hour 2 --sources     # one hour written out, and where each link goes. Hour 0 is before the year, 8761 its end
 ```
 
-`run.sh` compares the order with every calculation of the Rust program in all fourteen years, and `order.py --with-year.py` with those of `year.py`. For another building the order must be made anew. The file is an example, and the check of the links shows what comes too late.
+`run.sh` compares the order with every calculation of the Rust program in all fourteen years, and `order.py --with-year.py` with those of `year.py`. For another building the order must be made anew. Three buildings have one, with their data: see [FORMAT.md](FORMAT.md#buildings-with-data). The file is an example, and the check of the links shows what comes too late.
 
 ## Comparing the years of energy use and summer comfort
 
@@ -494,8 +494,8 @@ In exact arithmetic none of these rules would be needed. The limit of 1e-9 is **
 | What | Rule | When |
 | --- | --- | --- |
 | The sums `MG_dh_ch`, `MG_dh_fr`, `MG_bch` and `MG_bfr` of season-running-sums | Between −1e-9 and 0 they become 0, also for the next day. A lower one is an error, not rounding | At 9 h, before season-of-the-day |
-| `Q_w_sto_unit_report` of tank-draw | Within 1e-9 Wh of 0, on either side, it becomes 0 | After each of the four draws, so also before the next hour |
+| `Q_w_sto_unit_report` of tank-draw | Within 1e-9 Wh of 0, on either side, it becomes 0 | After every draw, also those for the rooms, so also before the next hour |
 | `Q_fou_ECS` of tank-totals, and `Q_rep_ch`, which is `Q_req_tot_ar` less `Q_fou` | The same | At the end of the hour |
-| `theta_b1` to `theta_b4` of tank-zones | Within 1e-9 °C of 55 °C they become 55 | After the run `heating`, all four zones. Not after a draw |
+| `theta_b1` to `theta_b4` of tank-zones | Within 1e-9 °C of the setpoint of the tank (`theta_c_base`, or `theta_c_ap` if the sun is the main heater. 55 °C in the known homes) they take its value | After the run `heating`, all four zones. Not after a draw |
 
 The last one matters. A tank that was heated completely stands exactly at the limit of the thermostat, and floating-point numbers can put it a trace below. Without the rule the heater starts an hour earlier or later: an earlier version of these years then had a Cep 0.016 lower in run `element` and 0.012 lower in run `heat-pump`.

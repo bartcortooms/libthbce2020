@@ -69,7 +69,7 @@ runs:
   without-power: { page: 319, meaning: 'phi_sys_conv and phi_sys_rad are 0. The page calls it free evolution' }
   convective-power: { page: 319, meaning: 'phi_sys_conv is the trial power, 10 W per m² of useful floor, and phi_sys_rad is 0' }
   radiant-power: { page: 319, meaning: 'phi_sys_conv is 0, and phi_sys_rad is the trial power' }
-  real-power: { meaning: 'both powers are those that heating-and-cooling-need finds from the other three. Only this run passes its state on. The page has no fourth case: heating-and-cooling-need can give the same temperatures without it. The name is ours' }
+  real-power: { meaning: 'both powers are those that heating-and-cooling-need finds from the other three, with those of emitter-cooled-by-the-ground added. Only this run passes its state on. The page has no fourth case: heating-and-cooling-need can give the same temperatures without it, except in a group that the ground cools. The name is ours' }
 
 state:
   theta_mq_previous:

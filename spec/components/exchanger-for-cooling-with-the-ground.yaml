@@ -12,7 +12,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   Use it for a building with a cooling system. Cooling with the ground alone, in rooms without such a system, is another sheet (8.31). The edition of 2012 has no sheet like this one.
-  Run it once per hour in the cooling season, before the other cooler. The generation is a cascade (p. 963), and the ground always comes first (p. 964). Its demand Q_req comes from demand-on-a-machine-that-cools, and Q_rest is what the next cooler is asked for.
+  Run it once per hour in the cooling season, before the other cooler. The generation is a cascade (p. 963), and the ground always comes first (p. 964). Both coolers serve the same pipes and emitters, which must work with water that comes back warm, for example at 20 °C (p. 963). Its demand Q_req comes from demand-on-a-machine-that-cools, and Q_rest is what the next cooler is asked for.
   The temperature of the source comes from heat-pump-water-source, with this exchanger as a generator of that source: give phi_rejet to it for the next hour, and set delta_theta_Cond_FR there to dtheta_amont. See the readings source-after-an-hour-of-rest and difference-on-the-side-of-the-ground.
   tau_charge goes to heat-pump-source-pumps, which gives the electricity of the pumps of the source. The pumps that send cold water to the rooms are in the sheets of distribution. Neither is in W_aux_pro (p. 970).
   P_ngen_fr is the same in every hour. The caller needs it before the first one, to share the demand and the pumps.
@@ -32,7 +32,7 @@ constants:
 
 inputs:
   Is_Echangeur_Intermediaire: { unit: choice, one_of: ['no', 'yes'], meaning: 'whether an exchanger stands between the water of the ground and that of the building, 0 or 1 (Eqs. 1569 and 1570). Without one the same water runs through both' }
-  Type_Association: { unit: choice, one_of: [base-and-complement, alternating], meaning: 'what happens if the ground cannot do it all: it still cools as much as it can, or it stops and the next cooler does everything. See the reading number-of-the-association. A machine on the same source needs the second (pp. 963 and 964)' }
+  Type_Association: { unit: choice, one_of: [base-and-complement, alternating], meaning: 'what happens if the ground cannot do it all: it still cools as much as it can, or it stops and the next cooler does everything, which must then be able to meet the whole need alone (p. 963). See the reading number-of-the-association. A machine on the same source needs the second (pp. 963 and 964)' }
   Q_req: { unit: Wh, from: demand-on-a-machine-that-cools, meaning: 'cold asked of the generation in this hour, zero or positive, printed Qreq,fr' }
   theta_aval: { unit: degC, from: demand-and-temperature-for-cooling.theta_aval_fr, meaning: 'mean of the cold water that leaves for the building and that comes back' }
   theta_amont: { unit: degC, from: heat-pump-water-source, meaning: 'mean of the water that comes from the ground and that goes back' }
@@ -121,7 +121,7 @@ readings:
       The sheets of other generators do the same with this number: Eq. 1467 divides the demand by it and Eq. 1469 multiplies the result (p. 937). The control of the generation multiplies the nominal power by it too (Eq. 1017, p. 674), so that is the power of one. The table gives 1 as the usual value.
     status: No official answer known. No effect with one exchanger.
   what-the-condition-does:
-    kind: gap
+    kind: wording
     question: What happens if the water of the ground is not cold enough?
     where: Eq. 1573, p. 967. No later equation uses Is_On
     options:
@@ -230,7 +230,7 @@ readings:
       would_choose: by-the-pages-after-it
       against: 'Page 970 names base and complement with the number 1, and p. 969 alternating with the number 2.'
   nominal-power-without-an-exchanger:
-    kind: gap
+    kind: wording
     question: What is the nominal power if there is no exchanger?
     where: Section 8.30.3.7, p. 970, against Eq. 1588
     options:
@@ -243,7 +243,7 @@ readings:
     chosen: from-the-nominal-flow
     because: >
       Page 970 asks for this power with the nominal flow of the water circuit if there is no exchanger. The flow on the side of the ground is then that of the building (Eq. 1584), and Eqs. 1585 and 1586 give the temperatures.
-    status: Page 970 names the flow. That the water leaves as cold as the ground, so that the efficiency is 1, follows from Eq. 1585.
+    status: 'Page 970 settles it. That the water leaves as cold as the ground, so that the efficiency is 1, follows from Eq. 1585.'
 
 domain:
   - { require: Q_req >= 0, because: the demand for cold is counted as positive }

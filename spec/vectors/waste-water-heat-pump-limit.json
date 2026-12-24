@@ -1,0 +1,1308 @@
+{
+ "component": "waste-water-heat-pump-limit",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-l01-source-limits",
+   "why": "two machines, little heat in the tank",
+   "origin": "independent-reading",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 5400,
+    "R_dim": 2,
+    "Pfou_pc_brut": 5650,
+    "Pabs_pc": 1450
+   },
+   "expect": {
+    "Pfou_source_amont_maxi": 3632.14285714286
+   }
+  },
+  {
+   "id": "reader-l01-source-limits-b",
+   "why": "two machines, little heat in the tank",
+   "origin": "independent-reading",
+   "readings": {
+    "limit-of-all-machines": "all-of-it"
+   },
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 5400,
+    "R_dim": 2,
+    "Pfou_pc_brut": 5650,
+    "Pabs_pc": 1450
+   },
+   "expect": {
+    "Pfou_source_amont_maxi": 7264.28571428571
+   }
+  },
+  {
+   "id": "reader-l01-source-limits-given1",
+   "why": "two machines, little heat in the tank",
+   "origin": "independent-reading",
+   "readings": {
+    "heat-taken-or-heat-given": "heat-given"
+   },
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 5400,
+    "R_dim": 2,
+    "Pfou_pc_brut": 5650,
+    "Pabs_pc": 1450
+   },
+   "expect": {
+    "Pfou_source_amont_maxi": 2700
+   }
+  },
+  {
+   "id": "reader-l01-source-limits-givenall",
+   "why": "two machines, little heat in the tank",
+   "origin": "independent-reading",
+   "readings": {
+    "heat-taken-or-heat-given": "heat-given",
+    "limit-of-all-machines": "all-of-it"
+   },
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 5400,
+    "R_dim": 2,
+    "Pfou_pc_brut": 5650,
+    "Pabs_pc": 1450
+   },
+   "expect": {
+    "Pfou_source_amont_maxi": 5400
+   }
+  },
+  {
+   "id": "reader-l01-source-limits-none",
+   "why": "two machines, little heat in the tank",
+   "origin": "independent-reading",
+   "readings": {
+    "does-the-source-limit-the-machine": "no-limit"
+   },
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 5400,
+    "R_dim": 2,
+    "Pfou_pc_brut": 5650,
+    "Pabs_pc": 1450
+   },
+   "expect": {
+    "Pfou_source_amont_maxi": 5650
+   }
+  },
+  {
+   "id": "reader-l02-source-is-enough",
+   "why": "two machines, a warm tank: only the readings of P as heat given for one machine limit",
+   "origin": "independent-reading",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 9300,
+    "R_dim": 2,
+    "Pfou_pc_brut": 5650,
+    "Pabs_pc": 1450
+   },
+   "expect": {
+    "Pfou_source_amont_maxi": 6255.35714285714
+   }
+  },
+  {
+   "id": "reader-l02-source-is-enough-b",
+   "why": "two machines, a warm tank: only the readings of P as heat given for one machine limit",
+   "origin": "independent-reading",
+   "readings": {
+    "limit-of-all-machines": "all-of-it"
+   },
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 9300,
+    "R_dim": 2,
+    "Pfou_pc_brut": 5650,
+    "Pabs_pc": 1450
+   },
+   "expect": {
+    "Pfou_source_amont_maxi": 12510.7142857143
+   }
+  },
+  {
+   "id": "reader-l02-source-is-enough-given1",
+   "why": "two machines, a warm tank: only the readings of P as heat given for one machine limit",
+   "origin": "independent-reading",
+   "readings": {
+    "heat-taken-or-heat-given": "heat-given"
+   },
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 9300,
+    "R_dim": 2,
+    "Pfou_pc_brut": 5650,
+    "Pabs_pc": 1450
+   },
+   "expect": {
+    "Pfou_source_amont_maxi": 4650
+   }
+  },
+  {
+   "id": "reader-l02-source-is-enough-givenall",
+   "why": "two machines, a warm tank: only the readings of P as heat given for one machine limit",
+   "origin": "independent-reading",
+   "readings": {
+    "heat-taken-or-heat-given": "heat-given",
+    "limit-of-all-machines": "all-of-it"
+   },
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 9300,
+    "R_dim": 2,
+    "Pfou_pc_brut": 5650,
+    "Pabs_pc": 1450
+   },
+   "expect": {
+    "Pfou_source_amont_maxi": 9300
+   }
+  },
+  {
+   "id": "reader-l02-source-is-enough-none",
+   "why": "two machines, a warm tank: only the readings of P as heat given for one machine limit",
+   "origin": "independent-reading",
+   "readings": {
+    "does-the-source-limit-the-machine": "no-limit"
+   },
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 9300,
+    "R_dim": 2,
+    "Pfou_pc_brut": 5650,
+    "Pabs_pc": 1450
+   },
+   "expect": {
+    "Pfou_source_amont_maxi": 5650
+   }
+  },
+  {
+   "id": "reader-l03-one-machine",
+   "why": "one machine: dividing or not makes no difference",
+   "origin": "independent-reading",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 2750,
+    "R_dim": 1,
+    "Pfou_pc_brut": 7300,
+    "Pabs_pc": 2100
+   },
+   "expect": {
+    "Pfou_source_amont_maxi": 3860.57692307692
+   }
+  },
+  {
+   "id": "reader-l03-one-machine-given1",
+   "why": "one machine: dividing or not makes no difference",
+   "origin": "independent-reading",
+   "readings": {
+    "heat-taken-or-heat-given": "heat-given"
+   },
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 2750,
+    "R_dim": 1,
+    "Pfou_pc_brut": 7300,
+    "Pabs_pc": 2100
+   },
+   "expect": {
+    "Pfou_source_amont_maxi": 2750
+   }
+  },
+  {
+   "id": "reader-l03-one-machine-none",
+   "why": "one machine: dividing or not makes no difference",
+   "origin": "independent-reading",
+   "readings": {
+    "does-the-source-limit-the-machine": "no-limit"
+   },
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 2750,
+    "R_dim": 1,
+    "Pfou_pc_brut": 7300,
+    "Pabs_pc": 2100
+   },
+   "expect": {
+    "Pfou_source_amont_maxi": 7300
+   }
+  },
+  {
+   "id": "reader-l04-tank-empty",
+   "why": "the tank is at 1 °C or below",
+   "origin": "independent-reading",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 0,
+    "R_dim": 3,
+    "Pfou_pc_brut": 6100,
+    "Pabs_pc": 1900
+   },
+   "expect": {
+    "Pfou_source_amont_maxi": 0
+   }
+  },
+  {
+   "id": "reader-l04-tank-empty-none",
+   "why": "the tank is at 1 °C or below",
+   "origin": "independent-reading",
+   "readings": {
+    "does-the-source-limit-the-machine": "no-limit"
+   },
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 0,
+    "R_dim": 3,
+    "Pfou_pc_brut": 6100,
+    "Pabs_pc": 1900
+   },
+   "expect": {
+    "Pfou_source_amont_maxi": 6100
+   }
+  },
+  {
+   "id": "reader-l05-exactly-enough",
+   "why": "heat in the tank equals what three machines take at full load",
+   "origin": "independent-reading",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 12600,
+    "R_dim": 3,
+    "Pfou_pc_brut": 6100,
+    "Pabs_pc": 1900
+   },
+   "expect": {
+    "Pfou_source_amont_maxi": 6100
+   }
+  },
+  {
+   "id": "reader-l05-exactly-enough-b",
+   "why": "heat in the tank equals what three machines take at full load",
+   "origin": "independent-reading",
+   "readings": {
+    "limit-of-all-machines": "all-of-it"
+   },
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 12600,
+    "R_dim": 3,
+    "Pfou_pc_brut": 6100,
+    "Pabs_pc": 1900
+   },
+   "expect": {
+    "Pfou_source_amont_maxi": 18300
+   }
+  },
+  {
+   "id": "reader-l05-exactly-enough-given1",
+   "why": "heat in the tank equals what three machines take at full load",
+   "origin": "independent-reading",
+   "readings": {
+    "heat-taken-or-heat-given": "heat-given"
+   },
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 12600,
+    "R_dim": 3,
+    "Pfou_pc_brut": 6100,
+    "Pabs_pc": 1900
+   },
+   "expect": {
+    "Pfou_source_amont_maxi": 4200
+   }
+  },
+  {
+   "id": "reader-l05-exactly-enough-givenall",
+   "why": "heat in the tank equals what three machines take at full load",
+   "origin": "independent-reading",
+   "readings": {
+    "heat-taken-or-heat-given": "heat-given",
+    "limit-of-all-machines": "all-of-it"
+   },
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 12600,
+    "R_dim": 3,
+    "Pfou_pc_brut": 6100,
+    "Pabs_pc": 1900
+   },
+   "expect": {
+    "Pfou_source_amont_maxi": 12600
+   }
+  },
+  {
+   "id": "reader-l06-cop-one",
+   "why": "COP = 1: no heat is taken",
+   "origin": "independent-reading",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 2500,
+    "R_dim": 2,
+    "Pfou_pc_brut": 2000,
+    "Pabs_pc": 2000
+   },
+   "expect": {
+    "Pfou_source_amont_maxi": 2000
+   }
+  },
+  {
+   "id": "reader-l07-cop-below-one",
+   "why": "COP below 1",
+   "origin": "independent-reading",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 2500,
+    "R_dim": 2,
+    "Pfou_pc_brut": 1700,
+    "Pabs_pc": 2000
+   },
+   "expect": {
+    "Pfou_source_amont_maxi": 1700
+   }
+  },
+  {
+   "id": "vat-limits-the-machine",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 6000,
+    "R_dim": 1,
+    "Pfou_pc_brut": 16000,
+    "Pabs_pc": 4000
+   },
+   "expect": {
+    "P_max_source_act": 6000,
+    "Pfou_source_amont_maxi": 8000
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "vat-holds-just-enough-for-full-load",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 12000,
+    "R_dim": 1,
+    "Pfou_pc_brut": 16000,
+    "Pabs_pc": 4000
+   },
+   "expect": {
+    "P_max_source_act": 12000,
+    "Pfou_source_amont_maxi": 16000
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "vat-holds-more-than-enough",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 40000,
+    "R_dim": 1,
+    "Pfou_pc_brut": 16000,
+    "Pabs_pc": 4000
+   },
+   "expect": {
+    "P_max_source_act": 40000,
+    "Pfou_source_amont_maxi": 53333.333333333336
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "vat-without-heat",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 0,
+    "R_dim": 1,
+    "Pfou_pc_brut": 16000,
+    "Pabs_pc": 4000
+   },
+   "expect": {
+    "P_max_source_act": 0,
+    "Pfou_source_amont_maxi": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "three-machines-on-one-vat",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 6000,
+    "R_dim": 3,
+    "Pfou_pc_brut": 16000,
+    "Pabs_pc": 4000
+   },
+   "expect": {
+    "P_max_source_act": 2000,
+    "Pfou_source_amont_maxi": 2666.6666666666665
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "machine-with-a-cop-of-one",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 6000,
+    "R_dim": 1,
+    "Pfou_pc_brut": 4000,
+    "Pabs_pc": 4000
+   },
+   "expect": {
+    "P_max_source_act": 6000,
+    "Pfou_source_amont_maxi": 4000
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "machine-with-a-cop-below-one",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 6000,
+    "R_dim": 1,
+    "Pfou_pc_brut": 3000,
+    "Pabs_pc": 4000
+   },
+   "expect": {
+    "P_max_source_act": 6000,
+    "Pfou_source_amont_maxi": 3000
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "machine-that-gives-nothing",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 6000,
+    "R_dim": 1,
+    "Pfou_pc_brut": 0,
+    "Pabs_pc": 4000
+   },
+   "expect": {
+    "P_max_source_act": 6000,
+    "Pfou_source_amont_maxi": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "tank-of-facteur-7",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "facteur-7",
+    "P_max_source": 6000,
+    "R_dim": 1,
+    "Pfou_pc_brut": 16000,
+    "Pabs_pc": 4000
+   },
+   "expect": {
+    "P_max_source_act": 6000,
+    "Pfou_source_amont_maxi": 6000
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "tank-of-facteur-7-for-three-machines",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "facteur-7",
+    "P_max_source": 6000,
+    "R_dim": 3,
+    "Pfou_pc_brut": 16000,
+    "Pabs_pc": 4000
+   },
+   "expect": {
+    "P_max_source_act": 2000,
+    "Pfou_source_amont_maxi": 2000
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "tank-of-facteur-7-without-heat",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "facteur-7",
+    "P_max_source": 0,
+    "R_dim": 1,
+    "Pfou_pc_brut": 16000,
+    "Pabs_pc": 4000
+   },
+   "expect": {
+    "P_max_source_act": 0,
+    "Pfou_source_amont_maxi": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "tank-of-facteur-7-with-a-cop-below-one",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "facteur-7",
+    "P_max_source": 6000,
+    "R_dim": 1,
+    "Pfou_pc_brut": 3000,
+    "Pabs_pc": 4000
+   },
+   "expect": {
+    "P_max_source_act": 6000,
+    "Pfou_source_amont_maxi": 6000
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "refused-negative-heat-of-the-source",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": -1,
+    "R_dim": 1,
+    "Pfou_pc_brut": 16000,
+    "Pabs_pc": 4000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-half-a-machine",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 6000,
+    "R_dim": 1.5,
+    "Pfou_pc_brut": 16000,
+    "Pabs_pc": 4000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-machine",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 6000,
+    "R_dim": 0,
+    "Pfou_pc_brut": 16000,
+    "Pabs_pc": 4000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-heat",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 6000,
+    "R_dim": 1,
+    "Pfou_pc_brut": -1,
+    "Pabs_pc": 4000
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-no-electricity",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 6000,
+    "R_dim": 1,
+    "Pfou_pc_brut": 16000,
+    "Pabs_pc": 0
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 32017,
+    "R_dim": 1,
+    "Pfou_pc_brut": 5488,
+    "Pabs_pc": 5488
+   },
+   "expect": {
+    "P_max_source_act": 32017,
+    "Pfou_source_amont_maxi": 5488
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "facteur-7",
+    "P_max_source": 18786,
+    "R_dim": 1,
+    "Pfou_pc_brut": 3984,
+    "Pabs_pc": 4427
+   },
+   "expect": {
+    "P_max_source_act": 18786,
+    "Pfou_source_amont_maxi": 18786
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "facteur-7",
+    "P_max_source": 3707,
+    "R_dim": 2,
+    "Pfou_pc_brut": 35858,
+    "Pabs_pc": 8339
+   },
+   "expect": {
+    "P_max_source_act": 1853.5,
+    "Pfou_source_amont_maxi": 1853.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 45966,
+    "R_dim": 2,
+    "Pfou_pc_brut": 21086,
+    "Pabs_pc": 10543
+   },
+   "expect": {
+    "P_max_source_act": 22983,
+    "Pfou_source_amont_maxi": 45966
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "facteur-7",
+    "P_max_source": 52177,
+    "R_dim": 3,
+    "Pfou_pc_brut": 10787,
+    "Pabs_pc": 7705
+   },
+   "expect": {
+    "P_max_source_act": 17392.333333333332,
+    "Pfou_source_amont_maxi": 17392.333333333332
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "facteur-7",
+    "P_max_source": 36933,
+    "R_dim": 2,
+    "Pfou_pc_brut": 10058,
+    "Pabs_pc": 2235
+   },
+   "expect": {
+    "P_max_source_act": 18466.5,
+    "Pfou_source_amont_maxi": 18466.5
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 8684,
+    "R_dim": 3,
+    "Pfou_pc_brut": 26116,
+    "Pabs_pc": 6218
+   },
+   "expect": {
+    "P_max_source_act": 2894.6666666666665,
+    "Pfou_source_amont_maxi": 3799.231815592857
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 21445,
+    "R_dim": 2,
+    "Pfou_pc_brut": 17983,
+    "Pabs_pc": 4386
+   },
+   "expect": {
+    "P_max_source_act": 10722.5,
+    "Pfou_source_amont_maxi": 14181.26921379716
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 27497,
+    "R_dim": 1,
+    "Pfou_pc_brut": 41824,
+    "Pabs_pc": 10724
+   },
+   "expect": {
+    "P_max_source_act": 27497,
+    "Pfou_source_amont_maxi": 36978.602186495176
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 22622,
+    "R_dim": 1,
+    "Pfou_pc_brut": 12694,
+    "Pabs_pc": 2952
+   },
+   "expect": {
+    "P_max_source_act": 22622,
+    "Pfou_source_amont_maxi": 29476.87004721823
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 57891,
+    "R_dim": 3,
+    "Pfou_pc_brut": 18255,
+    "Pabs_pc": 3884
+   },
+   "expect": {
+    "P_max_source_act": 19297,
+    "Pfou_source_amont_maxi": 24512.332823046414
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "facteur-7",
+    "P_max_source": 40581,
+    "R_dim": 3,
+    "Pfou_pc_brut": 3985,
+    "Pabs_pc": 1107
+   },
+   "expect": {
+    "P_max_source_act": 13527,
+    "Pfou_source_amont_maxi": 13527
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "facteur-7",
+    "P_max_source": 0,
+    "R_dim": 2,
+    "Pfou_pc_brut": 8242,
+    "Pabs_pc": 2424
+   },
+   "expect": {
+    "P_max_source_act": 0,
+    "Pfou_source_amont_maxi": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 12291,
+    "R_dim": 2,
+    "Pfou_pc_brut": 5472,
+    "Pabs_pc": 6840
+   },
+   "expect": {
+    "P_max_source_act": 6145.5,
+    "Pfou_source_amont_maxi": 5472
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "facteur-7",
+    "P_max_source": 53511,
+    "R_dim": 1,
+    "Pfou_pc_brut": 2223,
+    "Pabs_pc": 2779
+   },
+   "expect": {
+    "P_max_source_act": 53511,
+    "Pfou_source_amont_maxi": 53511
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 37449,
+    "R_dim": 3,
+    "Pfou_pc_brut": 12451,
+    "Pabs_pc": 6553
+   },
+   "expect": {
+    "P_max_source_act": 12483,
+    "Pfou_source_amont_maxi": 26352.294506612412
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "facteur-7",
+    "P_max_source": 40456,
+    "R_dim": 3,
+    "Pfou_pc_brut": 18790,
+    "Pabs_pc": 5872
+   },
+   "expect": {
+    "P_max_source_act": 13485.333333333334,
+    "Pfou_source_amont_maxi": 13485.333333333334
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 0,
+    "R_dim": 2,
+    "Pfou_pc_brut": 7584,
+    "Pabs_pc": 2167
+   },
+   "expect": {
+    "P_max_source_act": 0,
+    "Pfou_source_amont_maxi": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 8151,
+    "R_dim": 2,
+    "Pfou_pc_brut": 37955,
+    "Pabs_pc": 8251
+   },
+   "expect": {
+    "P_max_source_act": 4075.5,
+    "Pfou_source_amont_maxi": 5207.568088472933
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "facteur-7",
+    "P_max_source": 14958,
+    "R_dim": 1,
+    "Pfou_pc_brut": 27113,
+    "Pabs_pc": 8216
+   },
+   "expect": {
+    "P_max_source_act": 14958,
+    "Pfou_source_amont_maxi": 14958
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 48824,
+    "R_dim": 3,
+    "Pfou_pc_brut": 13429,
+    "Pabs_pc": 8393
+   },
+   "expect": {
+    "P_max_source_act": 16274.666666666666,
+    "Pfou_source_amont_maxi": 43398.03388933016
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 21816,
+    "R_dim": 3,
+    "Pfou_pc_brut": 22621,
+    "Pabs_pc": 8079
+   },
+   "expect": {
+    "P_max_source_act": 7272,
+    "Pfou_source_amont_maxi": 11312.05556319626
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 0,
+    "R_dim": 1,
+    "Pfou_pc_brut": 29434,
+    "Pabs_pc": 6541
+   },
+   "expect": {
+    "P_max_source_act": 0,
+    "Pfou_source_amont_maxi": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 40269,
+    "R_dim": 1,
+    "Pfou_pc_brut": 27028,
+    "Pabs_pc": 6757
+   },
+   "expect": {
+    "P_max_source_act": 40269,
+    "Pfou_source_amont_maxi": 53692
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 44035,
+    "R_dim": 1,
+    "Pfou_pc_brut": 19455,
+    "Pabs_pc": 8843
+   },
+   "expect": {
+    "P_max_source_act": 44035,
+    "Pfou_source_amont_maxi": 80729.45015077271
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 0,
+    "R_dim": 3,
+    "Pfou_pc_brut": 6118,
+    "Pabs_pc": 2185
+   },
+   "expect": {
+    "P_max_source_act": 0,
+    "Pfou_source_amont_maxi": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 38295,
+    "R_dim": 1,
+    "Pfou_pc_brut": 16042,
+    "Pabs_pc": 8443
+   },
+   "expect": {
+    "P_max_source_act": 38295,
+    "Pfou_source_amont_maxi": 80843.32017370706
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 0,
+    "R_dim": 1,
+    "Pfou_pc_brut": 9006,
+    "Pabs_pc": 2370
+   },
+   "expect": {
+    "P_max_source_act": 0,
+    "Pfou_source_amont_maxi": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "facteur-7",
+    "P_max_source": 37781,
+    "R_dim": 1,
+    "Pfou_pc_brut": 4641,
+    "Pabs_pc": 1326
+   },
+   "expect": {
+    "P_max_source_act": 37781,
+    "Pfou_source_amont_maxi": 37781
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 0,
+    "R_dim": 1,
+    "Pfou_pc_brut": 7097,
+    "Pabs_pc": 5069
+   },
+   "expect": {
+    "P_max_source_act": 0,
+    "Pfou_source_amont_maxi": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "facteur-7",
+    "P_max_source": 25254,
+    "R_dim": 2,
+    "Pfou_pc_brut": 15757,
+    "Pabs_pc": 8293
+   },
+   "expect": {
+    "P_max_source_act": 12627,
+    "Pfou_source_amont_maxi": 12627
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 0,
+    "R_dim": 1,
+    "Pfou_pc_brut": 29972,
+    "Pabs_pc": 6377
+   },
+   "expect": {
+    "P_max_source_act": 0,
+    "Pfou_source_amont_maxi": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 50119,
+    "R_dim": 1,
+    "Pfou_pc_brut": 16964,
+    "Pabs_pc": 8078
+   },
+   "expect": {
+    "P_max_source_act": 50119,
+    "Pfou_source_amont_maxi": 95680.70177807787
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 0,
+    "R_dim": 3,
+    "Pfou_pc_brut": 17670,
+    "Pabs_pc": 4650
+   },
+   "expect": {
+    "P_max_source_act": 0,
+    "Pfou_source_amont_maxi": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "facteur-7",
+    "P_max_source": 0,
+    "R_dim": 1,
+    "Pfou_pc_brut": 19946,
+    "Pabs_pc": 8311
+   },
+   "expect": {
+    "P_max_source_act": 0,
+    "Pfou_source_amont_maxi": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "facteur-7",
+    "P_max_source": 24056,
+    "R_dim": 3,
+    "Pfou_pc_brut": 20477,
+    "Pabs_pc": 4179
+   },
+   "expect": {
+    "P_max_source_act": 8018.666666666667,
+    "Pfou_source_amont_maxi": 8018.666666666667
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "facteur-7",
+    "P_max_source": 9753,
+    "R_dim": 3,
+    "Pfou_pc_brut": 14843,
+    "Pabs_pc": 4123
+   },
+   "expect": {
+    "P_max_source_act": 3251,
+    "Pfou_source_amont_maxi": 3251
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 59974,
+    "R_dim": 3,
+    "Pfou_pc_brut": 3263,
+    "Pabs_pc": 4079
+   },
+   "expect": {
+    "P_max_source_act": 19991.333333333332,
+    "Pfou_source_amont_maxi": 3263
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "facteur-7",
+    "P_max_source": 0,
+    "R_dim": 2,
+    "Pfou_pc_brut": 27589,
+    "Pabs_pc": 6729
+   },
+   "expect": {
+    "P_max_source_act": 0,
+    "Pfou_source_amont_maxi": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "ers",
+    "P_max_source": 51801,
+    "R_dim": 2,
+    "Pfou_pc_brut": 2517,
+    "Pabs_pc": 3146
+   },
+   "expect": {
+    "P_max_source_act": 25900.5,
+    "Pfou_source_amont_maxi": 2517
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "facteur-7",
+    "P_max_source": 48132,
+    "R_dim": 2,
+    "Pfou_pc_brut": 27732,
+    "Pabs_pc": 6933
+   },
+   "expect": {
+    "P_max_source_act": 24066,
+    "Pfou_source_amont_maxi": 24066
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "facteur-7",
+    "P_max_source": 0,
+    "R_dim": 3,
+    "Pfou_pc_brut": 13580,
+    "Pabs_pc": 7988
+   },
+   "expect": {
+    "P_max_source_act": 0,
+    "Pfou_source_amont_maxi": 0
+   },
+   "intermediate": {}
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "systeme": "facteur-7",
+    "P_max_source": 18498,
+    "R_dim": 3,
+    "Pfou_pc_brut": 2252,
+    "Pabs_pc": 1732
+   },
+   "expect": {
+    "P_max_source_act": 6166,
+    "Pfou_source_amont_maxi": 6166
+   },
+   "intermediate": {}
+  }
+ ]
+}

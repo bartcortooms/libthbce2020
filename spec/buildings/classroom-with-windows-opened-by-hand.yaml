@@ -19,7 +19,7 @@ left_out:
   - { components: [group-windows], page: '307, 316', because: 'the windows with their blinds are not described, because the file is about the air. The sun and the cold sky through them would come on top (Eqs. 343, 346 and 348)' }
   - { components: [opaque-walls, thermal-bridges], page: '307, 316', because: 'the walls and thermal bridges are not described. The sun and the cold sky on them would come on top (Eq. 345)' }
   - { components: [group-gains], page: '316, 320', because: 'the heat of people, equipment and light, and where the heat of the emitters goes, are left out (Eqs. 346 to 348 and 372)' }
-  - { components: [heating-and-cooling-need], page: '320, 521', because: 'the need for heat, and so the power of the emitters, is left out' }
+  - { components: [heating-and-cooling-need], page: '320, 521', because: 'The need for heat, and for cold where the rooms are cooled, is not calculated. So the power of the emitters is missing' }
   - { components: [long-heat-storage], page: '312, 318', because: 'the slow storage of heat in the building is not described. It is 0 in the calculation of consumption, and counts for the summer comfort only' }
 
 expected:

@@ -1,4 +1,5 @@
-//! What every generated component needs. Nothing here depends on a component.
+//! What every generated component needs, a library of its own. Nothing here depends on a component. A change here compiles all of them again.
+#![allow(non_snake_case, unused, clippy::all)]
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Refusal {
@@ -78,3 +79,59 @@ pub fn distinct(mut v: Vec<f64>) -> bool { v.sort_by(f64::total_cmp); v.windows(
 
 /// A word of a choice.
 pub trait Word: Sized + Copy { fn read(t: &str) -> Option<Self>; fn text(self) -> &'static str; }
+
+// --- a component for a caller that knows only names: links.rs
+/// A value: numbers or words.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Val {
+    N(f64), V(Vec<f64>), W(&'static str), Ws(Vec<&'static str>),
+    /// The links to follow, where the fields leave a choice.
+    From(&'static [&'static str]),
+}
+pub struct Input {
+    pub name: &'static str, pub state: bool, pub choice: bool, pub per: &'static str, pub from: &'static [&'static str], pub runs: &'static [&'static str],
+    /// The runs or services that each source counts for. Empty: all.
+    pub serves: &'static [&'static [&'static str]],
+    /// The words that must be true of what is calculated, for each source.
+    pub only: &'static [&'static [&'static str]],
+    pub step: &'static str, pub take: &'static str, pub how: &'static str, pub what: &'static str, pub apart: &'static [&'static str], pub window: &'static str, pub first: &'static str,
+}
+pub struct Component {
+    pub name: &'static str, pub often: &'static str, pub runs: &'static [&'static str], pub inputs: &'static [Input], pub outputs: &'static [&'static str],
+    /// The options with other formulas than the chosen ones.
+    pub options: &'static [(&'static str, &'static str)],
+    pub call: fn(&[Val], &[(&str, &str)]) -> Result<Vec<Val>, Refusal>,
+}
+fn read<T: Word>(t: &str, n: &'static str) -> Result<T, Refusal> { T::read(t).ok_or(Refusal::Domain(n)) }
+impl Val {
+    pub fn n(&self) -> f64 { self.number("one number").unwrap() }
+    pub fn v(&self) -> Vec<f64> { self.numbers("numbers").unwrap() }
+    pub fn number(&self, n: &'static str) -> Result<f64, Refusal> {
+        match self { Val::N(x) => Ok(*x), Val::V(v) if v.len() == 1 => Ok(v[0]), _ => Err(Refusal::Domain(n)) }
+    }
+    pub fn numbers(&self, n: &'static str) -> Result<Vec<f64>, Refusal> {
+        match self { Val::N(x) => Ok(vec![*x]), Val::V(v) => Ok(v.clone()), Val::Ws(l) if l.is_empty() => Ok(vec![]), _ => Err(Refusal::Domain(n)) }
+    }
+    pub fn word<T: Word>(&self, n: &'static str) -> Result<T, Refusal> {
+        let l = self.words(n)?;
+        if l.len() == 1 { Ok(l[0]) } else { Err(Refusal::Domain(n)) }
+    }
+    pub fn words<T: Word>(&self, n: &'static str) -> Result<Vec<T>, Refusal> {
+        match self {
+            Val::W(t) => Ok(vec![read(t, n)?]),
+            Val::Ws(l) => l.iter().map(|t| read(t, n)).collect(),
+            other => other.numbers(n)?.iter().map(|x| read(&x.to_string(), n)).collect(),
+        }
+    }
+    /// The largest relative difference. Infinite for other words or another length.
+    pub fn far(&self, other: &Val) -> f64 {
+        match (self, other) {
+            (Val::N(_) | Val::V(_), Val::N(_) | Val::V(_)) => {
+                let (a, b) = (self.v(), other.v());
+                if a.len() != b.len() { return f64::INFINITY; }
+                a.iter().zip(&b).map(|(x, y)| (x - y).abs() / x.abs().max(y.abs()).max(1.0)).fold(0.0, f64::max)
+            }
+            (a, b) => if a == b { 0.0 } else { f64::INFINITY },
+        }
+    }
+}

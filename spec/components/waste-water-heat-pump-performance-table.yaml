@@ -1,0 +1,320 @@
+id: waste-water-heat-pump-performance-table
+title: COP and power of a heat pump on waste water that makes hot water
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.13.6.3 (pp. 1639 to 1641, Tables 392 to 394) and 16.13.6.5 (pp. 1643 and 1644, Table 395)'
+  sheet: 16.13 C_GEN_PAC_sur_eaux_grises
+summary: >
+  A heat pump gives more heat for the same electricity when its source is warm and the water that it heats is cool. The maker gives the COP and the electric power of this machine at one point at least: a source of 19 °C on average, and hot water of 45 °C.
+  This component corrects the entered values for their proof and completes two tables of 12 points, for three temperatures of the source and four of the hot water.
+how_often: { is: once, page: 1640, because: 'The page corrects the values once at the start of the simulation' }
+how_to_use: >
+  Run it once per kind of machine, before the first hour of the year, for an electric machine of the systems ERS (Biofluides) and Facteur 7 (Solaronics). They are not for houses, and the pipes between the machine and the tanks must be insulated to class 2 at least (p. 1606). heat-pump-at-full-load takes both tables, N_amont and the temperatures of the columns, and finds the values of each hour (Eqs. 3085 to 3087, 3089 and 3091, pp. 1643 and 1644, are its Eqs. 1285 to 1287 and 1289). Outside the table the value at the edge holds (pp. 1641 and 1642). Give it the rows in the same order, with the temperatures of theta_aval. Its columns 4 to 6 have no effect.
+  heat-pump-part-load-data takes Pabs_pivot: p. 1645 sends the part load to section 8.23. The names M_aval, M_amont, Performance and COR are those of that section.
+  A machine with a gas engine has tables of its own: gas-engine-heat-pump-gue-table and gas-engine-heat-pump-power-tables (pp. 1645 and 1646).
+
+indexes:
+  row: 'rows of the printed table, one for each temperature of the hot water, printed ilign'
+
+constants:
+  un_degre: { unit: K, value: '1', basis: 'Ours', meaning: 'the degree of the rule on p. 758. Only the reading power-with-a-warmer-source uses it' }
+  f_justified: { unit: '1', value: '0.9', section: 16.13.6.3.1, page: 1640, meaning: 'factor on a COP that was tested and not certified. The names of the numbers in this list are ours' }
+  f_declared: { unit: '1', value: '0.8', eq: '1238', page: 763, meaning: 'factor on a COP that is only declared by the maker, and on the largest useful value to get the default. See the reading declared-value' }
+  Val_util_max: { unit: '1', value: '3.7', section: 16.13.6.3.1, page: 1640, meaning: largest useful COP at the pivot when nothing was tested }
+
+tables:
+  T_amont:
+    unit: degC
+    by: [column]
+    table: '392'
+    page: 1639
+    meaning: 'mean temperature of the water that enters and leaves the machine on the side of the source, for each column, printed Tam. See the reading temperature-of-the-columns'
+    values: { '1': '16', '2': '19', '3': '22' }
+  T_retour:
+    unit: degC
+    by: [column]
+    table: '392'
+    page: 1639
+    meaning: 'temperature of the water that enters the machine, printed Tretour. Only the reading temperature-of-the-columns uses it'
+    values: { '1': '25', '2': '30', '3': '35' }
+  T_aval:
+    unit: '1'
+    by: [theta_aval]
+    table: '392'
+    page: 1639
+    meaning: 'temperature of the hot water as a number of °C. No formula uses it, only the properties'
+    values: { '35': '35', '45': '45', '55': '55', '65': '65' }
+  rang_aval:
+    unit: '1'
+    by: [theta_aval]
+    table: 392 and 393
+    page: '1639, 1640'
+    meaning: 'order in which the rows are entered, printed Priorité. 1 is the row of the pivot'
+    values: { '35': '4', '45': '1', '55': '2', '65': '3' }
+  rang_amont:
+    unit: '1'
+    by: [column]
+    table: 392 and 393
+    page: '1639, 1640'
+    meaning: 'the same for the columns'
+    values: { '1': '2', '2': '1', '3': '3' }
+  Cnnav_COP:
+    unit: '1'
+    by: [theta_aval]
+    table: '394'
+    page: 1640
+    meaning: 'COP of a row divided by the COP at 45 °C. The 1 for 45 °C itself is ours'
+    values: { '35': '1.2', '45': '1', '55': '0.8', '65': '0.6' }
+  Cnnam_COP:
+    unit: '1'
+    by: [column]
+    table: '394'
+    page: 1640
+    meaning: 'COP of a column divided by the COP at 19 °C'
+    values: { '1': '0.9', '3': '1.1' }
+  Cnnav_Pabs:
+    unit: '1'
+    by: [theta_aval]
+    table: '395'
+    page: 1643
+    meaning: 'the same as Cnnav_COP for the power absorbed'
+    values: { '35': '1.1', '45': '1', '55': '0.9', '65': '0.8' }
+  Cnnam_Pabs:
+    unit: '1'
+    by: [column]
+    table: '395'
+    page: 1643
+    meaning: 'the same as Cnnam_COP for the power absorbed. See the reading power-with-a-warmer-source'
+    values: { '1': '0.95', '3': '1.05' }
+
+inputs:
+  Statut_donnees: { unit: choice, one_of: [measured, none], meaning: 'whether certified or tested values exist, printed Statut_données: 1 is measured, 2 is none (p. 1635)' }
+  Statut_val_pivot: { unit: choice, one_of: [declared, default], meaning: 'without tested values: whether the maker declares a COP at the pivot (1) or not (2) (p. 1635). No effect if Statut_donnees is measured' }
+  Val_COP: { unit: '1', meaning: 'COP at the pivot that the maker declares, before any correction, printed ValECS_pivot. No effect in the other cases, for example 0' }
+  Val_Pabs: { unit: kW, meaning: 'power absorbed at the pivot, printed ValPabs_pivot with W (p. 1635). Give it in kW here, as for every machine of section 8.23. It is needed if Statut_donnees is none, and there is no default for it. No effect if Statut_donnees is measured, for example 0' }
+  M_aval: { unit: '1', meaning: 'number of rows for which tested values are entered, the first ones in the order 45, 55, 65 and 35 °C (Table 393, p. 1640). No effect without tested values, for example 1' }
+  M_amont: { unit: '1', meaning: 'the same for the columns, in the order 19, 16 and 22 °C' }
+  theta_aval: { unit: choice, per: row, one_of: ['35', '45', '55', '65'], meaning: 'temperature of the hot water in the row, in °C, printed Tav. Give all four, in any order' }
+  Performance_1: { unit: '1', per: row, meaning: 'COP tested at full load, at the temperature of this row and with a source of 16 °C on average, before any correction, printed {ValECS(1,ilign)}. 0 if the cell is empty (p. 1640)' }
+  Performance_2: { unit: '1', per: row, meaning: 'the same with a source of 19 °C' }
+  Performance_3: { unit: '1', per: row, meaning: 'the same with a source of 22 °C' }
+  COR_1: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'status of that COP, printed {ValCOR}: certified (1), justified (2), or none for an empty cell. Page 1640 gives the numbers without the words, which stand on p. 757' }
+  COR_2: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same with a source of 19 °C' }
+  COR_3: { unit: choice, per: row, one_of: [none, certified, justified], meaning: 'the same with a source of 22 °C' }
+  Pabs_1: { unit: kW, per: row, meaning: 'power absorbed in the same cell, printed {ValPabs(1,ilign)}. 0 if the cell is empty' }
+  Pabs_2: { unit: kW, per: row, meaning: 'the same with a source of 19 °C' }
+  Pabs_3: { unit: kW, per: row, meaning: 'the same with a source of 22 °C' }
+
+equations:
+  rang_l: { unit: '1', per: row, basis: 'Tables 392 and 393, pp. 1639 and 1640. The name is ours', is: 'rang_aval[theta_aval]', meaning: 'place of the row in the order in which rows are entered. The pivot row has 1' }
+  saisi_1: { unit: '1', per: row, basis: 'Table 393, p. 1640, with p. 757. The name is ours', is: "1 if Statut_donnees == 'measured' and rang_l <= M_aval and rang_amont['1'] <= M_amont else 0", meaning: '1 if the cell of this row in column 1 must be entered, and 0 if it must be empty. See the reading cells-that-may-be-entered' }
+  saisi_2: { unit: '1', per: row, basis: 'Table 393, p. 1640, with p. 757. The name is ours', is: "1 if Statut_donnees == 'measured' and rang_l <= M_aval and rang_amont['2'] <= M_amont else 0", meaning: 'the same for column 2' }
+  saisi_3: { unit: '1', per: row, basis: 'Table 393, p. 1640, with p. 757. The name is ours', is: "1 if Statut_donnees == 'measured' and rang_l <= M_aval and rang_amont['3'] <= M_amont else 0", meaning: 'the same for column 3' }
+  COP_corr_1: { unit: '1', per: row, basis: 'Two lines without a number, p. 1640', is: "Performance_1 if COR_1 == 'certified' else f_justified * Performance_1", meaning: 'COP that was entered in column 1, after the correction for its status, or 0 if the cell is empty' }
+  COP_corr_2: { unit: '1', per: row, basis: 'Two lines without a number, p. 1640', is: "Performance_2 if COR_2 == 'certified' else f_justified * Performance_2", meaning: 'the same for column 2' }
+  COP_corr_3: { unit: '1', per: row, basis: 'Two lines without a number, p. 1640', is: "Performance_3 if COR_3 == 'certified' else f_justified * Performance_3", meaning: 'the same for column 3' }
+  COP_pivot:
+    unit: '1'
+    basis: 'ValECS(2,2), p. 1640, of which the page gives only the name ValECS_pivot_inter without tested values. Eq. 1238, p. 763'
+    is: >
+      sum_over(row, COP_corr_2 if rang_l == 1 else 0) if Statut_donnees == 'measured'
+      else (min(f_declared * Val_COP, Val_util_max) if Statut_val_pivot == 'declared' else f_declared * Val_util_max)
+    meaning: 'COP at the pivot that the calculation uses. The sum picks the pivot row. See the reading declared-value'
+  Pabs_pivot: { unit: kW, basis: 'Pages 1643 and 758: the entered power is used without a correction, whatever its status', is: "sum_over(row, Pabs_2 if rang_l == 1 else 0) if Statut_donnees == 'measured' else Val_Pabs", meaning: power absorbed at the pivot }
+  COP_pivot_defauts: { unit: '1', basis: 'ValECS(2,2) in the lines that complete column 2, p. 1640. The name is ours', is: COP_pivot, meaning: 'COP at the pivot from which the empty cells are made. See the reading defaults-from-which-value' }
+  COP_util_2: { unit: '1', per: row, basis: 'Three lines without a number, p. 1640', is: 'COP_pivot if rang_l == 1 else (COP_corr_2 if COP_corr_2 > 0 else COP_pivot_defauts * Cnnav_COP[theta_aval])', meaning: 'COP at full load in each row of column 2, that of the pivot, which is completed first' }
+  COP_util_1: { unit: '1', per: row, basis: 'Two lines without a number, p. 1641', is: "COP_corr_1 if COP_corr_1 > 0 else COP_util_2 * Cnnam_COP['1']", meaning: the same for column 1 }
+  COP_util_3: { unit: '1', per: row, basis: 'Two lines without a number, p. 1641', is: "COP_corr_3 if COP_corr_3 > 0 else COP_util_2 * Cnnam_COP['3']", meaning: the same for column 3 }
+  Pabs_util_2: { unit: kW, per: row, basis: 'Three lines without a number, p. 1643', is: 'Pabs_pivot if rang_l == 1 else (Pabs_2 if Pabs_2 > 0 else Pabs_pivot * Cnnav_Pabs[theta_aval])', meaning: power absorbed at full load in each row of column 2 }
+  Pabs_util_1: { unit: kW, per: row, basis: 'Two lines without a number, p. 1644', is: "Pabs_1 if Pabs_1 > 0 else Pabs_util_2 * Cnnam_Pabs['1']", meaning: 'the same for column 1. See the reading column-of-the-pivot' }
+  Pabs_util_3: { unit: kW, per: row, basis: 'Two lines without a number, p. 1644', is: "Pabs_3 if Pabs_3 > 0 else Pabs_util_2 * Cnnam_Pabs['3']", meaning: the same for column 3 }
+  N_amont: { unit: '1', basis: 'Table 392, p. 1639', is: '3', meaning: 'number of columns, printed Namont' }
+  Val_theta_amont_1: { unit: degC, basis: 'Table 392, p. 1639', is: "T_amont['1']", meaning: 'temperature of the source for column 1, printed Valθamont(1)' }
+  Val_theta_amont_2: { unit: degC, basis: 'Table 392, p. 1639', is: "T_amont['2']", meaning: 'the same for column 2, that of the pivot' }
+  Val_theta_amont_3: { unit: degC, basis: 'Table 392, p. 1639', is: "T_amont['3']", meaning: 'the same for column 3' }
+
+outputs: [COP_pivot, Pabs_pivot, COP_util_1, COP_util_2, COP_util_3, Pabs_util_1, Pabs_util_2, Pabs_util_3, N_amont, Val_theta_amont_1, Val_theta_amont_2, Val_theta_amont_3]
+
+readings:
+  temperature-of-the-columns:
+    kind: contradiction
+    question: With which temperature of the table is the water of the source compared, that of the water that enters the machine or the mean of in and out?
+    where: 'Table 392, p. 1639, with θamont on p. 1634 and Eq. 3071, p. 1632, against p. 758'
+    options:
+      water-against-the-mean:
+        says: 'The temperature of the water that enters is compared with the means, 16, 19 and 22 °C, as printed.'
+      water-against-water:
+        says: 'With the temperatures of the water that enters, 25, 30 and 35 °C.'
+        sets:
+          Val_theta_amont_1: "T_retour['1']"
+          Val_theta_amont_2: "T_retour['2']"
+          Val_theta_amont_3: "T_retour['3']"
+      mean-against-the-mean:
+        says: 'The columns stand for the means. The caller first takes half of the 5 K by which the machine cools the water (p. 1624) off the temperature of the source, as Eq. 1427 (p. 923) does for other water.'
+        effect: elsewhere
+        in: caller
+    chosen: water-against-the-mean
+    because: 'The lines on pp. 1641 and 1642 look for θamont(h) among 16, 19 and 22, and p. 1639 puts the pivot at a mean of 19 °C. Eq. 3071 says that this temperature is the one that enters the machine, and no line takes anything off. Two judges who saw only the pages chose this apart from each other, 60 and 62 % sure. Against it, a temperature that enters is compared here with a mean, and p. 758 takes the mean for water. The other two ways each fit one system only. Water that enters a machine of Facteur 7 at 33 °C and leaves at 5 °C has a mean of 19 °C, but nothing says so for every hour. For ERS half of 5 K comes off, but the columns are 18 to 26 K wide.'
+    status: 'No official answer known. With water of 26 °C the COP is that of the column of 22 °C, 1.1 times that of the pivot, and with the temperatures of the water that enters 0.92 times.'
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: water-against-water
+      against: 'Eq. 3071 (p. 1632) gives the temperature of the water that enters the machine, and Table 392 prints 25, 30 and 35 °C for that water.'
+  temperature-of-the-rows:
+    kind: wording
+    question: Is the temperature of the hot water in the table that of the water that leaves the machine, or the mean of in and out?
+    where: 'Tav in Table 392, p. 1639, with θaval on p. 1634, against p. 758'
+    options:
+      mean:
+        says: 'The mean. It is what the sheets on the tanks give for the machine.'
+      water-that-leaves:
+        says: 'That of the water that leaves. Pass it to heat-pump-at-full-load as theta_aval.'
+        effect: elsewhere
+        in: caller
+    chosen: mean
+    because: 'Page 758 takes the mean of departure and return for water. For the tank of the system Facteur 7 p. 1649 gives Taval as the mean of the setpoint and of the cold water. The table itself prints 35 to 65 °C without a word. The sheet makes no other temperature for the machine.'
+    status: The two pages settle it.
+  defaults-from-which-value:
+    kind: wording
+    question: Are the empty cells completed from the tested COP, or from the COP after its correction?
+    where: 'Pages 1640 and 1641'
+    options:
+      after-the-correction:
+        says: 'After it. A justified pivot also lowers the cells that are made from it by a tenth.'
+      before-the-correction:
+        says: 'Before it. Only the tested cells lose a tenth.'
+        sets:
+          COP_pivot_defauts: "sum_over(row, Performance_2 if rang_l == 1 else 0) if Statut_donnees == 'measured' else COP_pivot"
+          COP_util_1: "COP_corr_1 if COP_corr_1 > 0 else (Performance_2 if Performance_2 > 0 else COP_pivot_defauts * Cnnav_COP[theta_aval]) * Cnnam_COP['1']"
+          COP_util_3: "COP_corr_3 if COP_corr_3 > 0 else (Performance_2 if Performance_2 > 0 else COP_pivot_defauts * Cnnav_COP[theta_aval]) * Cnnam_COP['3']"
+    chosen: after-the-correction
+    because: 'The lines on p. 1640 write the corrected value back under the same name, and the lines that complete the table come after them.'
+    status: The order of the page settles it.
+  column-of-the-pivot:
+    kind: error
+    question: From which column are the powers of the other two columns made?
+    where: The last two lines of the table of the powers, p. 1644
+    options:
+      column-of-the-pivot:
+        says: 'From that of 19 °C, column 2.'
+      column-5:
+        says: 'From column 5, as printed. The table has three columns, so nothing could be calculated.'
+        effect: not-calculated
+    chosen: column-of-the-pivot
+    because: 'There is no column 5 (reason B). The factors of both lines are named after 19 °C, and the same two lines for the COP have column 2 (p. 1641).'
+    status: Shown from the table. No official correction known.
+  declared-value:
+    kind: wording
+    question: Which COP counts at the pivot when nothing was tested?
+    where: 'ValECS_pivot_inter, p. 1640, which no page of this sheet defines, with Eq. 1238, p. 763, and p. 859'
+    options:
+      as-in-the-general-sheet:
+        says: '0.8 times the declared COP, and never more than 3.7. Without a declared COP, 0.8 times 3.7.'
+      cap-before-the-factor:
+        says: '0.8 times the declared COP, or 0.8 times 3.7 if it is higher than 3.7.'
+        sets:
+          COP_pivot: >
+            sum_over(row, COP_corr_2 if rang_l == 1 else 0) if Statut_donnees == 'measured'
+            else (f_declared * min(Val_COP, Val_util_max) if Statut_val_pivot == 'declared' else f_declared * Val_util_max)
+      without-the-factor:
+        says: 'The declared COP itself, and never more than 3.7. The default stays 0.8 times 3.7.'
+        sets:
+          COP_pivot: >
+            sum_over(row, COP_corr_2 if rang_l == 1 else 0) if Statut_donnees == 'measured'
+            else (min(Val_COP, Val_util_max) if Statut_val_pivot == 'declared' else f_declared * Val_util_max)
+    chosen: as-in-the-general-sheet
+    because: 'Page 1640 takes the largest useful value from section 8.23, where Eq. 1238 (p. 763) has these rules. Page 859 defines this very name with them for a heat pump with a gas engine. Two judges who saw only the pages chose this, 92 and 93 % sure. See the reading cap-and-reduction of heat-pump-performance-table for their order.'
+    status: The reference on p. 1640 and the same name on p. 859 settle it.
+  power-with-a-warmer-source:
+    kind: contradiction
+    question: How much more power does the machine absorb with a source that is 3 K warmer?
+    where: 'Table 395, p. 1643, against p. 758'
+    options:
+      as-in-the-table:
+        says: '5 %, and 5 % less with a source that is 3 K colder.'
+      rule-of-one-percent:
+        says: '3 %, by the rule of 1 % for each degree.'
+        sets:
+          Pabs_util_1: "Pabs_1 if Pabs_1 > 0 else Pabs_util_2 * (1 + (T_amont['1'] - T_amont['2']) / 100 / un_degre)"
+          Pabs_util_3: "Pabs_3 if Pabs_3 > 0 else Pabs_util_2 * (1 + (T_amont['3'] - T_amont['2']) / 100 / un_degre)"
+    chosen: as-in-the-table
+    because: 'The table of this very machine is printed clearly, and the power moves in the direction of the rule. The water that enters differs by 5 K between the columns, for which the rule gives the printed 5 %. The factors for the COP, too, follow the water that enters: 10 % for 5 K, as for ground water (Table 187, p. 789).'
+    status: The table settles it.
+  cells-that-may-be-entered:
+    kind: wording
+    question: Which cells may hold tested values?
+    where: 'Table 393, pp. 1639 and 1640, with p. 757'
+    options:
+      full-rows-and-columns:
+        says: 'All cells of the first rows and the first columns in the printed order: a number of rows and a number of columns.'
+      any-cell:
+        says: 'Every cell on its own. The lines on pp. 1640 and 1641 complete whatever is empty.'
+        effect: not-calculated
+    chosen: full-rows-and-columns
+    because: 'Page 1639 says that the values must follow the order of Table 393, which lists growing sets of temperatures on both sides. Page 757 asks for all pairs of the chosen temperatures.'
+    status: The two pages settle it. It decides only which data are refused.
+
+domain:
+  - { require: count(row) == 4, because: 'the table has four rows (p. 1639)' }
+  - { require: distinct(theta_aval), because: each row is there once }
+  - { require: M_aval == floor(M_aval) and M_aval >= 1 and M_aval <= 4, because: 'it counts rows, and the pivot is always there' }
+  - { require: M_amont == floor(M_amont) and M_amont >= 1 and M_amont <= 3, because: 'it counts columns, and the pivot is always there' }
+  - { require: Val_COP >= 0 and Val_Pabs >= 0, because: 'the lower bound is 0 (p. 1635)' }
+  - { require: "Val_COP > 0 or Statut_donnees == 'measured' or Statut_val_pivot == 'default'", because: a machine gives heat }
+  - { require: "Val_Pabs > 0 or Statut_donnees == 'measured'", because: 'the power at the pivot has no default' }
+  - { require: "(Performance_1 > 0 and Pabs_1 > 0 and COR_1 != 'none') if saisi_1 == 1 else (Performance_1 == 0 and Pabs_1 == 0 and COR_1 == 'none')", per: row, because: 'the values follow the order of Table 393, and the powers belong to the same cells as the COP (p. 1643)' }
+  - { require: "(Performance_2 > 0 and Pabs_2 > 0 and COR_2 != 'none') if saisi_2 == 1 else (Performance_2 == 0 and Pabs_2 == 0 and COR_2 == 'none')", per: row, because: 'the same for column 2' }
+  - { require: "(Performance_3 > 0 and Pabs_3 > 0 and COR_3 != 'none') if saisi_3 == 1 else (Performance_3 == 0 and Pabs_3 == 0 and COR_3 == 'none')", per: row, because: 'the same for column 3' }
+
+properties:
+  - name: a certified COP is used as it is, and a justified one loses a tenth
+    per: row
+    true: >
+      (COR_1 == 'none' or 10 * COP_util_1 == (10 if COR_1 == 'certified' else 9) * Performance_1) and (COR_2 == 'none' or 10 * COP_util_2 == (10 if COR_2 == 'certified' else 9) * Performance_2)
+      and (COR_3 == 'none' or 10 * COP_util_3 == (10 if COR_3 == 'certified' else 9) * Performance_3)
+  - name: an entered power is used as it is
+    per: row
+    true: (Pabs_1 == 0 or Pabs_util_1 == Pabs_1) and (Pabs_2 == 0 or Pabs_util_2 == Pabs_2) and (Pabs_3 == 0 or Pabs_util_3 == Pabs_3)
+  - name: the pivot stands in the row of 45 °C and the column of 19 °C
+    per: row
+    when: "theta_aval == '45'"
+    true: COP_util_2 == COP_pivot and Pabs_util_2 == Pabs_pivot
+  - name: the default is four fifths of the largest useful value
+    when: "Statut_donnees == 'none' and Statut_val_pivot == 'default'"
+    zero: 5 * COP_pivot - 4 * Val_util_max
+  - name: a declared COP loses a fifth and never exceeds the largest useful value
+    when: "Statut_donnees == 'none' and Statut_val_pivot == 'declared'"
+    true: COP_pivot <= Val_util_max and 5 * COP_pivot <= 4 * Val_COP and (5 * COP_pivot == 4 * Val_COP or COP_pivot == Val_util_max)
+  - name: by default the COP falls by a fifth of its value at the pivot for each 10 degrees that the water is hotter
+    per: row
+    when: Performance_2 == 0
+    zero: 50 * COP_util_2 - COP_pivot * (95 - T_aval[theta_aval])
+  - name: by default the power falls by 1 % for each degree that the water is hotter, as page 758 says
+    per: row
+    when: Pabs_2 == 0
+    zero: 100 * Pabs_util_2 - Pabs_pivot * (145 - T_aval[theta_aval])
+  - name: by default a column 5 degrees warmer at the entrance adds a tenth of the COP and a twentieth of the power
+    per: row
+    when: Performance_1 == 0 and Performance_3 == 0
+    true: >
+      10 * (COP_util_2 - COP_util_1) == COP_util_2 and 10 * (COP_util_3 - COP_util_2) == COP_util_2
+      and 20 * (Pabs_util_2 - Pabs_util_1) == Pabs_util_2 and 20 * (Pabs_util_3 - Pabs_util_2) == Pabs_util_2
+  - name: twice the power everywhere doubles the powers and changes no COP
+    scale: { by: '2', of: [Val_Pabs, Pabs_1, Pabs_2, Pabs_3], grows: [Pabs_pivot, Pabs_util_1, Pabs_util_2, Pabs_util_3] }
+  - name: what the maker declares has no effect beside tested values
+    when: "Statut_donnees == 'measured'"
+    scale: { by: '3', of: [Val_COP, Val_Pabs] }
+  - name: a better declared COP never makes the machine worse
+    rises: { by: '1', of: [Val_COP] }
+  - name: the pivot stands in the middle of the columns
+    zero: Val_theta_amont_1 + Val_theta_amont_3 - 2 * Val_theta_amont_2
+  - name: there are three columns
+    zero: N_amont - 3
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

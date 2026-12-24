@@ -523,7 +523,7 @@ readings:
     because: 'The equations start from COP_util, which is the name of the values after the correction (Eq. 1238, p. 763). Those that were entered are called Performance.'
     status: The equations settle it. No official answer known.
   status-of-the-power:
-    kind: gap
+    kind: wording
     question: Is a power that was tested and not certified, or only declared, corrected as the COP is?
     where: 'Page 1444, which corrects the values of performance, and p. 1445 on the powers'
     options:

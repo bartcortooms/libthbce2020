@@ -35,7 +35,7 @@ constants:
   n_slope: { unit: 1/m**2, value: '0.01875', eq: '32, 35', page: 60, meaning: extra people per m² between the two areas }
 
 inputs:
-  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use of the zone, by its number in Table 4 (p. 57): 1 houses, 2 collective housing, 3 offices and so on' }
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], from: kind-of-residential-building.Usage_number, meaning: 'use of the zone, by its number in Table 4 (p. 57): 1 houses, 2 collective housing, 3 offices and so on' }
   A_z: { unit: m**2, meaning: 'useful floor area of the zone, the sum of those of its groups (Eq. 28, p. 58)' }
   A_gr: { unit: m**2, meaning: useful floor area of the group }
   Nb_lgt: { unit: '1', meaning: 'number of dwellings in the zone, for uses 1 and 2. No effect in other uses. Table 3 (p. 53) calls it an integer; the formulas do not need that, so a fraction is not refused. See the reading dwellings-in-a-house' }

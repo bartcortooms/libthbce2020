@@ -20,7 +20,7 @@ how_to_use: >
   A house with its own water heater can skip it: with Type_reseau none, Q_w_prim_e is the sum of what is asked and nothing is lost (p. 1024).
   Q_w_prim_e goes to generation-control as one element of Q_sys, and id_encl under its own name. With several networks the generation takes the highest id_encl (Eq. 1007, p. 670).
   phi_pertes_vc_prim_e, phi_aux_vc_dp_e and Rat_surface_prim_e go to recovered-losses, for a loop and for a wire alike. W_rechauffe goes to generation-totals. W_aux_prim_e goes to energy-use-of-a-zone-or-building. W_rechauffe is not part of it,
-  so nothing counts twice. For the whole building give all elements of W_aux_prim_e. W_aux_dp_e is their sum.
+  so nothing counts twice. For the whole building give all elements of W_aux_prim_e. W_aux_dp_e is their sum. A network may supply several buildings (p. 1074): list the networks of all of them, and give each building only its own elements.
   The page adds up the networks of each group. Here every network of a group is an element of its own. If a group has several on this shared network, add their shares, or pass them to the next component one by one.
   In a formula, 0 times a quantity, such as 0 * Q_2nd_total, is simply 0. It only carries the unit.
   All lengths are entered, but for a network that also warms a tank in each home (sheet 16.17), tanks-in-homes-on-a-mixed-network calculates them. The sheet has no default for them, nor for U_prim_e and P_circ_e.

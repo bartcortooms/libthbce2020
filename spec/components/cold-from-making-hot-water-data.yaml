@@ -11,6 +11,7 @@ summary: >
 how_often: { is: once, because: Ours. Nothing in it changes during the year }
 how_to_use: >
   Run it once for the machine. cold-from-making-hot-water then takes the ratio in every hour.
+  The sheet is only for buildings whose main use is flats, a home for young workers, student housing, a health establishment with beds, or the night part of a hotel (p. 1577). The machine warms a hot water tank of its own, and never makes heat for the rooms and hot water at once, so the two share the hour.
   The rest of the machine is entered as two ordinary ones (pp. 1582 to 1584): a cooler from outdoor air to water, and a heat pump from outdoor air to water that heats the rooms and a tank for hot water.
   For the cooler run cooling-machine-performance-table with cooling-water. The page has three rows, at 9.5, 15 and 20.5 °C, and three columns, at 15, 25 and 35 °C. Only the EER at 9.5 and 35 °C counts as certified (COR 1), the other eight as justified (COR 2), so 0.9 of them count (Eq. 1238, p. 763). Enter on-off as the kind of compressor in heat-pump-part-load-data, and none for the limits of use in heat-pump-in-an-hour. See the reading limits-of-the-cooler.
   The power at rest is entered, or default is taken, which is 1 % for cooling (p. 808). Page 1583 numbers its status as p. 808 does, with 2 for the default. Page 1579 has other numbers.

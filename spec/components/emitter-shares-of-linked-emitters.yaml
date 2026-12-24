@@ -17,8 +17,9 @@ how_to_use: >
   There, variations says what to enter for the variation in space and in time. With second, give both emitters the inputs for the variations of the second, with first those of the first, and with own each its own. Their other inputs, such as the convection and the loss behind them, stay their own.
 
   The three ways are these (pp. 536 to 539). base-and-backup: the first system always gives less than is needed, because its setpoint is lower, and the second is always used to reach the setpoint. backup-for-cold-weather: the first gives everything in mild weather, and the second helps when its power falls short.
-  alternating: the two never run at the same time. The first heats in cold weather and the second in mild weather, and the outdoor temperature decides. The shares are for the year, and the method uses them in every hour. The text has none for three systems in the same rooms.
+  alternating: the two never run at the same time. The first heats in cold weather and the second in mild weather, and the outdoor temperature decides. This is not the way in which heaters take turns by the load, in heater-that-takes-turns (p. 539). The shares are for the year, and the method uses them in every hour. The text has none for three systems in the same rooms.
 
+  A towel radiator with water and an electric element is two emitters, one for each energy (p. 538). It is one of the examples of backup-for-cold-weather. List it apart from the other emitters, also if the same heater warms their water.
   It does not cover air units without ducts in houses, nor wood or gas stoves in houses (p. 536). In a flat it holds for an air unit without ducts that shares its rooms with another heater: see the reading air-unit-without-ducts, and emitter-shares-with-an-air-unit and emitter-shares-with-a-stove. We found no such rule in the 2012 method.
 
 constants:
@@ -201,7 +202,7 @@ readings:
     because: Both columns are equally near. The lower one does not credit the first system with more power than it has. This reason is ours.
     status: Ours. No official answer known.
   more-power-than-the-table:
-    kind: gap
+    kind: wording
     question: Which shares hold if the first system has more than 0.9 of the power needed, or even more than all of it?
     where: Tables on pp. 540 and 541, with the definition on p. 536
     options:
@@ -213,7 +214,7 @@ readings:
     chosen: highest-column
     because: >
       Page 541 asks for the nearest column and forbids to extrapolate. Neither page gives an upper limit, while both give a lower one. Against it, p. 536 says that a base system always gives less than is needed. But it explains this by a lower setpoint, not by a lack of power.
-    status: No official answer known.
+    status: 'Page 541 settles it: the nearest column, without extrapolation.'
   too-little-power:
     kind: gap
     question: Which shares hold if the first system has less than 0.3 of the power needed, or less than 0.5 for backup-for-cold-weather?
@@ -247,7 +248,7 @@ readings:
     because: Figure 91 draws emitter 1 between the design temperature and the point of change, and emitter 2 above it. In the example on p. 539 the first would then be the boiler and the second the heat pump.
     status: Settled by Figure 91.
   one-heat-source:
-    kind: gap
+    kind: wording
     question: Do the shares for help in cold weather also hold if both systems get their heat from the same generation?
     where: p. 537, §8.2.6.1.2
     options:
@@ -259,7 +260,7 @@ readings:
         in: caller
     chosen: not-then
     because: The page says that the method already handles generators of one generation (sheet 8.17), and gives the shares for different sources or generators. This component cannot see it, so the caller must check.
-    status: The text supports the choice.
+    status: 'Page 537 settles it.'
   shares-for-cooling:
     kind: gap
     question: Do the shares also hold for cooling?

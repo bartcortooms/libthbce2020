@@ -1,0 +1,139 @@
+id: waste-water-heat-pump-pump
+title: Electricity of the pump that brings waste water to a heat pump
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: '16.13.6.3 (p. 1639), Eqs. 3088 (p. 1644) and 3098 (p. 1645)'
+  sheet: 16.13 C_GEN_PAC_sur_eaux_grises
+summary: >
+  A pump brings the waste water to the heat pump. It works when the machine works and stands still when it does not. This component gives its electricity in one hour.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per hour, after heat-pump-in-an-hour, for the systems ERS and Facteur 7. generation-totals adds W_aux_am_gnr to the electricity of the machine (Eqs. 1054 and 1055, p. 687). It takes the place of heat-pump-source-pumps, which is for water from the ground.
+  Enter only power that the tests of the machine leave out: see the reading power-in-the-tests.
+  The machine makes hot water only, so in generation-totals its part_aux_ecs is 1, and the other two parts are 0.
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: length of a time step }
+
+inputs:
+  P_pompe: { unit: W, meaning: 'electric power of the pumps that bring the waste water to the machine, printed Ppompe (p. 1636). See the reading pumps-of-all-machines' }
+  tau_charge: { unit: '1', from: heat-pump-in-an-hour, run: hot-water, meaning: 'load of the machine in this hour, above 0 if it works. See the reading when-the-machine-works' }
+
+equations:
+  C_pompe: { unit: W, eq: '3088, 3098', page: '1644, 1645', is: P_pompe if tau_charge > 0 else 0 * P_pompe, meaning: 'power of the pump, averaged over the hour. See the reading whole-hour' }
+  W_aux_am_gnr: { unit: Wh, basis: 'Page 1639: the electricity of the whole system is that of the compressor and of this pump. The name is that of p. 687', is: C_pompe * one_hour, meaning: 'electricity of the pump in this hour, for all machines together. See the reading counted-beside-the-machine' }
+
+outputs: [C_pompe, W_aux_am_gnr]
+
+readings:
+  counted-beside-the-machine:
+    kind: contradiction
+    question: Does the electricity of the pump count in the consumption for hot water?
+    where: 'Page 1639, against Eq. 3097, p. 1645'
+    options:
+      added:
+        says: 'Yes, beside that of the machine.'
+      left-out:
+        says: 'No. The consumption is the heat divided by the COP, as printed, and the pump is a result that nothing uses.'
+        sets:
+          W_aux_am_gnr: 0 * C_pompe * one_hour
+    chosen: added
+    because: 'Page 1639 says that the electricity of the system is that of the compressor and that of the pump, and Eqs. 3088 and 3098 calculate it in every hour (reason A). Eq. 3097 divides by the COP of full load only, before the part load, which p. 1645 leaves to section 8.23. There the pumps of the source are no part of the machine either, and are added afterwards (p. 687). Two judges who saw only the pages chose this apart from each other, 68 and 70 % sure.'
+    status: The sentence on p. 1639 settles it. No official correction known.
+  whole-hour:
+    kind: gap
+    question: What does the pump use in an hour in which the machine works at part load?
+    where: 'Eq. 3088, p. 1644, with p. 1645'
+    options:
+      whole-hour:
+        says: 'Its full power for the whole hour, however small the load.'
+      with-the-load:
+        says: 'Its power times the load of the machine.'
+        sets:
+          C_pompe: P_pompe * tau_charge
+      as-a-pump-with-variable-speed:
+        says: 'Its power times the load, but at least 0.3 of it, as the second line of Eq. 1445 (p. 927).'
+        sets:
+          C_pompe: P_pompe * max(tau_charge, 0.3) if tau_charge > 0 else 0 * P_pompe
+    chosen: whole-hour
+    because: 'Eqs. 3088 and 3098 know only a machine that works and one that does not. For a pump on demand that switches on and off Eq. 1445 (p. 927) counts the whole hour too, and this sheet does not ask whether the speed is variable. Against it, Eq. 3088 stands under full load, and p. 1645 sends the part load to section 8.23 without a word about this pump. Two judges who saw only the pages chose this, 70 and 77 % sure.'
+    status: No official answer known.
+  power-in-the-tests:
+    kind: gap
+    question: Is a part of the power of the pump already in the power of the machine from its tests?
+    where: 'Ppompe, p. 1636, with pp. 758 and 913'
+    options:
+      only-the-rest:
+        says: 'It can be. Enter only what the tests leave out.'
+      all-of-it:
+        says: 'Enter all the power of the pump, whatever the tests contain.'
+        effect: elsewhere
+        in: caller
+    chosen: only-the-rest
+    because: 'Page 758 says that a tested power contains all or a part of the auxiliaries that move the water. For machines from water to water it is the part for the exchanger of the machine (p. 913). Counted once more, it would be there twice. Section 16.13 does not repeat this.'
+    status: No official answer known. The input decides, so no formula changes.
+  when-the-machine-works:
+    kind: wording
+    question: What says that the machine works?
+    where: 'Page 1641: if Vc is not 0, with pp. 1652 and 1658'
+    options:
+      it-gives-heat:
+        says: 'It gives heat in this hour.'
+      heat-is-asked:
+        says: 'Heat is asked of it: Vc is the volume that is needed to fill the tank (p. 1652). The pump then also runs in an hour in which a limit stops the machine. Pass 1 as tau_charge in such an hour.'
+        effect: elsewhere
+        in: caller
+    chosen: it-gives-heat
+    because: 'Page 1658 describes Vc as the water that the machine puts into the tank, and Eq. 3129 (p. 1661) makes it from the heat that the machine gives. So it is 0 if the machine gives nothing. The system ERS has no such tank and no Vc. Page 1652 has the other description. Two judges who saw only the pages chose this for both systems, 77 and 80 % sure.'
+    status: No official answer known.
+  pumps-of-all-machines:
+    kind: gap
+    question: Is the power that of the pumps of one machine or of all?
+    where: 'Ppompe, p. 1636, with Rdim, p. 1634'
+    options:
+      of-all:
+        says: 'Of all. Enter the sum.'
+      of-one:
+        says: 'Of one machine. Enter it times their number.'
+        effect: elsewhere
+        in: caller
+    chosen: of-all
+    because: 'Page 1636 speaks of the power of the pumps, in the plural, that bring waste water to the heat pump. No formula multiplies it by the number of machines. Section 8.26 does the same with the pumps of the source (p. 915 and Eq. 1445, p. 927). Against it, p. 1634 says that the steps are those of one machine. Two judges who saw only the pages chose this, 63 and 66 % sure.'
+    status: No official answer known. No effect with one machine. The input decides, so no formula changes.
+  pump-of-the-system-ers:
+    kind: gap
+    question: Has the system ERS such a pump?
+    where: 'Page 1606, with Ppompe, pp. 1636 and 1639'
+    options:
+      entered:
+        says: 'Yes. Enter the power of the pumps between vat, buffer tank and machine.'
+      none:
+        says: 'No. Enter 0.'
+        effect: elsewhere
+        in: caller
+    chosen: entered
+    because: 'Section 16.13.6 and its input Ppompe are for both systems, and no line leaves ERS out. In this system too, water from the vat must be pumped to the machine, by way of the buffer tank. The vat also warms the buffer tank in hours in which the machine stands still, and no line gives the pumps electricity then. Against it, the parts of the system Facteur 7 on p. 1606 name a pump that brings the waste water, and those of ERS do not. Two judges who saw only the pages chose this apart from each other, 60 and 62 % sure.'
+    status: No official answer known. The input decides, so no formula changes.
+
+domain:
+  - { require: P_pompe >= 0, because: 'the lower bound is 0 (p. 1636)' }
+  - { require: tau_charge >= 0 and tau_charge <= 1, because: 'a load lies between 0 and 1 (p. 1637)' }
+
+properties:
+  - name: the pump stands still with the machine
+    when: tau_charge == 0
+    zero: W_aux_am_gnr
+  - name: it runs a whole hour when the machine works
+    when: tau_charge > 0
+    zero: W_aux_am_gnr - P_pompe * one_hour
+  - name: twice the power, twice the electricity
+    scale: { by: '2', of: [P_pompe], grows: [C_pompe, W_aux_am_gnr] }
+  - name: more load never needs less electricity
+    rises: { by: '0.1', of: [tau_charge] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only

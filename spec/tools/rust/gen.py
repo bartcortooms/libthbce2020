@@ -1,5 +1,6 @@
 """Turns the components of the specification into Rust: gen.py SPEC OUT
 
+OUT/parts/NN has the modules of one library, OUT/all.rs the list of all components. run.sh compiles them.
 Written from FORMAT.md alone: it knows no component by name. Every reading can be chosen when the program runs (struct Options).
 Below each run() stands the same component for a caller that knows only names, with every field that says where an input comes from.
 """
@@ -7,6 +8,7 @@ import ast
 import json
 import re
 import sys
+import zlib
 from fractions import Fraction
 from pathlib import Path
 
@@ -19,6 +21,11 @@ REDUCE = {'sum_over', 'max_over', 'min_over', 'count'}
 ONE = {'sin': 'sin', 'cos': 'cos', 'tan': 'tan', 'atan': 'atan', 'floor': 'floor', 'abs': 'abs'}   # total on finite numbers
 PART = {'sqrt', 'log', 'exp', 'asin', 'acos'}                                                    # can fail: helper with ?
 OPS = {ast.Lt: '<', ast.LtE: '<=', ast.Gt: '>', ast.GtE: '>=', ast.Eq: '==', ast.NotEq: '!='}
+
+
+# So many libraries, of about ten components each. The name alone decides the library: a new component moves no other.
+# rustc keeps a whole library in memory, so a larger specification needs more of them and not a larger machine
+PARTS = 32
 
 
 class Untranslatable(Exception):
@@ -364,7 +371,7 @@ class Gen:
         return text
 
     def module(self):
-        out = [f'//! {self.id} {self.d["version"]}: {self.d["title"]}', 'use crate::support::*;', '']
+        out = [f'//! {self.id}', 'use support::*;', '']          # no version or title: a change of those compiles nothing
         for root, name in self.enum.items():
             words = self.words[root]
             out += ['#[derive(Clone, Copy, PartialEq, Debug)]', f'pub enum {name} {{ {", ".join(map(variant, words))} }}',
@@ -487,6 +494,14 @@ class Gen:
                 if set(serves) - set(links):
                     raise Untranslatable(f'{n}: serves names {set(serves) - set(links)}, which is no source')
                 serves = [serves.get(l, []) for l in links]
+                if names := item.get('names'):
+                    # a run here that takes a run with another name is a source of its own, for that run alone
+                    parts = []
+                    for l, r, m, s in zip(links, runs, more, serves):
+                        here = [n for n in s or self.d.get('runs') or ('heating', 'cooling', 'hot-water') if r == 'same' and n in names]
+                        rest = [n for n in s or self.d.get('runs') or ('heating', 'cooling', 'hot-water') if n not in here]
+                        parts += [(l, names[n], m, [n]) for n in here] + ([(l, r, m, rest if here else s)] if rest or not here else [])
+                    links, runs, more, serves = map(list, zip(*parts))
                 only = item.get('only_with') or {}
                 only = {k if '.' in k else f'{k}.{n}': v for k, v in only.items()} if isinstance(only, dict) else {l: only for l in links}
                 if set(only) - set(links):
@@ -498,7 +513,8 @@ class Gen:
                 # one word for all sources, or one for each: that whose index is what the source is given for
                 collect = item.get('collect') or {'': ''}
                 how, what = ('sum', collect['sum']) if 'sum' in collect else next(iter(collect.items()))
-                own = {} if len(collect) == 1 else {l: [w for w, index in collect.items() if index == self.per_of(l)] for l in links}
+                what = ' '.join(what) if isinstance(what, list) else what
+                own = {} if len(collect) == 1 else {l: [w for w, index in collect.items() if self.per_of(l) in (index if isinstance(index, list) else [index])] for l in links}
                 if any(w not in ([how], ['each'], []) for w in own.values()):
                     raise Untranslatable(f'{n}: collect joins its sources in ways that cannot stand together')
                 apart = [l.split('.')[0] for l, w in own.items() if w == ['each']]
@@ -513,7 +529,7 @@ class Gen:
             r = f'r.{ident(n)}'
             results.append(f'Val::{kind}(' + {'Ws': f'{r}.iter().map(|x| x.text()).collect()', 'W': f'{r}.text()'}.get(kind, r) + ')')
         others = [(r, o) for r, v in self.readings.items() for o, x in v['options'].items() if o != v['chosen'] and x.get('effect', 'as-printed') == 'as-printed']
-        return ['use crate::links::{Component, Input, Val};', 'fn choose(o: &mut Options, reading: &str, option: &str) -> bool {', '    match (reading, option) {',
+        return ['fn choose(o: &mut Options, reading: &str, option: &str) -> bool {', '    match (reading, option) {',
                 *(f'        ({q(r)}, {q(w)}) => o.{idr(r)} = R_{idr(r)}::{variant(w)},' for r, v in self.readings.items() for w in v['options']), '        _ => return false,', '    }', '    true', '}',
                 'fn call(v: &[Val], options: &[(&str, &str)]) -> Result<Vec<Val>, Refusal> {', '    let mut o = Options::default();',
                 '    for (reading, option) in options { if !choose(&mut o, reading, option) { return Err(Refusal::Domain("no such option")); } }',
@@ -528,20 +544,24 @@ def idr(reading):
 
 def main():
     spec, out = Path(sys.argv[1]), Path(sys.argv[2])
-    out.mkdir(parents=True, exist_ok=True)
     names = sorted(p.stem for p in (spec / 'components').glob('*.yaml'))
     parts = {n: yaml.load((spec / 'components' / f'{n}.yaml').read_text(encoding='utf8'), Loader=getattr(yaml, 'CBaseLoader', yaml.BaseLoader)) for n in names}
 
     def per(link):
         of, item = link.split('.')
         return next((part[item].get('per', '') for part in (parts[of].get(k) or {} for k in ('equations', 'state', 'inputs')) if item in part), '')
+    library = {n: f'{zlib.crc32(n.encode()) % PARTS:02}' for n in names}
     for name in names:
+        folder = out / 'parts' / library[name]
+        folder.mkdir(parents=True, exist_ok=True)
         try:
-            (out / f'{name.replace("-", "_")}.rs').write_text(Gen(parts[name], per).module())
+            (folder / f'{name.replace("-", "_")}.rs').write_text(Gen(parts[name], per).module())
         except (Untranslatable, SyntaxError, KeyError) as error:
             sys.exit(f'{name}: not translated: {type(error).__name__} {error}')
-    modules = [n.replace('-', '_') for n in names]
-    (out / 'all.rs').write_text(''.join(f'pub mod {m};\n' for m in modules) + 'pub static ALL: &[&crate::links::Component] = &[' + ', '.join(f'&{m}::COMPONENT' for m in modules) + '];\n')
+    for one in sorted(set(library.values())):
+        (out / 'parts' / one / 'lib.rs').write_text('#![allow(non_snake_case, non_camel_case_types, non_upper_case_globals, unused, clippy::all)]\n'
+                                                    + ''.join(f'pub mod {n.replace("-", "_")};\n' for n in names if library[n] == one))
+    (out / 'all.rs').write_text('pub static ALL: &[&support::Component] = &[' + ', '.join(f'&part_{library[n]}::{n.replace("-", "_")}::COMPONENT' for n in names) + '];\n')
     print(len(names), 'components')
 
 

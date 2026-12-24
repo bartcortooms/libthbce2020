@@ -1,0 +1,319 @@
+building: boiler-with-one-tank-for-both-services
+home: element
+rooms: [building]
+runs:
+  building: {temperatures-of-the-heating-pipes: all, demand-of-a-group-on-the-generators: all, own-electricity-of-a-building: all, cep-of-a-building: all, cooling-lump-sum: all}
+order:
+  once: [setpoint-of-a-tank@tank, passes-of-a-tank@tank, boiler-performance@boiler]
+  midnight: [season-of-a-generation@building, running-season-of-a-group@building]
+  hour:
+    - extract-fan@building
+    - temperatures-of-the-heating-pipes@building
+    - losses-of-the-heating-pipes@building
+    - pipes-between-groups@building
+    - demand-of-a-group-on-the-generators@building
+    - hot-water-needs@building
+    - hot-water-pipes-of-a-group@building
+    - hot-water-pipes-between-groups@building
+    - generation-control@generation/heating
+    - generation-control@generation/hot-water
+    - temperature-of-a-generation@generation
+    - air-around-the-generation@building
+    - tank-losses@tank
+    - heating-water-at-a-tank@tank
+    - heat-of-several-heaters@generation/heating
+    - tank-draw@tank/draw-1
+    - tank-zones@tank/draw-1
+    - tank-draw@tank/draw-2
+    - tank-zones@tank/draw-2
+    - tank-draw@tank/draw-3
+    - tank-zones@tank/draw-3
+    - tank-draw@tank/draw-4
+    - tank-zones@tank/draw-4
+    - tank-draw@tank/rooms-1
+    - tank-zones@tank/rooms-1
+    - tank-draw@tank/rooms-2
+    - tank-zones@tank/rooms-2
+    - tank-draw@tank/rooms-3
+    - tank-zones@tank/rooms-3
+    - tank-draw@tank/rooms-4
+    - tank-zones@tank/rooms-4
+    - tank-thermostat@tank
+    - tank-temperature-at-the-exchanger@boiler/base
+    - exchanger-of-a-tank-heater@boiler/base
+    - combustion-boiler@boiler
+    - tank-zones@tank/heating
+    - tank-totals@tank
+    - heat-of-several-heaters@generation/heating
+    - generation-totals@generation
+    - recovered-losses@generation
+    - electricity-of-appliances@building
+    - energy-use-of-a-zone-or-building@building
+    - own-electricity-of-a-building@building
+  end: [cooling-lump-sum@building, cep-of-a-building@building, yearly-energy-of-a-generation@boiler/heater, yearly-efficiency-of-a-heater@boiler]
+given:
+  # each draw starts from what the draw before it left. The links hold for the first draw of each service
+  - { input: tank-draw@tank/draw-2|draw-3|draw-4|rooms-2|rooms-3|rooms-4.theta_b1_before, is: '[tank-zones@tank.theta_b1]' }
+  - { input: tank-draw@tank/draw-2|draw-3|draw-4|rooms-2|rooms-3|rooms-4.theta_b2_before, is: '[tank-zones@tank.theta_b2]' }
+  - { input: tank-draw@tank/draw-2|draw-3|draw-4|rooms-2|rooms-3|rooms-4.theta_b3_before, is: '[tank-zones@tank.theta_b3]' }
+  - { input: tank-draw@tank/draw-2|draw-3|draw-4|rooms-2|rooms-3|rooms-4.theta_b4_before, is: '[tank-zones@tank.theta_b4]' }
+  - { input: [tank-draw@tank/draw-1|rooms-1.Q_report_before, tank-draw@tank/draw-1|rooms-1.V_p_before], is: 0 }      # nothing was drawn for this service in this hour
+  # the only heater in an hour of a restart (how_to_use of heat-of-several-heaters). A first pass tells whether it counts
+  - { input: [heat-of-several-heaters@generation/heating.Q_fou, heat-of-several-heaters@generation/heating.Q_cef_50, heat-of-several-heaters@generation/heating.Q_cef_engen], first_pass: [0] }
+  - { input: tank-draw@tank/rooms-1|rooms-2|rooms-3|rooms-4.Q_req_CH, is: '0 if [heat-of-several-heaters@generation/heating.hors_compte][0] == 1 else [generation-control@generation/heating.Q_req]' }
+  - { input: tank-totals@tank.Q_req_CH, is: '0 if [heat-of-several-heaters@generation/heating.hors_compte][0] == 1 else [generation-control@generation/heating.Q_req]' }
+  # the words of poste and energie in data stand in this order
+  - input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr
+    is: 'all_of([generation-totals@generation.Q_cef_gen_1_50], [generation-totals@generation.Q_cef_gen_3_50], [heat-of-several-heaters@generation/heating.Q_cef_engen_compte], [tank-totals@tank.Q_cef_3_engen])'
+  # all eight uses, also the cooling that this generation does not have: the place in the list says which use it is
+  - input: own-electricity-of-a-building@building.W_elec_cons
+    is: 'all_of([energy-use-of-a-zone-or-building@building.W_elec_cons_ch], [energy-use-of-a-zone-or-building@building.W_elec_cons_fr], [energy-use-of-a-zone-or-building@building.W_elec_cons_ecs], [energy-use-of-a-zone-or-building@building.W_elec_cons_ecl], [energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent], [energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist], [energy-use-of-a-zone-or-building@building.W_elec_cons_depl], [electricity-of-appliances@building.W_cef_mobilier])'
+  # sums over the year, one amount for each word of poste and energie
+  - input: cep-of-a-building@building.Q_imp
+    is: "all_of(year('own-electricity-of-a-building@building.W_elec_IMP'), year('energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz'), year('energy-use-of-a-zone-or-building@building.Q_cef_ecs_gaz'))"
+  - input: yearly-energy-of-a-generation@boiler/heater.Q_cef
+    is: "all_of(year('combustion-boiler@boiler.Q_cef_1_engen'), year('combustion-boiler@boiler.Q_cef_3_engen'), year('combustion-boiler@boiler.Q_cef_1_50'), year('combustion-boiler@boiler.Q_cef_3_50'))"
+  - { input: yearly-efficiency-of-a-heater@boiler.W_aux, is: "hours('combustion-boiler@boiler.W_aux_pro')" }
+hours:      # the three hours of the .json file: the first after hour `after` in which `first_with` holds, neither at 9 h nor at the start of a day
+  heating: { after: 200, first_with: '[tank-draw@tank/draw-1.V_p] > 0 and [tank-draw@tank/rooms-1.V_p] > 0 and [combustion-boiler@boiler.Q_fou_ecs] > 0 and [heat-of-several-heaters@generation/heating.hors_compte][0] == 0' }
+  restart: { after: 200, first_with: '[heat-of-several-heaters@generation/heating.hors_compte][0] == 1 and [generation-control@generation/heating.Q_req] > 0' }
+  summer: { after: 4400, first_with: '[tank-draw@tank/draw-1.V_p] > 0 and [combustion-boiler@boiler.Q_fou_ecs] > 0 and [season-of-the-day@building.Aut_ch_pro] == 0' }
+checks:
+  - { name: 'heating season', rule: hours at 1, of: [season-of-the-day@building.Aut_ch_pro] }
+  - { name: 'heating asked of the tank, kWh', rule: kWh, of: [generation-control@generation/heating.Q_req_tot_sr] }
+  - { name: 'heating given by the tank, kWh', rule: kWh, of: [tank-totals@tank.Q_fou_CH] }
+  - { name: 'hours of a restart that do not count', rule: hours at 1, of: [heat-of-several-heaters@generation/heating.hors_compte] }
+  - { name: 'hours with water drawn for the rooms', rule: hours above 0, of: [tank-draw@tank/rooms-1.V_p] }
+  - { name: 'hot water asked of the tank, kWh', rule: kWh, of: [generation-control@generation/hot-water.Q_req_tot_sr] }
+  - { name: 'hot water given by the tank, kWh', rule: kWh, of: [tank-totals@tank.Q_fou_ECS] }
+  - { name: 'hours with hot water missing', rule: hours above 0, of: [tank-totals@tank.Q_rest_ECS] }
+  - { name: 'losses of the tank, kWh', rule: kWh, of: [tank-losses@tank.phi_pertes] }
+  - { name: 'hours in which the boiler gives heat', rule: hours above 0, of: [combustion-boiler@boiler.Q_fou_ecs] }
+  - { name: 'heat of the boiler, kWh', rule: kWh, of: [combustion-boiler@boiler.Q_fou_ecs] }
+  - { name: 'gas of the boiler, kWh', rule: kWh, of: [combustion-boiler@boiler.Q_cef_1_engen, combustion-boiler@boiler.Q_cef_3_engen] }
+  - { name: 'gas of the home, kWh', rule: kWh, of: [energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ecs_gaz] }
+data:
+  - at: building
+    component: season-of-a-generation
+    source: "one generation serves the one group, for heating only and without cooling (Table 90, p. 552)"
+    values: { id_desservi_ch: [1], id_desservi_fr: [0] }
+  - at: building
+    component: running-season-of-a-group
+    source: "one generation serves the one group, for heating only and without cooling (Table 90, p. 552)"
+    values: { id_desservi_ch: [1], id_desservi_fr: [0], id_raccord_reseau: [0] }
+  - at: generation
+    component: recovered-losses
+    source: "one generation, so all of its losses go to the one group"
+    values: { Rat_surf_gen: [1] }
+  - at: building
+    component: hot-water-pipes-between-groups
+    source: "a single home has no shared pipes (Table 280, p. 1075). The rest then has no effect"
+    values: { Type_reseau: none, b_therm: 1, U_prim_e: 0, L_vc_prim_bcl_e: 0, L_hvc_prim_bcl_e: 0, L_vc_prim_trac_e: 0, L_hvc_prim_trac_e: 0, Is_rechauf_bcl_e: 0, Type_gest_circ_e: 0, P_circ_e: 0, depart_ballon: 0 }
+  - at: building
+    component: hot-water-pipes-between-groups
+    source: "as in hot-water-pipes-of-a-group of the known home"
+    values: { theta_2nd_e: 53 }
+  - at: building
+    component: air-around-the-generation
+    source: "the boiler and the tank stand inside the home (Table 110, p. 658). b_therm then has no effect"
+    values: { collecteurs_partages: 'no', position: inside, b_therm: 1 }
+  - at: generation/heating
+    component: generation-control
+    source: "the word of the run (Eq. 1025, p. 676)"
+    values: { id_fonction: heating }
+  - at: generation/hot-water
+    component: generation-control
+    source: "the word of the run (Eq. 1019, p. 674)"
+    values: { id_fonction: hot-water }
+  - at: generation
+    component: generation-control
+    source: "nothing cools (p. 676)"
+    values: { i_a_refroidi: 0 }
+  - at: generation
+    component: temperature-of-a-generation
+    source: "radiators with water. The boiler follows the network (Table 110, p. 658). The two constant temperatures then have no effect"
+    values: { id_type: water, id_gestion_ch: as-the-networks, theta_wm_ch: 50, theta_wm_ecs: 55 }
+  - at: generation/heating
+    component: heat-of-several-heaters
+    source: "a generation with a tank is a cascade (pp. 667 and 673), here of one heater"
+    values: { id_fonction: heating, id_type_priorite: cascade, id_priorite: [1] }
+  - at: generation
+    component: generation-totals
+    source: "nothing cools, and a boiler has no fans or pumps at a source (p. 687)"
+    values: { Q_cef_2_50: [0], W_aux_am_gnr: [0], part_aux_ch: [0], part_aux_ecs: [0], part_aux_fr: [0] }
+  - at: generation
+    component: generation-totals
+    source: "hot water comes from a tank, whose rest does not count: the reading rest-of-a-tank"
+    values: { Q_rep_ecs: 0 }
+  - at: building
+    component: energy-use-of-a-zone-or-building
+    source: "the four amounts of Q_cef_gen_gr in the order of its rule: electricity for heating and for hot water, then gas for heating and for hot water. No cooling, so no other amount"
+    values: { poste: [ch, ecs, ch, ecs], energie: [elec, elec, gaz, gaz] }
+  - at: building
+    component: cep-of-a-building
+    source: "the amounts of Q_imp: the eight of W_elec_IMP, in the order of its links, then the gas for heating and for hot water"
+    values: { poste: [ch, fr, ecs, ecl, auxvent, auxdist, deplacement, mobilier, ch, ecs], energie: [elec, elec, elec, elec, elec, elec, elec, elec, gaz, gaz] }
+  - at: tank
+    component: setpoint-of-a-tank
+    source: "the tank serves both uses (Table 290, p. 1153)"
+    values: { id_fou_sto: both }
+  - at: tank
+    component: setpoint-of-a-tank
+    source: "invented: 60 °C, usual for a tank with a boiler"
+    values: { theta_c_saisi: 60 }
+  - at: tank
+    component: setpoint-of-a-tank
+    source: "without shared pipes, 53 (its meaning)"
+    values: { theta_max_ecs: 53 }
+  - at: tank
+    component: setpoint-of-a-tank
+    source: "theta_dep_dim_ch of pipes-between-groups of the known home"
+    values: { theta_max_ch: 50 }
+  - at: tank
+    component: passes-of-a-tank
+    source: "one tank with one heater (Table 291, p. 1155). The other two then have no effect"
+    values: { type_prod_stockage: base-only, V_tot_secondaire: 0, f_aux: 0.5 }
+  - at: tank
+    component: passes-of-a-tank
+    source: "the tank of tank-losses"
+    values: { V_tot: 300 }
+  - at: tank
+    component: tank-losses
+    source: "invented: 300 L, usual for a tank that serves both, with good insulation"
+    values: { V_tot: 300, Statut_UA: certified, UA_S: 1.9 }
+  - at: tank
+    component: tank-losses
+    source: "no electric element and no sun (Table 283, p. 1092)"
+    values: { position: other-tank }
+  - at: tank/draw-1|rooms-1
+    component: tank-draw
+    source: "the first draw for this service. Nothing was drawn before it in this hour (p. 1159)"
+    values: { passage: first }
+  - at: tank/draw-2|draw-3|draw-4|rooms-2|rooms-3|rooms-4
+    component: tank-draw
+    source: "the draws after the first (p. 1159)"
+    values: { passage: later }
+  - at: tank/draw-1|draw-2|draw-3|draw-4
+    component: tank-draw
+    source: "a draw for hot water, the first step (p. 1159). What concerns the rooms has no effect"
+    values: { service: hot-water, Q_req_CH: 0 }
+  - at: tank/rooms-1|rooms-2|rooms-3|rooms-4
+    component: tank-draw
+    source: "a draw for the rooms, the second step (p. 1160). What concerns the hot water has no effect"
+    values: { service: heating, Q_req_ECS: 0, Q_report_hour_1: 0 }
+  - at: tank
+    component: tank-draw
+    source: "one tank"
+    values: { Nb_assembl: 1 }
+  - at: tank
+    component: tank-draw
+    source: "invented: the water for the radiators leaves zone 3, below the hot water"
+    values: { z_p_ch: 3 }
+  - at: tank/draw-1|draw-2|draw-3|draw-4
+    component: tank-zones
+    source: "a draw for hot water"
+    values: { service: hot-water }
+  - at: tank/rooms-1|rooms-2|rooms-3|rooms-4
+    component: tank-zones
+    source: "a draw for the rooms"
+    values: { service: heating }
+  - at: tank/draw-1|draw-2|draw-3|draw-4|rooms-1|rooms-2|rooms-3|rooms-4
+    component: tank-zones
+    source: "no heat is added and no losses count while water is drawn (pp. 1104, 1159 and 1160)"
+    values: { Q_inj_1: 0, phi_pertes_1: 0, phi_pertes_2: 0, phi_pertes_3: 0, phi_pertes_4: 0 }
+  - at: tank/heating
+    component: tank-zones
+    source: "no water is drawn in this run (Eq. 1786, p. 1097). service and theta_entrant then have no effect"
+    values: { service: hot-water, V_p: 0, theta_entrant: 10 }
+  - at: tank
+    component: tank-zones
+    source: "the boiler gives all its heat to zone 1, and there is no backup (p. 1161). z_ap then has no effect"
+    values: { Q_inj_2: 0, Q_inj_3: 0, Q_inj_4: 0, Q_inj_ap: 0, z_ap: 3 }
+  - at: tank
+    component: tank-zones
+    source: "invented: as in tank-draw, and the water of the radiators comes back at the bottom"
+    values: { z_p_ch: 3, z_inj_ch: 1 }
+  - at: tank
+    component: tank-zones
+    source: "invented: 90 °C, as in the known homes"
+    values: { theta_max: 90 }
+  - at: tank
+    component: tank-thermostat
+    source: "one heater, which may work at any hour, with the default hysteresis (Tables 284 and 291, pp. 1102 and 1155). dtheta_base then has no effect"
+    values: { type_prod_stockage: base-only, type_gest_base: permanent, Statut_dtheta: default, dtheta_base: 0 }
+  - at: tank
+    component: tank-thermostat
+    source: "invented: a sensor in the lower half, as in the known homes"
+    values: { z_reg_base: 2 }
+  - at: tank
+    component: tank-totals
+    source: "both uses, and gas (Table 290, p. 1153). One tank inside the home"
+    values: { id_fou_sto: both, id_engen: other, Nb_assembl: 1, Id_pos_gen: 1 }
+  - at: tank
+    component: tank-totals
+    source: "no exchanger beside the tank (pp. 1118 and 1138)"
+    values: { W_circ_prim: 0, W_circ_prim_ch: 0 }
+  - at: boiler
+    component: boiler-performance
+    source: "invented: a condensing gas boiler for the wall of a home, 24 kW, with the efficiencies of its certificate in percent on PCS"
+    values: { type_combustible: natural-gas, P_ngen: 24, P_int: 7.2, statut_R_pn: certified, R_pn_saisi: 88, statut_R_pint: certified, R_pint_saisi: 97.5 }
+  - at: boiler
+    component: boiler-performance
+    source: "the default values (pp. 700 and 701). What is entered then has no effect"
+    values: { statut_Q_po_30: default, Q_po_30_saisi: 0, statut_Wveille: default, Wveille_saisi: 0, statut_Waux_nom: default, Waux_nom_saisi: 0, statut_Waux_int: default, Waux_int_saisi: 0 }
+  - at: boiler
+    component: combustion-boiler
+    source: "the boiler only warms the tank, so it is one for hot water alone, also in winter: the reading service-that-the-heater-is-called-for of tank-thermostat"
+    values: { id_fougen: hot-water }
+  - at: boiler
+    component: combustion-boiler
+    source: "the boiler of boiler-performance: one, inside the home (Table 114, p. 695)"
+    values: { type_chaudiere: condensing, R_dim: 1, id_pos_gen: 1, P_ngen: 24, P_int: 7.2 }
+  - at: boiler
+    component: combustion-boiler
+    source: "invented: a fan in the path of the flue gas, as such boilers have (Table 121, p. 708)"
+    values: { id_pertes_parois: fan }
+  - at: boiler
+    component: combustion-boiler
+    source: "the tank asks for all its heat as hot water: the reading service-that-the-heater-is-called-for of tank-thermostat"
+    values: { Q_req_ch: 0 }
+  - at: boiler/base
+    component: tank-temperature-at-the-exchanger
+    source: "the main heater warms from zone 1 (Eq. 1947, p. 1156)"
+    values: { z_ech: 1 }
+  - at: boiler/base
+    component: tank-temperature-at-the-exchanger
+    source: "invented: an exchanger over the lower half of the tank"
+    values: { hrel_ech: 0.5 }
+  - at: boiler/base
+    component: exchanger-of-a-tank-heater
+    source: "an exchanger in the lower part (Table 281, p. 1088), with an unknown coefficient. UA_hx_saisi then has no effect"
+    values: { Type_Raccordement_Base: exchanger, origine_UA_hx: unknown, UA_hx_saisi: 0 }
+  - at: boiler/base
+    component: exchanger-of-a-tank-heater
+    source: "the nominal power of the one boiler in W (p. 1149), and the tank of tank-losses"
+    values: { P_max: 24000, R_dim: 1, V_tot: 300 }
+  - at: boiler
+    component: yearly-energy-of-a-generation
+    source: "the four amounts of Q_cef: gas for heating and for hot water, then electricity for the same two"
+    values: { poste: [ch, ecs, ch, ecs], energie: [gaz, gaz, elec, elec] }
+  - at: boiler
+    component: yearly-energy-of-a-generation
+    source: "no district network, so no effect"
+    values: { RatENR_rdch: 0 }
+  - at: boiler
+    component: yearly-efficiency-of-a-heater
+    source: "it does not cool (p. 956)"
+    values: { Q_fou_fr: 0 }
+  - at: generation
+    component: recovered-losses
+    source: "the home has none of this: no cooling, no fans of emitters, no shared pipes, no decentralised tank, no car park and no lift"
+    values: { phi_vent_loc_vc: 0, phi_th_BA_vc: 0, phi_dec_vc_sto: [], phi_dec_vc_gnr: [], Rat_surf_dp: [], phi_pertes_vc_dp: [], phi_aux_vc_dp: [], phi_pertes_vc_em: [], W_aux_vent_em: [] }
+  - at: building
+    component: energy-use-of-a-zone-or-building
+    source: "the home has none of this: no cooling, no fans of emitters, no shared pipes, no decentralised tank, no car park and no lift"
+    values: { W_vent_loc_tot: [0], W_abs_GA: [0], W_aux_dp: [], W_aux_dCTA: [], W_cef_ecl_park: [0], W_cef_ecl_parties_communes: [0], W_cef_vent_park: [0], W_cef_ascenseurs: [0], W_cef_escalators: [0] }
+  - at: building
+    component: cooling-lump-sum
+    source: "invented: the DH of the summer year of the known home, and not one calculated for this tank"
+    values: { DH: [485.0] }

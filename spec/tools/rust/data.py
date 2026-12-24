@@ -100,7 +100,7 @@ def write(spec, folder, run, house='base'):
     if other:
         files.append(other)
     words = {}      # what is true of the house, the generations and the heater: a later file replaces the list of a part
-    for file in files:
+    for file in [H, *files]:
         words |= {part: list_ for part, list_ in file.get('arrangements', {}).items() if part in ('house', 'generation', 'heating', 'second', 'hot-water', 'hot-water/base', heater, *own)}
     parts += [('*', {'arrangements': words.get('house', [])}), *((part, {'arrangements': words.get(part, [])}) for part in ('generation', 'heating', 'second', 'hot-water/base', *own)),
               ('hot-water', {'arrangements': words.get('hot-water', []) + words.get(heater, [])})]

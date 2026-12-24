@@ -25,6 +25,7 @@ def draw(rng):
         'montage': montage,
         'position': rng.choice(['2', '3', '4', '5', '6']),
         'P_Modul_R': pick(rng, 15, 90, 0), 'P_sou_base': pick(rng, 10, 30, 1), 'P_sou_pointe': pick(rng, 20, 60, 1),
+        'gaines_sou': rng.choice(['default', 'project']), 'A_cond_sou_projet': pick(rng, 0, 12, 1), 'Ratfuitevc_sou_projet': rng.choice(['0', '1', pick(rng, 0, 1, 2)]),
     }
 
 
@@ -33,6 +34,7 @@ HOUSE = {
     'poele': 'wood-with-thermostat', 'P_poele': '7', 'conduit': 'PGI', 'Tf_nom': '180', 'S_B': '35', 'S_hors': '0', 'SHab_Tot': '90',
     'partie': ['B', 'B', 'B'], 'SHab_Ch': ['12', '11.5', '11.5'], 'Pdep_Ch': ['0.45', '0.4', '0.35'], 'Rat_t_autre_B': '0.5', 'autre_en_B': 'yes',
     'montage': 'confort', 'position': '4', 'P_Modul_R': '40', 'P_sou_base': '14', 'P_sou_pointe': '32',
+    'gaines_sou': 'default', 'A_cond_sou_projet': '0', 'Ratfuitevc_sou_projet': '0',
 }
 BY_HAND = {**HOUSE, 'poele': 'wood-by-hand', 'Rat_t_autre_B': '0.75', 'conduit': 'TI', 'Tf_nom': '260'}
 LARGE = {**HOUSE, 'S_B': '40', 'S_hors': '30', 'SHab_Tot': '140', 'partie': ['B', 'B', 'C'], 'SHab_Ch': ['12', '14', '16'], 'Pdep_Ch': ['0.5', '0.5', '0.8']}
@@ -68,6 +70,11 @@ NAMED = {
     'share-above-one-in-both-parts': {**WARM, 'Pdep_Ch': ['0.2', '0.2', '0.2']},
     **{f'fan-at-setting-{n}': {**HOUSE, 'position': n} for n in '2356'},
     'alliance': {**HOUSE, 'montage': 'alliance'},
+    'alliance-with-ducts-of-the-project': {**HOUSE, 'montage': 'alliance', 'gaines_sou': 'project', 'A_cond_sou_projet': '7.5', 'Ratfuitevc_sou_projet': '0.8'},
+    'confort-with-ducts-of-the-project': {**HOUSE, 'gaines_sou': 'project', 'A_cond_sou_projet': '7.5', 'Ratfuitevc_sou_projet': '0.8'},
+    'refused-share-above-1': {**HOUSE, 'Ratfuitevc_sou_projet': '1.1'},
+    'refused-negative-share': {**HOUSE, 'Ratfuitevc_sou_projet': '-0.1'},
+    'refused-negative-duct-area': {**HOUSE, 'A_cond_sou_projet': '-1'},
     'refused-alliance-without-its-heater': {**HOUSE, 'montage': 'alliance', 'autre_en_B': 'no'},
     'alliance-normal-flow-needs-more': {**HOUSE, 'montage': 'alliance', 'P_sou_base': '40'},
     'sunwood': {**HOUSE, 'montage': 'sunwood'},

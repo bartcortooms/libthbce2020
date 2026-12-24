@@ -254,7 +254,7 @@ readings:
       Against it, both places speak of indicators of the envelope and not of the hourly calculation, and p. 21 speaks of any unheated space. No formula changes.
     status: No official answer known.
   resistance-instead:
-    kind: gap
+    kind: contradiction
     question: May the resistance Ru of an uninsulated attic or garage replace the factor?
     where: §4.3.1.1.1.4, pp. 239 and 240, with the note on p. 21
     options:
@@ -267,9 +267,11 @@ readings:
         effect: not-calculated
     chosen: factor
     because: >
-      Page 239 calls the resistance a simplified way for both kinds of space and refers to this section as the more detailed one. Page 21 calls it approximate. Annexe III (p. 124) asks for the factor. Never use both: the space would count twice. Page 239 adds that
-      Ru does not enter the intrinsic properties of the floor below an attic.
-    status: Both ways are official. The choice is the project's.
+      Page 239 calls the resistance a simplified way for both kinds of space and refers to this section as the more detailed one. Page 21 calls it
+      approximate. Annexe III (p. 124) asks for the factor. Never use both: the space would count twice. Page 239 adds that Ru does not enter the intrinsic
+      properties of the floor below an attic. Page 236 allows the resistance outright for an attic that is not in use, « sans passer par un calcul de b ».
+      This component holds the other way.
+    status: 'Both ways are official. The choice is the project’s.'
     doubt:
       level: medium
       sign: outvoted

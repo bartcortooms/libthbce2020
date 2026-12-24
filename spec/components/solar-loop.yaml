@@ -161,12 +161,15 @@ readings:
           phi_vc: 'marche * max(UA_ti * (theta_comp - theta_amb), 0 * P_np) * one_hour'
     chosen: only-while-running
     because: >
-      While the pump stands still, the tank gives nothing to the loop, the pump uses nothing and Q_sol is 0. As printed, a warm tank would still make the pipes warm the rooms all night, with heat that no other result has paid for. The section that gives the temperature is about a loop that runs, and
-      p. 1192 says that the losses of the loop are included in Q_sol. Against it, Eq. 1973 has no condition, and the page does not say what the loss is in a loop at rest. Pipes that are still warm after the pump has stopped do give some heat, which the chosen option leaves out.
+      While the pump stands still, the tank gives nothing to the loop, the pump uses nothing and Q_sol is 0. As printed, a warm tank would still make the
+      pipes warm the rooms all night, with heat that no other result has paid for. The section that gives the temperature is about a loop that runs, and p.
+      1192 says that the losses of the loop are included in Q_sol. Against it, Eq. 1973 has no condition, and the page does not say what the loss is in a
+      loop at rest. Pipes that are still warm after the pump has stopped do give some heat, which the chosen option leaves out. Page 1169 lists what stops
+      with the pump, the heat and the electricity, and does not name the losses.
     in_2012: Eq. 1509, p. 1002, has no condition either.
     status: No official answer known. The chosen option departs from the print. The energy balance is the reason, and not a sentence of the page.
   heat-from-a-warmer-room:
-    kind: gap
+    kind: contradiction
     question: Do the rooms lose the heat that a loop colder than the room takes from them?
     where: Eq. 1964, p. 1168, against Eq. 1973, p. 1170
     options:
@@ -180,7 +183,7 @@ readings:
     because: >
       The equation prints the lower limit, and the page calls the result losses. Against it, Eq. 1964 has no such limit: a cold loop gains heat from the room and brings it to the tank, and nothing takes it from the room. With a loop 10 K colder than the room and UA_ti of 2 W/K that is 20 Wh in an hour.
     in_2012: Eqs. 1501, p. 1000, and 1509, p. 1002, are the same.
-    status: No official answer known. The equation is clear.
+    status: 'Eq. 1973 says the chosen option. Eq. 1964 has no such limit, so heat appears from nowhere. No official answer known.'
   loop-that-cools-the-tank:
     kind: gap
     question: What happens if the pump runs although the loop would cool the tank?
@@ -285,7 +288,7 @@ readings:
     in_2012: Page 1001 has the same two rules, and Table 221, p. 997, the same five uses.
     status: No official answer known.
   second-order-loss-of-a-cold-loop:
-    kind: error
+    kind: wording
     question: What is the sign of the second-order loss when the loop is colder than the outdoor air?
     where: Eqs. 1963, 1964, 1966 and 1967, p. 1168
     options:
@@ -303,14 +306,12 @@ readings:
             - UA_te * (theta_b_moy_ech - theta_e) - UA_ti * (theta_b_moy_ech - theta_amb) + alpha_p * P_np) * one_hour
     chosen: as-printed
     because: >
-      Warmer air cannot cool the collectors, so the printed sign is wrong for a tank colder than the air. But four equations print it alike, and the effect is small. With a_2 = 0.015 and a loop 10 K colder than the air it is a loss of 1.5 W/m² in place of a gain of 1.5 W/m². The default collectors have no such loss.
+      Four equations print the square, and they agree with each other. The term alone is always a loss. But the first-order term keeps its sign and is much
+      larger: together they stay a gain from warmer air until the loop is a_1/a_2 colder, more than 200 K for usual collectors. So the print gives a
+      possible result. With a_1 = 4, a_2 = 0.015 and a loop 10 K colder than the air the collectors gain 38.5 W/m² in place of 41.5 W/m². The default
+      collectors have no such term.
     in_2012: Eqs. 1500, 1501, 1503 and 1504, p. 1000, are the same.
-    status: No official answer known.
-    doubt:
-      level: medium
-      sign: judged-again
-      would_choose: with-its-sign
-      against: 'The formulas on p. 1168 square the temperature difference, so warmer outdoor air would cool the solar collectors. That is physically impossible, and the first-order loss in the same formulas does change sign.'
+    status: 'The equations settle it as printed. No official answer known on whether it was meant.'
   which-temperature:
     kind: contradiction
     question: Which temperature does the first kind of control look at?
@@ -362,29 +363,32 @@ readings:
       would_choose: one
       against: 'Page 1169 sets this control value at 1 K for a loop that serves only homes, without an exception for solar water heaters that were tested as a whole.'
   conventional-values:
-    kind: gap
-    question: May the user enter other values than those in the column for conventional values?
-    where: Table 292, pp. 1165–1166
+    kind: contradiction
+    question: 'Are the conventional values fixed, or may the user enter others?'
+    where: 'Table 292, pp. 1165–1166, with p. 16 and § 2.2 of Annexe II'
     options:
       parameters-only:
         says: Yes for the exchanger, the heat of the pump and the least sunlight. No for the flow of heat in the loop, which the table lists among the constants.
-      all-fixed:
-        says: No. Pass 100 W/K for each m², 0.5 and 200 W/m².
         effect: elsewhere
         in: caller
+      all-fixed:
+        says: No. Pass 100 W/K for each m², 0.5 and 200 W/m².
       all-free:
         says: Yes for the flow of heat too. This component has no input for it.
         effect: not-calculated
-    chosen: parameters-only
+    chosen: 'all-fixed'
     because: >
-      The table has three of them among the parameters of the product, with limits, and the flow of heat among the constants. The sheet does not say what a conventional value means. Against it, the table gives limits of 0 and infinity to the flow of heat too.
+      Annexe II calls a conventional value « un paramètre de modélisation d’utilisation obligatoire, non modifiable » (page numbered 18). Annexe III says
+      that this column of its tables gives the conventional value of the parameter (p. 16), and p. 1167 lets the maker or a default give only the area and
+      the values of the collector itself. Against it, the table has the three among the parameters of the product and prints limits for them. Only the flow
+      of heat stands among the constants, and the sheet nowhere says that the others are fixed. The caller passes them, so no formula changes.
     in_2012: Table 221, p. 997, lists the flow of heat among the parameters, with 84 times the area.
-    status: No official answer known.
+    status: 'Annexe II settles what the word means. No official answer known for this sheet. A judge who saw only the pages chose the same, 72 % sure.'
     doubt:
       level: medium
-      sign: inferred-both-ways
-      would_choose: all-fixed
-      against: 'Table 292 (p. 1165) prints these values in its column for conventional values. In the sheet on shutters, p. 185 calls a convention something that the user cannot change.'
+      sign: medium-confidence
+      would_choose: parameters-only
+      against: 'Table 292 gives the three limits and lists them among the parameters of the product. The same column gives 55 °C for the setpoint of a tank (p. 1102), and p. 1156 fixes that for hot water alone only.'
   angle-factor:
     kind: gap
     question: What is the factor for the angle of the sunlight, and does it change during the day?

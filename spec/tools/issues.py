@@ -21,6 +21,8 @@ HEAD = """# Problems in the official text
 Places where Annexe III, as printed, contradicts itself, leaves something out, or can be read in more than one way. What the specification does there is our choice, not an official answer, unless the status says otherwise.
 
 This file is written by `tools/issues.py` from the `readings` of the components that have a row in [STATUS.md](STATUS.md). Change the component, not this file. The reasons and the formulas of every option are in the component.
+
+**Not every gap in this list is one.** On 24 December 2026 we drew 80 gaps and 40 errors at random. Readers who did not know our reasons searched the whole document for an answer. For 21 of the 80 gaps (26 %, with a margin from 18 to 37 %) the text does answer the question, and nearly always as we chose. One of the 40 errors is a misprint that changes no result. We are checking all gaps and errors in this way and correct them here.
 """
 
 

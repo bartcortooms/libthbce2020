@@ -1,0 +1,192 @@
+id: daylight-autonomy
+title: Hours of the year in which daylight is enough in a group of rooms
+version: 0.1.1
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 7.1.3.5, Eq. 785 and the formulas below it
+  sheet: 7.1 C_ECL_éclairage
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  In how many hours of the year is daylight enough in a group of rooms, so that no lamp is needed? The hours in which light is allowed are sorted into night, day with enough daylight and day without. The component also gives the share of the floor that daylight reaches.
+  These results inform only. The electricity for light does not use them.
+how_often: { is: year-end, because: Ours. It takes results of the whole year }
+how_to_use: >
+  Run it once per group at the end of the year, with one line per hour. The pages do not name a calculation: Einat and the hours with light are those of the one that you give. The results of parts of a year add up, but the share Taux_occ_einat_sup does not: calculate it from the sums.
+  The daylight is that of artificial-lighting in homes, which have ordinary rooms only: pass 0 for Einat_0 and Einat_1. The homes count as one room with a Ratio_local and a Ratio_ecl_nat of 1. Page 500 sets Ratio_ecl_nat to 1 for homes. The single room is ours: artificial-lighting has no rooms for homes. For other uses it is that of artificial-lighting-of-other-uses, and you describe every room of the group.
+  In a group without daylight Einat is 0, so its hours of the day count as hours without enough.
+  The lamps do not follow Seuil_auto_lumi. They have a curve of their own (pp. 491 to 501).
+
+indexes:
+  hour: { meaning: one hour of the simulated year, window: year }
+  local: { meaning: 'one room, or a number of equal rooms, of the group, printed l' }
+
+constants:
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. Eq. 785 adds 1 for each hour' }
+  cent: { unit: '1', value: '100', eq: '785', page: 485, meaning: 'turns a share into percent. It is printed below Eq. 785' }
+
+inputs:
+  I_ecl: { unit: '1', per: hour, from: zone-schedules, meaning: '1 in an hour in which light is allowed, otherwise 0 (Eq. 54, p. 63)' }
+  Jour_astro: { unit: '1', per: hour, from: sun-and-sky-on-a-surface, meaning: '1 if the sun is above the horizon, otherwise 0 (Eq. 18, p. 41). It is the same for every surface' }
+  Einat_0: { unit: lx, per: hour, from: artificial-lighting-of-other-uses, meaning: 'daylight in large rooms from windows that do not light them evenly, printed Einat(0) (p. 484). 0 without such rooms' }
+  Einat_1: { unit: lx, per: hour, from: artificial-lighting-of-other-uses, meaning: 'daylight in large rooms from roof windows that light them evenly, printed Einat(1) (p. 483). 0 without such rooms' }
+  Einat_2: { unit: lx, per: hour, from: [artificial-lighting, artificial-lighting-of-other-uses], take: one, meaning: 'daylight in ordinary rooms, printed Einat(2) (p. 484). 0 without such rooms, or if daylight reaches none of them' }
+  Seuil_auto_lumi: { unit: lx, meaning: 'daylight that is enough, chosen for the group. 300 lx by convention (Table 77, p. 476)' }
+  Ratio_local: { unit: '1', per: local, meaning: 'part of the floor area of the group in this room (Table 77, p. 476). Together they are 1' }
+  Ratio_ecl_nat: { unit: '1', per: local, meaning: 'part of the floor of the room that daylight reaches (Table 77, p. 476). 1 for a large room that roof windows light evenly' }
+
+equations:
+  Einat_groupe: { unit: lx, per: hour, eq: '785', page: 485, is: Einat_0 + Einat_1 + Einat_2, meaning: 'daylight that is compared. The name is ours. See the reading large-and-ordinary-rooms' }
+  Nbh_occ_nuit: { unit: h, eq: '785', page: 485, is: 'sum_over(hour, 1 if I_ecl == 1 and Jour_astro == 0 else 0) * one_hour', meaning: 'hours of the night in which light is allowed' }
+  Nbh_occ_Einat_sup: { unit: h, eq: '785', page: 485, is: 'sum_over(hour, 1 if I_ecl == 1 and Jour_astro > 0 and Einat_groupe >= Seuil_auto_lumi else 0) * one_hour', meaning: 'hours of the day in which light is allowed and daylight is enough. See the reading exactly-enough' }
+  Nbh_occ_Einat_inf: { unit: h, eq: '785', page: 485, is: 'sum_over(hour, 1 if I_ecl == 1 and Jour_astro > 0 and Einat_groupe < Seuil_auto_lumi else 0) * one_hour', meaning: 'hours of the day in which light is allowed and daylight is not enough' }
+  Nbh_ecl_non_aut: { unit: h, eq: '785', page: 485, is: 'sum_over(hour, 1 if I_ecl == 0 else 0) * one_hour', meaning: 'hours in which no light is allowed, by day or by night' }
+  Taux_occ_einat_sup: { unit: '1', basis: 'Printed without a number below Eq. 785, p. 485', is: cent * Nbh_occ_Einat_sup / (Nbh_occ_Einat_sup + Nbh_occ_Einat_inf) if Nbh_occ_Einat_sup + Nbh_occ_Einat_inf > 0 else 0, meaning: 'share of the hours of the day with light allowed in which daylight is enough, in percent: from 0 to 100. See the reading never-used-by-day' }
+  Taux_eclnat: { unit: '1', basis: 'Printed without a number on p. 485, with the areas of p. 482, which are all Agr times these two shares', is: 'sum_over(local, Ratio_local * Ratio_ecl_nat)', meaning: 'part of the floor of the group that daylight reaches. Agr cancels. See the readings each-room-once and part-of-a-large-room' }
+  Taux_fond_local: { unit: '1', basis: 'Printed without a number on p. 485', is: 'sum_over(local, Ratio_local * (1 - Ratio_ecl_nat) if Ratio_ecl_nat > 0 else 0)', meaning: 'part of the floor of the group that daylight does not reach, in rooms with daylight. See the reading back-of-a-deep-room' }
+  Taux_pas_eclnat: { unit: '1', basis: 'Printed without a number on p. 485', is: 'sum_over(local, Ratio_local if Ratio_ecl_nat == 0 else 0)', meaning: 'part of the floor of the group in rooms without daylight' }
+  avec: { unit: '1', basis: 'Ours, for the test Tauxeclnat = 0, p. 485', is: 'sum_over(local, 1 if Ratio_local * Ratio_ecl_nat > 0 else 0)', meaning: number of rooms that daylight reaches }
+  partiel: { unit: '1', basis: 'Ours, for the test Tauxeclnat = 1, p. 485', is: 'sum_over(local, 1 if Ratio_local * (1 - Ratio_ecl_nat) > 0 else 0)', meaning: 'number of rooms with a part that daylight does not reach. The test is made on the rooms, because a sum of shares is seldom exactly 1 in a program' }
+  Grp_sans_acces: { unit: '1', basis: 'Printed without a number on p. 485', is: 1 if avec == 0 else 0, meaning: 1 if daylight reaches no part of the group }
+  Grp_acces_total: { unit: '1', basis: 'Printed without a number on p. 485', is: 1 if partiel == 0 else 0, meaning: 1 if daylight reaches all of it }
+  Grp_acces_mixte: { unit: '1', basis: 'Printed without a number on p. 485', is: 1 if avec > 0 and partiel > 0 else 0, meaning: 1 if it reaches a part }
+
+outputs: [Nbh_occ_nuit, Nbh_occ_Einat_sup, Nbh_occ_Einat_inf, Nbh_ecl_non_aut, Taux_occ_einat_sup, Taux_eclnat, Taux_fond_local, Taux_pas_eclnat, Grp_sans_acces, Grp_acces_mixte, Grp_acces_total]
+
+readings:
+  large-and-ordinary-rooms:
+    kind: contradiction
+    question: What is compared if a group has large rooms and ordinary rooms?
+    where: 'Eq. 785, p. 485, with Eqs. 783 and 784, p. 483'
+    options:
+      sum:
+        says: 'The sum of the daylight in both, as printed.'
+      ordinary-rooms:
+        says: 'That of the ordinary rooms alone.'
+        sets:
+          Einat_groupe: Einat_2
+    chosen: sum
+    because: 'The equation prints the sum. Against it, no point in the group has that much light: Eqs. 783 and 784 give the light of a room from the first two or from the third. In a group with one kind of room there is no difference.'
+    in_2012: 'Eq. 858 (p. 490) has one Einat, without the three kinds of windows.'
+    status: No official answer known. It informs only.
+  exactly-enough:
+    kind: contradiction
+    question: Is daylight exactly at the threshold enough?
+    where: 'Eq. 785, p. 485, against the sentence above it and p. 477'
+    options:
+      'yes':
+        says: 'Yes. The equation prints ≥.'
+      'no':
+        says: 'No. The words say that it must pass the threshold.'
+        sets:
+          Nbh_occ_Einat_sup: 'sum_over(hour, 1 if I_ecl == 1 and Jour_astro > 0 and Einat_groupe > Seuil_auto_lumi else 0) * one_hour'
+          Nbh_occ_Einat_inf: 'sum_over(hour, 1 if I_ecl == 1 and Jour_astro > 0 and Einat_groupe <= Seuil_auto_lumi else 0) * one_hour'
+    chosen: 'yes'
+    because: The equation is exact, and the words are a description.
+    in_2012: Eq. 858 (p. 490) and its sentence are the same.
+    status: No official answer known. It hardly ever happens.
+  never-used-by-day:
+    kind: gap
+    question: What is the share if light is never allowed by day?
+    where: 'Taux_occ_einat_sup, p. 485, which then divides 0 by 0'
+    options:
+      zero:
+        says: '0.'
+      none:
+        says: 'None. The formula divides 0 by 0.'
+        effect: not-calculated
+    chosen: zero
+    because: 'The page does not say. The other results of the group stay useful, and the two counts, which are both 0, show the case.'
+    status: No official answer known.
+  each-room-once:
+    kind: contradiction
+    question: How does a large room count in the part of the floor with daylight?
+    where: 'Taux_eclnat, p. 485, with the three areas of p. 482'
+    options:
+      once:
+        says: 'Once. Each of the three areas holds the rooms of its own kind, and every group has this part.'
+      in-every-area:
+        says: 'In each of the areas, because all three sums run over the whole group. The part can then be more than 1.'
+        effect: not-calculated
+      only-with-large-rooms:
+        says: 'Only a group with large rooms has this part, as the words « Si baie de Type 1 et ou 0 » before the formula say.'
+        effect: not-calculated
+    chosen: once
+    because: >
+      The line above each sum on p. 482 names the rooms that it is for, and p. 485 remarks that one of the areas for large rooms is always 0. The three parts of the floor then add up to the whole. The formula contains the ordinary rooms, and the test below it has a case for a group without daylight, so the words
+      before it cannot leave such groups out. A « 1 » without a sign stands behind Agr. It changes nothing.
+    in_2012: 'Page 490 has one area, without kinds of rooms and without the condition.'
+    status: No official answer known. It informs only.
+  part-of-a-large-room:
+    kind: contradiction
+    question: Does daylight reach the whole floor of a large room without evenly spread roof windows?
+    where: 'Ratioecl_nat, p. 482, with Table 77, p. 476, and pp. 491 and 494'
+    options:
+      as-described:
+        says: 'As much as the project says. Only evenly spread roof windows, alone or with others, make it the whole floor.'
+      always-whole:
+        says: 'Always the whole floor. To calculate it, pass 1.'
+        effect: elsewhere
+        in: caller
+    chosen: as-described
+    because: 'Table 77 sets 1 for rooms with windows of type 1. Page 482 has « type 1 et/ou 0 » for the even light of roof windows, and then a line of its own for type 0, where the light is not even and no share is fixed. Page 494 has formulas for large rooms with windows of type 0 and a share of 0.7 or less, and p. 491 sets 1 for evenly spread roof windows only.'
+    status: Page 494 settles it.
+  back-of-a-deep-room:
+    kind: contradiction
+    question: Is the second share the part of a deep room with daylight or without it?
+    where: 'Tauxfond_local, p. 485, against Table 77, p. 477'
+    options:
+      without:
+        says: 'Without. It is the back of the room, as the formula gives it.'
+      with:
+        says: 'With, as the words above the formula say.'
+        effect: not-calculated
+    chosen: without
+    because: 'The formula takes 1 − Ratioecl_nat, and Table 77 speaks of the floor at the back of a deep room. The three shares together are then the whole floor.'
+    in_2012: 'Page 490 has the same formula, with nearly the same words.'
+    status: The formula settles it.
+
+domain:
+  - { require: I_ecl == 0 or I_ecl == 1, per: hour, because: 'it is an indicator' }
+  - { require: Jour_astro == 0 or Jour_astro == 1, per: hour, because: 'it is an indicator (Eq. 18, p. 41)' }
+  - { require: Einat_0 >= 0, per: hour, because: light is not negative }
+  - { require: Einat_1 >= 0, per: hour, because: light is not negative }
+  - { require: Einat_2 >= 0, per: hour, because: light is not negative }
+  - { require: Seuil_auto_lumi >= 0, because: 'the lowest value of Table 77 (p. 476)' }
+  - { require: Ratio_local >= 0, per: local, because: 'it is a share, from 0 to 1 (Table 77, p. 476)' }
+  - { require: Ratio_ecl_nat >= 0 and Ratio_ecl_nat <= 1, per: local, because: 'it is a share, from 0 to 1 (Table 77, p. 476)' }
+  - { require: 'abs(sum_over(local, Ratio_local) - 1) <= 0.000001', because: 'the rooms together are the group. The rest is for rounding' }
+
+properties:
+  - name: every hour is counted once
+    zero: Nbh_occ_nuit + Nbh_occ_Einat_sup + Nbh_occ_Einat_inf + Nbh_ecl_non_aut - count(hour) * one_hour
+  - name: the three parts are the whole floor
+    zero: 'Taux_eclnat + Taux_fond_local + Taux_pas_eclnat - sum_over(local, Ratio_local)'
+  - name: a group is of one of the three kinds
+    zero: Grp_sans_acces + Grp_acces_mixte + Grp_acces_total - 1
+  - name: daylight reaches all of the group when no part of the floor is without it
+    true: Grp_acces_total == (1 if Taux_fond_local + Taux_pas_eclnat == 0 else 0)
+  - name: the share lies between 0 and 100
+    true: Taux_occ_einat_sup >= 0 and Taux_occ_einat_sup <= 100
+  - name: the share belongs to the two counts
+    zero: Taux_occ_einat_sup * (Nbh_occ_Einat_sup + Nbh_occ_Einat_inf) - 100 * Nbh_occ_Einat_sup
+  - name: without light allowed no other hour is counted
+    when: 'sum_over(hour, I_ecl) == 0'
+    zero: Nbh_occ_nuit + Nbh_occ_Einat_sup + Nbh_occ_Einat_inf
+  - name: at night daylight does not count
+    when: 'sum_over(hour, Jour_astro) == 0'
+    zero: Nbh_occ_Einat_sup + Nbh_occ_Einat_inf
+  - name: hours without light allowed are those where the indicator is 0
+    zero: 'Nbh_ecl_non_aut - sum_over(hour, 1 - I_ecl) * one_hour'
+  - name: more daylight is never enough in fewer hours
+    rises: { by: '50', of: [Einat_2], outputs: [Nbh_occ_Einat_sup, Taux_occ_einat_sup] }
+  - name: only light that is there or needed matters, not its unit
+    scale: { by: '2', of: [Einat_0, Einat_1, Einat_2, Seuil_auto_lumi] }
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only.

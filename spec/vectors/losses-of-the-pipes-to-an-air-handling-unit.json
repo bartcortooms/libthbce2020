@@ -1,0 +1,3480 @@
+{
+ "component": "losses-of-the-pipes-to-an-air-handling-unit",
+ "version": "0.1.0",
+ "absolute": 1e-06,
+ "cases": [
+  {
+   "id": "hour-heating-variable-flow",
+   "origin": "independent-reading",
+   "why": "Variable flow above the residual flow, constant departure, pump at constant pressure difference. Losses to 20, not to the temperature of a group; out of the volume to 0.7*4 + 0.3*20.",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 3500,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 20,
+    "theta_dep": 50,
+    "theta_ret": 40,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.6321270260795271,
+    "theta_ext": 4,
+    "b_therm": 0.7,
+    "L_vc": 30,
+    "L_hvc": 12,
+    "U_moyen_vc": 0.25,
+    "U_moyen_hvc": 0.2,
+    "P_aux": 60
+   },
+   "expect": {
+    "theta_moy": 45,
+    "phi_pertes_vc": 187.5,
+    "phi_pertes_hvc": 86.88,
+    "W_aux": 37.92762156477163,
+    "phi_aux_vc": 18.963810782385814,
+    "Q_sys_ch": 3774.38,
+    "Q_sys_fr": 0,
+    "W_aux_dCTA": [
+     37.92762156477163
+    ]
+   }
+  },
+  {
+   "id": "hour-heating-residual-flow",
+   "origin": "independent-reading",
+   "why": "Small demand: the residual flow holds and the temperature drop shrinks. Pump with falling pressure.",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 300,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 20,
+    "theta_dep": 50,
+    "theta_ret": 47.415294906235516,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.21143507252834015,
+    "theta_ext": 4,
+    "b_therm": 0.7,
+    "L_vc": 30,
+    "L_hvc": 12,
+    "U_moyen_vc": 0.25,
+    "U_moyen_hvc": 0.2,
+    "P_aux": 60
+   },
+   "expect": {
+    "theta_moy": 48.70764745311776,
+    "phi_pertes_vc": 215.30735589838318,
+    "phi_pertes_hvc": 95.77835388748262,
+    "W_aux": 12.68610435170041,
+    "phi_aux_vc": 6.343052175850205,
+    "Q_sys_ch": 611.0857097858658,
+    "Q_sys_fr": 0,
+    "W_aux_dCTA": [
+     12.68610435170041
+    ]
+   }
+  },
+  {
+   "id": "hour-heating-above-nominal",
+   "origin": "independent-reading",
+   "why": "Required flow above the nominal flow: nothing caps it, so Mod_circ and the pump go above their nominal value.",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 8500,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 20,
+    "theta_dep": 50,
+    "theta_ret": 40,
+    "Mod_pertes": 1,
+    "Mod_circ": 1.1421021424222675,
+    "theta_ext": 4,
+    "b_therm": 0.7,
+    "L_vc": 30,
+    "L_hvc": 12,
+    "U_moyen_vc": 0.25,
+    "U_moyen_hvc": 0.2,
+    "P_aux": 60
+   },
+   "expect": {
+    "theta_moy": 45,
+    "phi_pertes_vc": 187.5,
+    "phi_pertes_hvc": 86.88,
+    "W_aux": 68.52612854533605,
+    "phi_aux_vc": 34.263064272668025,
+    "Q_sys_ch": 8774.38,
+    "Q_sys_fr": 0,
+    "W_aux_dCTA": [
+     68.52612854533605
+    ]
+   }
+  },
+  {
+   "id": "hour-heating-intermittent",
+   "origin": "independent-reading",
+   "why": "Constant flow, intermittent, constant return: losses and pump run part of the hour.",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 3500,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 20,
+    "theta_dep": 45,
+    "theta_ret": 35,
+    "Mod_pertes": 0.502581546009761,
+    "Mod_circ": 0.502581546009761,
+    "theta_ext": 4,
+    "b_therm": 0.7,
+    "L_vc": 30,
+    "L_hvc": 12,
+    "U_moyen_vc": 0.25,
+    "U_moyen_hvc": 0.2,
+    "P_aux": 60
+   },
+   "expect": {
+    "theta_moy": 40,
+    "phi_pertes_vc": 75.38723190146415,
+    "phi_pertes_hvc": 37.633306165210904,
+    "W_aux": 30.15489276058566,
+    "phi_aux_vc": 15.07744638029283,
+    "Q_sys_ch": 3613.0205380666753,
+    "Q_sys_fr": 0,
+    "W_aux_dCTA": [
+     30.15489276058566
+    ]
+   }
+  },
+  {
+   "id": "hour-heating-intermittent-overload",
+   "origin": "independent-reading",
+   "why": "Intermittent with more demand than the network can carry: Mod_pertes stops at 1, the drop stays the design one.",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 8500,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 20,
+    "theta_dep": 50,
+    "theta_ret": 40,
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "theta_ext": 4,
+    "b_therm": 0.7,
+    "L_vc": 30,
+    "L_hvc": 12,
+    "U_moyen_vc": 0.25,
+    "U_moyen_hvc": 0.2,
+    "P_aux": 60
+   },
+   "expect": {
+    "theta_moy": 45,
+    "phi_pertes_vc": 187.5,
+    "phi_pertes_hvc": 86.88,
+    "W_aux": 60,
+    "phi_aux_vc": 30,
+    "Q_sys_ch": 8774.38,
+    "Q_sys_fr": 0,
+    "W_aux_dCTA": [
+     60
+    ]
+   }
+  },
+  {
+   "id": "hour-heating-continuous",
+   "origin": "independent-reading",
+   "why": "Constant flow, continuous: the drop follows the demand; no pump (id_circ = 0).",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 3500,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 20,
+    "theta_dep": 50,
+    "theta_ret": 44.97418453990239,
+    "Mod_pertes": 1,
+    "Mod_circ": 0,
+    "theta_ext": 4,
+    "b_therm": 0.7,
+    "L_vc": 30,
+    "L_hvc": 12,
+    "U_moyen_vc": 0.25,
+    "U_moyen_hvc": 0.2,
+    "P_aux": 60
+   },
+   "expect": {
+    "theta_moy": 47.4870922699512,
+    "phi_pertes_vc": 206.15319202463397,
+    "phi_pertes_hvc": 92.84902144788286,
+    "W_aux": 0,
+    "phi_aux_vc": 0,
+    "Q_sys_ch": 3799.002213472517,
+    "Q_sys_fr": 0,
+    "W_aux_dCTA": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "hour-heating-outdoor-slope",
+   "origin": "independent-reading",
+   "why": "Outdoor modulation between base and limit: the straight line wins from room + drop. With 14 in the place of theta_vc as \"the room\": theta_dep 35.0, theta_moy 30.0, output 3625.88.",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 3500,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 20,
+    "theta_dep": 35,
+    "theta_ret": 25,
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "theta_ext": 4,
+    "b_therm": 0.7,
+    "L_vc": 30,
+    "L_hvc": 12,
+    "U_moyen_vc": 0.25,
+    "U_moyen_hvc": 0.2,
+    "P_aux": 60
+   },
+   "expect": {
+    "theta_moy": 30,
+    "phi_pertes_vc": 75,
+    "phi_pertes_hvc": 50.88,
+    "W_aux": 60,
+    "phi_aux_vc": 30,
+    "Q_sys_ch": 3625.88,
+    "Q_sys_fr": 0,
+    "W_aux_dCTA": [
+     60
+    ]
+   }
+  },
+  {
+   "id": "hour-heating-outdoor-room-wins",
+   "origin": "independent-reading",
+   "why": "Same slope, 13 degrees outside: 20 + 10 wins from the line. With 14 in the place of theta_vc as \"the room\": theta_dep 24.0, theta_moy 19.0, output 3509.36.",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 3500,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 20,
+    "theta_dep": 30,
+    "theta_ret": 20,
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "theta_ext": 13,
+    "b_therm": 0.7,
+    "L_vc": 30,
+    "L_hvc": 12,
+    "U_moyen_vc": 0.25,
+    "U_moyen_hvc": 0.2,
+    "P_aux": 60
+   },
+   "expect": {
+    "theta_moy": 25,
+    "phi_pertes_vc": 37.5,
+    "phi_pertes_hvc": 23.76,
+    "W_aux": 60,
+    "phi_aux_vc": 30,
+    "Q_sys_ch": 3561.26,
+    "Q_sys_fr": 0,
+    "W_aux_dCTA": [
+     60
+    ]
+   }
+  },
+  {
+   "id": "hour-heating-outdoor-at-limit",
+   "origin": "independent-reading",
+   "why": "Limit: outside exactly at theta_ext_lim_ch, first branch, room + drop against the minimum of 20. With 14 in the place of theta_vc as \"the room\": theta_dep 24.0, theta_moy 19.0, output 3506.0.",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 3500,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 20,
+    "theta_dep": 30,
+    "theta_ret": 20,
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "theta_ext": 15,
+    "b_therm": 0.7,
+    "L_vc": 30,
+    "L_hvc": 12,
+    "U_moyen_vc": 0.25,
+    "U_moyen_hvc": 0.2,
+    "P_aux": 60
+   },
+   "expect": {
+    "theta_moy": 25,
+    "phi_pertes_vc": 37.5,
+    "phi_pertes_hvc": 20.4,
+    "W_aux": 60,
+    "phi_aux_vc": 30,
+    "Q_sys_ch": 3557.9,
+    "Q_sys_fr": 0,
+    "W_aux_dCTA": [
+     60
+    ]
+   }
+  },
+  {
+   "id": "hour-heating-outdoor-at-base",
+   "origin": "independent-reading",
+   "why": "Limit: outside exactly at the base temperature: the design departure, without the comparison with room + drop.",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 3500,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 20,
+    "theta_dep": 28,
+    "theta_ret": 18,
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "theta_ext": -7,
+    "b_therm": 0.7,
+    "L_vc": 30,
+    "L_hvc": 12,
+    "U_moyen_vc": 0.25,
+    "U_moyen_hvc": 0.2,
+    "P_aux": 60
+   },
+   "expect": {
+    "theta_moy": 23,
+    "phi_pertes_vc": 22.5,
+    "phi_pertes_hvc": 52.56,
+    "W_aux": 60,
+    "phi_aux_vc": 30,
+    "Q_sys_ch": 3575.06,
+    "Q_sys_fr": 0,
+    "W_aux_dCTA": [
+     60
+    ]
+   }
+  },
+  {
+   "id": "hour-heating-stopped",
+   "origin": "independent-reading",
+   "why": "Zero demand: no flow, no losses, no pump. Departure, return and mean take the conventional 20. With 17.5 in the place of theta_vc as \"the room\": theta_dep 17.5, theta_moy 17.5, output 0.0.",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 20,
+    "theta_dep": 20,
+    "theta_ret": 20,
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "theta_ext": 4,
+    "b_therm": 0.7,
+    "L_vc": 30,
+    "L_hvc": 12,
+    "U_moyen_vc": 0.25,
+    "U_moyen_hvc": 0.2,
+    "P_aux": 60
+   },
+   "expect": {
+    "theta_moy": 20,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 0,
+    "phi_aux_vc": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": 0,
+    "W_aux_dCTA": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "hour-heating-imaginary",
+   "origin": "independent-reading",
+   "why": "Imaginary network with demand: everything 0, also delta_fonct and the temperatures; the demand passes unchanged.",
+   "given": {
+    "id_type": "none",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 3500,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 20,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "theta_ext": 4,
+    "b_therm": 0.7,
+    "L_vc": 30,
+    "L_hvc": 12,
+    "U_moyen_vc": 0.25,
+    "U_moyen_hvc": 0.2,
+    "P_aux": 60
+   },
+   "expect": {
+    "theta_moy": 0,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 0,
+    "phi_aux_vc": 0,
+    "Q_sys_ch": 3500,
+    "Q_sys_fr": 0,
+    "W_aux_dCTA": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "hour-heating-variable-flow-unit",
+   "origin": "independent-reading",
+   "why": "Type 4: Q_chaud_rec and frost protection in the same chain.",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 4360,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 20,
+    "theta_dep": 50,
+    "theta_ret": 40,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.6375144299045898,
+    "theta_ext": 4,
+    "b_therm": 0.7,
+    "L_vc": 30,
+    "L_hvc": 12,
+    "U_moyen_vc": 0.25,
+    "U_moyen_hvc": 0.2,
+    "P_aux": 60
+   },
+   "expect": {
+    "theta_moy": 45,
+    "phi_pertes_vc": 187.5,
+    "phi_pertes_hvc": 86.88,
+    "W_aux": 38.25086579427539,
+    "phi_aux_vc": 19.125432897137696,
+    "Q_sys_ch": 4634.38,
+    "Q_sys_fr": 0,
+    "W_aux_dCTA": [
+     38.25086579427539
+    ]
+   }
+  },
+  {
+   "id": "hour-cooling-variable-flow",
+   "origin": "independent-reading",
+   "why": "Cooling, variable flow: demand and design drop are both negative, so the flow is positive (with +5: required flow -0.4997, so the residual 0.1 holds, drop -24.99, return 31.99). Losses are negative and add to the demand. Room 26.",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -2900,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 26,
+    "theta_dep": 7,
+    "theta_ret": 12,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.6755385729272495,
+    "theta_ext": 31,
+    "b_therm": 0.7,
+    "L_vc": 30,
+    "L_hvc": 12,
+    "U_moyen_vc": 0.25,
+    "U_moyen_hvc": 0.2,
+    "P_aux": 80
+   },
+   "expect": {
+    "theta_moy": 9.5,
+    "phi_pertes_vc": -123.75,
+    "phi_pertes_hvc": -48,
+    "W_aux": 54.04308583417996,
+    "phi_aux_vc": 27.02154291708998,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -3071.75,
+    "W_aux_dCTA": [
+     54.04308583417996
+    ]
+   }
+  },
+  {
+   "id": "hour-cooling-residual-flow",
+   "origin": "independent-reading",
+   "why": "Cooling at the residual flow, constant return: departure = 12 + (negative drop).",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -300,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 26,
+    "theta_dep": 9.415294906235514,
+    "theta_ret": 12,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.15619123431513876,
+    "theta_ext": 31,
+    "b_therm": 0.7,
+    "L_vc": 30,
+    "L_hvc": 12,
+    "U_moyen_vc": 0.25,
+    "U_moyen_hvc": 0.2,
+    "P_aux": 80
+   },
+   "expect": {
+    "theta_moy": 10.707647453117758,
+    "phi_pertes_vc": -114.69264410161682,
+    "phi_pertes_hvc": -45.10164611251738,
+    "W_aux": 12.495298745211102,
+    "phi_aux_vc": 6.247649372605551,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -459.7942902141342,
+    "W_aux_dCTA": [
+     12.495298745211102
+    ]
+   }
+  },
+  {
+   "id": "hour-cooling-intermittent",
+   "origin": "independent-reading",
+   "why": "Cooling, constant flow, intermittent, constant return.",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -2900,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 26,
+    "theta_dep": 7,
+    "theta_ret": 12,
+    "Mod_pertes": 0.5552329460679264,
+    "Mod_circ": 0.5552329460679264,
+    "theta_ext": 31,
+    "b_therm": 0.7,
+    "L_vc": 30,
+    "L_hvc": 12,
+    "U_moyen_vc": 0.25,
+    "U_moyen_hvc": 0.2,
+    "P_aux": 80
+   },
+   "expect": {
+    "theta_moy": 9.5,
+    "phi_pertes_vc": -68.7100770759059,
+    "phi_pertes_hvc": -26.65118141126047,
+    "W_aux": 44.41863568543411,
+    "phi_aux_vc": 22.209317842717056,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -2995.361258487166,
+    "W_aux_dCTA": [
+     44.41863568543411
+    ]
+   }
+  },
+  {
+   "id": "hour-cooling-continuous",
+   "origin": "independent-reading",
+   "why": "Cooling, constant flow, continuous.",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -2900,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 26,
+    "theta_dep": 7,
+    "theta_ret": 9.776164730339632,
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "theta_ext": 31,
+    "b_therm": 0.7,
+    "L_vc": 30,
+    "L_hvc": 12,
+    "U_moyen_vc": 0.25,
+    "U_moyen_hvc": 0.2,
+    "P_aux": 80
+   },
+   "expect": {
+    "theta_moy": 8.388082365169817,
+    "phi_pertes_vc": -132.08938226122638,
+    "phi_pertes_hvc": -50.66860232359244,
+    "W_aux": 80,
+    "phi_aux_vc": 40,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -3082.757984584819,
+    "W_aux_dCTA": [
+     80
+    ]
+   }
+  },
+  {
+   "id": "hour-cooling-cool-outside",
+   "origin": "independent-reading",
+   "why": "Cooling with 5 degrees outside: the part outside the volume is warmer than its surroundings, MIN gives no gain.",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -2900,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 26,
+    "theta_dep": 7,
+    "theta_ret": 12,
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "theta_ext": 5,
+    "b_therm": 1,
+    "L_vc": 30,
+    "L_hvc": 12,
+    "U_moyen_vc": 0.25,
+    "U_moyen_hvc": 0.2,
+    "P_aux": 80
+   },
+   "expect": {
+    "theta_moy": 9.5,
+    "phi_pertes_vc": -123.75,
+    "phi_pertes_hvc": 0,
+    "W_aux": 80,
+    "phi_aux_vc": 40,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -3023.75,
+    "W_aux_dCTA": [
+     80
+    ]
+   }
+  },
+  {
+   "id": "hour-cooling-stopped",
+   "origin": "independent-reading",
+   "why": "Cooling without demand: 26 everywhere (not 20), no losses. With 23.5 in the place of theta_vc as \"the room\": theta_dep 23.5, theta_moy 23.5, output 0.0.",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 26,
+    "theta_dep": 26,
+    "theta_ret": 26,
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "theta_ext": 31,
+    "b_therm": 0.7,
+    "L_vc": 30,
+    "L_hvc": 12,
+    "U_moyen_vc": 0.25,
+    "U_moyen_hvc": 0.2,
+    "P_aux": 80
+   },
+   "expect": {
+    "theta_moy": 26,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 0,
+    "phi_aux_vc": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": 0,
+    "W_aux_dCTA": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "hour-cooling-imaginary",
+   "origin": "independent-reading",
+   "why": "Imaginary cooling network (direct expansion).",
+   "given": {
+    "id_type": "none",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -3700,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 26,
+    "theta_dep": 0,
+    "theta_ret": 0,
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "theta_ext": 31,
+    "b_therm": 0.7,
+    "L_vc": 30,
+    "L_hvc": 12,
+    "U_moyen_vc": 0.25,
+    "U_moyen_hvc": 0.2,
+    "P_aux": 80
+   },
+   "expect": {
+    "theta_moy": 0,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 0,
+    "phi_aux_vc": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -3700,
+    "W_aux_dCTA": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "heating",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 4200,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.6,
+     0.4
+    ],
+    "theta_room": 20,
+    "theta_dep": 60,
+    "theta_ret": 44,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.8,
+    "theta_ext": -3,
+    "b_therm": 0.6,
+    "L_vc": 30,
+    "L_hvc": 20,
+    "U_moyen_vc": 0.2,
+    "U_moyen_hvc": 0.3,
+    "P_aux": 80
+   },
+   "expect": {
+    "theta_moy": 52,
+    "phi_pertes_vc": 192,
+    "phi_pertes_hvc": 274.8,
+    "W_aux": 64,
+    "W_aux_dCTA": [
+     38.4,
+     25.6
+    ],
+    "phi_aux_vc": 32,
+    "Q_sys_ch": 4666.8,
+    "Q_sys_fr": 0,
+    "Q_sys": 4666.8
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": 32,
+    "theta_hvc": 6.2,
+    "dtheta_hvc": 45.8
+   }
+  },
+  {
+   "id": "cooling",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -2500,
+    "Rat_surf": [
+     0.6,
+     0.4
+    ],
+    "theta_room": 26,
+    "theta_dep": 7,
+    "theta_ret": 12,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.8,
+    "theta_ext": 31,
+    "b_therm": 0.6,
+    "L_vc": 30,
+    "L_hvc": 20,
+    "U_moyen_vc": 0.2,
+    "U_moyen_hvc": 0.3,
+    "P_aux": 80
+   },
+   "expect": {
+    "theta_moy": 9.5,
+    "phi_pertes_vc": -99,
+    "phi_pertes_hvc": -117,
+    "W_aux": 64,
+    "W_aux_dCTA": [
+     38.4,
+     25.6
+    ],
+    "phi_aux_vc": 32,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -2716,
+    "Q_sys": -2716
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": -16.5,
+    "theta_hvc": 29,
+    "dtheta_hvc": -19.5
+   }
+  },
+  {
+   "id": "part-of-the-hour",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 4200,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.6,
+     0.4
+    ],
+    "theta_room": 20,
+    "theta_dep": 60,
+    "theta_ret": 44,
+    "Mod_pertes": 0.4,
+    "Mod_circ": 0.4,
+    "theta_ext": -3,
+    "b_therm": 0.6,
+    "L_vc": 30,
+    "L_hvc": 20,
+    "U_moyen_vc": 0.2,
+    "U_moyen_hvc": 0.3,
+    "P_aux": 80
+   },
+   "expect": {
+    "theta_moy": 52,
+    "phi_pertes_vc": 76.8,
+    "phi_pertes_hvc": 109.92,
+    "W_aux": 32,
+    "W_aux_dCTA": [
+     19.2,
+     12.8
+    ],
+    "phi_aux_vc": 16,
+    "Q_sys_ch": 4386.72,
+    "Q_sys_fr": 0,
+    "Q_sys": 4386.72
+   },
+   "intermediate": {
+    "Mod_p": 0.4,
+    "dtheta_vc": 32,
+    "theta_hvc": 6.2,
+    "dtheta_hvc": 45.8
+   }
+  },
+  {
+   "id": "water-colder-than-the-rooms",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 4200,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.6,
+     0.4
+    ],
+    "theta_room": 20,
+    "theta_dep": 19,
+    "theta_ret": 15,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.8,
+    "theta_ext": -3,
+    "b_therm": 0.6,
+    "L_vc": 30,
+    "L_hvc": 20,
+    "U_moyen_vc": 0.2,
+    "U_moyen_hvc": 0.3,
+    "P_aux": 80
+   },
+   "expect": {
+    "theta_moy": 17,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 64.8,
+    "W_aux": 64,
+    "W_aux_dCTA": [
+     38.4,
+     25.6
+    ],
+    "phi_aux_vc": 32,
+    "Q_sys_ch": 4264.8,
+    "Q_sys_fr": 0,
+    "Q_sys": 4264.8
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": 0,
+    "theta_hvc": 6.2,
+    "dtheta_hvc": 10.8
+   }
+  },
+  {
+   "id": "water-warmer-than-outdoors-while-it-cools",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -2500,
+    "Rat_surf": [
+     0.6,
+     0.4
+    ],
+    "theta_room": 26,
+    "theta_dep": 7,
+    "theta_ret": 12,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.8,
+    "theta_ext": 5,
+    "b_therm": 1,
+    "L_vc": 30,
+    "L_hvc": 20,
+    "U_moyen_vc": 0.2,
+    "U_moyen_hvc": 0.3,
+    "P_aux": 80
+   },
+   "expect": {
+    "theta_moy": 9.5,
+    "phi_pertes_vc": -99,
+    "phi_pertes_hvc": 0,
+    "W_aux": 64,
+    "W_aux_dCTA": [
+     38.4,
+     25.6
+    ],
+    "phi_aux_vc": 32,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -2599,
+    "Q_sys": -2599
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": -16.5,
+    "theta_hvc": 5,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "electric-coil",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "none",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 4200,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.6,
+     0.4
+    ],
+    "theta_room": 20,
+    "theta_dep": 60,
+    "theta_ret": 44,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.8,
+    "theta_ext": -3,
+    "b_therm": 0.6,
+    "L_vc": 30,
+    "L_hvc": 20,
+    "U_moyen_vc": 0.2,
+    "U_moyen_hvc": 0.3,
+    "P_aux": 80
+   },
+   "expect": {
+    "theta_moy": 0,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 0,
+    "W_aux_dCTA": [
+     0,
+     0
+    ],
+    "phi_aux_vc": 0,
+    "Q_sys_ch": 4200,
+    "Q_sys_fr": 0,
+    "Q_sys": 4200
+   },
+   "intermediate": {
+    "Mod_p": 0,
+    "dtheta_vc": 0,
+    "theta_hvc": 6.2,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "coil-that-cools-the-air-directly",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "none",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -2500,
+    "Rat_surf": [
+     0.6,
+     0.4
+    ],
+    "theta_room": 26,
+    "theta_dep": 7,
+    "theta_ret": 12,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.8,
+    "theta_ext": 31,
+    "b_therm": 0.6,
+    "L_vc": 30,
+    "L_hvc": 20,
+    "U_moyen_vc": 0.2,
+    "U_moyen_hvc": 0.3,
+    "P_aux": 80
+   },
+   "expect": {
+    "theta_moy": 0,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 0,
+    "W_aux_dCTA": [
+     0,
+     0
+    ],
+    "phi_aux_vc": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -2500,
+    "Q_sys": -2500
+   },
+   "intermediate": {
+    "Mod_p": 0,
+    "dtheta_vc": -26,
+    "theta_hvc": 29,
+    "dtheta_hvc": -29
+   }
+  },
+  {
+   "id": "at-rest",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.6,
+     0.4
+    ],
+    "theta_room": 20,
+    "theta_dep": 20,
+    "theta_ret": 20,
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "theta_ext": -3,
+    "b_therm": 0.6,
+    "L_vc": 30,
+    "L_hvc": 20,
+    "U_moyen_vc": 0.2,
+    "U_moyen_hvc": 0.3,
+    "P_aux": 80
+   },
+   "expect": {
+    "theta_moy": 20,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 0,
+    "W_aux_dCTA": [
+     0,
+     0
+    ],
+    "phi_aux_vc": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": 0,
+    "Q_sys": 0
+   },
+   "intermediate": {
+    "Mod_p": 0,
+    "dtheta_vc": 0,
+    "theta_hvc": 6.2,
+    "dtheta_hvc": 13.8
+   }
+  },
+  {
+   "id": "pipes-in-the-open-air",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 4200,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.6,
+     0.4
+    ],
+    "theta_room": 20,
+    "theta_dep": 60,
+    "theta_ret": 44,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.8,
+    "theta_ext": -3,
+    "b_therm": 1,
+    "L_vc": 30,
+    "L_hvc": 20,
+    "U_moyen_vc": 0.2,
+    "U_moyen_hvc": 0.3,
+    "P_aux": 80
+   },
+   "expect": {
+    "theta_moy": 52,
+    "phi_pertes_vc": 192,
+    "phi_pertes_hvc": 330,
+    "W_aux": 64,
+    "W_aux_dCTA": [
+     38.4,
+     25.6
+    ],
+    "phi_aux_vc": 32,
+    "Q_sys_ch": 4722,
+    "Q_sys_fr": 0,
+    "Q_sys": 4722
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": 32,
+    "theta_hvc": -3,
+    "dtheta_hvc": 55
+   }
+  },
+  {
+   "id": "refused-heat-of-a-network-that-cools",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 10,
+    "Q_sys_fr_CTA": -2500,
+    "Rat_surf": [
+     0.6,
+     0.4
+    ],
+    "theta_room": 26,
+    "theta_dep": 7,
+    "theta_ret": 12,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.8,
+    "theta_ext": 31,
+    "b_therm": 0.6,
+    "L_vc": 30,
+    "L_hvc": 20,
+    "U_moyen_vc": 0.2,
+    "U_moyen_hvc": 0.3,
+    "P_aux": 80
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-cold-of-a-network-that-heats",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 4200,
+    "Q_sys_fr_CTA": -10,
+    "Rat_surf": [
+     0.6,
+     0.4
+    ],
+    "theta_room": 20,
+    "theta_dep": 60,
+    "theta_ret": 44,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.8,
+    "theta_ext": -3,
+    "b_therm": 0.6,
+    "L_vc": 30,
+    "L_hvc": 20,
+    "U_moyen_vc": 0.2,
+    "U_moyen_hvc": 0.3,
+    "P_aux": 80
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-length",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 4200,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.6,
+     0.4
+    ],
+    "theta_room": 20,
+    "theta_dep": 60,
+    "theta_ret": 44,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.8,
+    "theta_ext": -3,
+    "b_therm": 0.6,
+    "L_vc": -1,
+    "L_hvc": 20,
+    "U_moyen_vc": 0.2,
+    "U_moyen_hvc": 0.3,
+    "P_aux": 80
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-13",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 1412,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "theta_room": 20,
+    "theta_dep": 31.4,
+    "theta_ret": 24.6,
+    "Mod_pertes": 0.63,
+    "Mod_circ": 0.63,
+    "theta_ext": 31,
+    "b_therm": 1,
+    "L_vc": 135,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.43,
+    "U_moyen_hvc": 0.53,
+    "P_aux": 258
+   },
+   "expect": {
+    "theta_moy": 28,
+    "phi_pertes_vc": 292.572,
+    "phi_pertes_hvc": 0,
+    "W_aux": 162.54,
+    "W_aux_dCTA": [
+     121.905,
+     40.635
+    ],
+    "phi_aux_vc": 81.27,
+    "Q_sys_ch": 1704.572,
+    "Q_sys_fr": 0,
+    "Q_sys": 1704.572
+   },
+   "intermediate": {
+    "Mod_p": 0.63,
+    "dtheta_vc": 8,
+    "theta_hvc": 31,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 16470,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 20,
+    "theta_dep": 24.8,
+    "theta_ret": 20.6,
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "theta_ext": 19.2,
+    "b_therm": 0.6,
+    "L_vc": 150,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.15,
+    "U_moyen_hvc": 0.33,
+    "P_aux": 204
+   },
+   "expect": {
+    "theta_moy": 22.7,
+    "phi_pertes_vc": 60.75,
+    "phi_pertes_hvc": 0,
+    "W_aux": 204,
+    "W_aux_dCTA": [
+     204
+    ],
+    "phi_aux_vc": 102,
+    "Q_sys_ch": 16530.75,
+    "Q_sys_fr": 0,
+    "Q_sys": 16530.75
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": 2.7,
+    "theta_hvc": 19.52,
+    "dtheta_hvc": 3.18
+   }
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -7592,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "theta_room": 26,
+    "theta_dep": 15.2,
+    "theta_ret": 29,
+    "Mod_pertes": 0.29,
+    "Mod_circ": 0.7,
+    "theta_ext": 5.5,
+    "b_therm": 1,
+    "L_vc": 141,
+    "L_hvc": 122,
+    "U_moyen_vc": 0.15,
+    "U_moyen_hvc": 0.45,
+    "P_aux": 258
+   },
+   "expect": {
+    "theta_moy": 22.1,
+    "phi_pertes_vc": -23.92065,
+    "phi_pertes_hvc": 0,
+    "W_aux": 180.6,
+    "W_aux_dCTA": [
+     135.45,
+     45.15
+    ],
+    "phi_aux_vc": 90.3,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -7615.92065,
+    "Q_sys": -7615.92065
+   },
+   "intermediate": {
+    "Mod_p": 0.29,
+    "dtheta_vc": -3.9,
+    "theta_hvc": 5.5,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -13688,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 26,
+    "theta_dep": 12,
+    "theta_ret": 16.1,
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "theta_ext": -1.2,
+    "b_therm": 0.6,
+    "L_vc": 65,
+    "L_hvc": 174,
+    "U_moyen_vc": 0.56,
+    "U_moyen_hvc": 0.23,
+    "P_aux": 192
+   },
+   "expect": {
+    "theta_moy": 14.05,
+    "phi_pertes_vc": -434.98,
+    "phi_pertes_hvc": 0,
+    "W_aux": 192,
+    "W_aux_dCTA": [
+     192
+    ],
+    "phi_aux_vc": 96,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -14122.98,
+    "Q_sys": -14122.98
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": -11.95,
+    "theta_hvc": 9.68,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 890,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "theta_room": 20,
+    "theta_dep": 28.5,
+    "theta_ret": 14.3,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.91,
+    "theta_ext": 26.1,
+    "b_therm": 1,
+    "L_vc": 21,
+    "L_hvc": 103,
+    "U_moyen_vc": 0.12,
+    "U_moyen_hvc": 0.25,
+    "P_aux": 105
+   },
+   "expect": {
+    "theta_moy": 21.4,
+    "phi_pertes_vc": 3.528,
+    "phi_pertes_hvc": 0,
+    "W_aux": 95.55,
+    "W_aux_dCTA": [
+     71.6625,
+     23.8875
+    ],
+    "phi_aux_vc": 47.775,
+    "Q_sys_ch": 893.528,
+    "Q_sys_fr": 0,
+    "Q_sys": 893.528
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": 1.4,
+    "theta_hvc": 26.1,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -19761,
+    "Rat_surf": [
+     0.5,
+     0.3,
+     0.2
+    ],
+    "theta_room": 26,
+    "theta_dep": 6.4,
+    "theta_ret": 8.7,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.63,
+    "theta_ext": 20.8,
+    "b_therm": 1,
+    "L_vc": 163,
+    "L_hvc": 50,
+    "U_moyen_vc": 0.17,
+    "U_moyen_hvc": 0.12,
+    "P_aux": 204
+   },
+   "expect": {
+    "theta_moy": 7.55,
+    "phi_pertes_vc": -511.2495,
+    "phi_pertes_hvc": -79.5,
+    "W_aux": 128.52,
+    "W_aux_dCTA": [
+     64.26,
+     38.556,
+     25.704
+    ],
+    "phi_aux_vc": 64.26,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -20351.7495,
+    "Q_sys": -20351.7495
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": -18.45,
+    "theta_hvc": 20.8,
+    "dtheta_hvc": -13.25
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -4138,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "theta_room": 26,
+    "theta_dep": 9.1,
+    "theta_ret": 17.8,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.28,
+    "theta_ext": 12.6,
+    "b_therm": 1,
+    "L_vc": 0,
+    "L_hvc": 169,
+    "U_moyen_vc": 0.12,
+    "U_moyen_hvc": 0.49,
+    "P_aux": 4
+   },
+   "expect": {
+    "theta_moy": 13.45,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 1.12,
+    "W_aux_dCTA": [
+     0.84,
+     0.28
+    ],
+    "phi_aux_vc": 0.56,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -4138,
+    "Q_sys": -4138
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": -12.55,
+    "theta_hvc": 12.6,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 5817,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.5,
+     0.3,
+     0.2
+    ],
+    "theta_room": 20,
+    "theta_dep": 74.8,
+    "theta_ret": 61.5,
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "theta_ext": 20.1,
+    "b_therm": 0.6,
+    "L_vc": 134,
+    "L_hvc": 93,
+    "U_moyen_vc": 0.24,
+    "U_moyen_hvc": 0.11,
+    "P_aux": 106
+   },
+   "expect": {
+    "theta_moy": 68.15,
+    "phi_pertes_vc": 1548.504,
+    "phi_pertes_hvc": 491.9607,
+    "W_aux": 106,
+    "W_aux_dCTA": [
+     53,
+     31.8,
+     21.2
+    ],
+    "phi_aux_vc": 53,
+    "Q_sys_ch": 7857.4647,
+    "Q_sys_fr": 0,
+    "Q_sys": 7857.4647
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": 48.15,
+    "theta_hvc": 20.06,
+    "dtheta_hvc": 48.09
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 10399,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 20,
+    "theta_dep": 20,
+    "theta_ret": 8.3,
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "theta_ext": 14.8,
+    "b_therm": 1,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.18,
+    "U_moyen_hvc": 0.45,
+    "P_aux": 27
+   },
+   "expect": {
+    "theta_moy": 14.15,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 27,
+    "W_aux_dCTA": [
+     27
+    ],
+    "phi_aux_vc": 13.5,
+    "Q_sys_ch": 10399,
+    "Q_sys_fr": 0,
+    "Q_sys": 10399
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": 0,
+    "theta_hvc": 14.8,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "none",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 17060,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.5,
+     0.3,
+     0.2
+    ],
+    "theta_room": 20,
+    "theta_dep": 57,
+    "theta_ret": 55.2,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.72,
+    "theta_ext": 34.7,
+    "b_therm": 0.05,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.24,
+    "U_moyen_hvc": 0.39,
+    "P_aux": 146
+   },
+   "expect": {
+    "theta_moy": 0,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 0,
+    "W_aux_dCTA": [
+     0,
+     0,
+     0
+    ],
+    "phi_aux_vc": 0,
+    "Q_sys_ch": 17060,
+    "Q_sys_fr": 0,
+    "Q_sys": 17060
+   },
+   "intermediate": {
+    "Mod_p": 0,
+    "dtheta_vc": 0,
+    "theta_hvc": 20.735,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 19378,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 20,
+    "theta_dep": 73.5,
+    "theta_ret": 65.7,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.65,
+    "theta_ext": -0.9,
+    "b_therm": 0.24,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.22,
+    "U_moyen_hvc": 0.57,
+    "P_aux": 76
+   },
+   "expect": {
+    "theta_moy": 69.6,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 49.4,
+    "W_aux_dCTA": [
+     49.4
+    ],
+    "phi_aux_vc": 24.7,
+    "Q_sys_ch": 19378,
+    "Q_sys_fr": 0,
+    "Q_sys": 19378
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": 49.6,
+    "theta_hvc": 14.984,
+    "dtheta_hvc": 54.616
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.5,
+     0.3,
+     0.2
+    ],
+    "theta_room": 26,
+    "theta_dep": 26,
+    "theta_ret": 26,
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "theta_ext": 9.9,
+    "b_therm": 1,
+    "L_vc": 186,
+    "L_hvc": 41,
+    "U_moyen_vc": 0.24,
+    "U_moyen_hvc": 0.28,
+    "P_aux": 74
+   },
+   "expect": {
+    "theta_moy": 26,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 0,
+    "W_aux_dCTA": [
+     0,
+     0,
+     0
+    ],
+    "phi_aux_vc": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": 0,
+    "Q_sys": 0
+   },
+   "intermediate": {
+    "Mod_p": 0,
+    "dtheta_vc": 0,
+    "theta_hvc": 9.9,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 9445,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "theta_room": 20,
+    "theta_dep": 39.8,
+    "theta_ret": 37.3,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.7,
+    "theta_ext": -5.6,
+    "b_therm": 1,
+    "L_vc": 0,
+    "L_hvc": 21,
+    "U_moyen_vc": 0.35,
+    "U_moyen_hvc": 0.27,
+    "P_aux": 125
+   },
+   "expect": {
+    "theta_moy": 38.55,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 250.3305,
+    "W_aux": 87.5,
+    "W_aux_dCTA": [
+     65.625,
+     21.875
+    ],
+    "phi_aux_vc": 43.75,
+    "Q_sys_ch": 9695.3305,
+    "Q_sys_fr": 0,
+    "Q_sys": 9695.3305
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": 18.55,
+    "theta_hvc": -5.6,
+    "dtheta_hvc": 44.15
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -3088,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "theta_room": 26,
+    "theta_dep": 10.6,
+    "theta_ret": 23.6,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.41,
+    "theta_ext": -8.2,
+    "b_therm": 1,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.22,
+    "U_moyen_hvc": 0.16,
+    "P_aux": 281
+   },
+   "expect": {
+    "theta_moy": 17.1,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 115.21,
+    "W_aux_dCTA": [
+     86.4075,
+     28.8025
+    ],
+    "phi_aux_vc": 57.605,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -3088,
+    "Q_sys": -3088
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": -8.9,
+    "theta_hvc": -8.2,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "theta_room": 26,
+    "theta_dep": 26,
+    "theta_ret": 26,
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "theta_ext": 22.6,
+    "b_therm": 0.6,
+    "L_vc": 0,
+    "L_hvc": 147,
+    "U_moyen_vc": 0.4,
+    "U_moyen_hvc": 0.43,
+    "P_aux": 131
+   },
+   "expect": {
+    "theta_moy": 26,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 0,
+    "W_aux_dCTA": [
+     0,
+     0
+    ],
+    "phi_aux_vc": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": 0,
+    "Q_sys": 0
+   },
+   "intermediate": {
+    "Mod_p": 0,
+    "dtheta_vc": 0,
+    "theta_hvc": 23.96,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 2923,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "theta_room": 20,
+    "theta_dep": 21,
+    "theta_ret": 16.7,
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "theta_ext": 3.6,
+    "b_therm": 1,
+    "L_vc": 0,
+    "L_hvc": 11,
+    "U_moyen_vc": 0.32,
+    "U_moyen_hvc": 0.56,
+    "P_aux": 53
+   },
+   "expect": {
+    "theta_moy": 18.85,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 93.94,
+    "W_aux": 53,
+    "W_aux_dCTA": [
+     39.75,
+     13.25
+    ],
+    "phi_aux_vc": 26.5,
+    "Q_sys_ch": 3016.94,
+    "Q_sys_fr": 0,
+    "Q_sys": 3016.94
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": 0,
+    "theta_hvc": 3.6,
+    "dtheta_hvc": 15.25
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 17886,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.5,
+     0.3,
+     0.2
+    ],
+    "theta_room": 20,
+    "theta_dep": 37.3,
+    "theta_ret": 30.6,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.17,
+    "theta_ext": 28.6,
+    "b_therm": 0.33,
+    "L_vc": 93,
+    "L_hvc": 36,
+    "U_moyen_vc": 0.58,
+    "U_moyen_hvc": 0.33,
+    "P_aux": 258
+   },
+   "expect": {
+    "theta_moy": 33.95,
+    "phi_pertes_vc": 752.463,
+    "phi_pertes_hvc": 132.01056,
+    "W_aux": 43.86,
+    "W_aux_dCTA": [
+     21.93,
+     13.158,
+     8.772
+    ],
+    "phi_aux_vc": 21.93,
+    "Q_sys_ch": 18770.47356,
+    "Q_sys_fr": 0,
+    "Q_sys": 18770.47356
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": 13.95,
+    "theta_hvc": 22.838,
+    "dtheta_hvc": 11.112
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 1070,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.5,
+     0.3,
+     0.2
+    ],
+    "theta_room": 20,
+    "theta_dep": 56.3,
+    "theta_ret": 43,
+    "Mod_pertes": 0.39,
+    "Mod_circ": 0.39,
+    "theta_ext": 10.9,
+    "b_therm": 0.84,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.22,
+    "U_moyen_hvc": 0.23,
+    "P_aux": 170
+   },
+   "expect": {
+    "theta_moy": 49.65,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 66.3,
+    "W_aux_dCTA": [
+     33.15,
+     19.89,
+     13.26
+    ],
+    "phi_aux_vc": 33.15,
+    "Q_sys_ch": 1070,
+    "Q_sys_fr": 0,
+    "Q_sys": 1070
+   },
+   "intermediate": {
+    "Mod_p": 0.39,
+    "dtheta_vc": 29.65,
+    "theta_hvc": 12.356,
+    "dtheta_hvc": 37.294
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -1295,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 26,
+    "theta_dep": 11.3,
+    "theta_ret": 26.3,
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "theta_ext": 7.6,
+    "b_therm": 1,
+    "L_vc": 175,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.24,
+    "U_moyen_hvc": 0.19,
+    "P_aux": 43
+   },
+   "expect": {
+    "theta_moy": 18.8,
+    "phi_pertes_vc": -302.4,
+    "phi_pertes_hvc": 0,
+    "W_aux": 43,
+    "W_aux_dCTA": [
+     43
+    ],
+    "phi_aux_vc": 21.5,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -1597.4,
+    "Q_sys": -1597.4
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": -7.2,
+    "theta_hvc": 7.6,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "none",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 14844,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 20,
+    "theta_dep": 44.6,
+    "theta_ret": 43.2,
+    "Mod_pertes": 0.54,
+    "Mod_circ": 0.54,
+    "theta_ext": 10,
+    "b_therm": 0.6,
+    "L_vc": 146,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.18,
+    "U_moyen_hvc": 0.33,
+    "P_aux": 272
+   },
+   "expect": {
+    "theta_moy": 0,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 0,
+    "W_aux_dCTA": [
+     0
+    ],
+    "phi_aux_vc": 0,
+    "Q_sys_ch": 14844,
+    "Q_sys_fr": 0,
+    "Q_sys": 14844
+   },
+   "intermediate": {
+    "Mod_p": 0,
+    "dtheta_vc": 0,
+    "theta_hvc": 14,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -16050,
+    "Rat_surf": [
+     0.5,
+     0.3,
+     0.2
+    ],
+    "theta_room": 26,
+    "theta_dep": 17.3,
+    "theta_ret": 24.8,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.18,
+    "theta_ext": 23,
+    "b_therm": 1,
+    "L_vc": 0,
+    "L_hvc": 167,
+    "U_moyen_vc": 0.41,
+    "U_moyen_hvc": 0.41,
+    "P_aux": 229
+   },
+   "expect": {
+    "theta_moy": 21.05,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": -133.5165,
+    "W_aux": 41.22,
+    "W_aux_dCTA": [
+     20.61,
+     12.366,
+     8.244
+    ],
+    "phi_aux_vc": 20.61,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -16183.5165,
+    "Q_sys": -16183.5165
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": -4.95,
+    "theta_hvc": 23,
+    "dtheta_hvc": -1.95
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -8393,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 26,
+    "theta_dep": 12.2,
+    "theta_ret": 21.6,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.01,
+    "theta_ext": -8.6,
+    "b_therm": 1,
+    "L_vc": 79,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.46,
+    "U_moyen_hvc": 0.25,
+    "P_aux": 50
+   },
+   "expect": {
+    "theta_moy": 16.9,
+    "phi_pertes_vc": -330.694,
+    "phi_pertes_hvc": 0,
+    "W_aux": 0.5,
+    "W_aux_dCTA": [
+     0.5
+    ],
+    "phi_aux_vc": 0.25,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -8723.694,
+    "Q_sys": -8723.694
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": -9.1,
+    "theta_hvc": -8.6,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "none",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 2031,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 20,
+    "theta_dep": 57.9,
+    "theta_ret": 49.6,
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "theta_ext": 29.7,
+    "b_therm": 0.63,
+    "L_vc": 191,
+    "L_hvc": 86,
+    "U_moyen_vc": 0.2,
+    "U_moyen_hvc": 0.52,
+    "P_aux": 44
+   },
+   "expect": {
+    "theta_moy": 0,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 0,
+    "W_aux_dCTA": [
+     0
+    ],
+    "phi_aux_vc": 0,
+    "Q_sys_ch": 2031,
+    "Q_sys_fr": 0,
+    "Q_sys": 2031
+   },
+   "intermediate": {
+    "Mod_p": 0,
+    "dtheta_vc": 0,
+    "theta_hvc": 26.111,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -6563,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "theta_room": 26,
+    "theta_dep": 11.6,
+    "theta_ret": 17,
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "theta_ext": -3.5,
+    "b_therm": 1,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.44,
+    "U_moyen_hvc": 0.33,
+    "P_aux": 88
+   },
+   "expect": {
+    "theta_moy": 14.3,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 88,
+    "W_aux_dCTA": [
+     66,
+     22
+    ],
+    "phi_aux_vc": 44,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -6563,
+    "Q_sys": -6563
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": -11.7,
+    "theta_hvc": -3.5,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "none",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 3171,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.5,
+     0.3,
+     0.2
+    ],
+    "theta_room": 20,
+    "theta_dep": 67.3,
+    "theta_ret": 61,
+    "Mod_pertes": 0.16,
+    "Mod_circ": 0.16,
+    "theta_ext": 33.5,
+    "b_therm": 1,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.49,
+    "U_moyen_hvc": 0.42,
+    "P_aux": 213
+   },
+   "expect": {
+    "theta_moy": 0,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 0,
+    "W_aux_dCTA": [
+     0,
+     0,
+     0
+    ],
+    "phi_aux_vc": 0,
+    "Q_sys_ch": 3171,
+    "Q_sys_fr": 0,
+    "Q_sys": 3171
+   },
+   "intermediate": {
+    "Mod_p": 0,
+    "dtheta_vc": 0,
+    "theta_hvc": 33.5,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 16052,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.5,
+     0.3,
+     0.2
+    ],
+    "theta_room": 20,
+    "theta_dep": 41.7,
+    "theta_ret": 31.3,
+    "Mod_pertes": 0.79,
+    "Mod_circ": 0.79,
+    "theta_ext": -6.5,
+    "b_therm": 1,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.33,
+    "U_moyen_hvc": 0.54,
+    "P_aux": 181
+   },
+   "expect": {
+    "theta_moy": 36.5,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 142.99,
+    "W_aux_dCTA": [
+     71.495,
+     42.897,
+     28.598
+    ],
+    "phi_aux_vc": 71.495,
+    "Q_sys_ch": 16052,
+    "Q_sys_fr": 0,
+    "Q_sys": 16052
+   },
+   "intermediate": {
+    "Mod_p": 0.79,
+    "dtheta_vc": 16.5,
+    "theta_hvc": -6.5,
+    "dtheta_hvc": 43
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "none",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -5907,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "theta_room": 26,
+    "theta_dep": 14.5,
+    "theta_ret": 20.4,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.36,
+    "theta_ext": 2.2,
+    "b_therm": 1,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.5,
+    "U_moyen_hvc": 0.16,
+    "P_aux": 231
+   },
+   "expect": {
+    "theta_moy": 0,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 0,
+    "W_aux_dCTA": [
+     0,
+     0
+    ],
+    "phi_aux_vc": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -5907,
+    "Q_sys": -5907
+   },
+   "intermediate": {
+    "Mod_p": 0,
+    "dtheta_vc": -26,
+    "theta_hvc": 2.2,
+    "dtheta_hvc": -2.2
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 2355,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "theta_room": 20,
+    "theta_dep": 69.7,
+    "theta_ret": 66.7,
+    "Mod_pertes": 0.63,
+    "Mod_circ": 0.32,
+    "theta_ext": 2.6,
+    "b_therm": 1,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.1,
+    "U_moyen_hvc": 0.19,
+    "P_aux": 259
+   },
+   "expect": {
+    "theta_moy": 68.2,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 82.88,
+    "W_aux_dCTA": [
+     62.16,
+     20.72
+    ],
+    "phi_aux_vc": 41.44,
+    "Q_sys_ch": 2355,
+    "Q_sys_fr": 0,
+    "Q_sys": 2355
+   },
+   "intermediate": {
+    "Mod_p": 0.63,
+    "dtheta_vc": 48.2,
+    "theta_hvc": 2.6,
+    "dtheta_hvc": 65.6
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "none",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 5225,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 20,
+    "theta_dep": 29.6,
+    "theta_ret": 20.9,
+    "Mod_pertes": 0.74,
+    "Mod_circ": 0.13,
+    "theta_ext": -8.7,
+    "b_therm": 1,
+    "L_vc": 43,
+    "L_hvc": 178,
+    "U_moyen_vc": 0.43,
+    "U_moyen_hvc": 0.58,
+    "P_aux": 216
+   },
+   "expect": {
+    "theta_moy": 0,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 0,
+    "W_aux_dCTA": [
+     0
+    ],
+    "phi_aux_vc": 0,
+    "Q_sys_ch": 5225,
+    "Q_sys_fr": 0,
+    "Q_sys": 5225
+   },
+   "intermediate": {
+    "Mod_p": 0,
+    "dtheta_vc": 0,
+    "theta_hvc": -8.7,
+    "dtheta_hvc": 8.7
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -7913,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 26,
+    "theta_dep": 7.8,
+    "theta_ret": 12.7,
+    "Mod_pertes": 0.31,
+    "Mod_circ": 0.31,
+    "theta_ext": -4.4,
+    "b_therm": 1,
+    "L_vc": 64,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.45,
+    "U_moyen_hvc": 0.28,
+    "P_aux": 89
+   },
+   "expect": {
+    "theta_moy": 10.25,
+    "phi_pertes_vc": -140.616,
+    "phi_pertes_hvc": 0,
+    "W_aux": 27.59,
+    "W_aux_dCTA": [
+     27.59
+    ],
+    "phi_aux_vc": 13.795,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -8053.616,
+    "Q_sys": -8053.616
+   },
+   "intermediate": {
+    "Mod_p": 0.31,
+    "dtheta_vc": -15.75,
+    "theta_hvc": -4.4,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.5,
+     0.3,
+     0.2
+    ],
+    "theta_room": 26,
+    "theta_dep": 26,
+    "theta_ret": 26,
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "theta_ext": 4.4,
+    "b_therm": 1,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.49,
+    "U_moyen_hvc": 0.18,
+    "P_aux": 24
+   },
+   "expect": {
+    "theta_moy": 26,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 0,
+    "W_aux_dCTA": [
+     0,
+     0,
+     0
+    ],
+    "phi_aux_vc": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": 0,
+    "Q_sys": 0
+   },
+   "intermediate": {
+    "Mod_p": 0,
+    "dtheta_vc": 0,
+    "theta_hvc": 4.4,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 19402,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.5,
+     0.3,
+     0.2
+    ],
+    "theta_room": 20,
+    "theta_dep": 54.7,
+    "theta_ret": 43.7,
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "theta_ext": 19.5,
+    "b_therm": 1,
+    "L_vc": 28,
+    "L_hvc": 91,
+    "U_moyen_vc": 0.48,
+    "U_moyen_hvc": 0.12,
+    "P_aux": 284
+   },
+   "expect": {
+    "theta_moy": 49.2,
+    "phi_pertes_vc": 392.448,
+    "phi_pertes_hvc": 324.324,
+    "W_aux": 284,
+    "W_aux_dCTA": [
+     142,
+     85.2,
+     56.8
+    ],
+    "phi_aux_vc": 142,
+    "Q_sys_ch": 20118.772,
+    "Q_sys_fr": 0,
+    "Q_sys": 20118.772
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": 29.2,
+    "theta_hvc": 19.5,
+    "dtheta_hvc": 29.7
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -7701,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 26,
+    "theta_dep": 18,
+    "theta_ret": 21.6,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.68,
+    "theta_ext": 2.2,
+    "b_therm": 1,
+    "L_vc": 119,
+    "L_hvc": 164,
+    "U_moyen_vc": 0.37,
+    "U_moyen_hvc": 0.51,
+    "P_aux": 268
+   },
+   "expect": {
+    "theta_moy": 19.8,
+    "phi_pertes_vc": -272.986,
+    "phi_pertes_hvc": 0,
+    "W_aux": 182.24,
+    "W_aux_dCTA": [
+     182.24
+    ],
+    "phi_aux_vc": 91.12,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -7973.986,
+    "Q_sys": -7973.986
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": -6.2,
+    "theta_hvc": 2.2,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.5,
+     0.3,
+     0.2
+    ],
+    "theta_room": 20,
+    "theta_dep": 20,
+    "theta_ret": 20,
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "theta_ext": 14.3,
+    "b_therm": 0.34,
+    "L_vc": 79,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.33,
+    "U_moyen_hvc": 0.31,
+    "P_aux": 20
+   },
+   "expect": {
+    "theta_moy": 20,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 0,
+    "W_aux_dCTA": [
+     0,
+     0,
+     0
+    ],
+    "phi_aux_vc": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": 0,
+    "Q_sys": 0
+   },
+   "intermediate": {
+    "Mod_p": 0,
+    "dtheta_vc": 0,
+    "theta_hvc": 18.062,
+    "dtheta_hvc": 1.938
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 1616,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.5,
+     0.3,
+     0.2
+    ],
+    "theta_room": 20,
+    "theta_dep": 79.8,
+    "theta_ret": 75.8,
+    "Mod_pertes": 0.76,
+    "Mod_circ": 0.24,
+    "theta_ext": 23,
+    "b_therm": 0.6,
+    "L_vc": 0,
+    "L_hvc": 147,
+    "U_moyen_vc": 0.37,
+    "U_moyen_hvc": 0.33,
+    "P_aux": 283
+   },
+   "expect": {
+    "theta_moy": 77.8,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 2064.5856,
+    "W_aux": 67.92,
+    "W_aux_dCTA": [
+     33.96,
+     20.376,
+     13.584
+    ],
+    "phi_aux_vc": 33.96,
+    "Q_sys_ch": 3680.5856,
+    "Q_sys_fr": 0,
+    "Q_sys": 3680.5856
+   },
+   "intermediate": {
+    "Mod_p": 0.76,
+    "dtheta_vc": 57.8,
+    "theta_hvc": 21.8,
+    "dtheta_hvc": 56
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "none",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 6247,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.5,
+     0.3,
+     0.2
+    ],
+    "theta_room": 20,
+    "theta_dep": 36,
+    "theta_ret": 35,
+    "Mod_pertes": 0.29,
+    "Mod_circ": 0.29,
+    "theta_ext": 29.3,
+    "b_therm": 1,
+    "L_vc": 185,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.59,
+    "U_moyen_hvc": 0.13,
+    "P_aux": 215
+   },
+   "expect": {
+    "theta_moy": 0,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 0,
+    "W_aux_dCTA": [
+     0,
+     0,
+     0
+    ],
+    "phi_aux_vc": 0,
+    "Q_sys_ch": 6247,
+    "Q_sys_fr": 0,
+    "Q_sys": 6247
+   },
+   "intermediate": {
+    "Mod_p": 0,
+    "dtheta_vc": 0,
+    "theta_hvc": 29.3,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 9452,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 20,
+    "theta_dep": 69.8,
+    "theta_ret": 66.2,
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "theta_ext": 28,
+    "b_therm": 0.23,
+    "L_vc": 85,
+    "L_hvc": 71,
+    "U_moyen_vc": 0.36,
+    "U_moyen_hvc": 0.59,
+    "P_aux": 206
+   },
+   "expect": {
+    "theta_moy": 68,
+    "phi_pertes_vc": 1468.8,
+    "phi_pertes_hvc": 1933.6424,
+    "W_aux": 206,
+    "W_aux_dCTA": [
+     206
+    ],
+    "phi_aux_vc": 103,
+    "Q_sys_ch": 12854.4424,
+    "Q_sys_fr": 0,
+    "Q_sys": 12854.4424
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": 48,
+    "theta_hvc": 21.84,
+    "dtheta_hvc": 46.16
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -18674,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "theta_room": 26,
+    "theta_dep": 14,
+    "theta_ret": 27.9,
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "theta_ext": -9.2,
+    "b_therm": 1,
+    "L_vc": 121,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.42,
+    "U_moyen_hvc": 0.39,
+    "P_aux": 48
+   },
+   "expect": {
+    "theta_moy": 20.95,
+    "phi_pertes_vc": -256.641,
+    "phi_pertes_hvc": 0,
+    "W_aux": 48,
+    "W_aux_dCTA": [
+     36,
+     12
+    ],
+    "phi_aux_vc": 24,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -18930.641,
+    "Q_sys": -18930.641
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": -5.05,
+    "theta_hvc": -9.2,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 12487,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "theta_room": 20,
+    "theta_dep": 24.9,
+    "theta_ret": 22.4,
+    "Mod_pertes": 0.73,
+    "Mod_circ": 0.73,
+    "theta_ext": 23.3,
+    "b_therm": 0.84,
+    "L_vc": 23,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.39,
+    "U_moyen_hvc": 0.42,
+    "P_aux": 141
+   },
+   "expect": {
+    "theta_moy": 23.65,
+    "phi_pertes_vc": 23.900565,
+    "phi_pertes_hvc": 0,
+    "W_aux": 102.93,
+    "W_aux_dCTA": [
+     77.1975,
+     25.7325
+    ],
+    "phi_aux_vc": 51.465,
+    "Q_sys_ch": 12510.900565,
+    "Q_sys_fr": 0,
+    "Q_sys": 12510.900565
+   },
+   "intermediate": {
+    "Mod_p": 0.73,
+    "dtheta_vc": 3.65,
+    "theta_hvc": 22.772,
+    "dtheta_hvc": 0.878
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 8963,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 20,
+    "theta_dep": 73.4,
+    "theta_ret": 61.2,
+    "Mod_pertes": 0.38,
+    "Mod_circ": 0.8,
+    "theta_ext": 14.4,
+    "b_therm": 0.6,
+    "L_vc": 0,
+    "L_hvc": 28,
+    "U_moyen_vc": 0.13,
+    "U_moyen_hvc": 0.28,
+    "P_aux": 239
+   },
+   "expect": {
+    "theta_moy": 67.3,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 150.926272,
+    "W_aux": 191.2,
+    "W_aux_dCTA": [
+     191.2
+    ],
+    "phi_aux_vc": 95.6,
+    "Q_sys_ch": 9113.926272,
+    "Q_sys_fr": 0,
+    "Q_sys": 9113.926272
+   },
+   "intermediate": {
+    "Mod_p": 0.38,
+    "dtheta_vc": 47.3,
+    "theta_hvc": 16.64,
+    "dtheta_hvc": 50.66
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -9318,
+    "Rat_surf": [
+     0.5,
+     0.3,
+     0.2
+    ],
+    "theta_room": 26,
+    "theta_dep": 9.6,
+    "theta_ret": 22.1,
+    "Mod_pertes": 0.66,
+    "Mod_circ": 0.05,
+    "theta_ext": -9.7,
+    "b_therm": 0.6,
+    "L_vc": 106,
+    "L_hvc": 97,
+    "U_moyen_vc": 0.43,
+    "U_moyen_hvc": 0.41,
+    "P_aux": 141
+   },
+   "expect": {
+    "theta_moy": 15.85,
+    "phi_pertes_vc": -305.34042,
+    "phi_pertes_hvc": 0,
+    "W_aux": 7.05,
+    "W_aux_dCTA": [
+     3.525,
+     2.115,
+     1.41
+    ],
+    "phi_aux_vc": 3.525,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -9623.34042,
+    "Q_sys": -9623.34042
+   },
+   "intermediate": {
+    "Mod_p": 0.66,
+    "dtheta_vc": -10.15,
+    "theta_hvc": 4.58,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -7624,
+    "Rat_surf": [
+     0.5,
+     0.3,
+     0.2
+    ],
+    "theta_room": 26,
+    "theta_dep": 9.8,
+    "theta_ret": 21.3,
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "theta_ext": -4.8,
+    "b_therm": 0.6,
+    "L_vc": 89,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.22,
+    "U_moyen_hvc": 0.54,
+    "P_aux": 165
+   },
+   "expect": {
+    "theta_moy": 15.55,
+    "phi_pertes_vc": -204.611,
+    "phi_pertes_hvc": 0,
+    "W_aux": 165,
+    "W_aux_dCTA": [
+     82.5,
+     49.5,
+     33
+    ],
+    "phi_aux_vc": 82.5,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -7828.611,
+    "Q_sys": -7828.611
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": -10.45,
+    "theta_hvc": 7.52,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "none",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": -6706,
+    "Rat_surf": [
+     0.5,
+     0.3,
+     0.2
+    ],
+    "theta_room": 26,
+    "theta_dep": 5.4,
+    "theta_ret": 14.2,
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "theta_ext": 9.7,
+    "b_therm": 1,
+    "L_vc": 33,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.46,
+    "U_moyen_hvc": 0.54,
+    "P_aux": 159
+   },
+   "expect": {
+    "theta_moy": 0,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 0,
+    "W_aux_dCTA": [
+     0,
+     0,
+     0
+    ],
+    "phi_aux_vc": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": -6706,
+    "Q_sys": -6706
+   },
+   "intermediate": {
+    "Mod_p": 0,
+    "dtheta_vc": -26,
+    "theta_hvc": 9.7,
+    "dtheta_hvc": -9.7
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 16112,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "theta_room": 20,
+    "theta_dep": 43,
+    "theta_ret": 39.2,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.23,
+    "theta_ext": 32.1,
+    "b_therm": 1,
+    "L_vc": 0,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.12,
+    "U_moyen_hvc": 0.54,
+    "P_aux": 155
+   },
+   "expect": {
+    "theta_moy": 41.1,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 35.65,
+    "W_aux_dCTA": [
+     26.7375,
+     8.9125
+    ],
+    "phi_aux_vc": 17.825,
+    "Q_sys_ch": 16112,
+    "Q_sys_fr": 0,
+    "Q_sys": 16112
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": 21.1,
+    "theta_hvc": 32.1,
+    "dtheta_hvc": 9
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "none",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 3508,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.5,
+     0.3,
+     0.2
+    ],
+    "theta_room": 20,
+    "theta_dep": 40.2,
+    "theta_ret": 38.8,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.64,
+    "theta_ext": 4.9,
+    "b_therm": 0.03,
+    "L_vc": 120,
+    "L_hvc": 0,
+    "U_moyen_vc": 0.36,
+    "U_moyen_hvc": 0.29,
+    "P_aux": 285
+   },
+   "expect": {
+    "theta_moy": 0,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 0,
+    "W_aux_dCTA": [
+     0,
+     0,
+     0
+    ],
+    "phi_aux_vc": 0,
+    "Q_sys_ch": 3508,
+    "Q_sys_fr": 0,
+    "Q_sys": 3508
+   },
+   "intermediate": {
+    "Mod_p": 0,
+    "dtheta_vc": 0,
+    "theta_hvc": 19.547,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "none",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 13811,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.75,
+     0.25
+    ],
+    "theta_room": 20,
+    "theta_dep": 31.4,
+    "theta_ret": 23,
+    "Mod_pertes": 1,
+    "Mod_circ": 0.13,
+    "theta_ext": 0.7,
+    "b_therm": 0.6,
+    "L_vc": 0,
+    "L_hvc": 39,
+    "U_moyen_vc": 0.3,
+    "U_moyen_hvc": 0.32,
+    "P_aux": 232
+   },
+   "expect": {
+    "theta_moy": 0,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 0,
+    "W_aux_dCTA": [
+     0,
+     0
+    ],
+    "phi_aux_vc": 0,
+    "Q_sys_ch": 13811,
+    "Q_sys_fr": 0,
+    "Q_sys": 13811
+   },
+   "intermediate": {
+    "Mod_p": 0,
+    "dtheta_vc": 0,
+    "theta_hvc": 8.42,
+    "dtheta_hvc": 0
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 1,
+    "Q_sys_ch_CTA": 15138,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     0.5,
+     0.3,
+     0.2
+    ],
+    "theta_room": 20,
+    "theta_dep": 62.3,
+    "theta_ret": 60.5,
+    "Mod_pertes": 1,
+    "Mod_circ": 1,
+    "theta_ext": 10.1,
+    "b_therm": 0.6,
+    "L_vc": 0,
+    "L_hvc": 71,
+    "U_moyen_vc": 0.25,
+    "U_moyen_hvc": 0.49,
+    "P_aux": 149
+   },
+   "expect": {
+    "theta_moy": 61.4,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 1646.9586,
+    "W_aux": 149,
+    "W_aux_dCTA": [
+     74.5,
+     44.7,
+     29.8
+    ],
+    "phi_aux_vc": 74.5,
+    "Q_sys_ch": 16784.9586,
+    "Q_sys_fr": 0,
+    "Q_sys": 16784.9586
+   },
+   "intermediate": {
+    "Mod_p": 1,
+    "dtheta_vc": 41.4,
+    "theta_hvc": 14.06,
+    "dtheta_hvc": 47.34
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "id_type": "water",
+    "id_fonction_ch": 0,
+    "Q_sys_ch_CTA": 0,
+    "Q_sys_fr_CTA": 0,
+    "Rat_surf": [
+     1
+    ],
+    "theta_room": 26,
+    "theta_dep": 26,
+    "theta_ret": 26,
+    "Mod_pertes": 0,
+    "Mod_circ": 0,
+    "theta_ext": 34.3,
+    "b_therm": 1,
+    "L_vc": 0,
+    "L_hvc": 29,
+    "U_moyen_vc": 0.34,
+    "U_moyen_hvc": 0.12,
+    "P_aux": 150
+   },
+   "expect": {
+    "theta_moy": 26,
+    "phi_pertes_vc": 0,
+    "phi_pertes_hvc": 0,
+    "W_aux": 0,
+    "W_aux_dCTA": [
+     0
+    ],
+    "phi_aux_vc": 0,
+    "Q_sys_ch": 0,
+    "Q_sys_fr": 0,
+    "Q_sys": 0
+   },
+   "intermediate": {
+    "Mod_p": 0,
+    "dtheta_vc": 0,
+    "theta_hvc": 34.3,
+    "dtheta_hvc": -8.3
+   }
+  }
+ ]
+}

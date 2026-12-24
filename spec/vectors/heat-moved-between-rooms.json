@@ -1,6 +1,6 @@
 {
  "component": "heat-moved-between-rooms",
- "version": "0.1.3",
+ "version": "0.1.4",
  "absolute": 1e-09,
  "relative": true,
  "cases": [
@@ -773,6 +773,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.4,
     "W_aux_pro": 40,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 40,
     "eta_eff_ch": 0,
     "phi_rejet": 1500,
     "phi_rejet_ecart": -700
@@ -812,6 +814,8 @@
     "tau_charge_ch": 0.75,
     "tau_charge_fr": 0,
     "W_aux_pro": 40,
+    "W_aux_pro_chaud": 40,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 3.896,
     "phi_rejet": -1500,
     "phi_rejet_ecart": -1000
@@ -851,6 +855,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.4,
     "W_aux_pro": 40,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 40,
     "eta_eff_ch": 0,
     "phi_rejet": 400,
     "phi_rejet_ecart": -1000
@@ -890,6 +896,8 @@
     "tau_charge_ch": 0.3,
     "tau_charge_fr": 0,
     "W_aux_pro": 40,
+    "W_aux_pro_chaud": 40,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 3.378,
     "phi_rejet": 400,
     "phi_rejet_ecart": -1000
@@ -929,6 +937,8 @@
     "tau_charge_ch": 0.3,
     "tau_charge_fr": 0,
     "W_aux_pro": 40,
+    "W_aux_pro_chaud": 40,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 3.378,
     "phi_rejet": 400,
     "phi_rejet_ecart": -1000
@@ -968,6 +978,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.4,
     "W_aux_pro": 40,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 40,
     "eta_eff_ch": 0,
     "phi_rejet": 4000,
     "phi_rejet_ecart": 0
@@ -1007,6 +1019,8 @@
     "tau_charge_ch": 0.75,
     "tau_charge_fr": 0,
     "W_aux_pro": 40,
+    "W_aux_pro_chaud": 40,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 3.896,
     "phi_rejet": -4500,
     "phi_rejet_ecart": 0
@@ -1046,6 +1060,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0,
     "W_aux_pro": 40,
+    "W_aux_pro_chaud": 40,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 0,
     "phi_rejet": 0,
     "phi_rejet_ecart": 0
@@ -1085,6 +1101,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.4,
     "W_aux_pro": 40,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 40,
     "eta_eff_ch": 0,
     "phi_rejet": 4000,
     "phi_rejet_ecart": 0
@@ -1124,6 +1142,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0,
     "W_aux_pro": 0,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 0,
     "phi_rejet": 0,
     "phi_rejet_ecart": 0
@@ -1163,6 +1183,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.4,
     "W_aux_pro": 40,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 40,
     "eta_eff_ch": 0,
     "phi_rejet": 4000,
     "phi_rejet_ecart": 4500
@@ -1202,6 +1224,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.4,
     "W_aux_pro": 40,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 40,
     "eta_eff_ch": 0,
     "phi_rejet": 4000,
     "phi_rejet_ecart": 1800
@@ -1241,6 +1265,8 @@
     "tau_charge_ch": 1,
     "tau_charge_fr": 0,
     "W_aux_pro": 40,
+    "W_aux_pro_chaud": 40,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 3.704,
     "phi_rejet": -2150,
     "phi_rejet_ecart": -1000
@@ -1280,6 +1306,8 @@
     "tau_charge_ch": 1,
     "tau_charge_fr": 0,
     "W_aux_pro": 40,
+    "W_aux_pro_chaud": 40,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 3.896,
     "phi_rejet": 5500,
     "phi_rejet_ecart": -3000
@@ -1319,6 +1347,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.9,
     "W_aux_pro": 40,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 40,
     "eta_eff_ch": 0,
     "phi_rejet": 4000,
     "phi_rejet_ecart": -3850
@@ -1358,6 +1388,8 @@
     "tau_charge_ch": 0.75,
     "tau_charge_fr": 0,
     "W_aux_pro": 40,
+    "W_aux_pro_chaud": 40,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 3.896,
     "phi_rejet": -4500,
     "phi_rejet_ecart": 0
@@ -1397,6 +1429,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.4,
     "W_aux_pro": 0,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 0,
     "phi_rejet": 1500,
     "phi_rejet_ecart": -700
@@ -1793,6 +1827,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.38,
     "W_aux_pro": 18,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 18,
     "eta_eff_ch": 0,
     "phi_rejet": 1299,
     "phi_rejet_ecart": -4078
@@ -1832,6 +1868,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.73,
     "W_aux_pro": 23,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 23,
     "eta_eff_ch": 0,
     "phi_rejet": 2018,
     "phi_rejet_ecart": -3303
@@ -1871,6 +1909,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.29,
     "W_aux_pro": 60,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 60,
     "eta_eff_ch": 0,
     "phi_rejet": 14387,
     "phi_rejet_ecart": 0
@@ -1910,6 +1950,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0,
     "W_aux_pro": 48,
+    "W_aux_pro_chaud": 48,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 0,
     "phi_rejet": 0,
     "phi_rejet_ecart": 0
@@ -1949,6 +1991,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.47,
     "W_aux_pro": 47,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 47,
     "eta_eff_ch": 0,
     "phi_rejet": 1596,
     "phi_rejet_ecart": 0
@@ -1988,6 +2032,8 @@
     "tau_charge_ch": 1,
     "tau_charge_fr": 0,
     "W_aux_pro": 45,
+    "W_aux_pro_chaud": 45,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 2.395,
     "phi_rejet": -2405,
     "phi_rejet_ecart": -196
@@ -2027,6 +2073,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0,
     "W_aux_pro": 0,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 0,
     "phi_rejet": 0,
     "phi_rejet_ecart": 0
@@ -2066,6 +2114,8 @@
     "tau_charge_ch": 0.68,
     "tau_charge_fr": 0,
     "W_aux_pro": 38,
+    "W_aux_pro_chaud": 38,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 3.651,
     "phi_rejet": -768,
     "phi_rejet_ecart": -1117
@@ -2105,6 +2155,8 @@
     "tau_charge_ch": 1,
     "tau_charge_fr": 0,
     "W_aux_pro": 51,
+    "W_aux_pro_chaud": 51,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 3.18,
     "phi_rejet": 2004,
     "phi_rejet_ecart": -1410
@@ -2144,6 +2196,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0,
     "W_aux_pro": 15,
+    "W_aux_pro_chaud": 15,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 0,
     "phi_rejet": 0,
     "phi_rejet_ecart": 0
@@ -2183,6 +2237,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.25,
     "W_aux_pro": 54,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 54,
     "eta_eff_ch": 0,
     "phi_rejet": 3399,
     "phi_rejet_ecart": 0
@@ -2222,6 +2278,8 @@
     "tau_charge_ch": 1,
     "tau_charge_fr": 0,
     "W_aux_pro": 30,
+    "W_aux_pro_chaud": 30,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 2.358,
     "phi_rejet": -2165,
     "phi_rejet_ecart": 0
@@ -2261,6 +2319,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.73,
     "W_aux_pro": 44,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 44,
     "eta_eff_ch": 0,
     "phi_rejet": 12277,
     "phi_rejet_ecart": 0
@@ -2300,6 +2360,8 @@
     "tau_charge_ch": 0.52,
     "tau_charge_fr": 0,
     "W_aux_pro": 40,
+    "W_aux_pro_chaud": 40,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 4.215,
     "phi_rejet": -786,
     "phi_rejet_ecart": -1898
@@ -2339,6 +2401,8 @@
     "tau_charge_ch": 1,
     "tau_charge_fr": 0,
     "W_aux_pro": 34,
+    "W_aux_pro_chaud": 34,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 4.278,
     "phi_rejet": 1230,
     "phi_rejet_ecart": -2157
@@ -2378,6 +2442,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.41,
     "W_aux_pro": 44,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 44,
     "eta_eff_ch": 0,
     "phi_rejet": 1700,
     "phi_rejet_ecart": 0
@@ -2417,6 +2483,8 @@
     "tau_charge_ch": 1,
     "tau_charge_fr": 0,
     "W_aux_pro": 49,
+    "W_aux_pro_chaud": 49,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 4.25,
     "phi_rejet": 1843,
     "phi_rejet_ecart": -2248
@@ -2456,6 +2524,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.11,
     "W_aux_pro": 6,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 6,
     "eta_eff_ch": 0,
     "phi_rejet": 815,
     "phi_rejet_ecart": -154
@@ -2495,6 +2565,8 @@
     "tau_charge_ch": 1,
     "tau_charge_fr": 0,
     "W_aux_pro": 9,
+    "W_aux_pro_chaud": 9,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 2.837,
     "phi_rejet": 6148,
     "phi_rejet_ecart": -3741
@@ -2534,6 +2606,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.55,
     "W_aux_pro": 44,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 44,
     "eta_eff_ch": 0,
     "phi_rejet": 5285,
     "phi_rejet_ecart": -1305
@@ -2573,6 +2647,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.66,
     "W_aux_pro": 20,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 20,
     "eta_eff_ch": 0,
     "phi_rejet": 629,
     "phi_rejet_ecart": 0
@@ -2612,6 +2688,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.51,
     "W_aux_pro": 52,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 52,
     "eta_eff_ch": 0,
     "phi_rejet": 8274,
     "phi_rejet_ecart": -2346
@@ -2651,6 +2729,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0,
     "W_aux_pro": 8,
+    "W_aux_pro_chaud": 8,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 0,
     "phi_rejet": 0,
     "phi_rejet_ecart": 0
@@ -2690,6 +2770,8 @@
     "tau_charge_ch": 1,
     "tau_charge_fr": 0,
     "W_aux_pro": 43,
+    "W_aux_pro_chaud": 43,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 2.093,
     "phi_rejet": 4002,
     "phi_rejet_ecart": -2295
@@ -2729,6 +2811,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.99,
     "W_aux_pro": 51,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 51,
     "eta_eff_ch": 0,
     "phi_rejet": 888,
     "phi_rejet_ecart": -999
@@ -2768,6 +2852,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.91,
     "W_aux_pro": 14,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 14,
     "eta_eff_ch": 0,
     "phi_rejet": 11696,
     "phi_rejet_ecart": 0
@@ -2807,6 +2893,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.9,
     "W_aux_pro": 12,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 12,
     "eta_eff_ch": 0,
     "phi_rejet": 2709,
     "phi_rejet_ecart": -1728
@@ -2846,6 +2934,8 @@
     "tau_charge_ch": 0.16,
     "tau_charge_fr": 0,
     "W_aux_pro": 40,
+    "W_aux_pro_chaud": 40,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 2.29,
     "phi_rejet": 723,
     "phi_rejet_ecart": -1732
@@ -2885,6 +2975,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.84,
     "W_aux_pro": 55,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 55,
     "eta_eff_ch": 0,
     "phi_rejet": 4303,
     "phi_rejet_ecart": -566
@@ -2924,6 +3016,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.22,
     "W_aux_pro": 14,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 14,
     "eta_eff_ch": 0,
     "phi_rejet": 667,
     "phi_rejet_ecart": 0
@@ -2963,6 +3057,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.77,
     "W_aux_pro": 5,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 5,
     "eta_eff_ch": 0,
     "phi_rejet": 12125,
     "phi_rejet_ecart": 0
@@ -3002,6 +3098,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0,
     "W_aux_pro": 0,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 0,
     "phi_rejet": 0,
     "phi_rejet_ecart": 0
@@ -3041,6 +3139,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.64,
     "W_aux_pro": 6,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 6,
     "eta_eff_ch": 0,
     "phi_rejet": 14700,
     "phi_rejet_ecart": 0
@@ -3080,6 +3180,8 @@
     "tau_charge_ch": 1,
     "tau_charge_fr": 0,
     "W_aux_pro": 52,
+    "W_aux_pro_chaud": 52,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 2.955,
     "phi_rejet": 6767,
     "phi_rejet_ecart": -3627
@@ -3119,6 +3221,8 @@
     "tau_charge_ch": 1,
     "tau_charge_fr": 0,
     "W_aux_pro": 26,
+    "W_aux_pro_chaud": 26,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 3.336,
     "phi_rejet": 5668,
     "phi_rejet_ecart": -2694
@@ -3158,6 +3262,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0,
     "W_aux_pro": 0,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 0,
     "phi_rejet": 0,
     "phi_rejet_ecart": 0
@@ -3197,6 +3303,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.39,
     "W_aux_pro": 39,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 39,
     "eta_eff_ch": 0,
     "phi_rejet": 5803,
     "phi_rejet_ecart": -367
@@ -3236,6 +3344,8 @@
     "tau_charge_ch": 0.8,
     "tau_charge_fr": 0,
     "W_aux_pro": 40,
+    "W_aux_pro_chaud": 40,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 1.368,
     "phi_rejet": -4,
     "phi_rejet_ecart": -11
@@ -3275,6 +3385,8 @@
     "tau_charge_ch": 1,
     "tau_charge_fr": 0,
     "W_aux_pro": 56,
+    "W_aux_pro_chaud": 56,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 3.3,
     "phi_rejet": 5228,
     "phi_rejet_ecart": -5019
@@ -3314,6 +3426,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.49,
     "W_aux_pro": 20,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 20,
     "eta_eff_ch": 0,
     "phi_rejet": 7464,
     "phi_rejet_ecart": -661
@@ -3353,6 +3467,8 @@
     "tau_charge_ch": 1,
     "tau_charge_fr": 0,
     "W_aux_pro": 46,
+    "W_aux_pro_chaud": 46,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 3.196,
     "phi_rejet": 2413,
     "phi_rejet_ecart": -4292
@@ -3392,6 +3508,8 @@
     "tau_charge_ch": 0.13,
     "tau_charge_fr": 0,
     "W_aux_pro": 42,
+    "W_aux_pro_chaud": 42,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 3.525,
     "phi_rejet": 1382,
     "phi_rejet_ecart": -1206
@@ -3431,6 +3549,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.18,
     "W_aux_pro": 41,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 41,
     "eta_eff_ch": 0,
     "phi_rejet": 2050,
     "phi_rejet_ecart": -3605
@@ -3470,6 +3590,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0,
     "W_aux_pro": 20,
+    "W_aux_pro_chaud": 20,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 0,
     "phi_rejet": 0,
     "phi_rejet_ecart": 0
@@ -3509,6 +3631,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.62,
     "W_aux_pro": 49,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 49,
     "eta_eff_ch": 0,
     "phi_rejet": 3641,
     "phi_rejet_ecart": 0
@@ -3548,6 +3672,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.84,
     "W_aux_pro": 49,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 49,
     "eta_eff_ch": 0,
     "phi_rejet": 5531,
     "phi_rejet_ecart": -524
@@ -3587,6 +3713,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.83,
     "W_aux_pro": 55,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 55,
     "eta_eff_ch": 0,
     "phi_rejet": 3651,
     "phi_rejet_ecart": -5407
@@ -3626,6 +3754,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0,
     "W_aux_pro": 0,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 0,
     "phi_rejet": 0,
     "phi_rejet_ecart": 0
@@ -3665,6 +3795,8 @@
     "tau_charge_ch": 1,
     "tau_charge_fr": 0,
     "W_aux_pro": 27,
+    "W_aux_pro_chaud": 27,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 4.167,
     "phi_rejet": 5401,
     "phi_rejet_ecart": -1760
@@ -3704,6 +3836,8 @@
     "tau_charge_ch": 1,
     "tau_charge_fr": 0,
     "W_aux_pro": 38,
+    "W_aux_pro_chaud": 38,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 2.1,
     "phi_rejet": -2985,
     "phi_rejet_ecart": 0
@@ -3743,6 +3877,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.18,
     "W_aux_pro": 46,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 46,
     "eta_eff_ch": 0,
     "phi_rejet": 2394,
     "phi_rejet_ecart": -420
@@ -3782,6 +3918,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 1,
     "W_aux_pro": 35,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 35,
     "eta_eff_ch": 0,
     "phi_rejet": 8688,
     "phi_rejet_ecart": -2209
@@ -3821,6 +3959,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.27,
     "W_aux_pro": 33,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 33,
     "eta_eff_ch": 0,
     "phi_rejet": 9180,
     "phi_rejet_ecart": 0
@@ -3860,6 +4000,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.45,
     "W_aux_pro": 26,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 26,
     "eta_eff_ch": 0,
     "phi_rejet": 11141,
     "phi_rejet_ecart": 0
@@ -3899,6 +4041,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.65,
     "W_aux_pro": 13,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 13,
     "eta_eff_ch": 0,
     "phi_rejet": 12418,
     "phi_rejet_ecart": 0
@@ -3938,6 +4082,8 @@
     "tau_charge_ch": 0.94,
     "tau_charge_fr": 0,
     "W_aux_pro": 29,
+    "W_aux_pro_chaud": 29,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 3.122,
     "phi_rejet": -906,
     "phi_rejet_ecart": -184
@@ -3977,6 +4123,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0,
     "W_aux_pro": 54,
+    "W_aux_pro_chaud": 54,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 0,
     "phi_rejet": 0,
     "phi_rejet_ecart": 0
@@ -4016,6 +4164,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.66,
     "W_aux_pro": 58,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 58,
     "eta_eff_ch": 0,
     "phi_rejet": 4899,
     "phi_rejet_ecart": 0
@@ -4055,6 +4205,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.95,
     "W_aux_pro": 45,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 45,
     "eta_eff_ch": 0,
     "phi_rejet": 2703,
     "phi_rejet_ecart": -2600
@@ -4094,6 +4246,8 @@
     "tau_charge_ch": 1,
     "tau_charge_fr": 0,
     "W_aux_pro": 6,
+    "W_aux_pro_chaud": 6,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 3.649,
     "phi_rejet": 5992,
     "phi_rejet_ecart": -2781
@@ -4133,6 +4287,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0,
     "W_aux_pro": 17,
+    "W_aux_pro_chaud": 17,
+    "W_aux_pro_froid": 0,
     "eta_eff_ch": 0,
     "phi_rejet": 0,
     "phi_rejet_ecart": 0
@@ -4172,6 +4328,8 @@
     "tau_charge_ch": 0,
     "tau_charge_fr": 0.15,
     "W_aux_pro": 26,
+    "W_aux_pro_chaud": 0,
+    "W_aux_pro_froid": 26,
     "eta_eff_ch": 0,
     "phi_rejet": 10598,
     "phi_rejet_ecart": -38

@@ -1,0 +1,222 @@
+id: cooling-season-of-an-air-unit
+title: When an air handling unit may cool the air, with a coil or with water that evaporates
+version: 0.2.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.3.3.2, 6.3.3.4.1 and 6.3.3.4.2, Eqs. 388, 389, 410 and 411 with the condition for Aut_adiab, pp. 359 and 363, and 6.3.3.4.11, Eq. 549, p. 384
+  sheet: 6.3 C_VEN_CTA et Double_flux
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  An air handling unit can cool the air before it reaches the rooms: with a cold coil, or by letting water evaporate in it. This component says in which hours it may. That needs the cooling season and, for the water, rooms that are warm and not already humid.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per unit and per hour for a unit with a precooling coil or with evaporative cooling. Another unit does not need it.
+  Aut_fr goes to precooling-coil-of-an-air-unit. Aut_adiab goes to flows-of-an-air-handling-unit and fresh-air-of-an-air-handling-unit. It does not ask whether the unit has water to evaporate: they do. The two last results go to evaporative-cooler-of-an-air-unit, and Aut_adiab_indirect also closes the bypass of exchanger-of-an-air-unit.
+  The heating season of the unit is Aut_ch of season-of-a-network (Eq. 409).
+
+indexes:
+  group: { meaning: a group of rooms that the unit serves }
+
+constants:
+  A: { unit: '1', value: '18.8161', eq: '477', page: 375, meaning: 'a number of the formula for saturated air. With it the humidity comes out in grams per kg' }
+  B: { unit: K, value: '4110.34', eq: '477', page: 375, meaning: 'the same. The page says that it has no unit' }
+  C: { unit: K, value: '235.0', eq: '477', page: 375, meaning: the same }
+  theta_base_min: { unit: degC, value: '22', section: 6.3.3.4.2, page: 363, meaning: 'lowest value of θi_base, printed in the last sentence of the page. The name is ours' }
+  dry_enough: { unit: '1', value: '0.7', section: 6.3.3.4.11, page: 384, meaning: 'the printed 0.7: rooms with more than 70 % relative humidity get no more water. The name is ours' }
+
+functions:
+  omega_sat:
+    of: { theta: degC }
+    unit: '1'
+    eq: '549'
+    page: 384
+    is: 0.001 * exp(A - B / (theta + C))
+    meaning: 'water vapour in saturated air of that temperature, in kg per kg of dry air'
+
+inputs:
+  Is_climatise: { unit: choice, one_of: ['0', '1'], per: group, meaning: '1 if the group is cooled, otherwise 0 (Table 61, p. 343). In Th-D 0 for every group: see the reading cooled-groups-in-summer-comfort' }
+  Aut_fr_eff: { unit: '1', from: season-of-a-network.Aut_fr, meaning: '1 if the unit is in its cooling season, printed Autfr,eff(j). It counts only if at least one group is cooled' }
+  Aut_fr_pro: { unit: '1', per: group, from: season-of-the-day, only_with: season-with-cooling, meaning: '1 if the group is in its own cooling season. It counts only if no group is cooled. In Th-C take it then from a run of season-of-the-day of its own with i_clim = 1: see the reading season-without-cooling' }
+  theta_i_moy: { unit: degC, from: [hours-of-an-air-handling-unit.theta_s, stale-air-of-an-air-unit.theta_i_bypass], take: one, run: { stale-air-of-an-air-unit: neutral }, meaning: 'mean temperature of the groups at the end of the hour before, weighted by the air drawn out of them (Table 61, p. 348, "moyenne barycentrique"). A unit of type 2, 3 or 4 weighs them by the flows of the hour before: hours-of-an-air-handling-unit gives that mean. See the reading mean-of-the-groups' }
+  theta_i_base: { unit: degC, meaning: 'the water may evaporate only while the rooms are warmer than this (Table 61, p. 346). Below 22 °C it counts as 22 °C: see the reading lowest-base. Any number without evaporative cooling' }
+  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. If the project ties it to a ground water loop (Type_Surventilation_PH = 1, p. 347), also 1 while the pump of that loop runs outside the heating season, see stronger-ventilation-with-the-pump of ground-water-loop. 0 in a unit without this function' }
+  type_ete: { unit: choice, one_of: [none, direct, indirect], meaning: 'evaporative cooling of the unit, printed Type_Humidification_Ete and Type_HR_Ete: none (0), water in the supply air (direct, 1) or in the stale air (indirect, 2). See the reading code-of-the-indirect-way' }
+  Is_prefroid: { unit: choice, one_of: ['0', '1'], meaning: '1 if the unit has a precooling coil (Table 61, p. 345). In Th-D 0' }
+
+state:
+  theta_i_fin: { unit: degC, per: group, from: group-heat-balance.theta_i_end, run: real-power, meaning: 'air temperature of the group at the end of the previous hour (Table 61, p. 343)', initial: { is: theta_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance } }
+  omega_i_fin: { unit: '1', per: group, from: [water-balance-with-drying.omega_i_end, water-balance-of-a-group.omega_i_end], take: one, serves: {}, meaning: 'kg of water vapour per kg of dry air in the group at the end of the previous hour (Table 61, p. 343)', initial: { is: omega_i_first, because: Not stated in this sheet. See the reading first-hour of zone-air-balance } }
+
+equations:
+  climatised: { unit: '1', basis: 'The condition above Eq. 410, p. 363', is: "max_over(group, 1 if Is_climatise == '1' else 0)", meaning: '1 if at least one group is cooled. The name is ours' }
+  Aut_fr: { unit: '1', eq: 410 and 411, page: 363, is: 'Aut_fr_eff if climatised == 1 else max_over(group, Aut_fr_pro)', meaning: '1 if the unit is in its cooling season. Without cooled groups it is an equivalent season, for passive cooling' }
+  theta_base: { unit: degC, section: 6.3.3.4.2, page: 363, basis: 'The last sentence of the page', is: 'max(theta_i_base, theta_base_min)', meaning: 'temperature that the rooms must pass. The name is ours. See the reading lowest-base' }
+  Aut_adiab: { unit: '1', section: 6.3.3.4.2, page: 363, basis: 'The condition below Eq. 411, which has no number', is: 1 if theta_i_moy > theta_base and Aut_fr == 1 and i_rafnoc_active == 0 else 0, meaning: 1 if water may evaporate to cool the air }
+  dry: { unit: '1', per: group, eq: '549', page: 384, is: 1 if omega_i_fin < dry_enough * omega_sat(theta_i_fin) else 0, meaning: '1 if the air of the group is below 70 % relative humidity. The name is ours' }
+  Aut_adiab_indirect: { unit: '1', section: 6.3.3.4.5.3, page: 375, basis: 'The condition below the title', is: "Aut_adiab if type_ete == 'indirect' else 0", meaning: '1 if water evaporates in the stale air in this hour. The name is ours' }
+  Aut_adiab_direct: { unit: '1', section: 6.3.3.4.11, page: 384, basis: 'The two conditions above Eq. 550', is: "Aut_adiab * min_over(group, dry) if type_ete == 'direct' else 0", meaning: '1 if water evaporates in the supply air in this hour. The name is ours' }
+
+outputs: [Aut_fr, Aut_adiab, Aut_adiab_indirect, Aut_adiab_direct]
+
+readings:
+  season-without-cooling:
+    kind: contradiction
+    question: Has a unit whose groups are not cooled a cooling season in Th-C?
+    where: Eq. 411 and the text above it, p. 363, against p. 90
+    options:
+      season-of-its-own:
+        says: Yes. For this function the caller calculates the season of the group as if it were cooled.
+      never:
+        says: No. The indicator of such a group is 0 all year (p. 90, which season-of-the-day follows in Th-C), so evaporative cooling never runs there. The caller passes that 0.
+        effect: elsewhere
+        in: caller
+    chosen: season-of-its-own
+    because: >
+      Page 363 defines a season for exactly these units: « On délimite cependant une saison de refroidissement équivalente pour la prise en compte des fonctions de rafraichissement passif ». Page 90 makes the indicator that it uses 0 all year in a group without cooling, so the season would never come. extra-ventilation has the same question and the same answer.
+      In Th-D every group has a season already: see cooling-season-in-summer-comfort of season-of-the-day.
+    status: No official answer known.
+  cooled-groups-in-summer-comfort:
+    kind: wording
+    question: In the summer comfort calculation (Th-D), does a unit with cooled groups have a season for passive cooling, and does its cold coil work?
+    where: Eqs. 410 and 411, p. 363, and Eq. 389, p. 359, with p. 1399
+    options:
+      as-uncooled:
+        says: All its groups count as not cooled. So the unit has the season of Eq. 411, and its cold coil is off. In Th-D the caller passes Is_climatise = 0 for every group and Is_prefroid = 0, and leaves out precooling-coil-of-an-air-unit.
+      as-in-the-project:
+        says: The groups stay cooled. The caller passes what the project gives. The unit has the season of its groups with Aut_fr_eff, from a run of the seasons with cooled groups, and its cold coil works in it.
+        effect: elsewhere
+        in: caller
+    chosen: as-uncooled
+    because: >
+      Page 1399 says it of a cooled group in this calculation: « le groupe est passé en non climatisé (on Isclimatisé=0) et le système de climatisation est désactivé ». Eq. 389 allows a cold coil only beside a cooled group, and then none is left. Eq. 411 gives such a unit a season for passive cooling, which needs no machine.
+      The check of Eq. 389 itself belongs to the project, before the calculation. Page 342 has these units in the summer comfort calculation too (« Th-DC »), but no page says what their season and their cold coil do there.
+    status: 'Page 1399 settles it.'
+  mean-of-the-groups:
+    kind: contradiction
+    question: Which mean temperature of the groups counts, and at what time?
+    where: The condition for Aut_adiab, p. 363, with θi,moy in Table 61, p. 348
+    options:
+      weighted-by-the-flows:
+        says: The mean at the end of the hour before, weighted by the mass drawn out of each group, as for the bypass of the exchanger.
+      each-group:
+        says: The coolest group at the end of the hour before. The condition carries the index of a group.
+        sets:
+          Aut_adiab: 1 if min_over(group, theta_i_fin) > theta_base and Aut_fr == 1 and i_rafnoc_active == 0 else 0
+      one-group:
+        says: The warmest group. One group that is warm enough suffices.
+        sets:
+          Aut_adiab: 1 if max_over(group, theta_i_fin) > theta_base and Aut_fr == 1 and i_rafnoc_active == 0 else 0
+      plain-mean:
+        says: The mean of the groups, each counted once.
+        sets:
+          Aut_adiab: 1 if sum_over(group, theta_i_fin) / count(group) > theta_base and Aut_fr == 1 and i_rafnoc_active == 0 else 0
+    chosen: weighted-by-the-flows
+    because: >
+      The text above the condition says that « la température moyenne des groupes reliés à la centrale » decides, « au pas de temps précédent ». Table 61 calls this symbol "Température moyenne barycentrique des groupes connectés", without its weights, and p. 369 explains the same symbol as the mean of the temperatures of the extracted flows. Against it, the condition prints the index g, and a note on p. 357 lets the unit cool all groups « lorsqu’un de ces groupes est dans des conditions thermiques telles que l’activation du rafraichissement adiabatique est autorisée ». That note stands under the units with a variable flow, and it speaks for the option one-group. But it only tells that all groups then get the air together, and the text on p. 363 gives the condition.
+      In a unit whose flows depend on this answer (type 4, pp. 366 to 371), the flows of this hour would run in a circle. No page says which flows count there. Page 366 takes the mean temperature itself from the hour before, so we take the flows of that hour too.
+      With one group all four are the same. Two judges who saw only the pages chose this apart from each other, 85 and 83 % sure.
+    status: 'Page 363 says the chosen option in words. The index of the condition and the note on p. 357 speak against it. No official answer known.'
+  season-of-the-water:
+    kind: contradiction
+    question: May water evaporate only in the cooling season, or whenever the unit does not heat?
+    where: The text and the condition of 6.3.3.4.2, p. 363
+    options:
+      cooling-season:
+        says: Only in the cooling season of the unit, Aut_fr.
+      outside-the-heating-season:
+        says: On every day outside the heating season, also between the two seasons.
+        effect: not-calculated
+    chosen: cooling-season
+    because: The condition prints Aut_fr(j) = 1. The text above it only lists what counts, among it « la saison en cours (période de chauffage ou non) ».
+    status: Settled by the condition.
+  hysteresis:
+    kind: wording
+    question: Does a unit with constant flows let water evaporate fully or not at all, or in part?
+    where: Table 61, p. 346 (Δθi1, Δθi2) and p. 351 (θhum_1 to θhum_4 and ξhum), with pp. 363 and 366
+    options:
+      one-limit:
+        says: Fully or not at all, by the one condition of p. 363.
+      in-part:
+        says: In part, by the share ξhum of the table, for which no equation is printed.
+        effect: not-calculated
+    chosen: one-limit
+    because: 'Table 61 calls ξhum the "pourcentage d’utilisation" of the humidifier in this hour, but no equation gives it or uses it. In the equations the temperatures θhum_1 to θhum_4 steer only the air flow of a unit that follows the need (Eqs. 426, 427 and 449, pp. 366 to 371). Against it, Table 61 says that they are for the humidifier (p. 351), and that θi_base, Δθi1 and Δθi2, from which Eq. 426 makes them, are for the evaporative cooling (p. 346). But only θi_base, which is also θhum_4, decides about the water, in the condition on p. 363.'
+    status: Settled by the equations.
+  indirect-way-with-a-precooling-coil:
+    kind: contradiction
+    question: May a unit with a precooling coil let water evaporate in its stale air?
+    where: Eq. 388 and the sentence above it, p. 359
+    options:
+      refused:
+        says: No. The two exclude each other, whichever air takes up the water.
+      allowed:
+        says: Yes. Only water in the supply air excludes the coil. Not calculated here.
+        effect: not-calculated
+    chosen: refused
+    because: >
+      The condition is explicit: « Type_HR_Ete > 0 (une valeur strictement positive signifie qu’un rafraichissement évaporatif est présent) », and so is its message. Against it, the sentence above it names only « humidification directe », and p. 383 says so once more and refers to this condition.
+    status: Settled by the condition. No official answer known.
+  lowest-base:
+    kind: wording
+    question: What happens if the project gives a base temperature below 22 °C?
+    where: The last sentence of p. 363
+    options:
+      raised-to-22:
+        says: 22 °C holds instead.
+      refused:
+        says: The project may not give one.
+        effect: elsewhere
+        in: caller
+    chosen: raised-to-22
+    because: 'The page says « Une valeur minimale de θi_base est fixée conventionnellement à 22°C », so a lower value has no effect. Pages 359 and 363 print no message for it, as they do for other wrong data.'
+    status: Read on the page.
+  code-of-the-indirect-way:
+    kind: error
+    question: Which code stands for a humidifier in the stale air, 0 or 2?
+    where: Type_humidification_Eté in Table 61, p. 346, against pp. 369, 375 and 377
+    options:
+      two:
+        says: '2, as in the titles and conditions of the calculation.'
+      zero:
+        says: '0, as in the table, which has 0 for no humidifier as well. This component uses words, so all results are the same.'
+        effect: none
+    chosen: two
+    because: The table lists 0, 1 and 0 with the limits 0 and 2, so its second 0 is a slip.
+    status: Settled by the text.
+
+domain:
+  - { require: count(group) > 0, because: a unit serves at least one group }
+  - { require: Aut_fr_eff == 0 or Aut_fr_eff == 1, because: it says yes or no }
+  - { require: Aut_fr_pro == 0 or Aut_fr_pro == 1, per: group, because: it says yes or no }
+  - { require: i_rafnoc_active == 0 or i_rafnoc_active == 1, because: it says yes or no }
+  - { require: "Is_prefroid == '0' or type_ete == 'none'", because: 'Eq. 388 (p. 359): a unit has no precooling coil together with evaporative cooling' }
+  - { require: "Is_prefroid == '0' or climatised == 1", because: 'Eq. 389 (p. 359): a unit has a precooling coil only if it serves a group that is cooled' }
+  - { require: theta_i_fin > -C, per: group, because: Eq. 549 divides by the temperature above −235 °C }
+
+properties:
+  - name: evaporative cooling never runs together with stronger ventilation
+    when: i_rafnoc_active == 1
+    true: Aut_adiab_indirect == 0 and Aut_adiab_direct == 0
+  - name: nor while the rooms are at 22 °C or below
+    when: theta_i_moy <= theta_base_min
+    true: Aut_adiab_indirect == 0 and Aut_adiab_direct == 0
+  - name: nor outside the cooling season
+    when: Aut_fr == 0
+    true: Aut_adiab_indirect == 0 and Aut_adiab_direct == 0
+  - name: water never evaporates in both airs
+    true: Aut_adiab_indirect * Aut_adiab_direct == 0
+  - name: one humid group is enough to stop water in the supply air
+    when: min_over(group, dry) == 0
+    true: Aut_adiab_direct == 0
+  - name: in a warm and dry unit with cooled groups the season alone decides
+    when: "type_ete == 'direct' and climatised == 1 and i_rafnoc_active == 0 and theta_i_moy > theta_base and min_over(group, dry) == 1"
+    zero: Aut_adiab_direct - Aut_fr_eff
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Sums, products, quotients and exponentials. Nothing is rounded

@@ -58,7 +58,7 @@ readings:
       The words behind 0 are that it goes on and off, by default. The columns beside them give 1 to 2 as the range and 2 as the usual value, but no 2 is explained. The defaults of 0.4 and 1.0 for the part load are for an engine whose speed changes (p. 897), so they do not say which engine is the default. The input decides, and no formula changes.
     status: The words settle it. No official answer known.
   performance-of-an-on-off-engine:
-    kind: gap
+    kind: wording
     question: Does a value for Ccp count for an engine that only goes on and off?
     where: Pages 892 and 897
     options:
@@ -70,7 +70,7 @@ readings:
           Ccp_util: "Ccp if Statut_Ccp == 'certified' else (f_Ccp * Ccp if Statut_Ccp == 'justified' else Ccp_def)"
     chosen: 'no'
     because: Page 892 gives such a machine an LRcontmin of 1, and Ccp is the correction at that load. At full load it can only be 1, or it would contradict the GUE that was entered. Page 897 calls both values those of an engine whose speed changes. The default is 1 in any case.
-    status: No official answer known.
+    status: 'Pages 892 and 897 settle it together.'
   indoor-units-of-one-machine:
     kind: wording
     question: Is Paux,uint,pc the power of the indoor units of one machine, or of all of them in the building?
@@ -98,7 +98,10 @@ readings:
         effect: elsewhere
         in: caller
     chosen: default-for-all
-    because: The equation makes no difference between machines, and what is not declared takes the default (p. 898). The fans of the rooms on such a water circuit belong to the emitters, so a project normally declares 0 here.
+    because: >
+      The equation makes no difference between machines, and what is not declared takes the default (p. 898). The fans of the rooms on such a water circuit
+      belong to the emitters, so a project normally declares 0 here. Against it, the 6 percent rest on Eq. 1368, which takes the cell (4,4) of a table that
+      machines on air have, and p. 899 names the electricity of all auxiliaries for a machine on water.
     status: No official answer known.
   minimum-load-above-full-load:
     kind: gap
@@ -111,10 +114,12 @@ readings:
         says: It is then 1. This is not calculated here.
         effect: not-calculated
     chosen: refused
-    because: The page gives no limit. Such a value was measured close to full load, where the correction has no meaning.
+    because: >
+      The page gives no limit. Such a value was measured close to full load, where the correction has no meaning. Page 892 gives 1 as the highest value, for
+      a machine that only goes on and off. It does not say whether that holds after the correction.
     status: No official answer known.
   power-at-rest-that-is-only-declared:
-    kind: gap
+    kind: contradiction
     question: Does a power at rest count that the maker only declares?
     where: The list on p. 893 against that on p. 898
     options:
@@ -127,7 +132,7 @@ readings:
     chosen: default
     because: >
       Page 898 keeps a certified or justified value and takes 120 W in the other cases. The word declared on p. 893 stands for any value that is entered, against the default.
-    status: No official answer known.
+    status: 'Page 898 says the chosen option, and the word on p. 893 speaks against it. No official answer known.'
 
 domain:
   - { require: "Fonct_moteur == 'on-off' or (LRcontmin_util > 0 and LRcontmin_util < 1)", because: 'an engine whose speed changes has a lowest load between nothing and full load. See the reading minimum-load-above-full-load' }

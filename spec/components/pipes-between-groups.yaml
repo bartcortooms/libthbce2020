@@ -21,7 +21,7 @@ how_to_use: >
   warm the air directly (p. 588). Take each emitter of a group, or all its emitters on the same shared network together, as one network then, because the text gives them a fictitious one (p. 588).
   Real shared pipes, as in a block of flats, lose heat and have a pump. Their temperatures and flow are those calculated here. Then run losses-of-the-shared-heating-pipes: it gives the losses, the electricity, and a Q_sys_ch with the losses, which replaces the one from here.
   Without it, the losses and the electricity of a shared network are 0. Pass 0 for them to recovered-losses and energy-use-of-a-zone-or-building.
-  Also left out: the networks of air handling units, which have sheets of their own (8.11 and 8.12), cooling (Eqs. 909 to 917), which is in cooling-pipes-between-groups, coils in the supply air (Eq. 899, p. 596), which balanced-ventilation-with-a-heat-pump has for its own coil, the design flow, which only a pump uses (Eq. 902, p. 597), and the shares of the groups in the demand (Eq. 893, p. 594), which are in losses-of-the-shared-heating-pipes and in demand-of-a-group-on-the-generators.
+  Also left out: the networks of air handling units, which are in pipes-to-an-air-handling-unit and losses-of-the-pipes-to-an-air-handling-unit, cooling (Eqs. 909 to 917), which is in cooling-pipes-between-groups, coils in the supply air (Eq. 899, p. 596), which balanced-ventilation-with-a-heat-pump has for its own coil, the design flow, which only a pump uses (Eq. 902, p. 597), and the shares of the groups in the demand (Eq. 893, p. 594), which are in losses-of-the-shared-heating-pipes and in demand-of-a-group-on-the-generators.
 
 indexes:
   ds: { meaning: 'one heating network inside a group, printed ds, that this shared network supplies. Several can lie in one group' }
@@ -33,14 +33,14 @@ constants:
 inputs:
   id_type: { unit: choice, one_of: [air, water], from: default-heating-of-a-home, meaning: 'kind of shared network (Table 99, p. 590): fictitious (0), for heaters that warm the air, or water (1 and 2). It is that of all networks of the groups that it supplies (Eq. 851, p. 573). See the reading house-without-shared-pipes. The link holds for a home delivered without heating' }
   i_relance_ds: { unit: '1', per: ds, from: restart-of-heating.i_relance, meaning: '1 if a restart is running in the group of this network (Eq. 852, p. 573). See the reading restart-of-cooling' }
-  Q_sys_ch_ds: { unit: Wh, per: ds, from: [balanced-ventilation-with-recirculated-air.Q_sys_ch_recalcule, balanced-ventilation-with-a-heat-pump.Q_sys_ch_recalcule, losses-of-the-heating-pipes, heating-and-cooling-need.Q_sys_ch_em], take: one, collect: { sum: emitter, each: group }, only_with: { heating-and-cooling-need.Q_sys_ch_em: emitter-on-this-network }, meaning: 'heat that the network asks for in this hour, with its losses (Eq. 880, p. 586). With air it is the demand of its emitter, or the sum if it has several (Eq. 872, p. 585). Add only the emitters on this network: a stove and electric radiators in one group are two generations, so they have a network each (pp. 588 and 603)' }
+  Q_sys_ch_ds: { unit: Wh, per: ds, from: [balanced-ventilation-with-recirculated-air.Q_sys_ch_recalcule, balanced-ventilation-with-a-heat-pump.Q_sys_ch_recalcule, losses-of-the-heating-pipes, heating-and-cooling-need.Q_sys_ch_em], take: one, collect: { sum: emitter, each: group }, only_with: { balanced-ventilation-with-recirculated-air.Q_sys_ch_recalcule: networks-on-this-shared-network, balanced-ventilation-with-a-heat-pump.Q_sys_ch_recalcule: networks-on-this-shared-network, losses-of-the-heating-pipes: networks-on-this-shared-network, heating-and-cooling-need.Q_sys_ch_em: emitter-on-this-network }, meaning: 'heat that the network asks for in this hour, with its losses (Eq. 880, p. 586). With air it is the demand of its emitter, or the sum if it has several (Eq. 872, p. 585). Add only the emitters on this network: a stove and electric radiators in one group are two generations, so they have a network each (pp. 588 and 603)' }
   A_gr: { unit: m**2, per: ds, meaning: useful floor area of the group of this network }
   Rat_eff_ch_ds: { unit: '1', per: ds, from: equivalent-emitter-of-a-group.Rat_eff_ch, collect: { sum: emitter }, only_with: emitter-on-this-network, meaning: 'share of the heating of that group that the emitters on this network provide, and no others: the sum of their Rat_eff_ch, from equivalent-emitter-of-a-group (Eq. 797, p. 520)' }
   theta_i_mean: { unit: degC, per: ds, from: group-heat-balance, run: real-power, meaning: 'average air temperature in that group during this hour, printed θi,moy (Table 99, p. 589). The table adds “après croisement”, so it is the temperature with the heat of the emitters. It counts only with air' }
-  delta_fonct_ds: { unit: '1', per: ds, from: temperatures-of-the-heating-pipes.delta_fonct, meaning: '1 if water flows in the network, otherwise 0. No effect with air' }
-  q_eff_ds: { unit: m**3/h, per: ds, from: temperatures-of-the-heating-pipes.q_eff, meaning: 'flow of the network. For an intermittent network it is the flow while the pump runs, not the average of the hour (Eq. 856, p. 575). No effect with air' }
-  theta_dep_ds: { unit: degC, per: ds, from: temperatures-of-the-heating-pipes.theta_dep, meaning: temperature of the water that leaves for the emitters. No effect with air }
-  theta_ret_ds: { unit: degC, per: ds, from: temperatures-of-the-heating-pipes.theta_ret, meaning: temperature of the water that comes back. No effect with air }
+  delta_fonct_ds: { unit: '1', per: ds, from: temperatures-of-the-heating-pipes.delta_fonct, only_with: networks-on-this-shared-network, meaning: '1 if water flows in the network, otherwise 0. No effect with air' }
+  q_eff_ds: { unit: m**3/h, per: ds, from: temperatures-of-the-heating-pipes.q_eff, only_with: networks-on-this-shared-network, meaning: 'flow of the network. For an intermittent network it is the flow while the pump runs, not the average of the hour (Eq. 856, p. 575). No effect with air' }
+  theta_dep_ds: { unit: degC, per: ds, from: temperatures-of-the-heating-pipes.theta_dep, only_with: networks-on-this-shared-network, meaning: temperature of the water that leaves for the emitters. No effect with air }
+  theta_ret_ds: { unit: degC, per: ds, from: temperatures-of-the-heating-pipes.theta_ret, only_with: networks-on-this-shared-network, meaning: temperature of the water that comes back. No effect with air }
   q_resid_ds: { unit: m**3/h, per: ds, meaning: 'lowest flow of the network while it runs, the same q_resid as in temperatures-of-the-heating-pipes. No effect with air. See the reading lowest-flow-of-the-others' }
   theta_dep_dim_ch: { unit: degC, per: ds, meaning: 'design departure temperature of the network. With a constant return pass theta_ret_dim_ch + dtheta_em_dim_ch here. No effect with air. See the reading design-temperature-that-is-not-kept' }
   theta_ret_dim_ch: { unit: degC, per: ds, meaning: 'design return temperature of the network. With any other control than a constant return pass theta_dep_dim_ch - dtheta_em_dim_ch here. No effect with air. See the reading design-temperature-that-is-not-kept' }
@@ -196,7 +196,7 @@ readings:
     in_2012: The same notes (pp. 579 and 588). Table 96 (p. 579) has no type 2.
     status: The text itself settles it. FAQ RE2020 048 of the ministry (last changed on 19 June 2024) is evidence for it, not an answer.
   lowest-flow-of-the-others:
-    kind: gap
+    kind: wording
     question: Does the lowest flow of a network also count while that network is at rest?
     where: Eqs. 903 and 907, pp. 597 and 598, with Eq. 918, p. 602
     options:
@@ -211,7 +211,7 @@ readings:
       Eq. 903 adds up all networks, once, among the design values. Page 602 expects a flow below the lowest one, with the rest passing to the return. If every running network had at least its own lowest flow, that could only happen through networks at rest. temperatures-of-the-heating-pipes applies the lowest flow only with variable flow.
       For other networks pass 0, unless the pipes really have such a flow. The choice counts only with two networks or more.
     in_2012: The same equations (Eqs. 965 and 967, p. 580, and Eq. 976, p. 583).
-    status: No official answer known.
+    status: 'Eqs. 903 and 907 and p. 602 settle it.'
   restart-of-cooling:
     kind: gap
     question: Does a restart of cooling count as a restart for a heating network?

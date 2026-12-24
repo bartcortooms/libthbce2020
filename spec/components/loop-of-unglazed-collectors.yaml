@@ -13,7 +13,7 @@ how_often: { is: hour }
 how_to_use: >
   Run it once per hour and per loop, in every hour of the year, before heat-pump-at-full-load. theta_boucle is the temperature of the source, both for the table and for the limits of use.
   It serves the three arrangements of the sheet: a heat pump that makes hot water, alone or beside the heating, one that only heats rooms (both solar-heat-pump-in-an-hour), and one that fills a store in two parts (two-part-store-heat-pump).
-  The hour starts with the liquid as the heat pump left it at the end of the hour before. The electricity that collectors with solar cells make is not calculated here (p. 1542 names such collectors): solar-panels does that.
+  The hour starts with the liquid as the heat pump left it at the end of the hour before. The electricity that collectors with solar cells make is not calculated here (p. 1542 names such collectors), and solar-panels leaves such collectors out too.
   All equal machines hang on one loop. The other heat sources that the sheet names, such as ground water, have no formulas in it, and this component does not cover them.
 
 constants:
@@ -70,7 +70,7 @@ readings:
         effect: elsewhere
         in: caller
     chosen: at-the-entry
-    because: 'Every flowchart of the sheet sets the two equal, and it can be calculated. The columns of the tables are means: the point 10/7 °C of a test stands at 8.5 °C. The general sheet for machines on water therefore first takes off half of the cooling. Page 758 too speaks of the mean of the water that comes and goes. This sheet does not name that step, and the flow of its loop is so large that one machine cools the liquid by a few degrees at most.'
+    because: 'Every flowchart of the sheet sets the two equal, and it can be calculated. The columns of the tables are means: the point 10/7 °C of a test stands at 8.5 °C. The general sheet for machines on water therefore first takes off half of the cooling. Page 758 too speaks of the mean of the water that comes and goes. This sheet does not name that step, and the flow of its loop is large, so that a small machine cools the liquid little. One that takes 5 kW from its 2000 L/h cools it by 2.3 K, one that takes 15 kW by 6.9 K.'
     status: No official answer known.
     doubt:
       level: medium

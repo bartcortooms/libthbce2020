@@ -122,7 +122,7 @@ readings:
     in_2012: Page 55 also admits every slope, and Table 2, p. 44, has the same words on alpha.
     status: No official answer known.
   heights-of-the-trees:
-    kind: gap
+    kind: contradiction
     question: Do the trees have their own heights, or those of the horizon?
     where: §3.2.3.15.1, p. 50, with Table 2, p. 36
     options:
@@ -135,9 +135,10 @@ readings:
     chosen: their-own
     because: >
       Page 50 names the trees as a mask of their own beside the horizon. With one list for both, trees would add nothing to a horizon that is already
-      described. Against it, Table 2 has one γi, whose words include natural masks, and page 50 only refers to the calculation of §3.2.3.14.1.
+      described. Against it, Table 2 has one γi, whose words include natural masks, and page 50 only refers to the calculation of §3.2.3.14.1. Annexe II
+      (page numbered 34) lists the masks by vegetation as a kind apart from the distant masks, with input data of their own.
     in_2012: Table 2, p. 45, and pp. 55 and 56 are the same.
-    status: No official answer known.
+    status: 'Annexe II says the chosen option, Table 2 of Annexe III speaks for the other. No official answer known.'
     doubt:
       level: medium
       sign: inferred-both-ways
@@ -175,9 +176,10 @@ readings:
           T_simul: h - first_hour
     chosen: from-1
     because: >
-      The same choice as in opaque-walls, for the same hours 2161 and 6553. No page settles it. Counted from 1 they
-      are the first hours of 1 April and 1 October. Against it, p. 56 describes the calendar of the simulation, and Table 2 speaks of
-      hours of the simulation. Page 28 gives each step a start from 0 to 8759 and an end from 1 to 8760. The choice moves both ends of the season by one hour, at night.
+      The same choice as in opaque-walls, for the same hours 2161 and 6553. No page settles it. Counted from 1 they are the first hours of 1 April and 1
+      October. Against it, p. 56 describes the calendar of the simulation, and Table 2 speaks of hours of the simulation. Page 28 gives each step a start
+      from 0 to 8759 and an end from 1 to 8760. The choice moves both ends of the season by one hour, at night. More sheets count this way: Eq. 95 (p. 96)
+      and Eq. 1525 (p. 959) sum the year from h = 1 to 8760.
     in_2012: Page 62 prints the same table of iterations from 0, and Table 2, p. 45, the same two hours.
     status: No official answer known.
   unused-angle-of-the-sectors:

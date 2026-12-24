@@ -44,7 +44,7 @@ readings:
       The page prints the number without a reason. The sheet on recovered losses counts only 0.6 of what a generation loses inside the heated volume (Part_recup_gen, Table 324, p. 1336). If the water heater takes 900 Wh, phi_vc is −1500 Wh and the rooms lose 900 Wh. Without the division 360 Wh of the heat would come from nowhere.
     status: Equation 2362 explains it. No official answer known.
   summer-too:
-    kind: gap
+    kind: contradiction
     question: Do the rooms also lose this heat outside the heating season?
     where: Eq. 2977, p. 1605, with p. 1590
     options:
@@ -58,9 +58,9 @@ readings:
     because: >
       The equation has no condition, and p. 1590 says that in summer the pump lets the source recover from the rooms. The heat must come from somewhere. Against it, the heading speaks of the effect on the heating needs only. recovered-losses has no condition on the season either.
       It also cools the rooms a little in the calculation of summer comfort, if the losses of the systems count there: see in-which-calculations in recovered-losses.
-    status: Page 1590 leads to the choice. No official answer known.
+    status: 'Eq. 2977 has no condition and p. 1590 speaks of the summer, but the heading speaks of heating needs only. No official answer known.'
   machine-outside-the-rooms:
-    kind: gap
+    kind: wording
     question: What if the water heater stands outside the heated volume, for example in a garage?
     where: Pages 1590 and 1605
     options:
@@ -88,7 +88,7 @@ readings:
     because: The list on p. 1596 describes Øvc as losses and auxiliaries that go to the rooms, as in every sheet. But the equation has one term only, the heat taken. In the general sheet a heat pump gives no loss to the rooms either.
     status: The equation settles it.
   through-the-pipes-instead:
-    kind: gap
+    kind: wording
     question: Must the heating also make up for this heat in the water of its pipes?
     where: Section 16.12.5.4, p. 1605, with p. 1590
     options:

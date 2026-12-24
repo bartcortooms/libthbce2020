@@ -31,7 +31,7 @@ constants:
   marge: { unit: Wh, value: '0.000001', basis: Ours, meaning: 'limit of the domain. A remainder that is a little below 0 through rounding is accepted. If the sum of what is left over falls below 0, the sum counts as 0' }
 
 inputs:
-  phi_rejet: { unit: W, per: gnr, from: heat-pump-in-an-hour, collect: { sum: run }, meaning: 'heat that the machines give to the water in this hour (Eqs. 1332 to 1334, p. 820), with their number in it. Positive when they cool rooms, negative when they heat (p. 634)' }
+  phi_rejet: { unit: W, per: gnr, from: heat-pump-in-an-hour, collect: { sum: run }, only_with: machine-on-this-source, meaning: 'heat that the machines give to the water in this hour (Eqs. 1332 to 1334, p. 820), with their number in it. Positive when they cool rooms, negative when they heat (p. 634)' }
   Aut_ch: { unit: '1', from: season-of-a-generation, meaning: '1 on a day on which the generation may heat, otherwise 0 (Table 108, p. 633)' }
   Aut_fr: { unit: '1', from: season-of-a-generation, meaning: the same for cooling }
   theta_be: { unit: degC, from: ground-temperature-of-the-month.theta_b, meaning: 'temperature of the water in the loop in this month (Eq. 1437, p. 925)' }
@@ -41,8 +41,8 @@ inputs:
   theta_min_fr_BE: { unit: degC, meaning: 'lowest temperature at which the cooler works for the loop, from the project (p. 634). No effect with a tower' }
 
 state:
-  Q_rest_chaud_1: { unit: Wh, from: [combustion-boiler.Q_rest_ch, heat-pump-in-an-hour.Q_rest, district-network-substation.Q_rest], take: one, run: { heat-pump-in-an-hour: heating }, meaning: 'heat that the heater of the loop could not give in the hour before. 0 if it was not called. The heat pumps on the loop itself are not meant', initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
-  Q_rest_froid_1: { unit: Wh, from: [cooling-tower-on-a-water-loop.Q_rest, heat-pump-in-an-hour.Q_rest, district-network-substation.Q_rest], take: one, run: { heat-pump-in-an-hour: cooling }, meaning: 'heat that the tower or the cooler could not take away in the hour before. 0 if it was not called. The heat pumps on the loop itself are not meant', initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
+  Q_rest_chaud_1: { unit: Wh, from: [combustion-boiler.Q_rest_ch, heat-pump-in-an-hour.Q_rest, district-network-substation.Q_rest], take: one, run: { heat-pump-in-an-hour: heating }, only_with: for-a-water-loop, meaning: 'heat that the heater of the loop could not give in the hour before. 0 if it was not called. The heat pumps on the loop itself are not meant', initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
+  Q_rest_froid_1: { unit: Wh, from: [cooling-tower-on-a-water-loop.Q_rest, heat-pump-in-an-hour.Q_rest, district-network-substation.Q_rest], take: one, run: { heat-pump-in-an-hour: cooling }, only_with: for-a-water-loop, meaning: 'heat that the tower or the cooler could not take away in the hour before. 0 if it was not called. The heat pumps on the loop itself are not meant', initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
   Q_attente_chaud_1: { unit: Wh, from: balance-of-a-water-loop.Q_attente_chaud, meaning: Q_attente_chaud of the hour before, initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
   Q_attente_froid_1: { unit: Wh, from: balance-of-a-water-loop.Q_attente_froid, meaning: Q_attente_froid of the hour before, initial: { is: 0, because: 'Ours. Nothing has been asked yet' } }
 
@@ -154,7 +154,7 @@ readings:
       Page 637 allows a loop with a heater, a cooler or both, and p. 632 describes one with both. The temperature of the loop follows the month and not the balance, so the text has no place where the missing heat would be felt. The energy of such a loop comes out too low, and nothing in the sheet warns of it. Q_req_chaud and Q_req_froid show how much it is.
     status: No official answer known.
   demand-outside-the-season:
-    kind: gap
+    kind: contradiction
     question: What happens to heat that the loop needs, or must lose, while its heater or cooler is switched off?
     where: pp. 642, 643 and 645
     options:
@@ -167,15 +167,20 @@ readings:
           Q_attente_froid: 0 * Q_tot_froid
     chosen: it-waits
     because: >
-      The remainder is written only in the step that calls the machine (pp. 643, 644 and 646). On other days no equation changes it. Dropped heat would leave the loop out of balance. The machines on the loop heat only while their group is in its heating season, and then the generation is too, so on a day without a call no new heat is needed, and the same holds for cooling: only a remainder can wait.
-      Against it, Table 108 names Qrep as the remainder of the time step before. Two judges chose as we do, 80 % and 82 % sure.
+      The remainder is written only in the step that calls the machine (pp. 643, 644 and 646). On other days no equation changes it. Dropped heat would
+      leave the loop out of balance. The machines on the loop heat only while their group is in its heating season, and then the generation is too, so on a
+      day without a call no new heat is needed, and the same holds for cooling: only a remainder can wait. Against it, Table 108 names Qrep as the remainder
+      of the time step before. Two judges chose as we do, 80 % and 82 % sure. Against it too, p. 80 says that outside the season the needs passed on by the
+      emitters « ne sont pas pris en compte ».
     in_2012: The same steps (pp. 621 to 623).
-    status: No official answer known. No effect if the heater and the cooler are strong enough.
+    status: >
+      Pages 643, 644 and 646 say the chosen option, and p. 80 speaks for the other. No official answer known. No effect if the heater and the cooler are
+      strong enough.
     doubt:
       level: medium
       sign: judged-again
       would_choose: it-is-dropped
-      against: 'The remainder is written only in the step that calls the machine (pp. 643 and 644), so nothing is written in an hour without a call.'
+      against: 'The remainder is written only in the step that calls the machine (pp. 643 and 644), so nothing is written in an hour without a call. Page 80 leaves needs outside the season out of account.'
 
 domain:
   - { require: count(gnr) >= 1, because: 'a loop has at least one heat pump (p. 637)' }

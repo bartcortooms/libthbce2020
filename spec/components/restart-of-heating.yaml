@@ -18,7 +18,7 @@ how_to_use: >
   Run it once per group and per hour, in the energy calculation (Th-C) only, before heating-and-cooling-need. Pass both temperatures back in the next hour.
   Eq. 800 (p. 521) then takes the higher of theta_iich and theta_iich_relance for heating, and the lower of theta_iifr and theta_iifr_relance for cooling. The values 0 °C and 100 °C
   mean that no restart is running. They change nothing there, as long as the setpoints lie between them. For setpoints that do not, see the reading signs-for-no-restart. In Th-B and Th-D take these two values and i_relance = 0 without running this component: see the reading other-calculations.
-  i_relance goes to the local fans of the emitters. Eq. 812 (p. 525) calls it idrelance, and we take the two as the same. For an air handling unit take the highest i_relance of the groups that it serves (Eq. 849, p. 561).
+  i_relance goes to the local fans of the emitters. Eq. 812 (p. 525) calls it idrelance, and we take the two as the same. For an air handling unit hours-of-an-air-handling-unit takes the highest i_relance of the groups that it serves (Eq. 849, p. 561).
   The page does not say what holds for a unit that serves no group.
   Page 521 also announces a change of the cooling setpoint by ceiling fans, δθconsfr. Eq. 800 does not contain it, and it does not concern this sheet.
   A group without cooling passes Aut_fr_eff = 0. Its other inputs for cooling must still be admissible, and have no effect.
@@ -155,7 +155,7 @@ readings:
       would_choose: week-only
       against: 'The sheet on schedules (Eq. 55, p. 63) hands out indicators for the restart that follow the weekly table alone. It hands out no others under that title.'
   late-restart:
-    kind: error
+    kind: contradiction
     question: Does heating or cooling start when it is already later than it should have started?
     where: Eq. 846, p. 560, and Eq. 847, p. 561, with Eq. 844, p. 560
     options:

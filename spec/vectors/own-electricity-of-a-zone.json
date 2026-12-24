@@ -1,0 +1,2357 @@
+{
+ "component": "own-electricity-of-a-zone",
+ "version": "0.1.1",
+ "absolute": 1e-09,
+ "relative": true,
+ "cases": [
+  {
+   "id": "reader-e1-z1-hour-1",
+   "why": "two zones, five hours: production below the use, above it, near it, none (TAC = 0 by the note), none. Zone z1, hour 1",
+   "origin": "independent-reading",
+   "given": {
+    "TAC": 1,
+    "E_elec_prod_PV": 800,
+    "W_elec_tous_usages_bat": 3000,
+    "W_elec_tous_usages_zn": 900,
+    "Q_ef_prelec": [
+     500
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 240,
+    "E_elec_prod_coge_zn": 500,
+    "E_elec_prod_tot_zn": 740,
+    "E_elec_prod_AC_zn": 740,
+    "E_elec_prod_PV_AC_zn": 240,
+    "E_elec_prod_coge_AC_zn": 500
+   }
+  },
+  {
+   "id": "reader-e1-z1-hour-2",
+   "why": "two zones, five hours: production below the use, above it, near it, none (TAC = 0 by the note), none. Zone z1, hour 2",
+   "origin": "independent-reading",
+   "given": {
+    "TAC": 0.162162162162162,
+    "E_elec_prod_PV": 3200,
+    "W_elec_tous_usages_bat": 600,
+    "W_elec_tous_usages_zn": 400,
+    "Q_ef_prelec": [
+     500
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 2133.33333333333,
+    "E_elec_prod_coge_zn": 500,
+    "E_elec_prod_tot_zn": 2633.33333333333,
+    "E_elec_prod_AC_zn": 427.027027027027,
+    "E_elec_prod_PV_AC_zn": 345.945945945946,
+    "E_elec_prod_coge_AC_zn": 81.0810810810811
+   }
+  },
+  {
+   "id": "reader-e1-z1-hour-3",
+   "why": "two zones, five hours: production below the use, above it, near it, none (TAC = 0 by the note), none. Zone z1, hour 3",
+   "origin": "independent-reading",
+   "given": {
+    "TAC": 0.862068965517241,
+    "E_elec_prod_PV": 660,
+    "W_elec_tous_usages_bat": 1000,
+    "W_elec_tous_usages_zn": 350,
+    "Q_ef_prelec": [
+     500
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 231,
+    "E_elec_prod_coge_zn": 500,
+    "E_elec_prod_tot_zn": 731,
+    "E_elec_prod_AC_zn": 630.172413793103,
+    "E_elec_prod_PV_AC_zn": 199.137931034483,
+    "E_elec_prod_coge_AC_zn": 431.034482758621
+   }
+  },
+  {
+   "id": "reader-e1-z1-hour-4",
+   "why": "two zones, five hours: production below the use, above it, near it, none (TAC = 0 by the note), none. Zone z1, hour 4",
+   "origin": "independent-reading",
+   "given": {
+    "TAC": 0,
+    "E_elec_prod_PV": 0,
+    "W_elec_tous_usages_bat": 400,
+    "W_elec_tous_usages_zn": 250,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 0,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   }
+  },
+  {
+   "id": "reader-e1-z1-hour-5",
+   "why": "two zones, five hours: production below the use, above it, near it, none (TAC = 0 by the note), none. Zone z1, hour 5",
+   "origin": "independent-reading",
+   "given": {
+    "TAC": 0,
+    "E_elec_prod_PV": 0,
+    "W_elec_tous_usages_bat": 1500,
+    "W_elec_tous_usages_zn": 800,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 0,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   }
+  },
+  {
+   "id": "reader-e1-z2-hour-1",
+   "why": "two zones, five hours: production below the use, above it, near it, none (TAC = 0 by the note), none. Zone z2, hour 1",
+   "origin": "independent-reading",
+   "given": {
+    "TAC": 1,
+    "E_elec_prod_PV": 800,
+    "W_elec_tous_usages_bat": 3000,
+    "W_elec_tous_usages_zn": 2100,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 560,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 560,
+    "E_elec_prod_AC_zn": 560,
+    "E_elec_prod_PV_AC_zn": 560,
+    "E_elec_prod_coge_AC_zn": 0
+   }
+  },
+  {
+   "id": "reader-e1-z2-hour-2",
+   "why": "two zones, five hours: production below the use, above it, near it, none (TAC = 0 by the note), none. Zone z2, hour 2",
+   "origin": "independent-reading",
+   "given": {
+    "TAC": 0.162162162162162,
+    "E_elec_prod_PV": 3200,
+    "W_elec_tous_usages_bat": 600,
+    "W_elec_tous_usages_zn": 200,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 1066.66666666667,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 1066.66666666667,
+    "E_elec_prod_AC_zn": 172.972972972973,
+    "E_elec_prod_PV_AC_zn": 172.972972972973,
+    "E_elec_prod_coge_AC_zn": 0
+   }
+  },
+  {
+   "id": "reader-e1-z2-hour-3",
+   "why": "two zones, five hours: production below the use, above it, near it, none (TAC = 0 by the note), none. Zone z2, hour 3",
+   "origin": "independent-reading",
+   "given": {
+    "TAC": 0.862068965517241,
+    "E_elec_prod_PV": 660,
+    "W_elec_tous_usages_bat": 1000,
+    "W_elec_tous_usages_zn": 650,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 429,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 429,
+    "E_elec_prod_AC_zn": 369.827586206897,
+    "E_elec_prod_PV_AC_zn": 369.827586206897,
+    "E_elec_prod_coge_AC_zn": 0
+   }
+  },
+  {
+   "id": "reader-e1-z2-hour-4",
+   "why": "two zones, five hours: production below the use, above it, near it, none (TAC = 0 by the note), none. Zone z2, hour 4",
+   "origin": "independent-reading",
+   "given": {
+    "TAC": 0,
+    "E_elec_prod_PV": 0,
+    "W_elec_tous_usages_bat": 400,
+    "W_elec_tous_usages_zn": 150,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 0,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   }
+  },
+  {
+   "id": "reader-e1-z2-hour-5",
+   "why": "two zones, five hours: production below the use, above it, near it, none (TAC = 0 by the note), none. Zone z2, hour 5",
+   "origin": "independent-reading",
+   "given": {
+    "TAC": 0,
+    "E_elec_prod_PV": 0,
+    "W_elec_tous_usages_bat": 1500,
+    "W_elec_tous_usages_zn": 700,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 0,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   }
+  },
+  {
+   "id": "reader-e2-z1-hour-1",
+   "why": "limits: production equal to the use (TAC = TAP = 1); no use in the building (TAC = 0, TAP 0/0 = null); no use in the whole project (Eq. 2525 is 0/0, all that depends on it null). Zone z1, hour 1",
+   "origin": "independent-reading",
+   "given": {
+    "TAC": 1,
+    "E_elec_prod_PV": 600,
+    "W_elec_tous_usages_bat": 800,
+    "W_elec_tous_usages_zn": 300,
+    "Q_ef_prelec": [
+     150
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 225,
+    "E_elec_prod_coge_zn": 150,
+    "E_elec_prod_tot_zn": 375,
+    "E_elec_prod_AC_zn": 375,
+    "E_elec_prod_PV_AC_zn": 225,
+    "E_elec_prod_coge_AC_zn": 150
+   }
+  },
+  {
+   "id": "reader-e2-z2-hour-1",
+   "why": "limits: production equal to the use (TAC = TAP = 1); no use in the building (TAC = 0, TAP 0/0 = null); no use in the whole project (Eq. 2525 is 0/0, all that depends on it null). Zone z2, hour 1",
+   "origin": "independent-reading",
+   "given": {
+    "TAC": 1,
+    "E_elec_prod_PV": 600,
+    "W_elec_tous_usages_bat": 800,
+    "W_elec_tous_usages_zn": 500,
+    "Q_ef_prelec": [
+     50
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 375,
+    "E_elec_prod_coge_zn": 50,
+    "E_elec_prod_tot_zn": 425,
+    "E_elec_prod_AC_zn": 425,
+    "E_elec_prod_PV_AC_zn": 375,
+    "E_elec_prod_coge_AC_zn": 50
+   }
+  },
+  {
+   "id": "zone-with-both",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.8,
+    "E_elec_prod_PV": 6000,
+    "W_elec_tous_usages_bat": 8000,
+    "W_elec_tous_usages_zn": 2000,
+    "Q_ef_prelec": [
+     1000,
+     500
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 1500,
+    "E_elec_prod_coge_zn": 1500,
+    "E_elec_prod_tot_zn": 3000,
+    "E_elec_prod_AC_zn": 2400,
+    "E_elec_prod_PV_AC_zn": 1200,
+    "E_elec_prod_coge_AC_zn": 1200
+   },
+   "intermediate": {
+    "part_zn": 0.25
+   }
+  },
+  {
+   "id": "sun-only",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.8,
+    "E_elec_prod_PV": 6000,
+    "W_elec_tous_usages_bat": 8000,
+    "W_elec_tous_usages_zn": 2000,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 1500,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 1500,
+    "E_elec_prod_AC_zn": 1200,
+    "E_elec_prod_PV_AC_zn": 1200,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.25
+   }
+  },
+  {
+   "id": "more-than-the-zone-uses",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.8,
+    "E_elec_prod_PV": 0,
+    "W_elec_tous_usages_bat": 8000,
+    "W_elec_tous_usages_zn": 2000,
+    "Q_ef_prelec": [
+     4000
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 4000,
+    "E_elec_prod_tot_zn": 4000,
+    "E_elec_prod_AC_zn": 3200,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 3200
+   },
+   "intermediate": {
+    "part_zn": 0.25
+   }
+  },
+  {
+   "id": "whole-building",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.8,
+    "E_elec_prod_PV": 6000,
+    "W_elec_tous_usages_bat": 8000,
+    "W_elec_tous_usages_zn": 8000,
+    "Q_ef_prelec": [
+     1000,
+     500
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 6000,
+    "E_elec_prod_coge_zn": 1500,
+    "E_elec_prod_tot_zn": 7500,
+    "E_elec_prod_AC_zn": 6000,
+    "E_elec_prod_PV_AC_zn": 4800,
+    "E_elec_prod_coge_AC_zn": 1200
+   },
+   "intermediate": {
+    "part_zn": 1
+   }
+  },
+  {
+   "id": "whole-building-but-for-rounding",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.8,
+    "E_elec_prod_PV": 6000,
+    "W_elec_tous_usages_bat": 8000,
+    "W_elec_tous_usages_zn": 8000.000008,
+    "Q_ef_prelec": [
+     1000,
+     500
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 6000.000006,
+    "E_elec_prod_coge_zn": 1500,
+    "E_elec_prod_tot_zn": 7500.000006,
+    "E_elec_prod_AC_zn": 6000.0000048,
+    "E_elec_prod_PV_AC_zn": 4800.0000048,
+    "E_elec_prod_coge_AC_zn": 1200
+   },
+   "intermediate": {
+    "part_zn": 1.000000001
+   }
+  },
+  {
+   "id": "nobody-uses-electricity",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0,
+    "E_elec_prod_PV": 6000,
+    "W_elec_tous_usages_bat": 0,
+    "W_elec_tous_usages_zn": 0,
+    "Q_ef_prelec": [
+     1000,
+     500
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 1500,
+    "E_elec_prod_tot_zn": 1500,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0
+   }
+  },
+  {
+   "id": "night",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0,
+    "E_elec_prod_PV": 0,
+    "W_elec_tous_usages_bat": 8000,
+    "W_elec_tous_usages_zn": 2000,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 0,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.25
+   }
+  },
+  {
+   "id": "refused-share-above-1",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 1.1,
+    "E_elec_prod_PV": 6000,
+    "W_elec_tous_usages_bat": 8000,
+    "W_elec_tous_usages_zn": 2000,
+    "Q_ef_prelec": [
+     1000,
+     500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-negative-share",
+   "origin": "evaluator",
+   "given": {
+    "TAC": -0.1,
+    "E_elec_prod_PV": 6000,
+    "W_elec_tous_usages_bat": 8000,
+    "W_elec_tous_usages_zn": 2000,
+    "Q_ef_prelec": [
+     1000,
+     500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-panels-that-take-electricity",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.8,
+    "E_elec_prod_PV": -1,
+    "W_elec_tous_usages_bat": 8000,
+    "W_elec_tous_usages_zn": 2000,
+    "Q_ef_prelec": [
+     1000,
+     500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-zone-that-makes-electricity",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.8,
+    "E_elec_prod_PV": 6000,
+    "W_elec_tous_usages_bat": 8000,
+    "W_elec_tous_usages_zn": -1,
+    "Q_ef_prelec": [
+     1000,
+     500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-zone-larger-than-the-building",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.8,
+    "E_elec_prod_PV": 6000,
+    "W_elec_tous_usages_bat": 8000,
+    "W_elec_tous_usages_zn": 8001,
+    "Q_ef_prelec": [
+     1000,
+     500
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "refused-generator-that-takes-electricity",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.8,
+    "E_elec_prod_PV": 6000,
+    "W_elec_tous_usages_bat": 8000,
+    "W_elec_tous_usages_zn": 2000,
+    "Q_ef_prelec": [
+     -1
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-14",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.5,
+    "E_elec_prod_PV": 3480,
+    "W_elec_tous_usages_bat": 22655,
+    "W_elec_tous_usages_zn": 9329,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 1433.0134628117414,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 1433.0134628117414,
+    "E_elec_prod_AC_zn": 716.5067314058707,
+    "E_elec_prod_PV_AC_zn": 716.5067314058707,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.4117854778194659
+   }
+  },
+  {
+   "id": "random-15",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0,
+    "E_elec_prod_PV": 3303,
+    "W_elec_tous_usages_bat": 5399,
+    "W_elec_tous_usages_zn": 2436,
+    "Q_ef_prelec": [
+     0,
+     0,
+     3783
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 1490.2959807371735,
+    "E_elec_prod_coge_zn": 3783,
+    "E_elec_prod_tot_zn": 5273.2959807371735,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.45119466567882943
+   }
+  },
+  {
+   "id": "random-16",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.3,
+    "E_elec_prod_PV": 0,
+    "W_elec_tous_usages_bat": 21223,
+    "W_elec_tous_usages_zn": 21223,
+    "Q_ef_prelec": [
+     1547,
+     3159,
+     0
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 4706,
+    "E_elec_prod_tot_zn": 4706,
+    "E_elec_prod_AC_zn": 1411.8,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 1411.8
+   },
+   "intermediate": {
+    "part_zn": 1
+   }
+  },
+  {
+   "id": "random-17",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.1,
+    "E_elec_prod_PV": 5458,
+    "W_elec_tous_usages_bat": 14990,
+    "W_elec_tous_usages_zn": 3165,
+    "Q_ef_prelec": [
+     3422
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 1152.4062708472316,
+    "E_elec_prod_coge_zn": 3422,
+    "E_elec_prod_tot_zn": 4574.406270847231,
+    "E_elec_prod_AC_zn": 457.44062708472313,
+    "E_elec_prod_PV_AC_zn": 115.24062708472314,
+    "E_elec_prod_coge_AC_zn": 342.2
+   },
+   "intermediate": {
+    "part_zn": 0.21114076050700467
+   }
+  },
+  {
+   "id": "random-18",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.8,
+    "E_elec_prod_PV": 0,
+    "W_elec_tous_usages_bat": 25384,
+    "W_elec_tous_usages_zn": 9443,
+    "Q_ef_prelec": [
+     0,
+     1580
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 1580,
+    "E_elec_prod_tot_zn": 1580,
+    "E_elec_prod_AC_zn": 1264,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 1264
+   },
+   "intermediate": {
+    "part_zn": 0.37200598802395207
+   }
+  },
+  {
+   "id": "random-19",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 1,
+    "E_elec_prod_PV": 6359,
+    "W_elec_tous_usages_bat": 9776,
+    "W_elec_tous_usages_zn": 3881,
+    "Q_ef_prelec": [
+     452,
+     0,
+     382
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 2524.476166121113,
+    "E_elec_prod_coge_zn": 834,
+    "E_elec_prod_tot_zn": 3358.476166121113,
+    "E_elec_prod_AC_zn": 3358.476166121113,
+    "E_elec_prod_PV_AC_zn": 2524.476166121113,
+    "E_elec_prod_coge_AC_zn": 834
+   },
+   "intermediate": {
+    "part_zn": 0.3969926350245499
+   }
+  },
+  {
+   "id": "random-20",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0,
+    "E_elec_prod_PV": 13154,
+    "W_elec_tous_usages_bat": 11438,
+    "W_elec_tous_usages_zn": 4729,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 5438.474033922014,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 5438.474033922014,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.4134464067144606
+   }
+  },
+  {
+   "id": "random-21",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.5,
+    "E_elec_prod_PV": 13384,
+    "W_elec_tous_usages_bat": 25018,
+    "W_elec_tous_usages_zn": 5602,
+    "Q_ef_prelec": [
+     0
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 2996.928931169558,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 2996.928931169558,
+    "E_elec_prod_AC_zn": 1498.464465584779,
+    "E_elec_prod_PV_AC_zn": 1498.464465584779,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.22391877847949476
+   }
+  },
+  {
+   "id": "random-22",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0,
+    "E_elec_prod_PV": 11629,
+    "W_elec_tous_usages_bat": 29806,
+    "W_elec_tous_usages_zn": 17401,
+    "Q_ef_prelec": [
+     1052,
+     4991
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 6789.110548211769,
+    "E_elec_prod_coge_zn": 6043,
+    "E_elec_prod_tot_zn": 12832.11054821177,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.5838086291350735
+   }
+  },
+  {
+   "id": "random-23",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.8,
+    "E_elec_prod_PV": 1647,
+    "W_elec_tous_usages_bat": 10241,
+    "W_elec_tous_usages_zn": 3533,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 568.1916804999512,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 568.1916804999512,
+    "E_elec_prod_AC_zn": 454.55334439996096,
+    "E_elec_prod_PV_AC_zn": 454.55334439996096,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.3449858412264427
+   }
+  },
+  {
+   "id": "random-24",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.9,
+    "E_elec_prod_PV": 4886,
+    "W_elec_tous_usages_bat": 24850,
+    "W_elec_tous_usages_zn": 12313,
+    "Q_ef_prelec": [
+     678,
+     876
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 2420.9785915492957,
+    "E_elec_prod_coge_zn": 1554,
+    "E_elec_prod_tot_zn": 3974.9785915492957,
+    "E_elec_prod_AC_zn": 3577.480732394366,
+    "E_elec_prod_PV_AC_zn": 2178.880732394366,
+    "E_elec_prod_coge_AC_zn": 1398.6
+   },
+   "intermediate": {
+    "part_zn": 0.4954929577464789
+   }
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.6,
+    "E_elec_prod_PV": 508,
+    "W_elec_tous_usages_bat": 17783,
+    "W_elec_tous_usages_zn": 6717,
+    "Q_ef_prelec": [
+     0,
+     3459
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 191.88190968902884,
+    "E_elec_prod_coge_zn": 3459,
+    "E_elec_prod_tot_zn": 3650.881909689029,
+    "E_elec_prod_AC_zn": 2190.5291458134175,
+    "E_elec_prod_PV_AC_zn": 115.12914581341731,
+    "E_elec_prod_coge_AC_zn": 2075.4
+   },
+   "intermediate": {
+    "part_zn": 0.3777202946634426
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.7,
+    "E_elec_prod_PV": 13466,
+    "W_elec_tous_usages_bat": 11265,
+    "W_elec_tous_usages_zn": 3640,
+    "Q_ef_prelec": [
+     0,
+     0,
+     3441
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 4351.197514425211,
+    "E_elec_prod_coge_zn": 3441,
+    "E_elec_prod_tot_zn": 7792.197514425211,
+    "E_elec_prod_AC_zn": 5454.538260097647,
+    "E_elec_prod_PV_AC_zn": 3045.8382600976474,
+    "E_elec_prod_coge_AC_zn": 2408.7
+   },
+   "intermediate": {
+    "part_zn": 0.3231247225920994
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.5,
+    "E_elec_prod_PV": 9976,
+    "W_elec_tous_usages_bat": 7894,
+    "W_elec_tous_usages_zn": 5294,
+    "Q_ef_prelec": [
+     4389,
+     2159
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 6690.263997973144,
+    "E_elec_prod_coge_zn": 6548,
+    "E_elec_prod_tot_zn": 13238.263997973145,
+    "E_elec_prod_AC_zn": 6619.131998986572,
+    "E_elec_prod_PV_AC_zn": 3345.131998986572,
+    "E_elec_prod_coge_AC_zn": 3274
+   },
+   "intermediate": {
+    "part_zn": 0.6706359260197619
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.6,
+    "E_elec_prod_PV": 16126,
+    "W_elec_tous_usages_bat": 17067,
+    "W_elec_tous_usages_zn": 17067,
+    "Q_ef_prelec": [
+     3612
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 16126,
+    "E_elec_prod_coge_zn": 3612,
+    "E_elec_prod_tot_zn": 19738,
+    "E_elec_prod_AC_zn": 11842.8,
+    "E_elec_prod_PV_AC_zn": 9675.6,
+    "E_elec_prod_coge_AC_zn": 2167.2
+   },
+   "intermediate": {
+    "part_zn": 1
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.9,
+    "E_elec_prod_PV": 13744,
+    "W_elec_tous_usages_bat": 0,
+    "W_elec_tous_usages_zn": 0,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 0,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.2,
+    "E_elec_prod_PV": 5495,
+    "W_elec_tous_usages_bat": 0,
+    "W_elec_tous_usages_zn": 0,
+    "Q_ef_prelec": [
+     0,
+     4643
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 4643,
+    "E_elec_prod_tot_zn": 4643,
+    "E_elec_prod_AC_zn": 928.6,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 928.6
+   },
+   "intermediate": {
+    "part_zn": 0
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0,
+    "E_elec_prod_PV": 729,
+    "W_elec_tous_usages_bat": 0,
+    "W_elec_tous_usages_zn": 0,
+    "Q_ef_prelec": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 0,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 1,
+    "E_elec_prod_PV": 15210,
+    "W_elec_tous_usages_bat": 13785,
+    "W_elec_tous_usages_zn": 13785,
+    "Q_ef_prelec": [
+     4804,
+     1074
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 15210,
+    "E_elec_prod_coge_zn": 5878,
+    "E_elec_prod_tot_zn": 21088,
+    "E_elec_prod_AC_zn": 21088,
+    "E_elec_prod_PV_AC_zn": 15210,
+    "E_elec_prod_coge_AC_zn": 5878
+   },
+   "intermediate": {
+    "part_zn": 1
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0,
+    "E_elec_prod_PV": 9270,
+    "W_elec_tous_usages_bat": 18671,
+    "W_elec_tous_usages_zn": 18671,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 9270,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 9270,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 1
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.8,
+    "E_elec_prod_PV": 16086,
+    "W_elec_tous_usages_bat": 19431,
+    "W_elec_tous_usages_zn": 6790,
+    "Q_ef_prelec": [
+     0,
+     0,
+     2638
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 5621.117801451289,
+    "E_elec_prod_coge_zn": 2638,
+    "E_elec_prod_tot_zn": 8259.11780145129,
+    "E_elec_prod_AC_zn": 6607.294241161031,
+    "E_elec_prod_PV_AC_zn": 4496.8942411610315,
+    "E_elec_prod_coge_AC_zn": 2110.4
+   },
+   "intermediate": {
+    "part_zn": 0.34944161391590756
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 1,
+    "E_elec_prod_PV": 0,
+    "W_elec_tous_usages_bat": 18752,
+    "W_elec_tous_usages_zn": 18752,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 0,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 1
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 1,
+    "E_elec_prod_PV": 5508,
+    "W_elec_tous_usages_bat": 23361,
+    "W_elec_tous_usages_zn": 21570,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 5085.72235777578,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 5085.72235777578,
+    "E_elec_prod_AC_zn": 5085.72235777578,
+    "E_elec_prod_PV_AC_zn": 5085.72235777578,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.9233337613972005
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.9,
+    "E_elec_prod_PV": 7408,
+    "W_elec_tous_usages_bat": 28059,
+    "W_elec_tous_usages_zn": 6206,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 1638.4777789657508,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 1638.4777789657508,
+    "E_elec_prod_AC_zn": 1474.6300010691757,
+    "E_elec_prod_PV_AC_zn": 1474.6300010691757,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.22117680601589507
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 1,
+    "E_elec_prod_PV": 4333,
+    "W_elec_tous_usages_bat": 26401,
+    "W_elec_tous_usages_zn": 12348,
+    "Q_ef_prelec": [
+     3483,
+     594
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 2026.5855081246923,
+    "E_elec_prod_coge_zn": 4077,
+    "E_elec_prod_tot_zn": 6103.585508124692,
+    "E_elec_prod_AC_zn": 6103.585508124692,
+    "E_elec_prod_PV_AC_zn": 2026.5855081246923,
+    "E_elec_prod_coge_AC_zn": 4077
+   },
+   "intermediate": {
+    "part_zn": 0.46770955645619483
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0,
+    "E_elec_prod_PV": 15536,
+    "W_elec_tous_usages_bat": 28919,
+    "W_elec_tous_usages_zn": 13050,
+    "Q_ef_prelec": [
+     4814,
+     4118,
+     0
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 7010.781838929423,
+    "E_elec_prod_coge_zn": 8932,
+    "E_elec_prod_tot_zn": 15942.781838929424,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.45126041702686814
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.3,
+    "E_elec_prod_PV": 10372,
+    "W_elec_tous_usages_bat": 15053,
+    "W_elec_tous_usages_zn": 8357,
+    "Q_ef_prelec": [
+     0
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 5758.2411479439315,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 5758.2411479439315,
+    "E_elec_prod_AC_zn": 1727.4723443831795,
+    "E_elec_prod_PV_AC_zn": 1727.4723443831795,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.555171726566133
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.3,
+    "E_elec_prod_PV": 9795,
+    "W_elec_tous_usages_bat": 1159,
+    "W_elec_tous_usages_zn": 318,
+    "Q_ef_prelec": [
+     0
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 2687.497842968076,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 2687.497842968076,
+    "E_elec_prod_AC_zn": 806.2493528904228,
+    "E_elec_prod_PV_AC_zn": 806.2493528904228,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.274374460742019
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0,
+    "E_elec_prod_PV": 0,
+    "W_elec_tous_usages_bat": 14804,
+    "W_elec_tous_usages_zn": 14804,
+    "Q_ef_prelec": [
+     2606
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 2606,
+    "E_elec_prod_tot_zn": 2606,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 1
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 1,
+    "E_elec_prod_PV": 7212,
+    "W_elec_tous_usages_bat": 0,
+    "W_elec_tous_usages_zn": 0,
+    "Q_ef_prelec": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 0,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.1,
+    "E_elec_prod_PV": 19896,
+    "W_elec_tous_usages_bat": 12693,
+    "W_elec_tous_usages_zn": 4944,
+    "Q_ef_prelec": [
+     0
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 7749.611912077523,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 7749.611912077523,
+    "E_elec_prod_AC_zn": 774.9611912077523,
+    "E_elec_prod_PV_AC_zn": 774.9611912077523,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.3895060269439849
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.6,
+    "E_elec_prod_PV": 11477,
+    "W_elec_tous_usages_bat": 17156,
+    "W_elec_tous_usages_zn": 17156,
+    "Q_ef_prelec": [
+     0,
+     3297
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 11477,
+    "E_elec_prod_coge_zn": 3297,
+    "E_elec_prod_tot_zn": 14774,
+    "E_elec_prod_AC_zn": 8864.4,
+    "E_elec_prod_PV_AC_zn": 6886.2,
+    "E_elec_prod_coge_AC_zn": 1978.2
+   },
+   "intermediate": {
+    "part_zn": 1
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.8,
+    "E_elec_prod_PV": 11710,
+    "W_elec_tous_usages_bat": 4967,
+    "W_elec_tous_usages_zn": 1960,
+    "Q_ef_prelec": [
+     4728,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 4620.817394805717,
+    "E_elec_prod_coge_zn": 4728,
+    "E_elec_prod_tot_zn": 9348.817394805717,
+    "E_elec_prod_AC_zn": 7479.0539158445745,
+    "E_elec_prod_PV_AC_zn": 3696.6539158445744,
+    "E_elec_prod_coge_AC_zn": 3782.4
+   },
+   "intermediate": {
+    "part_zn": 0.3946043889671834
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.7,
+    "E_elec_prod_PV": 10366,
+    "W_elec_tous_usages_bat": 0,
+    "W_elec_tous_usages_zn": 0,
+    "Q_ef_prelec": [
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 0,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 1,
+    "E_elec_prod_PV": 14082,
+    "W_elec_tous_usages_bat": 0,
+    "W_elec_tous_usages_zn": 0,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 0,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0,
+    "E_elec_prod_PV": 17846,
+    "W_elec_tous_usages_bat": 16806,
+    "W_elec_tous_usages_zn": 1362,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 1446.2841842199214,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 1446.2841842199214,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.08104248482684756
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.1,
+    "E_elec_prod_PV": 16679,
+    "W_elec_tous_usages_bat": 3494,
+    "W_elec_tous_usages_zn": 1746,
+    "Q_ef_prelec": [
+     1165,
+     1878
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 8334.726388093875,
+    "E_elec_prod_coge_zn": 3043,
+    "E_elec_prod_tot_zn": 11377.726388093875,
+    "E_elec_prod_AC_zn": 1137.7726388093874,
+    "E_elec_prod_PV_AC_zn": 833.4726388093875,
+    "E_elec_prod_coge_AC_zn": 304.3
+   },
+   "intermediate": {
+    "part_zn": 0.4997137950772753
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.6,
+    "E_elec_prod_PV": 19362,
+    "W_elec_tous_usages_bat": 0,
+    "W_elec_tous_usages_zn": 0,
+    "Q_ef_prelec": [
+     1021,
+     0
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 1021,
+    "E_elec_prod_tot_zn": 1021,
+    "E_elec_prod_AC_zn": 612.6,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 612.6
+   },
+   "intermediate": {
+    "part_zn": 0
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0,
+    "E_elec_prod_PV": 2209,
+    "W_elec_tous_usages_bat": 7575,
+    "W_elec_tous_usages_zn": 305,
+    "Q_ef_prelec": [
+     0
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 88.94323432343235,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 88.94323432343235,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.04026402640264026
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.6,
+    "E_elec_prod_PV": 13722,
+    "W_elec_tous_usages_bat": 1635,
+    "W_elec_tous_usages_zn": 963,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 8082.132110091743,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 8082.132110091743,
+    "E_elec_prod_AC_zn": 4849.279266055046,
+    "E_elec_prod_PV_AC_zn": 4849.279266055046,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.5889908256880734
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 1,
+    "E_elec_prod_PV": 3724,
+    "W_elec_tous_usages_bat": 2091,
+    "W_elec_tous_usages_zn": 197,
+    "Q_ef_prelec": [
+     0,
+     540
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 350.85031085604976,
+    "E_elec_prod_coge_zn": 540,
+    "E_elec_prod_tot_zn": 890.8503108560498,
+    "E_elec_prod_AC_zn": 890.8503108560498,
+    "E_elec_prod_PV_AC_zn": 350.85031085604976,
+    "E_elec_prod_coge_AC_zn": 540
+   },
+   "intermediate": {
+    "part_zn": 0.0942132950741272
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.9,
+    "E_elec_prod_PV": 0,
+    "W_elec_tous_usages_bat": 24022,
+    "W_elec_tous_usages_zn": 0,
+    "Q_ef_prelec": [
+     1866,
+     430
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 2296,
+    "E_elec_prod_tot_zn": 2296,
+    "E_elec_prod_AC_zn": 2066.4,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 2066.4
+   },
+   "intermediate": {
+    "part_zn": 0
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.6,
+    "E_elec_prod_PV": 7929,
+    "W_elec_tous_usages_bat": 0,
+    "W_elec_tous_usages_zn": 0,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 0,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.1,
+    "E_elec_prod_PV": 3771,
+    "W_elec_tous_usages_bat": 4818,
+    "W_elec_tous_usages_zn": 0,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 0,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0,
+    "E_elec_prod_PV": 7488,
+    "W_elec_tous_usages_bat": 5807,
+    "W_elec_tous_usages_zn": 224,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 288.84312037196486,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 288.84312037196486,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.03857413466505941
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.6,
+    "E_elec_prod_PV": 17672,
+    "W_elec_tous_usages_bat": 9899,
+    "W_elec_tous_usages_zn": 9899,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 17672,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 17672,
+    "E_elec_prod_AC_zn": 10603.2,
+    "E_elec_prod_PV_AC_zn": 10603.2,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 1
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.2,
+    "E_elec_prod_PV": 3667,
+    "W_elec_tous_usages_bat": 2208,
+    "W_elec_tous_usages_zn": 1769,
+    "Q_ef_prelec": [
+     3731
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 2937.918025362319,
+    "E_elec_prod_coge_zn": 3731,
+    "E_elec_prod_tot_zn": 6668.918025362319,
+    "E_elec_prod_AC_zn": 1333.7836050724638,
+    "E_elec_prod_PV_AC_zn": 587.5836050724638,
+    "E_elec_prod_coge_AC_zn": 746.2
+   },
+   "intermediate": {
+    "part_zn": 0.801177536231884
+   }
+  },
+  {
+   "id": "random-61",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.4,
+    "E_elec_prod_PV": 14969,
+    "W_elec_tous_usages_bat": 0,
+    "W_elec_tous_usages_zn": 0,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 0,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0
+   }
+  },
+  {
+   "id": "random-62",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.9,
+    "E_elec_prod_PV": 3520,
+    "W_elec_tous_usages_bat": 29839,
+    "W_elec_tous_usages_zn": 11202,
+    "Q_ef_prelec": [
+     264,
+     3297
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 1321.459834444854,
+    "E_elec_prod_coge_zn": 3561,
+    "E_elec_prod_tot_zn": 4882.459834444854,
+    "E_elec_prod_AC_zn": 4394.213851000369,
+    "E_elec_prod_PV_AC_zn": 1189.3138510003687,
+    "E_elec_prod_coge_AC_zn": 3204.9
+   },
+   "intermediate": {
+    "part_zn": 0.3754147256945608
+   }
+  },
+  {
+   "id": "random-63",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.9,
+    "E_elec_prod_PV": 10171,
+    "W_elec_tous_usages_bat": 19665,
+    "W_elec_tous_usages_zn": 10659,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 5512.976811594202,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 5512.976811594202,
+    "E_elec_prod_AC_zn": 4961.679130434783,
+    "E_elec_prod_PV_AC_zn": 4961.679130434783,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.5420289855072464
+   }
+  },
+  {
+   "id": "random-64",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 1,
+    "E_elec_prod_PV": 0,
+    "W_elec_tous_usages_bat": 2826,
+    "W_elec_tous_usages_zn": 5,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 0,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.0017692852087756545
+   }
+  },
+  {
+   "id": "random-65",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.2,
+    "E_elec_prod_PV": 0,
+    "W_elec_tous_usages_bat": 16450,
+    "W_elec_tous_usages_zn": 7612,
+    "Q_ef_prelec": [
+     2403
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 2403,
+    "E_elec_prod_tot_zn": 2403,
+    "E_elec_prod_AC_zn": 480.6,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 480.6
+   },
+   "intermediate": {
+    "part_zn": 0.4627355623100304
+   }
+  },
+  {
+   "id": "random-66",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.6,
+    "E_elec_prod_PV": 3918,
+    "W_elec_tous_usages_bat": 6917,
+    "W_elec_tous_usages_zn": 6817,
+    "Q_ef_prelec": [
+     0,
+     3297,
+     2752
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 3861.3569466531735,
+    "E_elec_prod_coge_zn": 6049,
+    "E_elec_prod_tot_zn": 9910.356946653174,
+    "E_elec_prod_AC_zn": 5946.214167991904,
+    "E_elec_prod_PV_AC_zn": 2316.814167991904,
+    "E_elec_prod_coge_AC_zn": 3629.4
+   },
+   "intermediate": {
+    "part_zn": 0.9855428654040769
+   }
+  },
+  {
+   "id": "random-67",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 1,
+    "E_elec_prod_PV": 10561,
+    "W_elec_tous_usages_bat": 0,
+    "W_elec_tous_usages_zn": 0,
+    "Q_ef_prelec": [
+     0,
+     4042,
+     3522
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 7564,
+    "E_elec_prod_tot_zn": 7564,
+    "E_elec_prod_AC_zn": 7564,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 7564
+   },
+   "intermediate": {
+    "part_zn": 0
+   }
+  },
+  {
+   "id": "random-68",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.8,
+    "E_elec_prod_PV": 17724,
+    "W_elec_tous_usages_bat": 14318,
+    "W_elec_tous_usages_zn": 13313,
+    "Q_ef_prelec": [
+     0,
+     3781
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 16479.928202262887,
+    "E_elec_prod_coge_zn": 3781,
+    "E_elec_prod_tot_zn": 20260.928202262887,
+    "E_elec_prod_AC_zn": 16208.742561810308,
+    "E_elec_prod_PV_AC_zn": 13183.942561810309,
+    "E_elec_prod_coge_AC_zn": 3024.8
+   },
+   "intermediate": {
+    "part_zn": 0.9298086324905713
+   }
+  },
+  {
+   "id": "random-69",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.3,
+    "E_elec_prod_PV": 14350,
+    "W_elec_tous_usages_bat": 1704,
+    "W_elec_tous_usages_zn": 439,
+    "Q_ef_prelec": [
+     320,
+     3973
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 3696.9776995305165,
+    "E_elec_prod_coge_zn": 4293,
+    "E_elec_prod_tot_zn": 7989.9776995305165,
+    "E_elec_prod_AC_zn": 2396.993309859155,
+    "E_elec_prod_PV_AC_zn": 1109.093309859155,
+    "E_elec_prod_coge_AC_zn": 1287.9
+   },
+   "intermediate": {
+    "part_zn": 0.2576291079812207
+   }
+  },
+  {
+   "id": "random-70",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.7,
+    "E_elec_prod_PV": 0,
+    "W_elec_tous_usages_bat": 10419,
+    "W_elec_tous_usages_zn": 0,
+    "Q_ef_prelec": [
+     0
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 0,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0
+   }
+  },
+  {
+   "id": "random-71",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.7,
+    "E_elec_prod_PV": 17732,
+    "W_elec_tous_usages_bat": 18894,
+    "W_elec_tous_usages_zn": 12167,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 11418.71726474013,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 11418.71726474013,
+    "E_elec_prod_AC_zn": 7993.102085318091,
+    "E_elec_prod_PV_AC_zn": 7993.102085318091,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.6439610458346565
+   }
+  },
+  {
+   "id": "random-72",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 1,
+    "E_elec_prod_PV": 7022,
+    "W_elec_tous_usages_bat": 8239,
+    "W_elec_tous_usages_zn": 991,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 844.6173079257192,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 844.6173079257192,
+    "E_elec_prod_AC_zn": 844.6173079257192,
+    "E_elec_prod_PV_AC_zn": 844.6173079257192,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.12028158757130719
+   }
+  },
+  {
+   "id": "random-73",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0,
+    "E_elec_prod_PV": 5585,
+    "W_elec_tous_usages_bat": 23340,
+    "W_elec_tous_usages_zn": 2718,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 650.3868894601543,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 650.3868894601543,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.11645244215938304
+   }
+  },
+  {
+   "id": "random-74",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0,
+    "E_elec_prod_PV": 9829,
+    "W_elec_tous_usages_bat": 23087,
+    "W_elec_tous_usages_zn": 20153,
+    "Q_ef_prelec": [
+     4533
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 8579.886386277993,
+    "E_elec_prod_coge_zn": 4533,
+    "E_elec_prod_tot_zn": 13112.886386277993,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.8729154935678087
+   }
+  },
+  {
+   "id": "random-75",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 1,
+    "E_elec_prod_PV": 7232,
+    "W_elec_tous_usages_bat": 17702,
+    "W_elec_tous_usages_zn": 2650,
+    "Q_ef_prelec": [
+     0
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 1082.6347305389222,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 1082.6347305389222,
+    "E_elec_prod_AC_zn": 1082.6347305389222,
+    "E_elec_prod_PV_AC_zn": 1082.6347305389222,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.1497005988023952
+   }
+  },
+  {
+   "id": "random-76",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 1,
+    "E_elec_prod_PV": 0,
+    "W_elec_tous_usages_bat": 3354,
+    "W_elec_tous_usages_zn": 27,
+    "Q_ef_prelec": [
+     2381,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 2381,
+    "E_elec_prod_tot_zn": 2381,
+    "E_elec_prod_AC_zn": 2381,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 2381
+   },
+   "intermediate": {
+    "part_zn": 0.008050089445438283
+   }
+  },
+  {
+   "id": "random-77",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.3,
+    "E_elec_prod_PV": 16750,
+    "W_elec_tous_usages_bat": 12038,
+    "W_elec_tous_usages_zn": 1662,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 2312.551918923409,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 2312.551918923409,
+    "E_elec_prod_AC_zn": 693.7655756770228,
+    "E_elec_prod_PV_AC_zn": 693.7655756770228,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.13806280112975577
+   }
+  },
+  {
+   "id": "random-78",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.1,
+    "E_elec_prod_PV": 12171,
+    "W_elec_tous_usages_bat": 2045,
+    "W_elec_tous_usages_zn": 0,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 0,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0
+   }
+  },
+  {
+   "id": "random-79",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.2,
+    "E_elec_prod_PV": 8051,
+    "W_elec_tous_usages_bat": 8145,
+    "W_elec_tous_usages_zn": 0,
+    "Q_ef_prelec": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 0,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0
+   }
+  },
+  {
+   "id": "random-80",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.9,
+    "E_elec_prod_PV": 10802,
+    "W_elec_tous_usages_bat": 13579,
+    "W_elec_tous_usages_zn": 7540,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 5998.017527063848,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 5998.017527063848,
+    "E_elec_prod_AC_zn": 5398.2157743574635,
+    "E_elec_prod_PV_AC_zn": 5398.2157743574635,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.555269165623389
+   }
+  },
+  {
+   "id": "random-81",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0,
+    "E_elec_prod_PV": 16446,
+    "W_elec_tous_usages_bat": 6214,
+    "W_elec_tous_usages_zn": 2419,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 6402.136144190537,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 6402.136144190537,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.3892822658513035
+   }
+  },
+  {
+   "id": "random-82",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 1,
+    "E_elec_prod_PV": 3954,
+    "W_elec_tous_usages_bat": 9136,
+    "W_elec_tous_usages_zn": 4561,
+    "Q_ef_prelec": [
+     0
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 1973.9704465849386,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 1973.9704465849386,
+    "E_elec_prod_AC_zn": 1973.9704465849386,
+    "E_elec_prod_PV_AC_zn": 1973.9704465849386,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.4992338003502627
+   }
+  },
+  {
+   "id": "random-83",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 1,
+    "E_elec_prod_PV": 19752,
+    "W_elec_tous_usages_bat": 0,
+    "W_elec_tous_usages_zn": 0,
+    "Q_ef_prelec": [
+     2664,
+     3979
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 6643,
+    "E_elec_prod_tot_zn": 6643,
+    "E_elec_prod_AC_zn": 6643,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 6643
+   },
+   "intermediate": {
+    "part_zn": 0
+   }
+  },
+  {
+   "id": "random-84",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.2,
+    "E_elec_prod_PV": 0,
+    "W_elec_tous_usages_bat": 24501,
+    "W_elec_tous_usages_zn": 0,
+    "Q_ef_prelec": [
+     4233,
+     125
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 4358,
+    "E_elec_prod_tot_zn": 4358,
+    "E_elec_prod_AC_zn": 871.6,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 871.6
+   },
+   "intermediate": {
+    "part_zn": 0
+   }
+  },
+  {
+   "id": "random-85",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.3,
+    "E_elec_prod_PV": 11979,
+    "W_elec_tous_usages_bat": 25877,
+    "W_elec_tous_usages_zn": 20023,
+    "Q_ef_prelec": [
+     2251,
+     2532
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 9269.06198554701,
+    "E_elec_prod_coge_zn": 4783,
+    "E_elec_prod_tot_zn": 14052.06198554701,
+    "E_elec_prod_AC_zn": 4215.618595664103,
+    "E_elec_prod_PV_AC_zn": 2780.7185956641033,
+    "E_elec_prod_coge_AC_zn": 1434.9
+   },
+   "intermediate": {
+    "part_zn": 0.7737759400239596
+   }
+  },
+  {
+   "id": "random-86",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.7,
+    "E_elec_prod_PV": 0,
+    "W_elec_tous_usages_bat": 9505,
+    "W_elec_tous_usages_zn": 5974,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 0,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.6285113098369279
+   }
+  },
+  {
+   "id": "random-87",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 1,
+    "E_elec_prod_PV": 0,
+    "W_elec_tous_usages_bat": 21070,
+    "W_elec_tous_usages_zn": 6235,
+    "Q_ef_prelec": [
+     4638,
+     4893,
+     1842
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 11373,
+    "E_elec_prod_tot_zn": 11373,
+    "E_elec_prod_AC_zn": 11373,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 11373
+   },
+   "intermediate": {
+    "part_zn": 0.29591836734693877
+   }
+  },
+  {
+   "id": "random-88",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0,
+    "E_elec_prod_PV": 0,
+    "W_elec_tous_usages_bat": 13754,
+    "W_elec_tous_usages_zn": 6440,
+    "Q_ef_prelec": [
+     457,
+     0,
+     0
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 457,
+    "E_elec_prod_tot_zn": 457,
+    "E_elec_prod_AC_zn": 0,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.4682274247491639
+   }
+  },
+  {
+   "id": "random-89",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.6,
+    "E_elec_prod_PV": 0,
+    "W_elec_tous_usages_bat": 21979,
+    "W_elec_tous_usages_zn": 0,
+    "Q_ef_prelec": [
+     840
+    ]
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 0,
+    "E_elec_prod_coge_zn": 840,
+    "E_elec_prod_tot_zn": 840,
+    "E_elec_prod_AC_zn": 504,
+    "E_elec_prod_PV_AC_zn": 0,
+    "E_elec_prod_coge_AC_zn": 504
+   },
+   "intermediate": {
+    "part_zn": 0
+   }
+  },
+  {
+   "id": "random-90",
+   "origin": "evaluator",
+   "given": {
+    "TAC": 0.8,
+    "E_elec_prod_PV": 13813,
+    "W_elec_tous_usages_bat": 16178,
+    "W_elec_tous_usages_zn": 917,
+    "Q_ef_prelec": []
+   },
+   "expect": {
+    "E_elec_prod_PV_zn": 782.9472740759055,
+    "E_elec_prod_coge_zn": 0,
+    "E_elec_prod_tot_zn": 782.9472740759055,
+    "E_elec_prod_AC_zn": 626.3578192607245,
+    "E_elec_prod_PV_AC_zn": 626.3578192607245,
+    "E_elec_prod_coge_AC_zn": 0
+   },
+   "intermediate": {
+    "part_zn": 0.05668191370997651
+   }
+  }
+ ]
+}

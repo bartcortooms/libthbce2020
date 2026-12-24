@@ -151,7 +151,7 @@ outputs: [LRcontmin_util, Ccp_util, Paux0, Pertes40, Rdtcomb, D_eq, D_fou0]
 
 readings:
   losses-of-a-medium-machine:
-    kind: error
+    kind: contradiction
     question: From which power does the default for the losses rise, for a machine that heats or makes hot water, 10 or 20 kW?
     where: The third line of Eq. 1365, p. 888
     options:
@@ -166,7 +166,7 @@ readings:
       The equation is clear and can be calculated, and the result is possible. But it looks like a slip. The line divides by 400 − 20, so it is meant to begin at 20, as in Eq. 1364 just above, whose lines all meet. The 10 belongs to the machine that cools, whose losses stand below it with 200 − 10.
       We looked at pp. 822 to 889 for another passage on these losses. Page 885 refers to this one, and none contradicts the number. So the print stays. The difference is 121 W of losses for every power between 20 and 400 kW, and nothing up to 20 kW, as in most houses.
     in_2012: The words ask for a linear interpolation between 20 and 400 kW, without an equation (p. 862).
-    status: No official correction known. The previous official text says from 20 kW.
+    status: 'The denominator of the same line speaks for 20 kW. No official correction known. The previous official text says from 20 kW.'
     doubt:
       level: high
       sign: probable-misprint
@@ -227,13 +227,15 @@ readings:
         effect: not-calculated
     chosen: of-the-electric-machines
     because: >
-      Table 227 has a lost time of each start for hot water, and p. 886 says that part load for hot water is calculated as for heating. So a running time is needed. The figure lists emitters only, and the list of inputs has a type 5 for hot water that the figure forgets.
-      Table 216 (p. 809) has the same four values for the same emitters and adds one line, 26 minutes for hot water. The quantity has the same name and the same definition there (p. 809). With it a start costs 2.1 or 2.9 minutes in 26.
-      Against it, p. 809 says that electric machines with several uses do not use the value. That concerns when it is needed, not what it is.
+      Table 227 has a lost time of each start for hot water, and p. 886 says that part load for hot water is calculated as for heating. So a running time is
+      needed. The figure lists emitters only, and the list of inputs has a type 5 for hot water that the figure forgets. Table 216 (p. 809) has the same
+      four values for the same emitters and adds one line, 26 minutes for hot water. The quantity has the same name and the same definition there (p. 809).
+      With it a start costs 2.1 or 2.9 minutes in 26. Against it, p. 809 says that electric machines with several uses do not use the value. That concerns
+      when it is needed, not what it is. Table 391 of another sheet uses the same number for this use, 5, and has 26 minutes for it (p. 1603).
     in_2012: Page 859 has the same figure without hot water.
     status: No official answer known.
   performance-of-an-on-off-burner:
-    kind: gap
+    kind: wording
     question: Does a burner that only goes on and off lose performance at its lowest load?
     where: The defaults for Ccp on pp. 887 and 888, which name no kind of burner
     options:
@@ -246,9 +248,12 @@ readings:
             Ccp if Statut_Ccp == 'certified' else (f_Ccp * Ccp if Statut_Ccp == 'justified'
             else (Ccp_defaut_ecs if usage == 'hot-water' else Ccp_defaut))
     chosen: 'no'
-    because: Ccp is the GUE at the lowest load divided by the GUE at full load (p. 824). For this burner they are the same load, so any other number would contradict the GUE that was measured. The default would cost up to 11 percent more gas for heating and 33 percent for hot water.
+    because: >
+      Ccp is the GUE at the lowest load divided by the GUE at full load (p. 824). For this burner they are the same load, so any other number would
+      contradict the GUE that was measured. The default would cost up to 11 percent more gas for heating and 33 percent for hot water. Page 824 says of the
+      lowest load « = 1 si machine tout ou rien ».
     in_2012: Page 862 has the same defaults for Ccp without an exception. It makes one for the lowest load, which is 1 for such a burner.
-    status: No official answer known.
+    status: 'The definitions on pp. 824 and 883 settle it.'
   nominal-power:
     kind: gap
     question: What is Pnom, on which the defaults for the power at rest and for the losses depend?

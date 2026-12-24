@@ -366,7 +366,9 @@ readings:
           sheets do not list. The option cannot be calculated here.
         effect: not-calculated
     chosen: the-same
-    because: The symbol is the same, and we found no equation for another area.
+    because: >
+      The symbol is the same, and we found no equation for another area. Page 267 and the method Th-Bat (page 59 of its PDF) measure a window « en tableau
+      », that is in its opening in the wall.
     status: No official answer known.
 
 domain:

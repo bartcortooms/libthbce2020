@@ -133,7 +133,7 @@ readings:
       No page asks for it. The figure shows 10.42 %, and the examples on p. 1780 a whole number, 10 %.
     status: No official answer known.
   air-balance-of-the-house:
-    kind: gap
+    kind: contradiction
     question: Does the air that the system blows in change the ventilation of the house?
     where: 'Les autres éléments du projet, p. 1782, with p. 1775'
     options:
@@ -145,7 +145,7 @@ readings:
     chosen: unchanged
     because: >
       Page 1782 says that the ventilation is that of the project. The solar air is described as an emitter, which has no fresh air. Against it, p. 1775 blows in 100 to 400 m³/h of outdoor air, and p. 1759 asks for a valve that lets excess air out.
-    status: No official answer known.
+    status: 'Page 1782 keeps the ventilation of the project, and p. 1775 blows in outdoor air. No official answer known.'
   cooler-panels:
     kind: gap
     question: Do the photovoltaic panels make more electricity because the air cools them?

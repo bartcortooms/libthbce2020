@@ -15,7 +15,7 @@ import yaml
 import samples
 import vectors
 from chain import broken_links
-from check import arranged, arrangement_faults, broken_properties, change, cut_texts, circles, flat, how_often, joins, notation, options, serving, times
+from check import arranged, arrangement_faults, broken_properties, change, cut_texts, circles, conventional, flat, how_often, in_words, joins, notation, options, serving, settled_gaps, times
 from compare import at_a_limit
 from doubts import Effects, doubt_faults, question_faults, render
 from mutate import Replayed, comparisons, mutants, notices
@@ -113,6 +113,25 @@ class CutTexts(unittest.TestCase):
         cut = yaml.load('a: { unit: m, meaning: width, inside }', Loader=yaml.BaseLoader)
         self.assertEqual(cut_texts(SimpleNamespace(id='toy', data=whole)), [])
         self.assertIn('inside', cut_texts(SimpleNamespace(id='toy', data=cut))[0])
+
+
+class Conventional(unittest.TestCase):
+    def test_an_input_with_a_conventional_value_must_say_so(self):
+        def faults(meaning):
+            return conventional(SimpleNamespace(id='solar-loop', data={'inputs': {name: {'meaning': meaning} for name in ('UA_hx', 'alpha_p', 'I_sr_min')}}))
+        self.assertEqual(len(faults('share of the power of the pump')), 3)
+        self.assertEqual(len(faults('share of the power of the pump, 0.5 by convention (Table 292)')), 2)
+
+
+class SettledGaps(unittest.TestCase):
+    def test_a_gap_that_calls_itself_settled_is_a_fault(self):
+        def faults(kind, status):
+            return settled_gaps(SimpleNamespace(id='toy', data={'readings': {'which-one': {'kind': kind, 'status': status}}}))
+        for status in ('The text itself settles it. No official answer known.', 'Settled by p. 12.'):
+            self.assertEqual(len(faults('gap', status)), 1)
+            self.assertEqual(faults('wording', status), [])
+        for status in ('No official answer known.', 'Settled in part by FAQ RE2020 006.', 'The text does not settle it.'):
+            self.assertEqual(faults('gap', status), [])
 
 
 class Cases(unittest.TestCase):
@@ -308,12 +327,25 @@ class Notation(unittest.TestCase):
                                        (f'{two}, serves: {{ combustion-boiler: heating }}', 'is not in `from`', ''), (f'{two}, serves: heating', 'for each source', ''),
                                        (f'{two}, serves: {{ combustion-boiler.Q_fou_ch: cooling }}', 'the runs are heating, hot-water', ''),
                                        (f'{two}, serves: {{ combustion-boiler.Q_fou_ch: [heating, hot-water] }}', 'leave it out', ''),
-                                       ('from: tank-draw.V_p, run: same, serves: { tank-draw.V_p: heating }', 'has no run heating', '')):
+                                       ('from: tank-draw.V_p, run: same, serves: { tank-draw.V_p: heating }', 'has no run heating', ''),
+                                       ('from: tank-draw.V_p, run: same, names: { heating: draw-1, hot-water: draw-2 }, serves: {}', '', ''),
+                                       ('from: tank-draw.V_p, run: same, names: { heating: draw-9 }, serves: { tank-draw.V_p: heating }', 'has no run draw-9', ''),
+                                       ('from: tank-draw.V_p, run: same, names: { rooms: draw-1, heating: draw-1 }, serves: { tank-draw.V_p: heating }', 'and not rooms', ''),
+                                       ('from: tank-draw.V_p, run: same, names: { heating: draw-1, hot-water: draw-1 }, serves: { tank-draw.V_p: heating }', 'no source with run: same serves hot-water', ''),
+                                       ('from: tank-draw.V_p, run: draw-1, names: { heating: draw-1 }', 'names belongs to run: same', '')):
             with self.subTest(fields):
                 changed = {'a': ('P: { unit: W, meaning: x }', f'P: {{ unit: W, {fields}, meaning: x }}')}
                 self.said(serving(toy(**changed, b=('outputs: [H', 'runs: { heating: { meaning: x }, hot-water: { meaning: x } }\noutputs: [H'))), fault, missing)
                 if 'no serves' in missing:
                     self.said(serving(toy(**changed)))
+
+    def test_energy_that_a_component_calculates_has_a_from(self):
+        for fields, fault in (("meaning: 'heat. It is Q_fou of joule-generator'", 'names joule-generator as the source'),
+                              ("meaning: 'heat, with that of joule-generator if it runs'", 'names joule-generator as the source'),
+                              ("from: joule-generator.Q_fou, meaning: 'heat. It is Q_fou of joule-generator'", ''),
+                              ("meaning: 'power that the project gives, the same number as P_pompes_captage of heat-pump-source-pumps'", ''), ('meaning: power that the project gives', '')):
+            with self.subTest(fields):
+                self.said(in_words(toy(a=('P: { unit: W, meaning: x }', f'P: {{ unit: W, {fields} }}'))), fault)
 
     def test_a_link_that_holds_in_some_arrangements_says_so_in_a_known_word(self):
         one, text = 'from: tank-totals.phi_vc_sto', 'meaning: x'

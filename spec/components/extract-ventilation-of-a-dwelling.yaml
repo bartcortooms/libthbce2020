@@ -31,14 +31,14 @@ indexes:
   terminal: { meaning: 'an outlet that draws air out of the group (bouche de reprise). Outlets with the same data can be taken together, with the sum of their flows' }
 
 constants:
-  Crdbnr: { unit: '1', value: '1', eq: §6.2.3.2.2.2, page: 336, meaning: 'reduction of the flow by controls. 1 in every home, whether people are in or out' }
-  h_week: { unit: h, value: '168', eq: 'p. 332 and 403', page: '332, 336', meaning: 'the printed 168, hours in a week. The name is ours' }
+  Crdbnr: { unit: '1', value: '1', section: 6.2.3.2.2.2, page: 336, meaning: 'reduction of the flow by controls. 1 in every home, whether people are in or out' }
+  h_week: { unit: h, value: '168', eq: '403', basis: 'Also in the formula without a number on p. 332', page: '332, 336', meaning: 'the printed 168, hours in a week. The name is ours' }
   s_per_h: { unit: s/h, value: '3600', eq: 154 and 419, page: '155, 339', meaning: seconds in an hour }
-  rho_ref: { unit: kg/m**3, value: '1.2', eq: Table 21, page: 141, meaning: reference density of air at 19 °C }
-  theta_ref: { unit: degC, value: '19', eq: Table 21, page: 141, meaning: reference temperature }
+  rho_ref: { unit: kg/m**3, value: '1.2', table: '21', page: 141, meaning: reference density of air at 19 °C }
+  theta_ref: { unit: degC, value: '19', table: '21', page: 141, meaning: reference temperature }
   T_0: { unit: K, value: '273', eq: '132', page: 142, meaning: the printed 273 that turns °C into kelvins }
-  M_a: { unit: g, value: '28.976', eq: Table 21, page: 141, meaning: mass of one mole of air }
-  M_w: { unit: g, value: '18', eq: Table 21, page: 141, meaning: mass of one mole of water }
+  M_a: { unit: g, value: '28.976', table: '21', page: 141, meaning: mass of one mole of air }
+  M_w: { unit: g, value: '18', table: '21', page: 141, meaning: mass of one mole of water }
   Ratsurfcond: { unit: '1', value: '0.05', table: '60', page: 340, meaning: m² of duct per m² of living area in a house. See the reading area-of-the-ducts }
   Ratsurfcond_1774: { unit: '1', value: '0.1', section: Titre V, page: 1774, meaning: 'the same, as p. 1774 prints it. Only one option of that reading uses it. The name is ours' }
   dP_basse: { unit: Pa, value: '20', table: '60', page: 340, meaning: 'pressure in the ducts of a low-pressure system, the same for houses and collective housing. The name is ours' }
@@ -70,7 +70,7 @@ tables:
   T60_dP: { unit: Pa, by: [Usage_number], table: '60', page: 340, meaning: 'pressure in the ducts of a high-pressure system. Page 340 counts extraction by a fan among these', values: { '1': '80', '2': '160' } }
 
 inputs:
-  Usage_number: { unit: choice, one_of: ['1', '2'], meaning: 'use of the zone in Table 4 (p. 57): 1 house, also attached, 2 collective housing. See the reading attached-houses' }
+  Usage_number: { unit: choice, one_of: ['1', '2'], from: kind-of-residential-building.Usage_number, meaning: 'use of the zone in Table 4 (p. 57): 1 house, also attached, 2 collective housing. See the reading attached-houses' }
   SHAB_gr: { unit: m**2, meaning: 'living area of the group. For a home it is also SREF_gr (p. 16). Used for the ducts of a house. If the group has several extract systems, only the part of this one. See the readings whose-living-area and several-networks-in-a-group' }
   q_spec_rep_conv_pointe: { unit: m**3/h, per: terminal, meaning: 'high flow of the outlet, not negative (Table 56, p. 327). In a system that follows humidity, a kitchen or toilet outlet has the maximum Qtemp of its assessment, another outlet the flow for hygiene (p. 332). The method prints no values for hygiene: see the reading flows-of-a-home of bbio-ventilation-flows' }
   debit_de_base: { unit: choice, per: terminal, one_of: [hygiene, assessment], meaning: 'where the normal flow comes from: chosen for hygiene, or from the assessment of a system that follows humidity. The name and the words are ours' }
@@ -102,7 +102,7 @@ equations:
   q_spec_rep_conv_base:
     unit: m**3/h
     per: terminal
-    eq: without a number, for systems that follow humidity
+    basis: 'without a number, for systems that follow humidity'
     page: 332
     is: "(h_week * Qvarep_spec - Dugd * q_spec_rep_conv_pointe) / (h_week - Dugd) if debit_de_base == 'assessment' else q_base_hygiene"
     meaning: 'normal flow of the outlet. Page 332 takes Dugd from the section of Eq. 403, so both use the same hours. See the reading negative-normal-flow'
@@ -120,7 +120,8 @@ equations:
   q_rep_dep: { unit: m**3/h, basis: 'Sum over the outlets. Page 331 defines the flows for each outlet and for the group', is: 'sum_over(terminal, q_rep_dep_bouche)', meaning: flow of all outlets }
   A_cond_rep:
     unit: m**2
-    eq: 421 and 422 for a house, 424 for collective housing
+    eq: '421, 422, 424'
+    basis: '421 and 422 for a house, 424 for collective housing'
     page: '339, 340'
     is: "A_cond_projet if Is_surf_cond_def == '0' else (SHAB_gr * Ratsurfcond if Usage_number == '1' else sum_over(terminal, abs(q_rep_max)) * Ratdebcond)"
     meaning: 'outer area of the ducts. The note on p. 340 divides it over the outlets of the group. Here the network is taken as a whole'
@@ -144,7 +145,7 @@ outputs: [q_spec_repris, q_repris_cond, q_m_spec_repris, q_m_spec_souffle, A_con
 
 readings:
   system-in-th-d:
-    kind: gap
+    kind: contradiction
     question: Does the summer indicator Th-D use the installed ventilation, or the imaginary system of the Bbio?
     where: §6.2.3, p. 331, which names the Bbio and consumption only, and pp. 28, 321, 342, 400, 456, 458, 461, 993 and 1397
     options:
@@ -156,11 +157,14 @@ readings:
         in: [bbio-ventilation-flows, bbio-ventilation]
     chosen: installed
     because: >
-      No page says it outright, and sheet 6.2 never names Th-D. For the installed system: functions of installed equipment count in Th-D, namely stronger ventilation against heat (p. 461), ceiling fans (p. 993) and humidification (p. 1397).
-      The imaginary system of sheet 6.1 is for the Bbio (p. 321). Against it: p. 331 describes the flows for the Bbio and for consumption only, and p. 400 introduces extract systems as part of the C.
-      Pages 28 and 1397 list Th-D as a mode of its own next to Th-B, and p. 28 calls it a new indicator. That does not say which system it has. Pages 342, 456 and 458 still have two calculations of summer comfort, "Th-DB" for needs, without a ground duct, and "Th-DC" for consumption, with installed systems. No page seen says which of the two became Th-D.
-      The three functions above point to the second.
-    status: No official answer known.
+      No page says it outright, and sheet 6.2 never names Th-D. For the installed system: functions of installed equipment count in Th-D, namely stronger
+      ventilation against heat (p. 461), ceiling fans (p. 993) and humidification (p. 1397). The imaginary system of sheet 6.1 is for the Bbio (p. 321).
+      Against it: p. 331 describes the flows for the Bbio and for consumption only, and p. 400 introduces extract systems as part of the C. Pages 28 and
+      1397 list Th-D as a mode of its own next to Th-B, and p. 28 calls it a new indicator. That does not say which system it has. Pages 342, 456 and 458
+      still have two calculations of summer comfort, "Th-DB" for needs, without a ground duct, and "Th-DC" for consumption, with installed systems. No page
+      seen says which of the two became Th-D. The three functions above point to the second. Table 2 of Annexe II (page numbered 9) lists what is special in
+      each calculation. It names the « système de ventilation prédéfini » for Th-B alone, and for Th-D only the weather file and the use of sun protection.
+    status: 'Annexe II names the predefined system for Th-B only. The words on pp. 331 and 400 of Annexe III speak against it. No official answer known.'
     doubt:
       level: medium
       sign: inferred-both-ways
@@ -184,7 +188,7 @@ readings:
     in_2012: Page 377 has the mean of Eqs. 543 and 544, and no hourly formula.
     status: Read in the sheets and in the previous official text. No official answer known.
   excess-on-an-assessed-flow:
-    kind: gap
+    kind: wording
     question: Does Cdep also multiply the mean flow Qvarepspec of an assessment, or does that flow already include the excess?
     where: Table 58 and Eq. 412, p. 338, with note 4, p. 337
     options:
@@ -199,9 +203,9 @@ readings:
       Table 58 has a line for systems that follow humidity and takes their Cdep from the assessment, next to its flow. Eq. 412 makes no exception. Against it, note 4 calls the flow the equivalent energy flow of the assessment, which could be the real one.
       If an assessment says that its flow includes the excess, its Cdep is 1 and both options agree.
     in_2012: Page 377 has a note like note 4. In Table 59, p. 379, the third line covers all products with an assessment, not only those that follow humidity.
-    status: No official answer known.
+    status: 'Table 58 and Eq. 412 settle it as printed.'
   outlet-without-flow:
-    kind: gap
+    kind: contradiction
     question: Are the ducts free of leaks when their own outlet draws no air, or only when the whole network draws none?
     where: The condition qrep,dep = 0, p. 339, whose flow has the index of the group and the system
     options:
@@ -216,7 +220,7 @@ readings:
       The flow has the index of the group and the system, not of an outlet, and the ducts of one fan share its pressure. Against it, p. 331 defines the flows for each outlet, and p. 339 speaks of the ducts of "l'objet bouche_conduit concerné", which can be one outlet with its duct.
       It matters mostly with own ducts and an outlet that never draws air. By default such an outlet has no ducts, except in collective housing if it has a high flow but no hours for it. A caller who follows the second option then leaves that outlet out.
     in_2012: Page 380 has the same condition.
-    status: No official answer known.
+    status: 'The condition is printed for the flow of the group and the system, and p. 339 speaks of one outlet with its duct. No official answer known.'
   negative-normal-flow:
     kind: gap
     question: What if the formula for systems that follow humidity gives a normal flow below 0?
@@ -265,7 +269,7 @@ readings:
       would_choose: page-1774
       against: 'Page 1774 of the same method calls 0.1 m² of duct per m² of living area the conventional value of the Th-BCE method. It says so while describing a product that blows in solar heated air.'
   attached-houses:
-    kind: gap
+    kind: wording
     question: Do attached houses get the default ducts of a house or those of collective housing?
     where: Eqs. 421 and 424 and Table 60, pp. 339 and 340, which name "maison individuelle" and "bâtiment collectif", against Table 4, p. 57
     options:
@@ -279,7 +283,7 @@ readings:
     because: >
       Table 4 has one use, "Maisons individuelles ou accolées", and keeps it apart from collective housing. Page 64 also sets a building of attached houses against collective housing. Against it, the rules on flows name attached houses (p. 332) and those on ducts do not. But Table 57 (p. 336) leaves them out as well, below a title that names them, so the short name seems to include them.
     in_2012: Table 61 and the title above Eq. 559, p. 381, print "Maison individuelle ou accolée", and so does Table 58, p. 377. This supports the choice.
-    status: No official answer known for 2020. The previous official text names attached houses with houses.
+    status: 'Pages 57 and 64 settle it: attached houses are no collective building.'
   low-pressure-fan:
     kind: contradiction
     question: What pressure do the ducts of a mechanical extract system at low pressure have?
@@ -364,8 +368,11 @@ readings:
         in: caller
     chosen: group
     because: >
-      The result of Eq. 421 has the index of a group and a system, the only area that Table 56 lists is that of the group (p. 327), and the flows are defined for the group (p. 331). Against it, a group of bedrooms without outlets
-      then has ducts that draw no air, so the house loses that part of the leaks. The note on p. 340 divides by normal flow, but only among the outlets of one group. The third option counts the ducts once for each group. A house that is one group does not meet the question.
+      The result of Eq. 421 has the index of a group and a system, the only area that Table 56 lists is that of the group (p. 327), and the flows are
+      defined for the group (p. 331). Against it, a group of bedrooms without outlets then has ducts that draw no air, so the house loses that part of the
+      leaks. The note on p. 340 divides by normal flow, but only among the outlets of one group. The third option counts the ducts once for each group. A
+      house that is one group does not meet the question. The note under Eq. 423 (p. 340) divides the area by flow only between ducts of one group, and has
+      nothing for several groups.
     in_2012: Eq. 559, p. 381, has the same indexes and no note.
     status: No official answer known.
   own-share-with-default-area:
@@ -411,7 +418,7 @@ readings:
       against: 'Table 56 (p. 328) allows a class D and does not list the default class DEF, while the table of leaks (Table 59, p. 339) has no D. So D may be another name for the default.'
 
   leaks-of-a-side-that-stands-still:
-    kind: gap
+    kind: contradiction
     question: Do ducts without extra flow leak while stronger ventilation runs elsewhere in the system?
     where: Eq. 775, p. 468, against p. 339
     options:
@@ -426,9 +433,9 @@ readings:
     because: >
       Page 468 takes the leaks from sheet 6.2, which finds them once for all hours. Against it, that sheet sets the pressure to 0 on a side without flow (p. 339), and air that leaks through ducts with a stopped fan has no cause.
       It matters if the project gives no extra flow for one side of a group.
-    status: No official answer known.
+    status: 'Page 468 says the chosen option. The condition on p. 339 speaks for the other. No official answer known.'
   leaks-of-a-side-used-for-extra-flow-only:
-    kind: gap
+    kind: wording
     question: Do ducts leak at the extra flow if they carry no air in other hours?
     where: Eq. 775, p. 468, against p. 339
     options:
@@ -442,7 +449,7 @@ readings:
     chosen: none
     because: >
       Page 468 takes the leaks from sheet 6.2, and p. 339 sets the pressure and so the leaks to 0 if the ordinary flow is 0. Against it, these ducts are under pressure while the function runs. It matters only if all terminals of a group on one side work at the extra flow only.
-    status: The pages lead to the choice. No official answer known.
+    status: 'Pages 339 and 468 settle it together.'
   excess-on-the-extra-flow:
     kind: contradiction
     question: Does the excess Cdep of Table 58 come on top of the extra flow?

@@ -249,15 +249,145 @@ class Names(unittest.TestCase):
 
 
 class Buildings(unittest.TestCase):
+    def test_a_building_notices_each_word_for_what_belongs(self):
+        # Two flows that change no result, and a list with an element for each network, which a building on paper cannot take apart. The program in rust does.
+        # The building with a water loop has one group, so all heat pumps on it belong to that group
+        # The electricity of a zone comes from the component on that zone itself, which it takes first also without the word
+        unseen = {('own-electricity-of-a-zone', 'W_elec_tous_usages_zn'), ('energy-of-a-generation-by-group', 'Q_cef_BE'), ('extract-fan', 'q_spec_repris_systems'), ('supply-fan', 'q_spec_souffle_systems'), ('demand-of-a-group-on-the-generators', 'Q_sys_gr')}
+        everything, papers, missed, checked = (lambda building, thing: list(building.things)), buildings(), set(), 0
+        for path in sorted((follow.ROOT / 'components').glob('*.yaml')):
+            name, data = path.stem, follow.component_of(path.stem).data
+            for key, item in {**data['inputs'], **(data.get('state') or {})}.items():
+                given = item.get('only_with') or []
+                words = {w for v in (given.values() if isinstance(given, dict) else [given]) for w in follow.listed(v)} & follow.OF_A_PAIR
+                for word in sorted(words):
+                    left = {s: [w for w in follow.listed(v) if w != word] for s, v in given.items()} if isinstance(given, dict) else [w for w in follow.listed(given) if w != word]
+                    near = Building.near if word == 'emitter-on-this-network' else everything
+                    checked += 1
+                    with patch.dict(item, only_with=left), patch.object(Building, 'near', near):
+                        if not any(fault.startswith(f'{name}@') and fault.split(':')[0].endswith(f'.{key}') for b in papers if name in b.places for fault in b.compare(name)[0]):
+                            missed.add((name, key))
+        self.assertGreater(checked, 50)
+        self.assertEqual(missed, unseen)
+
     def test_every_link_takes_the_source_that_the_pages_give(self):
         for building in buildings():
             with self.subTest(building.name):
                 self.assertEqual(building.faults() or building.compare()[0], [])
 
+    def test_only_two_files_are_no_whole_building(self):
+        self.assertEqual([b.name for b in buildings() if b.data.get('links_only')], ['two-groups-with-several-networks-tanks-and-sources', 'two-zones-with-shared-equipment-beside-another-building'])
+
+    def test_a_wrong_order_of_the_sources_is_caught(self):
+        """The shared pipes with their losses come before those without, and any pipes before the rooms."""
+        papers = {b.name: b for b in buildings()}
+        for name, thing in (('offices-with-an-air-handling-unit', 'boiler-room'), ('wood-stove-beside-electric-radiators', 'stove-generation'), ('wood-stove-with-a-flue-exchanger', 'exchanger-generation')):
+            item = follow.component_of('generation-control').data['inputs']['Q_sys']
+            with self.subTest(name), patch.dict(item, {'from': item['from'][::-1]}):
+                self.assertTrue(any(fault.startswith(f'generation-control@{thing}/heating.Q_sys: wrong source') for fault in papers[name].compare()[0]))
+
     def test_no_energy_comes_from_nowhere(self):
         for building in buildings():
             with self.subTest(building.name):
                 self.assertEqual(building.energy_from_nowhere(), [])
+
+
+LISTS = """
+title: Rooms on a network of their own, and a second network of another kind
+things:
+  plant: { words: [], runs: { sums: all } }
+  rooms: { part_of: plant, words: [], runs: { rooms: all } }
+  first: { part_of: [plant, rooms], words: [], runs: { long: all, short: all } }
+  second: { part_of: plant, words: [], runs: { air: all } }
+"""
+KINDS = {
+    'sums': "{ inputs: { Q: { unit: Wh, per: dp, from: [long.Q, short.Q, rooms.Q, air.Q], take: one, meaning: x } }, outputs: [], equations: {} }",
+    **{name: '{ outputs: [Q], equations: { Q: { unit: Wh } } }' for name in ('rooms', 'long', 'short', 'air')},
+}
+MADE_LISTS = {name: SimpleNamespace(id=name, data={'inputs': {}, **yaml.load(text, Loader=yaml.BaseLoader)}) for name, text in KINDS.items()}
+
+
+@patch('follow.component_of', MADE_LISTS.get)
+class Lists(unittest.TestCase):
+    """With `per` and `take: one` each element takes the first source that holds for it."""
+
+    def takes(self, text=LISTS):
+        return next(found for label, _, found in Building('lists', yaml.load(text, Loader=yaml.BaseLoader)).links() if label == 'sums@plant.Q')
+
+    def test_two_networks_of_different_kinds_take_different_sources(self):
+        self.assertEqual(self.takes(), ['long@first.Q', 'air@second.Q'])
+
+    def test_the_order_decides_for_each_element_and_not_for_the_list(self):
+        with patch.dict(MADE_LISTS['sums'].data['inputs']['Q'], {'from': ['air.Q', 'short.Q', 'long.Q', 'rooms.Q']}):
+            self.assertEqual(self.takes(), ['air@second.Q', 'short@first.Q'])
+
+    def test_rooms_that_no_network_belongs_to_are_an_element_of_their_own(self):
+        self.assertEqual(self.takes(LISTS.replace('[plant, rooms]', 'plant')), ['long@first.Q', 'rooms@rooms.Q', 'air@second.Q'])
+
+
+ELEMENTS = """
+title: Shared pipes, pipes of an air unit, rooms and emitters
+things:
+  building: { words: [], runs: {} }
+  plant: { part_of: building, words: [], runs: { sums: all } }
+  home: { part_of: building, with: [plant, pipes], words: [], runs: { rooms: all } }
+"""
+PIPES = '  pipes: { part_of: plant, with: home, words: [], runs: { shared-pipes: all } }\n'
+COIL = '  coil: { part_of: [plant, home], words: [], runs: { pipes-to-an-air-handling-unit: all } }\n'
+TWO_EMITTERS = """  left: { element: emitter, part_of: home, with: [pipes, plant], words: [], runs: { early: all } }
+  right: { element: emitter, part_of: home, with: [pipes, plant], words: [], runs: {} }
+"""
+MADE_ELEMENTS = {name: SimpleNamespace(id=name, data={'inputs': {}, **yaml.load(text, Loader=yaml.BaseLoader)}) for name, text in {
+    'sums': "{ inputs: { Q: { unit: Wh, per: dp, from: [early.Q, shared-pipes.Q, rooms.Q, pipes-to-an-air-handling-unit.Q], take: one, meaning: x } }, outputs: [], equations: {} }",
+    **{name: '{ outputs: [Q], equations: { Q: { unit: Wh } } }' for name in ('early', 'shared-pipes', 'rooms', 'pipes-to-an-air-handling-unit')},
+}.items()}
+
+
+@patch('follow.component_of', MADE_ELEMENTS.get)
+class SameElement(unittest.TestCase):
+    """Two sources of a list: when a later one adds an element, when it repeats one, and when nobody can say."""
+
+    def takes(self, *things, order=None):
+        building = Building('elements', yaml.load(ELEMENTS + ''.join(things), Loader=yaml.BaseLoader))
+        item = MADE_ELEMENTS['sums'].data['inputs']['Q']
+        with patch.dict(item, {'from': order or item['from']}):
+            return next(found for label, _, found in building.links() if label == 'sums@plant.Q'), building.unclear
+
+    def test_the_need_of_rooms_on_shared_pipes_counts_once(self):
+        self.assertEqual(self.takes(PIPES), (['shared-pipes@pipes.Q'], []))
+        self.assertEqual(self.takes(PIPES, order=['rooms.Q', 'shared-pipes.Q']), (['rooms@home.Q'], []))
+
+    def test_pipes_of_an_air_unit_are_an_element_beside_the_rooms_that_they_are_part_of(self):
+        self.assertEqual(self.takes(COIL), (['rooms@home.Q', 'pipes-to-an-air-handling-unit@coil.Q'], []))
+
+    def test_pipes_of_an_air_unit_are_an_element_beside_the_generation(self):
+        plant = COIL.replace('[plant, home]', 'plant')
+        with patch.dict(MADE_ELEMENTS, {'rooms': MADE_ELEMENTS['rooms']}):
+            text = yaml.load(ELEMENTS + plant, Loader=yaml.BaseLoader)
+            text['things']['plant']['runs']['early'] = 'all'
+            del text['things']['home']['runs']['rooms']
+            building = Building('elements', text)
+            self.assertEqual(next(found for label, _, found in building.links() if label == 'sums@plant.Q'), ['early@plant.Q', 'pipes-to-an-air-handling-unit@coil.Q'])
+
+    def test_a_network_of_which_only_one_emitter_has_a_result_is_refused(self):
+        found, unclear = self.takes(PIPES, TWO_EMITTERS, order=['early.Q', 'shared-pipes.Q'])
+        self.assertEqual(found, ['early@left.Q'])
+        self.assertEqual(len(unclear), 1)
+        for name in ('early@left.Q', 'shared-pipes@pipes.Q', 'right'):
+            self.assertIn(name, unclear[0])
+
+    def test_a_network_of_which_every_emitter_has_a_result_counts_once(self):
+        both = TWO_EMITTERS.replace('runs: {} }', 'runs: { early: all } }')
+        self.assertEqual(self.takes(PIPES, both, order=['early.Q', 'shared-pipes.Q']), (['early@left.Q', 'early@right.Q'], []))
+
+    def test_shared_pipes_of_which_only_one_home_has_a_result_are_refused(self):
+        other = '  other: { part_of: building, with: [plant, pipes], words: [], runs: {} }\n'
+        found, unclear = self.takes(PIPES.replace('with: home', 'with: [home, other]'), other, order=['rooms.Q', 'shared-pipes.Q'])
+        self.assertEqual((found, len(unclear)), (['rooms@home.Q'], 1))
+
+    def test_results_of_one_source_all_count(self):
+        both = TWO_EMITTERS.replace('runs: {} }', 'runs: { early: all } }')
+        self.assertEqual(len(self.takes(PIPES, both, order=['early.Q'])[0]), 2)
 
 
 if __name__ == '__main__':

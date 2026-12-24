@@ -4,7 +4,7 @@ about: 'One flat or small house of one group. One outdoor unit takes heat from t
 things:
   building:
     is: 'the home as a whole, with the weather and the calendar'
-    words: [one-group, not-in-the-homes, emitters-without-pipes]
+    words: [one-group, not-in-the-homes, emitters-without-pipes, not-for-solar-air]
     runs: { legal-time: all, outdoor-climate: all, zone-schedules: all, season-of-the-day: all, season-of-a-network: all, reference-area: all, energy-use-of-a-zone-or-building: all, own-electricity-of-a-building: all, cep-of-a-building: all, electricity-of-appliances: all, cooling-lump-sum: all, season-day-totals: all, season-running-sums: all }
   group:
     is: 'the rooms, with indoor units for heat and cold and no water pipes for them, and the taps'
@@ -15,8 +15,8 @@ things:
   generation:
     is: 'the generation of heat, cold and hot water'
     part_of: building
-    words: [heats-rooms, cools-rooms, heats-or-cools, makes-hot-water, not-in-a-cascade]
-    words_for: { heating: [heater-without-a-tank], cooling: [heater-without-a-tank] }
+    words: [heats-rooms, cools-rooms, heats-or-cools, makes-hot-water]
+    words_for: { heating: [heater-without-a-tank, in-a-cascade], cooling: [heater-without-a-tank, not-in-a-cascade], hot-water: [not-in-a-cascade] }
     runs: { season-of-a-generation: all, air-around-the-generation: all, generation-control: all, temperature-of-a-generation: all, generation-totals: all, demand-and-temperature-for-cooling: all, heat-of-several-heaters: [heating] }
   tank:
     is: 'the storage tank for hot water, with an electric backup element inside that warms half of it (f_aux = 0.5)'
@@ -26,9 +26,9 @@ things:
   pump:
     is: 'the heat pump of sheet 8.23: it heats and cools the rooms at once and is the main heater of the tank'
     part_of: tank
-    words: [heats-rooms, cools-rooms, heats-or-cools, makes-hot-water, main-heater, heat-pump-without-limits, not-in-a-cascade]
-    words_for: { heating: [heater-without-a-tank], cooling: [heater-without-a-tank] }
-    runs: { heat-pump-performance-table: [heating, hot-water], cooling-machine-performance-table: all, heat-pump-part-load-data: [heating, cooling], heat-pump-air-source: all, heat-pump-air-source-fans: all, heat-pump-at-full-load: [heating, cooling, hot-water], heat-pump-hot-water-before-heating: all, heat-pump-in-an-hour: [heating, cooling], demand-on-a-machine-that-cools: all, demand-on-one-of-several-heaters: [heating], exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], source-electricity-by-use: all }
+    words: [heats-rooms, cools-rooms, heats-or-cools, makes-hot-water, main-heater, heat-pump-without-limits]
+    words_for: { heating: [heater-without-a-tank, in-a-cascade], cooling: [heater-without-a-tank, not-in-a-cascade], hot-water: [not-in-a-cascade] }
+    runs: { heat-pump-performance-table: [heating, hot-water], cooling-machine-performance-table: all, heat-pump-part-load-data: [heating, cooling], heat-pump-air-source: all, heat-pump-air-source-fans: all, heat-pump-at-full-load: [heating, cooling, hot-water], heat-pump-hot-water-before-heating: all, heat-pump-in-an-hour: [heating, cooling], demand-on-a-machine-that-cools: all, demand-on-one-of-several-heaters: [heating], exchanger-of-a-tank-heater: [base], tank-temperature-at-the-exchanger: [base], source-electricity-by-use: all, electricity-of-one-machine: all }
   element:
     is: 'the electric element in the tank'
     part_of: tank
@@ -36,25 +36,26 @@ things:
     runs: { joule-generator: [hot-water] }
 
 has_none:
+  - { components: [losses-of-the-pipes-to-an-air-handling-unit, pipes-to-an-air-handling-unit], page: '568, 610', because: 'no air handling unit here has coils that a generation supplies, so there are no pipes to one' }
   - { components: [car-park-light, car-park-fans], page: '1326, 1333', because: 'no car park is part of the building. The sheets add the electricity of one to the zones' }
   - { components: [lifts, escalators], page: '1298, 1312, 1391', because: 'a single home has no lift or escalator' }
   - { components: [light-of-common-parts], page: '502', because: 'a single home. The sheet is for the halls and stairs that several homes share' }
   - { components: [ceiling-fans], page: '989, 1338', because: 'no fans are fixed to the ceilings' }
   - { components: [losses-of-the-shared-heating-pipes, losses-of-the-shared-cooling-pipes], page: '607', because: 'no water carries the heat to the rooms, so Eq. 920 gives a shared network without losses or electricity' }
-  - { components: [losses-of-the-heating-pipes, losses-of-the-cooling-pipes], page: '585', because: 'no water carries the heat to the rooms, so Eq. 873 gives pipes without losses or electricity' }
-  - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground, pumps-of-cooling-with-the-ground], page: '984, 986', because: 'no floors or ceilings here are cooled by the ground without a machine. The sheet is for groups without cooling' }
+  - { components: [losses-of-the-heating-pipes, losses-of-the-cooling-pipes], page: 585, because: 'No water carries heat or cold to the rooms. Eq. 873 gives such a fictitious network no losses and no electricity, for heating and for cooling' }
+  - { components: [emitter-cooled-by-the-ground, return-from-emitters-cooled-by-the-ground, pumps-of-cooling-with-the-ground], page: 971, because: 'No emitter in the rooms gets cold from the ground without a cooling machine, so there is no such network and no pump for it. The sheet is only for groups without cooling' }
   - { components: [exchanger-for-cooling-with-the-ground], page: '963', because: 'no exchanger here takes cold from the ground or from ground water beside a machine' }
   - { components: [solar-inverter], page: '1392, 1393', because: 'no solar panels with an inverter on the building or its plot' }
-  - { components: [electricity-of-a-generation-by-group, cogeneration-unit], page: '1392', because: 'no machine here makes heat and electricity together, so Eq. 2520 adds up nothing' }
+  - { components: [electricity-of-a-generation-by-group, cogeneration-unit], page: 1392, because: 'No cogeneration unit stands here, so Eq. 2520 adds up nothing. The electricity of solar panels is counted apart, in Eq. 2523' }
   - { components: [tank-draw-through-a-coil, tank-draw-through-a-coil-with-a-separate-backup], page: '1093, 1094', because: 'no coil in the tank takes heat out: the hot water itself is drawn, which Eq. 1773 counts by its volume' }
   - { components: [tank-warmed-through-pipes], page: '1097, 1156', because: 'the heater gives its heat inside the tank, in the lowest zone (Eq. 1947), and not through water that enters higher up' }
   - { components: [exchanger-for-hot-water-in-an-hour, tank-that-keeps-a-loop-warm], page: '1138', because: 'no exchanger for hot water stands beside the tank, so there is no pump for one' }
   - { components: [tank-draw-for-heating-through-an-exchanger], page: '1118, 1120', because: 'no exchanger for the heating stands beside the tank, so there is no pump for one' }
-  - { components: [heat-pump-extract-air-limit], page: '813', because: 'the machine takes its heat from outdoor air. Eq. 1291 has this limit for extracted air only' }
+  - { components: [heat-pump-extract-air-limit, waste-water-heat-pump-limit], page: '813', because: 'the machine takes its heat from outdoor air. Eq. 1291 has this limit for extracted air only' }
   - { components: [fans-of-the-emitters], page: '912', because: 'the fans of the indoor units are in the power of the machine: see the reading fans-of-the-indoor-units of heat-pump-performance-table' }
 
 expected:
-  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_2_50, generation-totals@generation.Q_cef_gen_3_50], zero: [tank-totals@tank.Q_cef_3_engen, tank-totals-with-a-backup@tank.Q_cef_3_engen_ap], page: '1389', because: 'one generation and one group, which takes all of it' }
+  - { input: energy-use-of-a-zone-or-building@building.Q_cef_gen_gr, from: [generation-totals@generation.Q_cef_gen_1_50, generation-totals@generation.Q_cef_gen_2_50, generation-totals@generation.Q_cef_gen_3_50], zero: [heat-of-several-heaters@generation/heating.Q_cef_engen_compte, tank-totals@tank.Q_cef_3_engen, tank-totals-with-a-backup@tank.Q_cef_3_engen_ap], page: '1389', because: 'one generation and one group, which takes all of it' }
   - { input: own-electricity-of-a-building@building.W_elec_cons, from: [energy-use-of-a-zone-or-building@building.W_elec_cons_ch, energy-use-of-a-zone-or-building@building.W_elec_cons_fr, energy-use-of-a-zone-or-building@building.W_elec_cons_ecs, energy-use-of-a-zone-or-building@building.W_elec_cons_ecl, energy-use-of-a-zone-or-building@building.W_elec_cons_auxvent, energy-use-of-a-zone-or-building@building.W_elec_cons_auxdist, energy-use-of-a-zone-or-building@building.W_elec_cons_depl, electricity-of-appliances@building.W_cef_mobilier], page: '1392-1394' }
   - { input: own-electricity-of-a-building@building.W_elec_tous_usages_autre, from: nothing, page: '1393', because: 'no other building: empty list' }
   - { input: cep-of-a-building@building.Q_imp, from: [own-electricity-of-a-building@building.W_elec_IMP], zero: [energy-use-of-a-zone-or-building@building.Q_cef_ch_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ch_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ch_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ch_bois, energy-use-of-a-zone-or-building@building.Q_cef_ch_reseau, energy-use-of-a-zone-or-building@building.Q_cef_fr_gaz, energy-use-of-a-zone-or-building@building.Q_cef_fr_fioul, energy-use-of-a-zone-or-building@building.Q_cef_fr_charbon, energy-use-of-a-zone-or-building@building.Q_cef_fr_bois, energy-use-of-a-zone-or-building@building.Q_cef_fr_reseau, energy-use-of-a-zone-or-building@building.Q_cef_ecs_gaz, energy-use-of-a-zone-or-building@building.Q_cef_ecs_fioul, energy-use-of-a-zone-or-building@building.Q_cef_ecs_charbon, energy-use-of-a-zone-or-building@building.Q_cef_ecs_bois, energy-use-of-a-zone-or-building@building.Q_cef_ecs_reseau], page: '1394', because: 'electricity only: no other energy is used here' }
@@ -175,7 +176,7 @@ expected:
   - { input: tank-zones@tank/base.phi_pertes_4, from: tank-losses@tank.phi_pertes_4, page: '1097, 1187', because: 'counted once, with the main heater, as p. 1187 says for a solar tank with a backup inside' }
   - { input: tank-zones@tank/heating.phi_pertes_4, from: nothing, page: '1097, 1188', because: '0: already counted in the run base' }
   - { input: heat-pump-air-source-fans@pump.phi_rejet_gnr_previous, from: [heat-pump-hot-water-before-heating@pump/hot-water.phi_rejet, heat-pump-in-an-hour@pump/heating.phi_rejet, heat-pump-in-an-hour@pump/cooling.phi_rejet], page: '821', because: 'the three services of the hour before, added' }
-  - { input: exchanger-of-a-tank-heater@pump/base.P_max, from: heat-pump-at-full-load@pump/hot-water.Pfou_pc_brut, page: '1149', because: 'full load for hot water; it depends on theta_aval in turn' }
+  - { input: exchanger-of-a-tank-heater@pump/base.P_max, from: heat-pump-at-full-load@pump/hot-water.Pfou_pc_brut, page: '813, 1149', because: 'The pages give the exchanger no greatest power. By the readings rise-through-the-exchanger and temperature-of-the-greatest-power of exchanger-of-a-tank-heater it is the heat of one machine at full load, from a first run in the same hour at the temperature of the tank' }
   - { input: heat-pump-part-load-data@pump/heating.Pabs_pivot_usage, from: heat-pump-performance-table@pump/heating.Pabs_pivot, page: '808' }
   - { input: heat-pump-part-load-data@pump/cooling.Pabs_pivot_usage, from: cooling-machine-performance-table@pump.Pabs_pivot, page: '808' }
   - { input: heat-pump-part-load-data@pump/heating|cooling.Pabs_pivot_ch, from: heat-pump-performance-table@pump/heating.Pabs_pivot, page: '808', because: 'one power at rest for all services, from the pivot for heating' }
@@ -194,7 +195,7 @@ expected:
   - { input: heat-pump-at-full-load@pump/heating.Pabs_util_5, from: [heat-pump-performance-table@pump/heating.Pabs_util_5], page: '812' }
   - { input: heat-pump-at-full-load@pump/cooling.Pabs_util_5, from: [cooling-machine-performance-table@pump.Pabs_util_5], page: '812' }
   - { input: heat-pump-at-full-load@pump/hot-water.Pabs_util_5, from: [heat-pump-performance-table@pump/hot-water.Pabs_util_5], page: '812' }
-  - { input: recovered-losses@group.Rat_surface_prim_e, from: [hot-water-pipes-between-groups@group.Rat_surface_prim_e], page: 1338, because: 'one network for hot water' }
+  - { input: recovered-losses@group.Rat_surface_prim_e, from: [hot-water-pipes-between-groups@group.Rat_surface_prim_e], page: 1339, because: 'One network for hot water serves the group, so the sum of Eq. 2361 has one share' }
   - { input: pipes-between-groups@group.Q_sys_ch_ds, from: [heating-and-cooling-need@group.Q_sys_ch_em], page: '585, 588, 593', because: 'a fictitious network passes on the heat that its emitter asks for (Eq. 872)' }
   - { input: pipes-between-groups@group.Rat_eff_ch_ds, from: [equivalent-emitter-of-a-group@group.Rat_eff_ch], page: '520, 593' }
   - { input: cooling-pipes-between-groups@group.Q_sys_fr_ds, from: [cooling-need-with-drying@group.Q_sys_fr_tot_em], page: '529, 585', because: 'the cold with that which dries the air (Eq. 828), passed on by a fictitious network (Eq. 872)' }
@@ -205,5 +206,5 @@ expected:
   - { input: tank-thermostat-of-a-backup@tank.theta_b4_base, from: tank-zones@tank/base.theta_b4, page: 1161, because: 'the last pass before the element' }
   - { input: tank-draw@tank/draw-1|draw-2|draw-3|draw-4.Q_req_CH, from: nothing, page: '1159, 1160', because: 'the tank is for hot water only (Id_fousto = 3), so nothing is asked for the rooms' }
   - { input: tank-totals@tank.Q_w_sto_unit_report_ch, from: nothing, page: '1156, 1160', because: 'the tank is for hot water only (Id_fousto = 3), so the second step, for the rooms, is not done' }
-  - { input: tank-totals@tank.phi_vc_base, from: nothing, page: '748', because: 'the page announces such losses of a heat pump, but no equation gives them. We take 0: see the reading losses-to-the-rooms of heat-pump-in-an-hour' }
+  - { input: tank-totals@tank.phi_vc_base, from: nothing, page: '748, 752, 753', because: 'The page announces losses of a heat pump to the rooms, but its results have none and no equation gives them. We take 0: see the reading losses-to-the-rooms of heat-pump-in-an-hour' }
   - { input: tank-totals-with-a-backup@tank.phi_vc_ap, from: nothing, page: '692', because: 'an electric element has no losses' }

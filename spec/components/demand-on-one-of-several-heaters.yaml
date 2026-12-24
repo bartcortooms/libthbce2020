@@ -1,6 +1,6 @@
 id: demand-on-one-of-several-heaters
 title: What one of several heaters is asked for in one hour
-version: 0.1.6
+version: 0.1.7
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -26,6 +26,7 @@ how_to_use: >
   After the last heater, heat-of-several-heaters adds up and says what goes to the next hour.
 
   There is no outdoor temperature at which a backup starts. It starts in every hour in which the heaters before it cannot give everything: because it is cold, because the hot water took their time, or because their sheet stops them at their limits of use (p. 814).
+  The heaters for the rooms all work on air or all on water, except a direct electric backup (p. 664). A wood stove, an insert or a gas radiator works on air (pp. 569 and 715). It can stand beside an electric heater or a heat pump that warms the air, but not beside a boiler for radiators.
   A boiler as a backup is the same as an electric one here. combustion-boiler takes the demands for both services at once, and finds the time that is left by itself. Run this component for its hot water and for its heating first, and give it both demands.
   Run it for the heating of a single heat pump too, if that also makes hot water, with a tank or without: the rooms get only the time that is left.
   A tank counts as one heater, the first (p. 673). It needs no run if it is the only one for its service: tank-draw takes the demand from generation-control. A heater that warms a tank follows the thermostat of the tank and not this component (p. 667), but it may heat the rooms with the time that is left.
@@ -45,7 +46,7 @@ inputs:
   id_type_priorite: { unit: choice, one_of: [without-priority, cascade], meaning: 'how the heaters work together (Table 110, p. 658): 1, they share the demand by their power, or 2, one after the other. With a tank it is always a cascade (p. 673). See the reading heat-pump-and-backup' }
   id_fougen: { unit: choice, one_of: [heating, hot-water, heating-and-hot-water, heating-and-cooling], meaning: 'what this heater can do (Table 110, p. 657): 1, 3, 4 or 5. For a machine that also cools and makes hot water enter heating-and-hot-water: the table has no number for it, and here only its hot water matters' }
   id_hivernal: { unit: choice, one_of: [all-year, winter, summer], meaning: 'months in which a heater for hot water alone works (Table 110, p. 657): 1, 2 or 3. No effect on another heater. See the reading numbers-of-the-seasons' }
-  id_priorite: { unit: '1', meaning: 'place of this heater in the order for this service, a whole number from 1 (idpriorite_ch or idpriorite_ecs, p. 657). A heater can have one place for heating and another for hot water. A tank has number 1 (p. 673). No effect without priority' }
+  id_priorite: { unit: '1', meaning: 'place of this heater in the order for this service, a whole number from 1 (idpriorite_ch or idpriorite_ecs, p. 657). The order follows their performance (p. 654). A heater can have one place for heating and another for hot water. A tank has number 1 (p. 673). No effect without priority' }
   id_priorite_autre: { unit: '1', per: autre, meaning: the same for each other heater }
   R_dim: { unit: '1', meaning: 'number of equal heaters that count as this one (Table 110, p. 658). No effect in a cascade' }
   P_ngen: { unit: W, from: cogeneration-performance, meaning: 'nominal power of one of them, for heating and hot water alike (p. 657 and the note on p. 674). No effect in a cascade. Convert the power of a boiler, which its sheet has in kW. See the reading power-of-a-heat-pump' }
@@ -56,8 +57,8 @@ inputs:
   IMOIS: { unit: '1', from: legal-time, meaning: 'month of the calendar, 1 to 12, printed Imois' }
   Q_req_tot_ar: { unit: Wh, from: generation-control, run: same, meaning: 'demand of the generation for this service, with what was left over from the hour before (Eqs. 1014 and 1016, p. 673)' }
   Q_req_tot_sr: { unit: Wh, from: generation-control, run: same, meaning: 'demand of this hour alone (Eqs. 993 and 995, p. 668). It only counts for hot water without priority. See the reading rest-without-new-demand' }
-  Q_rest_prec: { unit: Wh, from: [refrigeration-tank-heat-for-the-rooms.Q_rest_ch, heating-from-a-solar-tank.Q_rest_ch, heat-pump-hot-water-before-heating.Q_rest, solar-heat-pump-in-an-hour.Q_rest, heat-moved-between-rooms.Q_rest, heat-pump-in-an-hour.Q_rest, compact-unit-in-an-hour.Q_rest, gas-absorption-heat-pump-in-an-hour.Q_rest, gas-engine-heat-pump-in-an-hour.Q_rest, combustion-boiler.Q_rest_ch, cogeneration-unit.Q_rest_ch, combustion-boiler.Q_rest_ecs, cogeneration-unit.Q_rest_ecs, tank-totals.Q_rest_ECS, tank-totals.Q_rest_CH, radiator-with-computers.Q_rest, joule-generator.Q_rest, gas-water-heater.Q_rest], take: one, serves: { refrigeration-tank-heat-for-the-rooms.Q_rest_ch: heating, radiator-with-computers.Q_rest: heating, heat-moved-between-rooms.Q_rest: heating, solar-heat-pump-in-an-hour.Q_rest: heating, gas-engine-heat-pump-in-an-hour.Q_rest: heating, heating-from-a-solar-tank.Q_rest_ch: heating, tank-totals.Q_rest_ECS: hot-water, tank-totals.Q_rest_CH: heating, heat-pump-hot-water-before-heating.Q_rest: hot-water, combustion-boiler.Q_rest_ch: heating, cogeneration-unit.Q_rest_ch: heating, combustion-boiler.Q_rest_ecs: hot-water, cogeneration-unit.Q_rest_ecs: hot-water, gas-water-heater.Q_rest: hot-water, compact-unit-in-an-hour.Q_rest: heating }, run: { solar-heat-pump-in-an-hour: heating, gas-engine-heat-pump-in-an-hour: heating, gas-absorption-heat-pump-in-an-hour: same, heat-pump-in-an-hour: same, heat-pump-hot-water-before-heating: same, compact-unit-in-an-hour: heating }, only_with: { refrigeration-tank-heat-for-the-rooms.Q_rest_ch: heater-before-this-one, radiator-with-computers.Q_rest: heater-before-this-one, heat-moved-between-rooms.Q_rest: heater-before-this-one, solar-heat-pump-in-an-hour.Q_rest: [heater-before-this-one, heater-without-a-tank], gas-engine-heat-pump-in-an-hour.Q_rest: [heater-before-this-one, heater-without-a-tank], gas-absorption-heat-pump-in-an-hour.Q_rest: [heater-before-this-one, heater-without-a-tank], heating-from-a-solar-tank.Q_rest_ch: heater-before-this-one, heat-pump-hot-water-before-heating.Q_rest: [heater-before-this-one, heater-without-a-tank], heat-pump-in-an-hour.Q_rest: [heater-before-this-one, heater-without-a-tank], combustion-boiler.Q_rest_ch: [heater-before-this-one, heater-without-a-tank], cogeneration-unit.Q_rest_ch: [heater-before-this-one, heater-without-a-tank], combustion-boiler.Q_rest_ecs: [heater-before-this-one, heater-without-a-tank], cogeneration-unit.Q_rest_ecs: [heater-before-this-one, heater-without-a-tank], tank-totals.Q_rest_ECS: heater-before-this-one, tank-totals.Q_rest_CH: heater-before-this-one, joule-generator.Q_rest: heater-before-this-one, gas-water-heater.Q_rest: heater-before-this-one, compact-unit-in-an-hour.Q_rest: [heater-before-this-one, heater-without-a-tank] }, meaning: 'in a cascade, what the heater just before this one could not give in this hour. If that heater was not switched on, take Q_dem of its run instead. See the reading heater-that-is-passed-over. No effect on the first heater or without priority, for example 0' }
-  R_fonctecs: { unit: '1', from: [joule-generator, combustion-boiler, cogeneration-unit, gas-water-heater, heat-pump-hot-water-before-heating.tau_charge, solar-heat-pump-in-an-hour.tau_charge, heat-pump-in-an-hour.tau_charge, compact-unit-in-an-hour.tau_charge, gas-absorption-heat-pump-in-an-hour.tau_charge], take: one, serves: { solar-heat-pump-in-an-hour.tau_charge: heating, gas-absorption-heat-pump-in-an-hour.tau_charge: heating, joule-generator: heating, combustion-boiler: heating, cogeneration-unit: heating, gas-water-heater: heating, heat-pump-hot-water-before-heating.tau_charge: heating, heat-pump-in-an-hour.tau_charge: heating, compact-unit-in-an-hour.tau_charge: heating }, run: { solar-heat-pump-in-an-hour: hot-water, gas-absorption-heat-pump-in-an-hour: hot-water, heat-pump-in-an-hour: hot-water, heat-pump-hot-water-before-heating: hot-water, compact-unit-in-an-hour: hot-water }, only_with: makes-hot-water, meaning: 'part of this hour that this heater needed at full power for hot water, printed Rfonct_ecs, also for water in a tank (p. 673). 0 if it made none. For an electric heat pump it is tau_charge of its run for hot water, and for one that also heats that of heat-pump-hot-water-before-heating: p. 811 describes it as the time at full power, Figure 139 (p. 818) draws it so, and the sheet prints no equation. No effect in a run for hot water, for example 0. See the reading time-for-a-tank' }
+  Q_rest_prec: { unit: Wh, from: [refrigeration-tank-heat-for-the-rooms.Q_rest_ch, heating-from-a-solar-tank.Q_rest_ch, heat-pump-hot-water-before-heating.Q_rest, solar-heat-pump-in-an-hour.Q_rest, heat-moved-between-rooms.Q_rest, heat-pump-in-an-hour.Q_rest, compact-unit-in-an-hour.Q_rest, gas-absorption-heat-pump-in-an-hour.Q_rest, gas-engine-heat-pump-in-an-hour.Q_rest, combustion-boiler.Q_rest_ch, cogeneration-unit.Q_rest_ch, combustion-boiler.Q_rest_ecs, cogeneration-unit.Q_rest_ecs, tank-totals.Q_rest_ECS, tank-totals.Q_rest_CH, district-network-substation.Q_rest, radiator-with-computers.Q_rest, joule-generator.Q_rest, gas-water-heater.Q_rest, warm-air-heater.Q_rest, wood-stove.Q_rest, gas-radiator.Q_rest], take: one, serves: { refrigeration-tank-heat-for-the-rooms.Q_rest_ch: heating, radiator-with-computers.Q_rest: heating, heat-moved-between-rooms.Q_rest: heating, solar-heat-pump-in-an-hour.Q_rest: heating, gas-engine-heat-pump-in-an-hour.Q_rest: heating, heating-from-a-solar-tank.Q_rest_ch: heating, tank-totals.Q_rest_ECS: hot-water, tank-totals.Q_rest_CH: heating, heat-pump-hot-water-before-heating.Q_rest: hot-water, combustion-boiler.Q_rest_ch: heating, cogeneration-unit.Q_rest_ch: heating, combustion-boiler.Q_rest_ecs: hot-water, cogeneration-unit.Q_rest_ecs: hot-water, gas-water-heater.Q_rest: hot-water, warm-air-heater.Q_rest: heating, wood-stove.Q_rest: heating, gas-radiator.Q_rest: heating, compact-unit-in-an-hour.Q_rest: heating }, run: { solar-heat-pump-in-an-hour: heating, gas-engine-heat-pump-in-an-hour: heating, gas-absorption-heat-pump-in-an-hour: same, heat-pump-in-an-hour: same, heat-pump-hot-water-before-heating: same, compact-unit-in-an-hour: heating }, only_with: { district-network-substation.Q_rest: [heater-before-this-one, heater-without-a-tank], refrigeration-tank-heat-for-the-rooms.Q_rest_ch: heater-before-this-one, radiator-with-computers.Q_rest: heater-before-this-one, heat-moved-between-rooms.Q_rest: heater-before-this-one, solar-heat-pump-in-an-hour.Q_rest: [heater-before-this-one, heater-without-a-tank], gas-engine-heat-pump-in-an-hour.Q_rest: [heater-before-this-one, heater-without-a-tank], gas-absorption-heat-pump-in-an-hour.Q_rest: [heater-before-this-one, heater-without-a-tank], heating-from-a-solar-tank.Q_rest_ch: heater-before-this-one, heat-pump-hot-water-before-heating.Q_rest: [heater-before-this-one, heater-without-a-tank], heat-pump-in-an-hour.Q_rest: [heater-before-this-one, heater-without-a-tank], combustion-boiler.Q_rest_ch: [heater-before-this-one, heater-without-a-tank], cogeneration-unit.Q_rest_ch: [heater-before-this-one, heater-without-a-tank], combustion-boiler.Q_rest_ecs: [heater-before-this-one, heater-without-a-tank], cogeneration-unit.Q_rest_ecs: [heater-before-this-one, heater-without-a-tank], tank-totals.Q_rest_ECS: heater-before-this-one, tank-totals.Q_rest_CH: heater-before-this-one, joule-generator.Q_rest: heater-before-this-one, gas-water-heater.Q_rest: heater-before-this-one, warm-air-heater.Q_rest: heater-before-this-one, compact-unit-in-an-hour.Q_rest: [heater-before-this-one, heater-without-a-tank] }, meaning: 'in a cascade, what the heater just before this one could not give in this hour. If that heater was not switched on, take Q_dem of its run instead. See the reading heater-that-is-passed-over. No effect on the first heater or without priority, for example 0' }
+  R_fonctecs: { unit: '1', from: [district-network-substation, joule-generator, combustion-boiler, cogeneration-unit, gas-water-heater, heat-pump-hot-water-before-heating.tau_charge, solar-heat-pump-in-an-hour.tau_charge, heat-pump-in-an-hour.tau_charge, compact-unit-in-an-hour.tau_charge, gas-absorption-heat-pump-in-an-hour.tau_charge], take: one, serves: { solar-heat-pump-in-an-hour.tau_charge: heating, gas-absorption-heat-pump-in-an-hour.tau_charge: heating, district-network-substation: heating, joule-generator: heating, combustion-boiler: heating, cogeneration-unit: heating, gas-water-heater: heating, heat-pump-hot-water-before-heating.tau_charge: heating, heat-pump-in-an-hour.tau_charge: heating, compact-unit-in-an-hour.tau_charge: heating }, run: { solar-heat-pump-in-an-hour: hot-water, gas-absorption-heat-pump-in-an-hour: hot-water, heat-pump-in-an-hour: hot-water, heat-pump-hot-water-before-heating: hot-water, compact-unit-in-an-hour: hot-water }, only_with: makes-hot-water, meaning: 'part of this hour that this heater needed at full power for hot water, printed Rfonct_ecs, also for water in a tank (p. 673). 0 if it made none. For an electric heat pump it is tau_charge of its run for hot water, and for one that also heats that of heat-pump-hot-water-before-heating: p. 811 describes it as the time at full power, Figure 139 (p. 818) draws it so, and the sheet prints no equation. No effect in a run for hot water, for example 0. See the reading time-for-a-tank' }
   i_a_refroidi: { unit: '1', from: demand-on-a-machine-that-cools, only_with: [cools-rooms, heats-or-cools], meaning: '1 if this heater is a machine that was asked for cold in this hour (pp. 676 and 679), otherwise 0. Always 0 for a machine that can do both at once: heat-moved-between-rooms then decides. No effect on hot water' }
   i_a_refroidi_autre: { unit: '1', per: autre, from: demand-on-a-machine-that-cools.i_a_refroidi, only_with: other-heaters-beside-this-one, meaning: 'the same for each other heater, also 0 for one that can do both at once. No effect in a cascade' }
 
@@ -102,7 +103,7 @@ outputs: [Rat_pngen, Q_dem, i_ecs_seule, i_ecs_fonction, R_pui_dispo, appel, Q_r
 
 readings:
   heat-pump-and-backup:
-    kind: gap
+    kind: wording
     question: Do a heat pump and its backup heater work one after the other, or do they share the demand?
     where: p. 654, with Table 110, p. 658, §8.17.3.6, p. 673, and p. 537
     options:
@@ -118,7 +119,7 @@ readings:
       Without priority an electric backup would give its part in every hour of the year. The input decides, so no formula changes. If the description of the building says which mode it has, take that.
       FAQ RE2020 230 of the ministry (20 October 2026) says that every backup heater (« appoint ») counts in the calculation. Only emergency equipment (« secours ») does not. That is a heater which is not needed in normal use, which only people can start by hand, close to it, and which stops by itself at most 12 hours later (Annexe II, 2.3.12). So give the electric element of a heat pump as a heater here. The FAQ does not say how the two share the demand.
     in_2012: The same modes (p. 635) and the same rule for tanks (p. 652).
-    status: No official answer known on how they share the demand. That the backup counts is answered by FAQ RE2020 230 of the ministry (20 October 2026).
+    status: 'Page 537 settles it for heaters of one generation.'
   name-in-the-first-step:
     kind: error
     question: Does a cascade begin with the whole demand or only with what was left over from the hour before?
@@ -131,11 +132,11 @@ readings:
         effect: not-calculated
     chosen: whole-demand
     because: >
-      Table 110 has no Qrep_tot_ar. It has Qreq_tot_ar (p. 660), the total demand with what was carried over. With what was left over alone, nothing would ever be heated, because nothing is left over in the first hour. Figure 108 begins with Qreq_tot.
+      Table 110 has no Qrep_tot_ar. It has Qreq_tot_ar (p. 660), the total demand with what was carried over. With what was left over alone, nothing would ever be heated, because nothing is left over in the first hour. Figure 108 begins with Qreq_tot, and Eq. 2012 (p. 1188), the same step for homes that share solar collectors, prints Qreq_tot_ar. So do Eqs. 1047 to 1050 (p. 685), for heaters in turn that make heat and hot water. Against it, Eqs. 1035, 1036, 1039, 1040, 1043 and 1044 (pp. 681, 682 and 684), for heaters in turn with one service, print Qrep_tot_ar too.
     in_2012: Eq. 1072, p. 658, prints Qreq_tot_ar.
     status: No official answer known. The 2012 text agrees.
   one-start-for-all-services:
-    kind: gap
+    kind: wording
     question: Does the cascade for heating begin with its own demand, or with what the hot water left?
     where: Eqs. 1029 and 1030, p. 678, which stand once before the loops for the three services
     options:
@@ -291,7 +292,7 @@ readings:
     in_2012: There is no such value (p. 635).
     status: No official answer known.
   months-of-a-heater-for-both:
-    kind: gap
+    kind: wording
     question: In which months can a heater for rooms and hot water make hot water?
     where: Table 110, p. 657, with pp. 675 and 678
     options:
@@ -313,9 +314,10 @@ readings:
             or (id_hivernal == 'summer' and IMOIS >= 5 and IMOIS <= 10)) else 0
     chosen: all-year
     because: >
-      Table 110 defines the value only for a heater whose sole function is hot water, and the page does not say what it is for another. A heat pump for both services that makes hot water in no month cannot be meant.
+      Table 110 defines the value only for a heater whose sole function is hot water, and the page does not say what it is for another. A heat pump for both
+      services that makes hot water in no month cannot be meant. Page 1024 lets every heater with this service make hot water.
     in_2012: There is no such value (p. 635).
-    status: No official answer known.
+    status: 'Table 110 and p. 1024 settle it together.'
   rest-without-new-demand:
     kind: contradiction
     question: Without priority, is hot water that was left over made in an hour without new demand?
@@ -349,7 +351,7 @@ readings:
     in_2012: Eqs. 1068 and 1070 (pp. 655 and 656) divide the demand too.
     status: The text itself settles it.
   power-of-a-heat-pump:
-    kind: gap
+    kind: wording
     question: Which power of a heat pump counts for its part of a shared demand?
     where: Table 110, p. 657, with Eqs. 1017 and 1018, p. 674
     options:
@@ -362,7 +364,7 @@ readings:
     because: >
       Table 110 has one nominal power for heating and hot water, the note on p. 674 calls it common to both, and the parts are set at the start of the calculation. The sheet does not say at which temperatures the nominal power of a heat pump is taken, or for which service if they differ. The input decides, so no formula changes.
     in_2012: The same one value (p. 635).
-    status: No official answer known.
+    status: 'Page 674 settles it: one power, set at the start of the calculation.'
   one-mode-for-all-services:
     kind: contradiction
     question: Can the heaters work in cascade for one service and without priority for the other?
@@ -384,7 +386,7 @@ readings:
       would_choose: one-for-each-service
       against: 'Page 673 lets the way of sharing depend on two order numbers, one for heating and one for hot water. The two services could then differ.'
   part-of-a-heater-that-is-off:
-    kind: gap
+    kind: wording
     question: Without priority, who gives the part of a heater that cannot work in this hour, or that is too weak for it?
     where: Eqs. 1018, 1020 and 1026, pp. 674, 675 and 677, with Eq. 1028, p. 677
     options:
@@ -395,9 +397,11 @@ readings:
         effect: not-calculated
     chosen: nobody
     because: >
-      The equations take only heaters that cooled out of the sum. A heater outside its months, or one that needed the whole hour for hot water, stays in it. Nothing passes on what one heater leaves. The same holds for a heat pump that gives less than its nominal power in the cold, while the other has power to spare.
+      The equations take only heaters that cooled out of the sum. A heater outside its months, or one that needed the whole hour for hot water, stays in it.
+      Nothing passes on what one heater leaves. The same holds for a heat pump that gives less than its nominal power in the cold, while the other has power
+      to spare. Page 631 says that what a generation could not give is taken up in the next hour.
     in_2012: The same equations (Eqs. 1068, 1070 and 1071, pp. 655 to 657).
-    status: No official answer known.
+    status: 'Eq. 1028 settles it, with p. 631.'
   order-that-does-not-begin-with-1:
     kind: gap
     question: What is the order if no heater has number 1?

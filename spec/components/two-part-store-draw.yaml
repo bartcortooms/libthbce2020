@@ -14,7 +14,7 @@ how_to_use: >
   The order of one hour, which the sheet gives by the numbers of its steps (pp. 1571 to 1576).
   (1) two-part-store-losses, which gives V_z_min and Nb_iter. Then this component, run draw-1, and two-part-store-zones, run draw-1. Then the two in the run draw-next, once more as long as encore is 1. Do the run draw-next at least once, also if encore is 0: it then draws nothing, and all later links can name it.
   (2) The losses are those of two-part-store-losses. (3) two-part-store-demand, for the strategic tank and for the stock. (4) loop-of-unglazed-collectors. (5) heat-pump-at-full-load with the water of the strategic tank, and two-part-store-heat-pump, run strategic-tank. (6) The same two for the stock.
-  (7) two-part-store-zones, run heat-pump. (8) two-part-store-demand-of-the-backup. (9) The backup heater. (10) two-part-store-zones, run backup. Then two-part-store-totals.
+  (7) two-part-store-zones, run heat-pump. (8) two-part-store-demand-of-the-backup. (9) The backup heater, which this system always has (p. 1543). (10) two-part-store-zones, run backup. Then two-part-store-totals.
   Only steps 4 and 9 have no flowchart in the sheet. The loop has its equations on pp. 1552 and 1553, and the backup is any other heater. The order is that of the figure in the order of 28 August 2017 on the same systems (Bulletin officiel MTES–MCT n° 2017/14, p. 23).
   Once a year solar-heat-pump-performance-table and heat-pump-part-load-data make the fixed data of the machine.
   The store stands in one generation as its only production of hot water. For the rooms this sheet has no part in the store: the calculation for both uses on pp. 1558 and 1559 is that of solar-heat-pump-in-an-hour with an ordinary tank, although p. 1542 once names stratification with both uses.
@@ -30,7 +30,7 @@ inputs:
   V_p_h_before: { unit: L, from: two-part-store-draw.V_p_h, run: draw-1, step: run, meaning: water drawn so far in this hour }
   i_before: { unit: '1', from: two-part-store-draw.i, run: draw-1, step: run, meaning: number of draws so far in this hour }
   theta_cw: { unit: degC, from: outdoor-climate, meaning: 'temperature of the cold water from the mains, printed Teau (p. 1548)' }
-  theta_ecs_max: { unit: degC, from: hot-water-pipes-between-groups.theta_depart_prim_e, meaning: 'highest temperature at which hot water leaves for the pipes, printed Tecs_max of the generation (p. 1548). Above 55 °C the store could never give any water, and p. 1156 wants a setpoint that is not below it. See the reading temperature-that-the-hot-water-needs of cold-store-draw, which has the same quantity' }
+  theta_ecs_max: { unit: degC, from: hot-water-pipes-between-groups.theta_depart_prim_e, meaning: 'highest temperature at which hot water leaves for the pipes, printed Tecs_max of the generation (p. 1548). With several shared networks on the generation, the highest of them (Eq. 982, p. 665). Above 55 °C the store could never give any water, and p. 1156 wants a setpoint that is not below it. See the reading temperature-that-the-hot-water-needs of cold-store-draw, which has the same quantity' }
   V_z_min: { unit: L, from: two-part-store-losses, meaning: volume of the smallest zone of both tanks }
   Nb_iter: { unit: '1', from: two-part-store-losses, meaning: number that limits the draws }
 

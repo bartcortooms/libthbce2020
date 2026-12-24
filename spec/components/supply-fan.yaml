@@ -1,6 +1,6 @@
 id: supply-fan
 title: Fan that blows fresh air into dwellings, and the air it brings
-version: 0.1.4
+version: 0.1.5
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -15,7 +15,7 @@ summary: >
   It also gives the mass, the temperature and the humidity of the air that reaches each group. The fan warms the air a little. The ducts outside the heated volume then exchange heat with their surroundings and lose air through leaks.
 how_often: { is: hour }
 how_to_use: >
-  Run it once per supply system and per hour, with all groups that the system serves and all its inlets. If these lie in several zones, see the reading system-for-several-zones. A system that also draws air out has balanced-ventilation-of-a-dwelling instead, and one that only draws air out has extract-fan.
+  Run it once per supply system and per hour, with all groups that the system serves and all its inlets. If these lie in several zones, see the reading system-for-several-zones. A system that also draws air out has balanced-ventilation-of-a-dwelling or the chain that begins with flows-of-a-balanced-ventilation-unit instead, and one that only draws air out has extract-fan.
   The volume flows, the ducts and Dugd come from the run supply of balanced-ventilation-flows. Its equations hold for a system that only blows air in too: Table 56 (p. 328) has the same Isouf of 1 for it, and Table 60 (p. 340) the same pressure. Do not make its run extract.
   Pass q_m_spec_souffle to zone-air-balance, where this system draws nothing out, and with T_air_souffle and omega_air_souffle to air-entering-a-group, as an entry system. Keep rho_air_souffle for the next hour.
   Cvent_g is a part of the electricity for ventilation of the group in Eq. 2504 (p. 1390). Do not count Cvent as well: with Cvent_pc it is the sum of the groups. The heat of the fan is already in T_air_souffle, so do not add it to the gains of a group.
@@ -53,7 +53,7 @@ inputs:
   Dugd: { unit: h, per: terminal, from: balanced-ventilation-flows, run: supply, meaning: 'hours per week at the high flow, for each inlet of the system, in all its groups (second Table 57, p. 336)' }
   q_spec_souffle: { unit: m**3/h, per: group, from: [balanced-ventilation-flows.q_spec, ventilation-flows-outside-homes.q_spec], take: one, run: supply, meaning: 'air blown into the group, with the leaks of the ducts in the heated volume (Eq. 429, p. 341). 0 for a group without inlets' }
   q_souffle_cond: { unit: m**3/h, per: group, from: [balanced-ventilation-flows.q_cond, ventilation-flows-outside-homes.q_cond], take: one, run: supply, meaning: 'the same with all leaks, as it passes the fan (Eq. 431, p. 341). Printed qsoufflé,cond' }
-  q_spec_souffle_systems: { unit: m**3/h, per: group, from: [balanced-ventilation-flows.q_spec, ventilation-flows-outside-homes.q_spec], take: one, run: supply, collect: { sum: system }, meaning: 'q_spec_souffle of all supply systems of the group added up. Only the printed form of Eq. 644 takes it. The chosen reading does not use it, so any number will do. The name is ours' }
+  q_spec_souffle_systems: { unit: m**3/h, per: group, from: [balanced-ventilation-flows.q_spec, ventilation-flows-outside-homes.q_spec], take: one, run: supply, collect: { sum: system }, only_with: systems-of-this-group, meaning: 'q_spec_souffle of all supply systems of the group added up. Only the printed form of Eq. 644 takes it. The chosen reading does not use it, so any number will do. The name is ours' }
   A_cond_souffle: { unit: m**2, per: group, from: [balanced-ventilation-flows.A_cond, ventilation-flows-outside-homes.A_cond], take: one, run: supply, meaning: 'area of the supply ducts of the group, inside and outside the heated volume (Table 64, p. 402). Eq. 667 prints Acond,souf' }
   Ratfuitevc: { unit: '1', per: group, from: [balanced-ventilation-flows, ventilation-flows-outside-homes], take: one, run: supply, meaning: 'share of the ducts, and of their leaks, inside the heated volume, 0 to 1 (Table 64, p. 402). See the reading share-of-leaks-or-of-ducts of extract-fan' }
   R_souf: { unit: m**2*K/W, per: group, meaning: 'thermal resistance of the ducts outside the heated volume (Table 64, p. 402). Eq. 666 prints Rsoufflé. The text gives no default value' }
@@ -108,7 +108,7 @@ equations:
     is: sum_over(group, theta_i_fin * rho_air_souffle * q_souffle_cond) / sum_over(group, rho_air_souffle * q_souffle_cond)
     meaning: 'mean temperature of the groups at the end of the previous hour, for the control of a ground duct. See the reading temperature-for-the-ground-duct'
   q_m_air_neuf: { unit: kg/s, basis: 'The sum in Eq. 672, p. 410, in kg/s. See the reading air-for-the-ground-duct', is: 'abs(sum_over(group, rho_air_souffle * q_souffle_cond)) / s_per_h', meaning: 'mass of fresh air that passes the fan, leaks included. ground-duct takes it in the next hour' }
-  H_vent: { unit: W/K, basis: 'Eq. 672, p. 410, divided by 3600. See the reading seconds-in-H_vent', is: 'C_pa * abs(sum_over(group, rho_air_souffle * q_souffle_cond)) / s_per_h', meaning: 'heat that the air through the fan carries per kelvin, the leaks outside the heated volume included' }
+  H_vent: { unit: W/K, eq: '672', page: 410, basis: 'Divided by 3600. See the reading seconds-in-H_vent', is: 'C_pa * abs(sum_over(group, rho_air_souffle * q_souffle_cond)) / s_per_h', meaning: 'heat that the air through the fan carries per kelvin, the leaks outside the heated volume included' }
   rho_air_souff_56:
     unit: kg/m**3
     per: group
@@ -122,7 +122,7 @@ outputs: [Cvent, Cvent_g, T_air_souffle, omega_air_souffle, q_m_spec_souffle, rh
 
 readings:
   calculations-that-use-it:
-    kind: gap
+    kind: contradiction
     question: Which calculations use this sheet?
     where: §6.5.1, p. 400, which names only the calculation of the C. No page of the sheet names Th-B or Th-D
     options:
@@ -134,10 +134,12 @@ readings:
         in: [bbio-ventilation-flows, bbio-ventilation]
     chosen: consumption-and-summer
     because: >
-      Sheet 6.1 describes an imaginary system for the Bbio (p. 321), whose fans use nothing (Eqs. 374 and 375, p. 324). For Th-D no page says it outright. Functions of installed ventilation count there, such as stronger ventilation against heat (p. 461).
-      Against it, p. 400 speaks of the C alone. The reading system-in-th-d of extract-ventilation-of-a-dwelling weighs all pages on it, and we follow it here.
+      Sheet 6.1 describes an imaginary system for the Bbio (p. 321), whose fans use nothing (Eqs. 374 and 375, p. 324). For Th-D no page says it outright.
+      Functions of installed ventilation count there, such as stronger ventilation against heat (p. 461). Against it, p. 400 speaks of the C alone. The
+      reading system-in-th-d of extract-ventilation-of-a-dwelling weighs all pages on it, and we follow it here. Page 456 names this very sheet among the
+      systems to which a ground duct can be connected in Th-C and in the summer comfort calculation Th-DC.
     in_2012: Page 431 names only the calculation of the Cep.
-    status: No official answer known.
+    status: 'Page 456 says the chosen option for the older name Th-DC. Page 400 speaks for the other. No official answer known.'
     doubt:
       level: medium
       sign: judged-again
@@ -156,9 +158,13 @@ readings:
         in: caller
     chosen: through-the-fan
     because: >
-      Page 341 calls the flow with excess and all leaks the one « vu par le ventilateur, à utiliser pour le dimensionnement ». Equation 663 also spreads the heat of the fan over that flow. Against it, Table 64 says only "en base" and "en pointe", and p. 332 uses these words for flows of a terminal, without excess and leaks.
-      The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 16), a proposal from before the text, says that users disagree on this, and asks for a paragraph that settles it. We found none. The report also asks whether all homes of a building use the high flow at once. No page answers that.
-      Equation 643 (p. 407) weighs the two powers with one number of hours for the whole system, so we take the power with all inlets at the high flow. extract-fan has the same question.
+      Page 341 calls the flow with excess and all leaks the one « vu par le ventilateur, à utiliser pour le dimensionnement ». Equation 663 also spreads the
+      heat of the fan over that flow. Against it, Table 64 says only "en base" and "en pointe", and p. 332 uses these words for flows of a terminal, without
+      excess and leaks. The report GE7 of 11 March 2019 (expert group 7 for the RE2020, p. 16), a proposal from before the text, says that users disagree on
+      this, and asks for a paragraph that settles it. We found none. The report also asks whether all homes of a building use the high flow at once. No page
+      answers that. Equation 643 (p. 407) weighs the two powers with one number of hours for the whole system, so we take the power with all inlets at the
+      high flow. extract-fan has the same question. For air handling units the powers entered belong to the flows with excess and leaks (Eqs. 466 and 467,
+      p. 373).
     in_2012: Page 382 has the same words on the flow of the fan, and p. 432 the same names of the powers.
     status: No official answer known.
     doubt:

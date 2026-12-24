@@ -1,0 +1,201 @@
+id: precooling-coil-of-an-air-unit
+title: Cooling and drying the supply air in an air handling unit with a cold coil
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.3.3.4.10 for Type_ventilation_mecaniq = 1 or 2, Eqs. 538 to 548, pp. 383 and 384, with 6.3.3.2, Eq. 387, p. 359, and 6.12.3.7, Eq. 778, p. 469
+  sheet: 6.3 C_VEN_CTA et Double_flux
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  On warm days an air handling unit can cool the fresh air with a cold coil before it reaches the rooms. Where the coil is cold enough, water from the air settles on it, so the air also becomes drier. This component gives the air behind the coil and the cold that it takes.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per unit and per hour, for a unit with a coil that follows the outdoor temperature and not the needs of the rooms: types 1 and 2 of the sheet. Types 3 and 4 cool the air in their second calculation of the hour instead.
+  It stands behind the supply fan, and behind the winter treatment if the unit has one. Its air goes to supply-ducts-of-an-air-unit. Q_prefroid is a demand on the network of the coil and goes to pipes-to-an-air-handling-unit. It is zero or negative.
+  In Th-D leave it out: see cooled-groups-in-summer-comfort of cooling-season-of-an-air-unit.
+  The coil works all through the hour (Eq. 538), so there is no share of the hour to calculate.
+
+constants:
+  A: { unit: '1', value: '18.8161', eq: '477', page: 375, meaning: 'a number of the formula for saturated air. With it the humidity comes out in grams per kg' }
+  B: { unit: K, value: '4110.34', eq: '477', page: 375, meaning: 'the same. The page says that it has no unit' }
+  C: { unit: K, value: '235.0', eq: '477', page: 375, meaning: the same }
+  C_pa: { unit: J/(kg*K), value: '1006', table: '61', page: 352, meaning: specific heat of air }
+  L_v: { unit: J/kg, value: '2501000', table: '61', page: 352, meaning: 'heat that one kg of water vapour gives when it settles on the coil, printed Lv' }
+  dtheta_batt: { unit: K, value: '2', eq: '539', page: 383, meaning: 'the printed 2 °C between the fluid and the surface of the coil. The text above the equation speaks of the fluid and the air that is blown in, the equation of the surface. The name is ours' }
+  one_hour: { unit: h, value: '1', section: 3.1.2, page: 28, meaning: 'length of a time step. The equations leave it out' }
+
+functions:
+  omega_sat:
+    of: { theta: degC }
+    unit: '1'
+    eq: '541'
+    page: 383
+    is: 0.001 * exp(A - B / (theta + C))
+    meaning: 'water vapour in saturated air of that temperature, in kg per kg of dry air'
+
+inputs:
+  theta_souf2: { unit: degC, from: [winter-treatment-of-an-air-unit.theta_souf3, supply-fan-of-an-air-unit.theta_souf2], take: one, serves: {}, run: { supply-fan-of-an-air-unit: neutral }, meaning: 'supply air before the coil, behind the fan (Eq. 519, p. 380). A unit that also treats the air in winter lets it pass unchanged outside the heating season. See the reading both-seasons-at-once' }
+  omega_souf2: { unit: '1', from: [winter-treatment-of-an-air-unit.omega_souf3, supply-fan-of-an-air-unit.omega_souf2], take: one, serves: {}, run: { supply-fan-of-an-air-unit: neutral }, meaning: 'its humidity, in kg of water vapour per kg of dry air' }
+  q_m_sou_cond: { unit: kg/s, from: [flows-of-a-balanced-ventilation-unit, flows-of-an-air-handling-unit], take: one, run: neutral, meaning: 'mass that passes the supply fan (Eq. 430, p. 367)' }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: 'outdoor air temperature in this hour, which steers the coil' }
+  Aut_fr: { unit: '1', from: cooling-season-of-an-air-unit, meaning: '1 if the unit is in its cooling season (Eq. 410, p. 363)' }
+  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. If the project ties it to a ground water loop (Type_Surventilation_PH = 1, p. 347), also 1 while the pump of that loop runs outside the heating season, see stronger-ventilation-with-the-pump of ground-water-loop. It switches the coil off (p. 383, and Eq. 778, p. 469)' }
+  T_ex_prefroid: { unit: degC, meaning: 'the coil works only while it is warmer than this outdoors (Table 61, p. 346)' }
+  T_cons_prefroid: { unit: degC, meaning: 'temperature to which the coil cools the air (Table 61, p. 345)' }
+  theta_dim_fr: { unit: degC, meaning: 'mean design temperature of the fluid in the coil, 0 °C or more (Table 61, p. 346)' }
+  Is_prechaud: { unit: choice, one_of: ['0', '1'], meaning: '1 if the unit has a preheating coil too' }
+  T_ex_prechaud: { unit: degC, meaning: 'the outdoor temperature below which that coil works (Table 61, p. 346). Any number without it' }
+
+equations:
+  active: { unit: '1', section: 6.3.3.4.10, page: 383, basis: 'The title, the first paragraph and the condition above Eq. 539, with Eq. 778', is: 1 if Aut_fr == 1 and i_rafnoc_active == 0 and theta_ext > T_ex_prefroid else 0, meaning: '1 if the coil works in this hour. The name is ours' }
+  theta_batt: { unit: degC, eq: '539', page: 383, is: theta_dim_fr + dtheta_batt, meaning: 'temperature of the surface of the coil, the same all year' }
+  BP: { unit: '1', eq: '540', page: 383, is: 'min(1, (T_cons_prefroid - theta_batt) / (theta_souf2 - theta_batt)) if active == 1 else 1', meaning: 'share of the air that passes as if it did not touch the coil. See the readings air-colder-than-the-coil and set-temperature-below-the-coil' }
+  omega_sat_batt: { unit: '1', eq: '541', page: 383, is: omega_sat(theta_batt), meaning: 'water vapour in saturated air at the temperature of the coil, printed ωsat' }
+  delta_omega_fr: { unit: '1', eq: '542', page: 383, is: 'min(omega_sat_batt - omega_souf2, 0) * (1 - BP) if active == 1 else 0', meaning: 'water that the air loses to the coil, zero or negative' }
+  omega_souf3: { unit: '1', eq: 543 and 547, page: '383, 384', is: omega_souf2 + delta_omega_fr, meaning: humidity of the air behind the coil }
+  theta_souf3: { unit: degC, eq: 544 and 546, page: '383, 384', is: 'theta_souf2 - max(theta_souf2 - T_cons_prefroid, 0 * theta_souf2) if active == 1 else theta_souf2', meaning: its temperature }
+  Q_prefroid: { unit: Wh, eq: 545 and 548, page: '383, 384', is: 'q_m_sou_cond * (C_pa * max(theta_souf3 - theta_souf2, 0 * theta_souf2) + L_v * delta_omega_fr) * one_hour if active == 1 else 0', meaning: 'cold that the coil gives to the air, zero or negative. The heat of the water vapour in it is left out here. For types 3 and 4 Eq. 602 (p. 393) counts it. See the reading heat-taken-from-the-air' }
+
+outputs: [omega_souf3, theta_souf3, Q_prefroid]
+
+readings:
+  heat-taken-from-the-air:
+    kind: error
+    question: Does the cold of the coil include the cooling of the air, or only its drying?
+    where: Eq. 545, p. 383, with Eq. 544
+    options:
+      as-printed:
+        says: Only the drying. The first term is the larger of 0 and a difference that is never above 0, so it is always 0.
+        effect: as-printed
+      both:
+        says: Both. The first term is the difference itself, zero or negative as the second.
+        sets:
+          Q_prefroid: 'q_m_sou_cond * (C_pa * min(theta_souf3 - theta_souf2, 0 * theta_souf2) + L_v * delta_omega_fr) * one_hour if active == 1 else 0'
+    chosen: both
+    because: >
+      Reason C: as printed, the air becomes colder and nothing pays for it. Equation 544 cools the air to the set temperature, so θsouf3 never lies above θsouf2, and MAX(θsouf3 − θsouf2; 0) is always 0. With MIN the two terms have the same sign, and p. 615 passes the sum on as a demand for cold, which is negative in this method (p. 358).
+    in_2012: 'Equation 742, p. 426, has both terms, but the first is zero or more and the second zero or less, so there the drying is taken off.'
+    status: Settled by the conservation of energy.
+  air-colder-than-the-coil:
+    kind: gap
+    question: How much of the air touches the coil if the air is as cold as the coil, or colder?
+    where: Eq. 540, p. 383, which divides by the difference
+    options:
+      as-printed:
+        says: The equation has no value if both are equal. If the air is colder it gives a share of zero or less.
+        effect: as-printed
+      none:
+        says: None. The coil does nothing in such an hour.
+        sets:
+          BP: 'min(1, (T_cons_prefroid - theta_batt) / (theta_souf2 - theta_batt)) if active == 1 and theta_souf2 > theta_batt else 1'
+    chosen: none
+    because: >
+      Reason B: a division by zero, in an hour that a project can have. Air that is not warmer than the coil loses no heat to it. For air a little warmer than the coil, with a set temperature above the coil, the equation gives 1 too, so nothing jumps. If the air is colder, both ways give the same unless the air is more than saturated.
+    in_2012: Equation 717, p. 422, is the same.
+    status: Follows from the page.
+  outdoors-at-the-limit:
+    kind: contradiction
+    question: Does a coil work when the outdoor temperature is exactly at its limit?
+    where: The conditions above Eq. 522, p. 381, and Eq. 539, p. 383, against Table 61, p. 346
+    options:
+      only-beyond-it:
+        says: No. It must be warmer outdoors, or colder for the preheating coil.
+      at-the-limit-too:
+        says: Yes. The table says that the coil is allowed at the limit too.
+        with: { winter-treatment-of-an-air-unit: { outdoors-at-the-limit: at-the-limit-too } }
+        sets:
+          active: 1 if Aut_fr == 1 and i_rafnoc_active == 0 and theta_ext >= T_ex_prefroid else 0
+    chosen: only-beyond-it
+    because: The condition of the calculation is strict, and the table only describes the setting.
+    status: Settled by the condition.
+  outdoor-or-fresh-air:
+    kind: contradiction
+    question: Behind a ground duct or a water loop in the ground, does the coil follow the outdoor air or the fresh air at the unit?
+    where: The first sentence of 6.3.3.4.9.1, p. 380, and that of 6.3.3.4.10, p. 383, against Is_prechaud and Is_prefroid in Table 61, p. 345
+    options:
+      outdoor-air:
+        says: The outdoor air.
+      fresh-air:
+        says: The fresh air behind the duct or the loop. The caller then passes θan.
+        with: { winter-treatment-of-an-air-unit: { outdoor-or-fresh-air: fresh-air } }
+        effect: elsewhere
+        in: caller
+    chosen: outdoor-air
+    because: 'Pages 380 and 383 say that the control rests « uniquement sur la température extérieure », and the conditions print θext. The table says « régulée en fonction de la température d’air neuf ». Without a duct or a loop both are the same.'
+    status: Settled by the text and the conditions.
+  set-temperature-below-the-coil:
+    kind: gap
+    question: What if the set temperature of the air lies below the temperature of the coil?
+    where: Eqs. 539, 540 and 544, p. 383
+    options:
+      refused:
+        says: Such a unit cannot be calculated. The two settings contradict each other.
+      as-printed:
+        says: All air that is warmer than the set temperature still reaches it, even if it is colder than the coil. For air warmer than the coil the share that passes beside it is negative.
+        effect: not-calculated
+      as-cold-as-the-coil:
+        says: The air becomes as cold as the coil and no colder.
+        effect: not-calculated
+    chosen: refused
+    because: >
+      A coil cannot cool air below its own temperature, and a share is not negative. The page has no rule for it, so the settings of the project are wrong: θdim,fr or Tcons,préfroid must change. In the calculation that follows the need, p. 394 stops the calculation when the coil is too small for more than six hours in a row.
+      Two judges who saw only the pages chose this apart from each other, only 50 and 55 % sure. Against it, pp. 359 and 383 print no message for this case, and the equations can be calculated.
+    status: No official answer known.
+  both-seasons-at-once:
+    kind: gap
+    question: What if the unit is in its heating and its cooling season on the same day?
+    where: 6.3.3.4.9, p. 380, and 6.3.3.4.10, p. 383, which both start from θsouf2 and both give θsouf3, with Fig. 69, p. 342
+    options:
+      one-after-the-other:
+        says: The coil takes the air as the winter treatment leaves it.
+      from-the-fan:
+        says: Both take the air behind the fan, and the last one counts. In an hour in which this device works the caller then passes the air behind the fan.
+        with: { evaporative-cooler-of-an-air-unit: { both-seasons-at-once: from-the-fan } }
+        effect: elsewhere
+        in: caller
+      order-of-the-figure:
+        says: One after the other, but the cold coil stands before the winter humidifier.
+        effect: not-calculated
+    chosen: one-after-the-other
+    because: >
+      As printed, two results have the same name, and the heat or the water of the first would be counted and lost. Figure 69 (p. 342) shows a chain too. It has the warm coil, the cold coil and then one humidifier. But the sections put the winter humidifier before the cold coil, and the edition of 2012 had it so. The warm and the cold coil never work in the same hour (Eq. 387), so only the humidifier matters.
+      Two judges who saw only the pages chose a chain apart from each other, 62 and 64 % sure. On a day with one season both ways give the same.
+    in_2012: Equation 717, p. 422, takes the air behind the humidifier for the cold coil.
+    status: No official answer known.
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: from-the-fan
+      against: 'Equations 540 and 542 to 545 print the air behind the fan, and that is a clear print. Figure 69 has the humidifier behind the cold coil. And p. 385 takes the air that leaves the unit from the humidifier, the cold coil or (« ou ») the evaporative cooler, as if only one of them worked.'
+
+domain:
+  - { require: q_m_sou_cond >= 0, because: the supply fan blows air into the rooms }
+  - { require: Aut_fr == 0 or Aut_fr == 1, because: it says yes or no }
+  - { require: i_rafnoc_active == 0 or i_rafnoc_active == 1, because: it says yes or no }
+  - { require: theta_dim_fr >= 0 * theta_dim_fr, because: 'Table 61 (p. 346) has the lower bound 0' }
+  - { require: T_cons_prefroid >= theta_batt, because: 'a coil cannot cool air below its own temperature. See the reading set-temperature-below-the-coil' }
+  - { require: "Is_prechaud == '0' or T_ex_prechaud < T_ex_prefroid", because: 'Eq. 387 (p. 359): the unit may not warm and cool the air at the same outdoor temperature' }
+
+properties:
+  - name: the coil takes all the heat and the water that the air loses
+    zero: Q_prefroid - q_m_sou_cond * one_hour * (C_pa * (theta_souf3 - theta_souf2) + L_v * (omega_souf3 - omega_souf2))
+  - name: it never warms or moistens the air
+    true: theta_souf3 <= theta_souf2 and omega_souf3 <= omega_souf2 and Q_prefroid <= 0
+  - name: at rest the air passes unchanged
+    when: Aut_fr == 0 or i_rafnoc_active == 1 or theta_ext <= T_ex_prefroid
+    true: theta_souf3 == theta_souf2 and omega_souf3 == omega_souf2 and Q_prefroid == 0
+  - name: a coil that works brings warmer air to the set temperature
+    when: active == 1 and theta_souf2 >= T_cons_prefroid
+    zero: theta_souf3 - T_cons_prefroid
+  - name: and mixes air of the coil with air that did not touch it
+    when: active == 1 and theta_souf2 > T_cons_prefroid and omega_souf2 > omega_sat_batt
+    zero: (theta_souf2 - theta_batt) * (omega_souf3 - omega_sat_batt) - (theta_souf3 - theta_batt) * (omega_souf2 - omega_sat_batt)
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Sums, products, quotients and exponentials. Nothing is rounded

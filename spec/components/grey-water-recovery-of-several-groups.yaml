@@ -1,0 +1,338 @@
+id: grey-water-recovery-of-several-groups
+title: Heat that one exchanger takes from the drains of several groups
+version: 0.1.3
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 9.21.5 and 9.21.6, for recovery between groups (Eqs. 2201 to 2211 and 2215 to 2219), with 9.21.2.4.2 and 9.21.3 for the needs and the tank
+  sheet: 9.21 C_BAT_Récupérateur de chaleur sur les eaux grises
+summary: >
+  The drains of the showers of several groups come together, and one heat exchanger after that point warms the cold water of all of them.
+  This component adds up the flows, subtracts the heat lost in the shared drain, and gives the temperature of the warmed water.
+  Then it gives for each group the heat that its hot water still needs, and the temperature of the water that enters its tank.
+how_often: { is: hour }
+how_to_use: >
+  Only for an exchanger that several groups share (Type_recup 0, p. 1242). For an exchanger inside one group grey-water-recovery is enough, also if it serves several homes.
+  First run grey-water-recovery for the emitter of each group that drains to this exchanger, with one unit for it: as Nb_relies the showers and baths of the group that drain to one shared exchanger, as Nb_non_relies the others, also counted for one exchanger, and as Nb_echangeurs the number of identical shared exchangers that this group itself drains to, the same for all groups of the run. Exchangers that serve other groups get a run of their own. To take them as one unit is our choice: Eqs. 2193 and 2194 give the flow of one unit, and Eqs. 2201 to 2203 take one value for each group. Its lengths are those of the drain of the group, up to the shared one. Take from it only the flows, V_eg_recup and theta_eg_ech. Do not use its Q_w_em and theta_entrant: this component gives both, for each group. For a pump that lifts the water to the exchanger see the reading lifting-pump-of-a-shared-exchanger.
+  Then run this component once, with all groups whose drains lead to this exchanger, in whatever zone they lie (p. 1242). Page 1263 prints “gr ∈ zone” (Eqs. 2201 to 2203). The flows are added up as they are: the sheet has a factor for draws at the same time inside a group only.
+  Pass heater as T_position, here and in grey-water-recovery: see the reading position-of-a-shared-exchanger. Q_w_em takes the place of that of hot-water-needs, and theta_entrant that of the cold water, as described in grey-water-recovery. If one tank serves these groups, see one-tank-for-several-emitters there. The other readings of that component hold here too.
+  Table 303 (p. 1265) also lists a coefficient UAech_eg, which no formula uses. The titles on p. 1266 give the numbers of the two types the other way round. The lines under them agree with p. 1242: 0 is several groups. A search of the text of 2012 for this kind of recovery found nothing.
+indexes:
+  group: 'the groups whose drains lead to this exchanger, each with its emitter that has recovery'
+constants:
+  rho_w: { unit: kg/L, value: '1', table: '303', page: 1265, meaning: 'density of water, printed ρeau' }
+  c_w: { unit: Wh/(kg*K), value: '1.163', table: '303', page: 1266, meaning: 'specific heat of water, printed cp,eau' }
+  theta_uw: { unit: degC, value: '40', section: 9.21.2.4.1, page: 1249, meaning: temperature of the mixed water at the tap }
+  theta_amb: { unit: degC, value: '20', table: '302', page: 1262, meaning: temperature of heated rooms }
+  k_vc: { unit: 1/m, value: '0.0016', eq: '2207', page: 1263, meaning: 'share of the temperature difference that is lost per metre of drain in the heated volume. Printed 0,16/100' }
+  k_vnc: { unit: 1/m, value: '0.003', eq: '2207', page: 1263, meaning: 'the same outside the heated volume. Printed 0,30/100' }
+  f_justifie: { unit: '1', value: '0.9', section: 9.21.6.3.2.1, page: 1266, meaning: 'factor on values that an accredited independent body has justified. The names of these three are ours' }
+  f_declare: { unit: '1', value: '0.8', section: 9.21.6.3.2.1, page: '1266, 1267', meaning: 'factor on values that the maker declares, and if nothing is known' }
+  eps_plafond: { unit: '1', value: '0.15', section: 9.21.6.3.2.1, page: '1266, 1267', meaning: highest efficiency for values that the maker declares }
+inputs:
+  T_position: { unit: choice, one_of: [taps-and-heater, heater, taps], meaning: 'where the preheated water goes, 0, 1 and 2 on p. 1242. By the chosen reading only heater is right. The component does not refuse the others, so that they can be compared. The same for all groups. See the reading one-position' }
+  Nb_echangeurs: { unit: '1', meaning: 'number of identical shared exchangers that each of these groups drains to, 1 for one. The same number as in grey-water-recovery for each group. Exchangers that serve other groups do not count' }
+  V_uw_em: { unit: L, per: group, from: [hot-water-needs, hot-water-needs-of-other-uses], take: one, collect: { own: emitter }, meaning: 'water at 40 °C that the emitter draws in this hour, as in grey-water-recovery' }
+  Rat_douches_bains: { unit: '1', per: group, meaning: 'percentage of the hot water that is used for showers and baths, from 0 to 100, as in grey-water-recovery' }
+  V_eg_recup: { unit: L, per: group, from: grey-water-recovery, collect: { own: unit }, meaning: 'waste water that this group sends through one exchanger in this hour (Eq. 2164)' }
+  debit_eg_recup: { unit: L/h, per: group, from: grey-water-recovery, collect: { own: unit }, meaning: 'flow of that waste water, printed debiteg with the index 2nd-e (Eq. 2193)' }
+  debit_ef_groupe: { unit: L/h, per: group, from: grey-water-recovery.debit_ef, collect: { own: unit }, meaning: 'cold water that the group asks of one exchanger, printed debitef with the index 2nd-e (Eq. 2194). No effect with the position taps, where the flow follows from the temperature found here' }
+  theta_eg_groupe: { unit: degC, per: group, from: grey-water-recovery.theta_eg_ech, collect: { own: unit }, meaning: 'temperature of the waste water at the end of the drain of the group, printed θeg with the index 2nd-e (Eq. 2200). See the reading drains-of-the-groups' }
+  theta_cw: { unit: degC, from: outdoor-climate, meaning: 'temperature of the cold water in this hour, printed θef in this part' }
+  theta_ext: { unit: degC, from: outdoor-climate, meaning: temperature of the outdoor air }
+  theta_2nd_e: { unit: degC, per: group, meaning: 'temperature of the hot water in the pipes of this emitter, as in grey-water-recovery' }
+  L_evac_vc: { unit: m, meaning: 'length of the shared drain up to the exchanger inside the heated volume (Table 302, p. 1261)' }
+  L_evac_vnc: { unit: m, meaning: 'the same outside the heated volume, where the air is taken as outdoor air' }
+  valeur_eps: { unit: choice, one_of: [certified, justified, declared, default], meaning: 'where eps_saisie and C_trans come from. default if one of the two is not known' }
+  eps_saisie: { unit: '1', meaning: 'efficiency of the exchanger as entered (Table 303, p. 1265). No effect with default' }
+  C_trans: { unit: '1', meaning: 'factor for the time that the exchanger needs to warm up (Table 303, p. 1265). No effect with default' }
+state:
+  theta_ec_previous:
+    unit: degC
+    per: group
+    from: tank-zones.theta_b4
+    run: heating
+    meaning: 'temperature of the hot water drawn from the tank of the group in the previous hour, printed θec(h−1). Only the position taps uses it'
+    initial: { is: 55, because: 'the default of Table 299 (p. 1244), as in grey-water-recovery' }
+equations:
+  debit_eg_prim: { unit: L/h, eq: 2201 and 2211, page: '1263, 1266', is: 'sum_over(group, debit_eg_recup)', meaning: waste water of all groups that reaches one exchanger }
+  theta_eg_entree: { unit: degC, eq: '2203', page: 1263, is: 'sum_over(group, debit_eg_recup * theta_eg_groupe) / debit_eg_prim', meaning: 'temperature of the mixed waste water where the shared drain begins, printed θeg with the index prim' }
+  b_prim: { unit: '1', eq: '2204', page: 1263, is: L_evac_vnc / (L_evac_vc + L_evac_vnc), meaning: part of the shared drain that lies outside the heated volume }
+  theta_air: { unit: degC, eq: '2205', page: 1263, is: (1 - b_prim) * theta_amb + b_prim * theta_ext, meaning: average temperature of the air around it }
+  F_am: { unit: '1', eq: '2207', page: 1263, is: 1 - k_vc * L_evac_vc - k_vnc * L_evac_vnc, meaning: part of the temperature difference that is left at its end }
+  dtheta_prim: { unit: K, eq: '2206', page: 1263, is: (1 - F_am) * (theta_eg_entree - theta_air), meaning: 'what the water loses in the shared drain. Below 0 it warms up' }
+  theta_eg_ech: { unit: degC, eq: 2208 and 2209, page: '1263, 1266', is: theta_eg_entree - dtheta_prim, meaning: 'temperature of the waste water that enters the exchanger. Eq. 2208 gives the name of Eq. 2203 a second value' }
+  eps_fixe:
+    unit: '1'
+    section: 9.21.6.3.2.1
+    page: '1266, 1267'
+    basis: The four cases are a list without equation numbers. As in grey-water-recovery.
+    is: >
+      C_trans * eps_saisie if valeur_eps == 'certified' else (f_justifie * C_trans * eps_saisie if valeur_eps == 'justified'
+      else (min(f_declare * C_trans * eps_saisie, eps_plafond) if valeur_eps == 'declared' else f_declare * eps_plafond))
+    meaning: efficiency that is used
+  theta_ep_taps: { unit: degC, basis: 'Eq. 2218 with no more cold water than waste water. See the reading loop-of-several-groups', is: theta_cw + eps_fixe * (theta_eg_ech - theta_cw), meaning: temperature of the preheated water with the position taps }
+  debit_ef:
+    unit: L/h
+    per: group
+    page: 1252
+    basis: 'The last step of the loop, with the cold share. See the reading cold-water-at-the-taps'
+    is: >
+      debit_ef_groupe if T_position != 'taps'
+      else (debit_eg_recup * (theta_ec_previous - theta_uw) / (theta_ec_previous - theta_ep_taps) if theta_ec_previous > theta_uw else 0 * debit_eg_recup)
+    meaning: cold water of this group that runs through one exchanger
+  debit_ef_prim: { unit: L/h, eq: 2202 and 2210, page: '1263, 1266', is: 'sum_over(group, debit_ef)', meaning: the same for all groups together }
+  C_eg: { unit: W/K, eq: '2216', page: 1267, is: rho_w * c_w * debit_eg_prim, meaning: heat that the waste water carries per kelvin }
+  C_ef: { unit: W/K, eq: '2217', page: 1267, is: rho_w * c_w * debit_ef_prim, meaning: heat that the cold water carries per kelvin }
+  eps_ech_eg: { unit: '1', eq: '2215', page: 1267, is: 0 if C_ef == 0 or C_eg == 0 else eps_fixe, meaning: efficiency in this hour }
+  theta_ep: { unit: degC, eq: '2218', page: 1267, is: 'theta_cw + eps_ech_eg * (theta_eg_ech - theta_cw) * min(C_eg, C_ef) / C_ef', meaning: 'temperature of the preheated water, the same for all groups' }
+  theta_eg_evac: { unit: degC, eq: '2219', page: 1267, is: 'theta_eg_ech + eps_ech_eg * (theta_cw - theta_eg_ech) * min(C_eg, C_ef) / C_eg', meaning: temperature of the waste water behind the exchanger }
+  theta_ec: { unit: degC, per: group, eq: '1679', page: 1048, is: theta_2nd_e, meaning: 'temperature of the hot water at the taps, printed θec(h), as in grey-water-recovery' }
+  V_db: { unit: L, per: group, basis: 'Eqs. 2157 to 2161, pp. 1248 and 1249, as grey-water-recovery reads them. Eq. 2161 prints the other part of the water, 100 less this percentage', is: Rat_douches_bains / 100 * V_uw_em, meaning: 'water at 40 °C for all showers and baths of the emitter. The name is ours' }
+  V_relies: { unit: L, per: group, basis: The same, is: Nb_echangeurs * V_eg_recup, meaning: 'the part of it that runs through an exchanger afterwards. The name is ours' }
+  V_ec_db:
+    unit: L
+    per: group
+    eq: 2181, 2184 and 2187
+    page: '1253, 1254'
+    is: >
+      V_db * (theta_uw - theta_ep) / (theta_ec - theta_ep) if T_position == 'taps-and-heater'
+      else (V_db * (theta_uw - theta_cw) / (theta_ec - theta_cw) if T_position == 'heater'
+      else V_relies * (theta_uw - theta_ep) / (theta_ec - theta_ep) + (V_db - V_relies) * (theta_uw - theta_cw) / (theta_ec - theta_cw))
+    meaning: 'hot water that its showers and baths take. The name is ours'
+  V_ec_em:
+    unit: L
+    per: group
+    eq: 2182, 2185 and 2188
+    page: '1253, 1254'
+    is: >
+      V_uw_em * (theta_uw - theta_ep) / (theta_ec - theta_ep) if T_position == 'taps-and-heater'
+      else (V_uw_em * (theta_uw - theta_cw) / (theta_ec - theta_cw) if T_position == 'heater' else V_ec_db)
+    meaning: hot water that the whole emitter takes. See the reading water-of-the-other-taps
+  Q_w_em: { unit: Wh, per: group, eq: '2183, 2186 and 2189', page: '1253, 1254', is: rho_w * c_w * V_ec_em * (theta_ec - theta_cw), meaning: 'heat needed for that water, counted from the cold water. It takes the place of Q_w_em of hot-water-needs' }
+  theta_entrant: { unit: degC, per: group, eq: 2191 and 2192, page: 1257, is: "theta_cw if T_position == 'taps' else theta_ep", meaning: 'temperature of the water that enters the tank of the group' }
+outputs: [theta_eg_ech, debit_eg_prim, debit_ef_prim, theta_ep, theta_eg_evac, V_ec_em, Q_w_em, theta_entrant]
+readings:
+  drains-of-the-groups:
+    kind: contradiction
+    question: Does the waste water also cool in the drain of its own group, before the shared drain?
+    where: Tables 301 and 302, pp. 1258 to 1262
+    options:
+      both:
+        says: Yes. It loses heat in the drain of the group and again in the shared one.
+      shared-only:
+        says: 'No. The drain of the group exists only for recovery inside one group. To calculate it, give grey-water-recovery the lengths 0.'
+        effect: elsewhere
+        in: caller
+    chosen: both
+    because: >
+      Eq. 2203 mixes the temperatures with the index 2nd-e, which Table 301 (p. 1259) describes as those after the losses in the drain of the group. In Figure 205 (p. 1241) the waste water runs through the drain of the group before the ways of the two types part.
+      Against it, the introduction on p. 1258, both lengths in Table 301 and the texts above Eqs. 2193 and 2195 speak only of recovery inside a group (Type_recup 1), so for a shared exchanger no length is defined.
+      If the drains of the groups are short, it matters little: 0.16 % of the difference with the air per metre in the heated volume, 0.30 % outside it.
+    status: 'Figure 205 and Table 301 say the chosen option, and the introduction on p. 1258 speaks against it. No official answer known.'
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: shared-only
+      against: 'Section 9.21.4 limits the drain of the group to recovery inside a group: its introduction and both lengths (p. 1258) name Type_recup 1.'
+  position-of-a-shared-exchanger:
+    kind: contradiction
+    question: Where may the preheated water of an exchanger go that several groups share?
+    where: The remark in Figure 205, p. 1241, against p. 1242
+    options:
+      only-the-heater:
+        says: Only to the water heater, T_position 1.
+      all-three:
+        says: Also to the taps, or to both. The component calculates this if T_position says so.
+        effect: elsewhere
+        in: caller
+    chosen: only-the-heater
+    because: >
+      The remark says it outright: “Type_recup = 0 implique que T_position = 1”. Two other places agree. Table 299 (p. 1244) sends the temperature of the preheated water back to the emitter with Type_recup 1 only, and p. 1247 lets the water of the positions 0 and 2 run through the individual exchanger.
+      Against it, p. 1242 says that both types can take different forms by their position and names all three, no equation repeats the rule, and the same figure has a slip in its arrows.
+    status: No official answer known. Two judges, who saw only the pages, chose the same, with medium and high confidence.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: all-three
+      against: 'Page 1242 says that recovery for several groups and recovery inside one group can both take different forms by the position of the exchanger, and then names all three positions.'
+  one-position:
+    kind: wording
+    question: Can the preheated water of one shared exchanger go to the taps in one group and to the heater in another?
+    where: The position of the exchanger, p. 1242, which has the index of the emitter
+    options:
+      the-same-for-all:
+        says: No. All groups have the same position.
+      one-for-each-group:
+        says: Yes. Each group has its own position.
+        effect: not-calculated
+    chosen: the-same-for-all
+    because: >
+      One exchanger warms one pipe of cold water. The index allows a position for each group, and the text says nothing about groups with different positions. With the choice only-the-heater above the question does not arise. If one of them had the position taps, the loop of p. 1252 would also be needed over all of them, which no page describes.
+    status: 'It follows from the remark in Figure 205, « Type_recup = 0 implique que T_position = 1 »: see the reading position-of-a-shared-exchanger.'
+  loop-of-several-groups:
+    kind: wording
+    question: With the position taps, is the loop between flow and temperature done for each group alone or for all together?
+    where: The loop on p. 1252, which has the indexes of one group, and Eq. 2202, p. 1263
+    options:
+      together:
+        says: For all together. The temperature is that of the shared exchanger with the flows of all groups.
+      each-alone:
+        says: Each group does the loop with its own flows only, from the temperature behind the shared drain. The flows are then added up.
+        effect: none
+    chosen: together
+    because: >
+      Both give the same temperature. Only the cold share of the mixed water runs through the exchanger, so there is always less of it than of waste water, in each group and in the sum. The last factor of Eq. 2218 is then 1 and the flow has no influence.
+    status: >
+      No result depends on it, as the equations show, and with only-the-heater the case does not arise. Two judges chose differently, both with low
+      confidence.
+  cold-water-at-the-taps:
+    kind: contradiction
+    question: Which water flows through the exchanger with the position taps, the cold water that the taps mix in or the hot water?
+    where: The loop on p. 1252, against the sentence above it
+    options:
+      as-printed:
+        says: The formula gives the share of the hot water in the mixture.
+        effect: not-calculated
+      cold-share:
+        says: 'The other share, which is the cold water. At 40 °C or below no cold water can be mixed in, and nothing flows.'
+    chosen: cold-share
+    because: >
+      The sentence says that only the cold water on its way to the taps runs through the exchanger. See the reading of the same name in grey-water-recovery, which has the arguments and calculates both for one group.
+    status: As in grey-water-recovery. A blind reader of this section took the printed formula, because it stands there twice, and named the sentence as the other possibility. No effect with only-the-heater.
+  water-of-the-other-taps:
+    kind: contradiction
+    question: What happens to the hot water that is used neither for a shower nor for a bath?
+    where: Eqs. 2182, 2185 and 2188, pp. 1253 and 1254
+    options:
+      as-printed:
+        says: 'With the position taps-and-heater it gets preheated water as well. With the position taps it is left out.'
+        effect: as-printed
+      preheated-showers-only:
+        says: These taps mix their water with cold water in every position. Only showers and baths get the preheated water.
+        sets: { V_ec_em: V_ec_db + (V_uw_em - V_db) * (theta_uw - theta_cw) / (theta_ec - theta_cw) }
+    chosen: preheated-showers-only
+    because: >
+      A washbasin that is used while nobody showers finds no warm waste water. Leaving its water out would lose a need that is there. See the reading of the same name in grey-water-recovery.
+    status: As in grey-water-recovery. No effect with only-the-heater.
+  water-for-the-tank:
+    kind: contradiction
+    question: Is all the water that enters the tank as warm as the water behind the exchanger?
+    where: Eq. 2191, p. 1257
+    options:
+      as-printed:
+        says: Yes, also the water that replaces what the washbasins and the kitchen take.
+        effect: as-printed
+      showers-only:
+        says: No. Only the water that replaces the hot water of the showers and baths is preheated. It mixes with cold water for the rest.
+        sets:
+          theta_entrant: "theta_cw if T_position == 'taps' or V_ec_em == 0 else theta_cw + V_ec_db * (theta_ep - theta_cw) / V_ec_em"
+    chosen: showers-only
+    because: >
+      The exchanger works only while waste water runs. With all the water preheated the tank would gain more than the exchanger passes on. See the reading of the same name in grey-water-recovery.
+    status: As in grey-water-recovery.
+    doubt:
+      level: medium
+      sign: medium-confidence
+      would_choose: as-printed
+      against: 'Equation 2191 (p. 1257) gives all the water that enters the tank the temperature behind the exchanger. See the reading of the same name in grey-water-recovery.'
+  no-draw:
+    kind: error
+    question: What happens in an hour in which no group draws water?
+    where: Eqs. 2203, 2218 and 2219, pp. 1263 and 1267
+    options:
+      as-printed:
+        says: Eq. 2203 divides 0 by 0 and has no value.
+        effect: as-printed
+      nothing-flows:
+        says: The efficiency is 0 as Eq. 2215 says, and both waters keep their temperature. The waste water gets the mean temperature of the groups, which changes no result but the temperatures of the waste water. The conditions of the domain hold in such an hour too.
+        sets:
+          theta_eg_entree: 'sum_over(group, theta_eg_groupe) / count(group) if debit_eg_prim == 0 else sum_over(group, debit_eg_recup * theta_eg_groupe) / debit_eg_prim'
+          theta_ep: 'theta_cw if eps_ech_eg == 0 else theta_cw + eps_ech_eg * (theta_eg_ech - theta_cw) * min(C_eg, C_ef) / C_ef'
+          theta_eg_evac: 'theta_eg_ech if eps_ech_eg == 0 else theta_eg_ech + eps_ech_eg * (theta_cw - theta_eg_ech) * min(C_eg, C_ef) / C_eg'
+    chosen: nothing-flows
+    because: 'Eq. 2215 has a line for exactly this case, with an efficiency of 0. So the text means such an hour to be calculated.'
+    status: No official answer known.
+  no-drain:
+    kind: error
+    question: What does Eq. 2204 give if the shared drain has no length?
+    where: Eq. 2204, p. 1263
+    options:
+      as-printed:
+        says: With both lengths 0 it divides 0 by 0 and has no value.
+        effect: as-printed
+      no-loss:
+        says: Any share will do, because F_am is 1 and nothing is lost.
+        sets: { b_prim: 0 if L_evac_vc + L_evac_vnc == 0 else L_evac_vnc / (L_evac_vc + L_evac_vnc) }
+    chosen: no-loss
+    because: The result does not depend on the share that is chosen.
+    status: Shown from the equations. No official answer known.
+  lifting-pump-of-a-shared-exchanger:
+    kind: gap
+    question: How does the electricity of a pump count that lifts the waste water of several groups to a shared exchanger?
+    where: Section 9.21.7, pp. 1267 and 1268 (Eqs. 2220 to 2224), with pp. 1242 to 1245
+    options:
+      once:
+        says: Once, for the shared exchanger. Run grey-water-lift-pump one time for it, with the water that all groups send through it, the showers and baths of all groups that drain to it, and its own pump.
+      in-each-group:
+        says: In the emitter of each group, each with its own water and its own showers, but with the full power of the pump, and all results added up.
+        effect: elsewhere
+        in: caller
+      not-at-all:
+        says: Not at all. The section would then hold only for exchangers inside one group.
+        effect: elsewhere
+        in: caller
+    chosen: once
+    because: >
+      Equation 2222 sizes the pump by the showers that drain to one exchanger, and p. 1242 says that the drains of several groups lead to one here. The section has no condition on the kind of recovery, so the pump is not left out. In each group apart, one pump would have
+      several nominal flows and could run for more than the whole hour: with ten groups of five showers, and 200 L from each group, that is 2.1 hours in one hour, against 0.7 for all together. Against it, the symbols of Eqs. 2220 to 2224 carry the index of the group and the emitter,
+      p. 1245 lists the power of the pump with the inputs of the emitter, and no equation for several groups is printed. The page does not say how to divide the result between zones. We divide it by the water of each group.
+      Two judges who saw only the pages chose this apart from each other, 60 and 70 % sure.
+    status: No official answer known.
+    doubt:
+      level: high
+      sign: conflict
+      would_choose: in-each-group
+      against: Page 1245 lists the power of the pump and its consumption with the emitter of a group, and Eqs. 2220 to 2224 carry the index of the group.
+domain:
+  - { require: count(group) >= 1, because: an exchanger serves at least one group }
+  - { require: Nb_echangeurs >= 1, because: there is at least one exchanger }
+  - { require: V_uw_em >= 0 and V_eg_recup >= 0 and debit_eg_recup >= 0 and debit_ef_groupe >= 0, per: group, because: a volume or a flow is not negative }
+  - { require: Rat_douches_bains >= 0 and Rat_douches_bains <= 100, per: group, because: 'it is a percentage (Table 299, p. 1244)' }
+  - { require: 100 * Nb_echangeurs * V_eg_recup <= Rat_douches_bains * V_uw_em * (1 + 1 / 10 ** 9), per: group, because: 'the connected showers are some of all the showers of the emitter. The billionth leaves room for rounding' }
+  - { require: eps_saisie >= 0 and eps_saisie <= 1 and C_trans >= 0 and C_trans <= 1, because: 'Table 303 (p. 1265) gives 0 and 1 as the limits' }
+  - { require: L_evac_vc >= 0 and L_evac_vnc >= 0, because: a length is not negative }
+  - { require: F_am >= 0, because: 'the drain cannot lose more than the whole difference with the air. Eq. 2207 goes below 0 from 625 m in the heated volume, or 333 m outside it' }
+  - { require: theta_eg_ech >= theta_cw, because: otherwise the exchanger would cool the water that it should warm. The text does not say what happens then }
+  - { require: theta_eg_ech < theta_uw, because: water at 40 °C that has run through a shower and two drains is colder }
+  - { require: theta_ec_previous > theta_cw, per: group, because: the hot water is warmer than the cold water }
+  - { require: theta_2nd_e >= theta_uw, per: group, because: page 1048 asks for an error message if the water at the taps is below 40 °C }
+properties:
+  - { name: the cold water gains what the waste water loses, zero: debit_ef_prim * (theta_ep - theta_cw) - debit_eg_prim * (theta_eg_ech - theta_eg_evac) }
+  - { name: the exchanger passes on its share of the greatest possible heat, zero: 'debit_ef_prim * (theta_ep - theta_cw) - eps_fixe * min(debit_ef_prim, debit_eg_prim) * (theta_eg_ech - theta_cw)' }
+  - { name: no water leaves the exchanger warmer or colder than what enters it, true: theta_ep >= theta_cw and theta_ep <= theta_eg_ech and theta_eg_evac >= theta_cw and theta_eg_evac <= theta_eg_ech }
+  - { name: mixing neither adds nor loses heat, when: debit_eg_prim > 0, zero: 'debit_eg_prim * theta_eg_entree - sum_over(group, debit_eg_recup * theta_eg_groupe)' }
+  - name: the shared drain loses heat over each stretch as if all the air had the mean temperature
+    zero: (theta_eg_entree - theta_eg_ech) * (L_evac_vc + L_evac_vnc) - (k_vc * L_evac_vc + k_vnc * L_evac_vnc) * (L_evac_vc * (theta_eg_entree - theta_amb) + L_evac_vnc * (theta_eg_entree - theta_ext))
+  - { name: with the position taps no more cold water runs through the exchanger than waste water, when: "T_position == 'taps'", true: debit_ef_prim <= debit_eg_prim }
+  - name: with the position taps cold and hot water of each group mix to 40 °C
+    per: group
+    when: T_position == 'taps' and theta_ec_previous > theta_uw
+    zero: debit_ef * theta_ep_taps + (debit_eg_recup - debit_ef) * theta_ec_previous - debit_eg_recup * theta_uw
+  - { name: without any information the efficiency is 12 %, when: "valeur_eps == 'default'", zero: 100 * eps_fixe - 12 }
+  - { name: no factor raises an efficiency that is entered, when: "valeur_eps != 'default'", true: "eps_fixe <= C_trans * eps_saisie and (valeur_eps != 'declared' or eps_fixe <= eps_plafond)" }
+  - { name: preheating the supply of the heater only does not change the needs, per: group, when: "T_position == 'heater'", zero: Q_w_em - rho_w * c_w * V_uw_em * (theta_uw - theta_cw) }
+  - name: at the taps the needs fall by the heat in the preheated water that is mixed in
+    per: group
+    when: T_position == 'taps'
+    zero: rho_w * c_w * V_uw_em * (theta_uw - theta_cw) - Q_w_em - rho_w * c_w * Nb_echangeurs * V_eg_recup * (theta_ec - theta_uw) / (theta_ec - theta_ep) * (theta_ep - theta_cw)
+  - name: a tank that draws by the cold water and is refilled with preheated water supplies the heat that is really lacking
+    per: group
+    when: T_position == 'taps-and-heater'
+    zero: Q_w_em / (theta_2nd_e - theta_cw) * (theta_2nd_e - theta_entrant) - rho_w * c_w * (V_uw_em * (theta_uw - theta_cw) - Rat_douches_bains / 100 * V_uw_em * (theta_ep - theta_cw))
+  - { name: recovery never raises the needs, per: group, true: Q_w_em <= rho_w * c_w * V_uw_em * (theta_uw - theta_cw) * (1 + 1 / 10 ** 12) and Q_w_em >= 0 }
+  - { name: the water for the tank is warmed unless the exchanger serves the taps only, per: group, true: "theta_entrant >= theta_cw and theta_entrant - theta_cw <= (theta_ep - theta_cw) * (1 + 1 / 10 ** 12) and (T_position != 'taps' or theta_entrant == theta_cw)" }
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Rounding only. Every formula is closed

@@ -13,7 +13,7 @@ summary: >
   This component gives the number of charges per day, the length and the pump of that loop, and the size and the losses of that tank.
 how_often: { is: once, because: 'Ours. It needs the weather of the whole year, and hours use the results' }
 how_to_use: >
-  Run it once per network, before the hourly calculation. It needs the outdoor temperature of all hours of the year. Test cases have far fewer hours.
+  It is for collective housing only (p. 1693). Run it once per network, before the hourly calculation. It needs the outdoor temperature of all hours of the year. Test cases have far fewer hours.
   Then calculate the building with two generations (pp. 1695 and 1696), each with its own shared network.
   The first generation is for the rooms. It stands outside the heated volume and has the real boiler, without a tank. Its shared heating pipes, in pipes-between-groups and losses-of-the-shared-heating-pipes, have the real
   lengths L_vc_LOGIX and L_hvc_LOGIX, the real losses per metre U_vc_LOGIX and U_hvc_LOGIX, and the power Pcirc_LOGIX and the kind of the real pump. It has no hot water pipes.
@@ -64,7 +64,7 @@ inputs:
   Nb_LOGIX: { unit: '1', meaning: 'number of substations with a tank, one in each home (p. 1695)' }
   V_LOGIX: { unit: L, meaning: 'volume of the tank of one home (p. 1695), 80 or 120 litres (p. 1693). See the reading tanks-of-two-sizes' }
   UA_LOGIX: { unit: W/K, meaning: 'loss coefficient of the tank of one home (p. 1695)' }
-  L_vc_LOGIX: { unit: m, from: pipes-inside-or-outside.L_vc, run: shared-heating, meaning: 'length of the shared pipes inside the heated volume, from the boiler room to the last substation (p. 1695), there and back together: the formulas take half of it for each way' }
+  L_vc_LOGIX: { unit: m, from: pipes-inside-or-outside.L_vc, run: shared-heating, meaning: 'length of the shared pipes inside the heated volume, from the boiler room to the last substation, with the branches to all the tanks (p. 1695), there and back together: the formulas take half of it for each way' }
   L_hvc_LOGIX: { unit: m, from: pipes-inside-or-outside.L_hvc, run: shared-heating, meaning: the same outside the heated volume }
   U_vc_LOGIX: { unit: W/(m*K), meaning: 'heat that one metre of these pipes loses per kelvin inside the heated volume (p. 1694)' }
   U_hvc_LOGIX: { unit: W/(m*K), meaning: 'the same outside the heated volume. Without pipes there it has no effect. Give any number above 0 then' }
@@ -347,7 +347,7 @@ readings:
       a and Nu belong to all the homes that a hot water emitter serves (Eqs. 1688 to 1691, p. 1056), and the table on p. 1701 stands for the building with one tank of Nb × V. So water and storage are both those of the building. The symbol Vstockage occurs only in Eq. 3169. Page 1693 speaks of a design calculation, without saying whose. If the emitters lie in several groups, their water is added up, because one network supplies all.
     status: No official answer known.
   correction-for-the-taps:
-    kind: gap
+    kind: wording
     question: Do economical taps reduce the water that sets the number of charges?
     where: p. 1697, with Eqs. 1691 and 1692, pp. 1056 and 1057
     options:
@@ -512,7 +512,7 @@ readings:
       The page points to its own table. It says « suivant méthode Th-BCE 2020 », but the method has an hourly value in the weather files (p. 28) and corrects it for the altitude (p. 31). No other page has a table like this one. Colder water needs a little more hot water, and that can add a charge when the tanks are nearly used up.
     status: No official answer known.
   base-temperature-of-the-site:
-    kind: gap
+    kind: wording
     question: What is Text_base, at which the heating water is at its warmest?
     where: p. 1700, with p. 31 and Eq. 861, p. 577
     options:
@@ -525,7 +525,7 @@ readings:
     chosen: corrected-for-altitude
     because: >
       The sheet does not list it among its data. Page 31 has one base temperature for the département and says that it is corrected for the altitude. Eq. 861 has the same line and takes that value. The outdoor temperature of the site is corrected too.
-    status: No official answer known.
+    status: 'Pages 29 and 31 settle it: the method has one base temperature, and it is corrected for the altitude.'
   unknown-losses-of-the-tank:
     kind: gap
     question: What if the loss coefficient of the tanks is not known?
@@ -557,7 +557,7 @@ readings:
       The loop stands for pipes that the boiler room warms, and p. 1693 lists all that the installation must have, without such a heater. The table for the loop does not mention this input.
     status: No official answer known.
   temperature-of-the-boiler-for-the-tank:
-    kind: gap
+    kind: wording
     question: At which water temperature does the boiler work while it warms the equivalent tank?
     where: pp. 1693, 1695 and 1701, with p. 671 and Eq. 1945, p. 1149
     options:
@@ -570,7 +570,7 @@ readings:
     chosen: as-for-any-tank
     because: >
       The page describes the generation for hot water by the equivalent tank and a generator for hot water only (p. 1695), and gives no temperature for it. T_depLOGIX serves the losses of the pipes and nothing else. So the rules for tanks remain. They are kinder to a condensing boiler or a heat pump than the real charges.
-    status: No official answer known.
+    status: 'Page 1161 settles it for every heater of a tank, and p. 671 takes such heaters out of the rule for the generation.'
   charge-colder-than-the-heating:
     kind: gap
     question: What if the water of the heating is warmer than that of a charge?
@@ -665,7 +665,7 @@ readings:
       That table has only these two values and no speed. A pump of constant speed without anything else is one without control. For another hot water pump, p. 1126 gives constant speed the number 0 too. For homes both give the same, because hot water is made on every day (p. 62).
     status: The text itself settles it.
   setpoint-of-the-tank:
-    kind: gap
+    kind: wording
     question: To which temperature is the equivalent tank warmed?
     where: The table on p. 1701, with Eq. 1948, p. 1156
     options:

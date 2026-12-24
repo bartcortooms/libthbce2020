@@ -1,6 +1,6 @@
 {
  "component": "tank-draw-through-a-coil",
- "version": "0.2.0",
+ "version": "0.2.1",
  "absolute": 1e-09,
  "relative": true,
  "cases": [

@@ -11,7 +11,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   In every hour, first loop-of-unglazed-collectors. Then for hot water, if the machine makes it: heat-pump-at-full-load with the temperatures of the hot water, and this component, run hot-water. Then for the rooms, if the machine heats them: the same two, run heating, with what is left of the hour.
-  The machine always warms a tank for the hot water, as its main heater (p. 1543). exchanger-of-a-tank-heater has the order of the hour around the tank. Q_fou goes to tank-zones, and Q_elec to tank-totals as Q_cons. The tank may ask up to 55 °C, and the machine warms it to theta_cons only: a backup in the tank, in a second one or behind it does the rest.
+  The machine always warms a tank for the hot water, as its main heater (p. 1543). exchanger-of-a-tank-heater has the order of the hour around the tank. Q_fou goes to tank-zones, and Q_elec to tank-totals as Q_cons. The tank may ask up to 55 °C, and the machine warms it to theta_cons only: a backup in the tank, in a second one or behind it does the rest. There must be one (p. 1543).
   The machine stands before the backup heater of the rooms (p. 1542), as the first of a cascade.
   heat-pump-in-an-hour and heat-pump-hot-water-before-heating are not for this machine. They differ in the setpoint of the hot water, in the losses of the starts, which count here for hot water too, in the power at rest and in the pumps. Do not calculate heat-pump-source-pumps for this machine: its two pumps are counted here. A store in two parts has two-part-store-heat-pump.
 
@@ -104,7 +104,7 @@ readings:
     because: 'The table lists the kind of compressor and no flowchart asks for it. The sheet lists none of the data that the general sheet needs for such a compressor: its lowest load and the correction there. All flowcharts have one formula for the part load, that of a machine that switches on and off.'
     status: No official answer known.
   time-of-the-pumps:
-    kind: error
+    kind: contradiction
     question: For which part of the hour do the pumps run for the heating?
     where: 'Waux_pro in the box of results, pp. 1559 and 1564'
     options:
@@ -117,7 +117,7 @@ readings:
     chosen: share-times-load
     because: >
       Both pages print the product, and it can be calculated. But the load is already the heat of this hour divided by that of a whole hour at full load, and so holds the free part. A machine that makes hot water for half of the hour and heats at full power in the other half has a load of 0.5, and its pumps then count for a quarter of an hour. The electricity of the pumps is small, and the difference is 0 without hot water.
-    status: No official answer known.
+    status: 'Two pages print it, and p. 1558 takes the load alone for hot water. No official answer known.'
     doubt:
       level: high
       sign: probable-misprint
@@ -138,7 +138,7 @@ readings:
     because: 'The same box multiplies the heat and the electricity of the machine by Rdim, and not this one. The tables speak of the pump of the loop and of the circuit, and there is one loop for all machines (Eq. 2892).'
     status: The page itself settles it. No official answer known.
   electricity-of-the-pumps:
-    kind: gap
+    kind: contradiction
     question: Where does the electricity of the two pumps enter the totals?
     where: 'Qcef(3;50), Qcef(1;50) and Waux_pro in the boxes of results, pp. 1558, 1559 and 1564'
     options:
@@ -152,7 +152,7 @@ readings:
     because: >
       The box puts the pumps in a result of their own and does not say who takes it. For the main heater of a tank Eq. 1960 (p. 1163) adds that result to the electricity, and p. 1804 does so for a like machine: its pumps go into Qcef(3;50). For heating without a tank the sum of a generation (Eq. 1056, p. 688) names only Qcef. The method counts pumps everywhere else, for example those of the source on p. 687, and pp. 1804 and 1811 add the same quantity for another heat pump with a tank. Left out, electricity would be used and counted nowhere.
       In other sheets on heat pumps this symbol is the power at rest, which must not be added again. Here it is the two pumps only.
-    status: No official answer known.
+    status: 'Eq. 1960 counts it for a tank, and Eq. 1056 leaves it out for heating without one. No official answer known.'
   power-at-rest-and-the-source:
     kind: contradiction
     question: Is the power at rest taken off the heat that the machine draws from the liquid?
@@ -183,7 +183,7 @@ readings:
       For a machine with both uses the page replaces the result of step 2 in the same hour, so the two amounts of heat add up. For a machine that only heats rooms p. 1564 repeats the formula, but there is no step 2. The liquid reaches the machine at Tentree_PAC and leaves it cooler by the heat taken. Starting from the hour before would leave out what the collectors gave, and the sun would then have no effect on the loop at all.
     status: No official answer known.
   heating-outside-the-season:
-    kind: gap
+    kind: wording
     question: What does the run for heating use outside the heating season?
     where: 'Step 3, p. 1559, with idECS_seul in step 2, p. 1558'
     options:
@@ -196,7 +196,7 @@ readings:
     chosen: nothing
     because: >
       Step 2 gives the hot water the power at rest of the whole hour if only hot water can be made. If step 3 also counted it for the free part, that part would be paid twice. The control of the generation does not call a heater for the rooms outside the season (p. 677). For a machine that only heats rooms the same follows from p. 677. Step 3 itself prints no condition.
-    status: No official answer known.
+    status: 'Pages 685 and 686 settle it: the heater is not called for the rooms then.'
   limits-of-the-source:
     kind: gap
     question: What are the limits of the temperature of the source if the maker gives none?

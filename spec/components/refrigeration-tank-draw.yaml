@@ -1,6 +1,6 @@
 id: refrigeration-tank-draw
 title: Heat for the hot water from a tank warmed by refrigeration
-version: 0.1.3
+version: 0.1.4
 source:
   text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
   edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
@@ -16,7 +16,7 @@ summary: >
 how_often: { is: hour }
 how_to_use: >
   The order of one hour (pp. 1846 and 1851), after the draws from the hot water tank and its thermostat. First for that tank, in every hour of the year:
-  (1) refrigeration-tank-losses. (2) Five times this component, each time followed by refrigeration-tank-zones in the run of the same name. (3) refrigeration-heat, run hot-water, and refrigeration-tank-zones, run hot-water.
+  (1) refrigeration-tank-losses. (2) Four times this component, each time followed by refrigeration-tank-zones in the run of the same name. (3) refrigeration-heat, run hot-water, and refrigeration-tank-zones, run hot-water.
   Then the rooms, with the same tank. It is warmed again between the two, unlike the tanks of the general sheet (pp. 1159 to 1161): (4) refrigeration-tank-heat-for-the-rooms and refrigeration-tank-zones, run rooms. (5) refrigeration-heat, run heating, and refrigeration-tank-zones, run heating.
   (6) refrigeration-tank-totals. A system for hot water only, and an hour outside the heating season, make steps 4 and 5 change nothing. Run them all the same: the last run gives the temperatures at the end of the hour.
   The system is the main heater of the hot water tank, and always has a backup (p. 1836), which we take to stand in or behind the hot water tank and not in this one. For the rooms it is the first heater of the generation, before its backup (Table 422, p. 1837).
@@ -29,7 +29,7 @@ constants:
   dtheta_ech: { unit: K, value: '3', section: 16.24.1, page: 1836, meaning: 'difference between the two sides of the exchanger, printed ΔTech. Table 423 calls it the difference between inlet and outlet, but step E1 adds it to the temperature on the other side. See the reading difference-in-the-exchanger' }
 
 inputs:
-  passage: { unit: choice, one_of: [first, later], meaning: 'whether this is the first pass of the hour or one of the next four. The name is ours' }
+  passage: { unit: choice, one_of: [first, later], meaning: 'whether this is the first pass of the hour or one of the next three. The name is ours' }
   Q_req_ecs: { unit: Wh, from: tank-thermostat.Q_req_sto_base, only_with: [makes-hot-water, main-heater], meaning: 'heat that the hot water tank asks of its main heater in this hour. Every pass gets the same value. A later pass uses it only to check Q_report_before. See the reading who-asks-for-the-heat' }
   Q_report_before: { unit: Wh, from: refrigeration-tank-draw.Q_w_sto_unit_report, run: draw-1, step: run, meaning: 'heat still missing after the pass before, printed Qw_sto_unit(i). The link is that of draw-2. draw-3 takes it from draw-2, and so on. No effect in the first pass' }
   theta_aval: { unit: degC, from: tank-temperature-at-the-exchanger.theta_b_moy_ech, run: base, only_with: main-heater, meaning: 'temperature of the water at the bottom of the hot water tank, printed θaval. No list of the sheet has it. See the reading water-that-the-exchanger-warms' }
@@ -40,14 +40,13 @@ runs:
   draw-1: { page: 1847, meaning: 'the first pass. passage is first, and the tank is as it was at the end of the hour before. The names of the runs are ours' }
   draw-2: { page: 1847, meaning: 'the second. passage is later, and the tank is as draw-1 of refrigeration-tank-zones left it' }
   draw-3: { page: 1847, meaning: the third in the same way }
-  draw-4: { page: 1847, meaning: the fourth in the same way }
-  draw-5: { page: 1847, meaning: 'the fifth and last. See the reading number-of-passes' }
+  draw-4: { page: 1847, meaning: 'the fourth and last. See the reading number-of-passes' }
 
 state:
   theta_b4_before: { unit: degC, from: refrigeration-tank-zones.theta_b4, run: heating, step: run, serves: { refrigeration-tank-zones.theta_b4: draw-1 }, meaning: 'temperature of the top zone before this pass, printed T4(i−1). The link holds for draw-1. The next passes take it from the pass before: draw-2 from the run draw-1, and so on', initial: { is: 60, because: 'Eq. 3385, p. 1842, with Tcons_sto of Table 423, p. 1840. The 50 °C of p. 1092 is for the tanks of the general sheet' } }
 
 equations:
-  P_ech_dispo_ecs: { unit: W, page: 1847, basis: 'Step E1, printed without a number', is: P_ech_ecs * W_per_kW, meaning: 'power that the exchanger can pass on, printed Pech_dispo_ecs' }
+  P_ech_dispo_ecs: { unit: W, page: 1847, basis: 'Step E1, printed without a number', is: P_ech_ecs * W_per_kW, meaning: 'power that the exchanger can pass on, printed Pech_dispo_ecs. The step also prints what is left of it after the hour. No later step uses that, so it is left out here' }
   Q_w_sto_unit: { unit: Wh, page: 1847, basis: 'Step E1, printed without a number', is: "min(Q_req_ecs, P_ech_dispo_ecs * one_hour) if passage == 'first' else max(Q_report_before, 0 * Q_report_before)", meaning: 'heat that this pass must give, printed Qw_sto_unit(i). The maximum only takes away what rounding leaves below 0' }
   theta_entrant: { unit: degC, page: 1847, basis: 'Step E1, printed without a number', is: theta_aval + dtheta_ech, meaning: 'temperature of the water that comes back into the bottom of the heating tank' }
   V_p:
@@ -75,8 +74,10 @@ readings:
         in: caller
     chosen: hot-water-tank
     because: >
-      Page 1836 says that the exchanger brings the heat from the heating tank into the tank of hot water, and Pech_ecs is the power of the exchanger connected to that tank (p. 1839). A tank asks its main heater through its thermostat (Eq. 1815, p. 1110).
-      Against it, Table 422 says that the control of the generation passes the demand on. Two judges who saw only the pages chose this apart from each other, 75 and 78 % sure.
+      Page 1836 says that the exchanger brings the heat from the heating tank into the tank of hot water, and Pech_ecs is the power of the exchanger
+      connected to that tank (p. 1839). A tank asks its main heater through its thermostat (Eq. 1815, p. 1110). Against it, Table 422 says that the control
+      of the generation passes the demand on. Two judges who saw only the pages chose this apart from each other, 75 and 78 % sure. Page 673 gives the tanks
+      a paragraph of their own, before the heaters that make hot water at once.
     in_2012: 'The annex for Th-BCE 2012 says that the system is the base of a tank with an exchanger, with its backup inside, in a second tank or behind it (p. 20). Annexe III left this out.'
     status: No official answer known for 2020. The previous official text says it.
     doubt: { level: medium, sign: outvoted, would_choose: taps, against: 'Table 422 (p. 1836) says that the control of the generation passes the demand on.' }
@@ -98,7 +99,7 @@ readings:
     chosen: bottom-of-the-hot-water-tank
     because: >
       Page 1161 gives the main heater of a tank the temperature of its zone as θaval, and adds a correction if an exchanger stands between them. Here step E1 adds ΔTech for that same exchanger, so with the correction it would count twice.
-      Against it, the sheet does not say what θaval is, and p. 1161 has the correction for every tank with an exchanger. Two judges who saw only the pages chose this apart from each other, 57 and 62 % sure.
+      Against it, the sheet does not say what θaval is, and p. 1161 has the correction for every tank with an exchanger. The same step in sheet 16.10 (p. 1571) tests the top against the highest temperature of the hot water networks and draws with that of the cold water, but there the tank itself gives the hot water. Two judges who saw only the pages chose this apart from each other, 57 and 62 % sure.
     in_2012: The annex for Th-BCE 2012 does not list it either.
     status: No official answer known.
     doubt: { level: high, sign: conflict, would_choose: with-the-exchanger-of-the-general-sheet, against: 'Page 1161 raises the temperature of the zone by a correction for every main heater with an exchanger.' }
@@ -152,11 +153,16 @@ readings:
         says: 'The volume is the heat divided by 0. Nothing can be calculated.'
         effect: as-printed
     chosen: gives-nothing
-    because: 'Reason B: the test lets this case pass, and the next formula then divides by 0. Water that comes back as warm as it left has given no heat, and the box beside the test, for a tank that can give nothing, fits it. The heat is the same with both options that can be calculated. Two judges who saw only the pages did not agree: one chose this and the other a whole zone, each 62 % sure.'
+    because: 'Reason B: the test lets this case pass, and the next formula then divides by 0. Water that comes back as warm as it left has given no heat, and the box beside the test, for a tank that can give nothing, fits it. The heat for the hot water in this hour is the same with both options that can be calculated. The layers of the tank differ afterwards, so the heat for the rooms in the same hour and the heat of later hours can differ too. Two judges who saw only the pages did not agree: one chose this and the other a whole zone, each 62 % sure.'
     in_2012: The annex for Th-BCE 2012 prints the same test (p. 11).
     status: Shown from the formula. No official correction known.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: a-whole-zone-goes-round
+      against: The test on p. 1847 (T4 ≥ θaval + ΔTech) lets a top that is exactly as warm pass on to the calculation of the volume, and one of two judges chose this option.
   heat-left-over:
-    kind: gap
+    kind: wording
     question: Is heat that the tank could not give asked again in the next hour?
     where: 'Qw_sto_unit_report, pp. 1839 and 1847'
     options:
@@ -171,19 +177,20 @@ readings:
     in_2012: The annex for Th-BCE 2012 prints the same first box (p. 11).
     status: The step itself settles it. No official answer known.
   number-of-passes:
-    kind: wording
+    kind: contradiction
     question: How many passes can one hour have, four or five?
-    where: 'The test i ≤ Nbiter after the calculation of pass i, p. 1847, with Eq. 3383, p. 1842'
+    where: 'The test i ≤ Nbiter after the calculation of pass i, p. 1847, against Eq. 3383, p. 1842'
     options:
+      four:
+        says: 'Four, the number of zones, although the test as drawn lets a fifth follow if heat is missing.'
       five:
         says: Five. After the fourth pass the test still holds, so a fifth follows if heat is missing.
-      four:
-        says: 'Four, the number of zones. Leave out the run draw-5 and pass on what draw-4 left. A fifth gives no heat, so nothing changes.'
         effect: none
-    chosen: five
+    chosen: four
     because: >
-      Eq. 3383 gives 4. The counter starts at 1, and the test stands after the pass and before the counter rises: after pass 4 it asks whether 4 ≤ 4. So a fifth pass is made as printed. It never gives heat: each full pass takes away one zone that is warmer than the water that comes back, and there are four at most. So both give the same.
-    status: The step itself settles it. No official answer known.
+      Eq. 3383 gives 4. The counter starts at 1, and the test stands after the pass and before the counter rises: after pass 4 it asks whether 4 ≤ 4. The stores on p. 1571 and p. 1805 have the same test, and Table 423 (p. 1840), like Table 383 (p. 1550), calls the number the greatest one. So all three follow the number.
+      Here it makes no difference. After four full passes the whole tank holds the water that came back, and after a pass that was not full nothing is missing or the top is too cool. A fifth would give nothing. This holds because the tank starts each hour in layers with the warmest on top: each step that gives it heat ends with the mixing.
+    status: Shown from the step itself, and in 1,500 calculated hours. No official answer known.
 
 domain:
   - { require: Q_req_ecs >= 0, because: a demand is not negative }

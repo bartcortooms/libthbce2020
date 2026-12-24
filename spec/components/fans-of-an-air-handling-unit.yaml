@@ -1,0 +1,175 @@
+id: fans-of-an-air-handling-unit
+title: Power of the two fans of an air handling unit
+version: 0.1.0
+source:
+  text: Annexe III to the arrêté du 4 août 2021, Th-BCE 2020
+  edition: 13c1aad3b103a67217aebdbe420a4072a328fac3274331f9565761b402b35eb5
+  section: 6.3.3.4.4, Eqs. 457 and 460 to 468, with 6.12.3.8, Eq. 779
+  sheet: 6.3 C_VEN_CTA et Double_flux
+  previous:
+    text: Th-BCE 2012, arrêté du 30 avril 2013, Bulletin officiel MEDDE–METL n° 2013/9 of 25 May 2013
+    edition: 4c025328357aba2ed3c3310fb4cbe912abaa7fad8140dc0830f9cf574d1caec5
+    pages: pages of the PDF
+summary: >
+  An air handling unit has a fan that blows air in and one that draws it out. This component gives the electric power of both in this hour. The project enters a power for the active flow and one for the small neutral flow, with and without people. While the temperature of the rooms steers the flow, the power lies between two of them and rises faster than the flow.
+how_often: { is: hour }
+how_to_use: >
+  Run it once per unit and per hour, for a unit of type 2, 3 or 4 (p. 353), after flows-of-an-air-handling-unit. A unit of type 1 has flows-of-a-balanced-ventilation-unit.
+  The powers go to stale-air-of-an-air-unit, supply-fan-of-an-air-unit and supply-ducts-of-an-air-unit, which makes the electricity of them.
+  This is the first calculation of the hour. A unit of type 3 or 4 that then heats or cools takes the powers of the active flow (Eq. 581, p. 388).
+  At which flow the project gives the powers is asked in flow-of-the-fan-power of flows-of-a-balanced-ventilation-unit.
+
+indexes:
+  group: { meaning: 'a group of rooms that the unit serves. If it has ducts with different lengths or insulation, once for each set of ducts: see several-ducts-in-a-group of supply-ducts-of-an-air-unit' }
+
+constants:
+  s_per_h: { unit: s/h, value: '3600', eq: '467', page: '373, 374', meaning: seconds in an hour }
+  c_3: { unit: '1', value: '0.6315', eq: '466', page: 373, meaning: 'the printed 0,6315. The names of the three are ours' }
+  c_2: { unit: '1', value: '0.1966', eq: '466', page: 373, meaning: 'the printed 0,1966' }
+  c_1: { unit: '1', value: '0.1719', eq: '466', page: 373, meaning: 'the printed 0,1719. The three add up to 1' }
+
+inputs:
+  type_centrale: { unit: choice, one_of: ['2', '3', '4'], meaning: 'printed Type_ventilation_mecaniq (p. 353): 2 for a constant flow that is only prepared, 3 for a constant flow whose temperature follows the need, 4 for a flow that follows the need' }
+  in_use: { unit: '1', from: hours-of-an-air-handling-unit, meaning: '1 with people in the building, during a restart, or after a need in an empty hour (pp. 372 and 373), otherwise 0' }
+  regle: { unit: '1', from: flows-of-an-air-handling-unit, run: same, meaning: '1 if the temperature of the rooms steers the flow of a unit of type 4 (p. 373), otherwise 0' }
+  i_rafnoc_active: { unit: '1', from: extra-ventilation, meaning: '1 if stronger ventilation against heat runs in this hour (Eq. 766, p. 466), otherwise 0. If the project ties it to a ground water loop (Type_Surventilation_PH = 1, p. 347), also 1 while the pump of that loop runs outside the heating season, see stronger-ventilation-with-the-pump of ground-water-loop. 0 in a building without this function' }
+  Pvent_rep_CH: { unit: W, meaning: 'electric power of the extract fan at the active flow (Table 61, p. 345)' }
+  Pvent_rep_ZN_occ: { unit: W, meaning: 'type 4 only: the same at the neutral flow with people. For another type any number that is not negative will do, such as 0' }
+  Pvent_rep_ZN_inocc: { unit: W, meaning: 'the same at the neutral flow without people. 0 if the unit then stands still' }
+  P_vent_rafnoc_rep: { unit: W, meaning: 'the same while stronger ventilation runs (Table 75, p. 463). Without the function any number that is not negative will do, such as 0' }
+  q_m_rep_cond_g: { unit: kg/s, per: group, from: flows-of-an-air-handling-unit, run: same, meaning: 'mass that passes this fan for the group' }
+  q_repCH_cond: { unit: m**3/h, per: group, from: air-handling-unit-flows.q_cond_CH, run: extract, meaning: 'active flow of the group on this side, with all leaks' }
+  q_repZN_cond: { unit: m**3/h, per: group, from: air-handling-unit-flows.q_cond_ZN, run: extract, meaning: 'neutral flow of this hour on this side, with all leaks' }
+  Pvent_sou_CH: { unit: W, meaning: 'electric power of the supply fan at the active flow (Table 61, p. 345)' }
+  Pvent_sou_ZN_occ: { unit: W, meaning: 'type 4 only: the same at the neutral flow with people. For another type any number that is not negative will do, such as 0' }
+  Pvent_sou_ZN_inocc: { unit: W, meaning: 'the same at the neutral flow without people. 0 if the unit then stands still' }
+  P_vent_rafnoc_souf: { unit: W, meaning: 'the same while stronger ventilation runs (Table 75, p. 463). Without the function any number that is not negative will do, such as 0' }
+  q_m_sou_cond_g: { unit: kg/s, per: group, from: flows-of-an-air-handling-unit, run: same, meaning: 'mass that passes this fan for the group' }
+  q_souCH_cond: { unit: m**3/h, per: group, from: air-handling-unit-flows.q_cond_CH, run: supply, meaning: 'active flow of the group on this side, with all leaks' }
+  q_souZN_cond: { unit: m**3/h, per: group, from: air-handling-unit-flows.q_cond_ZN, run: supply, meaning: 'neutral flow of this hour on this side, with all leaks' }
+  rho_i_fin: { unit: kg/m**3, per: group, from: flows-of-an-air-handling-unit, run: same, meaning: 'density of the air of the group at the end of the hour before (Eq. 412, p. 364)' }
+
+state:
+  rho_air_souffle_1: { unit: kg/m**3, per: group, from: supply-ducts-of-an-air-unit.rho_air_souffle, run: neutral, meaning: 'density of the air blown into the group in the previous hour, printed ρair_souffle(h−1)', initial: { is: rho_air_souffle_first, because: Not stated on the pages read. See first-hour of flows-of-a-balanced-ventilation-unit } }
+
+runs:
+  neutral: { page: 358, meaning: 'the first calculation of the hour, before the needs of the rooms are known: "Modélisation en hypothèse zone neutre". The name is ours' }
+
+equations:
+  R_rep: { unit: '1', eq: '467', page: 373, is: '(s_per_h * sum_over(group, q_m_rep_cond_g / rho_i_fin) - sum_over(group, q_repZN_cond)) / (sum_over(group, q_repCH_cond) - sum_over(group, q_repZN_cond))', meaning: 'how far the flow on this side has gone from the neutral to the active one, 0 to 1. See the reading two-equal-flows' }
+  R_sou: { unit: '1', eq: '467', page: '374', is: '(s_per_h * sum_over(group, q_m_sou_cond_g / rho_air_souffle_1) - sum_over(group, q_souZN_cond)) / (sum_over(group, q_souCH_cond) - sum_over(group, q_souZN_cond))', meaning: 'how far the flow on this side has gone from the neutral to the active one, 0 to 1. See the reading two-equal-flows' }
+  Pvent_rep:
+    unit: W
+    eq: 457 and 460 to 468
+    page: '372 to 374'
+    is: >
+      P_vent_rafnoc_rep if i_rafnoc_active == 1 else (Pvent_rep_ZN_inocc if in_use == 0 else (Pvent_rep_CH if type_centrale != '4' else
+      (Pvent_rep_ZN_occ + (Pvent_rep_CH - Pvent_rep_ZN_occ) * (c_3 * R_rep**3 + c_2 * R_rep**2 + c_1 * R_rep) if regle == 1 else Pvent_rep_ZN_occ)))
+    meaning: 'power of the extract fan in this hour'
+  Pvent_sou:
+    unit: W
+    eq: 457 and 460 to 468
+    page: '372 to 374'
+    is: >
+      P_vent_rafnoc_rep if i_rafnoc_active == 1 else (Pvent_sou_ZN_inocc if in_use == 0 else (Pvent_sou_CH if type_centrale != '4' else
+      (Pvent_sou_ZN_occ + (Pvent_sou_CH - Pvent_sou_ZN_occ) * (c_3 * R_sou**3 + c_2 * R_sou**2 + c_1 * R_sou) if regle == 1 else Pvent_sou_ZN_occ)))
+    meaning: 'power of the supply fan in this hour. Equation 457 prints the power of the extract fan here. See the reading power-of-the-supply-fan'
+
+outputs: [Pvent_rep, Pvent_sou]
+
+readings:
+  power-of-the-supply-fan:
+    kind: contradiction
+    question: Which power does the supply fan have while stronger ventilation runs?
+    where: Eq. 457, p. 372, against Eq. 779, p. 469
+    options:
+      as-printed:
+        says: That of the extract fan, as Eq. 457 prints it.
+        effect: as-printed
+      its-own:
+        says: Its own, Pvent_rafnoc_souf.
+        sets:
+          Pvent_sou: >
+            P_vent_rafnoc_souf if i_rafnoc_active == 1 else (Pvent_sou_ZN_inocc if in_use == 0 else (Pvent_sou_CH if type_centrale != '4' else
+            (Pvent_sou_ZN_occ + (Pvent_sou_CH - Pvent_sou_ZN_occ) * (c_3 * R_sou**3 + c_2 * R_sou**2 + c_1 * R_sou) if regle == 1 else Pvent_sou_ZN_occ)))
+    chosen: its-own
+    because: >
+      Reason A. Equation 779 gives each fan its own power for the same hours, and Table 75 (p. 463) asks for both. Against it, Eq. 457 is clear, but its second line repeats the right-hand side of the first. Page 469 has Eq. 779 for systems with one or two fans and for « les CTA DAC » and does not name a unit of type 4. Table 75 is for every unit.
+    status: Two places on these pages support the choice. No official answer known.
+    doubt:
+      level: medium
+      sign: outvoted
+      would_choose: as-printed
+      against: 'Equation 457 (p. 372) prints the power of the extract fan for both fans.'
+  power-in-an-empty-hour:
+    kind: contradiction
+    question: Which power has a unit of type 4 in an empty hour with a restart or a need, before it heats or cools?
+    where: Eq. 464, p. 373, against Eq. 425, p. 366
+    options:
+      with-people:
+        says: That of the neutral flow with people, although the flow is that of an empty hour.
+      without-people:
+        says: That of the neutral flow of an empty hour. The caller passes in_use = 0 to this component in such an hour, if regle is 0.
+        effect: elsewhere
+        in: caller
+    chosen: with-people
+    because: >
+      Equation 464 names the restart and the need in its own condition, and Eq. 425 says that the flow is « systématiquement » the neutral one. Both are clear and can be calculated. Page 356 gives such an hour the active flow, for which the second calculation has the active power. If the unit then heats or cools, the second calculation takes the active power, and this one counts only for the rest of the hour (Eq. 614, p. 395). Against it, much power for little air warms that air by several kelvins (Eqs. 474 and 519).
+      Two judges who saw only the pages chose this apart from each other, both 68 % sure.
+    status: The equations are followed as printed.
+  two-equal-flows:
+    kind: gap
+    question: What is the power of a fan if the active and the neutral flow on its side are the same?
+    where: Eq. 467, pp. 373 and 374, which divides by their difference
+    options:
+      as-printed:
+        says: The equation has no value.
+        effect: as-printed
+      that-of-the-neutral-flow:
+        says: The power for the neutral flow. The flow has not gone up.
+        sets:
+          R_rep: '(s_per_h * sum_over(group, q_m_rep_cond_g / rho_i_fin) - sum_over(group, q_repZN_cond)) / (sum_over(group, q_repCH_cond) - sum_over(group, q_repZN_cond)) if sum_over(group, q_repCH_cond) != sum_over(group, q_repZN_cond) else 0'
+          R_sou: '(s_per_h * sum_over(group, q_m_sou_cond_g / rho_air_souffle_1) - sum_over(group, q_souZN_cond)) / (sum_over(group, q_souCH_cond) - sum_over(group, q_souZN_cond)) if sum_over(group, q_souCH_cond) != sum_over(group, q_souZN_cond) else 0'
+    chosen: that-of-the-neutral-flow
+    because: Reason B. A unit whose groups have no outlets has twice the flow 0 on that side. If the flows are equal the project should give equal powers, and then both ends give the same.
+    status: No official answer known.
+
+domain:
+  - { require: count(group) > 0, because: a unit serves at least one group }
+  - { require: in_use == 0 or in_use == 1, because: it says yes or no }
+  - { require: i_rafnoc_active == 0 or i_rafnoc_active == 1, because: it says yes or no }
+  - { require: "regle == 0 or (regle == 1 and type_centrale == '4' and in_use == 1)", because: 'only a unit of type 4 in use steers its flow by the temperature of the rooms (pp. 366 and 373)' }
+  - { require: Pvent_rep_CH >= 0 and Pvent_rep_ZN_occ >= 0 and Pvent_rep_ZN_inocc >= 0 and Pvent_sou_CH >= 0 and Pvent_sou_ZN_occ >= 0 and Pvent_sou_ZN_inocc >= 0, because: 'Table 61 (p. 345) has the lower bound 0' }
+  - { require: P_vent_rafnoc_rep >= 0 and P_vent_rafnoc_souf >= 0, because: 'Table 75 (p. 463) has the lower bound 0' }
+  - { require: q_souZN_cond >= 0 and q_m_sou_cond_g >= 0 and q_repZN_cond <= 0 and q_m_rep_cond_g <= 0, per: group, because: supply is counted positive and extraction negative }
+  - { require: "type_centrale != '4' or (q_souCH_cond >= q_souZN_cond and q_repCH_cond <= q_repZN_cond)", per: group, because: 'the neutral flow is the smaller of the two (Figure 73, p. 366)' }
+  - { require: rho_i_fin > 0 and rho_air_souffle_1 > 0, per: group, because: they are densities of air }
+
+properties:
+  - name: a unit with a constant flow has one power in use
+    when: "type_centrale != '4' and in_use == 1 and i_rafnoc_active == 0"
+    true: Pvent_rep == Pvent_rep_CH and Pvent_sou == Pvent_sou_CH
+  - name: every unit at rest has the power of an empty hour
+    when: in_use == 0 and i_rafnoc_active == 0
+    true: Pvent_rep == Pvent_rep_ZN_inocc and Pvent_sou == Pvent_sou_ZN_inocc
+  - name: a unit with a variable flow has the power of the neutral flow with people
+    when: "type_centrale == '4' and in_use == 1 and regle == 0 and i_rafnoc_active == 0"
+    true: Pvent_rep == Pvent_rep_ZN_occ and Pvent_sou == Pvent_sou_ZN_occ
+  - name: stronger ventilation uses its own two powers and no other
+    when: i_rafnoc_active == 1
+    true: Pvent_rep == P_vent_rafnoc_rep and Pvent_sou == P_vent_rafnoc_souf
+  - name: only a steered flow counts for the power
+    when: regle == 0
+    scale: { by: '2', of: [q_m_rep_cond_g, q_m_sou_cond_g] }
+  - name: only the ratio of the flows counts
+    scale: { by: '2', of: [q_m_rep_cond_g, q_repCH_cond, q_repZN_cond, q_m_sou_cond_g, q_souCH_cond, q_souZN_cond] }
+  - name: twice the powers give twice the power
+    scale:
+      by: '2'
+      of: [Pvent_rep_CH, Pvent_rep_ZN_occ, Pvent_rep_ZN_inocc, P_vent_rafnoc_rep, Pvent_sou_CH, Pvent_sou_ZN_occ, Pvent_sou_ZN_inocc, P_vent_rafnoc_souf]
+      grows: [Pvent_rep, Pvent_sou]
+
+accuracy:
+  absolute: '1e-9'
+  relative: 'yes'
+  basis: Sums, products and quotients. Nothing is rounded.

@@ -334,7 +334,7 @@ readings:
       Three equations and a note use the entered value. If the water left at the temperature that the groups need, ΔTe would be 0 and the exchanger could pass no heat. Against it, the table has θin_prim with (h) as a result (p. 1528), which suggests that it can change from hour to hour.
     status: The equations settle it for the exchanger. No official answer known.
   unit-of-the-specific-heat:
-    kind: error
+    kind: wording
     question: Is 1.16 the heat that a cubic metre or a kilogram of water holds per kelvin?
     where: Table of constants, p. 1530, with Eqs. 2829, 2844 and 2845
     options:
@@ -344,8 +344,10 @@ readings:
         says: A cubic metre, 1.16 Wh/(m³ K). Then the density in the equations is too much, and without it the power is a thousand times too small. It is not calculated here.
         effect: not-calculated
     chosen: per-kilogram
-    because: A kilogram of water holds 1.16 Wh per kelvin, and a cubic metre 1160 Wh. The equations multiply by the density.
-    status: Physics.
+    because: >
+      A kilogram of water holds 1.16 Wh per kelvin, and a cubic metre 1160 Wh. The equations multiply by the density. Everywhere else the text gives the
+      same value per kilogram, for example on pp. 572 and 1266.
+    status: 'The other sheets settle it.'
   ten-per-cent-less:
     kind: gap
     question: How are a, b and c found, and what does the penalty of 10 % reduce?

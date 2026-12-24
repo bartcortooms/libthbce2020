@@ -1,0 +1,3580 @@
+{
+ "component": "contact-between-dwellings",
+ "version": "0.1.0",
+ "absolute": 1e-09,
+ "cases": [
+  {
+   "id": "reader-row-01-1-2",
+   "why": "two stacked",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     62
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 62,
+    "accoles": 0,
+    "superposes": 1,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-row-02-1-2",
+   "why": "two side by side, common hall",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     24
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 24,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-row-03-1-2",
+   "why": "twin houses",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     33
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 33,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-row-04-1-2",
+   "why": "row of N=5",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     31
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 31,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-row-04-2-3",
+   "why": "row of N=5",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     32
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 32,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-row-04-4-5",
+   "why": "row of N=5",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     34
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 34,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-row-05-1-2",
+   "why": "row of N=4 separated by garages",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     19
+    ],
+    "chauffes": [
+     "no"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   }
+  },
+  {
+   "id": "reader-row-05-2-3",
+   "why": "row of N=4 separated by garages",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     20
+    ],
+    "chauffes": [
+     "no"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   }
+  },
+  {
+   "id": "reader-row-05-3-4",
+   "why": "row of N=4 separated by garages",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     21
+    ],
+    "chauffes": [
+     "no"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   }
+  },
+  {
+   "id": "reader-row-06-1-2",
+   "why": "four around a cross, three walls over 15",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     21
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 21,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-row-06-2-3",
+   "why": "four around a cross, three walls over 15",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     28
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 28,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-row-06-3-4",
+   "why": "four around a cross, three walls over 15",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     20
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 20,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-row-06-1-4",
+   "why": "four around a cross, three walls over 15",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     12
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 12,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   }
+  },
+  {
+   "id": "reader-row-07-1-4",
+   "why": "three in a row, one stacked",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     22
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 22,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-row-07-1-3",
+   "why": "three in a row, one stacked",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     23
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 23,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-row-07-1-2",
+   "why": "three in a row, one stacked",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     55
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 55,
+    "accoles": 0,
+    "superposes": 1,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-row-08-1-5",
+   "why": "8 dwellings, four stacks of two, open gallery",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     48
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 48,
+    "accoles": 0,
+    "superposes": 1,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-row-08-1-2",
+   "why": "8 dwellings, four stacks of two, open gallery",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     19
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 19,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-row-09-1-2",
+   "why": "stack of three",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     58
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 58,
+    "accoles": 0,
+    "superposes": 1,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-row-10-2-3",
+   "why": "stack of three and one beside",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     51
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 51,
+    "accoles": 0,
+    "superposes": 1,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-row-11-1-2",
+   "why": "two stacks of two in a row of four",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     45
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 45,
+    "accoles": 0,
+    "superposes": 1,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-row-11-4-5",
+   "why": "two stacks of two in a row of four",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     46
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 46,
+    "accoles": 0,
+    "superposes": 1,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-p64-left-1-2",
+   "why": "drawing p. 64 left",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     50
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 50,
+    "accoles": 0,
+    "superposes": 1,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-wall-15-exactly-1-2",
+   "why": "limit",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     15
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 15,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-wall-15-exactly--p1b-1-2",
+   "why": "limit",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     15
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 15,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "readings": {
+    "exactly-fifteen": "more-than"
+   }
+  },
+  {
+   "id": "reader-wall-14.99-1-2",
+   "why": "just under",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     14.99
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 14.99,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   }
+  },
+  {
+   "id": "reader-wall-15.01-1-2",
+   "why": "just over",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     15.01
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 15.01,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-floor-15-exactly-1-2",
+   "why": "limit",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     15
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 15,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   }
+  },
+  {
+   "id": "reader-floor-15-exactly--p2b-1-2",
+   "why": "limit",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     15
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 15,
+    "accoles": 0,
+    "superposes": 1,
+    "meme_batiment": 1
+   },
+   "readings": {
+    "exactly-fifteen-of-floor": "at-least"
+   }
+  },
+  {
+   "id": "reader-floor-15.01-1-2",
+   "why": "just over",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     15.01
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 15.01,
+    "accoles": 0,
+    "superposes": 1,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-stack-of-three-one-floor-15-exactly-1-2",
+   "why": "the limit decides collective or not",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     40
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 40,
+    "accoles": 0,
+    "superposes": 1,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-stack-of-three-one-floor-15-exactly--p2b-1-2",
+   "why": "the limit decides collective or not",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     40
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 40,
+    "accoles": 0,
+    "superposes": 1,
+    "meme_batiment": 1
+   },
+   "readings": {
+    "exactly-fifteen-of-floor": "at-least"
+   }
+  },
+  {
+   "id": "reader-ring-with-two-opposite-walls-2-3",
+   "why": "row 6 when only two walls exceed 15",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     14
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 14,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   }
+  },
+  {
+   "id": "reader-two-walls-of-8-1-2",
+   "why": "P3",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical",
+     "vertical"
+    ],
+    "A_contact": [
+     8,
+     8.5
+    ],
+    "chauffes": [
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "none",
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 16.5,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-wall-10-and-floor-9-1-2",
+   "why": "P3",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical",
+     "horizontal"
+    ],
+    "A_contact": [
+     10,
+     9
+    ],
+    "chauffes": [
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "none",
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 10,
+    "A_horizontale": 9,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   }
+  },
+  {
+   "id": "reader-wall-10-and-floor-9--p3c-1-2",
+   "why": "P3",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical",
+     "horizontal"
+    ],
+    "A_contact": [
+     10,
+     9
+    ],
+    "chauffes": [
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "none",
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 10,
+    "A_horizontale": 9,
+    "superposes": 0,
+    "meme_batiment": 1
+   },
+   "readings": {
+    "walls-and-floors-together": "together"
+   }
+  },
+  {
+   "id": "reader-wall-partly-against-a-store-1-2",
+   "why": "only the part heated on both sides counts",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical",
+     "vertical"
+    ],
+    "A_contact": [
+     12,
+     10
+    ],
+    "chauffes": [
+     "yes",
+     "no"
+    ],
+    "joint": [
+     "none",
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 12,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   }
+  },
+  {
+   "id": "reader-joint-with-through-air-1-2",
+   "why": "R2",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     40
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "open"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   }
+  },
+  {
+   "id": "reader-joint-closed-1-2",
+   "why": "R2",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     40
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "closed"
+    ]
+   },
+   "expect": {
+    "A_verticale": 40,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-joint-closed-one-side-unheated-1-2",
+   "why": "R1 and R2 together",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     40
+    ],
+    "chauffes": [
+     "no"
+    ],
+    "joint": [
+     "closed"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   }
+  },
+  {
+   "id": "reader-joint-on-one-of-two-walls-1-2",
+   "why": "P11",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical",
+     "vertical"
+    ],
+    "A_contact": [
+     25,
+     18
+    ],
+    "chauffes": [
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "open",
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 18,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-joint-on-one-of-two-walls--p11b-1-2",
+   "why": "P11",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical",
+     "vertical"
+    ],
+    "A_contact": [
+     25,
+     18
+    ],
+    "chauffes": [
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "open",
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "readings": {
+    "open-joint-in-one-of-several": "nothing-counts"
+   }
+  },
+  {
+   "id": "reader-row-cut-by-a-joint-1-2",
+   "why": "six in a row, joint after the third",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     30
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 30,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-row-cut-by-a-joint-3-4",
+   "why": "six in a row, joint after the third",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     30
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "open"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   }
+  },
+  {
+   "id": "reader-stacks-split-by-a-joint-3-5",
+   "why": "row 11 cut between the stacks: collective becomes attached houses",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     22
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "open"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   }
+  },
+  {
+   "id": "reader-two-stacked-common-hall-1-2",
+   "why": "both ways individual",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     60
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 60,
+    "accoles": 0,
+    "superposes": 1,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-two-attached-and-stacked-1-2",
+   "why": "P6",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical",
+     "horizontal"
+    ],
+    "A_contact": [
+     17,
+     35
+    ],
+    "chauffes": [
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "none",
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 17,
+    "A_horizontale": 35,
+    "accoles": 1,
+    "superposes": 1,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-one-across-two-1-3",
+   "why": "one dwelling over two attached ones",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     30
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 30,
+    "accoles": 0,
+    "superposes": 1,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-one-across-two-2-3",
+   "why": "one dwelling over two attached ones",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     28
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 28,
+    "accoles": 0,
+    "superposes": 1,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-two-over-one-1-3",
+   "why": "two dwellings over a large one",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     38
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 38,
+    "accoles": 0,
+    "superposes": 1,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-two-stacks-walls-of-10-1-3",
+   "why": "P9",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     10
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 10,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   }
+  },
+  {
+   "id": "reader-two-blocks-walls-of-16-1-4",
+   "why": "P8: 48 m2 in all",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     16
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 16,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-two-blocks-wall-50-exactly-2-5",
+   "why": "P8: 50 is enough, \"au moins\"",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     17
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 17,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-two-blocks-walls-of-16--p8b",
+   "why": "three walls of 16 m² between two blocks of three flats, 48 m² in all",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-blocks",
+    "sens": [
+     "vertical",
+     "vertical",
+     "vertical"
+    ],
+    "A_contact": [
+     16,
+     16,
+     16
+    ],
+    "chauffes": [
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "none",
+     "none",
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 48,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   }
+  },
+  {
+   "id": "reader-two-blocks-wall-50-exactly",
+   "why": "50 is enough",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-blocks",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     50
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 50,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-floor-over-a-cellar",
+   "why": "p. 64: a floor is shared only if both its faces touch heated rooms; the store is unheated (taken to lie between the homes over the whole 40 m2)",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     40
+    ],
+    "chauffes": [
+     "no"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "superposes": 0,
+    "meme_batiment": 0,
+    "accoles": 0
+   }
+  },
+  {
+   "id": "reader-shop-with-20-of-wall",
+   "why": "20 m² is above 15 and below 50 m² (pp. 64 and 69). The reader gives two answers, and this is the one with 50 m² for a building with another use",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "other",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     20
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 20,
+    "A_horizontale": 0,
+    "superposes": 0,
+    "meme_batiment": 0,
+    "accoles": 0
+   }
+  },
+  {
+   "id": "reader-flats-over-a-heated-shop",
+   "why": "120 m² of shared floor is above both 15 and 50 m² (pp. 64 and 69). The reader also calls the two attached, which we say of walls between homes only",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "other",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     120
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 120,
+    "superposes": 0,
+    "meme_batiment": 1
+   }
+  },
+  {
+   "id": "reader-flats-over-a-bare-shop",
+   "why": "FAQ 218: a part delivered bare without heating equipment counts as an unheated room, so its floor is not shared (p. 64). The shop does not join the flats",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "other",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     120
+    ],
+    "chauffes": [
+     "no"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "superposes": 0,
+    "meme_batiment": 0,
+    "accoles": 0
+   }
+  },
+  {
+   "id": "reader-shop-with-20-of-floor",
+   "why": "20 m² is above 15 and below 50 m² (pp. 64 and 69). The reader gives two answers, and this is the one with 50 m² for a building with another use",
+   "origin": "independent-reading",
+   "given": {
+    "entre": "other",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     20
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 20,
+    "superposes": 0,
+    "meme_batiment": 0,
+    "accoles": 0
+   }
+  },
+  {
+   "id": "nothing-between-them",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [],
+    "A_contact": [],
+    "chauffes": [],
+    "joint": []
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": []
+   }
+  },
+  {
+   "id": "twin-houses",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     33
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 33,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     33
+    ]
+   }
+  },
+  {
+   "id": "wall-of-exactly-15",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     15
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 15,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     15
+    ]
+   }
+  },
+  {
+   "id": "wall-just-below-15",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     14.9
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 14.9,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     14.9
+    ]
+   }
+  },
+  {
+   "id": "floor-of-exactly-15",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     15
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 15,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     15
+    ]
+   }
+  },
+  {
+   "id": "floor-just-above-15",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     15.1
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 15.1,
+    "accoles": 0,
+    "superposes": 1,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     15.1
+    ]
+   }
+  },
+  {
+   "id": "two-walls-of-8",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical",
+     "vertical"
+    ],
+    "A_contact": [
+     8,
+     8
+    ],
+    "chauffes": [
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "none",
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 16,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     8,
+     8
+    ]
+   }
+  },
+  {
+   "id": "wall-of-10-and-floor-of-10",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical",
+     "horizontal"
+    ],
+    "A_contact": [
+     10,
+     10
+    ],
+    "chauffes": [
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "none",
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 10,
+    "A_horizontale": 10,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "id": "garage-between",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     20
+    ],
+    "chauffes": [
+     "no"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "open-joint",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     40
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "open"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "closed-joint",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     40
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "closed"
+    ]
+   },
+   "expect": {
+    "A_verticale": 40,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     40
+    ]
+   }
+  },
+  {
+   "id": "open-joint-in-one-of-two-walls",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical",
+     "vertical"
+    ],
+    "A_contact": [
+     20,
+     20
+    ],
+    "chauffes": [
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "open",
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 20,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "id": "open-joint-in-the-floor-beside-a-wall",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal",
+     "vertical"
+    ],
+    "A_contact": [
+     20,
+     20
+    ],
+    "chauffes": [
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "open",
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 20,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "id": "open-joint-in-the-wall-under-a-floor",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical",
+     "horizontal"
+    ],
+    "A_contact": [
+     20,
+     20
+    ],
+    "chauffes": [
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "open",
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 20,
+    "accoles": 0,
+    "superposes": 1,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "id": "blocks-with-three-walls-of-16",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-blocks",
+    "sens": [
+     "vertical",
+     "vertical",
+     "vertical"
+    ],
+    "A_contact": [
+     16,
+     16,
+     16
+    ],
+    "chauffes": [
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "none",
+     "none",
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 48,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     16,
+     16,
+     16
+    ]
+   }
+  },
+  {
+   "id": "blocks-with-a-wall-of-50",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-blocks",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     50
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 50,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     50
+    ]
+   }
+  },
+  {
+   "id": "shop-under-a-flat",
+   "origin": "evaluator",
+   "given": {
+    "entre": "other",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     60
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 60,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     60
+    ]
+   }
+  },
+  {
+   "id": "shop-under-a-flat-of-exactly-50",
+   "origin": "evaluator",
+   "given": {
+    "entre": "other",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     50
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 50,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     50
+    ]
+   }
+  },
+  {
+   "id": "shop-under-a-flat-of-49.9",
+   "origin": "evaluator",
+   "given": {
+    "entre": "other",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     49.9
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 49.9,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     49.9
+    ]
+   }
+  },
+  {
+   "id": "shop-beside-a-house-of-exactly-50",
+   "origin": "evaluator",
+   "given": {
+    "entre": "other",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     50
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 50,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     50
+    ]
+   }
+  },
+  {
+   "id": "shop-beside-a-house-of-49.9",
+   "origin": "evaluator",
+   "given": {
+    "entre": "other",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     49.9
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 49.9,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     49.9
+    ]
+   }
+  },
+  {
+   "id": "shop-with-30-of-wall-and-30-of-floor",
+   "origin": "evaluator",
+   "given": {
+    "entre": "other",
+    "sens": [
+     "vertical",
+     "horizontal"
+    ],
+    "A_contact": [
+     30,
+     30
+    ],
+    "chauffes": [
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "none",
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 30,
+    "A_horizontale": 30,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     30,
+     30
+    ]
+   }
+  },
+  {
+   "id": "surface-of-0",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     0
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "refused-negative-area",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     -1
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": "refused"
+  },
+  {
+   "id": "random-25",
+   "origin": "evaluator",
+   "given": {
+    "entre": "other",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     25
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "closed"
+    ]
+   },
+   "expect": {
+    "A_verticale": 25,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     25
+    ]
+   }
+  },
+  {
+   "id": "random-26",
+   "origin": "evaluator",
+   "given": {
+    "entre": "other",
+    "sens": [
+     "vertical",
+     "vertical"
+    ],
+    "A_contact": [
+     15,
+     15
+    ],
+    "chauffes": [
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "none",
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 30,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     15,
+     15
+    ]
+   }
+  },
+  {
+   "id": "random-27",
+   "origin": "evaluator",
+   "given": {
+    "entre": "other",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     50
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 50,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     50
+    ]
+   }
+  },
+  {
+   "id": "random-28",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical",
+     "vertical"
+    ],
+    "A_contact": [
+     25,
+     50
+    ],
+    "chauffes": [
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "none",
+     "open"
+    ]
+   },
+   "expect": {
+    "A_verticale": 25,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     25,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-29",
+   "origin": "evaluator",
+   "given": {
+    "entre": "other",
+    "sens": [
+     "vertical",
+     "horizontal"
+    ],
+    "A_contact": [
+     6.6,
+     7.5
+    ],
+    "chauffes": [
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "open",
+     "open"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-30",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-blocks",
+    "sens": [],
+    "A_contact": [],
+    "chauffes": [],
+    "joint": []
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": []
+   }
+  },
+  {
+   "id": "random-31",
+   "origin": "evaluator",
+   "given": {
+    "entre": "other",
+    "sens": [],
+    "A_contact": [],
+    "chauffes": [],
+    "joint": []
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": []
+   }
+  },
+  {
+   "id": "random-32",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal",
+     "horizontal",
+     "vertical"
+    ],
+    "A_contact": [
+     14.3,
+     25,
+     7.5
+    ],
+    "chauffes": [
+     "yes",
+     "yes",
+     "no"
+    ],
+    "joint": [
+     "closed",
+     "closed",
+     "closed"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 39.3,
+    "accoles": 0,
+    "superposes": 1,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     14.3,
+     25,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-33",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-blocks",
+    "sens": [],
+    "A_contact": [],
+    "chauffes": [],
+    "joint": []
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": []
+   }
+  },
+  {
+   "id": "random-34",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-blocks",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     50
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "open"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-35",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical",
+     "horizontal"
+    ],
+    "A_contact": [
+     7.5,
+     25
+    ],
+    "chauffes": [
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "none",
+     "open"
+    ]
+   },
+   "expect": {
+    "A_verticale": 7.5,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     7.5,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-36",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-blocks",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     15
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 15,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     15
+    ]
+   }
+  },
+  {
+   "id": "random-37",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     10.8
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 10.8,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     10.8
+    ]
+   }
+  },
+  {
+   "id": "random-38",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-blocks",
+    "sens": [
+     "horizontal",
+     "vertical"
+    ],
+    "A_contact": [
+     50,
+     9
+    ],
+    "chauffes": [
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "closed",
+     "open"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 50,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     50,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-39",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     15
+    ],
+    "chauffes": [
+     "no"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-40",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-blocks",
+    "sens": [
+     "horizontal",
+     "vertical"
+    ],
+    "A_contact": [
+     50,
+     15
+    ],
+    "chauffes": [
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "none",
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 15,
+    "A_horizontale": 50,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     50,
+     15
+    ]
+   }
+  },
+  {
+   "id": "random-41",
+   "origin": "evaluator",
+   "given": {
+    "entre": "other",
+    "sens": [
+     "vertical",
+     "horizontal"
+    ],
+    "A_contact": [
+     7.5,
+     62.7
+    ],
+    "chauffes": [
+     "no",
+     "yes"
+    ],
+    "joint": [
+     "open",
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 62.7,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     0,
+     62.7
+    ]
+   }
+  },
+  {
+   "id": "random-42",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-blocks",
+    "sens": [
+     "horizontal",
+     "vertical"
+    ],
+    "A_contact": [
+     10.7,
+     25
+    ],
+    "chauffes": [
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "none",
+     "open"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 10.7,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     10.7,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-43",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [],
+    "A_contact": [],
+    "chauffes": [],
+    "joint": []
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": []
+   }
+  },
+  {
+   "id": "random-44",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-blocks",
+    "sens": [
+     "vertical",
+     "vertical"
+    ],
+    "A_contact": [
+     25,
+     53.5
+    ],
+    "chauffes": [
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "none",
+     "closed"
+    ]
+   },
+   "expect": {
+    "A_verticale": 78.5,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     25,
+     53.5
+    ]
+   }
+  },
+  {
+   "id": "random-45",
+   "origin": "evaluator",
+   "given": {
+    "entre": "other",
+    "sens": [
+     "horizontal",
+     "horizontal"
+    ],
+    "A_contact": [
+     50,
+     61.8
+    ],
+    "chauffes": [
+     "no",
+     "no"
+    ],
+    "joint": [
+     "closed",
+     "closed"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-46",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-blocks",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     25
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "open"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-47",
+   "origin": "evaluator",
+   "given": {
+    "entre": "other",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     13
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 13,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     13
+    ]
+   }
+  },
+  {
+   "id": "random-48",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal",
+     "horizontal",
+     "vertical"
+    ],
+    "A_contact": [
+     15,
+     50,
+     52.4
+    ],
+    "chauffes": [
+     "no",
+     "no",
+     "yes"
+    ],
+    "joint": [
+     "none",
+     "none",
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 52.4,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     0,
+     0,
+     52.4
+    ]
+   }
+  },
+  {
+   "id": "random-49",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     18.5
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 18.5,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     18.5
+    ]
+   }
+  },
+  {
+   "id": "random-50",
+   "origin": "evaluator",
+   "given": {
+    "entre": "other",
+    "sens": [],
+    "A_contact": [],
+    "chauffes": [],
+    "joint": []
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": []
+   }
+  },
+  {
+   "id": "random-51",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     5.2
+    ],
+    "chauffes": [
+     "no"
+    ],
+    "joint": [
+     "closed"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-52",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     7.5
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "open"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-53",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-blocks",
+    "sens": [
+     "vertical"
+    ],
+    "A_contact": [
+     50
+    ],
+    "chauffes": [
+     "yes"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 50,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     50
+    ]
+   }
+  },
+  {
+   "id": "random-54",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [],
+    "A_contact": [],
+    "chauffes": [],
+    "joint": []
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": []
+   }
+  },
+  {
+   "id": "random-55",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal",
+     "horizontal"
+    ],
+    "A_contact": [
+     16.5,
+     15
+    ],
+    "chauffes": [
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "none",
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 31.5,
+    "accoles": 0,
+    "superposes": 1,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     16.5,
+     15
+    ]
+   }
+  },
+  {
+   "id": "random-56",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [
+     "horizontal"
+    ],
+    "A_contact": [
+     61.9
+    ],
+    "chauffes": [
+     "no"
+    ],
+    "joint": [
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-57",
+   "origin": "evaluator",
+   "given": {
+    "entre": "other",
+    "sens": [
+     "horizontal",
+     "vertical"
+    ],
+    "A_contact": [
+     25,
+     7.5
+    ],
+    "chauffes": [
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "none",
+     "none"
+    ]
+   },
+   "expect": {
+    "A_verticale": 7.5,
+    "A_horizontale": 25,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     25,
+     7.5
+    ]
+   }
+  },
+  {
+   "id": "random-58",
+   "origin": "evaluator",
+   "given": {
+    "entre": "other",
+    "sens": [
+     "vertical",
+     "horizontal"
+    ],
+    "A_contact": [
+     0.5,
+     32.4
+    ],
+    "chauffes": [
+     "yes",
+     "yes"
+    ],
+    "joint": [
+     "none",
+     "open"
+    ]
+   },
+   "expect": {
+    "A_verticale": 0.5,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     0.5,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-59",
+   "origin": "evaluator",
+   "given": {
+    "entre": "other",
+    "sens": [
+     "vertical",
+     "vertical",
+     "horizontal"
+    ],
+    "A_contact": [
+     50,
+     50,
+     25
+    ],
+    "chauffes": [
+     "yes",
+     "no",
+     "yes"
+    ],
+    "joint": [
+     "none",
+     "open",
+     "open"
+    ]
+   },
+   "expect": {
+    "A_verticale": 50,
+    "A_horizontale": 0,
+    "accoles": 1,
+    "superposes": 0,
+    "meme_batiment": 1
+   },
+   "intermediate": {
+    "A_mitoyenne": [
+     50,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "random-60",
+   "origin": "evaluator",
+   "given": {
+    "entre": "two-homes",
+    "sens": [],
+    "A_contact": [],
+    "chauffes": [],
+    "joint": []
+   },
+   "expect": {
+    "A_verticale": 0,
+    "A_horizontale": 0,
+    "accoles": 0,
+    "superposes": 0,
+    "meme_batiment": 0
+   },
+   "intermediate": {
+    "A_mitoyenne": []
+   }
+  }
+ ]
+}

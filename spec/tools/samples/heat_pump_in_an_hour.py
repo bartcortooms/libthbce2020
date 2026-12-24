@@ -10,7 +10,7 @@ def draw(rng):
     share = rng.choice(['1', '1', '1', pick(rng, 0.1, 0.9, 2)])
     demand = 0 if not called or rng.random() < 0.1 else round(full * machines * float(share) * rng.uniform(0, 1.3), 0)
     return {
-        'id_fougen': rng.choice(['heating', 'hot-water', 'cooling', 'cooling']), 'air': rng.choice(['outdoor', 'outdoor', 'unheated-space', 'extract', 'extract']),
+        'id_fougen': rng.choice(['heating', 'hot-water', 'cooling', 'cooling']), 'air': rng.choice(['outdoor', 'waste-water', 'unheated-space', 'extract', 'extract']),
         'Q_req': str(demand), 'en_service': str(called), 'R_puis_dispo': share, 'R_dim': str(machines),
         'theta_amont': pick(rng, -12, 25), 'theta_aval': pick(rng, 20, 60),
         'Pabs_pc': str(absorbed), 'Pfou_pc_brut': str(full), 'Pfou_source_amont_maxi': str(round(full * rng.uniform(0.2, 1.4), 0)),
@@ -66,6 +66,12 @@ NAMED = {
     'water-heater': WATER,
     'water-heater-in-a-garage': {**WATER, 'air': 'unheated-space'},
     'water-heater-limited-by-the-air': EXTRACT,
+    'water-heater-limited-by-its-waste-water': {**EXTRACT, 'air': 'waste-water'},
+    'water-heater-with-enough-waste-water': {**EXTRACT, 'air': 'waste-water', 'Pfou_source_amont_maxi': '1700'},
+    'water-heater-without-heat-in-its-waste-water': {**EXTRACT, 'air': 'waste-water', 'Pfou_source_amont_maxi': '0'},
+    'slows-down-because-of-its-waste-water': {**SLOWS, 'id_fougen': 'hot-water', 'air': 'waste-water', 'Pfou_source_amont_maxi': '3600', 'Q_req': '2700'},
+    'cycles-below-the-limit-of-its-waste-water': {**SLOWS, 'id_fougen': 'hot-water', 'air': 'waste-water', 'Pfou_source_amont_maxi': '3600', 'Q_req': '700'},
+    'waste-water-with-hardly-any-heat': {**EXTRACT, 'air': 'waste-water', 'Pfou_source_amont_maxi': '5'},
     'water-heater-with-enough-air': {**EXTRACT, 'Pfou_source_amont_maxi': '1700'},
     'water-heater-that-asks-less-than-the-air-gives': {**EXTRACT, 'Q_req': '600'},
     'water-heater-without-air': {**EXTRACT, 'Pfou_source_amont_maxi': '0'},

@@ -36,9 +36,9 @@ constants:
   hysteresis: { unit: K, value: '5', section: 9.24.3.1, page: 1294, meaning: 'how far the water cools before the thermostat reacts, printed 5 °C. The name is ours' }
 
 inputs:
-  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], meaning: 'use, by its number in Table 4 (p. 57): 3 offices, 4 and 5 schools, 6 libraries, 7 universities, 17 shops, 22 airport terminals, 23 and 24 industry and crafts. With several listed uses enter one of them: the results are the same. See the reading several-uses' }
+  Usage_number: { unit: choice, one_of: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28'], from: kind-of-residential-building.Usage_number, meaning: 'use, by its number in Table 4 (p. 57): 3 offices, 4 and 5 schools, 6 libraries, 7 universities, 17 shops, 22 airport terminals, 23 and 24 industry and crafts. With several listed uses enter one of them: the results are the same. See the reading several-uses' }
   has_hot_water: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether the zones with a listed use have a production of hot water. If only some of them have, answer no and count those that have in S_other. The name is ours. See the reading several-uses' }
-  is_extension: { unit: choice, one_of: ['yes', 'no'], meaning: 'whether it is an extension of an existing building (p. 70). The name is ours' }
+  is_extension: { unit: choice, one_of: ['yes', 'no'], from: extension-of-a-building.is_extension, meaning: 'whether it is an extension of an existing building (p. 70). The name is ours' }
   S_level: { unit: m**2, per: level, meaning: 'reference area (SREF) on this floor of the zones with a listed use and without hot water. For these uses that is the useful area (Eq. 2376, p. 1359). The name is ours' }
   S_other: { unit: m**2, meaning: 'reference area of all other zones of the building, 0 if there are none. See the reading area-for-the-limit. The name is ours' }
 
@@ -142,6 +142,11 @@ readings:
     because: >
       §9.24.2 gives the scope by use, and a use belongs to a zone (p. 57). Every group with these uses needs hot water (Table 277, p. 1054), and its emitters must serve its whole area (p. 1046), so a shop left without the sheet could not be calculated. Against it, the title, the introduction and §9.24.3 speak of buildings that are not equipped.
     status: No official answer known. Uncertain.
+    doubt:
+      level: high
+      sign: second-reader
+      would_choose: whole-building-without
+      against: The title, the introduction and §9.24.3 (p. 1294) speak of buildings that are not equipped, and not of parts of them.
   area-for-the-limit:
     kind: gap
     question: Is the limit of 750 m² measured over the whole building if the sheet holds for a part of it only?
@@ -185,7 +190,10 @@ readings:
         effect: elsewhere
         in: caller
     chosen: hot-water-taps-by-group
-    because: The page speaks of « émetteurs en eau chaude sanitaire », so a cold tap is none. It says « dans le projet » and names no group, but the taps are described for each group (p. 1045), and every group with a need must have some.
+    because: >
+      The page speaks of « émetteurs en eau chaude sanitaire », so a cold tap is none. It says « dans le projet » and names no group, but the taps are
+      described for each group (p. 1045), and every group with a need must have some. Annexe II calls these emitters « les dispositifs finaux de fourniture
+      d’eau chaude sanitaire » (§ 2.3.12).
     status: No official answer known. The largest difference is 5 % of the hot water before savings (Table 273, p. 1046).
   bath-in-the-project:
     kind: wording
@@ -227,7 +235,11 @@ readings:
         says: Without a power the heaters cannot be calculated.
         effect: not-calculated
     chosen: enter-one
-    because: The page gives every other property of the heater and not this one, and the sheet on electric heaters has no default for it. With enough power the electricity hardly depends on it, because an electric heater has no losses of its own. More power does not give more water, because the four passes of an hour draw at most the 15 litres of the tank (Eq. 1950, p. 1157), and what is missing is asked again in the next hour.
+    because: >
+      The page gives every other property of the heater and not this one, and the sheet on electric heaters has no default for it. With enough power the
+      electricity hardly depends on it, because an electric heater has no losses of its own. More power does not give more water, because the four passes of
+      an hour draw at most the 15 litres of the tank (Eq. 1950, p. 1157), and what is missing is asked again in the next hour. For another heater that the
+      method assumes, the default electric heating, p. 1012 has the user enter the power.
     status: No official answer known. Little effect as long as the power is enough.
   place-of-the-heaters:
     kind: gap
