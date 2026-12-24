@@ -7,9 +7,9 @@ This file is written by `tools/issues.py` from the `readings` of the components 
 | Kind | Meaning | Found |
 | --- | --- | --- |
 | Errors | Followed as printed, the formulas give a result that cannot be right, such as heat that disappears | 204 |
-| Contradictions | Two places in the text disagree | 697 |
-| Gaps | The text does not say what to do, or leaves something undefined | 865 |
-| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 408 |
+| Contradictions | Two places in the text disagree | 710 |
+| Gaps | The text does not say what to do, or leaves something undefined | 879 |
+| Unclear wording | A name or a sign can be misread, and the rest of the text settles it | 412 |
 
 ## Errors
 
@@ -8530,6 +8530,124 @@ Status: Units. No official answer known.
 In 2012: The sheet of the tank has no preheating, only one temperature of the water that enters (p. 972).
 
 Status: No official answer known.
+
+### How much of the loss of the pipes falls in the months without heating?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `losses-of-the-other-months` · Eqs. 3173 and 3175 with Eqs. 3172 and 3174, p. 1698, against Eqs. 3177 and 3179, p. 1699
+
+- `share-of-the-year` **(chosen)**: The loss of 365 days of charges times (12 − n) / 12, for n months with heating. Every charge of the year then loses the same heat.
+- `as-printed`: The loss of the heating months times (12 − n) / 12. That loss already holds the factor n / 12, so n × (12 − n) / 144 of a year remains, never more than a quarter.
+
+Status: No official answer known.
+
+### How long is the way back in the loss of the pipes outside the heated volume?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `way-back-outside-the-heated-volume` · Eq. 3174, p. 1698, against the line above it and Eq. 3178, p. 1699
+
+- `length-outside` **(chosen)**: Half of L_hvc_LOGIX, as the way out.
+- `as-printed`: Half of L_vc_LOGIX, the length inside the heated volume. A building without pipes outside then still loses heat there.
+
+Status: No official answer known.
+
+### Which loss per metre counts for the pipes outside the heated volume during a charge?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `insulation-outside-the-heated-volume` · Eq. 3174, p. 1698, against the table on p. 1694 and Eq. 3171, p. 1698
+
+- `that-of-the-pipes-outside` **(chosen)**: U_hvc_LOGIX.
+- `as-printed`: U_vc_LOGIX, that of the pipes inside.
+
+Status: No official answer known.
+
+### From which loss does the loss outside the heated volume in the months without heating follow?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `other-months-outside-the-heated-volume` · Eq. 3175 and the line above it, p. 1698, against Eqs. 3171 and 3173, p. 1698, and Eq. 3179, p. 1699
+
+- `pipes-outside` **(chosen)**: From the loss of the pipes outside the heated volume.
+- `as-printed`: From that of the pipes inside. Their loss in these months then counts twice, and that of the pipes outside not at all.
+
+Status: No official answer known.
+
+### How warm does the water of the heating come back if its departure temperature follows the weather?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `return-warmer-than-the-departure` · p. 1700, against Eqs. 861 and 871, pp. 577 and 580
+
+- `drop-from-the-hour` **(chosen)**: As warm as the departure of that hour less the nominal drop, and at least 20 °C.
+- `never-warmer-than-the-departure`: As printed, but never warmer than the departure of that hour.
+- `as-printed`: As warm as the nominal departure less the nominal drop, in every hour. In mild weather the water then comes back warmer than it left.
+
+Status: No official answer known.
+
+### From which temperature does a charge warm the water in the cold pipes outside the heated volume?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `cold-water-outside-the-heated-volume` · Eqs. 3178 and 3179, p. 1699, beside Eqs. 3171 and 3174, p. 1698
+
+- `as-printed` **(chosen)**: From 20 °C, as inside.
+- `temperature-around-the-pipes`: From 10 °C, the temperature around these pipes in Eqs. 3171 and 3174.
+
+Status: No official answer known.
+
+### How does a loop with two losses per metre fit into a sheet that takes one?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `one-loss-coefficient-for-the-loop` · The table on pp. 1697 and 1698 with Eq. 3171, p. 1698, against Table 280, p. 1075, and Eq. 1744, p. 1080
+
+- `same-heat` **(chosen)**: Give the loss per metre inside for all pipes, and change the length outside so that the loop loses the heat of Eq. 3171.
+- `length-as-printed`: Give the loss per metre inside for all pipes and the length of Eq. 3171 as it is.
+
+Status: No official answer known.
+
+### Are the number of charges and the return temperature of a charge entered or calculated?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `entered-or-calculated` · The table on p. 1695 and the sentence on p. 1693, against Eqs. 3169, p. 1697, and 3182, p. 1700
+
+- `calculated` **(chosen)**: Calculated, with Eqs. 3169 and 3182.
+- `entered`: Entered, from the design of the real installation.
+
+Status: No official answer known.
+
+### Do the rooms get no heat in the hours of a charge?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `heating-during-a-charge` · p. 1693 against pp. 1695 to 1697
+
+- `two-independent-generations` **(chosen)**: They do. The two generations are calculated side by side, each as if it had the boiler to itself.
+- `heating-waits`: They get none, and the heat is given in the next hour.
+
+Status: No official answer known.
+
+### Does the network heat up to 14 °C outdoors, or up to 15 °C?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `limit-of-14-or-15-degrees` · p. 1700, against Table 95, p. 571, and Figure 97, p. 576
+
+- `up-to-14` **(chosen)**: Up to and including 14 °C. The departure of 20 °C above 15 °C is then never reached.
+- `up-to-15`: Up to and including 15 °C, where the line of the departure temperature ends.
+
+Status: No official answer known.
+
+### Which temperature of the cold water sets the number of charges?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `cold-water-of-the-table` · The table on p. 1697, against pp. 28, 31 and 1050
+
+- `printed-table` **(chosen)**: That of the table for the climate zone, the same all year and at every altitude.
+- `weather-of-the-site`: The average of the hourly values of the weather, corrected for the altitude.
+
+Status: No official answer known.
+
+### Is it 10 °C around the loop outside the heated volume, as in the calculation of its length?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `surroundings-of-the-loop-outside` · Eq. 3171, p. 1698, against Eq. 1744, p. 1080
+
+- `hourly-temperature` **(chosen)**: No. The loop loses heat to the temperature of the hour, found from the outdoor air and the factor of the space that the pipes run through.
+- `ten-degrees`: Yes, in every hour of the year.
+
+Status: No official answer known.
+
+### Which kind of pump control does constant speed mean for the loop?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `pump-of-the-loop` · The table on p. 1698, against Table 280, p. 1075
+
+- `never-stops` **(chosen)**: No control, which is 0. The pump runs all year.
+- `stops-in-the-holidays`: The other value of that table, 1.
+
+Status: The text itself settles it.
 
 ### Can the heaters work at a lower temperature during a restart than the pipes ask for?
 
@@ -17070,6 +17188,134 @@ Status: The choice of 100 °C is ours. No official answer known.
 
 Status: No official answer known.
 
+### Whose water and whose tanks set the number of charges?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `whole-building-or-one-home` · Eq. 3169 and the lines below it, p. 1697, where Vstockage is not defined
+
+- `all-homes` **(chosen)**: The water that all homes on the network draw, and all their tanks together.
+- `one-tank`: The water of all homes and the volume of one tank. Thirty homes then need some thirty charges of one hour a day.
+- `home-that-draws-most`: The water and the tank of the home that draws most.
+
+Status: No official answer known.
+
+### Do economical taps reduce the water that sets the number of charges?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `correction-for-the-taps` · p. 1697, with Eqs. 1691 and 1692, pp. 1056 and 1057
+
+- `without-the-correction` **(chosen)**: No. a × Nu is the water of Eq. 1691, before the correction.
+- `with-the-correction`: Yes. Pass V_uw_hebdo_corr of hot-water-needs as V_uw_hebdo.
+
+Status: The text itself settles it.
+
+### What if some homes have a tank of 80 litres and others one of 120?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `tanks-of-two-sizes` · pp. 1693 to 1695 and the table on p. 1701
+
+- `one-size` **(chosen)**: The sheet has one volume and one loss coefficient, so all tanks are alike. This component cannot describe such a building.
+- `totals`: The large tank has the sum of the volumes and of the loss coefficients.
+
+Status: No official answer known.
+
+### Is the average diameter that of the inside of the pipes?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `inner-or-outer-diameter` · The table on p. 1695 with Eqs. 3176 to 3179, p. 1699
+
+- `inside` **(chosen)**: Yes. It gives the volume of the water.
+- `outside`: No, it is the outer or the nominal one. Pass that as D.
+
+Status: No official answer known.
+
+### Is the equivalent tank warmed in the hours of the charges only?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `hours-in-which-the-tank-is-warmed` · pp. 1693, 1697 and 1701, with tank-thermostat (p. 1110)
+
+- `at-any-hour` **(chosen)**: No. Its thermostat may call for heat in every hour, with type_gest_base permanent.
+- `only-during-charges`: Yes, in as many hours of the day as there are charges.
+
+Status: No official answer known.
+
+### Does the equivalent loop run at 55 °C, for which its length was calculated?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `temperature-of-the-loop` · Eqs. 3170 and 3171, p. 1698, with Eqs. 1740 to 1743, p. 1079
+
+- `as-any-other-loop` **(chosen)**: No. It takes the temperature of the network of the groups and loses 5 K on its way, as every loop.
+- `fifty-five-on-average`: Yes. Its average is 55 °C, so 57.5 °C is given as the temperature of the network of the groups.
+
+Status: No official answer known.
+
+### What is Text_base, at which the heating water is at its warmest?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `base-temperature-of-the-site` · p. 1700, with p. 31 and Eq. 861, p. 577
+
+- `corrected-for-altitude` **(chosen)**: The base temperature of the site, corrected for its altitude, as the heating pipes of the groups take it.
+- `at-sea-level`: That of the département without the correction. Pass it as theta_base_ext.
+
+Status: No official answer known.
+
+### What if the loss coefficient of the tanks is not known?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `unknown-losses-of-the-tank` · The tables on pp. 1695 and 1701, with Table 282, p. 1091
+
+- `default-of-one-home` **(chosen)**: Find the default for the tank of one home. UA_LOGIX is that value, and the large tank has it as many times as there are homes. Enter it in tank-losses as certified, so that nothing is added again.
+- `default-of-the-large-tank`: Let tank-losses find the default for the volume of the large tank.
+
+Status: No official answer known.
+
+### Does an electric heater in the loop make up for its losses?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `heater-in-the-loop` · pp. 1697 and 1698, with Table 280, p. 1075
+
+- `none` **(chosen)**: No. The generation for hot water gives the heat that the loop loses.
+- `electric-heater`: Yes, if the project has one. Set Is_rechauf_bcl_e to 1.
+
+Status: No official answer known.
+
+### At which water temperature does the boiler work while it warms the equivalent tank?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `temperature-of-the-boiler-for-the-tank` · pp. 1693, 1695 and 1701, with p. 671 and Eq. 1945, p. 1149
+
+- `as-for-any-tank` **(chosen)**: At the temperature behind the exchanger of the tank, found every hour from the water in it.
+- `departure-of-a-charge`: At the 70 to 90 °C of the real charge.
+
+Status: No official answer known.
+
+### What if the water of the heating is warmer than that of a charge?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `charge-colder-than-the-heating` · Eqs. 3176 and 3178, p. 1699
+
+- `as-printed` **(chosen)**: The difference is negative and counts as heat saved. If more is saved than the pipes lose, a length would be negative, and the case is refused.
+- `never-below-0`: Each of the two differences counts as 0 then.
+
+Status: No official answer known.
+
+### Where does the number of months with heating come from?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `number-of-heating-months` · The table on p. 1694 with Eqs. 3172 to 3179, pp. 1698 and 1699
+
+- `entered` **(chosen)**: The user enters it. It need not be a whole number.
+- `from-the-hours-with-heating`: It is 12 times the share of the year in which it is 14 °C or colder.
+- `from-the-season-of-the-building`: It follows from the days of the heating season that the hourly calculation finds.
+
+Status: No official answer known.
+
+### Do the shared pipes of the heating also lose heat, and does their pump run, in the hours of a charge?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `heating-pipes-during-a-charge` · p. 1693 with the tables on pp. 1697 and 1698
+
+- `counted-in-both` **(chosen)**: Yes. The heating pipes are calculated as if there were no charges, and the loop has the losses of the charges on top.
+- `heating-pipes-at-rest`: No. In these hours the pipes carry a charge, so their losses and their pump count in the loop only.
+
+Status: No official answer known.
+
+### To which temperature is the equivalent tank warmed?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `setpoint-of-the-tank` · The table on p. 1701, with Eq. 1948, p. 1156
+
+- `fifty-five` **(chosen)**: To 55 °C, as every tank for hot water only.
+- `highest-temperature`: To Theta_max_LOGIX.
+
+Status: The text itself settles it.
+
 ### At which temperature is hot water made while it is used?
 
 [Temperature at which the heaters must work](components/temperature-of-a-generation.yaml), `value-for-hot-water` · Table 110, p. 658
@@ -21918,6 +22164,42 @@ Status: No official answer known.
 In 2012: The same reference (p. 976) to a paragraph with the same limit (Eq. 1469, p. 974).
 
 Status: No official answer known.
+
+### Is the return at least 20 °C with a constant departure too?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `lowest-return-with-a-constant-departure` · p. 1700
+
+- `no-lowest-value` **(chosen)**: No. It is the nominal departure less the nominal drop.
+- `twenty-degrees`: Yes, 20 °C counts for both kinds of control.
+
+Status: The text itself settles it.
+
+### Do Eqs. 3170 and 3171 multiply by 1000?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `factor-cut-off-on-the-page` · Eqs. 3170 and 3171, p. 1698, whose right-hand side is cut off by the edge of its cell
+
+- `times-1000` **(chosen)**: Yes. The losses are in kWh, and the loop is calculated in watts and hours.
+- `what-is-visible`: No. The lengths are then a thousand times shorter, and their unit is wrong.
+
+Status: The text itself settles it.
+
+### Is the length of the shared pipes that of the route, or of the pipes out and back together?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `route-or-both-ways` · pp. 1694 and 1695 with Eq. 3172, p. 1698, and the note on p. 1080
+
+- `both-ways` **(chosen)**: Of both together. Half of it is the way out.
+- `route-only`: Of the route. Pass twice that length, here and for the heating pipes.
+
+Status: The text itself settles it.
+
+### How long does a charge last?
+
+[Tanks in the homes, warmed in turns by the pipes of the heating](components/tanks-in-homes-on-a-mixed-network.yaml), `length-of-a-charge` · p. 1693, with Eqs. 3172 and 3174, p. 1698, which print no duration
+
+- `one-hour` **(chosen)**: One hour.
+- `as-designed`: As long as in the real installation.
+
+Status: The text itself settles it.
 
 ### Is the temperature of the hour before also kept if there is new demand beside the heat left over?
 

@@ -22,7 +22,7 @@ how_to_use: >
   it 0 if the generation stands outside the heated volume (Eq. 1961, p. 1163). Its result phi_vc_sto then goes to generation-totals. See the reading losses-that-can-warm-the-room.
   This component covers a tank with one source of heat, or with a backup that warms half of it. Of two tanks in a row, each has its own losses. It leaves out the unequal zones of a tank
   whose backup heater warms another part than half (second item of the list, p. 1091), and the default losses of solar tanks (Table 283, p. 1092).
-  The links to heat-pump-water-heater-data and solar-water-heater-data hold for a heat pump water heater or a solar water heater that was tested as a whole. For any other machine or tank, enter these inputs.
+  The links to heat-pump-water-heater-data and solar-water-heater-data hold for a heat pump water heater or a solar water heater that was tested as a whole, and that to tanks-in-homes-on-a-mixed-network for the large tank that stands for one in each home. For any other machine or tank, enter these inputs.
 
 constants:
   N_zone: { unit: '1', value: '4', table: '281', page: '1087 and 1091', meaning: number of zones }
@@ -42,9 +42,9 @@ constants:
   one_day: { unit: h, value: '24', eq: '1768', page: 1092, meaning: the printed number 24 }
 
 inputs:
-  V_tot: { unit: L, from: [heat-pump-water-heater-data, solar-water-heater-data], take: one, meaning: 'volume of the whole tank. Table 282 prints no unit for it, and Table 281 (p. 1087) gives litres. The page sets no upper limit, also not for the default' }
+  V_tot: { unit: L, from: [tanks-in-homes-on-a-mixed-network, heat-pump-water-heater-data, solar-water-heater-data], take: one, meaning: 'volume of the whole tank. Table 282 prints no unit for it, and Table 281 (p. 1087) gives litres. The page sets no upper limit, also not for the default' }
   Statut_UA: { unit: choice, one_of: [certified, justified, default], from: [heat-pump-water-heater-data, solar-water-heater-data], take: one, meaning: 'where the loss coefficient comes from (Table 281, p. 1088): certified (0), justified by a test in an accredited laboratory (1) or default (2). Page 1089 also speaks of a declared value, for which there is no number' }
-  UA_S: { unit: W/K, from: [heat-pump-water-heater-data, solar-water-heater-data], take: one, meaning: 'loss coefficient of the whole tank, entered by the user. No effect if Statut_UA is default, but it must still be a number that is not negative, for example 0. Enter the tested value itself, see the reading who-adds-ten-per-cent. For a tank sold with a boiler, see tank-sold-with-the-boiler of boiler-performance. If UA_S_util is above 1.163 W/K per litre of tank, far more than a real tank, the losses of one hour would cool the water below the air, because they follow the temperatures at its start' }
+  UA_S: { unit: W/K, from: [tanks-in-homes-on-a-mixed-network, heat-pump-water-heater-data, solar-water-heater-data], take: one, meaning: 'loss coefficient of the whole tank, entered by the user. No effect if Statut_UA is default, but it must still be a number that is not negative, for example 0. Enter the tested value itself, see the reading who-adds-ten-per-cent. For a tank sold with a boiler, see tank-sold-with-the-boiler of boiler-performance. If UA_S_util is above 1.163 W/K per litre of tank, far more than a real tank, the losses of one hour would cool the water below the air, because they follow the temperatures at its start' }
   position: { unit: choice, one_of: [horizontal, vertical, other-tank], meaning: 'how a tank for hot water with an electric element stands or hangs, or other-tank for every other tank, such as one that holds heating water (rows of Table 282, p. 1091). It matters only for the default. The name is ours' }
   theta_amb: { unit: degC, from: air-around-the-generation, meaning: 'temperature of the air around the tank in this hour. It is found at the level of the generation (Table 281, p. 1087)' }
 
